@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { messageText, type ConversationId, type LessonId, type Library, type MaterialId, type Message } from "@flawlezz/protocol";
+import { messageText, type ConversationId, type LessonId, type Library, type MaterialId, type Message, type MessageId, type VisualPart } from "@flawlezz/protocol";
 import type { EngineClient, SendFailure } from "../engine/client.ts";
 import { TypingDots } from "../controls.tsx";
 import { LessonCard } from "../lesson/LessonCard.tsx";
@@ -8,6 +8,7 @@ import { layoutChat } from "./chat-layout.ts";
 import { MaterialChip, ReadingCard } from "./Material.tsx";
 import { useConversation } from "./use-conversation.ts";
 import { TutorText, type LockedAnswer } from "./TutorText.tsx";
+import { VisualCard, VisualPane } from "../visual/VisualPane.tsx";
 
 interface ConversationPaneProps {
   readonly client: EngineClient;
@@ -65,6 +66,9 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
     }
     setAdding(undefined);
   }
+  const visual = useShownVisual(conversation.messages);
+  const reportVisual = useCallback((name: string, problem: string) => void client.send({ type: "report-visual", conversationId, name, problem }), [client, conversationId]);
+
   const dragging = useFileDrop((files) => void addFiles(files), connection === "connected");
   const retry = useCallback((material: MaterialId) => void client.send({ type: "retry-reading", material }), [client]);
 
@@ -72,7 +76,8 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
     connection === "reconnecting" ? "Reconnecting to the engine…" : adding ? `Adding ${adding}…` : sendFailure ? sendFailureText(sendFailure) : failure;
 
   return (
-    <div className="conversation">
+    <div className="conversation" data-visual={visual.shown ? true : undefined}>
+      <div className="conversation-main">
       {dragging && (
         <div className="drop-zone" aria-hidden>
           <p className="drop-zone-text">
@@ -102,6 +107,7 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
               library={library}
               onRetry={retry}
               lessonActions={lessonActions}
+              visual={visual}
             />
           ))}
           {notice && <p className="chat-notice">{notice}</p>}
@@ -116,7 +122,53 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
           onFiles={(files) => void addFiles(files)}
         />
       </div>
+      </div>
+      {visual.shown && <VisualPane key={visual.shown.id} visual={visual.shown.part} onClose={visual.close} onProblem={(problem) => reportVisual(visual.shown!.part.name, problem)} />}
     </div>
+  );
+}
+
+interface ShownVisual {
+  readonly shown?: { readonly id: MessageId; readonly part: VisualPart };
+  readonly show: (id: MessageId) => void;
+  readonly close: () => void;
+}
+
+/**
+ * Which visual is beside the chat. A new one the tutor shows takes the spot; the tutor or the
+ * learner can put it away, and its card in the chat brings it back.
+ */
+function useShownVisual(messages: readonly Message[]): ShownVisual {
+  const [shownId, setShownId] = useState<MessageId>();
+  const latest = messages.findLast((m) => m.parts[0]?.kind === "visual");
+  const latestClosed = messages.findLast((m) => m.parts[0]?.kind === "visual-closed");
+  const seen = useRef<{ visual?: MessageId; closed?: MessageId }>({});
+
+  useEffect(() => {
+    if (!latest || latest.id === seen.current.visual) return;
+    seen.current.visual = latest.id;
+    const name = (latest.parts[0] as VisualPart).name;
+    const closedAfter = messages.slice(messages.indexOf(latest)).some((m) => m.parts[0]?.kind === "visual-closed" && m.parts[0].name === name);
+    if (!closedAfter) setShownId(latest.id);
+    // Only a new visual moves the spot; other messages arriving do not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [latest?.id]);
+  useEffect(() => {
+    if (!latestClosed || latestClosed.id === seen.current.closed) return;
+    seen.current.closed = latestClosed.id;
+    const name = latestClosed.parts[0]?.kind === "visual-closed" ? latestClosed.parts[0].name : undefined;
+    setShownId((current) => {
+      const part = messages.find((m) => m.id === current)?.parts[0];
+      return part?.kind === "visual" && part.name === name ? undefined : current;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [latestClosed?.id]);
+
+  const message = messages.find((m) => m.id === shownId);
+  const part = message?.parts[0];
+  return useMemo(
+    () => ({ shown: message && part?.kind === "visual" ? { id: message.id, part } : undefined, show: setShownId, close: () => setShownId(undefined) }),
+    [message, part],
   );
 }
 
@@ -132,10 +184,13 @@ interface MessageViewProps {
   readonly library: Library;
   readonly onRetry: (material: MaterialId) => void;
   readonly lessonActions: { readonly open: (lesson: LessonId) => void; readonly resume: (lesson: LessonId) => Promise<void> };
+  readonly visual: ShownVisual;
 }
 
-function MessageView({ message, text = messageText(message), past = false, onSay, onAnswer, answers, library, onRetry, lessonActions }: MessageViewProps) {
+function MessageView({ message, text = messageText(message), past = false, onSay, onAnswer, answers, library, onRetry, lessonActions, visual }: MessageViewProps) {
   const [first] = message.parts;
+  if (first?.kind === "visual-closed") return null;
+  if (first?.kind === "visual") return <VisualCard title={first.title} showing={visual.shown?.id === message.id} onShow={() => visual.show(message.id)} />;
   // A locked answer shows inside its question's card, not as a message of its own.
   if (first?.kind === "answer") return null;
   if (first?.kind === "material") return <MaterialChip name={first.name} material={library.materials.find((m) => m.id === first.material)} />;

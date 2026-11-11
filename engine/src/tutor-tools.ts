@@ -31,6 +31,16 @@ const FinishLesson = Type.Object({
 });
 const checkFinishLesson = Compile(FinishLesson);
 
+const ShowVisual = Type.Object({
+  name: Type.String({ pattern: "^[a-z0-9-]{1,40}$", description: "A short name, such as dice-averages. Showing the same name again replaces it." }),
+  title: Type.String({ minLength: 1, maxLength: 80, description: "What the learner sees above it." }),
+  code: Type.String({ minLength: 1, maxLength: 30_000, description: "The scene: one Kit.scene({...}) call, as the visual kit describes." }),
+});
+const checkShowVisual = Compile(ShowVisual);
+
+const CloseVisual = Type.Object({ name: Type.String({ minLength: 1, maxLength: 40 }) });
+const checkCloseVisual = Compile(CloseVisual);
+
 const invalid = (errors: Iterable<{ message: string }>) => `Not done: ${[...errors][0]?.message ?? "invalid arguments"}.`;
 
 /** Records where the learner stands on an idea; every turn has it. */
@@ -73,6 +83,30 @@ export function finishLessonTool(finish: (result: Static<typeof FinishLesson>) =
     },
     async run(args) {
       return checkFinishLesson.Check(args) ? finish(args) : invalid(checkFinishLesson.Errors(args));
+    },
+  };
+}
+
+/** Shows a visual beside the chat. `show` puts it on screen and returns what to tell the model. */
+export function showVisualTool(show: (visual: Static<typeof ShowVisual>) => string): TutorTool {
+  return {
+    tool: {
+      name: "show_visual",
+      description: "Show a visual beside the chat: a picture, an animation to step through, or something to explore with controls. It stays as a card in the chat that brings it back.",
+      parameters: ShowVisual,
+    },
+    async run(args) {
+      return checkShowVisual.Check(args) ? show(args) : invalid(checkShowVisual.Errors(args));
+    },
+  };
+}
+
+/** Takes a visual away when it is done; its card stays in the chat. */
+export function closeVisualTool(close: (name: string) => string): TutorTool {
+  return {
+    tool: { name: "close_visual", description: "Take a visual away once it has done its job, so the chat has the room again.", parameters: CloseVisual },
+    async run(args) {
+      return checkCloseVisual.Check(args) ? close(args.name) : invalid(checkCloseVisual.Errors(args));
     },
   };
 }

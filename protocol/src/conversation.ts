@@ -56,7 +56,25 @@ export interface LessonPart {
   readonly lesson: LessonId;
 }
 
-export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart;
+/**
+ * A visual the tutor drew: a small scene script for the app's visual kit, run in a sandbox.
+ * It shows beside the chat, and stays in the chat as a card that brings it back.
+ */
+export interface VisualPart {
+  readonly kind: "visual";
+  /** The tutor's name for it; showing the same name again replaces it. */
+  readonly name: string;
+  readonly title: string;
+  readonly code: string;
+}
+
+/** The tutor took a visual away; its card stays. */
+export interface VisualClosedPart {
+  readonly kind: "visual-closed";
+  readonly name: string;
+}
+
+export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart;
 
 /** Why a reply was removed before it completed. */
 export type DropReason = "failed" | "stopped";

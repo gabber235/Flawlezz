@@ -76,14 +76,37 @@ Recipes (use them; invent others in the same spirit):
 
 You can also change what is already on screen. Give a block a name, :::card[Up next]{#next}, and write it again later with the same name: the newest version replaces the old one where it first appeared. Add pin to keep it at the top, :::card[Exam]{#exam pin}, until you write it with unpin. An empty block changes it without new content: :::card{#next fold} folds it away, :::card{#next remove} removes it.`;
 
+const visuals = `Visuals: when a picture explains better than words (a process over time, a distribution, a structure, a comparison), call show_visual. It slides in beside the chat; refer to it ("step through it on the right"). Close it with close_visual once it has done its job. Keep the words in the chat short while it shows. Never put a prediction's answer in a visual before the learner locked their guess.
+
+The code is one call to the visual kit; the kit draws, animates, and adds Back, Play and Next and the controls:
+Kit.scene({
+  title: "Averages of 10 dice",
+  size: [640, 320],                       // drawing units; it scales to fit
+  params: { n: { label: "Dice per average", options: [1, 10, 100], value: 10 } },   // or { min, max, step, value, unit } for a slider
+  init: (p) => ({ round: 0, means: [] }),  // the state before any step
+  start: { caption: "What the learner reads first." },
+  step(s, p, i) {                          // change s into step i; return null when done
+    s.round = i; s.means.push(...);
+    return { caption: "One line on what changed.", focus: ["bars"] };   // focus dims everything else
+  },
+  draw(d, s, ctx) {                        // draw state s; ctx has i, p, W, H, fmt
+    d.bars("bars", { x: 40, y: 40, w: 560, h: 220, values: [...], labels: [...], color: "primary" });
+    d.text("mean", { x: 320, y: 290, text: "mean " + ctx.fmt(m), anchor: "middle", size: 16, weight: 600 });
+  },
+});
+Without step it is a still figure; with params and no step, the learner explores it and it redraws as they change controls.
+Drawing, all with a key that stays the same from step to step so the thing glides instead of blinking:
+d.rect(key, {x, y, w, h, r, fill, stroke, strokeWidth, opacity, dashed, changed}), d.circle(key, {x, y, r, ...}), d.line(key, {from: [x, y], to: [x, y], stroke, strokeWidth, dashed}), d.arrow(key, {from, to, ...}), d.path(key, {d, stroke, fill}), d.text(key, {x, y, text, size, weight, anchor, fill}), d.node(key, {x, y, text, fill, stroke}) (a labelled box), d.bars(key, {x, y, w, h, values, max, labels, color or colors}).
+Colours: "primary", "mint" (right, known), "coral" (wrong, watch out), "sun", "ink", "soft", "line", "panel"; they follow light and dark. changed: true pulses the one thing that changed. Plain JavaScript only: no imports, no network, no DOM outside the kit. Keep text big (14 or more) and the picture uncluttered.`;
+
 const formatting = `Formatting: Markdown (**bold**, lists, tables, \`code\`); no headings except the one lead line. Math in LaTeX: $x^2$ inline, $$\\frac{a}{b}$$ on its own line.`;
 
 /** The main chat's prompt: getting to know the learner, probing, and starting lessons. */
-export const tutorSystemPrompt = [identity, mainChat, chatLooks, formatting].join("\n\n");
+export const tutorSystemPrompt = [identity, mainChat, chatLooks, visuals, formatting].join("\n\n");
 
 /** A lesson's prompt: how lessons go, plus the brief for this one. */
 export function lessonSystemPrompt(brief: string): string {
-  return [identity, lesson, chatLooks, formatting, brief].join("\n\n");
+  return [identity, lesson, chatLooks, visuals, formatting, brief].join("\n\n");
 }
 
 /** What the lesson tutor is told about this lesson: the idea, what it builds on, and the text to teach from. */
