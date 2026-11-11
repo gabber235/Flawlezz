@@ -230,10 +230,11 @@ decided:
   - id: map-shape-per-island
     what: "Tutor picks per island: a web of prerequisites for a subject like Starlink, a timeline with people and causes linked for history, or another shape that fits. The end of lesson zoom works the same."
     why: picked over always a web and over a web plus a separate timeline
+  - id: exams-date-and-format
+    what: "Date and format: tell it the exam date and format. It paces toward the date and says honestly what fits. Exam practice uses the real format, multiple choice included when the exam has it, never in lessons."
+    why: picked over date only and over no deadlines
 
 open:
-  - id: wide-exams-and-deadlines
-    ask: "a target date and exam format shape practice and show readiness; the exam format may be multiple choice"
   - id: wide-open-ended-answers
     ask: "creative and judgment subjects (writing, law, medicine cases): several good answers, feedback on tradeoffs instead of right or wrong"
   - id: wide-curiosity-without-material

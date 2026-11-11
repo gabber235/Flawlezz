@@ -59,7 +59,7 @@ See [teaching.md](teaching.md) and [visuals.md](visuals.md).
 
 - A fixed loop of puzzle, guess, gaps, lesson, explain back.
 - A fixed sequence of screens to walk through.
-- Multiple choice, yes or no questions, asking how sure you are.
+- Multiple choice or yes or no questions in lessons (exam practice may use them when the real exam does), and asking how sure you are.
 - Announcing the method ("quick check, about 6 questions").
 - Lots of features.
 - **Practising a skill** such as playing an instrument or speaking a language. Flawlezz teaches understanding, so music theory is in scope and piano practice is not.
@@ -106,6 +106,7 @@ From the design discussion. Still being worked out.
 - **Large material is skimmed first.** It reads the contents, makes a rough grey map in about a minute, and reads chapters properly as you reach them.
 - **Different kinds of sessions for different kinds of learning.** A lesson is for understanding and the why. Remembering gets short refreshers, things woven into lessons, and flashcards for people who like them.
 - **Each island's map has the shape that fits it:** a web of prerequisites, a timeline with linked people and causes, or another shape. The tutor picks.
+- **Exams have a date and a format.** The tutor paces toward the date, says honestly what fits, and exam practice uses the real format.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 
