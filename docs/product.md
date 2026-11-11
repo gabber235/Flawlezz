@@ -95,7 +95,7 @@ From the design discussion. Still being worked out.
 - **On the phone, the phone hears and the Mac thinks.** The phone turns speech into words, and only text goes to the Mac for the sums.
 - **Reflection happens in the chat.** With real evidence, a fresh chat brings up one proposed change to the teaching, and you approve, change or refuse it by talking. You can also ask for it.
 - **Only changes to how it teaches need approval.** Facts about you it just remembers, and you can see and undo them.
-- **The look is bright and tactile:** bold colour and chunky buttons. Font and details still to choose.
+- **The look is bright and tactile:** bold colour and chunky buttons. Lexend for reading text, a chunkier rounded font for headings and buttons.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 

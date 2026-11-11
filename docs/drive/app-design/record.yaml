@@ -192,6 +192,9 @@ decided:
   - id: look-bright-tactile
     what: "Bright and tactile: bold colour and chunky buttons. Most playful."
     why: picked over warm paper, night sky and native Mac, shown as four mini mocks of the fresh chat
+  - id: font-lexend-rounded
+    what: "Lexend plus rounded: Lexend for reading text, a chunkier rounded font (Fredoka in the sample) for headings and buttons."
+    why: picked over Lexend everywhere and Nunito everywhere. Evidence for dyslexia fonts is weak, so this is a reading preference.
 
 open:
   - id: first-lesson-map
