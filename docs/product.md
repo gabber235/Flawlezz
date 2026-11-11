@@ -85,6 +85,7 @@ From the design discussion. Still being worked out.
 - **The visual changing while you talk is wanted,** ideally included automatically by how visuals are built.
 - **Predictions fill in as you talk,** in a box beside the visual, and update as you go. You lock it by saying "go" or tapping.
 - **A wrong prediction stops where your reasoning split off,** and the tutor helps you find it. See [teaching.md](teaching.md).
+- **A right prediction depends on the reasoning.** Good reasoning gets clear credit and can move on at once, with a bit more juice. You can always still watch it play.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 
