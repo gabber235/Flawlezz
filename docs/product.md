@@ -105,6 +105,7 @@ From the design discussion. Still being worked out.
 - **When a lesson needs real work, the tutor brings the tool,** like a visual: a code editor that runs your test, or a writing pad for formulas and molecules (Pencil on iPad).
 - **Large material is skimmed first.** It reads the contents, makes a rough grey map in about a minute, and reads chapters properly as you reach them.
 - **Different kinds of sessions for different kinds of learning.** A lesson is for understanding and the why. Remembering gets short refreshers, things woven into lessons, and flashcards for people who like them.
+- **Each island's map has the shape that fits it:** a web of prerequisites, a timeline with linked people and causes, or another shape. The tutor picks.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 

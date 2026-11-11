@@ -227,10 +227,11 @@ decided:
     why: picked over teaching the best supported view and over only the given material. Extends the trial 5 rule on marking own examples.
   - id: practice-out-of-scope
     what: "Practice-based learning (playing piano, speaking a language) falls outside Flawlezz, but learning music theory falls inside because that's theory again. It doesn't need to do everything; other apps will just do a better job."
+  - id: map-shape-per-island
+    what: "Tutor picks per island: a web of prerequisites for a subject like Starlink, a timeline with people and causes linked for history, or another shape that fits. The end of lesson zoom works the same."
+    why: picked over always a web and over a web plus a separate timeline
 
 open:
-  - id: wide-map-shapes
-    ask: "history and narrative subjects: maps as timelines or networks of people and events, not only prerequisite graphs"
   - id: wide-exams-and-deadlines
     ask: "a target date and exam format shape practice and show readiness; the exam format may be multiple choice"
   - id: wide-open-ended-answers
