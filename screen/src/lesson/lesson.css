@@ -1,0 +1,192 @@
+/* A lesson card in the main chat: a door back into the lesson. */
+.lesson-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px 14px 18px;
+  border: 2px solid color-mix(in srgb, var(--primary) 40%, var(--line));
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 var(--press) 0 color-mix(in srgb, var(--primary) 25%, var(--line));
+  animation: bubble-in 0.4s var(--spring) both;
+}
+
+.lesson-card[data-status="stopped"] {
+  border-color: var(--line);
+  box-shadow: 0 var(--press) 0 var(--line);
+}
+
+.lesson-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.lesson-card-title {
+  font-family: var(--font-round);
+  font-size: 1.1em;
+  font-weight: 600;
+}
+
+.lesson-card-meta {
+  font-size: 0.88em;
+  color: var(--soft);
+}
+
+.lesson-done-summary {
+  margin: 4px 0 8px 32px;
+}
+
+.lesson-done .reading-chips {
+  margin-left: 32px;
+}
+
+.lesson-learned-chip {
+  background: color-mix(in srgb, var(--mint) 18%, transparent);
+  color: var(--ink);
+}
+
+/* The lesson place: its own bar, the conversation, and the map over it at the start and end. */
+.lesson {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+}
+
+.lesson-bar {
+  position: relative;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lesson-stop {
+  position: absolute;
+  left: 84px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  padding: 3px 14px;
+  font-size: 13px;
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.lesson-stop:hover {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--ink) 25%, var(--line));
+}
+
+.lesson-bar-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 50%;
+  font-family: var(--font-round);
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lesson-bar-kick {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.lesson-bar-time {
+  position: absolute;
+  right: 16px;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+/* The map over everything: a calm sea, fading in, and away again with a small push forward. */
+.lesson-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--primary) 10%, var(--bg)), var(--bg) 70%);
+  animation: overlay-in 0.5s ease-out both;
+  transition: opacity 0.5s ease-in, transform 0.5s ease-in;
+  cursor: pointer;
+}
+
+.lesson-overlay[data-leaving] {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.lesson-overlay > .world-map {
+  grid-area: 1 / 1;
+  padding: 56px 32px 180px;
+  box-sizing: border-box;
+}
+
+.lesson-caption,
+.lesson-moment-panel {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: min(560px, calc(100% - 32px));
+  margin-bottom: 48px;
+  padding: 18px 26px 20px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 var(--press) 0 var(--line);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(16px) scale(0.97);
+  transition: opacity 0.4s ease-out, transform 0.55s var(--spring);
+}
+
+.lesson-caption[data-shown],
+.lesson-moment-panel[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+.lesson-caption-title,
+.lesson-moment-title {
+  font-family: var(--font-round);
+  font-size: 1.45em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.lesson-caption-why,
+.lesson-moment-summary {
+  color: var(--soft);
+}
+
+.lesson-moment {
+  cursor: default;
+}
+
+.lesson-moment-panel .press-button {
+  margin-top: 12px;
+}

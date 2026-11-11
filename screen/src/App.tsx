@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { mainConversation } from "@flawlezz/protocol";
-import { Chat } from "./chat/Chat.tsx";
 import { ChooseModel } from "./connect/ChooseModel.tsx";
 import { Connect } from "./connect/Connect.tsx";
 import { useSetup } from "./connect/use-setup.ts";
 import { engineAddress, engineClient, type EngineClient } from "./engine/client.ts";
 import { bringToFront } from "./platform.ts";
+import { Study } from "./Study.tsx";
 
 type Startup = { state: "starting" } | { state: "ready"; client: EngineClient } | { state: "failed"; message: string };
 
@@ -34,7 +33,7 @@ export function App() {
   }
 }
 
-/** Connect first; once connected, the conversation. */
+/** Connect first; once connected, studying. */
 function Home({ client }: { client: EngineClient }) {
   const { setup } = useSetup(client);
   const status = setup?.ai.status;
@@ -50,5 +49,5 @@ function Home({ client }: { client: EngineClient }) {
   if (!setup) return <div className="startup" data-tauri-drag-region />;
   if (setup.ai.status === "unconnected") return <Connect client={client} providers={setup.providers} ai={setup.ai} />;
   if (!setup.ai.model) return <ChooseModel client={client} ai={setup.ai} />;
-  return <Chat client={client} conversationId={mainConversation} ai={setup.ai} />;
+  return <Study client={client} ai={setup.ai} />;
 }

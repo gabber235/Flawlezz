@@ -19,3 +19,7 @@ export type UnitId = Branded<string, "UnitId">;
 
 export const materialId = (value: string) => value as MaterialId;
 export const unitId = (value: string) => value as UnitId;
+
+/** Names one lesson. */
+export type LessonId = Branded<string, "LessonId">;
+export const lessonId = (value: string) => value as LessonId;

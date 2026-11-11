@@ -1,7 +1,40 @@
 .chat {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
+}
+
+/* One conversation: the log above, the composer docked below. */
+.conversation {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+/* Places slide in from the side they live on: lessons from the right, the chat from the left. */
+.place {
+  animation: place-in 0.45s var(--spring) both;
+}
+
+.place[data-place="chat"] {
+  --from: -24px;
+}
+
+.place[data-place="lesson"] {
+  --from: 32px;
+}
+
+@keyframes place-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place {
+    animation: none;
+  }
 }
 
 /* The bar sits under the Mac window buttons, which the shell overlays on the left. */
