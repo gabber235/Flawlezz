@@ -150,8 +150,18 @@ slices:
       - "synthetic clicks do not reach the app's web view; the menu was checked by opening it by default for a screenshot"
       - "PDFs found on the web are not read; the tutor asks the learner to drop them in"
   - id: voice
-    tests: []
-    status: todo
+    decision: "the owner on speech: 'we need to have stuff that works on macOS, Windows, and Linux... You want the Apple-first thing where they don't have to download anything, but also possibly other ways of running stuff'"
+    contract: docs/drive/app-build/voice-contract.md
+    tests: [engine/src/sums.test.ts, engine/src/engine.test.ts, screen/src/voice/sums.test.ts]
+    status: done
+    evidence: "devenv check green, clippy clean; the shell hears through cpal with Apple speech (macOS, nothing to download) or Parakeet v3 (any desktop, 640 MB download), picked in the menu and on the connect page; a WAV through the hear example gave '27 times 3 is 81.' with Apple and correct English and Dutch with Parakeet; in the preview against the running engine a scripted spoken turn showed live words, sums worked out while talking (1200 - 875 = 325, 3 x (1200 - 875) = 975, a wrong early sum replaced), and sent them as the learner's message with the sums under it; the tutor checked the arithmetic and asked what the numbers stood for; screenshots voice-listening-eager.png, voice-listening-corrected.png, voice-listening-narrow.png; recording voice-turn.mp4"
+    found:
+      - "words heard between tapping stop and the shell stopping were lost; the turn now takes heard words until the shell has stopped"
+      - "ort 2.0.0-rc.12 had to be pinned for transcribe-rs to build"
+    follow_ups:
+      - "the real microphone in the app was not tried; synthetic clicks do not reach the app's web view"
+      - "Windows and Linux were not compiled; Linux needs libasound2-dev"
+      - "Parakeet's speed on a busy Mac is not measured"
   - id: phone
     tests: []
     status: todo
@@ -159,4 +169,4 @@ slices:
     tests: []
     status: todo
 
-next: "Slice 8, sources and web search; then motion and polish, voice, phone."
+next: "Phone, then reflection in chat, workspace and juice polish, the map mid lesson, older chats."
