@@ -1,4 +1,4 @@
-import { memo, type ComponentProps } from "react";
+import { createContext, memo, useContext, type ComponentProps, type ReactNode } from "react";
 import Markdown, { type Components } from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkDirective from "remark-directive";
@@ -24,21 +24,34 @@ const inlineStyles: Readonly<Record<string, string>> = {
   sun: "tone-sun",
   primary: "tone-primary",
 };
-const blockStyles: Readonly<Record<string, string>> = { key: "key", aside: "aside" };
+/** Blocks that stand on their own instead of inside the talk bubble. */
+const blockStyles: Readonly<Record<string, string>> = { card: "card", key: "card", aside: "aside", more: "more" };
+
+interface TutorTextProps {
+  readonly text: string;
+  /** Sends a button's words as the learner's reply. Without it, buttons show but cannot be pressed. */
+  readonly onSay?: (text: string) => void;
+}
+
+const SayContext = createContext<((text: string) => void) | undefined>(undefined);
 
 /**
- * A tutor reply: Markdown with LaTeX (`$x$`, `$$x$$`), `==key terms==`, and directives that
- * colour or quiet text (`:coral[...]`, `:soft[...]`) or set a block apart (`:::key`, `:::aside`).
+ * A tutor reply, composed rather than one bubble: a `# lead` line and `:::aside` notes sit on the
+ * background, `:::card[Label]` blocks stand out as cards (with `:button[...]` replies),
+ * `:::more[Question]` folds detail away, and the rest is talk, grouped into bubbles (`---` starts a new one). Inside, Markdown with LaTeX (`$x$`, `$$x$$`), `==key terms==`,
+ * and directives that colour or quiet text (`:coral[...]`, `:soft[...]`, `:pill[...]`, `:kick[...]`).
  * Raw HTML shows as text, images as their description, and links open in the browser.
  * Anything half written, as while a reply streams in, renders as far as it can.
  */
-export const TutorText = memo(function TutorText({ text }: { text: string }) {
+export const TutorText = memo(function TutorText({ text, onSay }: TutorTextProps) {
   return (
-    <div className="tutor-text">
-      <Markdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} components={components}>
-        {text}
-      </Markdown>
-    </div>
+    <SayContext.Provider value={onSay}>
+      <div className="tutor-text">
+        <Markdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} components={components}>
+          {text}
+        </Markdown>
+      </div>
+    </SayContext.Provider>
   );
 });
 
@@ -50,7 +63,33 @@ function remarkTutorStyles() {
       /==([^=\n](?:[^\n]*?[^=\n])?)==/g,
       (_: string, term: string) => ({ type: "mark", children: [{ type: "text", value: term }], data: { hName: "mark", hProperties: { className: ["term"] } } }) as unknown as PhrasingContent,
     ]);
+    placeBlocks(tree);
   };
+}
+
+/** Groups each run of talk into one bubble; leads, cards and asides stay on their own. */
+function placeBlocks(tree: Root) {
+  const placed: RootContent[] = [];
+  let bubble: { children: RootContent[] } | undefined;
+  for (const node of tree.children) {
+    // `---` ends a bubble, so the next talk starts a new one.
+    if (node.type === "thematicBreak") {
+      bubble = undefined;
+      continue;
+    }
+    const standsAlone = node.type === "heading" || (node.type === "containerDirective" && node.name in blockStyles);
+    if (standsAlone) {
+      bubble = undefined;
+      placed.push(node);
+      continue;
+    }
+    if (!bubble) {
+      bubble = { children: [] };
+      placed.push({ type: "say", children: bubble.children, data: { hName: "div", hProperties: { className: ["say"] } } } as unknown as RootContent);
+    }
+    bubble.children.push(node);
+  }
+  tree.children = placed;
 }
 
 /** A paragraph holding only a formula, as models often write `$$x$$` on one line, shows it as a block. */
@@ -67,9 +106,23 @@ function blockLoneFormulas(tree: Root) {
 function styleDirectives(tree: Root) {
   visit(tree, (node, index, parent) => {
     if (node.type !== "textDirective" && node.type !== "leafDirective" && node.type !== "containerDirective") return;
+    if (node.type === "textDirective" && node.name === "button") {
+      node.data = { hName: "button", hProperties: { className: ["press-button", "tutor-button"], type: "button" } };
+      return;
+    }
     const style = (node.type === "containerDirective" ? blockStyles : inlineStyles)[node.name];
-    if (style && node.type !== "leafDirective") {
-      node.data = { hName: node.type === "containerDirective" ? "div" : "span", hProperties: { className: [style] } };
+    if (style && node.type === "textDirective") {
+      node.data = { hName: "span", hProperties: { className: [style] } };
+      return;
+    }
+    if (style && node.type === "containerDirective") {
+      const folds = node.name === "more";
+      node.data = { hName: folds ? "details" : "div", hProperties: { className: [style] } };
+      // The label, `:::card[Up next]`, is a card's kick line and a fold's question.
+      const [label] = node.children;
+      const labelled = label?.type === "paragraph" && label.data !== undefined && "directiveLabel" in label.data;
+      if (labelled) label.data = { ...label.data, hName: folds ? "summary" : "p", hProperties: folds ? {} : { className: ["kick"] } };
+      else if (folds) node.children.unshift({ type: "paragraph", children: [{ type: "text", value: "More" }], data: { hName: "summary" } });
       return;
     }
     if (!parent || index === undefined) return;
@@ -86,7 +139,18 @@ const remarkPlugins = [remarkGfm, remarkMath, remarkDirective, remarkTutorStyles
 const rehypePlugins = [[rehypeKatex, { throwOnError: false, strict: "ignore" }]] as ComponentProps<typeof Markdown>["rehypePlugins"];
 
 /** Headings would shout in a chat; they become the lead line instead. */
-const Lead = ({ children }: { children?: React.ReactNode }) => <p className="lead">{children}</p>;
+const Lead = ({ children }: { children?: ReactNode }) => <p className="lead">{children}</p>;
+
+/** A reply the tutor offers: pressing it says its words. */
+function TutorButton({ children, className }: { children?: ReactNode; className?: string }) {
+  const say = useContext(SayContext);
+  const words = (node: ReactNode): string => (typeof node === "string" || typeof node === "number" ? String(node) : Array.isArray(node) ? node.map(words).join("") : "");
+  return (
+    <button className={className} type="button" disabled={!say} onClick={() => say?.(words(children))}>
+      {children}
+    </button>
+  );
+}
 
 const components: Components = {
   h1: Lead,
@@ -95,6 +159,7 @@ const components: Components = {
   h4: Lead,
   h5: Lead,
   h6: Lead,
+  button: TutorButton,
   a: ({ href, children }) => (
     <a
       href={href}

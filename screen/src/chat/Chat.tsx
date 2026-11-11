@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { messageText, type AiConnection, type ConversationId, type Message } from "@flawlezz/protocol";
 import type { EngineClient, SendFailure } from "../engine/client.ts";
 import { ModelPicker } from "../connect/ModelPicker.tsx";
 import { TypingDots } from "../controls.tsx";
 import { Composer } from "./Composer.tsx";
+import { layoutChat } from "./chat-layout.ts";
 import { useConversation } from "./use-conversation.ts";
 import { TutorText } from "./TutorText.tsx";
 import "./chat.css";
@@ -19,6 +20,11 @@ export function Chat({ client, conversationId, ai }: ChatProps) {
   const [sendFailure, setSendFailure] = useState<SendFailure>();
   const replying = conversation.messages.some((message) => message.status === "streaming");
   const log = useStickToBottom(conversation.messages);
+  // Only the newest tutor message offers buttons; tutor messages before the learner's last word are past and fade.
+  const latestTutor = conversation.messages.findLast((message) => message.role === "tutor")?.id;
+  const lastLearner = conversation.messages.findLastIndex((message) => message.role === "learner");
+  const layout = useMemo(() => layoutChat(conversation.messages.filter((m) => m.role === "tutor").map((m) => ({ id: m.id, text: messageText(m) }))), [conversation.messages]);
+  const sayFromButton = replying ? undefined : (text: string) => void say(text);
 
   async function say(text: string): Promise<boolean> {
     const result = await client.send({ type: "say", conversationId, text });
@@ -37,9 +43,22 @@ export function Chat({ client, conversationId, ai }: ChatProps) {
         <ModelMenu client={client} ai={ai} />
       </header>
       <div className="chat-log" ref={log} role="log" aria-live="polite" aria-busy={replying}>
+        {layout.pinned.length > 0 && (
+          <div className="chat-pinned" aria-label="Pinned by the tutor">
+            {layout.pinned.map((text, index) => (
+              <TutorText key={index} text={text} onSay={sayFromButton} />
+            ))}
+          </div>
+        )}
         <div className="chat-column">
-          {conversation.messages.map((message) => (
-            <MessageBubble key={message.id} message={message} />
+          {conversation.messages.map((message, index) => (
+            <MessageView
+              key={message.id}
+              message={message}
+              text={layout.texts.get(message.id)}
+              past={message.role === "tutor" && index < lastLearner}
+              onSay={message.id === latestTutor ? sayFromButton : undefined}
+            />
           ))}
           {notice && <p className="chat-notice">{notice}</p>}
         </div>
@@ -93,12 +112,37 @@ function ModelMenu({ client, ai }: { client: EngineClient; ai: Extract<AiConnect
   );
 }
 
-function MessageBubble({ message }: { message: Message }) {
-  const text = messageText(message);
+interface MessageViewProps {
+  readonly message: Message;
+  /** The text as laid out across the chat; defaults to the message's own text. */
+  readonly text?: string;
+  /** A tutor message the conversation has moved past: its quiet parts and buttons fade away. */
+  readonly past?: boolean;
+  readonly onSay?: (text: string) => void;
+}
+
+function MessageView({ message, text = messageText(message), past = false, onSay }: MessageViewProps) {
+  if (message.role === "learner") {
+    return (
+      <div className="bubble bubble-learner" data-status={message.status}>
+        {text}
+      </div>
+    );
+  }
   const waiting = message.status === "streaming" && text === "";
+  // A message whose blocks all moved elsewhere (updated above, pinned) leaves no empty gap.
+  if (!waiting && text.trim() === "") return null;
   return (
-    <div className={`bubble bubble-${message.role}`} data-status={message.status}>
-      {waiting ? <TypingDots label="The tutor is thinking" /> : message.role === "tutor" ? <TutorText text={text} /> : text}
+    <div className="tutor-message" data-status={message.status} data-past={past || undefined}>
+      {waiting ? (
+        <div className="tutor-text">
+          <div className="say">
+            <TypingDots label="The tutor is thinking" />
+          </div>
+        </div>
+      ) : (
+        <TutorText text={text} onSay={onSay} />
+      )}
     </div>
   );
 }
@@ -116,6 +160,8 @@ function sendFailureText(failure: SendFailure): string {
     case "nothing-to-answer":
     case "unknown-provider":
     case "unknown-model":
+    case "unknown-material":
+    case "unreadable-material":
       return `That didn't work: ${failure.message}`;
   }
 }

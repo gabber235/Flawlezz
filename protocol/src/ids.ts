@@ -11,3 +11,11 @@ export const messageId = (value: string) => value as MessageId;
 
 /** The conversation every learner starts in. Lessons get their own ids. */
 export const mainConversation = conversationId("main");
+
+/** Names one piece of material the learner added: a PDF, notes, a picture. */
+export type MaterialId = Branded<string, "MaterialId">;
+/** Names one idea on the learner's map. */
+export type UnitId = Branded<string, "UnitId">;
+
+export const materialId = (value: string) => value as MaterialId;
+export const unitId = (value: string) => value as UnitId;

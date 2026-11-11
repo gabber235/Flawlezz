@@ -1,6 +1,7 @@
 import type { Api, AuthContext, AuthEvent, AuthPrompt, Model, Models, MutableModels, Provider } from "@earendil-works/pi-ai";
 import type { AiConnection, Command, CommandResult, ModelOption, ProviderOption, Setup, SignIn, SignInAsk, SignInOption } from "@flawlezz/protocol";
 import type { SettingsStore } from "./settings.ts";
+import type { Reader } from "./library/library.ts";
 import { piTutorModel, type TutorModel } from "./model.ts";
 
 /** A sign in failure explained in words for the learner. */
@@ -25,6 +26,8 @@ export interface AiSetup {
   execute(command: SetupCommand): Promise<CommandResult>;
   /** The tutor's model while connected and a model is picked. */
   tutorModel(): TutorModel | undefined;
+  /** The same model, set up to read material. */
+  reader(): Reader | undefined;
 }
 
 export interface AiSetupOptions {
@@ -155,6 +158,8 @@ export async function startAiSetup({ models, settings, defaults, check = request
     publish({ status: "unconnected", problem: error instanceof ConnectProblem ? error.message : "The sign in did not finish. Try again." });
   }
 
+  const chosenModel = () => (ai.status === "connected" && ai.model ? models.getModel(ai.provider, ai.model.id) : undefined);
+
   return {
     get setup() {
       return { providers: offered, ai };
@@ -208,9 +213,14 @@ export async function startAiSetup({ models, settings, defaults, check = request
       }
     },
     tutorModel() {
-      if (ai.status !== "connected" || !ai.model) return undefined;
-      const model = models.getModel(ai.provider, ai.model.id);
+      const model = chosenModel();
       return model ? piTutorModel(models, model) : undefined;
+    },
+    reader() {
+      const model = chosenModel();
+      if (!model) return undefined;
+      const provider = models.getProvider(model.provider)?.name ?? model.provider;
+      return { model: piTutorModel(models, model), sees: model.input.includes("image"), explain: (message) => explainFailure(provider, message).message };
     },
   };
 }

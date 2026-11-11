@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TutorText } from "./TutorText.tsx";
 
-const html = (text: string) => renderToStaticMarkup(<TutorText text={text} />);
+const html = (text: string, active = false) => renderToStaticMarkup(<TutorText text={text} onSay={active ? () => {} : undefined} />).replaceAll(">\n<", "><");
 
 describe("TutorText", () => {
   test("renders plain markdown", () => {
@@ -33,12 +33,40 @@ describe("TutorText", () => {
     expect(html(":mint[right]")).toContain('<span class="tone-mint">right</span>');
     expect(html(":soft[by the way]")).toContain('<span class="soft">by the way</span>');
     expect(html(":pill[19 days to go]")).toContain('<span class="pill">19 days to go</span>');
+    expect(html(":kick[3 of 3]\nA question.")).toContain('<span class="kick">3 of 3</span>');
   });
 
-  test("makes key points prominent and asides quiet", () => {
-    const out = html(":::key\nSpread shrinks as samples grow.\n:::\n\n:::aside\nOnly a few minutes? Ask for a quick refresher.\n:::");
-    expect(out).toContain('<div class="key"><p>Spread shrinks as samples grow.</p></div>');
-    expect(out).toContain('<div class="aside"><p>Only a few minutes? Ask for a quick refresher.</p></div>');
+  test("talk shares one bubble; a lead line and asides sit outside it", () => {
+    const out = html("# Welcome back.\n\nFirst line.\n\nSecond line.\n\n:::aside\nOnly a few minutes? Ask for a quick refresher.\n:::");
+    expect(out).toBe(
+      '<div class="tutor-text"><p class="lead">Welcome back.</p><div class="say"><p>First line.</p><p>Second line.</p></div><div class="aside"><p>Only a few minutes? Ask for a quick refresher.</p></div></div>',
+    );
+  });
+
+  test("a line of dashes starts a new bubble", () => {
+    expect(html("Context.\n\n---\n\n:kick[1 of 3]\nThe question?")).toBe(
+      '<div class="tutor-text"><div class="say"><p>Context.</p></div><div class="say"><p><span class="kick">1 of 3</span>\nThe question?</p></div></div>',
+    );
+  });
+
+  test("a card stands on its own, with its label and a button", () => {
+    const out = html(":::card[Up next]\n**p values**\n\n:button[Continue]\n:::\n\nAfter.", true);
+    expect(out).toContain('<div class="card"><p class="kick">Up next</p><p><strong>p values</strong></p><p><button class="press-button tutor-button" type="button">Continue</button></p></div><div class="say"><p>After.</p></div>');
+  });
+
+  test("buttons of an older message cannot be pressed", () => {
+    expect(html(":button[Continue]")).toContain("disabled");
+  });
+
+  test("detail folds away under its question, outside the bubble", () => {
+    expect(html("Short answer.\n\n:::more[Why does this work?]\nBecause.\n:::")).toBe(
+      '<div class="tutor-text"><div class="say"><p>Short answer.</p></div><details class="more"><summary>Why does this work?</summary><p>Because.</p></details></div>',
+    );
+    expect(html(":::more\nBecause.\n:::")).toContain("<summary>More</summary>");
+  });
+
+  test("a key point is a card too", () => {
+    expect(html(":::key\nSpread shrinks.\n:::")).toContain('<div class="card"><p>Spread shrinks.</p></div>');
   });
 
   test("keeps the words of a directive it does not know", () => {

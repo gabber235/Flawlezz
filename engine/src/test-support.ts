@@ -4,6 +4,8 @@ import type { ConversationEvent, ConversationId, Setup } from "@flawlezz/protoco
 import { ConnectProblem, noAmbientAuth, startAiSetup, type AiSetup } from "./ai-setup.ts";
 import { keychainCredentials, type Keychain } from "./credentials.ts";
 import { createEngine, type Engine } from "./engine.ts";
+import { openLibrary, type MaterialLibrary } from "./library/library.ts";
+import { memoryLibraryStore } from "./library/store.ts";
 import { memorySettings } from "./settings.ts";
 
 /** A keychain kept in a map, so tests never touch the real one. */
@@ -118,11 +120,18 @@ export async function testAi({ responses = [], fauxOptions = {}, connected = fal
   return { ai, keychain, settings, checked, contexts, deviceIds, browser: { finish: (key) => finishInBrowser(key) } };
 }
 
-/** An engine connected to the faux OpenRouter, with message ids m1, m2, ... */
-export async function testEngine(options: Omit<TestAiOptions, "connected"> = {}): Promise<TestAi & { engine: Engine }> {
-  const test = await testAi({ ...options, connected: true });
+/** A library in memory that reads with `ai`'s model, with ids L1, L2, ... */
+export function testLibrary(ai: AiSetup): Promise<MaterialLibrary> {
   let next = 0;
-  return { ...test, engine: createEngine({ ai: test.ai, newId: () => `m${++next}` }) };
+  return openLibrary({ store: memoryLibraryStore(), reader: () => ai.reader(), newId: () => `L${++next}` });
+}
+
+/** An engine connected to the faux OpenRouter, with message ids m1, m2, ... */
+export async function testEngine(options: Omit<TestAiOptions, "connected"> = {}): Promise<TestAi & { engine: Engine; library: MaterialLibrary }> {
+  const test = await testAi({ ...options, connected: true });
+  const library = await testLibrary(test.ai);
+  let next = 0;
+  return { ...test, library, engine: createEngine({ ai: test.ai, library, newId: () => `m${++next}` }) };
 }
 
 function textOf(content: unknown): string {

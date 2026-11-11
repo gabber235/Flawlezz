@@ -30,6 +30,9 @@ decided:
   - id: tutor-model-default-and-picker
     what: "Default + picker: a good default tutor model per provider, a searchable picker right after connecting and in the chat header; providers without a default ask."
     why: picked by the owner on 2026-11-11 over always asking
+  - id: tutor-manages-the-chat
+    what: "The agent needs to be able to manage how the chat looks, because the better it can do that, the better it can serve everything else. Not a recreation of the mocks: in general it must prioritize, deprioritize and highlight, to manage information overload. Mostly automatic and through named blocks; sometimes the agent uses tools."
+    why: "the owner on 2026-11-11 after seeing slice 3: everything in one bubble is too much constantly. Built as attention levels (the one thing, talk, quiet, folded, fading by the app) plus named blocks the tutor can update in place, pin, fold or remove; tools for chat changes come with the lesson blocks."
 
 open: []
 
@@ -69,9 +72,16 @@ slices:
       - "links would navigate the app window away; they open in the browser now, and pictures render as their description so the model cannot make the app load remote images"
     follow_ups:
       - "the tutor used no colour or ==term== yet; judge after more real lessons whether the prompt should nudge more or less"
+  - id: tutor-manages-the-chat
+    tests: [screen/src/chat/TutorText.test.tsx, screen/src/chat/chat-layout.test.ts]
+    status: done
+    evidence: "devenv check green (159 TypeScript tests); in the running app on Claude Sonnet 5.5 the tutor pinned an exam card, asked a probing question alone in its own bubble labelled 1 OF 3, put a tip in an aside that faded once the learner answered, and rewrote the pinned card in place when the exam moved"
+    follow_ups:
+      - "chat tools (the 'sometimes tools' half of the decision) come with the lesson blocks"
+      - "layoutChat parses every tutor message on each streamed token; cache parses if long chats get slow"
   - id: material-and-reading
-    tests: []
-    status: todo
+    tests: [engine/src/library/extract.test.ts, engine/src/library/map.test.ts, engine/src/library/library.test.ts]
+    status: building
   - id: probing
     tests: []
     status: todo
@@ -94,4 +104,4 @@ slices:
     tests: []
     status: todo
 
-next: "Slice 4, material and reading."
+next: "Slice 4, material and reading: engine side built and tested (extract, reader, map merge, library with resume); next the upload route, library stream, drop and reading card on the screen."

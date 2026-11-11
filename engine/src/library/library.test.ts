@@ -1,0 +1,173 @@
+import { describe, expect, test } from "bun:test";
+import type { AssistantMessage, AssistantMessageEvent, Context } from "@earendil-works/pi-ai";
+import { fauxAssistantMessage, fauxToolCall } from "@earendil-works/pi-ai/providers/faux";
+import type { Library } from "@flawlezz/protocol";
+import type { TutorModel } from "../model.ts";
+import type { Extracted, IncomingFile, Section } from "./extract.ts";
+import { openLibrary, type Reader } from "./library.ts";
+import { memoryLibraryStore } from "./store.ts";
+
+type Reply = AssistantMessage | Error | Promise<AssistantMessage>;
+
+/** A model that answers each read from `replies`, in order, and records what it was shown. */
+function scriptedModel(replies: Reply[]) {
+  const seen: string[] = [];
+  const model: TutorModel = async function* (context: Context, signal: AbortSignal): AsyncGenerator<AssistantMessageEvent> {
+    const content = context.messages[0]!.content;
+    seen.push(typeof content === "string" ? content : content.map((part) => (part.type === "text" ? part.text : `[${part.type}]`)).join(" "));
+    const reply = replies.shift();
+    if (!reply) throw new Error("no reply scripted");
+    const message = await Promise.race([reply, new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(new Error("aborted"))))]).catch((error: Error) => error);
+    if (message instanceof Error) {
+      yield { type: "error", reason: signal.aborted ? "aborted" : "error", error: { ...fauxAssistantMessage(""), stopReason: "error", errorMessage: message.message } };
+      return;
+    }
+    yield { type: "done", reason: "toolUse", message };
+  };
+  return { model, seen };
+}
+
+const noted = (titles: string[], cost = 0.01): AssistantMessage => {
+  const message = fauxAssistantMessage(fauxToolCall("note_ideas", { ideas: titles.map((title) => ({ title, summary: `About ${title}.`, topic: "Testing", needs: [] })) }), { stopReason: "toolUse" });
+  return { ...message, usage: { ...message.usage, cost: { ...message.usage.cost, total: cost } } };
+};
+
+const sections = (...wheres: string[]): Section[] => wheres.map((where) => ({ where, text: `Text of ${where}.` }));
+const fakeExtract =
+  (byName: Record<string, Section[]>) =>
+  async (file: IncomingFile): Promise<Extracted> => ({ kind: "pdf", extent: `${byName[file.name]!.length} parts`, sections: byName[file.name]! });
+const file = (name: string): IncomingFile => ({ name, mediaType: "application/pdf", bytes: new Uint8Array() });
+
+function ids() {
+  let next = 0;
+  return () => `id${++next}`;
+}
+
+/** Resolves with the first library, current or later, that satisfies `matches`. */
+function libraryWhere(library: { subscribe(listener: (l: Library) => void): () => void }, matches: (l: Library) => boolean): Promise<Library> {
+  return new Promise((resolve) => {
+    let done = false;
+    let stop: (() => void) | undefined;
+    stop = library.subscribe((current) => {
+      if (done || !matches(current)) return;
+      done = true;
+      stop?.();
+      resolve(current);
+    });
+    if (done) stop();
+  });
+}
+const statusOf = (name: string) => (l: Library) => l.materials.find((m) => m.name === name)?.reading.status;
+
+const reader = (model: TutorModel, sees = true): Reader => ({ model, sees, explain: (message) => `Explained: ${message}` });
+
+describe("material library", () => {
+  test("reads material section by section, showing where it is and growing the map", async () => {
+    const { model, seen } = scriptedModel([noted(["Unit tests"]), noted(["Unit tests", "Test oracles"], 0.02)]);
+    const store = memoryLibraryStore();
+    const library = await openLibrary({ store, reader: () => reader(model), newId: ids(), extract: fakeExtract({ "intro.pdf": sections("Pages 1 to 9", "Pages 10 to 17") }) });
+    const progress: string[] = [];
+    library.subscribe((l) => {
+      const reading = l.materials[0]?.reading;
+      const step = reading?.status === "reading" ? `${reading.at} ${reading.done}/${reading.total}` : undefined;
+      if (step && progress.at(-1) !== step) progress.push(step);
+    });
+
+    const material = await library.add(file("intro.pdf"));
+    expect(material as unknown).toEqual({ id: "id1", name: "intro.pdf", kind: "pdf", extent: "2 parts", reading: { status: "waiting" }, cost: 0 });
+    const read = await libraryWhere(library, (l) => statusOf("intro.pdf")(l) === "read");
+
+    expect(progress).toEqual(["Pages 1 to 9 0/2", "Pages 10 to 17 1/2"]);
+    expect(read.units.map((u) => [u.title, u.from.map((s) => s.where)])).toEqual([
+      ["Unit tests", ["Pages 1 to 9", "Pages 10 to 17"]],
+      ["Test oracles", ["Pages 10 to 17"]],
+    ]);
+    expect(read.materials[0]!.cost).toBeCloseTo(0.03);
+    expect(seen[1]).toContain("Ideas already found:\n- Unit tests");
+    await library.close();
+    expect(store.saved().library).toEqual(read);
+  });
+
+  test("waits for a model, then reads once one is connected", async () => {
+    const { model } = scriptedModel([noted(["A"])]);
+    let connected: Reader | undefined;
+    const library = await openLibrary({ store: memoryLibraryStore(), reader: () => connected, newId: ids(), extract: fakeExtract({ "a.pdf": sections("Page 1") }) });
+    await library.add(file("a.pdf"));
+    await Bun.sleep(5);
+    expect(statusOf("a.pdf")(library.library)).toBe("waiting");
+    connected = reader(model);
+    library.modelChanged();
+    await libraryWhere(library, (l) => statusOf("a.pdf")(l) === "read");
+  });
+
+  test("a restart resumes at the section it stopped at", async () => {
+    const store = memoryLibraryStore();
+    let release!: (message: AssistantMessage) => void;
+    const first = scriptedModel([noted(["A"]), new Promise<AssistantMessage>((resolve) => (release = resolve))]);
+    const before = await openLibrary({ store, reader: () => reader(first.model), newId: ids(), extract: fakeExtract({ "a.pdf": sections("Part 1", "Part 2") }) });
+    await before.add(file("a.pdf"));
+    await libraryWhere(before, (l) => l.materials[0]?.reading.status === "reading" && l.materials[0].reading.done === 1);
+    await before.close();
+    release(noted(["Too late"]));
+
+    const second = scriptedModel([noted(["B"])]);
+    const after = await openLibrary({ store, reader: () => reader(second.model), newId: ids() });
+    const read = await libraryWhere(after, (l) => statusOf("a.pdf")(l) === "read");
+    expect(second.seen).toHaveLength(1);
+    expect(second.seen[0]).toContain("This part: Part 2.");
+    expect(read.units.map((u) => u.title)).toEqual(["A", "B"]);
+  });
+
+  test("a failed read stops with words for the learner, and a retry picks up there", async () => {
+    const { model, seen } = scriptedModel([noted(["A"]), new Error("402 no credit"), noted(["B"])]);
+    const library = await openLibrary({ store: memoryLibraryStore(), reader: () => reader(model), newId: ids(), extract: fakeExtract({ "a.pdf": sections("Part 1", "Part 2") }) });
+    const material = await library.add(file("a.pdf"));
+    const stopped = await libraryWhere(library, (l) => statusOf("a.pdf")(l) === "stopped");
+    expect(stopped.materials[0]!.reading).toEqual({ status: "stopped", problem: "Explained: 402 no credit", done: 1, total: 2 });
+
+    expect(await library.execute({ type: "retry-reading", material: material.id })).toEqual({ ok: true });
+    await libraryWhere(library, (l) => statusOf("a.pdf")(l) === "read");
+    expect(seen.map((s) => s.match(/This part: ([^.]+)/)![1])).toEqual(["Part 1", "Part 2", "Part 2"]);
+  });
+
+  test("a picture needs a model that can see", async () => {
+    const { model } = scriptedModel([]);
+    const library = await openLibrary({
+      store: memoryLibraryStore(),
+      reader: () => reader(model, false),
+      newId: ids(),
+      extract: async () => ({ kind: "image", extent: "a picture", sections: [{ where: "The picture", image: { data: "AQID", mimeType: "image/png" } }] }),
+    });
+    await library.add(file("board.png"));
+    const stopped = await libraryWhere(library, (l) => statusOf("board.png")(l) === "stopped");
+    expect(stopped.materials[0]!.reading).toMatchObject({ problem: "The connected model can't see pictures. Pick one that can, then try again." });
+  });
+
+  test("reads one piece at a time, in the order they came", async () => {
+    const { model, seen } = scriptedModel([noted(["A"]), noted(["B"])]);
+    const library = await openLibrary({ store: memoryLibraryStore(), reader: () => reader(model), newId: ids(), extract: fakeExtract({ "a.pdf": sections("A part"), "b.pdf": sections("B part") }) });
+    await library.add(file("a.pdf"));
+    await library.add(file("b.pdf"));
+    expect(statusOf("b.pdf")(library.library)).toBe("waiting");
+    await libraryWhere(library, (l) => statusOf("b.pdf")(l) === "read");
+    expect(seen.map((s) => s.match(/This part: ([^.]+)/)![1])).toEqual(["A part", "B part"]);
+  });
+
+  test("removing material stops its reading and takes away the ideas only it had", async () => {
+    const { model } = scriptedModel([noted(["Shared", "Only B"]), noted(["Shared", "Only A"]), new Promise<AssistantMessage>(() => {})]);
+    const store = memoryLibraryStore();
+    const library = await openLibrary({ store, reader: () => reader(model), newId: ids(), extract: fakeExtract({ "a.pdf": sections("A1", "A2"), "b.pdf": sections("B1") }) });
+    const b = await library.add(file("b.pdf"));
+    const a = await library.add(file("a.pdf"));
+    await libraryWhere(library, (l) => statusOf("a.pdf")(l) === "reading" && l.units.some((u) => u.title === "Only A"));
+
+    expect(await library.execute({ type: "remove-material", material: a.id })).toEqual({ ok: true });
+    expect(library.library.materials.map((m) => m.name)).toEqual(["b.pdf"]);
+    expect(library.library.units.map((u) => [u.title, u.from.map((s) => s.material)])).toEqual([
+      ["Shared", [b.id]],
+      ["Only B", [b.id]],
+    ]);
+    expect(store.files.has(a.id)).toBe(false);
+    expect(await library.execute({ type: "remove-material", material: a.id })).toMatchObject({ ok: false, error: { code: "unknown-material" } });
+  });
+});

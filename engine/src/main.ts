@@ -10,6 +10,8 @@ import { builtinModels, builtinProviders } from "@earendil-works/pi-ai/providers
 import { noAmbientAuth, startAiSetup } from "./ai-setup.ts";
 import { keychainCredentials } from "./credentials.ts";
 import { createEngine } from "./engine.ts";
+import { openLibrary } from "./library/library.ts";
+import { folderLibraryStore } from "./library/store.ts";
 import { startServer } from "./server.ts";
 import { fileSettings } from "./settings.ts";
 import { tutorModelDefaults } from "./tutor-models.ts";
@@ -30,11 +32,14 @@ const providerIds = builtinProviders().map((p) => p.id);
 const models = builtinModels({ credentials: keychainCredentials({ keychain: Bun.secrets, providerIds }), authContext: noAmbientAuth });
 const ai = await startAiSetup({ models, settings: fileSettings(join(dataDir, "settings.json")), defaults: tutorModelDefaults });
 
-const server = startServer({ engine: createEngine({ ai }), token, allowedOrigins, port: 0 });
+const library = await openLibrary({ store: folderLibraryStore(join(dataDir, "library")), reader: () => ai.reader() });
+
+const server = startServer({ engine: createEngine({ ai, library }), token, allowedOrigins, port: 0 });
 console.log(JSON.stringify({ event: "ready", port: server.port }));
 
 for await (const _ of Bun.stdin.stream()) {
   // Input is ignored; the stream only tells us when the shell goes away.
 }
 server.stop();
+await library.close();
 process.exit(0);

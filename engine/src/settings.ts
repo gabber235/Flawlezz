@@ -1,5 +1,4 @@
-import { mkdir, rename, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { readJson, writeFileAtomic } from "./files.ts";
 
 /** Choices the learner made that are not secret. Secrets live in the keychain. */
 export interface Settings {
@@ -15,26 +14,14 @@ export interface SettingsStore {
   write(settings: Settings): Promise<void>;
 }
 
-/** Settings in a JSON file. Writes go to a temporary file first, so a crash never leaves half a file. */
+/** Settings in a JSON file, written atomically. */
 export function fileSettings(path: string): SettingsStore {
   return {
     async read() {
-      const file = Bun.file(path);
-      if (!(await file.exists())) return {};
-      try {
-        const settings: unknown = await file.json();
-        return settings && typeof settings === "object" ? (settings as Settings) : {};
-      } catch (error) {
-        console.error(`settings at ${path} are unreadable; starting fresh:`, error);
-        return {};
-      }
+      const settings = await readJson(path);
+      return settings && typeof settings === "object" ? (settings as Settings) : {};
     },
-    async write(settings) {
-      await mkdir(dirname(path), { recursive: true });
-      const temporary = `${path}.${process.pid}.tmp`;
-      await writeFile(temporary, `${JSON.stringify(settings, null, 2)}\n`);
-      await rename(temporary, path);
-    },
+    write: (settings) => writeFileAtomic(path, `${JSON.stringify(settings, null, 2)}\n`),
   };
 }
 

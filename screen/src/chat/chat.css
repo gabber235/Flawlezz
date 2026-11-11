@@ -109,13 +109,12 @@
   animation: bubble-in 0.35s var(--spring) both;
 }
 
-.bubble-tutor {
-  align-self: flex-start;
-  max-width: min(92%, 640px);
-  padding: 12px 16px;
+.tutor-message {
+  align-self: stretch;
+  max-width: 680px;
   color: var(--ink);
-  background: var(--tutor-bubble);
-  border-bottom-left-radius: 6px;
+  overflow-wrap: anywhere;
+  animation: bubble-in 0.35s var(--spring) both;
 }
 
 .bubble-learner {
@@ -176,4 +175,43 @@
 
 .composer-input::placeholder {
   color: var(--soft);
+}
+
+/* What the tutor pinned stays in view at the top while the chat scrolls. */
+.chat-pinned {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 10px 20px 8px;
+  background: var(--bg);
+}
+
+/* A short fade so the chat slides under the pin instead of being cut off. */
+.chat-pinned::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -16px;
+  height: 16px;
+  background: linear-gradient(var(--bg), transparent);
+  pointer-events: none;
+}
+
+/* Pinned things are reminders: compact, one quiet step below a fresh card. */
+.chat-pinned .tutor-text {
+  font-size: 0.9em;
+  line-height: 1.4;
+}
+
+.chat-pinned .tutor-text > .card {
+  margin: 0;
+  padding: 8px 14px;
+  border-width: 1px;
+  box-shadow: 0 2px 0 var(--line);
 }
