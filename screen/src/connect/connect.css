@@ -292,3 +292,48 @@
   color: var(--ink);
   cursor: copy;
 }
+
+/* More things: one quiet line under the main step that opens into the extras. */
+.connect-more {
+  margin: 14px 4px 0;
+  font-size: 14px;
+}
+
+.connect-more > summary {
+  width: fit-content;
+  color: var(--soft);
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.15s;
+}
+
+.connect-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.connect-more > summary::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 0 2px 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.25s var(--spring);
+}
+
+.connect-more[open] > summary::after {
+  transform: rotate(-135deg) translate(-2px, -2px);
+}
+
+.connect-more > summary:hover {
+  color: var(--ink);
+}
+
+.connect-more[open] {
+  padding: 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}

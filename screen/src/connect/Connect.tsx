@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import type { AiConnection, Command, ProviderOption, SignInAsk, SignInMethod } from "@flawlezz/protocol";
+import type { AiConnection, Command, ProviderOption, SearchSetup, SignInAsk, SignInMethod } from "@flawlezz/protocol";
 import { TypingDots } from "../controls.tsx";
 import type { EngineClient } from "../engine/client.ts";
 import { openInBrowser } from "../platform.ts";
 import { connectStage, type SignInStep } from "./connect-stage.ts";
+import { SearchSettings } from "./SearchSettings.tsx";
 import "./connect.css";
 
 interface ConnectProps {
   readonly client: EngineClient;
   readonly providers: readonly ProviderOption[];
   readonly ai: Extract<AiConnection, { status: "unconnected" }>;
+  readonly search: SearchSetup;
 }
 
 /** The provider offered first, as one click: it reaches the most models with one account. */
@@ -18,7 +20,7 @@ const featured = "openrouter";
 type Send = (command: Command) => Promise<boolean>;
 
 /** The first thing a new learner sees: connect the AI model the tutor runs on. */
-export function Connect({ client, providers, ai }: ConnectProps) {
+export function Connect({ client, providers, ai, search }: ConnectProps) {
   const view = connectStage(ai);
   const [failure, setFailure] = useState<string>();
   const startedHere = useRef(false);
@@ -68,6 +70,12 @@ export function Connect({ client, providers, ai }: ConnectProps) {
             </p>
           )}
         </section>
+
+        {/* Extras stay folded: the AI model is the one thing to do here. */}
+        <details className="connect-more">
+          <summary>More things you can connect</summary>
+          <SearchSettings client={client} search={search} />
+        </details>
 
         <p className="connect-privacy">What you share with your tutor, like messages and files, goes to the AI provider you connect.</p>
       </main>

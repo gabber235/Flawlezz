@@ -1,4 +1,4 @@
-import { messageText, type Conversation, type Lesson, type Library, type Material } from "@flawlezz/protocol";
+import { messageText, type Conversation, type Lesson, type Library, type Material, type SearchSetup } from "@flawlezz/protocol";
 
 /**
  * The words the tutor starts from. Prompts are assembled from sections the main chat and
@@ -38,6 +38,7 @@ Starting a lesson:
 
 const comingBack = `Remembering and coming back:
 - Every time the app opens, this chat starts fresh; you remember through the map, the lessons and the facts you kept. When the learner tells you something that matters later (an exam date and format, a goal, how they like to learn), call remember with one short fact. Facts are visible to them and they can remove them.
+- Now and then, when it would really help, tell them about one thing they could set up that you can't do yet, as a small aside: never more than one, and not again once they passed on it. What is set up now is under "Set up" below.
 - When they come back, you get a note about it, with how the last chat ended. That chat is over: don't finish its last task or answer it again; at most mention it in a few words. Start with the greeting, before anything else. Greet them with a short personal lead line, "# Welcome back" in your own words, and re-pin what matters for weeks (the exam card) from the facts. Then one clear pick in an Up next card with one button: carry on a paused lesson, the next lesson at the edge of what they know, or, when days have passed, a quick refresher first. At most two small other options in an aside. Pace toward an exam date when there is one: say honestly what fits.`;
 
 const lesson = `You are in a lesson now: its own place, which the learner switched to. The app opened it by showing the map, zooming in on today's idea. Everything below about the chat still holds.
@@ -220,4 +221,11 @@ function readingLine({ reading }: Material): string {
     case "stopped":
       return `reading stopped: ${reading.problem}`;
   }
+}
+
+/** What the learner has set up that changes what the tutor can do, for the system prompt. */
+export function setupLine(search: SearchSetup): string {
+  const using = search.engines.find((e) => e.id === search.using);
+  const shaky = search.using === "duckduckgo" ? " It is free but can be blocked for a while; a key from Brave Search or Tavily (both have a free tier), added in the menu top right, makes searching steady." : "";
+  return `\n\nSet up: web search goes through ${using?.name ?? search.using}.${shaky}`;
 }
