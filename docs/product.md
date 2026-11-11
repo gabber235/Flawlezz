@@ -97,6 +97,7 @@ From the design discussion. Still being worked out.
 - **Only changes to how it teaches need approval.** Facts about you it just remembers, and you can see and undo them.
 - **The look is bright and tactile:** bold colour and chunky buttons. Lexend for reading text, a chunkier rounded font for headings and buttons. Light and dark both, following the system setting.
 - **Juice comes in three sizes:** big at the end of a lesson, medium for earned skips and good predictions, small and springy on every button and sum.
+- **Sound is on, but never while you talk.** Sounds follow the three sizes and wait until you stop talking, or are skipped. One switch turns sound off.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 

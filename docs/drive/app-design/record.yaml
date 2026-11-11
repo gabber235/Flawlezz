@@ -200,6 +200,9 @@ decided:
   - id: juice-three-sizes
     what: "Three sizes: big at the lesson end (the map moment), medium for earned skips and good predictions, small springy feedback on every button and sum."
     why: picked over the full show for every win and over saving it all for the end
+  - id: sound-never-while-talking
+    what: "On, never while talking: sounds follow the three sizes of juice. A sound waits until you stop talking, or is skipped. One switch turns sound off."
+    why: a sound while you talk can end up in the transcript and break your thinking
 
 open:
   - id: first-lesson-map
