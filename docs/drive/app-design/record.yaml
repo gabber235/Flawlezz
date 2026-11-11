@@ -101,10 +101,13 @@ decided:
   - id: one-overall-space
     what: "if somebody already has something for one subject in the main thing, they can drag and drop something new in, and that just becomes part of the overall thing. They might be disjoint graphs, but they are still all of the materials and stuff you want to work on."
     why: replaces separate goals as containers. The goal concept in docs/application.md will need rethinking when building starts.
+  - id: main-chat-quick-help
+    what: "Quick help: short answers and small visuals in the main chat, then it offers a lesson."
+    why: picked over full teaching in the chat and over a chat that only plans
 
 open:
-  - id: main-chat-scope
-    ask: how much teaching happens in the main chat, compared with in a lesson?
+  - id: connect-page-contents
+    ask: what belongs on the connect page besides the AI model?
 
 slices: []
 

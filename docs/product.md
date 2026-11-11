@@ -71,6 +71,7 @@ From the design discussion. Still being worked out.
 - **A lesson is its own place** you switch to from the main chat. Stopping brings you back to a fresh chat.
 - **The first chat is instructional.** A few lines and maybe buttons that make clear what you can do: say what you want, drop in a file or PDF, ask it to search the web. Enough options to start easily, not too many.
 - **One overall space, not separate goals.** Drop in something new at any time and it becomes part of the whole. Subjects can be unrelated, as separate graphs.
+- **The main chat gives quick help:** short answers and small visuals, then it offers a lesson. Real teaching and checking stay in lessons.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 
