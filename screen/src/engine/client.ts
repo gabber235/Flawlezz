@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { Command, CommandErrorCode, ConversationEvent, ConversationId, Setup, SetupEvent } from "@flawlezz/protocol";
+import type { Command, CommandErrorCode, ConversationEvent, ConversationId, Library, LibraryEvent, MaterialId, Setup, SetupEvent } from "@flawlezz/protocol";
 
 /** Where the engine listens, and the token it requires. */
 export interface EngineAddress {
@@ -26,7 +26,11 @@ export interface EngineClient {
   watchConversation(id: ConversationId, onEvent: (event: ConversationEvent) => void, onConnection: ConnectionListener): () => void;
   /** Follows the setup, starting with the current one, reconnecting like `watchConversation`. */
   watchSetup(onSetup: (setup: Setup) => void, onConnection: ConnectionListener): () => void;
+  /** Follows the library, starting with the current one, reconnecting like `watchConversation`. */
+  watchLibrary(onLibrary: (library: Library) => void, onConnection: ConnectionListener): () => void;
   send(command: Command): Promise<{ ok: true } | { ok: false; error: SendFailure }>;
+  /** Adds a file the learner dropped into a conversation; the engine reads it in the background. */
+  addMaterial(id: ConversationId, file: File): Promise<{ ok: true; material: MaterialId } | { ok: false; error: SendFailure }>;
 }
 
 /**
@@ -87,17 +91,24 @@ export function engineClient({ url, token }: EngineAddress): EngineClient {
   return {
     watchConversation: (id, onEvent, onConnection) => follow(`/conversations/${encodeURIComponent(id)}/events`, onEvent, onConnection),
     watchSetup: (onSetup, onConnection) => follow<SetupEvent>("/setup/events", (event) => onSetup(event.setup), onConnection),
+    watchLibrary: (onLibrary, onConnection) => follow<LibraryEvent>("/library/events", (event) => onLibrary(event.library), onConnection),
 
-    async send(command) {
-      try {
-        const response = await fetch(`${url}/commands`, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(command) });
-        if (response.ok) return { ok: true };
-        const body = (await response.json().catch(() => undefined)) as { error?: SendFailure } | undefined;
-        return { ok: false, error: body?.error ?? { code: "unreachable", message: `engine answered ${response.status}` } };
-      } catch (error) {
-        return { ok: false, error: { code: "unreachable", message: error instanceof Error ? error.message : String(error) } };
-      }
-    },
+    send: (command) => post("/commands", { "content-type": "application/json" }, JSON.stringify(command)),
+
+    addMaterial: (id, file) =>
+      post<{ material: MaterialId }>(`/materials?conversation=${encodeURIComponent(id)}`, { "content-type": file.type || "application/octet-stream", "x-file-name": encodeURIComponent(file.name) }, file),
   };
+
+  /** Posts to the engine and reads its answer: its body when it accepted, its error when not. */
+  async function post<T extends object = object>(path: string, extra: Record<string, string>, body: BodyInit): Promise<({ ok: true } & T) | { ok: false; error: SendFailure }> {
+    try {
+      const response = await fetch(`${url}${path}`, { method: "POST", headers: { ...headers, ...extra }, body });
+      const answer = (await response.json().catch(() => undefined)) as (T & { error?: SendFailure }) | undefined;
+      if (response.ok) return { ...(answer as T), ok: true };
+      return { ok: false, error: answer?.error ?? { code: "unreachable", message: `engine answered ${response.status}` } };
+    } catch (error) {
+      return { ok: false, error: { code: "unreachable", message: error instanceof Error ? error.message : String(error) } };
+    }
+  }
 }
 

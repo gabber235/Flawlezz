@@ -151,7 +151,7 @@
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  padding: 6px 6px 6px 14px;
+  padding: 6px;
   background: var(--panel);
   border: 1.5px solid var(--line);
   border-radius: 18px;
@@ -175,6 +175,35 @@
 
 .composer-input::placeholder {
   color: var(--soft);
+}
+
+.composer-add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 2px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--soft);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.2s var(--spring);
+}
+
+.composer-add:hover:not(:disabled) {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.composer-add:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.composer-add:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* What the tutor pinned stays in view at the top while the chat scrolls. */

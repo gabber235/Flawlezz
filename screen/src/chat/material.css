@@ -1,0 +1,296 @@
+/* Material: the learner's file chip and the tutor's reading card. */
+
+.material-chip {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 85%;
+  padding: 8px 14px 8px 8px;
+  border-radius: 18px;
+  background: var(--learner-bubble);
+  color: var(--on-learner-bubble);
+  animation: bubble-in 0.35s var(--spring) both;
+}
+
+.material-chip-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.material-chip-extent {
+  opacity: 0.8;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+.file-glyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 40px;
+  border-radius: 6px 12px 6px 6px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--primary-deep);
+  background: var(--on-learner-bubble);
+}
+
+.file-glyph[data-kind="pdf"] {
+  color: color-mix(in srgb, var(--coral) 85%, black);
+}
+
+.file-glyph[data-kind="image"] {
+  color: color-mix(in srgb, var(--mint) 70%, black);
+}
+
+.reading {
+  align-self: stretch;
+  max-width: 680px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  animation: bubble-in 0.35s var(--spring) both;
+}
+
+.reading-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.reading-kick {
+  flex: none;
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.reading[data-status="stopped"] .reading-kick {
+  color: var(--coral);
+}
+
+.reading-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reading-where {
+  margin-top: 6px;
+  font-size: 0.9em;
+  color: var(--soft);
+}
+
+.reading-bar {
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.reading-bar-fill {
+  position: relative;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 0.8s var(--spring);
+}
+
+/* A slow shine while a section is being read, so a long section never looks stuck. */
+.reading-bar-fill[data-moving]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  animation: reading-shine 1.6s ease-in-out infinite;
+}
+
+@keyframes reading-shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.reading-problem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.reading-problem p {
+  flex: 1;
+  margin: 0;
+  font-size: 0.92em;
+}
+
+.reading-ideas {
+  margin-top: 12px;
+}
+
+.reading-ideas-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.78em;
+  color: var(--soft);
+}
+
+.reading-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reading-chip,
+.reading-more {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.85em;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--mint) 24%, transparent);
+  animation: chip-in 0.45s var(--spring) both;
+}
+
+.reading-more {
+  color: var(--soft);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.reading-done {
+  align-self: stretch;
+  max-width: 680px;
+  font-size: 0.92em;
+  color: var(--soft);
+  animation: bubble-in 0.35s var(--spring) both;
+}
+
+.reading-done > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  list-style: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.reading-done > summary::-webkit-details-marker {
+  display: none;
+}
+
+.reading-done > summary:hover {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.reading-topics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 6px 0 4px 32px;
+}
+
+.reading-done strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.reading-check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--mint);
+  -webkit-mask: radial-gradient(circle, black 60%, transparent 61%);
+  position: relative;
+  animation: chip-in 0.45s var(--spring) both;
+}
+
+.reading-check::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 3px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--panel);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.reading-cost {
+  margin-left: auto;
+  font-size: 0.85em;
+}
+
+.reading-gone {
+  margin: 0;
+  font-size: 0.9em;
+  color: var(--soft);
+}
+
+/* Dropping a file anywhere on the chat. */
+.drop-zone {
+  position: fixed;
+  inset: 12px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  border: 3px dashed var(--primary);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+  animation: drop-in 0.2s ease-out both;
+}
+
+.drop-zone-text {
+  font-family: var(--font-round);
+  font-size: 1.5em;
+  font-weight: 600;
+  text-align: center;
+}
+
+.drop-zone-text small {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-read);
+  font-size: 0.6em;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-bar-fill[data-moving]::after {
+    animation: none;
+  }
+}

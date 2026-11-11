@@ -80,8 +80,16 @@ slices:
       - "chat tools (the 'sometimes tools' half of the decision) come with the lesson blocks"
       - "layoutChat parses every tutor message on each streamed token; cache parses if long chats get slow"
   - id: material-and-reading
-    tests: [engine/src/library/extract.test.ts, engine/src/library/map.test.ts, engine/src/library/library.test.ts]
-    status: building
+    tests: [engine/src/library/extract.test.ts, engine/src/library/map.test.ts, engine/src/library/library.test.ts, engine/src/engine.test.ts, engine/src/server.test.ts, screen/src/chat/Material.test.tsx]
+    status: done
+    evidence: "devenv check green (167 TypeScript tests, clippy clean); in the running app a six page PDF added through the upload route showed as a file chip, a live reading card (READING, the page range, a moving bar) while the tutor asked what it was for, then settled into 'Read ... 8 ideas, $0.01' in about 8 seconds on Claude Sonnet 5.5; recording at the scratchpad reading.mov"
+    found:
+      - "pi-ai moves tools into the system message (toolsAdded), so test doubles must read tools from the transcript, not context.tools"
+      - "every engine build was ad-hoc signed, so macOS asked for keychain access on each launch; the build now signs with the Apple Development certificate"
+    follow_ups:
+      - "drag and drop itself was not exercised (the window takes no synthetic drops); the upload route it calls was"
+      - "scanned PDFs are refused; reading page images with a model that sees is a later step"
+      - "web pages and browser tabs as material are not built (design: later)"
   - id: probing
     tests: []
     status: todo
@@ -104,4 +112,4 @@ slices:
     tests: []
     status: todo
 
-next: "Slice 4, material and reading: engine side built and tested (extract, reader, map merge, library with resume); next the upload route, library stream, drop and reading card on the screen."
+next: "Slice 5, probing: find where the learner's knowledge is on the map, with Ask, without showing gaps."
