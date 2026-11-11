@@ -120,6 +120,9 @@ precedent: # secondhand unless marked; most sources are blogs and vendor pages
   - area: pedagogy in structure
     finding: "Practitioner reports and papers: pedagogy works better built into the tools and structure than added as a prompt layer. A 2026 math tutor study valued step level granularity, visual grounding and locally repairable explanations."
 
+  - area: phone to Mac link (measured, spike/iroh-ios-connection, spikes/iroh-link/README.md)
+    finding: "iroh inside Tauri 2 on an iPhone 16 Pro works. Home Wi-Fi direct 10 ms median; phone on cellular to Mac at home direct 58 to 64 ms (via the router's automatic port mapping); local network only works (found in 0.3 to 0.5 s); short breaks keep the link, longer ones reconnect in 0.5 s without pairing again; a restarted Mac is found by key. The free relay is slow (about 340 ms). iOS shows camera and local network popups. iOS build needs libc pinned to 0.2.189 for now."
+
 decided:
   - id: discuss-before-mocks
     what: "you started designing the UI without us even figuring out what the user journey looks like, what a good user experience is, how these things would work. We have to think and discuss about this way more."
@@ -333,8 +336,8 @@ decided:
 open:
   - id: first-lesson-map
     ask: "the first lesson opens on the map built by deep reading and probing (read-deeply-while-talking). Check on the next mock."
-  - id: phone-routes-unproven
-    ask: "to prove on a real phone: direct connection on cellular, iroh inside Tauri on iOS, local discovery on iOS (the Tauri mdns plugin says no iOS support, so likely a native bridge)."
+  - id: remote-fallback
+    ask: "the phone spike says do not rely on the free public relay as the remote fallback (340 ms via US West, meant for development). What is the honest fallback when a router blocks direct cellular?"
   - id: voice-accuracy
     ask: "to prove before relying on it: can a fast enough model produce correct, eager, self-editing sums from real speech? Discovery results: right on Claude, wrong on a small local model in an unfair run."
   - id: not-tested-on-the-map
