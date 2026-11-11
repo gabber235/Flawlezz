@@ -16,6 +16,9 @@ pieces:
     status: figuring-out
     open: with a chat as the main place instead of fixed screens, how does the journey work? Talk it through before any mock.
     tries:
+      - try: "whole journey mock in 8 steps (connect, first chat, material and grey map, lesson opens with map, in the lesson with voice sums and locking, reveal wrong or right, map moment, next day), Mac and phone views, Starlink as the example"
+        state: trying
+        evidence: [scratchpad journey.html shown in chat on 2026-11-11]
       - id: lesson-first-order
         what: tackle the ten design questions in a set order, lesson screen first
         taught: the order assumed the app is a set of screens, which is the wrong starting point
@@ -295,4 +298,4 @@ open:
 
 slices: []
 
-next: "Toolkit shape and frames are agreed. Pick the next piece with the owner: a whole journey mock built on the blocks, or proving the risky parts (voice sums, phone routes)."
+next: "Get the owner's reaction to the journey mock. Voice sums and phone routes are being proven in two delegated worktree tasks; fold their results in when they report."
