@@ -227,12 +227,38 @@ decided:
     why: picked over teaching the best supported view and over only the given material. Extends the trial 5 rule on marking own examples.
 
 open:
+  - id: wide-practice-and-performance
+    ask: "physical skills, speaking a language, playing music: sessions where you perform and get feedback on the performance itself"
+  - id: wide-map-shapes
+    ask: "history and narrative subjects: maps as timelines or networks of people and events, not only prerequisite graphs"
+  - id: wide-exams-and-deadlines
+    ask: "a target date and exam format shape practice and show readiness; the exam format may be multiple choice"
+  - id: wide-open-ended-answers
+    ask: "creative and judgment subjects (writing, law, medicine cases): several good answers, feedback on tradeoffs instead of right or wrong"
+  - id: wide-curiosity-without-material
+    ask: "'teach me black holes' with no material: where do sources come from, especially without web search"
+  - id: wide-short-sessions
+    ask: "ten minute windows: a useful short session that does not feel like an interrupted lesson"
+  - id: wide-access-needs
+    ask: "more than one way to perceive and respond: screen readers, no sound, speech and simplified text"
+  - id: wide-media-as-material
+    ask: "recordings, images and video as material the tutor discusses"
+  - id: wide-material-language
+    ask: "material in one language, learning in another"
+  - id: wide-quieter-style
+    ask: "learners who find juice childish: a quieter style that keeps progress visible"
+  - id: wide-setup-for-everyone
+    ask: "bringing your own key is a barrier for non-technical people; cost of long lessons should be visible"
+  - id: wide-sensitive-material
+    ask: "private material goes to the AI provider"
+  - id: wide-learning-together
+    ask: "study pairs, clubs, a teacher setting material"
   - id: first-lesson-map
     ask: "mostly answered by big-material-skim-first: the first lesson opens on a grey map from the contents. Check on a mock."
   - id: phone-routes-unproven
     ask: "to prove on a real phone: direct connection on cellular, iroh inside Tauri on iOS, local discovery on iOS (the Tauri mdns plugin says no iOS support, so likely a native bridge)."
   - id: remaining-topics
-    ask: other subjects to test with
+    ask: work through the wide findings with the owner, one at a time
   - id: voice-accuracy
     ask: "to prove before relying on it: can a fast enough model produce correct, eager, self-editing sums from real speech? Discovery results: right on Claude, wrong on a small local model in an unfair run."
   - id: not-tested-on-the-map
