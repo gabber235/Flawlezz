@@ -4,11 +4,22 @@
   height: 100%;
 }
 
-/* One conversation: the log above, the composer docked below. */
+/* One conversation: the log above, the composer docked below, and a visual beside them when the tutor shows one. */
 .conversation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.conversation[data-visual] {
+  grid-template-columns: minmax(340px, 0.9fr) minmax(0, 1.1fr);
+}
+
+.conversation-main {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
+  min-width: 0;
 }
 
 /* Places slide in from the side they live on: lessons from the right, the chat from the left. */

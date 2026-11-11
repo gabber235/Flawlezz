@@ -1,0 +1,125 @@
+/* The visual slides in beside the chat and takes the room it needs; the chat keeps a readable column. */
+.visual-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 4px 16px 18px 0;
+  padding: 10px 16px 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 var(--press) 0 var(--line);
+  animation: visual-in 0.5s var(--spring) both;
+}
+
+@keyframes visual-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px) scale(0.98);
+  }
+}
+
+.visual-pane-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+
+.visual-pane-title {
+  flex: 1;
+  font-family: var(--font-round);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.visual-pane-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--soft);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.visual-pane-close:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+}
+
+.visual-pane-close svg {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.visual-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+
+/* Its card in the chat: small, a reminder and a way back. */
+.visual-card {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 8px 14px 8px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  animation: bubble-in 0.35s var(--spring) both;
+  transition: border-color 0.2s, opacity 0.2s;
+}
+
+.visual-card:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--line));
+}
+
+.visual-card:disabled {
+  cursor: default;
+}
+
+.visual-card-glyph {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.visual-card-glyph svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--primary);
+}
+
+.visual-card-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visual-card-state {
+  font-size: 0.85em;
+  color: var(--soft);
+}
+
+.visual-card[data-showing] .visual-card-state {
+  color: var(--primary);
+}

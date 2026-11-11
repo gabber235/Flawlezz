@@ -101,8 +101,19 @@ slices:
     follow_ups:
       - "the tutor sometimes picks answer=text for a why question; long fits better"
   - id: lessons
-    tests: []
-    status: todo
+    tests: [engine/src/library/library.test.ts, engine/src/engine.test.ts, screen/src/map/world.test.ts, screen/src/visual/frame.test.ts]
+    status: done
+    evidence: "devenv check green, clippy clean; in the running app (Claude Sonnet 5.5): asked for the lesson, the main tutor called start_lesson with no extra words, the app switched to the lesson place, which opened on the map (whole world, glide to today's idea, Today caption, fade into the chat); the lesson taught with dice, reacted to reasoning, and called finish_lesson; the map took the window, lit up two ideas and pulled out, and the main chat proposed the central limit theorem in an Up next card; a quick question in the main chat got a visual beside the chat (tutor written scene in the sandboxed kit with a segmented control), a card in the chat, and the offer of a lesson; recording at the scratchpad lesson.mov, screenshots lesson1.png, moment2.png, visual1.png"
+    found:
+      - "removing material dropped every idea from the conversation (no source left looked the same as never sourced); fixed"
+      - "a card shown mid reply put the words after it into the message above it; cards now end the reply and the tutor carries on below"
+      - "the main tutor narrated a correction to its own knowledge note; the prompt now says tools are silent"
+      - "the lesson tutor asked predictions as plain questions; the prompt now asks for ask blocks (not yet seen live after the change)"
+    follow_ups:
+      - "lesson conversations do not survive a restart yet; a stopped lesson resumes from its brief (coming back slice)"
+      - "visual scenes are not checked for wrong numbers, only for errors; the tutor's dice scene had an off by one"
+      - "the tutor can not show the map as a visual mid lesson yet (design: map like any visual)"
+      - "the map moment animation was checked in code and its end state on screen, not yet on a recording"
   - id: coming-back
     tests: []
     status: todo
@@ -119,4 +130,4 @@ slices:
     tests: []
     status: todo
 
-next: "Slice 6, lessons: their own place, built from the gap, ending on the map moment."
+next: "Show the owner slices 5 and 6, then slice 7, coming back: persistence, a fresh chat each open, Welcome back with Up next."

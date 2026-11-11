@@ -33,6 +33,10 @@ const schemas = {
   ),
   "retry-reading": Type.Object({ type: Type.Literal("retry-reading"), material: MaterialIdField }, strict),
   "remove-material": Type.Object({ type: Type.Literal("remove-material"), material: MaterialIdField }, strict),
+  "report-visual": Type.Object(
+    { type: Type.Literal("report-visual"), conversationId: ConversationIdField, name: Type.String({ minLength: 1, maxLength: 40 }), problem: Type.String({ minLength: 1, maxLength: 500 }) },
+    strict,
+  ),
   "stop-lesson": Type.Object({ type: Type.Literal("stop-lesson"), lesson: LessonIdField }, strict),
   "resume-lesson": Type.Object({ type: Type.Literal("resume-lesson"), lesson: LessonIdField }, strict),
 };
@@ -50,6 +54,8 @@ export type Command =
   | { readonly type: "answer"; readonly conversationId: ConversationId; readonly ask: string; readonly text: string; readonly dontKnow?: boolean }
   | { readonly type: "retry-reading"; readonly material: MaterialId }
   | { readonly type: "remove-material"; readonly material: MaterialId }
+  /** A visual the tutor showed could not be drawn; the tutor hears why and gets one try to fix it. */
+  | { readonly type: "report-visual"; readonly conversationId: ConversationId; readonly name: string; readonly problem: string }
   /** Leaves an open lesson halfway; what was learned so far stays, and the main chat picks up. */
   | { readonly type: "stop-lesson"; readonly lesson: LessonId }
   /** Goes back into a stopped lesson. */

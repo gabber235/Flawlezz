@@ -9,6 +9,8 @@ import {
   type DropReason,
   type Lesson,
   type LessonId,
+  type MessageId,
+  type Part,
   type Library,
   type MaterialId,
   type Setup,
@@ -19,7 +21,7 @@ import { MaterialProblem, type IncomingFile } from "./library/extract.ts";
 import type { LibraryListener, MaterialLibrary } from "./library/library.ts";
 import { findUnit } from "./library/map.ts";
 import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts";
-import { finishLessonTool, noteKnowledgeTool, runToolCall, startLessonTool, type TutorTool } from "./tutor-tools.ts";
+import { closeVisualTool, finishLessonTool, noteKnowledgeTool, runToolCall, showVisualTool, startLessonTool, type TutorTool } from "./tutor-tools.ts";
 import { lessonBrief, lessonSystemPrompt, libraryContext, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 /** The result of adding material: its id, or why it was not taken. */
@@ -42,8 +44,10 @@ interface Session {
   /** The main chat, or the lesson this conversation belongs to, with the prompt it was opened with. */
   readonly place: { readonly kind: "main" } | { readonly kind: "lesson"; readonly lesson: LessonId; readonly prompt: string };
   turn?: AbortController;
-  /** Lessons started during the running turn; their cards show once it ends, below the reply. */
-  readonly startedLessons: LessonId[];
+  /** The tutor message the running turn writes into; a card shown mid turn ends it and the turn carries on in a new one below. */
+  reply?: { readonly id: MessageId; wrote: boolean; readonly after: boolean };
+  /** Visuals reported broken; each gets one turn to be fixed, so a scene that keeps failing cannot loop. */
+  readonly brokenVisuals: Set<string>;
 }
 
 export interface Engine {
@@ -66,7 +70,7 @@ export interface Engine {
 }
 
 export function createEngine({ ai, library, newId = () => crypto.randomUUID() }: EngineOptions): Engine {
-  const newSession = (id: ConversationId, place: Session["place"]): Session => ({ log: new ConversationLog(id), transcript: [], place, startedLessons: [] });
+  const newSession = (id: ConversationId, place: Session["place"]): Session => ({ log: new ConversationLog(id), transcript: [], place, brokenVisuals: new Set() });
   const main = newSession(mainConversation, { kind: "main" });
   const sessions = new Map<ConversationId, Session>([[mainConversation, main]]);
 
@@ -87,36 +91,37 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID() }:
 
   async function runTurn(session: Session, model: TutorModel, controller: AbortController): Promise<void> {
     const { log, transcript } = session;
-    const replyId = messageId(newId());
-    log.publish({ type: "message-added", message: { id: replyId, role: "tutor", status: "streaming", parts: [] } });
+    const first = messageId(newId());
+    session.reply = { id: first, wrote: false, after: false };
+    log.publish({ type: "message-added", message: { id: first, role: "tutor", status: "streaming", parts: [] } });
     // The turn ends before its final event goes out, so a listener reacting to that event can start the next turn.
-    const settle = (event: ConversationEvent) => {
+    const settle = (event: (id: MessageId) => ConversationEvent) => {
+      const reply = session.reply!;
       session.turn = undefined;
-      log.publish(event);
-      for (const lesson of session.startedLessons.splice(0)) {
-        log.publish({ type: "message-added", message: { id: messageId(newId()), role: "tutor", status: "complete", parts: [{ kind: "lesson", lesson }] } });
-      }
+      session.reply = undefined;
+      // After a card, a reply with nothing in it leaves no empty message behind.
+      log.publish(reply.after && !reply.wrote && event(reply.id).type === "message-completed" ? { type: "message-dropped", messageId: reply.id, reason: "stopped" } : event(reply.id));
     };
-    const drop = (reason: DropReason, detail?: string) => settle({ type: "message-dropped", messageId: replyId, reason, detail });
+    const drop = (reason: DropReason, detail?: string) => settle((messageId) => ({ type: "message-dropped", messageId, reason, detail }));
     const tools = toolsFor(session);
-    let wrote = false;
 
     try {
       // Each round streams text and may call tools; their results go back for another round, all in one reply.
       for (let round = 0; round < maxToolRounds; round++) {
         let reply: AssistantMessage | undefined;
-        let separated = !wrote;
+        let separated = !session.reply!.wrote;
         const prompt = session.place.kind === "main" ? tutorSystemPrompt : session.place.prompt;
         const context = { systemPrompt: prompt + libraryContext(library.library), messages: [...transcript], tools: tools.map((t) => t.tool) };
         for await (const event of model(context, controller.signal)) {
-          if (event.type === "text_delta") {
+          if (event.type === "text_delta" && event.delta) {
+            const current = session.reply!;
             // Text after a tool round starts a new paragraph.
             if (!separated) {
-              log.publish({ type: "text-appended", messageId: replyId, text: "\n\n" });
+              log.publish({ type: "text-appended", messageId: current.id, text: "\n\n" });
               separated = true;
             }
-            log.publish({ type: "text-appended", messageId: replyId, text: event.delta });
-            wrote = true;
+            log.publish({ type: "text-appended", messageId: current.id, text: event.delta });
+            current.wrote = true;
           } else if (event.type === "done") {
             reply = event.message;
           } else if (event.type === "error") {
@@ -133,17 +138,44 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID() }:
         }
         if (controller.signal.aborted) return drop("stopped");
       }
-      settle({ type: "message-completed", messageId: replyId });
+      settle((messageId) => ({ type: "message-completed", messageId }));
     } catch (error) {
       if (controller.signal.aborted) drop("stopped");
       else drop("failed", error instanceof Error ? error.message : String(error));
     }
   }
 
+  /**
+   * Shows a card (a lesson, a visual) in a conversation where the tutor is now. Mid turn, the
+   * reply so far ends above the card and whatever the tutor writes next goes below it.
+   */
+  function interject(session: Session, part: Part): void {
+    const { log } = session;
+    const reply = session.reply;
+    if (reply) log.publish(reply.wrote ? { type: "message-completed", messageId: reply.id } : { type: "message-dropped", messageId: reply.id, reason: "stopped" });
+    log.publish({ type: "message-added", message: { id: messageId(newId()), role: "tutor", status: "complete", parts: [part] } });
+    if (reply) {
+      const id = messageId(newId());
+      session.reply = { id, wrote: false, after: true };
+      log.publish({ type: "message-added", message: { id, role: "tutor", status: "streaming", parts: [] } });
+    }
+  }
+
   function toolsFor(session: Session): readonly TutorTool[] {
     const place = session.place;
-    if (place.kind === "main") return [noteKnowledgeTool(library), startLessonTool((plan) => startLesson(session, plan))];
-    return [noteKnowledgeTool(library), finishLessonTool((result) => finishLesson(place.lesson, result))];
+    const visuals = [
+      showVisualTool(({ name, title, code }) => {
+        interject(session, { kind: "visual", name, title, code });
+        return `Shown beside the chat as "${title}". The learner can step through it and use its controls.`;
+      }),
+      closeVisualTool((name) => {
+        if (!session.log.state.messages.some((m) => m.parts.some((p) => p.kind === "visual" && p.name === name))) return `There is no visual called ${name}.`;
+        interject(session, { kind: "visual-closed", name });
+        return "Closed.";
+      }),
+    ];
+    if (place.kind === "main") return [noteKnowledgeTool(library), startLessonTool((plan) => startLesson(session, plan)), ...visuals];
+    return [noteKnowledgeTool(library), finishLessonTool((result) => finishLesson(place.lesson, result)), ...visuals];
   }
 
   /** Opens a lesson the main tutor started: its own conversation, briefed from the gap, with a first turn of its own. */
@@ -155,7 +187,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID() }:
     const lesson = library.startLesson(plan);
     const session = await openLessonSession(lesson);
     session.transcript.push({ role: "user", content: "(I opened the lesson.)", timestamp: Date.now() });
-    from.startedLessons.push(lesson.id);
+    interject(from, { kind: "lesson", lesson: lesson.id });
     startTurn(session, model);
     return "The lesson is open and the learner is there now. Write nothing more.";
   }
@@ -249,6 +281,17 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID() }:
       case "stop":
         session.turn?.abort();
         return { ok: true };
+      case "report-visual": {
+        if (!session.log.state.messages.some((m) => m.parts.some((p) => p.kind === "visual" && p.name === command.name))) {
+          return { ok: false, error: { code: "invalid-command", message: `no visual called "${command.name}"` } };
+        }
+        const again = session.brokenVisuals.has(command.name);
+        session.brokenVisuals.add(command.name);
+        session.transcript.push({ role: "user", content: `(The visual "${command.name}" could not be drawn: ${command.problem}${again ? " It failed again; explain it in words instead." : " Fix it, or explain in words."})`, timestamp: Date.now() });
+        const model = ai.tutorModel();
+        if (model && !session.turn && !again) startTurn(session, model);
+        return { ok: true };
+      }
     }
   }
 

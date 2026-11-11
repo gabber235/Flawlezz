@@ -197,6 +197,28 @@ describe("engine", () => {
     expect(contexts[1]!.messages.at(-1)).toEqual({ role: "user", text: "(My locked answer to why: I don't know.)" });
   });
 
+  test("a visual shown mid reply sits between the words before and after it, and can be closed", async () => {
+    const code = "Kit.scene({ title: 'Dice', size: [400, 200], draw(d) {} })";
+    const { engine } = await testEngine({
+      responses: [
+        fauxAssistantMessage([fauxText("Look at this."), fauxToolCall("show_visual", { name: "dice", title: "Averages of dice", code })], { stopReason: "toolUse" }),
+        fauxAssistantMessage([fauxText("Step through it."), fauxToolCall("close_visual", { name: "nope" })], { stopReason: "toolUse" }),
+        fauxAssistantMessage(fauxToolCall("close_visual", { name: "dice" }), { stopReason: "toolUse" }),
+        fauxAssistantMessage(""),
+      ],
+    });
+    const completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "Show me." });
+    await completed;
+    await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+    expect(engine.conversation(main)!.messages.slice(2).map((m) => m.parts)).toEqual([
+      [{ kind: "text", text: "Look at this." }],
+      [{ kind: "visual", name: "dice", title: "Averages of dice", code }],
+      [{ kind: "text", text: "Step through it." }],
+      [{ kind: "visual-closed", name: "dice" }],
+    ]);
+  });
+
   describe("lessons", () => {
     const startLesson = fauxAssistantMessage(fauxToolCall("start_lesson", { idea: "sampling distribution", title: "Where averages land", why: "You know the SE; this is what it is the spread of.", minutes: 20 }), { stopReason: "toolUse" });
 
