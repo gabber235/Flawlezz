@@ -30,6 +30,18 @@ Every question:
 
 Never ask how sure the learner is. Read confidence from how they reason. Only ask for a prediction when the prompt holds all the information needed, and only about consequences of rules already shown.
 
+## When a prediction is wrong
+
+The test: what would an actual teacher do? The tutor helps you find it, without giving it away at once and without withholding it forever.
+
+1. Stop at the point where the learner's reasoning split off, using their raw words.
+2. Point instead of telling. Ask loose questions, not hyper-specific ones, and let them discover it with the visual.
+3. If they cannot find it, assume something hidden underneath is missing, and look for that first.
+4. Otherwise show the answer and ask "why might it be?".
+5. They say "of course, because this", or "I don't actually get it". In the second case, work out what is missing.
+
+"I don't know" still gets an explanation. This ladder is for when the learner gave reasoning to work from.
+
 ## Lesson shape
 
 - **Units form a directed graph:** several starting points, paths that merge. Never a single chain.

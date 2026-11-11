@@ -84,6 +84,7 @@ From the design discussion. Still being worked out.
 - **Sums are eager.** Say "27 times 3" and the result appears at once. It edits itself when you say more, sits just above your live words, and hides when no longer relevant.
 - **The visual changing while you talk is wanted,** ideally included automatically by how visuals are built.
 - **Predictions fill in as you talk,** in a box beside the visual, and update as you go. You lock it by saying "go" or tapping.
+- **A wrong prediction stops where your reasoning split off,** and the tutor helps you find it. See [teaching.md](teaching.md).
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 
