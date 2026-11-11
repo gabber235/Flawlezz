@@ -62,6 +62,7 @@ See [teaching.md](teaching.md) and [visuals.md](visuals.md).
 - Multiple choice, yes or no questions, asking how sure you are.
 - Announcing the method ("quick check, about 6 questions").
 - Lots of features.
+- **Practising a skill** such as playing an instrument or speaking a language. Flawlezz teaches understanding, so music theory is in scope and piano practice is not.
 
 ## Direction so far
 

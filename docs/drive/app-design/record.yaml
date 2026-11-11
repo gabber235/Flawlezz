@@ -225,10 +225,10 @@ decided:
   - id: sources-who-says-what
     what: "Shows who says what: when sources disagree it says so and shows each side. Numbers that matter, like doses, are always quoted from a cited source, never made up."
     why: picked over teaching the best supported view and over only the given material. Extends the trial 5 rule on marking own examples.
+  - id: practice-out-of-scope
+    what: "Practice-based learning (playing piano, speaking a language) falls outside Flawlezz, but learning music theory falls inside because that's theory again. It doesn't need to do everything; other apps will just do a better job."
 
 open:
-  - id: wide-practice-and-performance
-    ask: "physical skills, speaking a language, playing music: sessions where you perform and get feedback on the performance itself"
   - id: wide-map-shapes
     ask: "history and narrative subjects: maps as timelines or networks of people and events, not only prerequisite graphs"
   - id: wide-exams-and-deadlines
