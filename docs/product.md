@@ -76,6 +76,7 @@ From the design discussion. Still being worked out.
 - **The fresh chat sometimes shows what else is possible,** like "if you connect web search, I can do this", so features stay discoverable after setup.
 - **On a normal day the fresh chat makes one clear suggestion,** with two small buttons for other things.
 - **When a lesson finishes, the map takes over the whole window** and what you learned lights up. Still to work out: where "not tested yet and why" fits.
+- **Stopping halfway saves what you earned.** Soon after, the tutor continues. If days have passed, it checks first, then continues or replans.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 

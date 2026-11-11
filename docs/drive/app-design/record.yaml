@@ -117,10 +117,13 @@ decided:
   - id: end-is-the-map
     what: "The map takes over: when a lesson finishes, the whole window becomes the map and what you learned lights up."
     why: picked over an overview inside the lesson and over one in the fresh chat. Still to design: where 'not tested yet and why' fits.
+  - id: stopping-tutor-adapts
+    what: "Tutor adapts: stopping halfway saves what you earned. Soon after, it continues. If days have passed, it checks first, then continues or replans."
+    why: picked over an exact pause and over closing and banking the lesson
 
 open:
-  - id: stopping-mid-lesson
-    ask: what happens when you stop halfway through a lesson, and when you come back?
+  - id: next-topic
+    ask: inside a lesson, the map across subjects, the phone, or a first mock of the fresh chat?
   - id: free-web-search
     ask: "not checked yet: is free web search without a key workable?"
 
