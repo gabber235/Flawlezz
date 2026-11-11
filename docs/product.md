@@ -67,6 +67,7 @@ See [teaching.md](teaching.md) and [visuals.md](visuals.md).
 From the design discussion. Still being worked out.
 
 - **The main screen is a chat, not a set of fixed pages.** The AI starts suggesting things based on what you have done, can draw things, shows the map when useful, and asks things like "which files do you want me to look at?". From there you can start a lesson and switch to it.
+- **The main chat is fresh each time you open the app.** The tutor remembers you and suggests what to do.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 

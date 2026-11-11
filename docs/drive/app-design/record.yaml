@@ -90,10 +90,13 @@ decided:
   - id: chat-is-the-main-screen
     what: "start more from a chatty flow where the AI immediately starts suggesting things based on what you've done, can start designing things, or asks 'which files do you want me to look at?'. That is your main screen. Then you can start a lesson and switch to it, and it can also show you the map."
     why: 'more dynamic and free than "first do this, then go to this page"'
+  - id: main-chat-fresh-each-time
+    what: "Fresh each time: a new chat every time you open the app. The tutor remembers you and suggests what to do."
+    why: picked over one long chat and one chat per goal
 
 open:
-  - id: what-the-main-chat-is
-    ask: is the main chat one long conversation, one per goal, or fresh each time you open the app?
+  - id: lesson-and-main-chat
+    ask: when a lesson starts from the main chat, is it a separate place, the same chat changing in place, or side by side with the main chat?
 
 slices: []
 
