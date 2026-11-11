@@ -142,13 +142,14 @@ export function around(boxes: readonly Box[]): Box {
 }
 
 /** A view of the ideas `ids` and a little around them, at least `minimum` wide so a single idea is not a close-up. */
-export function viewOf(world: World, ids: readonly UnitId[], minimum = 520): Box {
+export function viewOf(world: World, ids: readonly UnitId[], minimum = 660): Box {
   const dots = ids.flatMap((id) => {
     const placed = world.at.get(id);
     return placed ? [{ x: placed.x, y: placed.y, w: 0, h: 0 }] : [];
   });
   if (dots.length === 0) return world.bounds;
-  const box = grow(around(dots), 110);
+  // Room for the labels under and beside the dots, so a close view never cuts a neighbour's name.
+  const box = grow(around(dots), 160);
   const w = Math.max(box.w, minimum);
   const h = Math.max(box.h, minimum * 0.55);
   return { x: box.x + box.w / 2 - w / 2, y: box.y + box.h / 2 - h / 2, w, h };

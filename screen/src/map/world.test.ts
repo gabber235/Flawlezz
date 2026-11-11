@@ -51,7 +51,7 @@ describe("layoutWorld", () => {
 
   test("a view of one idea is not a close up, and an empty view shows the world", () => {
     const world = layoutWorld(library(units));
-    expect(viewOf(world, [unitId("ci")]).w).toBe(520);
+    expect(viewOf(world, [unitId("ci")]).w).toBe(660);
     expect(viewOf(world, [])).toEqual(world.bounds);
   });
 });
