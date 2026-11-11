@@ -17,7 +17,8 @@ pieces:
     open: with a chat as the main place instead of fixed screens, how does the journey work? Talk it through before any mock.
     tries:
       - try: "whole journey mock in 8 steps (connect, first chat, material and grey map, lesson opens with map, in the lesson with voice sums and locking, reveal wrong or right, map moment, next day), Mac and phone views, Starlink as the example"
-        state: trying
+        state: dropped
+        why: "the owner: it skipped the core part. After material arrives it must probe where your knowledge is before any lesson, and the lesson is generated from that gap. Also too many buttons, and the Starlink example is too specific. Lesson, reveals and the next day were very good; the map moment can be done differently."
         evidence: [scratchpad journey.html shown in chat on 2026-11-11]
       - id: lesson-first-order
         what: tackle the ten design questions in a set order, lesson screen first
@@ -232,6 +233,7 @@ decided:
     why: picked over sums only and over sums plus notes. History has no numbers and maths juggles symbols.
   - id: big-material-skim-first
     what: "Skims, then starts: from a large source it reads the contents and makes a rough grey map in about a minute, then reads chapters properly as you get to them."
+    replaced_by: read-deeply-while-talking
     why: picked over reading everything first and over asking which chapters. Also gives the first lesson a map to open on.
   - id: kinds-of-sessions
     what: "All three: short refreshers, woven into lessons, and the tools to make flashcards, because for some people flashcards work really well. A lesson is mainly for understanding and learning why; other types of learning demand different types of lessons or practice."
@@ -284,9 +286,19 @@ decided:
     what: "Looks right, as the working draft. Scene: app owns play, step, pause, speed, spoken captions, motion, colours, phone layout; tutor fills what is drawn, steps and sliders. Ask: app owns answer types (number, text, drawing, code, choice in exam practice only), the lock with no changing after, an always present I don't know, juice size on reveal, saving answer and reasoning; tutor fills the question, what counts as right, the reveal and the follow up. Workspace: app owns editor, pad, Pencil, safe code runs, voice into the scratch pad, drafts and undo; tutor fills starting content, the test, what to look at. Source: app owns word for word quotes, links to the exact spot, original next to translation, the not sourced mark; tutor fills which quote and why. Memory: app owns storage, visibility, approval of rules and recipes, islands and exam dates; tutor fills notes and proposals. Every block: juice and sound sizes, light and dark, meaning never only in a picture or sound, works on the phone."
     why: owner agreed with the drafted split
 
+  - id: read-deeply-while-talking
+    what: "Read while talking: it reads all new material deeply in the background. Meanwhile it asks about you (the exam, what you already did). As soon as parts of the map are ready, probing starts there, so the first lesson starts from your gap and is generated from it."
+    why: "the owner: it is more important that it actually starts from where your knowledge is than to start fast; a paper or book may cover a lot you already know. Replaces big-material-skim-first, since probing needs a real map of units. Picked over read then probe and over skim then dig."
+  - id: buttons-for-important-only
+    what: "Some things get a button, others are just a line like 'do you want me to do this?' and the user types, because it is an actual chat. Do not overload: make the important stuff very clear and teach the less important stuff over time. 'Something else' needs no button."
+    why: owner feedback on the journey mock
+  - id: examples-general
+    what: "Examples in the app must be general use cases for people who actually have something to learn, not as specific as 'teach me how Starlink shares bandwidth'."
+    why: owner feedback on the journey mock
+
 open:
   - id: first-lesson-map
-    ask: "mostly answered by big-material-skim-first: the first lesson opens on a grey map from the contents. Check on a mock."
+    ask: "the first lesson opens on the map built by deep reading and probing (read-deeply-while-talking). Check on the next mock."
   - id: phone-routes-unproven
     ask: "to prove on a real phone: direct connection on cellular, iroh inside Tauri on iOS, local discovery on iOS (the Tauri mdns plugin says no iOS support, so likely a native bridge)."
   - id: voice-accuracy
@@ -298,4 +310,4 @@ open:
 
 slices: []
 
-next: "Get the owner's reaction to the journey mock. Voice sums and phone routes are being proven in two delegated worktree tasks; fold their results in when they report."
+next: "Redraw the journey mock with probing after material, fewer buttons and general examples."

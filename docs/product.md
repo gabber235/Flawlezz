@@ -103,7 +103,8 @@ From the design discussion. Still being worked out.
 - **Sound is on, but never while you talk.** Sounds follow the three sizes and wait until you stop talking, or are skipped. One switch turns sound off.
 - **Haptics on the phone scale with the three sizes:** a tiny tick for small moments, bigger for medium and big. If a phone cannot do a small enough tap, it skips it rather than make a small thing feel big.
 - **When a lesson needs real work, the tutor brings the tool,** like a visual: a code editor that runs your test, or a writing pad for formulas and molecules (Pencil on iPad).
-- **Large material is skimmed first.** It reads the contents, makes a rough grey map in about a minute, and reads chapters properly as you reach them.
+- **New material is read deeply while you talk.** It reads everything in the background while asking about you, then probes where your knowledge is as parts of the map are ready. The first lesson starts from your gap.
+- **Buttons only for what matters.** Less important options are a line in the chat you answer by typing, and the tutor teaches them over time.
 - **Different kinds of sessions for different kinds of learning.** A lesson is for understanding and the why. Remembering gets short refreshers, things woven into lessons, and flashcards for people who like them.
 - **Each island's map has the shape that fits it:** a web of prerequisites, a timeline with linked people and causes, or another shape. The tutor picks.
 - **Exams have a date and a format.** The tutor paces toward the date, says honestly what fits, and exam practice uses the real format.
