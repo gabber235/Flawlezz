@@ -120,10 +120,12 @@ decided:
   - id: stopping-tutor-adapts
     what: "Tutor adapts: stopping halfway saves what you earned. Soon after, it continues. If days have passed, it checks first, then continues or replans."
     why: picked over an exact pause and over closing and banking the lesson
+  - id: map-world-with-main-island
+    what: "a combination of one world of islands and centered: the main island is centered and much more visible than the other things, but you still see everything because it's super cool. Start zoomed in on the thing, the cool animation with lots of juice because you finished a thing, then it zooms out to show you everything."
 
 open:
-  - id: next-topic
-    ask: inside a lesson, the map across subjects, the phone, or a first mock of the fresh chat?
+  - id: not-tested-on-the-map
+    ask: during the end of lesson map moment, where does 'not tested yet and why' appear?
   - id: free-web-search
     ask: "not checked yet: is free web search without a key workable?"
 
