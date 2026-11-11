@@ -80,6 +80,7 @@ From the design discussion. Still being worked out.
 - **The map is one world of islands,** one per subject, with the current island centered and most visible but everything still in view. At the end of a lesson it starts zoomed in on what you finished, plays the juicy animation, then zooms out to show everything.
 - **The tutor arranges the lesson.** When it is just talking, the chat fills the window. A visual slides in beside it when needed and leaves when done.
 - **While you talk in a lesson:** live words when a model can do them (the last two or three lines, slowly scrolling), plus sums and notes that appear and hide by themselves. This needs more thought: it can be a superpower or useless.
+- **What the voice system is for:** holding the numbers comes first. The tutor gets your raw transcript, never a summary. The visual reacting live to what you say is very useful. Notes on what you understood are a slippery slope.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 

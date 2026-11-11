@@ -138,10 +138,12 @@ decided:
   - id: live-voice-display
     what: "both words and sums, and also notes. If a model can do live transcription, a little thing shows the last two or three lines, slowly scrolling up as you fill a new line, so you get the feeling it's actually doing something useful. If live transcription is not possible, that part just doesn't exist. Sums and notes appear and automatically get hidden. Notes are nice to have, like what I understand."
     why: "this can be an amazing superpower if done right, but easily done wrong and made useless. We need to spend more time on this one."
+  - id: voice-jobs
+    what: "Holding the numbers is super useful, very often you need small calculations and it's much nicer to have it do it. The tutor should get the raw transcript, much better than a summarized version, it can glean much more. Capturing what you understood is nice for confirmation but a very slippery slope and easily done wrong. Moving the visual is very useful if it can actually live interact: you talk and it applies stuff live."
 
 open:
-  - id: voice-superpower
-    ask: what makes the live voice system a superpower rather than useless? Needs more thought and research.
+  - id: voice-feel
+    ask: judge timing, hiding and placement of sums and live words on a playable simulation
   - id: not-tested-on-the-map
     ask: "tentative, the owner said 'probably on the map' but the question was unclear: a short note beside the unit during the end of lesson map moment. Check it on a mock."
   - id: free-web-search
