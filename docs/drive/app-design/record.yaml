@@ -125,10 +125,13 @@ decided:
   - id: lesson-tutor-arranges
     what: "Tutor arranges it: when just talking, the chat fills the window. A visual slides in beside it when needed, and leaves when done."
     why: picked over always side by side and over a visual first layout
+  - id: live-voice-display
+    what: "both words and sums, and also notes. If a model can do live transcription, a little thing shows the last two or three lines, slowly scrolling up as you fill a new line, so you get the feeling it's actually doing something useful. If live transcription is not possible, that part just doesn't exist. Sums and notes appear and automatically get hidden. Notes are nice to have, like what I understand."
+    why: "this can be an amazing superpower if done right, but easily done wrong and made useless. We need to spend more time on this one."
 
 open:
-  - id: while-you-talk
-    ask: what do you see in a lesson while you are talking?
+  - id: voice-superpower
+    ask: what makes the live voice system a superpower rather than useless? Needs more thought and research.
   - id: not-tested-on-the-map
     ask: "tentative, the owner said 'probably on the map' but the question was unclear: a short note beside the unit during the end of lesson map moment. Check it on a mock."
   - id: free-web-search
