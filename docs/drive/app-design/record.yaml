@@ -333,11 +333,13 @@ decided:
     what: "In a lesson on the phone the visual sits at the bottom like an overlay, but it moves the chat up so you can still scroll the chat above it, for most parts during the actual lesson."
     why: owner feedback on journey mock v3; the overlay hid the chat
 
+  - id: remote-fallback-relay-honest
+    what: "Relay, said honestly: when the direct route fails away from home, it still works through the free relay, but the phone shows 'slow connection' and suggests your own private network (Tailscale) if it happens often."
+    why: "picked over own network only and over a paid relay, after the phone spike measured the free relay at about 340 ms and warned it is meant for development"
+
 open:
   - id: first-lesson-map
     ask: "the first lesson opens on the map built by deep reading and probing (read-deeply-while-talking). Check on the next mock."
-  - id: remote-fallback
-    ask: "the phone spike says do not rely on the free public relay as the remote fallback (340 ms via US West, meant for development). What is the honest fallback when a router blocks direct cellular?"
   - id: voice-accuracy
     ask: "to prove before relying on it: can a fast enough model produce correct, eager, self-editing sums from real speech? Discovery results: right on Claude, wrong on a small local model in an unfair run."
   - id: not-tested-on-the-map

@@ -120,6 +120,7 @@ From the design discussion. Still being worked out.
 - **No walls of text.** The tutor styles and colours its text (easy markdown), writes maths in LaTeX, and decides what is prominent and what sits in the background.
 - **Probing is gentle.** It can use any lesson tool, including visuals, but never shows a gap as it finds one; gaps are tracked in the background. While reading, it shows what it is doing.
 - **On the phone,** connect means pairing with the Mac, never picking a model. In a lesson the visual docks at the bottom and the chat moves up above it, still scrollable.
+- **The phone link is proven on a real iPhone:** direct on home Wi-Fi and from cellular on most routers. When direct fails it falls back to the free relay and says plainly that the connection is slow, suggesting your own private network.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 
