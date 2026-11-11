@@ -34,8 +34,11 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
   const latestTutor = conversation.messages.findLast((message) => message.role === "tutor" && message.parts.some((part) => part.kind === "text"))?.id;
   const lastLearner = conversation.messages.findLastIndex((message) => message.role === "learner");
   const layout = useMemo(
-    () => layoutChat(conversation.messages.flatMap((m, index) => (m.role === "tutor" ? [{ id: m.id, text: messageText(m), past: index < lastLearner }] : []))),
-    [conversation.messages, lastLearner],
+    () => {
+      let turn = 0;
+      return layoutChat(conversation.messages.flatMap((m) => (m.role === "learner" ? (turn++, []) : [{ id: m.id, text: messageText(m), turn }])));
+    },
+    [conversation.messages],
   );
   const report = useCallback((result: { ok: true } | { ok: false; error: SendFailure }) => {
     setSendFailure(result.ok ? undefined : result.error);
@@ -325,8 +328,24 @@ function useStickToBottom(dependency: unknown) {
     const onScroll = () => {
       pinned.current = element.scrollHeight - element.scrollTop - element.clientHeight < 48;
     };
+    // Content also grows without new messages: fonts and formulas render, cards animate in, a fold opens.
+    const follow = new ResizeObserver(() => {
+      if (pinned.current) element.scrollTop = element.scrollHeight;
+    });
+    const watch = () => {
+      follow.disconnect();
+      follow.observe(element);
+      for (const child of element.children) follow.observe(child);
+    };
+    const children = new MutationObserver(watch);
+    watch();
+    children.observe(element, { childList: true });
     element.addEventListener("scroll", onScroll, { passive: true });
-    return () => element.removeEventListener("scroll", onScroll);
+    return () => {
+      element.removeEventListener("scroll", onScroll);
+      children.disconnect();
+      follow.disconnect();
+    };
   }, []);
   useLayoutEffect(() => {
     const element = ref.current;

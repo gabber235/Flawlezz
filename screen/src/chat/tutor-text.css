@@ -106,10 +106,17 @@
   margin-top: 4px;
 }
 
-/* The past: once the conversation moves on, quiet notes and offers fade away and cards settle. */
-.tutor-message[data-past] .tutor-text > .aside,
+/* The past: once the conversation moves on, offers go, quiet notes fade back and cards settle. */
 .tutor-message[data-past] .tutor-button {
   display: none;
+}
+
+.tutor-text > .aside {
+  transition: opacity 0.6s ease;
+}
+
+.tutor-message[data-past] .tutor-text > .aside {
+  opacity: 0.5;
 }
 
 .tutor-message[data-past] .tutor-text > .card {
@@ -252,6 +259,11 @@
 
 .tutor-text .katex {
   font-size: 1.08em;
+}
+
+/* An inline formula reads as one word: broken over two lines, "x ± 1.96" and "SE" lose each other. */
+.tutor-text :not(.katex-display) > .katex {
+  white-space: nowrap;
 }
 
 .tutor-text .katex-display {
