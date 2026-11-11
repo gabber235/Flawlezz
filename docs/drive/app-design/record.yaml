@@ -31,6 +31,9 @@ pieces:
       - try: "journey mock v4: phone connect pairs with the Mac (scan its code, or a Mac found nearby); in a lesson on the phone the visual docks at the bottom and the chat moves up above it, scrollable"
         state: trying
         evidence: [scratchpad journey4.html shown in chat on 2026-11-11]
+      - try: "map moment v2: zoomed in, today's island fills in with one big juice and a big haptic; three wins taken from the learner's own answers fly into the island; zoom out and the path to the next island lights up; a calm card with progress toward the exam, the not tested yet line, and one button"
+        state: trying
+        evidence: [map moment v2 shown in chat on 2026-11-11]
       - id: lesson-first-order
         what: tackle the ten design questions in a set order, lesson screen first
         taught: the order assumed the app is a set of screens, which is the wrong starting point
