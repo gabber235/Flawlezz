@@ -23,6 +23,7 @@ pieces:
       - try: "journey mock v2 in 9 steps: a statistics exam from a 312 page textbook; it reads deeply while asking about the learner, then probes far, down and in between with the map filling in live, then a lesson generated from the gap; one button per moment, other options said in the chat"
         state: trying
         evidence: [scratchpad journey2.html shown in chat on 2026-11-11]
+        taught: "the owner: captured it way better. Lesson opening, in the lesson, reveal and next day very good. Fix: walls of text, reading must show what it is doing, probing should use all lesson tools and must not show gaps to the learner."
       - id: lesson-first-order
         what: tackle the ten design questions in a set order, lesson screen first
         taught: the order assumed the app is a set of screens, which is the wrong starting point
@@ -298,6 +299,22 @@ decided:
   - id: examples-general
     what: "Examples in the app must be general use cases for people who actually have something to learn, not as specific as 'teach me how Starlink shares bandwidth'."
     why: owner feedback on the journey mock
+
+  - id: rich-text-and-latex
+    what: "No walls of text: the tutor can style and colour its text, through easy markdown or similar, and uses LaTeX in its own responses."
+    why: owner feedback on journey mock v2
+  - id: tutor-sets-prominence
+    what: "The tutor can make stuff more prominent and put other stuff more in the background (like the small 'only have a few minutes? ask me for a quick refresher'), so it organizes things better than plain chat, even though it is still a chat."
+    why: owner feedback on journey mock v2
+  - id: reading-shows-what-it-does
+    what: "While it reads, it shows what it is doing."
+    why: owner feedback on journey mock v2
+  - id: probing-uses-all-tools
+    what: "Probing can use all the tools a lesson uses: Ask, and a visual when it deems it worthy to help ask a question."
+    why: owner feedback on journey mock v2
+  - id: probing-hides-gaps
+    what: "During probing it does not show the knowledge gap. Showing it right away is hurtful, like being told you were wrong. It tracks gaps in the background."
+    why: owner feedback on journey mock v2
 
 open:
   - id: first-lesson-map

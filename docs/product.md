@@ -117,6 +117,8 @@ From the design discussion. Still being worked out.
 - **Juice can be quiet.** A setting for full or quiet; progress always stays visible.
 - **Meaning never lives only in a visual, sound or animation.** Full screen reader support, easier setup for non technical people, and learning together come later.
 - **A few building blocks, composed by the tutor.** Scene (something that moves), Ask (commit, lock, reveal), Workspace (you make something), Source (a quote and where it came from) and Memory. The app owns each frame; the tutor fills it freely and combines blocks, guided by a playbook of recipes. When no block fits, the tutor builds its own card in a sandbox; escapes that keep coming back become new blocks. The playbook ships with the app; the tutor proposes new recipes in the chat for approval, like teaching rules.
+- **No walls of text.** The tutor styles and colours its text (easy markdown), writes maths in LaTeX, and decides what is prominent and what sits in the background.
+- **Probing is gentle.** It can use any lesson tool, including visuals, but never shows a gap as it finds one; gaps are tracked in the background. While reading, it shows what it is doing.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 
