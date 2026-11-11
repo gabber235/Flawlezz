@@ -273,6 +273,10 @@ decided:
     what: "Escape hatch: when no block fits, the tutor builds its own card in a sandbox. The app still adds lock and juice. Escapes that keep coming back become new blocks or answer types."
     why: picked over blocks only and over letting Ask draw any answer
 
+  - id: playbook-shipped-and-proposed
+    what: "Shipped and proposed: the app ships a playbook. The tutor proposes new recipes in the chat and the learner approves them, the same way as teaching rules."
+    why: picked over shipped only and over the tutor writing recipes without asking
+
 open:
   - id: first-lesson-map
     ask: "mostly answered by big-material-skim-first: the first lesson opens on a grey map from the contents. Check on a mock."
@@ -287,4 +291,4 @@ open:
 
 slices: []
 
-next: "Work through the toolkit: what each block's frame owns, how the playbook grows, and whether the tutor may go beyond the blocks."
+next: "Draft what the app owns in each block's frame and check it with the owner."
