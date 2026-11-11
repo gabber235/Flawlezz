@@ -93,10 +93,13 @@ decided:
   - id: main-chat-fresh-each-time
     what: "Fresh each time: a new chat every time you open the app. The tutor remembers you and suggests what to do."
     why: picked over one long chat and one chat per goal
+  - id: lesson-is-its-own-place
+    what: "Switch to a lesson: the lesson is its own place. Stopping brings you back to a fresh chat."
+    why: picked over the chat changing in place and over the two staying open side by side
 
 open:
-  - id: lesson-and-main-chat
-    ask: when a lesson starts from the main chat, is it a separate place, the same chat changing in place, or side by side with the main chat?
+  - id: first-ever-chat
+    ask: the first time ever, with nothing known about you, what does the tutor do?
 
 slices: []
 
