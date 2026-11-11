@@ -96,10 +96,15 @@ decided:
   - id: lesson-is-its-own-place
     what: "Switch to a lesson: the lesson is its own place. Stopping brings you back to a fresh chat."
     why: picked over the chat changing in place and over the two staying open side by side
+  - id: first-chat-is-instructional
+    what: "the first chat should be instructional: not a single line but a couple, maybe with buttons, that make it super easy to get started. Very clear what the user can do, as many options as they can use but not too many: you could just say this, drag and drop a file, give a PDF, ask me to search the web. Make it clear what it can do."
+  - id: one-overall-space
+    what: "if somebody already has something for one subject in the main thing, they can drag and drop something new in, and that just becomes part of the overall thing. They might be disjoint graphs, but they are still all of the materials and stuff you want to work on."
+    why: replaces separate goals as containers. The goal concept in docs/application.md will need rethinking when building starts.
 
 open:
-  - id: first-ever-chat
-    ask: the first time ever, with nothing known about you, what does the tutor do?
+  - id: main-chat-scope
+    ask: how much teaching happens in the main chat, compared with in a lesson?
 
 slices: []
 
