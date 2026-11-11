@@ -7,6 +7,7 @@ import {
   type ConversationEvent,
   type ConversationId,
   type DropReason,
+  type HeardSum,
   type Lesson,
   type LessonId,
   type MessageId,
@@ -23,6 +24,7 @@ import type { LibraryListener, MaterialLibrary } from "./library/library.ts";
 import { findUnit } from "./library/map.ts";
 import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts";
 import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
+import { eagerSums, type EagerSums } from "./sums.ts";
 import type { WebSearch } from "./web-search.ts";
 import { closeVisualTool, finishLessonTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showVisualTool, sourceTools, startLessonTool, type TutorTool } from "./tutor-tools.ts";
 import { comingBackNote, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
@@ -63,6 +65,8 @@ interface Session {
   readonly brokenVisuals: Set<string>;
   /** Pages the tutor read here, by address, so its quotes from them can be checked. */
   readonly pages: Map<string, Page>;
+  /** The learner is talking: what is heard, and the sums worked out from it. */
+  hearing?: EagerSums;
 }
 
 export interface Engine {
@@ -94,8 +98,10 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     const session: Session = { log: new ConversationLog(id, saved?.conversation), transcript: [...(saved?.transcript ?? [])], place, brokenVisuals: new Set(), pages: new Map() };
     let saving = Promise.resolve();
     session.log.subscribe((event) => {
-      if (event.type === "snapshot" || event.type === "text-appended") return;
-      const snapshot = { conversation: session.log.state, transcript: [...session.transcript] };
+      // Streaming text and what is heard change many times a second; neither is worth a save on its own.
+      if (event.type === "snapshot" || event.type === "text-appended" || event.type === "listening") return;
+      const { listening: _, ...conversation } = session.log.state;
+      const snapshot = { conversation, transcript: [...session.transcript] };
       saving = saving.then(() => conversations.save(key, snapshot)).catch((error) => console.error(`could not save ${key}:`, error));
     });
     return session;
@@ -341,6 +347,31 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         startTurn(session, model);
         return { ok: true };
       }
+      case "hear": {
+        // Works while the tutor replies too: the learner may think aloud before the reply ends.
+        session.hearing ??= eagerSums({ models: () => ai.sumsModels(), onChange: (listening) => session.log.publish({ type: "listening", listening }) });
+        session.hearing.hear(command.words);
+        return { ok: true };
+      }
+      case "stop-hearing": {
+        const heard = session.hearing?.listening;
+        if (command.send && heard?.words.trim()) {
+          // Refused like `say`, and the words stay, so they can still be sent once the reply ends.
+          if (session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
+          const model = ai.tutorModel();
+          if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
+          stopHearing(session);
+          const words = heard.words.trim();
+          const parts: Part[] = heard.sums.length > 0 ? [{ kind: "text", text: words }, { kind: "sums", sums: heard.sums }] : [{ kind: "text", text: words }];
+          session.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts } });
+          session.transcript.push({ role: "user", content: spokenNote(words, heard.sums), timestamp: Date.now() });
+          startTurn(session, model);
+          return { ok: true };
+        }
+        // Dropped, or sent with nothing heard: there is no message to make.
+        stopHearing(session);
+        return { ok: true };
+      }
       case "stop":
         session.turn?.abort();
         return { ok: true };
@@ -356,6 +387,12 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         return { ok: true };
       }
     }
+  }
+
+  function stopHearing(session: Session): void {
+    session.hearing?.stop();
+    session.hearing = undefined;
+    if (session.log.state.listening) session.log.publish({ type: "listening" });
   }
 
   async function addMaterial(id: ConversationId, file: IncomingFile): Promise<AddMaterialResult> {
@@ -425,6 +462,12 @@ function asksIn(conversation: Conversation): { readonly asked: ReadonlySet<strin
     }
   }
   return { asked, answered };
+}
+
+/** A spoken message as the tutor sees it: the words as heard, and the sums the app showed with them. */
+function spokenNote(words: string, sums: readonly HeardSum[]): string {
+  const shown = sums.map((sum) => `${sum.label ? `${sum.label}: ` : ""}${sum.expression} = ${sum.value}`).join("; ");
+  return `(Spoken; as the app heard it:) ${words}${shown ? `\n(The app worked out and showed: ${shown})` : ""}`;
 }
 
 /** A tutor message the engine wrote itself, in the transcript so the model knows it was said. */

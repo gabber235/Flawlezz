@@ -1,0 +1,265 @@
+/* Talking to the tutor: the microphone, the listening composer, and sums as small chips. */
+
+.voice-mic {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 2px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--soft);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.2s var(--spring);
+}
+
+.voice-mic svg {
+  position: relative;
+}
+
+.voice-mic:hover:not(:disabled) {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.voice-mic:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.voice-mic:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Live: filled, with a halo that breathes with the learner's voice. */
+.voice-mic[data-live],
+.voice-mic[data-live]:hover:not(:disabled) {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+.voice-mic[data-live]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
+  transform: scale(calc(1 + var(--level, 0) * 0.55));
+  transition: transform 0.12s ease-out;
+}
+
+.voice-mic[data-busy] {
+  animation: voice-wait 1.2s ease-in-out infinite;
+}
+
+@keyframes voice-wait {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.voice-cancel {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 2px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--soft);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.voice-cancel:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.voice-cancel svg {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Three lines of what was heard; older lines slide up under a soft fade. */
+.voice-words {
+  flex: 1;
+  min-width: 0;
+  height: calc(3 * 1.45em + 16px);
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 1.6em);
+  animation: voice-open 0.4s var(--spring) both;
+}
+
+.voice-words-text {
+  margin: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  transition: transform 0.7s cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+
+.voice-words-text[data-empty] {
+  color: var(--soft);
+}
+
+@keyframes voice-open {
+  from {
+    height: calc(1.45em + 16px);
+  }
+}
+
+/* The stack above the composer: a problem, or the sums while listening. */
+.composer-stack {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.voice-problem {
+  margin: 0 4px 8px;
+  font-size: 13px;
+  color: var(--coral);
+  animation: bubble-in 0.35s var(--spring) both;
+}
+
+.voice-sums {
+  min-height: 32px;
+  margin: 0 4px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.sum-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.sum-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  font-size: 13px;
+  white-space: nowrap;
+  animation: sum-in 0.45s var(--spring) both;
+  transition: border-color 0.3s, box-shadow 0.3s, opacity 0.3s;
+}
+
+.voice-sums .sum-chip:not([data-newest]) {
+  opacity: 0.75;
+}
+
+.sum-chip[data-newest] {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--line));
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--primary) 25%, var(--line));
+}
+
+.sum-chip[data-leaving] {
+  animation: sum-leave 0.5s ease-in forwards;
+}
+
+.sum-label {
+  color: var(--soft);
+}
+
+.sum-body {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  border-radius: 6px;
+}
+
+.sum-body[data-corrected] {
+  animation: sum-correct 0.9s ease-out;
+}
+
+.sum-expression {
+  font-family: var(--font-round);
+  font-weight: 500;
+}
+
+.sum-equals {
+  color: var(--soft);
+}
+
+.sum-value {
+  font-family: var(--font-round);
+  font-weight: 600;
+  color: var(--primary);
+}
+
+@keyframes sum-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+}
+
+@keyframes sum-correct {
+  from {
+    background: color-mix(in srgb, var(--sun) 45%, transparent);
+  }
+}
+
+@keyframes sum-leave {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+}
+
+/* A spoken message: its sums sit under the bubble. */
+.learner-said {
+  align-self: flex-end;
+  max-width: 85%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.learner-said .bubble {
+  max-width: 100%;
+}
+
+.learner-said .sum-chips {
+  animation: bubble-in 0.35s var(--spring) 0.1s both;
+}
+
+/* The recognizer choice reuses the web search look; on the connect page it gets its own rule. */
+.connect-more .search-settings.voice-settings {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--line);
+}
+
+.voice-progress {
+  height: 6px;
+  margin: 0 8px 8px 34px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.voice-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 0.3s ease-out;
+}

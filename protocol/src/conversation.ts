@@ -8,6 +8,29 @@ import type { ConversationId, LessonId, MaterialId, MessageId } from "./ids.ts";
 export interface Conversation {
   readonly id: ConversationId;
   readonly messages: readonly Message[];
+  /** The learner is talking: what was heard so far, and the sums worked out from it. Never saved. */
+  readonly listening?: Listening;
+}
+
+/**
+ * A sum worked out from what the learner said, such as "27 times 3". The app computes it; a
+ * model only turns the words into an expression. Sums change while the learner keeps talking.
+ */
+export interface HeardSum {
+  /** Stays the same while the sum is corrected, so a screen can animate the change. */
+  readonly id: string;
+  /** The expression as computed, readable, such as "27 × 3". */
+  readonly expression: string;
+  /** The result, formatted with its unit, such as "81" or "€ 12.50". */
+  readonly value: string;
+  /** What it is about, in a few words, when the learner said so. */
+  readonly label?: string;
+}
+
+/** While the learner talks: the words heard so far in this turn, as the recognizer has them now. */
+export interface Listening {
+  readonly words: string;
+  readonly sums: readonly HeardSum[];
 }
 
 export type Role = "learner" | "tutor";
@@ -88,7 +111,13 @@ export interface SourcePart {
     | { readonly kind: "web"; readonly url: string; readonly site: string; readonly title: string };
 }
 
-export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart | SourcePart;
+/** The sums worked out while the learner spoke this message, kept with it. */
+export interface SumsPart {
+  readonly kind: "sums";
+  readonly sums: readonly HeardSum[];
+}
+
+export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart | SourcePart | SumsPart;
 
 /** Why a reply was removed before it completed. */
 export type DropReason = "failed" | "stopped";
@@ -98,7 +127,9 @@ export type ConversationEvent =
   | { readonly type: "message-added"; readonly message: Message }
   | { readonly type: "text-appended"; readonly messageId: MessageId; readonly text: string }
   | { readonly type: "message-completed"; readonly messageId: MessageId }
-  | { readonly type: "message-dropped"; readonly messageId: MessageId; readonly reason: DropReason; readonly detail?: string };
+  | { readonly type: "message-dropped"; readonly messageId: MessageId; readonly reason: DropReason; readonly detail?: string }
+  /** What is heard while the learner talks changed; missing when they stopped. */
+  | { readonly type: "listening"; readonly listening?: Listening };
 
 export const emptyConversation = (id: ConversationId): Conversation => ({ id, messages: [] });
 
@@ -118,6 +149,10 @@ export function applyEvent(conversation: Conversation, event: ConversationEvent)
       return updateMessage(conversation, event.messageId, (message) => ({ ...message, status: "complete" }));
     case "message-dropped":
       return { ...conversation, messages: conversation.messages.filter((message) => message.id !== event.messageId) };
+    case "listening": {
+      const { listening: _, ...rest } = conversation;
+      return event.listening ? { ...rest, listening: event.listening } : rest;
+    }
   }
 }
 

@@ -47,3 +47,36 @@ export const tutorModelDefaults: Readonly<Record<string, string>> = {
   zai: "glm-5.3",
   "zai-coding-cn": "glm-5.3",
 };
+
+/**
+ * The model that works out sums while the learner talks, per provider, best first: cheap, fast
+ * and good at writing expressions from spoken maths (measured in the voice sums evaluation:
+ * DeepSeek V4.1 Flash and Gemini 3.1 Flash Lite were best, Haiku 5.5 close). A failing or slow
+ * one hands over to the next; after the last comes the tutor's own model. Providers missing
+ * here use the tutor's model. A test checks every entry exists in pi-ai's catalog.
+ */
+export const sumsModelDefaults: Readonly<Record<string, readonly string[]>> = {
+  "amazon-bedrock": ["global.anthropic.claude-haiku-5-5"],
+  anthropic: ["claude-haiku-5-5"],
+  azure: ["gpt-5.4-mini"],
+  baseten: ["deepseek-ai/DeepSeek-V4.1-Flash"],
+  "cloudflare-ai-gateway": ["claude-haiku-5-5"],
+  deepseek: ["deepseek-flash"],
+  fireworks: ["accounts/fireworks/models/deepseek-v4p1-flash"],
+  "github-copilot": ["claude-haiku-5.5"],
+  google: ["gemini-3.1-flash-lite"],
+  "google-vertex": ["gemini-3.1-flash-lite"],
+  groq: ["openai/gpt-oss-20b"],
+  huggingface: ["deepseek-ai/DeepSeek-V4.1-Flash"],
+  mistral: ["mistral-small-latest"],
+  nvidia: ["deepseek-ai/deepseek-v4.1-flash"],
+  openai: ["gpt-5.4-mini"],
+  opencode: ["deepseek-v4.1-flash", "claude-haiku-5-5"],
+  "opencode-go": ["deepseek-v4.1-flash"],
+  openrouter: ["deepseek/deepseek-v4.1-flash", "google/gemini-3.1-flash-lite"],
+  "qwen-token-plan": ["deepseek-v4.1-flash"],
+  "qwen-token-plan-cn": ["deepseek-v4.1-flash"],
+  radius: ["deepseek-v4.1-flash", "claude-haiku-5-5"],
+  together: ["deepseek-ai/DeepSeek-V4.1-Flash"],
+  "vercel-ai-gateway": ["deepseek/deepseek-v4.1-flash", "google/gemini-3.1-flash-lite"],
+};

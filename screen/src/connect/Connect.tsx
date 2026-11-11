@@ -5,6 +5,7 @@ import type { EngineClient } from "../engine/client.ts";
 import { openInBrowser } from "../platform.ts";
 import { connectStage, type SignInStep } from "./connect-stage.ts";
 import { SearchSettings } from "./SearchSettings.tsx";
+import { VoiceSettings } from "../voice/VoiceSettings.tsx";
 import "./connect.css";
 
 interface ConnectProps {
@@ -75,6 +76,7 @@ export function Connect({ client, providers, ai, search }: ConnectProps) {
         <details className="connect-more">
           <summary>More things you can connect</summary>
           <SearchSettings client={client} search={search} />
+          <VoiceSettings />
         </details>
 
         <p className="connect-privacy">What you share with your tutor, like messages and files, goes to the AI provider you connect.</p>

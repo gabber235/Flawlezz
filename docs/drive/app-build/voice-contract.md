@@ -1,0 +1,47 @@
+# Voice contract
+
+How the shell, the screen and the engine share voice. Decided with the owner: voice works on macOS, Windows and Linux; the learner picks the recognizer, like web search; Apple speech on the Mac needs no download; other ways run everywhere.
+
+## Flow
+
+1. The screen asks the shell to listen with the chosen recognizer.
+2. The shell captures the microphone (cpal), runs the recognizer, and emits the whole text heard so far in this turn each time it changes.
+3. The screen forwards it to the engine: `{ type: "hear", conversationId, words }` (protocol/src/commands.ts).
+4. The engine keeps `conversation.listening = { words, sums }` and publishes `{ type: "listening", listening }` events (protocol/src/conversation.ts). It works out sums eagerly: a cheap fast model on the connected provider turns the words into expressions, mathjs computes them, one model call in flight, the newest words next.
+5. The learner taps stop: the screen tells the shell to stop and sends `{ type: "stop-hearing", conversationId, send: true }`. The engine adds the learner message (a text part with the raw words, then a `sums` part when there are sums), clears `listening`, and the tutor replies. `send: false` drops the words.
+
+On the phone the same screen code runs, with the phone's recognizer, and sends the same commands to the Mac.
+
+## Shell API (Tauri commands and events)
+
+All names are snake_case on the Rust side; the screen calls them through `@tauri-apps/api`.
+
+```ts
+type RecognizerId = "apple" | "parakeet";
+
+interface Recognizer {
+  id: RecognizerId;
+  name: string;            // "Apple speech", "Parakeet"
+  note: string;            // one line on trade offs, for the learner
+  available: boolean;      // runs on this platform at all (Apple: macOS only)
+  ready: boolean;          // can listen now (Parakeet: model downloaded)
+  downloadMb?: number;     // size to download before it is ready
+  chosen: boolean;         // the learner's pick; exactly one available recognizer is chosen
+  languages: string;       // "English and Dutch", for the learner
+}
+
+invoke("voice_recognizers"): Promise<Recognizer[]>
+invoke("voice_choose", { id }): Promise<void>               // remembered in the app data folder
+invoke("voice_download", { id }): Promise<void>             // resolves when done; progress as events
+invoke("voice_start"): Promise<void>                        // listens with the chosen recognizer; asks for the microphone the first time
+invoke("voice_stop"): Promise<void>
+
+event "voice-heard":    { text: string }                    // the whole turn so far, each time it changes
+event "voice-level":    { level: number }                   // 0 to 1, about 15 per second, for a live microphone glyph
+event "voice-download": { id, doneMb: number, totalMb: number }
+event "voice-stopped":  { problem?: string }                // listening ended; problem in words for the learner when it failed
+```
+
+Defaults: on macOS the chosen recognizer starts as `apple`; elsewhere `parakeet`. Parakeet v3 (int8 ONNX, multilingual including Dutch) downloads into the app data folder on request. More recognizers (Windows' built in speech, cloud speech to text) fit behind the same list later.
+
+Outside Tauri (the screen in a plain browser during development) voice is not available; the screen offers a scripted stand in so the flow can be seen and recorded.

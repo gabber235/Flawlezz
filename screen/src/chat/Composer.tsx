@@ -1,4 +1,8 @@
-import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import type { Listening } from "@flawlezz/protocol";
+import { LiveSums, LiveWords, MicButton } from "../voice/Listening.tsx";
+import { voiceShell } from "../voice/shell.ts";
+import { useVoiceTurn, type VoiceCommands } from "../voice/use-voice.ts";
 
 interface ComposerProps {
   readonly replying: boolean;
@@ -8,12 +12,18 @@ interface ComposerProps {
   readonly onStop: () => void;
   /** Files picked with the add button, to add as material. */
   readonly onFiles: (files: File[]) => void;
+  /** Talking instead of typing, for this conversation; the microphone shows only when the page has voice. */
+  readonly voice: VoiceCommands;
+  /** What the engine made of the words so far, while the learner talks. */
+  readonly listening?: Listening;
 }
 
 /** The kinds of file the engine can read; the picker offers only these. */
 const readable = ".pdf,.txt,.md,.markdown,.csv,.tex,image/png,image/jpeg,image/gif,image/webp";
 
-export function Composer({ replying, disabled, onSay, onStop, onFiles }: ComposerProps) {
+export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, listening }: ComposerProps) {
+  const turn = useVoiceTurn(voice);
+  const talking = turn.phase !== "idle";
   const picker = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
@@ -37,49 +47,84 @@ export function Composer({ replying, disabled, onSay, onStop, onFiles }: Compose
     input.current?.focus();
   }
 
+  // Escape drops what was said, wherever focus is.
+  useEffect(() => {
+    if (!talking) return;
+    const cancel = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") turn.finish(false);
+    };
+    window.addEventListener("keydown", cancel);
+    return () => window.removeEventListener("keydown", cancel);
+  }, [talking, turn]);
+
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) void submit(event);
   }
 
+  if (talking) {
+    return (
+      <div className="composer-stack">
+        <LiveSums sums={listening?.sums ?? []} />
+        <div className="composer" data-listening>
+          <button type="button" className="voice-cancel" onClick={() => turn.finish(false)} aria-label="Cancel, drop what you said" title="Cancel (Esc)">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+              <path d="M3 3l8 8M11 3l-8 8" />
+            </svg>
+          </button>
+          <LiveWords words={turn.words} />
+          <MicButton live={turn.phase === "listening"} busy={turn.phase !== "listening"} disabled={turn.phase !== "listening"} onClick={() => turn.finish(true)} />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <form className="composer" onSubmit={submit}>
-      <button type="button" className="composer-add" disabled={disabled} onClick={() => picker.current?.click()} aria-label="Add material" title="Add a PDF, notes or a picture">
-        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
-          <path d="M9 3v12M3 9h12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
-      </button>
-      <input
-        ref={picker}
-        type="file"
-        accept={readable}
-        multiple
-        hidden
-        onChange={(event) => {
-          const files = [...(event.target.files ?? [])];
-          event.target.value = "";
-          if (files.length > 0) onFiles(files);
-        }}
-      />
-      <textarea
-        ref={input}
-        className="composer-input"
-        rows={1}
-        value={draft}
-        placeholder="Type, or drop in a file"
-        aria-label="Message to the tutor"
-        onChange={(event) => setDraft(event.target.value)}
-        onKeyDown={onKeyDown}
-        autoFocus
-      />
-      {replying ? (
-        <button type="button" className="press-button press-quiet" onClick={onStop}>
-          Stop
-        </button>
-      ) : (
-        <button type="submit" className="press-button" disabled={!canSend}>
-          Send
-        </button>
+    <div className="composer-stack">
+      {turn.problem && (
+        <p className="voice-problem" role="alert">
+          {turn.problem}
+        </p>
       )}
-    </form>
+      <form className="composer" onSubmit={submit}>
+        <button type="button" className="composer-add" disabled={disabled} onClick={() => picker.current?.click()} aria-label="Add material" title="Add a PDF, notes or a picture">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+            <path d="M9 3v12M3 9h12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+          </svg>
+        </button>
+        <input
+          ref={picker}
+          type="file"
+          accept={readable}
+          multiple
+          hidden
+          onChange={(event) => {
+            const files = [...(event.target.files ?? [])];
+            event.target.value = "";
+            if (files.length > 0) onFiles(files);
+          }}
+        />
+        <textarea
+          ref={input}
+          className="composer-input"
+          rows={1}
+          value={draft}
+          placeholder="Type, or drop in a file"
+          aria-label="Message to the tutor"
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={onKeyDown}
+          autoFocus
+        />
+        {voiceShell && <MicButton live={false} disabled={disabled || replying} onClick={turn.start} />}
+        {replying ? (
+          <button type="button" className="press-button press-quiet" onClick={onStop}>
+            Stop
+          </button>
+        ) : (
+          <button type="submit" className="press-button" disabled={!canSend}>
+            Send
+          </button>
+        )}
+      </form>
+    </div>
   );
 }

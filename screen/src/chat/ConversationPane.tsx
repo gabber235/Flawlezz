@@ -10,6 +10,8 @@ import { SourceCard } from "./SourceCard.tsx";
 import { useConversation } from "./use-conversation.ts";
 import { TutorText, type LockedAnswer } from "./TutorText.tsx";
 import { VisualCard, VisualPane } from "../visual/VisualPane.tsx";
+import { SumChips } from "../voice/Listening.tsx";
+import { useVoiceCommands } from "../voice/use-voice.ts";
 
 interface ConversationPaneProps {
   readonly client: EngineClient;
@@ -45,6 +47,7 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
     return result.ok;
   }, []);
   const say = useCallback(async (text: string) => report(await client.send({ type: "say", conversationId, text })), [client, conversationId, report]);
+  const voice = useVoiceCommands(client, conversationId, conversation.listening, report);
 
   // Stable while nothing they depend on changes, so finished messages skip re-rendering as a reply streams in.
   const sayFromButton = useMemo(() => (replying ? undefined : (text: string) => void say(text)), [replying, say]);
@@ -127,6 +130,8 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
           onSay={say}
           onStop={() => void client.send({ type: "stop", conversationId })}
           onFiles={(files) => void addFiles(files)}
+          voice={voice}
+          listening={voice.listening}
         />
       </div>
       </div>
@@ -205,10 +210,19 @@ function MessageView({ message, text = messageText(message), past = false, onSay
   if (first?.kind === "reading") return <ReadingCard id={first.material} library={library} onRetry={onRetry} />;
   if (first?.kind === "lesson") return <LessonCard id={first.lesson} library={library} onOpen={lessonActions.open} onResume={lessonActions.resume} />;
   if (message.role === "learner") {
-    return (
+    const bubble = (
       <div className="bubble bubble-learner" data-status={message.status}>
         {text}
       </div>
+    );
+    const spoken = message.parts.find((part) => part.kind === "sums");
+    return spoken ? (
+      <div className="learner-said">
+        {bubble}
+        <SumChips sums={spoken.sums} />
+      </div>
+    ) : (
+      bubble
     );
   }
   const waiting = message.status === "streaming" && text === "";
