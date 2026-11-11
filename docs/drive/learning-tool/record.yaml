@@ -84,8 +84,17 @@ pieces:
         evidence: [spikes/visual-kit/kit.js, spikes/visual-kit/README.md, experiments/starlink/visuals/]
   - id: devices-and-sources
     status: figuring-out
-    open: laptop hub plus phone or tablet; files, web, browser tab capture.
-    tries: []
+    open: real application on Mac and phone, with the Mac holding engine, files, memory and key; files, web, browser tab capture.
+    tries:
+      - id: tauri-app
+        status: working
+        taught: "Compiled Bun engine runs as a sidecar in a double-click Mac app; real tutor turn and sandboxed visual work on the Mac and on the iPad simulator; only CORS for tauri://localhost was needed. 69 MB app, about 2 s cold start, 179 MB idle (engine plus shell, WebKit not counted)."
+        problems:
+          - "chart axes and line are missing from the kit's plot in the WebKit screenshots (cause unknown; the kit was only tested in Chrome)."
+          - "white band around the visual on the Mac; the visual panel covers part of the chat."
+          - "tauri ios build refuses a simulator older than the SDK; the trial bypassed it by hand."
+        not_tested: "real phone over the network (needs pairing, auth, TLS), iPhone screen size, signing and notarization for other people, content security policy."
+        evidence: [branch feat/tauri-app-prototype commit c4ae953, scratchpad tauri-trial folder]
   - id: teacher-behaviour
     status: direction-picked
     open: which teaching techniques matter most (adaptive scaffolding, ...)?
@@ -123,6 +132,8 @@ decided:
     what: read local files or uploads, read the web, preferably integrate into the browser (read the actual tab you're on, or snapshot a page and extract it easily).
   - id: devices
     what: laptop may have to stay on, that's fine, but doing parts on mobile or tablet is super useful; I don't always want to sit behind my computer.
+  - id: real-application
+    what: "I for sure do not want this to be a website. I want it to be an actual application that I can run, a physical application on my mobile device, which gets connected (how that works is for later), and for sure also on my Mac. Because then you always have to host it. At some point I want to be able to distribute this application to other people as well."
   - id: llm-budget
     what: on the LLM side we can spend some money, I've got some credits.
   - id: thinking-scratchpad
@@ -319,5 +330,12 @@ research_docs: [docs/research/interactive-visuals.md, docs/research/probing-and-
 open:
   - id: more-goals
     ask: one or two more goals unlike the Starlink one (later, for generality).
+  - id: app-form
+    ask: "Trial of the Tauri direction: a double-click Mac app with the real tutor inside, plus a phone version on a simulator. Packaging the engine inside the app is unproven. Slice 1 engine holds; its browser start does not."
+    answers:
+      - "For now, it's a bring-your-own-key type of thing. Maybe in the future, we make it where they can pay to have it licensed. It's not a public thing yet because I first want to vet it, but maybe at some point we actually make it public."
+      - "Test Tauri (Recommended)"
+  - id: unconfirmed-choices
+    ask: "made without asking: how a goal is added, AI key setup for other people, the first screen, the look."
 
-next: Learner tries slice lesson-on-laptop with the devenv script flawlezz. Then build slice stage on branch build-learning-tool.
+next: Learner decides whether to adopt Tauri after seeing the trial. Trial code never moves into the build. Do not start slice stage before that.
