@@ -128,7 +128,7 @@ decided:
     why: picked over one suggestion only and over laying out all options
   - id: end-is-the-map
     what: "The map takes over: when a lesson finishes, the whole window becomes the map and what you learned lights up."
-    why: picked over an overview inside the lesson and over one in the fresh chat. Still to design: where 'not tested yet and why' fits.
+    why: "picked over an overview inside the lesson and over one in the fresh chat. Still to design: where 'not tested yet and why' fits."
   - id: stopping-tutor-adapts
     what: "Tutor adapts: stopping halfway saves what you earned. Soon after, it continues. If days have passed, it checks first, then continues or replans."
     why: picked over an exact pause and over closing and banking the lesson
