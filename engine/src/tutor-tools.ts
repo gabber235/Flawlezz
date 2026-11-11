@@ -1,7 +1,9 @@
 import type { Tool, ToolCall } from "@earendil-works/pi-ai";
 import Type, { type Static } from "typebox";
 import { Compile } from "typebox/compile";
+import type { SourcePart } from "@flawlezz/protocol";
 import type { MaterialLibrary } from "./library/library.ts";
+import type { OpenSources, Page } from "./sources.ts";
 
 /** A tool the tutor can call during its turn. Runs never throw; failures come back as text the model can act on. */
 export interface TutorTool {
@@ -43,6 +45,26 @@ const checkCloseVisual = Compile(CloseVisual);
 
 const Remember = Type.Object({ fact: Type.String({ minLength: 1, maxLength: 200, description: "One short fact about the learner, in the third person: 'Statistics exam on 5 December, written, 3 hours'." }) });
 const checkRemember = Compile(Remember);
+
+const SearchSources = Type.Object({
+  query: Type.String({ minLength: 1, maxLength: 200 }),
+  where: Type.Union([Type.Literal("wikipedia"), Type.Literal("arxiv")], { description: "wikipedia for established knowledge, arxiv for research papers." }),
+  language: Type.Optional(Type.String({ pattern: "^[a-z]{2,3}$", description: "Wikipedia's language, such as en or nl. Defaults to en." })),
+});
+const checkSearchSources = Compile(SearchSources);
+const ReadSource = Type.Object({ url: Type.String({ minLength: 1, maxLength: 500, description: "A Wikipedia article or arXiv paper address from a search." }) });
+const checkReadSource = Compile(ReadSource);
+const ReadMaterial = Type.Object({
+  from: Type.String({ minLength: 1, maxLength: 300, description: "The material's file name." }),
+  where: Type.Optional(Type.String({ maxLength: 200, description: "The part to read, as listed; leave out to list the parts." })),
+});
+const checkReadMaterial = Compile(ReadMaterial);
+const Quote = Type.Object({
+  from: Type.String({ minLength: 1, maxLength: 500, description: "The material's file name, or the address of a page you read." }),
+  quote: Type.String({ minLength: 8, maxLength: 600, description: "Word for word, exactly as it stands there." }),
+  translation: Type.Optional(Type.String({ maxLength: 800, description: "The quote in the learner's language, when the source's differs." })),
+});
+const checkQuote = Compile(Quote);
 
 const invalid = (errors: Iterable<{ message: string }>) => `Not done: ${[...errors][0]?.message ?? "invalid arguments"}.`;
 
@@ -122,6 +144,65 @@ export function closeVisualTool(close: (name: string) => string): TutorTool {
     tool: { name: "close_visual", description: "Take a visual away once it has done its job, so the chat has the room again.", parameters: CloseVisual },
     async run(args) {
       return checkCloseVisual.Check(args) ? close(args.name) : invalid(checkCloseVisual.Errors(args));
+    },
+  };
+}
+
+/** Searching and reading the free open sources. The learner never sees results; quote what matters. */
+export function sourceTools(sources: OpenSources, pages: Map<string, Page>): TutorTool[] {
+  return [
+    {
+      tool: { name: "search_sources", description: "Search Wikipedia or arXiv. Results are for you; quote what matters to the learner with quote.", parameters: SearchSources },
+      async run(args) {
+        if (!checkSearchSources.Check(args)) return invalid(checkSearchSources.Errors(args));
+        const hits = await sources.search(args.where, args.query, args.language).catch((error: Error) => error);
+        if (hits instanceof Error) return `The search did not work: ${hits.message}`;
+        return hits.length === 0 ? "Nothing found." : hits.map((hit) => `- ${hit.title} (${hit.url}): ${hit.snippet}`).join("\n");
+      },
+    },
+    {
+      tool: { name: "read_source", description: "Read a Wikipedia article or an arXiv paper's abstract, to teach from it and quote it.", parameters: ReadSource },
+      async run(args) {
+        if (!checkReadSource.Check(args)) return invalid(checkReadSource.Errors(args));
+        const page = await sources.read(args.url).catch((error: Error) => error);
+        if (page instanceof Error) return `Could not read it: ${page.message}`;
+        pages.set(page.url, page);
+        pages.set(args.url, page);
+        return `${page.title} (${page.url}):\n${page.text}`;
+      },
+    },
+  ];
+}
+
+/** Reads the learner's material: its parts, or one part's text. */
+export function readMaterialTool(library: Pick<MaterialLibrary, "materialSections">): TutorTool {
+  return {
+    tool: { name: "read_material", description: "Read the learner's material word for word: list its parts, then read the one you need, to teach from it or quote it.", parameters: ReadMaterial },
+    async run(args) {
+      if (!checkReadMaterial.Check(args)) return invalid(checkReadMaterial.Errors(args));
+      const found = await library.materialSections(args.from);
+      if (!found) return `There is no material called "${args.from}".`;
+      if (!args.where) return `"${found.name}" has these parts:\n${found.sections.map((s) => `- ${s.where}: ${s.text.slice(0, 160).replace(/\s+/g, " ")}…`).join("\n")}`;
+      const section = found.sections.find((s) => s.where.toLowerCase() === args.where!.trim().toLowerCase());
+      return section ? `"${found.name}", ${section.where}:\n${section.text.slice(0, 24_000)}` : `"${found.name}" has no part called "${args.where}". Leave where out to list the parts.`;
+    },
+  };
+}
+
+/** Shows a quote, after checking it word for word. `show` puts the checked quote on screen. */
+export function quoteTool(find: (from: string, quote: string) => Promise<SourcePart["origin"] | undefined>, show: (part: SourcePart) => void): TutorTool {
+  return {
+    tool: {
+      name: "quote",
+      description: "Show the learner a quote from their material or a page you read, with where it is from. It must be word for word: the app checks it and refuses anything else.",
+      parameters: Quote,
+    },
+    async run(args) {
+      if (!checkQuote.Check(args)) return invalid(checkQuote.Errors(args));
+      const origin = await find(args.from, args.quote);
+      if (!origin) return `Not shown: that text is not in "${args.from}" word for word. Quote it exactly, or say it in your own words marked :unsourced[...].`;
+      show({ kind: "source", quote: args.quote.trim(), ...(args.translation ? { translation: args.translation.trim() } : {}), origin });
+      return "Shown.";
     },
   };
 }

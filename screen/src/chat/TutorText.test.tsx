@@ -128,4 +128,8 @@ describe("TutorText", () => {
   test("an ask that cannot be answered now shows its box disabled", () => {
     expect(renderToStaticMarkup(<TutorText text={":::ask{#q2}\nWhy?\n:::"} />)).toContain('disabled=""');
   });
+
+  test("a claim from general knowledge carries its mark and says so in words", () => {
+    expect(html("It is about :unsourced[95% of the time] right.")).toContain('<span class="unsourced" title="From general knowledge, not from your material or a source">95% of the time</span>');
+  });
 });

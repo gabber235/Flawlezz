@@ -220,6 +220,39 @@ describe("engine", () => {
     ]);
   });
 
+  test("quotes are shown only when they stand word for word in the material or a page read", async () => {
+    const page = { url: "https://en.wikipedia.org/wiki/Standard_error", site: "en.wikipedia.org", title: "Standard error", text: "The standard error is the standard deviation of its sampling distribution." };
+    const sources = { search: async () => [], read: async () => page };
+    const { engine, library, contexts } = await testEngine({
+      sources,
+      reads: [["Standard error"]],
+      responses: [
+        fauxAssistantMessage(
+          [
+            fauxToolCall("read_material", { from: "notes" }),
+            fauxToolCall("quote", { from: "notes.md", quote: "SE shrinks with the square root of n" }),
+            fauxToolCall("quote", { from: "notes", quote: "made up words that are not there" }),
+            fauxToolCall("read_source", { url: page.url }),
+          ],
+          { stopReason: "toolUse" },
+        ),
+        fauxAssistantMessage(fauxToolCall("quote", { from: page.url, quote: "the standard deviation of its sampling distribution", translation: "de standaardafwijking" }), { stopReason: "toolUse" }),
+        fauxAssistantMessage(""),
+      ],
+    });
+    await engine.addMaterial(main, { name: "notes.md", mediaType: "text/markdown", bytes: new TextEncoder().encode("# Week 3\n\nSE shrinks with the square root of n, so four times the data halves it.") });
+    await until(() => library.library.materials[0]?.reading.status === "read" && !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+    const material = library.library.materials[0]!;
+
+    const listing = contexts.findLast((c) => c.messages.some((m) => m.text.startsWith('"notes.md" has these parts')));
+    expect(listing).toBeDefined();
+    const sourcesShown = engine.conversation(main)!.messages.flatMap((m) => m.parts.filter((p) => p.kind === "source"));
+    expect(sourcesShown).toEqual([
+      { kind: "source", quote: "SE shrinks with the square root of n", origin: { kind: "material", material: material.id, name: "notes.md", where: expect.any(String) } },
+      { kind: "source", quote: "the standard deviation of its sampling distribution", translation: "de standaardafwijking", origin: { kind: "web", url: page.url, site: "en.wikipedia.org", title: "Standard error" } },
+    ]);
+  });
+
   describe("lessons", () => {
     const startLesson = fauxAssistantMessage(fauxToolCall("start_lesson", { idea: "sampling distribution", title: "Where averages land", why: "You know the SE; this is what it is the spread of.", minutes: 20 }), { stopReason: "toolUse" });
 

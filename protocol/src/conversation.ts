@@ -74,7 +74,21 @@ export interface VisualClosedPart {
   readonly name: string;
 }
 
-export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart;
+/**
+ * A quote the tutor showed, checked word for word against where it came from: the learner's
+ * material, or a page the tutor read. The tutor picks the quote; the app vouches it is real.
+ */
+export interface SourcePart {
+  readonly kind: "source";
+  readonly quote: string;
+  /** The quote in the learner's language, when the source's language differs. */
+  readonly translation?: string;
+  readonly origin:
+    | { readonly kind: "material"; readonly material: MaterialId; readonly name: string; readonly where: string }
+    | { readonly kind: "web"; readonly url: string; readonly site: string; readonly title: string };
+}
+
+export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart | SourcePart;
 
 /** Why a reply was removed before it completed. */
 export type DropReason = "failed" | "stopped";

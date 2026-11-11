@@ -51,4 +51,13 @@ describe("layoutChat", () => {
     const nested = "::::card[Outer]{#o}\n:::more[x]\ny\n:::\n::::";
     expect(layout(nested, ":::card{#o fold}\n:::").texts[0]).toBe(`:::::more[Outer]\n${nested}\n:::::`);
   });
+
+  test("a block rewritten after the learner moved on comes forward, so its button is live", () => {
+    const { texts } = layoutChat([
+      { id: "a", text: "Hi.\n\n:::card[Up next]{#next}\nCLT\n:::", past: true },
+      { id: "b", text: "Here it is.\n\n:::card[Up next]{#next}\nCLT, 20 minutes\n:button[Start]\n:::" },
+    ]);
+    expect(texts.get("a")).toBe("Hi.\n\n");
+    expect(texts.get("b")).toBe("Here it is.\n\n:::card[Up next]{#next}\nCLT, 20 minutes\n:button[Start]\n:::");
+  });
 });

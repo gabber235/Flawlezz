@@ -25,6 +25,7 @@ const inlineStyles: Readonly<Record<string, string>> = {
   mint: "tone-mint",
   sun: "tone-sun",
   primary: "tone-primary",
+  unsourced: "unsourced",
 };
 /** Blocks that stand on their own instead of inside the talk bubble. */
 const blockStyles: Readonly<Record<string, string>> = { card: "card", key: "card", aside: "aside", more: "more", ask: "ask" };
@@ -128,7 +129,9 @@ function styleDirectives(tree: Root) {
     }
     const style = (node.type === "containerDirective" ? blockStyles : inlineStyles)[node.name];
     if (style && node.type === "textDirective") {
-      node.data = { hName: "span", hProperties: { className: [style] } };
+      // A claim from the tutor's general knowledge says so in words too, not only in its look.
+      const title = node.name === "unsourced" ? { title: "From general knowledge, not from your material or a source" } : {};
+      node.data = { hName: "span", hProperties: { className: [style], ...title } };
       // A kick shows on its own line already; the line break written after it would leave a gap.
       if (node.name === "kick" && index !== undefined && parent?.children[index + 1]?.type === "break") parent.children.splice(index + 1, 1);
       return;

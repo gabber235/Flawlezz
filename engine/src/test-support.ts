@@ -9,6 +9,7 @@ import { createEngine, type Engine } from "./engine.ts";
 import { openLibrary, type MaterialLibrary } from "./library/library.ts";
 import { memoryLibraryStore } from "./library/store.ts";
 import { memorySettings } from "./settings.ts";
+import type { OpenSources } from "./sources.ts";
 
 /** A keychain kept in a map, so tests never touch the real one. */
 export function memoryKeychain(): Keychain & { readonly entries: Map<string, string> } {
@@ -141,12 +142,22 @@ export function testLibrary(ai: AiSetup): Promise<MaterialLibrary> {
   return openLibrary({ store: memoryLibraryStore(), reader: () => ai.reader(), newId: () => `L${++next}` });
 }
 
+/** Open sources that are never reachable, so tests never touch the network. */
+export const offlineSources: OpenSources = {
+  search: async () => {
+    throw new Error("offline");
+  },
+  read: async () => {
+    throw new Error("offline");
+  },
+};
+
 /** An engine connected to the faux OpenRouter, with message ids m1, m2, ... */
-export async function testEngine({ now, ...options }: Omit<TestAiOptions, "connected"> & { readonly now?: () => number } = {}): Promise<TestAi & { engine: Engine; library: MaterialLibrary }> {
+export async function testEngine({ now, sources = offlineSources, ...options }: Omit<TestAiOptions, "connected"> & { readonly now?: () => number; readonly sources?: OpenSources } = {}): Promise<TestAi & { engine: Engine; library: MaterialLibrary }> {
   const test = await testAi({ ...options, connected: true });
   const library = await testLibrary(test.ai);
   let next = 0;
-  return { ...test, library, engine: createEngine({ ai: test.ai, library, newId: () => `m${++next}`, now }) };
+  return { ...test, library, engine: createEngine({ ai: test.ai, library, newId: () => `m${++next}`, now, sources }) };
 }
 
 function textOf(content: unknown): string {

@@ -124,8 +124,17 @@ slices:
       - "older main chats are kept on disk but not browsable; the tutor only sees how the last one ended"
       - "the memory list in the header menu was not clicked through in the app (no synthetic clicks); the forget command is tested"
   - id: sources-and-web-search
-    tests: []
-    status: todo
+    tests: [engine/src/sources.test.ts, engine/src/engine.test.ts, engine/src/library/library.test.ts, screen/src/chat/chat-layout.test.ts, screen/src/chat/TutorText.test.tsx]
+    status: done
+    evidence: "devenv check green, clippy clean; in the running app (Claude Sonnet 5.5) the tutor searched and read Wikipedia and quoted it in a checked card with the article name; it read a part of the uploaded PDF with read_material and quoted it word for word, the card naming the file and Page 3; a claim from general knowledge shows quieter with :unsourced; an Up next card rewritten in a later reply moved down with its button live; screenshots sources3.png, page3.png"
+    found:
+      - "the main tutor could not quote the PDF, it only saw the map summary; read_material reads a part"
+      - "a quote card named a whole section; it now names the page from the PDF page marks"
+      - "a named card updated after the learner spoke kept its place in a past message with its button dead; the newest version now moves forward"
+      - "on coming back the tutor finished the last chat's task above its greeting; the prompt now says that chat is over (not yet seen live after the change)"
+    follow_ups:
+      - "whole web search is not built: pi-ai has no provider side search; open question for the owner"
+      - "free sources are Wikipedia and arXiv abstracts only, not full arXiv papers"
   - id: voice
     tests: []
     status: todo

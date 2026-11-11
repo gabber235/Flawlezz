@@ -4,6 +4,7 @@ import { extract as defaultExtract, type IncomingFile } from "./extract.ts";
 import { findUnit, mergeIdeas } from "./map.ts";
 import { ReadFailure, readSection } from "./reader.ts";
 import type { LibraryStore, SavedLibrary } from "./store.ts";
+import { pageOf, quotes } from "../sources.ts";
 
 /** The model that reads, while one is connected. */
 export interface Reader {
@@ -35,6 +36,10 @@ export interface MaterialLibrary {
   /** Keeps a fact about the learner; the same fact again is kept once. */
   remember(text: string): void;
   forget(id: FactId): boolean;
+  /** The named material's parts and their text, for the tutor to read; undefined when no material has that name. */
+  materialSections(materialName: string): Promise<{ readonly name: string; readonly sections: readonly { readonly where: string; readonly text: string }[] } | undefined>;
+  /** Where in the named material `quote` appears word for word, if it does. */
+  findQuote(materialName: string, quote: string): Promise<{ readonly material: MaterialId; readonly name: string; readonly where: string } | undefined>;
   /** The material text an idea was read from, at most `budget` characters, with where each part is from. */
   sourceText(unit: UnitId, budget: number): Promise<string>;
   /** Call when the connected model changes: reading pauses without one and resumes with one. */
@@ -140,6 +145,12 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
     setReading(id, { status: "read" });
   }
 
+  /** Material by the name the tutor uses for it: the file name, or a recognisable part of it. */
+  function byName(name: string): Material | undefined {
+    const wanted = name.trim().toLowerCase();
+    return library.materials.find((m) => m.name.toLowerCase() === wanted) ?? library.materials.find((m) => m.name.toLowerCase().includes(wanted));
+  }
+
   /** The idea with this title, added to the map without a source when it is not there yet. */
   function ensureUnit(title: string, summary: string, topic?: string): { readonly unit: Unit; readonly added: boolean } {
     const existing = findUnit(library.units, title);
@@ -217,6 +228,20 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
       if (!library.facts.some((f) => f.id === id)) return false;
       change((current) => ({ ...current, facts: current.facts.filter((f) => f.id !== id) }));
       return true;
+    },
+    async materialSections(materialName) {
+      const material = byName(materialName);
+      if (!material) return undefined;
+      const sections = (await store.sections(material.id)) ?? [];
+      return { name: material.name, sections: sections.map((s) => ({ where: s.where, text: s.text ?? "(a picture)" })) };
+    },
+    async findQuote(materialName, quote) {
+      const material = byName(materialName);
+      if (!material) return undefined;
+      const section = (await store.sections(material.id))?.find((s) => s.text !== undefined && quotes(s.text, quote));
+      if (!section?.text) return undefined;
+      const page = pageOf(section.text, quote);
+      return { material: material.id, name: material.name, where: page ? `Page ${page}` : section.where };
     },
     async sourceText(id, budget) {
       const unit = library.units.find((u) => u.id === id);
