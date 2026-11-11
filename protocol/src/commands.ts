@@ -1,6 +1,6 @@
 import Type from "typebox";
 import { Compile } from "typebox/compile";
-import type { ConversationId, LessonId, MaterialId } from "./ids.ts";
+import type { ConversationId, FactId, LessonId, MaterialId } from "./ids.ts";
 import type { SignInMethod } from "./setup.ts";
 
 const strict = { additionalProperties: false } as const;
@@ -37,6 +37,7 @@ const schemas = {
     { type: Type.Literal("report-visual"), conversationId: ConversationIdField, name: Type.String({ minLength: 1, maxLength: 40 }), problem: Type.String({ minLength: 1, maxLength: 500 }) },
     strict,
   ),
+  "forget-fact": Type.Object({ type: Type.Literal("forget-fact"), fact: Type.String({ minLength: 1, maxLength: 100 }) }, strict),
   "stop-lesson": Type.Object({ type: Type.Literal("stop-lesson"), lesson: LessonIdField }, strict),
   "resume-lesson": Type.Object({ type: Type.Literal("resume-lesson"), lesson: LessonIdField }, strict),
 };
@@ -56,12 +57,14 @@ export type Command =
   | { readonly type: "remove-material"; readonly material: MaterialId }
   /** A visual the tutor showed could not be drawn; the tutor hears why and gets one try to fix it. */
   | { readonly type: "report-visual"; readonly conversationId: ConversationId; readonly name: string; readonly problem: string }
+  /** The learner removes a fact the tutor kept about them. */
+  | { readonly type: "forget-fact"; readonly fact: FactId }
   /** Leaves an open lesson halfway; what was learned so far stays, and the main chat picks up. */
   | { readonly type: "stop-lesson"; readonly lesson: LessonId }
   /** Goes back into a stopped lesson. */
   | { readonly type: "resume-lesson"; readonly lesson: LessonId };
 
-export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material" | "unknown-ask" | "already-answered" | "unknown-lesson" | "lesson-not-open" | "lesson-not-stopped";
+export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material" | "unknown-ask" | "already-answered" | "unknown-lesson" | "lesson-not-open" | "lesson-not-stopped" | "unknown-fact";
 
 export interface CommandError {
   readonly code: CommandErrorCode;

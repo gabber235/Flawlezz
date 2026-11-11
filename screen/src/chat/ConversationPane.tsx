@@ -248,6 +248,7 @@ export function sendFailureText(failure: SendFailure): string {
     case "unreadable-material":
     case "unknown-ask":
     case "unknown-lesson":
+    case "unknown-fact":
       return `That didn't work: ${failure.message}`;
     case "already-answered":
       return "That answer is locked in already.";

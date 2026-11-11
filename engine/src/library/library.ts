@@ -1,4 +1,4 @@
-import { conversationId, lessonId, materialId, unitId, type Command, type CommandResult, type KnowledgeState, type Lesson, type LessonId, type LessonStatus, type Library, type Material, type MaterialId, type Reading, type Unit, type UnitId } from "@flawlezz/protocol";
+import { conversationId, factId, lessonId, materialId, unitId, type Command, type CommandResult, type KnowledgeState, type FactId, type Lesson, type LessonId, type LessonStatus, type Library, type Material, type MaterialId, type Reading, type Unit, type UnitId } from "@flawlezz/protocol";
 import type { TutorModel } from "../model.ts";
 import { extract as defaultExtract, type IncomingFile } from "./extract.ts";
 import { findUnit, mergeIdeas } from "./map.ts";
@@ -32,6 +32,9 @@ export interface MaterialLibrary {
   /** Starts a lesson on an idea, found by title (added unsourced when the map lacks it), with a conversation of its own. */
   startLesson(plan: LessonPlan): Lesson;
   setLessonStatus(id: LessonId, status: LessonStatus): void;
+  /** Keeps a fact about the learner; the same fact again is kept once. */
+  remember(text: string): void;
+  forget(id: FactId): boolean;
   /** The material text an idea was read from, at most `budget` characters, with where each part is from. */
   sourceText(unit: UnitId, budget: number): Promise<string>;
   /** Call when the connected model changes: reading pauses without one and resumes with one. */
@@ -75,7 +78,8 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
     // Libraries saved before knowledge existed have none.
     knowledge: saved.library.knowledge ?? {},
     // A lesson's conversation does not survive a restart yet, so an open lesson becomes a stopped one to resume.
-    lessons: (saved.library.lessons ?? []).map((l) => (l.status.kind === "open" ? { ...l, status: { kind: "stopped" } } : l)),
+    lessons: (saved.library.lessons ?? []).map((l) => (l.status.kind === "open" ? { ...l, status: { kind: "stopped", at: Date.now() } } : l)),
+    facts: saved.library.facts ?? [],
     materials: saved.library.materials.map((m) => (m.reading.status === "reading" ? { ...m, reading: { status: "waiting" } } : m)),
   };
   const next = new Map(Object.entries(saved.next) as [MaterialId, number][]);
@@ -203,6 +207,16 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
     },
     setLessonStatus(id, status) {
       change((current) => ({ ...current, lessons: current.lessons.map((l) => (l.id === id ? { ...l, status } : l)) }));
+    },
+    remember(text) {
+      const fact = text.trim();
+      if (library.facts.some((f) => f.text.toLowerCase() === fact.toLowerCase())) return;
+      change((current) => ({ ...current, facts: [...current.facts, { id: factId(newId()), text: fact, at: Date.now() }] }));
+    },
+    forget(id) {
+      if (!library.facts.some((f) => f.id === id)) return false;
+      change((current) => ({ ...current, facts: current.facts.filter((f) => f.id !== id) }));
+      return true;
     },
     async sourceText(id, budget) {
       const unit = library.units.find((u) => u.id === id);

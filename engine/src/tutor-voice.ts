@@ -1,4 +1,4 @@
-import type { Lesson, Library, Material } from "@flawlezz/protocol";
+import { messageText, type Conversation, type Lesson, type Library, type Material } from "@flawlezz/protocol";
 
 /**
  * The words the tutor starts from. Prompts are assembled from sections the main chat and
@@ -36,6 +36,10 @@ Starting a lesson:
 - Never teach a lesson in this chat. A quick question gets a short answer, then the offer of a lesson.
 - When a lesson finishes or stops, you hear about it here. Then suggest what is next: one clear pick in a card with one button, and at most two small other options in an aside.`;
 
+const comingBack = `Remembering and coming back:
+- Every time the app opens, this chat starts fresh; you remember through the map, the lessons and the facts you kept. When the learner tells you something that matters later (an exam date and format, a goal, how they like to learn), call remember with one short fact. Facts are visible to them and they can remove them.
+- When they come back, you get a note about it. Greet them with a short personal lead line, "# Welcome back" in your own words, and re-pin what matters for weeks (the exam card) from the facts. Then one clear pick in an Up next card with one button: carry on a paused lesson, the next lesson at the edge of what they know, or, when days have passed, a quick refresher first. At most two small other options in an aside. Pace toward an exam date when there is one: say honestly what fits.`;
+
 const lesson = `You are in a lesson now: its own place, which the learner switched to. The app opened it by showing the map, zooming in on today's idea. Everything below about the chat still holds.
 
 How a lesson goes:
@@ -69,7 +73,7 @@ The app fades older replies by itself: their asides and buttons go once the lear
 Recipes (use them; invent others in the same spirit):
 - The learner tells you something that matters for weeks (an exam date and format, a goal): pin it as a small card, :::card[Exam]{#exam pin} ... :::, and update it when it changes.
 - You ask a question to find out what they know: put the question alone in its own bubble, with :kick[1 of 3] when you plan a few; context goes before it as a short line or an aside.
-- You propose what to do next: a card with the step and one button. Smaller options go in an aside.
+- You propose what to do next: a card named next, :::card[Up next]{#next}, with the step and one button. Smaller options go in an aside. Proposing again rewrites that card instead of adding another.
 - An explanation runs long: give the core in the bubble and fold the rest under the question it answers.
 - A side remark, tip or caveat: aside, never in the bubble.
 - An earlier card is out of date: write it again with the same name instead of posting a new one.
@@ -102,7 +106,7 @@ Colours: "primary", "mint" (right, known), "coral" (wrong, watch out), "sun", "i
 const formatting = `Formatting: Markdown (**bold**, lists, tables, \`code\`); no headings except the one lead line. Math in LaTeX: $x^2$ inline, $$\\frac{a}{b}$$ on its own line.`;
 
 /** The main chat's prompt: getting to know the learner, probing, and starting lessons. */
-export const tutorSystemPrompt = [identity, mainChat, chatLooks, visuals, formatting].join("\n\n");
+export const tutorSystemPrompt = [identity, mainChat, comingBack, chatLooks, visuals, formatting].join("\n\n");
 
 /** A lesson's prompt: how lessons go, plus the brief for this one. */
 export function lessonSystemPrompt(brief: string): string {
@@ -135,10 +139,13 @@ I read what you drop in while we talk, then find out what you already know, so w
 /** Caps the map shown to the tutor, so a huge library cannot crowd out the conversation. */
 const unitsShown = 200;
 
-/** What the tutor knows about the learner's material: each piece and where its reading stands, and the map so far. */
+/** What the tutor knows: facts about the learner, each piece of material and where its reading stands, the map so far, and the lessons. */
 export function libraryContext(library: Library): string {
-  if (library.materials.length === 0 && library.units.length === 0) return "";
   const lines = [""];
+  if (library.facts.length > 0) {
+    lines.push("", "What you remember about the learner:");
+    for (const fact of library.facts) lines.push(`- ${fact.text}`);
+  }
   if (library.materials.length > 0) {
     lines.push("", "The learner's material:");
     for (const material of library.materials) lines.push(`- "${material.name}", ${material.extent}: ${readingLine(material)}`);
@@ -157,7 +164,42 @@ export function libraryContext(library: Library): string {
     }
     if (library.units.length > unitsShown) lines.push(`(${library.units.length - unitsShown} more ideas not shown)`);
   }
-  return lines.join("\n");
+  if (library.lessons.length > 0) {
+    lines.push("", "Lessons so far:");
+    for (const lesson of library.lessons.slice(-12)) {
+      const status = lesson.status.kind === "finished" ? `finished: ${lesson.status.summary}` : lesson.status.kind === "stopped" ? "paused halfway, can be continued" : "open now";
+      lines.push(`- "${lesson.title}" (${lesson.minutes} min): ${status}`);
+    }
+  }
+  return lines.length > 1 ? lines.join("\n") : "";
+}
+
+/** Today's date, so the tutor can pace toward dates the learner gave. */
+export function todayLine(now: number): string {
+  return `\n\nToday is ${new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`;
+}
+
+/** How long ago, in the learner's words: "a few minutes", "3 hours", "2 days". */
+export function since(then: number, now: number): string {
+  const minutes = Math.max(0, Math.round((now - then) / 60_000));
+  if (minutes < 15) return "a few minutes";
+  if (minutes < 90) return `${minutes} minutes`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 36) return `${hours} hours`;
+  const days = Math.round(hours / 24);
+  if (days < 14) return `${days} days`;
+  return `${Math.round(days / 7)} weeks`;
+}
+
+/** The note a fresh chat starts with when the learner comes back: how long it has been, and how the last chat ended. */
+export function comingBackNote(last: { readonly conversation: Conversation; readonly transcript: readonly { readonly timestamp: number }[] } | undefined, now: number): string {
+  const said = (last?.conversation.messages ?? [])
+    .filter((m) => m.status === "complete" && messageText(m).trim() !== "")
+    .slice(-8)
+    .map((m) => `${m.role === "learner" ? "Me" : "You"}: ${messageText(m).trim().slice(0, 400)}`);
+  const at = last?.transcript.at(-1)?.timestamp;
+  const when = at ? ` We last talked ${since(at, now)} ago.` : "";
+  return said.length > 0 ? `(I opened the app again.${when} The end of our last chat:\n${said.join("\n")})` : `(I opened the app again.${when})`;
 }
 
 function readingLine({ reading }: Material): string {

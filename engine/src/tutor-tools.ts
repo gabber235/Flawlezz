@@ -41,6 +41,9 @@ const checkShowVisual = Compile(ShowVisual);
 const CloseVisual = Type.Object({ name: Type.String({ minLength: 1, maxLength: 40 }) });
 const checkCloseVisual = Compile(CloseVisual);
 
+const Remember = Type.Object({ fact: Type.String({ minLength: 1, maxLength: 200, description: "One short fact about the learner, in the third person: 'Statistics exam on 5 December, written, 3 hours'." }) });
+const checkRemember = Compile(Remember);
+
 const invalid = (errors: Iterable<{ message: string }>) => `Not done: ${[...errors][0]?.message ?? "invalid arguments"}.`;
 
 /** Records where the learner stands on an idea; every turn has it. */
@@ -55,6 +58,18 @@ export function noteKnowledgeTool(library: Pick<MaterialLibrary, "noteKnowledge"
       if (!checkNoteKnowledge.Check(args)) return invalid(checkNoteKnowledge.Errors(args));
       const { title, added } = library.noteKnowledge(args);
       return added ? `Added "${title}" to the map and noted it.` : `Noted for "${title}".`;
+    },
+  };
+}
+
+/** Keeps a fact about the learner for every later chat. */
+export function rememberTool(library: Pick<MaterialLibrary, "remember">): TutorTool {
+  return {
+    tool: { name: "remember", description: "Keep one fact about the learner for every later chat. They can see it and remove it.", parameters: Remember },
+    async run(args) {
+      if (!checkRemember.Check(args)) return invalid(checkRemember.Errors(args));
+      library.remember(args.fact);
+      return "Kept.";
     },
   };
 }

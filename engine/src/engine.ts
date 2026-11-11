@@ -17,12 +17,13 @@ import {
 } from "@flawlezz/protocol";
 import type { AiSetup, SetupListener } from "./ai-setup.ts";
 import { ConversationLog, type ConversationListener } from "./conversation-log.ts";
+import { chatKey, memoryConversationStore, type ConversationStore } from "./conversation-store.ts";
 import { MaterialProblem, type IncomingFile } from "./library/extract.ts";
 import type { LibraryListener, MaterialLibrary } from "./library/library.ts";
 import { findUnit } from "./library/map.ts";
 import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts";
-import { closeVisualTool, finishLessonTool, noteKnowledgeTool, runToolCall, showVisualTool, startLessonTool, type TutorTool } from "./tutor-tools.ts";
-import { lessonBrief, lessonSystemPrompt, libraryContext, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
+import { closeVisualTool, finishLessonTool, noteKnowledgeTool, rememberTool, runToolCall, showVisualTool, startLessonTool, type TutorTool } from "./tutor-tools.ts";
+import { comingBackNote, lessonBrief, lessonSystemPrompt, libraryContext, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 /** The result of adding material: its id, or why it was not taken. */
 export type AddMaterialResult = { readonly ok: true; readonly material: MaterialId } | Extract<CommandResult, { ok: false }>;
@@ -32,6 +33,10 @@ export interface EngineOptions {
   readonly library: MaterialLibrary;
   /** Makes message ids. Defaults to random UUIDs. */
   readonly newId?: () => string;
+  /** Keeps conversations across restarts. Defaults to memory only. */
+  readonly conversations?: ConversationStore;
+  /** The time, in milliseconds since the epoch. */
+  readonly now?: () => number;
 }
 
 /**
@@ -69,18 +74,46 @@ export interface Engine {
   subscribeLibrary(listener: LibraryListener): () => void;
 }
 
-export function createEngine({ ai, library, newId = () => crypto.randomUUID() }: EngineOptions): Engine {
-  const newSession = (id: ConversationId, place: Session["place"]): Session => ({ log: new ConversationLog(id), transcript: [], place, brokenVisuals: new Set() });
-  const main = newSession(mainConversation, { kind: "main" });
-  const sessions = new Map<ConversationId, Session>([[mainConversation, main]]);
+export function createEngine({ ai, library, newId = () => crypto.randomUUID(), conversations = memoryConversationStore(), now = Date.now }: EngineOptions): Engine {
+  const startedAt = now();
+  // Every opening of the app is a fresh main chat, saved under its own key; the tutor remembers through the library.
+  const mainKey = chatKey(startedAt);
 
-  // A connected tutor opens an empty conversation with the welcome, at start and once signed in with a model.
+  /** A session saved whenever a message lands, so a restart loses at most the reply being written. */
+  const newSession = (id: ConversationId, key: string, place: Session["place"], saved?: { conversation: Conversation; transcript: readonly Message[] }): Session => {
+    const session: Session = { log: new ConversationLog(id, saved?.conversation), transcript: [...(saved?.transcript ?? [])], place, brokenVisuals: new Set() };
+    let saving = Promise.resolve();
+    session.log.subscribe((event) => {
+      if (event.type === "snapshot" || event.type === "text-appended") return;
+      const snapshot = { conversation: session.log.state, transcript: [...session.transcript] };
+      saving = saving.then(() => conversations.save(key, snapshot)).catch((error) => console.error(`could not save ${key}:`, error));
+    });
+    return session;
+  };
+  const main = newSession(mainConversation, mainKey, { kind: "main" });
+  const sessions = new Map<ConversationId, Session>([[mainConversation, main]]);
+  let greeted = false;
+
+  // A connected tutor opens the fresh chat: the welcome the first time, a welcome back once there is something to come back to.
   ai.subscribe((setup) => {
     library.modelChanged();
-    if (setup.ai.status !== "connected" || !setup.ai.model || main.turn || main.log.state.messages.length > 0) return;
-    main.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "tutor", status: "complete", parts: [{ kind: "text", text: welcomeText }] } });
-    main.transcript.push(spokenByTutor(welcomeText));
+    if (setup.ai.status !== "connected" || !setup.ai.model || greeted || main.turn || main.log.state.messages.length > 0) return;
+    greeted = true;
+    const { materials, units, lessons } = library.library;
+    if (materials.length === 0 && units.length === 0 && lessons.length === 0) {
+      main.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "tutor", status: "complete", parts: [{ kind: "text", text: welcomeText }] } });
+      main.transcript.push(spokenByTutor(welcomeText));
+      return;
+    }
+    void welcomeBack();
   });
+
+  async function welcomeBack(): Promise<void> {
+    const last = await conversations.lastChat(mainKey);
+    main.transcript.push({ role: "user", content: comingBackNote(last, now()), timestamp: now() });
+    const model = ai.tutorModel();
+    if (model && !main.turn) startTurn(main, model);
+  }
 
   /** Starts the tutor's reply to the transcript as it stands. */
   function startTurn(session: Session, model: TutorModel): void {
@@ -111,7 +144,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID() }:
         let reply: AssistantMessage | undefined;
         let separated = !session.reply!.wrote;
         const prompt = session.place.kind === "main" ? tutorSystemPrompt : session.place.prompt;
-        const context = { systemPrompt: prompt + libraryContext(library.library), messages: [...transcript], tools: tools.map((t) => t.tool) };
+        const context = { systemPrompt: prompt + libraryContext(library.library) + todayLine(now()), messages: [...transcript], tools: tools.map((t) => t.tool) };
         for await (const event of model(context, controller.signal)) {
           if (event.type === "text_delta" && event.delta) {
             const current = session.reply!;
@@ -174,8 +207,9 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID() }:
         return "Closed.";
       }),
     ];
-    if (place.kind === "main") return [noteKnowledgeTool(library), startLessonTool((plan) => startLesson(session, plan)), ...visuals];
-    return [noteKnowledgeTool(library), finishLessonTool((result) => finishLesson(place.lesson, result)), ...visuals];
+    const always = [noteKnowledgeTool(library), rememberTool(library), ...visuals];
+    if (place.kind === "main") return [...always, startLessonTool((plan) => startLesson(session, plan))];
+    return [...always, finishLessonTool((result) => finishLesson(place.lesson, result))];
   }
 
   /** Opens a lesson the main tutor started: its own conversation, briefed from the gap, with a first turn of its own. */
@@ -185,18 +219,20 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID() }:
     const open = library.library.lessons.find((l) => l.status.kind === "open");
     if (open) return `The lesson "${open.title}" is still open. It has to finish or stop first.`;
     const lesson = library.startLesson(plan);
-    const session = await openLessonSession(lesson);
+    const { session } = await openLessonSession(lesson);
     session.transcript.push({ role: "user", content: "(I opened the lesson.)", timestamp: Date.now() });
     interject(from, { kind: "lesson", lesson: lesson.id });
     startTurn(session, model);
     return "The lesson is open and the learner is there now. Write nothing more.";
   }
 
-  async function openLessonSession(lesson: Lesson): Promise<Session> {
+  /** A lesson's session: the saved one when it has been running before, so it carries on where it was. */
+  async function openLessonSession(lesson: Lesson): Promise<{ readonly session: Session; readonly restored: boolean }> {
     const sources = await library.sourceText(lesson.idea, lessonSourceBudget);
-    const session = newSession(lesson.conversation, { kind: "lesson", lesson: lesson.id, prompt: lessonSystemPrompt(lessonBrief(library.library, lesson, sources)) });
+    const saved = await conversations.load(lesson.conversation);
+    const session = newSession(lesson.conversation, lesson.conversation, { kind: "lesson", lesson: lesson.id, prompt: lessonSystemPrompt(lessonBrief(library.library, lesson, sources)) }, saved);
     sessions.set(lesson.conversation, session);
-    return session;
+    return { session, restored: saved !== undefined };
   }
 
   function finishLesson(id: LessonId, { learned, summary }: { readonly learned: readonly string[]; readonly summary: string }): string {
@@ -226,7 +262,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID() }:
       case "stop-lesson": {
         if (lesson.status.kind !== "open") return { ok: false, error: { code: "lesson-not-open", message: "that lesson is not open" } };
         sessions.get(lesson.conversation)?.turn?.abort();
-        library.setLessonStatus(lesson.id, { kind: "stopped" });
+        library.setLessonStatus(lesson.id, { kind: "stopped", at: now() });
         tellMain(`(I stopped the lesson "${lesson.title}" halfway. What I learned so far is noted.)`);
         return { ok: true };
       }
@@ -236,10 +272,17 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID() }:
         if (open) return { ok: false, error: { code: "busy", message: `the lesson "${open.title}" is still open` } };
         const model = ai.tutorModel();
         if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
-        // After a restart the lesson's conversation is gone; it opens again with its brief.
+        // After a restart the lesson opens from what was saved; without that, from its brief alone.
         const existing = sessions.get(lesson.conversation);
-        const session = existing ?? (await openLessonSession(lesson));
-        session.transcript.push({ role: "user", content: existing ? "(I came back to the lesson.)" : "(I came back to this lesson. What we said in it before is not available, so pick up from what is noted about me.)", timestamp: Date.now() });
+        const { session, restored } = existing ? { session: existing, restored: true } : await openLessonSession(lesson);
+        const away = since(lesson.status.at, now());
+        session.transcript.push({
+          role: "user",
+          content: restored
+            ? `(I came back to the lesson, ${away} after stopping.${away.includes("day") || away.includes("week") ? " Check briefly what stuck before carrying on, or replan." : ""})`
+            : "(I came back to this lesson. What we said in it before is not available, so pick up from what is noted about me.)",
+          timestamp: now(),
+        });
         library.setLessonStatus(lesson.id, { kind: "open" });
         startTurn(session, model);
         return { ok: true };
@@ -319,6 +362,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID() }:
       if ("conversationId" in command) return converse(command);
       if (command.type === "retry-reading" || command.type === "remove-material") return library.execute(command);
       if (command.type === "stop-lesson" || command.type === "resume-lesson") return lessonCommand(command);
+      if (command.type === "forget-fact") return library.forget(command.fact) ? { ok: true } : { ok: false, error: { code: "unknown-fact", message: `no fact "${command.fact}"` } };
       return ai.execute(command);
     },
     addMaterial,

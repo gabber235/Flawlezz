@@ -9,6 +9,7 @@ import { registerBunOAuthFlows } from "@earendil-works/pi-ai/bun-oauth";
 import { builtinModels, builtinProviders } from "@earendil-works/pi-ai/providers/all";
 import { noAmbientAuth, startAiSetup } from "./ai-setup.ts";
 import { keychainCredentials } from "./credentials.ts";
+import { folderConversationStore } from "./conversation-store.ts";
 import { createEngine } from "./engine.ts";
 import { openLibrary } from "./library/library.ts";
 import { folderLibraryStore } from "./library/store.ts";
@@ -34,7 +35,7 @@ const ai = await startAiSetup({ models, settings: fileSettings(join(dataDir, "se
 
 const library = await openLibrary({ store: folderLibraryStore(join(dataDir, "library")), reader: () => ai.reader() });
 
-const server = startServer({ engine: createEngine({ ai, library }), token, allowedOrigins, port: 0 });
+const server = startServer({ engine: createEngine({ ai, library, conversations: folderConversationStore(join(dataDir, "conversations")) }), token, allowedOrigins, port: 0 });
 console.log(JSON.stringify({ event: "ready", port: server.port }));
 
 for await (const _ of Bun.stdin.stream()) {

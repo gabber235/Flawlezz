@@ -288,3 +288,69 @@
   border-width: 1px;
   box-shadow: 0 2px 0 var(--line);
 }
+
+/* What the tutor remembers: plain facts, each with a quiet way to remove it. */
+.memory {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--line);
+}
+
+.memory-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.memory-fact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.memory-fact:hover {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.memory-fact > span {
+  flex: 1;
+}
+
+.memory-forget {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--soft);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.memory-fact:hover .memory-forget,
+.memory-forget:focus-visible {
+  opacity: 1;
+}
+
+.memory-forget:hover {
+  color: var(--coral);
+}
+
+.memory-forget svg {
+  width: 10px;
+  height: 10px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
