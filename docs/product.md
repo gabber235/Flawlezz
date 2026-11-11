@@ -121,6 +121,7 @@ From the design discussion. Still being worked out.
 - **Probing is gentle.** It can use any lesson tool, including visuals, but never shows a gap as it finds one; gaps are tracked in the background. While reading, it shows what it is doing.
 - **On the phone,** connect means pairing with the Mac, never picking a model. In a lesson the visual docks at the bottom and the chat moves up above it, still scrollable.
 - **The phone link is proven on a real iPhone:** direct on home Wi-Fi and from cellular on most routers. When direct fails it falls back to the free relay and says plainly that the connection is slow, suggesting your own private network.
+- **Voice sums look feasible:** on synthetic voices, on device speech plus a cheap online model got 51 of 52 right, about a second after you stop talking, for roughly $0.05 to $0.20 per hour of talking. A real voice is not tested yet.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 

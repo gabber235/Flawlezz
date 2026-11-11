@@ -126,6 +126,9 @@ precedent: # secondhand unless marked; most sources are blogs and vendor pages
   - area: phone to Mac link (measured, spike/iroh-ios-connection, spikes/iroh-link/README.md)
     finding: "iroh inside Tauri 2 on an iPhone 16 Pro works. Home Wi-Fi direct 10 ms median; phone on cellular to Mac at home direct 58 to 64 ms (via the router's automatic port mapping); local network only works (found in 0.3 to 0.5 s); short breaks keep the link, longer ones reconnect in 0.5 s without pairing again; a restarted Mac is found by key. The free relay is slow (about 340 ms). iOS shows camera and local network popups. iOS build needs libc pinned to 0.2.189 for now."
 
+  - area: voice sums (measured on synthetic voices, spike/voice-sums-evaluation commit 9ae9278, spikes/voice-sums/README.md)
+    finding: "Apple SpeechTranscriber: words 0.25 s after speech (p90 0.62 s), 50 of 52 sums right end to end, keeps real time under heavy load, exists on iPad, no Dutch. Parakeet re-decoding a short window is faster and as accurate but shares the GPU. Extraction: DeepSeek V4.1 Flash, Gemini 3.1 Flash Lite and Haiku 5.5 got 29 of 29 at about 0.8 to 1.2 s; local qwen3 30B 27 of 29 (31 GB), qwen3 4B 18 of 29. Eager replay: 51 of 52 right, no wrong sum left after a correction, right sum 0.9 s after speech ends, brief transient values from half spoken numbers. Cost: about $0.05 to $0.20 per hour of talking with DeepSeek; speech to text free on device. Recommended: Apple speech on device, DeepSeek with Gemini fallback, one call at a time, mathjs with grouping fixes."
+
 decided:
   - id: discuss-before-mocks
     what: "you started designing the UI without us even figuring out what the user journey looks like, what a good user experience is, how these things would work. We have to think and discuss about this way more."
@@ -343,8 +346,8 @@ decided:
 open:
   - id: first-lesson-map
     ask: "the first lesson opens on the map built by deep reading and probing (read-deeply-while-talking). Check on the next mock."
-  - id: voice-accuracy
-    ask: "to prove before relying on it: can a fast enough model produce correct, eager, self-editing sums from real speech? Discovery results: right on Claude, wrong on a small local model in an unfair run."
+  - id: voice-real-speech
+    ask: "voice sums are proven on synthetic macOS voices only. Still to prove: a real voice (about 2 minutes with bun record.ts, lines in spikes/voice-sums/RECORD.md on spike/voice-sums-evaluation), hiding sums over a long session, Dutch, and platforms without Apple's speech engine."
   - id: not-tested-on-the-map
     ask: "tentative, the owner said 'probably on the map' but the question was unclear: a short note beside the unit during the end of lesson map moment. Check it on a mock."
   - id: free-web-search
