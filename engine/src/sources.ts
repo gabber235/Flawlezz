@@ -1,9 +1,11 @@
 /**
- * Free open sources the tutor can always search and read, with no key: Wikipedia and arXiv.
- * Pages read are kept so a quote from them can be checked word for word.
+ * The sources the tutor can search and read: Wikipedia and arXiv, free and with no key, and
+ * the whole web through the search engine the learner set up. Pages read are kept so a quote
+ * from them can be checked word for word.
  */
+import { readWebPage, type Lookup } from "./web-page.ts";
 
-export type OpenSource = "wikipedia" | "arxiv";
+export type OpenSource = "wikipedia" | "arxiv" | "web";
 
 export interface SearchHit {
   readonly title: string;
@@ -20,8 +22,15 @@ export interface Page {
 
 export interface OpenSources {
   search(where: OpenSource, query: string, language?: string): Promise<readonly SearchHit[]>;
-  /** Reads a Wikipedia article or an arXiv abstract by its address. Throws for other addresses. */
+  /** Reads a Wikipedia article, an arXiv abstract, or any public web page, by its address. */
   read(url: string): Promise<Page>;
+}
+
+export interface OpenSourcesOptions {
+  readonly fetch?: typeof fetch;
+  /** Searches the whole web. Without it, only Wikipedia and arXiv can be searched. */
+  readonly web?: { search(query: string): Promise<readonly SearchHit[]> };
+  readonly lookup?: Lookup;
 }
 
 /** Wikipedia asks automated clients to name themselves; this names the app, not the person using it. */
@@ -30,7 +39,7 @@ const pageChars = 20_000;
 
 export class SourceProblem extends Error {}
 
-export function openSources(fetcher: typeof fetch = fetch): OpenSources {
+export function openSources({ fetch: fetcher = fetch, web, lookup }: OpenSourcesOptions = {}): OpenSources {
   const get = async (url: string) => {
     const response = await fetcher(url, { headers: { "user-agent": userAgent, accept: "application/json, application/atom+xml" }, signal: AbortSignal.timeout(15_000) });
     if (!response.ok) throw new SourceProblem(`${new URL(url).host} answered ${response.status}`);
@@ -38,6 +47,10 @@ export function openSources(fetcher: typeof fetch = fetch): OpenSources {
   };
   return {
     async search(where, query, language = "en") {
+      if (where === "web") {
+        if (!web) throw new SourceProblem("Searching the whole web is not set up.");
+        return web.search(query);
+      }
       if (where === "wikipedia") {
         const lang = /^[a-z]{2,3}$/.test(language) ? language : "en";
         const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=6&srsearch=${encodeURIComponent(query)}`;
@@ -64,7 +77,7 @@ export function openSources(fetcher: typeof fetch = fetch): OpenSources {
         if (!entry) throw new SourceProblem(`arXiv has no paper ${paper[1]}`);
         return { url: `https://arxiv.org/abs/${paper[1]}`, site: "arxiv.org", title: entry.title, text: `${entry.title}\n\n${entry.summary}` };
       }
-      throw new SourceProblem("Only Wikipedia articles and arXiv papers can be read.");
+      return readWebPage(url, { fetch: fetcher, ...(lookup ? { lookup } : {}) });
     },
   };
 }

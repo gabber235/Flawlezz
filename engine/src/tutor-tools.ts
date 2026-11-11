@@ -48,11 +48,11 @@ const checkRemember = Compile(Remember);
 
 const SearchSources = Type.Object({
   query: Type.String({ minLength: 1, maxLength: 200 }),
-  where: Type.Union([Type.Literal("wikipedia"), Type.Literal("arxiv")], { description: "wikipedia for established knowledge, arxiv for research papers." }),
+  where: Type.Union([Type.Literal("wikipedia"), Type.Literal("arxiv"), Type.Literal("web")], { description: "wikipedia for established knowledge, arxiv for research papers, web for everything else." }),
   language: Type.Optional(Type.String({ pattern: "^[a-z]{2,3}$", description: "Wikipedia's language, such as en or nl. Defaults to en." })),
 });
 const checkSearchSources = Compile(SearchSources);
-const ReadSource = Type.Object({ url: Type.String({ minLength: 1, maxLength: 500, description: "A Wikipedia article or arXiv paper address from a search." }) });
+const ReadSource = Type.Object({ url: Type.String({ minLength: 1, maxLength: 500, description: "A page address from a search: a Wikipedia article, an arXiv paper, or a web page." }) });
 const checkReadSource = Compile(ReadSource);
 const ReadMaterial = Type.Object({
   from: Type.String({ minLength: 1, maxLength: 300, description: "The material's file name." }),
@@ -152,7 +152,7 @@ export function closeVisualTool(close: (name: string) => string): TutorTool {
 export function sourceTools(sources: OpenSources, pages: Map<string, Page>): TutorTool[] {
   return [
     {
-      tool: { name: "search_sources", description: "Search Wikipedia or arXiv. Results are for you; quote what matters to the learner with quote.", parameters: SearchSources },
+      tool: { name: "search_sources", description: "Search Wikipedia, arXiv or the whole web. Results are for you; read a page before relying on it, and quote what matters to the learner with quote.", parameters: SearchSources },
       async run(args) {
         if (!checkSearchSources.Check(args)) return invalid(checkSearchSources.Errors(args));
         const hits = await sources.search(args.where, args.query, args.language).catch((error: Error) => error);
@@ -161,7 +161,7 @@ export function sourceTools(sources: OpenSources, pages: Map<string, Page>): Tut
       },
     },
     {
-      tool: { name: "read_source", description: "Read a Wikipedia article or an arXiv paper's abstract, to teach from it and quote it.", parameters: ReadSource },
+      tool: { name: "read_source", description: "Read a Wikipedia article, an arXiv paper's abstract, or a web page, to teach from it and quote it.", parameters: ReadSource },
       async run(args) {
         if (!checkReadSource.Check(args)) return invalid(checkReadSource.Errors(args));
         const page = await sources.read(args.url).catch((error: Error) => error);

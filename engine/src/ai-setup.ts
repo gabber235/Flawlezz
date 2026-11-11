@@ -16,18 +16,22 @@ export const noAmbientAuth: AuthContext = { env: async () => undefined, fileExis
 export type CredentialCheck = (model: Model<Api>, signal: AbortSignal) => Promise<void>;
 
 export type SetupCommand = Extract<Command, { type: "sign-in" | "answer-sign-in" | "cancel-sign-in" | "disconnect" | "choose-model" }>;
-export type SetupListener = (setup: Setup) => void;
+/** The setup as far as the AI connection goes; the engine adds the rest. */
+export type AiState = Omit<Setup, "search">;
+export type AiStateListener = (state: AiState) => void;
 
 export interface AiSetup {
-  readonly setup: Setup;
+  readonly setup: AiState;
   /** Calls `listener` with the current setup, then after every change. Returns the unsubscribe function. */
-  subscribe(listener: SetupListener): () => void;
+  subscribe(listener: AiStateListener): () => void;
   /** Starts, answers, cancels or ends a connection, or picks the model. Sign in runs on; watch the setup. */
   execute(command: SetupCommand): Promise<CommandResult>;
   /** The tutor's model while connected and a model is picked. */
   tutorModel(): TutorModel | undefined;
   /** The same model, set up to read material. */
   reader(): Reader | undefined;
+  /** The connected provider and its API key, for services billed to it, such as OpenRouter's web search. */
+  apiKey(): Promise<{ readonly provider: string; readonly key: string } | undefined>;
 }
 
 export interface AiSetupOptions {
@@ -56,7 +60,7 @@ export async function startAiSetup({ models, settings, defaults, check = request
   const offered: ProviderOption[] = providers
     .map((p) => ({ id: p.id, name: p.name, signIn: signInOptions(p) }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  const listeners = new Set<SetupListener>();
+  const listeners = new Set<AiStateListener>();
   let ai: AiConnection = { status: "unconnected" };
   let flow: Flow | undefined;
 
@@ -221,6 +225,11 @@ export async function startAiSetup({ models, settings, defaults, check = request
       if (!model) return undefined;
       const provider = models.getProvider(model.provider)?.name ?? model.provider;
       return { model: piTutorModel(models, model), sees: model.input.includes("image"), explain: (message) => explainFailure(provider, message).message };
+    },
+    async apiKey() {
+      if (ai.status !== "connected") return undefined;
+      const key = (await models.getAuth(ai.provider))?.auth.apiKey;
+      return key ? { provider: ai.provider, key } : undefined;
     },
   };
 }

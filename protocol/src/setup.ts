@@ -64,9 +64,41 @@ export type AiConnection =
       readonly models: readonly ModelOption[];
     };
 
+/** The ways the tutor can search the whole web. Wikipedia and arXiv need none of them. */
+export const searchEngineIds = ["brave", "tavily", "exa", "openrouter", "duckduckgo"] as const;
+export type SearchEngineId = (typeof searchEngineIds)[number];
+
+/**
+ * One way to search the web. `key`: its own key, made on `keyUrl`. `openrouter`: works while
+ * the tutor is connected to OpenRouter with a key. `nothing`: the Mac searches a public page.
+ */
+export interface SearchEngineOption {
+  readonly id: SearchEngineId;
+  readonly name: string;
+  readonly needs: "key" | "openrouter" | "nothing";
+  /** Whether it can search now: its key is saved, or the tutor is on OpenRouter. */
+  readonly ready: boolean;
+  /** One line on cost and trade offs, for the learner. */
+  readonly note: string;
+  readonly keyUrl?: string;
+}
+
+export interface SearchSetup {
+  /** `auto` uses the first ready engine: a saved key, then OpenRouter, then the Mac. */
+  readonly chosen: "auto" | SearchEngineId;
+  /** The engine searches go to now. */
+  readonly using: SearchEngineId;
+  readonly engines: readonly SearchEngineOption[];
+  /** A key being tried with one search before it is saved. */
+  readonly checking?: SearchEngineId;
+  /** Why the last key did not work, in words for the learner. */
+  readonly problem?: string;
+}
+
 export interface Setup {
   readonly providers: readonly ProviderOption[];
   readonly ai: AiConnection;
+  readonly search: SearchSetup;
 }
 
 export type SetupEvent = { readonly type: "setup"; readonly setup: Setup };

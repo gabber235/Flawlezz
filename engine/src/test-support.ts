@@ -2,14 +2,15 @@ import { createModels, envApiKeyAuth, type ApiKeyAuth, type AssistantMessage, ty
 import type { Message } from "@earendil-works/pi-ai";
 import { getCurrentTools } from "@earendil-works/pi-ai/utils/transcript";
 import { fauxAssistantMessage, fauxProvider, fauxToolCall, type RegisterFauxProviderOptions } from "@earendil-works/pi-ai/providers/faux";
-import type { ConversationEvent, ConversationId, Setup } from "@flawlezz/protocol";
-import { ConnectProblem, noAmbientAuth, startAiSetup, type AiSetup } from "./ai-setup.ts";
+import type { ConversationEvent, ConversationId } from "@flawlezz/protocol";
+import { ConnectProblem, noAmbientAuth, startAiSetup, type AiSetup, type AiState } from "./ai-setup.ts";
 import { keychainCredentials, type Keychain } from "./credentials.ts";
 import { createEngine, type Engine } from "./engine.ts";
 import { openLibrary, type MaterialLibrary } from "./library/library.ts";
 import { memoryLibraryStore } from "./library/store.ts";
 import { memorySettings } from "./settings.ts";
 import type { OpenSources } from "./sources.ts";
+import { startWebSearch, type WebSearch } from "./web-search.ts";
 
 /** A keychain kept in a map, so tests never touch the real one. */
 export function memoryKeychain(): Keychain & { readonly entries: Map<string, string> } {
@@ -142,6 +143,14 @@ export function testLibrary(ai: AiSetup): Promise<MaterialLibrary> {
   return openLibrary({ store: memoryLibraryStore(), reader: () => ai.reader(), newId: () => `L${++next}` });
 }
 
+/** A network that is never reachable, so tests never touch the real one. */
+const offlineFetch = (async () => {
+  throw new Error("offline");
+}) as unknown as typeof fetch;
+
+/** Web search with nothing set up, on a network that is never reachable. */
+export const testSearch = (ai: AiSetup) => startWebSearch({ keychain: memoryKeychain(), settings: memorySettings(), apiKey: () => ai.apiKey(), fetch: offlineFetch });
+
 /** Open sources that are never reachable, so tests never touch the network. */
 export const offlineSources: OpenSources = {
   search: async () => {
@@ -153,11 +162,12 @@ export const offlineSources: OpenSources = {
 };
 
 /** An engine connected to the faux OpenRouter, with message ids m1, m2, ... */
-export async function testEngine({ now, sources = offlineSources, ...options }: Omit<TestAiOptions, "connected"> & { readonly now?: () => number; readonly sources?: OpenSources } = {}): Promise<TestAi & { engine: Engine; library: MaterialLibrary }> {
+export async function testEngine({ now, sources = offlineSources, ...options }: Omit<TestAiOptions, "connected"> & { readonly now?: () => number; readonly sources?: OpenSources } = {}): Promise<TestAi & { engine: Engine; library: MaterialLibrary; search: WebSearch }> {
   const test = await testAi({ ...options, connected: true });
   const library = await testLibrary(test.ai);
   let next = 0;
-  return { ...test, library, engine: createEngine({ ai: test.ai, library, newId: () => `m${++next}`, now, sources }) };
+  const search = await testSearch(test.ai);
+  return { ...test, library, search, engine: createEngine({ ai: test.ai, library, newId: () => `m${++next}`, now, search, sources }) };
 }
 
 function textOf(content: unknown): string {
@@ -167,7 +177,7 @@ function textOf(content: unknown): string {
 }
 
 /** Resolves with the first setup, current or later, that satisfies `matches`. */
-export function setupWhere(ai: AiSetup, matches: (setup: Setup) => boolean): Promise<Setup> {
+export function setupWhere(ai: AiSetup, matches: (setup: AiState) => boolean): Promise<AiState> {
   return new Promise((resolve) => {
     let stop: (() => void) | undefined;
     let done = false;
