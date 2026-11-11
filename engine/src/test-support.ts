@@ -1,37 +1,131 @@
-import { createModels, type AssistantMessage } from "@earendil-works/pi-ai";
+import { createModels, envApiKeyAuth, type AssistantMessage, type OAuthAuth } from "@earendil-works/pi-ai";
 import { fauxProvider, type RegisterFauxProviderOptions } from "@earendil-works/pi-ai/providers/faux";
-import type { ConversationEvent, ConversationId } from "@flawlezz/protocol";
-import type { Engine } from "./engine.ts";
-import { piTutorModel, type TutorModel } from "./model.ts";
+import type { ConversationEvent, ConversationId, Setup } from "@flawlezz/protocol";
+import { ConnectProblem, noAmbientAuth, startAiSetup, type AiSetup } from "./ai-setup.ts";
+import { keychainCredentials, type Keychain } from "./credentials.ts";
+import { createEngine, type Engine } from "./engine.ts";
 
-/** A context message reduced to what tests assert on. */
-export interface SeenMessage {
-  readonly role: string;
-  readonly text: string;
+/** A keychain kept in a map, so tests never touch the real one. */
+export function memoryKeychain(): Keychain & { readonly entries: Map<string, string> } {
+  const entries = new Map<string, string>();
+  return {
+    entries,
+    get: async ({ name }) => entries.get(name) ?? null,
+    set: async ({ name, value }) => void entries.set(name, value),
+    delete: async ({ name }) => entries.delete(name),
+  };
+}
+
+/** A context reduced to what tests assert on. */
+export interface SeenContext {
+  readonly systemPrompt?: string;
+  readonly messages: readonly { readonly role: string; readonly text: string }[];
+}
+
+export interface TestAiOptions {
+  /** Replies the model gives, in order. */
+  readonly responses?: readonly AssistantMessage[];
+  readonly fauxOptions?: Omit<RegisterFauxProviderOptions, "provider" | "models">;
+  /** A key already in the keychain when the engine starts. */
+  readonly storedKey?: string;
+  /** Makes the key check fail, as OpenRouter does for a wrong key. */
+  readonly rejectKeys?: boolean;
+}
+
+export interface TestAi {
+  readonly ai: AiSetup;
+  readonly keychain: ReturnType<typeof memoryKeychain>;
+  /** Keys that were checked, in order. */
+  readonly verified: string[];
+  /** What the model was shown on each call. */
+  readonly contexts: SeenContext[];
+  /** Plays the provider's page: the learner approves in the browser and it redirects back. */
+  readonly browser: { finish(key: string): void };
 }
 
 /**
- * A real pi-ai model collection with the faux provider, replying with `responses` in order.
- * `contexts` records what the model was shown on each call.
+ * The real AI setup and pi-ai model collection, with a faux provider standing in for
+ * OpenRouter: same id, the same two sign in methods, and replies from `responses`.
  */
-export function fauxTutorModel(responses: AssistantMessage[], options: RegisterFauxProviderOptions = {}): { model: TutorModel; contexts: SeenMessage[][] } {
-  const faux = fauxProvider(options);
-  const models = createModels();
-  models.setProvider(faux.provider);
-  faux.setResponses(responses);
-  const inner = piTutorModel(models, faux.getModel());
-  const contexts: SeenMessage[][] = [];
-  const model: TutorModel = (context, signal) => {
-    contexts.push(context.messages.map((m) => ({ role: m.role, text: textOf(m.content) })));
-    return inner(context, signal);
+export async function testAi({ responses = [], fauxOptions = {}, storedKey, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
+  const contexts: SeenContext[] = [];
+  const faux = fauxProvider({ ...fauxOptions, provider: "openrouter", models: [{ id: "tutor", name: "Test Tutor" }] });
+  faux.setResponses(
+    responses.map((response) => (context) => {
+      // pi-ai hands providers the system prompt as the first message.
+      const seen = context.messages.map((m) => ({ role: m.role, text: textOf(m.content) }));
+      contexts.push({ systemPrompt: seen.find((m) => m.role === "system")?.text, messages: seen.filter((m) => m.role !== "system") });
+      return response;
+    }),
+  );
+
+  let finishInBrowser: (key: string) => void = () => {
+    throw new Error("no browser sign in is running");
   };
-  return { model, contexts };
+  const oauth: OAuthAuth = {
+    name: "Test OAuth",
+    async login(interaction) {
+      interaction.notify({ type: "auth_url", url: "https://openrouter.test/auth" });
+      const callback = new AbortController();
+      const fromBrowser = new Promise<string>((resolve) => (finishInBrowser = resolve));
+      const pasted = interaction.prompt({ type: "manual_code", message: "Paste the code", signal: callback.signal });
+      // Like pi-ai's own flows: once the browser comes back, the paste question is withdrawn.
+      const key = await Promise.race([fromBrowser, pasted]).finally(() => callback.abort());
+      return { type: "oauth", access: key, refresh: "", expires: Number.MAX_SAFE_INTEGER };
+    },
+    refresh: async (credential) => credential,
+    toAuth: async (credential) => ({ apiKey: credential.access }),
+  };
+
+  const keychain = memoryKeychain();
+  if (storedKey) await keychain.set({ service: "app.flawlezz", name: "openrouter", value: JSON.stringify({ type: "api_key", key: storedKey }) });
+  const models = createModels({ credentials: keychainCredentials({ keychain, providerIds: ["openrouter"] }), authContext: noAmbientAuth });
+  models.setProvider({ ...faux.provider, name: "OpenRouter", auth: { apiKey: envApiKeyAuth("OpenRouter API key", ["OPENROUTER_API_KEY"]), oauth } });
+
+  const verified: string[] = [];
+  const ai = await startAiSetup({
+    models,
+    providers: [
+      {
+        id: "openrouter",
+        name: "OpenRouter",
+        tutorModelId: "tutor",
+        async verify(key) {
+          verified.push(key);
+          if (rejectKeys) throw new ConnectProblem("OpenRouter did not accept that key.");
+        },
+      },
+    ],
+  });
+  return { ai, keychain, verified, contexts, browser: { finish: (key) => finishInBrowser(key) } };
+}
+
+/** An engine connected to the faux OpenRouter, with message ids m1, m2, ... */
+export async function testEngine(options: Omit<TestAiOptions, "storedKey"> = {}): Promise<TestAi & { engine: Engine }> {
+  const test = await testAi({ ...options, storedKey: "sk-test" });
+  let next = 0;
+  return { ...test, engine: createEngine({ ai: test.ai, newId: () => `m${++next}` }) };
 }
 
 function textOf(content: unknown): string {
   if (typeof content === "string") return content;
   if (!Array.isArray(content)) return "";
   return content.map((part) => (part && typeof part === "object" && "text" in part ? String(part.text) : "")).join("");
+}
+
+/** Resolves with the first setup, current or later, that satisfies `matches`. */
+export function setupWhere(ai: AiSetup, matches: (setup: Setup) => boolean): Promise<Setup> {
+  return new Promise((resolve) => {
+    let stop: (() => void) | undefined;
+    let done = false;
+    stop = ai.subscribe((setup) => {
+      if (done || !matches(setup)) return;
+      done = true;
+      stop?.();
+      resolve(setup);
+    });
+    if (done) stop();
+  });
 }
 
 /** Resolves with the next event of `type` in a conversation, skipping the snapshot. */

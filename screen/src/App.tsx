@@ -1,7 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { mainConversation } from "@flawlezz/protocol";
 import { Chat } from "./chat/Chat.tsx";
+import { Connect } from "./connect/Connect.tsx";
+import { useSetup } from "./connect/use-setup.ts";
 import { engineAddress, engineClient, type EngineClient } from "./engine/client.ts";
+import { bringToFront } from "./platform.ts";
 
 type Startup = { state: "starting" } | { state: "ready"; client: EngineClient } | { state: "failed"; message: string };
 
@@ -26,6 +29,24 @@ export function App() {
         </div>
       );
     case "ready":
-      return <Chat client={startup.client} conversationId={mainConversation} />;
+      return <Home client={startup.client} />;
   }
+}
+
+/** Connect first; once connected, the conversation. */
+function Home({ client }: { client: EngineClient }) {
+  const { setup } = useSetup(client);
+  const status = setup?.ai.status;
+  const signingInWithBrowser = setup?.ai.status === "unconnected" && setup.ai.signIn?.method === "browser";
+
+  // After signing in through the browser, the app comes back to the front by itself.
+  const wasInBrowser = useRef(false);
+  useEffect(() => {
+    if (status === "connected" && wasInBrowser.current) void bringToFront();
+    wasInBrowser.current = signingInWithBrowser;
+  }, [status, signingInWithBrowser]);
+
+  if (!setup) return <div className="startup" data-tauri-drag-region />;
+  if (setup.ai.status === "unconnected") return <Connect client={client} ai={setup.ai} />;
+  return <Chat client={client} conversationId={mainConversation} />;
 }

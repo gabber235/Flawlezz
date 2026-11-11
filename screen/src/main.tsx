@@ -2,6 +2,7 @@ import "@fontsource-variable/lexend";
 import "@fontsource/fredoka/500.css";
 import "@fontsource/fredoka/600.css";
 import "./theme.css";
+import "./controls.css";
 import "./startup.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

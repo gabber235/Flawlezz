@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { messageText, type ConversationId, type Message } from "@flawlezz/protocol";
 import type { EngineClient, SendFailure } from "../engine/client.ts";
+import { TypingDots } from "../controls.tsx";
 import { Composer } from "./Composer.tsx";
 import { useConversation } from "./use-conversation.ts";
 import "./chat.css";
@@ -51,18 +52,8 @@ function MessageBubble({ message }: { message: Message }) {
   const waiting = message.status === "streaming" && text === "";
   return (
     <div className={`bubble bubble-${message.role}`} data-status={message.status}>
-      {waiting ? <TypingDots /> : text}
+      {waiting ? <TypingDots label="The tutor is thinking" /> : text}
     </div>
-  );
-}
-
-function TypingDots() {
-  return (
-    <span className="typing" aria-label="The tutor is thinking">
-      <i />
-      <i />
-      <i />
-    </span>
   );
 }
 
@@ -72,8 +63,11 @@ function sendFailureText(failure: SendFailure): string {
       return "The tutor is still answering. Wait a moment, or stop the reply.";
     case "unreachable":
       return "Couldn't reach the engine. Your message wasn't sent.";
+    case "not-connected":
+      return "Connect an AI model first.";
     case "invalid-command":
     case "unknown-conversation":
+    case "nothing-to-answer":
       return `That didn't work: ${failure.message}`;
   }
 }
