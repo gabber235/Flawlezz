@@ -3,12 +3,14 @@ import type { LinkState, MacPhones, PairedPhone, PhoneLink, PhoneOffer } from ".
 /**
  * Stand ins for the phone link, for developing and recording in a browser. Only `link.ts`
  * picks them, in development builds. The phone's pairs with any code and then uses the engine
- * named in `?engine=&token=`; `window.flawlezzLink("away")` and the like set its state by hand.
+ * named in `?engine=&token=`; `&start=away` starts paired with the Mac asleep, and
+ * `window.flawlezzLink("away")` and the like set its state by hand.
  */
 export function demoLink(): PhoneLink {
   const params = new URLSearchParams(location.search);
   const listeners = new Set<(state: LinkState) => void>();
-  let state: LinkState = { state: "unpaired" };
+  // `&start=away` begins as a paired phone whose Mac is asleep.
+  let state: LinkState = params.get("start") === "away" ? { state: "away", mac: "MacBook Pro" } : { state: "unpaired" };
   const set = (next: LinkState) => {
     state = next;
     listeners.forEach((listener) => listener(next));

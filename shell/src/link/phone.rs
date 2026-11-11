@@ -98,6 +98,8 @@ impl PhoneLink {
         let endpoint = super::bind(saved.key.clone(), reach, false).await?;
         let listener = TcpListener::bind(("127.0.0.1", 0)).await.map_err(|error| format!("could not open the local port: {error}"))?;
         let port = listener.local_addr().map_err(|error| error.to_string())?.port();
+        // A phone with a saved Mac is never unpaired, not even for the moment before the first dial.
+        let first = saved.mac.as_ref().map_or(LinkState::Unpaired, |mac| LinkState::Connecting { mac: mac.name.clone() });
         let goal = saved.mac.map_or(Goal::None, Goal::Mac);
         let shared = Arc::new(Shared {
             endpoint,
@@ -107,7 +109,7 @@ impl PhoneLink {
             port,
             changed,
             goal: watch::Sender::new(goal),
-            state: watch::Sender::new(LinkState::Unpaired),
+            state: watch::Sender::new(first),
             connection: watch::Sender::new(None),
             retry: Notify::new(),
         });

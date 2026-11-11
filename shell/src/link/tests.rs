@@ -160,6 +160,7 @@ async fn after_a_mac_restart_the_phone_comes_back_by_itself() {
     assert_eq!(again.phones().len(), 1, "the pairing was kept");
     let seen = states.clone();
     let phone = PhoneLink::start(&phone_dir, "Phone".into(), Reach::ThisComputer, Arc::new(move |state| seen.lock().unwrap().push(state))).await.unwrap();
+    assert!(matches!(phone.state(), LinkState::Connecting { .. } | LinkState::Away { .. }), "a paired phone starts unpaired: {:?}", phone.state());
     // Without lookup by key on this computer the phone cannot find the new port: it stays away
     // and keeps trying, which is what a sleeping Mac looks like.
     tokio::time::sleep(Duration::from_secs(2)).await;

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { engineClient, type EngineClient } from "../engine/client.ts";
 import { linkProblem, type LinkState, type PhoneLink } from "./link.ts";
+import { forgetSeen, remembered, remembering } from "./remember.ts";
 import "./phone.css";
 
 /**
@@ -27,10 +28,17 @@ export function PhoneApp({ link, home }: { link: PhoneLink; home: (client: Engin
   // one stays on screen while the Mac is away.
   const url = state?.state === "connected" ? state.url : undefined;
   const token = state?.state === "connected" ? state.token : undefined;
-  const fresh = useMemo(() => (url && token ? engineClient({ url, token }, "phone") : undefined), [url, token]);
+  const fresh = useMemo(() => (url && token ? remembering(engineClient({ url, token }, "phone"), localStorage) : undefined), [url, token]);
   const lastClient = useRef<EngineClient>(undefined);
   if (fresh) lastClient.current = fresh;
-  const client = fresh ?? lastClient.current;
+  // Started while the Mac is away: what the phone saw last time, read only.
+  const paired = state !== undefined && state.state !== "unpaired";
+  const offline = useMemo(() => (paired ? remembered(localStorage) : undefined), [paired]);
+  // An unpaired phone keeps nothing from the Mac.
+  useEffect(() => {
+    if (state?.state === "unpaired") forgetSeen(localStorage);
+  }, [state?.state]);
+  const client = fresh ?? lastClient.current ?? offline;
 
   if (!state) return <div className="startup" />;
   if (!client || state.state === "unpaired" || state.state === "pairing" || (state.state === "refused" && !state.mac)) return <PairPage link={link} state={state} />;

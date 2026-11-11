@@ -12,6 +12,7 @@ import { TutorText, type LockedAnswer } from "./TutorText.tsx";
 import { VisualCard, VisualPane } from "../visual/VisualPane.tsx";
 import { SumChips } from "../voice/Listening.tsx";
 import { useVoiceCommands } from "../voice/use-voice.ts";
+import { device } from "../phone/link.ts";
 
 interface ConversationPaneProps {
   readonly client: EngineClient;
@@ -83,7 +84,8 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
   const retry = useCallback((material: MaterialId) => void client.send({ type: "retry-reading", material }), [client]);
 
   const notice =
-    connection === "reconnecting" ? "Reconnecting to the engine…" : adding ? `Adding ${adding}…` : sendFailure ? sendFailureText(sendFailure) : failure;
+    // On the phone the line above the app already says the Mac is out of reach.
+    connection === "reconnecting" && device === "mac" ? "Reconnecting to the engine…" : adding ? `Adding ${adding}…` : sendFailure ? sendFailureText(sendFailure) : failure;
 
   return (
     <div className="conversation" data-visual={visual.shown ? true : undefined}>
