@@ -180,14 +180,15 @@ decided:
   - id: mac-away-shows-what-it-can
     what: "Shows what it can: when the Mac is off or asleep the phone says so. Your map and past lessons still work. No tutor until it's back."
     why: 'picked over the phone running the tutor and over a plain connect message'
+  - id: phone-hears-mac-thinks
+    what: "Phone hears, Mac thinks: the phone turns speech into words, only text goes to the Mac, and the Mac does the sums."
+    why: picked over streaming audio to the Mac and over typing only. Sums wait on the network, so test on a real phone.
 
 open:
   - id: first-lesson-map
     ask: "the very first lesson on a subject: the tutor does not know where you stand yet and the map is mostly unknown. What does the opening show?"
   - id: phone-routes-unproven
     ask: "to prove on a real phone: direct connection on cellular, iroh inside Tauri on iOS, local discovery on iOS (the Tauri mdns plugin says no iOS support, so likely a native bridge)."
-  - id: voice-on-phone
-    ask: where does the voice system run during a lesson on the phone?
   - id: remaining-topics
     ask: reflection, the look, and other subjects to test with
   - id: voice-accuracy
@@ -199,4 +200,4 @@ open:
 
 slices: []
 
-next: Clarify the voice system on the phone, then reflection, the look and other subjects, one question at a time.
+next: Clarify reflection, the look and other subjects with the owner, one question at a time.
