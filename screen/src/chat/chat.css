@@ -192,7 +192,9 @@
   padding: 8px 20px 18px;
 }
 
+/* One row height for the text, the add button and the face of Send, so a single line sits level with the button's face, not with its press shadow. */
 .composer {
+  --composer-row: 40px;
   max-width: 720px;
   margin: 0 auto;
   display: flex;
@@ -215,9 +217,19 @@
   border: 0;
   outline: 0;
   background: transparent;
-  padding: 8px 0;
+  box-sizing: border-box;
+  min-height: var(--composer-row);
+  margin-bottom: var(--press);
+  padding: calc((var(--composer-row) - 1.45em) / 2) 0;
   max-height: 180px;
   line-height: 1.45;
+}
+
+.composer > .press-button {
+  box-sizing: border-box;
+  height: var(--composer-row);
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .composer-input::placeholder {
@@ -230,7 +242,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  margin-bottom: 2px;
+  margin-bottom: calc(var(--press) + (var(--composer-row) - 36px) / 2);
   border: 0;
   border-radius: 12px;
   color: var(--soft);
@@ -361,4 +373,8 @@
 .memory-undo {
   flex: none;
   font-size: 13px;
+}
+
+.composer > .voice-mic {
+  margin-bottom: calc(var(--press) + (var(--composer-row) - 36px) / 2);
 }
