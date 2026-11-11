@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { fauxAssistantMessage, fauxText, fauxToolCall } from "@earendil-works/pi-ai/providers/faux";
 import { conversationId, type ConversationEvent } from "@flawlezz/protocol";
+import { memoryConversationStore } from "./conversation-store.ts";
 import { createEngine } from "./engine.ts";
 import { tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 import { nextEvent, setupWhere, testAi, testEngine, testLibrary } from "./test-support.ts";
@@ -26,7 +27,7 @@ describe("engine", () => {
   });
 
   test("the model sees earlier finished messages as context", async () => {
-    const { engine, contexts } = await testEngine({ responses: [fauxAssistantMessage("First."), fauxAssistantMessage("Second.")] });
+    const { engine, contexts } = await testEngine({ responses: [fauxAssistantMessage("First."), fauxAssistantMessage("Second.")], now: () => Date.parse("2026-11-11T12:00:00Z") });
 
     const first = nextEvent(engine, main, "message-completed");
     await engine.execute({ type: "say", conversationId: main, text: "one" });
@@ -36,7 +37,7 @@ describe("engine", () => {
     await second;
 
     expect(contexts[1]).toEqual({
-      systemPrompt: tutorSystemPrompt,
+      systemPrompt: `${tutorSystemPrompt}\n\nToday is Wednesday, 11 November 2026.`,
       messages: [
         { role: "assistant", text: welcomeText },
         { role: "user", text: "one" },
@@ -262,16 +263,81 @@ describe("engine", () => {
       const { engine, lesson, contexts } = await withOpenLesson({ responses: [fauxAssistantMessage("Welcome back to the chat.")], lessonResponses: [fauxAssistantMessage("Where were we.")] });
       expect(await engine.execute({ type: "resume-lesson", lesson: lesson.id })).toMatchObject({ ok: false, error: { code: "lesson-not-stopped" } });
       expect(await engine.execute({ type: "stop-lesson", lesson: lesson.id })).toEqual({ ok: true });
-      expect(engine.library.lessons[0]!.status).toEqual({ kind: "stopped" });
+      expect(engine.library.lessons[0]!.status).toMatchObject({ kind: "stopped" });
       expect(await engine.execute({ type: "stop-lesson", lesson: lesson.id })).toMatchObject({ ok: false, error: { code: "lesson-not-open" } });
       await until(() => engine.conversation(main)?.messages.at(-1)?.status === "complete" && !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
 
       expect(await engine.execute({ type: "resume-lesson", lesson: lesson.id })).toEqual({ ok: true });
       await until(() => engine.conversation(lesson.conversation)?.messages.length === 2 && engine.conversation(lesson.conversation)!.messages[1]!.status === "complete");
       expect(engine.library.lessons[0]!.status).toEqual({ kind: "open" });
-      expect(contexts.at(-1)!.messages.map((m) => m.text)).toEqual(["(I opened the lesson.)", "Why this one, now.", "(I came back to the lesson.)"]);
+      expect(contexts.at(-1)!.messages.map((m) => m.text)).toEqual(["(I opened the lesson.)", "Why this one, now.", "(I came back to the lesson, a few minutes after stopping.)"]);
       expect(await engine.execute({ type: "stop-lesson", lesson: "nope" as never })).toMatchObject({ ok: false, error: { code: "unknown-lesson" } });
     });
+  });
+});
+
+describe("coming back", () => {
+  const main = conversationId("main");
+
+  test("conversations are saved; a new opening starts a fresh chat that welcomes back from where the last one ended", async () => {
+    const conversations = memoryConversationStore();
+    const first = await testAi({ connected: true, responses: [fauxAssistantMessage("Exam noted."), fauxAssistantMessage("# Welcome back!")] });
+    const library = await testLibrary(first.ai);
+    library.noteKnowledge({ idea: "Standard error", state: "knows", evidence: "Knew it." });
+    let clock = Date.parse("2026-11-11T10:00:00Z");
+    const engine = createEngine({ ai: first.ai, library, conversations, now: () => clock, newId: (() => { let n = 0; return () => `a${++n}`; })() });
+    const completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "My exam is on 5 December." });
+    await completed;
+    await until(() => [...conversations.saved.values()].some((s) => s.conversation.messages.some((m) => m.parts.some((p) => p.kind === "text" && p.text === "Exam noted."))));
+
+    clock = Date.parse("2026-11-13T09:00:00Z");
+    const again = createEngine({ ai: first.ai, library, conversations, now: () => clock, newId: (() => { let n = 0; return () => `b${++n}`; })() });
+    await until(() => again.conversation(main)?.messages.at(-1)?.status === "complete");
+    expect(again.conversation(main)!.messages.map((m) => m.parts)).toEqual([[{ kind: "text", text: "# Welcome back!" }]]);
+    const note = first.contexts.at(-1)!.messages[0]!.text;
+    expect(note).toStartWith("(I opened the app again. We last talked 2 days ago. The end of our last chat:");
+    expect(note).toContain("Me: My exam is on 5 December.\nYou: Exam noted.");
+    expect(first.contexts.at(-1)!.systemPrompt).toContain("Today is Friday, 13 November 2026.");
+  });
+
+  test("a stopped lesson resumes after a restart from what was saved", async () => {
+    const conversations = memoryConversationStore();
+    const startLesson = fauxAssistantMessage(fauxToolCall("start_lesson", { idea: "Sampling distribution", title: "Averages", why: "Next step.", minutes: 15 }), { stopReason: "toolUse" });
+    const test1 = await testAi({ connected: true, responses: [startLesson, fauxAssistantMessage(""), fauxAssistantMessage("Ok."), fauxAssistantMessage("Welcome back.")], lessonResponses: [fauxAssistantMessage("Lesson starts."), fauxAssistantMessage("Picking up.")] });
+    const library = await testLibrary(test1.ai);
+    library.noteKnowledge({ idea: "Sampling distribution", state: "not-yet", evidence: "Unsure." });
+    const engine = createEngine({ ai: test1.ai, library, conversations });
+    await engine.execute({ type: "say", conversationId: main, text: "Start lesson" });
+    await until(() => engine.library.lessons[0] !== undefined && engine.conversation(engine.library.lessons[0].conversation)?.messages.at(-1)?.status === "complete");
+    const lesson = engine.library.lessons[0]!;
+    await engine.execute({ type: "stop-lesson", lesson: lesson.id });
+    await until(() => conversations.saved.get(lesson.conversation)?.conversation.messages.length === 1);
+
+    const again = createEngine({ ai: test1.ai, library, conversations });
+    expect(await again.execute({ type: "resume-lesson", lesson: lesson.id })).toEqual({ ok: true });
+    await until(() => again.conversation(lesson.conversation)?.messages.length === 2 && again.conversation(lesson.conversation)!.messages[1]!.status === "complete");
+    expect(again.conversation(lesson.conversation)!.messages.map((m) => m.parts)).toEqual([[{ kind: "text", text: "Lesson starts." }], [{ kind: "text", text: "Picking up." }]]);
+    const resumed = test1.contexts.findLast((c) => c.systemPrompt?.includes("You are in a lesson now"))!;
+    expect(resumed.messages.map((m) => m.text)).toEqual(["(I opened the lesson.)", "Lesson starts.", "(I came back to the lesson, a few minutes after stopping.)"]);
+  });
+
+  test("the tutor keeps facts the learner can see and remove", async () => {
+    const { engine, contexts } = await testEngine({
+      responses: [fauxAssistantMessage(fauxToolCall("remember", { fact: "Exam on 5 December, written." }), { stopReason: "toolUse" }), fauxAssistantMessage("Got it."), fauxAssistantMessage("Ok.")],
+    });
+    let completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "Exam on 5 December." });
+    await completed;
+    const [fact] = engine.library.facts;
+    expect(fact).toMatchObject({ text: "Exam on 5 December, written." });
+    completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "Thanks." });
+    await completed;
+    expect(contexts.at(-1)!.systemPrompt).toContain("What you remember about the learner:\n- Exam on 5 December, written.");
+    expect(await engine.execute({ type: "forget-fact", fact: fact!.id })).toEqual({ ok: true });
+    expect(engine.library.facts).toEqual([]);
+    expect(await engine.execute({ type: "forget-fact", fact: fact!.id })).toMatchObject({ ok: false, error: { code: "unknown-fact" } });
   });
 });
 

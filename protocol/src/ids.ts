@@ -23,3 +23,7 @@ export const unitId = (value: string) => value as UnitId;
 /** Names one lesson. */
 export type LessonId = Branded<string, "LessonId">;
 export const lessonId = (value: string) => value as LessonId;
+
+/** Names one fact the tutor keeps about the learner. */
+export type FactId = Branded<string, "FactId">;
+export const factId = (value: string) => value as FactId;

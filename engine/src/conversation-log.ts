@@ -11,8 +11,9 @@ export class ConversationLog {
   #state: Conversation;
   readonly #listeners = new Set<ConversationListener>();
 
-  constructor(id: ConversationId) {
-    this.#state = emptyConversation(id);
+  /** Starts empty, or from a saved conversation; a reply that was streaming when it was saved is dropped. */
+  constructor(id: ConversationId, saved?: Conversation) {
+    this.#state = saved ? { id, messages: saved.messages.filter((m) => m.status === "complete") } : emptyConversation(id);
   }
 
   get state(): Conversation {

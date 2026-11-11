@@ -115,8 +115,14 @@ slices:
       - "the tutor can not show the map as a visual mid lesson yet (design: map like any visual)"
       - "the map moment animation was checked in code and its end state on screen, not yet on a recording"
   - id: coming-back
-    tests: []
-    status: todo
+    tests: [engine/src/engine.test.ts, engine/src/library/library.test.ts]
+    status: done
+    evidence: "devenv check green, clippy clean; in the running app after a restart the fresh chat opened with '# Welcome back', a recap of the last lesson, one Up next card for the central limit theorem and two small options in an aside; telling the exam date made the tutor keep a fact, pin an exam card with the days left, and pace the remaining ideas; conversations are saved per opening under conversations/; screenshot welcomeback.png"
+    found:
+      - "the tutor repeated an Up next card instead of updating it; the card now has a name and is rewritten in place"
+    follow_ups:
+      - "older main chats are kept on disk but not browsable; the tutor only sees how the last one ended"
+      - "the memory list in the header menu was not clicked through in the app (no synthetic clicks); the forget command is tested"
   - id: sources-and-web-search
     tests: []
     status: todo
@@ -130,4 +136,4 @@ slices:
     tests: []
     status: todo
 
-next: "Show the owner slices 5 and 6, then slice 7, coming back: persistence, a fresh chat each open, Welcome back with Up next."
+next: "Slice 8, sources and web search; then motion and polish, voice, phone."

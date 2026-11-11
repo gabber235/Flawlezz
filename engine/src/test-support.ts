@@ -142,11 +142,11 @@ export function testLibrary(ai: AiSetup): Promise<MaterialLibrary> {
 }
 
 /** An engine connected to the faux OpenRouter, with message ids m1, m2, ... */
-export async function testEngine(options: Omit<TestAiOptions, "connected"> = {}): Promise<TestAi & { engine: Engine; library: MaterialLibrary }> {
+export async function testEngine({ now, ...options }: Omit<TestAiOptions, "connected"> & { readonly now?: () => number } = {}): Promise<TestAi & { engine: Engine; library: MaterialLibrary }> {
   const test = await testAi({ ...options, connected: true });
   const library = await testLibrary(test.ai);
   let next = 0;
-  return { ...test, library, engine: createEngine({ ai: test.ai, library, newId: () => `m${++next}` }) };
+  return { ...test, library, engine: createEngine({ ai: test.ai, library, newId: () => `m${++next}`, now }) };
 }
 
 function textOf(content: unknown): string {

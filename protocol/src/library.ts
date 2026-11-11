@@ -1,4 +1,4 @@
-import type { ConversationId, LessonId, MaterialId, UnitId } from "./ids.ts";
+import type { ConversationId, FactId, LessonId, MaterialId, UnitId } from "./ids.ts";
 
 /**
  * Everything the learner works with, in one space: the material they added, the map of ideas
@@ -13,6 +13,15 @@ export interface Library {
   readonly knowledge: Readonly<Record<UnitId, Knowledge>>;
   /** Every lesson, oldest first. */
   readonly lessons: readonly Lesson[];
+  /** Facts about the learner the tutor keeps (an exam date, a goal, how they like to learn). They can see and remove them. */
+  readonly facts: readonly Fact[];
+}
+
+export interface Fact {
+  readonly id: FactId;
+  readonly text: string;
+  /** When the tutor noted it, in milliseconds since the epoch. */
+  readonly at: number;
 }
 
 /**
@@ -38,7 +47,7 @@ export interface Lesson {
 
 export type LessonStatus =
   | { readonly kind: "open" }
-  | { readonly kind: "stopped" }
+  | { readonly kind: "stopped"; readonly at: number }
   | { readonly kind: "finished"; readonly learned: readonly UnitId[]; readonly summary: string };
 
 /** Where the learner stands on an idea, as far as the tutor could tell. */
@@ -100,4 +109,4 @@ export interface LibraryEvent {
   readonly library: Library;
 }
 
-export const emptyLibrary: Library = { materials: [], units: [], knowledge: {}, lessons: [] };
+export const emptyLibrary: Library = { materials: [], units: [], knowledge: {}, lessons: [], facts: [] };

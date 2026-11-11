@@ -21,15 +21,15 @@ export function Chat({ client, conversationId, ai, library, onOpenLesson }: Chat
         <span className="chat-title" data-tauri-drag-region>
           Flawlezz
         </span>
-        <ModelMenu client={client} ai={ai} />
+        <ModelMenu client={client} ai={ai} library={library} />
       </header>
       <ConversationPane client={client} conversationId={conversationId} library={library} onOpenLesson={onOpenLesson} />
     </div>
   );
 }
 
-/** The tutor's model, top right: switch it, or disconnect the provider. */
-function ModelMenu({ client, ai }: { client: EngineClient; ai: Extract<AiConnection, { status: "connected" }> }) {
+/** The tutor's model, top right: switch it, see and remove what the tutor remembers, or disconnect the provider. */
+function ModelMenu({ client, ai, library }: { client: EngineClient; ai: Extract<AiConnection, { status: "connected" }>; library: Library }) {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -61,6 +61,23 @@ function ModelMenu({ client, ai }: { client: EngineClient; ai: Extract<AiConnect
               setOpen(false);
             }}
           />
+          {library.facts.length > 0 && (
+            <div className="memory">
+              <p className="model-sheet-title">What I remember about you</p>
+              <ul className="memory-list">
+                {library.facts.map((fact) => (
+                  <li key={fact.id} className="memory-fact">
+                    <span>{fact.text}</span>
+                    <button className="memory-forget" type="button" aria-label={`Forget: ${fact.text}`} onClick={() => void client.send({ type: "forget-fact", fact: fact.id })}>
+                      <svg viewBox="0 0 12 12" aria-hidden>
+                        <path d="M2 2l8 8M10 2l-8 8" />
+                      </svg>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <button className="text-button model-sheet-disconnect" onClick={() => void client.send({ type: "disconnect" })}>
             Disconnect {ai.providerName}
           </button>
