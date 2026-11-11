@@ -116,3 +116,13 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* A tiny label line above what it names: "UP NEXT", "1 OF 3", "TODAY". */
+.kick {
+  display: block;
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+}

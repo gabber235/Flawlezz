@@ -30,6 +30,8 @@ export interface SeenContext {
 export interface TestAiOptions {
   /** The tutor's replies, in order. */
   readonly responses?: readonly AssistantMessage[];
+  /** The lesson tutor's replies, in order; lessons run beside the main chat, so they have their own script. */
+  readonly lessonResponses?: readonly AssistantMessage[];
   /** Ideas the model notes for each section it reads, in order. Defaults to none. */
   readonly reads?: readonly (readonly string[])[];
   readonly fauxOptions?: Omit<RegisterFauxProviderOptions, "provider" | "models">;
@@ -58,12 +60,13 @@ export interface TestAi {
  * both sign in methods and a default model, and "bedrock", which asks a region and then a
  * key, and has no default. Replies come from `responses`.
  */
-export async function testAi({ responses = [], reads = [], fauxOptions = {}, connected = false, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
+export async function testAi({ responses = [], lessonResponses = [], reads = [], fauxOptions = {}, connected = false, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
   const contexts: SeenContext[] = [];
   const deviceIds: (string | undefined)[] = [];
   const faux = fauxProvider({ ...fauxOptions, provider: "openrouter", models: [{ id: "tutor", name: "Faux: Test Tutor" }, { id: "other", name: "Other Model" }] });
   // Reading and the tutor share the model; each call is routed to its own script.
   const replies = [...responses];
+  const lessonReplies = [...lessonResponses];
   const noted = [...reads];
   const route = (context: { messages: readonly Message[] }): AssistantMessage => {
     if (getCurrentTools([...context.messages]).some((tool) => tool.name === "note_ideas")) {
@@ -72,8 +75,10 @@ export async function testAi({ responses = [], reads = [], fauxOptions = {}, con
     }
     // pi-ai hands providers the system prompt as the first message.
     const seen = context.messages.map((m) => ({ role: m.role, text: textOf(m.content) }));
-    contexts.push({ systemPrompt: seen.find((m) => m.role === "system")?.text, messages: seen.filter((m) => m.role !== "system") });
-    return replies.shift() ?? fauxAssistantMessage("", { stopReason: "error", errorMessage: "No more faux responses queued" });
+    const systemPrompt = seen.find((m) => m.role === "system")?.text;
+    contexts.push({ systemPrompt, messages: seen.filter((m) => m.role !== "system") });
+    const script = systemPrompt?.includes("You are in a lesson now") ? lessonReplies : replies;
+    return script.shift() ?? fauxAssistantMessage("", { stopReason: "error", errorMessage: "No more faux responses queued" });
   };
   faux.setResponses(Array.from({ length: 200 }, () => route));
   const bedrock = fauxProvider({ provider: "bedrock", models: [{ id: "claude", name: "Claude on Bedrock" }] });

@@ -1,4 +1,4 @@
-import type { ConversationId, MaterialId, MessageId } from "./ids.ts";
+import type { ConversationId, LessonId, MaterialId, MessageId } from "./ids.ts";
 
 /**
  * The conversation is the one model the engine and every screen share. The engine owns it;
@@ -50,7 +50,13 @@ export interface AnswerPart {
   readonly dontKnow?: true;
 }
 
-export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart;
+/** A lesson the tutor started: screens draw it live from the library, and open it. */
+export interface LessonPart {
+  readonly kind: "lesson";
+  readonly lesson: LessonId;
+}
+
+export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart;
 
 /** Why a reply was removed before it completed. */
 export type DropReason = "failed" | "stopped";

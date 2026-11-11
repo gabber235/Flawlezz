@@ -33,6 +33,9 @@ const statusFor: Record<CommandErrorCode, number> = {
   "unreadable-material": 422,
   "unknown-ask": 404,
   "already-answered": 409,
+  "unknown-lesson": 404,
+  "lesson-not-open": 409,
+  "lesson-not-stopped": 409,
 };
 
 /**

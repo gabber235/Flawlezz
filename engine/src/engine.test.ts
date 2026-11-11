@@ -196,4 +196,67 @@ describe("engine", () => {
     expect(engine.conversation(main)?.messages.at(-2)?.parts).toEqual([{ kind: "answer", ask: "why", text: "", dontKnow: true }]);
     expect(contexts[1]!.messages.at(-1)).toEqual({ role: "user", text: "(My locked answer to why: I don't know.)" });
   });
+
+  describe("lessons", () => {
+    const startLesson = fauxAssistantMessage(fauxToolCall("start_lesson", { idea: "sampling distribution", title: "Where averages land", why: "You know the SE; this is what it is the spread of.", minutes: 20 }), { stopReason: "toolUse" });
+
+    /** An engine whose map has the idea and whose main tutor has just opened a lesson on it. */
+    async function withOpenLesson(options: { responses?: ReturnType<typeof fauxAssistantMessage>[]; lessonResponses?: ReturnType<typeof fauxAssistantMessage>[] } = {}) {
+      const test = await testEngine({ responses: [startLesson, fauxAssistantMessage(""), ...(options.responses ?? [])], lessonResponses: [fauxAssistantMessage("Why this one, now."), ...(options.lessonResponses ?? [])] });
+      test.library.noteKnowledge({ idea: "Sampling distribution", state: "not-yet", evidence: "Unsure where averages cluster.", topic: "Estimation" });
+      const card = until(() => test.engine.conversation(main)?.messages.at(-1)?.parts[0]?.kind === "lesson");
+      await test.engine.execute({ type: "say", conversationId: main, text: "Start lesson" });
+      await card;
+      const lesson = test.engine.library.lessons[0]!;
+      await until(() => test.engine.conversation(lesson.conversation)?.messages.at(-1)?.status === "complete");
+      return { ...test, lesson };
+    }
+
+    test("start_lesson opens a lesson with its own conversation, briefed from the gap, and its card shows below the reply", async () => {
+      const { engine, lesson, contexts } = await withOpenLesson();
+      expect(lesson).toMatchObject({ title: "Where averages land", minutes: 20, status: { kind: "open" }, idea: engine.library.units[0]!.id });
+      expect(engine.conversation(main)?.messages.at(-1)?.parts).toEqual([{ kind: "lesson", lesson: lesson.id }]);
+      expect(engine.conversation(lesson.conversation)?.messages.map((m) => m.parts)).toEqual([[{ kind: "text", text: "Why this one, now." }]]);
+      const briefing = contexts.find((c) => c.systemPrompt?.includes("You are in a lesson now"))!;
+      expect(briefing.systemPrompt).toContain('This lesson: "Where averages land", about 20 minutes.');
+      expect(briefing.systemPrompt).toContain("There is no material on it");
+      expect(briefing.messages).toEqual([{ role: "user", text: "(I opened the lesson.)" }]);
+    });
+
+    test("finishing lights up the ideas it taught and the main chat picks up", async () => {
+      const finish = fauxAssistantMessage(fauxToolCall("finish_lesson", { learned: ["Sampling distribution", "Not on the map"], summary: "You can say where sample averages land." }), { stopReason: "toolUse" });
+      const { engine, lesson, contexts } = await withOpenLesson({ lessonResponses: [finish, fauxAssistantMessage("")], responses: [fauxAssistantMessage("Up next: the CLT.")] });
+      const picked = until(() => engine.conversation(main)?.messages.at(-1)?.parts[0]?.kind === "text" && engine.conversation(main)?.messages.at(-1)?.status === "complete");
+      await engine.execute({ type: "say", conversationId: lesson.conversation, text: "They cluster at the true mean." });
+      await picked;
+
+      expect(engine.library.lessons[0]!.status).toEqual({ kind: "finished", learned: [lesson.idea], summary: "You can say where sample averages land." });
+      expect(engine.library.knowledge[lesson.idea]).toMatchObject({ state: "knows", evidence: 'Learned in the lesson "Where averages land": You can say where sample averages land.' });
+      const mainContext = contexts.findLast((c) => !c.systemPrompt?.includes("You are in a lesson now"))!;
+      expect(mainContext.messages.at(-1)!.text).toBe('(I finished the lesson "Where averages land". What I can do now: You can say where sample averages land. The app is showing me the map.)');
+    });
+
+    test("a lesson stops halfway and resumes where it was", async () => {
+      const { engine, lesson, contexts } = await withOpenLesson({ responses: [fauxAssistantMessage("Welcome back to the chat.")], lessonResponses: [fauxAssistantMessage("Where were we.")] });
+      expect(await engine.execute({ type: "resume-lesson", lesson: lesson.id })).toMatchObject({ ok: false, error: { code: "lesson-not-stopped" } });
+      expect(await engine.execute({ type: "stop-lesson", lesson: lesson.id })).toEqual({ ok: true });
+      expect(engine.library.lessons[0]!.status).toEqual({ kind: "stopped" });
+      expect(await engine.execute({ type: "stop-lesson", lesson: lesson.id })).toMatchObject({ ok: false, error: { code: "lesson-not-open" } });
+      await until(() => engine.conversation(main)?.messages.at(-1)?.status === "complete" && !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+
+      expect(await engine.execute({ type: "resume-lesson", lesson: lesson.id })).toEqual({ ok: true });
+      await until(() => engine.conversation(lesson.conversation)?.messages.length === 2 && engine.conversation(lesson.conversation)!.messages[1]!.status === "complete");
+      expect(engine.library.lessons[0]!.status).toEqual({ kind: "open" });
+      expect(contexts.at(-1)!.messages.map((m) => m.text)).toEqual(["(I opened the lesson.)", "Why this one, now.", "(I came back to the lesson.)"]);
+      expect(await engine.execute({ type: "stop-lesson", lesson: "nope" as never })).toMatchObject({ ok: false, error: { code: "unknown-lesson" } });
+    });
+  });
 });
+
+/** Resolves once `condition` holds, checking every few milliseconds; fails after two seconds. */
+async function until(condition: () => boolean): Promise<void> {
+  for (let waited = 0; !condition(); waited += 5) {
+    if (waited > 2000) throw new Error("timed out waiting");
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+}

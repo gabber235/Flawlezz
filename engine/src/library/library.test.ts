@@ -191,4 +191,47 @@ describe("material library", () => {
     await library.close();
     expect(store.saved().library.knowledge).toEqual(library.library.knowledge);
   });
+
+  test("removing material keeps the ideas that came from the conversation", async () => {
+    const { model } = scriptedModel([noted(["Read idea"])]);
+    const library = await openLibrary({ store: memoryLibraryStore(), reader: () => reader(model), newId: ids(), extract: fakeExtract({ "a.pdf": sections("Part 1") }) });
+    const a = await library.add(file("a.pdf"));
+    await libraryWhere(library, (l) => statusOf("a.pdf")(l) === "read");
+    library.noteKnowledge({ idea: "Said in chat", state: "knows", evidence: "Told me about it." });
+
+    await library.execute({ type: "remove-material", material: a.id });
+    expect(library.library.units.map((u) => u.title)).toEqual(["Said in chat"]);
+    expect(Object.keys(library.library.knowledge)).toHaveLength(1);
+  });
+
+  test("a lesson starts on an idea by title, with its own conversation, and survives a restart as stopped", async () => {
+    const { model } = scriptedModel([noted(["Sampling distribution"])]);
+    const store = memoryLibraryStore();
+    const library = await openLibrary({ store, reader: () => reader(model), newId: ids(), extract: fakeExtract({ "a.pdf": sections("Part 1") }) });
+    await library.add(file("a.pdf"));
+    await libraryWhere(library, (l) => statusOf("a.pdf")(l) === "read");
+
+    const lesson = library.startLesson({ title: "Where averages land", idea: "sampling distribution", why: "It is what standard error measures.", minutes: 25 });
+    const idea = library.library.units.find((u) => u.title === "Sampling distribution")!;
+    expect(lesson).toMatchObject({ title: "Where averages land", idea: idea.id, conversation: `lesson-${lesson.id}`, status: { kind: "open" }, minutes: 25 });
+    expect(library.library.lessons).toEqual([lesson]);
+
+    const other = library.startLesson({ title: "New", idea: "Bootstrap", why: "Came up.", minutes: 10 });
+    library.setLessonStatus(other.id, { kind: "finished", learned: [other.idea], summary: "Resampling." });
+    await library.close();
+
+    const reopened = await openLibrary({ store: memoryLibraryStore(store.saved()), reader: () => undefined });
+    expect(reopened.library.lessons.map((l) => l.status.kind)).toEqual(["stopped", "finished"]);
+  });
+
+  test("source text is the material an idea was read from, within the budget", async () => {
+    const { model } = scriptedModel([noted(["A"]), noted(["B"])]);
+    const library = await openLibrary({ store: memoryLibraryStore(), reader: () => reader(model), newId: ids(), extract: fakeExtract({ "a.pdf": sections("Pages 1 to 2", "Pages 3 to 4") }) });
+    await library.add(file("a.pdf"));
+    await libraryWhere(library, (l) => statusOf("a.pdf")(l) === "read");
+    const b = library.library.units.find((u) => u.title === "B")!;
+
+    expect(await library.sourceText(b.id, 1000)).toBe('From "a.pdf", Pages 3 to 4:\nText of Pages 3 to 4.');
+    expect(await library.sourceText(b.id, 4)).toBe('From "a.pdf", Pages 3 to 4:\nText');
+  });
 });

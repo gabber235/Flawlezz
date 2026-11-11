@@ -1,4 +1,4 @@
-import { materialId, unitId, type Command, type CommandResult, type KnowledgeState, type Library, type Material, type MaterialId, type Reading } from "@flawlezz/protocol";
+import { conversationId, lessonId, materialId, unitId, type Command, type CommandResult, type KnowledgeState, type Lesson, type LessonId, type LessonStatus, type Library, type Material, type MaterialId, type Reading, type Unit, type UnitId } from "@flawlezz/protocol";
 import type { TutorModel } from "../model.ts";
 import { extract as defaultExtract, type IncomingFile } from "./extract.ts";
 import { findUnit, mergeIdeas } from "./map.ts";
@@ -29,6 +29,11 @@ export interface MaterialLibrary {
    * yet is added without a source, so the tutor can map what comes up in conversation.
    */
   noteKnowledge(note: KnowledgeNote): { readonly title: string; readonly added: boolean };
+  /** Starts a lesson on an idea, found by title (added unsourced when the map lacks it), with a conversation of its own. */
+  startLesson(plan: LessonPlan): Lesson;
+  setLessonStatus(id: LessonId, status: LessonStatus): void;
+  /** The material text an idea was read from, at most `budget` characters, with where each part is from. */
+  sourceText(unit: UnitId, budget: number): Promise<string>;
   /** Call when the connected model changes: reading pauses without one and resumes with one. */
   modelChanged(): void;
   /** Stops reading and waits for the last save, so the process can exit cleanly. */
@@ -41,6 +46,13 @@ export interface KnowledgeNote {
   readonly evidence: string;
   /** For an idea not on the map yet: the topic it belongs to. */
   readonly topic?: string;
+}
+
+export interface LessonPlan {
+  readonly title: string;
+  readonly idea: string;
+  readonly why: string;
+  readonly minutes: number;
 }
 
 export interface LibraryOptions {
@@ -62,6 +74,8 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
     ...saved.library,
     // Libraries saved before knowledge existed have none.
     knowledge: saved.library.knowledge ?? {},
+    // A lesson's conversation does not survive a restart yet, so an open lesson becomes a stopped one to resume.
+    lessons: (saved.library.lessons ?? []).map((l) => (l.status.kind === "open" ? { ...l, status: { kind: "stopped" } } : l)),
     materials: saved.library.materials.map((m) => (m.reading.status === "reading" ? { ...m, reading: { status: "waiting" } } : m)),
   };
   const next = new Map(Object.entries(saved.next) as [MaterialId, number][]);
@@ -122,6 +136,15 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
     setReading(id, { status: "read" });
   }
 
+  /** The idea with this title, added to the map without a source when it is not there yet. */
+  function ensureUnit(title: string, summary: string, topic?: string): { readonly unit: Unit; readonly added: boolean } {
+    const existing = findUnit(library.units, title);
+    if (existing) return { unit: existing, added: false };
+    const unit: Unit = { id: unitId(newId()), title: title.trim(), summary: summary.trim(), topic: topic?.trim() || "From our conversation", needs: [], from: [] };
+    change((current) => ({ ...current, units: [...current.units, unit] }));
+    return { unit, added: true };
+  }
+
   /** Stops the running read, if it is `id` or any when `id` is undefined, and waits for it to end. */
   async function stopReading(id?: MaterialId): Promise<void> {
     const current = running;
@@ -167,14 +190,34 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
       }
     },
     noteKnowledge({ idea, state, evidence, topic }) {
-      const existing = findUnit(library.units, idea);
-      const unit = existing ?? { id: unitId(newId()), title: idea.trim(), summary: evidence.trim(), topic: topic?.trim() || "From our conversation", needs: [], from: [] };
-      change((current) => ({
-        ...current,
-        units: existing ? current.units : [...current.units, unit],
-        knowledge: { ...current.knowledge, [unit.id]: { state, evidence: evidence.trim(), at: Date.now() } },
-      }));
-      return { title: unit.title, added: !existing };
+      const { unit, added } = ensureUnit(idea, evidence, topic);
+      change((current) => ({ ...current, knowledge: { ...current.knowledge, [unit.id]: { state, evidence: evidence.trim(), at: Date.now() } } }));
+      return { title: unit.title, added };
+    },
+    startLesson({ title, idea, why, minutes }) {
+      const { unit } = ensureUnit(idea, why);
+      const id = lessonId(newId());
+      const lesson: Lesson = { id, conversation: conversationId(`lesson-${id}`), title: title.trim(), idea: unit.id, why: why.trim(), minutes, status: { kind: "open" }, startedAt: Date.now() };
+      change((current) => ({ ...current, lessons: [...current.lessons, lesson] }));
+      return lesson;
+    },
+    setLessonStatus(id, status) {
+      change((current) => ({ ...current, lessons: current.lessons.map((l) => (l.id === id ? { ...l, status } : l)) }));
+    },
+    async sourceText(id, budget) {
+      const unit = library.units.find((u) => u.id === id);
+      if (!unit) return "";
+      const parts: string[] = [];
+      let left = budget;
+      for (const source of unit.from) {
+        const material = library.materials.find((m) => m.id === source.material);
+        const section = (await store.sections(source.material))?.find((s) => s.where === source.where);
+        if (!material || !section?.text || left <= 0) continue;
+        const text = section.text.slice(0, left);
+        left -= text.length;
+        parts.push(`From "${material.name}", ${source.where}:\n${text}`);
+      }
+      return parts.join("\n\n");
     },
     modelChanged() {
       if (reader()) return pump();
@@ -190,14 +233,16 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
   };
 }
 
-/** The library without a material: ideas read only from it go, others lose it as a source. */
+/** The library without a material: ideas read only from it go, others lose it as a source. Ideas from the conversation stay. */
 function removeMaterial(library: Library, id: MaterialId): Library {
   const kept = library.units.flatMap((unit) => {
+    if (!unit.from.some((source) => source.material === id)) return [unit];
     const from = unit.from.filter((source) => source.material !== id);
-    return from.length === 0 ? [] : [from.length === unit.from.length ? unit : { ...unit, from }];
+    return from.length === 0 ? [] : [{ ...unit, from }];
   });
   const ids = new Set(kept.map((unit) => unit.id));
   return {
+    ...library,
     knowledge: Object.fromEntries(Object.entries(library.knowledge).filter(([unit]) => ids.has(unit as never))),
     materials: library.materials.filter((m) => m.id !== id),
     units: kept.map((unit) => (unit.needs.every((need) => ids.has(need)) ? unit : { ...unit, needs: unit.needs.filter((need) => ids.has(need)) })),

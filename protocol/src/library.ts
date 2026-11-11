@@ -1,9 +1,9 @@
-import type { MaterialId, UnitId } from "./ids.ts";
+import type { ConversationId, LessonId, MaterialId, UnitId } from "./ids.ts";
 
 /**
- * Everything the learner wants to learn from, in one space: the material they added, the map
- * of ideas read from it, and where the learner stands on each idea. The engine owns it and
- * sends the whole library on every change.
+ * Everything the learner works with, in one space: the material they added, the map of ideas
+ * read from it, where the learner stands on each idea, and the lessons taken. The engine owns
+ * it and sends the whole library on every change.
  */
 export interface Library {
   readonly materials: readonly Material[];
@@ -11,7 +11,35 @@ export interface Library {
   readonly units: readonly Unit[];
   /** What the tutor found out about the learner, per idea. Ideas not yet probed are absent. */
   readonly knowledge: Readonly<Record<UnitId, Knowledge>>;
+  /** Every lesson, oldest first. */
+  readonly lessons: readonly Lesson[];
 }
+
+/**
+ * A lesson: its own place with its own conversation, built from the gap the tutor found.
+ * Open while it runs; stopped when the learner left halfway (it can be resumed); finished
+ * when the tutor closed it, with the ideas that lit up.
+ */
+export interface Lesson {
+  readonly id: LessonId;
+  readonly conversation: ConversationId;
+  /** What the learner sees: "The sampling distribution of the mean". */
+  readonly title: string;
+  /** The idea at the edge of what they know, which the lesson teaches. */
+  readonly idea: UnitId;
+  /** Why this one, now, in a sentence the lesson opens with. */
+  readonly why: string;
+  /** About how long it takes, in minutes. */
+  readonly minutes: number;
+  readonly status: LessonStatus;
+  /** When it started, in milliseconds since the epoch. */
+  readonly startedAt: number;
+}
+
+export type LessonStatus =
+  | { readonly kind: "open" }
+  | { readonly kind: "stopped" }
+  | { readonly kind: "finished"; readonly learned: readonly UnitId[]; readonly summary: string };
 
 /** Where the learner stands on an idea, as far as the tutor could tell. */
 export type KnowledgeState = "knows" | "partly" | "not-yet";
@@ -72,4 +100,4 @@ export interface LibraryEvent {
   readonly library: Library;
 }
 
-export const emptyLibrary: Library = { materials: [], units: [], knowledge: {} };
+export const emptyLibrary: Library = { materials: [], units: [], knowledge: {}, lessons: [] };
