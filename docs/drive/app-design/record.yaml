@@ -114,10 +114,13 @@ decided:
   - id: normal-day-one-pick
     what: "One pick, others small: one clear suggestion in the fresh chat, plus two small buttons for other things."
     why: picked over one suggestion only and over laying out all options
+  - id: end-is-the-map
+    what: "The map takes over: when a lesson finishes, the whole window becomes the map and what you learned lights up."
+    why: picked over an overview inside the lesson and over one in the fresh chat. Still to design: where 'not tested yet and why' fits.
 
 open:
-  - id: what-to-discuss-next
-    ask: with the journey so far on one page, what is wrong or missing, and what do we talk through next?
+  - id: stopping-mid-lesson
+    ask: what happens when you stop halfway through a lesson, and when you come back?
   - id: free-web-search
     ask: "not checked yet: is free web search without a key workable?"
 
