@@ -125,7 +125,9 @@ decided:
 
 open:
   - id: not-tested-on-the-map
-    ask: during the end of lesson map moment, where does 'not tested yet and why' appear?
+    ask: "tentative, the owner said 'probably on the map' but the question was unclear: a short note beside the unit during the end of lesson map moment. Check it on a mock."
+  - id: next-topic
+    ask: inside a lesson, the phone, or a first mock of the fresh chat?
   - id: free-web-search
     ask: "not checked yet: is free web search without a key workable?"
 
