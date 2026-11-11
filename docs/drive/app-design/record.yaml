@@ -218,6 +218,10 @@ decided:
   - id: big-material-skim-first
     what: "Skims, then starts: from a large source it reads the contents and makes a rough grey map in about a minute, then reads chapters properly as you get to them."
     why: picked over reading everything first and over asking which chapters. Also gives the first lesson a map to open on.
+  - id: kinds-of-sessions
+    what: "All three: short refreshers, woven into lessons, and the tools to make flashcards, because for some people flashcards work really well. A lesson is mainly for understanding and learning why; other types of learning demand different types of lessons or practice."
+  - id: think-wider-with-another-ai
+    what: "After the current set, think more deeply about other subjects, maybe ask another AI to think about it as well. This makes it a much richer application."
 
 open:
   - id: first-lesson-map
