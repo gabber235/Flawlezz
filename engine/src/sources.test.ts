@@ -33,7 +33,7 @@ test("a quote's page comes from the page marks before it", () => {
 describe("openSources", () => {
   test("searches Wikipedia in the asked language, naming the app and not the person", async () => {
     const { fetcher, asked } = fakeFetch([[/nl\.wikipedia\.org\/w\/api\.php.*list=search/, JSON.stringify({ query: { search: [{ title: "Standaardfout", snippet: 'De <span class="searchmatch">standaardfout</span> &amp; meer' }] } })]]);
-    const hits = await openSources(fetcher).search("wikipedia", "standaardfout", "nl");
+    const hits = await openSources({ fetch: fetcher }).search("wikipedia", "standaardfout", "nl");
     expect(hits).toEqual([{ title: "Standaardfout", url: "https://nl.wikipedia.org/wiki/Standaardfout", snippet: "De standaardfout & meer" }]);
     expect(asked[0]!.agent).toBe("Flawlezz/0.1 (personal tutor app)");
   });
@@ -43,14 +43,33 @@ describe("openSources", () => {
       [/prop=extracts/, JSON.stringify({ query: { pages: { "1": { title: "Standard error", extract: "The standard error is..." } } } })],
       [/id_list=2101\.00001/, "<feed><entry><id>http://arxiv.org/abs/2101.00001v2</id><title>On Means</title><summary> We study means. </summary></entry></feed>"],
     ]);
-    const sources = openSources(fetcher);
+    const sources = openSources({ fetch: fetcher });
     expect(await sources.read("https://en.wikipedia.org/wiki/Standard_error")).toEqual({ url: "https://en.wikipedia.org/wiki/Standard_error", site: "en.wikipedia.org", title: "Standard error", text: "The standard error is..." });
     expect(await sources.read("https://arxiv.org/abs/2101.00001v2")).toMatchObject({ site: "arxiv.org", title: "On Means", text: "On Means\n\nWe study means." });
   });
 
-  test("reads nothing else", async () => {
-    const { fetcher, asked } = fakeFetch([]);
-    await expect(openSources(fetcher).read("https://example.com/page")).rejects.toThrow("Only Wikipedia articles and arXiv papers can be read.");
-    expect(asked).toEqual([]);
+  test("reads other public pages as web pages, and never a private address", async () => {
+    const article = `<html><head><title>Standard error explained</title></head><body><nav>Home | Menu</nav><article><h1>Standard error</h1><p>${"The standard error shrinks as the sample grows. ".repeat(12)}</p></article><footer>Cookies</footer></body></html>`;
+    const { fetcher, asked } = fakeFetch([[/stats\.example/, article]]);
+    const lookup = async (host: string) => (host === "stats.example" ? ["93.184.216.34"] : ["192.168.1.10"]);
+    const html = (async (input: string | URL | Request, init?: RequestInit) => {
+      const response = await fetcher(input, init);
+      return new Response(response.body, { status: response.status, headers: { "content-type": "text/html; charset=utf-8" } });
+    }) as typeof fetch;
+    const sources = openSources({ fetch: html, lookup });
+    const page = await sources.read("https://stats.example/se");
+    expect(page).toMatchObject({ site: "stats.example", title: "Standard error explained" });
+    expect(page.text.startsWith("Standard error\n\nThe standard error shrinks")).toBe(true);
+    expect(page.text).not.toContain("Menu");
+    await expect(sources.read("http://router.home/admin")).rejects.toThrow("not a public web address");
+    await expect(sources.read("http://127.0.0.1:50431/setup")).rejects.toThrow();
+    await expect(sources.read("file:///etc/passwd")).rejects.toThrow("Only web pages");
+    expect(asked.map((a) => a.url)).toEqual(["https://stats.example/se"]);
+  });
+
+  test("searches the web only when a web search is set up", async () => {
+    await expect(openSources().search("web", "standard error")).rejects.toThrow("not set up");
+    const web = { search: async (query: string) => [{ title: query, url: "https://a.example", snippet: "" }] };
+    expect(await openSources({ web }).search("web", "standard error")).toEqual([{ title: "standard error", url: "https://a.example", snippet: "" }]);
   });
 });

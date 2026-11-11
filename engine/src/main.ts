@@ -16,6 +16,7 @@ import { folderLibraryStore } from "./library/store.ts";
 import { startServer } from "./server.ts";
 import { fileSettings } from "./settings.ts";
 import { tutorModelDefaults } from "./tutor-models.ts";
+import { startWebSearch } from "./web-search.ts";
 
 const token = process.env.FLAWLEZZ_ENGINE_TOKEN;
 if (!token) {
@@ -31,11 +32,14 @@ registerBunOAuthFlows();
 const dataDir = process.env.FLAWLEZZ_DATA_DIR ?? join(homedir(), "Library", "Application Support", "app.flawlezz");
 const providerIds = builtinProviders().map((p) => p.id);
 const models = builtinModels({ credentials: keychainCredentials({ keychain: Bun.secrets, providerIds }), authContext: noAmbientAuth });
-const ai = await startAiSetup({ models, settings: fileSettings(join(dataDir, "settings.json")), defaults: tutorModelDefaults });
+const settings = fileSettings(join(dataDir, "settings.json"));
+const ai = await startAiSetup({ models, settings, defaults: tutorModelDefaults });
 
 const library = await openLibrary({ store: folderLibraryStore(join(dataDir, "library")), reader: () => ai.reader() });
 
-const server = startServer({ engine: createEngine({ ai, library, conversations: folderConversationStore(join(dataDir, "conversations")) }), token, allowedOrigins, port: 0 });
+const search = await startWebSearch({ keychain: Bun.secrets, settings, apiKey: () => ai.apiKey() });
+
+const server = startServer({ engine: createEngine({ ai, library, search, conversations: folderConversationStore(join(dataDir, "conversations")) }), token, allowedOrigins, port: 0 });
 console.log(JSON.stringify({ event: "ready", port: server.port }));
 
 for await (const _ of Bun.stdin.stream()) {

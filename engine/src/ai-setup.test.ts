@@ -1,11 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import type { Setup } from "@flawlezz/protocol";
-import { explainFailure } from "./ai-setup.ts";
+import { explainFailure, type AiState } from "./ai-setup.ts";
 import { setupWhere, testAi } from "./test-support.ts";
 
-const signedIn = (setup: Setup) => setup.ai.status === "connected";
-const asking = (kind: string) => (setup: Setup) => setup.ai.status === "unconnected" && setup.ai.signIn?.ask?.kind === kind;
-const idle = (setup: Setup) => setup.ai.status === "unconnected" && setup.ai.signIn === undefined;
+const signedIn = (setup: AiState) => setup.ai.status === "connected";
+const asking = (kind: string) => (setup: AiState) => setup.ai.status === "unconnected" && setup.ai.signIn?.ask?.kind === kind;
+const idle = (setup: AiState) => setup.ai.status === "unconnected" && setup.ai.signIn === undefined;
 
 describe("AI setup", () => {
   test("offers every provider with its ways to sign in, by name", async () => {

@@ -15,7 +15,7 @@ import {
   type MaterialId,
   type Setup,
 } from "@flawlezz/protocol";
-import type { AiSetup, SetupListener } from "./ai-setup.ts";
+import type { AiSetup } from "./ai-setup.ts";
 import { ConversationLog, type ConversationListener } from "./conversation-log.ts";
 import { chatKey, memoryConversationStore, type ConversationStore } from "./conversation-store.ts";
 import { MaterialProblem, type IncomingFile } from "./library/extract.ts";
@@ -23,6 +23,7 @@ import type { LibraryListener, MaterialLibrary } from "./library/library.ts";
 import { findUnit } from "./library/map.ts";
 import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts";
 import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
+import type { WebSearch } from "./web-search.ts";
 import { closeVisualTool, finishLessonTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showVisualTool, sourceTools, startLessonTool, type TutorTool } from "./tutor-tools.ts";
 import { comingBackNote, lessonBrief, lessonSystemPrompt, libraryContext, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
@@ -38,9 +39,13 @@ export interface EngineOptions {
   readonly conversations?: ConversationStore;
   /** The time, in milliseconds since the epoch. */
   readonly now?: () => number;
-  /** Wikipedia and arXiv. */
+  /** How the tutor searches the whole web, as the learner set it up. */
+  readonly search: WebSearch;
+  /** Wikipedia, arXiv and the web. Defaults to the real ones, searching the web through `search`. */
   readonly sources?: OpenSources;
 }
+
+export type SetupListener = (setup: Setup) => void;
 
 /**
  * One conversation's state inside the engine. The log is what screens see; the transcript
@@ -79,7 +84,7 @@ export interface Engine {
   subscribeLibrary(listener: LibraryListener): () => void;
 }
 
-export function createEngine({ ai, library, newId = () => crypto.randomUUID(), conversations = memoryConversationStore(), now = Date.now, sources = openSources() }: EngineOptions): Engine {
+export function createEngine({ ai, library, newId = () => crypto.randomUUID(), conversations = memoryConversationStore(), now = Date.now, search, sources = openSources({ web: search }) }: EngineOptions): Engine {
   const startedAt = now();
   // Every opening of the app is a fresh main chat, saved under its own key; the tutor remembers through the library.
   const mainKey = chatKey(startedAt);
@@ -102,6 +107,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
   // A connected tutor opens the fresh chat: the welcome the first time, a welcome back once there is something to come back to.
   ai.subscribe((setup) => {
     library.modelChanged();
+    search.aiChanged(setup.ai.status === "connected" ? setup.ai.provider : undefined);
     if (setup.ai.status !== "connected" || !setup.ai.model || greeted || main.turn || main.log.state.messages.length > 0) return;
     greeted = true;
     const { materials, units, lessons } = library.library;
@@ -377,6 +383,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       if (command.type === "retry-reading" || command.type === "remove-material") return library.execute(command);
       if (command.type === "stop-lesson" || command.type === "resume-lesson") return lessonCommand(command);
       if (command.type === "forget-fact") return library.forget(command.fact) ? { ok: true } : { ok: false, error: { code: "unknown-fact", message: `no fact "${command.fact}"` } };
+      if (command.type === "choose-search" || command.type === "set-search-key" || command.type === "forget-search-key") return search.execute(command);
       return ai.execute(command);
     },
     addMaterial,
@@ -387,9 +394,17 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     conversation: (id) => sessions.get(id)?.log.state,
     subscribe: (id, listener) => sessions.get(id)?.log.subscribe(listener),
     get setup() {
-      return ai.setup;
+      return { ...ai.setup, search: search.setup };
     },
-    subscribeSetup: (listener) => ai.subscribe(listener),
+    subscribeSetup(listener) {
+      // Both parts call back right away on subscribing; the listener hears the whole setup once both are in.
+      let subscribed = false;
+      const send = () => subscribed && listener({ ...ai.setup, search: search.setup });
+      const stops = [ai.subscribe(send), search.subscribe(send)];
+      subscribed = true;
+      send();
+      return () => stops.forEach((stop) => stop());
+    },
   };
 }
 

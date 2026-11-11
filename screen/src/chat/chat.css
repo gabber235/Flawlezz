@@ -91,6 +91,9 @@
   top: 36px;
   z-index: 10;
   width: min(380px, calc(100vw - 24px));
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 14px;
   background: var(--panel);
   border: 1.5px solid var(--line);

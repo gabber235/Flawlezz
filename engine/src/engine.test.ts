@@ -4,7 +4,7 @@ import { conversationId, type ConversationEvent } from "@flawlezz/protocol";
 import { memoryConversationStore } from "./conversation-store.ts";
 import { createEngine } from "./engine.ts";
 import { tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
-import { nextEvent, setupWhere, testAi, testEngine, testLibrary } from "./test-support.ts";
+import { nextEvent, setupWhere, testAi, testEngine, testLibrary, testSearch } from "./test-support.ts";
 
 const main = conversationId("main");
 
@@ -95,7 +95,7 @@ describe("engine", () => {
 
   test("an unconnected engine refuses to talk and shows no welcome", async () => {
     const { ai } = await testAi();
-    const engine = createEngine({ ai, library: await testLibrary(ai) });
+    const engine = createEngine({ ai, library: await testLibrary(ai), search: await testSearch(ai) });
 
     expect(await engine.execute({ type: "say", conversationId: main, text: "hi" })).toMatchObject({ ok: false, error: { code: "not-connected" } });
     expect(engine.conversation(main)?.messages).toEqual([]);
@@ -103,7 +103,7 @@ describe("engine", () => {
 
   test("signing in opens the empty conversation with the welcome, once", async () => {
     const { ai } = await testAi();
-    const engine = createEngine({ ai, library: await testLibrary(ai) });
+    const engine = createEngine({ ai, library: await testLibrary(ai), search: await testSearch(ai) });
     const asked = setupWhere(ai, (setup) => setup.ai.status === "unconnected" && setup.ai.signIn?.ask !== undefined);
     await engine.execute({ type: "sign-in", provider: "openrouter", method: "key" });
     await asked;
@@ -309,6 +309,18 @@ describe("engine", () => {
   });
 });
 
+test("the setup says how the tutor searches the web, and search commands change it", async () => {
+  const { engine } = await testEngine();
+  const seen: string[] = [];
+  const stop = engine.subscribeSetup((setup) => seen.push(`${setup.ai.status} ${setup.search.chosen} ${setup.search.using}`));
+  // The tutor is on OpenRouter, so its search is ready without another key.
+  expect(engine.setup.search.using).toBe("openrouter");
+  expect(await engine.execute({ type: "choose-search", engine: "duckduckgo" })).toEqual({ ok: true });
+  expect(await engine.execute({ type: "choose-search", engine: "brave" })).toMatchObject({ ok: false, error: { code: "search-not-ready" } });
+  stop();
+  expect(seen).toEqual(["connected auto openrouter", "connected duckduckgo duckduckgo"]);
+});
+
 describe("coming back", () => {
   const main = conversationId("main");
 
@@ -318,14 +330,14 @@ describe("coming back", () => {
     const library = await testLibrary(first.ai);
     library.noteKnowledge({ idea: "Standard error", state: "knows", evidence: "Knew it." });
     let clock = Date.parse("2026-11-11T10:00:00Z");
-    const engine = createEngine({ ai: first.ai, library, conversations, now: () => clock, newId: (() => { let n = 0; return () => `a${++n}`; })() });
+    const engine = createEngine({ ai: first.ai, library, search: await testSearch(first.ai), conversations, now: () => clock, newId: (() => { let n = 0; return () => `a${++n}`; })() });
     const completed = nextEvent(engine, main, "message-completed");
     await engine.execute({ type: "say", conversationId: main, text: "My exam is on 5 December." });
     await completed;
     await until(() => [...conversations.saved.values()].some((s) => s.conversation.messages.some((m) => m.parts.some((p) => p.kind === "text" && p.text === "Exam noted."))));
 
     clock = Date.parse("2026-11-13T09:00:00Z");
-    const again = createEngine({ ai: first.ai, library, conversations, now: () => clock, newId: (() => { let n = 0; return () => `b${++n}`; })() });
+    const again = createEngine({ ai: first.ai, library, search: await testSearch(first.ai), conversations, now: () => clock, newId: (() => { let n = 0; return () => `b${++n}`; })() });
     await until(() => again.conversation(main)?.messages.at(-1)?.status === "complete");
     expect(again.conversation(main)!.messages.map((m) => m.parts)).toEqual([[{ kind: "text", text: "# Welcome back!" }]]);
     const note = first.contexts.at(-1)!.messages[0]!.text;
@@ -340,14 +352,14 @@ describe("coming back", () => {
     const test1 = await testAi({ connected: true, responses: [startLesson, fauxAssistantMessage(""), fauxAssistantMessage("Ok."), fauxAssistantMessage("Welcome back.")], lessonResponses: [fauxAssistantMessage("Lesson starts."), fauxAssistantMessage("Picking up.")] });
     const library = await testLibrary(test1.ai);
     library.noteKnowledge({ idea: "Sampling distribution", state: "not-yet", evidence: "Unsure." });
-    const engine = createEngine({ ai: test1.ai, library, conversations });
+    const engine = createEngine({ ai: test1.ai, library, search: await testSearch(test1.ai), conversations });
     await engine.execute({ type: "say", conversationId: main, text: "Start lesson" });
     await until(() => engine.library.lessons[0] !== undefined && engine.conversation(engine.library.lessons[0].conversation)?.messages.at(-1)?.status === "complete");
     const lesson = engine.library.lessons[0]!;
     await engine.execute({ type: "stop-lesson", lesson: lesson.id });
     await until(() => conversations.saved.get(lesson.conversation)?.conversation.messages.length === 1);
 
-    const again = createEngine({ ai: test1.ai, library, conversations });
+    const again = createEngine({ ai: test1.ai, library, search: await testSearch(test1.ai), conversations });
     expect(await again.execute({ type: "resume-lesson", lesson: lesson.id })).toEqual({ ok: true });
     await until(() => again.conversation(lesson.conversation)?.messages.length === 2 && again.conversation(lesson.conversation)!.messages[1]!.status === "complete");
     expect(again.conversation(lesson.conversation)!.messages.map((m) => m.parts)).toEqual([[{ kind: "text", text: "Lesson starts." }], [{ kind: "text", text: "Picking up." }]]);

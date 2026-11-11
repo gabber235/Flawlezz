@@ -133,8 +133,22 @@ slices:
       - "a named card updated after the learner spoke kept its place in a past message with its button dead; the newest version now moves forward"
       - "on coming back the tutor finished the last chat's task above its greeting; the prompt now says that chat is over (not yet seen live after the change)"
     follow_ups:
-      - "whole web search is not built: pi-ai has no provider side search; open question for the owner"
       - "free sources are Wikipedia and arXiv abstracts only, not full arXiv papers"
+  - id: whole-web-search
+    decision: "the owner on how to search the whole web: 'all of them. we want all of them to be possible'"
+    tests: [engine/src/web-search.test.ts, engine/src/web-page.test.ts, engine/src/sources.test.ts, engine/src/engine.test.ts]
+    status: done
+    evidence: "devenv check green, clippy clean; five engines behind one WebSearch: Brave, Tavily and Exa with their own key (kept in the keychain after one trial search), OpenRouter on the tutor's key (its web plugin, under a cent a search), DuckDuckGo from the Mac with nothing; auto picks a saved key, then OpenRouter, then DuckDuckGo, and a failing engine hands over to the next ready one; any public page can be read, with private and local addresses refused, also by redirect; in the running app the tutor searched the web, read a Clinical Biostats tutorial and quoted it in checked cards; the Web search section of the header menu shows one line until opened; screenshots web1.png, menu1.png, menu3.png"
+    found:
+      - "OpenRouter answered 429 for a moment and the error said the searches were used up; 429 now reads busy, OpenRouter gets spare models, and search falls over to the next engine"
+      - "quote cards landed above the words that lead into them; the prompt now says to write the lead in first (not yet seen live)"
+      - "the tutor put a source's words in quotation marks without the quote tool; the prompt now forbids it (not yet seen live)"
+      - "page titles repeated the site name the card already shows; trimmed"
+      - "the header menu ran past the window with the search list open; it scrolls now"
+    follow_ups:
+      - "Brave, Tavily and Exa are built from their documented APIs and tested with fakes; none was tried with a real key"
+      - "synthetic clicks do not reach the app's web view; the menu was checked by opening it by default for a screenshot"
+      - "PDFs found on the web are not read; the tutor asks the learner to drop them in"
   - id: voice
     tests: []
     status: todo

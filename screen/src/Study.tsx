@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { mainConversation, type AiConnection, type LessonId } from "@flawlezz/protocol";
+import { mainConversation, type AiConnection, type LessonId, type SearchSetup } from "@flawlezz/protocol";
 import { Chat } from "./chat/Chat.tsx";
 import { useLibrary } from "./chat/use-library.ts";
 import type { EngineClient } from "./engine/client.ts";
@@ -10,13 +10,14 @@ type Place = { readonly kind: "chat" } | { readonly kind: "lesson"; readonly les
 interface StudyProps {
   readonly client: EngineClient;
   readonly ai: Extract<AiConnection, { status: "connected" }>;
+  readonly search: SearchSetup;
 }
 
 /**
  * Where the learner is: the main chat or a lesson, each its own place. A lesson that opens
  * takes them there; stopping it, here or on another screen, brings them back to the chat.
  */
-export function Study({ client, ai }: StudyProps) {
+export function Study({ client, ai, search }: StudyProps) {
   const library = useLibrary(client);
   const [place, setPlace] = useState<Place>({ kind: "chat" });
   // Each lesson takes the learner there once when it opens, so going back to the chat sticks.
@@ -36,5 +37,5 @@ export function Study({ client, ai }: StudyProps) {
 
   const lesson = place.kind === "lesson" ? library.lessons.find((l) => l.id === place.lesson) : undefined;
   if (lesson) return <LessonPlace key={lesson.id} client={client} lesson={lesson} library={library} onDone={() => setPlace({ kind: "chat" })} />;
-  return <Chat client={client} conversationId={mainConversation} ai={ai} library={library} onOpenLesson={(id) => setPlace({ kind: "lesson", lesson: id })} />;
+  return <Chat client={client} conversationId={mainConversation} ai={ai} search={search} library={library} onOpenLesson={(id) => setPlace({ kind: "lesson", lesson: id })} />;
 }

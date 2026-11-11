@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { AiConnection, ConversationId, LessonId, Library } from "@flawlezz/protocol";
+import type { AiConnection, ConversationId, LessonId, Library, SearchSetup } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
 import { ModelPicker } from "../connect/ModelPicker.tsx";
+import { SearchSettings } from "../connect/SearchSettings.tsx";
 import { ConversationPane } from "./ConversationPane.tsx";
 import "./chat.css";
 
@@ -9,27 +10,28 @@ interface ChatProps {
   readonly client: EngineClient;
   readonly conversationId: ConversationId;
   readonly ai: Extract<AiConnection, { status: "connected" }>;
+  readonly search: SearchSetup;
   readonly library: Library;
   readonly onOpenLesson: (lesson: LessonId) => void;
 }
 
 /** The main chat: the place the learner comes back to, with the tutor's model top right. */
-export function Chat({ client, conversationId, ai, library, onOpenLesson }: ChatProps) {
+export function Chat({ client, conversationId, ai, search, library, onOpenLesson }: ChatProps) {
   return (
     <div className="chat place" data-place="chat">
       <header className="chat-bar" data-tauri-drag-region>
         <span className="chat-title" data-tauri-drag-region>
           Flawlezz
         </span>
-        <ModelMenu client={client} ai={ai} library={library} />
+        <ModelMenu client={client} ai={ai} search={search} library={library} />
       </header>
       <ConversationPane client={client} conversationId={conversationId} library={library} onOpenLesson={onOpenLesson} />
     </div>
   );
 }
 
-/** The tutor's model, top right: switch it, see and remove what the tutor remembers, or disconnect the provider. */
-function ModelMenu({ client, ai, library }: { client: EngineClient; ai: Extract<AiConnection, { status: "connected" }>; library: Library }) {
+/** The tutor's model, top right: switch it, pick how it searches the web, see and remove what it remembers, or disconnect the provider. */
+function ModelMenu({ client, ai, search, library }: { client: EngineClient; ai: Extract<AiConnection, { status: "connected" }>; search: SearchSetup; library: Library }) {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -61,6 +63,7 @@ function ModelMenu({ client, ai, library }: { client: EngineClient; ai: Extract<
               setOpen(false);
             }}
           />
+          <SearchSettings client={client} search={search} />
           {library.facts.length > 0 && (
             <div className="memory">
               <p className="model-sheet-title">What I remember about you</p>

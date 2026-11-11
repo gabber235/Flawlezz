@@ -254,6 +254,8 @@ function sendFailureText(failure: SendFailure): string {
     case "unknown-ask":
     case "unknown-lesson":
     case "unknown-fact":
+    case "search-not-ready":
+    case "key-rejected":
       return `That didn't work: ${failure.message}`;
     case "already-answered":
       return "That answer is locked in already.";

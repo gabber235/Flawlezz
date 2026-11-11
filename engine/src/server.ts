@@ -37,6 +37,8 @@ const statusFor: Record<CommandErrorCode, number> = {
   "lesson-not-open": 409,
   "lesson-not-stopped": 409,
   "unknown-fact": 404,
+  "search-not-ready": 409,
+  "key-rejected": 422,
 };
 
 /**

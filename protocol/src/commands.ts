@@ -1,12 +1,13 @@
 import Type from "typebox";
 import { Compile } from "typebox/compile";
 import type { ConversationId, FactId, LessonId, MaterialId } from "./ids.ts";
-import type { SignInMethod } from "./setup.ts";
+import { searchEngineIds, type SearchEngineId, type SignInMethod } from "./setup.ts";
 
 const strict = { additionalProperties: false } as const;
 const ConversationIdField = Type.String({ minLength: 1 });
 const MaterialIdField = Type.String({ minLength: 1, maxLength: 100 });
 const LessonIdField = Type.String({ minLength: 1, maxLength: 100 });
+const SearchEngineField = Type.Union(searchEngineIds.map((id) => Type.Literal(id)));
 
 /** One schema per command type, so a bad command is explained against the command it meant to be. */
 const schemas = {
@@ -38,6 +39,9 @@ const schemas = {
     strict,
   ),
   "forget-fact": Type.Object({ type: Type.Literal("forget-fact"), fact: Type.String({ minLength: 1, maxLength: 100 }) }, strict),
+  "choose-search": Type.Object({ type: Type.Literal("choose-search"), engine: Type.Union([Type.Literal("auto"), SearchEngineField]) }, strict),
+  "set-search-key": Type.Object({ type: Type.Literal("set-search-key"), engine: SearchEngineField, key: Type.String({ pattern: "\\S", maxLength: 500 }) }, strict),
+  "forget-search-key": Type.Object({ type: Type.Literal("forget-search-key"), engine: SearchEngineField }, strict),
   "stop-lesson": Type.Object({ type: Type.Literal("stop-lesson"), lesson: LessonIdField }, strict),
   "resume-lesson": Type.Object({ type: Type.Literal("resume-lesson"), lesson: LessonIdField }, strict),
 };
@@ -59,12 +63,17 @@ export type Command =
   | { readonly type: "report-visual"; readonly conversationId: ConversationId; readonly name: string; readonly problem: string }
   /** The learner removes a fact the tutor kept about them. */
   | { readonly type: "forget-fact"; readonly fact: FactId }
+  /** Picks how the tutor searches the web, or `auto`. */
+  | { readonly type: "choose-search"; readonly engine: "auto" | SearchEngineId }
+  /** Saves a search engine's key after one search with it works, and picks that engine. */
+  | { readonly type: "set-search-key"; readonly engine: SearchEngineId; readonly key: string }
+  | { readonly type: "forget-search-key"; readonly engine: SearchEngineId }
   /** Leaves an open lesson halfway; what was learned so far stays, and the main chat picks up. */
   | { readonly type: "stop-lesson"; readonly lesson: LessonId }
   /** Goes back into a stopped lesson. */
   | { readonly type: "resume-lesson"; readonly lesson: LessonId };
 
-export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material" | "unknown-ask" | "already-answered" | "unknown-lesson" | "lesson-not-open" | "lesson-not-stopped" | "unknown-fact";
+export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material" | "unknown-ask" | "already-answered" | "unknown-lesson" | "lesson-not-open" | "lesson-not-stopped" | "unknown-fact" | "search-not-ready" | "key-rejected";
 
 export interface CommandError {
   readonly code: CommandErrorCode;
