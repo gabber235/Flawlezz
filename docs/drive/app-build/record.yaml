@@ -91,8 +91,15 @@ slices:
       - "scanned PDFs are refused; reading page images with a model that sees is a later step"
       - "web pages and browser tabs as material are not built (design: later)"
   - id: probing
-    tests: []
-    status: todo
+    tests: [engine/src/library/library.test.ts, engine/src/engine.test.ts, screen/src/chat/TutorText.test.tsx]
+    status: done
+    evidence: "devenv check green, clippy clean; in the running app (Claude Sonnet 5.5) the tutor pinned the exam card, asked four ask blocks (1 of 4 to 4 of 4), adapted after an I don't know by stepping down to what it builds on, stayed neutral on a wrong p value reading, noted four ideas (knows, partly, two not yet) with evidence, and ended on an Up next card for the idea at the edge with Start lesson; recording at the scratchpad probing.mov, screenshots probe-end.png (before polish) and probe-end2.png (after)"
+    found:
+      - "single line breaks the tutor writes in cards were joined into one paragraph; the chat now keeps them (remark-breaks)"
+      - "the pinned strip only covered the card's width, so the chat showed beside it while scrolling"
+      - "answered questions kept full weight after the chat moved on; past answered questions now step back"
+    follow_ups:
+      - "the tutor sometimes picks answer=text for a why question; long fits better"
   - id: lessons
     tests: []
     status: todo
@@ -112,4 +119,4 @@ slices:
     tests: []
     status: todo
 
-next: "Slice 5, probing: find where the learner's knowledge is on the map, with Ask, without showing gaps."
+next: "Slice 6, lessons: their own place, built from the gap, ending on the map moment."

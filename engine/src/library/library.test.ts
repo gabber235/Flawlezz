@@ -170,4 +170,25 @@ describe("material library", () => {
     expect(store.files.has(a.id)).toBe(false);
     expect(await library.execute({ type: "remove-material", material: a.id })).toMatchObject({ ok: false, error: { code: "unknown-material" } });
   });
+
+  test("knowledge is noted on the idea by title, and an idea the map lacks is added unsourced", async () => {
+    const { model } = scriptedModel([noted(["Standard error"])]);
+    const store = memoryLibraryStore();
+    const library = await openLibrary({ store, reader: () => reader(model), newId: ids(), extract: fakeExtract({ "a.pdf": sections("Part 1") }) });
+    await library.add(file("a.pdf"));
+    await libraryWhere(library, (l) => statusOf("a.pdf")(l) === "read");
+
+    expect(library.noteKnowledge({ idea: "standard  error", state: "knows", evidence: "Said SE halves when n quadruples." })).toEqual({ title: "Standard error", added: false });
+    expect(library.noteKnowledge({ idea: "p values", state: "not-yet", evidence: "Read p as the chance the null is true.", topic: "Testing" })).toEqual({ title: "p values", added: true });
+
+    const units = library.library.units;
+    expect(units.map((u) => [u.title, u.topic, u.from.length])).toEqual([
+      ["Standard error", "Testing", 1],
+      ["p values", "Testing", 0],
+    ]);
+    expect(library.library.knowledge[units[0]!.id]).toMatchObject({ state: "knows", evidence: "Said SE halves when n quadruples." });
+    expect(library.library.knowledge[units[1]!.id]).toMatchObject({ state: "not-yet" });
+    await library.close();
+    expect(store.saved().library.knowledge).toEqual(library.library.knowledge);
+  });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { TutorText } from "./TutorText.tsx";
+import { TutorText, type LockedAnswer } from "./TutorText.tsx";
 
 const html = (text: string, active = false) => renderToStaticMarkup(<TutorText text={text} onSay={active ? () => {} : undefined} />).replaceAll(">\n<", "><");
 
@@ -45,8 +45,13 @@ describe("TutorText", () => {
 
   test("a line of dashes starts a new bubble", () => {
     expect(html("Context.\n\n---\n\n:kick[1 of 3]\nThe question?")).toBe(
-      '<div class="tutor-text"><div class="say"><p>Context.</p></div><div class="say"><p><span class="kick">1 of 3</span>\nThe question?</p></div></div>',
+      '<div class="tutor-text"><div class="say"><p>Context.</p></div><div class="say"><p><span class="kick">1 of 3</span>The question?</p></div></div>',
     );
+  });
+
+  test("lines the tutor writes one under the other stay on their own lines", () => {
+    const out = html(":::card[Exam]\n**Statistics exam** :pill[5 December]\nCovers: week 3\n:::");
+    expect(out).toContain('<span class="pill">5 December</span><br/>\nCovers: week 3');
   });
 
   test("a card stands on its own, with its label and a button", () => {
@@ -99,5 +104,28 @@ describe("TutorText", () => {
 
   test("headings become a lead line, not a page title", () => {
     expect(html("# Big idea\nDetails.")).toContain('<p class="lead">Big idea</p>');
+  });
+
+  test("an ask block draws an answer box with a lock and I don't know", () => {
+    const ask = ":::ask[1 of 3]{#q1 answer=number}\nBy what factor does the SE shrink?\n:::";
+    const open = renderToStaticMarkup(<TutorText text={ask} onAnswer={async () => true} />);
+    expect(open).toContain('<div class="ask"><p class="kick">1 of 3</p><p>By what factor does the SE shrink?</p><form class="ask-form">');
+    expect(open).toContain('inputMode="decimal"');
+    expect(open).toContain("Lock in");
+    expect(open).toContain("I don&#x27;t know");
+    expect(open).not.toContain("disabled=\"\" inputMode");
+
+    const answers = new Map<string, LockedAnswer>([["q1", { text: "2" }]]);
+    const locked = renderToStaticMarkup(<TutorText text={ask} answers={answers} />);
+    expect(locked).toContain('data-locked="true"');
+    expect(locked).toContain('<span class="ask-answer">2</span>');
+    expect(locked).not.toContain("<form");
+
+    const unsure = renderToStaticMarkup(<TutorText text={ask} answers={new Map([["q1", { text: "", dontKnow: true }]])} />);
+    expect(unsure).toContain("Not sure yet, and that&#x27;s fine");
+  });
+
+  test("an ask that cannot be answered now shows its box disabled", () => {
+    expect(renderToStaticMarkup(<TutorText text={":::ask{#q2}\nWhy?\n:::"} />)).toContain('disabled=""');
   });
 });

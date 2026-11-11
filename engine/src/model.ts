@@ -1,7 +1,7 @@
 import type { Api, AssistantMessageEvent, Context, Model, Models, ThinkingLevel } from "@earendil-works/pi-ai";
 import { normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
 
-export type { AssistantMessage, Context, Message } from "@earendil-works/pi-ai";
+export type { AssistantMessage, Context, Message, ToolCall } from "@earendil-works/pi-ai";
 
 /**
  * The only way the engine talks to a language model. An implementation streams one reply,

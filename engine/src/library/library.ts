@@ -1,7 +1,7 @@
-import { materialId, type Command, type CommandResult, type Library, type Material, type MaterialId, type Reading } from "@flawlezz/protocol";
+import { materialId, unitId, type Command, type CommandResult, type KnowledgeState, type Library, type Material, type MaterialId, type Reading } from "@flawlezz/protocol";
 import type { TutorModel } from "../model.ts";
 import { extract as defaultExtract, type IncomingFile } from "./extract.ts";
-import { mergeIdeas } from "./map.ts";
+import { findUnit, mergeIdeas } from "./map.ts";
 import { ReadFailure, readSection } from "./reader.ts";
 import type { LibraryStore, SavedLibrary } from "./store.ts";
 
@@ -24,10 +24,23 @@ export interface MaterialLibrary {
   /** Keeps a new file and queues it for reading. Throws a `MaterialProblem` for files it cannot read. */
   add(file: IncomingFile): Promise<Material>;
   execute(command: LibraryCommand): Promise<CommandResult>;
+  /**
+   * Records where the learner stands on an idea, found by title. An idea the map does not have
+   * yet is added without a source, so the tutor can map what comes up in conversation.
+   */
+  noteKnowledge(note: KnowledgeNote): { readonly title: string; readonly added: boolean };
   /** Call when the connected model changes: reading pauses without one and resumes with one. */
   modelChanged(): void;
   /** Stops reading and waits for the last save, so the process can exit cleanly. */
   close(): Promise<void>;
+}
+
+export interface KnowledgeNote {
+  readonly idea: string;
+  readonly state: KnowledgeState;
+  readonly evidence: string;
+  /** For an idea not on the map yet: the topic it belongs to. */
+  readonly topic?: string;
 }
 
 export interface LibraryOptions {
@@ -45,7 +58,12 @@ export interface LibraryOptions {
 export async function openLibrary({ store, reader, newId = () => crypto.randomUUID(), extract = defaultExtract }: LibraryOptions): Promise<MaterialLibrary> {
   const saved = await store.load();
   // A read cut off by a restart starts over at its saved section.
-  let library: Library = { ...saved.library, materials: saved.library.materials.map((m) => (m.reading.status === "reading" ? { ...m, reading: { status: "waiting" } } : m)) };
+  let library: Library = {
+    ...saved.library,
+    // Libraries saved before knowledge existed have none.
+    knowledge: saved.library.knowledge ?? {},
+    materials: saved.library.materials.map((m) => (m.reading.status === "reading" ? { ...m, reading: { status: "waiting" } } : m)),
+  };
   const next = new Map(Object.entries(saved.next) as [MaterialId, number][]);
   const listeners = new Set<LibraryListener>();
   let running: { readonly id: MaterialId; readonly controller: AbortController; readonly done: Promise<void> } | undefined;
@@ -90,6 +108,7 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
         if (signal.aborted) return;
         next.set(id, index + 1);
         change((current) => ({
+          ...current,
           materials: current.materials.map((m) => (m.id === id ? { ...m, cost: m.cost + cost } : m)),
           units: mergeIdeas(current.units, ideas, { material: id, where: section.where }, newId),
         }));
@@ -147,6 +166,16 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
           return { ok: true };
       }
     },
+    noteKnowledge({ idea, state, evidence, topic }) {
+      const existing = findUnit(library.units, idea);
+      const unit = existing ?? { id: unitId(newId()), title: idea.trim(), summary: evidence.trim(), topic: topic?.trim() || "From our conversation", needs: [], from: [] };
+      change((current) => ({
+        ...current,
+        units: existing ? current.units : [...current.units, unit],
+        knowledge: { ...current.knowledge, [unit.id]: { state, evidence: evidence.trim(), at: Date.now() } },
+      }));
+      return { title: unit.title, added: !existing };
+    },
     modelChanged() {
       if (reader()) return pump();
       const current = running;
@@ -169,6 +198,7 @@ function removeMaterial(library: Library, id: MaterialId): Library {
   });
   const ids = new Set(kept.map((unit) => unit.id));
   return {
+    knowledge: Object.fromEntries(Object.entries(library.knowledge).filter(([unit]) => ids.has(unit as never))),
     materials: library.materials.filter((m) => m.id !== id),
     units: kept.map((unit) => (unit.needs.every((need) => ids.has(need)) ? unit : { ...unit, needs: unit.needs.filter((need) => ids.has(need)) })),
   };

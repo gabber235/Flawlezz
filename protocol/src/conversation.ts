@@ -40,7 +40,17 @@ export interface ReadingPart {
   readonly material: MaterialId;
 }
 
-export type Part = TextPart | MaterialPart | ReadingPart;
+/** The learner's locked answer to a question the tutor asked with an ask block. */
+export interface AnswerPart {
+  readonly kind: "answer";
+  /** The ask block's name, from `{#name}`. */
+  readonly ask: string;
+  readonly text: string;
+  /** They chose "I don't know"; `text` is empty. */
+  readonly dontKnow?: true;
+}
+
+export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart;
 
 /** Why a reply was removed before it completed. */
 export type DropReason = "failed" | "stopped";

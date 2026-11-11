@@ -15,7 +15,8 @@ import type { AiSetup, SetupListener } from "./ai-setup.ts";
 import { ConversationLog, type ConversationListener } from "./conversation-log.ts";
 import { MaterialProblem, type IncomingFile } from "./library/extract.ts";
 import type { LibraryListener, MaterialLibrary } from "./library/library.ts";
-import type { Message, TutorModel } from "./model.ts";
+import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts";
+import { runToolCall, tutorTools } from "./tutor-tools.ts";
 import { libraryContext, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 /** The result of adding material: its id, or why it was not taken. */
@@ -86,22 +87,41 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID() }:
       log.publish(event);
     };
     const drop = (reason: DropReason, detail?: string) => settle({ type: "message-dropped", messageId: replyId, reason, detail });
+    const tools = tutorTools(library);
+    let wrote = false;
 
     try {
-      for await (const event of model({ systemPrompt: tutorSystemPrompt + libraryContext(library.library), messages: [...transcript] }, controller.signal)) {
-        switch (event.type) {
-          case "text_delta":
+      // Each round streams text and may call tools; their results go back for another round, all in one reply.
+      for (let round = 0; round < maxToolRounds; round++) {
+        let reply: AssistantMessage | undefined;
+        let separated = !wrote;
+        const context = { systemPrompt: tutorSystemPrompt + libraryContext(library.library), messages: [...transcript], tools: tools.map((t) => t.tool) };
+        for await (const event of model(context, controller.signal)) {
+          if (event.type === "text_delta") {
+            // Text after a tool round starts a new paragraph.
+            if (!separated) {
+              log.publish({ type: "text-appended", messageId: replyId, text: "\n\n" });
+              separated = true;
+            }
             log.publish({ type: "text-appended", messageId: replyId, text: event.delta });
-            break;
-          case "done":
-            transcript.push(event.message);
-            settle({ type: "message-completed", messageId: replyId });
-            return;
-          case "error":
+            wrote = true;
+          } else if (event.type === "done") {
+            reply = event.message;
+          } else if (event.type === "error") {
             return controller.signal.aborted || event.reason === "aborted" ? drop("stopped") : drop("failed", event.error.errorMessage);
+          }
         }
+        if (!reply) return drop("failed", "the reply ended before it was finished");
+        transcript.push(reply);
+        const calls = reply.content.filter((part): part is ToolCall => part.type === "toolCall");
+        if (reply.stopReason !== "toolUse" || calls.length === 0) break;
+        for (const call of calls) {
+          const { text, isError } = await runToolCall(tools, call);
+          transcript.push({ role: "toolResult", toolCallId: call.id, toolName: call.name, content: [{ type: "text", text }], isError, timestamp: Date.now() });
+        }
+        if (controller.signal.aborted) return drop("stopped");
       }
-      drop("failed", "the reply ended before it was finished");
+      settle({ type: "message-completed", messageId: replyId });
     } catch (error) {
       if (controller.signal.aborted) drop("stopped");
       else drop("failed", error instanceof Error ? error.message : String(error));
@@ -118,6 +138,24 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID() }:
         if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
         session.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts: [{ kind: "text", text: command.text }] } });
         session.transcript.push({ role: "user", content: command.text, timestamp: Date.now() });
+        startTurn(session, model);
+        return { ok: true };
+      }
+      case "answer": {
+        if (session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
+        const asks = asksIn(session.log.state);
+        if (!asks.asked.has(command.ask)) return { ok: false, error: { code: "unknown-ask", message: `the tutor asked nothing called "${command.ask}"` } };
+        // The app owns the lock: an answer, once given, stays.
+        if (asks.answered.has(command.ask)) return { ok: false, error: { code: "already-answered", message: "that question is already answered" } };
+        const text = command.dontKnow ? "" : command.text.trim();
+        if (!command.dontKnow && !text) return { ok: false, error: { code: "invalid-command", message: "an answer needs text, or dontKnow" } };
+        const model = ai.tutorModel();
+        if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
+        session.log.publish({
+          type: "message-added",
+          message: { id: messageId(newId()), role: "learner", status: "complete", parts: [{ kind: "answer", ask: command.ask, text, ...(command.dontKnow ? { dontKnow: true as const } : {}) }] },
+        });
+        session.transcript.push({ role: "user", content: `(My locked answer to ${command.ask}: ${command.dontKnow ? "I don't know." : text})`, timestamp: Date.now() });
         startTurn(session, model);
         return { ok: true };
       }
@@ -164,6 +202,22 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID() }:
     },
     subscribeSetup: (listener) => ai.subscribe(listener),
   };
+}
+
+/** A turn stops calling tools after this many rounds, so a looping model cannot run up costs. */
+const maxToolRounds = 6;
+
+/** The ask blocks the tutor wrote, `:::ask[...]{#name}`, and the ones the learner answered. */
+function asksIn(conversation: Conversation): { readonly asked: ReadonlySet<string>; readonly answered: ReadonlySet<string> } {
+  const asked = new Set<string>();
+  const answered = new Set<string>();
+  for (const message of conversation.messages) {
+    for (const part of message.parts) {
+      if (part.kind === "answer") answered.add(part.ask);
+      if (part.kind === "text" && message.role === "tutor") for (const match of part.text.matchAll(/^ *:{3,}ask\b[^\n{]*\{[^}\n]*#([\w-]+)/gm)) asked.add(match[1]!);
+    }
+  }
+  return { asked, answered };
 }
 
 /** A tutor message the engine wrote itself, in the transcript so the model knows it was said. */

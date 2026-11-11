@@ -8,6 +8,12 @@ const keyOf = (title: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
+/** The idea on the map with this title, matched the same way reads merge. */
+export function findUnit(units: readonly Unit[], title: string): Unit | undefined {
+  const key = keyOf(title);
+  return units.find((unit) => keyOf(unit.title) === key);
+}
+
 /**
  * Adds what one read found to the map. An idea whose title is already on the map adds its
  * source there instead of a copy; topics merge the same way. "Needs" resolve by title to ideas

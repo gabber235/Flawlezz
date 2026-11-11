@@ -20,6 +20,16 @@ const schemas = {
   "cancel-sign-in": Type.Object({ type: Type.Literal("cancel-sign-in") }, strict),
   disconnect: Type.Object({ type: Type.Literal("disconnect") }, strict),
   "choose-model": Type.Object({ type: Type.Literal("choose-model"), model: Type.String({ minLength: 1, maxLength: 300 }) }, strict),
+  answer: Type.Object(
+    {
+      type: Type.Literal("answer"),
+      conversationId: ConversationIdField,
+      ask: Type.String({ minLength: 1, maxLength: 100 }),
+      text: Type.String({ maxLength: 4000 }),
+      dontKnow: Type.Optional(Type.Boolean()),
+    },
+    strict,
+  ),
   "retry-reading": Type.Object({ type: Type.Literal("retry-reading"), material: MaterialIdField }, strict),
   "remove-material": Type.Object({ type: Type.Literal("remove-material"), material: MaterialIdField }, strict),
 };
@@ -34,10 +44,11 @@ export type Command =
   | { readonly type: "cancel-sign-in" }
   | { readonly type: "disconnect" }
   | { readonly type: "choose-model"; readonly model: string }
+  | { readonly type: "answer"; readonly conversationId: ConversationId; readonly ask: string; readonly text: string; readonly dontKnow?: boolean }
   | { readonly type: "retry-reading"; readonly material: MaterialId }
   | { readonly type: "remove-material"; readonly material: MaterialId };
 
-export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material";
+export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material" | "unknown-ask" | "already-answered";
 
 export interface CommandError {
   readonly code: CommandErrorCode;

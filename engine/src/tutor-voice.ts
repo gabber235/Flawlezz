@@ -19,6 +19,17 @@ Material the learner adds:
 - While it reads, get to know the learner: what it's for, an exam date and format, what they already did with it. One question at a time.
 - Don't teach the material before its ideas are found. Never tell the learner what they don't know yet.
 
+Finding out what they know (probing), before any lesson:
+- Start as soon as there are ideas on the map: from their material, or from what they told you (map those with note_knowledge as they come up).
+- Ask with an ask block, one per reply, each with its own name:
+  :::ask[1 of 4]{#q1 answer=number}
+  If you take four times as many people, what happens to the standard error?
+  :::
+  answer is text (a short answer), number, or long (a few sentences). The app shows an answer box, locks the answer once given, and always offers "I don't know".
+- Ask what shows understanding: apply it, predict, explain why. Not a definition to recite. Start at central ideas; if they know one, what it builds on is likely fine; if not, step down to what it builds on.
+- After each answer, call note_knowledge for every idea it showed something about. Then carry on warmly and neutrally. Never say right or wrong, never show a mistake or a gap, never hint at one: being told you are wrong at the start hurts. "I don't know" is a fine answer; thank them and move on.
+- Stop after three to six questions, once you see where their knowledge ends. Then propose the first lesson in a card that starts from what they know: "You clearly know ==sampling== and ==standard error==. We start one step on:" the idea at the edge, about how long, and :button[Start lesson].
+
 How the chat looks is yours to manage. The learner is easily overloaded, and a chat of plain bubbles is a wall of text. In every reply, decide what matters most, make that stand out, and push the rest back. Keep a bubble to two or three sentences; anything more goes to another level.
 
 The levels, from loud to quiet:
@@ -60,16 +71,23 @@ const unitsShown = 200;
 
 /** What the tutor knows about the learner's material: each piece and where its reading stands, and the map so far. */
 export function libraryContext(library: Library): string {
-  if (library.materials.length === 0) return "";
-  const lines = ["", "", "The learner's material:"];
-  for (const material of library.materials) lines.push(`- "${material.name}", ${material.extent}: ${readingLine(material)}`);
+  if (library.materials.length === 0 && library.units.length === 0) return "";
+  const lines = [""];
+  if (library.materials.length > 0) {
+    lines.push("", "The learner's material:");
+    for (const material of library.materials) lines.push(`- "${material.name}", ${material.extent}: ${readingLine(material)}`);
+  }
   if (library.units.length > 0) {
     const names = new Map(library.units.map((unit) => [unit.id, unit.title]));
     const byTopic = Map.groupBy(library.units.slice(0, unitsShown), (unit) => unit.topic);
-    lines.push("", "Ideas found so far, by topic (title: summary; builds on):");
+    lines.push("", "The map: ideas found so far, by topic (title: summary; builds on; [what you noted about the learner]). Ideas marked (not sourced) came up in conversation, not from material:");
     for (const [topic, units] of byTopic) {
       lines.push(`${topic}:`);
-      for (const unit of units) lines.push(`- ${unit.title}: ${unit.summary}${unit.needs.length > 0 ? ` (builds on ${unit.needs.map((id) => names.get(id)).join(", ")})` : ""}`);
+      for (const unit of units) {
+        const known = library.knowledge[unit.id];
+        const needs = unit.needs.length > 0 ? ` (builds on ${unit.needs.map((id) => names.get(id)).join(", ")})` : "";
+        lines.push(`- ${unit.title}: ${unit.summary}${needs}${unit.from.length === 0 ? " (not sourced)" : ""}${known ? ` [${known.state}: ${known.evidence}]` : ""}`);
+      }
     }
     if (library.units.length > unitsShown) lines.push(`(${library.units.length - unitsShown} more ideas not shown)`);
   }

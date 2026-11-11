@@ -31,6 +31,8 @@ const statusFor: Record<CommandErrorCode, number> = {
   "unknown-model": 404,
   "unknown-material": 404,
   "unreadable-material": 422,
+  "unknown-ask": 404,
+  "already-answered": 409,
 };
 
 /**
