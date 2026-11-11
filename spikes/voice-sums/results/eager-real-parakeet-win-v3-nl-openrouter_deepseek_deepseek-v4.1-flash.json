@@ -1,0 +1,274 @@
+{
+  "summary": {
+    "model": "openrouter:deepseek/deepseek-v4.1-flash",
+    "engine": "real-parakeet-win-v3-nl",
+    "policy": "serial",
+    "clips": 2,
+    "finalOk": 2,
+    "wrongLeft": 0,
+    "clipsWithSpurious": 1,
+    "spuriousStillAtEnd": 0,
+    "spuriousMs_p90": 907,
+    "rightAfterSpeech_p50": 1133,
+    "rightAfterSpeech_p90": 1133,
+    "callsPerClip": 6.5,
+    "call_p50": 614,
+    "breakdown_p50": {
+      "stt": -227,
+      "wait": 454,
+      "call": 907
+    },
+    "load": "35.84, 33.20, 27.40"
+  },
+  "out": [
+    {
+      "file": "audio/real/nl-percent.real.wav",
+      "id": "nl-percent",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "0.12"
+      ],
+      "spuriousMs": 907,
+      "changes": 8,
+      "rightAfterSpeechMs": 1133,
+      "breakdown": {
+        "stt": -227,
+        "wait": 454,
+        "call": 907
+      },
+      "calls": [
+        480.373208,
+        544.4052499999998,
+        561.2864160000004,
+        521.0717500000001,
+        599.088667,
+        807.3196249999996,
+        906.4725829999998,
+        632.9964579999996
+      ],
+      "screens": [
+        {
+          "at": 1036,
+          "text": "Yeah.",
+          "textAt": 554.825,
+          "sentAt": 554.8932500000001,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 1614,
+          "text": "Uh",
+          "textAt": 1070.014083,
+          "sentAt": 1070.0275,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2176,
+          "text": "Um",
+          "textAt": 1569.446458,
+          "sentAt": 1614.502583,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2697,
+          "text": "Um five.",
+          "textAt": 2152.0612499999997,
+          "sentAt": 2175.848,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3296,
+          "text": "Um vijftien procent van de coloc.",
+          "textAt": 2590.644042,
+          "sentAt": 2697.037625,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4107,
+          "text": "Um vijftien procent van 80%.",
+          "textAt": 3084.3825,
+          "sentAt": 3296.161,
+          "values": [
+            "0.12"
+          ],
+          "exprs": [
+            "15 / 100 * 80 / 100"
+          ]
+        },
+        {
+          "at": 5013,
+          "text": "Um vijftien procent van tachtig euro.",
+          "textAt": 3652.5470419999997,
+          "sentAt": 4106.723375,
+          "values": [
+            "12"
+          ],
+          "exprs": [
+            "15 / 100 * 80"
+          ]
+        },
+        {
+          "at": 5700,
+          "text": "Um, vijftien procent van tachtig euro.",
+          "textAt": 5066.7814579999995,
+          "sentAt": 5066.783792,
+          "values": [
+            "12"
+          ],
+          "exprs": [
+            "15 / 100 * 80"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 553.6508329678327,
+          "text": "Yeah."
+        },
+        {
+          "at": 1060.5776659213006,
+          "text": "Uh"
+        },
+        {
+          "at": 1566.0536249633878,
+          "text": "Um"
+        },
+        {
+          "at": 2151.9605410285294,
+          "text": "Um five."
+        },
+        {
+          "at": 2585.0380830233917,
+          "text": "Um vijftien procent van de coloc."
+        },
+        {
+          "at": 3083.940999931656,
+          "text": "Um vijftien procent van 80%."
+        },
+        {
+          "at": 3651.3184159994125,
+          "text": "Um vijftien procent van tachtig euro."
+        },
+        {
+          "at": 5066.071416018531,
+          "text": "Um, vijftien procent van tachtig euro."
+        }
+      ]
+    },
+    {
+      "file": "audio/real/nl-times.real.wav",
+      "id": "nl-times",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 5,
+      "rightAfterSpeechMs": 134,
+      "breakdown": {
+        "stt": -830,
+        "wait": 255,
+        "call": 709
+      },
+      "calls": [
+        614.3612500000002,
+        475.73533399999997,
+        703.78125,
+        1082.2928749999996,
+        709.1506669999999
+      ],
+      "screens": [
+        {
+          "at": 1716,
+          "text": "The shape of the ship.",
+          "textAt": 1101.056125,
+          "sentAt": 1101.06875,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2191,
+          "text": "De zevenentwintig keer.",
+          "textAt": 1627.6541659999998,
+          "sentAt": 1715.5845,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2902,
+          "text": "De zevenentwintig keer drie.",
+          "textAt": 2143.861375,
+          "sentAt": 2191.350708,
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        },
+        {
+          "at": 3984,
+          "text": "De zevenentwintig keer drie nemen.",
+          "textAt": 2664.122041,
+          "sentAt": 2901.757166,
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        },
+        {
+          "at": 4694,
+          "text": "De zevenentwintig keer drie neemt keer vier.",
+          "textAt": 3729.713833,
+          "sentAt": 3984.345458,
+          "values": [
+            "108"
+          ],
+          "exprs": [
+            "27 * 4"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 563.9331249985844,
+          "text": ""
+        },
+        {
+          "at": 1094.4010000675917,
+          "text": "The shape of the ship."
+        },
+        {
+          "at": 1622.203457984142,
+          "text": "De zevenentwintig keer."
+        },
+        {
+          "at": 2142.264167079702,
+          "text": "De zevenentwintig keer drie."
+        },
+        {
+          "at": 2663.68329199031,
+          "text": "De zevenentwintig keer drie nemen."
+        },
+        {
+          "at": 3228.4839580534026,
+          "text": "De zevenentwintig keer drie... Nee wacht."
+        },
+        {
+          "at": 3726.397625054233,
+          "text": "De zevenentwintig keer drie neemt keer vier."
+        },
+        {
+          "at": 5109.243292012252,
+          "text": "De zevenentwintig keer drie neemt keer vier."
+        }
+      ]
+    }
+  ]
+}

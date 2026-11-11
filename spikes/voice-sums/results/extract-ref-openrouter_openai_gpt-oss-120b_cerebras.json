@@ -1,0 +1,748 @@
+{
+  "summary": {
+    "model": "openrouter:openai/gpt-oss-120b@cerebras",
+    "source": "ref",
+    "pass": 23,
+    "strictPass": 22,
+    "total": 29,
+    "wrongStay": 0,
+    "p50": 495,
+    "p90": 644,
+    "tokIn": 684,
+    "tokOut": 108,
+    "costPerCall": 0.00032018275862068967,
+    "load": "28.97, 37.15, 32.15"
+  },
+  "out": [
+    {
+      "id": "area-units",
+      "clip": "ref",
+      "text": "um the area is like, twelve point five by eight metres",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "100 m^2"
+      ],
+      "wrong": [],
+      "ms": 540.787875,
+      "usage": {
+        "in": 683,
+        "out": 144,
+        "cost": 0.00034705,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "area",
+          "expr": "12.5 * 8 m",
+          "value": "100 m"
+        }
+      ]
+    },
+    {
+      "id": "big-minus",
+      "clip": "ref",
+      "text": "one thousand two hundred minus, um, eight hundred and seventy five",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 460.1754579999997,
+      "usage": {
+        "in": 684,
+        "out": 87,
+        "cost": 0.00030465,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "subtraction",
+          "expr": "1200 - 875",
+          "value": "325"
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "clip": "ref",
+      "text": "half of forty eight, and then plus seven",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 494.82116600000063,
+      "usage": {
+        "in": 680,
+        "out": 160,
+        "cost": 0.000358,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "half of forty eight plus seven",
+          "expr": "48/2 + 7",
+          "value": "31"
+        }
+      ]
+    },
+    {
+      "id": "correct-first-number",
+      "clip": "ref",
+      "text": "eighteen, no, eighty divided by five",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 470.84245899999996,
+      "usage": {
+        "in": 681,
+        "out": 97,
+        "cost": 0.0003111,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "80 / 5",
+          "value": "16"
+        }
+      ]
+    },
+    {
+      "id": "correct-operand",
+      "clip": "ref",
+      "text": "okay twenty seven times three, no wait, twenty seven times four",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 371.33725000000027,
+      "usage": {
+        "in": 684,
+        "out": 62,
+        "cost": 0.0002859,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "multiply",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    },
+    {
+      "id": "correct-operator",
+      "clip": "ref",
+      "text": "six times seven, wait no, not times, six plus seven",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 387.39945899999975,
+      "usage": {
+        "in": 684,
+        "out": 72,
+        "cost": 0.0002934,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "addition",
+          "expr": "6 + 7",
+          "value": "13"
+        }
+      ]
+    },
+    {
+      "id": "correct-rate",
+      "clip": "ref",
+      "text": "forty five minutes at eight euros an hour, no sorry, at twelve euros an hour",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "9"
+      ],
+      "wrong": [],
+      "ms": 545.7096660000002,
+      "usage": {
+        "in": 689,
+        "out": 190,
+        "cost": 0.00038365,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "cost calculation",
+          "expr": "45 min * 12 eur / h",
+          "error": "Undefined symbol eur"
+        }
+      ]
+    },
+    {
+      "id": "correct-short",
+      "clip": "ref",
+      "text": "a hundred and forty four divided by sixteen, hmm, wait, by eighteen",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 414.59545899999966,
+      "usage": {
+        "in": 685,
+        "out": 63,
+        "cost": 0.000287,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "144/18",
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "clip": "ref",
+      "text": "a car goes ninety kilometres per hour for two and a half hours so the distance is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 478.8316249999998,
+      "usage": {
+        "in": 687,
+        "out": 106,
+        "cost": 0.00031995,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "distance",
+          "expr": "90 km/h * 2.5 h",
+          "value": "225 km"
+        }
+      ]
+    },
+    {
+      "id": "fraction-of",
+      "clip": "ref",
+      "text": "if I have three fifths of a hundred and twenty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 369.3029999999999,
+      "usage": {
+        "in": 682,
+        "out": 86,
+        "cost": 0.0003032,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "three fifths of 120",
+          "expr": "3/5 * 120",
+          "value": "72"
+        }
+      ]
+    },
+    {
+      "id": "fractions-add",
+      "clip": "ref",
+      "text": "two thirds plus one quarter",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 442.96091700000034,
+      "usage": {
+        "in": 676,
+        "out": 100,
+        "cost": 0.0003116,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "fraction addition",
+          "expr": "2/3 + 1/4",
+          "value": "0.9167"
+        }
+      ]
+    },
+    {
+      "id": "millions",
+      "clip": "ref",
+      "text": "two point five million divided by fifty thousand",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 548.2595829999991,
+      "usage": {
+        "in": 679,
+        "out": 123,
+        "cost": 0.0003299,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "2500000 / 50000",
+          "value": "50"
+        }
+      ]
+    },
+    {
+      "id": "musing-numbers",
+      "clip": "ref",
+      "text": "okay so chapter three is about the first two laws, let me reread that part",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 510.47129099999984,
+      "usage": {
+        "in": 688,
+        "out": 32,
+        "cost": 0.0002648,
+        "provider": "Cerebras"
+      },
+      "sums": []
+    },
+    {
+      "id": "musing",
+      "clip": "ref",
+      "text": "I don't really get why we flip the fraction when we divide",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 364.5278750000016,
+      "usage": {
+        "in": 682,
+        "out": 42,
+        "cost": 0.0002702,
+        "provider": "Cerebras"
+      },
+      "sums": []
+    },
+    {
+      "id": "nl-divide",
+      "clip": "ref",
+      "text": "driehonderdzestig gedeeld door twaalf",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "30"
+      ],
+      "wrong": [],
+      "ms": 523.8672079999997,
+      "usage": {
+        "in": 681,
+        "out": 83,
+        "cost": 0.0003006,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "340 / 12",
+          "value": "28.33"
+        }
+      ]
+    },
+    {
+      "id": "nl-percent",
+      "clip": "ref",
+      "text": "eh vijftien procent van tachtig euro",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 523.1686669999999,
+      "usage": {
+        "in": 680,
+        "out": 115,
+        "cost": 0.00032425,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "15 percent of 80",
+          "expr": "15/100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "nl-times",
+      "clip": "ref",
+      "text": "dus zevenentwintig keer drie, nee wacht, keer vier",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 400.6422079999993,
+      "usage": {
+        "in": 684,
+        "out": 74,
+        "cost": 0.0002949,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "product",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    },
+    {
+      "id": "percent-of",
+      "clip": "ref",
+      "text": "fifteen percent of eighty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 471.1990000000005,
+      "usage": {
+        "in": 677,
+        "out": 76,
+        "cost": 0.00029395,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "percent of",
+          "expr": "15/100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "pythagoras",
+      "clip": "ref",
+      "text": "seven squared plus twenty four squared, and then the square root of that",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 668.2285840000004,
+      "usage": {
+        "in": 685,
+        "out": 113,
+        "cost": 0.0003245,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "hypotenuse",
+          "expr": "sqrt(7^2 + 24^2)",
+          "value": "25"
+        }
+      ]
+    },
+    {
+      "id": "queue-delay",
+      "clip": "ref",
+      "text": "fifteen hundred packets of fifteen hundred bytes at a hundred megabit per second, how long is that",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "180 ms"
+      ],
+      "wrong": [],
+      "ms": 643.5498339999995,
+      "usage": {
+        "in": 692,
+        "out": 380,
+        "cost": 0.0005272,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "total bytes",
+          "expr": "1500 * 1500",
+          "value": "2.25e+6"
+        },
+        {
+          "id": "s2",
+          "label": "time needed",
+          "expr": "1500 * 1500 * 8 / (100 Mb/s)",
+          "value": "1.8e+5 s / Mb"
+        }
+      ]
+    },
+    {
+      "id": "recipe",
+      "clip": "ref",
+      "text": "the recipe needs two hundred and fifty grams for four people but I'm cooking for six",
+      "ok": true,
+      "strictOk": false,
+      "unitMissing": [
+        "375 g"
+      ],
+      "missing": [],
+      "wrong": [],
+      "ms": 511.76729200000045,
+      "usage": {
+        "in": 687,
+        "out": 164,
+        "cost": 0.00036345,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "scaled grams",
+          "expr": "250 * 6 / 4",
+          "value": "375"
+        }
+      ]
+    },
+    {
+      "id": "refer-back",
+      "clip": "ref",
+      "text": "the rectangle is twelve by five, so that's sixty, and the triangle is half of that",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 789.3882909999993,
+      "usage": {
+        "in": 689,
+        "out": 147,
+        "cost": 0.0003514,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "rectangle area",
+          "expr": "12 * 5",
+          "value": "60"
+        },
+        {
+          "id": "s2",
+          "label": "triangle area",
+          "expr": "s1 / 2",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "sci-notation",
+      "clip": "ref",
+      "text": "three point two times ten to the fifth, divided by four",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 488.98462500000096,
+      "usage": {
+        "in": 683,
+        "out": 110,
+        "cost": 0.00032155,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "product divided by four",
+          "expr": "3.2 * 10^5 / 4",
+          "value": "80000"
+        }
+      ]
+    },
+    {
+      "id": "self-restart",
+      "clip": "ref",
+      "text": "that's like thirty two, thirty two what, thirty two percent of two fifty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 408.5014169999995,
+      "usage": {
+        "in": 686,
+        "out": 109,
+        "cost": 0.00032185,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "percent of",
+          "expr": "32/100 * 250",
+          "value": "80"
+        }
+      ]
+    },
+    {
+      "id": "simple-times",
+      "clip": "ref",
+      "text": "so twenty seven times three is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 525.290917,
+      "usage": {
+        "in": 677,
+        "out": 67,
+        "cost": 0.0002872,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "product",
+          "expr": "27 * 3",
+          "value": "81"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "clip": "ref",
+      "text": "speed is distance over time, so a hundred metres in nine point five eight seconds",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 524.3076669999991,
+      "usage": {
+        "in": 687,
+        "out": 86,
+        "cost": 0.00030495,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "speed",
+          "expr": "100 m / 9.58 s",
+          "value": "10.44 m / s"
+        }
+      ]
+    },
+    {
+      "id": "stutter-divide",
+      "clip": "ref",
+      "text": "uh so I need to divide, what, three hundred and sixty by, by twelve",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 495.27991699999984,
+      "usage": {
+        "in": 688,
+        "out": 60,
+        "cost": 0.0002858,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "weight",
+      "clip": "ref",
+      "text": "the mass is two kilos and gravity is nine point eight one so the weight is",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "19.62 N"
+      ],
+      "wrong": [],
+      "ms": 496.9542499999998,
+      "usage": {
+        "in": 687,
+        "out": 143,
+        "cost": 0.0003477,
+        "provider": "Cerebras"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "weight",
+          "expr": "2 kg * 9.81",
+          "value": "19.62 kg"
+        }
+      ]
+    },
+    {
+      "id": "years",
+      "clip": "ref",
+      "text": "she was born in nineteen eighty four and now it's twenty twenty six so she's",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "42"
+      ],
+      "wrong": [],
+      "ms": 524.5103750000017,
+      "usage": {
+        "in": 686,
+        "out": 34,
+        "cost": 0.0002656,
+        "provider": "Cerebras"
+      },
+      "sums": []
+    }
+  ]
+}

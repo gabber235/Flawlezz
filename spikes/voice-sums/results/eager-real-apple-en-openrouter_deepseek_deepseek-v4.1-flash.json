@@ -1,0 +1,1289 @@
+{
+  "summary": {
+    "model": "openrouter:deepseek/deepseek-v4.1-flash",
+    "engine": "real-apple-en",
+    "policy": "serial",
+    "clips": 8,
+    "finalOk": 8,
+    "wrongLeft": 0,
+    "clipsWithSpurious": 2,
+    "spuriousStillAtEnd": 0,
+    "spuriousMs_p90": 2626,
+    "rightAfterSpeech_p50": 1641,
+    "rightAfterSpeech_p90": 2753,
+    "callsPerClip": 8,
+    "call_p50": 657,
+    "breakdown_p50": {
+      "stt": 360,
+      "wait": 166,
+      "call": 754
+    },
+    "load": "35.34, 32.57, 26.87"
+  },
+  "out": [
+    {
+      "file": "audio/real/area-units.real.wav",
+      "id": "area-units",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 8,
+      "rightAfterSpeechMs": 1641,
+      "breakdown": {
+        "stt": 259,
+        "wait": 550,
+        "call": 832
+      },
+      "calls": [
+        553.5874159999998,
+        622.1942920000001,
+        596.137209,
+        655.3043749999997,
+        577.6385419999997,
+        553.9795000000004,
+        830.0339999999997,
+        1043.0660409999991
+      ],
+      "screens": [
+        {
+          "at": 2492,
+          "text": "Um",
+          "textAt": 1938.6567919999998,
+          "sentAt": 1938.6583329999999,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3115,
+          "text": "Um,",
+          "textAt": 1939.8822499999997,
+          "sentAt": 2492.271292,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3711,
+          "text": "Um, the area is like",
+          "textAt": 2941.823875,
+          "sentAt": 3114.546542,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4598,
+          "text": "Um, the area is like 12.",
+          "textAt": 3942.856625,
+          "sentAt": 3942.857292,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5415,
+          "text": "Um, the area is like 12.5",
+          "textAt": 4837.060583,
+          "sentAt": 4837.061042,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 6389,
+          "text": "Um, the area is like 12.5 by",
+          "textAt": 5834.501417,
+          "sentAt": 5834.502708,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 7221,
+          "text": "Um, the area is like 12.5 by 8 meters",
+          "textAt": 5839.013542000001,
+          "sentAt": 6388.538667000001,
+          "values": [
+            "100 m^2"
+          ],
+          "exprs": [
+            "12.5 m * 8 m"
+          ]
+        },
+        {
+          "at": 8265,
+          "text": "Um, the area is like 12.5 by 8 meters.",
+          "textAt": 6727.426375,
+          "sentAt": 7220.863583,
+          "values": [
+            "100 m^2"
+          ],
+          "exprs": [
+            "12.5 m * 8 m"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 1937.6020431518555,
+          "text": "Um"
+        },
+        {
+          "at": 1937.9839897155762,
+          "text": "Um,"
+        },
+        {
+          "at": 2938.2330179214478,
+          "text": "Um, the"
+        },
+        {
+          "at": 2938.343048095703,
+          "text": "Um, the area"
+        },
+        {
+          "at": 2938.3970499038696,
+          "text": "Um, the area is"
+        },
+        {
+          "at": 2938.4660720825195,
+          "text": "Um, the area is like"
+        },
+        {
+          "at": 3941.9729709625244,
+          "text": "Um, the area is like 12."
+        },
+        {
+          "at": 4837.123990058899,
+          "text": "Um, the area is like 12.5"
+        },
+        {
+          "at": 5834.800004959106,
+          "text": "Um, the area is like 12.5 by"
+        },
+        {
+          "at": 5834.918022155762,
+          "text": "Um, the area is like 12.5 by 8"
+        },
+        {
+          "at": 5835.16800403595,
+          "text": "Um, the area is like 12.5 by 8 met"
+        },
+        {
+          "at": 5835.258007049561,
+          "text": "Um, the area is like 12.5 by 8 meters"
+        },
+        {
+          "at": 6726.170063018799,
+          "text": "Um, the area is like 12.5 by 8 meters."
+        },
+        {
+          "at": 6858.684062957764,
+          "text": "Um, the area is like 12.5 by 8 meters."
+        }
+      ]
+    },
+    {
+      "file": "audio/real/big-minus.real.wav",
+      "id": "big-minus",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "1192"
+      ],
+      "spuriousMs": 2626,
+      "changes": 4,
+      "rightAfterSpeechMs": 968,
+      "breakdown": {
+        "stt": 222,
+        "wait": 0,
+        "call": 746
+      },
+      "calls": [
+        607.1846249999999,
+        691.9461249999999,
+        808.391541,
+        745.6104999999998
+      ],
+      "screens": [
+        {
+          "at": 2535,
+          "text": "12",
+          "textAt": 1927.909542,
+          "sentAt": 1927.923958,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3618,
+          "text": "1200",
+          "textAt": 2925.68525,
+          "sentAt": 2925.691083,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5642,
+          "text": "1200-8",
+          "textAt": 4832.776707999999,
+          "sentAt": 4832.779791999999,
+          "values": [
+            "1192"
+          ],
+          "exprs": [
+            "1200 - 8"
+          ]
+        },
+        {
+          "at": 8268,
+          "text": "1200-875",
+          "textAt": 7521.958208,
+          "sentAt": 7521.9614169999995,
+          "values": [
+            "325"
+          ],
+          "exprs": [
+            "1200 - 875"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 1927.8169870376587,
+          "text": "12"
+        },
+        {
+          "at": 2923.6390590667725,
+          "text": "1200"
+        },
+        {
+          "at": 4832.167983055115,
+          "text": "1200-8"
+        },
+        {
+          "at": 7520.59805393219,
+          "text": "1200-875"
+        },
+        {
+          "at": 7543.145060539246,
+          "text": "1200-875"
+        }
+      ]
+    },
+    {
+      "file": "audio/real/correct-operand.real.wav",
+      "id": "correct-operand",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 9,
+      "rightAfterSpeechMs": 2040,
+      "breakdown": {
+        "stt": 873,
+        "wait": 491,
+        "call": 676
+      },
+      "calls": [
+        691.6017079999999,
+        603.555042,
+        572.943417,
+        714.3836250000004,
+        624.7780000000002,
+        615.4401669999997,
+        611.8805410000004,
+        492.9288749999996,
+        675.7473339999997
+      ],
+      "screens": [
+        {
+          "at": 1734,
+          "text": "Okay",
+          "textAt": 1042.673583,
+          "sentAt": 1042.674458,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2526,
+          "text": "Okay,",
+          "textAt": 1922.1644159999998,
+          "sentAt": 1922.1648750000002,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3099,
+          "text": "Okay, 27",
+          "textAt": 1923.526541,
+          "sentAt": 2525.735458,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3816,
+          "text": "Okay, 27 times3",
+          "textAt": 2937.830041,
+          "sentAt": 3098.776291,
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        },
+        {
+          "at": 4589,
+          "text": "Okay, 27×3?",
+          "textAt": 3964.0366250000006,
+          "sentAt": 3964.0380000000005,
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        },
+        {
+          "at": 5205,
+          "text": "Okay, 27×3? no, no wait",
+          "textAt": 3969.2656660000002,
+          "sentAt": 4589.083083,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5816,
+          "text": "Okay, 27×3? No, no, wait. 27",
+          "textAt": 4864.433083,
+          "sentAt": 5204.5388330000005,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 6324,
+          "text": "Okay, 27×3? No, no, wait. 27 times",
+          "textAt": 5831.067541,
+          "sentAt": 5831.069333,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 7000,
+          "text": "Okay, 27×3? No, no, wait. 27 times 4.",
+          "textAt": 5832.600833,
+          "sentAt": 6324.077375,
+          "values": [
+            "108"
+          ],
+          "exprs": [
+            "27 * 4"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 1040.7049655914307,
+          "text": "Okay"
+        },
+        {
+          "at": 1921.4040040969849,
+          "text": "Okay,"
+        },
+        {
+          "at": 1921.9640493392944,
+          "text": "Okay, 27"
+        },
+        {
+          "at": 2936.5780353546143,
+          "text": "Okay, 27 times"
+        },
+        {
+          "at": 2937.113046646118,
+          "text": "Okay, 27 times3"
+        },
+        {
+          "at": 3963.5239839553833,
+          "text": "Okay, 27×3?"
+        },
+        {
+          "at": 3963.732957839966,
+          "text": "Okay, 27×3? no"
+        },
+        {
+          "at": 3963.8110399246216,
+          "text": "Okay, 27×3? no,"
+        },
+        {
+          "at": 3963.876962661743,
+          "text": "Okay, 27×3? no, no"
+        },
+        {
+          "at": 3963.9649391174316,
+          "text": "Okay, 27×3? no, no wait"
+        },
+        {
+          "at": 4862.987995147705,
+          "text": "Okay, 27×3? No, no, wait."
+        },
+        {
+          "at": 4863.144040107727,
+          "text": "Okay, 27×3? No, no, wait. 27"
+        },
+        {
+          "at": 5831.315040588379,
+          "text": "Okay, 27×3? No, no, wait. 27 times"
+        },
+        {
+          "at": 5831.531047821045,
+          "text": "Okay, 27×3? No, no, wait. 27 times 4."
+        },
+        {
+          "at": 6296.865940093994,
+          "text": "Okay, 27×3? No, no, wait. 27 times 4."
+        }
+      ]
+    },
+    {
+      "file": "audio/real/distance.real.wav",
+      "id": "distance",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "180 km"
+      ],
+      "spuriousMs": 747,
+      "changes": 10,
+      "rightAfterSpeechMs": -1018,
+      "breakdown": {
+        "stt": -1931,
+        "wait": 166,
+        "call": 747
+      },
+      "calls": [
+        905.0523750000002,
+        844.6387080000004,
+        812.7886670000007,
+        586.893,
+        817.0160419999993,
+        746.3140000000003,
+        763.2269999999999,
+        863.7458749999996,
+        940.7627920000014,
+        766.9322079999984
+      ],
+      "screens": [
+        {
+          "at": 2827,
+          "text": "A",
+          "textAt": 1922.042,
+          "sentAt": 1922.0449589999998,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3776,
+          "text": "A car",
+          "textAt": 2931.2412919999997,
+          "sentAt": 2931.242584,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4589,
+          "text": "A car goes 90",
+          "textAt": 2933.435125,
+          "sentAt": 3775.951334,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5176,
+          "text": "A car goes 90 kilometers per hour",
+          "textAt": 3937.5679999999998,
+          "sentAt": 4588.771625,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5995,
+          "text": "A car goes 90 kilometers per hour for 2.",
+          "textAt": 4838.100834000001,
+          "sentAt": 5175.761084000001,
+          "values": [
+            "180 km"
+          ],
+          "exprs": [
+            "90 km/h * 2 h"
+          ]
+        },
+        {
+          "at": 6742,
+          "text": "A car goes 90 kilometers per hour for 2.5 hours",
+          "textAt": 5829.452875,
+          "sentAt": 5995.182125,
+          "values": [
+            "225 km"
+          ],
+          "exprs": [
+            "90 km/h * 2.5 h"
+          ]
+        },
+        {
+          "at": 7506,
+          "text": "A car goes 90 kilometers per hour for 2.5 hours.",
+          "textAt": 6733.822417,
+          "sentAt": 6742.037375,
+          "values": [
+            "225 km"
+          ],
+          "exprs": [
+            "90 km/h * 2.5 h"
+          ]
+        },
+        {
+          "at": 8371,
+          "text": "A car goes 90 kilometers per hour for 2.5 hours. so the",
+          "textAt": 6788.723334,
+          "sentAt": 7505.903875,
+          "values": [
+            "225 km"
+          ],
+          "exprs": [
+            "90 km/h * 2.5 h"
+          ]
+        },
+        {
+          "at": 9312,
+          "text": "A car goes 90 kilometers per hour for 2.5 hours. so the distance is",
+          "textAt": 7743.912459,
+          "sentAt": 8370.93975,
+          "values": [
+            "225 km"
+          ],
+          "exprs": [
+            "90 km/h * 2.5 h"
+          ]
+        },
+        {
+          "at": 10080,
+          "text": "A car goes 90 kilometers per hour for 2.5 hours. So the distance is...",
+          "textAt": 8949.054334,
+          "sentAt": 9312.147792,
+          "values": [
+            "225 km"
+          ],
+          "exprs": [
+            "90 km/h * 2.5 h"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 1920.0270175933838,
+          "text": "A"
+        },
+        {
+          "at": 2930.5419921875,
+          "text": "A car"
+        },
+        {
+          "at": 2930.6559562683105,
+          "text": "A car goes"
+        },
+        {
+          "at": 2931.007981300354,
+          "text": "A car goes 90"
+        },
+        {
+          "at": 3931.718945503235,
+          "text": "A car goes 90 kilome"
+        },
+        {
+          "at": 3931.8610429763794,
+          "text": "A car goes 90 kilometers"
+        },
+        {
+          "at": 3932.047963142395,
+          "text": "A car goes 90 kilometers per"
+        },
+        {
+          "at": 3932.4580430984497,
+          "text": "A car goes 90 kilometers per hour"
+        },
+        {
+          "at": 4837.060928344727,
+          "text": "A car goes 90 kilometers per hour for"
+        },
+        {
+          "at": 4837.710022926331,
+          "text": "A car goes 90 kilometers per hour for 2."
+        },
+        {
+          "at": 5826.342940330505,
+          "text": "A car goes 90 kilometers per hour for 2.5"
+        },
+        {
+          "at": 5826.48503780365,
+          "text": "A car goes 90 kilometers per hour for 2.5 hours"
+        },
+        {
+          "at": 6732.041001319885,
+          "text": "A car goes 90 kilometers per hour for 2.5 hours."
+        },
+        {
+          "at": 6779.559016227722,
+          "text": "A car goes 90 kilometers per hour for 2.5 hours."
+        },
+        {
+          "at": 6779.704928398132,
+          "text": "A car goes 90 kilometers per hour for 2.5 hours. so"
+        },
+        {
+          "at": 6779.78503704071,
+          "text": "A car goes 90 kilometers per hour for 2.5 hours. so the"
+        },
+        {
+          "at": 7733.7130308151245,
+          "text": "A car goes 90 kilometers per hour for 2.5 hours. so the distance"
+        },
+        {
+          "at": 7733.950972557068,
+          "text": "A car goes 90 kilometers per hour for 2.5 hours. so the distance is"
+        },
+        {
+          "at": 8947.757959365845,
+          "text": "A car goes 90 kilometers per hour for 2.5 hours. So the distance is..."
+        }
+      ]
+    },
+    {
+      "file": "audio/real/musing.real.wav",
+      "id": "musing",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 10,
+      "rightAfterSpeechMs": -3027,
+      "breakdown": {
+        "stt": -3700,
+        "wait": 0,
+        "call": 673
+      },
+      "calls": [
+        673.0492080000001,
+        469.7725840000003,
+        459.4756669999997,
+        757.2560410000001,
+        594.2697499999995,
+        511.806458,
+        529.0184579999996,
+        388.7244580000006,
+        547.7365,
+        691.1385839999994
+      ],
+      "screens": [
+        {
+          "at": 1733,
+          "text": "I",
+          "textAt": 1060.031375,
+          "sentAt": 1060.034792,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2203,
+          "text": "I don't really",
+          "textAt": 1065.190917,
+          "sentAt": 1733.121875,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2662,
+          "text": "I don't really get why",
+          "textAt": 1930.8058749999998,
+          "sentAt": 2202.923458,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3689,
+          "text": "I don't really get why we",
+          "textAt": 2932.029333,
+          "sentAt": 2932.03,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4284,
+          "text": "I don't really get why we flipipped the",
+          "textAt": 2936.8818330000004,
+          "sentAt": 3689.320208,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4795,
+          "text": "I don't really get why we flipipped the friction",
+          "textAt": 3946.7025830000002,
+          "sentAt": 4283.622292,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5362,
+          "text": "I don't really get why we flipipped the friction when",
+          "textAt": 4832.851292,
+          "sentAt": 4832.851458,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5751,
+          "text": "I don't really get why we flipipped the friction when we divide",
+          "textAt": 4836.92375,
+          "sentAt": 5361.884083,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 6385,
+          "text": "I don't really get why we flipipped the friction when we divide.",
+          "textAt": 5837.006875,
+          "sentAt": 5837.00775,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 7076,
+          "text": "I don't really get why we flip the friction when we divide.",
+          "textAt": 5913.502292,
+          "sentAt": 6384.806250000001,
+          "values": [],
+          "exprs": []
+        }
+      ],
+      "timeline": [
+        {
+          "at": 1058.3890676498413,
+          "text": "I"
+        },
+        {
+          "at": 1058.7279796600342,
+          "text": "I don"
+        },
+        {
+          "at": 1058.9699745178223,
+          "text": "I don'"
+        },
+        {
+          "at": 1059.043049812317,
+          "text": "I don't"
+        },
+        {
+          "at": 1059.1130256652832,
+          "text": "I don't really"
+        },
+        {
+          "at": 1929.731011390686,
+          "text": "I don't really get"
+        },
+        {
+          "at": 1930.1350116729736,
+          "text": "I don't really get why"
+        },
+        {
+          "at": 2932.3240518569946,
+          "text": "I don't really get why we"
+        },
+        {
+          "at": 2932.463049888611,
+          "text": "I don't really get why we flip"
+        },
+        {
+          "at": 2932.541012763977,
+          "text": "I don't really get why we flipipp"
+        },
+        {
+          "at": 2932.6319694519043,
+          "text": "I don't really get why we flipipped"
+        },
+        {
+          "at": 2932.7419996261597,
+          "text": "I don't really get why we flipipped the"
+        },
+        {
+          "at": 3944.4260597229004,
+          "text": "I don't really get why we flipipped the f"
+        },
+        {
+          "at": 3944.7100162506104,
+          "text": "I don't really get why we flipipped the fri"
+        },
+        {
+          "at": 3944.830060005188,
+          "text": "I don't really get why we flipipped the friction"
+        },
+        {
+          "at": 4833.068013191223,
+          "text": "I don't really get why we flipipped the friction when"
+        },
+        {
+          "at": 4833.242058753967,
+          "text": "I don't really get why we flipipped the friction when we"
+        },
+        {
+          "at": 4833.449959754944,
+          "text": "I don't really get why we flipipped the friction when we div"
+        },
+        {
+          "at": 4833.624958992004,
+          "text": "I don't really get why we flipipped the friction when we divide"
+        },
+        {
+          "at": 5837.764024734497,
+          "text": "I don't really get why we flipipped the friction when we divide."
+        },
+        {
+          "at": 5911.594033241272,
+          "text": "I don't really get why we flip the friction when we divide."
+        }
+      ]
+    },
+    {
+      "file": "audio/real/simple-times.real.wav",
+      "id": "simple-times",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 4,
+      "rightAfterSpeechMs": 1701,
+      "breakdown": {
+        "stt": 674,
+        "wait": 245,
+        "call": 782
+      },
+      "calls": [
+        619.143333,
+        825.8762080000001,
+        685.5901669999998,
+        781.4231669999999
+      ],
+      "screens": [
+        {
+          "at": 1662,
+          "text": "So",
+          "textAt": 1041.988916,
+          "sentAt": 1042.0485,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2754,
+          "text": "So 27",
+          "textAt": 1927.9141250000002,
+          "sentAt": 1927.9145830000002,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3439,
+          "text": "So 27×",
+          "textAt": 1929.5414580000001,
+          "sentAt": 2753.8093750000003,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4221,
+          "text": "So 27×3 is...",
+          "textAt": 3194.409541,
+          "sentAt": 3439.431208,
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 1039.8529767990112,
+          "text": "So"
+        },
+        {
+          "at": 1928.3969402313232,
+          "text": "So 27"
+        },
+        {
+          "at": 1928.732991218567,
+          "text": "So 27×"
+        },
+        {
+          "at": 2938.1749629974365,
+          "text": "So 27×3"
+        },
+        {
+          "at": 2938.7359619140625,
+          "text": "So 27×3 is"
+        },
+        {
+          "at": 3193.853974342346,
+          "text": "So 27×3 is..."
+        }
+      ]
+    },
+    {
+      "file": "audio/real/stutter-divide.real.wav",
+      "id": "stutter-divide",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 8,
+      "rightAfterSpeechMs": 2753,
+      "breakdown": {
+        "stt": 1999,
+        "wait": 0,
+        "call": 754
+      },
+      "calls": [
+        392.59391700000015,
+        684.6675419999992,
+        633.4369580000002,
+        624.925874999999,
+        521.6350419999999,
+        547.7881670000006,
+        440.6892919999991,
+        753.7216669999998
+      ],
+      "screens": [
+        {
+          "at": 2315,
+          "text": "Oh",
+          "textAt": 1922.0883750000003,
+          "sentAt": 1922.0980829999999,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2999,
+          "text": "Oh, so I need to",
+          "textAt": 1929.9932079999999,
+          "sentAt": 2314.7533750000002,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3633,
+          "text": "Oh, so I need to define",
+          "textAt": 2930.5285000000003,
+          "sentAt": 2999.4365829999997,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4564,
+          "text": "Oh, so I need to define what",
+          "textAt": 3938.928833,
+          "sentAt": 3938.9315829999996,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 6368,
+          "text": "Oh, so I need to define what60",
+          "textAt": 5846.525333,
+          "sentAt": 5846.5275,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 7285,
+          "text": "Oh, so I need to define what60 by",
+          "textAt": 6737.168750000001,
+          "sentAt": 6737.170875,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 7726,
+          "text": "Oh, so I need to define what60 by 12.",
+          "textAt": 6739.485083,
+          "sentAt": 7284.988125,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 9173,
+          "text": "Oh, so I need to define what, 360 by 12.",
+          "textAt": 8419.088375,
+          "sentAt": 8419.094,
+          "values": [
+            "30"
+          ],
+          "exprs": [
+            "360 / 12"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 1922.6959943771362,
+          "text": "Oh"
+        },
+        {
+          "at": 1922.9580163955688,
+          "text": "Oh,"
+        },
+        {
+          "at": 1923.1059551239014,
+          "text": "Oh, so"
+        },
+        {
+          "at": 1923.4379529953003,
+          "text": "Oh, so I"
+        },
+        {
+          "at": 1923.8070249557495,
+          "text": "Oh, so I need"
+        },
+        {
+          "at": 1924.1969585418701,
+          "text": "Oh, so I need to"
+        },
+        {
+          "at": 2926.385998725891,
+          "text": "Oh, so I need to define"
+        },
+        {
+          "at": 3938.4020566940308,
+          "text": "Oh, so I need to define what"
+        },
+        {
+          "at": 5845.3569412231445,
+          "text": "Oh, so I need to define what60"
+        },
+        {
+          "at": 6734.627962112427,
+          "text": "Oh, so I need to define what60 by"
+        },
+        {
+          "at": 6735.20302772522,
+          "text": "Oh, so I need to define what60 by 12."
+        },
+        {
+          "at": 8417.27101802826,
+          "text": "Oh, so I need to define what, 360 by 12."
+        }
+      ]
+    },
+    {
+      "file": "audio/real/years.real.wav",
+      "id": "years",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 11,
+      "rightAfterSpeechMs": 1209,
+      "breakdown": {
+        "stt": 360,
+        "wait": 0,
+        "call": 848
+      },
+      "calls": [
+        724.9323750000003,
+        526.52225,
+        683.7287919999999,
+        593.9419579999994,
+        470.08908300000076,
+        776.2104159999999,
+        657.3998329999995,
+        653.8085840000003,
+        848.0256250000002,
+        752.9479169999995,
+        833.7723339999975
+      ],
+      "screens": [
+        {
+          "at": 1785,
+          "text": "She",
+          "textAt": 1060.12525,
+          "sentAt": 1060.128291,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2312,
+          "text": "She was",
+          "textAt": 1062.9817909999992,
+          "sentAt": 1785.1045829999994,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2995,
+          "text": "She was born in",
+          "textAt": 1929.0037079999993,
+          "sentAt": 2311.6544160000003,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3589,
+          "text": "She was born in 198",
+          "textAt": 2929.8785830000006,
+          "sentAt": 2995.411166000001,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4413,
+          "text": "She was born in 1984",
+          "textAt": 3942.4999159999998,
+          "sentAt": 3942.50975,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5189,
+          "text": "She was born in 1984 and",
+          "textAt": 3944.0157910000007,
+          "sentAt": 4412.658791000001,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5846,
+          "text": "She was born in 1984 and now it's",
+          "textAt": 4839.960166,
+          "sentAt": 5188.902875000001,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 6500,
+          "text": "She was born in 1984 and now it's 2026",
+          "textAt": 5834.667333,
+          "sentAt": 5846.365500000001,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 7589,
+          "text": "She was born in 1984 and now it's 2026 so",
+          "textAt": 6740.479458000001,
+          "sentAt": 6740.48275,
+          "values": [
+            "42"
+          ],
+          "exprs": [
+            "2026 - 1984"
+          ]
+        },
+        {
+          "at": 8342,
+          "text": "She was born in 1984 and now it's 2026 so she's",
+          "textAt": 6744.385291,
+          "sentAt": 7588.749790999999,
+          "values": [
+            "42"
+          ],
+          "exprs": [
+            "2026 - 1984"
+          ]
+        },
+        {
+          "at": 9176,
+          "text": "She was born in 1984 and now it's 2026, so she's...",
+          "textAt": 8165.805916,
+          "sentAt": 8341.906749999998,
+          "values": [
+            "42"
+          ],
+          "exprs": [
+            "2026 - 1984"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 1058.7589740753174,
+          "text": "She"
+        },
+        {
+          "at": 1058.8749647140503,
+          "text": "She was"
+        },
+        {
+          "at": 1925.7789850234985,
+          "text": "She was born"
+        },
+        {
+          "at": 1926.1059761047363,
+          "text": "She was born in"
+        },
+        {
+          "at": 2925.91392993927,
+          "text": "She was born in 19"
+        },
+        {
+          "at": 2926.378011703491,
+          "text": "She was born in 198"
+        },
+        {
+          "at": 3940.863013267517,
+          "text": "She was born in 1984"
+        },
+        {
+          "at": 3941.1749839782715,
+          "text": "She was born in 1984 and"
+        },
+        {
+          "at": 4834.053993225098,
+          "text": "She was born in 1984 and now"
+        },
+        {
+          "at": 4834.260940551758,
+          "text": "She was born in 1984 and now it"
+        },
+        {
+          "at": 4834.448933601379,
+          "text": "She was born in 1984 and now it'"
+        },
+        {
+          "at": 4834.6089124679565,
+          "text": "She was born in 1984 and now it's"
+        },
+        {
+          "at": 5831.49790763855,
+          "text": "She was born in 1984 and now it's 202"
+        },
+        {
+          "at": 5831.7859172821045,
+          "text": "She was born in 1984 and now it's 2026"
+        },
+        {
+          "at": 6738.4819984436035,
+          "text": "She was born in 1984 and now it's 2026 so"
+        },
+        {
+          "at": 6738.618016242981,
+          "text": "She was born in 1984 and now it's 2026 so she"
+        },
+        {
+          "at": 6738.75093460083,
+          "text": "She was born in 1984 and now it's 2026 so she'"
+        },
+        {
+          "at": 6738.8399839401245,
+          "text": "She was born in 1984 and now it's 2026 so she's"
+        },
+        {
+          "at": 8164.660930633545,
+          "text": "She was born in 1984 and now it's 2026, so she's..."
+        }
+      ]
+    }
+  ]
+}

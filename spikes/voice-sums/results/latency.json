@@ -1,0 +1,112 @@
+[
+  {
+    "file": "fast-apple-en-openrouter_deepseek_deepseek-v4.1-flash_together",
+    "n": 47,
+    "p50": 1052,
+    "p90": 3321,
+    "fromFast": 18,
+    "stt": 441,
+    "wait": 9,
+    "call": 422
+  },
+  {
+    "file": "fast-parakeet-win-v3-en-openrouter_deepseek_deepseek-v4.1-flash_together",
+    "n": 48,
+    "p50": 404,
+    "p90": 1764,
+    "fromFast": 18,
+    "stt": 78,
+    "wait": 0,
+    "call": 446
+  },
+  {
+    "file": "fast-parakeet-win025-v3-en-openrouter_deepseek_deepseek-v4.1-flash_together",
+    "n": 46,
+    "p50": 708,
+    "p90": 5920,
+    "fromFast": 19,
+    "stt": 239,
+    "wait": 0,
+    "call": 427
+  },
+  {
+    "file": "fast-real-apple-dict-nl-openrouter_deepseek_deepseek-v4.1-flash_together",
+    "n": 2,
+    "p50": 1249,
+    "p90": 1249,
+    "fromFast": 2,
+    "stt": 413,
+    "wait": 308,
+    "call": 528
+  },
+  {
+    "file": "fast-real-apple-en-openrouter_deepseek_deepseek-v4.1-flash",
+    "n": 7,
+    "p50": 1710,
+    "p90": 3430,
+    "fromFast": 3,
+    "stt": 1019,
+    "wait": 0,
+    "call": 429
+  },
+  {
+    "file": "fast-real-apple-en-openrouter_deepseek_deepseek-v4.1-flash_together",
+    "n": 7,
+    "p50": 1362,
+    "p90": 2997,
+    "fromFast": 3,
+    "stt": 958,
+    "wait": 0,
+    "call": 413
+  },
+  {
+    "file": "fast-real-parakeet-win-v3-en-openrouter_deepseek_deepseek-v4.1-flash",
+    "n": 7,
+    "p50": 1261,
+    "p90": 3087,
+    "fromFast": 4,
+    "stt": 117,
+    "wait": 141,
+    "call": 657
+  },
+  {
+    "file": "fast-real-parakeet-win-v3-en-openrouter_deepseek_deepseek-v4.1-flash_together",
+    "n": 7,
+    "p50": 295,
+    "p90": 1448,
+    "fromFast": 5,
+    "stt": 114,
+    "wait": 0,
+    "call": 472
+  },
+  {
+    "file": "fast-real-parakeet-win-v3-nl-openrouter_deepseek_deepseek-v4.1-flash_together",
+    "n": 2,
+    "p50": 532,
+    "p90": 532,
+    "fromFast": 1,
+    "stt": 9,
+    "wait": 52,
+    "call": 471
+  },
+  {
+    "file": "fast-real-parakeet-win025-v3-en-openrouter_deepseek_deepseek-v4.1-flash",
+    "n": 7,
+    "p50": 996,
+    "p90": 1871,
+    "fromFast": 4,
+    "stt": 195,
+    "wait": 15,
+    "call": 759
+  },
+  {
+    "file": "fast-real-parakeet-win025-v3-en-openrouter_deepseek_deepseek-v4.1-flash_together",
+    "n": 7,
+    "p50": 615,
+    "p90": 1533,
+    "fromFast": 4,
+    "stt": 127,
+    "wait": 22,
+    "call": 439
+  }
+]

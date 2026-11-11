@@ -1,0 +1,68 @@
+{
+  "summary": {
+    "model": "openrouter:deepseek/deepseek-v4.1-flash@together",
+    "source": "parakeet-win-v3-nl",
+    "pass": 2,
+    "strictPass": 2,
+    "total": 2,
+    "wrongStay": 0,
+    "p50": 996,
+    "p90": 996,
+    "tokIn": 446,
+    "tokOut": 37,
+    "costPerCall": 0.00006515399999999999,
+    "load": "37.42, 35.24, 34.85"
+  },
+  "out": [
+    {
+      "id": "nl-percent",
+      "clip": "audio/real/nl-percent.real.wav",
+      "text": "Um, vijftien procent van tachtig euro.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 991.8531250000001,
+      "usage": {
+        "in": 445,
+        "out": 31,
+        "cost": 0.000057804,
+        "provider": "Together"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "15% of 80",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "nl-times",
+      "clip": "audio/real/nl-times.real.wav",
+      "text": "De zevenentwintig keer drie neemt keer vier.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 996.09625,
+      "usage": {
+        "in": 446,
+        "out": 43,
+        "cost": 0.000072504,
+        "provider": "Together"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 keer 4",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    }
+  ]
+}

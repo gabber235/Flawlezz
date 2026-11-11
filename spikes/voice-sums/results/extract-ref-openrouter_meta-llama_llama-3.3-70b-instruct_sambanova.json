@@ -1,0 +1,450 @@
+{
+  "summary": {
+    "model": "openrouter:meta-llama/llama-3.3-70b-instruct@sambanova",
+    "source": "ref",
+    "pass": 0,
+    "strictPass": 0,
+    "total": 29,
+    "wrongStay": 0,
+    "p50": null,
+    "p90": null,
+    "tokIn": 0,
+    "tokOut": 0,
+    "costPerCall": 0,
+    "load": "22.75, 33.15, 30.96"
+  },
+  "out": [
+    {
+      "id": "area-units",
+      "clip": "ref",
+      "text": "um the area is like, twelve point five by eight metres",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "100 m^2"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "big-minus",
+      "clip": "ref",
+      "text": "one thousand two hundred minus, um, eight hundred and seventy five",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "325"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "chain",
+      "clip": "ref",
+      "text": "half of forty eight, and then plus seven",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "31"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "correct-first-number",
+      "clip": "ref",
+      "text": "eighteen, no, eighty divided by five",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "16"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "correct-operand",
+      "clip": "ref",
+      "text": "okay twenty seven times three, no wait, twenty seven times four",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "108"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "correct-operator",
+      "clip": "ref",
+      "text": "six times seven, wait no, not times, six plus seven",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "13"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "correct-rate",
+      "clip": "ref",
+      "text": "forty five minutes at eight euros an hour, no sorry, at twelve euros an hour",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "9"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "correct-short",
+      "clip": "ref",
+      "text": "a hundred and forty four divided by sixteen, hmm, wait, by eighteen",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "8"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "distance",
+      "clip": "ref",
+      "text": "a car goes ninety kilometres per hour for two and a half hours so the distance is",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "225 km"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "fraction-of",
+      "clip": "ref",
+      "text": "if I have three fifths of a hundred and twenty",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "72"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "fractions-add",
+      "clip": "ref",
+      "text": "two thirds plus one quarter",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "0.9167"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "millions",
+      "clip": "ref",
+      "text": "two point five million divided by fifty thousand",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "50"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "musing-numbers",
+      "clip": "ref",
+      "text": "okay so chapter three is about the first two laws, let me reread that part",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "musing",
+      "clip": "ref",
+      "text": "I don't really get why we flip the fraction when we divide",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "nl-divide",
+      "clip": "ref",
+      "text": "driehonderdzestig gedeeld door twaalf",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "30"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "nl-percent",
+      "clip": "ref",
+      "text": "eh vijftien procent van tachtig euro",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "12"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "nl-times",
+      "clip": "ref",
+      "text": "dus zevenentwintig keer drie, nee wacht, keer vier",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "108"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "percent-of",
+      "clip": "ref",
+      "text": "fifteen percent of eighty",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "12"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "pythagoras",
+      "clip": "ref",
+      "text": "seven squared plus twenty four squared, and then the square root of that",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "25"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "queue-delay",
+      "clip": "ref",
+      "text": "fifteen hundred packets of fifteen hundred bytes at a hundred megabit per second, how long is that",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "180 ms"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "recipe",
+      "clip": "ref",
+      "text": "the recipe needs two hundred and fifty grams for four people but I'm cooking for six",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "375 g"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "refer-back",
+      "clip": "ref",
+      "text": "the rectangle is twelve by five, so that's sixty, and the triangle is half of that",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "60",
+        "30"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "sci-notation",
+      "clip": "ref",
+      "text": "three point two times ten to the fifth, divided by four",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "80000"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "self-restart",
+      "clip": "ref",
+      "text": "that's like thirty two, thirty two what, thirty two percent of two fifty",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "80"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "simple-times",
+      "clip": "ref",
+      "text": "so twenty seven times three is",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "81"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "speed",
+      "clip": "ref",
+      "text": "speed is distance over time, so a hundred metres in nine point five eight seconds",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "10.44 m/s"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "stutter-divide",
+      "clip": "ref",
+      "text": "uh so I need to divide, what, three hundred and sixty by, by twelve",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "30"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "weight",
+      "clip": "ref",
+      "text": "the mass is two kilos and gravity is nine point eight one so the weight is",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "19.62 N"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    },
+    {
+      "id": "years",
+      "clip": "ref",
+      "text": "she was born in nineteen eighty four and now it's twenty twenty six so she's",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "42"
+      ],
+      "wrong": [],
+      "error": "openrouter 404: {\"error\":{\"message\":\"No endpoints found for meta-llama/llama-3.3-70b-instruct. Every candidate endpoint was removed during routing: Filter by Parameters removed cloudflare/fp8, groq, g",
+      "ms": null,
+      "sums": []
+    }
+  ]
+}

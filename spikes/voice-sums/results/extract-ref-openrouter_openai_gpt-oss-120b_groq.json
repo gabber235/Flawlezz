@@ -1,0 +1,734 @@
+{
+  "summary": {
+    "model": "openrouter:openai/gpt-oss-120b@groq",
+    "source": "ref",
+    "pass": 26,
+    "strictPass": 26,
+    "total": 29,
+    "wrongStay": 0,
+    "p50": 705,
+    "p90": 3904,
+    "tokIn": 596,
+    "tokOut": 131,
+    "costPerCall": 0.00014940517241379312,
+    "load": "18.23, 33.58, 31.06"
+  },
+  "out": [
+    {
+      "id": "area-units",
+      "clip": "ref",
+      "text": "um the area is like, twelve point five by eight metres",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 873.3454579999998,
+      "usage": {
+        "in": 595,
+        "out": 248,
+        "cost": 0.00019965,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "area",
+          "expr": "12.5 * 8 m^2",
+          "value": "100 m^2"
+        }
+      ]
+    },
+    {
+      "id": "big-minus",
+      "clip": "ref",
+      "text": "one thousand two hundred minus, um, eight hundred and seventy five",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 558.213917000001,
+      "usage": {
+        "in": 596,
+        "out": 118,
+        "cost": 0.0001602,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "difference",
+          "expr": "1200 - 875",
+          "value": "325"
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "clip": "ref",
+      "text": "half of forty eight, and then plus seven",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 658.5307919999996,
+      "usage": {
+        "in": 592,
+        "out": 139,
+        "cost": 0.0001722,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "half of forty eight plus seven",
+          "expr": "48 / 2 + 7",
+          "value": "31"
+        }
+      ]
+    },
+    {
+      "id": "correct-first-number",
+      "clip": "ref",
+      "text": "eighteen, no, eighty divided by five",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 899.6918339999997,
+      "usage": {
+        "in": 593,
+        "out": 126,
+        "cost": 0.00012615,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "80 / 5",
+          "value": "16"
+        }
+      ]
+    },
+    {
+      "id": "correct-operand",
+      "clip": "ref",
+      "text": "okay twenty seven times three, no wait, twenty seven times four",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 563.081834,
+      "usage": {
+        "in": 596,
+        "out": 113,
+        "cost": 0.0001572,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "product",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    },
+    {
+      "id": "correct-operator",
+      "clip": "ref",
+      "text": "six times seven, wait no, not times, six plus seven",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 573.1527919999999,
+      "usage": {
+        "in": 596,
+        "out": 118,
+        "cost": 0.0001602,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "addition",
+          "expr": "6 + 7",
+          "value": "13"
+        }
+      ]
+    },
+    {
+      "id": "correct-rate",
+      "clip": "ref",
+      "text": "forty five minutes at eight euros an hour, no sorry, at twelve euros an hour",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 2151.0552089999996,
+      "usage": {
+        "in": 601,
+        "out": 167,
+        "cost": 0.00015195,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "cost",
+          "expr": "45 min * 12 euros / hour",
+          "value": "9 euros"
+        }
+      ]
+    },
+    {
+      "id": "correct-short",
+      "clip": "ref",
+      "text": "a hundred and forty four divided by sixteen, hmm, wait, by eighteen",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 884.5671249999998,
+      "usage": {
+        "in": 597,
+        "out": 112,
+        "cost": 0.00015675,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "144 / 18",
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "clip": "ref",
+      "text": "a car goes ninety kilometres per hour for two and a half hours so the distance is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 705.0232090000009,
+      "usage": {
+        "in": 599,
+        "out": 176,
+        "cost": 0.00019545,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "distance",
+          "expr": "90 km/h * 2.5 h",
+          "value": "225 km"
+        }
+      ]
+    },
+    {
+      "id": "fraction-of",
+      "clip": "ref",
+      "text": "if I have three fifths of a hundred and twenty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 880.8372079999999,
+      "usage": {
+        "in": 594,
+        "out": 113,
+        "cost": 0.0001569,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "fraction of",
+          "expr": "3/5 * 120",
+          "value": "72"
+        }
+      ]
+    },
+    {
+      "id": "fractions-add",
+      "clip": "ref",
+      "text": "two thirds plus one quarter",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 4233.825417,
+      "usage": {
+        "in": 588,
+        "out": 113,
+        "cost": 0.0001176,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "fraction addition",
+          "expr": "2/3 + 1/4",
+          "value": "0.9167"
+        }
+      ]
+    },
+    {
+      "id": "millions",
+      "clip": "ref",
+      "text": "two point five million divided by fifty thousand",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 928.1018330000006,
+      "usage": {
+        "in": 591,
+        "out": 132,
+        "cost": 0.00016785,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "2500000 / 50000",
+          "value": "50"
+        }
+      ]
+    },
+    {
+      "id": "musing-numbers",
+      "clip": "ref",
+      "text": "okay so chapter three is about the first two laws, let me reread that part",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 355.236915999998,
+      "usage": {
+        "in": 600,
+        "out": 30,
+        "cost": 0.0000696,
+        "provider": "Groq"
+      },
+      "sums": []
+    },
+    {
+      "id": "musing",
+      "clip": "ref",
+      "text": "I don't really get why we flip the fraction when we divide",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 467.6000419999982,
+      "usage": {
+        "in": 594,
+        "out": 31,
+        "cost": 0.0001077,
+        "provider": "Groq"
+      },
+      "sums": []
+    },
+    {
+      "id": "nl-divide",
+      "clip": "ref",
+      "text": "driehonderdzestig gedeeld door twaalf",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "30"
+      ],
+      "wrong": [],
+      "ms": 4315.5504580000015,
+      "usage": {
+        "in": 593,
+        "out": 114,
+        "cost": 0.00011895,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "330 / 12",
+          "value": "27.5"
+        }
+      ]
+    },
+    {
+      "id": "nl-percent",
+      "clip": "ref",
+      "text": "eh vijftien procent van tachtig euro",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 627.8923329999998,
+      "usage": {
+        "in": 592,
+        "out": 138,
+        "cost": 0.0001332,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "15 percent of 80",
+          "expr": "15/100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "nl-times",
+      "clip": "ref",
+      "text": "dus zevenentwintig keer drie, nee wacht, keer vier",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 517.8375419999975,
+      "usage": {
+        "in": 596,
+        "out": 87,
+        "cost": 0.0001032,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "multiplication",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    },
+    {
+      "id": "percent-of",
+      "clip": "ref",
+      "text": "fifteen percent of eighty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 990.659208,
+      "usage": {
+        "in": 589,
+        "out": 100,
+        "cost": 0.00014835,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "percent of",
+          "expr": "15/100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "pythagoras",
+      "clip": "ref",
+      "text": "seven squared plus twenty four squared, and then the square root of that",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 670.3692090000004,
+      "usage": {
+        "in": 597,
+        "out": 171,
+        "cost": 0.00019215,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "square root of sum of squares",
+          "expr": "sqrt(7^2 + 24^2)",
+          "value": "25"
+        }
+      ]
+    },
+    {
+      "id": "queue-delay",
+      "clip": "ref",
+      "text": "fifteen hundred packets of fifteen hundred bytes at a hundred megabit per second, how long is that",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "180 ms"
+      ],
+      "wrong": [],
+      "ms": 1057.3425420000021,
+      "usage": {
+        "in": 604,
+        "out": 307,
+        "cost": 0.0002364,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "time",
+          "expr": "(1500 * 1500 * 8) / (100 Mb/s)",
+          "value": "1.8e+5 s / Mb"
+        }
+      ]
+    },
+    {
+      "id": "recipe",
+      "clip": "ref",
+      "text": "the recipe needs two hundred and fifty grams for four people but I'm cooking for six",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 3904.0382499999996,
+      "usage": {
+        "in": 599,
+        "out": 156,
+        "cost": 0.00014505,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "scaled amount",
+          "expr": "250 g * 6 / 4",
+          "value": "375 g"
+        }
+      ]
+    },
+    {
+      "id": "refer-back",
+      "clip": "ref",
+      "text": "the rectangle is twelve by five, so that's sixty, and the triangle is half of that",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 687.801958,
+      "usage": {
+        "in": 601,
+        "out": 175,
+        "cost": 0.00019515,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "rectangle area",
+          "expr": "12 * 5",
+          "value": "60"
+        },
+        {
+          "id": "s2",
+          "label": "triangle area",
+          "expr": "s1 / 2",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "sci-notation",
+      "clip": "ref",
+      "text": "three point two times ten to the fifth, divided by four",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 600.1217080000024,
+      "usage": {
+        "in": 595,
+        "out": 146,
+        "cost": 0.00017685,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "calculation",
+          "expr": "3.2 * 10^5 / 4",
+          "value": "80000"
+        }
+      ]
+    },
+    {
+      "id": "self-restart",
+      "clip": "ref",
+      "text": "that's like thirty two, thirty two what, thirty two percent of two fifty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 659.3476249999985,
+      "usage": {
+        "in": 598,
+        "out": 127,
+        "cost": 0.0001275,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "percent of",
+          "expr": "32/100 * 250",
+          "value": "80"
+        }
+      ]
+    },
+    {
+      "id": "simple-times",
+      "clip": "ref",
+      "text": "so twenty seven times three is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 581.306292,
+      "usage": {
+        "in": 589,
+        "out": 107,
+        "cost": 0.00015255,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "product",
+          "expr": "27 * 3",
+          "value": "81"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "clip": "ref",
+      "text": "speed is distance over time, so a hundred metres in nine point five eight seconds",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 921.523792,
+      "usage": {
+        "in": 599,
+        "out": 130,
+        "cost": 0.00012945,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "speed",
+          "expr": "100 m / 9.58 s",
+          "value": "10.44 m / s"
+        }
+      ]
+    },
+    {
+      "id": "stutter-divide",
+      "clip": "ref",
+      "text": "uh so I need to divide, what, three hundred and sixty by, by twelve",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1044.0657089999986,
+      "usage": {
+        "in": 600,
+        "out": 81,
+        "cost": 0.0001386,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "weight",
+      "clip": "ref",
+      "text": "the mass is two kilos and gravity is nine point eight one so the weight is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1837.2795420000002,
+      "usage": {
+        "in": 599,
+        "out": 191,
+        "cost": 0.00016605,
+        "provider": "Groq"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "weight",
+          "expr": "2 kg * 9.81 m/s^2",
+          "value": "19.62 N"
+        }
+      ]
+    },
+    {
+      "id": "years",
+      "clip": "ref",
+      "text": "she was born in nineteen eighty four and now it's twenty twenty six so she's",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "42"
+      ],
+      "wrong": [],
+      "ms": 345.9524170000004,
+      "usage": {
+        "in": 598,
+        "out": 31,
+        "cost": 0.0000699,
+        "provider": "Groq"
+      },
+      "sums": []
+    }
+  ]
+}

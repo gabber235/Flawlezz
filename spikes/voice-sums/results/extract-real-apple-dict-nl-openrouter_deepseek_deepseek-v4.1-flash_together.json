@@ -1,0 +1,68 @@
+{
+  "summary": {
+    "model": "openrouter:deepseek/deepseek-v4.1-flash@together",
+    "source": "apple-dict-nl",
+    "pass": 2,
+    "strictPass": 2,
+    "total": 2,
+    "wrongStay": 0,
+    "p50": 531,
+    "p90": 531,
+    "tokIn": 442,
+    "tokOut": 37,
+    "costPerCall": 0.000064104,
+    "load": "31.89, 34.13, 34.46"
+  },
+  "out": [
+    {
+      "id": "nl-percent",
+      "clip": "audio/real/nl-percent.real.wav",
+      "text": "15% van € 80",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 524.9171249999999,
+      "usage": {
+        "in": 439,
+        "out": 47,
+        "cost": 0.000075204,
+        "provider": "Together"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "15% of 80",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "nl-times",
+      "clip": "audio/real/nl-times.real.wav",
+      "text": "De 27 × 3 nee wacht keer vier",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 531.242917,
+      "usage": {
+        "in": 445,
+        "out": 27,
+        "cost": 0.000053004,
+        "provider": "Together"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 4",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    }
+  ]
+}

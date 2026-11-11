@@ -3,8 +3,9 @@
 // expect: values that must be visible on the pad at the end.
 // forbid: values that must NOT be visible at the end (superseded by a self correction).
 // none: the pad must be empty at the end.
+// numbers: the numbers spoken, each with the spellings a transcript may use (for number accuracy).
 // alsoOk: legitimate intermediate values (steps of a chain); not counted as spurious when shown during eager updates.
-export type Case = { id: string; lang: "en" | "nl"; say: string; expect: string[]; forbid?: string[]; none?: boolean; alsoOk?: string[] };
+export type Case = { id: string; lang: "en" | "nl"; say: string; expect: string[]; forbid?: string[]; none?: boolean; alsoOk?: string[]; numbers?: string[][] };
 
 export const cases: Case[] = [
   { id: "simple-times", lang: "en", say: "so twenty seven times three is", expect: ["81"] },
@@ -37,3 +38,19 @@ export const cases: Case[] = [
   { id: "nl-percent", lang: "nl", say: "eh vijftien procent van tachtig euro", expect: ["12"] },
   { id: "nl-divide", lang: "nl", say: "driehonderdzestig gedeeld door twaalf", expect: ["30"] },
 ];
+
+// Numbers spoken in the cases the owner recorded (RECORD.md). Each entry is one spoken number, with
+// accepted spellings; a number said twice appears twice.
+const N: Record<string, string[][]> = {
+  "simple-times": [["27", "twenty seven", "twenty-seven"], ["3", "three"]],
+  "correct-operand": [["27", "twenty seven", "twenty-seven"], ["3", "three"], ["27", "twenty seven", "twenty-seven"], ["4", "four"]],
+  "area-units": [["12.5", "twelve point five"], ["8", "eight"]],
+  "distance": [["90", "ninety"], ["2.5", "2 and a half", "two and a half", "2 1/2", "2½"]],
+  "stutter-divide": [["360", "three hundred and sixty", "three hundred sixty"], ["12", "twelve"]],
+  "big-minus": [["1200", "1,200", "one thousand two hundred", "twelve hundred"], ["875", "eight hundred and seventy five", "eight hundred and seventy-five", "eight hundred seventy five"]],
+  "years": [["1984", "nineteen eighty four", "nineteen eighty-four"], ["2026", "twenty twenty six", "twenty twenty-six"]],
+  "musing": [],
+  "nl-times": [["27", "zevenentwintig"], ["3", "drie"], ["4", "vier"]],
+  "nl-percent": [["15", "vijftien"], ["80", "tachtig"]],
+};
+for (const c of cases) if (N[c.id]) c.numbers = N[c.id];

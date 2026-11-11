@@ -1,0 +1,217 @@
+{
+  "summary": {
+    "model": "openrouter:deepseek/deepseek-v4.1-flash",
+    "source": "apple-dict-en",
+    "pass": 5,
+    "strictPass": 5,
+    "total": 8,
+    "wrongStay": 0,
+    "p50": 920,
+    "p90": 974,
+    "tokIn": 444,
+    "tokOut": 28,
+    "costPerCall": 0.000026214874999999997,
+    "load": "54.64, 34.76, 27.25"
+  },
+  "out": [
+    {
+      "id": "area-units",
+      "clip": "audio/real/area-units.real.wav",
+      "text": "The area is like 12.5 x 8 m",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "100 m^2"
+      ],
+      "wrong": [],
+      "ms": 919.7788329999998,
+      "usage": {
+        "in": 444,
+        "out": 33,
+        "cost": 0.000029052,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Area",
+          "expr": "12.5 * 8 m",
+          "value": "100 m"
+        }
+      ]
+    },
+    {
+      "id": "big-minus",
+      "clip": "audio/real/big-minus.real.wav",
+      "text": "1200-875",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 924.3774579999999,
+      "usage": {
+        "in": 437,
+        "out": 35,
+        "cost": 0.000029531,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "1200 minus 875",
+          "expr": "1200 - 875",
+          "value": "325"
+        }
+      ]
+    },
+    {
+      "id": "correct-operand",
+      "clip": "audio/real/correct-operand.real.wav",
+      "text": "OK 27×3 no no 827×4",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "108"
+      ],
+      "wrong": [],
+      "ms": 974.4107079999999,
+      "usage": {
+        "in": 444,
+        "out": 27,
+        "cost": 0.000025452,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "827 times 4",
+          "expr": "827 * 4",
+          "value": "3308"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "clip": "audio/real/distance.real.wav",
+      "text": "A car goes 90 kg perh for 2 1/2 hours so the distance is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 910.0341249999997,
+      "usage": {
+        "in": 452,
+        "out": 35,
+        "cost": 0.000031076,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "distance",
+          "expr": "90 km/h * 2.5 h",
+          "value": "225 km"
+        }
+      ]
+    },
+    {
+      "id": "musing",
+      "clip": "audio/real/musing.real.wav",
+      "text": "I don't really get why we flip the fraction when we divide",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 647.255083,
+      "usage": {
+        "in": 445,
+        "out": 7,
+        "cost": 0.000013555,
+        "provider": "InferenceNet"
+      },
+      "sums": []
+    },
+    {
+      "id": "simple-times",
+      "clip": "audio/real/simple-times.real.wav",
+      "text": "So 27×3 is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 919.982125,
+      "usage": {
+        "in": 438,
+        "out": 27,
+        "cost": 0.000024834,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 3",
+          "expr": "27 * 3",
+          "value": "81"
+        }
+      ]
+    },
+    {
+      "id": "stutter-divide",
+      "clip": "audio/real/stutter-divide.real.wav",
+      "text": "Oh so I need to find what 360 x 12",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "30"
+      ],
+      "wrong": [],
+      "ms": 919.0892919999997,
+      "usage": {
+        "in": 444,
+        "out": 27,
+        "cost": 0.000025452,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "360 times 12",
+          "expr": "360 * 12",
+          "value": "4320"
+        }
+      ]
+    },
+    {
+      "id": "years",
+      "clip": "audio/real/years.real.wav",
+      "text": "She was born in 1984 and now it's 2026 so she's",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 847.9333340000003,
+      "usage": {
+        "in": 449,
+        "out": 35,
+        "cost": 0.000030767,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Age from birth year",
+          "expr": "2026 - 1984",
+          "value": "42"
+        }
+      ]
+    }
+  ]
+}

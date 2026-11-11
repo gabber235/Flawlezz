@@ -1,0 +1,217 @@
+{
+  "summary": {
+    "model": "openrouter:google/gemini-3.1-flash-lite",
+    "source": "apple-dict-en",
+    "pass": 6,
+    "strictPass": 5,
+    "total": 8,
+    "wrongStay": 0,
+    "p50": 905,
+    "p90": 1072,
+    "tokIn": 471,
+    "tokOut": 46,
+    "costPerCall": 0.00018609375,
+    "load": "51.55, 34.45, 27.18"
+  },
+  "out": [
+    {
+      "id": "area-units",
+      "clip": "audio/real/area-units.real.wav",
+      "text": "The area is like 12.5 x 8 m",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 879.333291,
+      "usage": {
+        "in": 470,
+        "out": 52,
+        "cost": 0.0001955,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "area",
+          "expr": "12.5 * 8 m^2",
+          "value": "100 m^2"
+        }
+      ]
+    },
+    {
+      "id": "big-minus",
+      "clip": "audio/real/big-minus.real.wav",
+      "text": "1200-875",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 928.8340000000001,
+      "usage": {
+        "in": 465,
+        "out": 52,
+        "cost": 0.00019425,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "subtraction",
+          "expr": "1200 - 875",
+          "value": "325"
+        }
+      ]
+    },
+    {
+      "id": "correct-operand",
+      "clip": "audio/real/correct-operand.real.wav",
+      "text": "OK 27×3 no no 827×4",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "108"
+      ],
+      "wrong": [],
+      "ms": 863.7090410000001,
+      "usage": {
+        "in": 471,
+        "out": 49,
+        "cost": 0.00019125,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "multiplication",
+          "expr": "827 * 4",
+          "value": "3308"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "clip": "audio/real/distance.real.wav",
+      "text": "A car goes 90 kg perh for 2 1/2 hours so the distance is",
+      "ok": true,
+      "strictOk": false,
+      "unitMissing": [
+        "225 km"
+      ],
+      "missing": [],
+      "wrong": [],
+      "ms": 904.6354170000001,
+      "usage": {
+        "in": 478,
+        "out": 49,
+        "cost": 0.000193,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "distance",
+          "expr": "90 * 2.5",
+          "value": "225"
+        }
+      ]
+    },
+    {
+      "id": "musing",
+      "clip": "audio/real/musing.real.wav",
+      "text": "I don't really get why we flip the fraction when we divide",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 768.1485829999999,
+      "usage": {
+        "in": 471,
+        "out": 9,
+        "cost": 0.00013125,
+        "provider": "Google AI Studio"
+      },
+      "sums": []
+    },
+    {
+      "id": "simple-times",
+      "clip": "audio/real/simple-times.real.wav",
+      "text": "So 27×3 is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1072.02525,
+      "usage": {
+        "in": 464,
+        "out": 51,
+        "cost": 0.0001925,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 3",
+          "expr": "27 * 3",
+          "value": "81"
+        }
+      ]
+    },
+    {
+      "id": "stutter-divide",
+      "clip": "audio/real/stutter-divide.real.wav",
+      "text": "Oh so I need to find what 360 x 12",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "30"
+      ],
+      "wrong": [],
+      "ms": 923.565917,
+      "usage": {
+        "in": 472,
+        "out": 50,
+        "cost": 0.000193,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "find product",
+          "expr": "360 * 12",
+          "value": "4320"
+        }
+      ]
+    },
+    {
+      "id": "years",
+      "clip": "audio/real/years.real.wav",
+      "text": "She was born in 1984 and now it's 2026 so she's",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 888.349084,
+      "usage": {
+        "in": 480,
+        "out": 52,
+        "cost": 0.000198,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "age",
+          "expr": "2026 - 1984",
+          "value": "42"
+        }
+      ]
+    }
+  ]
+}

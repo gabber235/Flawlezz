@@ -1,0 +1,68 @@
+{
+  "summary": {
+    "model": "openrouter:google/gemini-3.1-flash-lite",
+    "source": "apple-dict-nl",
+    "pass": 2,
+    "strictPass": 2,
+    "total": 2,
+    "wrongStay": 0,
+    "p50": 1029,
+    "p90": 1029,
+    "tokIn": 467,
+    "tokOut": 54,
+    "costPerCall": 0.000196875,
+    "load": "51.55, 34.45, 27.18"
+  },
+  "out": [
+    {
+      "id": "nl-percent",
+      "clip": "audio/real/nl-percent.real.wav",
+      "text": "15% van € 80",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 868.372958,
+      "usage": {
+        "in": 465,
+        "out": 59,
+        "cost": 0.00020475,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "15 percent of 80",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "nl-times",
+      "clip": "audio/real/nl-times.real.wav",
+      "text": "De 27 × 3 nee wacht keer vier",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1028.6081250000002,
+      "usage": {
+        "in": 468,
+        "out": 48,
+        "cost": 0.000189,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "multiplication",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "summary": {
+    "model": "openrouter:google/gemini-3.1-flash-lite",
+    "source": "parakeet-win-v3-nl",
+    "pass": 2,
+    "strictPass": 2,
+    "total": 2,
+    "wrongStay": 0,
+    "p50": 841,
+    "p90": 841,
+    "tokIn": 468,
+    "tokOut": 55,
+    "costPerCall": 0.0001995,
+    "load": "47.74, 33.94, 27.04"
+  },
+  "out": [
+    {
+      "id": "nl-percent",
+      "clip": "audio/real/nl-percent.real.wav",
+      "text": "Um, vijftien procent van tachtig euro.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 802.220834,
+      "usage": {
+        "in": 467,
+        "out": 59,
+        "cost": 0.00020525,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "15 percent of 80",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "nl-times",
+      "clip": "audio/real/nl-times.real.wav",
+      "text": "De zevenentwintig keer drie neemt keer vier.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 840.5986659999999,
+      "usage": {
+        "in": 469,
+        "out": 51,
+        "cost": 0.00019375,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 4",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    }
+  ]
+}

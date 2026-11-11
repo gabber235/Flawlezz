@@ -1,0 +1,17 @@
+{"file":"audio\/real\/nl-percent.real.wav","wall":2.2246350049972534,"text":"15","words":[],"audioEnd":2.1600000000000001,"final":false,"fed":2.3000000000000007}
+{"text":"15%","words":[],"file":"audio\/real\/nl-percent.real.wav","wall":2.4283210039138794,"audioEnd":2.3999999999999999,"final":false,"fed":2.5000000000000009}
+{"text":"15% van","audioEnd":2.8799999999999999,"file":"audio\/real\/nl-percent.real.wav","fed":3.0000000000000013,"words":[],"wall":2.9255199432373047,"final":false}
+{"text":"15% van 80","audioEnd":3.3599999999999999,"file":"audio\/real\/nl-percent.real.wav","fed":3.5000000000000018,"words":[],"wall":3.4295749664306641,"final":false}
+{"text":"15% van € 80","audioEnd":3.8399999999999999,"file":"audio\/real\/nl-percent.real.wav","fed":4.0000000000000018,"words":[],"wall":3.925104022026062,"final":false}
+{"final":true,"text":"15% van € 80","file":"audio\/real\/nl-percent.real.wav","wall":4.8979859352111816,"fed":4.8853124999999986,"audioEnd":4.8853125000000004,"words":[{"e":1.8899999999999999,"w":"15","s":1.4399999999999999},{"s":1.8899999999999999,"e":2.3399999999999999,"w":"% "},{"s":2.3399999999999999,"e":2.5499999999999998,"w":"van "},{"w":"€ 80","e":3.9300000000000002,"s":2.6400000000000001}]}
+{"file":"audio\/real\/nl-percent.real.wav","audioDone":4.8883999586105347,"finishedAt":4.899480938911438,"event":"done"}
+{"final":false,"text":"De","file":"audio\/real\/nl-times.real.wav","wall":1.0168750286102295,"fed":1.0999999999999999,"audioEnd":0.90000000000000002,"words":[]}
+{"final":false,"text":"De 27","file":"audio\/real\/nl-times.real.wav","wall":1.5307959318161011,"fed":1.6000000000000003,"audioEnd":1.4399999999999999,"words":[]}
+{"final":false,"text":"De 27 keer","file":"audio\/real\/nl-times.real.wav","wall":1.9557919502258301,"fed":2.0000000000000004,"audioEnd":1.9199999999999999,"words":[]}
+{"final":false,"text":"De 27 × 3","file":"audio\/real\/nl-times.real.wav","wall":2.73750901222229,"fed":2.8000000000000012,"audioEnd":2.6400000000000001,"words":[]}
+{"final":false,"text":"De 27 × 3 nee wacht","file":"audio\/real\/nl-times.real.wav","wall":3.122344970703125,"fed":3.2000000000000015,"audioEnd":3.1200000000000001,"words":[]}
+{"final":false,"text":"De 27 × 3 nee wacht keer","file":"audio\/real\/nl-times.real.wav","wall":3.634369969367981,"fed":3.700000000000002,"audioEnd":3.6000000000000001,"words":[]}
+{"final":false,"text":"De 27 × 3 × 4 keer","file":"audio\/real\/nl-times.real.wav","wall":4.1232949495315552,"fed":4.2000000000000011,"audioEnd":4.0800000000000001,"words":[]}
+{"final":false,"text":"De 27 × 3 × 4","file":"audio\/real\/nl-times.real.wav","wall":4.1291060447692871,"fed":4.2000000000000011,"audioEnd":4.0800000000000001,"words":[]}
+{"final":true,"text":"De 27 × 3 nee wacht keer vier","file":"audio\/real\/nl-times.real.wav","wall":4.9210540056228638,"fed":4.9066874999999985,"audioEnd":4.9066875000000003,"words":[{"s":0.47999999999999998,"e":0.68999999999999995,"w":"De "},{"s":0.68999999999999995,"e":1.4399999999999999,"w":"27 "},{"w":"× ","s":1.4399999999999999,"e":1.71},{"s":1.71,"w":"3 ","e":2.3399999999999999},{"w":"nee ","e":2.46,"s":2.3399999999999999},{"s":2.46,"e":2.7599999999999998,"w":"wacht "},{"e":3.1800000000000002,"w":"keer ","s":2.9700000000000002},{"s":3.1800000000000002,"e":3.7200000000000002,"w":"vier"}]}
+{"audioDone":4.9069830179214478,"finishedAt":4.9241169691085815,"event":"done","file":"audio\/real\/nl-times.real.wav"}

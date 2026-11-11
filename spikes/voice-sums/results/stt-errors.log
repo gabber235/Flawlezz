@@ -1,3 +1,21 @@
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Traceback (most recent call last):
+  File "/Users/thijs/.t3/worktrees/Flawlezz/t3-77d84091-831be2bf16d3df32/spikes/voice-sums/stt/whisper_stream.py", line 21, in <module>
+    run(sf.read(sys.argv[3], dtype="float32")[0])  # warm up
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/thijs/.t3/worktrees/Flawlezz/t3-77d84091-831be2bf16d3df32/spikes/voice-sums/stt/.venv/lib/python3.12/site-packages/soundfile.py", line 313, in read
+    with SoundFile(file, 'r', samplerate, channels,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/thijs/.t3/worktrees/Flawlezz/t3-77d84091-831be2bf16d3df32/spikes/voice-sums/stt/.venv/lib/python3.12/site-packages/soundfile.py", line 708, in __init__
+    self._file = self._open(file, mode_int, closefd)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/thijs/.t3/worktrees/Flawlezz/t3-77d84091-831be2bf16d3df32/spikes/voice-sums/stt/.venv/lib/python3.12/site-packages/soundfile.py", line 1296, in _open
+    raise LibsndfileError(err, prefix=f"Error opening {self.name!r}: ")
+soundfile.LibsndfileError: Error opening 'audio/area-units.daniel.wav\naudio/area-units.samantha.wav\naudio/big-minus.daniel.wav\naudio/big-minus.samantha.wav\naudio/chain.daniel.wav\naudio/chain.samantha.wav\naudio/correct-first-number.daniel.wav\naudio/correct-first-number.samantha.wav\naudio/correct-operand.daniel.wav\naudio/correct-operand.samantha.wav\naudio/correct-operator.daniel.wav\naudio/correct-operator.samantha.wav\naudio/correct-rate.daniel.wav\naudio/correct-rate.samantha.wav\naudio/correct-short.daniel.wav\naudio/correct-short.samantha.wav\naudio/distance.daniel.wav\naudio/distance.samantha.wav\naudio/fraction-of.daniel.wav\naudio/fraction-of.samantha.wav\naudio/fractions-add.daniel.wav\naudio/fractions-add.samantha.wav\naudio/millions.daniel.wav\naudio/millions.samantha.wav\naudio/musing.daniel.wav\naudio/musing-numbers.daniel.wav\naudio/musing-numbers.samantha.wav\naudio/musing.samantha.wav\naudio/percent-of.daniel.wav\naudio/percent-of.samantha.wav\naudio/pythagoras.daniel.wav\naudio/pythagoras.samantha.wav\naudio/queue-delay.daniel.wav\naudio/queue-delay.samantha.wav\naudio/recipe.daniel.wav\naudio/recipe.samantha.wav\naudio/refer-back.daniel.wav\naudio/refer-back.samantha.wav\naudio/sci-notation.daniel.wav\naudio/sci-notation.samantha.wav\naudio/self-restart.daniel.wav\naudio/self-restart.samantha.wav\naudio/simple-times.daniel.wav\naudio/simple-times.samantha.wav\naudio/speed.daniel.wav\naudio/speed.samantha.wav\naudio/stutter-divide.daniel.wav\naudio/stutter-divide.samantha.wav\naudio/weight.daniel.wav\naudio/weight.samantha.wav\naudio/years.daniel.wav\naudio/years.samantha.wav': Error : Supplied filename too long.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.

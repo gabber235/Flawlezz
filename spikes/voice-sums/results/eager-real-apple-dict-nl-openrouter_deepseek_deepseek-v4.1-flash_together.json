@@ -1,0 +1,274 @@
+{
+  "summary": {
+    "model": "openrouter:deepseek/deepseek-v4.1-flash@together",
+    "engine": "real-apple-dict-nl",
+    "policy": "serial",
+    "clips": 2,
+    "finalOk": 2,
+    "wrongLeft": 0,
+    "clipsWithSpurious": 1,
+    "spuriousStillAtEnd": 0,
+    "spuriousMs_p90": 813,
+    "rightAfterSpeech_p50": 993,
+    "rightAfterSpeech_p90": 993,
+    "callsPerClip": 6.5,
+    "call_p50": 507,
+    "breakdown_p50": {
+      "stt": 364,
+      "wait": 265,
+      "call": 629
+    },
+    "load": "36.14, 29.38, 29.12"
+  },
+  "out": [
+    {
+      "file": "audio/real/nl-percent.real.wav",
+      "id": "nl-percent",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 5,
+      "rightAfterSpeechMs": 243,
+      "breakdown": {
+        "stt": -449,
+        "wait": 265,
+        "call": 427
+      },
+      "calls": [
+        514.612916,
+        605.5854580000005,
+        343.76329199999964,
+        425.62012499999946,
+        506.86875000000055
+      ],
+      "screens": [
+        {
+          "at": 2747,
+          "text": "15",
+          "textAt": 2232.2760829999997,
+          "sentAt": 2232.290083,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3353,
+          "text": "15%",
+          "textAt": 2428.9445,
+          "sentAt": 2746.993791,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3696,
+          "text": "15% van",
+          "textAt": 2925.498291,
+          "sentAt": 3352.6247080000003,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4123,
+          "text": "15% van 80",
+          "textAt": 3431.0052909999995,
+          "sentAt": 3696.480208,
+          "values": [
+            "12"
+          ],
+          "exprs": [
+            "15 / 100 * 80"
+          ]
+        },
+        {
+          "at": 4631,
+          "text": "15% van € 80",
+          "textAt": 3925.8530409999994,
+          "sentAt": 4123.090208,
+          "values": [
+            "12"
+          ],
+          "exprs": [
+            "15 / 100 * 80"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 2224.6350049972534,
+          "text": "15"
+        },
+        {
+          "at": 2428.3210039138794,
+          "text": "15%"
+        },
+        {
+          "at": 2925.5199432373047,
+          "text": "15% van"
+        },
+        {
+          "at": 3429.574966430664,
+          "text": "15% van 80"
+        },
+        {
+          "at": 3925.104022026062,
+          "text": "15% van € 80"
+        },
+        {
+          "at": 4897.985935211182,
+          "text": "15% van € 80"
+        }
+      ]
+    },
+    {
+      "file": "audio/real/nl-times.real.wav",
+      "id": "nl-times",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "324"
+      ],
+      "spuriousMs": 813,
+      "changes": 8,
+      "rightAfterSpeechMs": 993,
+      "breakdown": {
+        "stt": 364,
+        "wait": 0,
+        "call": 629
+      },
+      "calls": [
+        517.4971669999998,
+        469.99008300000014,
+        406.275208,
+        459.33745899999985,
+        571.0227500000001,
+        435.2647079999997,
+        529.9780000000001,
+        629.1951669999999
+      ],
+      "screens": [
+        {
+          "at": 1536,
+          "text": "De",
+          "textAt": 1017.643833,
+          "sentAt": 1017.71375,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2006,
+          "text": "De 27",
+          "textAt": 1530.8784999999998,
+          "sentAt": 1535.9253329999997,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2412,
+          "text": "De 27 keer",
+          "textAt": 1956.023792,
+          "sentAt": 2005.9794579999998,
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3202,
+          "text": "De 27 × 3",
+          "textAt": 2738.298875,
+          "sentAt": 2738.307583,
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        },
+        {
+          "at": 3773,
+          "text": "De 27 × 3 nee wacht",
+          "textAt": 3123.73675,
+          "sentAt": 3201.882083,
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        },
+        {
+          "at": 4209,
+          "text": "De 27 × 3 nee wacht keer",
+          "textAt": 3634.335625,
+          "sentAt": 3773.4075829999997,
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        },
+        {
+          "at": 4740,
+          "text": "De 27 × 3 × 4",
+          "textAt": 4133.899667000001,
+          "sentAt": 4208.9225830000005,
+          "values": [
+            "324"
+          ],
+          "exprs": [
+            "27 * 3 * 4"
+          ]
+        },
+        {
+          "at": 5553,
+          "text": "De 27 × 3 nee wacht keer vier",
+          "textAt": 4923.825958,
+          "sentAt": 4923.828583,
+          "values": [
+            "108"
+          ],
+          "exprs": [
+            "27 * 4"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 1016.8750286102295,
+          "text": "De"
+        },
+        {
+          "at": 1530.795931816101,
+          "text": "De 27"
+        },
+        {
+          "at": 1955.79195022583,
+          "text": "De 27 keer"
+        },
+        {
+          "at": 2737.50901222229,
+          "text": "De 27 × 3"
+        },
+        {
+          "at": 3122.344970703125,
+          "text": "De 27 × 3 nee wacht"
+        },
+        {
+          "at": 3634.369969367981,
+          "text": "De 27 × 3 nee wacht keer"
+        },
+        {
+          "at": 4123.294949531555,
+          "text": "De 27 × 3 × 4 keer"
+        },
+        {
+          "at": 4129.106044769287,
+          "text": "De 27 × 3 × 4"
+        },
+        {
+          "at": 4921.054005622864,
+          "text": "De 27 × 3 nee wacht keer vier"
+        }
+      ]
+    }
+  ]
+}

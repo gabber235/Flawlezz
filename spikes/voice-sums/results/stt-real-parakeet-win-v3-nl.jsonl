@@ -1,0 +1,18 @@
+{"file": "audio/real/nl-percent.real.wav", "wall": 0.5536508329678327, "fed": 0.5, "final": false, "text": "Yeah."}
+{"file": "audio/real/nl-percent.real.wav", "wall": 1.0605776659213006, "fed": 1.0, "final": false, "text": "Uh"}
+{"file": "audio/real/nl-percent.real.wav", "wall": 1.5660536249633878, "fed": 1.5, "final": false, "text": "Um"}
+{"file": "audio/real/nl-percent.real.wav", "wall": 2.1519605410285294, "fed": 2.0, "final": false, "text": "Um five."}
+{"file": "audio/real/nl-percent.real.wav", "wall": 2.5850380830233917, "fed": 2.5, "final": false, "text": "Um vijftien procent van de coloc."}
+{"file": "audio/real/nl-percent.real.wav", "wall": 3.083940999931656, "fed": 3.0, "final": false, "text": "Um vijftien procent van 80%."}
+{"file": "audio/real/nl-percent.real.wav", "wall": 3.6513184159994125, "fed": 3.5, "final": false, "text": "Um vijftien procent van tachtig euro."}
+{"file": "audio/real/nl-percent.real.wav", "wall": 5.066071416018531, "fed": 4.8853125, "final": true, "text": "Um, vijftien procent van tachtig euro."}
+{"file": "audio/real/nl-percent.real.wav", "event": "done", "audioDone": 4.8853125, "finishedAt": 5.066134540946223}
+{"file": "audio/real/nl-times.real.wav", "wall": 0.5639331249985844, "fed": 0.5, "final": false, "text": ""}
+{"file": "audio/real/nl-times.real.wav", "wall": 1.0944010000675917, "fed": 1.0, "final": false, "text": "The shape of the ship."}
+{"file": "audio/real/nl-times.real.wav", "wall": 1.622203457984142, "fed": 1.5, "final": false, "text": "De zevenentwintig keer."}
+{"file": "audio/real/nl-times.real.wav", "wall": 2.142264167079702, "fed": 2.0, "final": false, "text": "De zevenentwintig keer drie."}
+{"file": "audio/real/nl-times.real.wav", "wall": 2.66368329199031, "fed": 2.5, "final": false, "text": "De zevenentwintig keer drie nemen."}
+{"file": "audio/real/nl-times.real.wav", "wall": 3.2284839580534026, "fed": 3.0, "final": false, "text": "De zevenentwintig keer drie... Nee wacht."}
+{"file": "audio/real/nl-times.real.wav", "wall": 3.7263976250542328, "fed": 3.5, "final": false, "text": "De zevenentwintig keer drie neemt keer vier."}
+{"file": "audio/real/nl-times.real.wav", "wall": 5.109243292012252, "fed": 4.9066875, "final": true, "text": "De zevenentwintig keer drie neemt keer vier."}
+{"file": "audio/real/nl-times.real.wav", "event": "done", "audioDone": 4.9066875, "finishedAt": 5.109300333075225}

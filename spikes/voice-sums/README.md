@@ -87,6 +87,48 @@ Gated means calling only when recent words contain a number or a correction; the
 Online STT prices are from vendor and aggregator pages as of November 2026 (deepgram.com/pricing, assemblyai.com/pricing,
 elevenlabs.io/pricing/api, soniox.com/pricing, OpenAI via aggregators).
 
+## Real speech (owner's recordings) and the half second target
+
+10 clips recorded with the built in mic (`audio/real/`, `bun record.ts`), 8 English, 2 Dutch, 3 to 9 s each.
+End of speech now comes from the audio itself (`stt/vad.py`, noise floor + 15 dB) for every engine; latency to the
+sum is measured from the end of the **last spoken number** (Apple word timestamps), the moment a learner who keeps
+talking expects it (`latency.ts`, `results/latency.json`).
+
+### Synthetic vs real
+
+| | synthetic (52 clips) | real (8 en + 2 nl) |
+|---|---|---|
+| numbers transcribed right, Apple SpeechTranscriber / Parakeet windowed | 32/32 / 32/32 | 16/16 / 16/16 (nl 5/5) |
+| STT tail p50 / p90, Apple SpeechTranscriber | 0.27 / 0.98 s | 0.42 / 2.00 s |
+| STT tail p50 / p90, Parakeet windowed 0.5 s | 0.11 / 0.97 s | 0.24 / 0.87 s |
+| sums right on final transcript, DeepSeek (Apple / Parakeet) | 50/52 / 51/52 | 8/8 / 6/8 |
+| eager: right at end, wrong sums left (Parakeet + DeepSeek@Together) | 51/52, 0 | 8/8, 0 |
+| eager: clips with a transient value | 16/52 | 3/8 |
+| last number to right sum p50 / p90, Parakeet + DeepSeek default routing | 1.18 / 2.29 s | 2.09 / 2.16 s |
+| same, pinned to Together | 0.61 / 2.70 s | 0.59 / 1.00 s |
+| same, Together + fast path | **0.40** / 1.76 s | **0.30** / 1.45 s |
+
+Real speech errors not seen in synthetic: "divide" heard as "define"/"find" (leaves "360 by 12", computed as 4320 until
+the model sees more), DictationTranscriber "no no 827×4" (merged "wait 27"), "90 kg perh"; Parakeet Dutch "nee wacht"
+heard as "neemt" (the model still got 108).
+
+### Where the time goes (median, last number to right sum)
+
+| part | default | what helped |
+|---|---|---|
+| STT: number spoken to text in the app | Apple 0.44 s synthetic, 1.0 to 1.3 s real; Parakeet 0.05 to 0.12 s | Parakeet windowed. A 0.25 s re-decode step did not help: 4x compute, fell behind at load 77 (tail p90 5.6 s) |
+| wait for the previous call | 0.13 to 0.22 s | shorter calls remove it (0 s with Together) |
+| model call | 0.75 to 1.16 s (OpenRouter picked InferenceNet) | pin DeepSeek to Together: 0.45 to 0.53 s, 29/29 still. Floor of any OpenRouter call to Together: 0.31 s for 1 token |
+| model waits for the unit word after the number ("two and a half **hours**") | 0.3 to 0.5 s | correct behaviour; the fast path skips it for plain arithmetic |
+| fast path (`fast.ts`, local parser, about 0 ms) | n/a | right sum first in 18/48 synthetic and 5/7 real clips |
+
+Every clip that went through the model was right on its first call after the deciding words; no extra call cycles.
+Other fast endpoints tried on the 29 cases: gpt-oss-120b on Cerebras 0.50 s but 23/29; on Groq 0.71 s, 26/29; gpt-oss-20b on Groq 0.75 s, 27/29.
+DeepSeek on Fireworks 0.85 s (p90 2.96 s).
+
+Cost of the faster route: DeepSeek on Together measured $0.000051 to 0.000065 per call; 1.3 to 1.8 calls per second
+of speech, so **$0.30 to 0.40 per hour** of nonstop talking (default routing $0.20).
+
 ## Calculator fixes found
 
 mathjs needed three fixes, all in `sums.ts`: "min" is the minimum function, not minutes; "12 / 1 h" parses as
@@ -102,5 +144,10 @@ uv venv stt/.venv --python 3.12 && uv pip install --python stt/.venv/bin/python 
 OPENROUTER_API_KEY=... ./run-extract.sh ref          # or an STT engine name as source
 OPENROUTER_API_KEY=... bun eager.ts openrouter:deepseek/deepseek-v4.1-flash parakeet-win-v3-en
 bun cost.ts
-bun record.ts                                        # record real voice clips (RECORD.md)
+bun record.ts && bun real-index.ts                  # record real voice clips (RECORD.md), link them to cases
+stt/.venv/bin/python stt/vad.py $(fd -e wav . audio) > audio/vad.json   # end of speech from audio
+./stt/run-real.sh; ./stt/run-window025.sh; bun analyze-stt.ts
+REAL=1 OPENROUTER_API_KEY=... bun extract.ts openrouter:deepseek/deepseek-v4.1-flash@together parakeet-win-v3-en
+FAST=1 OPENROUTER_API_KEY=... bun eager.ts openrouter:deepseek/deepseek-v4.1-flash@together real-parakeet-win-v3-en
+bun latency.ts                                       # last number to right sum, with breakdown
 ```

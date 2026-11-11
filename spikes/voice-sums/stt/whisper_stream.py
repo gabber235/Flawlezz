@@ -1,10 +1,10 @@
 # Throwaway spike. Whisper has no native streaming, so this re-decodes the growing buffer
-# every 0.5 s of audio (the usual "streaming whisper" trick) at real time pace and logs
+# every STEP seconds of audio (default 0.5) (the usual "streaming whisper" trick) at real time pace and logs
 # each partial. Same JSON lines shape as the Apple harness.
 # Usage: python whisper_stream.py <hf-model> <lang> <file.wav>...
 # A model starting with "parakeet:" runs parakeet-mlx offline decoding on the growing buffer instead
 # (its native streaming API falls behind real time on this machine, see bench_compute.py).
-import json, sys, time
+import json, os, sys, time
 import numpy as np, soundfile as sf, mlx_whisper
 
 repo, lang = sys.argv[1], sys.argv[2]
@@ -22,7 +22,7 @@ run(sf.read(sys.argv[3], dtype="float32")[0])  # warm up
 
 for path in sys.argv[3:]:
     audio, sr = sf.read(path, dtype="float32")
-    step = int(sr * 0.5)
+    step = int(sr * float(os.environ.get("STEP", "0.5")))  # re-decode interval in seconds
     t0 = time.perf_counter(); last = None
     ends = list(range(step, len(audio), step)) + [len(audio)]
     for end in ends:

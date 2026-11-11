@@ -2,6 +2,7 @@
 // Usage: bun extract.ts <model> [source]
 //   model: openrouter:<id> | ollama:<id>
 //   source: "ref" (the text that was spoken, default) or an STT engine name from results/transcripts.json
+// REAL=1 uses only the owner's recordings (audio/real/*.real.wav); otherwise only synthetic clips.
 // SEQ=1 runs calls one at a time (needed for local models; latency is per call either way).
 import { cases } from "./cases";
 import { SYSTEM, SCHEMA, prompt, evaluate, shows, type Sum, type Usage } from "./sums";
@@ -16,7 +17,7 @@ const jobs: Job[] = [];
 for (const c of cases) {
   if (source === "ref") jobs.push({ id: c.id, clip: "ref", text: c.say });
   else for (const [file, by] of Object.entries<any>(transcripts))
-    if (file.includes(`/${c.id}.`) && by[source] !== undefined) jobs.push({ id: c.id, clip: file, text: by[source] });
+    if (file.includes(`/${c.id}.`) && by[source] !== undefined && file.includes(".real.") === !!process.env.REAL) jobs.push({ id: c.id, clip: file, text: by[source] });
 }
 
 const out: any[] = [];
@@ -48,4 +49,4 @@ const wrongStay = out.filter((r) => r.wrong.length).length;
 const strictPass = out.filter((r) => r.strictOk).length;
 const summary = { model: model.name, source, pass, strictPass, total: out.length, wrongStay, p50: q(0.5), p90: q(0.9), tokIn: tok("in"), tokOut: tok("out"), costPerCall: cost, load: (await Bun.$`uptime`.text()).trim().split(/load averages?:/)[1]?.trim() ?? "" };
 console.log(JSON.stringify(summary));
-await Bun.write(`results/extract-${source}-${process.argv[2].replace(/[^a-z0-9.-]/gi, "_")}.json`, JSON.stringify({ summary, out }, null, 2));
+await Bun.write(`results/extract-${process.env.REAL ? "real-" : ""}${source}-${process.argv[2].replace(/[^a-z0-9.-]/gi, "_")}.json`, JSON.stringify({ summary, out }, null, 2));

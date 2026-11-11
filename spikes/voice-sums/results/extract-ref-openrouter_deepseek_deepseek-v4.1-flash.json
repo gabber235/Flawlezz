@@ -6,12 +6,12 @@
     "strictPass": 28,
     "total": 29,
     "wrongStay": 0,
-    "p50": 805,
-    "p90": 996,
+    "p50": 772,
+    "p90": 1041,
     "tokIn": 447,
-    "tokOut": 34,
-    "costPerCall": 0.00003240662068965517,
-    "load": "5.41, 25.63, 42.75"
+    "tokOut": 35,
+    "costPerCall": 0.00003394665517241379,
+    "load": "43.57, 41.15, 32.81"
   },
   "out": [
     {
@@ -23,7 +23,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 873.135708,
+      "ms": 791.9703339999996,
       "usage": {
         "in": 445,
         "out": 35,
@@ -48,11 +48,11 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 692.7534580000001,
+      "ms": 763.2525409999998,
       "usage": {
         "in": 446,
-        "out": 35,
-        "cost": 0.000030458,
+        "out": 29,
+        "cost": 0.000026858,
         "provider": "InferenceNet"
       },
       "sums": [
@@ -73,7 +73,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 862.9364579999999,
+      "ms": 795.4542089999995,
       "usage": {
         "in": 442,
         "out": 46,
@@ -104,7 +104,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 1169.279875,
+      "ms": 681.9307079999999,
       "usage": {
         "in": 442,
         "out": 34,
@@ -129,7 +129,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 744.867667,
+      "ms": 771.5756659999997,
       "usage": {
         "in": 447,
         "out": 27,
@@ -154,7 +154,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 804.6537090000002,
+      "ms": 894.4302079999998,
       "usage": {
         "in": 446,
         "out": 32,
@@ -179,19 +179,19 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 870.388334,
+      "ms": 828.466042,
       "usage": {
         "in": 451,
-        "out": 35,
-        "cost": 0.000030973,
+        "out": 52,
+        "cost": 0.000041173,
         "provider": "InferenceNet"
       },
       "sums": [
         {
           "id": "s1",
-          "label": "45 min at €12/h",
-          "expr": "45 min * 12 EUR / 1 h",
-          "value": "9 EUR"
+          "label": "45 min at 12 euros/hour",
+          "expr": "45 min * 12 euros / 1 h",
+          "value": "9 euros"
         }
       ]
     },
@@ -204,7 +204,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 1266.9815,
+      "ms": 934.1784579999999,
       "usage": {
         "in": 449,
         "out": 28,
@@ -229,17 +229,17 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 751.188791,
+      "ms": 684.4765000000007,
       "usage": {
         "in": 450,
-        "out": 33,
-        "cost": 0.00002967,
+        "out": 29,
+        "cost": 0.00002727,
         "provider": "InferenceNet"
       },
       "sums": [
         {
           "id": "s1",
-          "label": "distance from speed and time",
+          "label": "distance",
           "expr": "90 km/h * 2.5 h",
           "value": "225 km"
         }
@@ -254,7 +254,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 844.1012909999997,
+      "ms": 735.5613749999993,
       "usage": {
         "in": 444,
         "out": 37,
@@ -279,7 +279,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 805.1827920000001,
+      "ms": 906.9767079999983,
       "usage": {
         "in": 438,
         "out": 32,
@@ -304,12 +304,12 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 794.512667,
+      "ms": 447.8891249999979,
       "usage": {
         "in": 441,
         "out": 35,
-        "cost": 0.000029943,
-        "provider": "InferenceNet"
+        "cost": 0.000061404,
+        "provider": "Together"
       },
       "sums": [
         {
@@ -329,7 +329,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 527.6249160000002,
+      "ms": 525.4317909999991,
       "usage": {
         "in": 451,
         "out": 7,
@@ -347,7 +347,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 533.872292,
+      "ms": 432.21104200000264,
       "usage": {
         "in": 445,
         "out": 7,
@@ -365,11 +365,11 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 723.807875,
+      "ms": 721.2625000000007,
       "usage": {
         "in": 446,
-        "out": 34,
-        "cost": 0.000029858,
+        "out": 28,
+        "cost": 0.000026258,
         "provider": "InferenceNet"
       },
       "sums": [
@@ -390,7 +390,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 626.7298749999995,
+      "ms": 762.2443329999987,
       "usage": {
         "in": 444,
         "out": 31,
@@ -415,17 +415,17 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 783.9237090000001,
+      "ms": 556.9576669999988,
       "usage": {
         "in": 451,
-        "out": 43,
-        "cost": 0.000035773,
+        "out": 33,
+        "cost": 0.000029773,
         "provider": "InferenceNet"
       },
       "sums": [
         {
           "id": "s1",
-          "label": "27 times 4",
+          "label": "27 keer 4",
           "expr": "27 * 4",
           "value": "108"
         }
@@ -440,7 +440,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 823.2222080000001,
+      "ms": 775.275916999999,
       "usage": {
         "in": 438,
         "out": 31,
@@ -465,7 +465,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 864.35475,
+      "ms": 1041.7841669999998,
       "usage": {
         "in": 447,
         "out": 52,
@@ -496,11 +496,11 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 931.4442079999999,
+      "ms": 1167.913958000001,
       "usage": {
         "in": 453,
-        "out": 56,
-        "cost": 0.000043779,
+        "out": 67,
+        "cost": 0.000050379,
         "provider": "InferenceNet"
       },
       "sums": [
@@ -529,17 +529,23 @@
       ],
       "missing": [],
       "wrong": [],
-      "ms": 812.4585420000003,
+      "ms": 762.0033750000002,
       "usage": {
         "in": 450,
-        "out": 36,
-        "cost": 0.00003147,
+        "out": 59,
+        "cost": 0.00004527,
         "provider": "InferenceNet"
       },
       "sums": [
         {
           "id": "s1",
-          "label": "grams for six people",
+          "label": "grams per person",
+          "expr": "250 / 4",
+          "value": "62.5"
+        },
+        {
+          "id": "s2",
+          "label": "grams for six",
           "expr": "250 / 4 * 6",
           "value": "375"
         }
@@ -554,7 +560,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 559.0416249999998,
+      "ms": 426.8140420000018,
       "usage": {
         "in": 452,
         "out": 44,
@@ -585,11 +591,11 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 736.8416659999998,
+      "ms": 882.7903340000012,
       "usage": {
         "in": 445,
-        "out": 45,
-        "cost": 0.000036355,
+        "out": 39,
+        "cost": 0.000032755,
         "provider": "InferenceNet"
       },
       "sums": [
@@ -610,11 +616,11 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 865.9676250000002,
+      "ms": 889.0476250000029,
       "usage": {
         "in": 449,
-        "out": 31,
-        "cost": 0.000028367,
+        "out": 37,
+        "cost": 0.000031967,
         "provider": "InferenceNet"
       },
       "sums": [
@@ -635,7 +641,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 788.5688749999999,
+      "ms": 1040.7542499999997,
       "usage": {
         "in": 439,
         "out": 33,
@@ -660,7 +666,7 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 756.2867919999999,
+      "ms": 869.5115830000013,
       "usage": {
         "in": 449,
         "out": 35,
@@ -685,12 +691,12 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 807.656958,
+      "ms": 467.079334,
       "usage": {
         "in": 450,
         "out": 28,
-        "cost": 0.00002667,
-        "provider": "InferenceNet"
+        "cost": 0.000055704,
+        "provider": "Together"
       },
       "sums": [
         {
@@ -710,12 +716,12 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 440.1601250000001,
+      "ms": 677.2537499999999,
       "usage": {
         "in": 450,
         "out": 33,
-        "cost": 0.000061704,
-        "provider": "Together"
+        "cost": 0.00002967,
+        "provider": "InferenceNet"
       },
       "sums": [
         {
@@ -735,17 +741,17 @@
       "unitMissing": [],
       "missing": [],
       "wrong": [],
-      "ms": 996.032667,
+      "ms": 939.508167,
       "usage": {
         "in": 450,
-        "out": 33,
-        "cost": 0.00002967,
+        "out": 35,
+        "cost": 0.00003087,
         "provider": "InferenceNet"
       },
       "sums": [
         {
           "id": "s1",
-          "label": "age difference",
+          "label": "Age from birth year",
           "expr": "2026 - 1984",
           "value": "42"
         }

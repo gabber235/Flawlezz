@@ -1,13 +1,15 @@
 // Throwaway spike. Model adapters. OpenRouter reads its key from OPENROUTER_API_KEY (never a file).
 import type { Model } from "./sums";
 
-export function openRouter(model: string): Model {
+// "<model>@<provider>" pins one provider (no fallbacks), e.g. openai/gpt-oss-120b@cerebras.
+export function openRouter(spec: string): Model {
+  const [model, pin] = spec.split("@");
   // Only send a reasoning setting to models that reason; others reject the parameter.
-  const reasoning = model.includes("gpt-oss") ? { effort: "low" }
+  const reasoning = (spec.split("@")[0]).includes("gpt-oss") ? { effort: "low" }
     : model.includes("gpt-5") ? { effort: "minimal" }
     : /anthropic|deepseek|gemini/.test(model) ? { enabled: false } : undefined;
   return {
-    name: `openrouter:${model}`,
+    name: `openrouter:${spec}`,
     async generate({ system, prompt, schema }) {
       const t0 = performance.now();
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -16,7 +18,7 @@ export function openRouter(model: string): Model {
         body: JSON.stringify({
           // Haiku 5.5 and gpt-5 reject temperature.
           model, reasoning, ...(/^(anthropic\/|openai\/gpt-5)/.test(model) ? {} : { temperature: 0 }), usage: { include: true },
-          provider: { require_parameters: true, sort: "latency" },
+          provider: pin ? { require_parameters: true, order: [pin], allow_fallbacks: false } : { require_parameters: true, sort: "latency" },
           messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
           response_format: { type: "json_schema", json_schema: { name: "sums", strict: true, schema } },
         }),
