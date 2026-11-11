@@ -269,6 +269,10 @@ decided:
     what: "Blocks and playbook: a few building blocks (Scene, Ask, Workspace, Source, Memory). In each, the app owns the frame (lock, reveal, juice, accessibility) and the tutor fills it freely. Every tool so far is a combination, such as predict then watch (Ask and Scene) or commit then compare (Ask and Source). Guidance is a playbook of named recipes with when to use them; the tutor may invent new combinations."
     why: picked over a larger catalog of ready made tools and over a fully open sandbox
 
+  - id: toolkit-escape-hatch
+    what: "Escape hatch: when no block fits, the tutor builds its own card in a sandbox. The app still adds lock and juice. Escapes that keep coming back become new blocks or answer types."
+    why: picked over blocks only and over letting Ask draw any answer
+
 open:
   - id: first-lesson-map
     ask: "mostly answered by big-material-skim-first: the first lesson opens on a grey map from the contents. Check on a mock."
