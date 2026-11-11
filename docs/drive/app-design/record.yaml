@@ -150,8 +150,13 @@ decided:
   - id: voice-simulation-feels-right
     what: "Feels right: eager sums that correct themselves and leave on their own, sitting above the live words, with the visual reacting."
     why: judged on a simulation with a scripted voice and scripted sums, so it says nothing yet about real speed or accuracy
+  - id: prediction-fills-you-lock
+    what: "It fills in, you lock: a box beside the visual fills in as you talk and updates. You say 'go' or tap."
+    why: picked over locking automatically when you sound finished and over no box at all. Silence is a poor signal for being done.
 
 open:
+  - id: prediction-reveal
+    ask: once a prediction is locked, what happens when the visual plays and you were right or wrong?
   - id: rest-of-lesson
     ask: the rest of a lesson (prediction, showing and bringing back visuals, the map during a lesson), then the phone, reflection, the look, and other subjects to test with
   - id: voice-accuracy
