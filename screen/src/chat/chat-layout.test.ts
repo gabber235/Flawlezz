@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { layoutChat } from "./chat-layout.ts";
 
 const layout = (...texts: string[]) => {
-  const { texts: out, pinned } = layoutChat(texts.map((text, index) => ({ id: `t${index + 1}`, text })));
+  const { texts: out, pinned } = layoutChat(texts.map((text, index) => ({ id: `t${index + 1}`, text, turn: 0 })));
   return { texts: texts.map((_, index) => out.get(`t${index + 1}`)), pinned };
 };
 
@@ -52,12 +52,23 @@ describe("layoutChat", () => {
     expect(layout(nested, ":::card{#o fold}\n:::").texts[0]).toBe(`:::::more[Outer]\n${nested}\n:::::`);
   });
 
-  test("a block rewritten after the learner moved on comes forward, so its button is live", () => {
+  test("a block rewritten after the learner spoke comes forward, and stays there when the learner speaks again", () => {
+    const first = { id: "a", text: "Hi.\n\n:::card[Up next]{#next}\nCLT\n:::", turn: 0 };
+    const second = { id: "b", text: "Here it is.\n\n:::card[Up next]{#next}\nCLT, 20 minutes\n:button[Start]\n:::", turn: 1 };
+    const card = ":::card[Up next]{#next}\nCLT, 20 minutes\n:button[Start]\n:::";
+    for (const later of [[], [{ id: "c", text: "On we go.", turn: 2 }]]) {
+      const { texts } = layoutChat([first, second, ...later]);
+      expect(texts.get("a")).toBe("Hi.\n\n");
+      expect(texts.get("b")).toBe(`Here it is.\n\n${card}`);
+    }
+  });
+
+  test("a block rewritten in the same turn stays where it first appeared", () => {
     const { texts } = layoutChat([
-      { id: "a", text: "Hi.\n\n:::card[Up next]{#next}\nCLT\n:::", past: true },
-      { id: "b", text: "Here it is.\n\n:::card[Up next]{#next}\nCLT, 20 minutes\n:button[Start]\n:::" },
+      { id: "a", text: ":::card[Up next]{#next}\nCLT\n:::", turn: 1 },
+      { id: "b", text: ":::card[Up next]{#next}\nCLT, 20 minutes\n:::", turn: 1 },
     ]);
-    expect(texts.get("a")).toBe("Hi.\n\n");
-    expect(texts.get("b")).toBe("Here it is.\n\n:::card[Up next]{#next}\nCLT, 20 minutes\n:button[Start]\n:::");
+    expect(texts.get("a")).toBe(":::card[Up next]{#next}\nCLT, 20 minutes\n:::");
+    expect(texts.get("b")).toBe(":soft[Updated above: Up next]");
   });
 });

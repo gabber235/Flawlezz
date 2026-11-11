@@ -7,8 +7,8 @@ import { unified } from "unified";
 export interface TutorTextIn {
   readonly id: string;
   readonly text: string;
-  /** The conversation has moved past it: the learner spoke after it. */
-  readonly past?: boolean;
+  /** How many times the learner had spoken before this message. */
+  readonly turn: number;
 }
 
 export interface ChatLayout {
@@ -41,9 +41,9 @@ const parser = unified().use(remarkParse).use(remarkDirective);
 /**
  * Lets the tutor manage the whole chat, not only the reply it is writing. A block it names,
  * `:::card[Up next]{#next}`, can be written again later: the newest version then shows where the
- * block first appeared and the later spot says so quietly. When the conversation has moved past
- * that first spot, the block moves to where it was written last instead, so it stays in view and
- * its buttons stay live. Flags change it: `pin` moves it to the
+ * block first appeared and the later spot says so quietly. When the learner spoke between the
+ * first spot and the newest version, the block moves to where it was written last instead, and
+ * stays there, so it is near the talk it belongs to and its buttons stay live. Flags change it: `pin` moves it to the
  * top (until `unpin`), `fold` folds it away under its label, `remove` takes it out. An empty block
  * with flags changes the earlier one without new content. Everything else is left as
  * written. A pure function of the messages, so every screen lays the chat out the same way.
@@ -75,8 +75,8 @@ export function layoutChat(messages: readonly TutorTextIn[]): ChatLayout {
       pinned.push(newest.source);
       inPlace = "";
     } else if (flags.fold) inPlace = foldUnder(newest.label ?? "Earlier", newest.source);
-    // A block rewritten after the learner moved on comes forward to its newest spot.
-    const forward = !flags.pin && !flags.remove && !newest.empty && messages[first.message]!.past === true && messages[newest.message]!.past !== true;
+    // A block rewritten after the learner spoke comes forward to its newest spot.
+    const forward = !flags.pin && !flags.remove && !newest.empty && messages[first.message]!.turn < messages[newest.message]!.turn;
     if (forward) {
       for (const occurrence of occurrences) edits[occurrence.message]!.push({ start: occurrence.start, end: occurrence.end, text: occurrence === newest ? inPlace : "" });
       continue;
