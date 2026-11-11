@@ -1,0 +1,211 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Link test</title>
+<style>
+  :root { color-scheme: light dark; font: 17px -apple-system, system-ui, sans-serif; --ok: #1f9d6b; --bad: #d0453a; --line: #8884; }
+  body { margin: 0; padding: calc(env(safe-area-inset-top) + 10px) 16px 40px; }
+  #status { position: sticky; top: 0; padding: 14px 16px; border-radius: 14px; font-size: 20px; font-weight: 600; background: #8882; margin-bottom: 14px; backdrop-filter: blur(10px); }
+  #status.ok { background: var(--ok); color: white; }
+  #status.bad { background: var(--bad); color: white; }
+  #status small { display: block; font-size: 14px; font-weight: 400; opacity: .9; margin-top: 2px; }
+  .step { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .step h2 { font-size: 18px; margin: 0 0 4px; }
+  .step p { margin: 0 0 10px; opacity: .85; font-size: 15px; }
+  .step button { font: inherit; font-weight: 600; width: 100%; padding: 12px; border-radius: 10px; border: 0; background: #2f6fde; color: white; }
+  .step button:disabled { opacity: .45; }
+  .result { margin-top: 10px; font-size: 15px; font-weight: 600; }
+  .result.ok { color: var(--ok); }
+  .result.bad { color: var(--bad); }
+  .result.wait { opacity: .8; }
+  details { margin-top: 18px; font-size: 13px; }
+  #log { font: 10.5px ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; }
+</style>
+</head>
+<body>
+<div id="status">Starting...</div>
+
+<div class="step" id="s-pair">
+  <h2>1. Pair</h2>
+  <p>Scan the code shown on the Mac.</p>
+  <button>Scan code</button>
+  <div class="result"></div>
+</div>
+
+<div class="step" id="s-wifi">
+  <h2>2. Home Wi-Fi</h2>
+  <p>Keep Wi-Fi on. Tap Start and wait about 15 seconds.</p>
+  <button>Start</button>
+  <div class="result"></div>
+</div>
+
+<div class="step" id="s-short">
+  <h2>3. Short break</h2>
+  <p>Tap Start. Go to the home screen. Wait 30 seconds. Come back to this app.</p>
+  <button>Start</button>
+  <div class="result"></div>
+</div>
+
+<div class="step" id="s-long">
+  <h2>4. Long break</h2>
+  <p>Tap Start. Go to the home screen. Wait 3 minutes. Come back to this app.</p>
+  <button>Start</button>
+  <div class="result"></div>
+</div>
+
+<div class="step" id="s-cell">
+  <h2>5. Mobile data</h2>
+  <p>Turn Wi-Fi off in Control Center. Then tap Start and wait about 30 seconds.</p>
+  <button>Start</button>
+  <div class="result"></div>
+</div>
+
+<div class="step" id="s-lan">
+  <h2>6. Wi-Fi without internet help</h2>
+  <p>Turn Wi-Fi back on. Tap Start. This finds the Mac only through the home network.</p>
+  <button>Start</button>
+  <div class="result"></div>
+</div>
+
+<details><summary>Details for the developer</summary><div id="log"></div></details>
+
+<script>
+const { invoke } = window.__TAURI__.core;
+const $ = (s) => document.querySelector(s);
+const log = (m) => { $("#log").textContent = new Date().toLocaleTimeString() + " " + m + "\n" + $("#log").textContent; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const send = (rec) => invoke("report", { record: rec }).catch(() => {});
+
+function result(step, text, cls) { const r = $(`#${step} .result`); r.textContent = text; r.className = "result " + (cls ?? ""); }
+function status(text, sub, cls) { const s = $("#status"); s.innerHTML = `${text}${sub ? `<small>${sub}</small>` : ""}`; s.className = cls ?? ""; }
+const route = (sel) => sel === "direct" ? "direct" : sel === "relay" ? "through a relay" : sel;
+
+// ---- connection keeper ----
+let busy = false, mode = "internet", paired = false, connected = false;
+async function connect(m = mode) {
+  mode = m;
+  status("Connecting to your Mac...", "", "");
+  const r = await invoke("connect", { mode, idOnly: true });
+  connected = true;
+  log(`connect ${mode} ${r.connect_ms.toFixed(0)}ms ${r.summary.selected}`);
+  return r;
+}
+async function keeper() {
+  let fails = 0;
+  for (;;) {
+    await sleep(2000);
+    if (busy || !paired || document.visibilityState !== "visible") continue;
+    try {
+      const r = await invoke("ping_once");
+      fails = 0;
+      status("Connected to your Mac", `${route(r.selected)}, ${r.ms.toFixed(0)} ms`, "ok");
+    } catch (e) {
+      fails++;
+      if (fails >= 2) {
+        status("Reconnecting...", String(e), "bad");
+        try { await connect(); fails = 0; } catch (e2) { status("Can't reach your Mac", String(e2), "bad"); }
+      }
+    }
+  }
+}
+
+async function pingRun(label) {
+  const r = await invoke("ping_run", { count: 30, intervalMs: 300, label });
+  return { ms: r.stats.median_ms, p95: r.stats.p95_ms, lost: r.stats.lost, sel: r.summary.selected, seq: r.selected_sequence };
+}
+
+function guard(step, fn) {
+  const btn = $(`#${step} button`);
+  btn.onclick = async () => {
+    if (busy) return;
+    busy = true; btn.disabled = true;
+    try { await fn(); }
+    catch (e) { result(step, "Failed: " + e, "bad"); log(`${step} ERR ${e}`); send({ ev: "step-failed", step, error: String(e) }); }
+    finally { busy = false; btn.disabled = false; }
+  };
+}
+
+// ---- steps ----
+guard("s-pair", async () => {
+  result("s-pair", "Opening camera...", "wait");
+  await invoke("plugin:barcode-scanner|request_permissions").catch(() => {});
+  const r = await invoke("plugin:barcode-scanner|scan", { formats: ["QR_CODE"], windowed: false });
+  await invoke("pair", { uri: r.content });
+  paired = true;
+  result("s-pair", "Paired. Connecting...", "wait");
+  await connect("internet");
+  result("s-pair", "Paired with your Mac", "ok");
+});
+
+guard("s-wifi", async () => {
+  result("s-wifi", "Testing...", "wait");
+  const c = await connect("internet");
+  const p = await pingRun("wifi");
+  result("s-wifi", `Works: ${p.ms.toFixed(0)} ms, ${route(p.sel)} (connected in ${(c.connect_ms / 1000).toFixed(1)} s)`, "ok");
+});
+
+guard("s-cell", async () => {
+  result("s-cell", "Testing...", "wait");
+  const c = await connect("internet");
+  await sleep(10000); // give hole punching time to upgrade from relay to direct
+  const p = await pingRun("cellular");
+  result("s-cell", `Works: ${p.ms.toFixed(0)} ms, ${route(p.sel)} (connected in ${(c.connect_ms / 1000).toFixed(1)} s, path ${p.seq.join(" then ")})`, "ok");
+});
+
+guard("s-lan", async () => {
+  result("s-lan", "Looking for the Mac on the home network (up to 25 s)...", "wait");
+  try {
+    const c = await connect("lan-only");
+    const p = await pingRun("lan-only");
+    result("s-lan", `Works: ${p.ms.toFixed(0)} ms, found in ${(c.connect_ms / 1000).toFixed(1)} s`, "ok");
+  } finally {
+    connect("internet").catch(() => {}); // back to the normal mode
+  }
+});
+
+// Break tests: arm, then measure on return.
+let armed = null, hiddenAt = null;
+for (const [step, need] of [["s-short", 30], ["s-long", 180]]) {
+  $(`#${step} button`).onclick = () => { armed = { step, need }; result(step, "Now go to the home screen.", "wait"); };
+}
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+  if (hiddenAt === null) return;
+  const away = Math.round((Date.now() - hiddenAt) / 1000); hiddenAt = null;
+  const test = armed; armed = null;
+  if (test) result(test.step, `Back after ${away} s. Checking...`, "wait");
+  busy = true;
+  const t0 = Date.now();
+  let how = "same connection";
+  await invoke("network_change").catch(() => {});
+  try { await invoke("ping_once"); }
+  catch {
+    try { await invoke("ping_once"); }
+    catch { how = "new connection"; try { await connect(); await invoke("ping_once"); } catch (e) { how = "failed: " + e; } }
+  }
+  const took = Date.now() - t0;
+  busy = false;
+  send({ ev: "resume", step: test?.step ?? null, away_s: away, recovered_ms: took, how });
+  log(`resume away ${away}s ${how} ${took}ms`);
+  if (test) {
+    const short = away < test.need ? ` (only ${away} s away, try again for ${test.need} s)` : "";
+    result(test.step, how.startsWith("failed") ? `Did not recover: ${how}` : `Working again in ${(took / 1000).toFixed(1)} s, ${how}${short}`, how.startsWith("failed") ? "bad" : (short ? "wait" : "ok"));
+  }
+});
+
+// ---- start ----
+(async () => {
+  const s = await invoke("status");
+  paired = !!s.pair;
+  if (!paired) { status("Not paired yet", "Start with step 1.", ""); }
+  else {
+    result("s-pair", "Paired with your Mac", "ok");
+    try { await connect("internet"); } catch (e) { status("Can't reach your Mac", String(e), "bad"); }
+  }
+  keeper();
+})();
+</script>
+</body>
+</html>
