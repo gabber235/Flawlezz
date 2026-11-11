@@ -277,6 +277,10 @@ decided:
     what: "Shipped and proposed: the app ships a playbook. The tutor proposes new recipes in the chat and the learner approves them, the same way as teaching rules."
     why: picked over shipped only and over the tutor writing recipes without asking
 
+  - id: block-frames-draft
+    what: "Looks right, as the working draft. Scene: app owns play, step, pause, speed, spoken captions, motion, colours, phone layout; tutor fills what is drawn, steps and sliders. Ask: app owns answer types (number, text, drawing, code, choice in exam practice only), the lock with no changing after, an always present I don't know, juice size on reveal, saving answer and reasoning; tutor fills the question, what counts as right, the reveal and the follow up. Workspace: app owns editor, pad, Pencil, safe code runs, voice into the scratch pad, drafts and undo; tutor fills starting content, the test, what to look at. Source: app owns word for word quotes, links to the exact spot, original next to translation, the not sourced mark; tutor fills which quote and why. Memory: app owns storage, visibility, approval of rules and recipes, islands and exam dates; tutor fills notes and proposals. Every block: juice and sound sizes, light and dark, meaning never only in a picture or sound, works on the phone."
+    why: owner agreed with the drafted split
+
 open:
   - id: first-lesson-map
     ask: "mostly answered by big-material-skim-first: the first lesson opens on a grey map from the contents. Check on a mock."
@@ -291,4 +295,4 @@ open:
 
 slices: []
 
-next: "Draft what the app owns in each block's frame and check it with the owner."
+next: "Toolkit shape and frames are agreed. Pick the next piece with the owner: a whole journey mock built on the blocks, or proving the risky parts (voice sums, phone routes)."
