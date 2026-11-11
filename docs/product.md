@@ -95,6 +95,7 @@ From the design discussion. Still being worked out.
 - **On the phone, the phone hears and the Mac thinks.** The phone turns speech into words, and only text goes to the Mac for the sums.
 - **Reflection happens in the chat.** With real evidence, a fresh chat brings up one proposed change to the teaching, and you approve, change or refuse it by talking. You can also ask for it.
 - **Only changes to how it teaches need approval.** Facts about you it just remembers, and you can see and undo them.
+- **The look is bright and tactile:** bold colour and chunky buttons. Font and details still to choose.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 
@@ -110,5 +111,5 @@ Nothing below is settled unless "Direction so far" says so. Earlier builds made 
 6. **Start map and end overview:** how they look and animate, and where sound belongs.
 7. **Mac and phone:** what can the phone do, and what still needs the Mac? How does pairing feel?
 8. **Reflection:** how are proposed rule changes shown and approved?
-9. **The look:** the current dark purple with the Lexend font was never chosen on purpose.
+9. **The look:** direction chosen (bright and tactile), font and details still open.
 10. **Who else:** one or two goals unlike Starlink, to check it generalizes.

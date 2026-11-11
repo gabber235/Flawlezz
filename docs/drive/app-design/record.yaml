@@ -189,6 +189,9 @@ decided:
   - id: reflection-approval-scope
     what: "Only teaching rules ask: facts about you it just remembers, and you can see and undo them. Changes to how it teaches ask first."
     why: picked over everything asking and nothing asking
+  - id: look-bright-tactile
+    what: "Bright and tactile: bold colour and chunky buttons. Most playful."
+    why: picked over warm paper, night sky and native Mac, shown as four mini mocks of the fresh chat
 
 open:
   - id: first-lesson-map
