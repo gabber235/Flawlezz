@@ -1,0 +1,137 @@
+# Concept map for the Starlink paper (Cech, Mohan, Ott, SIGCOMM 2026).
+# Units are in prerequisite order; each unit only needs earlier ones.
+material: dissecting-the-starlink-sigcomm26.pdf
+built: 2026-11-10
+units:
+  - id: u1-packets-and-delay
+    title: Packets, rate, and delay
+    concepts:
+      - id: link-rate
+        idea: A link sends at a rate (Mbps); time to send N bytes = N*8 / rate. Throughput is what actually arrives.
+        needs: []
+      - id: delay-parts
+        idea: Delay = propagation (distance) + queuing (waiting) + transmission. Only queuing changes with load.
+        needs: [link-rate]
+      - id: owd-vs-rtt
+        idea: One-way delay (OWD) is one direction; RTT is there and back. OWD needs synchronized clocks.
+        needs: [delay-parts]
+  - id: u2-queues
+    title: Bottleneck queues
+    concepts:
+      - id: bottleneck-queue
+        idea: When packets arrive faster than the slowest link can send, they wait in a queue in front of it.
+        needs: [link-rate]
+      - id: sojourn-time
+        idea: Sojourn time = time a packet waits in the queue; roughly queue length / drain rate.
+        needs: [bottleneck-queue, delay-parts]
+      - id: queue-capacity
+        idea: A queue has a limit, counted in packets or in bytes; when full, something must be dropped.
+        needs: [bottleneck-queue]
+  - id: u3-drop-policies
+    title: Tail-drop vs head-drop
+    concepts:
+      - id: tail-drop
+        idea: Full queue rejects the newly arriving packet. Survivors are the early ones; delay stays at max.
+        needs: [queue-capacity, sojourn-time]
+      - id: head-drop
+        idea: Full queue discards the oldest packet at the front. The last-sent packets survive; queued packets wait less.
+        needs: [tail-drop]
+      - id: drain-signature
+        idea: After sending stops, a head-drop queue drains in order with no loss and rising OWD; tail-drop shows no such end pattern.
+        needs: [head-drop]
+  - id: u4-aqm
+    title: Active queue management
+    concepts:
+      - id: bufferbloat
+        idea: Big full queues add delay for everyone; dropping only when full keeps delay high.
+        needs: [sojourn-time, queue-capacity]
+      - id: aqm-red
+        idea: AQM drops early on purpose; RED drops with probability rising with average queue length.
+        needs: [bufferbloat]
+      - id: codel-pie
+        idea: CoDel drops on dequeue when sojourn time stays above a target; PIE steers delay but drops on enqueue.
+        needs: [aqm-red]
+  - id: u5-congestion-control
+    title: Congestion control
+    concepts:
+      - id: cwnd
+        idea: TCP limits data in flight with a congestion window; it grows to find capacity.
+        needs: [owd-vs-rtt]
+      - id: loss-based-cc
+        idea: CUBIC (and slow start) treat loss as congestion and cut the window; they fill queues until loss.
+        needs: [cwnd, queue-capacity]
+      - id: model-based-cc
+        idea: BBR estimates bottleneck bandwidth and min RTT and paces to that model; isolated losses do not make it back off.
+        needs: [loss-based-cc]
+  - id: u6-starlink-architecture
+    title: How Starlink is built
+    concepts:
+      - id: leo-path
+        idea: Path is client -> user terminal (dish) -> LEO satellite -> ground station -> PoP -> Internet.
+        needs: []
+      - id: ul-dl-queues
+        idea: Uplink queue sits in the dish; downlink queue sits on the serving satellite.
+        needs: [leo-path, bottleneck-queue]
+      - id: mac-grants
+        idea: A MAC scheduler on the satellite hands out transmission grants per 1.33 ms frame, based on reported demand.
+        needs: [ul-dl-queues]
+  - id: u7-measurement
+    title: How they measured
+    concepts:
+      - id: udp-probing
+        idea: UDP lets them send at an exact rate (fixed-rate, periodic probes, line-rate bursts) with no congestion control in the way.
+        needs: [link-rate, cwnd]
+      - id: queue-reconstruction
+        idea: Min OWD = propagation; OWD minus that = sojourn. Counting enqueue/dequeue/drop events rebuilds queue length over time.
+        needs: [owd-vs-rtt, sojourn-time, head-drop]
+  - id: u8-head-drop-finding
+    title: Finding 1, head-drop and queue size
+    concepts:
+      - id: burst-evidence
+        idea: Line-rate bursts keep the last-sent packets and lose earlier ones; boundary gives ~1500 (DL) / ~4000 (UL) packets.
+        needs: [head-drop, udp-probing]
+      - id: packet-not-byte-limit
+        idea: 700 B and 1400 B bursts keep similar packet counts, so the limit is in packets, not bytes.
+        needs: [burst-evidence, queue-capacity]
+  - id: u9-bandwidth-allocation
+    title: Finding 2, demand-driven bandwidth
+    concepts:
+      - id: baseline-and-rampup
+        idea: About 100/30 Mbps is available at once; sustained queue pressure ramps it up 3.4x / 2x over ~400 ms.
+        needs: [mac-grants, bottleneck-queue]
+      - id: per-ut-allocation
+        idea: Allocation belongs to the dish, not the flow (SwitchFlow shows no dip at the switch).
+        needs: [baseline-and-rampup]
+      - id: allocation-decay
+        idea: When sending stops, extra bandwidth decays within ~200 ms (UL holds ~175 ms first if the queue was full).
+        needs: [baseline-and-rampup]
+  - id: u10-starlink-aqm
+    title: Finding 3, Starlink's AQM
+    concepts:
+      - id: queue-aware-loss
+        idea: Loss frequency grows with queue size, unlike random radio loss; so drops are deliberate.
+        needs: [aqm-red, queue-reconstruction]
+      - id: ul-vs-dl-aqm
+        idea: Uplink AQM keeps the queue under a quarter of 4000; downlink lets it approach 1500.
+        needs: [queue-aware-loss, ul-dl-queues]
+      - id: aqm-matches-codel
+        idea: Dropping at the head and adapting to load fits CoDel-like dequeue AQM better than RED or PIE.
+        needs: [ul-vs-dl-aqm, codel-pie]
+  - id: u11-reconfig-and-flows
+    title: Reconfigurations and flow queuing
+    concepts:
+      - id: reconfig-interval
+        idea: Every 15 s (seconds 12, 27, 42, 57) Starlink reconfigures; bandwidth allocation resets even without a handover.
+        needs: [baseline-and-rampup]
+      - id: flow-queuing
+        idea: Per-flow queues isolate delay between flows, but the shared downlink buffer couples their loss.
+        needs: [ul-vs-dl-aqm]
+  - id: u12-tcp-on-starlink
+    title: Why BBR beats CUBIC on Starlink
+    concepts:
+      - id: aqm-vs-cubic
+        idea: AQM drops make CUBIC back off exactly when Starlink needs queue pressure to grant more bandwidth.
+        needs: [loss-based-cc, baseline-and-rampup, ul-vs-dl-aqm]
+      - id: bbr-resilience
+        idea: BBR keeps probing independent of loss and re-probes after each reconfiguration, so it claims the ramped-up capacity.
+        needs: [model-based-cc, aqm-vs-cubic, reconfig-interval]

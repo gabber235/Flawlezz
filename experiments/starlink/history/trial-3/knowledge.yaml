@@ -1,0 +1,47 @@
+# What the learner knows, updated by the tutor at the end of each lesson.
+learner: adult, teacher by profession; studying CSE539 Advanced Computer Networks. Dictates answers. Wants to be told how a mechanism works (with the formula visible) before being asked to predict; gets frustrated when asked to derive rules never shown.
+material:
+  - Starlink paper (see tutor.md)
+# concept-id: { level: unknown | shaky | assumed | solid, half_life_days: N, last_checked: YYYY-MM-DDTHH:MM, evidence: "... (RTTI level)" }
+concepts:
+  link-rate: { level: assumed, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Computed 0.1 Mb/ms x 40 ms by the right method, slipped to 0.4 instead of 4 (T1, arithmetic slip)" }
+  delay-parts: { level: assumed, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Added 40 ms queue to 40 ms base RTT = 80 ms unprompted (T1)" }
+  owd-vs-rtt: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed this trial" }
+  bottleneck-queue: { level: solid, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Extra in-flight data over BDP ends up in the queue (T2)" }
+  sojourn-time: { level: solid, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Head-drop at 2x overload: 2 leave the head per ms, so 50 ms wait, half lost; self-corrected from 'drops two' (I)" }
+  queue-capacity: { level: solid, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Used 1500 capacity to place burst survivors (T2)" }
+  tail-drop: { level: assumed, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Contrasted implicitly in the video-call question (I)" }
+  head-drop: { level: solid, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Video call: dropping oldest gets fresher frames through, more responsive (I)" }
+  drain-signature: { level: solid, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Sender stops: no more loss, last packet waits full 100 ms; did not name the gradual rise (T2)" }
+  bufferbloat: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  aqm-red: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  codel-pie: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  cwnd: { level: assumed, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Explained window as 'how many can be sent without an acknowledgment' (T2)" }
+  loss-based-cc: { level: solid, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "CUBIC under early drops keeps cutting and never reaches the ramped-up bandwidth (I); said halves, real factor is 0.7" }
+  model-based-cc: { level: solid, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Taught today. Before: said BBR rate 'goes up and up' (wrong, I). After: estimate capped by ACKed delivery (T1), slow to drop because max over 10 rounds (T1), traced BBR over a Starlink cycle (I). BDP needed a worked step." }
+  leo-path: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  reconfig-cycle: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Given as a fact in a question, not checked" }
+  mac-grants: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  ul-dl-queues: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  buffer-reporting: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  udp-probing: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  queue-reconstruction: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  burst-evidence: { level: solid, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "3000-packet burst, 1500 head-drop queue, 300 sent: 1-300 and 1500-3000 arrive (T2)" }
+  packet-not-byte-limit: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  baseline-and-rampup: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Reasoned with the numbers given (100 Mbps, 400 ms, 340) but never recalled them" }
+  per-ut-allocation: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  allocation-decay: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  queue-aware-loss: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  ul-vs-dl-aqm: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  aqm-matches-codel: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  reconfig-reset: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Given as a fact; reasoned with it" }
+  flow-queuing: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  aqm-vs-cubic: { level: solid, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Opening probe: CUBIC keeps cutting at each early drop and never claims the extra bandwidth (I)" }
+  bbr-resilience: { level: shaky, half_life_days: 1, last_checked: 2026-11-10T11:32, evidence: "After teaching: overshoot after reset keeps queue busy so Starlink ramps up again (I), but did not say why CUBIC misses it; tutor filled it in" }
+pick_up: >
+  Unit u5 done (BBR taught). Open now: u4 AQM, u6 Starlink system, u8 measurement. Recommend u6 then u7,
+  since u7 (where Starlink queues) gates u9 to u11. Weave in a framed owd-vs-rtt question (never probed; needed for u8)
+  and a short bbr-resilience question on why CUBIC never triggers the ramp-up. Tell the mechanism with its formula
+  first, then ask to predict; do not ask the learner to derive a rule they were never shown.
+lessons:
+  - { id: "03", date: 2026-11-10, unit: u5-congestion-control, result: "model-based-cc solid; edge found at BBR mechanics" }

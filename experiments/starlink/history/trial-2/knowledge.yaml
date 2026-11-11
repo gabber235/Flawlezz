@@ -1,0 +1,31 @@
+# What the learner knows, updated by the tutor at the end of each lesson.
+learner: adult, teacher by profession; studying CSE539 Advanced Computer Networks. Dictates answers; reads confidence from tone (asked not to be asked "how sure").
+material:
+  - Starlink paper (see tutor.md)
+# concept-id: { level: unknown | shaky | solid, half_life_days: N, last_checked: YYYY-MM-DDTHH:MM, evidence: "..." }
+# Concepts marked "inferred" were not asked directly; placement treated them as known because later concepts were answered right.
+concepts:
+  link-rate: { level: solid, half_life_days: 2, last_checked: 2026-11-10T10:04, evidence: "inferred; computed queue waits from packets/ms correctly several times in lesson 1" }
+  delay-parts: { level: solid, half_life_days: 2, last_checked: 2026-11-10T09:40, evidence: "check-in Q5: OWD 75 ms minus min 30 ms = 45 ms queueing, sure (called it round-trip time)" }
+  owd-vs-rtt: { level: shaky, half_life_days: 1, last_checked: 2026-11-10T09:40, evidence: "check-in Q5 right, but called the one-way baseline 'round-trip time'" }
+  bottleneck-queue: { level: solid, half_life_days: 2, last_checked: 2026-11-10T10:04, evidence: "inferred from Q1/Q6; lesson: explained link stays busy while anything is queued" }
+  sojourn-time: { level: solid, half_life_days: 2, last_checked: 2026-11-10T10:04, evidence: "lesson + exit check 3: 50 pkts at 1/ms = 50 ms, at 1/10ms = 500 ms" }
+  queue-capacity: { level: solid, half_life_days: 2, last_checked: 2026-11-10T09:40, evidence: "check-in Q1 and Q6 right" }
+  tail-drop: { level: solid, half_life_days: 2, last_checked: 2026-11-10T10:04, evidence: "check-in Q6 rejected tail-drop; step 4 linked PIE to tail-drop unprompted" }
+  head-drop: { level: solid, half_life_days: 2, last_checked: 2026-11-10T09:40, evidence: "check-in Q1 (B, reasoning right but a bit tangled about packets 1 and 2 being sent) and Q6 right" }
+  drain-signature: { level: unknown, half_life_days: 0, last_checked: null, evidence: "not checked; needed when reading Fig. 2/4" }
+  bufferbloat: { level: solid, half_life_days: 2, last_checked: 2026-11-10T10:04, evidence: "check-in Q2 leaning right but unsure (thought early drops slow throughput); lesson fixed that; exit check 1 right with reasons" }
+  aqm-red: { level: solid, half_life_days: 2, last_checked: 2026-11-10T10:04, evidence: "predicted global synchronization unprompted; exit check 2 computed 2% after self-correcting the fraction" }
+  codel-pie: { level: solid, half_life_days: 2, last_checked: 2026-11-10T10:04, evidence: "matched CoDel to head-drop and PIE to tail-drop; exit check 3 right" }
+  cwnd: { level: solid, half_life_days: 2, last_checked: 2026-11-10T09:40, evidence: "inferred; used window and halving correctly in lesson" }
+  loss-based-cc: { level: solid, half_life_days: 2, last_checked: 2026-11-10T09:40, evidence: "check-in Q3: CUBIC slows on random loss, sure" }
+  model-based-cc: { level: solid, half_life_days: 2, last_checked: 2026-11-10T09:40, evidence: "check-in Q3: BBR ignores loss, paces on RTT/bandwidth, sure" }
+  ul-dl-queues: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T09:40, evidence: "check-in Q4: put uplink queue on the satellite (dish was second guess), unsure" }
+  queue-reconstruction: { level: shaky, half_life_days: 1, last_checked: 2026-11-10T09:40, evidence: "check-in Q5: core step (OWD minus min = wait) right; event counting not checked" }
+  burst-evidence: { level: solid, half_life_days: 2, last_checked: 2026-11-10T09:40, evidence: "check-in Q6: head-drop of ~1500 from burst pattern, sure; explanation of the first 300 slightly off" }
+pick_up: >
+  Next lesson is unit 6 (how Starlink is built: path, uplink queue in the dish, downlink queue on the satellite, MAC grants).
+  Check-in Q4 showed the learner puts the uplink queue on the satellite, and units 9 to 12 all need this.
+  Learner chose unit 4 first in lesson 1 over the tutor's suggestion of unit 6. No retention check needed if the next lesson starts within 12 hours.
+lessons:
+  - { n: 1, date: 2026-11-10, unit: u4-aqm, result: "exit check 3/3", log: lessons/02.md }

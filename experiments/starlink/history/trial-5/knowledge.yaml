@@ -1,0 +1,51 @@
+# What the learner knows, updated by the tutor at the end of each lesson.
+learner: adult, teacher by profession; studying CSE539 Advanced Computer Networks. Dictates answers. Wants to be told how a mechanism works (with the formula visible) before being asked to predict; gets frustrated when asked to derive rules never shown. Prefers KB or MB over large byte counts. Wants every number needed for a predict prompt stated in the prompt itself; challenges design choices and proposes alternatives.
+material:
+  - Starlink paper (see tutor.md)
+# concept-id: { level: unknown | shaky | assumed | learned | solid, half_life_days: N, last_checked: YYYY-MM-DDTHH:MM, evidence: "... (RTTI level)" }
+concepts:
+  link-rate: { level: assumed, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Computed 0.1 Mb/ms x 40 ms by the right method, slipped to 0.4 instead of 4 (T1, arithmetic slip)" }
+  delay-parts: { level: solid, half_life_days: 4, last_checked: 2026-11-11T11:44, evidence: "L04: 15 ms base plus 20 ms queue = 35 ms OWD up, RTT 50 (T1); second lesson success" }
+  owd-vs-rtt: { level: solid, half_life_days: 2, last_checked: 2026-11-11T11:44, evidence: "L04: definitions told in two lines; computed OWD up 35, down 15, RTT 50 (T1) and explained unprompted why a ping cannot split directions, comparing it to one-way speed of light (I)" }
+  bottleneck-queue: { level: solid, half_life_days: 4, last_checked: 2026-11-11T11:44, evidence: "L04: 15 KB made vs 10 KB grant per frame, 20 KB backlog after 4 frames, waits on the dish (T2)" }
+  sojourn-time: { level: solid, half_life_days: 4, last_checked: 2026-11-11T11:44, evidence: "L04: 20 KB backlog at 10 KB per frame = new byte waits 2 frames (T2)" }
+  queue-capacity: { level: solid, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Used 1500 capacity to place burst survivors (T2)" }
+  tail-drop: { level: assumed, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Contrasted implicitly in the video-call question (I)" }
+  head-drop: { level: solid, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Video call: dropping oldest gets fresher frames through, more responsive (I)" }
+  drain-signature: { level: solid, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Sender stops: no more loss, last packet waits full 100 ms; did not name the gradual rise (T2)" }
+  bufferbloat: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  aqm-red: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  codel-pie: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  cwnd: { level: assumed, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "Explained window as 'how many can be sent without an acknowledgment' (T2)" }
+  loss-based-cc: { level: solid, half_life_days: 4, last_checked: 2026-11-11T11:44, evidence: "L04 recall: CUBIC cuts at each drop, cannot sustain a full queue for 400 ms (I). Said halves again; real factor 0.7, corrected twice now" }
+  model-based-cc: { level: solid, half_life_days: 2, last_checked: 2026-11-11T12:57, evidence: "L05 recall: C grant falls 28 to 13 KB for 2 rounds, estimate stays 28 because the max spans 10 rounds, explained why that rule exists (T2). Said per second once; extra on the dish needed confirming" }
+  leo-path: { level: learned, half_life_days: 1, last_checked: 2026-11-11T12:57, evidence: "L05: traced a download hop by hop, named satellite as the queue point, skipped the PoP (T2). Corrected in one line" }
+  reconfig-cycle: { level: learned, half_life_days: 1, last_checked: 2026-11-11T11:44, evidence: "L04: taught 15 s at :12 :27 :42 :57 and grant reset. First missed the reset in a T2 question; after a smaller step got it; closing (I) self-corrected to: grant raised between resets, back to default at the reset, queue builds on the dish, RTT up" }
+  mac-grants: { level: learned, half_life_days: 1, last_checked: 2026-11-11T11:44, evidence: "L04: taught 1.33 ms frames and grants; backlog and wait computed (T1); used grants in closing to explain RTT jumps (I)" }
+  ul-dl-queues: { level: solid, half_life_days: 2, last_checked: 2026-11-11T12:57, evidence: "L05: before teaching, reasoned DL queue on the serving satellite because it receives more than it can send (T2); closing placed UL on dish and DL on satellite (T2)" }
+  buffer-reporting: { level: learned, half_life_days: 1, last_checked: 2026-11-11T12:57, evidence: "L05: before teaching, reasoned the dish must report queue size to the satellite (I); closing: downlink needs no report because the queue is on the satellite (I). Split by demand was taught, argued with, never computed in a question; exact formula not in the paper" }
+  udp-probing: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  queue-reconstruction: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  burst-evidence: { level: solid, half_life_days: 2, last_checked: 2026-11-10T11:32, evidence: "3000-packet burst, 1500 head-drop queue, 300 sent: 1-300 and 1500-3000 arrive (T2)" }
+  packet-not-byte-limit: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  baseline-and-rampup: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Reasoned with the numbers given (100 Mbps, 400 ms, 340) but never recalled them" }
+  per-ut-allocation: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  allocation-decay: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  queue-aware-loss: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  ul-vs-dl-aqm: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  aqm-matches-codel: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  reconfig-reset: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Given as a fact; reasoned with it" }
+  flow-queuing: { level: unknown, half_life_days: 0, last_checked: 2026-11-10T11:32, evidence: "Not probed" }
+  aqm-vs-cubic: { level: solid, half_life_days: 4, last_checked: 2026-11-11T11:44, evidence: "L04 recall: early drops keep CUBIC from sustaining the queue, so it never gets the extra bandwidth (I)" }
+  bbr-resilience: { level: solid, half_life_days: 2, last_checked: 2026-11-11T11:44, evidence: "L04 recall: supplied the missing half from L03, why CUBIC never triggers the ramp-up (I). BBR half not re-asked" }
+pick_up: >
+  Unit u7 done (queue locations, buffer reports). Next: u8 how they measured (needs u3, u5; gates u9, u10, u11).
+  u4 AQM is also open. Learner proposed "default for everyone, then split the rest"; use it when u10 arrives
+  (baseline about 30 Mbps up, about 5 KB per frame), and say plainly that the paper gives no exact split formula.
+  Weave in: buffer-reporting split by demand (never computed in a question), leo-path (skipped the PoP),
+  CUBIC's 0.7 cut (said halves twice), link-rate (arithmetic slip, recall about 0.5 by next lesson).
+  Put every rate a predict prompt needs in the prompt. Use KB units; frame 1 = first frame after the event.
+lessons:
+  - { id: "03", date: 2026-11-10, unit: u5-congestion-control, result: "model-based-cc solid; edge found at BBR mechanics" }
+  - { id: "04", date: 2026-11-11, unit: u6-starlink-system, result: "u6 learned; owd-vs-rtt solid; recall of CUBIC vs ramp-up solid" }
+  - { id: "05", date: 2026-11-11, unit: u7-starlink-queues, result: "u7 done; ul-dl-queues solid, buffer-reporting learned; model-based-cc recall solid" }

@@ -1,0 +1,506 @@
+{
+  "model": "ollama:qwen3:4b",
+  "pass": 0,
+  "total": 12,
+  "latencies": [
+    4393.473375000001,
+    4745.883583000003,
+    4945.1864999999525,
+    5650.991874999978,
+    5694.343375000055,
+    5726.821125000002,
+    6109.571790999995,
+    6208.164457999985,
+    6706.6835830000055,
+    6786.229166999983,
+    6802.862458000018,
+    6986.684209000028,
+    7420.199249999976,
+    7424.486957999994,
+    7559.992958999996,
+    7811.668417000008,
+    8004.101874999993,
+    8378.366875000007,
+    8984.743500000011,
+    9784.109792000032,
+    10106.526584000007,
+    10679.186583000002,
+    12693.481999999989,
+    12775.695042000036,
+    13612.784625,
+    14093.23729199999,
+    15473.83041699999,
+    15605.278707999969,
+    15706.210083000013,
+    18561.322334000026,
+    18789.273042000015,
+    19105.898667,
+    29186.122458999977,
+    71252.071542
+  ],
+  "report": [
+    {
+      "id": "after-ramp",
+      "ok": false,
+      "missing": [
+        "340 Mb/s",
+        "52.94 ms"
+      ],
+      "entries": [
+        {
+          "name": "q_packets",
+          "label": "the downlink queue holds 1500 packets",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "packet_bytes",
+          "label": "each packet is 1500 bytes",
+          "expr": "1500 byte",
+          "value": "1.5 kilobyte"
+        },
+        {
+          "name": "q_packets",
+          "label": "1500",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "packet_bytes",
+          "label": "150:0 byte (1.5 kilobyte)",
+          "expr": "1500 byte",
+          "value": "1.5 kilobyte"
+        },
+        {
+          "name": "q_packets",
+          "label": "1500",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "packet_bytes",
+          "label": "1500 byte",
+          "expr": "1501 byte",
+          "spoken": "1.5 kilobyte",
+          "value": "1.501 kilobyte",
+          "mismatch": false
+        },
+        {
+          "name": "q_packets",
+          "label": "1500",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "packet_bytes",
+          "label": "1500 byte",
+          "expr": "1500 byte",
+          "value": "1.5 kilobyte"
+        },
+        {
+          "name": "q_packets",
+          "label": "1500",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "packet_bytes",
+          "label": "1500 byte",
+          "expr": "1500 byte",
+          "value": "1.5 kilobyte"
+        },
+        {
+          "name": "q_packets",
+          "label": "1500",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "packet_bytes",
+          "label": "1501 byte",
+          "expr": "1501 byte",
+          "value": "1.501 kilobyte"
+        }
+      ]
+    },
+    {
+      "id": "bdp",
+      "ok": false,
+      "missing": [
+        "500 kB",
+        "333.3"
+      ],
+      "entries": [
+        {
+          "name": "rtt",
+          "label": "RTT",
+          "expr": "40 ms",
+          "value": "40 ms"
+        },
+        {
+          "name": "rtt",
+          "label": "the RTT is around 40 milliseconds",
+          "expr": "40 ms",
+          "value": "40 ms"
+        },
+        {
+          "name": "bandwidth_delay_product",
+          "label": "bandwidth delay product at 100 megabit",
+          "expr": "100 Mb",
+          "value": "100 Mb"
+        },
+        {
+          "name": "bandwidth_delay_product",
+          "label": "bandwidth delay product at 100 megabit",
+          "expr": "100 Mb",
+          "spoken": "100 Mb",
+          "value": "100 Mb",
+          "mismatch": false
+        }
+      ]
+    },
+    {
+      "id": "downlink-queue-delay",
+      "ok": false,
+      "missing": [
+        "180 ms"
+      ],
+      "entries": [
+        {
+          "name": "queue_packets",
+          "label": "downlink queue packets",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "packet_bytes",
+          "label": "each packet is like 1500 bytes",
+          "expr": "1500 byte",
+          "value": "1.5 kilobyte"
+        },
+        {
+          "name": "queue_bytes",
+          "label": "1500 * 1500 byte",
+          "expr": "queue_packets * packet_bytes",
+          "value": "2.25 megabyte"
+        },
+        {
+          "name": "queue_bytes",
+          "label": "queue_bytes = queue_packets * packet_bytes",
+          "expr": "1500 * 1500 byte",
+          "spoken": "2.25 megabyte",
+          "value": "2.25 megabyte",
+          "mismatch": false
+        }
+      ]
+    },
+    {
+      "id": "musing-no-math",
+      "ok": false,
+      "missing": [],
+      "entries": [
+        {
+          "name": "spoken",
+          "label": "I wonder why they chose head drop instead of tail drop",
+          "expr": "why head drop instead of tail drop",
+          "spoken": "why head drop instead of tail drop",
+          "error": "Undefined symbol why"
+        },
+        {
+          "name": "why",
+          "label": "why they chose head drop instead of tail drop",
+          "expr": "why they chose head drop instead of tail drop",
+          "spoken": "why they chose head drop instead of tail drop",
+          "error": "Undefined symbol why"
+        },
+        {
+          "name": "why",
+          "label": "why they chose head drop instead of tail drop",
+          "expr": "why they chose head drop instead of tail drop",
+          "spoken": "why they chose head drop instead of tail drop",
+          "error": "Undefined symbol why"
+        }
+      ]
+    },
+    {
+      "id": "propagation",
+      "ok": false,
+      "missing": [
+        "1.833 ms",
+        "3.667 ms"
+      ],
+      "entries": [
+        {
+          "name": "satellite_height",
+          "label": "satellite height",
+          "expr": "550 km",
+          "value": "550 km"
+        },
+        {
+          "name": "satellite_height",
+          "label": "satellite height",
+          "expr": "550 km",
+          "value": "550 km"
+        },
+        {
+          "name": "satellite_height",
+          "label": "satellite_height",
+          "expr": "550 km",
+          "value": "550 km"
+        },
+        {
+          "name": "satellite_height",
+          "label": "satellite_height",
+          "expr": "550 km",
+          "value": "550 km"
+        }
+      ]
+    },
+    {
+      "id": "ramp-extra-bytes",
+      "ok": false,
+      "missing": [
+        "6 MB"
+      ],
+      "entries": [
+        {
+          "name": "ramp_rate",
+          "label": "ramp rate in megabits per second",
+          "expr": "100 * 1000000 b / 400 ms",
+          "spoken": "ramp rate is 250000 b/s",
+          "value": "2.5e+8 bps",
+          "mismatch": false
+        },
+        {
+          "name": "ramp_rate_bps",
+          "label": "ramp rate in bits per second",
+          "expr": "ramp_rate * 1000000",
+          "spoken": "ramp rate is 2500 000 000 b/s",
+          "value": "2.5e+14 bps",
+          "mismatch": false
+        },
+        {
+          "name": "ramp_rate",
+          "label": "ramp_rate = 100 * 1000000 b / 40:000000 ms",
+          "expr": "100 * 1000000 b / 400 ms",
+          "value": "2.5e+8 bps"
+        },
+        {
+          "name": "ramp_rate_bps",
+          "label": "ramp_rate_bps = ramp_rate * 1000000",
+          "expr": "ramp_rate * 1000000",
+          "value": "2.5e+14 bps"
+        },
+        {
+          "name": "ramp_rate",
+          "label": "ramp_rate",
+          "expr": "100 * 1000000 b / 400 ms",
+          "spoken": "2.5e+8 bps",
+          "value": "2.5e+8 bps",
+          "mismatch": false
+        },
+        {
+          "name": "ramp_rate_bps",
+          "label": "ramp_rate_bps",
+          "expr": "ramp_rate * 1000000",
+          "spoken": "2.5e+14 bps",
+          "value": "2.5e+14 bps",
+          "mismatch": false
+        }
+      ]
+    },
+    {
+      "id": "reconfig-per-hour",
+      "ok": false,
+      "missing": [
+        "240"
+      ],
+      "entries": [
+        {
+          "name": "reconfig_interval",
+          "label": "reconfiguration interval",
+          "expr": "15 s",
+          "value": "15 s"
+        },
+        {
+          "name": "reconfig_interval",
+          "label": "reconfig interval",
+          "expr": "15 s",
+          "value": "15 s"
+        }
+      ]
+    },
+    {
+      "id": "refer-back",
+      "ok": false,
+      "missing": [
+        "180 ms",
+        "220 ms"
+      ],
+      "entries": [
+        {
+          "name": "q_packets",
+          "label": "q_packets",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "q_bytes",
+          "label": "q_bytes",
+          "expr": "1500 * 1500",
+          "value": "2.25e+6"
+        },
+        {
+          "name": "q_bytes",
+          "label": "1500 * 1500 byte",
+          "expr": "1500 * 1500",
+          "spoken": "2.25e+6",
+          "value": "2.25e+6",
+          "mismatch": false
+        },
+        {
+          "name": "q_bytes",
+          "label": "1500 * 1500",
+          "expr": "1500 * 1500",
+          "spoken": "2.25e+6",
+          "value": "2.25e+6",
+          "mismatch": false
+        }
+      ]
+    },
+    {
+      "id": "self-correction",
+      "ok": false,
+      "missing": [
+        "52.94 ms"
+      ],
+      "entries": [
+        {
+          "name": "downlink_packets",
+          "label": "1500",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "downlink_bytes",
+          "label": "1500 packets * 1500 bytes/packet",
+          "expr": "downlink_packets * 1500",
+          "value": "2.25e+6"
+        },
+        {
+          "name": "downlink_bits",
+          "label": "downlink_bytes * 8",
+          "expr": "downlink_bytes * .8",
+          "value": "1.8e+6"
+        },
+        {
+          "name": "downlink_rate",
+          "label": "340 megabit per second",
+          "expr": "340",
+          "value": "340"
+        }
+      ]
+    },
+    {
+      "id": "spoken-words",
+      "ok": false,
+      "missing": [
+        "18 ms"
+      ],
+      "entries": [
+        {
+          "name": "p",
+          "label": "fifteen hundred packets",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "t_send",
+          "label": "each takes twelve microseconds to send",
+          "expr": "12 us",
+          "value": "12 us"
+        },
+        {
+          "name": "p",
+          "label": "1500 packets",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "t_send",
+          "label": "12 microseconds per packet",
+          "expr": "12 us",
+          "value": "12 us"
+        }
+      ]
+    },
+    {
+      "id": "uplink-queue-delay",
+      "ok": false,
+      "missing": [
+        "1.6 s"
+      ],
+      "entries": [
+        {
+          "name": "uplink_queue_packets",
+          "label": "uplink queue is 4000 packets",
+          "expr": "4000",
+          "value": "4000"
+        },
+        {
+          "name": "uplink_baseline_bits",
+          "label": "uplink baseline is 30 megabits",
+          "expr": "30 * 1000000 b",
+          "value": "28.61 Mib"
+        },
+        {
+          "name": "uplink_queue_packets",
+          "label": "uplink queue is 4000 packets",
+          "expr": "4000",
+          "value": "4000"
+        },
+        {
+          "name": "uplink_baseline_bits",
+          "label": "uplink baseline is 30 megabits",
+          "expr": "30 * 1000000 b",
+          "spoken": "28.61 Mib",
+          "value": "28.61 Mib",
+          "mismatch": false
+        }
+      ]
+    },
+    {
+      "id": "wrong-spoken-result",
+      "ok": false,
+      "missing": [
+        "180 ms"
+      ],
+      "entries": [
+        {
+          "name": "q_bytes",
+          "label": "2.25 megabytes",
+          "expr": "2.25 * 1000000 byte",
+          "spoken": "2.25 megabytes",
+          "value": "2.25 megabyte",
+          "mismatch": false
+        },
+        {
+          "name": "rate",
+          "label": "100 megabit per second",
+          "expr": "100 * .125 Mb/s",
+          "spoken": "100 megabit per second",
+          "value": "1.25e+7 bps",
+          "mismatch": false
+        },
+        {
+          "name": "time",
+          "label": "22.5 milliseconds",
+          "expr": "q_bytes / rate",
+          "spoken": "22.5 milliseconds",
+          "value": "1.44 s",
+          "mismatch": true
+        }
+      ]
+    }
+  ]
+}

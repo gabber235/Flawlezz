@@ -1,0 +1,390 @@
+{
+  "model": "claude-cli:haiku",
+  "pass": 12,
+  "total": 12,
+  "latencies": [
+    7300.09375,
+    8333.752207999998,
+    8654.222332999998,
+    9022.814292000003,
+    12092.147000000004,
+    12166.058749999997,
+    12215.595374999997,
+    12390.647000000004,
+    12715.596959000002,
+    12920.376417,
+    13550.666374999993,
+    14333.325874999999,
+    14681.442041999999,
+    15196.4515,
+    15356.002459,
+    15552.200375,
+    16026.049917,
+    16035.186708000001,
+    16036.989209,
+    16080.7245,
+    16101.572750000003,
+    16638.369958000003,
+    16639.360292,
+    16713.437667000002,
+    16816.059375,
+    17101.394208,
+    17137.175499999998,
+    17167.004125,
+    17320.608165999998,
+    17673.616292,
+    17914.321458,
+    18093.878666999997,
+    18253.984584,
+    18682.050709
+  ],
+  "report": [
+    {
+      "id": "after-ramp",
+      "ok": true,
+      "missing": [],
+      "entries": [
+        {
+          "name": "downlink_queue_packets",
+          "label": "Packets in the downlink queue",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "packet_size",
+          "label": "Size of each packet",
+          "expr": "1500 byte",
+          "value": "1.5 kilobyte"
+        },
+        {
+          "name": "downlink_queue_bytes",
+          "label": "Total bytes held in the downlink queue",
+          "expr": "downlink_queue_packets * packet_size to MB",
+          "spoken": "2.25 MB",
+          "value": "2.25 MB",
+          "mismatch": false
+        },
+        {
+          "name": "ramped_bandwidth",
+          "label": "Bandwidth after 3.4x ramp from 100 Mb/s baseline",
+          "expr": "100 Mb/s * 3.4 to Mb/s",
+          "value": "340 Mb / s"
+        },
+        {
+          "name": "drain_time",
+          "label": "time to drain the full downlink queue at the ramped rate",
+          "expr": "downlink_queue_bytes / ramped_bandwidth to ms",
+          "value": "52.94 ms"
+        }
+      ]
+    },
+    {
+      "id": "bdp",
+      "ok": true,
+      "missing": [],
+      "entries": [
+        {
+          "name": "rtt",
+          "label": "Round-trip time",
+          "expr": "40 ms",
+          "spoken": "40 ms",
+          "value": "40 ms",
+          "mismatch": false
+        },
+        {
+          "name": "bdp",
+          "label": "bandwidth delay product at 100 Mb/s",
+          "expr": "100 Mb/s * rtt to kB",
+          "value": "500 kB"
+        },
+        {
+          "name": "packets_in_bdp",
+          "label": "BDP in 1500 byte packets",
+          "expr": "bdp / (1500 byte)",
+          "value": "333.3"
+        }
+      ]
+    },
+    {
+      "id": "downlink-queue-delay",
+      "ok": true,
+      "missing": [],
+      "entries": [
+        {
+          "name": "downlink_queue_packets",
+          "label": "Downlink queue length (packets)",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "packet_size",
+          "label": "Packet size (given)",
+          "expr": "1500 B",
+          "value": "1.5 kB"
+        },
+        {
+          "name": "queue_bytes",
+          "label": "whole downlink queue size",
+          "expr": "downlink_queue_packets * packet_size to MB",
+          "value": "2.25 MB"
+        },
+        {
+          "name": "drain_time",
+          "label": "time to drain full queue at 100 Mb/s",
+          "expr": "queue_bytes / (100 Mb/s) to ms",
+          "value": "180 ms"
+        }
+      ]
+    },
+    {
+      "id": "musing-no-math",
+      "ok": true,
+      "missing": [],
+      "entries": []
+    },
+    {
+      "id": "propagation",
+      "ok": true,
+      "missing": [],
+      "entries": [
+        {
+          "name": "sat_altitude_km",
+          "label": "satellite altitude",
+          "expr": "550 km",
+          "value": "550 km"
+        },
+        {
+          "name": "light_speed_km_s",
+          "label": "Speed of light (given, approx.)",
+          "expr": "300000 km/s",
+          "value": "3e+5 km / s"
+        },
+        {
+          "name": "one_way_delay",
+          "label": "one-way light travel time, straight up",
+          "expr": "sat_altitude_km / light_speed_km_s to ms",
+          "value": "1.833 ms"
+        },
+        {
+          "name": "round_trip_delay",
+          "label": "Round trip to satellite and back",
+          "expr": "2 * one_way_delay to ms",
+          "value": "3.667 ms"
+        }
+      ]
+    },
+    {
+      "id": "ramp-extra-bytes",
+      "ok": true,
+      "missing": [],
+      "entries": [
+        {
+          "name": "start_rate",
+          "label": "Ramp start rate",
+          "expr": "100 Mb/s",
+          "value": "1e+8 bps"
+        },
+        {
+          "name": "end_rate",
+          "label": "Ramp end rate",
+          "expr": "340 Mb/s",
+          "value": "3.4e+8 bps"
+        },
+        {
+          "name": "ramp_duration",
+          "label": "Ramp duration",
+          "expr": "400 ms",
+          "value": "400 ms"
+        },
+        {
+          "name": "rate_increase",
+          "label": "Rate increase over the ramp",
+          "expr": "340 Mb/s - 100 Mb/s to Mb/s",
+          "value": "240 Mb / s"
+        },
+        {
+          "name": "extra_bits",
+          "label": "Extra data above baseline (triangle area)",
+          "expr": "0.5 * ramp_duration * rate_increase to Mb",
+          "value": "48 Mb"
+        },
+        {
+          "name": "extra_megabytes",
+          "label": "Extra transfer above baseline in megabytes",
+          "expr": "extra_bits to MB",
+          "value": "6 MB"
+        }
+      ]
+    },
+    {
+      "id": "reconfig-per-hour",
+      "ok": true,
+      "missing": [],
+      "entries": [
+        {
+          "name": "reconfig_interval",
+          "label": "Reconfiguration interval",
+          "expr": "15 s",
+          "spoken": "15 seconds",
+          "value": "15 s",
+          "mismatch": false
+        },
+        {
+          "name": "intervals_per_hour",
+          "label": "Reconfiguration events per hour",
+          "expr": "3600 s / reconfig_interval",
+          "spoken": "240",
+          "value": "240",
+          "mismatch": false
+        }
+      ]
+    },
+    {
+      "id": "refer-back",
+      "ok": true,
+      "missing": [],
+      "entries": [
+        {
+          "name": "queue_bytes",
+          "label": "Full queue size",
+          "expr": "1500 * 1500 byte",
+          "value": "2.25 megabyte"
+        },
+        {
+          "name": "queue_drain_time",
+          "label": "Time to drain the full queue at 100 Mb/s",
+          "expr": "queue_bytes / (100 Mb/s) to ms",
+          "value": "180 ms"
+        },
+        {
+          "name": "queuing_delay",
+          "label": "queuing delay",
+          "expr": "queue_drain_time to ms",
+          "value": "180 ms"
+        },
+        {
+          "name": "base_rtt",
+          "label": "base RTT",
+          "expr": "40 ms",
+          "value": "40 ms"
+        },
+        {
+          "name": "total_rtt",
+          "label": "total RTT",
+          "expr": "queuing_delay + base_rtt to ms",
+          "value": "220 ms"
+        }
+      ]
+    },
+    {
+      "id": "self-correction",
+      "ok": true,
+      "missing": [],
+      "entries": [
+        {
+          "name": "downlink_packets",
+          "label": "downlink packets (corrected from 4000)",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "packet_size",
+          "label": "Size of one downlink packet",
+          "expr": "1500 byte",
+          "value": "1.5 kilobyte"
+        },
+        {
+          "name": "total_downlink_volume",
+          "label": "Total bytes for all downlink packets",
+          "expr": "downlink_packets * packet_size to MB",
+          "value": "2.25 MB"
+        },
+        {
+          "name": "downlink_transmit_time",
+          "label": "Time to send all downlink packets at 340 Mb/s",
+          "expr": "downlink_packets * packet_size / (340 Mb/s) to ms",
+          "value": "52.94 ms"
+        }
+      ]
+    },
+    {
+      "id": "spoken-words",
+      "ok": true,
+      "missing": [],
+      "entries": [
+        {
+          "name": "packet_count",
+          "label": "Packet count",
+          "expr": "1500",
+          "value": "1500"
+        },
+        {
+          "name": "send_time_per_packet",
+          "label": "Time to send one packet",
+          "expr": "12 us",
+          "value": "12 us"
+        },
+        {
+          "name": "total_send_time",
+          "label": "Total time to send all packets",
+          "expr": "packet_count * send_time_per_packet to ms",
+          "spoken": "18 ms",
+          "value": "18 ms",
+          "mismatch": false
+        }
+      ]
+    },
+    {
+      "id": "uplink-queue-delay",
+      "ok": true,
+      "missing": [],
+      "entries": [
+        {
+          "name": "uplink_queue_packets",
+          "label": "Uplink queue length",
+          "expr": "4000",
+          "value": "4000"
+        },
+        {
+          "name": "uplink_baseline_mb",
+          "label": "uplink baseline rate",
+          "expr": "30 Mb/s",
+          "value": "3e+7 bps"
+        },
+        {
+          "name": "packet_size",
+          "label": "packet size",
+          "expr": "1500 byte",
+          "value": "1.5 kilobyte"
+        },
+        {
+          "name": "queue_bytes",
+          "label": "full uplink queue in bytes",
+          "expr": "uplink_queue_packets * packet_size to MB",
+          "value": "6 MB"
+        },
+        {
+          "name": "queue_delay",
+          "label": "delay of a full uplink queue",
+          "expr": "queue_bytes / uplink_baseline_mb to s",
+          "value": "1.6 s"
+        }
+      ]
+    },
+    {
+      "id": "wrong-spoken-result",
+      "ok": true,
+      "missing": [],
+      "entries": [
+        {
+          "name": "transfer_time",
+          "label": "Time to send 2.25 MB over a 100 Mb/s link",
+          "expr": "2.25 MB / (100 Mb/s) to ms",
+          "spoken": "22.5 ms",
+          "value": "180 ms",
+          "mismatch": true
+        }
+      ]
+    }
+  ]
+}
