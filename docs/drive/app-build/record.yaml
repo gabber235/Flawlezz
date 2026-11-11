@@ -61,8 +61,14 @@ slices:
     follow_ups:
       - "the provider list, model picker sheet and pick-a-model page were not clicked through in the app (the window takes no synthetic clicks); their logic is tested"
   - id: styled-chat
-    tests: []
-    status: building
+    tests: [screen/src/chat/TutorText.test.tsx]
+    status: done
+    evidence: "devenv check green (129 TypeScript tests, 3 Rust tests, clippy clean); in the running Mac app on Claude Sonnet 5.5: the welcome shows a big lead line and a soft example; a real stats question got a probing question first, then a derivation with inline and block LaTeX, bold step labels and a key card"
+    found:
+      - "models write block formulas as $$x$$ on one line, which Markdown math reads as inline; a paragraph holding only a formula now renders as a block"
+      - "links would navigate the app window away; they open in the browser now, and pictures render as their description so the model cannot make the app load remote images"
+    follow_ups:
+      - "the tutor used no colour or ==term== yet; judge after more real lessons whether the prompt should nudge more or less"
   - id: material-and-reading
     tests: []
     status: todo
@@ -88,4 +94,4 @@ slices:
     tests: []
     status: todo
 
-next: "Slice 3, styled chat: rich text with simple markdown and LaTeX, tutor set prominence, the polished conversation; then show the owner."
+next: "Slice 4, material and reading."

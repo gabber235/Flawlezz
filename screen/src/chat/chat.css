@@ -105,13 +105,14 @@
   max-width: 85%;
   padding: 10px 14px;
   border-radius: var(--radius);
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
   animation: bubble-in 0.35s var(--spring) both;
 }
 
 .bubble-tutor {
   align-self: flex-start;
+  max-width: min(92%, 640px);
+  padding: 12px 16px;
   color: var(--ink);
   background: var(--tutor-bubble);
   border-bottom-left-radius: 6px;
@@ -119,6 +120,7 @@
 
 .bubble-learner {
   align-self: flex-end;
+  white-space: pre-wrap;
   background: var(--learner-bubble);
   color: var(--on-learner-bubble);
   border-bottom-right-radius: 6px;
