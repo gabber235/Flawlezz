@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the main window may do. The screen only asks the shell where the engine is.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

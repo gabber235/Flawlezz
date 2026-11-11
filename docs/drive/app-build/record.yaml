@@ -1,0 +1,67 @@
+# docs/drive/app-build/record.yaml: building the Flawlezz application.
+goal: >-
+  Build the main application from the settled design (docs/drive/app-design/record.yaml,
+  docs/product.md). "Make sure that everything feels very polished, and you do some reviews
+  on your own code."
+
+constraints:
+  - Written from scratch; build-learning-tool, feat/tauri-app-prototype and the spikes are reference only.
+  - Every slice starts with failing tests, leaves the app working, gets a self review and a check in the running app.
+  - Show the owner after slices 3, 6 and 7.
+
+pieces:
+  - id: architecture
+    status: building
+    open: one engine on the Mac, one conversation stream; the Mac screen reaches it locally, the phone over iroh through the shell
+
+decided:
+  - id: build-plan
+    what: "Go with this: Engine (TypeScript on Bun, sidecar in the Mac app, owns all state and the tutor loop with pi-ai), Shell (Rust, Tauri 2: starts the engine, Keychain, iroh for the phone), Screen (one React UI for Mac and phone that only shows the stream). Build in the shown order."
+    why: approved by the owner on 2026-11-11
+  - id: build-branch
+    what: "Design to main, then build: design/app-flow fast forwarded into main; building on build/app from main."
+    why: approved by the owner on 2026-11-11
+
+open: []
+
+slices:
+  - id: skeleton
+    tests: [protocol/src/conversation.test.ts, protocol/src/commands.test.ts, engine/src/engine.test.ts, engine/src/server.test.ts, screen/src/engine/event-stream.test.ts, screen/src/chat/use-conversation.test.ts, shell/src/engine.rs tests]
+    status: done
+    evidence: "devenv check green (34 TypeScript tests, 3 Rust tests, clippy clean); in the running Mac app a typed message streamed back a reply; quitting the app stopped the engine process"
+    follow_ups:
+      - "the engine binary is 89 MB; trim the bundled providers"
+      - "if the engine dies after start, the screen keeps reconnecting; restart it from the shell"
+      - "the dev origin http://localhost:5174 is allowed in every build; pass allowed origins from the shell instead"
+  - id: connect
+    tests: []
+    status: building
+  - id: styled-chat
+    tests: []
+    status: todo
+  - id: material-and-reading
+    tests: []
+    status: todo
+  - id: probing
+    tests: []
+    status: todo
+  - id: lessons
+    tests: []
+    status: todo
+  - id: coming-back
+    tests: []
+    status: todo
+  - id: sources-and-web-search
+    tests: []
+    status: todo
+  - id: voice
+    tests: []
+    status: todo
+  - id: phone
+    tests: []
+    status: todo
+  - id: workspace-juice-polish
+    tests: []
+    status: todo
+
+next: "Slice 2, connect: OpenRouter one click (PKCE) and a pasted key, stored in the Keychain by the shell; the instructional first chat with a real model."
