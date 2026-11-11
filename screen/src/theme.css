@@ -1,0 +1,85 @@
+/* Bright and tactile: bold colour, chunky buttons, Lexend for reading, Fredoka for headings
+   and buttons. Light and dark follow the system. Every colour comes from these tokens. */
+:root {
+  --bg: #fff8ef;
+  --panel: #ffffff;
+  --ink: #1f1d33;
+  --soft: #6d6a85;
+  --line: #ece3d6;
+  --primary: #5b5bf0;
+  --primary-deep: #3d3dc4;
+  --on-primary: #ffffff;
+  --coral: #ff7a59;
+  --mint: #1fbf94;
+  --sun: #ffc53d;
+  --grey: #d9d3c9;
+  --tutor-bubble: #f3ecff;
+  --learner-bubble: var(--primary);
+  --on-learner-bubble: #ffffff;
+  --danger: #d6455d;
+
+  --radius: 16px;
+  --radius-small: 12px;
+  --press: 4px;
+  --font-read: "Lexend Variable", "Lexend", system-ui, sans-serif;
+  --font-round: "Fredoka", "Lexend Variable", system-ui, sans-serif;
+  --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17162a;
+    --panel: #211f38;
+    --ink: #f4f1ff;
+    --soft: #a9a5c7;
+    --line: #34315a;
+    --primary: #7b7bff;
+    --primary-deep: #5252d6;
+    --grey: #3d3a5e;
+    --tutor-bubble: #2c2a4c;
+    --danger: #ff8193;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-read);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

@@ -1,0 +1,99 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { messageText, type ConversationId, type Message } from "@flawlezz/protocol";
+import type { EngineClient, SendFailure } from "../engine/client.ts";
+import { Composer } from "./Composer.tsx";
+import { useConversation } from "./use-conversation.ts";
+import "./chat.css";
+
+interface ChatProps {
+  readonly client: EngineClient;
+  readonly conversationId: ConversationId;
+}
+
+export function Chat({ client, conversationId }: ChatProps) {
+  const { conversation, connection, failure } = useConversation(client, conversationId);
+  const [sendFailure, setSendFailure] = useState<SendFailure>();
+  const replying = conversation.messages.some((message) => message.status === "streaming");
+  const log = useStickToBottom(conversation.messages);
+
+  async function say(text: string): Promise<boolean> {
+    const result = await client.send({ type: "say", conversationId, text });
+    setSendFailure(result.ok ? undefined : result.error);
+    return result.ok;
+  }
+
+  const notice = connection === "reconnecting" ? "Reconnecting to the engine…" : sendFailure ? sendFailureText(sendFailure) : failure;
+
+  return (
+    <div className="chat">
+      <header className="chat-bar" data-tauri-drag-region>
+        <span className="chat-title" data-tauri-drag-region>
+          Flawlezz
+        </span>
+      </header>
+      <div className="chat-log" ref={log} role="log" aria-live="polite" aria-busy={replying}>
+        <div className="chat-column">
+          {conversation.messages.map((message) => (
+            <MessageBubble key={message.id} message={message} />
+          ))}
+          {notice && <p className="chat-notice">{notice}</p>}
+        </div>
+      </div>
+      <div className="chat-dock">
+        <Composer replying={replying} disabled={connection !== "connected"} onSay={say} onStop={() => void client.send({ type: "stop", conversationId })} />
+      </div>
+    </div>
+  );
+}
+
+function MessageBubble({ message }: { message: Message }) {
+  const text = messageText(message);
+  const waiting = message.status === "streaming" && text === "";
+  return (
+    <div className={`bubble bubble-${message.role}`} data-status={message.status}>
+      {waiting ? <TypingDots /> : text}
+    </div>
+  );
+}
+
+function TypingDots() {
+  return (
+    <span className="typing" aria-label="The tutor is thinking">
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
+
+function sendFailureText(failure: SendFailure): string {
+  switch (failure.code) {
+    case "busy":
+      return "The tutor is still answering. Wait a moment, or stop the reply.";
+    case "unreachable":
+      return "Couldn't reach the engine. Your message wasn't sent.";
+    case "invalid-command":
+    case "unknown-conversation":
+      return `That didn't work: ${failure.message}`;
+  }
+}
+
+/** Keeps the log scrolled to the newest message, unless the learner scrolled up to read. */
+function useStickToBottom(dependency: unknown) {
+  const ref = useRef<HTMLDivElement>(null);
+  const pinned = useRef(true);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const onScroll = () => {
+      pinned.current = element.scrollHeight - element.scrollTop - element.clientHeight < 48;
+    };
+    element.addEventListener("scroll", onScroll, { passive: true });
+    return () => element.removeEventListener("scroll", onScroll);
+  }, []);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (element && pinned.current) element.scrollTop = element.scrollHeight;
+  }, [dependency]);
+  return ref;
+}

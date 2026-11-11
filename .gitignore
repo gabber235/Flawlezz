@@ -3,3 +3,6 @@ data/
 dist/
 .devenv*
 .DS_Store
+target/
+shell/binaries/
+shell/gen/

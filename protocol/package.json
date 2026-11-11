@@ -1,0 +1,9 @@
+{
+  "name": "@flawlezz/protocol",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "typebox": "1.4.6"
+  }
+}

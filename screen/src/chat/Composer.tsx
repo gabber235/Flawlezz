@@ -1,0 +1,62 @@
+import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+
+interface ComposerProps {
+  readonly replying: boolean;
+  readonly disabled: boolean;
+  /** Sends the text; resolves true when the engine accepted it, so the draft can clear. */
+  readonly onSay: (text: string) => Promise<boolean>;
+  readonly onStop: () => void;
+}
+
+export function Composer({ replying, disabled, onSay, onStop }: ComposerProps) {
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const canSend = draft.trim() !== "" && !replying && !disabled && !sending;
+
+  useLayoutEffect(() => {
+    const element = input.current;
+    if (!element) return;
+    element.style.height = "auto";
+    element.style.height = `${Math.min(element.scrollHeight, 180)}px`;
+  }, [draft]);
+
+  async function submit(event?: FormEvent) {
+    event?.preventDefault();
+    if (!canSend) return;
+    setSending(true);
+    const accepted = await onSay(draft.trim());
+    setSending(false);
+    if (accepted) setDraft("");
+    input.current?.focus();
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) void submit(event);
+  }
+
+  return (
+    <form className="composer" onSubmit={submit}>
+      <textarea
+        ref={input}
+        className="composer-input"
+        rows={1}
+        value={draft}
+        placeholder="Type to the tutor"
+        aria-label="Message to the tutor"
+        onChange={(event) => setDraft(event.target.value)}
+        onKeyDown={onKeyDown}
+        autoFocus
+      />
+      {replying ? (
+        <button type="button" className="press-button press-quiet" onClick={onStop}>
+          Stop
+        </button>
+      ) : (
+        <button type="submit" className="press-button" disabled={!canSend}>
+          Send
+        </button>
+      )}
+    </form>
+  );
+}

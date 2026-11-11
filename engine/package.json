@@ -1,0 +1,13 @@
+{
+  "name": "@flawlezz/engine",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/main.ts --compile --outfile ../shell/binaries/flawlezz-engine-$(rustc -vV | sed -n 's/host: //p')"
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "1.5.2",
+    "@flawlezz/protocol": "workspace:*",
+    "typebox": "1.4.6"
+  }
+}
