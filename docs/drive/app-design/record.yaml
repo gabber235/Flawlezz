@@ -27,6 +27,10 @@ pieces:
       - try: "journey mock v3: styled text (lead lines, highlights, asides, cards), LaTeX maths, a reading card that shows the chapter, found ideas and the map growing, probing with a visual and the Ask box and no verdicts, the lesson map with known and today only, next day with a prominent up next card and quiet extras"
         state: trying
         evidence: [scratchpad journey3.html shown in chat on 2026-11-11]
+        taught: "the owner: really good, very happy; highlighting and putting stuff in the background feels much nicer. Map moments fine, can be improved a little. Wrong on the phone: connect must not pick an AI model, and the docked visual hid the chat."
+      - try: "journey mock v4: phone connect pairs with the Mac (scan its code, or a Mac found nearby); in a lesson on the phone the visual docks at the bottom and the chat moves up above it, scrollable"
+        state: trying
+        evidence: [scratchpad journey4.html shown in chat on 2026-11-11]
       - id: lesson-first-order
         what: tackle the ten design questions in a set order, lesson screen first
         taught: the order assumed the app is a set of screens, which is the wrong starting point
@@ -318,6 +322,13 @@ decided:
   - id: probing-hides-gaps
     what: "During probing it does not show the knowledge gap. Showing it right away is hurtful, like being told you were wrong. It tracks gaps in the background."
     why: owner feedback on journey mock v2
+
+  - id: phone-connect-pairs
+    what: "On the phone, connect works differently: no AI model to select. It pairs with the Mac, so the screen needs to be different for a phone."
+    why: owner feedback on journey mock v3
+  - id: phone-visual-docks-below-chat
+    what: "In a lesson on the phone the visual sits at the bottom like an overlay, but it moves the chat up so you can still scroll the chat above it, for most parts during the actual lesson."
+    why: owner feedback on journey mock v3; the overlay hid the chat
 
 open:
   - id: first-lesson-map
