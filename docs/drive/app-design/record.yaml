@@ -249,27 +249,15 @@ decided:
     what: "Fits the time: with ten minutes the tutor picks something that ends cleanly, such as a refresher, one prediction, or one step of the next lesson. The tutor has control over how stuff goes when it needs to; we help it become the best tutor it can be."
     why: picked over pause anywhere and over a separate quick mode, under tutor-composes-freely
 
+  - id: wide-triage
+    what: "Agree with all. Now: the tutor teaches in your language and quotes the source in its own language with a translation; the connect page says plainly that material goes to the AI provider; spend per lesson is quietly visible; images and audio drop in like files (video later). Setting: juice full or quiet, progress always visible, also learned from memory. Later: full screen reader support (one rule now: meaning never lives only in a visual, sound or animation), easier setup for non technical people beyond OpenRouter one click connect, learning together."
+    why: the owner agreed with the proposed triage of the last seven wide findings
+
 open:
-  - id: wide-access-needs
-    ask: "more than one way to perceive and respond: screen readers, no sound, speech and simplified text"
-  - id: wide-media-as-material
-    ask: "recordings, images and video as material the tutor discusses"
-  - id: wide-material-language
-    ask: "material in one language, learning in another"
-  - id: wide-quieter-style
-    ask: "learners who find juice childish: a quieter style that keeps progress visible"
-  - id: wide-setup-for-everyone
-    ask: "bringing your own key is a barrier for non-technical people; cost of long lessons should be visible"
-  - id: wide-sensitive-material
-    ask: "private material goes to the AI provider"
-  - id: wide-learning-together
-    ask: "study pairs, clubs, a teacher setting material"
   - id: first-lesson-map
     ask: "mostly answered by big-material-skim-first: the first lesson opens on a grey map from the contents. Check on a mock."
   - id: phone-routes-unproven
     ask: "to prove on a real phone: direct connection on cellular, iroh inside Tauri on iOS, local discovery on iOS (the Tauri mdns plugin says no iOS support, so likely a native bridge)."
-  - id: remaining-topics
-    ask: work through the wide findings with the owner, one at a time
   - id: voice-accuracy
     ask: "to prove before relying on it: can a fast enough model produce correct, eager, self-editing sums from real speech? Discovery results: right on Claude, wrong on a small local model in an unfair run."
   - id: not-tested-on-the-map
@@ -279,4 +267,4 @@ open:
 
 slices: []
 
-next: Ask the owner for two subjects unlike Starlink and walk the decided journey through them.
+next: "All wide findings are settled. Propose the next piece: the tutor toolkit (which tools, how it composes them, what guidance it gets), and the remaining open items."

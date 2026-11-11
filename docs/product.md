@@ -110,6 +110,11 @@ From the design discussion. Still being worked out.
 - **The tutor composes freely.** A core principle: it gets many capable, easy tools and guidance on when to use which, then composes them for the learner and the moment, adapting through memory. For example, a question with no single right answer uses commit, then compare: you lock a position, then see how experts argued it.
 - **No material still works.** With web search the tutor finds and shows sources. Without it, it teaches from what it knows, marked as not sourced, and offers to find or take material.
 - **Short sessions fit the time.** With ten minutes the tutor picks something that ends cleanly: a refresher, one prediction, or one step of the next lesson.
+- **Languages:** the tutor teaches in your language and quotes the source in its own language with a translation.
+- **Honest about cost and privacy:** spend per lesson is quietly visible, and the connect page says plainly that material goes to the AI provider.
+- **Images and audio** drop in like files. Video comes later.
+- **Juice can be quiet.** A setting for full or quiet; progress always stays visible.
+- **Meaning never lives only in a visual, sound or animation.** Full screen reader support, easier setup for non technical people, and learning together come later.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 
