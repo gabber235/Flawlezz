@@ -186,6 +186,9 @@ decided:
   - id: reflection-in-chat
     what: "In the chat: when it has real evidence, a fresh chat brings up a proposed change to its own teaching, one at a time. You approve, change or refuse by talking. You can also ask for it."
     why: picked over only when asked and over a review list. Long approval lists get rubber stamped.
+  - id: reflection-approval-scope
+    what: "Only teaching rules ask: facts about you it just remembers, and you can see and undo them. Changes to how it teaches ask first."
+    why: picked over everything asking and nothing asking
 
 open:
   - id: first-lesson-map
@@ -193,7 +196,7 @@ open:
   - id: phone-routes-unproven
     ask: "to prove on a real phone: direct connection on cellular, iroh inside Tauri on iOS, local discovery on iOS (the Tauri mdns plugin says no iOS support, so likely a native bridge)."
   - id: remaining-topics
-    ask: reflection, the look, and other subjects to test with
+    ask: the look, and other subjects to test with
   - id: voice-accuracy
     ask: "to prove before relying on it: can a fast enough model produce correct, eager, self-editing sums from real speech? Discovery results: right on Claude, wrong on a small local model in an unfair run."
   - id: not-tested-on-the-map
@@ -203,4 +206,4 @@ open:
 
 slices: []
 
-next: Clarify reflection, the look and other subjects with the owner, one question at a time.
+next: Show the owner visual directions for the look, then other subjects.
