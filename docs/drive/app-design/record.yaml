@@ -133,6 +133,9 @@ precedent: # secondhand unless marked; most sources are blogs and vendor pages
   - area: voice sums on a real voice (measured, spike/voice-sums-evaluation commit bac6667)
     finding: "10 clips from the owner (8 English, 2 Dutch). Numbers transcribed right 16 of 16; eager sums right 8 of 8 with no wrong sum left. Time from the last spoken number to the right sum: 2.1 s default routing, 0.6 s with DeepSeek pinned to the fastest provider (Together), 0.3 s median (p90 1.45 s) adding a local instant path for plain arithmetic. Windowed Parakeet beats Apple on real speech (0.24 vs 0.42 s median). A model call has a floor of about 0.3 to 0.5 s, so only the local path reaches half a second. Pinned routing costs about $0.30 to $0.40 per hour of talking. Real speech errors seen: 'divide' heard as 'define', merged words in Dutch dictation."
 
+  - area: free web search (secondhand, vendor pages and blogs, 2026-11)
+    finding: "OpenRouter's web search server tool bills the connected key per search (Exa about $0.004 to $0.007, Parallel from $0.001, native search at the provider's rate). Keyless options (DuckDuckGo via ddgs, Firecrawl keyless, Parallel anonymous) have unpublished per address limits and can change without notice. SearXNG is free but self hosted. Brave and Tavily need keys. Sign in with ChatGPT lets a plan's allowance pay inside third party apps; whether its search is included is unverified."
+
 decided:
   - id: discuss-before-mocks
     what: "you started designing the UI without us even figuring out what the user journey looks like, what a good user experience is, how these things would work. We have to think and discuss about this way more."
@@ -354,6 +357,10 @@ decided:
     what: "It is fine to wait half a second before a sum shows up, but not much longer, because you are most often constantly talking."
     why: owner reaction to the voice spike numbers (right sum about 0.9 s after speech ends)
 
+  - id: web-search-layered
+    what: "Layered: free open sources with no key (such as Wikipedia and arXiv) are always on; whole web search goes through the AI the learner already connected (OpenRouter's search tool, or the ChatGPT plan's own search), with the cost shown quietly. No reliance on keyless scrapers."
+    why: "picked over keyless services (grey area, can break any day) and over SearXNG on the Mac (heavy, also blocked); free, whole web and reliable cannot all be had"
+
 open:
   - id: first-lesson-map
     ask: "the first lesson opens on the map built by deep reading and probing (read-deeply-while-talking). Check on the next mock."
@@ -361,8 +368,6 @@ open:
     ask: "voice sums held on a small real sample (one speaker, 10 clips). Still to prove: live timing inside the app, how much real tutoring talk the instant local path covers, long sessions (hiding sums), iPad, Windows and Android, and relying on one fast provider."
   - id: not-tested-on-the-map
     ask: "tentative, the owner said 'probably on the map' but the question was unclear: a short note beside the unit during the end of lesson map moment. Check it on a mock."
-  - id: free-web-search
-    ask: "not checked yet: is free web search without a key workable?"
 
 slices: []
 
