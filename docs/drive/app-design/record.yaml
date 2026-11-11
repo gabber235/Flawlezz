@@ -195,6 +195,8 @@ decided:
   - id: font-lexend-rounded
     what: "Lexend plus rounded: Lexend for reading text, a chunkier rounded font (Fredoka in the sample) for headings and buttons."
     why: picked over Lexend everywhere and Nunito everywhere. Evidence for dyslexia fonts is weak, so this is a reading preference.
+  - id: light-and-dark
+    what: "Both, follow system: light and dark, following the Mac or phone setting, with an override."
 
 open:
   - id: first-lesson-map
@@ -202,7 +204,7 @@ open:
   - id: phone-routes-unproven
     ask: "to prove on a real phone: direct connection on cellular, iroh inside Tauri on iOS, local discovery on iOS (the Tauri mdns plugin says no iOS support, so likely a native bridge)."
   - id: remaining-topics
-    ask: the look, and other subjects to test with
+    ask: sound and juice details, and other subjects to test with
   - id: voice-accuracy
     ask: "to prove before relying on it: can a fast enough model produce correct, eager, self-editing sums from real speech? Discovery results: right on Claude, wrong on a small local model in an unfair run."
   - id: not-tested-on-the-map
@@ -212,4 +214,4 @@ open:
 
 slices: []
 
-next: Show the owner visual directions for the look, then other subjects.
+next: Ask the owner for two subjects unlike Starlink and walk the decided journey through them. Sound and juice details after.
