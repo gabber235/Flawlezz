@@ -57,13 +57,22 @@ See [teaching.md](teaching.md) and [visuals.md](visuals.md).
 ## Not wanted
 
 - A fixed loop of puzzle, guess, gaps, lesson, explain back.
+- A fixed sequence of screens to walk through.
 - Multiple choice, yes or no questions, asking how sure you are.
 - Announcing the method ("quick check, about 6 questions").
 - Lots of features.
 
+## Direction so far
+
+From the design discussion. Still being worked out.
+
+- **The main screen is a chat, not a set of fixed pages.** The AI starts suggesting things based on what you have done, can draw things, shows the map when useful, and asks things like "which files do you want me to look at?". From there you can start a lesson and switch to it.
+- **No fixed journey** of "first do this, then go to this page".
+- **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
+
 ## Questions design must answer
 
-Nothing below is settled. Earlier builds made some of these choices silently; treat those as open.
+Nothing below is settled unless "Direction so far" says so. Earlier builds made some of these choices silently; treat those as open. Start from the user journey, then the screens.
 
 1. **First run:** how does someone install it, add an AI key and get to their first lesson?
 2. **Adding a goal and material:** files, web pages, browser tab. What does that feel like?

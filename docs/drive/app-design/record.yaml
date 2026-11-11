@@ -12,23 +12,21 @@ constraints:
   - The visual kit is reference material for mocks, not code to carry forward.
 
 pieces:
-  - id: order-of-work
+  - id: journey
     status: figuring-out
-    open: which order to tackle the ten design questions in
+    open: with a chat as the main place instead of fixed screens, how does the journey work? Talk it through before any mock.
     tries:
-      - id: lesson-first
-        what: "lesson on Mac, phone's role, start map and end overview, stopping, home, adding a goal, first run, reflection, the look; other goals checked along the way"
-        taught: not shown to the owner yet
-        state: trying
+      - id: lesson-first-order
+        what: tackle the ten design questions in a set order, lesson screen first
+        taught: the order assumed the app is a set of screens, which is the wrong starting point
+        state: dropped
+        why: the owner rejected it. The user journey and what a good experience is come first.
         evidence: [chat mock "Proposed design order"]
-  - id: end-to-end-flow
-    status: figuring-out
-    open: does the rough flow match what the owner imagines, and where does it go wrong
-    tries:
       - id: rough-flow-v1
-        what: "eight step click-through: connect AI, add goal, find where you stand, start map, lesson, end overview, home, phone. Every step marks what is still open"
-        taught: not shown to the owner yet
-        state: trying
+        what: "eight fixed screens: connect AI, add goal, where you stand, start map, lesson, end overview, home, phone"
+        taught: a fixed sequence of pages is what the owner does not want. Only the connect step survives, and it needs levels.
+        state: dropped
+        why: 'owner: "most of this is wrong"; "much more dynamic and much more free by leaning more into the AI side"'
         evidence: [chat mock "Rough flow, version 1"]
   - id: q1-first-run
     status: figuring-out
@@ -83,12 +81,20 @@ precedent: # secondhand unless marked; most sources are blogs and vendor pages
   - area: adding material
     finding: "NotebookLM URL import keeps text only, dropping images. Readwise's browser extension saves the page as rendered, in one click or shortcut."
 
-decided: []
+decided:
+  - id: discuss-before-mocks
+    what: "you started designing the UI without us even figuring out what the user journey looks like, what a good user experience is, how these things would work. We have to think and discuss about this way more."
+    why: uninformed mocks are useless to react to, and the owner has many opinions on this
+  - id: connect-first
+    what: "what you normally have when getting into an application: it asks you to connect OpenRouter, a ChatGPT plan or another key. There are different types and levels to connect: the LLM, but also a different system for other stuff later, like the local scratch pad. Optional features connect into whatever you have set up, and some choices rule out others."
+  - id: chat-is-the-main-screen
+    what: "start more from a chatty flow where the AI immediately starts suggesting things based on what you've done, can start designing things, or asks 'which files do you want me to look at?'. That is your main screen. Then you can start a lesson and switch to it, and it can also show you the map."
+    why: 'more dynamic and free than "first do this, then go to this page"'
 
 open:
-  - id: order
-    ask: is the proposed order right, and does the rough flow feel right?
+  - id: what-the-main-chat-is
+    ask: is the main chat one long conversation, one per goal, or fresh each time you open the app?
 
 slices: []
 
-next: Show the order and the rough flow, ask the owner which to change, then take the first design question.
+next: Clarify. Talk through the journey with the owner, one question at a time, with no screen mocks until the owner asks for them.
