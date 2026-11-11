@@ -3,3 +3,7 @@ data/
 dist/
 .devenv*
 .DS_Store
+.trial/
+src-tauri/target/
+src-tauri/ui/
+src-tauri/binaries/
