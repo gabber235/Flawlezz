@@ -1,0 +1,15 @@
+[package]
+name = "link"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+iroh.workspace = true
+iroh-mdns-address-lookup.workspace = true
+n0-future.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+tracing.workspace = true

@@ -1,0 +1,5 @@
+.state/
+target/
+logs/*.jsonl.tmp
+app/src-tauri/gen/apple/build/
+app/src-tauri/gen/

@@ -1,0 +1,6 @@
+{
+  "identifier": "mobile",
+  "windows": ["main"],
+  "platforms": ["iOS", "android"],
+  "permissions": ["barcode-scanner:default"]
+}
