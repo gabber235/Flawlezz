@@ -89,6 +89,7 @@ From the design discussion. Still being worked out.
 - **A visual that leaves keeps a small card in the chat.** Tap it or say so to bring it back.
 - **During a lesson the map is like any other visual.** The tutor slides it in when it means something, and you can ask for it.
 - **A lesson opens with the map:** the whole world, then it zooms in to today and says why. Then teaching starts.
+- **The phone does everything the Mac does.** The tutor knows it is a phone and arranges for it: stacks visuals, uses simpler ones, keeps steps short.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 
