@@ -70,6 +70,8 @@ The test: what would an actual teacher do? The tutor helps you find it, without 
 
 The tutor once stated a rule the paper never gave, and an invented "10 KB" was remembered as real. Mark your own example numbers and simplifications as yours, in the chat and in the visual. In the application, claims should link to their source.
 
+When sources disagree, say so and show who says what. Numbers that matter, such as a dose, are always quoted from a cited source.
+
 ## What the trials did and did not show
 
 | Trial | Rules | Main lesson |

@@ -222,6 +222,9 @@ decided:
     what: "All three: short refreshers, woven into lessons, and the tools to make flashcards, because for some people flashcards work really well. A lesson is mainly for understanding and learning why; other types of learning demand different types of lessons or practice."
   - id: think-wider-with-another-ai
     what: "After the current set, think more deeply about other subjects, maybe ask another AI to think about it as well. This makes it a much richer application."
+  - id: sources-who-says-what
+    what: "Shows who says what: when sources disagree it says so and shows each side. Numbers that matter, like doses, are always quoted from a cited source, never made up."
+    why: picked over teaching the best supported view and over only the given material. Extends the trial 5 rule on marking own examples.
 
 open:
   - id: first-lesson-map
