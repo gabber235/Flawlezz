@@ -1,0 +1,77 @@
+# Product
+
+## The idea
+
+Give the tool some learning material and say "go teach me about this". It finds out what you already know with as few questions as possible, then teaches you in short, distinct lessons with interactive visuals, and remembers what you know as time passes.
+
+Inspired by [learnharness.ai](https://learnharness.ai/). It keeps the probing, the planning of gaps and the memory of what you know. It avoids what hurt there: a rigid workflow, needing to know everything upfront, one massive chat, too many features.
+
+## Who it is for
+
+- **First learner:** the person building it, a teacher and self-directed adult. The first goal is understanding a networking research paper on Starlink.
+- **Later:** other people, who install it themselves and bring their own AI key.
+- **Not public yet.** It gets vetted first. Paid licences or a public release may come later.
+
+## Requirements
+
+### The application
+
+- A **real installed application**, never a website. Nothing has to be hosted.
+- Runs on **Mac** and on a **phone or tablet**, and the phone gets connected. How they connect is decided later.
+- The laptop staying on is fine. Doing parts of the work away from the computer is very useful.
+- Can be **given to other people**. Other platforms (Windows, Linux, Android) should stay possible.
+
+### AI
+
+- **Bring your own key.** OpenRouter with the Anthropic models comes first. A ChatGPT subscription and a direct Anthropic key must also be possible.
+- Not tied to one provider. The landscape changes often.
+- The **live scratch pad and listening loop run fully offline**, because sessions get very long.
+
+### Lessons
+
+- **Distinct lessons**, not one massive chat, so there are easy breakpoints and you can stop at any moment.
+- **Lesson length** of about 30 to 45 minutes felt perfect: large enough to feel good, not a drag.
+- **No rigid loop.** A goal is loose: "here is some material, teach me".
+- **Living plan:** gaps change while you learn and when you add material.
+- **Felt progress:** see where you stand, what is open, what depends on what.
+- **Memory that decays:** it remembers what you know and checks again as time passes.
+- **Never assume timing.** Lessons may come back to back or days apart.
+- **Sources:** local files, uploads, the web, ideally the browser tab you are on.
+
+### Teaching and visuals
+
+See [teaching.md](teaching.md) and [visuals.md](visuals.md).
+
+### Interface, from the trial lessons
+
+- Chat with **visuals to the side**. The tutor can show, hide and bring back a visual.
+- **Hide the model's thinking**, because it gives away answers, but always show that it is busy.
+- **Start map:** the units as a graph, where you stand, what this lesson is and why it comes first. It is a confidence boost.
+- **End overview, extremely juicy:** what moved, what is now open, what is not tested yet and why. Maybe sound effects.
+- **Earned skips** ("you've already done this") get juice too. They are a real motivator.
+- **Prediction beside the visual,** so the scratch pad and dictation still work while answering. Dictation could fill it in.
+- **Step captions** on visuals to reduce load.
+- **Scratch pad:** while you talk through your reasoning, an AI listens and does the calculations. The point is knowing what to divide by what, not doing arithmetic. Later it can steer a visual while you talk. It only shows; it never speaks or interrupts.
+- **Self reflection:** every so often the tool reviews all its logs and proposes changes to its own teaching rules. The learner approves them.
+
+## Not wanted
+
+- A fixed loop of puzzle, guess, gaps, lesson, explain back.
+- Multiple choice, yes or no questions, asking how sure you are.
+- Announcing the method ("quick check, about 6 questions").
+- Lots of features.
+
+## Questions design must answer
+
+Nothing below is settled. Earlier builds made some of these choices silently; treat those as open.
+
+1. **First run:** how does someone install it, add an AI key and get to their first lesson?
+2. **Adding a goal and material:** files, web pages, browser tab. What does that feel like?
+3. **Home:** what do you see when you open it? Goals, lessons, progress, what to do next?
+4. **Inside a lesson:** how do chat, visual, map, prediction and scratch pad share the screen on a Mac and on a phone?
+5. **Stopping and coming back:** what happens mid-lesson, and how does the next lesson pick up?
+6. **Start map and end overview:** how they look and animate, and where sound belongs.
+7. **Mac and phone:** what can the phone do, and what still needs the Mac? How does pairing feel?
+8. **Reflection:** how are proposed rule changes shown and approved?
+9. **The look:** the current dark purple with the Lexend font was never chosen on purpose.
+10. **Who else:** one or two goals unlike Starlink, to check it generalizes.

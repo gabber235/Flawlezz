@@ -1,0 +1,345 @@
+# Archive of the learning tool discovery, finished. Kept for the original feedback and evidence.
+# Current state lives in README.md and docs/. Where this log and those differ, those win.
+goal: make a really, really good helpful learning tool with the help of AI; first figure out what we want, what is important and what is not, then build a couple of prototypes before settling on how to make the application.
+
+inspiration:
+  source: https://learnharness.ai/
+  keep: asks probing questions, teaches a little, then plans which gaps need filling to teach the target subject; remembers roughly what you already do and don't know.
+  pain:
+    - the workflow doesn't work really nicely; the way you use it is very often different from what you need.
+    - you have to know everything upfront before it can make a plan.
+    - one massive chat.
+    - sometimes it's too much.
+    - a ton of features not needed or wanted.
+
+pieces:
+  - id: who-and-what
+    status: figuring-out
+    open: who is the learner and what kinds of goals do they bring?
+    tries: []
+  - id: core-model
+    status: direction-picked
+    open: what are the few concepts the app is built from (learner model, map, lesson, teacher moves)?
+    tries:
+      - id: core-loop-pipeline
+        what: fixed loop goal -> puzzle -> guess -> gaps -> lesson -> explain back
+        state: dropped
+        why: rigid loop, ten times more intensive than learnharness; the opposite of what we want.
+      - id: four-concepts
+        what: learner model + living map + bounded lessons + teacher moves, see first check-in page
+        state: working
+        evidence: [experiments/starlink/tutor.md, experiments/starlink/lessons/, experiments/starlink/history/]
+  - id: lesson-flow
+    status: direction-picked
+    open: what does one lesson feel like, start to end?
+    tries: []
+  - id: thinking-scratchpad
+    status: paused
+    paused_why: "system is quite under load, so you can't get accurate tracking of it now; start with the core loop first, then these side features."
+    status_was: figuring-out
+    open: is it fast enough (target under about 1 s per utterance), and does real on-device speech keep the numbers right?
+    tries:
+      - id: text-pipeline
+        what: transcript lines -> model port (writes mathjs expressions with names and units) -> mathjs computes -> pad; spoken results checked against computed ones
+        taught: concept works on 12 scripted Starlink cases (12/12 after three prompt fixes). Failures were all prompt rules, not the idea - stopping before the answer step, units on counts, misplaced "to", and the model multiplying by 8 itself (the bits/bytes trap). Claude CLI adapter is far too slow for live use (median 16 s, 12 runs in parallel).
+        state: working
+        evidence: [spikes/scratchpad/run.ts, spikes/scratchpad/cases.ts, spikes/scratchpad/results-claude-cli_haiku.json]
+      - id: fast-model-latency
+        parent: text-pipeline
+        what: same cases through OpenRouter fast models, measure latency
+        state: dropped
+        why: the live loop must run offline.
+        evidence: []
+      - id: local-cascade
+        parent: text-pipeline
+        what: same pipeline with a small local text LLM (MLX or Ollama) after on-device speech recognition
+        state: trying
+        taught: "first run, not a fair measure (machine under heavy load): qwen3:4b via Ollama 0/12, median 8.4 s per utterance; it drops units, repeats entries, invents *1000000 and *.8 factors. qwen3:30b-a3b-instruct is pulled but not yet run."
+        evidence: [spikes/scratchpad/results-ollama_qwen3_4b.json]
+      - id: local-duplex
+        what: one local audio-in model that listens continuously and emits tool calls directly (no separate STT)
+        state: trying
+        evidence: []
+      - id: mic-half
+        parent: text-pipeline
+        what: Swift CLI with Apple SpeechTranscriber streaming partial and final text into the pipeline
+        state: trying
+        evidence: []
+  - id: lesson-mock
+    status: direction-picked
+    open: is the lesson shape right (predict, explore, explain, check; interactive widget; scratch pad; pause anytime)?
+    tries:
+      - id: starlink-queue-mock
+        what: one lesson screen on queue delay and head vs tail drop, with a faked scratch pad
+        state: dropped
+        why: "it doesn't explain anything, it's just showcasing; it doesn't teach the concepts first and then help you reason about how this works in Starlink. Neither a true animation where you can see what's going on, nor good at explaining a concept."
+        taught: lessons must teach the concept first, then help reason about the paper; visuals must either be real animations of the mechanism or real explanation. The AI has to do this automatically.
+        evidence: [scratchpad lesson-mock.html shown in chat on 2026-11-10]
+  - id: interactive-lessons
+    status: direction-picked
+    open: how does the AI produce interactive visuals inside a lesson?
+    tries:
+      - id: visual-kit-engine
+        what: engine plus composable brushes; the agent writes a scene (state, step, draw), the kit owns controls, captions, rules, motion and theming
+        state: working
+        evidence: [spikes/visual-kit/kit.js, spikes/visual-kit/README.md, experiments/starlink/visuals/]
+  - id: devices-and-sources
+    status: figuring-out
+    open: real application on Mac and phone, with the Mac holding engine, files, memory and key; files, web, browser tab capture.
+    tries:
+      - id: tauri-app
+        status: working
+        taught: "Compiled Bun engine runs as a sidecar in a double-click Mac app; real tutor turn and sandboxed visual work on the Mac and on the iPad simulator; only CORS for tauri://localhost was needed. 69 MB app, about 2 s cold start, 179 MB idle (engine plus shell, WebKit not counted)."
+        problems:
+          - "chart axes and line are missing from the kit's plot in the WebKit screenshots (cause unknown; the kit was only tested in Chrome)."
+          - "white band around the visual on the Mac; the visual panel covers part of the chat."
+          - "tauri ios build refuses a simulator older than the SDK; the trial bypassed it by hand."
+        not_tested: "real phone over the network (needs pairing, auth, TLS), iPhone screen size, signing and notarization for other people, content security policy."
+        evidence: [branch feat/tauri-app-prototype commit c4ae953, scratchpad tauri-trial folder]
+  - id: teacher-behaviour
+    status: direction-picked
+    open: which teaching techniques matter most (adaptive scaffolding, ...)?
+    tries: []
+
+decided:
+  - id: agent-loop
+    what: "own small agent loop with our own tutor tools, behind a model port, using pi-ai for providers."
+  - id: first-model
+    what: "use OpenRouter, with the Anthropic models through OpenRouter, because that's where I have a key set up already and it's easier. A ChatGPT subscription should be possible as well, and an Anthropic key should also be possible."
+  - id: prototyping-done
+    what: "I don't think we need another trial. We've got enough now to actually move on; we've learned more than enough from these prototypes."
+  - id: no-time-assumptions
+    what: "the tutor must not assume lessons map to days: sometimes you do a couple after each other, sometimes it takes a couple of days."
+  - id: visual-kit
+    what: "a visual kit so every visualization is high quality while the model does very little: built in animations, interactive step-throughs, captions. Easy and common paths very reusable, but the agent keeps a lot of creative freedom and is encouraged to make something specific to what the situation calls for. Extremely composable: easy to use and to create new things from. Not a hammer where everything looks like a nail; a brush it can paint a bunch of cool stuff with, with the rough edge cases a model tends to forget baked in by default."
+    design: "use the front-end design skill; the first version was fine but didn't look great, the UI can be improved significantly. Think about motion and the twelve principles of animation; all of that knowledge should be baked in."
+    built: "spikes/visual-kit: engine plus brushes; tactile chips, Lexend, meaning-coded palette with light and dark variants, scrubber with phases, motion principles (honest data easing, object follow-through, staggered entrances, squash pulse, arcs, marching flow, staging focus). Font loads from Google Fonts for now; bundle it for offline later."
+    next: trial 5 with tutor v5 rules plus the kit.
+  - id: living-plan
+    what: have the plan updated on the go or extended, instead of knowing everything upfront.
+  - id: distinct-lessons
+    what: distinct lessons instead of one massive chat, so there are easy breakpoints instead of complete everything or nothing.
+    why: nicer to use, and it also helps the AI quite a bit.
+  - id: remember-knowledge
+    what: the application remembers roughly what you already do and don't know, so not every lesson repeats all the probing questions.
+  - id: teacher-like
+    what: much more helpful in terms of how an actual teacher would do it, with adaptive scaffolding.
+  - id: learner
+    what: the main learner for the first version is me (self-directed adult); teacher knowledge shapes how it teaches.
+  - id: first-goal
+    what: learn the topics to understand the Starlink paper (CSE539 Advanced Computer Networks).
+    source: ~/Bestanden/Tue/CSE539 Advanced Computer Networks/Paper presentation - Starlink/dissecting-the-starlink-sigcomm26.pdf
+  - id: sources
+    what: read local files or uploads, read the web, preferably integrate into the browser (read the actual tab you're on, or snapshot a page and extract it easily).
+  - id: devices
+    what: laptop may have to stay on, that's fine, but doing parts on mobile or tablet is super useful; I don't always want to sit behind my computer.
+  - id: real-application
+    what: "I for sure do not want this to be a website. I want it to be an actual application that I can run, a physical application on my mobile device, which gets connected (how that works is for later), and for sure also on my Mac. Because then you always have to host it. At some point I want to be able to distribute this application to other people as well."
+  - id: llm-budget
+    what: on the LLM side we can spend some money, I've got some credits.
+  - id: thinking-scratchpad
+    what: while you're talking and reasoning through, an AI listening that acts as the scratch pad and does calculations automatically; the point is knowing what needs to be divided by what, not doing the arithmetic.
+    why: dictating one big message (learnharness) loses this; for the Starlink paper you constantly need "what was this times this?"
+  - id: interactive
+    what: interactive stuff helps a ton more than one-way teaching; visualizations like the ones in this thread are very good.
+  - id: listening-local
+    what: since this needs to run offline and this can get very very very long, we can't have any of the scratch pad interaction run online; not only speech-to-text, the whole live loop runs on the laptop.
+    why: sessions get very long; online cost. OpenRouter credits do not cover the Anthropic family.
+  - id: duplex-direction
+    what: look into the new duplex audio models that can do tool calls; that's more the direction we want to look into.
+  - id: hardware
+    what: laptop is quite good (M1 Max, 64 GB) even though it's doing quite a bit of work currently; should be fine most of the time.
+  - id: spike-order
+    what: build spike A (live scratch pad) first.
+  - id: concept-then-apply
+    what: it actually teaches you the concepts first and then helps you reason about how this is actually working in Starlink; that's what you want it to do automatically.
+  - id: lesson-shape
+    what: (replaced by no-rigid-loop) combine B+A+C - puzzle-first frame, build-up mini lessons, explain-it-back.
+  - id: no-rigid-loop
+    what: "learnharness had too much of a strict loop and it made natural learning very difficult; such a rigid loop is exactly what we don't want, the opposite of where we want to go. The puzzle part is not needed at all."
+  - id: goal-is-loose
+    what: "a goal is not for one thing or super hard; more like: here is some learning material, go teach me about something."
+  - id: probing
+    what: "first figure out where your understanding level is; not one guess, you answer a couple, but as few as possible, because the quicker we get to what you do and don't understand, the better."
+  - id: gaps-evolve
+    what: "gaps are super evolving over time; they change while you learn and when you add new material."
+  - id: lesson-threads
+    what: act it out with a new thread per lesson, sharing only memory files.
+  - id: voice-direction
+    what: local cascade (on-device STT + local LLM) plus one quick Qwen3-Omni audio-in test.
+    why: research found no duplex model that runs on a Mac with tool calls and a silent listen-only mode.
+  - id: core-loop-first
+    what: start with basically the core loop first, then side features like the scratch pad.
+    why: the system is quite under load right now, so the scratch pad cannot be measured accurately.
+  - id: process
+    what: figure out what matters first, then a couple of prototypes, then settle on how to build it.
+  - id: llm-flexible
+    what: credits are on OpenRouter for now, but keep it flexible and not extremely tied to the provider; not just any OpenAI-compatible endpoint, possibly later an OpenAI subscription or other stuff.
+    why: the landscape surrounding this changes often.
+
+research:
+  stt: Apple SpeechAnalyzer/SpeechTranscriber is the fastest Mac path (built in, partial results, about 130 ms after speech in one benchmark); WhisperKit as fallback for Dutch; no source tested numbers and units, so build our own test set.
+  precedent: no listen-and-compute tool found; adjacent lesson is false triggers, so the scratch pad never speaks or interrupts, it only shows.
+  math: extract then compute is the consensus; the LLM returns an expression with units, a deterministic library evaluates it, the expression is shown back.
+
+
+trial_1:
+  thread: "Starlink lesson 1 (t3 thread mcp:launch:57343c76...)"
+  rules: experiments/starlink/tutor.md (v1)
+  feedback:
+    - "probing questions are far too open and build up too slowly; we could likely use a binary search approach."
+    - "the AI tries to explain concepts during probing; if it explains too early I might answer without grasping the concept, which defeats the purpose."
+    - "questions like 'what do you know about this topic' don't require applying knowledge, so they cannot test depth of understanding."
+    - "the system assumes once something is learned it is retained indefinitely; users forget and need reminders and practice. Test retention based on time elapsed, but not when lessons are back-to-back."
+    - "because it explained during probing, it assumed I knew more than I did and pushed into areas I could semi-explain but didn't fully grasp."
+    - "unclear what the current module is doing or when it will end; no clear boundaries or units, hard to know how far along I am or when to take a break; it could continue indefinitely."
+    - "use dictation better: the scratch pad is for the AI to observe the thought process, to gauge what the student knows and how much they are struggling: slow down, explain more, or regress to a different lesson, handled without making one thread excessively long."
+    - "because probing failed, the AI didn't identify and chain the necessary sub-topics; learnharness did this well: end goal, topics in a logical prerequisite order."
+    - "even without a singular fixed goal, we still want structured chunks or modules; reach learning goals as quickly as possible; the user should feel the progress they are making (missing in learnharness)."
+  liked:
+    - "interactions are short; quick back-and-forth feels like a real teacher."
+    - "interactive visualization was interesting; first round too fast with no control, second round slower with more control was better."
+  evidence:
+    - "probe drifted into teaching from question 4 (explained Reno vs CUBIC, then BBR, then asked a prediction)."
+    - "after ~10 exchanges about Starlink the learner said 'I still don't really grasp how BBR or CUBIC work fundamentally'; tutor regressed to congestion window basics."
+    - "learner's think-aloud on window size (thread position 95) shows the struggle signal the scratch pad should read."
+  next_ask: "run more mock trial sessions with refined instructions to find the best possible approach."
+
+
+trial_2:
+  thread: "Starlink trial 2 (t3 thread mcp:launch:e0329273...)"
+  rules: experiments/starlink/tutor.md (v2, copy kept when v3 is written)
+  feedback:
+    - "the system shouldn't repeat the instructions back to the user ('quick check, about 6 questions, I just say noted'); poor experience."
+    - "don't specify a number of questions upfront; it must be dynamic: after three you may see they know nothing, mid-level or fragmented knowledge takes longer."
+    - "sureness should be derived from the transcription of the thinking process, not stated by the user; asking gives too much away."
+    - "multiple-choice options are not effective: users infer context and guess what the agent wants; recognizing is not remembering, and we teach for remembrance. Not closed, not completely wide open: require text and reasoning that the agent analyzes."
+    - "questions leave too many gaps and force assumptions before answering; give more specific framing."
+    - "I could answer every question very well, so the system doesn't know what I do and don't know. No proper binary search: easy questions, then assumed I didn't know the rest. Probe more aggressively, flipping between questions the user gets right and wrong, to hit the boundary."
+    - "units should be a directed graph, not a list: a unit may depend on several units, one, or none; multiple starting points, separate paths that combine."
+    - "lesson length was very good."
+    - "formal check-ins are not necessary; integrate probing into learning: easier questions in the flow, occasionally a difficult one to see if a concept was grasped, instead of waiting until the end."
+    - "I got everything correct every time, so the agent isn't adapting; if it sees from my thought process that I've mastered a concept, increase the difficulty."
+    - "use RTTI (Dutch model): current questions are too easy and rely on reproduction, which gives very little information; to know someone understands, they should apply it in a completely different context."
+    - "adaptation should happen in real time and be visible: 'you already know this, let's increase the difficulty'; speed up or jump ahead to test the lesson's end goal."
+    - "if an answer shows a lack of understanding, an internal probe like 'apply this in a different context' decides whether to slow down."
+  liked:
+    - "having four topics in between was a nice touch."
+    - "overall much better than the first version, still significant room for improvement."
+  evidence:
+    - "tutor marked untested concepts 'solid' by inference (knowledge.yaml: link-rate, cwnd, bottleneck-queue)."
+    - "map.yaml has concept-level needs but units are a linear list."
+
+trial_3:
+  thread: "Starlink trial 3 (t3 thread mcp:launch:731cc4a7...)"
+  rules: experiments/starlink/tutor.md (v3, copy kept when v4 is written)
+  feedback:
+    - "probing did speed up, but it still took six questions to figure out where I'm at; it can be a little bit more aggressive."
+    - "it didn't show an overview, which I'm sad about, because the overview is also to give you a confidence boost: this is what we're going to do, let's start today with this one. Good that it picks, but you want to see where do I stand, what is still needed, what depends on what. Before it did the list, now the graph, but we still want to see the graph."
+    - "out of nowhere it forgot to explain how BBR actually works and just kept asking questions. I told it I don't know; it figured out it needed to slow down, but then just asked easier questions instead of explaining."
+    - "in the lesson part it needs to explain stuff and create the interactive visualizations; it skipped the teaching and only asked questions. Asking questions is good, but it's meant to check if the teaching has landed, not be the teaching itself."
+    - "I actually learned, but I had to really push back and get really annoyed at some point, which is not what we want. Make this feel better and more polished; we're very much heading in the right direction."
+  liked:
+    - "I do like the way the questions are phrased; truly amazing."
+    - "the little overview at the end: super nice to see what happened, and which parts are still open and why (not tested yet)."
+    - "this was by far the most interesting trial so far."
+  product_notes:
+    - "the model should be able to show a specific visualization, retire or hide it, and show it again later. Keep a chat, with visualizations to the side of it."
+    - "later: the scratch pad tools could also steer a visualization, showing what you describe while you talk, especially for open questions like step four."
+    - "hide the model's thinking traces (they give away answers), but still show that the LLM is busy."
+    - "make the end overview extremely juicy, all the dopamine hits, maybe sound effects."
+    - "the system should self-reflect like we do now with prototypes, and learn over time: every so often you ask it to go through all the logs, figure out how to improve, and actually change its skills (tutor rules), so it improves over time."
+  evidence:
+    - "probe path: u3, u3, u3, u3 (all right), then u13 CUBIC (right), then BBR (wrong). Four right answers on one unit before jumping."
+    - "after 'I don't know' on never-taught BBR the tutor gave a smaller question, not an explanation; v3 rules 'predict before you tell' and 'do not explain probe answers right away' caused it (tutor's own log agrees)."
+    - "first widget showed numbers without the rule behind them (94, 156, 188); fixed after complaint by showing send = phase % x estimate."
+    - "knowledge.yaml marks model-based-cc solid from same-lesson answers right after teaching, and head-drop solid from an answer the log itself calls thin."
+    - "opening probes roamed to the far end of the graph before any unit was chosen; the lesson picked BBR (deep in the graph) while roots u1 and u6 are untouched. The ACK basis of BBR was assumed, not checked."
+    - "lesson took about 75 minutes."
+
+trial_4:
+  thread: "Starlink trial 4 (t3 thread mcp:launch:b94ee630...)"
+  rules: experiments/starlink/tutor.md (v4)
+  feedback:
+    - "it started explaining with bullet points ('this is happening, and this'), where it really should have chosen an interactive visualization, because that's a much better way to convey information."
+    - "sometimes the questions are a little vague in what they want you to say or expect from you; they can be a bit more precise in what they're asking for."
+    - "it sometimes used only one interactive visualization (a very good one, very useful at that moment), and a lot of bullet points and text where a quick visualization would have made it much easier."
+  liked:
+    - "a really pleasant experience; by far the best one so far."
+    - "the visualization of where we are (start map) was the improvement from last time."
+    - "probing was very quick: it immediately figured out this is a new thing you should be learning; one question, I said I don't know, and it immediately started."
+    - "the questions are really high quality now: insight and applying, not too many recall questions."
+    - "the size of the lesson is perfect: large enough that completing it feels good and you actually learn, not so long that it's overwhelming or a drag."
+  product_notes:
+    - "make it super easy to make visualizations, even very complex ones, so the agent spends very little on it: built in, with all the bells and whistles (animations, interactive step-throughs), every visualization at the same high quality while the model does very little. Then it can make more of them."
+    - "step-throughs may need captions ('this is what is now going on') to reduce load."
+  evidence:
+    - "probing: 2 questions. The opener was the woven-in CUBIC recall (right); the second hit u7, whose root u6 was never shown, so it taught u6."
+    - "memory across lessons worked: recall of CUBIC after about 20 hours doubled half-lives to 4; new concepts marked learned. model-based-cc (recall 0.56) was not woven in; carried to pick_up."
+    - "teach then check removed the trial 3 friction; no pushback on method."
+    - "explanations as bullet lists: the 5-hop path, grants, the 15 s clock. Each is structure or change over time, so each fits a visual."
+    - "framing problems: 'Oh my God' at 10,000-byte numbers (switched to KB); step 3 asked about 'the first frames after 12:00:27' and the learner answered the window before; widget counted frame 0, so the prediction 60 met 65."
+    - "owd-vs-rtt marked solid though it was taught in the same lesson (v4 says learned)."
+
+trial_5:
+  thread: "Starlink trial 5 (t3 thread mcp:launch:71bda792...)"
+  rules: experiments/starlink/tutor.md (v5, then v6 from this feedback; v6 is untested)
+  feedback:
+    - "the prediction didn't give me enough information about what would actually happen, so there was very little to predict. I like that it locks: you have to predict before stepping through, especially if you've got enough information to make a good prediction."
+    - "there are still some things in the visualizations that weren't perfect."
+    - "it said 'nice work today'; often you do a couple of sessions after each other, sometimes it takes a couple of days. Be aware that when you take these can wildly differ."
+  liked:
+    - "again a very pleasant session, perfect length."
+    - "it knew what to skip because I had already answered correctly, and it showed that: such a good confidence booster and motivator ('well done, you've already done this')."
+    - "the design of the interactive visualizations, especially with the animations, is quite good now; I take pride in that."
+    - "I like the intake; it's good."
+  product_notes:
+    - "in the application the prediction should happen beside the visual, so the scratch pad and dictation still work while filling it in; dictation could also fill in the prediction from what you're saying."
+    - "show earned skips ('you've already done this') not as an afterthought, but with some juice."
+  evidence:
+    - "the tutor presented 'smallest demands first' as Starlink's rule; the paper gives no formula. The learner caught it. Lesson 4's example '10 KB default' was remembered as real (actual about 5 KB)."
+    - "probing took 2 questions; steps 1 and 2 skipped because the probes covered them."
+    - "BBR recall (predicted 0.49) was woven in and passed after one day; three lessons of memory carried over. All within two days, one learner, so real decay is untested."
+    - "vague word 'sooner' got through the named-thing rule."
+    - "two kit widgets in the lesson, built in minutes; tutor made the map itself with a Python script each time (about 2 minutes)."
+    - "kit gaps: build output has no doctype, no way to preview a chosen frame, labels crowd on narrow bars, predict field cannot check that the prompt is answerable."
+    - "all five trials ran on one model (claude-opus-5-5, medium effort); no other model has taught a lesson."
+
+build_slices:
+  - id: lesson-on-laptop
+    what: hub, chat with hidden thinking and a busy state, tutor tools, memory, one model through OpenRouter, behind a model port on pi-ai.
+    tests: agent loop and tools run against the pi-ai faux provider; one real lesson turn through OpenRouter.
+    status: built
+    evidence:
+      - "29 tests and the type check pass."
+      - "in a real browser on a throwaway copy of the data: opened a saved lesson, typed an answer, Enter sent it, the busy state showed, the tutor replied, no console errors. Model was claude-haiku-5.5 through OpenRouter."
+      - "the devenv script flawlezz starts the hub with the key from SecretSpec and serves the real Starlink goal. The default model, claude-opus-5.5, has not yet answered in this app."
+  - id: stage
+    what: side panel with sandboxed visuals (show, hide, bring back), built-in map, automatic check for errors and overlaps per frame.
+    gate: run the same lesson on 2 or 3 models; all five trials used one model.
+  - id: feel
+    what: prediction beside the visual, earned skips and end overview with juice, sound.
+  - id: sources
+    what: upload, web, browser tab.
+  - id: reflect
+    what: reads all logs, proposes changes to its own rules, the learner approves.
+  - id: devices-and-voice
+    what: phone and tablet, then the offline scratch pad that can steer visuals.
+
+research_docs: [docs/research/interactive-visuals.md, docs/research/probing-and-retention.md]
+
+open:
+  - id: more-goals
+    ask: one or two more goals unlike the Starlink one (later, for generality).
+  - id: unconfirmed-choices
+    ask: "made without asking: how a goal is added, AI key setup for other people, the first screen, the look. Listed as open questions in docs/product.md."
+
+closing_decisions:
+  - id: bring-your-own-key
+    what: "For now, it's a bring-your-own-key type of thing. Maybe in the future, we make it where they can pay to have it licensed. It's not a public thing yet because I first want to vet it, but maybe at some point we actually make it public."
+  - id: adopt-tauri
+    what: "Yes, we'll adopt Tauri, because it should also be able to build other things than macOS, like Linux, Windows, and Android. Those two things worked (Mac and iPad simulator), even though networking didn't work out quite yet. That's for later."
+  - id: start-anew
+    what: "Throw away this prototype, start anew from main, work in a local worktree, picking off one thing and continuing onwards, instead of one super long thread. Nail down the flow of how stuff will work with mocks before building the main application."
+
+next: Discovery is closed. Design of the application continues from README.md and docs/product.md, in a new drive with its own record.
