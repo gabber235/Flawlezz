@@ -1,10 +1,11 @@
 import Type from "typebox";
 import { Compile } from "typebox/compile";
-import type { ConversationId } from "./ids.ts";
+import type { ConversationId, MaterialId } from "./ids.ts";
 import type { SignInMethod } from "./setup.ts";
 
 const strict = { additionalProperties: false } as const;
 const ConversationIdField = Type.String({ minLength: 1 });
+const MaterialIdField = Type.String({ minLength: 1, maxLength: 100 });
 
 /** One schema per command type, so a bad command is explained against the command it meant to be. */
 const schemas = {
@@ -19,6 +20,8 @@ const schemas = {
   "cancel-sign-in": Type.Object({ type: Type.Literal("cancel-sign-in") }, strict),
   disconnect: Type.Object({ type: Type.Literal("disconnect") }, strict),
   "choose-model": Type.Object({ type: Type.Literal("choose-model"), model: Type.String({ minLength: 1, maxLength: 300 }) }, strict),
+  "retry-reading": Type.Object({ type: Type.Literal("retry-reading"), material: MaterialIdField }, strict),
+  "remove-material": Type.Object({ type: Type.Literal("remove-material"), material: MaterialIdField }, strict),
 };
 const checkers = Object.fromEntries(Object.entries(schemas).map(([type, schema]) => [type, Compile(schema)]));
 
@@ -30,9 +33,11 @@ export type Command =
   | { readonly type: "answer-sign-in"; readonly text: string }
   | { readonly type: "cancel-sign-in" }
   | { readonly type: "disconnect" }
-  | { readonly type: "choose-model"; readonly model: string };
+  | { readonly type: "choose-model"; readonly model: string }
+  | { readonly type: "retry-reading"; readonly material: MaterialId }
+  | { readonly type: "remove-material"; readonly material: MaterialId };
 
-export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model";
+export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material";
 
 export interface CommandError {
   readonly code: CommandErrorCode;

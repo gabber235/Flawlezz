@@ -3,7 +3,7 @@ import { fauxAssistantMessage } from "@earendil-works/pi-ai/providers/faux";
 import { conversationId, type ConversationEvent } from "@flawlezz/protocol";
 import { createEngine } from "./engine.ts";
 import { tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
-import { nextEvent, setupWhere, testAi, testEngine } from "./test-support.ts";
+import { nextEvent, setupWhere, testAi, testEngine, testLibrary } from "./test-support.ts";
 
 const main = conversationId("main");
 
@@ -94,7 +94,7 @@ describe("engine", () => {
 
   test("an unconnected engine refuses to talk and shows no welcome", async () => {
     const { ai } = await testAi();
-    const engine = createEngine({ ai });
+    const engine = createEngine({ ai, library: await testLibrary(ai) });
 
     expect(await engine.execute({ type: "say", conversationId: main, text: "hi" })).toMatchObject({ ok: false, error: { code: "not-connected" } });
     expect(engine.conversation(main)?.messages).toEqual([]);
@@ -102,7 +102,7 @@ describe("engine", () => {
 
   test("signing in opens the empty conversation with the welcome, once", async () => {
     const { ai } = await testAi();
-    const engine = createEngine({ ai });
+    const engine = createEngine({ ai, library: await testLibrary(ai) });
     const asked = setupWhere(ai, (setup) => setup.ai.status === "unconnected" && setup.ai.signIn?.ask !== undefined);
     await engine.execute({ type: "sign-in", provider: "openrouter", method: "key" });
     await asked;

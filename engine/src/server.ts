@@ -26,6 +26,8 @@ const statusFor: Record<CommandErrorCode, number> = {
   "nothing-to-answer": 409,
   "unknown-provider": 404,
   "unknown-model": 404,
+  "unknown-material": 404,
+  "unreadable-material": 422,
 };
 
 /**

@@ -1,4 +1,4 @@
-import type { ConversationId, MessageId } from "./ids.ts";
+import type { ConversationId, MaterialId, MessageId } from "./ids.ts";
 
 /**
  * The conversation is the one model the engine and every screen share. The engine owns it;
@@ -27,7 +27,20 @@ export interface TextPart {
   readonly text: string;
 }
 
-export type Part = TextPart;
+/** Material the learner added, shown in their message. */
+export interface MaterialPart {
+  readonly kind: "material";
+  readonly material: MaterialId;
+  readonly name: string;
+}
+
+/** The tutor reading material: screens draw it live from the library. */
+export interface ReadingPart {
+  readonly kind: "reading";
+  readonly material: MaterialId;
+}
+
+export type Part = TextPart | MaterialPart | ReadingPart;
 
 /** Why a reply was removed before it completed. */
 export type DropReason = "failed" | "stopped";
@@ -74,6 +87,6 @@ function appendText(parts: readonly Part[], text: string): readonly Part[] {
 /** The plain text of a message, for model context and screen readers. */
 export const messageText = (message: Message) =>
   message.parts
-    .filter((part) => part.kind === "text")
+    .filter((part): part is TextPart => part.kind === "text")
     .map((part) => part.text)
     .join("");
