@@ -234,9 +234,14 @@ decided:
     what: "Date and format: tell it the exam date and format. It paces toward the date and says honestly what fits. Exam practice uses the real format, multiple choice included when the exam has it, never in lessons."
     why: picked over date only and over no deadlines
 
+  - id: tutor-composes-freely
+    what: "Core principle: the tutor must have a lot of creative freedom in how it does stuff. We give it as many super capable tools as possible that it can use easily, and its job is to compose them very well. It gets help with best practices: what to use, when, and how to think about it. With memory it adapts to what a learner likes and picks what is best for that situation."
+    why: the owner's answer to the open answers question, called one of the core, fundamental pieces of the project. Many earlier answers (tools, scratch pad, exam formats) already pointed here.
+  - id: open-answers-commit-then-compare
+    what: "No single right answer (law, writing): commit, then compare is a really good tool. The tutor names what a good answer covers, you lock a position, then see how experts argued it. It is one tool among many; the tutor chooses it over right or wrong when the question calls for it."
+    why: picked as a tool, not as a fixed rule, under tutor-composes-freely
+
 open:
-  - id: wide-open-ended-answers
-    ask: "creative and judgment subjects (writing, law, medicine cases): several good answers, feedback on tradeoffs instead of right or wrong"
   - id: wide-curiosity-without-material
     ask: "'teach me black holes' with no material: where do sources come from, especially without web search"
   - id: wide-short-sessions
