@@ -81,6 +81,8 @@ From the design discussion. Still being worked out.
 - **The tutor arranges the lesson.** When it is just talking, the chat fills the window. A visual slides in beside it when needed and leaves when done.
 - **While you talk in a lesson:** live words when a model can do them (the last two or three lines, slowly scrolling), plus sums and notes that appear and hide by themselves. This needs more thought: it can be a superpower or useless.
 - **What the voice system is for:** holding the numbers comes first. The tutor gets your raw transcript, never a summary. The visual reacting live to what you say is very useful. Notes on what you understood are a slippery slope.
+- **Sums are eager.** Say "27 times 3" and the result appears at once. It edits itself when you say more, sits just above your live words, and hides when no longer relevant.
+- **The visual changing while you talk is wanted,** ideally included automatically by how visuals are built.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 

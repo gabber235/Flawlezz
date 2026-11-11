@@ -140,10 +140,19 @@ decided:
     why: "this can be an amazing superpower if done right, but easily done wrong and made useless. We need to spend more time on this one."
   - id: voice-jobs
     what: "Holding the numbers is super useful, very often you need small calculations and it's much nicer to have it do it. The tutor should get the raw transcript, much better than a summarized version, it can glean much more. Capturing what you understood is nice for confirmation but a very slippery slope and easily done wrong. Moving the visual is very useful if it can actually live interact: you talk and it applies stuff live."
+  - id: sums-eager-and-editable
+    what: "The point of the sums is that it does the calculation for you. You say 'that's like 27 times 3' and it shows up immediately. It should be very eager and able to edit things afterwards if you say more. It should stay for quite long and hide when it's no longer relevant."
+  - id: voice-display-placement
+    what: "Live words: where possible we want to keep that. Sums go slightly above your words, because the side with the visual is probably already filled up."
+  - id: visual-reacts-live
+    what: "The visualization changing is really cool and really useful, especially if we can automatically include stuff like that because of the way we're going to do visualizations."
+    why: "the kit already lets a parameter change mid-run (spikes/visual-kit/README.md:12), a sign this fits how visuals work."
 
 open:
-  - id: voice-feel
-    ask: judge timing, hiding and placement of sums and live words on a playable simulation
+  - id: voice-feel-v2
+    ask: does an eager sum that edits itself and hides when no longer relevant feel right?
+  - id: voice-accuracy
+    ask: "to prove before relying on it: can a fast enough model produce correct, eager, self-editing sums from real speech? Discovery results: right on Claude, wrong on a small local model in an unfair run."
   - id: not-tested-on-the-map
     ask: "tentative, the owner said 'probably on the map' but the question was unclear: a short note beside the unit during the end of lesson map moment. Check it on a mock."
   - id: free-web-search
