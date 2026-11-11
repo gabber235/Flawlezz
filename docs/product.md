@@ -10,6 +10,7 @@ Inspired by [learnharness.ai](https://learnharness.ai/). It keeps the probing, t
 
 - **First learner:** the person building it, a teacher and self-directed adult. The first goal is understanding a networking research paper on Starlink.
 - **Later:** other people, who install it themselves and bring their own AI key.
+- **Any subject.** Mostly computer science for the first learner, but it must work for chemists, physicists, mathematicians, historians and anything else someone wants to learn.
 - **Not public yet.** It gets vetted first. Paid licences or a public release may come later.
 
 ## Requirements
@@ -36,7 +37,7 @@ Inspired by [learnharness.ai](https://learnharness.ai/). It keeps the probing, t
 - **Felt progress:** see where you stand, what is open, what depends on what.
 - **Memory that decays:** it remembers what you know and checks again as time passes.
 - **Never assume timing.** Lessons may come back to back or days apart.
-- **Sources:** local files, uploads, the web, ideally the browser tab you are on.
+- **Sources:** local files, uploads, the web. Later, the browser tab you have open, for material that cannot be downloaded (for example a pharmacy course locked in a browser).
 
 ### Teaching and visuals
 

@@ -205,6 +205,10 @@ decided:
     why: a sound while you talk can end up in the transcript and break your thinking
   - id: haptics-scale-with-size
     what: "Every size, scaled: a very small tick for small moments, correspondingly bigger feelings for medium and big. If a phone cannot do a small enough tap for a size, skip it, because we don't want to make a small thing feel big."
+  - id: any-subject
+    what: "I use it predominantly for computer science, but the application should also work for chemists, physicists, mathematicians, historians, any type of student subject, or basically anything you want to learn. Only one other real course exists now (Advanced Software Engineering: testing and verification), so we imagine other subjects."
+  - id: browser-material-later
+    what: "A friend becoming a pharmacist had material in the browser he couldn't download. An integration into the browser, where it can read what you have open and use it as background material, is a future thing, not the main focus."
 
 open:
   - id: first-lesson-map
