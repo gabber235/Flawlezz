@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { messageText, type AiConnection, type ConversationId, type Message } from "@flawlezz/protocol";
+import { messageText, type AiConnection, type ConversationId, type Library, type MaterialId, type Message } from "@flawlezz/protocol";
 import type { EngineClient, SendFailure } from "../engine/client.ts";
 import { ModelPicker } from "../connect/ModelPicker.tsx";
 import { TypingDots } from "../controls.tsx";
 import { Composer } from "./Composer.tsx";
 import { layoutChat } from "./chat-layout.ts";
+import { MaterialChip, ReadingCard } from "./Material.tsx";
 import { useConversation } from "./use-conversation.ts";
+import { useLibrary } from "./use-library.ts";
 import { TutorText } from "./TutorText.tsx";
 import "./chat.css";
 
@@ -17,11 +19,13 @@ interface ChatProps {
 
 export function Chat({ client, conversationId, ai }: ChatProps) {
   const { conversation, connection, failure } = useConversation(client, conversationId);
+  const library = useLibrary(client);
   const [sendFailure, setSendFailure] = useState<SendFailure>();
+  const [adding, setAdding] = useState<string>();
   const replying = conversation.messages.some((message) => message.status === "streaming");
   const log = useStickToBottom(conversation.messages);
   // Only the newest tutor message offers buttons; tutor messages before the learner's last word are past and fade.
-  const latestTutor = conversation.messages.findLast((message) => message.role === "tutor")?.id;
+  const latestTutor = conversation.messages.findLast((message) => message.role === "tutor" && message.parts.some((part) => part.kind === "text"))?.id;
   const lastLearner = conversation.messages.findLastIndex((message) => message.role === "learner");
   const layout = useMemo(() => layoutChat(conversation.messages.filter((m) => m.role === "tutor").map((m) => ({ id: m.id, text: messageText(m) }))), [conversation.messages]);
   const sayFromButton = replying ? undefined : (text: string) => void say(text);
@@ -32,10 +36,31 @@ export function Chat({ client, conversationId, ai }: ChatProps) {
     return result.ok;
   }
 
-  const notice = connection === "reconnecting" ? "Reconnecting to the engine…" : sendFailure ? sendFailureText(sendFailure) : failure;
+  /** Adds files one after another, so they show in the order they were dropped. */
+  async function addFiles(files: readonly File[]) {
+    for (const file of files) {
+      setAdding(file.name);
+      const result = await client.addMaterial(conversationId, file);
+      setSendFailure(result.ok ? undefined : result.error);
+    }
+    setAdding(undefined);
+  }
+  const dragging = useFileDrop((files) => void addFiles(files), connection === "connected");
+  const retry = (material: MaterialId) => void client.send({ type: "retry-reading", material });
+
+  const notice =
+    connection === "reconnecting" ? "Reconnecting to the engine…" : adding ? `Adding ${adding}…` : sendFailure ? sendFailureText(sendFailure) : failure;
 
   return (
     <div className="chat">
+      {dragging && (
+        <div className="drop-zone" aria-hidden>
+          <p className="drop-zone-text">
+            Drop to add to your material
+            <small>PDFs, notes and pictures. I'll read them while we talk.</small>
+          </p>
+        </div>
+      )}
       <header className="chat-bar" data-tauri-drag-region>
         <span className="chat-title" data-tauri-drag-region>
           Flawlezz
@@ -58,13 +83,21 @@ export function Chat({ client, conversationId, ai }: ChatProps) {
               text={layout.texts.get(message.id)}
               past={message.role === "tutor" && index < lastLearner}
               onSay={message.id === latestTutor ? sayFromButton : undefined}
+              library={library}
+              onRetry={retry}
             />
           ))}
           {notice && <p className="chat-notice">{notice}</p>}
         </div>
       </div>
       <div className="chat-dock">
-        <Composer replying={replying} disabled={connection !== "connected"} onSay={say} onStop={() => void client.send({ type: "stop", conversationId })} />
+        <Composer
+          replying={replying}
+          disabled={connection !== "connected"}
+          onSay={say}
+          onStop={() => void client.send({ type: "stop", conversationId })}
+          onFiles={(files) => void addFiles(files)}
+        />
       </div>
     </div>
   );
@@ -119,9 +152,14 @@ interface MessageViewProps {
   /** A tutor message the conversation has moved past: its quiet parts and buttons fade away. */
   readonly past?: boolean;
   readonly onSay?: (text: string) => void;
+  readonly library: Library;
+  readonly onRetry: (material: MaterialId) => void;
 }
 
-function MessageView({ message, text = messageText(message), past = false, onSay }: MessageViewProps) {
+function MessageView({ message, text = messageText(message), past = false, onSay, library, onRetry }: MessageViewProps) {
+  const [first] = message.parts;
+  if (first?.kind === "material") return <MaterialChip name={first.name} material={library.materials.find((m) => m.id === first.material)} />;
+  if (first?.kind === "reading") return <ReadingCard id={first.material} library={library} onRetry={onRetry} />;
   if (message.role === "learner") {
     return (
       <div className="bubble bubble-learner" data-status={message.status}>
@@ -164,6 +202,55 @@ function sendFailureText(failure: SendFailure): string {
     case "unreadable-material":
       return `That didn't work: ${failure.message}`;
   }
+}
+
+/**
+ * Reports files dropped anywhere on the window while `enabled`, and whether files are being
+ * dragged over it. Counts enter and leave events, which fire for every child element crossed.
+ */
+function useFileDrop(onFiles: (files: File[]) => void, enabled: boolean): boolean {
+  const [dragging, setDragging] = useState(false);
+  const latest = useRef(onFiles);
+  latest.current = onFiles;
+  useEffect(() => {
+    if (!enabled) return;
+    let depth = 0;
+    const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes("Files") ?? false;
+    const enter = (event: DragEvent) => {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      depth++;
+      setDragging(true);
+    };
+    const over = (event: DragEvent) => {
+      if (hasFiles(event)) event.preventDefault();
+    };
+    const leave = (event: DragEvent) => {
+      if (!hasFiles(event)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDragging(false);
+    };
+    const drop = (event: DragEvent) => {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      depth = 0;
+      setDragging(false);
+      const files = [...(event.dataTransfer?.files ?? [])];
+      if (files.length > 0) latest.current(files);
+    };
+    window.addEventListener("dragenter", enter);
+    window.addEventListener("dragover", over);
+    window.addEventListener("dragleave", leave);
+    window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragenter", enter);
+      window.removeEventListener("dragover", over);
+      window.removeEventListener("dragleave", leave);
+      window.removeEventListener("drop", drop);
+      setDragging(false);
+    };
+  }, [enabled]);
+  return dragging;
 }
 
 /** Keeps the log scrolled to the newest message, unless the learner scrolled up to read. */

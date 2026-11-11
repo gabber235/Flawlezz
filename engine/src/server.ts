@@ -18,6 +18,9 @@ export interface RunningServer {
 }
 
 const keepaliveMs = 15_000;
+/** Big enough for a long textbook PDF; anything larger is more likely a mistake. */
+const maxMaterialBytes = 100 * 1024 * 1024;
+const tooBig = "That file is over 100 MB. Split it into parts, such as one PDF per chapter.";
 const statusFor: Record<CommandErrorCode, number> = {
   "invalid-command": 400,
   "unknown-conversation": 404,
@@ -31,8 +34,9 @@ const statusFor: Record<CommandErrorCode, number> = {
 };
 
 /**
- * Serves the engine on 127.0.0.1 only. Screens read a conversation (`GET /conversations/:id/events`)
- * and the setup (`GET /setup/events`) as server-sent events, and send commands (`POST /commands`). Every request needs
+ * Serves the engine on 127.0.0.1 only. Screens read a conversation (`GET /conversations/:id/events`),
+ * the setup (`GET /setup/events`) and the library (`GET /library/events`) as server-sent events,
+ * send commands (`POST /commands`) and add material (`POST /materials`). Every request needs
  * the token, because any local process could otherwise reach the engine.
  */
 export function startServer({ engine, token, allowedOrigins, port }: ServerOptions): RunningServer {
@@ -56,7 +60,7 @@ export function startServer({ engine, token, allowedOrigins, port }: ServerOptio
     return {
       "access-control-allow-origin": origin,
       "access-control-allow-methods": "GET, POST",
-      "access-control-allow-headers": "authorization, content-type",
+      "access-control-allow-headers": "authorization, content-type, x-file-name",
       "access-control-max-age": "600",
       vary: "origin",
     };
@@ -68,6 +72,7 @@ export function startServer({ engine, token, allowedOrigins, port }: ServerOptio
   const server = Bun.serve({
     hostname: "127.0.0.1",
     port,
+    maxRequestBodySize: maxMaterialBytes + 1024 * 1024,
     // Event streams stay open for a whole session; keepalives keep them under this limit.
     idleTimeout: 60,
     async fetch(request) {
@@ -78,7 +83,9 @@ export function startServer({ engine, token, allowedOrigins, port }: ServerOptio
       const events = url.pathname.match(/^\/conversations\/([^/]+)\/events$/);
       if (request.method === "GET" && events) return streamConversation(request, decodeURIComponent(events[1]!));
       if (request.method === "GET" && url.pathname === "/setup/events") return stream(request, (send) => engine.subscribeSetup((setup) => send({ type: "setup", setup })));
+      if (request.method === "GET" && url.pathname === "/library/events") return stream(request, (send) => engine.subscribeLibrary((library) => send({ type: "library", library })));
       if (request.method === "POST" && url.pathname === "/commands") return runCommand(request);
+      if (request.method === "POST" && url.pathname === "/materials") return addMaterial(request, url);
       return json(request, 404, { error: { code: "not-found", message: `${request.method} ${url.pathname}` } });
     },
   });
@@ -119,6 +126,29 @@ export function startServer({ engine, token, allowedOrigins, port }: ServerOptio
     const parsed = parseCommand(input);
     if (!parsed.ok) return json(request, 400, { error: parsed.error });
     const result = await engine.execute(parsed.command);
+    return result.ok ? json(request, 200, result) : json(request, statusFor[result.error.code], { error: result.error });
+  }
+
+  /**
+   * Takes a file the learner dropped in: the raw bytes as the body, the file name in the
+   * `x-file-name` header (URI encoded) and the conversation in `?conversation=`.
+   */
+  async function addMaterial(request: Request, url: URL): Promise<Response> {
+    const conversation = url.searchParams.get("conversation");
+    const rawName = request.headers.get("x-file-name");
+    let name: string | undefined;
+    try {
+      name = rawName ? decodeURIComponent(rawName).trim().slice(0, 300) : undefined;
+    } catch {
+      name = undefined;
+    }
+    if (!conversation || !name) return json(request, 400, { error: { code: "invalid-command", message: "needs ?conversation= and an x-file-name header" } });
+    const length = Number(request.headers.get("content-length") ?? 0);
+    if (length > maxMaterialBytes) return json(request, 413, { error: { code: "unreadable-material", message: tooBig } });
+    const bytes = new Uint8Array(await request.arrayBuffer());
+    if (bytes.length > maxMaterialBytes) return json(request, 413, { error: { code: "unreadable-material", message: tooBig } });
+    if (bytes.length === 0) return json(request, 400, { error: { code: "unreadable-material", message: "That file is empty." } });
+    const result = await engine.addMaterial(conversationId(conversation), { name, mediaType: request.headers.get("content-type") ?? "", bytes });
     return result.ok ? json(request, 200, result) : json(request, statusFor[result.error.code], { error: result.error });
   }
 

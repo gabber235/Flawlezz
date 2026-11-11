@@ -140,7 +140,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID() }:
     const { log, transcript } = session;
     log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts: [{ kind: "material", material: material.id, name: material.name }] } });
     log.publish({ type: "message-added", message: { id: messageId(newId()), role: "tutor", status: "complete", parts: [{ kind: "reading", material: material.id }] } });
-    transcript.push({ role: "user", content: `(I added "${material.name}", ${material.extent}. You are reading it in the background now.)`, timestamp: Date.now() });
+    transcript.push({ role: "user", content: `(I added "${material.name}", ${material.extent}. The app reads it in the background and shows the reading.)`, timestamp: Date.now() });
     const model = ai.tutorModel();
     if (model && !session.turn) startTurn(session, model);
     return { ok: true, material: material.id };

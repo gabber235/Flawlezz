@@ -135,4 +135,23 @@ describe("server", () => {
     const other = await preflight("https://evil.example");
     expect(other.headers.get("access-control-allow-origin")).toBeNull();
   });
+
+  test("takes a dropped file and streams the library", async () => {
+    const base = await start();
+    const upload = (name: string, body: BodyInit, headers: Record<string, string> = {}) =>
+      fetch(`${base}/materials?conversation=main`, { method: "POST", headers: { ...auth, "x-file-name": encodeURIComponent(name), "content-type": "text/plain", ...headers }, body });
+
+    const added = await upload("Notes über tests.txt", "Unit tests test one unit.");
+    expect(added.status).toBe(200);
+    const { material } = (await added.json()) as { material: string };
+
+    const stream = await fetch(`${base}/library/events`, { headers: auth });
+    const [event] = (await readEventsUntil(stream, "library" as never)) as unknown as { library: { materials: { id: string; name: string }[] } }[];
+    expect(event!.library.materials).toEqual([expect.objectContaining({ id: material, name: "Notes über tests.txt" })]);
+
+    expect((await upload("song.mp3", "x", { "content-type": "audio/mpeg" })).status).toBe(422);
+    expect((await upload("empty.txt", "")).status).toBe(400);
+    expect((await fetch(`${base}/materials?conversation=main`, { method: "POST", headers: auth, body: "x" })).status).toBe(400);
+    expect((await fetch(`${base}/materials?conversation=nope`, { method: "POST", headers: { ...auth, "x-file-name": "a.txt" }, body: "x" })).status).toBe(404);
+  });
 });

@@ -113,4 +113,39 @@ describe("engine", () => {
     await engine.execute({ type: "disconnect" });
     expect(engine.conversation(main)?.messages.length).toBe(1);
   });
+
+  test("material added in the chat shows there with a reading card, and the tutor talks while it reads", async () => {
+    const { engine, contexts } = await testEngine({ responses: [fauxAssistantMessage("What is it for?")], reads: [["Unit tests"]] });
+    const replied = nextEvent(engine, main, "message-completed");
+    const file = { name: "notes.md", mediaType: "text/markdown", bytes: new TextEncoder().encode("# Unit tests\nThey test one unit.") };
+
+    const result = await engine.addMaterial(main, file);
+    expect(result).toEqual({ ok: true, material: expect.any(String) });
+    const material = (result as { material: string }).material;
+    await replied;
+
+    expect(engine.conversation(main)?.messages.slice(1).map((m) => [m.role, m.parts]) as unknown).toEqual([
+      ["learner", [{ kind: "material", material, name: "notes.md" }]],
+      ["tutor", [{ kind: "reading", material }]],
+      ["tutor", [{ kind: "text", text: "What is it for?" }]],
+    ]);
+    expect(contexts[0]!.messages.at(-1)).toEqual({ role: "user", text: '(I added "notes.md", 1 part. The app reads it in the background and shows the reading.)' });
+    expect(contexts[0]!.systemPrompt).toContain('- "notes.md", 1 part:');
+    await new Promise<void>((resolve) => {
+      const stop = engine.subscribeLibrary((library) => {
+        if (library.units.length === 0) return;
+        queueMicrotask(() => stop());
+        resolve();
+      });
+    });
+    expect(engine.library.units.map((u) => u.title)).toEqual(["Unit tests"]);
+  });
+
+  test("files it cannot read are refused with words for the learner, and nothing is added", async () => {
+    const { engine } = await testEngine();
+    const result = await engine.addMaterial(main, { name: "song.mp3", mediaType: "audio/mpeg", bytes: new Uint8Array([1]) });
+    expect(result).toMatchObject({ ok: false, error: { code: "unreadable-material", message: expect.stringContaining("PDFs, text and Markdown notes, and pictures work.") } });
+    expect(engine.conversation(main)?.messages).toHaveLength(1);
+    expect(engine.library.materials).toEqual([]);
+  });
 });
