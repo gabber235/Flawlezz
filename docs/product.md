@@ -108,6 +108,7 @@ From the design discussion. Still being worked out.
 - **Each island's map has the shape that fits it:** a web of prerequisites, a timeline with linked people and causes, or another shape. The tutor picks.
 - **Exams have a date and a format.** The tutor paces toward the date, says honestly what fits, and exam practice uses the real format.
 - **The tutor composes freely.** A core principle: it gets many capable, easy tools and guidance on when to use which, then composes them for the learner and the moment, adapting through memory. For example, a question with no single right answer uses commit, then compare: you lock a position, then see how experts argued it.
+- **No material still works.** With web search the tutor finds and shows sources. Without it, it teaches from what it knows, marked as not sourced, and offers to find or take material.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 

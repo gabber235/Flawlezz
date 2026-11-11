@@ -241,9 +241,11 @@ decided:
     what: "No single right answer (law, writing): commit, then compare is a really good tool. The tutor names what a good answer covers, you lock a position, then see how experts argued it. It is one tool among many; the tutor chooses it over right or wrong when the question calls for it."
     why: picked as a tool, not as a fixed rule, under tutor-composes-freely
 
+  - id: no-material-find-else-say-so
+    what: "Find, else say so: with web search it finds sources and shows them. Without it, it teaches from what it knows, marked as not sourced, and offers to find or take material."
+    why: picked over sources required (dead end without search) and over just teach (quietly breaks true to sources)
+
 open:
-  - id: wide-curiosity-without-material
-    ask: "'teach me black holes' with no material: where do sources come from, especially without web search"
   - id: wide-short-sessions
     ask: "ten minute windows: a useful short session that does not feel like an interrupted lesson"
   - id: wide-access-needs
