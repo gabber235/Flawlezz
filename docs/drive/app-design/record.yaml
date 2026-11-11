@@ -104,10 +104,19 @@ decided:
   - id: main-chat-quick-help
     what: "Quick help: short answers and small visuals in the main chat, then it offers a lesson."
     why: picked over full teaching in the chat and over a chat that only plans
+  - id: one-voice-system
+    what: "speech to text and the local listener are the same idea: one super great system that does both at the same time, where you can just talk, it does some note-taking, it does the transcription, and basically does everything. It can be offline, but doesn't require it to be."
+    why: changes the earlier requirement that the whole live loop runs offline. That requirement came from very long sessions, so an online option may cost a lot.
+  - id: connect-more-things
+    what: "web search and the phone go on the connect page, but not extremely visible, more as a 'more things'. Web search free without an API key if possible, otherwise from the laptop, but it might be nice to also be able to connect it."
+  - id: discover-from-fresh-chat
+    what: "when a fresh new context starts, you also sometimes want it to tell you what additional things it can do if you connect other things: 'if you connect web search, then I can do this', 'did you know you can also use the phone?'. That increases discoverability, even after the initial setup."
 
 open:
-  - id: connect-page-contents
-    ask: what belongs on the connect page besides the AI model?
+  - id: normal-day-fresh-chat
+    ask: on a normal day, how much does the fresh chat suggest?
+  - id: free-web-search
+    ask: "not checked yet: is free web search without a key workable?"
 
 slices: []
 

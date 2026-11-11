@@ -25,7 +25,7 @@ Inspired by [learnharness.ai](https://learnharness.ai/). It keeps the probing, t
 
 - **Bring your own key.** OpenRouter with the Anthropic models comes first. A ChatGPT subscription and a direct Anthropic key must also be possible.
 - Not tied to one provider. The landscape changes often.
-- The **live scratch pad and listening loop run fully offline**, because sessions get very long.
+- **One voice system** does dictation, note-taking and the scratch pad at the same time. It can run offline but does not have to. Sessions get very long, so cost matters when it runs online.
 
 ### Lessons
 
@@ -72,6 +72,8 @@ From the design discussion. Still being worked out.
 - **The first chat is instructional.** A few lines and maybe buttons that make clear what you can do: say what you want, drop in a file or PDF, ask it to search the web. Enough options to start easily, not too many.
 - **One overall space, not separate goals.** Drop in something new at any time and it becomes part of the whole. Subjects can be unrelated, as separate graphs.
 - **The main chat gives quick help:** short answers and small visuals, then it offers a lesson. Real teaching and checking stay in lessons.
+- **The connect page has the AI model and the voice system up front.** Web search and the phone sit under "more things". Web search should be free without a key if possible.
+- **The fresh chat sometimes shows what else is possible,** like "if you connect web search, I can do this", so features stay discoverable after setup.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 
