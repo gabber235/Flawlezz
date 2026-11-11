@@ -1,0 +1,94 @@
+# docs/drive/app-design/record.yaml: the working state of the Flawlezz design phase.
+goal: >-
+  Research this and start "thinking and prototyping, even just in the app, in the T3
+  visualization thing, for mocks on how stuff can work. Even that is super great already,
+  such that we can nail down the flow of how stuff will work and things like that before
+  we start actually building the main application."
+
+constraints:
+  - Design, not building. Mocks only, no application code, no Tauri or build work, until the owner says the flow is settled.
+  - Ask early and often. Never settle a question from "Questions design must answer" in docs/product.md without the owner.
+  - Pick off one thing at a time, short rounds.
+  - The visual kit is reference material for mocks, not code to carry forward.
+
+pieces:
+  - id: order-of-work
+    status: figuring-out
+    open: which order to tackle the ten design questions in
+    tries:
+      - id: lesson-first
+        what: "lesson on Mac, phone's role, start map and end overview, stopping, home, adding a goal, first run, reflection, the look; other goals checked along the way"
+        taught: not shown to the owner yet
+        state: trying
+        evidence: [chat mock "Proposed design order"]
+  - id: end-to-end-flow
+    status: figuring-out
+    open: does the rough flow match what the owner imagines, and where does it go wrong
+    tries:
+      - id: rough-flow-v1
+        what: "eight step click-through: connect AI, add goal, find where you stand, start map, lesson, end overview, home, phone. Every step marks what is still open"
+        taught: not shown to the owner yet
+        state: trying
+        evidence: [chat mock "Rough flow, version 1"]
+  - id: q1-first-run
+    status: figuring-out
+    open: how does someone install it, add an AI key and get to their first lesson?
+  - id: q2-adding-a-goal
+    status: figuring-out
+    open: "files, web pages, browser tab: what does adding a goal and material feel like?"
+  - id: q3-home
+    status: figuring-out
+    open: what do you see when you open it?
+  - id: q4-inside-a-lesson
+    status: figuring-out
+    open: how do chat, visual, map, prediction and scratch pad share the screen on a Mac and on a phone?
+  - id: q5-stop-and-return
+    status: figuring-out
+    open: what happens mid-lesson, and how does the next lesson pick up?
+  - id: q6-map-and-overview
+    status: figuring-out
+    open: how the start map and end overview look and animate, and where sound belongs
+  - id: q7-mac-and-phone
+    status: figuring-out
+    open: what can the phone do, what still needs the Mac, how does pairing feel?
+  - id: q8-reflection
+    status: figuring-out
+    open: how are proposed rule changes shown and approved?
+  - id: q9-the-look
+    status: figuring-out
+    open: the current dark purple with Lexend was never chosen on purpose
+  - id: q10-who-else
+    status: figuring-out
+    open: one or two goals unlike Starlink, to check it generalizes
+
+precedent: # secondhand unless marked; most sources are blogs and vendor pages
+  - area: tutor that only asks
+    finding: "Khanmigo: reports that students left when it withheld answers. Same failure as trial 3."
+  - area: missing prerequisites
+    finding: "Khan Academy's own write-up: a brief review of the missing skill raised next-item correctness by 2.7%."
+  - area: lesson size
+    finding: "Brilliant lessons run 5 to 15 minutes. Ours run 30 to 45, so breakpoints inside a lesson matter more."
+  - area: placement
+    finding: "Math Academy finds a knowledge frontier in 30 to 45 minutes, split over sittings if wanted. An adult reviewer said shallow checks can hide gaps further down the graph."
+  - area: map and agency
+    finding: "Duolingo 2022: replacing the tree with one path drew backlash over losing the choice of what comes next."
+  - area: forgetting
+    finding: "Anki: a visible overdue count after a break becomes a source of anxiety. Forum and vendor reports."
+  - area: end juice
+    finding: "Duolingo keeps full-screen celebrations for milestones. Critics of confetti: it must show real progress, not decorate."
+  - area: pairing
+    finding: "Happy and Claude Code Remote Control: QR shown on the computer, scanned once, phone is a view of the local session, online dot in the session list. One review flagged Happy's pairing requests never expiring."
+  - area: AI key
+    finding: "OpenRouter has a one-click PKCE connect that returns a user key with an optional credit limit (its own docs). Not checked: the redirect back into an installed app."
+  - area: adding material
+    finding: "NotebookLM URL import keeps text only, dropping images. Readwise's browser extension saves the page as rendered, in one click or shortcut."
+
+decided: []
+
+open:
+  - id: order
+    ask: is the proposed order right, and does the rough flow feel right?
+
+slices: []
+
+next: Show the order and the rough flow, ask the owner which to change, then take the first design question.
