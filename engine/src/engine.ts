@@ -44,10 +44,10 @@ export interface Engine {
 export function createEngine({ ai, newId = () => crypto.randomUUID() }: EngineOptions): Engine {
   const sessions = new Map<ConversationId, Session>([[mainConversation, { log: new ConversationLog(mainConversation), transcript: [] }]]);
 
-  // A connected tutor opens an empty conversation with the welcome, at start and after signing in.
+  // A connected tutor opens an empty conversation with the welcome, at start and once signed in with a model.
   ai.subscribe((setup) => {
     const main = sessions.get(mainConversation)!;
-    if (setup.ai.status !== "connected" || main.turn || main.log.state.messages.length > 0) return;
+    if (setup.ai.status !== "connected" || !setup.ai.model || main.turn || main.log.state.messages.length > 0) return;
     main.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "tutor", status: "complete", parts: [{ kind: "text", text: welcomeText }] } });
     main.transcript.push(spokenByTutor(welcomeText));
   });

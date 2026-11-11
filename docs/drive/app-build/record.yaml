@@ -24,6 +24,12 @@ decided:
   - id: engine-owns-keychain
     what: "Engine owns it: the engine keeps credentials in the Mac keychain through Bun.secrets, as pi-ai's credential store, instead of the shell."
     why: "pi-ai ships sign in for OpenRouter, ChatGPT plan, Anthropic and pasted keys and refreshes tokens inside one store; picked by the owner on 2026-11-11 over a shell round trip for every save and refresh"
+  - id: every-pi-provider
+    what: "Not only OpenRouter: every provider pi-ai supports is built in from day one (42 with chat models), each with its own sign in (account, subscription, device code, keys, multi step questions)."
+    why: asked by the owner on 2026-11-11
+  - id: tutor-model-default-and-picker
+    what: "Default + picker: a good default tutor model per provider, a searchable picker right after connecting and in the chat header; providers without a default ask."
+    why: picked by the owner on 2026-11-11 over always asking
 
 open: []
 
@@ -43,8 +49,17 @@ slices:
     follow_ups:
       - "the full browser approval on openrouter.ai still needs a person; the compiled engine now produces the sign in page (it failed before registerBunOAuthFlows)"
       - "the browser callback page shows pi-ai's logo; a Flawlezz page belongs in polish"
-      - "ChatGPT plan and a direct Anthropic key: pi-ai has both sign ins, add them to the connect page"
       - "model names come from OpenRouter as 'Anthropic: Claude Sonnet 5.5'; shorten when shown"
+  - id: every-provider
+    tests: [engine/src/ai-setup.test.ts, engine/src/tutor-models.test.ts, engine/src/settings.test.ts, engine/src/server.test.ts, screen/src/connect/connect-stage.test.ts]
+    status: done
+    evidence: "devenv check green (117 TypeScript tests, 3 Rust tests, clippy clean); compiled engine starts real sign ins: ChatGPT and OpenRouter open their pages, xAI and GitHub Copilot show device codes, Anthropic, Codex, Bedrock and Vertex ask pick lists, Azure asks a key; every tutor default exists in pi-ai's catalog; in the running app the choose page, pick list and device code steps were screenshotted"
+    found:
+      - "WebKit holds back the newest bytes of a fetch stream until more arrive, so the screen ran one update behind (a finished reply could wait 15 s for the keepalive); fixed by reading streams with EventSource, token in the address for streams only"
+      - "ChatGPT sign in needs a stable installation id; kept as deviceId in settings"
+      - "some sign ins take a blank answer (GitHub Enterprise domain); answers may be blank now"
+    follow_ups:
+      - "the provider list, model picker sheet and pick-a-model page were not clicked through in the app (the window takes no synthetic clicks); their logic is tested"
   - id: styled-chat
     tests: []
     status: building

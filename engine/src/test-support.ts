@@ -1,9 +1,10 @@
-import { createModels, envApiKeyAuth, type AssistantMessage, type OAuthAuth } from "@earendil-works/pi-ai";
+import { createModels, envApiKeyAuth, type ApiKeyAuth, type AssistantMessage, type OAuthAuth } from "@earendil-works/pi-ai";
 import { fauxProvider, type RegisterFauxProviderOptions } from "@earendil-works/pi-ai/providers/faux";
 import type { ConversationEvent, ConversationId, Setup } from "@flawlezz/protocol";
 import { ConnectProblem, noAmbientAuth, startAiSetup, type AiSetup } from "./ai-setup.ts";
 import { keychainCredentials, type Keychain } from "./credentials.ts";
 import { createEngine, type Engine } from "./engine.ts";
+import { memorySettings } from "./settings.ts";
 
 /** A keychain kept in a map, so tests never touch the real one. */
 export function memoryKeychain(): Keychain & { readonly entries: Map<string, string> } {
@@ -26,30 +27,35 @@ export interface TestAiOptions {
   /** Replies the model gives, in order. */
   readonly responses?: readonly AssistantMessage[];
   readonly fauxOptions?: Omit<RegisterFauxProviderOptions, "provider" | "models">;
-  /** A key already in the keychain when the engine starts. */
-  readonly storedKey?: string;
-  /** Makes the key check fail, as OpenRouter does for a wrong key. */
+  /** Already connected to the faux OpenRouter when the engine starts: a key in the keychain and the choice in settings. */
+  readonly connected?: boolean;
+  /** Makes the credential check fail, as a provider does for a wrong key. */
   readonly rejectKeys?: boolean;
 }
 
 export interface TestAi {
   readonly ai: AiSetup;
   readonly keychain: ReturnType<typeof memoryKeychain>;
-  /** Keys that were checked, in order. */
-  readonly verified: string[];
+  readonly settings: ReturnType<typeof memorySettings>;
+  /** Models the credential check ran against, in order. */
+  readonly checked: string[];
   /** What the model was shown on each call. */
   readonly contexts: SeenContext[];
   /** Plays the provider's page: the learner approves in the browser and it redirects back. */
   readonly browser: { finish(key: string): void };
+  /** The installation id each account sign in was given. */
+  readonly deviceIds: (string | undefined)[];
 }
 
 /**
- * The real AI setup and pi-ai model collection, with a faux provider standing in for
- * OpenRouter: same id, the same two sign in methods, and replies from `responses`.
+ * The real AI setup and pi-ai model collection with two faux providers: "openrouter", with
+ * both sign in methods and a default model, and "bedrock", which asks a region and then a
+ * key, and has no default. Replies come from `responses`.
  */
-export async function testAi({ responses = [], fauxOptions = {}, storedKey, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
+export async function testAi({ responses = [], fauxOptions = {}, connected = false, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
   const contexts: SeenContext[] = [];
-  const faux = fauxProvider({ ...fauxOptions, provider: "openrouter", models: [{ id: "tutor", name: "Test Tutor" }] });
+  const deviceIds: (string | undefined)[] = [];
+  const faux = fauxProvider({ ...fauxOptions, provider: "openrouter", models: [{ id: "tutor", name: "Faux: Test Tutor" }, { id: "other", name: "Other Model" }] });
   faux.setResponses(
     responses.map((response) => (context) => {
       // pi-ai hands providers the system prompt as the first message.
@@ -58,13 +64,16 @@ export async function testAi({ responses = [], fauxOptions = {}, storedKey, reje
       return response;
     }),
   );
+  const bedrock = fauxProvider({ provider: "bedrock", models: [{ id: "claude", name: "Claude on Bedrock" }] });
 
   let finishInBrowser: (key: string) => void = () => {
     throw new Error("no browser sign in is running");
   };
   const oauth: OAuthAuth = {
     name: "Test OAuth",
-    async login(interaction) {
+    loginLabel: "Sign in with OpenRouter",
+    async login(interaction, options) {
+      deviceIds.push(options?.getDeviceId?.());
       interaction.notify({ type: "auth_url", url: "https://openrouter.test/auth" });
       const callback = new AbortController();
       const fromBrowser = new Promise<string>((resolve) => (finishInBrowser = resolve));
@@ -76,33 +85,42 @@ export async function testAi({ responses = [], fauxOptions = {}, storedKey, reje
     refresh: async (credential) => credential,
     toAuth: async (credential) => ({ apiKey: credential.access }),
   };
+  const regionThenKey: ApiKeyAuth = {
+    name: "AWS credentials",
+    async login(interaction) {
+      const region = await interaction.prompt({ type: "select", message: "Region", options: [{ id: "eu", label: "Europe" }, { id: "us", label: "United States" }] });
+      const key = await interaction.prompt({ type: "secret", message: "Access key" });
+      return { type: "api_key", key, env: { AWS_REGION: region } };
+    },
+    resolve: async ({ credential }) => (credential?.key ? { auth: { apiKey: credential.key } } : undefined),
+  };
 
   const keychain = memoryKeychain();
-  if (storedKey) await keychain.set({ service: "app.flawlezz", name: "openrouter", value: JSON.stringify({ type: "api_key", key: storedKey }) });
-  const models = createModels({ credentials: keychainCredentials({ keychain, providerIds: ["openrouter"] }), authContext: noAmbientAuth });
+  const settings = memorySettings();
+  if (connected) {
+    await keychain.set({ service: "app.flawlezz", name: "openrouter", value: JSON.stringify({ type: "api_key", key: "sk-stored" }) });
+    await settings.write({ ai: { provider: "openrouter", model: "tutor" } });
+  }
+  const models = createModels({ credentials: keychainCredentials({ keychain, providerIds: ["openrouter", "bedrock"] }), authContext: noAmbientAuth });
   models.setProvider({ ...faux.provider, name: "OpenRouter", auth: { apiKey: envApiKeyAuth("OpenRouter API key", ["OPENROUTER_API_KEY"]), oauth } });
+  models.setProvider({ ...bedrock.provider, name: "Amazon Bedrock", auth: { apiKey: regionThenKey } });
 
-  const verified: string[] = [];
+  const checked: string[] = [];
   const ai = await startAiSetup({
     models,
-    providers: [
-      {
-        id: "openrouter",
-        name: "OpenRouter",
-        tutorModelId: "tutor",
-        async verify(key) {
-          verified.push(key);
-          if (rejectKeys) throw new ConnectProblem("OpenRouter did not accept that key.");
-        },
-      },
-    ],
+    settings,
+    defaults: { openrouter: "tutor" },
+    async check(model) {
+      checked.push(model.id);
+      if (rejectKeys) throw new ConnectProblem("OpenRouter did not accept that key.");
+    },
   });
-  return { ai, keychain, verified, contexts, browser: { finish: (key) => finishInBrowser(key) } };
+  return { ai, keychain, settings, checked, contexts, deviceIds, browser: { finish: (key) => finishInBrowser(key) } };
 }
 
 /** An engine connected to the faux OpenRouter, with message ids m1, m2, ... */
-export async function testEngine(options: Omit<TestAiOptions, "storedKey"> = {}): Promise<TestAi & { engine: Engine }> {
-  const test = await testAi({ ...options, storedKey: "sk-test" });
+export async function testEngine(options: Omit<TestAiOptions, "connected"> = {}): Promise<TestAi & { engine: Engine }> {
+  const test = await testAi({ ...options, connected: true });
   let next = 0;
   return { ...test, engine: createEngine({ ai: test.ai, newId: () => `m${++next}` }) };
 }

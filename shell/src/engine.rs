@@ -6,7 +6,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use tauri_plugin_shell::{
     ShellExt,
     process::{CommandChild, CommandEvent},
@@ -34,11 +34,13 @@ impl Engine {
     pub fn start(app: &AppHandle) -> Engine {
         let (report, startup) = watch::channel(None);
         let token = random_token();
-        let spawned = app
-            .shell()
-            .sidecar("flawlezz-engine")
-            .map(|command| command.env("FLAWLEZZ_ENGINE_TOKEN", &token))
-            .and_then(|command| command.spawn());
+        let spawned = app.path().app_data_dir().map_err(|error| error.to_string()).and_then(|data_dir| {
+            app.shell()
+                .sidecar("flawlezz-engine")
+                .map(|command| command.env("FLAWLEZZ_ENGINE_TOKEN", &token).env("FLAWLEZZ_DATA_DIR", data_dir))
+                .and_then(|command| command.spawn())
+                .map_err(|error| error.to_string())
+        });
 
         let child = match spawned {
             Ok((events, child)) => {

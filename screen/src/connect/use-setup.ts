@@ -14,7 +14,9 @@ export function useSetup(client: EngineClient): SetupView {
   useEffect(
     () =>
       client.watchSetup(
-        (setup) => setView((current) => ({ ...current, setup })),
+        (setup) => {
+          setView((current) => ({ ...current, setup }));
+        },
         (connection) => setView((current) => ({ ...current, connection })),
       ),
     [client],

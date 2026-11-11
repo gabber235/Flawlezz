@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { messageText, type ConversationId, type Message } from "@flawlezz/protocol";
+import { messageText, type AiConnection, type ConversationId, type Message } from "@flawlezz/protocol";
 import type { EngineClient, SendFailure } from "../engine/client.ts";
+import { ModelPicker } from "../connect/ModelPicker.tsx";
 import { TypingDots } from "../controls.tsx";
 import { Composer } from "./Composer.tsx";
 import { useConversation } from "./use-conversation.ts";
@@ -9,9 +10,10 @@ import "./chat.css";
 interface ChatProps {
   readonly client: EngineClient;
   readonly conversationId: ConversationId;
+  readonly ai: Extract<AiConnection, { status: "connected" }>;
 }
 
-export function Chat({ client, conversationId }: ChatProps) {
+export function Chat({ client, conversationId, ai }: ChatProps) {
   const { conversation, connection, failure } = useConversation(client, conversationId);
   const [sendFailure, setSendFailure] = useState<SendFailure>();
   const replying = conversation.messages.some((message) => message.status === "streaming");
@@ -31,6 +33,7 @@ export function Chat({ client, conversationId }: ChatProps) {
         <span className="chat-title" data-tauri-drag-region>
           Flawlezz
         </span>
+        <ModelMenu client={client} ai={ai} />
       </header>
       <div className="chat-log" ref={log} role="log" aria-live="polite" aria-busy={replying}>
         <div className="chat-column">
@@ -43,6 +46,48 @@ export function Chat({ client, conversationId }: ChatProps) {
       <div className="chat-dock">
         <Composer replying={replying} disabled={connection !== "connected"} onSay={say} onStop={() => void client.send({ type: "stop", conversationId })} />
       </div>
+    </div>
+  );
+}
+
+/** The tutor's model, top right: switch it, or disconnect the provider. */
+function ModelMenu({ client, ai }: { client: EngineClient; ai: Extract<AiConnection, { status: "connected" }> }) {
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !menu.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  return (
+    <div className="model-menu" ref={menu}>
+      <button className="model-chip" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {ai.model?.name ?? "Pick a model"}
+      </button>
+      {open && (
+        <div className="model-sheet" role="dialog" aria-label="Tutor model">
+          <p className="model-sheet-title">Tutor model on {ai.providerName}</p>
+          <ModelPicker
+            models={ai.models}
+            current={ai.model?.id}
+            onPick={(model) => {
+              void client.send({ type: "choose-model", model });
+              setOpen(false);
+            }}
+          />
+          <button className="text-button model-sheet-disconnect" onClick={() => void client.send({ type: "disconnect" })}>
+            Disconnect {ai.providerName}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -68,6 +113,8 @@ function sendFailureText(failure: SendFailure): string {
     case "invalid-command":
     case "unknown-conversation":
     case "nothing-to-answer":
+    case "unknown-provider":
+    case "unknown-model":
       return `That didn't work: ${failure.message}`;
   }
 }

@@ -1,35 +1,39 @@
 import { describe, expect, test } from "bun:test";
+import type { SignIn } from "@flawlezz/protocol";
 import { connectStage } from "./connect-stage.ts";
+
+const signingIn = (signIn: Partial<SignIn>) =>
+  connectStage({ status: "unconnected", signIn: { provider: "openai", method: "account", phase: "waiting", ...signIn } });
 
 describe("connectStage", () => {
   test("offers the choices when nothing is happening", () => {
     expect(connectStage({ status: "unconnected" })).toEqual({ stage: "choose" });
-    expect(connectStage({ status: "unconnected", problem: "OpenRouter did not accept that key." })).toEqual({
-      stage: "choose",
-      problem: "OpenRouter did not accept that key.",
-    });
+    expect(connectStage({ status: "unconnected", problem: "OpenAI did not accept that key." })).toEqual({ stage: "choose", problem: "OpenAI did not accept that key." });
+  });
+
+  test("starts with what the provider says, if anything", () => {
+    expect(signingIn({})).toEqual({ stage: "signing-in", provider: "openai", method: "account", step: { kind: "starting" } });
+    expect(signingIn({ note: "Opening the sign in page" })).toMatchObject({ step: { kind: "starting", note: "Opening the sign in page" } });
   });
 
   test("waits on the browser, with the paste fallback once it is asked", () => {
-    const signIn = { provider: "openrouter", method: "browser", phase: "waiting" } as const;
-    expect(connectStage({ status: "unconnected", signIn })).toEqual({ stage: "browser" });
-    expect(connectStage({ status: "unconnected", signIn: { ...signIn, browserUrl: "https://openrouter.ai/auth?x" } })).toEqual({
-      stage: "browser",
-      url: "https://openrouter.ai/auth?x",
+    expect(signingIn({ browserUrl: "https://auth.test" })).toMatchObject({ step: { kind: "browser", url: "https://auth.test", canPaste: false } });
+    expect(signingIn({ browserUrl: "https://auth.test", ask: { kind: "code", message: "Paste" } })).toMatchObject({ step: { kind: "browser", canPaste: true } });
+  });
+
+  test("a real question wins over the browser page", () => {
+    const ask = { kind: "select", message: "Which plan?", options: [{ id: "plus", label: "Plus" }] } as const;
+    expect(signingIn({ browserUrl: "https://auth.test", ask })).toMatchObject({ step: { kind: "ask", ask } });
+  });
+
+  test("shows a device code to type on the provider's page", () => {
+    expect(signingIn({ deviceCode: { code: "ABCD-1234", url: "https://github.com/login/device" } })).toMatchObject({
+      step: { kind: "device", code: "ABCD-1234", url: "https://github.com/login/device" },
     });
-    expect(
-      connectStage({ status: "unconnected", signIn: { ...signIn, browserUrl: "https://openrouter.ai/auth?x", ask: { kind: "code", message: "Paste" } } }),
-    ).toEqual({ stage: "browser", url: "https://openrouter.ai/auth?x", canPaste: true });
   });
 
-  test("asks for a key only once the engine asks", () => {
-    const signIn = { provider: "openrouter", method: "key", phase: "waiting" } as const;
-    expect(connectStage({ status: "unconnected", signIn })).toEqual({ stage: "starting" });
-    expect(connectStage({ status: "unconnected", signIn: { ...signIn, ask: { kind: "secret", message: "Enter key" } } })).toEqual({ stage: "key" });
-  });
-
-  test("shows the check, whichever way the key came", () => {
-    expect(connectStage({ status: "unconnected", signIn: { provider: "openrouter", method: "browser", phase: "checking" } })).toEqual({ stage: "checking" });
-    expect(connectStage({ status: "unconnected", signIn: { provider: "openrouter", method: "key", phase: "checking" } })).toEqual({ stage: "checking" });
+  test("asks for a key, and shows the check afterwards", () => {
+    expect(signingIn({ method: "key", ask: { kind: "secret", message: "Enter key" } })).toMatchObject({ method: "key", step: { kind: "ask", ask: { kind: "secret" } } });
+    expect(signingIn({ phase: "checking", browserUrl: "https://auth.test" })).toMatchObject({ step: { kind: "checking" } });
   });
 });

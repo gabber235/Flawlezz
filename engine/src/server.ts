@@ -24,6 +24,8 @@ const statusFor: Record<CommandErrorCode, number> = {
   busy: 409,
   "not-connected": 409,
   "nothing-to-answer": 409,
+  "unknown-provider": 404,
+  "unknown-model": 404,
 };
 
 /**
@@ -32,10 +34,18 @@ const statusFor: Record<CommandErrorCode, number> = {
  * the token, because any local process could otherwise reach the engine.
  */
 export function startServer({ engine, token, allowedOrigins, port }: ServerOptions): RunningServer {
-  const expected = Buffer.from(`Bearer ${token}`);
+  const expected = Buffer.from(token);
+  const matches = (given: string) => {
+    const bytes = Buffer.from(given);
+    return bytes.length === expected.length && timingSafeEqual(bytes, expected);
+  };
+  // Event streams may carry the token in the address instead: EventSource cannot send headers.
+  // Commands change state, so they need the header.
   const authorized = (request: Request) => {
-    const given = Buffer.from(request.headers.get("authorization") ?? "");
-    return given.length === expected.length && timingSafeEqual(given, expected);
+    const header = request.headers.get("authorization");
+    if (header?.startsWith("Bearer ")) return matches(header.slice(7));
+    const fromAddress = new URL(request.url).searchParams.get("token");
+    return request.method === "GET" && fromAddress !== null && matches(fromAddress);
   };
 
   const corsHeaders = (request: Request): Record<string, string> => {
