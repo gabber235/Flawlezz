@@ -80,6 +80,16 @@ precedent: # secondhand unless marked; most sources are blogs and vendor pages
     finding: "OpenRouter has a one-click PKCE connect that returns a user key with an optional credit limit (its own docs). Not checked: the redirect back into an installed app."
   - area: adding material
     finding: "NotebookLM URL import keeps text only, dropping images. Readwise's browser extension saves the page as rendered, in one click or shortcut."
+  - area: live text while talking
+    finding: "Mixed. MeetScript reports live transcripts add load during conversation. A CHI 2023 study found they help catching up. No study found on seeing your own words live."
+  - area: live notes
+    finding: "Granola's main view is your own notes, the transcript panel is optional, and the AI fills in afterward. Its reason is not stated."
+  - area: proactive timing
+    finding: "JetBrains, CMU, TU Delft field study: 52% engaged with suggestions at a natural moment; a repeat offer after a rejection fell to 31%, with 62% dismissed. Small, expert sample."
+  - area: reasoning out loud
+    finding: "Explaining to yourself is linked to deeper understanding. Thinking aloud may add load but one study found no performance loss."
+  - area: on-device speech
+    finding: "Parakeet about 0.1 s after speech ends on Apple silicon, mostly vendor figures. Cloud real-time prices not found. Discovery scratch pad: extract then compute reached 12 of 12 on Claude, 0 of 12 on a small local model under load."
 
 decided:
   - id: discuss-before-mocks
