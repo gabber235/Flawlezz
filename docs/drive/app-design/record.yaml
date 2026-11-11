@@ -212,6 +212,9 @@ decided:
   - id: tutor-brings-tools
     what: "Tutor brings the tool: when a lesson needs real work, a tool slides in like a visual. A small code editor that runs your test, or a writing pad for formulas and molecules, with the Pencil on iPad."
     why: picked over a photo of paper and over talk and type only. Found by imagining software testing, maths and chemistry.
+  - id: scratch-holds-whatever
+    what: "Whatever you juggle: the scratch pad holds sums, algebra steps, dates on a little timeline, or lists of claims, eager and self-correcting as with sums."
+    why: picked over sums only and over sums plus notes. History has no numbers and maths juggles symbols.
 
 open:
   - id: first-lesson-map
