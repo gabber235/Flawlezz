@@ -362,8 +362,6 @@ decided:
     why: "picked over keyless services (grey area, can break any day) and over SearXNG on the Mac (heavy, also blocked); free, whole web and reliable cannot all be had"
 
 open:
-  - id: first-lesson-map
-    ask: "the first lesson opens on the map built by deep reading and probing (read-deeply-while-talking). Check on the next mock."
   - id: voice-in-the-app
     ask: "voice sums held on a small real sample (one speaker, 10 clips). Still to prove: live timing inside the app, how much real tutoring talk the instant local path covers, long sessions (hiding sums), iPad, Windows and Android, and relying on one fast provider."
   - id: not-tested-on-the-map
@@ -371,4 +369,4 @@ open:
 
 slices: []
 
-next: "Get the owner's reaction to journey mock v3, then the map moment. Fold in the voice sums and phone routes results when the delegated tasks report."
+next: "Open items are small (voice in the app, the not tested yet line on the map). Ask the owner whether the flow is settled enough to start building."
