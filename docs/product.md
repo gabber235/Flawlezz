@@ -115,6 +115,7 @@ From the design discussion. Still being worked out.
 - **Images and audio** drop in like files. Video comes later.
 - **Juice can be quiet.** A setting for full or quiet; progress always stays visible.
 - **Meaning never lives only in a visual, sound or animation.** Full screen reader support, easier setup for non technical people, and learning together come later.
+- **A few building blocks, composed by the tutor.** Scene (something that moves), Ask (commit, lock, reveal), Workspace (you make something), Source (a quote and where it came from) and Memory. The app owns each frame; the tutor fills it freely and combines blocks, guided by a playbook of recipes.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 

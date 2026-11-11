@@ -59,6 +59,13 @@ pieces:
     status: figuring-out
     open: one or two goals unlike Starlink, to check it generalizes
 
+  - id: tutor-toolkit
+    status: figuring-out
+    open: "which building blocks the tutor composes, what frame the app owns in each, and what the playbook holds"
+    tries:
+      - try: "five blocks (Scene, Ask, Workspace, Source, Memory); the app owns the frame, the tutor fills it freely; a playbook of named recipes"
+        state: working
+
 precedent: # secondhand unless marked; most sources are blogs and vendor pages
   - area: tutor that only asks
     finding: "Khanmigo: reports that students left when it withheld answers. Same failure as trial 3."
@@ -92,6 +99,11 @@ precedent: # secondhand unless marked; most sources are blogs and vendor pages
     finding: "Parakeet about 0.1 s after speech ends on Apple silicon, mostly vendor figures. Cloud real-time prices not found. Discovery scratch pad: extract then compute reached 12 of 12 on Claude, 0 of 12 on a small local model under load."
   - area: phone reach
     finding: "Sill: pair once by QR or code, same network or USB or peer-to-peer Wi-Fi, Tailscale for remote, no account or server. iroh: QR-able key, direct about 9 in 10 by its own figure, free public relays are rate limited and for development, Pro 19 dollars a month, relay software is open source. iTerm2 companion: QR plus encrypted relay on Cloudflare Workers. Tailscale Personal: free for non-commercial use, up to 6 users. Cellular results not found."
+
+  - area: agent composed interfaces
+    finding: "Google A2UI: the agent may only request components from the app's catalog. Consistent, but the catalog limits vocabulary, not layout quality. MCP Apps: the agent sends an opaque interface shown in a sandbox. Flexible, less consistent. Our visual kit already sits between them."
+  - area: pedagogy in structure
+    finding: "Practitioner reports and papers: pedagogy works better built into the tools and structure than added as a prompt layer. A 2026 math tutor study valued step level granularity, visual grounding and locally repairable explanations."
 
 decided:
   - id: discuss-before-mocks
@@ -253,6 +265,10 @@ decided:
     what: "Agree with all. Now: the tutor teaches in your language and quotes the source in its own language with a translation; the connect page says plainly that material goes to the AI provider; spend per lesson is quietly visible; images and audio drop in like files (video later). Setting: juice full or quiet, progress always visible, also learned from memory. Later: full screen reader support (one rule now: meaning never lives only in a visual, sound or animation), easier setup for non technical people beyond OpenRouter one click connect, learning together."
     why: the owner agreed with the proposed triage of the last seven wide findings
 
+  - id: toolkit-blocks-and-playbook
+    what: "Blocks and playbook: a few building blocks (Scene, Ask, Workspace, Source, Memory). In each, the app owns the frame (lock, reveal, juice, accessibility) and the tutor fills it freely. Every tool so far is a combination, such as predict then watch (Ask and Scene) or commit then compare (Ask and Source). Guidance is a playbook of named recipes with when to use them; the tutor may invent new combinations."
+    why: picked over a larger catalog of ready made tools and over a fully open sandbox
+
 open:
   - id: first-lesson-map
     ask: "mostly answered by big-material-skim-first: the first lesson opens on a grey map from the contents. Check on a mock."
@@ -267,4 +283,4 @@ open:
 
 slices: []
 
-next: "All wide findings are settled. Propose the next piece: the tutor toolkit (which tools, how it composes them, what guidance it gets), and the remaining open items."
+next: "Work through the toolkit: what each block's frame owns, how the playbook grows, and whether the tutor may go beyond the blocks."
