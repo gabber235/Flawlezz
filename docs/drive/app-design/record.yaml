@@ -245,9 +245,11 @@ decided:
     what: "Find, else say so: with web search it finds sources and shows them. Without it, it teaches from what it knows, marked as not sourced, and offers to find or take material."
     why: picked over sources required (dead end without search) and over just teach (quietly breaks true to sources)
 
+  - id: short-sessions-fit-the-time
+    what: "Fits the time: with ten minutes the tutor picks something that ends cleanly, such as a refresher, one prediction, or one step of the next lesson. The tutor has control over how stuff goes when it needs to; we help it become the best tutor it can be."
+    why: picked over pause anywhere and over a separate quick mode, under tutor-composes-freely
+
 open:
-  - id: wide-short-sessions
-    ask: "ten minute windows: a useful short session that does not feel like an interrupted lesson"
   - id: wide-access-needs
     ask: "more than one way to perceive and respond: screen readers, no sound, speech and simplified text"
   - id: wide-media-as-material
