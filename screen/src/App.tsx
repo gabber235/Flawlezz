@@ -47,7 +47,7 @@ function Home({ client }: { client: EngineClient }) {
   }, [status, signingInWithBrowser]);
 
   if (!setup) return <div className="startup" data-tauri-drag-region />;
-  if (setup.ai.status === "unconnected") return <Connect client={client} providers={setup.providers} ai={setup.ai} />;
+  if (setup.ai.status === "unconnected") return <Connect client={client} providers={setup.providers} ai={setup.ai} search={setup.search} />;
   if (!setup.ai.model) return <ChooseModel client={client} ai={setup.ai} />;
   return <Study client={client} ai={setup.ai} search={setup.search} />;
 }

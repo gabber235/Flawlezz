@@ -25,7 +25,7 @@ import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts
 import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
 import type { WebSearch } from "./web-search.ts";
 import { closeVisualTool, finishLessonTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showVisualTool, sourceTools, startLessonTool, type TutorTool } from "./tutor-tools.ts";
-import { comingBackNote, lessonBrief, lessonSystemPrompt, libraryContext, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
+import { comingBackNote, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 /** The result of adding material: its id, or why it was not taken. */
 export type AddMaterialResult = { readonly ok: true; readonly material: MaterialId } | Extract<CommandResult, { ok: false }>;
@@ -155,7 +155,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         let reply: AssistantMessage | undefined;
         let separated = !session.reply!.wrote;
         const prompt = session.place.kind === "main" ? tutorSystemPrompt : session.place.prompt;
-        const context = { systemPrompt: prompt + libraryContext(library.library) + todayLine(now()), messages: [...transcript], tools: tools.map((t) => t.tool) };
+        const context = { systemPrompt: prompt + libraryContext(library.library) + setupLine(search.setup) + todayLine(now()), messages: [...transcript], tools: tools.map((t) => t.tool) };
         for await (const event of model(context, controller.signal)) {
           if (event.type === "text_delta" && event.delta) {
             const current = session.reply!;

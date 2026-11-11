@@ -37,7 +37,7 @@ describe("engine", () => {
     await second;
 
     expect(contexts[1]).toEqual({
-      systemPrompt: `${tutorSystemPrompt}\n\nToday is Wednesday, 11 November 2026.`,
+      systemPrompt: `${tutorSystemPrompt}\n\nSet up: web search goes through OpenRouter.\n\nToday is Wednesday, 11 November 2026.`,
       messages: [
         { role: "assistant", text: welcomeText },
         { role: "user", text: "one" },

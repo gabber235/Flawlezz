@@ -16,7 +16,7 @@ export function SearchSettings({ client, search }: { client: EngineClient; searc
   return (
     <div className="search-settings">
       <div className="search-summary">
-        <p className="model-sheet-title">Web search</p>
+        <p className="search-title">Web search</p>
         <button className="text-button search-change" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "Done" : "Change"}
         </button>
