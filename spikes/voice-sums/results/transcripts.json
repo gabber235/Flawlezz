@@ -1,0 +1,540 @@
+{
+  "audio/area-units.daniel.wav": {
+    "parakeet-v3-en": "And the area is like 12.5 by 8 meters.",
+    "parakeet-v2-en": "And the area is like 12.5 by 8 meters.",
+    "whisper-small-en": "Um the area is like, 12.5 x 8 meters.",
+    "apple-dict-en": "I'm the area is like 12.5 x 8 m",
+    "whisper-turbo-en": "Um the area is like 12.5 by 8 meters.",
+    "parakeet-win-v2-en": "Um the area is like 12.5 by 8 meters.",
+    "parakeet-win-v3-en": "Um the area is like 12.5 by 8 meters.",
+    "apple-en": "From the area is like 12.5 by 8 meters."
+  },
+  "audio/area-units.samantha.wav": {
+    "parakeet-v3-en": "Um the area is like twelve point five by eight meters.",
+    "parakeet-v2-en": "Um the area is like twelve point five by eight meters.",
+    "whisper-small-en": "The area is like 12.5 x 8 meters.",
+    "apple-dict-en": "On the area is like 12.5 x 8 m",
+    "whisper-turbo-en": "Om the area is like, 12.5 by 8 meters.",
+    "parakeet-win-v2-en": "Um the area is like 12.5 by 8 meters.",
+    "parakeet-win-v3-en": "On the area is like 12.5 by 8 meters.",
+    "apple-en": "The area is like 12.5 by 8 meters."
+  },
+  "audio/big-minus.daniel.wav": {
+    "parakeet-v3-en": "1200 minus um eight hundred and seventy-five.",
+    "parakeet-v2-en": "1200 minus um 875.",
+    "whisper-small-en": "1200 minus, um, 875.",
+    "apple-dict-en": "1200-875",
+    "whisper-turbo-en": "1200 minus, um, 875.",
+    "parakeet-win-v2-en": "1200 minus um 875.",
+    "parakeet-win-v3-en": "1200 minus um 875.",
+    "apple-en": "1200 minus, um 875."
+  },
+  "audio/big-minus.samantha.wav": {
+    "parakeet-v3-en": "One thousand two hundred minus M eight hundred and seventy-five.",
+    "parakeet-v2-en": "1200 minus m eight hundred and seventy five.",
+    "whisper-small-en": "1200 minus, um, 875.",
+    "apple-dict-en": "1200-875",
+    "whisper-turbo-en": "1200 minus, um, 875.",
+    "parakeet-win-v2-en": "1200 minus, um, 875.",
+    "parakeet-win-v3-en": "1200 minus um 875.",
+    "apple-en": "1200 minus um 875."
+  },
+  "audio/chain.daniel.wav": {
+    "parakeet-v3-en": "First of forty eight, and then plus seven.",
+    "parakeet-v2-en": "Plus there's forty eight, and then plus seven.",
+    "whisper-small-en": "half of 48, and then plus 7.",
+    "apple-dict-en": "Half of 48 and then +7",
+    "whisper-turbo-en": "half of 48, and then plus 7.",
+    "parakeet-win-v2-en": "half of 48, and then plus 7.",
+    "parakeet-win-v3-en": "Half of 48, and then plus 7.",
+    "apple-en": "Half of 48, and then +7."
+  },
+  "audio/chain.samantha.wav": {
+    "parakeet-v3-en": "Half of forty-eight, and then plus seven.",
+    "parakeet-v2-en": "Hence of 48, and then plus 7.",
+    "whisper-small-en": "half of 48, and then plus 7.",
+    "apple-dict-en": "Half of 48 and then +7",
+    "whisper-turbo-en": "half of 48, and then plus 7.",
+    "parakeet-win-v2-en": "Half of 48, and then plus 7.",
+    "parakeet-win-v3-en": "Half of 48, and then plus seven.",
+    "apple-en": "Half of 48, and then +7."
+  },
+  "audio/correct-first-number.daniel.wav": {
+    "parakeet-v3-en": "80 No. 80 divided by 5.",
+    "parakeet-v2-en": "80. No. 80 divided by 5.",
+    "whisper-small-en": "18. No. 80 divided by 5.",
+    "apple-dict-en": "1880÷5",
+    "whisper-turbo-en": "18. No. 80 divided by 5.",
+    "parakeet-win-v2-en": "18. No. 80 divided by 5.",
+    "parakeet-win-v3-en": "18. No. 80 divided by 5.",
+    "apple-en": "18. No, 80 divided by 5."
+  },
+  "audio/correct-first-number.samantha.wav": {
+    "parakeet-v3-en": "Oh so, no, add a divided by five.",
+    "parakeet-v2-en": "80, no, added divided by 5.",
+    "whisper-small-en": "18. No. 80 divided by 5.",
+    "apple-dict-en": "18 no 80÷5",
+    "whisper-turbo-en": "18. No. 80 divided by 5.",
+    "parakeet-win-v2-en": "18, no, 80 divided by 5.",
+    "parakeet-win-v3-en": "18. No, 80 divided by 5.",
+    "apple-en": "No, 80 divided by 5."
+  },
+  "audio/correct-operand.daniel.wav": {
+    "parakeet-v3-en": "Okay 27 times three. No wait. 27 times four.",
+    "parakeet-v2-en": "Okay 27 times 3. No wait. 27 times 4.",
+    "whisper-small-en": "Okay 27 times 3. No wait. 27 times 4.",
+    "apple-dict-en": "OK 27×3 no wait 27×4",
+    "whisper-turbo-en": "Okay 27 times 3. No wait. 27 times 4.",
+    "parakeet-win-v2-en": "Okay 27 times 3, no wait, 27 times 4.",
+    "parakeet-win-v3-en": "Okay 27 times 3. No wait. 27 times 4.",
+    "apple-en": "Okay, 27 times 3. No, wait. 27 times 4."
+  },
+  "audio/correct-operand.samantha.wav": {
+    "parakeet-v3-en": "Okay 27 times 3. No wait. 27 times 4.",
+    "parakeet-v2-en": "Okay 27 times 3. No wait. 27 times 4.",
+    "whisper-small-en": "Okay 27 times 3, no wait, 27 times 4.",
+    "apple-dict-en": "OK 27×3 no wait 27×4",
+    "whisper-turbo-en": "Okay 27 times 3. No wait. 27 times 4.",
+    "parakeet-win-v2-en": "Okay 27 times 3, no wait, 27 times 4.",
+    "parakeet-win-v3-en": "Okay 27 times 3, no wait, 27 times 4.",
+    "apple-en": "Okay, 27 times 3. No wait. 27 times 4."
+  },
+  "audio/correct-operator.daniel.wav": {
+    "parakeet-v3-en": "Six times seven. Right no, not times. Six plus seven.",
+    "parakeet-v2-en": "Six times seven. Wait, no, not times. Six plus seven.",
+    "whisper-small-en": "6 times 7. Wait, no. Not times. 6 plus 7.",
+    "apple-dict-en": "6×7 wait no not times 6+7",
+    "whisper-turbo-en": "6 times 7. Wait no, not times. 6 plus 7.",
+    "parakeet-win-v2-en": "6 times 7. Wait no, not times. 6 plus 7.",
+    "parakeet-win-v3-en": "Six times seven. Wait, no, not times. Six plus seven.",
+    "apple-en": "6 times 7. Wait, no, not times. 6 +7"
+  },
+  "audio/correct-operator.samantha.wav": {
+    "parakeet-v3-en": "Six times seven. Wait no, not times six plus seven.",
+    "parakeet-v2-en": "Six times seven. Wait, no, not times six plus seven.",
+    "whisper-small-en": "6 times 7, wait no, not times, 6 plus 7.",
+    "apple-dict-en": "6×7 wait no not times 6+7",
+    "whisper-turbo-en": "6 times 7. Wait no. Not times. 6 plus 7.",
+    "parakeet-win-v2-en": "6 times 7. Wait no, not times, 6 plus 7.",
+    "parakeet-win-v3-en": "Six times seven. Wait no, not times six plus seven.",
+    "apple-en": "6 times 7. Wait, no, not times. 6+7."
+  },
+  "audio/correct-rate.daniel.wav": {
+    "parakeet-v3-en": "Forty-five minutes and eight euros an hour. No sorry. And twelve euros an hour.",
+    "parakeet-v2-en": "45 minutes and 8 euros an hour. No sorry. And 12 euros an hour.",
+    "whisper-small-en": "45 minutes at 8 euros an hour. No sorry, at 12 euros an hour.",
+    "apple-dict-en": "45 minutes at eight euros an hour no sorry at €12 an hour",
+    "whisper-turbo-en": "45 minutes at 8 euros an hour. No sorry, at 12 euros an hour.",
+    "parakeet-win-v2-en": "45 minutes at 8 euros an hour, no sorry, at 12 euros an hour.",
+    "parakeet-win-v3-en": "45 minutes at 8 euros an hour. No sorry. At 12 euros an hour.",
+    "apple-en": "45 minutes at €8 an hour. No, sorry. Add €12 an hour."
+  },
+  "audio/correct-rate.samantha.wav": {
+    "parakeet-v3-en": "Forty-five minutes at 8 euros an hour. No sorry, at 12 euros an hour.",
+    "parakeet-v2-en": "45 minutes at 8 Euros an hour. No sorry. At 12 Euros an hour.",
+    "whisper-small-en": "45 minutes at 8 euros an hour. No sorry, at 12 euros an hour.",
+    "apple-dict-en": "45 minutes at eight euros an hour no sorry at €12 an hour",
+    "whisper-turbo-en": "45 minutes at 8 euros an hour. No sorry, at 12 euros an hour.",
+    "parakeet-win-v2-en": "45 minutes at 8 euros an hour, no sorry, at 12 euros an hour.",
+    "parakeet-win-v3-en": "45 minutes at 8 euros an hour, no sorry, at 12 euros an hour.",
+    "apple-en": "45 minutes at €8 an hour. No, sorry. At €12 an hour."
+  },
+  "audio/correct-short.daniel.wav": {
+    "parakeet-v3-en": "A hundred and forty-four divided by sixteen. Weight by eighteen.",
+    "parakeet-v2-en": "144 divided by 16. Mm. Weight by 18.",
+    "whisper-small-en": "144 divided by 16. Um. Wait. By 18.",
+    "apple-dict-en": "144÷16 by 18",
+    "whisper-turbo-en": "144 divided by 16. Um. Wait. By 18.",
+    "parakeet-win-v2-en": "144 divided by 16, um, weight, by 18.",
+    "parakeet-win-v3-en": "144 divided by 16. Um, wait, by eighteen.",
+    "apple-en": "144÷16, wait, by 18."
+  },
+  "audio/correct-short.samantha.wav": {
+    "parakeet-v3-en": "Of hundred and forty-four divided by sixteen. Wait. By eighteen.",
+    "parakeet-v2-en": "144 divided by 16. Weight by 18.",
+    "whisper-small-en": "144 divided by 16. Hum. Wait. By 18.",
+    "apple-dict-en": "144÷16 wait by 18",
+    "whisper-turbo-en": "144 divided by 16. Hm. Wait. By 18.",
+    "parakeet-win-v2-en": "144 divided by 16, weight, by 18.",
+    "parakeet-win-v3-en": "144 divided by 16. Wait by 18.",
+    "apple-en": "144÷16. Wait, by 18."
+  },
+  "audio/distance.daniel.wav": {
+    "parakeet-v3-en": "A car goes ninety kilometers per hour for two and a half hours so the distances.",
+    "parakeet-v2-en": "A car goes ninety kilometers per hour for two and a half hours though the distances.",
+    "whisper-small-en": "A car goes 90 km per hour for 2 and a half hours so the distance is",
+    "apple-dict-en": "A car goes 90 kg perh for 2 1/2 hours so the distance is",
+    "whisper-turbo-en": "A car goes 90 kilometers per hour for two and a half hours so the distance is.",
+    "parakeet-win-v2-en": "A car goes 90 kilometers per hour for two and a half hours so the distance is",
+    "parakeet-win-v3-en": "A car goes 90 kilometers per hour for two and a half hours so the distance is",
+    "apple-en": "A car goes 90 kilometers per hour for 2.5 hours, so the distances."
+  },
+  "audio/distance.samantha.wav": {
+    "parakeet-v3-en": "A car goes ninety kilometers per hour for two and a half hours so the distances",
+    "parakeet-v2-en": "A car goes 90 kilometers per hour for 2.5 hours so the distance is",
+    "whisper-small-en": "A car goes 90 km per hour for 2 and a half hours so the distance is",
+    "apple-dict-en": "A car goes 90 km/h for 2 1/2 hours so the distance is",
+    "whisper-turbo-en": "A car goes 90 kilometers per hour for two and a half hours so the distance is.",
+    "parakeet-win-v2-en": "A car goes 90 km per hour for 2.5 hours so the distance is",
+    "parakeet-win-v3-en": "A car goes 90 kilometers per hour for two and a half hours, so the distance is",
+    "apple-en": "The car goes 90 kilometers per hour for 2.5 hours, so the distance is."
+  },
+  "audio/fraction-of.daniel.wav": {
+    "parakeet-v3-en": "If I have three facts of a hundred and twenty.",
+    "parakeet-v2-en": "If I have three facts of a hundred and twenty.",
+    "whisper-small-en": "if I have 3 5ths of 120.",
+    "apple-dict-en": "If I have 3/5 of 120",
+    "whisper-turbo-en": "If I have three fifths of 120.",
+    "parakeet-win-v2-en": "If I have three fifths of a hundred and twenty.",
+    "parakeet-win-v3-en": "If I have three fifths of a hundred and twenty.",
+    "apple-en": "If I have 3 fifths of 120."
+  },
+  "audio/fraction-of.samantha.wav": {
+    "parakeet-v3-en": "If I have three fifths of a hundred and twenty.",
+    "parakeet-v2-en": "It's perhaps three-fifths of a hundred and twenty.",
+    "whisper-small-en": "if I have 3 5ths of 120.",
+    "apple-dict-en": "If I have 3/5 of 120",
+    "whisper-turbo-en": "If I have three-fifths of a hundred and twenty.",
+    "parakeet-win-v2-en": "If I have three-fifths of a hundred and twenty.",
+    "parakeet-win-v3-en": "If I have three fifths of a hundred and twenty.",
+    "apple-en": "If I have 3 fifths of 120."
+  },
+  "audio/fractions-add.daniel.wav": {
+    "parakeet-v3-en": "Two thirds plus one quarter.",
+    "parakeet-v2-en": "Two thirds plus one quarter.",
+    "whisper-small-en": "two thirds plus one quarter.",
+    "apple-dict-en": "2/3+1/4",
+    "whisper-turbo-en": "Two thirds plus one quarter.",
+    "parakeet-win-v2-en": "Two thirds plus one quarter.",
+    "parakeet-win-v3-en": "Two thirds plus one quarter.",
+    "apple-en": "2/3 plus one quarter."
+  },
+  "audio/fractions-add.samantha.wav": {
+    "parakeet-v3-en": "Two thirds plus one quarter.",
+    "parakeet-v2-en": "Two thirds plus one quarter.",
+    "whisper-small-en": "2 thirds plus one quarter.",
+    "apple-dict-en": "2/3+1/4",
+    "whisper-turbo-en": "Two thirds plus one quarter.",
+    "parakeet-win-v2-en": "Two-thirds plus one-quarter.",
+    "parakeet-win-v3-en": "Two thirds plus one quarter.",
+    "apple-en": "Two thirds plus one quarter."
+  },
+  "audio/millions.daniel.wav": {
+    "parakeet-v3-en": "Two point five million divided by fifty thousand.",
+    "parakeet-v2-en": "2.5 million divided by 30,000.",
+    "whisper-small-en": "2.5 million divided by 50,000.",
+    "apple-dict-en": "2,500,000÷50,000",
+    "whisper-turbo-en": "2.5 million divided by 50,000.",
+    "parakeet-win-v2-en": "2.5 million divided by 50,000.",
+    "parakeet-win-v3-en": "2.5 million divided by 50,000.",
+    "apple-en": "2500000÷50,000."
+  },
+  "audio/millions.samantha.wav": {
+    "parakeet-v3-en": "Two point five million divided by fifty thousand.",
+    "parakeet-v2-en": "2.6 million divided by 50,000.",
+    "whisper-small-en": "2.5 million divided by 50,000.",
+    "apple-dict-en": "2,500,000÷50,000",
+    "whisper-turbo-en": "2.5 million divided by 50,000.",
+    "parakeet-win-v2-en": "2.5 million divided by 50,000.",
+    "parakeet-win-v3-en": "2.5 million divided by 50,000.",
+    "apple-en": "2500000÷50,000."
+  },
+  "audio/musing.daniel.wav": {
+    "parakeet-v3-en": "I don't really get why we flip the fraction when we divide.",
+    "parakeet-v2-en": "I don't really get why we flip the fraction when we divide.",
+    "whisper-small-en": "I don't really get why we flip the fraction when we divide.",
+    "apple-dict-en": "I don't really get why we flip the fraction when we divide",
+    "whisper-turbo-en": "I don't really get why we flip the fraction when we divide.",
+    "parakeet-win-v2-en": "I don't really get why we flip the fraction when we divide.",
+    "parakeet-win-v3-en": "I don't really get why we flip the fraction when we divide.",
+    "apple-en": "I don't really get why we flip the fraction when we divide."
+  },
+  "audio/musing-numbers.daniel.wav": {
+    "parakeet-v3-en": "Okay so chapter three is about the first two laws. Let me reread that part.",
+    "parakeet-v2-en": "Okay, so chapter 3 is about the first two launch. Let me reread that part.",
+    "whisper-small-en": "Ok so chapter 3 is about the first two laws. Let me re-read that part.",
+    "apple-dict-en": "OK so chapter 3 is about the first two laws let me reread that part",
+    "whisper-turbo-en": "Okay so chapter 3 is about the first two laws. Let me re-read that part.",
+    "parakeet-win-v2-en": "Okay so chapter 3 is about the first two laws. Let me reread that part.",
+    "parakeet-win-v3-en": "Okay so chapter 3 is about the first two laws. Let me reread that part.",
+    "apple-en": "Okay, so chapter 3 is about the 1st 2 laws. Let me reread that part."
+  },
+  "audio/musing-numbers.samantha.wav": {
+    "parakeet-v3-en": "Okay so chapter 3 is about the first two laws, let me reread that part.",
+    "parakeet-v2-en": "Okay so chapter 3 is about the first two lies. Let me reread that part.",
+    "whisper-small-en": "Okay so chapter 3 is about the first two laws. Let me re-read that part.",
+    "apple-dict-en": "OK so chapter 3 is about the first two loss let me reread that part",
+    "whisper-turbo-en": "Okay so chapter 3 is about the first two laws, let me re-read that part.",
+    "parakeet-win-v2-en": "Okay so chapter 3 is about the first two laws, let me reread that part.",
+    "parakeet-win-v3-en": "Okay so chapter 3 is about the first two laws, let me reread that part.",
+    "apple-en": "Okay, so chapter 3 is about the 1st 2 laws. Let me reread that part."
+  },
+  "audio/musing.samantha.wav": {
+    "parakeet-v3-en": "I don't really get why we flip the fraction when we divide.",
+    "parakeet-v2-en": "I don't really get why we flip the fraction when we divide.",
+    "whisper-small-en": "I don't really get why we flip the fraction when we divide.",
+    "apple-dict-en": "I don't really get why we flipped the fraction when we divide",
+    "whisper-turbo-en": "I don't really get why we flip the fraction when we divide.",
+    "parakeet-win-v2-en": "I don't really get why we flip the fraction when we divide.",
+    "parakeet-win-v3-en": "I don't really get why we flip the fraction when we divide.",
+    "apple-en": "I don't really get why we flipped the fraction when we divide."
+  },
+  "audio/percent-of.daniel.wav": {
+    "parakeet-v3-en": "Fifteen percent of AT.",
+    "parakeet-v2-en": "Fifteen percent of eighteen.",
+    "whisper-small-en": "15% of 80.",
+    "apple-dict-en": "15% of 80",
+    "whisper-turbo-en": "15% of 80.",
+    "parakeet-win-v2-en": "Fifteen percent of eighty.",
+    "parakeet-win-v3-en": "Fifteen percent of eighty.",
+    "apple-en": "15% of 80."
+  },
+  "audio/percent-of.samantha.wav": {
+    "parakeet-v3-en": "Fifteen percent of eighty.",
+    "parakeet-v2-en": "Fifteen percent of data.",
+    "whisper-small-en": "15% of 80.",
+    "apple-dict-en": "15% of 80",
+    "whisper-turbo-en": "15% of 80.",
+    "parakeet-win-v2-en": "15% of 80%.",
+    "parakeet-win-v3-en": "Fifteen percent of eighty.",
+    "apple-en": "15% of 80."
+  },
+  "audio/pythagoras.daniel.wav": {
+    "parakeet-v3-en": "Seven squared plus twenty-four squared, and then the square root of that.",
+    "parakeet-v2-en": "7 squared plus 24 squared, and then the square root of that.",
+    "whisper-small-en": "7 squared plus 24 squared, and then the square root of that.",
+    "apple-dict-en": "Seven squared +24 squared and then the square root of that",
+    "whisper-turbo-en": "7 squared plus 24 squared, and then the square root of that.",
+    "parakeet-win-v2-en": "7 squared plus 24 squared, and then the square root of that.",
+    "parakeet-win-v3-en": "7 squared plus 24 squared, and then the square root of that.",
+    "apple-en": "7 squared +24 squared, and then the square root of that."
+  },
+  "audio/pythagoras.samantha.wav": {
+    "parakeet-v3-en": "7 squared plus 24 squared, and then the square root of that.",
+    "parakeet-v2-en": "7 squared plus 24 squared, and then the square root of that.",
+    "whisper-small-en": "7 squared plus 24 squared, and then the square root of that.",
+    "apple-dict-en": "Seven squared +24 squared and then the square root of that",
+    "whisper-turbo-en": "7 squared plus 24 squared. And then the square root of that.",
+    "parakeet-win-v2-en": "7 squared plus 24 squared, and then the square root of that.",
+    "parakeet-win-v3-en": "7 squared plus 24 squared, and then the square root of that.",
+    "apple-en": "7 squared plus 24 squared, and then the square root of that."
+  },
+  "audio/queue-delay.daniel.wav": {
+    "parakeet-v3-en": "1500 packets of 1500 bytes at a hundred megabit per second. How long is that?",
+    "parakeet-v2-en": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+    "whisper-small-en": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+    "apple-dict-en": "1500 packets of 1500 bites at 100 Mb per second how long is that",
+    "whisper-turbo-en": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+    "parakeet-win-v2-en": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+    "parakeet-win-v3-en": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+    "apple-en": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?"
+  },
+  "audio/queue-delay.samantha.wav": {
+    "parakeet-v3-en": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+    "parakeet-v2-en": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+    "whisper-small-en": "1500 packets of 1500 bytes at a 100 megabit per second. How long is that?",
+    "apple-dict-en": "1500 packets of 1500 bikes at 100 MB pers how long is that",
+    "whisper-turbo-en": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+    "parakeet-win-v2-en": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+    "parakeet-win-v3-en": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+    "apple-en": "1500 packets of 1500 bytes at 100 megabig per second. How long is that?"
+  },
+  "audio/recipe.daniel.wav": {
+    "parakeet-v3-en": "The recipe needs two hundred and fifty grams for four people but I'm cooking for six.",
+    "parakeet-v2-en": "The recipe needs 250 grams for 4 people but I'm cooking for 6.",
+    "whisper-small-en": "The recipe needs 250 grams for 4 people but I'm cooking for 6.",
+    "apple-dict-en": "The recipe needs 250 g for four people but I'm cooking for six",
+    "whisper-turbo-en": "The recipe needs 250 grams for 4 people but I'm cooking for 6.",
+    "parakeet-win-v2-en": "The recipe needs 250 grams for 4 people but I'm cooking for 6.",
+    "parakeet-win-v3-en": "The recipe needs 250 grams for four people but I'm cooking for six.",
+    "apple-en": "The recipe needs 250 grams for 4 people, but I'm cooking for six."
+  },
+  "audio/recipe.samantha.wav": {
+    "parakeet-v3-en": "The recipe needs 250 grams for four people but I'm cooking for six.",
+    "parakeet-v2-en": "The recipe needs 250 grams for four people but I'm cooking for six.",
+    "whisper-small-en": "The recipe needs 250 grams for 4 people but I'm cooking for 6.",
+    "apple-dict-en": "The recipe needs 250 g for four people but I'm cooking for six",
+    "whisper-turbo-en": "The recipe needs 250 grams for 4 people but I'm cooking for 6.",
+    "parakeet-win-v2-en": "The recipe needs 250 grams for 4 people but I'm cooking for 6.",
+    "parakeet-win-v3-en": "The recipe needs 250 grams for four people but I'm cooking for six.",
+    "apple-en": "recipe needs 250 grams for 4 people, but I'm cooking for six."
+  },
+  "audio/refer-back.daniel.wav": {
+    "parakeet-v3-en": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+    "parakeet-v2-en": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+    "whisper-small-en": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+    "apple-dict-en": "The rectangle is 12 x 5 so that 60 and the triangle is half of that",
+    "whisper-turbo-en": "The rectangle is 12 by 5. So that's 60. And the triangle is half of that.",
+    "parakeet-win-v2-en": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+    "parakeet-win-v3-en": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+    "apple-en": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that."
+  },
+  "audio/refer-back.samantha.wav": {
+    "parakeet-v3-en": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+    "parakeet-v2-en": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+    "whisper-small-en": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+    "apple-dict-en": "The rectangle is 12 x 5 so that 60 and the triangle is half of that",
+    "whisper-turbo-en": "the rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+    "parakeet-win-v2-en": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+    "parakeet-win-v3-en": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+    "apple-en": "rectangle is 12 by 5, so that's 60, and the triangle is half of that."
+  },
+  "audio/sci-notation.daniel.wav": {
+    "parakeet-v3-en": "3.2 times 10 to the third, divided by 4.",
+    "parakeet-v2-en": "3.2 times 10 to the third, divided by 4.",
+    "whisper-small-en": "3.2 times 10 to the fifth, divided by 4.",
+    "apple-dict-en": "3.2×10 to the fifth divided by four",
+    "whisper-turbo-en": "3.2 times 10 to the fifth. Divided by four.",
+    "parakeet-win-v2-en": "3.2 times 10 to the 5th divided by 4.",
+    "parakeet-win-v3-en": "3.2 times 10 to the fifth, divided by 4.",
+    "apple-en": "3.2 times 10 to the fifth, divided by four."
+  },
+  "audio/sci-notation.samantha.wav": {
+    "parakeet-v3-en": "3.2 times 10 to the fifth, divided by 4.",
+    "parakeet-v2-en": "3.2 times 10 to the fifth, divided by 4.",
+    "whisper-small-en": "3.2 times 10 to the fifth, divided by 4.",
+    "apple-dict-en": "3.2×10 to the fifth divided by four",
+    "whisper-turbo-en": "3.2 times 10 to the 5th. Divided by 4.",
+    "parakeet-win-v2-en": "3.2 times 10 to the fifth, divided by 4.",
+    "parakeet-win-v3-en": "3.2 times 10 to the fifth, divided by 4.",
+    "apple-en": "3.2 times 10 to the 5th, divided by 4."
+  },
+  "audio/self-restart.daniel.wav": {
+    "parakeet-v3-en": "That's like 32. 32 what? 32% of 250.",
+    "parakeet-v2-en": "That's like thirty-two. Thirty-two what? Thirty-two percent of two fifty.",
+    "whisper-small-en": "That's like 32.32 watt, 32% of 250.",
+    "apple-dict-en": "That's like 3232 W 32% of 250",
+    "whisper-turbo-en": "That's like 32. 32 what? 32% of 250.",
+    "parakeet-win-v2-en": "That's like 32. 32 what? 32% of 250.",
+    "parakeet-win-v3-en": "That's like 32. 32 what? 32% of 250.",
+    "apple-en": "That's like 32, 32 what? 32% of 250."
+  },
+  "audio/self-restart.samantha.wav": {
+    "parakeet-v3-en": "That's like 32, 32 and 32% of 250.",
+    "parakeet-v2-en": "That's like 32, 32, 32% of 250.",
+    "whisper-small-en": "That's like 32, 32 what? 32% of 250.",
+    "apple-dict-en": "That's like 3232 W 32% of 250",
+    "whisper-turbo-en": "That's like 32. 32 what? 32% of 250.",
+    "parakeet-win-v2-en": "That's like thirty-two, thirty-two what, thirty-two percent of two fifty.",
+    "parakeet-win-v3-en": "That's like 32, 32 what, 32% of 250.",
+    "apple-en": "That's like 32, 32 watt, 32% of 250."
+  },
+  "audio/simple-times.daniel.wav": {
+    "parakeet-v3-en": "So twenty seven times three oh",
+    "parakeet-v2-en": "Zoo twenty-seven times three eight seven.",
+    "whisper-small-en": "So 27 times 3 is",
+    "apple-dict-en": "So 27×3 years",
+    "whisper-turbo-en": "So 27 times 3 is.",
+    "parakeet-win-v2-en": "So 27 times 3 is.",
+    "parakeet-win-v3-en": "So 27 times 3 is.",
+    "apple-en": "So 27 times 3 years."
+  },
+  "audio/simple-times.samantha.wav": {
+    "parakeet-v3-en": "So twenty-seven times three is",
+    "parakeet-v2-en": "So 27 times 3 is.",
+    "whisper-small-en": "So 27 times 3 is.",
+    "apple-dict-en": "So 27×3 is",
+    "whisper-turbo-en": "So 27 times 3 is.",
+    "parakeet-win-v2-en": "So 27 times 3 is.",
+    "parakeet-win-v3-en": "So twenty-seven times three is.",
+    "apple-en": "So 27 times 3 is."
+  },
+  "audio/speed.daniel.wav": {
+    "parakeet-v3-en": "Speed is distance over time. So a hundred meters and nine point five eight seconds.",
+    "parakeet-v2-en": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+    "whisper-small-en": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+    "apple-dict-en": "Speed is distance overtime so 100 m in 9.58 seconds",
+    "whisper-turbo-en": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+    "parakeet-win-v2-en": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+    "parakeet-win-v3-en": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+    "apple-en": "Speed is distance over time, so 100 meters in 9.58 seconds."
+  },
+  "audio/speed.samantha.wav": {
+    "parakeet-v3-en": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+    "parakeet-v2-en": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+    "whisper-small-en": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+    "apple-dict-en": "Speed is distance overtime so 100 m and 9.58 seconds",
+    "whisper-turbo-en": "Speed is distance over time. So 100 meters in 9.58 seconds.",
+    "parakeet-win-v2-en": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+    "parakeet-win-v3-en": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+    "apple-en": "Speed is distance over time, so 100 meters and 9.58 seconds."
+  },
+  "audio/stutter-divide.daniel.wav": {
+    "parakeet-v3-en": "So I need to divide that 360 by 12.",
+    "parakeet-v2-en": "And so I need to divide that three hundred and sixty by by twelve.",
+    "whisper-small-en": "So I need to divide, what, 360 by, by 12.",
+    "apple-dict-en": "Also I need to divide what 360 by by 12",
+    "whisper-turbo-en": "Ah so I need to divide, what, 360 by, by 12.",
+    "parakeet-win-v2-en": "Uh so I need to divide, what, 360 by, by 12.",
+    "parakeet-win-v3-en": "Uh so I need to divide, what, 360 by 12?",
+    "apple-en": "Also, I need to divide, what? 360 by by 12."
+  },
+  "audio/stutter-divide.samantha.wav": {
+    "parakeet-v3-en": "Also I need to divide what? 360 by 12.",
+    "parakeet-v2-en": "Also I need to divide what three hundred and sixty by by twelve.",
+    "whisper-small-en": "So I need to divide what 360 by by 12",
+    "apple-dict-en": "Also I need to divide what 360 by by 12",
+    "whisper-turbo-en": "Uh so I need to divide. What? 360 by. By 12.",
+    "parakeet-win-v2-en": "Uh so I need to divide, what, three hundred and sixty by by twelve.",
+    "parakeet-win-v3-en": "Uh so I need to divide, what, 360 by by 12?",
+    "apple-en": "So I need to divide, what? 360 by by 12."
+  },
+  "audio/weight.daniel.wav": {
+    "parakeet-v3-en": "The mass is two kilos and gravity is nine point eight one so the weight is",
+    "parakeet-v2-en": "The mass is 2 kilos and gravity is 9.81 so the weight of sin.",
+    "whisper-small-en": "The mass is 2 kilos and gravity is 9.81 so the weight is.",
+    "apple-dict-en": "The mass is 2 kg and gravity is 9.81 so the weight is",
+    "whisper-turbo-en": "The mass is 2 kilos and gravity is 9.81 so the weight is.",
+    "parakeet-win-v2-en": "The mass is 2 kilos and gravity is 9.81 so the weight is.",
+    "parakeet-win-v3-en": "The mass is two kilos and gravity is nine point eight one so the weight is.",
+    "apple-en": "The mass is 2 kilos and gravity is 9.81, so the wait is."
+  },
+  "audio/weight.samantha.wav": {
+    "parakeet-v3-en": "The mass is two kilos and gravity is nine point eight one so the weight is",
+    "parakeet-v2-en": "The mass is 2 kilos and gravity is 9.81 so the weight is.",
+    "whisper-small-en": "The mass is 2 kilos and gravity is 9.81 so the weight is",
+    "apple-dict-en": "The mass is 2 kg and gravity is 9.81 so the weight is",
+    "whisper-turbo-en": "The mass is 2 kilos and gravity is 9.81 so the weight is.",
+    "parakeet-win-v2-en": "The mass is 2 kilos and gravity is 9.81 so the weight is.",
+    "parakeet-win-v3-en": "The mass is two kilos and gravity is nine point eight one so the weight is.",
+    "apple-en": "The mass is 2 kilos and gravity is 9.81, so the weight is."
+  },
+  "audio/years.daniel.wav": {
+    "parakeet-v3-en": "She was born in 1984 and now it's 2026 so she.",
+    "parakeet-v2-en": "She was born in 1984 and now it's 2026 so she sh.",
+    "whisper-small-en": "She was born in 1984 and now it's 2026 so she's",
+    "apple-dict-en": "She was born in 1984 and now it's 2026 so she's",
+    "whisper-turbo-en": "She was born in 1984 and now it's 2026 so she's.",
+    "parakeet-win-v2-en": "She was born in 1984 and now it's 2026 so she's.",
+    "parakeet-win-v3-en": "She was born in 1984 and now it's 2026 so she's",
+    "apple-en": "She was born in 1984 and now it's 2026 so she's."
+  },
+  "audio/years.samantha.wav": {
+    "parakeet-v3-en": "She was born in nineteen eighty-four and now it's twenty twenty-six or she's",
+    "parakeet-v2-en": "She was born in 1984 and now it's 2026 so she's...",
+    "whisper-small-en": "She was born in 1984 and now it's 2026 so she's",
+    "apple-dict-en": "She was born in 1984 and now it's 2026 so she's",
+    "whisper-turbo-en": "She was born in 1984 and now it's 2026 so she's.",
+    "parakeet-win-v2-en": "She was born in 1984 and now it's 2026 so she's",
+    "parakeet-win-v3-en": "She was born in 1984 and now it's 2026 so she's",
+    "apple-en": "She was born in 1984 and now it's 2026 so she's."
+  },
+  "audio/nl-divide.xander.wav": {
+    "parakeet-win-v3-nl": "360 gedeeld door 12.",
+    "whisper-turbo-nl": "360 gedeeld door 12.",
+    "parakeet-v3-nl": "Treehonders gedeeld door twaalf.",
+    "apple-dict-nl": "360 ÷ 12"
+  },
+  "audio/nl-percent.xander.wav": {
+    "parakeet-win-v3-nl": "Een 15% van 80 euro.",
+    "whisper-turbo-nl": "Een 15% van 80 euro.",
+    "parakeet-v3-nl": "Een 15 kostant van 80 euro.",
+    "apple-dict-nl": "15% van € 80"
+  },
+  "audio/nl-times.xander.wav": {
+    "parakeet-win-v3-nl": "Dus 27 keer 3, nee wacht, keer 4.",
+    "whisper-turbo-nl": "Dus 27 keer 3, nee wacht, keer 4.",
+    "parakeet-v3-nl": "Nu 27 keer 3, 9 keer 4.",
+    "apple-dict-nl": "Dus 27 × 3 nee wacht keer vier"
+  }
+}

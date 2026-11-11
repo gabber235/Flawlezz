@@ -1,0 +1,773 @@
+{
+  "summary": {
+    "model": "openrouter:anthropic/claude-haiku-5.5",
+    "source": "ref",
+    "pass": 29,
+    "strictPass": 28,
+    "total": 29,
+    "wrongStay": 0,
+    "p50": 1185,
+    "p90": 1696,
+    "tokIn": 943,
+    "tokOut": 47,
+    "costPerCall": 0.00011778965517241379,
+    "load": "6.71, 27.97, 44.16"
+  },
+  "out": [
+    {
+      "id": "area-units",
+      "clip": "ref",
+      "text": "um the area is like, twelve point five by eight metres",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 870.965584,
+      "usage": {
+        "in": 939,
+        "out": 45,
+        "cost": 0.0001164,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Area of rectangle",
+          "expr": "12.5 * 8 m^2",
+          "value": "100 m^2"
+        }
+      ]
+    },
+    {
+      "id": "big-minus",
+      "clip": "ref",
+      "text": "one thousand two hundred minus, um, eight hundred and seventy five",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1671.0667919999996,
+      "usage": {
+        "in": 946,
+        "out": 38,
+        "cost": 0.0001136,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Subtraction",
+          "expr": "1200 - 875",
+          "value": "325"
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "clip": "ref",
+      "text": "half of forty eight, and then plus seven",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1176.638417,
+      "usage": {
+        "in": 936,
+        "out": 69,
+        "cost": 0.0001281,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Half of 48",
+          "expr": "48 / 2",
+          "value": "24"
+        },
+        {
+          "id": "s2",
+          "label": "Plus seven",
+          "expr": "48 / 2 + 7",
+          "value": "31"
+        }
+      ]
+    },
+    {
+      "id": "correct-first-number",
+      "clip": "ref",
+      "text": "eighteen, no, eighty divided by five",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1022.7802499999999,
+      "usage": {
+        "in": 937,
+        "out": 40,
+        "cost": 0.0001137,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Eighty divided by five",
+          "expr": "80 / 5",
+          "value": "16"
+        }
+      ]
+    },
+    {
+      "id": "correct-operand",
+      "clip": "ref",
+      "text": "okay twenty seven times three, no wait, twenty seven times four",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1227.585459,
+      "usage": {
+        "in": 944,
+        "out": 37,
+        "cost": 0.0001129,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 4",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    },
+    {
+      "id": "correct-operator",
+      "clip": "ref",
+      "text": "six times seven, wait no, not times, six plus seven",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1414.375166,
+      "usage": {
+        "in": 940,
+        "out": 37,
+        "cost": 0.0001125,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "six plus seven",
+          "expr": "6 + 7",
+          "value": "13"
+        }
+      ]
+    },
+    {
+      "id": "correct-rate",
+      "clip": "ref",
+      "text": "forty five minutes at eight euros an hour, no sorry, at twelve euros an hour",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1620.1738340000002,
+      "usage": {
+        "in": 952,
+        "out": 51,
+        "cost": 0.0001207,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Pay for 45 minutes",
+          "expr": "45 min * 12 euros / 1 h",
+          "value": "9 euros"
+        }
+      ]
+    },
+    {
+      "id": "correct-short",
+      "clip": "ref",
+      "text": "a hundred and forty four divided by sixteen, hmm, wait, by eighteen",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1553.270209,
+      "usage": {
+        "in": 951,
+        "out": 34,
+        "cost": 0.0001121,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Division",
+          "expr": "144 / 18",
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "clip": "ref",
+      "text": "a car goes ninety kilometres per hour for two and a half hours so the distance is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1507.5630419999998,
+      "usage": {
+        "in": 949,
+        "out": 43,
+        "cost": 0.0001164,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Car distance",
+          "expr": "90 km/h * 2.5 h",
+          "value": "225 km"
+        }
+      ]
+    },
+    {
+      "id": "fraction-of",
+      "clip": "ref",
+      "text": "if I have three fifths of a hundred and twenty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1166.8124169999999,
+      "usage": {
+        "in": 939,
+        "out": 42,
+        "cost": 0.0001149,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Three fifths of 120",
+          "expr": "3/5 * 120",
+          "value": "72"
+        }
+      ]
+    },
+    {
+      "id": "fractions-add",
+      "clip": "ref",
+      "text": "two thirds plus one quarter",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1086.1673749999995,
+      "usage": {
+        "in": 933,
+        "out": 47,
+        "cost": 0.0001168,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Two thirds plus one quarter",
+          "expr": "2/3 + 1/4",
+          "value": "0.9167"
+        }
+      ]
+    },
+    {
+      "id": "millions",
+      "clip": "ref",
+      "text": "two point five million divided by fifty thousand",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 999.0855420000007,
+      "usage": {
+        "in": 936,
+        "out": 45,
+        "cost": 0.0001161,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Million divided by thousand",
+          "expr": "2.5e6 / 50000",
+          "value": "50"
+        }
+      ]
+    },
+    {
+      "id": "musing-numbers",
+      "clip": "ref",
+      "text": "okay so chapter three is about the first two laws, let me reread that part",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 949.7502089999998,
+      "usage": {
+        "in": 944,
+        "out": 9,
+        "cost": 0.0000989,
+        "provider": "Anthropic"
+      },
+      "sums": []
+    },
+    {
+      "id": "musing",
+      "clip": "ref",
+      "text": "I don't really get why we flip the fraction when we divide",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 2010.5992499999993,
+      "usage": {
+        "in": 940,
+        "out": 9,
+        "cost": 0.0000985,
+        "provider": "Anthropic"
+      },
+      "sums": []
+    },
+    {
+      "id": "nl-divide",
+      "clip": "ref",
+      "text": "driehonderdzestig gedeeld door twaalf",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 950.3192499999996,
+      "usage": {
+        "in": 941,
+        "out": 34,
+        "cost": 0.0001111,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Division",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "nl-percent",
+      "clip": "ref",
+      "text": "eh vijftien procent van tachtig euro",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1695.8654580000002,
+      "usage": {
+        "in": 938,
+        "out": 44,
+        "cost": 0.0001158,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "15% of 80 euro",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "nl-times",
+      "clip": "ref",
+      "text": "dus zevenentwintig keer drie, nee wacht, keer vier",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1184.908708,
+      "usage": {
+        "in": 947,
+        "out": 37,
+        "cost": 0.0001132,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 4",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    },
+    {
+      "id": "percent-of",
+      "clip": "ref",
+      "text": "fifteen percent of eighty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1284.94525,
+      "usage": {
+        "in": 933,
+        "out": 41,
+        "cost": 0.0001138,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "15% of 80",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "pythagoras",
+      "clip": "ref",
+      "text": "seven squared plus twenty four squared, and then the square root of that",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 2065.505541,
+      "usage": {
+        "in": 943,
+        "out": 128,
+        "cost": 0.0001583,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Seven squared",
+          "expr": "7^2",
+          "value": "49"
+        },
+        {
+          "id": "s2",
+          "label": "Twenty four squared",
+          "expr": "24^2",
+          "value": "576"
+        },
+        {
+          "id": "s3",
+          "label": "Sum of squares",
+          "expr": "7^2 + 24^2",
+          "value": "625"
+        },
+        {
+          "id": "s4",
+          "label": "Square root of sum",
+          "expr": "sqrt(s3)",
+          "value": "25"
+        }
+      ]
+    },
+    {
+      "id": "queue-delay",
+      "clip": "ref",
+      "text": "fifteen hundred packets of fifteen hundred bytes at a hundred megabit per second, how long is that",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1211.156916,
+      "usage": {
+        "in": 958,
+        "out": 89,
+        "cost": 0.0001403,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Total data volume",
+          "expr": "1500 * 1500 B",
+          "value": "2.25 MB"
+        },
+        {
+          "id": "s2",
+          "label": "Transfer time at link rate",
+          "expr": "(1500 * 1500 B) / (100 Mb/s)",
+          "value": "0.18 s"
+        }
+      ]
+    },
+    {
+      "id": "recipe",
+      "clip": "ref",
+      "text": "the recipe needs two hundred and fifty grams for four people but I'm cooking for six",
+      "ok": true,
+      "strictOk": false,
+      "unitMissing": [
+        "375 g"
+      ],
+      "missing": [],
+      "wrong": [],
+      "ms": 1028.8923329999998,
+      "usage": {
+        "in": 951,
+        "out": 44,
+        "cost": 0.0001171,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Recipe grams for six",
+          "expr": "250 / 4 * 6",
+          "value": "375"
+        }
+      ]
+    },
+    {
+      "id": "refer-back",
+      "clip": "ref",
+      "text": "the rectangle is twelve by five, so that's sixty, and the triangle is half of that",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1050.1858329999995,
+      "usage": {
+        "in": 951,
+        "out": 67,
+        "cost": 0.0001286,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Rectangle area",
+          "expr": "12 * 5",
+          "value": "60"
+        },
+        {
+          "id": "s2",
+          "label": "Triangle area",
+          "expr": "s1 / 2",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "sci-notation",
+      "clip": "ref",
+      "text": "three point two times ten to the fifth, divided by four",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1570.1949999999997,
+      "usage": {
+        "in": 939,
+        "out": 77,
+        "cost": 0.0001324,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Scaled product",
+          "expr": "3.2 * 10^5",
+          "value": "3.2e+5"
+        },
+        {
+          "id": "s2",
+          "label": "Divided by four",
+          "expr": "3.2 * 10^5 / 4",
+          "value": "80000"
+        }
+      ]
+    },
+    {
+      "id": "self-restart",
+      "clip": "ref",
+      "text": "that's like thirty two, thirty two what, thirty two percent of two fifty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 938.340792,
+      "usage": {
+        "in": 948,
+        "out": 41,
+        "cost": 0.0001153,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "32% of 250",
+          "expr": "32 / 100 * 250",
+          "value": "80"
+        }
+      ]
+    },
+    {
+      "id": "simple-times",
+      "clip": "ref",
+      "text": "so twenty seven times three is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1556.884041,
+      "usage": {
+        "in": 932,
+        "out": 39,
+        "cost": 0.0001127,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "twenty seven times three",
+          "expr": "27 * 3",
+          "value": "81"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "clip": "ref",
+      "text": "speed is distance over time, so a hundred metres in nine point five eight seconds",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 905.5255000000002,
+      "usage": {
+        "in": 948,
+        "out": 45,
+        "cost": 0.0001173,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "100 m sprint speed",
+          "expr": "100 m / 9.58 s",
+          "value": "10.44 m / s"
+        }
+      ]
+    },
+    {
+      "id": "stutter-divide",
+      "clip": "ref",
+      "text": "uh so I need to divide, what, three hundred and sixty by, by twelve",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1439.8777919999998,
+      "usage": {
+        "in": 948,
+        "out": 41,
+        "cost": 0.0001153,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Divide 360 by 12",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "weight",
+      "clip": "ref",
+      "text": "the mass is two kilos and gravity is nine point eight one so the weight is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1001.1725000000001,
+      "usage": {
+        "in": 947,
+        "out": 48,
+        "cost": 0.0001187,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Weight from mass",
+          "expr": "2 kg * 9.81 m/s^2",
+          "value": "19.62 N"
+        }
+      ]
+    },
+    {
+      "id": "years",
+      "clip": "ref",
+      "text": "she was born in nineteen eighty four and now it's twenty twenty six so she's",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1009.4227910000009,
+      "usage": {
+        "in": 949,
+        "out": 39,
+        "cost": 0.0001144,
+        "provider": "Anthropic"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Age calculation",
+          "expr": "2026 - 1984",
+          "value": "42"
+        }
+      ]
+    }
+  ]
+}

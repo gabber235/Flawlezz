@@ -1,0 +1,78 @@
+{
+  "callsPerSecond": 1.3404127460024804,
+  "gateShare": 0.25,
+  "rows": [
+    {
+      "model": "openai/gpt-oss-20b",
+      "tokIn": 507,
+      "tokOut": 94,
+      "perCall": 0.00002743,
+      "eagerHour": 0.13236307784225293,
+      "gatedHour": 0.03309076946056323,
+      "measuredPerCall": 0.000027480689655172415
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "tokIn": 447,
+      "tokOut": 34,
+      "perCall": 0.000042075,
+      "eagerHour": 0.2030323186369957,
+      "gatedHour": 0.050758079659248924,
+      "measuredPerCall": 0.00003240662068965517
+    },
+    {
+      "model": "openai/gpt-5-nano",
+      "tokIn": 499,
+      "tokOut": 47,
+      "perCall": 0.00004375,
+      "eagerHour": 0.21111500749539064,
+      "gatedHour": 0.05277875187384766,
+      "measuredPerCall": 0.00004388275862068965
+    },
+    {
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "tokIn": 469,
+      "tokOut": 51,
+      "perCall": 0.0000622,
+      "eagerHour": 0.3001452220848754,
+      "gatedHour": 0.07503630552121884,
+      "measuredPerCall": 0.00006214137931034483
+    },
+    {
+      "model": "google/gemini-2.5-flash-lite",
+      "tokIn": 470,
+      "tokOut": 58,
+      "perCall": 0.0000702,
+      "eagerHour": 0.3387491091697468,
+      "gatedHour": 0.0846872772924367,
+      "measuredPerCall": 0.00007038275862068967
+    },
+    {
+      "model": "mistralai/ministral-8b-2512",
+      "tokIn": 465,
+      "tokOut": 41,
+      "perCall": 0.0000759,
+      "eagerHour": 0.3662543787177177,
+      "gatedHour": 0.09156359467942943,
+      "measuredPerCall": 0.00003575663793103448
+    },
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "tokIn": 943,
+      "tokOut": 47,
+      "perCall": 0.0001178,
+      "eagerHour": 0.5684422373247319,
+      "gatedHour": 0.14211055933118297,
+      "measuredPerCall": 0.00011778965517241379
+    },
+    {
+      "model": "google/gemini-3.1-flash-lite",
+      "tokIn": 470,
+      "tokOut": 58,
+      "perCall": 0.00020449999999999998,
+      "eagerHour": 0.986811863607026,
+      "gatedHour": 0.2467029659017565,
+      "measuredPerCall": 0.0002038879310344828
+    }
+  ]
+}

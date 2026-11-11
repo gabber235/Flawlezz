@@ -1,0 +1,93 @@
+{
+  "summary": {
+    "model": "openrouter:google/gemini-3.1-flash-lite",
+    "source": "whisper-turbo-nl",
+    "pass": 3,
+    "strictPass": 3,
+    "total": 3,
+    "wrongStay": 0,
+    "p50": 992,
+    "p90": 1216,
+    "tokIn": 468,
+    "tokOut": 56,
+    "costPerCall": 0.00020050000000000002,
+    "load": "33.42, 17.50, 16.42"
+  },
+  "out": [
+    {
+      "id": "nl-divide",
+      "clip": "audio/nl-divide.xander.wav",
+      "text": "360 gedeeld door 12.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1216.3141249999999,
+      "usage": {
+        "in": 466,
+        "out": 57,
+        "cost": 0.000202,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "360 gedeeld door 12",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "nl-percent",
+      "clip": "audio/nl-percent.xander.wav",
+      "text": "Een 15% van 80 euro.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 991.6590420000002,
+      "usage": {
+        "in": 467,
+        "out": 59,
+        "cost": 0.00020525,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "15% of 80",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "nl-times",
+      "clip": "audio/nl-times.xander.wav",
+      "text": "Dus 27 keer 3, nee wacht, keer 4.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 979.274958,
+      "usage": {
+        "in": 471,
+        "out": 51,
+        "cost": 0.00019425,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 4",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    }
+  ]
+}

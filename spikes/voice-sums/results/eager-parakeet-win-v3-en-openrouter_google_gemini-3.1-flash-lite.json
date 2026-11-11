@@ -1,0 +1,5264 @@
+{
+  "summary": {
+    "model": "openrouter:google/gemini-3.1-flash-lite",
+    "engine": "parakeet-win-v3-en",
+    "policy": "serial",
+    "clips": 52,
+    "finalOk": 51,
+    "wrongLeft": 0,
+    "clipsWithSpurious": 20,
+    "spuriousStillAtEnd": 3,
+    "spuriousMs_p90": 2737,
+    "rightAfterSpeech_p50": 957,
+    "rightAfterSpeech_p90": 1632,
+    "callsPerClip": 5.6,
+    "call_p50": 793,
+    "load": "5.76, 5.62, 13.67"
+  },
+  "out": [
+    {
+      "file": "audio/area-units.daniel.wav",
+      "id": "area-units",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 5,
+      "rightAfterSpeechMs": 612,
+      "calls": [
+        1009.4301250000001,
+        1042.067583,
+        821.352292,
+        773.0335829999999,
+        859.5663749999994
+      ],
+      "screens": [
+        {
+          "at": 1574,
+          "text": "I'm the Aaron.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2616,
+          "text": "Um the area is like",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3438,
+          "text": "And the area is like 12.5 by",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4215,
+          "text": "And the area is like 12.5 by 8 meters.",
+          "values": [
+            "100 m^2"
+          ],
+          "exprs": [
+            "12.5 m * 8 m"
+          ]
+        },
+        {
+          "at": 5075,
+          "text": "Um the area is like 12.5 by 8 meters.",
+          "values": [
+            "100 m^2"
+          ],
+          "exprs": [
+            "12.5 m * 8 m"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 564.3904999596998,
+          "text": "I'm the Aaron."
+        },
+        {
+          "at": 1069.9508329853415,
+          "text": "Um the area is like"
+        },
+        {
+          "at": 1575.2429169951938,
+          "text": "Um the area is like twelve."
+        },
+        {
+          "at": 2077.051999978721,
+          "text": "Um the area is like 12."
+        },
+        {
+          "at": 2572.276166989468,
+          "text": "And the area is like 12.5 by"
+        },
+        {
+          "at": 3081.6846669767983,
+          "text": "And the area is like 12.5 by 8 meters."
+        },
+        {
+          "at": 3584.5198329770938,
+          "text": "Um the area is like 12.5 by 8 meters."
+        },
+        {
+          "at": 3675.7292499532923,
+          "text": "Um the area is like 12.5 by 8 meters."
+        }
+      ]
+    },
+    {
+      "file": "audio/area-units.samantha.wav",
+      "id": "area-units",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 4,
+      "rightAfterSpeechMs": 1205,
+      "calls": [
+        1031.608417,
+        779.6115,
+        790.9610000000002,
+        897.3709159999999
+      ],
+      "screens": [
+        {
+          "at": 2094,
+          "text": "Um the area is like",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2873,
+          "text": "On the area is like twelve point.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3664,
+          "text": "On the area is like twelve point five",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4565,
+          "text": "On the area is like 12.5 by 8 meters.",
+          "values": [
+            "100 m^2"
+          ],
+          "exprs": [
+            "12.5 m * 8 m"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 560.7155420002528,
+          "text": ""
+        },
+        {
+          "at": 1061.1772499978542,
+          "text": "Um the area is like"
+        },
+        {
+          "at": 1564.7291249479167,
+          "text": "Um the area is like."
+        },
+        {
+          "at": 2083.144292002544,
+          "text": "On the area is like twelve point."
+        },
+        {
+          "at": 2585.021208971739,
+          "text": "On the area is like twelve point five"
+        },
+        {
+          "at": 3079.8384999507107,
+          "text": "On the area is like 12.5 by 8 meters."
+        },
+        {
+          "at": 3644.5239589666016,
+          "text": "On the area is like 12.5 by 8 meters."
+        }
+      ]
+    },
+    {
+      "file": "audio/big-minus.daniel.wav",
+      "id": "big-minus",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "400",
+        "393"
+      ],
+      "spuriousMs": 1720,
+      "changes": 6,
+      "rightAfterSpeechMs": 1432,
+      "calls": [
+        1006.909916,
+        745.4128750000002,
+        821.8023750000002,
+        767.3865420000002,
+        906.3032910000002,
+        812.7322910000003
+      ],
+      "screens": [
+        {
+          "at": 1574,
+          "text": "One thousand.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2320,
+          "text": "one thousand two hundred",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3142,
+          "text": "1200 minus",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3913,
+          "text": "1200 minus, um, eight hundred.",
+          "values": [
+            "400"
+          ],
+          "exprs": [
+            "1200 - 800"
+          ]
+        },
+        {
+          "at": 4819,
+          "text": "1200 minus um eight hundred and seven",
+          "values": [
+            "393"
+          ],
+          "exprs": [
+            "1200 - 807"
+          ]
+        },
+        {
+          "at": 5632,
+          "text": "1200 minus um 875.",
+          "values": [
+            "325"
+          ],
+          "exprs": [
+            "1200 - 875"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 567.2379580209963,
+          "text": "One thousand."
+        },
+        {
+          "at": 1080.034082988277,
+          "text": "one thousand two hundred"
+        },
+        {
+          "at": 1579.8335410072468,
+          "text": "One thousand two hundred mile."
+        },
+        {
+          "at": 2079.172666009981,
+          "text": "1200 minus"
+        },
+        {
+          "at": 2586.3202500040643,
+          "text": "1200 minus um"
+        },
+        {
+          "at": 3077.7365409885533,
+          "text": "1200 minus, um, eight hundred."
+        },
+        {
+          "at": 3590.8978329971433,
+          "text": "1200 minus um eight hundred and seven"
+        },
+        {
+          "at": 4105.077915999573,
+          "text": "1200 minus um 875"
+        },
+        {
+          "at": 4568.52783303475,
+          "text": "1200 minus um 875."
+        }
+      ]
+    },
+    {
+      "file": "audio/big-minus.samantha.wav",
+      "id": "big-minus",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "400",
+        "393"
+      ],
+      "spuriousMs": 1712,
+      "changes": 6,
+      "rightAfterSpeechMs": 1749,
+      "calls": [
+        1017.3988340000001,
+        738.2287080000001,
+        899.1231670000002,
+        845.6897910000002,
+        834.796875,
+        875.9917090000008
+      ],
+      "screens": [
+        {
+          "at": 1574,
+          "text": "One thousand.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2313,
+          "text": "one thousand two hundred",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3212,
+          "text": "One thousand two hundred minus",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4058,
+          "text": "1200 minus, um, eight hundred.",
+          "values": [
+            "400"
+          ],
+          "exprs": [
+            "1200 - 800"
+          ]
+        },
+        {
+          "at": 4893,
+          "text": "1200 minus, um, eight hundred and seven.",
+          "values": [
+            "393"
+          ],
+          "exprs": [
+            "1200 - 807"
+          ]
+        },
+        {
+          "at": 5769,
+          "text": "1200 minus um 875.",
+          "values": [
+            "325"
+          ],
+          "exprs": [
+            "1200 - 875"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 552.5734580005519,
+          "text": "One thousand."
+        },
+        {
+          "at": 1074.1057919804007,
+          "text": "one thousand two hundred"
+        },
+        {
+          "at": 1585.9530419693328,
+          "text": "one thousand two hundred minus"
+        },
+        {
+          "at": 2081.0805420042016,
+          "text": "One thousand two hundred minus"
+        },
+        {
+          "at": 2584.2799579841085,
+          "text": "1200 minus um"
+        },
+        {
+          "at": 3080.8713749866,
+          "text": "1200 minus, um, eight hundred."
+        },
+        {
+          "at": 3594.7233329643495,
+          "text": "1200 minus, um, eight hundred and seven."
+        },
+        {
+          "at": 4087.8976669628173,
+          "text": "1200 minus um 875."
+        },
+        {
+          "at": 4382.078583003022,
+          "text": "1200 minus um 875."
+        }
+      ]
+    },
+    {
+      "file": "audio/chain.daniel.wav",
+      "id": "chain",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 4,
+      "rightAfterSpeechMs": 987,
+      "calls": [
+        1012.9789579999999,
+        1041.95975,
+        1080.1962079999998,
+        1015.9867080000004
+      ],
+      "screens": [
+        {
+          "at": 1574,
+          "text": "Half of",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2616,
+          "text": "Half of forty-eight.",
+          "values": [
+            "24"
+          ],
+          "exprs": [
+            "48 / 2"
+          ]
+        },
+        {
+          "at": 3698,
+          "text": "Half of forty-eight, and then plus seven.",
+          "values": [
+            "24",
+            "31"
+          ],
+          "exprs": [
+            "48 / 2",
+            "s1 + 7"
+          ]
+        },
+        {
+          "at": 4715,
+          "text": "Half of 48, and then plus 7.",
+          "values": [
+            "24",
+            "31"
+          ],
+          "exprs": [
+            "48 / 2",
+            "s1 + 7"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 561.7928329738788,
+          "text": "Half of"
+        },
+        {
+          "at": 1064.0391670167446,
+          "text": "Half of forty-eight."
+        },
+        {
+          "at": 1601.5749999787658,
+          "text": "Half of forty eight, and the"
+        },
+        {
+          "at": 2081.0950829763897,
+          "text": "Half of forty-eight, and then plus"
+        },
+        {
+          "at": 2581.9149580202065,
+          "text": "Half of forty-eight, and then plus seven."
+        },
+        {
+          "at": 2788.7442500214092,
+          "text": "Half of 48, and then plus 7."
+        }
+      ]
+    },
+    {
+      "file": "audio/chain.samantha.wav",
+      "id": "chain",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "2"
+      ],
+      "spuriousMs": 1002,
+      "changes": 3,
+      "rightAfterSpeechMs": 1234,
+      "calls": [
+        1034.5479169999999,
+        1002.1136250000002,
+        896.290708
+      ],
+      "screens": [
+        {
+          "at": 1614,
+          "text": "Half of four",
+          "values": [
+            "2"
+          ],
+          "exprs": [
+            "4 / 2"
+          ]
+        },
+        {
+          "at": 2616,
+          "text": "Half of forty eight, and then",
+          "values": [
+            "24"
+          ],
+          "exprs": [
+            "48 / 2"
+          ]
+        },
+        {
+          "at": 3514,
+          "text": "Half of 48, and then plus seven.",
+          "values": [
+            "24",
+            "31"
+          ],
+          "exprs": [
+            "48 / 2",
+            "s1 + 7"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 571.0427080048248,
+          "text": "Half of four"
+        },
+        {
+          "at": 1068.0879160063341,
+          "text": "Half of 48."
+        },
+        {
+          "at": 1600.5419159773737,
+          "text": "Half of forty eight, and then"
+        },
+        {
+          "at": 2072.0122499624267,
+          "text": "Half of forty-eight, and then plus seven."
+        },
+        {
+          "at": 2576.307832961902,
+          "text": "Half of 48, and then plus seven."
+        },
+        {
+          "at": 2637.566165998578,
+          "text": "Half of 48, and then plus seven."
+        }
+      ]
+    },
+    {
+      "file": "audio/correct-first-number.daniel.wav",
+      "id": "correct-first-number",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "4.444"
+      ],
+      "spuriousMs": 866,
+      "changes": 4,
+      "rightAfterSpeechMs": 1463,
+      "calls": [
+        923.2023749999998,
+        766.8322079999998,
+        1042.012417,
+        865.2014159999999
+      ],
+      "screens": [
+        {
+          "at": 1487,
+          "text": "eighteen.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2254,
+          "text": "18. No.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3297,
+          "text": "18. No. 80 divided.",
+          "values": [
+            "4.444"
+          ],
+          "exprs": [
+            "80 / 18"
+          ]
+        },
+        {
+          "at": 4163,
+          "text": "18. No. 80 divided by 5.",
+          "values": [
+            "16"
+          ],
+          "exprs": [
+            "80 / 5"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 563.8617500080727,
+          "text": "eighteen."
+        },
+        {
+          "at": 1074.8363329912536,
+          "text": "18. No."
+        },
+        {
+          "at": 1572.6357910316437,
+          "text": "eighteen. No."
+        },
+        {
+          "at": 2086.622791015543,
+          "text": "18. No. 80 divided."
+        },
+        {
+          "at": 2587.4068749835715,
+          "text": "18. No. 80 divided by 5."
+        },
+        {
+          "at": 3148.4053329913877,
+          "text": "18. No. 80 divided by 5."
+        }
+      ]
+    },
+    {
+      "file": "audio/correct-first-number.samantha.wav",
+      "id": "correct-first-number",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 4,
+      "rightAfterSpeechMs": 918,
+      "calls": [
+        781.6432919999997,
+        755.9287499999991,
+        760.2291249999998,
+        759.7971249999991
+      ],
+      "screens": [
+        {
+          "at": 1342,
+          "text": "eighteen.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2098,
+          "text": "18. No.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2858,
+          "text": "eighteen, no, eighty divided.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3618,
+          "text": "18. No, 80 divided by 5.",
+          "values": [
+            "16"
+          ],
+          "exprs": [
+            "80 / 5"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 559.1883339802735,
+          "text": "eighteen."
+        },
+        {
+          "at": 1058.8593750144355,
+          "text": "18. No."
+        },
+        {
+          "at": 1579.2897919891402,
+          "text": "18. No, eighteen."
+        },
+        {
+          "at": 2074.4541250169277,
+          "text": "eighteen, no, eighty divided."
+        },
+        {
+          "at": 2580.867499986198,
+          "text": "18. No, 80 divided by 5."
+        },
+        {
+          "at": 3054.680000001099,
+          "text": "18. No, 80 divided by 5."
+        }
+      ]
+    },
+    {
+      "file": "audio/correct-operand.daniel.wav",
+      "id": "correct-operand",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "27"
+      ],
+      "spuriousMs": 1996,
+      "changes": 7,
+      "rightAfterSpeechMs": 2012,
+      "calls": [
+        864.2449579999993,
+        734.2070830000002,
+        762.5371249999998,
+        786.4923750000007,
+        807.3440420000006,
+        965.2416670000002,
+        1029.7194170000002
+      ],
+      "screens": [
+        {
+          "at": 1424,
+          "text": "Okay.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2158,
+          "text": "Okay 27",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2922,
+          "text": "Okay 27 times 3.",
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        },
+        {
+          "at": 3708,
+          "text": "Okay 27 times 3, no.",
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        },
+        {
+          "at": 4516,
+          "text": "Okay 27 times 3. No wait. 27.",
+          "values": [
+            "27"
+          ],
+          "exprs": [
+            "27"
+          ]
+        },
+        {
+          "at": 5482,
+          "text": "Okay 27 times 3. No wait, 27 times.",
+          "values": [
+            "27"
+          ],
+          "exprs": [
+            "27"
+          ]
+        },
+        {
+          "at": 6512,
+          "text": "Okay 27 times 3. No wait. 27 times 4.",
+          "values": [
+            "108"
+          ],
+          "exprs": [
+            "27 * 4"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 558.5791660123505,
+          "text": "Okay."
+        },
+        {
+          "at": 1069.7524580173194,
+          "text": "Okay 27"
+        },
+        {
+          "at": 1567.8585410350934,
+          "text": "Okay 27 times"
+        },
+        {
+          "at": 2073.560458025895,
+          "text": "Okay 27 times 3."
+        },
+        {
+          "at": 2583.3887080079876,
+          "text": "Okay 27 times 3, no."
+        },
+        {
+          "at": 3068.003041029442,
+          "text": "Okay 27 times 3. No wait."
+        },
+        {
+          "at": 3599.6925409999676,
+          "text": "Okay 27 times 3. No wait. 27."
+        },
+        {
+          "at": 4097.207583021373,
+          "text": "Okay 27 times 3. No wait, 27 times."
+        },
+        {
+          "at": 4598.748375021387,
+          "text": "Okay 27 times 3. No wait. 27 times 4."
+        },
+        {
+          "at": 4998.953083006199,
+          "text": "Okay 27 times 3. No wait. 27 times 4."
+        }
+      ]
+    },
+    {
+      "file": "audio/correct-operand.samantha.wav",
+      "id": "correct-operand",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 6,
+      "rightAfterSpeechMs": 894,
+      "calls": [
+        705.8502500000004,
+        756.6277920000002,
+        856.8794169999992,
+        766.2402080000011,
+        770.1380419999987,
+        732.723833
+      ],
+      "screens": [
+        {
+          "at": 1269,
+          "text": "Okay twins.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2026,
+          "text": "Okay twenty seven",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2883,
+          "text": "Okay twenty seven times three",
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        },
+        {
+          "at": 3651,
+          "text": "Okay 27 times 3, no way.",
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        },
+        {
+          "at": 4421,
+          "text": "Okay 27 times 3, no wait, 27.",
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        },
+        {
+          "at": 5154,
+          "text": "Okay 27 times 3, no wait, 27 times 4.",
+          "values": [
+            "108"
+          ],
+          "exprs": [
+            "27 * 4"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 563.8394999550655,
+          "text": "Okay twins."
+        },
+        {
+          "at": 1067.1784579753876,
+          "text": "Okay twenty seven"
+        },
+        {
+          "at": 1577.2659999784082,
+          "text": "Okay twenty seven times three"
+        },
+        {
+          "at": 2074.8020409955643,
+          "text": "Okay 27 times 3."
+        },
+        {
+          "at": 2578.5201249527745,
+          "text": "Okay 27 times 3, no way."
+        },
+        {
+          "at": 3081.190249999054,
+          "text": "Okay 27 times 3, no wait."
+        },
+        {
+          "at": 3584.958540974185,
+          "text": "Okay 27 times 3, no wait, 27."
+        },
+        {
+          "at": 4082.474332943093,
+          "text": "Okay 27 times 3, no wait, 27 times 4."
+        },
+        {
+          "at": 4571.446415968239,
+          "text": "Okay 27 times 3, no wait, 27 times 4."
+        }
+      ]
+    },
+    {
+      "file": "audio/correct-operator.daniel.wav",
+      "id": "correct-operator",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 7,
+      "rightAfterSpeechMs": 765,
+      "calls": [
+        771.7183750000004,
+        896.4851250000002,
+        673.753791000001,
+        770.8233749999999,
+        789.0015839999996,
+        804.2998750000006,
+        754.2091249999994
+      ],
+      "screens": [
+        {
+          "at": 1329,
+          "text": "Six times.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2227,
+          "text": "Six times seven.",
+          "values": [
+            "42"
+          ],
+          "exprs": [
+            "6 * 7"
+          ]
+        },
+        {
+          "at": 2900,
+          "text": "Six times seven. Wait no.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3672,
+          "text": "Six times seven. Wait no, not",
+          "values": [
+            "42"
+          ],
+          "exprs": [
+            "6 * 7"
+          ]
+        },
+        {
+          "at": 4461,
+          "text": "Six times seven. Wait no, not times.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5265,
+          "text": "Six times seven. Wait no, not times. Six plus",
+          "values": [
+            "13"
+          ],
+          "exprs": [
+            "6 + 7"
+          ]
+        },
+        {
+          "at": 6020,
+          "text": "Six times seven. Wait, no, not times. Six plus seven.",
+          "values": [
+            "13"
+          ],
+          "exprs": [
+            "6 + 7"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 557.652416988276,
+          "text": "Six times."
+        },
+        {
+          "at": 1063.5464590159245,
+          "text": "Six times seven."
+        },
+        {
+          "at": 2061.605792026967,
+          "text": "Six times seven. Wait no."
+        },
+        {
+          "at": 2568.1128340074793,
+          "text": "Six times seven. Wait no, not"
+        },
+        {
+          "at": 3081.299167010002,
+          "text": "Six times seven. Wait no, not time."
+        },
+        {
+          "at": 3580.796084017493,
+          "text": "Six times seven. Wait no, not times."
+        },
+        {
+          "at": 4093.5437090229243,
+          "text": "Six times seven. Wait no, not times. Six plus"
+        },
+        {
+          "at": 4591.572542034555,
+          "text": "6 times 7. Wait no, not times. 6 plus 7."
+        },
+        {
+          "at": 4953.70604202617,
+          "text": "Six times seven. Wait, no, not times. Six plus seven."
+        }
+      ]
+    },
+    {
+      "file": "audio/correct-operator.samantha.wav",
+      "id": "correct-operator",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 7,
+      "rightAfterSpeechMs": 1095,
+      "calls": [
+        706.2219999999998,
+        844.3830419999995,
+        796.6476250000005,
+        651.1968749999996,
+        808.9210000000003,
+        856.2391669999997,
+        754.6051669999997
+      ],
+      "screens": [
+        {
+          "at": 1276,
+          "text": "Six times.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2121,
+          "text": "Six times seven.",
+          "values": [
+            "42"
+          ],
+          "exprs": [
+            "6 * 7"
+          ]
+        },
+        {
+          "at": 2918,
+          "text": "Six times seven, wait no.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3569,
+          "text": "Six times seven, wait no, not time.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4378,
+          "text": "Six times seven. Wait no, not times.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5235,
+          "text": "6 times 7. Wait no, not times, 6 plus 7.",
+          "values": [
+            "13"
+          ],
+          "exprs": [
+            "6 + 7"
+          ]
+        },
+        {
+          "at": 5990,
+          "text": "Six times seven. Wait no, not times six plus seven.",
+          "values": [
+            "13"
+          ],
+          "exprs": [
+            "6 + 7"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 569.9095840100199,
+          "text": "Six times."
+        },
+        {
+          "at": 1067.4588750116527,
+          "text": "Six times seven."
+        },
+        {
+          "at": 1585.1013340288773,
+          "text": "Six times seven, weight."
+        },
+        {
+          "at": 2059.076542034745,
+          "text": "Six times seven, wait no."
+        },
+        {
+          "at": 2590.80145903863,
+          "text": "Six times seven, wait no, not time."
+        },
+        {
+          "at": 3080.1269170478918,
+          "text": "Six times seven. Wait no, not times."
+        },
+        {
+          "at": 3586.505084007513,
+          "text": "Six times seven. Wait no, not times six."
+        },
+        {
+          "at": 4092.2046250198036,
+          "text": "6 times 7. Wait no, not times, 6 plus 7."
+        },
+        {
+          "at": 4481.505375006236,
+          "text": "Six times seven. Wait no, not times six plus seven."
+        }
+      ]
+    },
+    {
+      "file": "audio/correct-rate.daniel.wav",
+      "id": "correct-rate",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 6,
+      "rightAfterSpeechMs": 526,
+      "calls": [
+        842.1636670000007,
+        725.8045829999992,
+        772.6560420000005,
+        957.6650829999999,
+        764.7853329999998,
+        817.6706250000007
+      ],
+      "screens": [
+        {
+          "at": 1392,
+          "text": "Forty.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2118,
+          "text": "Forty five minutes",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2892,
+          "text": "Forty five minutes at eight euros an hour.",
+          "values": [
+            "6"
+          ],
+          "exprs": [
+            "45 min / 60 min * 8"
+          ]
+        },
+        {
+          "at": 3850,
+          "text": "Forty-five minutes at eight euros an hour.",
+          "values": [
+            "6"
+          ],
+          "exprs": [
+            "45 min / 60 min * 8"
+          ]
+        },
+        {
+          "at": 4616,
+          "text": "Forty-five minutes at eight euros an hour. No sorry.",
+          "values": [
+            "6"
+          ],
+          "exprs": [
+            "45 min / 60 min * 8"
+          ]
+        },
+        {
+          "at": 5434,
+          "text": "45 minutes at 8 euros an hour. No sorry. At 12 euros an hour.",
+          "values": [
+            "9"
+          ],
+          "exprs": [
+            "45 min / 60 min * 12"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 549.0148329990916,
+          "text": "Forty."
+        },
+        {
+          "at": 1066.8849580106325,
+          "text": "Forty five minutes"
+        },
+        {
+          "at": 1584.992207994219,
+          "text": "Forty five minutes at eighty."
+        },
+        {
+          "at": 2080.813999986276,
+          "text": "Forty five minutes at eight euros an hour."
+        },
+        {
+          "at": 2603.8387920125388,
+          "text": "Forty-five minutes at eight euros an hour."
+        },
+        {
+          "at": 3094.016208022367,
+          "text": "45 minutes at 8 euros an hour. No sorry."
+        },
+        {
+          "at": 3588.8901670114137,
+          "text": "Forty-five minutes at eight euros an hour. No sorry."
+        },
+        {
+          "at": 4098.033750022296,
+          "text": "Forty-five minutes at eight euros an hour. No sorry at twelve euros an hour."
+        },
+        {
+          "at": 4597.036542021669,
+          "text": "45 minutes at 8 euros an hour. No sorry. At 12 euros an hour."
+        },
+        {
+          "at": 5010.097292019054,
+          "text": "45 minutes at 8 euros an hour. No sorry. At 12 euros an hour."
+        }
+      ]
+    },
+    {
+      "file": "audio/correct-rate.samantha.wav",
+      "id": "correct-rate",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 7,
+      "rightAfterSpeechMs": -261,
+      "calls": [
+        688.0109170000014,
+        732.807499999999,
+        891.534834,
+        785.5304159999996,
+        759.7028339999997,
+        906.3045840000013,
+        811.1885000000002
+      ],
+      "screens": [
+        {
+          "at": 1248,
+          "text": "Forty five.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 1981,
+          "text": "Forty five minutes.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2873,
+          "text": "Forty five minutes at eight years.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3659,
+          "text": "Forty-five minutes at eight euros an hour, no",
+          "values": [
+            "6"
+          ],
+          "exprs": [
+            "45/60 * 8"
+          ]
+        },
+        {
+          "at": 4419,
+          "text": "Forty five minutes at eight euros an hour, no sorry, at twelve.",
+          "values": [
+            "9"
+          ],
+          "exprs": [
+            "45/60 * 12"
+          ]
+        },
+        {
+          "at": 5327,
+          "text": "Forty-five minutes at eight euros an hour, no sorry, at twelve euros an hour.",
+          "values": [
+            "9"
+          ],
+          "exprs": [
+            "45/60 * 12"
+          ]
+        },
+        {
+          "at": 6139,
+          "text": "45 minutes at 8 euros an hour, no sorry, at 12 euros an hour.",
+          "values": [
+            "9"
+          ],
+          "exprs": [
+            "45/60 * 12"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 558.5188340046443,
+          "text": "Forty five."
+        },
+        {
+          "at": 1061.6095840232447,
+          "text": "Forty five minutes."
+        },
+        {
+          "at": 1581.0519590158947,
+          "text": "Forty five minutes at eight years."
+        },
+        {
+          "at": 2088.947875017766,
+          "text": "Forty five minutes at eight euros an hour."
+        },
+        {
+          "at": 2594.4393750396557,
+          "text": "Forty-five minutes at eight euros an hour, no"
+        },
+        {
+          "at": 3091.1537500214763,
+          "text": "45 minutes at 8 euros an hour, no sorry."
+        },
+        {
+          "at": 3609.302041993942,
+          "text": "Forty five minutes at eight euros an hour, no sorry, at twelve."
+        },
+        {
+          "at": 4120.153542025946,
+          "text": "Forty-five minutes at eight euros an hour, no sorry, at twelve euros an hour."
+        },
+        {
+          "at": 4604.812667006627,
+          "text": "45 minutes at 8 euros an hour, no sorry, at 12 euros an hour."
+        },
+        {
+          "at": 4785.941292007919,
+          "text": "45 minutes at 8 euros an hour, no sorry, at 12 euros an hour."
+        }
+      ]
+    },
+    {
+      "file": "audio/correct-short.daniel.wav",
+      "id": "correct-short",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "24"
+      ],
+      "spuriousMs": 877,
+      "changes": 8,
+      "rightAfterSpeechMs": 3559,
+      "calls": [
+        637.6712500000012,
+        682.5407909999994,
+        635.2605409999996,
+        955.5887089999997,
+        875.0289590000011,
+        743.7242089999982,
+        872.1633330000004,
+        759.9225000000006
+      ],
+      "screens": [
+        {
+          "at": 1381,
+          "text": "A hundred and",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2064,
+          "text": "A hundred and forty five.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2699,
+          "text": "A hundred and forty four divided.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4618,
+          "text": "One hundred and forty four divided by six.",
+          "values": [
+            "24"
+          ],
+          "exprs": [
+            "144 / 6"
+          ]
+        },
+        {
+          "at": 5495,
+          "text": "144 divided by 16.",
+          "values": [
+            "9"
+          ],
+          "exprs": [
+            "144 / 16"
+          ]
+        },
+        {
+          "at": 6546,
+          "text": "144 divided by 16. Um, what?",
+          "values": [
+            "9"
+          ],
+          "exprs": [
+            "144 / 16"
+          ]
+        },
+        {
+          "at": 7419,
+          "text": "144 divided by 16. Um, wait.",
+          "values": [
+            "9"
+          ],
+          "exprs": [
+            "144 / 16"
+          ]
+        },
+        {
+          "at": 8179,
+          "text": "144 divided by 16. Um, wait, by eighteen.",
+          "values": [
+            "8"
+          ],
+          "exprs": [
+            "144 / 18"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 743.9033330301754,
+          "text": "A hundred and"
+        },
+        {
+          "at": 1256.0994580271654,
+          "text": "A hundred and forty five."
+        },
+        {
+          "at": 1970.4210829804651,
+          "text": "A hundred and forty four divided."
+        },
+        {
+          "at": 3662.016541988123,
+          "text": "One hundred and forty four divided by six."
+        },
+        {
+          "at": 4222.00366697507,
+          "text": "144 divided by 16."
+        },
+        {
+          "at": 5802.381374989636,
+          "text": "144 divided by 16. Um, what?"
+        },
+        {
+          "at": 6319.750917027704,
+          "text": "144 divided by 16. Um, wait."
+        },
+        {
+          "at": 6929.292333021294,
+          "text": "144 divided by 16. Um, wait, by 18."
+        },
+        {
+          "at": 7409.593874996062,
+          "text": "144 divided by 16. Um, wait, by eighteen."
+        }
+      ]
+    },
+    {
+      "file": "audio/correct-short.samantha.wav",
+      "id": "correct-short",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 6,
+      "rightAfterSpeechMs": 1294,
+      "calls": [
+        701.4382910000004,
+        764.8884170000001,
+        761.5604999999996,
+        836.2538330000007,
+        749.4633330000015,
+        821.8033329999998
+      ],
+      "screens": [
+        {
+          "at": 1633,
+          "text": "A hundred and",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2398,
+          "text": "A hundred and forty four",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3160,
+          "text": "A hundred and forty four divided.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3996,
+          "text": "144 divided by 16.",
+          "values": [
+            "9"
+          ],
+          "exprs": [
+            "144 / 16"
+          ]
+        },
+        {
+          "at": 4770,
+          "text": "144 divided by 16. Hmm. Wait.",
+          "values": [
+            "9"
+          ],
+          "exprs": [
+            "144 / 16"
+          ]
+        },
+        {
+          "at": 5794,
+          "text": "144 divided by 16. Wait by 18.",
+          "values": [
+            "8"
+          ],
+          "exprs": [
+            "144 / 18"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 924.6783750131726,
+          "text": "A hundred and"
+        },
+        {
+          "at": 1330.9578329790384,
+          "text": "A hundred and forty four"
+        },
+        {
+          "at": 1946.205332991667,
+          "text": "A hundred and forty four divided."
+        },
+        {
+          "at": 2508.6640829686075,
+          "text": "One hundred and forty four divided by six."
+        },
+        {
+          "at": 2934.459665964823,
+          "text": "144 divided by 16."
+        },
+        {
+          "at": 4019.304415967781,
+          "text": "144 divided by 16. Hmm. Wait."
+        },
+        {
+          "at": 4971.94820799632,
+          "text": "144 divided by 16. Wait by 18."
+        },
+        {
+          "at": 5630.917166010477,
+          "text": "144 divided by 16. Wait by 18."
+        }
+      ]
+    },
+    {
+      "file": "audio/distance.daniel.wav",
+      "id": "distance",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "180 km"
+      ],
+      "spuriousMs": 776,
+      "changes": 6,
+      "rightAfterSpeechMs": -195,
+      "calls": [
+        723.7878340000007,
+        621.0889590000006,
+        935.6474590000016,
+        816.7338749999999,
+        774.625,
+        1024.8205830000006
+      ],
+      "screens": [
+        {
+          "at": 1464,
+          "text": "A cargo.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2085,
+          "text": "A car goes 90",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3021,
+          "text": "A car goes 90 kilometers.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3839,
+          "text": "A car goes ninety kilometers per hour for two",
+          "values": [
+            "180 km"
+          ],
+          "exprs": [
+            "90 km/h * 2 h"
+          ]
+        },
+        {
+          "at": 4615,
+          "text": "A car goes ninety kilometers per hour for two and a half hours so",
+          "values": [
+            "225 km"
+          ],
+          "exprs": [
+            "90 km/h * 2.5 h"
+          ]
+        },
+        {
+          "at": 5640,
+          "text": "A car goes 90 kilometers per hour for two and a half hours so the distance is",
+          "values": [
+            "225 km"
+          ],
+          "exprs": [
+            "90 km/h * 2.5 h"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 738.8765420182608,
+          "text": "A cargo."
+        },
+        {
+          "at": 1344.5950830355287,
+          "text": "A car goes 90"
+        },
+        {
+          "at": 1584.8589580273256,
+          "text": "A car goes 90 kilometers."
+        },
+        {
+          "at": 2086.8515830370598,
+          "text": "A car goes 90 kilometers per hour."
+        },
+        {
+          "at": 2581.2044580234215,
+          "text": "A car goes ninety kilometers per hour for two"
+        },
+        {
+          "at": 3105.1049170200713,
+          "text": "A car goes ninety kilometers per hour for two and a half"
+        },
+        {
+          "at": 3587.191958038602,
+          "text": "A car goes ninety kilometers per hour for two and a half hours so"
+        },
+        {
+          "at": 4104.73025002284,
+          "text": "A car goes ninety kilometers per hour for two and a half hours so the distance"
+        },
+        {
+          "at": 4605.540083022788,
+          "text": "A car goes 90 kilometers per hour for two and a half hours so the distance is"
+        },
+        {
+          "at": 4921.731542039197,
+          "text": "A car goes 90 kilometers per hour for two and a half hours so the distance is"
+        }
+      ]
+    },
+    {
+      "file": "audio/distance.samantha.wav",
+      "id": "distance",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "90 km / h",
+        "2.5 h"
+      ],
+      "spuriousMs": 2737,
+      "changes": 6,
+      "rightAfterSpeechMs": 480,
+      "calls": [
+        672.2348340000008,
+        710.43325,
+        983.235584,
+        846.1584170000006,
+        876.9123330000002,
+        1012.2844160000022
+      ],
+      "screens": [
+        {
+          "at": 1746,
+          "text": "A cargoes ninety",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2456,
+          "text": "A car goes ninety kilometers.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3443,
+          "text": "A car goes ninety kilometers per hour.",
+          "values": [
+            "90 km / h"
+          ],
+          "exprs": [
+            "90 km/h"
+          ]
+        },
+        {
+          "at": 4290,
+          "text": "A car goes ninety kilometers per hour for two and a half",
+          "values": [
+            "90 km / h",
+            "2.5 h"
+          ],
+          "exprs": [
+            "90 km/h",
+            "2.5 h"
+          ]
+        },
+        {
+          "at": 5168,
+          "text": "A car goes 90 km per hour for two and a half hours so the distance.",
+          "values": [
+            "90 km / h",
+            "2.5 h",
+            "225 km"
+          ],
+          "exprs": [
+            "90 km/h",
+            "2.5 h",
+            "90 km/h * 2.5 h"
+          ]
+        },
+        {
+          "at": 6180,
+          "text": "A car goes 90 kilometers per hour for two and a half hours, so the distance is",
+          "values": [
+            "90 km / h",
+            "2.5 h",
+            "225 km"
+          ],
+          "exprs": [
+            "90 km/h",
+            "2.5 h",
+            "90 km/h * 2.5 h"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 565.2738340431824,
+          "text": ""
+        },
+        {
+          "at": 1072.402250021696,
+          "text": "A cargoes ninety"
+        },
+        {
+          "at": 1571.5833750437014,
+          "text": "A car goes ninety kilometers."
+        },
+        {
+          "at": 2070.643209037371,
+          "text": "A car goes ninety kilometers per hour."
+        },
+        {
+          "at": 2579.987000033725,
+          "text": "A car goes ninety kilometers per hour for two."
+        },
+        {
+          "at": 3092.521167011,
+          "text": "A car goes ninety kilometers per hour for two and a half"
+        },
+        {
+          "at": 3606.442624994088,
+          "text": "A car goes ninety kilometers per hour for two and a half hours so"
+        },
+        {
+          "at": 4100.650959007908,
+          "text": "A car goes 90 km per hour for two and a half hours so the distance."
+        },
+        {
+          "at": 4595.872625010088,
+          "text": "A car goes 90 kilometers per hour for two and a half hours so the distance is"
+        },
+        {
+          "at": 4781.451334012672,
+          "text": "A car goes 90 kilometers per hour for two and a half hours, so the distance is"
+        }
+      ]
+    },
+    {
+      "file": "audio/fraction-of.daniel.wav",
+      "id": "fraction-of",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 4,
+      "rightAfterSpeechMs": 1261,
+      "calls": [
+        669.2960419999999,
+        852.535167,
+        752.7760830000007,
+        819.1152079999993
+      ],
+      "screens": [
+        {
+          "at": 1236,
+          "text": "I have to do that.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2089,
+          "text": "If I have three f",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2842,
+          "text": "If I have three fifths of a",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3661,
+          "text": "If I have three fifths of a hundred and twenty.",
+          "values": [
+            "72"
+          ],
+          "exprs": [
+            "3/5 * 120"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 566.4929170161486,
+          "text": "I have to do that."
+        },
+        {
+          "at": 1073.0806250358,
+          "text": "If I have three f"
+        },
+        {
+          "at": 1581.9206250016578,
+          "text": "If I have three fifths of a"
+        },
+        {
+          "at": 2095.626624999568,
+          "text": "If I have three fifths of a hundred and twenty"
+        },
+        {
+          "at": 2585.3507090359926,
+          "text": "If I have three fifths of a hundred and twenty."
+        },
+        {
+          "at": 2767.095541988965,
+          "text": "If I have three fifths of a hundred and twenty."
+        }
+      ]
+    },
+    {
+      "file": "audio/fraction-of.samantha.wav",
+      "id": "fraction-of",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 3,
+      "rightAfterSpeechMs": 625,
+      "calls": [
+        632.4024579999987,
+        894.4177080000009,
+        756.1604160000024
+      ],
+      "screens": [
+        {
+          "at": 1194,
+          "text": "I have to do that.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2088,
+          "text": "If I have three fifths.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2845,
+          "text": "If I have three fifths of a hundred and twenty.",
+          "values": [
+            "72"
+          ],
+          "exprs": [
+            "3/5 * 120"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 561.846875003539,
+          "text": "I have to do that."
+        },
+        {
+          "at": 1068.8992500072345,
+          "text": "If I have three fifths."
+        },
+        {
+          "at": 1597.1225000103004,
+          "text": "If a hundred"
+        },
+        {
+          "at": 2086.6262910421938,
+          "text": "If I have three fifths of a hundred and twenty."
+        },
+        {
+          "at": 2504.1990830213763,
+          "text": "If I have three fifths of a hundred and twenty."
+        }
+      ]
+    },
+    {
+      "file": "audio/fractions-add.daniel.wav",
+      "id": "fractions-add",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "1.667"
+      ],
+      "spuriousMs": 775,
+      "changes": 3,
+      "rightAfterSpeechMs": 805,
+      "calls": [
+        617.6597500000025,
+        723.2089579999993,
+        774.7687499999993
+      ],
+      "screens": [
+        {
+          "at": 1185,
+          "text": "Two thirds",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 1909,
+          "text": "Two thirds plus one.",
+          "values": [
+            "1.667"
+          ],
+          "exprs": [
+            "2/3 + 1"
+          ]
+        },
+        {
+          "at": 2684,
+          "text": "Two thirds plus one quarter.",
+          "values": [
+            "0.9167"
+          ],
+          "exprs": [
+            "2/3 + 1/4"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 564.3589170067571,
+          "text": "Two thirds"
+        },
+        {
+          "at": 1076.0432080132887,
+          "text": "Two thirds plus one."
+        },
+        {
+          "at": 1577.567291969899,
+          "text": "Two thirds plus one quarter."
+        },
+        {
+          "at": 1950.953292020131,
+          "text": "Two thirds plus one quarter."
+        }
+      ]
+    },
+    {
+      "file": "audio/fractions-add.samantha.wav",
+      "id": "fractions-add",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "1.667"
+      ],
+      "spuriousMs": 800,
+      "changes": 3,
+      "rightAfterSpeechMs": 1253,
+      "calls": [
+        870.5274160000008,
+        736.3089999999975,
+        799.3178750000006
+      ],
+      "screens": [
+        {
+          "at": 1446,
+          "text": "Two thirds.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2183,
+          "text": "Two thirds plus one",
+          "values": [
+            "1.667"
+          ],
+          "exprs": [
+            "2/3 + 1"
+          ]
+        },
+        {
+          "at": 2983,
+          "text": "Two thirds plus one quarter.",
+          "values": [
+            "0.9167"
+          ],
+          "exprs": [
+            "2/3 + 1/4"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 574.5600839727558,
+          "text": "Two thirds."
+        },
+        {
+          "at": 1063.865416974295,
+          "text": "Two thirds plus one"
+        },
+        {
+          "at": 1586.9260840117931,
+          "text": "Two thirds plus one quarter."
+        },
+        {
+          "at": 1806.966417003423,
+          "text": "Two thirds plus one quarter."
+        }
+      ]
+    },
+    {
+      "file": "audio/millions.daniel.wav",
+      "id": "millions",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 4,
+      "rightAfterSpeechMs": 909,
+      "calls": [
+        908.8872909999991,
+        749.9871669999993,
+        755.4249169999966,
+        690.5900420000035
+      ],
+      "screens": [
+        {
+          "at": 1472,
+          "text": "two point",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2222,
+          "text": "Two point five million",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2978,
+          "text": "2.5 million divided by",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3669,
+          "text": "2.5 million divided by 50,000.",
+          "values": [
+            "50"
+          ],
+          "exprs": [
+            "2500000 / 50000"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 562.5247500138357,
+          "text": "two point"
+        },
+        {
+          "at": 1069.687542039901,
+          "text": "Two point five million"
+        },
+        {
+          "at": 1589.1717920312658,
+          "text": "2.5 million divided."
+        },
+        {
+          "at": 2071.767541987356,
+          "text": "2.5 million divided by"
+        },
+        {
+          "at": 2585.6573749915697,
+          "text": "2.5 million divided by 50,000."
+        },
+        {
+          "at": 3234.260750003159,
+          "text": "2.5 million divided by 50,000."
+        }
+      ]
+    },
+    {
+      "file": "audio/millions.samantha.wav",
+      "id": "millions",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "50000"
+      ],
+      "spuriousMs": 819,
+      "changes": 5,
+      "rightAfterSpeechMs": 971,
+      "calls": [
+        710.8940419999999,
+        825.8978750000024,
+        755.7013750000006,
+        818.8923329999998,
+        872.8157920000012
+      ],
+      "screens": [
+        {
+          "at": 1270,
+          "text": "two point",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2096,
+          "text": "Two point five million",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2852,
+          "text": "two point five million divided by fifty",
+          "values": [
+            "50000"
+          ],
+          "exprs": [
+            "2500000 / 50"
+          ]
+        },
+        {
+          "at": 3671,
+          "text": "2.5 million divided by 50,000",
+          "values": [
+            "50"
+          ],
+          "exprs": [
+            "2500000 / 50000"
+          ]
+        },
+        {
+          "at": 4544,
+          "text": "2.5 million divided by 50,000.",
+          "values": [
+            "50"
+          ],
+          "exprs": [
+            "2500000 / 50000"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 559.9671250092797,
+          "text": "two point"
+        },
+        {
+          "at": 1074.3050419841893,
+          "text": "Two point five million"
+        },
+        {
+          "at": 1585.8442499884404,
+          "text": "two point five million divided."
+        },
+        {
+          "at": 2090.515249990858,
+          "text": "two point five million divided by fifty"
+        },
+        {
+          "at": 2573.607374972198,
+          "text": "2.5 million divided by 50,000"
+        },
+        {
+          "at": 3084.991917014122,
+          "text": "2.5 million divided by 50,000."
+        },
+        {
+          "at": 3152.620291977655,
+          "text": "2.5 million divided by 50,000."
+        }
+      ]
+    },
+    {
+      "file": "audio/musing-numbers.daniel.wav",
+      "id": "musing-numbers",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 8,
+      "rightAfterSpeechMs": -3583,
+      "calls": [
+        707.6551249999975,
+        754.7556669999976,
+        735.366750000001,
+        692.9248750000006,
+        781.1924169999984,
+        681.6196249999994,
+        720.3034170000028,
+        729.5206249999974
+      ],
+      "screens": [
+        {
+          "at": 1277,
+          "text": "Okay, so",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2032,
+          "text": "Okay so chapter",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2767,
+          "text": "Okay so chapter three is",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3460,
+          "text": "Okay so chapter three is about the first two",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4241,
+          "text": "Okay so chapter 3 is about the first two laws.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4923,
+          "text": "Okay so chapter 3 is about the first two laws. Let me",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 6226,
+          "text": "Okay so chapter 3 is about the first two laws. Let me reread.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 7804,
+          "text": "Okay so chapter 3 is about the first two laws. Let me reread that part.",
+          "values": [],
+          "exprs": []
+        }
+      ],
+      "timeline": [
+        {
+          "at": 563.7505000340752,
+          "text": "Okay, so"
+        },
+        {
+          "at": 1063.0709580145776,
+          "text": "Okay so chapter"
+        },
+        {
+          "at": 1575.1593750319444,
+          "text": "Okay so chapter three is"
+        },
+        {
+          "at": 2076.9575830199756,
+          "text": "Okay so chapter three is about the"
+        },
+        {
+          "at": 2584.38820799347,
+          "text": "Okay so chapter three is about the first two"
+        },
+        {
+          "at": 3303.969416010659,
+          "text": "Okay so chapter 3 is about the first two laws."
+        },
+        {
+          "at": 3909.5016249921173,
+          "text": "Okay so chapter 3 is about the first two laws. Let me"
+        },
+        {
+          "at": 5503.383125003893,
+          "text": "Okay so chapter 3 is about the first two laws. Let me reread."
+        },
+        {
+          "at": 7074.422000034247,
+          "text": "Okay so chapter 3 is about the first two laws. Let me reread that part."
+        },
+        {
+          "at": 7778.558458026964,
+          "text": "Okay so chapter 3 is about the first two laws. Let me reread that part."
+        }
+      ]
+    },
+    {
+      "file": "audio/musing-numbers.samantha.wav",
+      "id": "musing-numbers",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 9,
+      "rightAfterSpeechMs": -3050,
+      "calls": [
+        779.8060829999995,
+        719.1033329999991,
+        667.9412499999999,
+        754.932582999998,
+        704.3845839999994,
+        674.9638750000013,
+        670.6289169999982,
+        690.8610000000008,
+        693.6139159999984
+      ],
+      "screens": [
+        {
+          "at": 1506,
+          "text": "Okay so",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2225,
+          "text": "Okay so chapter",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2893,
+          "text": "Okay so chapter three is about",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3648,
+          "text": "Okay so chapter three is about the first",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4352,
+          "text": "Okay so chapter 3 is about the first two laws.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5027,
+          "text": "Okay so chapter 3 is about the first two laws, let me re-read.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5698,
+          "text": "Okay so chapter 3 is about the first two laws, let me reread that part.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 6389,
+          "text": "Okay so chapter three is about the first two laws, let me reread that part.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 7083,
+          "text": "Okay so chapter 3 is about the first two laws, let me reread that part.",
+          "values": [],
+          "exprs": []
+        }
+      ],
+      "timeline": [
+        {
+          "at": 721.8855419778265,
+          "text": "Okay so"
+        },
+        {
+          "at": 1310.5767499655485,
+          "text": "Okay so chapter"
+        },
+        {
+          "at": 1870.7821669522673,
+          "text": "Okay so chapter three is about"
+        },
+        {
+          "at": 2439.423874951899,
+          "text": "Okay so chapter three is about the first"
+        },
+        {
+          "at": 2935.49304199405,
+          "text": "Okay so chapter 3 is about the first two laws."
+        },
+        {
+          "at": 4102.334832947236,
+          "text": "Okay so chapter 3 is about the first two laws, let me re-read."
+        },
+        {
+          "at": 4654.4919579755515,
+          "text": "Okay so chapter 3 is about the first two laws, let me reread that part."
+        },
+        {
+          "at": 5287.35699999379,
+          "text": "Okay so chapter three is about the first two laws, let me reread that part."
+        },
+        {
+          "at": 5885.394707962405,
+          "text": "Okay so chapter 3 is about the first two laws, let me reread that part."
+        }
+      ]
+    },
+    {
+      "file": "audio/musing.daniel.wav",
+      "id": "musing",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 5,
+      "rightAfterSpeechMs": -1910,
+      "calls": [
+        764.3144170000014,
+        677.7052079999994,
+        642.2267500000016,
+        900.5856249999997,
+        641.8217079999995
+      ],
+      "screens": [
+        {
+          "at": 1330,
+          "text": "I don't know",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2008,
+          "text": "I don't really get it.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2650,
+          "text": "I don't really get why we",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3551,
+          "text": "I don't really get why we flip the fraction when",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4193,
+          "text": "I don't really get why we flip the fraction when we divide.",
+          "values": [],
+          "exprs": []
+        }
+      ],
+      "timeline": [
+        {
+          "at": 565.430374990683,
+          "text": "I don't know"
+        },
+        {
+          "at": 1079.1604580008425,
+          "text": "I don't really get it."
+        },
+        {
+          "at": 1567.8450420382433,
+          "text": "I don't really get why we"
+        },
+        {
+          "at": 2101.9896250218153,
+          "text": "I don't really get why we flip the frame."
+        },
+        {
+          "at": 2569.418208033312,
+          "text": "I don't really get why we flip the fraction when"
+        },
+        {
+          "at": 3081.356832990423,
+          "text": "I don't really get why we flip the fraction when we divide."
+        },
+        {
+          "at": 3553.331417031586,
+          "text": "I don't really get why we flip the fraction when we divide."
+        }
+      ]
+    },
+    {
+      "file": "audio/musing.samantha.wav",
+      "id": "musing",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 5,
+      "rightAfterSpeechMs": -1809,
+      "calls": [
+        734.8491250000006,
+        806.7374170000003,
+        763.4753329999985,
+        713.1897500000014,
+        671.8125419999997
+      ],
+      "screens": [
+        {
+          "at": 1484,
+          "text": "I don't really know",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2291,
+          "text": "I don't really get what I'm saying.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3054,
+          "text": "I don't really get why we flip.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3768,
+          "text": "I don't really get why we flipped the fraction when we",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4440,
+          "text": "I don't really get why we flip the fraction when we divide.",
+          "values": [],
+          "exprs": []
+        }
+      ],
+      "timeline": [
+        {
+          "at": 748.5904999775812,
+          "text": "I don't really know"
+        },
+        {
+          "at": 1419.489916996099,
+          "text": "I don't really get what I'm saying."
+        },
+        {
+          "at": 1924.5143749867566,
+          "text": "I don't really get why we flip."
+        },
+        {
+          "at": 2410.5692919692956,
+          "text": "I don't really get why we flipped the frack."
+        },
+        {
+          "at": 2584.808334009722,
+          "text": "I don't really get why we flipped the fraction when we"
+        },
+        {
+          "at": 3094.1322919679806,
+          "text": "I don't really get why we flip the fraction when we divide."
+        },
+        {
+          "at": 3397.051875013858,
+          "text": "I don't really get why we flip the fraction when we divide."
+        }
+      ]
+    },
+    {
+      "file": "audio/percent-of.daniel.wav",
+      "id": "percent-of",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 3,
+      "rightAfterSpeechMs": 1191,
+      "calls": [
+        758.3198339999981,
+        675.5896670000002,
+        740.4173750000009
+      ],
+      "screens": [
+        {
+          "at": 1335,
+          "text": "Fifteen.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2010,
+          "text": "Fifteen percent of",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2751,
+          "text": "Fifteen percent of eighty.",
+          "values": [
+            "12"
+          ],
+          "exprs": [
+            "15 / 100 * 80"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 576.1155840009451,
+          "text": "Fifteen."
+        },
+        {
+          "at": 1070.4834999633022,
+          "text": "Fifteen percent of"
+        },
+        {
+          "at": 1565.3361669974402,
+          "text": "Fifteen percent of eighty."
+        },
+        {
+          "at": 1792.6349169574678,
+          "text": "Fifteen percent of eighty."
+        }
+      ]
+    },
+    {
+      "file": "audio/percent-of.samantha.wav",
+      "id": "percent-of",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 3,
+      "rightAfterSpeechMs": 1295,
+      "calls": [
+        766.0509579999998,
+        673.6446250000008,
+        796.5632499999992
+      ],
+      "screens": [
+        {
+          "at": 1324,
+          "text": "Fifteen.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 1998,
+          "text": "Fifteen percent of",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2795,
+          "text": "Fifteen percent of eighty.",
+          "values": [
+            "12"
+          ],
+          "exprs": [
+            "15 / 100 * 80"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 558.0547499703243,
+          "text": "Fifteen."
+        },
+        {
+          "at": 1068.8635419937782,
+          "text": "Fifteen percent of"
+        },
+        {
+          "at": 1568.8600419671275,
+          "text": "Fifteen percent of eighty."
+        },
+        {
+          "at": 1657.8440829762258,
+          "text": "Fifteen percent of eighty."
+        }
+      ]
+    },
+    {
+      "file": "audio/pythagoras.daniel.wav",
+      "id": "pythagoras",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 5,
+      "rightAfterSpeechMs": 982,
+      "calls": [
+        896.3155000000006,
+        836.6370830000014,
+        884.0089589999989,
+        944.9131670000024,
+        999.3497910000006
+      ],
+      "screens": [
+        {
+          "at": 1455,
+          "text": "Seven.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2292,
+          "text": "Seven squared plus",
+          "values": [
+            "49"
+          ],
+          "exprs": [
+            "7^2"
+          ]
+        },
+        {
+          "at": 3177,
+          "text": "Seven squared plus twenty-four squared.",
+          "values": [
+            "49",
+            "576",
+            "625"
+          ],
+          "exprs": [
+            "7^2",
+            "24^2",
+            "7^2 + 24^2"
+          ]
+        },
+        {
+          "at": 4122,
+          "text": "Seven squared plus twenty-four squared, and then the",
+          "values": [
+            "49",
+            "576",
+            "625"
+          ],
+          "exprs": [
+            "7^2",
+            "24^2",
+            "7^2 + 24^2"
+          ]
+        },
+        {
+          "at": 5122,
+          "text": "7 squared plus 24 squared, and then the square root of that.",
+          "values": [
+            "49",
+            "576",
+            "625",
+            "25"
+          ],
+          "exprs": [
+            "7^2",
+            "24^2",
+            "7^2 + 24^2",
+            "sqrt(s3)"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 558.3196659572423,
+          "text": "Seven."
+        },
+        {
+          "at": 1061.8490829947405,
+          "text": "Seven squared plus"
+        },
+        {
+          "at": 1569.8634999571368,
+          "text": "Seven squared plus twenty"
+        },
+        {
+          "at": 2089.9922079988755,
+          "text": "Seven squared plus twenty-four squared."
+        },
+        {
+          "at": 3093.515332962852,
+          "text": "Seven squared plus twenty-four squared, and then the"
+        },
+        {
+          "at": 3623.7592909601517,
+          "text": "Seven squared plus twenty-four squared, and then the square root."
+        },
+        {
+          "at": 4096.3744999608025,
+          "text": "7 squared plus 24 squared, and then the square root of that."
+        },
+        {
+          "at": 4497.857915994246,
+          "text": "7 squared plus 24 squared, and then the square root of that."
+        }
+      ]
+    },
+    {
+      "file": "audio/pythagoras.samantha.wav",
+      "id": "pythagoras",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "73"
+      ],
+      "spuriousMs": 865,
+      "changes": 5,
+      "rightAfterSpeechMs": 807,
+      "calls": [
+        681.2927080000009,
+        732.7497500000027,
+        923.3761250000025,
+        863.9985830000005,
+        998.8000420000026
+      ],
+      "screens": [
+        {
+          "at": 1246,
+          "text": "Seven skills.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 1980,
+          "text": "Seven squared plus",
+          "values": [
+            "49"
+          ],
+          "exprs": [
+            "7^2"
+          ]
+        },
+        {
+          "at": 2903,
+          "text": "Seven squared plus twenty four.",
+          "values": [
+            "49",
+            "73"
+          ],
+          "exprs": [
+            "7^2",
+            "7^2 + 24"
+          ]
+        },
+        {
+          "at": 3768,
+          "text": "7 squared plus 24 squared and",
+          "values": [
+            "49",
+            "625"
+          ],
+          "exprs": [
+            "7^2",
+            "7^2 + 24^2"
+          ]
+        },
+        {
+          "at": 4767,
+          "text": "7 squared plus 24 squared, and then the square root of that.",
+          "values": [
+            "49",
+            "576",
+            "625",
+            "25"
+          ],
+          "exprs": [
+            "7^2",
+            "24^2",
+            "7^2 + 24^2",
+            "sqrt(7^2 + 24^2)"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 564.7319160052575,
+          "text": "Seven skills."
+        },
+        {
+          "at": 1067.4412079970352,
+          "text": "Seven squared plus"
+        },
+        {
+          "at": 1584.5023749861866,
+          "text": "Seven squared plus twenty four."
+        },
+        {
+          "at": 2080.245124991052,
+          "text": "7 squared plus 24 squared."
+        },
+        {
+          "at": 2590.3961660224013,
+          "text": "7 squared plus 24 squared and"
+        },
+        {
+          "at": 3092.587541032117,
+          "text": "7 squared plus 24 squared, and then the square."
+        },
+        {
+          "at": 3618.558624992147,
+          "text": "7 squared plus 24 squared, and then the square root of that."
+        },
+        {
+          "at": 4052.528833039105,
+          "text": "7 squared plus 24 squared, and then the square root of that."
+        }
+      ]
+    },
+    {
+      "file": "audio/queue-delay.daniel.wav",
+      "id": "queue-delay",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 8,
+      "rightAfterSpeechMs": 405,
+      "calls": [
+        709.7004160000033,
+        693.4024590000008,
+        854.4338329999991,
+        840.896166999999,
+        817.9265000000014,
+        962.2534589999996,
+        791.8655419999996,
+        917.1655419999988
+      ],
+      "screens": [
+        {
+          "at": 1261,
+          "text": "Fifteen.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 1955,
+          "text": "Fifteen hundred pounds.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2809,
+          "text": "Fifteen hundred packets of",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3650,
+          "text": "Fifteen hundred packets of fifteen hundred by",
+          "values": [
+            "2.25e+6"
+          ],
+          "exprs": [
+            "1500 * 1500"
+          ]
+        },
+        {
+          "at": 4468,
+          "text": "Fifteen hundred packets of fifteen hundred bytes at a hundred megabytes.",
+          "values": [
+            "2.25 MB"
+          ],
+          "exprs": [
+            "1500 * 1500 B"
+          ]
+        },
+        {
+          "at": 5432,
+          "text": "1500 packets of 1500 bytes at a hundred megabit percent",
+          "values": [
+            "2.25 MB"
+          ],
+          "exprs": [
+            "1500 * 1500 B"
+          ]
+        },
+        {
+          "at": 6225,
+          "text": "1500 packets of 1500 bytes at 100 megabit per second. How long?",
+          "values": [
+            "2.25 MB",
+            "0.18 s"
+          ],
+          "exprs": [
+            "1500 * 1500 B",
+            "s1 / (100 Mb/s)"
+          ]
+        },
+        {
+          "at": 7143,
+          "text": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+          "values": [
+            "2.25 MB",
+            "0.18 s"
+          ],
+          "exprs": [
+            "1500 * 1500 B",
+            "s1 / (100 Mb/s)"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 551.1769590084441,
+          "text": "Fifteen."
+        },
+        {
+          "at": 1065.3507499955595,
+          "text": "Fifteen hundred pounds."
+        },
+        {
+          "at": 1576.7469590064138,
+          "text": "Fifteen hundred packets of"
+        },
+        {
+          "at": 2094.799417012837,
+          "text": "Fifteen hundred packets of fifteen hundred."
+        },
+        {
+          "at": 2602.4542919476517,
+          "text": "Fifteen hundred packets of fifteen hundred by"
+        },
+        {
+          "at": 3097.358292026911,
+          "text": "Fifteen hundred packets of fifteen hundred bytes at a hundred."
+        },
+        {
+          "at": 3600.456500018481,
+          "text": "Fifteen hundred packets of fifteen hundred bytes at a hundred megabytes."
+        },
+        {
+          "at": 4100.931625056546,
+          "text": "1500 packets of 1500 bytes at a hundred megabit percent"
+        },
+        {
+          "at": 4609.918917005416,
+          "text": "Fifteen hundred packets of fifteen hundred bytes at a hundred megabit per second."
+        },
+        {
+          "at": 5124.02295897482,
+          "text": "1500 packets of 1500 bytes at 100 megabit per second. How long?"
+        },
+        {
+          "at": 5619.745084026363,
+          "text": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?"
+        },
+        {
+          "at": 5992.005833948497,
+          "text": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?"
+        }
+      ]
+    },
+    {
+      "file": "audio/queue-delay.samantha.wav",
+      "id": "queue-delay",
+      "finalOk": false,
+      "wrongLeft": [],
+      "spurious": [
+        "0.18"
+      ],
+      "spuriousMs": 2017,
+      "changes": 8,
+      "rightAfterSpeechMs": null,
+      "calls": [
+        737.7957090000018,
+        792.7062079999996,
+        682.7609159999993,
+        888.1394160000018,
+        822.4830000000002,
+        944.0022919999974,
+        1127.9844169999997,
+        887.314792000001
+      ],
+      "screens": [
+        {
+          "at": 1304,
+          "text": "Fifteen hundred.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2097,
+          "text": "Fifteen hundred pounds.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2781,
+          "text": "Fifteen hundred packets of fifteen hundred",
+          "values": [
+            "2.25e+6"
+          ],
+          "exprs": [
+            "1500 * 1500"
+          ]
+        },
+        {
+          "at": 3669,
+          "text": "Fifteen hundred packets of fifteen hundred by the",
+          "values": [
+            "2.25e+6"
+          ],
+          "exprs": [
+            "1500 * 1500"
+          ]
+        },
+        {
+          "at": 4492,
+          "text": "1500 packets of fifteen hundred bytes at a hundred megabytes.",
+          "values": [
+            "2.25e+6"
+          ],
+          "exprs": [
+            "1500 * 1500"
+          ]
+        },
+        {
+          "at": 5436,
+          "text": "1500 packets of 1500 bytes at 100 megabit per second.",
+          "values": [
+            "2.25e+6",
+            "0.18"
+          ],
+          "exprs": [
+            "1500 * 1500",
+            "(1500 * 1500 * 8) / 100000000"
+          ]
+        },
+        {
+          "at": 6566,
+          "text": "1500 packets of 1500 bytes at 100 megabit per second, how long?",
+          "values": [
+            "2.25e+6",
+            "0.18"
+          ],
+          "exprs": [
+            "1500 * 1500",
+            "(1500 * 1500 * 8) / 100000000"
+          ]
+        },
+        {
+          "at": 7454,
+          "text": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+          "values": [
+            "2.25e+6",
+            "0.18"
+          ],
+          "exprs": [
+            "1500 * 1500",
+            "(1500 * 1500 * 8) / 100000000"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 566.1803329130635,
+          "text": "Fifteen hundred."
+        },
+        {
+          "at": 1072.239541914314,
+          "text": "Fifteen hundred pounds."
+        },
+        {
+          "at": 1597.294291947037,
+          "text": "Fifteen hundred packets of food."
+        },
+        {
+          "at": 2085.20841691643,
+          "text": "Fifteen hundred packets of fifteen hundred"
+        },
+        {
+          "at": 2599.3076669983566,
+          "text": "Fifteen hundred packets of fifteen hundred by the"
+        },
+        {
+          "at": 3093.8462499761954,
+          "text": "Fifteen hundred packets of fifteen hundred bytes at a hundred"
+        },
+        {
+          "at": 3607.2804169962183,
+          "text": "1500 packets of fifteen hundred bytes at a hundred megabytes."
+        },
+        {
+          "at": 4108.93224994652,
+          "text": "1500 packets of 1500 bytes at 100 megabit per second."
+        },
+        {
+          "at": 4617.386124911718,
+          "text": "Fifteen hundred packets of fifteen hundred bytes at a hundred megabit per second."
+        },
+        {
+          "at": 5111.6757079726085,
+          "text": "1500 packets of 1500 bytes at 100 megabit per second, how long?"
+        },
+        {
+          "at": 5614.719457924366,
+          "text": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?"
+        },
+        {
+          "at": 5868.159374920651,
+          "text": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?"
+        }
+      ]
+    },
+    {
+      "file": "audio/recipe.daniel.wav",
+      "id": "recipe",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 7,
+      "rightAfterSpeechMs": 1439,
+      "calls": [
+        749.3471250000002,
+        675.1372910000027,
+        1009.8198339999981,
+        755.1477499999964,
+        784.0064170000005,
+        844.3796250000014,
+        918.5167499999989
+      ],
+      "screens": [
+        {
+          "at": 1310,
+          "text": "The recipe",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 1985,
+          "text": "The recipe needs to be a good thing.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2995,
+          "text": "The recipe needs two hundred eighty.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3750,
+          "text": "The recipe needs two hundred and fifty grams.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4535,
+          "text": "The recipe needs two hundred and fifty grams for four people but I",
+          "values": [
+            "62.5 g"
+          ],
+          "exprs": [
+            "250 g / 4"
+          ]
+        },
+        {
+          "at": 5380,
+          "text": "The recipe needs 250 grams for four people but I'm cooking",
+          "values": [
+            "62.5 g"
+          ],
+          "exprs": [
+            "250 g / 4"
+          ]
+        },
+        {
+          "at": 6299,
+          "text": "The recipe needs 250 grams for four people but I'm cooking for six.",
+          "values": [
+            "62.5 g",
+            "375 g"
+          ],
+          "exprs": [
+            "250 g / 4",
+            "s1 * 6"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 559.059250052087,
+          "text": "The recipe"
+        },
+        {
+          "at": 1078.1297499779612,
+          "text": "The recipe needs to be a good thing."
+        },
+        {
+          "at": 1565.4800420161337,
+          "text": "The recipe needs two hundred eighty."
+        },
+        {
+          "at": 2084.378416999243,
+          "text": "The recipe needs two hundred and fifty"
+        },
+        {
+          "at": 2593.624999979511,
+          "text": "The recipe needs two hundred and fifty grams."
+        },
+        {
+          "at": 3087.8120840061456,
+          "text": "The recipe needs 250 grams for four pieces."
+        },
+        {
+          "at": 3596.9182919943705,
+          "text": "The recipe needs two hundred and fifty grams for four people but I"
+        },
+        {
+          "at": 4098.849209025502,
+          "text": "The recipe needs 250 grams for four people but I'm cooking"
+        },
+        {
+          "at": 4610.178000060841,
+          "text": "The recipe needs 250 grams for four people but I'm cooking for six."
+        },
+        {
+          "at": 5084.686874994077,
+          "text": "The recipe needs 250 grams for four people but I'm cooking for six."
+        }
+      ]
+    },
+    {
+      "file": "audio/recipe.samantha.wav",
+      "id": "recipe",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "250 g"
+      ],
+      "spuriousMs": 742,
+      "changes": 5,
+      "rightAfterSpeechMs": 1284,
+      "calls": [
+        815.4532499999987,
+        790.8734169999989,
+        740.6034580000014,
+        742.9219999999987,
+        883.9891250000001
+      ],
+      "screens": [
+        {
+          "at": 2907,
+          "text": "The recipe needs two hundred and fifty grams.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3698,
+          "text": "The recipe needs two hundred and fifty grams for the first time.",
+          "values": [
+            "250 g"
+          ],
+          "exprs": [
+            "250 g"
+          ]
+        },
+        {
+          "at": 4440,
+          "text": "The recipe needs two hundred and fifty grams for four people, but I'm",
+          "values": [
+            "62.5 g"
+          ],
+          "exprs": [
+            "250 g / 4"
+          ]
+        },
+        {
+          "at": 5183,
+          "text": "The recipe needs two hundred and fifty grams for four people but I'm cooking for",
+          "values": [
+            "62.5 g"
+          ],
+          "exprs": [
+            "250 g / 4"
+          ]
+        },
+        {
+          "at": 6068,
+          "text": "The recipe needs 250 grams for four people but I'm cooking for six.",
+          "values": [
+            "62.5 g",
+            "375 g"
+          ],
+          "exprs": [
+            "250 g / 4",
+            "s1 * 6"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 554.0375000564381,
+          "text": ""
+        },
+        {
+          "at": 2090.6776250340044,
+          "text": "The recipe needs two hundred and fifty grams."
+        },
+        {
+          "at": 2597.8424169588834,
+          "text": "The recipe needs two hundred and fifty grams for the first time."
+        },
+        {
+          "at": 3103.241791948676,
+          "text": "The recipe needs 250 grams for four p."
+        },
+        {
+          "at": 3598.894334048964,
+          "text": "The recipe needs two hundred and fifty grams for four people, but I'm"
+        },
+        {
+          "at": 4127.654875046574,
+          "text": "The recipe needs two hundred and fifty grams for four people but I'm cooking for"
+        },
+        {
+          "at": 4604.593291995116,
+          "text": "The recipe needs 250 grams for four people but I'm cooking for six."
+        },
+        {
+          "at": 4877.137916977517,
+          "text": "The recipe needs 250 grams for four people but I'm cooking for six."
+        }
+      ]
+    },
+    {
+      "file": "audio/refer-back.daniel.wav",
+      "id": "refer-back",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 7,
+      "rightAfterSpeechMs": 791,
+      "calls": [
+        739.7635840000003,
+        812.229542000001,
+        730.5612500000025,
+        855.2710829999996,
+        804.4939999999988,
+        934.734833999999,
+        933.6578339999978
+      ],
+      "screens": [
+        {
+          "at": 1811,
+          "text": "The rectangle is twelve.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2623,
+          "text": "The rectangle is twelve by five.",
+          "values": [
+            "60"
+          ],
+          "exprs": [
+            "12 * 5"
+          ]
+        },
+        {
+          "at": 3356,
+          "text": "The rectangle is twelve by five, so that's",
+          "values": [
+            "60"
+          ],
+          "exprs": [
+            "12 * 5"
+          ]
+        },
+        {
+          "at": 4212,
+          "text": "The rectangle is 12 by 5, so that's 60.",
+          "values": [
+            "60"
+          ],
+          "exprs": [
+            "12 * 5"
+          ]
+        },
+        {
+          "at": 5016,
+          "text": "The rectangle is twelve by five, so that's sixty, and the triangle is.",
+          "values": [
+            "60"
+          ],
+          "exprs": [
+            "12 * 5"
+          ]
+        },
+        {
+          "at": 5951,
+          "text": "The rectangle is twelve by five, so that's sixty, and the triangle is half by the same.",
+          "values": [
+            "60",
+            "30"
+          ],
+          "exprs": [
+            "12 * 5",
+            "s1 / 2"
+          ]
+        },
+        {
+          "at": 6885,
+          "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+          "values": [
+            "60",
+            "30"
+          ],
+          "exprs": [
+            "12 * 5",
+            "s1 / 2"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 554.7587079927325,
+          "text": ""
+        },
+        {
+          "at": 1070.6855000462383,
+          "text": "The rectangle is twelve."
+        },
+        {
+          "at": 1582.1967920055613,
+          "text": "The rectangle is twelve by five."
+        },
+        {
+          "at": 2075.5968750454485,
+          "text": "The rectangle is 12 by 5."
+        },
+        {
+          "at": 2583.898124983534,
+          "text": "The rectangle is twelve by five, so that's"
+        },
+        {
+          "at": 3077.775042038411,
+          "text": "The rectangle is 12 by 5, so that's 60."
+        },
+        {
+          "at": 4103.30650000833,
+          "text": "The rectangle is twelve by five, so that's sixty, and the triangle is."
+        },
+        {
+          "at": 4626.651332946494,
+          "text": "The rectangle is twelve by five, so that's sixty, and the triangle is half by the same."
+        },
+        {
+          "at": 5091.843332978897,
+          "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that."
+        },
+        {
+          "at": 5426.468541962095,
+          "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that."
+        }
+      ]
+    },
+    {
+      "file": "audio/refer-back.samantha.wav",
+      "id": "refer-back",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 6,
+      "rightAfterSpeechMs": 887,
+      "calls": [
+        996.341292000001,
+        915.2311250000021,
+        812.6890419999982,
+        753.1098330000023,
+        815.3547909999979,
+        985.4627079999991
+      ],
+      "screens": [
+        {
+          "at": 2569,
+          "text": "The rectangle is twelve by five.",
+          "values": [
+            "60"
+          ],
+          "exprs": [
+            "12 * 5"
+          ]
+        },
+        {
+          "at": 3485,
+          "text": "The rectangle is 12 by 5.",
+          "values": [
+            "60"
+          ],
+          "exprs": [
+            "12 * 5"
+          ]
+        },
+        {
+          "at": 4298,
+          "text": "The rectangle is 12 by 5, so that's 60.",
+          "values": [
+            "60"
+          ],
+          "exprs": [
+            "12 * 5"
+          ]
+        },
+        {
+          "at": 5051,
+          "text": "The rectangle is 12 by 5, so that's 60, and the triangle is 5.",
+          "values": [
+            "60"
+          ],
+          "exprs": [
+            "12 * 5"
+          ]
+        },
+        {
+          "at": 5867,
+          "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of",
+          "values": [
+            "60",
+            "30"
+          ],
+          "exprs": [
+            "12 * 5",
+            "s1 / 2"
+          ]
+        },
+        {
+          "at": 6853,
+          "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+          "values": [
+            "60",
+            "30"
+          ],
+          "exprs": [
+            "12 * 5",
+            "s1 / 2"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 557.7667499892414,
+          "text": ""
+        },
+        {
+          "at": 1571.1530830012634,
+          "text": "The rectangle is twelve by five."
+        },
+        {
+          "at": 2083.5627500200644,
+          "text": "The rectangle is 12 by 5."
+        },
+        {
+          "at": 2611.019083065912,
+          "text": "The rectangle is twelve by five, so that's the same."
+        },
+        {
+          "at": 3097.4945420166478,
+          "text": "The rectangle is 12 by 5, so that's 60."
+        },
+        {
+          "at": 3612.574042053893,
+          "text": "The rectangle is 12 by 5, so that's 60, and the tree is the same."
+        },
+        {
+          "at": 4093.1267499690875,
+          "text": "The rectangle is 12 by 5, so that's 60, and the triangle is 5."
+        },
+        {
+          "at": 4614.791749976575,
+          "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of"
+        },
+        {
+          "at": 5090.959042077884,
+          "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that."
+        },
+        {
+          "at": 5174.024083069526,
+          "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that."
+        }
+      ]
+    },
+    {
+      "file": "audio/sci-notation.daniel.wav",
+      "id": "sci-notation",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 5,
+      "rightAfterSpeechMs": 984,
+      "calls": [
+        992.3890839999985,
+        670.1877910000039,
+        845.7934999999998,
+        816.6902090000003,
+        899.9144579999993
+      ],
+      "screens": [
+        {
+          "at": 1549,
+          "text": "Three point",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2219,
+          "text": "Three point two times",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3065,
+          "text": "Three point two times ten to the fifth.",
+          "values": [
+            "3.2e+5"
+          ],
+          "exprs": [
+            "3.2 * 10^5"
+          ]
+        },
+        {
+          "at": 3882,
+          "text": "3.2 times 10 to the fifth.",
+          "values": [
+            "3.2e+5"
+          ],
+          "exprs": [
+            "3.2 * 10^5"
+          ]
+        },
+        {
+          "at": 4782,
+          "text": "3.2 times 10 to the fifth, divided by 4.",
+          "values": [
+            "3.2e+5",
+            "80000"
+          ],
+          "exprs": [
+            "3.2 * 10^5",
+            "s1 / 4"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 556.0680829221383,
+          "text": "Three point"
+        },
+        {
+          "at": 1062.8461659653112,
+          "text": "Three point two times"
+        },
+        {
+          "at": 1582.338416017592,
+          "text": "Three point two times ten."
+        },
+        {
+          "at": 2078.0978329712525,
+          "text": "Three point two times ten to the fifth."
+        },
+        {
+          "at": 2572.813416016288,
+          "text": "3.2 times 10 to the fifth."
+        },
+        {
+          "at": 3091.9449999928474,
+          "text": "3.2 times 10 to the fifth divided by"
+        },
+        {
+          "at": 3584.5386249711737,
+          "text": "3.2 times 10 to the fifth, divided by 4."
+        },
+        {
+          "at": 3889.557957998477,
+          "text": "3.2 times 10 to the fifth, divided by 4."
+        }
+      ]
+    },
+    {
+      "file": "audio/sci-notation.samantha.wav",
+      "id": "sci-notation",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 5,
+      "rightAfterSpeechMs": 1632,
+      "calls": [
+        882.8783750000002,
+        780.1209159999999,
+        823.310332999994,
+        878.4380419999943,
+        932.635749999994
+      ],
+      "screens": [
+        {
+          "at": 1457,
+          "text": "three point",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2237,
+          "text": "Three point two times",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3061,
+          "text": "3.2 times 10 to the fifth.",
+          "values": [
+            "3.2e+5"
+          ],
+          "exprs": [
+            "3.2 * 10^5"
+          ]
+        },
+        {
+          "at": 3939,
+          "text": "3.2 times 10 to the fifth, divide.",
+          "values": [
+            "3.2e+5"
+          ],
+          "exprs": [
+            "3.2 * 10^5"
+          ]
+        },
+        {
+          "at": 4872,
+          "text": "3.2 times 10 to the fifth, divided by 4.",
+          "values": [
+            "3.2e+5",
+            "80000"
+          ],
+          "exprs": [
+            "3.2 * 10^5",
+            "s1 / 4"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 574.8165829572827,
+          "text": "three point"
+        },
+        {
+          "at": 1067.1648329589516,
+          "text": "Three point two times"
+        },
+        {
+          "at": 1598.8130420446396,
+          "text": "3.2 times ten to"
+        },
+        {
+          "at": 2082.829250022769,
+          "text": "3.2 times 10 to the fifth."
+        },
+        {
+          "at": 2580.932250013575,
+          "text": "3.2 times 10 to the fifth, divide."
+        },
+        {
+          "at": 3096.30912495777,
+          "text": "3.2 times 10 to the fifth, divided by"
+        },
+        {
+          "at": 3588.588207960129,
+          "text": "3.2 times 10 to the fifth, divided by 4."
+        },
+        {
+          "at": 3669.0712079871446,
+          "text": "3.2 times 10 to the fifth, divided by 4."
+        }
+      ]
+    },
+    {
+      "file": "audio/self-restart.daniel.wav",
+      "id": "self-restart",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "30",
+        "32"
+      ],
+      "spuriousMs": 3302,
+      "changes": 7,
+      "rightAfterSpeechMs": 1298,
+      "calls": [
+        719.5874579999945,
+        807.5794170000008,
+        881.1727920000048,
+        771.0361660000053,
+        812.7747920000038,
+        810.226917,
+        906.8985840000023
+      ],
+      "screens": [
+        {
+          "at": 1287,
+          "text": "That's like",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2095,
+          "text": "That's like thirty.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2976,
+          "text": "That's like 32. 30.",
+          "values": [
+            "30"
+          ],
+          "exprs": [
+            "30"
+          ]
+        },
+        {
+          "at": 3747,
+          "text": "That's like 32. 32 what?",
+          "values": [
+            "32"
+          ],
+          "exprs": [
+            "32"
+          ]
+        },
+        {
+          "at": 4561,
+          "text": "That's like 32. 32 what? 32?",
+          "values": [
+            "32"
+          ],
+          "exprs": [
+            "32"
+          ]
+        },
+        {
+          "at": 5371,
+          "text": "That's like 32. 32 what? 32% of",
+          "values": [
+            "32"
+          ],
+          "exprs": [
+            "32"
+          ]
+        },
+        {
+          "at": 6278,
+          "text": "That's like 32. 32 what? 32% of 250.",
+          "values": [
+            "80"
+          ],
+          "exprs": [
+            "32 / 100 * 250"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 566.7297909967601,
+          "text": "That's like"
+        },
+        {
+          "at": 1076.5754580497742,
+          "text": "That's like thirty."
+        },
+        {
+          "at": 1570.2539160847664,
+          "text": "That's like 32."
+        },
+        {
+          "at": 2077.1144999889657,
+          "text": "That's like 32. 30."
+        },
+        {
+          "at": 2584.786375053227,
+          "text": "That's like 32. 32 what?"
+        },
+        {
+          "at": 3596.3147500297055,
+          "text": "That's like 32. 32 what? 32?"
+        },
+        {
+          "at": 4099.638208048418,
+          "text": "That's like 32. 32 what? 32% of"
+        },
+        {
+          "at": 4599.571750033647,
+          "text": "That's like 32. 32 what? 32% of two fifty."
+        },
+        {
+          "at": 5094.101458089426,
+          "text": "That's like 32. 32 what? 32% of 250."
+        },
+        {
+          "at": 5215.0586660718545,
+          "text": "That's like 32. 32 what? 32% of 250."
+        }
+      ]
+    },
+    {
+      "file": "audio/self-restart.samantha.wav",
+      "id": "self-restart",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "0.64"
+      ],
+      "spuriousMs": 938,
+      "changes": 8,
+      "rightAfterSpeechMs": 2521,
+      "calls": [
+        726.2719169999982,
+        684.2330000000002,
+        784.7238750000033,
+        1019.7243329999983,
+        815.5237080000006,
+        776.5869580000071,
+        701.3989169999986,
+        812.5176670000001
+      ],
+      "screens": [
+        {
+          "at": 1301,
+          "text": "That's like",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 1985,
+          "text": "That's like thirty-two.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2770,
+          "text": "That's like thirty two, thirty.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3790,
+          "text": "That's like 32, 32 what?",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4605,
+          "text": "That's like 32, 32 what? 32?",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5382,
+          "text": "That's like 32, 32 what? 32%.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 6083,
+          "text": "That's like 32, 32 what? 32% of two",
+          "values": [
+            "0.64"
+          ],
+          "exprs": [
+            "32 / 100 * 2"
+          ]
+        },
+        {
+          "at": 7021,
+          "text": "That's like 32, 32 what, 32% of 250.",
+          "values": [
+            "80"
+          ],
+          "exprs": [
+            "32 / 100 * 250"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 573.7041659886017,
+          "text": "That's like"
+        },
+        {
+          "at": 1060.101666022092,
+          "text": "That's like thirty-two."
+        },
+        {
+          "at": 1565.9117499599233,
+          "text": "That's like thirty two, thirty."
+        },
+        {
+          "at": 2079.416499938816,
+          "text": "That's like thirty-two."
+        },
+        {
+          "at": 2573.508625035174,
+          "text": "That's like 32, 32 what?"
+        },
+        {
+          "at": 3092.839958029799,
+          "text": "That's like 32, 32 what? 32?"
+        },
+        {
+          "at": 3980.937583022751,
+          "text": "That's like 32, 32 what? 32%."
+        },
+        {
+          "at": 4657.206750009209,
+          "text": "That's like 32, 32 what? 32% of two"
+        },
+        {
+          "at": 6208.015040960163,
+          "text": "That's like 32, 32 what, 32% of 250."
+        },
+        {
+          "at": 6974.890999961644,
+          "text": "That's like 32, 32 what, 32% of 250."
+        }
+      ]
+    },
+    {
+      "file": "audio/simple-times.daniel.wav",
+      "id": "simple-times",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 4,
+      "rightAfterSpeechMs": 957,
+      "calls": [
+        727.5387499999997,
+        859.8655409999992,
+        840.9252500000002,
+        756.7962079999998
+      ],
+      "screens": [
+        {
+          "at": 1508,
+          "text": "So twin.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2368,
+          "text": "So twenty seven",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3209,
+          "text": "So twenty-seven times three is",
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        },
+        {
+          "at": 3967,
+          "text": "So 27 times 3 is.",
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 779.4372090138495,
+          "text": "So twin."
+        },
+        {
+          "at": 1362.107124994509,
+          "text": "So twenty seven"
+        },
+        {
+          "at": 1848.4101250069216,
+          "text": "So twenty seven times three."
+        },
+        {
+          "at": 2351.7849169438705,
+          "text": "So twenty-seven times three is"
+        },
+        {
+          "at": 2678.7898340262473,
+          "text": "So 27 times 3 is."
+        }
+      ]
+    },
+    {
+      "file": "audio/simple-times.samantha.wav",
+      "id": "simple-times",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 4,
+      "rightAfterSpeechMs": 953,
+      "calls": [
+        721.4612500000003,
+        708.1662499999948,
+        866.2254580000008,
+        798.4953330000062
+      ],
+      "screens": [
+        {
+          "at": 1482,
+          "text": "So twin.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2190,
+          "text": "So twenty seven",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3057,
+          "text": "So twenty-seven times three.",
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        },
+        {
+          "at": 3856,
+          "text": "So twenty-seven times three is.",
+          "values": [
+            "81"
+          ],
+          "exprs": [
+            "27 * 3"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 759.4118749257177,
+          "text": "So twin."
+        },
+        {
+          "at": 1287.226624903269,
+          "text": "So twenty seven"
+        },
+        {
+          "at": 1960.4727909900248,
+          "text": "So twenty-seven times three."
+        },
+        {
+          "at": 2347.147374995984,
+          "text": "So 27 times 3 is."
+        },
+        {
+          "at": 2748.6027498962358,
+          "text": "So twenty-seven times three is."
+        }
+      ]
+    },
+    {
+      "file": "audio/speed.daniel.wav",
+      "id": "speed",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "11.11 m / s"
+      ],
+      "spuriousMs": 774,
+      "changes": 6,
+      "rightAfterSpeechMs": 489,
+      "calls": [
+        748.3870410000018,
+        718.5374999999985,
+        873.0593329999974,
+        898.8427920000031,
+        824.4566249999989,
+        773.3140419999982
+      ],
+      "screens": [
+        {
+          "at": 1500,
+          "text": "Speed is",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2218,
+          "text": "Speed is distance.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3091,
+          "text": "Speed is distance over time.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3990,
+          "text": "Speed is distance over time, so a hundred meters.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4815,
+          "text": "Speed is distance over time, so a hundred meters in nine.",
+          "values": [
+            "11.11 m / s"
+          ],
+          "exprs": [
+            "100 m / 9 s"
+          ]
+        },
+        {
+          "at": 5589,
+          "text": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+          "values": [
+            "10.44 m / s"
+          ],
+          "exprs": [
+            "100 m / 9.58 s"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 751.035166089423,
+          "text": "Speed is"
+        },
+        {
+          "at": 1310.7546250103042,
+          "text": "Speed is distance."
+        },
+        {
+          "at": 1778.7150000222027,
+          "text": "Speed is distance over time."
+        },
+        {
+          "at": 2595.9482910111547,
+          "text": "Speed is distance over time. So a hundred"
+        },
+        {
+          "at": 3082.914791069925,
+          "text": "Speed is distance over time, so a hundred meters."
+        },
+        {
+          "at": 3586.367500014603,
+          "text": "Speed is distance over time, so a hundred meters in nine."
+        },
+        {
+          "at": 4094.3062910810113,
+          "text": "Speed is distance over time, so 100 meters in 9.5"
+        },
+        {
+          "at": 4606.580040999688,
+          "text": "Speed is distance over time, so 100 meters in 9.58 seconds."
+        },
+        {
+          "at": 5355.745290988125,
+          "text": "Speed is distance over time, so 100 meters in 9.58 seconds."
+        }
+      ]
+    },
+    {
+      "file": "audio/speed.samantha.wav",
+      "id": "speed",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 7,
+      "rightAfterSpeechMs": -387,
+      "calls": [
+        734.0956670000014,
+        799.6740409999984,
+        772.3554999999978,
+        803.4827920000025,
+        793.6751249999943,
+        860.1231249999983,
+        863.6125000000029
+      ],
+      "screens": [
+        {
+          "at": 1303,
+          "text": "Speed is",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2103,
+          "text": "Speed is distance O",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2875,
+          "text": "Speed is distance over time.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3679,
+          "text": "Speed is distance over time, so a hundred.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4473,
+          "text": "Speed is distance over time, so a hundred meters and nine point.",
+          "values": [
+            "10.53 m / s"
+          ],
+          "exprs": [
+            "100 m / 9.5 s"
+          ]
+        },
+        {
+          "at": 5334,
+          "text": "Speed is distance over time, so 100 meters and 9.5",
+          "values": [
+            "10.53 m / s"
+          ],
+          "exprs": [
+            "100 m / 9.5 s"
+          ]
+        },
+        {
+          "at": 6198,
+          "text": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+          "values": [
+            "10.44 m / s"
+          ],
+          "exprs": [
+            "100 m / 9.58 s"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 567.3333749873564,
+          "text": "Speed is"
+        },
+        {
+          "at": 1086.9296659948304,
+          "text": "Speed is distance O"
+        },
+        {
+          "at": 1567.9447910515592,
+          "text": "Speed is distance over time."
+        },
+        {
+          "at": 2574.6973750647157,
+          "text": "Speed is distance over time, so a hundred."
+        },
+        {
+          "at": 3090.2353749843314,
+          "text": "Speed is distance over time, so a hundred meters."
+        },
+        {
+          "at": 3603.8178330054507,
+          "text": "Speed is distance over time, so a hundred meters and nine point."
+        },
+        {
+          "at": 4097.724082996137,
+          "text": "Speed is distance over time, so 100 meters and 9.5"
+        },
+        {
+          "at": 4603.414083016105,
+          "text": "Speed is distance over time, so 100 meters in 9.58 seconds."
+        },
+        {
+          "at": 5186.078916070983,
+          "text": "Speed is distance over time, so 100 meters in 9.58 seconds."
+        }
+      ]
+    },
+    {
+      "file": "audio/stutter-divide.daniel.wav",
+      "id": "stutter-divide",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 7,
+      "rightAfterSpeechMs": 1450,
+      "calls": [
+        987.9957080000022,
+        866.8274590000001,
+        792.6330420000013,
+        644.6319589999985,
+        655.3052499999976,
+        741.4273329999996,
+        763.8352499999964
+      ],
+      "screens": [
+        {
+          "at": 1545,
+          "text": "Also I'm",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2412,
+          "text": "Also I need to develop",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3205,
+          "text": "Ah so I need to divide. What?",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3849,
+          "text": "Uh so I need to divide, what? 300.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4505,
+          "text": "Uh so I need to divide, what? 360.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5246,
+          "text": "Uh so I need to divide, what? 360 by",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 6010,
+          "text": "Uh so I need to divide, what, 360 by 12?",
+          "values": [
+            "30"
+          ],
+          "exprs": [
+            "360 / 12"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 557.0337090175599,
+          "text": "Also I'm"
+        },
+        {
+          "at": 1078.4239169443026,
+          "text": "Also I need to develop"
+        },
+        {
+          "at": 1562.4272089917213,
+          "text": "Oh so I need to divide."
+        },
+        {
+          "at": 2102.782458998263,
+          "text": "Ah so I need to divide. What?"
+        },
+        {
+          "at": 2580.9055840363726,
+          "text": "Ah so I need to divide what? Three."
+        },
+        {
+          "at": 3090.264542028308,
+          "text": "Uh so I need to divide, what? 300."
+        },
+        {
+          "at": 3600.7659169845283,
+          "text": "Uh so I need to divide, what? 360."
+        },
+        {
+          "at": 4080.528041929938,
+          "text": "Uh so I need to divide, what? 360 by"
+        },
+        {
+          "at": 4590.083958930336,
+          "text": "Uh so I need to divide, what? 360 by 12."
+        },
+        {
+          "at": 5091.678875032812,
+          "text": "Uh so I need to divide, what, 360 by 12?"
+        }
+      ]
+    },
+    {
+      "file": "audio/stutter-divide.samantha.wav",
+      "id": "stutter-divide",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 7,
+      "rightAfterSpeechMs": 869,
+      "calls": [
+        1013.161374999996,
+        722.1263330000002,
+        719.03125,
+        735.9594589999979,
+        968.6363330000022,
+        711.1241250000021,
+        865.5384579999954
+      ],
+      "screens": [
+        {
+          "at": 1572,
+          "text": "Uh so uh",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2294,
+          "text": "Uh so I need to divide.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3013,
+          "text": "Uh so I need to divide. What?",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3749,
+          "text": "Uh so I need to divide, what? Three.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4718,
+          "text": "Uh so I need to divide, what, 360?",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5429,
+          "text": "Uh so I need to divide, what, 360 by, by 12.",
+          "values": [
+            "30"
+          ],
+          "exprs": [
+            "360 / 12"
+          ]
+        },
+        {
+          "at": 6295,
+          "text": "Uh so I need to divide, what, 360 by by 12?",
+          "values": [
+            "30"
+          ],
+          "exprs": [
+            "360 / 12"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 558.8473750976846,
+          "text": "Uh so uh"
+        },
+        {
+          "at": 1079.2891250457615,
+          "text": "Uh so I need to do it."
+        },
+        {
+          "at": 1565.5377500224859,
+          "text": "Uh so I need to divide."
+        },
+        {
+          "at": 2080.1652910886332,
+          "text": "Uh so I need to divide. What?"
+        },
+        {
+          "at": 2592.6525000249967,
+          "text": "Uh so I need to divide, what? Three."
+        },
+        {
+          "at": 3091.34420810733,
+          "text": "Uh so I need to divide, what, 330?"
+        },
+        {
+          "at": 3593.377208104357,
+          "text": "Uh so I need to divide, what, 360?"
+        },
+        {
+          "at": 4078.521375078708,
+          "text": "Uh so I need to divide, what, 360 by?"
+        },
+        {
+          "at": 4603.061666013673,
+          "text": "Uh so I need to divide, what, 360 by, by 12."
+        },
+        {
+          "at": 5021.045166067779,
+          "text": "Uh so I need to divide, what, 360 by by 12?"
+        }
+      ]
+    },
+    {
+      "file": "audio/weight.daniel.wav",
+      "id": "weight",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "9.81 m / s^2"
+      ],
+      "spuriousMs": 1015,
+      "changes": 6,
+      "rightAfterSpeechMs": 1526,
+      "calls": [
+        739.1170839999977,
+        769.6665829999984,
+        847.8773340000043,
+        811.9771250000049,
+        1077.7037090000013,
+        1013.768124999995
+      ],
+      "screens": [
+        {
+          "at": 1296,
+          "text": "The mass is",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2066,
+          "text": "The mass is two kilos.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2914,
+          "text": "The mass is two kilos and gram",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3726,
+          "text": "The mass is two kilos and gravity is nine point.",
+          "values": [
+            "2 kg"
+          ],
+          "exprs": [
+            "2 kg"
+          ]
+        },
+        {
+          "at": 4804,
+          "text": "The mass is two kilos and gravity is nine point eight one so the",
+          "values": [
+            "2 kg",
+            "9.81 m / s^2"
+          ],
+          "exprs": [
+            "2 kg",
+            "9.81 m/s^2"
+          ]
+        },
+        {
+          "at": 5820,
+          "text": "The mass is two kilos and gravity is nine point eight one so the weight is.",
+          "values": [
+            "2 kg",
+            "9.81 m / s^2",
+            "19.62 N"
+          ],
+          "exprs": [
+            "2 kg",
+            "9.81 m/s^2",
+            "2 kg * 9.81 m/s^2"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 557.2418340016156,
+          "text": "The mass is"
+        },
+        {
+          "at": 1069.8627090314403,
+          "text": "The mass is two kilos."
+        },
+        {
+          "at": 1585.8536250889301,
+          "text": "The mass is two kilos and gram"
+        },
+        {
+          "at": 2077.193042030558,
+          "text": "The mass is two kilos and gravity is"
+        },
+        {
+          "at": 2584.8710840800777,
+          "text": "The mass is two kilos and gravity is nine point."
+        },
+        {
+          "at": 3119.9016250902787,
+          "text": "The mass is two kilos and gravity is nine point eight one."
+        },
+        {
+          "at": 3601.3240420725197,
+          "text": "The mass is two kilos and gravity is nine point eight one so the"
+        },
+        {
+          "at": 4110.093292081729,
+          "text": "The mass is two kilos and gravity is nine point eight one so the weight is."
+        },
+        {
+          "at": 4394.8200000450015,
+          "text": "The mass is two kilos and gravity is nine point eight one so the weight is."
+        }
+      ]
+    },
+    {
+      "file": "audio/weight.samantha.wav",
+      "id": "weight",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [],
+      "spuriousMs": 0,
+      "changes": 4,
+      "rightAfterSpeechMs": -130,
+      "calls": [
+        765.5959169999987,
+        799.554959000001,
+        817.1264580000061,
+        861.7980000000025
+      ],
+      "screens": [
+        {
+          "at": 1331,
+          "text": "Masses.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3890,
+          "text": "The mass is 2 kilos and gravity is 9.816.",
+          "values": [
+            "19.63 N"
+          ],
+          "exprs": [
+            "2 kg * 9.816 m/s^2"
+          ]
+        },
+        {
+          "at": 4708,
+          "text": "The mass is two kilos and gravity is nine point eight one so the weight.",
+          "values": [
+            "19.62 N"
+          ],
+          "exprs": [
+            "2 kg * 9.81 m/s^2"
+          ]
+        },
+        {
+          "at": 5570,
+          "text": "The mass is two kilos and gravity is nine point eight one so the weight is.",
+          "values": [
+            "19.62 N"
+          ],
+          "exprs": [
+            "2 kg * 9.81 m/s^2"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 564.3599999602884,
+          "text": "Masses."
+        },
+        {
+          "at": 1070.9603329887614,
+          "text": ""
+        },
+        {
+          "at": 3088.965290924534,
+          "text": "The mass is 2 kilos and gravity is 9.816."
+        },
+        {
+          "at": 3612.075333017856,
+          "text": "The mass is two kilos and gravity is nine point eight one so the weight."
+        },
+        {
+          "at": 4102.620583027601,
+          "text": "The mass is 2 kilos and gravity is 9.81 so the weight is."
+        },
+        {
+          "at": 4194.021582952701,
+          "text": "The mass is two kilos and gravity is nine point eight one so the weight is."
+        }
+      ]
+    },
+    {
+      "file": "audio/years.daniel.wav",
+      "id": "years",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "36"
+      ],
+      "spuriousMs": 743,
+      "changes": 8,
+      "rightAfterSpeechMs": 699,
+      "calls": [
+        791.2926250000019,
+        710.0239590000056,
+        748.2669580000002,
+        659.0962080000027,
+        797.6369580000028,
+        742.4652920000008,
+        904.7012500000055,
+        864.1217920000054
+      ],
+      "screens": [
+        {
+          "at": 1361,
+          "text": "She was born.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2071,
+          "text": "She was born in nine.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 2819,
+          "text": "She was born in 1980.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3478,
+          "text": "She was born in 1984 and now it's twelve.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4276,
+          "text": "She was born in 1984 and now it's 2020.",
+          "values": [
+            "36"
+          ],
+          "exprs": [
+            "2020 - 1984"
+          ]
+        },
+        {
+          "at": 5019,
+          "text": "She was born in 1984 and now it's 2026.",
+          "values": [
+            "42"
+          ],
+          "exprs": [
+            "2026 - 1984"
+          ]
+        },
+        {
+          "at": 5925,
+          "text": "She was born in 1984 and now it's 2026 so she",
+          "values": [
+            "42"
+          ],
+          "exprs": [
+            "2026 - 1984"
+          ]
+        },
+        {
+          "at": 6789,
+          "text": "She was born in 1984 and now it's 2026 so she's",
+          "values": [
+            "42"
+          ],
+          "exprs": [
+            "2026 - 1984"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 568.1426250375807,
+          "text": "She was born."
+        },
+        {
+          "at": 1070.936125004664,
+          "text": "She was born in nine."
+        },
+        {
+          "at": 1583.402916090563,
+          "text": "She was born in 1980."
+        },
+        {
+          "at": 2080.7702080346644,
+          "text": "She was born in 1984 and"
+        },
+        {
+          "at": 2595.8417910151184,
+          "text": "She was born in 1984 and now it's twelve."
+        },
+        {
+          "at": 3090.850541018881,
+          "text": "She was born in 1984 and now it's 2020."
+        },
+        {
+          "at": 4052.2910410072654,
+          "text": "She was born in 1984 and now it's 2026."
+        },
+        {
+          "at": 4607.3307080660015,
+          "text": "She was born in 1984 and now it's 2026 so she"
+        },
+        {
+          "at": 5144.064375082962,
+          "text": "She was born in 1984 and now it's 2026 so she's"
+        }
+      ]
+    },
+    {
+      "file": "audio/years.samantha.wav",
+      "id": "years",
+      "finalOk": true,
+      "wrongLeft": [],
+      "spurious": [
+        "36"
+      ],
+      "spuriousMs": 923,
+      "changes": 6,
+      "rightAfterSpeechMs": 1998,
+      "calls": [
+        700.5072499999951,
+        753.6533750000017,
+        689.728667000003,
+        752.6558339999974,
+        794.4054590000014,
+        922.7621670000008
+      ],
+      "screens": [
+        {
+          "at": 2344,
+          "text": "She was born.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3097,
+          "text": "She was born in nineteen.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 3787,
+          "text": "She was born in nineteen eighty four and",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 4540,
+          "text": "She was born in nineteen eighty four and now it's twelve.",
+          "values": [],
+          "exprs": []
+        },
+        {
+          "at": 5334,
+          "text": "She was born in 1984 and now it's 2020.",
+          "values": [
+            "36"
+          ],
+          "exprs": [
+            "2020 - 1984"
+          ]
+        },
+        {
+          "at": 6257,
+          "text": "She was born in 1984 and now it's 2026 so she's",
+          "values": [
+            "42"
+          ],
+          "exprs": [
+            "2026 - 1984"
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "at": 1642.4186249496415,
+          "text": "She was born."
+        },
+        {
+          "at": 1976.409082999453,
+          "text": "She was born in nineteen."
+        },
+        {
+          "at": 2416.7550000129268,
+          "text": "She was born in nineteen eighty."
+        },
+        {
+          "at": 2904.744999948889,
+          "text": "She was born in nineteen eighty four and"
+        },
+        {
+          "at": 3506.860624998808,
+          "text": "She was born in nineteen eighty four and now it's twelve."
+        },
+        {
+          "at": 3958.2645829068497,
+          "text": "She was born in 1984 and now it's 2020."
+        },
+        {
+          "at": 4559.582457994111,
+          "text": "She was born in 1984 and now it's 2026 so"
+        },
+        {
+          "at": 5094.186207978055,
+          "text": "She was born in 1984 and now it's 2026 so she's"
+        },
+        {
+          "at": 5724.812499945983,
+          "text": "She was born in 1984 and now it's 2026 so she's"
+        }
+      ]
+    }
+  ]
+}

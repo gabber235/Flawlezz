@@ -1,0 +1,1378 @@
+{
+  "summary": {
+    "model": "openrouter:google/gemini-3.1-flash-lite",
+    "source": "parakeet-win-v3-en",
+    "pass": 50,
+    "strictPass": 50,
+    "total": 52,
+    "wrongStay": 0,
+    "p50": 828,
+    "p90": 1026,
+    "tokIn": 472,
+    "tokOut": 59,
+    "costPerCall": 0.00020604326923076924,
+    "load": "32.60, 14.89, 15.54"
+  },
+  "out": [
+    {
+      "id": "area-units",
+      "clip": "audio/area-units.daniel.wav",
+      "text": "Um the area is like 12.5 by 8 meters.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 765.5384159999999,
+      "usage": {
+        "in": 471,
+        "out": 51,
+        "cost": 0.00019425,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "area",
+          "expr": "12.5 m * 8 m",
+          "value": "100 m^2"
+        }
+      ]
+    },
+    {
+      "id": "area-units",
+      "clip": "audio/area-units.samantha.wav",
+      "text": "On the area is like 12.5 by 8 meters.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 849.7607499999999,
+      "usage": {
+        "in": 471,
+        "out": 51,
+        "cost": 0.00019425,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "area",
+          "expr": "12.5 m * 8 m",
+          "value": "100 m^2"
+        }
+      ]
+    },
+    {
+      "id": "big-minus",
+      "clip": "audio/big-minus.daniel.wav",
+      "text": "1200 minus um 875.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 735.526417,
+      "usage": {
+        "in": 467,
+        "out": 52,
+        "cost": 0.00019475,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "subtraction",
+          "expr": "1200 - 875",
+          "value": "325"
+        }
+      ]
+    },
+    {
+      "id": "big-minus",
+      "clip": "audio/big-minus.samantha.wav",
+      "text": "1200 minus um 875.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 768.9882499999994,
+      "usage": {
+        "in": 467,
+        "out": 52,
+        "cost": 0.00019475,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "subtraction",
+          "expr": "1200 - 875",
+          "value": "325"
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "clip": "audio/chain.daniel.wav",
+      "text": "Half of 48, and then plus 7.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1013.2627499999999,
+      "usage": {
+        "in": 468,
+        "out": 88,
+        "cost": 0.000249,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "half of 48",
+          "expr": "48 / 2",
+          "value": "24"
+        },
+        {
+          "id": "s2",
+          "label": "plus 7",
+          "expr": "s1 + 7",
+          "value": "31"
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "clip": "audio/chain.samantha.wav",
+      "text": "Half of 48, and then plus seven.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 837.904583,
+      "usage": {
+        "in": 467,
+        "out": 87,
+        "cost": 0.00024725,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "half of 48",
+          "expr": "48 / 2",
+          "value": "24"
+        },
+        {
+          "id": "s2",
+          "label": "plus seven",
+          "expr": "s1 + 7",
+          "value": "31"
+        }
+      ]
+    },
+    {
+      "id": "correct-first-number",
+      "clip": "audio/correct-first-number.daniel.wav",
+      "text": "18. No. 80 divided by 5.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 784.597917,
+      "usage": {
+        "in": 469,
+        "out": 47,
+        "cost": 0.00018775,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "80 / 5",
+          "value": "16"
+        }
+      ]
+    },
+    {
+      "id": "correct-first-number",
+      "clip": "audio/correct-first-number.samantha.wav",
+      "text": "18. No, 80 divided by 5.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 759.8875420000002,
+      "usage": {
+        "in": 469,
+        "out": 47,
+        "cost": 0.00018775,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "80 / 5",
+          "value": "16"
+        }
+      ]
+    },
+    {
+      "id": "correct-operand",
+      "clip": "audio/correct-operand.daniel.wav",
+      "text": "Okay 27 times 3. No wait. 27 times 4.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1025.735666,
+      "usage": {
+        "in": 474,
+        "out": 48,
+        "cost": 0.0001905,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "multiplication",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    },
+    {
+      "id": "correct-operand",
+      "clip": "audio/correct-operand.samantha.wav",
+      "text": "Okay 27 times 3, no wait, 27 times 4.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 893.1774579999999,
+      "usage": {
+        "in": 474,
+        "out": 48,
+        "cost": 0.0001905,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "multiplication",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    },
+    {
+      "id": "correct-operator",
+      "clip": "audio/correct-operator.daniel.wav",
+      "text": "Six times seven. Wait, no, not times. Six plus seven.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 823.6636249999999,
+      "usage": {
+        "in": 471,
+        "out": 48,
+        "cost": 0.00018975,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "six plus seven",
+          "expr": "6 + 7",
+          "value": "13"
+        }
+      ]
+    },
+    {
+      "id": "correct-operator",
+      "clip": "audio/correct-operator.samantha.wav",
+      "text": "Six times seven. Wait no, not times six plus seven.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 838.7976659999999,
+      "usage": {
+        "in": 469,
+        "out": 46,
+        "cost": 0.00018625,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "addition",
+          "expr": "6 + 7",
+          "value": "13"
+        }
+      ]
+    },
+    {
+      "id": "correct-rate",
+      "clip": "audio/correct-rate.daniel.wav",
+      "text": "45 minutes at 8 euros an hour. No sorry. At 12 euros an hour.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 967.030583,
+      "usage": {
+        "in": 477,
+        "out": 55,
+        "cost": 0.00020175,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "total cost",
+          "expr": "45 min / 60 min * 12",
+          "value": "9"
+        }
+      ]
+    },
+    {
+      "id": "correct-rate",
+      "clip": "audio/correct-rate.samantha.wav",
+      "text": "45 minutes at 8 euros an hour, no sorry, at 12 euros an hour.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 727.4824590000001,
+      "usage": {
+        "in": 477,
+        "out": 55,
+        "cost": 0.00020175,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "total cost",
+          "expr": "45 min / 60 min * 12",
+          "value": "9"
+        }
+      ]
+    },
+    {
+      "id": "correct-short",
+      "clip": "audio/correct-short.daniel.wav",
+      "text": "144 divided by 16. Um, wait, by eighteen.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1144.911541,
+      "usage": {
+        "in": 472,
+        "out": 49,
+        "cost": 0.0001915,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "144 / 18",
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "id": "correct-short",
+      "clip": "audio/correct-short.samantha.wav",
+      "text": "144 divided by 16. Wait by 18.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1026.1847910000001,
+      "usage": {
+        "in": 471,
+        "out": 49,
+        "cost": 0.00019125,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "144 / 18",
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "clip": "audio/distance.daniel.wav",
+      "text": "A car goes 90 kilometers per hour for two and a half hours so the distance is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 730.585666,
+      "usage": {
+        "in": 476,
+        "out": 54,
+        "cost": 0.0002,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "total distance",
+          "expr": "90 km/h * 2.5 h",
+          "value": "225 km"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "clip": "audio/distance.samantha.wav",
+      "text": "A car goes 90 kilometers per hour for two and a half hours, so the distance is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 744.9314169999998,
+      "usage": {
+        "in": 477,
+        "out": 53,
+        "cost": 0.00019875,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "distance",
+          "expr": "90 km/h * 2.5 h",
+          "value": "225 km"
+        }
+      ]
+    },
+    {
+      "id": "fraction-of",
+      "clip": "audio/fraction-of.daniel.wav",
+      "text": "If I have three fifths of a hundred and twenty.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 886.573292,
+      "usage": {
+        "in": 468,
+        "out": 57,
+        "cost": 0.0002025,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "three fifths of 120",
+          "expr": "3/5 * 120",
+          "value": "72"
+        }
+      ]
+    },
+    {
+      "id": "fraction-of",
+      "clip": "audio/fraction-of.samantha.wav",
+      "text": "If I have three fifths of a hundred and twenty.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 984.8429160000001,
+      "usage": {
+        "in": 468,
+        "out": 57,
+        "cost": 0.0002025,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "three fifths of 120",
+          "expr": "3/5 * 120",
+          "value": "72"
+        }
+      ]
+    },
+    {
+      "id": "fractions-add",
+      "clip": "audio/fractions-add.daniel.wav",
+      "text": "Two thirds plus one quarter.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1006.472041,
+      "usage": {
+        "in": 462,
+        "out": 54,
+        "cost": 0.0001965,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "two thirds plus one quarter",
+          "expr": "2/3 + 1/4",
+          "value": "0.9167"
+        }
+      ]
+    },
+    {
+      "id": "fractions-add",
+      "clip": "audio/fractions-add.samantha.wav",
+      "text": "Two thirds plus one quarter.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 808.528542,
+      "usage": {
+        "in": 462,
+        "out": 54,
+        "cost": 0.0001965,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "two thirds plus one quarter",
+          "expr": "2/3 + 1/4",
+          "value": "0.9167"
+        }
+      ]
+    },
+    {
+      "id": "millions",
+      "clip": "audio/millions.daniel.wav",
+      "text": "2.5 million divided by 50,000.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 768.3249580000002,
+      "usage": {
+        "in": 470,
+        "out": 56,
+        "cost": 0.0002015,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "2500000 / 50000",
+          "value": "50"
+        }
+      ]
+    },
+    {
+      "id": "millions",
+      "clip": "audio/millions.samantha.wav",
+      "text": "2.5 million divided by 50,000.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 863.7139999999999,
+      "usage": {
+        "in": 470,
+        "out": 56,
+        "cost": 0.0002015,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "2500000 / 50000",
+          "value": "50"
+        }
+      ]
+    },
+    {
+      "id": "musing-numbers",
+      "clip": "audio/musing-numbers.daniel.wav",
+      "text": "Okay so chapter 3 is about the first two laws. Let me reread that part.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 828.4001669999998,
+      "usage": {
+        "in": 474,
+        "out": 5,
+        "cost": 0.000126,
+        "provider": "Google AI Studio"
+      },
+      "sums": []
+    },
+    {
+      "id": "musing-numbers",
+      "clip": "audio/musing-numbers.samantha.wav",
+      "text": "Okay so chapter 3 is about the first two laws, let me reread that part.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 721.7051670000001,
+      "usage": {
+        "in": 474,
+        "out": 5,
+        "cost": 0.000126,
+        "provider": "Google AI Studio"
+      },
+      "sums": []
+    },
+    {
+      "id": "musing",
+      "clip": "audio/musing.daniel.wav",
+      "text": "I don't really get why we flip the fraction when we divide.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 679.0203750000001,
+      "usage": {
+        "in": 471,
+        "out": 5,
+        "cost": 0.00012525,
+        "provider": "Google AI Studio"
+      },
+      "sums": []
+    },
+    {
+      "id": "musing",
+      "clip": "audio/musing.samantha.wav",
+      "text": "I don't really get why we flip the fraction when we divide.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 676.9594999999999,
+      "usage": {
+        "in": 471,
+        "out": 5,
+        "cost": 0.00012525,
+        "provider": "Google AI Studio"
+      },
+      "sums": []
+    },
+    {
+      "id": "percent-of",
+      "clip": "audio/percent-of.daniel.wav",
+      "text": "Fifteen percent of eighty.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 954.259708,
+      "usage": {
+        "in": 462,
+        "out": 57,
+        "cost": 0.000201,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "fifteen percent of eighty",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "percent-of",
+      "clip": "audio/percent-of.samantha.wav",
+      "text": "Fifteen percent of eighty.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 841.6464580000002,
+      "usage": {
+        "in": 462,
+        "out": 57,
+        "cost": 0.000201,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "fifteen percent of eighty",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "pythagoras",
+      "clip": "audio/pythagoras.daniel.wav",
+      "text": "7 squared plus 24 squared, and then the square root of that.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1154.5148330000002,
+      "usage": {
+        "in": 472,
+        "out": 154,
+        "cost": 0.000349,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "7 squared",
+          "expr": "7^2",
+          "value": "49"
+        },
+        {
+          "id": "s2",
+          "label": "24 squared",
+          "expr": "24^2",
+          "value": "576"
+        },
+        {
+          "id": "s3",
+          "label": "sum of squares",
+          "expr": "s1 + s2",
+          "value": "625"
+        },
+        {
+          "id": "s4",
+          "label": "square root",
+          "expr": "sqrt(s3)",
+          "value": "25"
+        }
+      ]
+    },
+    {
+      "id": "pythagoras",
+      "clip": "audio/pythagoras.samantha.wav",
+      "text": "7 squared plus 24 squared, and then the square root of that.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 897.9510830000008,
+      "usage": {
+        "in": 472,
+        "out": 154,
+        "cost": 0.000349,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "7 squared",
+          "expr": "7^2",
+          "value": "49"
+        },
+        {
+          "id": "s2",
+          "label": "24 squared",
+          "expr": "24^2",
+          "value": "576"
+        },
+        {
+          "id": "s3",
+          "label": "sum of squares",
+          "expr": "s1 + s2",
+          "value": "625"
+        },
+        {
+          "id": "s4",
+          "label": "square root",
+          "expr": "sqrt(s3)",
+          "value": "25"
+        }
+      ]
+    },
+    {
+      "id": "queue-delay",
+      "clip": "audio/queue-delay.daniel.wav",
+      "text": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "180 ms"
+      ],
+      "wrong": [],
+      "ms": 795.2197080000005,
+      "usage": {
+        "in": 483,
+        "out": 102,
+        "cost": 0.00027375,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "total bytes",
+          "expr": "1500 * 1500 B",
+          "value": "2.25 MB"
+        },
+        {
+          "id": "s2",
+          "label": "time to transmit",
+          "expr": "s1 / (100 * 10^6 b/s)",
+          "error": "Unexpected type of argument in function pow (expected: number or Complex or BigN"
+        }
+      ]
+    },
+    {
+      "id": "queue-delay",
+      "clip": "audio/queue-delay.samantha.wav",
+      "text": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "180 ms"
+      ],
+      "wrong": [],
+      "ms": 888.4668329999995,
+      "usage": {
+        "in": 483,
+        "out": 102,
+        "cost": 0.00027375,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "total bytes",
+          "expr": "1500 * 1500 B",
+          "value": "2.25 MB"
+        },
+        {
+          "id": "s2",
+          "label": "time to transmit",
+          "expr": "s1 / (100 * 10^6 b/s)",
+          "error": "Unexpected type of argument in function pow (expected: number or Complex or BigN"
+        }
+      ]
+    },
+    {
+      "id": "recipe",
+      "clip": "audio/recipe.daniel.wav",
+      "text": "The recipe needs 250 grams for four people but I'm cooking for six.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 815.2576250000002,
+      "usage": {
+        "in": 475,
+        "out": 88,
+        "cost": 0.00025075,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "grams per person",
+          "expr": "250 g / 4",
+          "value": "62.5 g"
+        },
+        {
+          "id": "s2",
+          "label": "grams for six",
+          "expr": "s1 * 6",
+          "value": "375 g"
+        }
+      ]
+    },
+    {
+      "id": "recipe",
+      "clip": "audio/recipe.samantha.wav",
+      "text": "The recipe needs 250 grams for four people but I'm cooking for six.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 843.8899170000004,
+      "usage": {
+        "in": 475,
+        "out": 88,
+        "cost": 0.00025075,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "grams per person",
+          "expr": "250 g / 4",
+          "value": "62.5 g"
+        },
+        {
+          "id": "s2",
+          "label": "grams for six",
+          "expr": "s1 * 6",
+          "value": "375 g"
+        }
+      ]
+    },
+    {
+      "id": "refer-back",
+      "clip": "audio/refer-back.daniel.wav",
+      "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 767.4215830000003,
+      "usage": {
+        "in": 482,
+        "out": 84,
+        "cost": 0.0002465,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "rectangle area",
+          "expr": "12 * 5",
+          "value": "60"
+        },
+        {
+          "id": "s2",
+          "label": "triangle area",
+          "expr": "s1 / 2",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "refer-back",
+      "clip": "audio/refer-back.samantha.wav",
+      "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 827.6270420000001,
+      "usage": {
+        "in": 482,
+        "out": 84,
+        "cost": 0.0002465,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "rectangle area",
+          "expr": "12 * 5",
+          "value": "60"
+        },
+        {
+          "id": "s2",
+          "label": "triangle area",
+          "expr": "s1 / 2",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "sci-notation",
+      "clip": "audio/sci-notation.daniel.wav",
+      "text": "3.2 times 10 to the fifth, divided by 4.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 863.6945830000004,
+      "usage": {
+        "in": 472,
+        "out": 55,
+        "cost": 0.0002005,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "calculation",
+          "expr": "(3.2 * 10^5) / 4",
+          "value": "80000"
+        }
+      ]
+    },
+    {
+      "id": "sci-notation",
+      "clip": "audio/sci-notation.samantha.wav",
+      "text": "3.2 times 10 to the fifth, divided by 4.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 767.4802500000005,
+      "usage": {
+        "in": 472,
+        "out": 55,
+        "cost": 0.0002005,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "calculation",
+          "expr": "(3.2 * 10^5) / 4",
+          "value": "80000"
+        }
+      ]
+    },
+    {
+      "id": "self-restart",
+      "clip": "audio/self-restart.daniel.wav",
+      "text": "That's like 32. 32 what? 32% of 250.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 743.8657910000002,
+      "usage": {
+        "in": 479,
+        "out": 59,
+        "cost": 0.00020825,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "percentage of 250",
+          "expr": "32 / 100 * 250",
+          "value": "80"
+        }
+      ]
+    },
+    {
+      "id": "self-restart",
+      "clip": "audio/self-restart.samantha.wav",
+      "text": "That's like 32, 32 what, 32% of 250.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 751.0147079999997,
+      "usage": {
+        "in": 479,
+        "out": 59,
+        "cost": 0.00020825,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "percentage of 250",
+          "expr": "32 / 100 * 250",
+          "value": "80"
+        }
+      ]
+    },
+    {
+      "id": "simple-times",
+      "clip": "audio/simple-times.daniel.wav",
+      "text": "So 27 times 3 is.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1093.863292,
+      "usage": {
+        "in": 465,
+        "out": 48,
+        "cost": 0.00018825,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "multiplication",
+          "expr": "27 * 3",
+          "value": "81"
+        }
+      ]
+    },
+    {
+      "id": "simple-times",
+      "clip": "audio/simple-times.samantha.wav",
+      "text": "So twenty-seven times three is.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 901.6201660000002,
+      "usage": {
+        "in": 464,
+        "out": 51,
+        "cost": 0.0001925,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "twenty-seven times three",
+          "expr": "27 * 3",
+          "value": "81"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "clip": "audio/speed.daniel.wav",
+      "text": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1038.2918329999993,
+      "usage": {
+        "in": 476,
+        "out": 53,
+        "cost": 0.0001985,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "speed",
+          "expr": "100 m / 9.58 s",
+          "value": "10.44 m / s"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "clip": "audio/speed.samantha.wav",
+      "text": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 801.2098749999996,
+      "usage": {
+        "in": 476,
+        "out": 53,
+        "cost": 0.0001985,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "speed",
+          "expr": "100 m / 9.58 s",
+          "value": "10.44 m / s"
+        }
+      ]
+    },
+    {
+      "id": "stutter-divide",
+      "clip": "audio/stutter-divide.daniel.wav",
+      "text": "Uh so I need to divide, what, 360 by 12?",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 709.4340420000003,
+      "usage": {
+        "in": 474,
+        "out": 49,
+        "cost": 0.000192,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "stutter-divide",
+      "clip": "audio/stutter-divide.samantha.wav",
+      "text": "Uh so I need to divide, what, 360 by by 12?",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 842.1263329999997,
+      "usage": {
+        "in": 475,
+        "out": 49,
+        "cost": 0.00019225,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "weight",
+      "clip": "audio/weight.daniel.wav",
+      "text": "The mass is two kilos and gravity is nine point eight one so the weight is.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 790.160292,
+      "usage": {
+        "in": 473,
+        "out": 55,
+        "cost": 0.00020075,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "weight",
+          "expr": "2 kg * 9.81 m/s^2",
+          "value": "19.62 N"
+        }
+      ]
+    },
+    {
+      "id": "weight",
+      "clip": "audio/weight.samantha.wav",
+      "text": "The mass is two kilos and gravity is nine point eight one so the weight is.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 827.1211250000001,
+      "usage": {
+        "in": 473,
+        "out": 55,
+        "cost": 0.00020075,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "weight",
+          "expr": "2 kg * 9.81 m/s^2",
+          "value": "19.62 N"
+        }
+      ]
+    },
+    {
+      "id": "years",
+      "clip": "audio/years.daniel.wav",
+      "text": "She was born in 1984 and now it's 2026 so she's",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 743.1734999999999,
+      "usage": {
+        "in": 480,
+        "out": 52,
+        "cost": 0.000198,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "age",
+          "expr": "2026 - 1984",
+          "value": "42"
+        }
+      ]
+    },
+    {
+      "id": "years",
+      "clip": "audio/years.samantha.wav",
+      "text": "She was born in 1984 and now it's 2026 so she's",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 845.0054170000003,
+      "usage": {
+        "in": 480,
+        "out": 52,
+        "cost": 0.000198,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "age",
+          "expr": "2026 - 1984",
+          "value": "42"
+        }
+      ]
+    }
+  ]
+}

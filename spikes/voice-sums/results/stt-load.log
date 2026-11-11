@@ -1,0 +1,14 @@
+17:48:11 apple-en load:97.44, 104.72, 106.05
+17:52:04 apple-dict-en load:130.88, 118.37, 111.08
+17:55:38 apple-dict-nl load:17.68, 66.43, 90.27
+17:55:45 parakeet-v2-en load:16.83, 64.65, 89.36
+18:02:30 parakeet-v3-en load:122.86, 87.55, 86.95
+18:09:24 parakeet-v3-nl load:33.30, 57.40, 73.75
+18:09:34 whisper-turbo-en load:29.98, 55.90, 73.03
+18:19:47 whisper-turbo-nl load:31.72, 37.66, 54.80
+18:20:12 whisper-small-en load:40.88, 39.57, 55.01
+18:24:39 done load:68.33, 55.53, 57.51
+18:26:53 parakeet-win load:77.60, 59.71, 58.63
+18:27:11 parakeet-win done load:84.38, 62.56, 59.68
+18:28:55 parakeet-win load:40.41, 53.81, 56.60
+18:36:59 parakeet-win done load:4.72, 20.72, 39.34

@@ -1,0 +1,461 @@
+{"file": "audio/area-units.daniel.wav", "wall": 0.8931617080233991, "fed": 0.5, "final": false, "text": "I'm the area."}
+{"file": "audio/area-units.daniel.wav", "wall": 3.8266944169881754, "fed": 1.0, "final": false, "text": "And the area is light."}
+{"file": "audio/area-units.daniel.wav", "wall": 4.843430500011891, "fed": 1.5, "final": false, "text": "and the area is like"}
+{"file": "audio/area-units.daniel.wav", "wall": 5.837258375016972, "fed": 2.0, "final": false, "text": "Um the area is like 12.5."}
+{"file": "audio/area-units.daniel.wav", "wall": 6.801723541982938, "fed": 2.5, "final": false, "text": "And the area is like 12.5 by 1."}
+{"file": "audio/area-units.daniel.wav", "wall": 7.643546500010416, "fed": 3.0, "final": false, "text": "Um the area is like 12.5 by 8 meters."}
+{"file": "audio/area-units.daniel.wav", "wall": 9.292962041974533, "fed": 3.602375, "final": true, "text": "Um the area is like 12.5 by 8 meters."}
+{"file": "audio/area-units.daniel.wav", "event": "done", "audioDone": 3.602375, "finishedAt": 9.293046250008047}
+{"file": "audio/area-units.samantha.wav", "wall": 0.8761384999961592, "fed": 0.5, "final": false, "text": "Yeah."}
+{"file": "audio/area-units.samantha.wav", "wall": 1.5703251250088215, "fed": 1.0, "final": false, "text": "Um the area is large."}
+{"file": "audio/area-units.samantha.wav", "wall": 2.065593709005043, "fed": 1.5, "final": false, "text": "Um the area is like."}
+{"file": "audio/area-units.samantha.wav", "wall": 2.7552463749889284, "fed": 2.0, "final": false, "text": "Um the area is like 12.5."}
+{"file": "audio/area-units.samantha.wav", "wall": 3.4629212919971906, "fed": 2.5, "final": false, "text": "Um the area is like 12.5%."}
+{"file": "audio/area-units.samantha.wav", "wall": 4.118023958988488, "fed": 3.0, "final": false, "text": "Um the area is like 12.5 by 8 meters."}
+{"file": "audio/area-units.samantha.wav", "wall": 5.485653167008422, "fed": 3.5356875, "final": true, "text": "Um the area is like 12.5 by 8 meters."}
+{"file": "audio/area-units.samantha.wav", "event": "done", "audioDone": 3.5356875, "finishedAt": 5.485749791958369}
+{"file": "audio/big-minus.daniel.wav", "wall": 0.9043870420427993, "fed": 0.5, "final": false, "text": "1000."}
+{"file": "audio/big-minus.daniel.wav", "wall": 1.4477261670399457, "fed": 1.0, "final": false, "text": "1200"}
+{"file": "audio/big-minus.daniel.wav", "wall": 2.022104500036221, "fed": 1.5, "final": false, "text": "1200 micro."}
+{"file": "audio/big-minus.daniel.wav", "wall": 2.6127311669988558, "fed": 2.0, "final": false, "text": "1200 minus."}
+{"file": "audio/big-minus.daniel.wav", "wall": 2.8657217920408584, "fed": 2.5, "final": false, "text": "1200 minus um"}
+{"file": "audio/big-minus.daniel.wav", "wall": 3.129264958028216, "fed": 3.0, "final": false, "text": "1200 minus um 800"}
+{"file": "audio/big-minus.daniel.wav", "wall": 3.628660916991066, "fed": 3.5, "final": false, "text": "1200 minus, um, 87."}
+{"file": "audio/big-minus.daniel.wav", "wall": 4.100731375045143, "fed": 4.0, "final": false, "text": "1200 minus, um, 875."}
+{"file": "audio/big-minus.daniel.wav", "wall": 4.5713149580406025, "fed": 4.4836875, "final": true, "text": "1200 minus um 875."}
+{"file": "audio/big-minus.daniel.wav", "event": "done", "audioDone": 4.4836875, "finishedAt": 4.571389916993212}
+{"file": "audio/big-minus.samantha.wav", "wall": 0.5584614999825135, "fed": 0.5, "final": false, "text": "1000."}
+{"file": "audio/big-minus.samantha.wav", "wall": 1.0534749579965137, "fed": 1.0, "final": false, "text": "1200"}
+{"file": "audio/big-minus.samantha.wav", "wall": 1.5664766660192981, "fed": 1.5, "final": false, "text": "1200 minus 100."}
+{"file": "audio/big-minus.samantha.wav", "wall": 2.060487665992696, "fed": 2.0, "final": false, "text": "1200 minus."}
+{"file": "audio/big-minus.samantha.wav", "wall": 2.6930009159841575, "fed": 2.5, "final": false, "text": "1200 minus um."}
+{"file": "audio/big-minus.samantha.wav", "wall": 3.1748427500133403, "fed": 3.0, "final": false, "text": "1200 minus um 800"}
+{"file": "audio/big-minus.samantha.wav", "wall": 3.8109603750053793, "fed": 3.5, "final": false, "text": "1200 minus, um, 807."}
+{"file": "audio/big-minus.samantha.wav", "wall": 4.198834665992763, "fed": 4.0, "final": false, "text": "1200 minus, um, 875."}
+{"file": "audio/big-minus.samantha.wav", "wall": 4.536217165994458, "fed": 4.2745625, "final": true, "text": "1200 minus, um, 875."}
+{"file": "audio/big-minus.samantha.wav", "event": "done", "audioDone": 4.2745625, "finishedAt": 4.536265416012611}
+{"file": "audio/chain.daniel.wav", "wall": 0.5916419169516303, "fed": 0.5, "final": false, "text": "Half of"}
+{"file": "audio/chain.daniel.wav", "wall": 1.0864071669639088, "fed": 1.0, "final": false, "text": "Half of 48."}
+{"file": "audio/chain.daniel.wav", "wall": 1.5821045420016162, "fed": 1.5, "final": false, "text": "Half of 48, and the"}
+{"file": "audio/chain.daniel.wav", "wall": 2.163835791987367, "fed": 2.0, "final": false, "text": "half of 48, and then plus"}
+{"file": "audio/chain.daniel.wav", "wall": 2.6409023749874905, "fed": 2.5, "final": false, "text": "Half of 48, and then plus 7."}
+{"file": "audio/chain.daniel.wav", "wall": 2.9208965839934535, "fed": 2.71025, "final": true, "text": "half of 48, and then plus 7."}
+{"file": "audio/chain.daniel.wav", "event": "done", "audioDone": 2.71025, "finishedAt": 2.9210010419483297}
+{"file": "audio/chain.samantha.wav", "wall": 0.6088924579671584, "fed": 0.5, "final": false, "text": "Half of"}
+{"file": "audio/chain.samantha.wav", "wall": 1.145343124982901, "fed": 1.0, "final": false, "text": "Half of 48."}
+{"file": "audio/chain.samantha.wav", "wall": 1.6857512919814326, "fed": 1.5, "final": false, "text": "Half of 48, and that's the same."}
+{"file": "audio/chain.samantha.wav", "wall": 2.158442832995206, "fed": 2.0, "final": false, "text": "Half of 48, and then plus 7."}
+{"file": "audio/chain.samantha.wav", "wall": 3.0897899579722434, "fed": 2.504, "final": true, "text": "Half of 48, and then plus 7."}
+{"file": "audio/chain.samantha.wav", "event": "done", "audioDone": 2.504, "finishedAt": 3.0899329999811016}
+{"file": "audio/correct-first-number.daniel.wav", "wall": 0.5687271250062622, "fed": 0.5, "final": false, "text": "18."}
+{"file": "audio/correct-first-number.daniel.wav", "wall": 1.126909542013891, "fed": 1.0, "final": false, "text": "18. No."}
+{"file": "audio/correct-first-number.daniel.wav", "wall": 2.128776833007578, "fed": 2.0, "final": false, "text": "18. No. 80 divided"}
+{"file": "audio/correct-first-number.daniel.wav", "wall": 2.6321194170159288, "fed": 2.5, "final": false, "text": "18. No. 80 divided by 5."}
+{"file": "audio/correct-first-number.daniel.wav", "wall": 3.3630449579795823, "fed": 3.0114375, "final": true, "text": "18. No. 80 divided by 5."}
+{"file": "audio/correct-first-number.daniel.wav", "event": "done", "audioDone": 3.0114375, "finishedAt": 3.363084207987413}
+{"file": "audio/correct-first-number.samantha.wav", "wall": 0.6649284579907544, "fed": 0.5, "final": false, "text": "18."}
+{"file": "audio/correct-first-number.samantha.wav", "wall": 1.0854331250302494, "fed": 1.0, "final": false, "text": "18. No."}
+{"file": "audio/correct-first-number.samantha.wav", "wall": 2.114426582993474, "fed": 2.0, "final": false, "text": "18. No, 80 divided by"}
+{"file": "audio/correct-first-number.samantha.wav", "wall": 2.628500416991301, "fed": 2.5, "final": false, "text": "18, no, 80 divided by 5."}
+{"file": "audio/correct-first-number.samantha.wav", "wall": 3.1411282080225646, "fed": 2.9803125, "final": true, "text": "18, no, 80 divided by 5."}
+{"file": "audio/correct-first-number.samantha.wav", "event": "done", "audioDone": 2.9803125, "finishedAt": 3.1414735420257784}
+{"file": "audio/correct-operand.daniel.wav", "wall": 0.5594176250160672, "fed": 0.5, "final": false, "text": "Okay."}
+{"file": "audio/correct-operand.daniel.wav", "wall": 1.0900512500084005, "fed": 1.0, "final": false, "text": "Okay 27"}
+{"file": "audio/correct-operand.daniel.wav", "wall": 1.6154744590166956, "fed": 1.5, "final": false, "text": "Okay 27 times"}
+{"file": "audio/correct-operand.daniel.wav", "wall": 2.1125975840259343, "fed": 2.0, "final": false, "text": "Okay 27 times 3."}
+{"file": "audio/correct-operand.daniel.wav", "wall": 2.601712417032104, "fed": 2.5, "final": false, "text": "Okay 27 times 3. No"}
+{"file": "audio/correct-operand.daniel.wav", "wall": 3.1658326670294628, "fed": 3.0, "final": false, "text": "Okay 27 times 3. No wait."}
+{"file": "audio/correct-operand.daniel.wav", "wall": 3.734870833985042, "fed": 3.5, "final": false, "text": "Okay, 27 times 3. No wait. 27."}
+{"file": "audio/correct-operand.daniel.wav", "wall": 4.175561667012516, "fed": 4.0, "final": false, "text": "Okay 27 times 3. No wait. 27 times 3."}
+{"file": "audio/correct-operand.daniel.wav", "wall": 4.67720500001451, "fed": 4.5, "final": false, "text": "Okay 27 times 3, no wait, 27 times 4."}
+{"file": "audio/correct-operand.daniel.wav", "wall": 5.085599125013687, "fed": 4.89725, "final": true, "text": "Okay 27 times 3, no wait, 27 times 4."}
+{"file": "audio/correct-operand.daniel.wav", "event": "done", "audioDone": 4.89725, "finishedAt": 5.085651458997745}
+{"file": "audio/correct-operand.samantha.wav", "wall": 0.5763403750024736, "fed": 0.5, "final": false, "text": "Okay."}
+{"file": "audio/correct-operand.samantha.wav", "wall": 1.1095829999540001, "fed": 1.0, "final": false, "text": "Okay 27"}
+{"file": "audio/correct-operand.samantha.wav", "wall": 1.5803926669759676, "fed": 1.5, "final": false, "text": "Okay 27 times"}
+{"file": "audio/correct-operand.samantha.wav", "wall": 2.0748284169822, "fed": 2.0, "final": false, "text": "Okay 27 times 3."}
+{"file": "audio/correct-operand.samantha.wav", "wall": 2.5647027919767424, "fed": 2.5, "final": false, "text": "Okay 27 times 3, no way."}
+{"file": "audio/correct-operand.samantha.wav", "wall": 3.093506167002488, "fed": 3.0, "final": false, "text": "Okay 27 times 3, no wait."}
+{"file": "audio/correct-operand.samantha.wav", "wall": 3.586085541988723, "fed": 3.5, "final": false, "text": "Okay 27 times 3, no wait, 27 times 3."}
+{"file": "audio/correct-operand.samantha.wav", "wall": 4.087963416997809, "fed": 4.0, "final": false, "text": "Okay, 27 times 3, no wait, 27 times 3."}
+{"file": "audio/correct-operand.samantha.wav", "wall": 4.5695290839648806, "fed": 4.4863125, "final": true, "text": "Okay 27 times 3, no wait, 27 times 4."}
+{"file": "audio/correct-operand.samantha.wav", "event": "done", "audioDone": 4.4863125, "finishedAt": 4.569594417000189}
+{"file": "audio/correct-operator.daniel.wav", "wall": 0.5540773750399239, "fed": 0.5, "final": false, "text": "Six times."}
+{"file": "audio/correct-operator.daniel.wav", "wall": 1.0572252499987371, "fed": 1.0, "final": false, "text": "Six times seven."}
+{"file": "audio/correct-operator.daniel.wav", "wall": 2.2173959159990773, "fed": 2.0, "final": false, "text": "Six times seven. Wait no."}
+{"file": "audio/correct-operator.daniel.wav", "wall": 2.832738250028342, "fed": 2.5, "final": false, "text": "Six times seven. Wait no, not"}
+{"file": "audio/correct-operator.daniel.wav", "wall": 3.449099000019487, "fed": 3.0, "final": false, "text": "6 times 7. Wait no, not time."}
+{"file": "audio/correct-operator.daniel.wav", "wall": 7.061786958016455, "fed": 3.5, "final": false, "text": "6 times 7. Wait no, not times."}
+{"file": "audio/correct-operator.daniel.wav", "wall": 8.226923957990948, "fed": 4.0, "final": false, "text": "6 times 7. Wait no, not times. 6 plus."}
+{"file": "audio/correct-operator.daniel.wav", "wall": 8.880793625023216, "fed": 4.5, "final": false, "text": "6 times 7. Wait no, not times. 6 plus 7."}
+{"file": "audio/correct-operator.daniel.wav", "wall": 9.507868750020862, "fed": 4.855875, "final": true, "text": "6 times 7. Wait no, not times. 6 plus 7."}
+{"file": "audio/correct-operator.daniel.wav", "event": "done", "audioDone": 4.855875, "finishedAt": 9.507981541042682}
+{"file": "audio/correct-operator.samantha.wav", "wall": 0.8676715000183322, "fed": 0.5, "final": false, "text": "Six times"}
+{"file": "audio/correct-operator.samantha.wav", "wall": 1.4940515410271473, "fed": 1.0, "final": false, "text": "6 times 7."}
+{"file": "audio/correct-operator.samantha.wav", "wall": 2.8161459999973886, "fed": 2.0, "final": false, "text": "Six times seven, wait no."}
+{"file": "audio/correct-operator.samantha.wav", "wall": 3.679977250052616, "fed": 2.5, "final": false, "text": "Six times seven. Wait, no, not time."}
+{"file": "audio/correct-operator.samantha.wav", "wall": 4.527252750005573, "fed": 3.0, "final": false, "text": "6 times 7, wait no, not times."}
+{"file": "audio/correct-operator.samantha.wav", "wall": 5.445307166024577, "fed": 3.5, "final": false, "text": "6 times 7, wait no, not times, 6."}
+{"file": "audio/correct-operator.samantha.wav", "wall": 6.443631208036095, "fed": 4.0, "final": false, "text": "6 times 7, wait no, not times, 6 plus 7."}
+{"file": "audio/correct-operator.samantha.wav", "wall": 7.347671708033886, "fed": 4.379875, "final": true, "text": "6 times 7. Wait no, not times, 6 plus 7."}
+{"file": "audio/correct-operator.samantha.wav", "event": "done", "audioDone": 4.379875, "finishedAt": 7.347778375027701}
+{"file": "audio/correct-rate.daniel.wav", "wall": 1.069196500000544, "fed": 0.5, "final": false, "text": "Forty five."}
+{"file": "audio/correct-rate.daniel.wav", "wall": 1.7330247500212863, "fed": 1.0, "final": false, "text": "45 minutes"}
+{"file": "audio/correct-rate.daniel.wav", "wall": 2.459780499979388, "fed": 1.5, "final": false, "text": "45 minutes at 80."}
+{"file": "audio/correct-rate.daniel.wav", "wall": 2.637297875015065, "fed": 2.0, "final": false, "text": "45 minutes at 8 euros an hour."}
+{"file": "audio/correct-rate.daniel.wav", "wall": 3.4282292089774273, "fed": 3.0, "final": false, "text": "45 minutes at 8 euros an hour, no sorry."}
+{"file": "audio/correct-rate.daniel.wav", "wall": 4.377403541991953, "fed": 4.0, "final": false, "text": "45 minutes at 8 euros an hour. No sorry. At 12 euros."}
+{"file": "audio/correct-rate.daniel.wav", "wall": 4.78532795899082, "fed": 4.5, "final": false, "text": "45 minutes at 8 euros an hour. No, sorry. At 12 euros an hour."}
+{"file": "audio/correct-rate.daniel.wav", "wall": 5.175229166983627, "fed": 4.908625, "final": true, "text": "45 minutes at 8 euros an hour, no sorry, at 12 euros an hour."}
+{"file": "audio/correct-rate.daniel.wav", "event": "done", "audioDone": 4.908625, "finishedAt": 5.175335959007498}
+{"file": "audio/correct-rate.samantha.wav", "wall": 0.5621237920131534, "fed": 0.5, "final": false, "text": "Forty five."}
+{"file": "audio/correct-rate.samantha.wav", "wall": 1.0792557920212857, "fed": 1.0, "final": false, "text": "45 minutes."}
+{"file": "audio/correct-rate.samantha.wav", "wall": 1.576323042041622, "fed": 1.5, "final": false, "text": "45 minutes at 8 year"}
+{"file": "audio/correct-rate.samantha.wav", "wall": 2.0866207080543973, "fed": 2.0, "final": false, "text": "45 minutes at 8 euros an hour."}
+{"file": "audio/correct-rate.samantha.wav", "wall": 3.093399250006769, "fed": 3.0, "final": false, "text": "45 minutes at 8 euros an hour. No sorry."}
+{"file": "audio/correct-rate.samantha.wav", "wall": 3.6018544170074165, "fed": 3.5, "final": false, "text": "45 minutes at 8 euros an hour. No, sorry, at 12."}
+{"file": "audio/correct-rate.samantha.wav", "wall": 4.10384812502889, "fed": 4.0, "final": false, "text": "45 minutes at 8 euros an hour, no sorry, at 12 euros an hour."}
+{"file": "audio/correct-rate.samantha.wav", "wall": 4.776068583014421, "fed": 4.6803125, "final": true, "text": "45 minutes at 8 euros an hour, no sorry, at 12 euros an hour."}
+{"file": "audio/correct-rate.samantha.wav", "event": "done", "audioDone": 4.6803125, "finishedAt": 4.77613625000231}
+{"file": "audio/correct-short.daniel.wav", "wall": 0.5535093750222586, "fed": 0.5, "final": false, "text": "100."}
+{"file": "audio/correct-short.daniel.wav", "wall": 1.0579062920296565, "fed": 1.0, "final": false, "text": "145"}
+{"file": "audio/correct-short.daniel.wav", "wall": 1.5637597080203705, "fed": 1.5, "final": false, "text": "144 divided by"}
+{"file": "audio/correct-short.daniel.wav", "wall": 2.0721066670375876, "fed": 2.0, "final": false, "text": "144 divided by 6."}
+{"file": "audio/correct-short.daniel.wav", "wall": 2.566557250043843, "fed": 2.5, "final": false, "text": "144 divided by 16."}
+{"file": "audio/correct-short.daniel.wav", "wall": 3.726698916987516, "fed": 3.5, "final": false, "text": "144 divided by 16. Um"}
+{"file": "audio/correct-short.daniel.wav", "wall": 4.244606708001811, "fed": 4.0, "final": false, "text": "144 divided by 16. Um, wait."}
+{"file": "audio/correct-short.daniel.wav", "wall": 4.722237333015073, "fed": 4.5, "final": false, "text": "144 divided by 16, um, weight, by 18."}
+{"file": "audio/correct-short.daniel.wav", "wall": 5.31217829202069, "fed": 4.9606875, "final": true, "text": "144 divided by 16, um, weight, by 18."}
+{"file": "audio/correct-short.daniel.wav", "event": "done", "audioDone": 4.9606875, "finishedAt": 5.312300499994308}
+{"file": "audio/correct-short.samantha.wav", "wall": 0.5976105000008829, "fed": 0.5, "final": false, "text": "100 and"}
+{"file": "audio/correct-short.samantha.wav", "wall": 1.0863998749991879, "fed": 1.0, "final": false, "text": "145"}
+{"file": "audio/correct-short.samantha.wav", "wall": 1.6076167079736479, "fed": 1.5, "final": false, "text": "144 divided by"}
+{"file": "audio/correct-short.samantha.wav", "wall": 2.073442167020403, "fed": 2.0, "final": false, "text": "144 divided by 6."}
+{"file": "audio/correct-short.samantha.wav", "wall": 2.569521417026408, "fed": 2.5, "final": false, "text": "144 divided by 16."}
+{"file": "audio/correct-short.samantha.wav", "wall": 3.073070332990028, "fed": 3.0, "final": false, "text": "144 divided by 16. Hm."}
+{"file": "audio/correct-short.samantha.wav", "wall": 3.584156750002876, "fed": 3.5, "final": false, "text": "144 divided by 16. Hm. Weight."}
+{"file": "audio/correct-short.samantha.wav", "wall": 4.085465457988903, "fed": 4.0, "final": false, "text": "144 divided by 16 weight by 8."}
+{"file": "audio/correct-short.samantha.wav", "wall": 4.593026957998518, "fed": 4.5, "final": false, "text": "144 divided by 16, weight, by 18."}
+{"file": "audio/correct-short.samantha.wav", "wall": 4.864863249997143, "fed": 4.7684375, "final": true, "text": "144 divided by 16, weight, by 18."}
+{"file": "audio/correct-short.samantha.wav", "event": "done", "audioDone": 4.7684375, "finishedAt": 4.86492158297915}
+{"file": "audio/distance.daniel.wav", "wall": 0.5513184589799494, "fed": 0.5, "final": false, "text": "A cargo."}
+{"file": "audio/distance.daniel.wav", "wall": 1.0595050840056501, "fed": 1.0, "final": false, "text": "A car goes 90%."}
+{"file": "audio/distance.daniel.wav", "wall": 1.5597561249742284, "fed": 1.5, "final": false, "text": "A car goes 90 kilometers."}
+{"file": "audio/distance.daniel.wav", "wall": 2.174394666973967, "fed": 2.0, "final": false, "text": "A car goes 90 km per hour."}
+{"file": "audio/distance.daniel.wav", "wall": 2.645236666954588, "fed": 2.5, "final": false, "text": "A car goes 90 km per hour for two hours."}
+{"file": "audio/distance.daniel.wav", "wall": 3.2173339590081014, "fed": 3.0, "final": false, "text": "A car goes 90 km per hour for 2.5 minutes."}
+{"file": "audio/distance.daniel.wav", "wall": 3.6920077090035193, "fed": 3.5, "final": false, "text": "A car goes 90 km per hour for 2.5 hours."}
+{"file": "audio/distance.daniel.wav", "wall": 4.37506658397615, "fed": 4.0, "final": false, "text": "A car goes 90 km per hour for 2.5 hours so the distance is a car."}
+{"file": "audio/distance.daniel.wav", "wall": 4.850329042004887, "fed": 4.5, "final": false, "text": "A car goes 90 km per hour for 2.5 hours so the distance is."}
+{"file": "audio/distance.daniel.wav", "wall": 5.317488999979105, "fed": 4.8098125, "final": true, "text": "A car goes 90 kilometers per hour for two and a half hours so the distance is"}
+{"file": "audio/distance.daniel.wav", "event": "done", "audioDone": 4.8098125, "finishedAt": 5.31754529196769}
+{"file": "audio/distance.samantha.wav", "wall": 0.5718165839789435, "fed": 0.5, "final": false, "text": "A cargo"}
+{"file": "audio/distance.samantha.wav", "wall": 1.1009467919939198, "fed": 1.0, "final": false, "text": "A car goes 90."}
+{"file": "audio/distance.samantha.wav", "wall": 1.586135125020519, "fed": 1.5, "final": false, "text": "A car goes 90 km."}
+{"file": "audio/distance.samantha.wav", "wall": 2.0910980419721454, "fed": 2.0, "final": false, "text": "A car goes 90 km per hour."}
+{"file": "audio/distance.samantha.wav", "wall": 2.606371624977328, "fed": 2.5, "final": false, "text": "A car goes 90 km per hour for two minutes."}
+{"file": "audio/distance.samantha.wav", "wall": 3.1232754589873366, "fed": 3.0, "final": false, "text": "A car goes 90 km per hour for 2.5 minutes."}
+{"file": "audio/distance.samantha.wav", "wall": 3.5985098750097677, "fed": 3.5, "final": false, "text": "A car goes 90 km per hour for 2.5 hours so"}
+{"file": "audio/distance.samantha.wav", "wall": 4.092514874995686, "fed": 4.0, "final": false, "text": "A car goes 90 km per hour for 2.5 hours so the distance"}
+{"file": "audio/distance.samantha.wav", "wall": 4.5950561669887975, "fed": 4.5, "final": false, "text": "A car goes 90 km per hour for 2.5 hours so the distance is"}
+{"file": "audio/distance.samantha.wav", "wall": 4.77726966701448, "fed": 4.6871875, "final": true, "text": "A car goes 90 km per hour for 2.5 hours so the distance is"}
+{"file": "audio/distance.samantha.wav", "event": "done", "audioDone": 4.6871875, "finishedAt": 4.777327249990776}
+{"file": "audio/fraction-of.daniel.wav", "wall": 0.5591163330245763, "fed": 0.5, "final": false, "text": "If I have"}
+{"file": "audio/fraction-of.daniel.wav", "wall": 1.0556570410262793, "fed": 1.0, "final": false, "text": "Yeah."}
+{"file": "audio/fraction-of.daniel.wav", "wall": 1.5698584580095485, "fed": 1.5, "final": false, "text": "If I have three-fifths of a house."}
+{"file": "audio/fraction-of.daniel.wav", "wall": 2.2683252500137314, "fed": 2.0, "final": false, "text": "If I have three-fifths of a hundred and twenty-five."}
+{"file": "audio/fraction-of.daniel.wav", "wall": 2.793194833036978, "fed": 2.5, "final": false, "text": "If I have three fifths of a hundred and twenty."}
+{"file": "audio/fraction-of.daniel.wav", "wall": 2.9057671659975313, "fed": 2.685125, "final": true, "text": "If I have three fifths of a hundred and twenty."}
+{"file": "audio/fraction-of.daniel.wav", "event": "done", "audioDone": 2.685125, "finishedAt": 2.905844375025481}
+{"file": "audio/fraction-of.samantha.wav", "wall": 0.5504350410192274, "fed": 0.5, "final": false, "text": "Yeah."}
+{"file": "audio/fraction-of.samantha.wav", "wall": 1.0618843749980442, "fed": 1.0, "final": false, "text": "If I have three fifths."}
+{"file": "audio/fraction-of.samantha.wav", "wall": 1.5695522499736398, "fed": 1.5, "final": false, "text": "If I have three-fifths of a hundred"}
+{"file": "audio/fraction-of.samantha.wav", "wall": 2.069866165984422, "fed": 2.0, "final": false, "text": "If I have 3 fifths of 120."}
+{"file": "audio/fraction-of.samantha.wav", "wall": 2.4947623750194907, "fed": 2.4119375, "final": true, "text": "If I have three-fifths of a hundred and twenty."}
+{"file": "audio/fraction-of.samantha.wav", "event": "done", "audioDone": 2.4119375, "finishedAt": 2.4948427909985185}
+{"file": "audio/fractions-add.daniel.wav", "wall": 0.5574150840402581, "fed": 0.5, "final": false, "text": "Two thirds."}
+{"file": "audio/fractions-add.daniel.wav", "wall": 1.1745729590184055, "fed": 1.0, "final": false, "text": "Two thirds plus one"}
+{"file": "audio/fractions-add.daniel.wav", "wall": 1.6353639170411043, "fed": 1.5, "final": false, "text": "2 thirds plus 1 quarter."}
+{"file": "audio/fractions-add.daniel.wav", "wall": 2.008974333992228, "fed": 1.878875, "final": true, "text": "Two thirds plus one quarter."}
+{"file": "audio/fractions-add.daniel.wav", "event": "done", "audioDone": 1.878875, "finishedAt": 2.009030500019435}
+{"file": "audio/fractions-add.samantha.wav", "wall": 0.5868585829739459, "fed": 0.5, "final": false, "text": "Two-thirds."}
+{"file": "audio/fractions-add.samantha.wav", "wall": 1.168509625014849, "fed": 1.0, "final": false, "text": "2 thirds plus 1"}
+{"file": "audio/fractions-add.samantha.wav", "wall": 1.6413022080087103, "fed": 1.5, "final": false, "text": "2 thirds plus 1 quarter."}
+{"file": "audio/fractions-add.samantha.wav", "wall": 2.0143850829917938, "fed": 1.7298125, "final": true, "text": "Two-thirds plus one-quarter."}
+{"file": "audio/fractions-add.samantha.wav", "event": "done", "audioDone": 1.7298125, "finishedAt": 2.0144635000033304}
+{"file": "audio/millions.daniel.wav", "wall": 0.5899419579654932, "fed": 0.5, "final": false, "text": "Super point."}
+{"file": "audio/millions.daniel.wav", "wall": 1.0868405829533003, "fed": 1.0, "final": false, "text": "2.5 million"}
+{"file": "audio/millions.daniel.wav", "wall": 1.6290750409825705, "fed": 1.5, "final": false, "text": "2.5 million divided"}
+{"file": "audio/millions.daniel.wav", "wall": 2.1342011249507777, "fed": 2.0, "final": false, "text": "2.5 million divided by 5."}
+{"file": "audio/millions.daniel.wav", "wall": 2.6655357079580426, "fed": 2.5, "final": false, "text": "2.5 million divided by 50,000."}
+{"file": "audio/millions.daniel.wav", "wall": 3.345339416002389, "fed": 3.1443125, "final": true, "text": "2.5 million divided by 50,000."}
+{"file": "audio/millions.daniel.wav", "event": "done", "audioDone": 3.1443125, "finishedAt": 3.3454629159532487}
+{"file": "audio/millions.samantha.wav", "wall": 0.6063415840035304, "fed": 0.5, "final": false, "text": "Two points."}
+{"file": "audio/millions.samantha.wav", "wall": 1.1069805840379559, "fed": 1.0, "final": false, "text": "2.5 million."}
+{"file": "audio/millions.samantha.wav", "wall": 1.732665834017098, "fed": 1.5, "final": false, "text": "2.5 million divided by"}
+{"file": "audio/millions.samantha.wav", "wall": 2.3414886250393465, "fed": 2.0, "final": false, "text": "2.5 million divided by 50 million."}
+{"file": "audio/millions.samantha.wav", "wall": 2.7951861250330694, "fed": 2.5, "final": false, "text": "2.5 million divided by 50,000."}
+{"file": "audio/millions.samantha.wav", "wall": 3.263843209017068, "fed": 3.0069375, "final": true, "text": "2.5 million divided by 50,000."}
+{"file": "audio/millions.samantha.wav", "event": "done", "audioDone": 3.0069375, "finishedAt": 3.2645358340232633}
+{"file": "audio/musing.daniel.wav", "wall": 0.5595005420036614, "fed": 0.5, "final": false, "text": "Yeah."}
+{"file": "audio/musing.daniel.wav", "wall": 1.0620701249572448, "fed": 1.0, "final": false, "text": "I don't really get"}
+{"file": "audio/musing.daniel.wav", "wall": 1.5675560419913381, "fed": 1.5, "final": false, "text": "I don't really get why we"}
+{"file": "audio/musing.daniel.wav", "wall": 2.0670274579897523, "fed": 2.0, "final": false, "text": "I don't really get why we flip the front."}
+{"file": "audio/musing.daniel.wav", "wall": 2.572249707998708, "fed": 2.5, "final": false, "text": "I don't really get why we flip the fraction when"}
+{"file": "audio/musing.daniel.wav", "wall": 3.1101022079819813, "fed": 3.0, "final": false, "text": "I don't really get why we flip the fraction when we divide."}
+{"file": "audio/musing.daniel.wav", "wall": 3.5602276669815183, "fed": 3.477875, "final": true, "text": "I don't really get why we flip the fraction when we divide."}
+{"file": "audio/musing.daniel.wav", "event": "done", "audioDone": 3.477875, "finishedAt": 3.5602816669852473}
+{"file": "audio/musing-numbers.daniel.wav", "wall": 0.5552230839966796, "fed": 0.5, "final": false, "text": "Okay."}
+{"file": "audio/musing-numbers.daniel.wav", "wall": 1.0660514169721864, "fed": 1.0, "final": false, "text": "Okay so chapter"}
+{"file": "audio/musing-numbers.daniel.wav", "wall": 1.5660337089793757, "fed": 1.5, "final": false, "text": "Okay so chapter 3 is"}
+{"file": "audio/musing-numbers.daniel.wav", "wall": 2.0675212089554407, "fed": 2.0, "final": false, "text": "Okay so chapter 3 is about the"}
+{"file": "audio/musing-numbers.daniel.wav", "wall": 2.5667281670030206, "fed": 2.5, "final": false, "text": "Okay so chapter 3 is about the first two"}
+{"file": "audio/musing-numbers.daniel.wav", "wall": 3.0786155840032734, "fed": 3.0, "final": false, "text": "Okay so chapter 3 is about the first two laws."}
+{"file": "audio/musing-numbers.daniel.wav", "wall": 3.595195874979254, "fed": 3.5, "final": false, "text": "Okay so chapter 3 is about the first two laws. Let me"}
+{"file": "audio/musing-numbers.daniel.wav", "wall": 4.08191991696367, "fed": 4.0, "final": false, "text": "Okay so chapter 3 is about the first two laws. Let me reread."}
+{"file": "audio/musing-numbers.daniel.wav", "wall": 4.583391333988402, "fed": 4.5, "final": false, "text": "Okay, so chapter 3 is about the first two laws. Let me reread that part."}
+{"file": "audio/musing-numbers.daniel.wav", "wall": 5.015182999952231, "fed": 4.9320625, "final": true, "text": "Okay so chapter 3 is about the first two laws. Let me reread that part."}
+{"file": "audio/musing-numbers.daniel.wav", "event": "done", "audioDone": 4.9320625, "finishedAt": 5.015237833955325}
+{"file": "audio/musing-numbers.samantha.wav", "wall": 0.5595851250109263, "fed": 0.5, "final": false, "text": "Okay so"}
+{"file": "audio/musing-numbers.samantha.wav", "wall": 1.0637424160377122, "fed": 1.0, "final": false, "text": "Okay so chapter"}
+{"file": "audio/musing-numbers.samantha.wav", "wall": 1.5657325830543414, "fed": 1.5, "final": false, "text": "Okay so chapter 3 is a"}
+{"file": "audio/musing-numbers.samantha.wav", "wall": 2.1959939160151407, "fed": 2.0, "final": false, "text": "Okay so chapter 3 is about the first"}
+{"file": "audio/musing-numbers.samantha.wav", "wall": 2.7332501250202768, "fed": 2.5, "final": false, "text": "Okay so chapter 3 is about the first two laws."}
+{"file": "audio/musing-numbers.samantha.wav", "wall": 5.465670833014883, "fed": 3.5, "final": false, "text": "Okay so chapter 3 is about the first two laws, let me re-"}
+{"file": "audio/musing-numbers.samantha.wav", "wall": 6.02470525004901, "fed": 4.0, "final": false, "text": "Okay so chapter 3 is about the first two laws, let me reread that part."}
+{"file": "audio/musing-numbers.samantha.wav", "wall": 7.683671833015978, "fed": 4.5560625, "final": true, "text": "Okay so chapter 3 is about the first two laws, let me reread that part."}
+{"file": "audio/musing-numbers.samantha.wav", "event": "done", "audioDone": 4.5560625, "finishedAt": 7.683765875000972}
+{"file": "audio/musing.samantha.wav", "wall": 0.788652417017147, "fed": 0.5, "final": false, "text": "Yeah"}
+{"file": "audio/musing.samantha.wav", "wall": 1.2923069589887746, "fed": 1.0, "final": false, "text": "I don't really get what"}
+{"file": "audio/musing.samantha.wav", "wall": 1.8200087089790031, "fed": 1.5, "final": false, "text": "I don't really get why we flip"}
+{"file": "audio/musing.samantha.wav", "wall": 2.393890624982305, "fed": 2.0, "final": false, "text": "I don't really get why we flipped the fraction."}
+{"file": "audio/musing.samantha.wav", "wall": 3.0759580840240233, "fed": 2.5, "final": false, "text": "I don't really get why we flip the fraction when we"}
+{"file": "audio/musing.samantha.wav", "wall": 3.5709850839921273, "fed": 3.0, "final": false, "text": "I don't really get why we flip the fraction when we divide."}
+{"file": "audio/musing.samantha.wav", "wall": 4.064353584020864, "fed": 3.2934375, "final": true, "text": "I don't really get why we flip the fraction when we divide."}
+{"file": "audio/musing.samantha.wav", "event": "done", "audioDone": 3.2934375, "finishedAt": 4.064445791998878}
+{"file": "audio/percent-of.daniel.wav", "wall": 0.8470335830352269, "fed": 0.5, "final": false, "text": "Mm-hmm."}
+{"file": "audio/percent-of.daniel.wav", "wall": 1.3488741249893792, "fed": 1.0, "final": false, "text": "15% of"}
+{"file": "audio/percent-of.daniel.wav", "wall": 1.8699537920183502, "fed": 1.5, "final": false, "text": "Fifteen percent of eighty."}
+{"file": "audio/percent-of.daniel.wav", "wall": 2.2321611249935813, "fed": 1.715875, "final": true, "text": "Fifteen percent of eighty."}
+{"file": "audio/percent-of.daniel.wav", "event": "done", "audioDone": 1.715875, "finishedAt": 2.232300333038438}
+{"file": "audio/percent-of.samantha.wav", "wall": 0.8521294589736499, "fed": 0.5, "final": false, "text": "Fifteen."}
+{"file": "audio/percent-of.samantha.wav", "wall": 1.578061375010293, "fed": 1.0, "final": false, "text": "15% of the"}
+{"file": "audio/percent-of.samantha.wav", "wall": 2.117261875013355, "fed": 1.5, "final": false, "text": "Fifteen percent of 80."}
+{"file": "audio/percent-of.samantha.wav", "wall": 2.9248487090226263, "fed": 1.5920625, "final": true, "text": "15% of 80%."}
+{"file": "audio/percent-of.samantha.wav", "event": "done", "audioDone": 1.5920625, "finishedAt": 2.925013000029139}
+{"file": "audio/pythagoras.daniel.wav", "wall": 0.986871000030078, "fed": 0.5, "final": false, "text": "Yeah."}
+{"file": "audio/pythagoras.daniel.wav", "wall": 1.4641142080072314, "fed": 1.0, "final": false, "text": "7 squared plus"}
+{"file": "audio/pythagoras.daniel.wav", "wall": 1.7361021669930778, "fed": 1.5, "final": false, "text": "7 squared plus 20."}
+{"file": "audio/pythagoras.daniel.wav", "wall": 2.2193039170233533, "fed": 2.0, "final": false, "text": "7 squared plus 24 squared."}
+{"file": "audio/pythagoras.daniel.wav", "wall": 3.266311792016495, "fed": 3.0, "final": false, "text": "7 squared plus 24 squared, and then the"}
+{"file": "audio/pythagoras.daniel.wav", "wall": 3.8196390829980373, "fed": 3.5, "final": false, "text": "7 squared plus 24 squared, and then the square root."}
+{"file": "audio/pythagoras.daniel.wav", "wall": 4.23081199999433, "fed": 4.0, "final": false, "text": "7 squared plus 24 squared, and then the square root of that."}
+{"file": "audio/pythagoras.daniel.wav", "wall": 4.753882582997903, "fed": 4.3984375, "final": true, "text": "7 squared plus 24 squared, and then the square root of that."}
+{"file": "audio/pythagoras.daniel.wav", "event": "done", "audioDone": 4.3984375, "finishedAt": 4.753986417024862}
+{"file": "audio/pythagoras.samantha.wav", "wall": 0.6658038340392523, "fed": 0.5, "final": false, "text": "Seven"}
+{"file": "audio/pythagoras.samantha.wav", "wall": 1.3155200840556063, "fed": 1.0, "final": false, "text": "7 squared plus"}
+{"file": "audio/pythagoras.samantha.wav", "wall": 1.6364434999995865, "fed": 1.5, "final": false, "text": "7 squared plus 25."}
+{"file": "audio/pythagoras.samantha.wav", "wall": 2.212262750021182, "fed": 2.0, "final": false, "text": "7 squared plus 24 squared."}
+{"file": "audio/pythagoras.samantha.wav", "wall": 2.6892011250020005, "fed": 2.5, "final": false, "text": "7 squared plus 24 squared, and"}
+{"file": "audio/pythagoras.samantha.wav", "wall": 3.1699669590452686, "fed": 3.0, "final": false, "text": "7 squared plus 24 squared, and then the square."}
+{"file": "audio/pythagoras.samantha.wav", "wall": 3.6839342919993214, "fed": 3.5, "final": false, "text": "7 squared plus 24 squared, and then the square root of that."}
+{"file": "audio/pythagoras.samantha.wav", "wall": 4.120638874999713, "fed": 3.961875, "final": true, "text": "7 squared plus 24 squared, and then the square root of that."}
+{"file": "audio/pythagoras.samantha.wav", "event": "done", "audioDone": 3.961875, "finishedAt": 4.120746750035323}
+{"file": "audio/queue-delay.daniel.wav", "wall": 0.5681025839876384, "fed": 0.5, "final": false, "text": "'Kay."}
+{"file": "audio/queue-delay.daniel.wav", "wall": 1.0776814999990165, "fed": 1.0, "final": false, "text": "Fifteen hundred pounds."}
+{"file": "audio/queue-delay.daniel.wav", "wall": 1.5704520840081386, "fed": 1.5, "final": false, "text": "1500 packets of"}
+{"file": "audio/queue-delay.daniel.wav", "wall": 2.0859054590109736, "fed": 2.0, "final": false, "text": "1500 packets of 1500."}
+{"file": "audio/queue-delay.daniel.wav", "wall": 2.58373183402, "fed": 2.5, "final": false, "text": "1500 packets of 1500 by"}
+{"file": "audio/queue-delay.daniel.wav", "wall": 3.093735042028129, "fed": 3.0, "final": false, "text": "1500 packets of 1500 bytes at a hundred."}
+{"file": "audio/queue-delay.daniel.wav", "wall": 3.5930509170284495, "fed": 3.5, "final": false, "text": "1500 packets of 1500 bytes at 100 megabytes."}
+{"file": "audio/queue-delay.daniel.wav", "wall": 4.159031749994028, "fed": 4.0, "final": false, "text": "1500 packets of 1500 bytes at 100 megabit percent."}
+{"file": "audio/queue-delay.daniel.wav", "wall": 4.769795208994765, "fed": 4.5, "final": false, "text": "1500 packets of 1500 bytes at 100 megabit per second."}
+{"file": "audio/queue-delay.daniel.wav", "wall": 5.299257500038948, "fed": 5.0, "final": false, "text": "1500 packets of 1500 bytes at 100 megabit per second. How long?"}
+{"file": "audio/queue-delay.daniel.wav", "wall": 5.6809924590052105, "fed": 5.5, "final": false, "text": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?"}
+{"file": "audio/queue-delay.daniel.wav", "wall": 6.03138433402637, "fed": 5.87225, "final": true, "text": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?"}
+{"file": "audio/queue-delay.daniel.wav", "event": "done", "audioDone": 5.87225, "finishedAt": 6.031494042021222}
+{"file": "audio/queue-delay.samantha.wav", "wall": 0.6015257500112057, "fed": 0.5, "final": false, "text": "1500"}
+{"file": "audio/queue-delay.samantha.wav", "wall": 1.1160521659767255, "fed": 1.0, "final": false, "text": "1500 pounds."}
+{"file": "audio/queue-delay.samantha.wav", "wall": 1.5728472499758936, "fed": 1.5, "final": false, "text": "1500 packets of"}
+{"file": "audio/queue-delay.samantha.wav", "wall": 2.0778630409622565, "fed": 2.0, "final": false, "text": "1500 packets of 1500"}
+{"file": "audio/queue-delay.samantha.wav", "wall": 2.6351803750148974, "fed": 2.5, "final": false, "text": "1500 packets of 1500 byte."}
+{"file": "audio/queue-delay.samantha.wav", "wall": 3.2384376659756526, "fed": 3.0, "final": false, "text": "1500 packets of 1500 bytes at a hundred"}
+{"file": "audio/queue-delay.samantha.wav", "wall": 3.821791041002143, "fed": 3.5, "final": false, "text": "1500 packets of 1500 bytes at 100 megabits."}
+{"file": "audio/queue-delay.samantha.wav", "wall": 4.391324875003193, "fed": 4.0, "final": false, "text": "1500 packets of 1500 bytes at 100 megabit per second."}
+{"file": "audio/queue-delay.samantha.wav", "wall": 5.203404415980913, "fed": 5.0, "final": false, "text": "1500 packets of 1500 bytes at 100 megabit per second. How long?"}
+{"file": "audio/queue-delay.samantha.wav", "wall": 5.65333424997516, "fed": 5.5, "final": false, "text": "1500 packets of 1500 bytes at 100 megabit per second, how long is that?"}
+{"file": "audio/queue-delay.samantha.wav", "wall": 5.862767540966161, "fed": 5.725125, "final": true, "text": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?"}
+{"file": "audio/queue-delay.samantha.wav", "event": "done", "audioDone": 5.725125, "finishedAt": 5.862832500017248}
+{"file": "audio/recipe.daniel.wav", "wall": 0.5554145830101334, "fed": 0.5, "final": false, "text": "Yeah."}
+{"file": "audio/recipe.daniel.wav", "wall": 1.0601756250252947, "fed": 1.0, "final": false, "text": "The recipe needs to"}
+{"file": "audio/recipe.daniel.wav", "wall": 1.5690710420021787, "fed": 1.5, "final": false, "text": "The recipe needs 200"}
+{"file": "audio/recipe.daniel.wav", "wall": 2.0686679999926127, "fed": 2.0, "final": false, "text": "The recipe needs 250"}
+{"file": "audio/recipe.daniel.wav", "wall": 2.575496250006836, "fed": 2.5, "final": false, "text": "The recipe needs 250 grams."}
+{"file": "audio/recipe.daniel.wav", "wall": 3.1569572080043145, "fed": 3.0, "final": false, "text": "The recipe needs 250 grams for 4 p.m."}
+{"file": "audio/recipe.daniel.wav", "wall": 3.6137476669973694, "fed": 3.5, "final": false, "text": "The recipe needs 250 grams for 4 people but"}
+{"file": "audio/recipe.daniel.wav", "wall": 4.117362625023816, "fed": 4.0, "final": false, "text": "The recipe needs 250 grams for 4 people but I'm cooking."}
+{"file": "audio/recipe.daniel.wav", "wall": 4.624729458009824, "fed": 4.5, "final": false, "text": "The recipe needs 250 grams for 4 people but I'm cooking for 6."}
+{"file": "audio/recipe.daniel.wav", "wall": 5.087441708019469, "fed": 4.9899375, "final": true, "text": "The recipe needs 250 grams for 4 people but I'm cooking for 6."}
+{"file": "audio/recipe.daniel.wav", "event": "done", "audioDone": 4.9899375, "finishedAt": 5.0875073749921285}
+{"file": "audio/recipe.samantha.wav", "wall": 0.5721143750124611, "fed": 0.5, "final": false, "text": "Yeah."}
+{"file": "audio/recipe.samantha.wav", "wall": 1.076207957987208, "fed": 1.0, "final": false, "text": "the recipe needs to"}
+{"file": "audio/recipe.samantha.wav", "wall": 1.5784500410081819, "fed": 1.5, "final": false, "text": "the recipe needs 200"}
+{"file": "audio/recipe.samantha.wav", "wall": 2.0652397079975344, "fed": 2.0, "final": false, "text": "The recipe needs 250"}
+{"file": "audio/recipe.samantha.wav", "wall": 2.5745882500195876, "fed": 2.5, "final": false, "text": "the recipe needs 250 grams for"}
+{"file": "audio/recipe.samantha.wav", "wall": 3.0863299160264432, "fed": 3.0, "final": false, "text": "The recipe needs 250 grams for 4P."}
+{"file": "audio/recipe.samantha.wav", "wall": 3.594589458021801, "fed": 3.5, "final": false, "text": "The recipe needs 250 grams for four people but I'm"}
+{"file": "audio/recipe.samantha.wav", "wall": 4.09754091600189, "fed": 4.0, "final": false, "text": "The recipe needs 250 grams for four people, but I'm cooking for."}
+{"file": "audio/recipe.samantha.wav", "wall": 4.603103083034512, "fed": 4.5, "final": false, "text": "The recipe needs 250 grams for 4 people but I'm cooking for 6."}
+{"file": "audio/recipe.samantha.wav", "wall": 4.874589000013657, "fed": 4.7838125, "final": true, "text": "The recipe needs 250 grams for 4 people but I'm cooking for 6."}
+{"file": "audio/recipe.samantha.wav", "event": "done", "audioDone": 4.7838125, "finishedAt": 4.874702125031035}
+{"file": "audio/refer-back.daniel.wav", "wall": 0.5546542910160497, "fed": 0.5, "final": false, "text": "Yeah."}
+{"file": "audio/refer-back.daniel.wav", "wall": 1.0677510410314426, "fed": 1.0, "final": false, "text": "The rectangle is 12."}
+{"file": "audio/refer-back.daniel.wav", "wall": 1.7320077500189655, "fed": 1.5, "final": false, "text": "The rectangle is 12 by 5."}
+{"file": "audio/refer-back.daniel.wav", "wall": 2.6712954160175286, "fed": 2.5, "final": false, "text": "The rectangle is 12 by 5, so that's..."}
+{"file": "audio/refer-back.daniel.wav", "wall": 3.2542612079996616, "fed": 3.0, "final": false, "text": "The rectangle is 12 by 5, so that's 60."}
+{"file": "audio/refer-back.daniel.wav", "wall": 5.959394790988881, "fed": 4.0, "final": false, "text": "The rectangle is 12 by 5, so that's 60, and the triangle is 5."}
+{"file": "audio/refer-back.daniel.wav", "wall": 6.801354416005779, "fed": 4.5, "final": false, "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half."}
+{"file": "audio/refer-back.daniel.wav", "wall": 7.813511583022773, "fed": 5.0, "final": false, "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that."}
+{"file": "audio/refer-back.daniel.wav", "wall": 8.474328082986176, "fed": 5.3173125, "final": true, "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that."}
+{"file": "audio/refer-back.daniel.wav", "event": "done", "audioDone": 5.3173125, "finishedAt": 8.474462874990422}
+{"file": "audio/refer-back.samantha.wav", "wall": 0.7633565420401283, "fed": 0.5, "final": false, "text": "Yeah."}
+{"file": "audio/refer-back.samantha.wav", "wall": 1.2962137080030516, "fed": 1.0, "final": false, "text": "The rectangle is 12."}
+{"file": "audio/refer-back.samantha.wav", "wall": 1.794061792024877, "fed": 1.5, "final": false, "text": "The rectangle is 12 by 5."}
+{"file": "audio/refer-back.samantha.wav", "wall": 2.8780225830269046, "fed": 2.5, "final": false, "text": "the rectangle is 12 by 5, so that's"}
+{"file": "audio/refer-back.samantha.wav", "wall": 3.482908917008899, "fed": 3.0, "final": false, "text": "The rectangle is 12 by 5, so that's 60."}
+{"file": "audio/refer-back.samantha.wav", "wall": 4.101749250025023, "fed": 3.5, "final": false, "text": "The rectangle is 12 by 5, so that's 60, and the"}
+{"file": "audio/refer-back.samantha.wav", "wall": 4.797844292013906, "fed": 4.0, "final": false, "text": "The rectangle is 12 by 5, so that's 60, and the triangle is 5."}
+{"file": "audio/refer-back.samantha.wav", "wall": 5.544793125009164, "fed": 4.5, "final": false, "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of."}
+{"file": "audio/refer-back.samantha.wav", "wall": 6.1996475830092095, "fed": 5.0, "final": false, "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that."}
+{"file": "audio/refer-back.samantha.wav", "wall": 6.889344708004501, "fed": 5.085625, "final": true, "text": "The rectangle is 12 by 5, so that's 60, and the triangle is half of that."}
+{"file": "audio/refer-back.samantha.wav", "event": "done", "audioDone": 5.085625, "finishedAt": 6.889544833044056}
+{"file": "audio/sci-notation.daniel.wav", "wall": 0.5763892920222133, "fed": 0.5, "final": false, "text": "3."}
+{"file": "audio/sci-notation.daniel.wav", "wall": 1.074373250012286, "fed": 1.0, "final": false, "text": "3.2 times."}
+{"file": "audio/sci-notation.daniel.wav", "wall": 1.5795567500172183, "fed": 1.5, "final": false, "text": "Three point two times ten"}
+{"file": "audio/sci-notation.daniel.wav", "wall": 2.07236216700403, "fed": 2.0, "final": false, "text": "3.2 times 10 to the fifth."}
+{"file": "audio/sci-notation.daniel.wav", "wall": 2.5739729999913834, "fed": 2.5, "final": false, "text": "3.2 times 10 to the 5th."}
+{"file": "audio/sci-notation.daniel.wav", "wall": 3.080794917012099, "fed": 3.0, "final": false, "text": "3.2 times 10 to the 5th divided by"}
+{"file": "audio/sci-notation.daniel.wav", "wall": 3.589367167034652, "fed": 3.5, "final": false, "text": "3.2 times 10 to the 5th, divided by 4."}
+{"file": "audio/sci-notation.daniel.wav", "wall": 3.9703289170283824, "fed": 3.797875, "final": true, "text": "3.2 times 10 to the 5th divided by 4."}
+{"file": "audio/sci-notation.daniel.wav", "event": "done", "audioDone": 3.797875, "finishedAt": 3.970388791989535}
+{"file": "audio/sci-notation.samantha.wav", "wall": 0.5591576669830829, "fed": 0.5, "final": false, "text": "3."}
+{"file": "audio/sci-notation.samantha.wav", "wall": 1.0650742090074345, "fed": 1.0, "final": false, "text": "3.2 times."}
+{"file": "audio/sci-notation.samantha.wav", "wall": 1.574188917002175, "fed": 1.5, "final": false, "text": "3.2 times 10 to 1."}
+{"file": "audio/sci-notation.samantha.wav", "wall": 2.084531500004232, "fed": 2.0, "final": false, "text": "3.2 times 10 to the fifth."}
+{"file": "audio/sci-notation.samantha.wav", "wall": 2.5901414999971166, "fed": 2.5, "final": false, "text": "3.2 times 10 to the 5th."}
+{"file": "audio/sci-notation.samantha.wav", "wall": 3.0804983339621685, "fed": 3.0, "final": false, "text": "3.2 times 10 to the 5th, divided by 5."}
+{"file": "audio/sci-notation.samantha.wav", "wall": 3.5847313749836758, "fed": 3.5, "final": false, "text": "3.2 times 10 to the 5th, divided by 4."}
+{"file": "audio/sci-notation.samantha.wav", "wall": 3.6552695839782245, "fed": 3.530875, "final": true, "text": "3.2 times 10 to the fifth, divided by 4."}
+{"file": "audio/sci-notation.samantha.wav", "event": "done", "audioDone": 3.530875, "finishedAt": 3.6553694590111263}
+{"file": "audio/self-restart.daniel.wav", "wall": 0.5505800420069136, "fed": 0.5, "final": false, "text": "That's like"}
+{"file": "audio/self-restart.daniel.wav", "wall": 1.0609730419819243, "fed": 1.0, "final": false, "text": "That's like 30."}
+{"file": "audio/self-restart.daniel.wav", "wall": 1.562751124962233, "fed": 1.5, "final": false, "text": "That's like 32."}
+{"file": "audio/self-restart.daniel.wav", "wall": 2.5811538340058178, "fed": 2.5, "final": false, "text": "That's like 32. 32 what?"}
+{"file": "audio/self-restart.daniel.wav", "wall": 3.5870707919821143, "fed": 3.5, "final": false, "text": "That's like 32. 32 what? 32."}
+{"file": "audio/self-restart.daniel.wav", "wall": 4.092841624980792, "fed": 4.0, "final": false, "text": "That's like 32. 32 what? 32% of"}
+{"file": "audio/self-restart.daniel.wav", "wall": 4.600811209005769, "fed": 4.5, "final": false, "text": "That's like 32. 32 what? 32% of 250."}
+{"file": "audio/self-restart.daniel.wav", "wall": 5.216808666998986, "fed": 5.11975, "final": true, "text": "That's like 32. 32 what? 32% of 250."}
+{"file": "audio/self-restart.daniel.wav", "event": "done", "audioDone": 5.11975, "finishedAt": 5.216873625002336}
+{"file": "audio/self-restart.samantha.wav", "wall": 0.5644902090425603, "fed": 0.5, "final": false, "text": "Yeah."}
+{"file": "audio/self-restart.samantha.wav", "wall": 1.0556214170064777, "fed": 1.0, "final": false, "text": "That's like 32."}
+{"file": "audio/self-restart.samantha.wav", "wall": 2.073830417008139, "fed": 2.0, "final": false, "text": "That's like 32. 32."}
+{"file": "audio/self-restart.samantha.wav", "wall": 2.5795924169942737, "fed": 2.5, "final": false, "text": "That's like 32, 32 what?"}
+{"file": "audio/self-restart.samantha.wav", "wall": 3.0827035420225, "fed": 3.0, "final": false, "text": "That's like 32. 32 what? 32."}
+{"file": "audio/self-restart.samantha.wav", "wall": 3.5914786250214092, "fed": 3.5, "final": false, "text": "That's like 32, 32 what, 32%?"}
+{"file": "audio/self-restart.samantha.wav", "wall": 4.083222959015984, "fed": 4.0, "final": false, "text": "That's like 32, 32 what, 32% of two."}
+{"file": "audio/self-restart.samantha.wav", "wall": 4.619083583995234, "fed": 4.5, "final": false, "text": "That's like thirty-two, thirty-two what, thirty-two percent of two fifty."}
+{"file": "audio/self-restart.samantha.wav", "wall": 4.802065875031985, "fed": 4.7001875, "final": true, "text": "That's like thirty-two, thirty-two what, thirty-two percent of two fifty."}
+{"file": "audio/self-restart.samantha.wav", "event": "done", "audioDone": 4.7001875, "finishedAt": 4.802126875030808}
+{"file": "audio/simple-times.daniel.wav", "wall": 0.5616665409761481, "fed": 0.5, "final": false, "text": "So"}
+{"file": "audio/simple-times.daniel.wav", "wall": 1.060461332963314, "fed": 1.0, "final": false, "text": "So 27"}
+{"file": "audio/simple-times.daniel.wav", "wall": 1.5573265829589218, "fed": 1.5, "final": false, "text": "So 27 times"}
+{"file": "audio/simple-times.daniel.wav", "wall": 2.075634540989995, "fed": 2.0, "final": false, "text": "So 27 times 3 is."}
+{"file": "audio/simple-times.daniel.wav", "wall": 2.3236182079999708, "fed": 2.2525625, "final": true, "text": "So 27 times 3 is."}
+{"file": "audio/simple-times.daniel.wav", "event": "done", "audioDone": 2.2525625, "finishedAt": 2.3236813329858705}
+{"file": "audio/simple-times.samantha.wav", "wall": 0.5701149170054123, "fed": 0.5, "final": false, "text": "So twenty."}
+{"file": "audio/simple-times.samantha.wav", "wall": 1.0623009590199217, "fed": 1.0, "final": false, "text": "So 27"}
+{"file": "audio/simple-times.samantha.wav", "wall": 1.5704118339926936, "fed": 1.5, "final": false, "text": "So 27 times 3."}
+{"file": "audio/simple-times.samantha.wav", "wall": 2.0647446250077337, "fed": 2.0, "final": false, "text": "So 27 times 3 is."}
+{"file": "audio/simple-times.samantha.wav", "wall": 2.164397583983373, "fed": 2.1043125, "final": true, "text": "So 27 times 3 is."}
+{"file": "audio/simple-times.samantha.wav", "event": "done", "audioDone": 2.1043125, "finishedAt": 2.1644584590103477}
+{"file": "audio/speed.daniel.wav", "wall": 0.5551168749807402, "fed": 0.5, "final": false, "text": "Speed is"}
+{"file": "audio/speed.daniel.wav", "wall": 1.0632149999728426, "fed": 1.0, "final": false, "text": "Speed is distance"}
+{"file": "audio/speed.daniel.wav", "wall": 1.5716581660090014, "fed": 1.5, "final": false, "text": "Speed is distance over time."}
+{"file": "audio/speed.daniel.wav", "wall": 2.5869124999735504, "fed": 2.5, "final": false, "text": "Speed is distance over time, so a hundred times."}
+{"file": "audio/speed.daniel.wav", "wall": 3.089841749984771, "fed": 3.0, "final": false, "text": "Speed is distance over time, so 100 meters."}
+{"file": "audio/speed.daniel.wav", "wall": 3.5879240829963237, "fed": 3.5, "final": false, "text": "Speed is distance over time, so 100 meters in 9 minutes."}
+{"file": "audio/speed.daniel.wav", "wall": 4.0951379999751225, "fed": 4.0, "final": false, "text": "Speed is distance over time, so 100 meters in 9.5 minutes."}
+{"file": "audio/speed.daniel.wav", "wall": 4.59914641600335, "fed": 4.5, "final": false, "text": "Speed is distance over time, so 100 meters in 9.58 seconds."}
+{"file": "audio/speed.daniel.wav", "wall": 5.366353165998589, "fed": 5.2595625, "final": true, "text": "Speed is distance over time, so 100 meters in 9.58 seconds."}
+{"file": "audio/speed.daniel.wav", "event": "done", "audioDone": 5.2595625, "finishedAt": 5.366413165989798}
+{"file": "audio/speed.samantha.wav", "wall": 0.5634201669599861, "fed": 0.5, "final": false, "text": "Yeah."}
+{"file": "audio/speed.samantha.wav", "wall": 1.0570987079991028, "fed": 1.0, "final": false, "text": "Speed is distance over"}
+{"file": "audio/speed.samantha.wav", "wall": 1.5648669580114074, "fed": 1.5, "final": false, "text": "Speed is distance over time."}
+{"file": "audio/speed.samantha.wav", "wall": 2.590598582988605, "fed": 2.5, "final": false, "text": "Speed is distance over time, so a hundred times."}
+{"file": "audio/speed.samantha.wav", "wall": 3.0817133329692297, "fed": 3.0, "final": false, "text": "Speed is distance over time, so 100 meters."}
+{"file": "audio/speed.samantha.wav", "wall": 3.5843438750016503, "fed": 3.5, "final": false, "text": "Speed is distance over time, so 100 meters in 9.5."}
+{"file": "audio/speed.samantha.wav", "wall": 4.591255499981344, "fed": 4.5, "final": false, "text": "Speed is distance over time, so 100 meters in 9.58 seconds."}
+{"file": "audio/speed.samantha.wav", "wall": 5.164392832957674, "fed": 5.0175625, "final": true, "text": "Speed is distance over time, so 100 meters in 9.58 seconds."}
+{"file": "audio/speed.samantha.wav", "event": "done", "audioDone": 5.0175625, "finishedAt": 5.164469667011872}
+{"file": "audio/stutter-divide.daniel.wav", "wall": 0.5533979589818045, "fed": 0.5, "final": false, "text": "Okay."}
+{"file": "audio/stutter-divide.daniel.wav", "wall": 1.0773431249544956, "fed": 1.0, "final": false, "text": "Also I need to develop."}
+{"file": "audio/stutter-divide.daniel.wav", "wall": 1.5790698339696974, "fed": 1.5, "final": false, "text": "Uh so I need to divide."}
+{"file": "audio/stutter-divide.daniel.wav", "wall": 2.0756129999645054, "fed": 2.0, "final": false, "text": "Uh so I need to divide, what?"}
+{"file": "audio/stutter-divide.daniel.wav", "wall": 2.5729832089855336, "fed": 2.5, "final": false, "text": "Uh so I need to divide, what, three?"}
+{"file": "audio/stutter-divide.daniel.wav", "wall": 3.0903153339750133, "fed": 3.0, "final": false, "text": "Uh so I need to divide, what, 300?"}
+{"file": "audio/stutter-divide.daniel.wav", "wall": 3.583257208985742, "fed": 3.5, "final": false, "text": "Uh so I need to divide, what, 360?"}
+{"file": "audio/stutter-divide.daniel.wav", "wall": 4.083945041988045, "fed": 4.0, "final": false, "text": "Uh so I need to divide, what, 360 by."}
+{"file": "audio/stutter-divide.daniel.wav", "wall": 4.59030579199316, "fed": 4.5, "final": false, "text": "Uh so I need to divide, what, 360 by, by 12?"}
+{"file": "audio/stutter-divide.daniel.wav", "wall": 5.073716749961022, "fed": 4.9839375, "final": true, "text": "Uh so I need to divide, what, 360 by, by 12."}
+{"file": "audio/stutter-divide.daniel.wav", "event": "done", "audioDone": 4.9839375, "finishedAt": 5.073776000004727}
+{"file": "audio/stutter-divide.samantha.wav", "wall": 0.5632704999879934, "fed": 0.5, "final": false, "text": "Uh so"}
+{"file": "audio/stutter-divide.samantha.wav", "wall": 1.0588932909886353, "fed": 1.0, "final": false, "text": "So I need to do"}
+{"file": "audio/stutter-divide.samantha.wav", "wall": 1.571042999974452, "fed": 1.5, "final": false, "text": "Uh so I need to divide."}
+{"file": "audio/stutter-divide.samantha.wav", "wall": 2.071569207997527, "fed": 2.0, "final": false, "text": "Uh so I need to divide. What?"}
+{"file": "audio/stutter-divide.samantha.wav", "wall": 2.5694103749701753, "fed": 2.5, "final": false, "text": "Uh so I need to divide, what, three?"}
+{"file": "audio/stutter-divide.samantha.wav", "wall": 3.085387457977049, "fed": 3.0, "final": false, "text": "Uh so I need to divide, what, three hundred and"}
+{"file": "audio/stutter-divide.samantha.wav", "wall": 3.5825229579932056, "fed": 3.5, "final": false, "text": "Uh so I need to divide, what, 360"}
+{"file": "audio/stutter-divide.samantha.wav", "wall": 4.0920605409774, "fed": 4.0, "final": false, "text": "Uh so I need to divide, what, three hundred and sixty by"}
+{"file": "audio/stutter-divide.samantha.wav", "wall": 4.595149333006702, "fed": 4.5, "final": false, "text": "Uh so I need to divide, what, 360 by, by 12."}
+{"file": "audio/stutter-divide.samantha.wav", "wall": 5.053118749987334, "fed": 4.9405, "final": true, "text": "Uh so I need to divide, what, three hundred and sixty by by twelve."}
+{"file": "audio/stutter-divide.samantha.wav", "event": "done", "audioDone": 4.9405, "finishedAt": 5.053208832978271}
+{"file": "audio/weight.daniel.wav", "wall": 0.5518567080143839, "fed": 0.5, "final": false, "text": "Yeah."}
+{"file": "audio/weight.daniel.wav", "wall": 1.0644822909962386, "fed": 1.0, "final": false, "text": "The mass is 2 kilo."}
+{"file": "audio/weight.daniel.wav", "wall": 1.5768344579846598, "fed": 1.5, "final": false, "text": "The mass is 2 kilos and gravitational."}
+{"file": "audio/weight.daniel.wav", "wall": 2.0731324160005897, "fed": 2.0, "final": false, "text": "The mass is 2 kilos and gravity is"}
+{"file": "audio/weight.daniel.wav", "wall": 2.5760989999980666, "fed": 2.5, "final": false, "text": "The mass is 2 kilos and gravity is 9.5."}
+{"file": "audio/weight.daniel.wav", "wall": 3.0901629580184817, "fed": 3.0, "final": false, "text": "The mass is 2 kilos and gravity is 9.81."}
+{"file": "audio/weight.daniel.wav", "wall": 3.5899351250263862, "fed": 3.5, "final": false, "text": "The mass is 2 kilos and gravity is 9.81 so the"}
+{"file": "audio/weight.daniel.wav", "wall": 4.084801874996629, "fed": 4.0, "final": false, "text": "The mass is 2 kilos and gravity is 9.81 so the weight is."}
+{"file": "audio/weight.daniel.wav", "wall": 4.395546958025079, "fed": 4.29325, "final": true, "text": "The mass is 2 kilos and gravity is 9.81 so the weight is."}
+{"file": "audio/weight.daniel.wav", "event": "done", "audioDone": 4.29325, "finishedAt": 4.395609708037227}
+{"file": "audio/weight.samantha.wav", "wall": 0.559923125023488, "fed": 0.5, "final": false, "text": "Yeah."}
+{"file": "audio/weight.samantha.wav", "wall": 1.0659435000270605, "fed": 1.0, "final": false, "text": "The mass is 2 kilo."}
+{"file": "audio/weight.samantha.wav", "wall": 1.5787160420441069, "fed": 1.5, "final": false, "text": "The mass is 2 kilos and gravity."}
+{"file": "audio/weight.samantha.wav", "wall": 2.086186667031143, "fed": 2.0, "final": false, "text": "the mass is 2 kilos and gravity is"}
+{"file": "audio/weight.samantha.wav", "wall": 2.5789188340422697, "fed": 2.5, "final": false, "text": "The mass is 2 kilos and gravity is 9.2."}
+{"file": "audio/weight.samantha.wav", "wall": 3.0838112920173444, "fed": 3.0, "final": false, "text": "The mass is 2 kilos and gravity is 9.81."}
+{"file": "audio/weight.samantha.wav", "wall": 3.579198334016837, "fed": 3.5, "final": false, "text": "The mass is 2 kilos and gravity is 9.81 so the weight"}
+{"file": "audio/weight.samantha.wav", "wall": 4.0877123340032995, "fed": 4.0, "final": false, "text": "The mass is 2 kilos and gravity is 9.81 so the weight is."}
+{"file": "audio/weight.samantha.wav", "wall": 4.180059084028471, "fed": 4.0988125, "final": true, "text": "The mass is 2 kilos and gravity is 9.81 so the weight is."}
+{"file": "audio/weight.samantha.wav", "event": "done", "audioDone": 4.0988125, "finishedAt": 4.1801232090219855}
+{"file": "audio/years.daniel.wav", "wall": 0.563068250019569, "fed": 0.5, "final": false, "text": "Yeah."}
+{"file": "audio/years.daniel.wav", "wall": 1.0694515830255114, "fed": 1.0, "final": false, "text": "She was born in 1919."}
+{"file": "audio/years.daniel.wav", "wall": 1.5657663330202922, "fed": 1.5, "final": false, "text": "She was born in 1980."}
+{"file": "audio/years.daniel.wav", "wall": 2.063394792028703, "fed": 2.0, "final": false, "text": "She was born in 1984 and"}
+{"file": "audio/years.daniel.wav", "wall": 2.579457417014055, "fed": 2.5, "final": false, "text": "She was born in 1984 and now it's 20 years."}
+{"file": "audio/years.daniel.wav", "wall": 3.082069833006244, "fed": 3.0, "final": false, "text": "She was born in 1984 and now it's 2020."}
+{"file": "audio/years.daniel.wav", "wall": 3.586796083021909, "fed": 3.5, "final": false, "text": "She was born in 1984 and now it's 2026."}
+{"file": "audio/years.daniel.wav", "wall": 4.0881730419932865, "fed": 4.0, "final": false, "text": "She was born in 1984 and now it's 2026 so she."}
+{"file": "audio/years.daniel.wav", "wall": 4.508977124991361, "fed": 4.41125, "final": true, "text": "She was born in 1984 and now it's 2026 so she's."}
+{"file": "audio/years.daniel.wav", "event": "done", "audioDone": 4.41125, "finishedAt": 4.509040167031344}
+{"file": "audio/years.samantha.wav", "wall": 0.5650552500155754, "fed": 0.5, "final": false, "text": "She was born."}
+{"file": "audio/years.samantha.wav", "wall": 1.0730208330205642, "fed": 1.0, "final": false, "text": "She was born in 1915."}
+{"file": "audio/years.samantha.wav", "wall": 1.5829268750385381, "fed": 1.5, "final": false, "text": "She was born in 1980."}
+{"file": "audio/years.samantha.wav", "wall": 2.077060458017513, "fed": 2.0, "final": false, "text": "She was born in 1984 and"}
+{"file": "audio/years.samantha.wav", "wall": 2.5874647080199793, "fed": 2.5, "final": false, "text": "She was born in 1984 and now it's 20 years."}
+{"file": "audio/years.samantha.wav", "wall": 3.079324792022817, "fed": 3.0, "final": false, "text": "She was born in 1984 and now it's 2020."}
+{"file": "audio/years.samantha.wav", "wall": 3.586840583011508, "fed": 3.5, "final": false, "text": "She was born in 1984 and now it's 2026 so"}
+{"file": "audio/years.samantha.wav", "wall": 4.098799500032328, "fed": 4.0, "final": false, "text": "She was born in 1984 and now it's 2026 so she's"}
+{"file": "audio/years.samantha.wav", "wall": 4.3593715419992805, "fed": 4.2591875, "final": true, "text": "She was born in 1984 and now it's 2026 so she's"}
+{"file": "audio/years.samantha.wav", "event": "done", "audioDone": 4.2591875, "finishedAt": 4.359437083010562}

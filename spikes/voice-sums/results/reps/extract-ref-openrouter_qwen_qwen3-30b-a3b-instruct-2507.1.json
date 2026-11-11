@@ -1,0 +1,781 @@
+{
+  "summary": {
+    "model": "openrouter:qwen/qwen3-30b-a3b-instruct-2507",
+    "source": "ref",
+    "pass": 28,
+    "strictPass": 24,
+    "total": 29,
+    "wrongStay": 0,
+    "p50": 988,
+    "p90": 1505,
+    "tokIn": 469,
+    "tokOut": 50,
+    "costPerCall": 0.00006201724137931032,
+    "load": "5.30, 25.27, 42.53"
+  },
+  "out": [
+    {
+      "id": "area-units",
+      "clip": "ref",
+      "text": "um the area is like, twelve point five by eight metres",
+      "ok": true,
+      "strictOk": false,
+      "unitMissing": [
+        "100 m^2"
+      ],
+      "missing": [],
+      "wrong": [],
+      "ms": 1412.7075840000002,
+      "usage": {
+        "in": 468,
+        "out": 44,
+        "cost": 0.00006,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "area calculation",
+          "expr": "12.5 * 8",
+          "value": "100"
+        }
+      ]
+    },
+    {
+      "id": "big-minus",
+      "clip": "ref",
+      "text": "one thousand two hundred minus, um, eight hundred and seventy five",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1317.4219590000002,
+      "usage": {
+        "in": 469,
+        "out": 46,
+        "cost": 0.0000607,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "subtraction",
+          "expr": "1200 - 875",
+          "value": "325"
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "clip": "ref",
+      "text": "half of forty eight, and then plus seven",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1504.8095420000002,
+      "usage": {
+        "in": 465,
+        "out": 75,
+        "cost": 0.000069,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "half of forty eight",
+          "expr": "48 / 2",
+          "value": "24"
+        },
+        {
+          "id": "s2",
+          "label": "plus seven",
+          "expr": "s1 + 7",
+          "value": "31"
+        }
+      ]
+    },
+    {
+      "id": "correct-first-number",
+      "clip": "ref",
+      "text": "eighteen, no, eighty divided by five",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 899.3145829999999,
+      "usage": {
+        "in": 465,
+        "out": 41,
+        "cost": 0.0000588,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "80 / 5",
+          "value": "16"
+        }
+      ]
+    },
+    {
+      "id": "correct-operand",
+      "clip": "ref",
+      "text": "okay twenty seven times three, no wait, twenty seven times four",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 971.877084,
+      "usage": {
+        "in": 469,
+        "out": 42,
+        "cost": 0.0000595,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "multiplication",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    },
+    {
+      "id": "correct-operator",
+      "clip": "ref",
+      "text": "six times seven, wait no, not times, six plus seven",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1062.207167,
+      "usage": {
+        "in": 469,
+        "out": 41,
+        "cost": 0.0000592,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "addition",
+          "expr": "6 + 7",
+          "value": "13"
+        }
+      ]
+    },
+    {
+      "id": "correct-rate",
+      "clip": "ref",
+      "text": "forty five minutes at eight euros an hour, no sorry, at twelve euros an hour",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1243.817416,
+      "usage": {
+        "in": 474,
+        "out": 48,
+        "cost": 0.0000618,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "hourly pay",
+          "expr": "12 * (45 / 60)",
+          "value": "9"
+        }
+      ]
+    },
+    {
+      "id": "correct-short",
+      "clip": "ref",
+      "text": "a hundred and forty four divided by sixteen, hmm, wait, by eighteen",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 965.4934999999999,
+      "usage": {
+        "in": 470,
+        "out": 43,
+        "cost": 0.0000599,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "144 / 18",
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "clip": "ref",
+      "text": "a car goes ninety kilometres per hour for two and a half hours so the distance is",
+      "ok": true,
+      "strictOk": false,
+      "unitMissing": [
+        "225 km"
+      ],
+      "missing": [],
+      "wrong": [],
+      "ms": 1751.640791,
+      "usage": {
+        "in": 472,
+        "out": 43,
+        "cost": 0.0000601,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "distance",
+          "expr": "90 * 2.5",
+          "value": "225"
+        }
+      ]
+    },
+    {
+      "id": "fraction-of",
+      "clip": "ref",
+      "text": "if I have three fifths of a hundred and twenty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 779.4655,
+      "usage": {
+        "in": 467,
+        "out": 51,
+        "cost": 0.000062,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "three fifths of 120",
+          "expr": "3/5 * 120",
+          "value": "72"
+        }
+      ]
+    },
+    {
+      "id": "fractions-add",
+      "clip": "ref",
+      "text": "two thirds plus one quarter",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 988.3432090000001,
+      "usage": {
+        "in": 461,
+        "out": 45,
+        "cost": 0.0000596,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "fraction addition",
+          "expr": "2/3 + 1/4",
+          "value": "0.9167"
+        }
+      ]
+    },
+    {
+      "id": "millions",
+      "clip": "ref",
+      "text": "two point five million divided by fifty thousand",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1046.146083,
+      "usage": {
+        "in": 464,
+        "out": 50,
+        "cost": 0.0000614,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "2500000 / 50000",
+          "value": "50"
+        }
+      ]
+    },
+    {
+      "id": "musing-numbers",
+      "clip": "ref",
+      "text": "okay so chapter three is about the first two laws, let me reread that part",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 987.1249159999998,
+      "usage": {
+        "in": 474,
+        "out": 9,
+        "cost": 0.0000501,
+        "provider": "Nebius"
+      },
+      "sums": []
+    },
+    {
+      "id": "musing",
+      "clip": "ref",
+      "text": "I don't really get why we flip the fraction when we divide",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1041.758417,
+      "usage": {
+        "in": 468,
+        "out": 9,
+        "cost": 0.0000495,
+        "provider": "Nebius"
+      },
+      "sums": []
+    },
+    {
+      "id": "nl-divide",
+      "clip": "ref",
+      "text": "driehonderdzestig gedeeld door twaalf",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 859.5164580000001,
+      "usage": {
+        "in": 469,
+        "out": 43,
+        "cost": 0.0000598,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "nl-percent",
+      "clip": "ref",
+      "text": "eh vijftien procent van tachtig euro",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 859.6842909999996,
+      "usage": {
+        "in": 468,
+        "out": 48,
+        "cost": 0.0000612,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "percent of",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "nl-times",
+      "clip": "ref",
+      "text": "dus zevenentwintig keer drie, nee wacht, keer vier",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 943.5753750000003,
+      "usage": {
+        "in": 474,
+        "out": 45,
+        "cost": 0.0000609,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 4",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    },
+    {
+      "id": "percent-of",
+      "clip": "ref",
+      "text": "fifteen percent of eighty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1299.5367910000002,
+      "usage": {
+        "in": 461,
+        "out": 48,
+        "cost": 0.0000605,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "percent of",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "pythagoras",
+      "clip": "ref",
+      "text": "seven squared plus twenty four squared, and then the square root of that",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1678.1038750000002,
+      "usage": {
+        "in": 470,
+        "out": 134,
+        "cost": 0.0000872,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "seven squared",
+          "expr": "7^2",
+          "value": "49"
+        },
+        {
+          "id": "s2",
+          "label": "twenty four squared",
+          "expr": "24^2",
+          "value": "576"
+        },
+        {
+          "id": "s3",
+          "label": "sum of squares",
+          "expr": "s1 + s2",
+          "value": "625"
+        },
+        {
+          "id": "s4",
+          "label": "square root of sum",
+          "expr": "sqrt(s3)",
+          "value": "25"
+        }
+      ]
+    },
+    {
+      "id": "queue-delay",
+      "clip": "ref",
+      "text": "fifteen hundred packets of fifteen hundred bytes at a hundred megabit per second, how long is that",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "180 ms"
+      ],
+      "wrong": [],
+      "ms": 1381.7716249999994,
+      "usage": {
+        "in": 476,
+        "out": 82,
+        "cost": 0.0000722,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "total bytes",
+          "expr": "1500 * 1500",
+          "value": "2.25e+6"
+        },
+        {
+          "id": "s2",
+          "label": "transfer time",
+          "expr": "s1 / 100e6",
+          "value": "0.0225"
+        }
+      ]
+    },
+    {
+      "id": "recipe",
+      "clip": "ref",
+      "text": "the recipe needs two hundred and fifty grams for four people but I'm cooking for six",
+      "ok": true,
+      "strictOk": false,
+      "unitMissing": [
+        "375 g"
+      ],
+      "missing": [],
+      "wrong": [],
+      "ms": 981.238167,
+      "usage": {
+        "in": 473,
+        "out": 73,
+        "cost": 0.0000692,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "scaling factor",
+          "expr": "6 / 4",
+          "value": "1.5"
+        },
+        {
+          "id": "s2",
+          "label": "adjusted amount",
+          "expr": "250 * s1",
+          "value": "375"
+        }
+      ]
+    },
+    {
+      "id": "refer-back",
+      "clip": "ref",
+      "text": "the rectangle is twelve by five, so that's sixty, and the triangle is half of that",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1043.1458749999997,
+      "usage": {
+        "in": 475,
+        "out": 73,
+        "cost": 0.0000694,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "rectangle area",
+          "expr": "12 * 5",
+          "value": "60"
+        },
+        {
+          "id": "s2",
+          "label": "triangle area",
+          "expr": "s1 / 2",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "sci-notation",
+      "clip": "ref",
+      "text": "three point two times ten to the fifth, divided by four",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1382.6205,
+      "usage": {
+        "in": 468,
+        "out": 44,
+        "cost": 0.00006,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "3.2e5 / 4",
+          "value": "80000"
+        }
+      ]
+    },
+    {
+      "id": "self-restart",
+      "clip": "ref",
+      "text": "that's like thirty two, thirty two what, thirty two percent of two fifty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1044.93575,
+      "usage": {
+        "in": 472,
+        "out": 49,
+        "cost": 0.0000619,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "percent of",
+          "expr": "32 / 100 * 250",
+          "value": "80"
+        }
+      ]
+    },
+    {
+      "id": "simple-times",
+      "clip": "ref",
+      "text": "so twenty seven times three is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 905.688917,
+      "usage": {
+        "in": 462,
+        "out": 42,
+        "cost": 0.0000588,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "multiplication",
+          "expr": "27 * 3",
+          "value": "81"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "clip": "ref",
+      "text": "speed is distance over time, so a hundred metres in nine point five eight seconds",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 956.892292,
+      "usage": {
+        "in": 472,
+        "out": 48,
+        "cost": 0.0000616,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "speed calculation",
+          "expr": "100 m / 9.58 s",
+          "value": "10.44 m / s"
+        }
+      ]
+    },
+    {
+      "id": "stutter-divide",
+      "clip": "ref",
+      "text": "uh so I need to divide, what, three hundred and sixty by, by twelve",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 969.2839170000002,
+      "usage": {
+        "in": 473,
+        "out": 51,
+        "cost": 0.0000626,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "divide 360 by 12",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "weight",
+      "clip": "ref",
+      "text": "the mass is two kilos and gravity is nine point eight one so the weight is",
+      "ok": true,
+      "strictOk": false,
+      "unitMissing": [
+        "19.62 N"
+      ],
+      "missing": [],
+      "wrong": [],
+      "ms": 870.6773330000001,
+      "usage": {
+        "in": 473,
+        "out": 43,
+        "cost": 0.0000602,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "weight",
+          "expr": "2 * 9.81",
+          "value": "19.62"
+        }
+      ]
+    },
+    {
+      "id": "years",
+      "clip": "ref",
+      "text": "she was born in nineteen eighty four and now it's twenty twenty six so she's",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 984.827417,
+      "usage": {
+        "in": 473,
+        "out": 47,
+        "cost": 0.0000614,
+        "provider": "Nebius"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "age calculation",
+          "expr": "2026 - 1984",
+          "value": "42"
+        }
+      ]
+    }
+  ]
+}

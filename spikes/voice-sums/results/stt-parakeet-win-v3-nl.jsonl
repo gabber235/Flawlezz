@@ -1,0 +1,18 @@
+{"file": "audio/nl-divide.xander.wav", "wall": 0.8239545000251383, "fed": 0.5, "final": false, "text": "Three hundred."}
+{"file": "audio/nl-divide.xander.wav", "wall": 1.0799416659865528, "fed": 1.0, "final": false, "text": "360 gedeelte."}
+{"file": "audio/nl-divide.xander.wav", "wall": 1.6063061249442399, "fed": 1.5, "final": false, "text": "360 gedeeld door 12."}
+{"file": "audio/nl-divide.xander.wav", "wall": 2.0740677079884335, "fed": 1.9945, "final": true, "text": "360 gedeeld door 12."}
+{"file": "audio/nl-divide.xander.wav", "event": "done", "audioDone": 1.9945, "finishedAt": 2.0741712079616264}
+{"file": "audio/nl-percent.xander.wav", "wall": 0.5483474580105394, "fed": 0.5, "final": false, "text": ""}
+{"file": "audio/nl-percent.xander.wav", "wall": 1.0638668750179932, "fed": 1.0, "final": false, "text": "A 15%"}
+{"file": "audio/nl-percent.xander.wav", "wall": 1.6091721670236439, "fed": 1.5, "final": false, "text": "Een 15% van 80%."}
+{"file": "audio/nl-percent.xander.wav", "wall": 2.078033083002083, "fed": 2.0, "final": false, "text": "Een 15% van 80 euro."}
+{"file": "audio/nl-percent.xander.wav", "wall": 2.2449029580457136, "fed": 2.1736875, "final": true, "text": "Een 15% van 80 euro."}
+{"file": "audio/nl-percent.xander.wav", "event": "done", "audioDone": 2.1736875, "finishedAt": 2.2449644999578595}
+{"file": "audio/nl-times.xander.wav", "wall": 0.5640308749862015, "fed": 0.5, "final": false, "text": "Dus 7."}
+{"file": "audio/nl-times.xander.wav", "wall": 1.064894999959506, "fed": 1.0, "final": false, "text": "Dus 27 km."}
+{"file": "audio/nl-times.xander.wav", "wall": 1.569509124965407, "fed": 1.5, "final": false, "text": "Dus 27 keer 3."}
+{"file": "audio/nl-times.xander.wav", "wall": 2.0975725000025705, "fed": 2.0, "final": false, "text": "Dus 27 keer 3, nee wacht."}
+{"file": "audio/nl-times.xander.wav", "wall": 2.5953135000308976, "fed": 2.5, "final": false, "text": "Dus 27 keer 3, nee wacht, keer 5."}
+{"file": "audio/nl-times.xander.wav", "wall": 3.017343958024867, "fed": 2.9233125, "final": true, "text": "Dus 27 keer 3, nee wacht, keer 4."}
+{"file": "audio/nl-times.xander.wav", "event": "done", "audioDone": 2.9233125, "finishedAt": 3.017479582922533}

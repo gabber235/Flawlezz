@@ -1,0 +1,29 @@
+{"file": "audio/nl-divide.xander.wav", "wall": 0.15272600000025705, "fed": 0.25, "final": false, "text": "Two."}
+{"file": "audio/nl-divide.xander.wav", "wall": 0.38361537497257814, "fed": 0.5, "final": false, "text": ""}
+{"file": "audio/nl-divide.xander.wav", "wall": 0.6515284170163795, "fed": 0.75, "final": false, "text": "Three hundred sixty."}
+{"file": "audio/nl-divide.xander.wav", "wall": 0.8997597499983385, "fed": 1.0, "final": false, "text": "Tree hundreds of D."}
+{"file": "audio/nl-divide.xander.wav", "wall": 1.153096167021431, "fed": 1.25, "final": false, "text": "Two hundred zestig gedeeld."}
+{"file": "audio/nl-divide.xander.wav", "wall": 1.3997791250003502, "fed": 1.5, "final": false, "text": "Tree hundreds gedeeld door"}
+{"file": "audio/nl-divide.xander.wav", "wall": 1.6567008330021054, "fed": 1.9945, "final": false, "text": "Treehonders gedeeld door twaalf."}
+{"file": "audio/nl-divide.xander.wav", "wall": 1.9996326669934206, "fed": 1.9945, "final": true, "text": "Treehonders gedeeld door twaalf.", "words": [{"w": " T", "s": 0.08, "e": 0.16}, {"w": "ree", "s": 0.16, "e": 0.24}, {"w": "h", "s": 0.24, "e": 0.32}, {"w": "ond", "s": 0.32, "e": 0.4}, {"w": "ers", "s": 0.4, "e": 0.48000000000000004}, {"w": " g", "s": 0.88, "e": 1.04}, {"w": "ede", "s": 1.04, "e": 1.2}, {"w": "eld", "s": 1.2, "e": 1.28}, {"w": " door", "s": 1.28, "e": 1.44}, {"w": " t", "s": 1.44, "e": 1.52}, {"w": "wa", "s": 1.52, "e": 1.6}, {"w": "al", "s": 1.6, "e": 1.6800000000000002}, {"w": "f", "s": 1.68, "e": 1.76}, {"w": ".", "s": 1.76, "e": 1.84}]}
+{"file": "audio/nl-divide.xander.wav", "event": "done", "audioDone": 1.9995326250209473, "finishedAt": 1.9997189170098864}
+{"file": "audio/nl-percent.xander.wav", "wall": 0.14520899998024106, "fed": 0.25, "final": false, "text": "Mm."}
+{"file": "audio/nl-percent.xander.wav", "wall": 0.3816769589902833, "fed": 0.5, "final": false, "text": "Fifty."}
+{"file": "audio/nl-percent.xander.wav", "wall": 0.8878580000018701, "fed": 1.0, "final": false, "text": "Fifty percent."}
+{"file": "audio/nl-percent.xander.wav", "wall": 1.1392818339518271, "fed": 1.25, "final": false, "text": "Fifteen."}
+{"file": "audio/nl-percent.xander.wav", "wall": 1.3973236249876209, "fed": 1.5, "final": false, "text": "Een vijftien procent van tacht."}
+{"file": "audio/nl-percent.xander.wav", "wall": 1.657262249966152, "fed": 1.75, "final": false, "text": "Een 15% van 80 euro."}
+{"file": "audio/nl-percent.xander.wav", "wall": 1.9089150420040824, "fed": 2.1736874999999998, "final": false, "text": "Een 15 kostant van 80 euro."}
+{"file": "audio/nl-percent.xander.wav", "wall": 2.175924541952554, "fed": 2.1736874999999998, "final": true, "text": "Een 15 kostant van 80 euro.", "words": [{"w": " Een", "s": 0.0, "e": 0.08}, {"w": " ", "s": 0.16, "e": 0.24}, {"w": "1", "s": 0.24, "e": 0.32}, {"w": "5", "s": 0.32, "e": 0.4}, {"w": " k", "s": 0.64, "e": 0.8}, {"w": "ost", "s": 0.8, "e": 0.88}, {"w": "ant", "s": 1.04, "e": 1.12}, {"w": " van", "s": 1.12, "e": 1.28}, {"w": " ", "s": 1.28, "e": 1.36}, {"w": "8", "s": 1.36, "e": 1.52}, {"w": "0", "s": 1.52, "e": 1.76}, {"w": " euro", "s": 1.76, "e": 2.0}, {"w": ".", "s": 2.0, "e": 2.08}]}
+{"file": "audio/nl-percent.xander.wav", "event": "done", "audioDone": 2.175775416952092, "finishedAt": 2.1760446669650264}
+{"file": "audio/nl-times.xander.wav", "wall": 0.15936466603307053, "fed": 0.25, "final": false, "text": "Yeah."}
+{"file": "audio/nl-times.xander.wav", "wall": 0.39112862502224743, "fed": 0.5, "final": false, "text": ""}
+{"file": "audio/nl-times.xander.wav", "wall": 1.1683388750534505, "fed": 1.25, "final": false, "text": "Nu zevenentwintig keer."}
+{"file": "audio/nl-times.xander.wav", "wall": 1.4303812910220586, "fed": 1.5, "final": false, "text": "Nu zeven und twintig keer drie."}
+{"file": "audio/nl-times.xander.wav", "wall": 1.6829482500324957, "fed": 1.75, "final": false, "text": "Nuven twin keer drie, nee."}
+{"file": "audio/nl-times.xander.wav", "wall": 1.9284432080457918, "fed": 2.0, "final": false, "text": "Nu 27 keer 3, 9."}
+{"file": "audio/nl-times.xander.wav", "wall": 2.181407375028357, "fed": 2.25, "final": false, "text": "Nu zeven twintig keer drie, nee weg twee."}
+{"file": "audio/nl-times.xander.wav", "wall": 2.4327662500436418, "fed": 2.5, "final": false, "text": "Nu 27 keer 3, 9 keer."}
+{"file": "audio/nl-times.xander.wav", "wall": 2.6947767910314724, "fed": 2.9233124999999998, "final": false, "text": "Nu 27 keer 3, 9 keer 4."}
+{"file": "audio/nl-times.xander.wav", "wall": 2.9245045830029994, "fed": 2.9233124999999998, "final": true, "text": "Nu 27 keer 3, 9 keer 4.", "words": [{"w": " Nu", "s": 0.08, "e": 0.16}, {"w": " ", "s": 0.32, "e": 0.48}, {"w": "2", "s": 0.64, "e": 0.72}, {"w": "7", "s": 0.8, "e": 1.04}, {"w": " ke", "s": 1.04, "e": 1.12}, {"w": "er", "s": 1.12, "e": 1.2000000000000002}, {"w": " ", "s": 1.2, "e": 1.28}, {"w": "3", "s": 1.28, "e": 1.44}, {"w": ",", "s": 1.44, "e": 1.5999999999999999}, {"w": " ", "s": 1.6, "e": 1.76}, {"w": "9", "s": 1.76, "e": 1.92}, {"w": " ke", "s": 2.4, "e": 2.48}, {"w": "er", "s": 2.48, "e": 2.56}, {"w": " ", "s": 2.56, "e": 2.64}, {"w": "4", "s": 2.64, "e": 2.72}, {"w": ".", "s": 2.72, "e": 2.8000000000000003}]}
+{"file": "audio/nl-times.xander.wav", "event": "done", "audioDone": 2.9239577910047956, "finishedAt": 2.9249575000139885}

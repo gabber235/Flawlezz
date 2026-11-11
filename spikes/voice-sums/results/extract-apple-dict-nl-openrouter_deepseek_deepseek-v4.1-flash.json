@@ -1,0 +1,93 @@
+{
+  "summary": {
+    "model": "openrouter:deepseek/deepseek-v4.1-flash",
+    "source": "apple-dict-nl",
+    "pass": 3,
+    "strictPass": 3,
+    "total": 3,
+    "wrongStay": 0,
+    "p50": 829,
+    "p90": 941,
+    "tokIn": 440,
+    "tokOut": 31,
+    "costPerCall": 0.00002727433333333333,
+    "load": "29.13, 16.17, 15.94"
+  },
+  "out": [
+    {
+      "id": "nl-divide",
+      "clip": "audio/nl-divide.xander.wav",
+      "text": "360 ÷ 12",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 828.8807079999999,
+      "usage": {
+        "in": 437,
+        "out": 28,
+        "cost": 0.000025331,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "360 divided by 12",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "nl-percent",
+      "clip": "audio/nl-percent.xander.wav",
+      "text": "15% van € 80",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 660.856583,
+      "usage": {
+        "in": 439,
+        "out": 31,
+        "cost": 0.000027337,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "15% of 80",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "nl-times",
+      "clip": "audio/nl-times.xander.wav",
+      "text": "Dus 27 × 3 nee wacht keer vier",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 941.462,
+      "usage": {
+        "in": 445,
+        "out": 33,
+        "cost": 0.000029155,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 4",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    }
+  ]
+}

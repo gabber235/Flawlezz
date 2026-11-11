@@ -1,0 +1,93 @@
+{
+  "summary": {
+    "model": "openrouter:google/gemini-3.1-flash-lite",
+    "source": "apple-dict-nl",
+    "pass": 3,
+    "strictPass": 3,
+    "total": 3,
+    "wrongStay": 0,
+    "p50": 881,
+    "p90": 1075,
+    "tokIn": 466,
+    "tokOut": 52,
+    "costPerCall": 0.00019391666666666667,
+    "load": "29.13, 16.17, 15.94"
+  },
+  "out": [
+    {
+      "id": "nl-divide",
+      "clip": "audio/nl-divide.xander.wav",
+      "text": "360 ÷ 12",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1074.662916,
+      "usage": {
+        "in": 464,
+        "out": 49,
+        "cost": 0.0001895,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "division",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "nl-percent",
+      "clip": "audio/nl-percent.xander.wav",
+      "text": "15% van € 80",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 880.8903750000001,
+      "usage": {
+        "in": 465,
+        "out": 59,
+        "cost": 0.00020475,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "15 percent of 80",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "nl-times",
+      "clip": "audio/nl-times.xander.wav",
+      "text": "Dus 27 × 3 nee wacht keer vier",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 720.224917,
+      "usage": {
+        "in": 468,
+        "out": 47,
+        "cost": 0.0001875,
+        "provider": "Google AI Studio"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "calculation",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,743 @@
+{
+  "summary": {
+    "model": "openrouter:mistralai/ministral-8b-2512",
+    "source": "ref",
+    "pass": 26,
+    "strictPass": 21,
+    "total": 29,
+    "wrongStay": 0,
+    "p50": 1238,
+    "p90": 2000,
+    "tokIn": 465,
+    "tokOut": 41,
+    "costPerCall": 0.00003575663793103448,
+    "load": "9.18, 32.14, 46.53"
+  },
+  "out": [
+    {
+      "id": "area-units",
+      "clip": "ref",
+      "text": "um the area is like, twelve point five by eight metres",
+      "ok": true,
+      "strictOk": false,
+      "unitMissing": [
+        "100 m^2"
+      ],
+      "missing": [],
+      "wrong": [],
+      "ms": 1555.332584,
+      "usage": {
+        "in": 463,
+        "out": 44,
+        "cost": 0.000083655,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "area calculation",
+          "expr": "12.5 * 8",
+          "value": "100"
+        }
+      ]
+    },
+    {
+      "id": "big-minus",
+      "clip": "ref",
+      "text": "one thousand two hundred minus, um, eight hundred and seventy five",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 2955.6940830000003,
+      "usage": {
+        "in": 464,
+        "out": 48,
+        "cost": 0.0000243375,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "thousand minus hundreds",
+          "expr": "1200 - 875",
+          "value": "325"
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "clip": "ref",
+      "text": "half of forty eight, and then plus seven",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1452.0915000000002,
+      "usage": {
+        "in": 460,
+        "out": 75,
+        "cost": 0.0000281325,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "half of forty eight",
+          "expr": "48 / 2",
+          "value": "24"
+        },
+        {
+          "id": "s2",
+          "label": "plus seven",
+          "expr": "s1 + 7",
+          "value": "31"
+        }
+      ]
+    },
+    {
+      "id": "correct-first-number",
+      "clip": "ref",
+      "text": "eighteen, no, eighty divided by five",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1089.096584,
+      "usage": {
+        "in": 461,
+        "out": 34,
+        "cost": 0.000081675,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "eighty divided by five",
+          "expr": "80 / 5",
+          "value": "16"
+        }
+      ]
+    },
+    {
+      "id": "correct-operand",
+      "clip": "ref",
+      "text": "okay twenty seven times three, no wait, twenty seven times four",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1070.2082500000001,
+      "usage": {
+        "in": 465,
+        "out": 34,
+        "cost": 0.000082335,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 4",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    },
+    {
+      "id": "correct-operator",
+      "clip": "ref",
+      "text": "six times seven, wait no, not times, six plus seven",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 950.5498749999999,
+      "usage": {
+        "in": 464,
+        "out": 31,
+        "cost": 0.0000215325,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "six plus seven",
+          "expr": "6 + 7",
+          "value": "13"
+        }
+      ]
+    },
+    {
+      "id": "correct-rate",
+      "clip": "ref",
+      "text": "forty five minutes at eight euros an hour, no sorry, at twelve euros an hour",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1557.940458,
+      "usage": {
+        "in": 469,
+        "out": 38,
+        "cost": 0.0000235125,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "hourly rate calculation",
+          "expr": "45 / 60 * 12",
+          "value": "9"
+        }
+      ]
+    },
+    {
+      "id": "correct-short",
+      "clip": "ref",
+      "text": "a hundred and forty four divided by sixteen, hmm, wait, by eighteen",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1463.3216670000002,
+      "usage": {
+        "in": 467,
+        "out": 49,
+        "cost": 0.0000249975,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "divide hundred forty four by eighteen",
+          "expr": "144 / 18",
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "clip": "ref",
+      "text": "a car goes ninety kilometres per hour for two and a half hours so the distance is",
+      "ok": true,
+      "strictOk": false,
+      "unitMissing": [
+        "225 km"
+      ],
+      "missing": [],
+      "wrong": [],
+      "ms": 1198.3255,
+      "usage": {
+        "in": 468,
+        "out": 44,
+        "cost": 0.0000243375,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "distance traveled",
+          "expr": "90 * 2.5",
+          "value": "225"
+        }
+      ]
+    },
+    {
+      "id": "fraction-of",
+      "clip": "ref",
+      "text": "if I have three fifths of a hundred and twenty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1290.8965419999997,
+      "usage": {
+        "in": 462,
+        "out": 40,
+        "cost": 0.0000226875,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "three fifths of a hundred and twenty",
+          "expr": "3/5 * 120",
+          "value": "72"
+        }
+      ]
+    },
+    {
+      "id": "fractions-add",
+      "clip": "ref",
+      "text": "two thirds plus one quarter",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1638.3827919999999,
+      "usage": {
+        "in": 457,
+        "out": 38,
+        "cost": 0.0000215325,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "two thirds plus one quarter",
+          "expr": "2/3 + 1/4",
+          "value": "0.9167"
+        }
+      ]
+    },
+    {
+      "id": "millions",
+      "clip": "ref",
+      "text": "two point five million divided by fifty thousand",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1769.2036669999998,
+      "usage": {
+        "in": 459,
+        "out": 58,
+        "cost": 0.0000251625,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "divide two point five million by fifty thousand",
+          "expr": "2500000 / 50000",
+          "value": "50"
+        }
+      ]
+    },
+    {
+      "id": "musing-numbers",
+      "clip": "ref",
+      "text": "okay so chapter three is about the first two laws, let me reread that part",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 559.911333,
+      "usage": {
+        "in": 470,
+        "out": 7,
+        "cost": 0.0000185625,
+        "provider": "Mistral"
+      },
+      "sums": []
+    },
+    {
+      "id": "musing",
+      "clip": "ref",
+      "text": "I don't really get why we flip the fraction when we divide",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 925.4090839999999,
+      "usage": {
+        "in": 463,
+        "out": 7,
+        "cost": 0.0000174075,
+        "provider": "Mistral"
+      },
+      "sums": []
+    },
+    {
+      "id": "nl-divide",
+      "clip": "ref",
+      "text": "driehonderdzestig gedeeld door twaalf",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 2001.5914590000002,
+      "usage": {
+        "in": 464,
+        "out": 37,
+        "cost": 0.0000225225,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "three hundred sixty divided by twelve",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "nl-percent",
+      "clip": "ref",
+      "text": "eh vijftien procent van tachtig euro",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1238.408625,
+      "usage": {
+        "in": 461,
+        "out": 41,
+        "cost": 0.0000226875,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "fifteen percent of eighty",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "nl-times",
+      "clip": "ref",
+      "text": "dus zevenentwintig keer drie, nee wacht, keer vier",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1999.671875,
+      "usage": {
+        "in": 469,
+        "out": 34,
+        "cost": 0.0000228525,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 4",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    },
+    {
+      "id": "percent-of",
+      "clip": "ref",
+      "text": "fifteen percent of eighty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 994.1123339999999,
+      "usage": {
+        "in": 457,
+        "out": 41,
+        "cost": 0.0000220275,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "fifteen percent of eighty",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "pythagoras",
+      "clip": "ref",
+      "text": "seven squared plus twenty four squared, and then the square root of that",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "25"
+      ],
+      "wrong": [],
+      "ms": 1570.1187909999999,
+      "usage": {
+        "in": 466,
+        "out": 51,
+        "cost": 0.000085305,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "seven squared plus twenty four squared",
+          "expr": "7^2 + 24^2",
+          "value": "625"
+        }
+      ]
+    },
+    {
+      "id": "queue-delay",
+      "clip": "ref",
+      "text": "fifteen hundred packets of fifteen hundred bytes at a hundred megabit per second, how long is that",
+      "ok": true,
+      "strictOk": false,
+      "unitMissing": [
+        "180 ms"
+      ],
+      "missing": [],
+      "wrong": [],
+      "ms": 1386.3805000000002,
+      "usage": {
+        "in": 473,
+        "out": 76,
+        "cost": 0.0000304425,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "time for data transfer",
+          "expr": "1500 * 1500 * 8 / (100 * 1000 * 1000) * 1000",
+          "value": "180"
+        }
+      ]
+    },
+    {
+      "id": "recipe",
+      "clip": "ref",
+      "text": "the recipe needs two hundred and fifty grams for four people but I'm cooking for six",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "375 g"
+      ],
+      "wrong": [],
+      "ms": 603.8439579999999,
+      "usage": {
+        "in": 468,
+        "out": 7,
+        "cost": 0.0000182325,
+        "provider": "Mistral"
+      },
+      "sums": []
+    },
+    {
+      "id": "refer-back",
+      "clip": "ref",
+      "text": "the rectangle is twelve by five, so that's sixty, and the triangle is half of that",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1322.024042,
+      "usage": {
+        "in": 470,
+        "out": 75,
+        "cost": 0.0000297825,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "area of rectangle",
+          "expr": "12 * 5",
+          "value": "60"
+        },
+        {
+          "id": "s2",
+          "label": "area of triangle",
+          "expr": "s1 / 2",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "sci-notation",
+      "clip": "ref",
+      "text": "three point two times ten to the fifth, divided by four",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1013.2827499999999,
+      "usage": {
+        "in": 463,
+        "out": 58,
+        "cost": 0.0000258225,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "three point two times ten to the fifth divided by four",
+          "expr": "3.2 * 10^5 / 4",
+          "value": "80000"
+        }
+      ]
+    },
+    {
+      "id": "self-restart",
+      "clip": "ref",
+      "text": "that's like thirty two, thirty two what, thirty two percent of two fifty",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1264.99325,
+      "usage": {
+        "in": 467,
+        "out": 54,
+        "cost": 0.0000258225,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "thirty two percent of two fifty",
+          "expr": "32 / 100 * 250",
+          "value": "80"
+        }
+      ]
+    },
+    {
+      "id": "simple-times",
+      "clip": "ref",
+      "text": "so twenty seven times three is",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 998.7579170000001,
+      "usage": {
+        "in": 457,
+        "out": 34,
+        "cost": 0.000081015,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 3",
+          "expr": "27 * 3",
+          "value": "81"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "clip": "ref",
+      "text": "speed is distance over time, so a hundred metres in nine point five eight seconds",
+      "ok": true,
+      "strictOk": false,
+      "unitMissing": [
+        "10.44 m/s"
+      ],
+      "missing": [],
+      "wrong": [],
+      "ms": 1170.309667,
+      "usage": {
+        "in": 467,
+        "out": 46,
+        "cost": 0.0000245025,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "speed calculation",
+          "expr": "100 / 9.58",
+          "value": "10.44"
+        }
+      ]
+    },
+    {
+      "id": "stutter-divide",
+      "clip": "ref",
+      "text": "uh so I need to divide, what, three hundred and sixty by, by twelve",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1107.2144170000001,
+      "usage": {
+        "in": 468,
+        "out": 49,
+        "cost": 0.000085305,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "divide three hundred sixty by twelve",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "weight",
+      "clip": "ref",
+      "text": "the mass is two kilos and gravity is nine point eight one so the weight is",
+      "ok": true,
+      "strictOk": false,
+      "unitMissing": [
+        "19.62 N"
+      ],
+      "missing": [],
+      "wrong": [],
+      "ms": 904.2457920000002,
+      "usage": {
+        "in": 468,
+        "out": 33,
+        "cost": 0.0000225225,
+        "provider": "Mistral"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "weight calculation",
+          "expr": "2 * 9.81",
+          "value": "19.62"
+        }
+      ]
+    },
+    {
+      "id": "years",
+      "clip": "ref",
+      "text": "she was born in nineteen eighty four and now it's twenty twenty six so she's",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "42"
+      ],
+      "wrong": [],
+      "ms": 642.5887499999999,
+      "usage": {
+        "in": 468,
+        "out": 7,
+        "cost": 0.0000182325,
+        "provider": "Mistral"
+      },
+      "sums": []
+    }
+  ]
+}

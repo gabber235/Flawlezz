@@ -1,0 +1,1346 @@
+{
+  "summary": {
+    "model": "openrouter:deepseek/deepseek-v4.1-flash",
+    "source": "whisper-turbo-en",
+    "pass": 50,
+    "strictPass": 48,
+    "total": 52,
+    "wrongStay": 0,
+    "p50": 837,
+    "p90": 1640,
+    "tokIn": 447,
+    "tokOut": 36,
+    "costPerCall": 0.00003142407692307691,
+    "load": "29.13, 16.17, 15.94"
+  },
+  "out": [
+    {
+      "id": "area-units",
+      "clip": "audio/area-units.daniel.wav",
+      "text": "Um the area is like 12.5 by 8 meters.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 772.8280419999996,
+      "usage": {
+        "in": 446,
+        "out": 41,
+        "cost": 0.000034058,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Area 12.5 by 8",
+          "expr": "12.5 m * 8 m",
+          "value": "100 m^2"
+        }
+      ]
+    },
+    {
+      "id": "area-units",
+      "clip": "audio/area-units.samantha.wav",
+      "text": "Om the area is like, 12.5 by 8 meters.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 808.9032499999998,
+      "usage": {
+        "in": 447,
+        "out": 42,
+        "cost": 0.000034761,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Area 12.5 by 8 m",
+          "expr": "12.5 m * 8 m",
+          "value": "100 m^2"
+        }
+      ]
+    },
+    {
+      "id": "big-minus",
+      "clip": "audio/big-minus.daniel.wav",
+      "text": "1200 minus, um, 875.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 679.0520839999999,
+      "usage": {
+        "in": 441,
+        "out": 29,
+        "cost": 0.000026343,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "1200 minus 875",
+          "expr": "1200 - 875",
+          "value": "325"
+        }
+      ]
+    },
+    {
+      "id": "big-minus",
+      "clip": "audio/big-minus.samantha.wav",
+      "text": "1200 minus, um, 875.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 897.1890409999996,
+      "usage": {
+        "in": 441,
+        "out": 35,
+        "cost": 0.000029943,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "1200 minus 875",
+          "expr": "1200 - 875",
+          "value": "325"
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "clip": "audio/chain.daniel.wav",
+      "text": "half of 48, and then plus 7.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1841.1587920000002,
+      "usage": {
+        "in": 443,
+        "out": 75,
+        "cost": 0.000054149,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "half of 48",
+          "expr": "48 / 2",
+          "value": "24"
+        },
+        {
+          "id": "s2",
+          "label": "plus 7",
+          "expr": "s1 + 7",
+          "value": "31"
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "clip": "audio/chain.samantha.wav",
+      "text": "half of 48, and then plus 7.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1576.4836249999998,
+      "usage": {
+        "in": 443,
+        "out": 75,
+        "cost": 0.000054149,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "half of 48",
+          "expr": "48 / 2",
+          "value": "24"
+        },
+        {
+          "id": "s2",
+          "label": "plus 7",
+          "expr": "s1 + 7",
+          "value": "31"
+        }
+      ]
+    },
+    {
+      "id": "correct-first-number",
+      "clip": "audio/correct-first-number.daniel.wav",
+      "text": "18. No. 80 divided by 5.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 611.5090419999997,
+      "usage": {
+        "in": 443,
+        "out": 34,
+        "cost": 0.000029549,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "80 divided by 5",
+          "expr": "80 / 5",
+          "value": "16"
+        }
+      ]
+    },
+    {
+      "id": "correct-first-number",
+      "clip": "audio/correct-first-number.samantha.wav",
+      "text": "18. No. 80 divided by 5.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 775.3499579999998,
+      "usage": {
+        "in": 443,
+        "out": 34,
+        "cost": 0.000029549,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "80 divided by 5",
+          "expr": "80 / 5",
+          "value": "16"
+        }
+      ]
+    },
+    {
+      "id": "correct-operand",
+      "clip": "audio/correct-operand.daniel.wav",
+      "text": "Okay 27 times 3. No wait. 27 times 4.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 2142.521875,
+      "usage": {
+        "in": 448,
+        "out": 27,
+        "cost": 0.000025864,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 4",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    },
+    {
+      "id": "correct-operand",
+      "clip": "audio/correct-operand.samantha.wav",
+      "text": "Okay 27 times 3. No wait. 27 times 4.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1004.269583,
+      "usage": {
+        "in": 448,
+        "out": 33,
+        "cost": 0.000029464,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 4",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    },
+    {
+      "id": "correct-operator",
+      "clip": "audio/correct-operator.daniel.wav",
+      "text": "6 times 7. Wait no, not times. 6 plus 7.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 839.0933749999999,
+      "usage": {
+        "in": 449,
+        "out": 33,
+        "cost": 0.000029567,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "6 plus 7",
+          "expr": "6 + 7",
+          "value": "13"
+        }
+      ]
+    },
+    {
+      "id": "correct-operator",
+      "clip": "audio/correct-operator.samantha.wav",
+      "text": "6 times 7. Wait no. Not times. 6 plus 7.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 688.6213750000002,
+      "usage": {
+        "in": 449,
+        "out": 33,
+        "cost": 0.000029567,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "6 plus 7",
+          "expr": "6 + 7",
+          "value": "13"
+        }
+      ]
+    },
+    {
+      "id": "correct-rate",
+      "clip": "audio/correct-rate.daniel.wav",
+      "text": "45 minutes at 8 euros an hour. No sorry, at 12 euros an hour.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1691.3307910000003,
+      "usage": {
+        "in": 451,
+        "out": 36,
+        "cost": 0.000031573,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "45 min at 12 euros/h",
+          "expr": "45 min * 12 euros / 1 h",
+          "value": "9 euros"
+        }
+      ]
+    },
+    {
+      "id": "correct-rate",
+      "clip": "audio/correct-rate.samantha.wav",
+      "text": "45 minutes at 8 euros an hour. No sorry, at 12 euros an hour.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 881.0354580000003,
+      "usage": {
+        "in": 451,
+        "out": 34,
+        "cost": 0.000030373,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "45 min at 12 euros/h",
+          "expr": "45 min * 12 euros / h",
+          "value": "9 euros"
+        }
+      ]
+    },
+    {
+      "id": "correct-short",
+      "clip": "audio/correct-short.daniel.wav",
+      "text": "144 divided by 16. Um. Wait. By 18.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1639.602959,
+      "usage": {
+        "in": 446,
+        "out": 34,
+        "cost": 0.000029858,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "144 divided by 18",
+          "expr": "144 / 18",
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "id": "correct-short",
+      "clip": "audio/correct-short.samantha.wav",
+      "text": "144 divided by 16. Hm. Wait. By 18.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1608.561458,
+      "usage": {
+        "in": 447,
+        "out": 34,
+        "cost": 0.000029961,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "144 divided by 18",
+          "expr": "144 / 18",
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "clip": "audio/distance.daniel.wav",
+      "text": "A car goes 90 kilometers per hour for two and a half hours so the distance is.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 837.004167,
+      "usage": {
+        "in": 450,
+        "out": 33,
+        "cost": 0.00002967,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Distance from speed and time",
+          "expr": "90 km/h * 2.5 h",
+          "value": "225 km"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "clip": "audio/distance.samantha.wav",
+      "text": "A car goes 90 kilometers per hour for two and a half hours so the distance is.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1996.3204579999992,
+      "usage": {
+        "in": 450,
+        "out": 35,
+        "cost": 0.00003087,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "distance",
+          "expr": "90 km/h * 2.5 h",
+          "value": "225 km"
+        }
+      ]
+    },
+    {
+      "id": "fraction-of",
+      "clip": "audio/fraction-of.daniel.wav",
+      "text": "If I have three fifths of 120.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 615.3291249999997,
+      "usage": {
+        "in": 441,
+        "out": 31,
+        "cost": 0.000027543,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "three fifths of 120",
+          "expr": "3/5 * 120",
+          "value": "72"
+        }
+      ]
+    },
+    {
+      "id": "fraction-of",
+      "clip": "audio/fraction-of.samantha.wav",
+      "text": "If I have three-fifths of a hundred and twenty.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 931.5264999999999,
+      "usage": {
+        "in": 444,
+        "out": 31,
+        "cost": 0.000027852,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "three fifths of 120",
+          "expr": "3/5 * 120",
+          "value": "72"
+        }
+      ]
+    },
+    {
+      "id": "fractions-add",
+      "clip": "audio/fractions-add.daniel.wav",
+      "text": "Two thirds plus one quarter.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 593.4135829999996,
+      "usage": {
+        "in": 438,
+        "out": 29,
+        "cost": 0.000026034,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "add fractions",
+          "expr": "2/3 + 1/4",
+          "value": "0.9167"
+        }
+      ]
+    },
+    {
+      "id": "fractions-add",
+      "clip": "audio/fractions-add.samantha.wav",
+      "text": "Two thirds plus one quarter.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 891.7585829999998,
+      "usage": {
+        "in": 438,
+        "out": 31,
+        "cost": 0.000027234,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "two thirds plus quarter",
+          "expr": "2/3 + 1/4",
+          "value": "0.9167"
+        }
+      ]
+    },
+    {
+      "id": "millions",
+      "clip": "audio/millions.daniel.wav",
+      "text": "2.5 million divided by 50,000.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1198.6045409999997,
+      "usage": {
+        "in": 443,
+        "out": 35,
+        "cost": 0.000030149,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "2.5M divided by 50k",
+          "expr": "2500000 / 50000",
+          "value": "50"
+        }
+      ]
+    },
+    {
+      "id": "millions",
+      "clip": "audio/millions.samantha.wav",
+      "text": "2.5 million divided by 50,000.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 770.500915999999,
+      "usage": {
+        "in": 443,
+        "out": 35,
+        "cost": 0.000030149,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "2.5M divided by 50k",
+          "expr": "2500000 / 50000",
+          "value": "50"
+        }
+      ]
+    },
+    {
+      "id": "musing-numbers",
+      "clip": "audio/musing-numbers.daniel.wav",
+      "text": "Okay so chapter 3 is about the first two laws. Let me re-read that part.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 559.4627080000009,
+      "usage": {
+        "in": 451,
+        "out": 7,
+        "cost": 0.000014173,
+        "provider": "InferenceNet"
+      },
+      "sums": []
+    },
+    {
+      "id": "musing-numbers",
+      "clip": "audio/musing-numbers.samantha.wav",
+      "text": "Okay so chapter 3 is about the first two laws, let me re-read that part.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 551.7044170000008,
+      "usage": {
+        "in": 451,
+        "out": 7,
+        "cost": 0.000014173,
+        "provider": "InferenceNet"
+      },
+      "sums": []
+    },
+    {
+      "id": "musing",
+      "clip": "audio/musing.daniel.wav",
+      "text": "I don't really get why we flip the fraction when we divide.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 387.83708399999887,
+      "usage": {
+        "in": 445,
+        "out": 7,
+        "cost": 0.000029004,
+        "provider": "Together"
+      },
+      "sums": []
+    },
+    {
+      "id": "musing",
+      "clip": "audio/musing.samantha.wav",
+      "text": "I don't really get why we flip the fraction when we divide.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 544.4460829999989,
+      "usage": {
+        "in": 445,
+        "out": 7,
+        "cost": 0.000013555,
+        "provider": "InferenceNet"
+      },
+      "sums": []
+    },
+    {
+      "id": "percent-of",
+      "clip": "audio/percent-of.daniel.wav",
+      "text": "15% of 80.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 773.0838329999997,
+      "usage": {
+        "in": 438,
+        "out": 31,
+        "cost": 0.000027234,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "15% of 80",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "percent-of",
+      "clip": "audio/percent-of.samantha.wav",
+      "text": "15% of 80.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 815.956416,
+      "usage": {
+        "in": 438,
+        "out": 31,
+        "cost": 0.000027234,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "15% of 80",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "pythagoras",
+      "clip": "audio/pythagoras.daniel.wav",
+      "text": "7 squared plus 24 squared, and then the square root of that.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 926.591042,
+      "usage": {
+        "in": 447,
+        "out": 52,
+        "cost": 0.000040761,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "7 squared plus 24 squared",
+          "expr": "7^2 + 24^2",
+          "value": "625"
+        },
+        {
+          "id": "s2",
+          "label": "square root of that",
+          "expr": "sqrt(s1)",
+          "value": "25"
+        }
+      ]
+    },
+    {
+      "id": "pythagoras",
+      "clip": "audio/pythagoras.samantha.wav",
+      "text": "7 squared plus 24 squared. And then the square root of that.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1517.641125,
+      "usage": {
+        "in": 447,
+        "out": 52,
+        "cost": 0.000040761,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "7 squared plus 24 squared",
+          "expr": "7^2 + 24^2",
+          "value": "625"
+        },
+        {
+          "id": "s2",
+          "label": "square root of that",
+          "expr": "sqrt(s1)",
+          "value": "25"
+        }
+      ]
+    },
+    {
+      "id": "queue-delay",
+      "clip": "audio/queue-delay.daniel.wav",
+      "text": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "180 ms"
+      ],
+      "wrong": [],
+      "ms": 983.4714160000003,
+      "usage": {
+        "in": 453,
+        "out": 65,
+        "cost": 0.000049179,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "packets to bits",
+          "expr": "1500 * 1500 * 8",
+          "value": "1.8e+7"
+        },
+        {
+          "id": "s2",
+          "label": "transfer time",
+          "expr": "(1500 * 1500 * 8) / (100 * 10^6)",
+          "value": "0.18"
+        }
+      ]
+    },
+    {
+      "id": "queue-delay",
+      "clip": "audio/queue-delay.samantha.wav",
+      "text": "1500 packets of 1500 bytes at 100 megabit per second. How long is that?",
+      "ok": false,
+      "strictOk": false,
+      "unitMissing": [],
+      "missing": [
+        "180 ms"
+      ],
+      "wrong": [],
+      "ms": 928.3104999999996,
+      "usage": {
+        "in": 453,
+        "out": 73,
+        "cost": 0.000053979,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "packets to bits",
+          "expr": "1500 * 1500 * 8 B",
+          "value": "17.17 MiB"
+        },
+        {
+          "id": "s2",
+          "label": "transfer time",
+          "expr": "1500 * 1500 * 8 B / (100 Mb/s)",
+          "value": "1.44 s"
+        }
+      ]
+    },
+    {
+      "id": "recipe",
+      "clip": "audio/recipe.daniel.wav",
+      "text": "The recipe needs 250 grams for 4 people but I'm cooking for 6.",
+      "ok": true,
+      "strictOk": false,
+      "unitMissing": [
+        "375 g"
+      ],
+      "missing": [],
+      "wrong": [],
+      "ms": 842.5055830000001,
+      "usage": {
+        "in": 449,
+        "out": 37,
+        "cost": 0.000031967,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "grams for 6 people",
+          "expr": "250 / 4 * 6",
+          "value": "375"
+        }
+      ]
+    },
+    {
+      "id": "recipe",
+      "clip": "audio/recipe.samantha.wav",
+      "text": "The recipe needs 250 grams for 4 people but I'm cooking for 6.",
+      "ok": true,
+      "strictOk": false,
+      "unitMissing": [
+        "375 g"
+      ],
+      "missing": [],
+      "wrong": [],
+      "ms": 818.41525,
+      "usage": {
+        "in": 449,
+        "out": 37,
+        "cost": 0.000031967,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "grams for 6 people",
+          "expr": "250 / 4 * 6",
+          "value": "375"
+        }
+      ]
+    },
+    {
+      "id": "refer-back",
+      "clip": "audio/refer-back.daniel.wav",
+      "text": "The rectangle is 12 by 5. So that's 60. And the triangle is half of that.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 707.2709589999995,
+      "usage": {
+        "in": 454,
+        "out": 44,
+        "cost": 0.000036682,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "rectangle area",
+          "expr": "12 * 5",
+          "value": "60"
+        },
+        {
+          "id": "s2",
+          "label": "triangle area",
+          "expr": "s1 / 2",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "refer-back",
+      "clip": "audio/refer-back.samantha.wav",
+      "text": "the rectangle is 12 by 5, so that's 60, and the triangle is half of that.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 912.4247500000001,
+      "usage": {
+        "in": 455,
+        "out": 44,
+        "cost": 0.000036785,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "rectangle area",
+          "expr": "12 * 5",
+          "value": "60"
+        },
+        {
+          "id": "s2",
+          "label": "triangle area",
+          "expr": "s1 / 2",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "sci-notation",
+      "clip": "audio/sci-notation.daniel.wav",
+      "text": "3.2 times 10 to the fifth. Divided by four.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1404.614125,
+      "usage": {
+        "in": 446,
+        "out": 45,
+        "cost": 0.000036458,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "3.2e5 divided by 4",
+          "expr": "3.2 * 10^5 / 4",
+          "value": "80000"
+        }
+      ]
+    },
+    {
+      "id": "sci-notation",
+      "clip": "audio/sci-notation.samantha.wav",
+      "text": "3.2 times 10 to the 5th. Divided by 4.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 776.5922500000006,
+      "usage": {
+        "in": 449,
+        "out": 39,
+        "cost": 0.000033167,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "3.2e5 divided by 4",
+          "expr": "3.2 * 10^5 / 4",
+          "value": "80000"
+        }
+      ]
+    },
+    {
+      "id": "self-restart",
+      "clip": "audio/self-restart.daniel.wav",
+      "text": "That's like 32. 32 what? 32% of 250.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 623.2335000000003,
+      "usage": {
+        "in": 448,
+        "out": 37,
+        "cost": 0.000031864,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "32% of 250",
+          "expr": "32 / 100 * 250",
+          "value": "80"
+        }
+      ]
+    },
+    {
+      "id": "self-restart",
+      "clip": "audio/self-restart.samantha.wav",
+      "text": "That's like 32. 32 what? 32% of 250.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1396.7785410000015,
+      "usage": {
+        "in": 448,
+        "out": 37,
+        "cost": 0.000031864,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "32% of 250",
+          "expr": "32 / 100 * 250",
+          "value": "80"
+        }
+      ]
+    },
+    {
+      "id": "simple-times",
+      "clip": "audio/simple-times.daniel.wav",
+      "text": "So 27 times 3 is.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 812.4411249999998,
+      "usage": {
+        "in": 439,
+        "out": 33,
+        "cost": 0.000028537,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 3",
+          "expr": "27 * 3",
+          "value": "81"
+        }
+      ]
+    },
+    {
+      "id": "simple-times",
+      "clip": "audio/simple-times.samantha.wav",
+      "text": "So 27 times 3 is.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 2145.858834,
+      "usage": {
+        "in": 439,
+        "out": 33,
+        "cost": 0.000028537,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 times 3",
+          "expr": "27 * 3",
+          "value": "81"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "clip": "audio/speed.daniel.wav",
+      "text": "Speed is distance over time, so 100 meters in 9.58 seconds.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 682.0523330000005,
+      "usage": {
+        "in": 449,
+        "out": 28,
+        "cost": 0.000026567,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Speed",
+          "expr": "100 m / 9.58 s",
+          "value": "10.44 m / s"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "clip": "audio/speed.samantha.wav",
+      "text": "Speed is distance over time. So 100 meters in 9.58 seconds.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 776.3802500000002,
+      "usage": {
+        "in": 449,
+        "out": 28,
+        "cost": 0.000026567,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Speed",
+          "expr": "100 m / 9.58 s",
+          "value": "10.44 m / s"
+        }
+      ]
+    },
+    {
+      "id": "stutter-divide",
+      "clip": "audio/stutter-divide.daniel.wav",
+      "text": "Ah so I need to divide, what, 360 by, by 12.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 618.840166,
+      "usage": {
+        "in": 449,
+        "out": 34,
+        "cost": 0.000030167,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "360 divided by 12",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "stutter-divide",
+      "clip": "audio/stutter-divide.samantha.wav",
+      "text": "Uh so I need to divide. What? 360 by. By 12.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 804.4268750000001,
+      "usage": {
+        "in": 449,
+        "out": 34,
+        "cost": 0.000030167,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "360 divided by 12",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "weight",
+      "clip": "audio/weight.daniel.wav",
+      "text": "The mass is 2 kilos and gravity is 9.81 so the weight is.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 766.5647079999999,
+      "usage": {
+        "in": 450,
+        "out": 33,
+        "cost": 0.00002967,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Weight from mass",
+          "expr": "2 kg * 9.81 m/s^2",
+          "value": "19.62 N"
+        }
+      ]
+    },
+    {
+      "id": "weight",
+      "clip": "audio/weight.samantha.wav",
+      "text": "The mass is 2 kilos and gravity is 9.81 so the weight is.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 909.9355829999995,
+      "usage": {
+        "in": 450,
+        "out": 39,
+        "cost": 0.00003327,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "weight from mass",
+          "expr": "2 kg * 9.81 m/s^2",
+          "value": "19.62 N"
+        }
+      ]
+    },
+    {
+      "id": "years",
+      "clip": "audio/years.daniel.wav",
+      "text": "She was born in 1984 and now it's 2026 so she's.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 1289.3517920000004,
+      "usage": {
+        "in": 449,
+        "out": 35,
+        "cost": 0.000030767,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Age from birth year",
+          "expr": "2026 - 1984",
+          "value": "42"
+        }
+      ]
+    },
+    {
+      "id": "years",
+      "clip": "audio/years.samantha.wav",
+      "text": "She was born in 1984 and now it's 2026 so she's.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 688.586209,
+      "usage": {
+        "in": 449,
+        "out": 35,
+        "cost": 0.000030767,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "Age from birth year",
+          "expr": "2026 - 1984",
+          "value": "42"
+        }
+      ]
+    }
+  ]
+}

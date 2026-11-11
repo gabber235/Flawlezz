@@ -1,0 +1,827 @@
+{"words":[],"wall":1.1282010078430176,"audioEnd":1.1000000000000001,"text":"the","final":false,"fed":1.2,"file":"audio\/area-units.daniel.wav"}
+{"file":"audio\/area-units.daniel.wav","words":[],"final":false,"text":"the area","fed":1.2,"audioEnd":1.2,"wall":1.1372050046920776}
+{"file":"audio\/area-units.daniel.wav","words":[],"final":false,"text":"the area is","fed":2.0000000000000004,"audioEnd":2,"wall":1.9780950546264648}
+{"file":"audio\/area-units.daniel.wav","words":[],"final":false,"text":"the area is like","fed":2.0000000000000004,"audioEnd":2,"wall":1.980476975440979}
+{"file":"audio\/area-units.daniel.wav","words":[],"final":false,"text":"the area is like 12.","fed":2.0000000000000004,"audioEnd":2,"wall":1.9844390153884888}
+{"file":"audio\/area-units.daniel.wav","words":[],"final":false,"text":"the area is like 12.5","fed":3.0000000000000013,"audioEnd":3,"wall":2.9500510692596436}
+{"fed":3.0000000000000013,"text":"the area is like 12.5 by","words":[],"final":false,"file":"audio\/area-units.daniel.wav","audioEnd":3,"wall":2.9509199857711792}
+{"fed":3.6023750000000017,"text":"the area is like 12.5 by 8","words":[],"final":false,"file":"audio\/area-units.daniel.wav","audioEnd":3.6023749999999999,"wall":3.6239060163497925}
+{"fed":3.6023750000000017,"text":"the area is like 12.5 by 8 met","words":[],"final":false,"file":"audio\/area-units.daniel.wav","audioEnd":3.6023749999999999,"wall":3.6242209672927856}
+{"fed":3.6023750000000017,"text":"the area is like 12.5 by 8 meters","words":[],"final":false,"file":"audio\/area-units.daniel.wav","audioEnd":3.6023749999999999,"wall":3.6244549751281738}
+{"fed":3.6023750000000017,"text":"the area is like 12.5 by 8 meters.","words":[],"final":false,"file":"audio\/area-units.daniel.wav","audioEnd":3.6023749999999999,"wall":3.6362850666046143}
+{"fed":3.6023750000000017,"text":"From the area is like 12.5 by 8 meters.","words":[{"s":0,"e":0.23999999999999999,"w":"From"},{"w":" the","e":0.47999999999999998,"s":0.23999999999999999},{"e":0.59999999999999998,"w":" area","s":0.47999999999999998},{"e":1.02,"s":0.59999999999999998,"w":" is"},{"w":" like","s":1.02,"e":1.1399999999999999},{"w":" 12.5","s":1.1399999999999999,"e":2.3999999999999999},{"s":2.3999999999999999,"e":2.6400000000000001,"w":" by"},{"w":" 8","s":2.6400000000000001,"e":2.9399999999999999},{"w":" meters.","e":3.6023749999999999,"s":2.9399999999999999}],"final":true,"file":"audio\/area-units.daniel.wav","audioEnd":3.6023749999999999,"wall":3.9216639995574951}
+{"file":"audio\/area-units.daniel.wav","event":"done","finishedAt":3.9309769868850708,"audioDone":3.602741003036499}
+{"fed":1.0999999999999999,"text":"The","words":[],"final":false,"file":"audio\/area-units.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0406079292297363}
+{"fed":1.0999999999999999,"text":"The area","words":[],"final":false,"file":"audio\/area-units.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0407589673995972}
+{"fed":2.0000000000000004,"text":"The area is","words":[],"final":false,"file":"audio\/area-units.samantha.wav","audioEnd":2,"wall":1.916085958480835}
+{"fed":2.0000000000000004,"text":"The area is like","words":[],"final":false,"file":"audio\/area-units.samantha.wav","audioEnd":2,"wall":1.9162039756774902}
+{"fed":3.0000000000000013,"text":"The area is like 12.","words":[],"final":false,"file":"audio\/area-units.samantha.wav","audioEnd":3,"wall":2.928568959236145}
+{"fed":3.0000000000000013,"text":"The area is like 12.5","words":[],"final":false,"file":"audio\/area-units.samantha.wav","audioEnd":3,"wall":2.929176926612854}
+{"fed":3.0000000000000013,"text":"The area is like 12.5 by","words":[],"final":false,"file":"audio\/area-units.samantha.wav","audioEnd":3,"wall":2.9292469024658203}
+{"fed":3.5356875000000016,"text":"The area is like 12.5 by 8","words":[],"final":false,"file":"audio\/area-units.samantha.wav","audioEnd":3.5356874999999999,"wall":3.5842549800872803}
+{"fed":3.5356875000000016,"text":"The area is like 12.5 by 8 met","words":[],"final":false,"file":"audio\/area-units.samantha.wav","audioEnd":3.5356874999999999,"wall":3.5889790058135986}
+{"fed":3.5356875000000016,"text":"The area is like 12.5 by 8 meters","words":[],"final":false,"file":"audio\/area-units.samantha.wav","audioEnd":3.5356874999999999,"wall":3.5959810018539429}
+{"fed":3.5356875000000016,"text":"The area is like 12.5 by 8 meters.","words":[],"final":false,"file":"audio\/area-units.samantha.wav","audioEnd":3.5356874999999999,"wall":3.6006699800491333}
+{"fed":3.5356875000000016,"text":"The area is like 12.5 by 8 meters.","words":[{"w":"The","e":0.54000000000000004,"s":0.23999999999999999},{"w":" area","s":0.54000000000000004,"e":0.66000000000000003},{"s":0.66000000000000003,"e":1.02,"w":" is"},{"w":" like","s":1.02,"e":1.2},{"e":2.46,"s":1.2,"w":" 12.5"},{"e":2.6400000000000001,"w":" by","s":2.46},{"w":" 8","e":2.9399999999999999,"s":2.6400000000000001},{"s":2.9399999999999999,"e":3.3599999999999999,"w":" meters."}],"final":true,"file":"audio\/area-units.samantha.wav","audioEnd":3.5356874999999999,"wall":3.6549699306488037}
+{"event":"done","audioDone":3.5440049171447754,"file":"audio\/area-units.samantha.wav","finishedAt":3.6620320081710815}
+{"fed":2.0000000000000004,"text":"12","words":[],"final":false,"file":"audio\/big-minus.daniel.wav","audioEnd":2,"wall":1.9333940744400024}
+{"fed":2.0000000000000004,"text":"1200","words":[],"final":false,"file":"audio\/big-minus.daniel.wav","audioEnd":2,"wall":1.9335540533065796}
+{"fed":2.0000000000000004,"text":"1200 min","words":[],"final":false,"file":"audio\/big-minus.daniel.wav","audioEnd":2,"wall":1.9337600469589233}
+{"fed":2.0000000000000004,"text":"1200 minus","words":[],"final":false,"file":"audio\/big-minus.daniel.wav","audioEnd":2,"wall":1.933925986289978}
+{"fed":3.0000000000000013,"text":"1200 minus um","words":[],"final":false,"file":"audio\/big-minus.daniel.wav","audioEnd":3,"wall":2.9365639686584473}
+{"fed":4.0000000000000018,"text":"1200 minus um 8","words":[],"final":false,"file":"audio\/big-minus.daniel.wav","audioEnd":4,"wall":3.9529680013656616}
+{"fed":4.4836875000000003,"text":"1200 minus um 87","words":[],"final":false,"file":"audio\/big-minus.daniel.wav","audioEnd":4.4836875000000003,"wall":4.5004730224609375}
+{"fed":4.4836875000000003,"text":"1200 minus, um 875.","words":[{"s":0.78000000000000003,"e":1.26,"w":"1200"},{"e":2.1000000000000001,"w":" minus,","s":1.26},{"s":2.1000000000000001,"e":2.3399999999999999,"w":" um"},{"w":" 875.","e":4.2000000000000002,"s":2.3399999999999999}],"final":true,"file":"audio\/big-minus.daniel.wav","audioEnd":4.4836875000000003,"wall":4.5601769685745239}
+{"audioDone":4.4887890815734863,"file":"audio\/big-minus.daniel.wav","event":"done","finishedAt":4.5611560344696045}
+{"fed":2.0000000000000004,"text":"12","words":[],"final":false,"file":"audio\/big-minus.samantha.wav","audioEnd":2,"wall":1.9203950166702271}
+{"fed":2.0000000000000004,"text":"1200","words":[],"final":false,"file":"audio\/big-minus.samantha.wav","audioEnd":2,"wall":1.9205030202865601}
+{"fed":2.0000000000000004,"text":"1200 min","words":[],"final":false,"file":"audio\/big-minus.samantha.wav","audioEnd":2,"wall":1.9205679893493652}
+{"fed":2.0000000000000004,"text":"1200 minus","words":[],"final":false,"file":"audio\/big-minus.samantha.wav","audioEnd":2,"wall":1.9206290245056152}
+{"fed":3.0000000000000013,"text":"1200 minus um","words":[],"final":false,"file":"audio\/big-minus.samantha.wav","audioEnd":3,"wall":2.9442069530487061}
+{"fed":4.0000000000000018,"text":"1200 minus um 8","words":[],"final":false,"file":"audio\/big-minus.samantha.wav","audioEnd":4,"wall":3.9428359270095825}
+{"fed":4.2745625000000009,"text":"1200 minus um 85.","words":[],"final":false,"file":"audio\/big-minus.samantha.wav","audioEnd":4.2745625,"wall":4.3209619522094727}
+{"fed":4.2745625000000009,"text":"1200 minus um 875.","words":[{"s":0.78000000000000003,"w":"1200","e":1.26},{"w":" minus","s":1.26,"e":1.74},{"w":" um","e":2.2799999999999998,"s":1.74},{"s":2.2799999999999998,"e":4.0199999999999996,"w":" 875."}],"final":true,"file":"audio\/big-minus.samantha.wav","audioEnd":4.2745625,"wall":4.3744379281997681}
+{"audioDone":4.2875909805297852,"file":"audio\/big-minus.samantha.wav","event":"done","finishedAt":4.3776710033416748}
+{"fed":1.0999999999999999,"text":"H","words":[],"final":false,"file":"audio\/chain.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0408400297164917}
+{"fed":1.0999999999999999,"text":"Half","words":[],"final":false,"file":"audio\/chain.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0410550832748413}
+{"fed":1.0999999999999999,"text":"Half of","words":[],"final":false,"file":"audio\/chain.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0413680076599121}
+{"fed":1.0999999999999999,"text":"Half of 48","words":[],"final":false,"file":"audio\/chain.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0414550304412842}
+{"fed":2.0000000000000004,"text":"Half of 48 and","words":[],"final":false,"file":"audio\/chain.daniel.wav","audioEnd":2,"wall":1.9121450185775757}
+{"fed":2.0000000000000004,"text":"Half of 48 and then","words":[],"final":false,"file":"audio\/chain.daniel.wav","audioEnd":2,"wall":1.912397027015686}
+{"fed":2.7102500000000012,"text":"Half of 48 and then ","words":[],"final":false,"file":"audio\/chain.daniel.wav","audioEnd":2.7102499999999998,"wall":2.7332969903945923}
+{"fed":2.7102500000000012,"text":"Half of 48 and then +7","words":[],"final":false,"file":"audio\/chain.daniel.wav","audioEnd":2.7102499999999998,"wall":2.7334680557250977}
+{"fed":2.7102500000000012,"text":"Half of 48 and then +7.","words":[],"final":false,"file":"audio\/chain.daniel.wav","audioEnd":2.7102499999999998,"wall":2.7411839962005615}
+{"fed":2.7102500000000012,"text":"Half of 48, and then +7.","words":[{"s":0,"e":0.35999999999999999,"w":"Half"},{"w":" of","s":0.35999999999999999,"e":0.47999999999999998},{"e":1.3200000000000001,"w":" 48,","s":0.47999999999999998},{"e":1.5,"w":" and","s":1.3200000000000001},{"s":1.5,"e":1.6799999999999999,"w":" then"},{"w":" +7.","e":2.7102499999999998,"s":1.6799999999999999}],"final":true,"file":"audio\/chain.daniel.wav","audioEnd":2.7102499999999998,"wall":2.7787669897079468}
+{"audioDone":2.7113320827484131,"file":"audio\/chain.daniel.wav","event":"done","finishedAt":2.7832580804824829}
+{"fed":1.0999999999999999,"text":"H","words":[],"final":false,"file":"audio\/chain.samantha.wav","audioEnd":1.1000000000000001,"wall":1.031762957572937}
+{"fed":1.0999999999999999,"text":"Half","words":[],"final":false,"file":"audio\/chain.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0318880081176758}
+{"fed":1.0999999999999999,"text":"Half of","words":[],"final":false,"file":"audio\/chain.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0319720506668091}
+{"fed":1.0999999999999999,"text":"Half of 48","words":[],"final":false,"file":"audio\/chain.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0321400165557861}
+{"fed":2.0000000000000004,"text":"Half of 48 and","words":[],"final":false,"file":"audio\/chain.samantha.wav","audioEnd":2,"wall":1.9224269390106201}
+{"fed":2.0000000000000004,"text":"Half of 48 and then","words":[],"final":false,"file":"audio\/chain.samantha.wav","audioEnd":2,"wall":1.9226549863815308}
+{"fed":2.5040000000000009,"text":"Half of 48 and then ","words":[],"final":false,"file":"audio\/chain.samantha.wav","audioEnd":2.504,"wall":2.5338430404663086}
+{"fed":2.5040000000000009,"text":"Half of 48 and then +7","words":[],"final":false,"file":"audio\/chain.samantha.wav","audioEnd":2.504,"wall":2.5339870452880859}
+{"text":"Half of 48, and then +7.","fed":2.5040000000000009,"file":"audio\/chain.samantha.wav","audioEnd":2.504,"wall":2.5701450109481812,"final":true,"words":[{"s":0,"e":0.29999999999999999,"w":"Half"},{"s":0.29999999999999999,"w":" of","e":0.47999999999999998},{"e":1.26,"w":" 48,","s":0.47999999999999998},{"w":" and","s":1.26,"e":1.5},{"e":1.6200000000000001,"w":" then","s":1.5},{"s":1.6200000000000001,"e":2.2799999999999998,"w":" +7."}]}
+{"audioDone":2.5055949687957764,"file":"audio\/chain.samantha.wav","event":"done","finishedAt":2.5715709924697876}
+{"fed":1.0999999999999999,"text":"1","words":[],"final":false,"file":"audio\/correct-first-number.daniel.wav","audioEnd":1.1000000000000001,"wall":1.04498291015625}
+{"fed":1.0999999999999999,"text":"18.","words":[],"final":false,"file":"audio\/correct-first-number.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0452839136123657}
+{"fed":2.0000000000000004,"text":"18. No","words":[],"final":false,"file":"audio\/correct-first-number.daniel.wav","audioEnd":2,"wall":1.9238229990005493}
+{"fed":2.0000000000000004,"text":"18. No,","words":[],"final":false,"file":"audio\/correct-first-number.daniel.wav","audioEnd":2,"wall":1.9239319562911987}
+{"fed":2.0000000000000004,"text":"18. No, 80","words":[],"final":false,"file":"audio\/correct-first-number.daniel.wav","audioEnd":2,"wall":1.9241509437561035}
+{"fed":3.0000000000000013,"text":"18. No, 80÷","words":[],"final":false,"file":"audio\/correct-first-number.daniel.wav","audioEnd":3,"wall":2.9331790208816528}
+{"fed":3.0000000000000013,"text":"18. No, 80÷5","words":[],"final":false,"file":"audio\/correct-first-number.daniel.wav","audioEnd":3,"wall":2.9333720207214355}
+{"fed":3.0114375000000013,"text":"18. No, 80 divided by 5.","words":[{"e":0.59999999999999998,"w":"18.","s":0.059999999999999998},{"s":0.59999999999999998,"e":1.3200000000000001,"w":" No,"},{"e":1.6200000000000001,"w":" 80","s":1.3200000000000001},{"w":" divided","s":1.6200000000000001,"e":2.3399999999999999},{"s":2.3399999999999999,"w":" by","e":2.3999999999999999},{"s":2.3999999999999999,"e":2.7000000000000002,"w":" 5."}],"final":true,"file":"audio\/correct-first-number.daniel.wav","audioEnd":3.0114375,"wall":3.0589640140533447}
+{"audioDone":3.0122659206390381,"file":"audio\/correct-first-number.daniel.wav","event":"done","finishedAt":3.0649799108505249}
+{"fed":2.0000000000000004,"text":"No","words":[],"final":false,"file":"audio\/correct-first-number.samantha.wav","audioEnd":2,"wall":1.9241050481796265}
+{"fed":2.0000000000000004,"text":"No,","words":[],"final":false,"file":"audio\/correct-first-number.samantha.wav","audioEnd":2,"wall":1.9242269992828369}
+{"fed":2.0000000000000004,"text":"No, 80","words":[],"final":false,"file":"audio\/correct-first-number.samantha.wav","audioEnd":2,"wall":1.9244060516357422}
+{"fed":2.980312500000001,"text":"No, 80÷","words":[],"final":false,"file":"audio\/correct-first-number.samantha.wav","audioEnd":2.9803125000000001,"wall":2.9327980279922485}
+{"fed":2.980312500000001,"text":"No, 80÷ by","words":[],"final":false,"file":"audio\/correct-first-number.samantha.wav","audioEnd":2.9803125000000001,"wall":2.9329119920730591}
+{"fed":2.980312500000001,"text":"No, 80÷ by 5.","words":[],"final":false,"file":"audio\/correct-first-number.samantha.wav","audioEnd":2.9803125000000001,"wall":2.9329860210418701}
+{"fed":2.980312500000001,"text":"No, 80 divided by 5.","words":[{"e":1.3200000000000001,"w":"No,","s":0.90000000000000002},{"w":" 80","s":1.3200000000000001,"e":1.6200000000000001},{"e":2.3399999999999999,"w":" divided","s":1.6200000000000001},{"w":" by","s":2.3399999999999999,"e":2.46},{"e":2.7000000000000002,"w":" 5.","s":2.46}],"final":true,"file":"audio\/correct-first-number.samantha.wav","audioEnd":2.9803125000000001,"wall":3.0259850025177002}
+{"audioDone":2.9840700626373291,"file":"audio\/correct-first-number.samantha.wav","event":"done","finishedAt":3.0324430465698242}
+{"fed":1.0999999999999999,"text":"Okay","words":[],"final":false,"file":"audio\/correct-operand.daniel.wav","audioEnd":1.1000000000000001,"wall":1.058945894241333}
+{"fed":2.0000000000000004,"text":"Okay 27","words":[],"final":false,"file":"audio\/correct-operand.daniel.wav","audioEnd":2,"wall":1.9205420017242432}
+{"fed":2.0000000000000004,"text":"Okay 27 times","words":[],"final":false,"file":"audio\/correct-operand.daniel.wav","audioEnd":2,"wall":1.9206669330596924}
+{"fed":3.0000000000000013,"text":"Okay 27 times 3.","words":[],"final":false,"file":"audio\/correct-operand.daniel.wav","audioEnd":3,"wall":2.9243919849395752}
+{"fed":3.0000000000000013,"text":"Okay, 27 times 3.","words":[{"e":0.59999999999999998,"w":"Okay,","s":0},{"w":" 27","s":0.59999999999999998,"e":1.2},{"e":1.5,"w":" times","s":1.2},{"e":1.98,"w":" 3.","s":1.5}],"final":true,"file":"audio\/correct-operand.daniel.wav","audioEnd":2.1600000000000001,"wall":2.9471828937530518}
+{"fed":3.0000000000000013,"text":" No","words":[],"final":false,"file":"audio\/correct-operand.daniel.wav","audioEnd":3,"wall":2.9473999738693237}
+{"fed":3.0000000000000013,"text":" No wait","words":[],"final":false,"file":"audio\/correct-operand.daniel.wav","audioEnd":3,"wall":2.9474849700927734}
+{"fed":4.0000000000000018,"text":" No wait.","words":[],"final":false,"file":"audio\/correct-operand.daniel.wav","audioEnd":4,"wall":3.930345892906189}
+{"fed":4.0000000000000018,"text":" No, wait.","words":[{"w":" No,","e":2.5800000000000001,"s":2.1600000000000001},{"e":3,"w":" wait.","s":2.5800000000000001}],"final":true,"file":"audio\/correct-operand.daniel.wav","audioEnd":3.0600000000000001,"wall":3.9448859691619873}
+{"fed":4.8972499999999988,"text":" 27","words":[],"final":false,"file":"audio\/correct-operand.daniel.wav","audioEnd":4.8972499999999997,"wall":4.8304179906845093}
+{"fed":4.8972499999999988,"text":" 27 times","words":[],"final":false,"file":"audio\/correct-operand.daniel.wav","audioEnd":4.8972499999999997,"wall":4.8305329084396362}
+{"fed":4.8972499999999988,"text":" 27 times 4.","words":[],"final":false,"file":"audio\/correct-operand.daniel.wav","audioEnd":4.8972499999999997,"wall":4.8309739828109741}
+{"fed":4.8972499999999988,"text":" 27 times 4.","words":[{"e":3.96,"w":" 27","s":3.6600000000000001},{"e":4.2000000000000002,"w":" times","s":3.96},{"s":4.2000000000000002,"e":4.5,"w":" 4."}],"final":true,"file":"audio\/correct-operand.daniel.wav","audioEnd":4.8972499999999997,"wall":4.9430859088897705}
+{"audioDone":4.9037479162216187,"file":"audio\/correct-operand.daniel.wav","event":"done","finishedAt":4.9509319067001343}
+{"fed":1.0999999999999999,"text":"Okay","words":[],"final":false,"file":"audio\/correct-operand.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0361911058425903}
+{"fed":2.0000000000000004,"text":"Okay 27","words":[],"final":false,"file":"audio\/correct-operand.samantha.wav","audioEnd":2,"wall":1.9276649951934814}
+{"fed":2.0000000000000004,"text":"Okay 27 times","words":[],"final":false,"file":"audio\/correct-operand.samantha.wav","audioEnd":2,"wall":1.928596019744873}
+{"fed":2.0000000000000004,"text":"Okay 27 times 3.","words":[],"final":false,"file":"audio\/correct-operand.samantha.wav","audioEnd":2,"wall":1.9289500713348389}
+{"fed":3.0000000000000013,"text":"Okay, 27 times 3.","words":[{"s":0,"e":0.59999999999999998,"w":"Okay,"},{"e":1.0800000000000001,"w":" 27","s":0.59999999999999998},{"w":" times","e":1.3799999999999999,"s":1.0800000000000001},{"e":1.6799999999999999,"w":" 3.","s":1.3799999999999999}],"final":true,"file":"audio\/correct-operand.samantha.wav","audioEnd":2.04,"wall":2.9474540948867798}
+{"fed":3.0000000000000013,"text":" No","words":[],"final":false,"file":"audio\/correct-operand.samantha.wav","audioEnd":3,"wall":2.9476350545883179}
+{"fed":3.0000000000000013,"text":" No wait","words":[],"final":false,"file":"audio\/correct-operand.samantha.wav","audioEnd":3,"wall":2.9478230476379395}
+{"fed":4.0000000000000018,"text":" No wait.","words":[],"final":false,"file":"audio\/correct-operand.samantha.wav","audioEnd":4,"wall":3.9350100755691528}
+{"fed":4.0000000000000018,"text":" No wait.","words":[{"w":" No","e":2.2799999999999998,"s":2.04},{"w":" wait.","s":2.2799999999999998,"e":2.9399999999999999}],"final":true,"file":"audio\/correct-operand.samantha.wav","audioEnd":3,"wall":3.9480230808258057}
+{"fed":4.0000000000000018,"text":" 27","words":[],"final":false,"file":"audio\/correct-operand.samantha.wav","audioEnd":4,"wall":3.9481770992279053}
+{"fed":4.4863125000000004,"text":" 27 times","words":[],"final":false,"file":"audio\/correct-operand.samantha.wav","audioEnd":4.4863125000000004,"wall":4.5118310451507568}
+{"fed":4.4863125000000004,"text":" 27 times 4.","words":[],"final":false,"file":"audio\/correct-operand.samantha.wav","audioEnd":4.4863125000000004,"wall":4.5119900703430176}
+{"text":" 27 times 4.","fed":4.4863125000000004,"file":"audio\/correct-operand.samantha.wav","audioEnd":4.4863125000000004,"wall":4.5316340923309326,"final":true,"words":[{"w":" 27","s":3.2400000000000002,"e":3.54},{"e":3.96,"w":" times","s":3.54},{"e":4.2599999999999998,"w":" 4.","s":3.96}]}
+{"audioDone":4.4901020526885986,"file":"audio\/correct-operand.samantha.wav","event":"done","finishedAt":4.5350620746612549}
+{"fed":1.0999999999999999,"text":"6","words":[],"final":false,"file":"audio\/correct-operator.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0578529834747314}
+{"fed":1.0999999999999999,"text":"6 times","words":[],"final":false,"file":"audio\/correct-operator.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0580719709396362}
+{"fed":2.0000000000000004,"text":"6 times seven","words":[],"final":false,"file":"audio\/correct-operator.daniel.wav","audioEnd":2,"wall":1.9109660387039185}
+{"fed":2.0000000000000004,"text":"6 times 7.","words":[{"w":"6","e":0.35999999999999999,"s":0.059999999999999998},{"s":0.35999999999999999,"e":0.78000000000000003,"w":" times"},{"w":" 7.","s":0.78000000000000003,"e":1.3200000000000001}],"final":true,"file":"audio\/correct-operator.daniel.wav","audioEnd":1.3799999999999999,"wall":1.9274280071258545}
+{"fed":2.0000000000000004,"text":" Wait","words":[],"final":false,"file":"audio\/correct-operator.daniel.wav","audioEnd":2,"wall":1.9275439977645874}
+{"fed":3.0000000000000013,"text":" Wait,","words":[],"final":false,"file":"audio\/correct-operator.daniel.wav","audioEnd":3,"wall":2.9239799976348877}
+{"fed":3.0000000000000013,"text":" Wait, no","words":[],"final":false,"file":"audio\/correct-operator.daniel.wav","audioEnd":3,"wall":2.9241249561309814}
+{"fed":3.0000000000000013,"text":" Wait, no,","words":[],"final":false,"file":"audio\/correct-operator.daniel.wav","audioEnd":3,"wall":2.9242019653320312}
+{"fed":3.0000000000000013,"text":" Wait, no, not","words":[],"final":false,"file":"audio\/correct-operator.daniel.wav","audioEnd":3,"wall":2.9246020317077637}
+{"fed":4.0000000000000018,"text":" Wait, no, not times","words":[],"final":false,"file":"audio\/correct-operator.daniel.wav","audioEnd":4,"wall":3.9233989715576172}
+{"fed":4.0000000000000018,"text":" Wait, no, not times.","words":[],"final":false,"file":"audio\/correct-operator.daniel.wav","audioEnd":4,"wall":3.9236010313034058}
+{"fed":4.0000000000000018,"text":" Wait, no, not times.","words":[{"s":1.3799999999999999,"e":2.1000000000000001,"w":" Wait,"},{"e":2.3399999999999999,"w":" no,","s":2.1000000000000001},{"e":2.6400000000000001,"w":" not","s":2.3399999999999999},{"w":" times.","s":2.6400000000000001,"e":3.2999999999999998}],"final":true,"file":"audio\/correct-operator.daniel.wav","audioEnd":3.3599999999999999,"wall":3.9459099769592285}
+{"fed":4.8558749999999993,"text":" 6","words":[],"final":false,"file":"audio\/correct-operator.daniel.wav","audioEnd":4.8558750000000002,"wall":4.897333025932312}
+{"fed":4.8558749999999993,"text":" 6 ","words":[],"final":false,"file":"audio\/correct-operator.daniel.wav","audioEnd":4.8558750000000002,"wall":4.9016319513320923}
+{"fed":4.8558749999999993,"text":" 6 +7","words":[],"final":false,"file":"audio\/correct-operator.daniel.wav","audioEnd":4.8558750000000002,"wall":4.9098520278930664}
+{"fed":4.8558749999999993,"text":" 6 +7","words":[{"e":3.96,"s":3.6600000000000001,"w":" 6"},{"e":4.5,"w":" +7","s":3.96}],"final":true,"file":"audio\/correct-operator.daniel.wav","audioEnd":4.8558750000000002,"wall":4.9314990043640137}
+{"audioDone":4.8613959550857544,"file":"audio\/correct-operator.daniel.wav","event":"done","finishedAt":4.9394890069961548}
+{"fed":1.0999999999999999,"text":"6","words":[],"final":false,"file":"audio\/correct-operator.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0425330400466919}
+{"fed":1.0999999999999999,"text":"6 times","words":[],"final":false,"file":"audio\/correct-operator.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0444660186767578}
+{"fed":2.0000000000000004,"text":"6 times 7","words":[],"final":false,"file":"audio\/correct-operator.samantha.wav","audioEnd":2,"wall":1.928165078163147}
+{"fed":2.0000000000000004,"text":"6 times 7.","words":[{"e":0.29999999999999999,"s":0,"w":"6"},{"s":0.29999999999999999,"e":0.66000000000000003,"w":" times"},{"e":1.2,"w":" 7.","s":0.66000000000000003}],"final":true,"file":"audio\/correct-operator.samantha.wav","audioEnd":1.26,"wall":1.9461160898208618}
+{"fed":2.0000000000000004,"text":" Wait","words":[],"final":false,"file":"audio\/correct-operator.samantha.wav","audioEnd":2,"wall":1.9463011026382446}
+{"fed":3.0000000000000013,"text":" Wait no","words":[],"final":false,"file":"audio\/correct-operator.samantha.wav","audioEnd":3,"wall":2.9333701133728027}
+{"fed":3.0000000000000013,"text":" Wait no,","words":[],"final":false,"file":"audio\/correct-operator.samantha.wav","audioEnd":3,"wall":2.9337930679321289}
+{"fed":3.0000000000000013,"text":" Wait no, not","words":[],"final":false,"file":"audio\/correct-operator.samantha.wav","audioEnd":3,"wall":2.9341050386428833}
+{"fed":3.0000000000000013,"text":" Wait no, not times","words":[],"final":false,"file":"audio\/correct-operator.samantha.wav","audioEnd":3,"wall":2.9342290163040161}
+{"fed":4.0000000000000018,"text":" Wait no, not times.","words":[],"final":false,"file":"audio\/correct-operator.samantha.wav","audioEnd":4,"wall":3.9380900859832764}
+{"fed":4.0000000000000018,"text":" Wait, no, not times.","words":[{"s":1.26,"e":1.74,"w":" Wait,"},{"w":" no,","e":2.1000000000000001,"s":1.74},{"w":" not","s":2.1000000000000001,"e":2.3999999999999999},{"e":3.0600000000000001,"w":" times.","s":2.3999999999999999}],"final":true,"file":"audio\/correct-operator.samantha.wav","audioEnd":3.1200000000000001,"wall":3.9765410423278809}
+{"fed":4.0000000000000018,"text":" 6","words":[],"final":false,"file":"audio\/correct-operator.samantha.wav","audioEnd":4,"wall":3.9771480560302734}
+{"fed":4.3798750000000011,"text":" 6 plus","words":[],"final":false,"file":"audio\/correct-operator.samantha.wav","audioEnd":4.3798750000000002,"wall":4.4009850025177002}
+{"fed":4.3798750000000011,"text":" 6 plus+7","words":[],"final":false,"file":"audio\/correct-operator.samantha.wav","audioEnd":4.3798750000000002,"wall":4.4085030555725098}
+{"fed":4.3798750000000011,"text":" 6+7.","words":[{"s":3.1200000000000001,"e":4.1399999999999997,"w":" 6+7."}],"final":true,"file":"audio\/correct-operator.samantha.wav","audioEnd":4.3798750000000002,"wall":4.4465420246124268}
+{"audioDone":4.3845840692520142,"file":"audio\/correct-operator.samantha.wav","event":"done","finishedAt":4.4559690952301025}
+{"fed":1.0999999999999999,"text":"45","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0673379898071289}
+{"fed":2.0000000000000004,"text":"45 minutes","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":2,"wall":1.9336220026016235}
+{"fed":2.0000000000000004,"text":"45 minutes at","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":2,"wall":1.9337319135665894}
+{"fed":2.0000000000000004,"text":"45 minutes at ","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":2,"wall":1.9337890148162842}
+{"fed":2.0000000000000004,"text":"45 minutes at €","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":2,"wall":1.9338349103927612}
+{"fed":2.0000000000000004,"text":"45 minutes at €8","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":2,"wall":1.9338879585266113}
+{"fed":3.0000000000000013,"text":"45 minutes at €8 an","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":3,"wall":2.9349799156188965}
+{"fed":3.0000000000000013,"text":"45 minutes at €8 an hour","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":3,"wall":2.9352819919586182}
+{"fed":3.0000000000000013,"text":"45 minutes at €8 an hour.","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":3,"wall":2.9355340003967285}
+{"fed":3.0000000000000013,"text":"45 minutes at €8 an hour.","words":[{"e":0.71999999999999997,"w":"45","s":0.41999999999999998},{"s":0.71999999999999997,"e":1.02,"w":" minutes"},{"w":" at","s":1.02,"e":1.26},{"s":1.26,"e":1.5600000000000001,"w":" €8"},{"e":2.1600000000000001,"w":" an","s":1.5600000000000001},{"s":2.1600000000000001,"e":2.3999999999999999,"w":" hour."}],"final":true,"file":"audio\/correct-rate.daniel.wav","audioEnd":2.46,"wall":3.0092149972915649}
+{"fed":3.1000000000000014,"text":" no","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":3,"wall":3.015549898147583}
+{"fed":4.0000000000000018,"text":" no sorry","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":4,"wall":3.9560070037841797}
+{"fed":4.0000000000000018,"text":" no sorry.","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":4,"wall":3.9561489820480347}
+{"fed":4.1000000000000014,"text":" No, sorry.","words":[{"w":" No,","s":2.46,"e":3},{"w":" sorry.","e":3.2400000000000002,"s":3}],"final":true,"file":"audio\/correct-rate.daniel.wav","audioEnd":3.2999999999999998,"wall":4.0371029376983643}
+{"fed":4.1000000000000014,"text":" add","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":4.0999999999999996,"wall":4.0422199964523315}
+{"fed":4.8999999999999986,"text":" add ","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8737479448318481}
+{"fed":4.8999999999999986,"text":" add€","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":4.9000000000000004,"wall":4.905951976776123}
+{"fed":4.9086249999999989,"text":" add€2 an","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":4.9000000000000004,"wall":4.9349159002304077}
+{"fed":4.9086249999999989,"text":" add€2 an hour","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":4.9000000000000004,"wall":4.9412369728088379}
+{"fed":4.9086249999999989,"text":" add€2 an hour.","words":[],"final":false,"file":"audio\/correct-rate.daniel.wav","audioEnd":4.9086249999999998,"wall":4.9752049446105957}
+{"fed":4.9086249999999989,"text":" Add €12 an hour.","words":[{"s":3.2999999999999998,"e":3.48,"w":" Add"},{"w":" €12","s":3.48,"e":4.0199999999999996},{"w":" an","e":4.5599999999999996,"s":4.0199999999999996},{"w":" hour.","s":4.5599999999999996,"e":4.9086249999999998}],"final":true,"file":"audio\/correct-rate.daniel.wav","audioEnd":4.9086249999999998,"wall":7.7946000099182129}
+{"audioDone":4.9201879501342773,"file":"audio\/correct-rate.daniel.wav","event":"done","finishedAt":8.2416579723358154}
+{"fed":1.0999999999999999,"text":"45","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0619078874588013}
+{"fed":2.0000000000000004,"text":"45 minutes","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":2,"wall":1.9694958925247192}
+{"fed":2.0000000000000004,"text":"45 minutes at","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":2,"wall":1.9818949699401855}
+{"fed":2.0000000000000004,"text":"45 minutes at ","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":2,"wall":1.9825359582901001}
+{"fed":2.0000000000000004,"text":"45 minutes at €","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":2,"wall":1.9899269342422485}
+{"fed":2.0000000000000004,"text":"45 minutes at €8","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":2,"wall":1.9997999668121338}
+{"fed":3.0000000000000013,"text":"45 minutes at €8 an","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":3,"wall":2.9580049514770508}
+{"fed":3.0000000000000013,"text":"45 minutes at €8 an hour","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":3,"wall":2.9713859558105469}
+{"fed":3.0000000000000013,"text":"45 minutes at €8 an hour.","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":3,"wall":2.9847999811172485}
+{"fed":3.1000000000000014,"text":"45 minutes at €8 an hour.","words":[{"s":0.35999999999999999,"e":0.66000000000000003,"w":"45"},{"w":" minutes","s":0.66000000000000003,"e":1.02},{"e":1.2,"w":" at","s":1.02},{"s":1.2,"e":1.5,"w":" €8"},{"s":1.5,"e":2.1000000000000001,"w":" an"},{"w":" hour.","s":2.1000000000000001,"e":2.3399999999999999}],"final":true,"file":"audio\/correct-rate.samantha.wav","audioEnd":2.3999999999999999,"wall":3.090675950050354}
+{"fed":3.1000000000000014,"text":" No","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":3.1000000000000001,"wall":3.1029489040374756}
+{"fed":4.0000000000000018,"text":" No sorry","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":4,"wall":3.9571129083633423}
+{"fed":4.0000000000000018,"text":" No sorry.","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":4,"wall":3.9613169431686401}
+{"fed":4.1000000000000014,"text":" No, sorry.","words":[{"s":2.3999999999999999,"e":2.7599999999999998,"w":" No,"},{"w":" sorry.","s":2.7599999999999998,"e":3.1800000000000002}],"final":true,"file":"audio\/correct-rate.samantha.wav","audioEnd":3.2400000000000002,"wall":4.0434108972549438}
+{"fed":4.1000000000000014,"text":" At","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":4.0999999999999996,"wall":4.0521699190139771}
+{"fed":4.1000000000000014,"text":" At ","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":4.0999999999999996,"wall":4.0651059150695801}
+{"fed":4.1000000000000014,"text":" At €","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":4.0999999999999996,"wall":4.0761489868164062}
+{"fed":4.1000000000000014,"text":" At €2","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":4.0999999999999996,"wall":4.0807329416275024}
+{"fed":4.6803124999999994,"text":" At €2 an","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":4.6803125000000003,"wall":4.7439299821853638}
+{"fed":4.6803124999999994,"text":" At €2 an hour","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":4.6803125000000003,"wall":4.7476840019226074}
+{"fed":4.6803124999999994,"text":" At €2 an hour.","words":[],"final":false,"file":"audio\/correct-rate.samantha.wav","audioEnd":4.6803125000000003,"wall":4.7544509172439575}
+{"fed":4.6803124999999994,"text":" At €12 an hour.","words":[{"w":" At","s":3.2400000000000002,"e":3.3599999999999999},{"s":3.3599999999999999,"e":3.7200000000000002,"w":" €12"},{"s":3.7200000000000002,"e":4.3799999999999999,"w":" an"},{"e":4.6803125000000003,"w":" hour.","s":4.3799999999999999}],"final":true,"file":"audio\/correct-rate.samantha.wav","audioEnd":4.6803125000000003,"wall":4.8407208919525146}
+{"audioDone":4.6897668838500977,"file":"audio\/correct-rate.samantha.wav","event":"done","finishedAt":5.0048949718475342}
+{"fed":2.0000000000000004,"text":"14","words":[],"final":false,"file":"audio\/correct-short.daniel.wav","audioEnd":2,"wall":1.9539940357208252}
+{"fed":2.0000000000000004,"text":"144","words":[],"final":false,"file":"audio\/correct-short.daniel.wav","audioEnd":2,"wall":1.9643889665603638}
+{"fed":3.0000000000000013,"text":"144÷1","words":[],"final":false,"file":"audio\/correct-short.daniel.wav","audioEnd":3,"wall":2.9487730264663696}
+{"fed":3.0000000000000013,"text":"144÷16","words":[],"final":false,"file":"audio\/correct-short.daniel.wav","audioEnd":3,"wall":2.9513429403305054}
+{"fed":4.0000000000000018,"text":"144÷16 Wait","words":[],"final":false,"file":"audio\/correct-short.daniel.wav","audioEnd":4,"wall":3.985605001449585}
+{"fed":4.8999999999999986,"text":"144÷16 Wait,","words":[],"final":false,"file":"audio\/correct-short.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8362729549407959}
+{"fed":4.8999999999999986,"text":"144÷16 Wait, by","words":[],"final":false,"file":"audio\/correct-short.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8365060091018677}
+{"fed":4.8999999999999986,"text":"144÷16 Wait, by 18","words":[],"final":false,"file":"audio\/correct-short.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8416780233383179}
+{"fed":4.8999999999999986,"text":"144÷16 Wait, by 188.","words":[],"final":false,"file":"audio\/correct-short.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8458819389343262}
+{"fed":4.9606874999999988,"text":"144÷16, wait, by 18.","words":[{"e":3,"s":0.71999999999999997,"w":"144÷16,"},{"w":" wait,","s":3,"e":3.96},{"s":3.96,"e":4.2000000000000002,"w":" by"},{"s":4.2000000000000002,"e":4.6200000000000001,"w":" 18."}],"final":true,"file":"audio\/correct-short.daniel.wav","audioEnd":4.9606874999999997,"wall":5.1892709732055664}
+{"audioDone":4.9716830253601074,"file":"audio\/correct-short.daniel.wav","event":"done","finishedAt":5.2364870309829712}
+{"fed":2.0000000000000004,"text":"14","words":[],"final":false,"file":"audio\/correct-short.samantha.wav","audioEnd":2,"wall":1.9588309526443481}
+{"fed":2.0000000000000004,"text":"144","words":[],"final":false,"file":"audio\/correct-short.samantha.wav","audioEnd":2,"wall":1.9650099277496338}
+{"fed":3.0000000000000013,"text":"144÷1","words":[],"final":false,"file":"audio\/correct-short.samantha.wav","audioEnd":3,"wall":2.9776439666748047}
+{"fed":3.0000000000000013,"text":"144÷16","words":[],"final":false,"file":"audio\/correct-short.samantha.wav","audioEnd":3,"wall":2.9922429323196411}
+{"fed":4.1000000000000014,"text":"144÷16.","words":[{"s":0.71999999999999997,"e":2.2799999999999998,"w":"144÷16."}],"final":true,"file":"audio\/correct-short.samantha.wav","audioEnd":3,"wall":4.0144009590148926}
+{"fed":4.1000000000000014,"text":" Wait","words":[],"final":false,"file":"audio\/correct-short.samantha.wav","audioEnd":4,"wall":4.0165950059890747}
+{"fed":4.7684374999999992,"text":" Wait by","words":[],"final":false,"file":"audio\/correct-short.samantha.wav","audioEnd":4.7684375000000001,"wall":4.8122059106826782}
+{"fed":4.7684374999999992,"text":" Wait by 18","words":[],"final":false,"file":"audio\/correct-short.samantha.wav","audioEnd":4.7684375000000001,"wall":4.8168929815292358}
+{"fed":4.7684374999999992,"text":" Wait by 188.","words":[],"final":false,"file":"audio\/correct-short.samantha.wav","audioEnd":4.7684375000000001,"wall":4.8179240226745605}
+{"fed":4.7684374999999992,"text":" Wait, by 18.","words":[{"s":3.1800000000000002,"e":3.8999999999999999,"w":" Wait,"},{"s":3.8999999999999999,"w":" by","e":4.0199999999999996},{"w":" 18.","s":4.0199999999999996,"e":4.5}],"final":true,"file":"audio\/correct-short.samantha.wav","audioEnd":4.7684375000000001,"wall":4.8475170135498047}
+{"audioDone":4.7753080129623413,"file":"audio\/correct-short.samantha.wav","event":"done","finishedAt":4.8559619188308716}
+{"fed":1.0999999999999999,"text":"A","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0505080223083496}
+{"fed":1.0999999999999999,"text":"A car","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0512969493865967}
+{"fed":1.0999999999999999,"text":"A car goes","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0555410385131836}
+{"fed":2.0000000000000004,"text":"A car goes 90","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":2,"wall":1.9207370281219482}
+{"fed":2.0000000000000004,"text":"A car goes 90 kilome","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":2,"wall":1.921159029006958}
+{"fed":2.0000000000000004,"text":"A car goes 90 kilometers","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":2,"wall":1.9216059446334839}
+{"fed":3.0000000000000013,"text":"A car goes 90 kilometers per","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":3,"wall":2.9352869987487793}
+{"fed":3.0000000000000013,"text":"A car goes 90 kilometers per hour","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":3,"wall":2.9355700016021729}
+{"fed":3.0000000000000013,"text":"A car goes 90 kilometers per hour for","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":3,"wall":2.9357010126113892}
+{"fed":3.0000000000000013,"text":"A car goes 90 kilometers per hour for 2.","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":3,"wall":2.9361449480056763}
+{"fed":4.0000000000000018,"text":"A car goes 90 kilometers per hour for 2.5","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":4,"wall":3.9370559453964233}
+{"fed":4.0000000000000018,"text":"A car goes 90 kilometers per hour for 2.5 hours","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":4,"wall":3.9376360177993774}
+{"fed":4.0000000000000018,"text":"A car goes 90 kilometers per hour for 2.5 hours so","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":4,"wall":3.9378639459609985}
+{"fed":4.8098124999999987,"text":"A car goes 90 kilometers per hour for 2.5 hours so the","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":4.8098124999999996,"wall":4.8566160202026367}
+{"fed":4.8098124999999987,"text":"A car goes 90 kilometers per hour for 2.5 hours so the dist","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":4.8098124999999996,"wall":4.8625199794769287}
+{"fed":4.8098124999999987,"text":"A car goes 90 kilometers per hour for 2.5 hours so the distances","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":4.8098124999999996,"wall":4.8684220314025879}
+{"fed":4.8098124999999987,"text":"A car goes 90 kilometers per hour for 2.5 hours so the distances.","words":[],"final":false,"file":"audio\/distance.daniel.wav","audioEnd":4.8098124999999996,"wall":4.8719990253448486}
+{"fed":4.8098124999999987,"text":"A car goes 90 kilometers per hour for 2.5 hours, so the distances.","words":[{"w":"A","s":0,"e":0.23999999999999999},{"e":0.41999999999999998,"w":" car","s":0.23999999999999999},{"e":0.71999999999999997,"w":" goes","s":0.41999999999999998},{"s":0.71999999999999997,"w":" 90","e":1.02},{"s":1.02,"e":1.6200000000000001,"w":" kilometers"},{"e":1.98,"w":" per","s":1.6200000000000001},{"w":" hour","s":1.98,"e":2.1600000000000001},{"w":" for","s":2.1600000000000001,"e":2.3999999999999999},{"w":" 2.5","e":3.1200000000000001,"s":2.3999999999999999},{"s":3.1200000000000001,"w":" hours,","e":3.6000000000000001},{"e":3.6600000000000001,"w":" so","s":3.6000000000000001},{"s":3.6600000000000001,"e":3.96,"w":" the"},{"w":" distances.","e":4.8098124999999996,"s":3.96}],"final":true,"file":"audio\/distance.daniel.wav","audioEnd":4.8098124999999996,"wall":5.0923199653625488}
+{"audioDone":4.8121360540390015,"file":"audio\/distance.daniel.wav","event":"done","finishedAt":5.1153130531311035}
+{"fed":1.0999999999999999,"text":"The","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0643930435180664}
+{"fed":1.0999999999999999,"text":"The car","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0664100646972656}
+{"fed":1.0999999999999999,"text":"The car goes","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0673850774765015}
+{"fed":2.0000000000000004,"text":"The car goes 90","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":2,"wall":1.9491369724273682}
+{"fed":2.0000000000000004,"text":"The car goes 90 kilome","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":2,"wall":1.9493210315704346}
+{"fed":2.0000000000000004,"text":"The car goes 90 kilometers","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":2,"wall":1.9499210119247437}
+{"fed":3.0000000000000013,"text":"The car goes 90 kilometers per","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":3,"wall":2.9746720790863037}
+{"fed":3.0000000000000013,"text":"The car goes 90 kilometers per hour","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":3,"wall":2.974850058555603}
+{"fed":3.0000000000000013,"text":"The car goes 90 kilometers per hour for","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":3,"wall":2.9750100374221802}
+{"fed":3.0000000000000013,"text":"The car goes 90 kilometers per hour for 2.","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":3,"wall":2.9751449823379517}
+{"fed":4.0000000000000018,"text":"The car goes 90 kilometers per hour for 2.5","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":4,"wall":3.9453210830688477}
+{"fed":4.0000000000000018,"text":"The car goes 90 kilometers per hour for 2.5 hours","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":4,"wall":3.9455950260162354}
+{"fed":4.0000000000000018,"text":"The car goes 90 kilometers per hour for 2.5 hours so","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":4,"wall":3.9459589719772339}
+{"fed":4.6871874999999994,"text":"The car goes 90 kilometers per hour for 2.5 hours so the","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":4.6871875000000003,"wall":4.7347090244293213}
+{"fed":4.6871874999999994,"text":"The car goes 90 kilometers per hour for 2.5 hours so the distance","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":4.6871875000000003,"wall":4.73763108253479}
+{"fed":4.6871874999999994,"text":"The car goes 90 kilometers per hour for 2.5 hours so the distance is","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":4.6871875000000003,"wall":4.7380350828170776}
+{"fed":4.6871874999999994,"text":"The car goes 90 kilometers per hour for 2.5 hours so the distance is.","words":[],"final":false,"file":"audio\/distance.samantha.wav","audioEnd":4.6871875000000003,"wall":4.7381690740585327}
+{"fed":4.6871874999999994,"text":"The car goes 90 kilometers per hour for 2.5 hours, so the distance is.","words":[{"s":0,"w":"The","e":0.23999999999999999},{"s":0.23999999999999999,"e":0.41999999999999998,"w":" car"},{"w":" goes","e":0.71999999999999997,"s":0.41999999999999998},{"e":1.02,"w":" 90","s":0.71999999999999997},{"w":" kilometers","s":1.02,"e":1.6799999999999999},{"w":" per","s":1.6799999999999999,"e":2.04},{"e":2.2200000000000002,"w":" hour","s":2.04},{"s":2.2200000000000002,"e":2.46,"w":" for"},{"s":2.46,"w":" 2.5","e":3.1200000000000001},{"e":3.54,"w":" hours,","s":3.1200000000000001},{"e":3.6000000000000001,"w":" so","s":3.54},{"w":" the","s":3.6000000000000001,"e":3.96},{"w":" distance","e":4.0800000000000001,"s":3.96},{"s":4.0800000000000001,"w":" is.","e":4.6871875000000003}],"final":true,"file":"audio\/distance.samantha.wav","audioEnd":4.6871875000000003,"wall":5.0592440366744995}
+{"audioDone":4.693140983581543,"file":"audio\/distance.samantha.wav","event":"done","finishedAt":5.065081000328064}
+{"fed":1.0999999999999999,"text":"If","words":[],"final":false,"file":"audio\/fraction-of.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0668880939483643}
+{"fed":1.0999999999999999,"text":"If I","words":[],"final":false,"file":"audio\/fraction-of.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0746850967407227}
+{"fed":1.0999999999999999,"text":"If I have","words":[],"final":false,"file":"audio\/fraction-of.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0778679847717285}
+{"fed":2.0000000000000004,"text":"If I have 3","words":[],"final":false,"file":"audio\/fraction-of.daniel.wav","audioEnd":2,"wall":1.9439970254898071}
+{"fed":2.0000000000000004,"text":"If I have 3-","words":[],"final":false,"file":"audio\/fraction-of.daniel.wav","audioEnd":2,"wall":1.9458180665969849}
+{"fed":2.0000000000000004,"text":"If I have 3- fif","words":[],"final":false,"file":"audio\/fraction-of.daniel.wav","audioEnd":2,"wall":1.9461460113525391}
+{"fed":2.0000000000000004,"text":"If I have 3- fifth","words":[],"final":false,"file":"audio\/fraction-of.daniel.wav","audioEnd":2,"wall":1.9466019868850708}
+{"fed":2.0000000000000004,"text":"If I have 3- fifths","words":[],"final":false,"file":"audio\/fraction-of.daniel.wav","audioEnd":2,"wall":1.9467540979385376}
+{"fed":2.0000000000000004,"text":"If I have 3- fifths of","words":[],"final":false,"file":"audio\/fraction-of.daniel.wav","audioEnd":2,"wall":1.9469510316848755}
+{"fed":2.6851250000000011,"text":"If I have 3- fifths of 12","words":[],"final":false,"file":"audio\/fraction-of.daniel.wav","audioEnd":2.6851250000000002,"wall":2.7371900081634521}
+{"fed":2.6851250000000011,"text":"If I have 3- fifths of 120.","words":[],"final":false,"file":"audio\/fraction-of.daniel.wav","audioEnd":2.6851250000000002,"wall":2.7374130487442017}
+{"fed":2.6851250000000011,"text":"If I have 3 fifths of 120.","words":[{"w":"If","e":0.29999999999999999,"s":0},{"e":0.41999999999999998,"w":" I","s":0.29999999999999999},{"e":0.59999999999999998,"w":" have","s":0.41999999999999998},{"s":0.59999999999999998,"e":1.02,"w":" 3"},{"w":" fifths","e":1.3799999999999999,"s":1.02},{"w":" of","s":1.3799999999999999,"e":1.5},{"s":1.5,"w":" 120.","e":2.3999999999999999}],"final":true,"file":"audio\/fraction-of.daniel.wav","audioEnd":2.6851250000000002,"wall":2.8762290477752686}
+{"audioDone":2.691614031791687,"file":"audio\/fraction-of.daniel.wav","event":"done","finishedAt":2.8965020179748535}
+{"fed":1.0999999999999999,"text":"If","words":[],"final":false,"file":"audio\/fraction-of.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0484769344329834}
+{"fed":1.0999999999999999,"text":"If I","words":[],"final":false,"file":"audio\/fraction-of.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0489939451217651}
+{"fed":1.0999999999999999,"text":"If I have","words":[],"final":false,"file":"audio\/fraction-of.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0491980314254761}
+{"fed":1.0999999999999999,"text":"If I have 3","words":[],"final":false,"file":"audio\/fraction-of.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0497759580612183}
+{"fed":2.0000000000000004,"text":"If I have 3 fif","words":[],"final":false,"file":"audio\/fraction-of.samantha.wav","audioEnd":2,"wall":1.9611719846725464}
+{"fed":2.0000000000000004,"text":"If I have 3 fifs","words":[],"final":false,"file":"audio\/fraction-of.samantha.wav","audioEnd":2,"wall":1.9663249254226685}
+{"fed":2.0000000000000004,"text":"If I have 3 fifs of","words":[],"final":false,"file":"audio\/fraction-of.samantha.wav","audioEnd":2,"wall":1.9709089994430542}
+{"fed":2.411937500000001,"text":"If I have 3 fifs of 12","words":[],"final":false,"file":"audio\/fraction-of.samantha.wav","audioEnd":2.4119375000000001,"wall":2.4545999765396118}
+{"fed":2.411937500000001,"text":"If I have 3 fifs of 120.","words":[],"final":false,"file":"audio\/fraction-of.samantha.wav","audioEnd":2.4119375000000001,"wall":2.4548159837722778}
+{"fed":2.411937500000001,"text":"If I have 3 fifths of 120.","words":[{"e":0.23999999999999999,"w":"If","s":0},{"e":0.41999999999999998,"w":" I","s":0.23999999999999999},{"s":0.41999999999999998,"e":0.54000000000000004,"w":" have"},{"w":" 3","e":0.78000000000000003,"s":0.54000000000000004},{"w":" fifths","e":1.3200000000000001,"s":0.78000000000000003},{"s":1.3200000000000001,"e":1.3799999999999999,"w":" of"},{"s":1.3799999999999999,"e":2.2200000000000002,"w":" 120."}],"final":true,"file":"audio\/fraction-of.samantha.wav","audioEnd":2.4119375000000001,"wall":2.5413650274276733}
+{"audioDone":2.417153000831604,"file":"audio\/fraction-of.samantha.wav","event":"done","finishedAt":2.5588480234146118}
+{"fed":1.0999999999999999,"text":"2","words":[],"final":false,"file":"audio\/fractions-add.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0430049896240234}
+{"fed":1.0999999999999999,"text":"2 third","words":[],"final":false,"file":"audio\/fractions-add.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0447099208831787}
+{"fed":1.0999999999999999,"text":"2 thirds","words":[],"final":false,"file":"audio\/fractions-add.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0449279546737671}
+{"fed":1.8788750000000005,"text":"2 thirds plus","words":[],"final":false,"file":"audio\/fractions-add.daniel.wav","audioEnd":1.8788750000000001,"wall":1.8998229503631592}
+{"fed":1.8788750000000005,"text":"2 thirds plus one","words":[],"final":false,"file":"audio\/fractions-add.daniel.wav","audioEnd":1.8788750000000001,"wall":1.9002609252929688}
+{"fed":1.8788750000000005,"text":"2 thirds plus one qu","words":[],"final":false,"file":"audio\/fractions-add.daniel.wav","audioEnd":1.8788750000000001,"wall":1.9003829956054688}
+{"fed":1.8788750000000005,"text":"2 thirds plus one quarter","words":[],"final":false,"file":"audio\/fractions-add.daniel.wav","audioEnd":1.8788750000000001,"wall":1.9004878997802734}
+{"fed":1.8788750000000005,"text":"2 thirds plus one quarter.","words":[],"final":false,"file":"audio\/fractions-add.daniel.wav","audioEnd":1.8788750000000001,"wall":1.9038559198379517}
+{"fed":1.8788750000000005,"text":"2\/3 plus one quarter.","words":[{"s":0.059999999999999998,"e":0.54000000000000004,"w":"2\/3"},{"w":" plus","s":0.54000000000000004,"e":1.02},{"e":1.26,"w":" one","s":1.02},{"w":" quarter.","e":1.8788750000000001,"s":1.26}],"final":true,"file":"audio\/fractions-add.daniel.wav","audioEnd":1.8788750000000001,"wall":1.9707279205322266}
+{"audioDone":1.8839759826660156,"file":"audio\/fractions-add.daniel.wav","event":"done","finishedAt":1.9740309715270996}
+{"fed":1.0999999999999999,"text":"Two","words":[],"final":false,"file":"audio\/fractions-add.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0542830228805542}
+{"fed":1.0999999999999999,"text":"Two third","words":[],"final":false,"file":"audio\/fractions-add.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0559090375900269}
+{"fed":1.0999999999999999,"text":"Two thirds","words":[],"final":false,"file":"audio\/fractions-add.samantha.wav","audioEnd":1.1000000000000001,"wall":1.060230016708374}
+{"fed":1.7298125000000004,"text":"Two thirds plus","words":[],"final":false,"file":"audio\/fractions-add.samantha.wav","audioEnd":1.7298125,"wall":1.7485239505767822}
+{"fed":1.7298125000000004,"text":"Two thirds plus one","words":[],"final":false,"file":"audio\/fractions-add.samantha.wav","audioEnd":1.7298125,"wall":1.7486950159072876}
+{"fed":1.7298125000000004,"text":"Two thirds plus one qu","words":[],"final":false,"file":"audio\/fractions-add.samantha.wav","audioEnd":1.7298125,"wall":1.7489680051803589}
+{"fed":1.7298125000000004,"text":"Two thirds plus one quarter","words":[],"final":false,"file":"audio\/fractions-add.samantha.wav","audioEnd":1.7298125,"wall":1.7491140365600586}
+{"fed":1.7298125000000004,"text":"Two thirds plus one quarter.","words":[],"final":false,"file":"audio\/fractions-add.samantha.wav","audioEnd":1.7298125,"wall":1.7540019750595093}
+{"fed":1.7298125000000004,"text":"Two thirds plus one quarter.","words":[{"w":"Two","e":0.23999999999999999,"s":0},{"s":0.23999999999999999,"e":0.66000000000000003,"w":" thirds"},{"s":0.66000000000000003,"e":1.02,"w":" plus"},{"w":" one","e":1.1399999999999999,"s":1.02},{"s":1.1399999999999999,"e":1.7298125,"w":" quarter."}],"final":true,"file":"audio\/fractions-add.samantha.wav","audioEnd":1.7298125,"wall":1.804190993309021}
+{"audioDone":1.7368789911270142,"file":"audio\/fractions-add.samantha.wav","event":"done","finishedAt":1.8397749662399292}
+{"fed":1.0999999999999999,"text":"5","words":[],"final":false,"file":"audio\/millions.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0396659374237061}
+{"fed":2.0000000000000004,"text":"500","words":[],"final":false,"file":"audio\/millions.daniel.wav","audioEnd":2,"wall":1.9206289052963257}
+{"fed":2.0000000000000004,"text":"500000","words":[],"final":false,"file":"audio\/millions.daniel.wav","audioEnd":2,"wall":1.9331049919128418}
+{"fed":3.0000000000000013,"text":"500000÷","words":[],"final":false,"file":"audio\/millions.daniel.wav","audioEnd":3,"wall":2.930061936378479}
+{"fed":3.0000000000000013,"text":"500000÷50","words":[],"final":false,"file":"audio\/millions.daniel.wav","audioEnd":3,"wall":2.9303959608078003}
+{"fed":3.0000000000000013,"text":"500000÷50,000","words":[],"final":false,"file":"audio\/millions.daniel.wav","audioEnd":3,"wall":2.9312800168991089}
+{"fed":3.1443125000000016,"text":"2500000÷50,000.","words":[{"s":0.59999999999999998,"w":"2500000÷50,000.","e":2.7599999999999998}],"final":true,"file":"audio\/millions.daniel.wav","audioEnd":3.1443124999999998,"wall":3.1985169649124146}
+{"audioDone":3.1455469131469727,"file":"audio\/millions.daniel.wav","event":"done","finishedAt":3.2142750024795532}
+{"fed":1.0999999999999999,"text":"$","words":[],"final":false,"file":"audio\/millions.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0302819013595581}
+{"fed":1.0999999999999999,"text":"$5","words":[],"final":false,"file":"audio\/millions.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0308229923248291}
+{"fed":2.0000000000000004,"text":"$500000","words":[],"final":false,"file":"audio\/millions.samantha.wav","audioEnd":2,"wall":1.9551109075546265}
+{"fed":3.0069375000000012,"text":"$500000÷","words":[],"final":false,"file":"audio\/millions.samantha.wav","audioEnd":3.0069374999999998,"wall":5.2407499551773071}
+{"fed":3.0069375000000012,"text":"$500000÷50","words":[],"final":false,"file":"audio\/millions.samantha.wav","audioEnd":3.0069374999999998,"wall":5.5653899908065796}
+{"fed":3.0069375000000012,"text":"$500000÷50,000","words":[],"final":false,"file":"audio\/millions.samantha.wav","audioEnd":3.0069374999999998,"wall":5.619810938835144}
+{"fed":3.0069375000000012,"text":"2500000÷50,000.","words":[{"s":0.59999999999999998,"w":"2500000÷50,000.","e":2.7000000000000002}],"final":true,"file":"audio\/millions.samantha.wav","audioEnd":3.0069374999999998,"wall":7.183479905128479}
+{"audioDone":3.0978609323501587,"file":"audio\/millions.samantha.wav","event":"done","finishedAt":7.2178459167480469}
+{"fed":1.0999999999999999,"text":"I","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0859379768371582}
+{"fed":1.0999999999999999,"text":"I don","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0956310033798218}
+{"fed":1.0999999999999999,"text":"I don'","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0958629846572876}
+{"fed":1.0999999999999999,"text":"I don't","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0983970165252686}
+{"fed":1.0999999999999999,"text":"I don't really","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0987299680709839}
+{"fed":2.1000000000000005,"text":"I don't really get","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":2,"wall":2.035971999168396}
+{"fed":2.1000000000000005,"text":"I don't really get why","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":2,"wall":2.0435670614242554}
+{"fed":2.1000000000000005,"text":"I don't really get why we","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":2,"wall":2.0461690425872803}
+{"fed":2.1000000000000005,"text":"I don't really get why we flip","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":2,"wall":2.0681970119476318}
+{"fed":3.0000000000000013,"text":"I don't really get why we flip the","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":3,"wall":2.9668489694595337}
+{"fed":3.0000000000000013,"text":"I don't really get why we flip the fr","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":3,"wall":2.9786759614944458}
+{"fed":3.0000000000000013,"text":"I don't really get why we flip the fraction","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":3,"wall":2.9840700626373291}
+{"fed":3.0000000000000013,"text":"I don't really get why we flip the fraction when","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":3,"wall":3.0013430118560791}
+{"fed":3.0000000000000013,"text":"I don't really get why we flip the fraction when we","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":3,"wall":3.0018409490585327}
+{"fed":3.4778750000000018,"text":"I don't really get why we flip the fraction when we div","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":3.477875,"wall":3.5527210235595703}
+{"fed":3.4778750000000018,"text":"I don't really get why we flip the fraction when we divide","words":[],"final":false,"file":"audio\/musing.daniel.wav","audioEnd":3.477875,"wall":3.5629589557647705}
+{"fed":3.4778750000000018,"text":"I don't really get why we flip the fraction when we divide.","words":[{"w":"I","e":0.29999999999999999,"s":0},{"e":0.54000000000000004,"w":" don't","s":0.29999999999999999},{"s":0.54000000000000004,"e":0.71999999999999997,"w":" really"},{"w":" get","e":1.0800000000000001,"s":0.71999999999999997},{"e":1.26,"s":1.0800000000000001,"w":" why"},{"s":1.26,"e":1.4399999999999999,"w":" we"},{"s":1.4399999999999999,"w":" flip","e":1.6799999999999999},{"e":2.04,"w":" the","s":1.6799999999999999},{"e":2.3399999999999999,"w":" fraction","s":2.04},{"e":2.5800000000000001,"w":" when","s":2.3399999999999999},{"w":" we","s":2.5800000000000001,"e":2.7599999999999998},{"w":" divide.","s":2.7599999999999998,"e":3.2400000000000002}],"final":true,"file":"audio\/musing.daniel.wav","audioEnd":3.477875,"wall":4.2031409740447998}
+{"audioDone":3.4889739751815796,"file":"audio\/musing.daniel.wav","event":"done","finishedAt":4.2546720504760742}
+{"fed":1.0999999999999999,"text":"Okay","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0574209690093994}
+{"fed":1.0999999999999999,"text":"Okay,","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0577079057693481}
+{"fed":1.0999999999999999,"text":"Okay, so","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0671199560165405}
+{"fed":2.0000000000000004,"text":"Okay, so ch","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":2,"wall":1.9517849683761597}
+{"fed":2.0000000000000004,"text":"Okay, so chap","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":2,"wall":1.9521839618682861}
+{"fed":2.0000000000000004,"text":"Okay, so chapter","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":2,"wall":1.9525339603424072}
+{"fed":2.0000000000000004,"text":"Okay, so chapter 3","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":2,"wall":1.952692985534668}
+{"fed":2.0000000000000004,"text":"Okay, so chapter 3 is","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":2,"wall":1.9531159400939941}
+{"fed":2.0000000000000004,"text":"Okay, so chapter 3 is about","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":2,"wall":1.9535049200057983}
+{"fed":3.0000000000000013,"text":"Okay, so chapter 3 is about the","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":3,"wall":2.968951940536499}
+{"fed":3.0000000000000013,"text":"Okay, so chapter 3 is about the 1","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":3,"wall":2.9896359443664551}
+{"fed":3.0000000000000013,"text":"Okay, so chapter 3 is about the 1st","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":3,"wall":2.9949349164962769}
+{"fed":3.0000000000000013,"text":"Okay, so chapter 3 is about the 1st 2","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":3,"wall":3.0092369318008423}
+{"fed":3.1000000000000014,"text":"Okay, so chapter 3 is about the 1st 2 law","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":3,"wall":3.0184999704360962}
+{"fed":3.1000000000000014,"text":"Okay, so chapter 3 is about the 1st 2 laws","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":3,"wall":3.0289599895477295}
+{"fed":4.0000000000000018,"text":"Okay, so chapter 3 is about the 1st 2 laws.","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":4,"wall":4.0212969779968262}
+{"fed":4.4000000000000004,"text":"Okay, so chapter 3 is about the 1st 2 laws.","words":[{"w":"Okay,","s":0,"e":0.54000000000000004},{"e":0.66000000000000003,"w":" so","s":0.54000000000000004},{"e":1.2,"w":" chapter","s":0.66000000000000003},{"w":" 3","e":1.3799999999999999,"s":1.2},{"s":1.3799999999999999,"w":" is","e":1.6200000000000001},{"s":1.6200000000000001,"e":1.8,"w":" about"},{"e":2.04,"w":" the","s":1.8},{"w":" 1st","e":2.2200000000000002,"s":2.04},{"e":2.3999999999999999,"w":" 2","s":2.2200000000000002},{"w":" laws.","e":3.0600000000000001,"s":2.3999999999999999}],"final":true,"file":"audio\/musing-numbers.daniel.wav","audioEnd":3.1200000000000001,"wall":4.3978689908981323}
+{"fed":4.4000000000000004,"text":" Let","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":4.4000000000000004,"wall":4.4063389301300049}
+{"fed":4.5,"text":" Let me","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":4.4000000000000004,"wall":4.4164489507675171}
+{"fed":4.8999999999999986,"text":" Let me re","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8797149658203125}
+{"fed":4.8999999999999986,"text":" Let me reread","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8864179849624634}
+{"fed":4.8999999999999986,"text":" Let me reread that","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8962719440460205}
+{"fed":4.8999999999999986,"text":" Let me reread that part","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":4.9000000000000004,"wall":4.897568941116333}
+{"fed":4.9320624999999989,"text":" Let me reread that part.","words":[],"final":false,"file":"audio\/musing-numbers.daniel.wav","audioEnd":4.9320624999999998,"wall":4.9795669317245483}
+{"fed":4.9320624999999989,"text":" Let me reread that part.","words":[{"w":" Let","e":3.48,"s":3.1800000000000002},{"s":3.48,"w":" me","e":3.6600000000000001},{"s":3.6600000000000001,"e":4.0800000000000001,"w":" reread"},{"e":4.2599999999999998,"s":4.0800000000000001,"w":" that"},{"w":" part.","e":4.8600000000000003,"s":4.2599999999999998}],"final":true,"file":"audio\/musing-numbers.daniel.wav","audioEnd":4.9320624999999998,"wall":5.1624130010604858}
+{"audioDone":4.9413219690322876,"file":"audio\/musing-numbers.daniel.wav","event":"done","finishedAt":5.230247974395752}
+{"fed":1.0999999999999999,"text":"Okay","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0590329170227051}
+{"fed":1.0999999999999999,"text":"Okay,","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0617789030075073}
+{"fed":1.0999999999999999,"text":"Okay, so","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0620160102844238}
+{"fed":2.0000000000000004,"text":"Okay, so ch","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":2,"wall":1.9521729946136475}
+{"fed":2.0000000000000004,"text":"Okay, so chap","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":2,"wall":1.9614289999008179}
+{"fed":2.0000000000000004,"text":"Okay, so chapter","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":2,"wall":1.9710760116577148}
+{"fed":2.0000000000000004,"text":"Okay, so chapter 3","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":2,"wall":1.9748009443283081}
+{"fed":2.0000000000000004,"text":"Okay, so chapter 3 is","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":2,"wall":1.981071949005127}
+{"fed":2.0000000000000004,"text":"Okay, so chapter 3 is about","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":2,"wall":1.987623929977417}
+{"fed":3.0000000000000013,"text":"Okay, so chapter 3 is about the","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":3,"wall":2.9851909875869751}
+{"fed":3.0000000000000013,"text":"Okay, so chapter 3 is about the 1","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":3,"wall":3.0057379007339478}
+{"fed":3.1000000000000014,"text":"Okay, so chapter 3 is about the 1st","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":3,"wall":3.0291489362716675}
+{"fed":3.1000000000000014,"text":"Okay, so chapter 3 is about the 1st two","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":3,"wall":3.0404579639434814}
+{"fed":3.1000000000000014,"text":"Okay, so chapter 3 is about the 1st two law","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":3,"wall":3.051819920539856}
+{"fed":3.1000000000000014,"text":"Okay, so chapter 3 is about the 1st two laws","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":3,"wall":3.0521029233932495}
+{"fed":4.0000000000000018,"text":"Okay, so chapter 3 is about the 1st two laws.","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":4,"wall":3.9522409439086914}
+{"fed":4.2000000000000011,"text":"Okay, so chapter 3 is about the 1st 2 laws.","words":[{"w":"Okay,","s":0,"e":0.54000000000000004},{"e":0.66000000000000003,"w":" so","s":0.54000000000000004},{"w":" chapter","e":1.2,"s":0.66000000000000003},{"e":1.3200000000000001,"w":" 3","s":1.2},{"s":1.3200000000000001,"w":" is","e":1.5600000000000001},{"w":" about","e":1.74,"s":1.5600000000000001},{"e":1.98,"w":" the","s":1.74},{"e":2.1600000000000001,"w":" 1st","s":1.98},{"w":" 2","s":2.1600000000000001,"e":2.2799999999999998},{"s":2.2799999999999998,"e":2.9399999999999999,"w":" laws."}],"final":true,"file":"audio\/musing-numbers.samantha.wav","audioEnd":3,"wall":4.1613409519195557}
+{"fed":4.2000000000000011,"text":" Let","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":4.2000000000000002,"wall":4.1656509637832642}
+{"fed":4.2000000000000011,"text":" Let me","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":4.2000000000000002,"wall":4.1751819849014282}
+{"fed":4.2000000000000011,"text":" Let me re","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":4.2000000000000002,"wall":4.1881279945373535}
+{"fed":4.2000000000000011,"text":" Let me reread","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":4.2000000000000002,"wall":4.196057915687561}
+{"fed":4.5560625000000003,"text":" Let me reread that","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":4.5560625000000003,"wall":4.5834559202194214}
+{"fed":4.5560625000000003,"text":" Let me reread that part","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":4.5560625000000003,"wall":4.5838569402694702}
+{"fed":4.5560625000000003,"text":" Let me reread that part.","words":[],"final":false,"file":"audio\/musing-numbers.samantha.wav","audioEnd":4.5560625000000003,"wall":4.6022369861602783}
+{"fed":4.5560625000000003,"text":" Let me reread that part.","words":[{"w":" Let","e":3.1800000000000002,"s":3},{"s":3.1800000000000002,"w":" me","e":3.3599999999999999},{"s":3.3599999999999999,"e":3.7200000000000002,"w":" reread"},{"s":3.7200000000000002,"e":3.96,"w":" that"},{"w":" part.","s":3.96,"e":4.5560625000000003}],"final":true,"file":"audio\/musing-numbers.samantha.wav","audioEnd":4.5560625000000003,"wall":4.6675009727478027}
+{"audioDone":4.5668609142303467,"file":"audio\/musing-numbers.samantha.wav","event":"done","finishedAt":4.6935099363327026}
+{"fed":1.0999999999999999,"text":"I","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0339499711990356}
+{"fed":1.0999999999999999,"text":"I don","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0341950654983521}
+{"fed":1.0999999999999999,"text":"I don'","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0343160629272461}
+{"fed":1.0999999999999999,"text":"I don't","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0348470211029053}
+{"fed":1.0999999999999999,"text":"I don't really","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0350960493087769}
+{"fed":2.0000000000000004,"text":"I don't really get","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":2,"wall":1.9502840042114258}
+{"fed":2.0000000000000004,"text":"I don't really get why","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":2,"wall":1.9571759700775146}
+{"fed":2.0000000000000004,"text":"I don't really get why we","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":2,"wall":1.9691979885101318}
+{"fed":2.0000000000000004,"text":"I don't really get why we fl","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":2,"wall":1.9705480337142944}
+{"fed":2.0000000000000004,"text":"I don't really get why we flipp","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":2,"wall":1.9709160327911377}
+{"fed":2.0000000000000004,"text":"I don't really get why we flipped","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":2,"wall":1.9713480472564697}
+{"fed":3.0000000000000013,"text":"I don't really get why we flipped the","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":3,"wall":2.9531930685043335}
+{"fed":3.0000000000000013,"text":"I don't really get why we flipped the fr","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":3,"wall":2.9553290605545044}
+{"fed":3.0000000000000013,"text":"I don't really get why we flipped the fraction","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":3,"wall":2.9555649757385254}
+{"fed":3.0000000000000013,"text":"I don't really get why we flipped the fraction when","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":3,"wall":2.9557740688323975}
+{"fed":3.0000000000000013,"text":"I don't really get why we flipped the fraction when we","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":3,"wall":2.9558759927749634}
+{"fed":3.2934375000000014,"text":"I don't really get why we flipped the fraction when we div","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":3.2934375,"wall":3.3226360082626343}
+{"fed":3.2934375000000014,"text":"I don't really get why we flipped the fraction when we divide","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":3.2934375,"wall":3.3228030204772949}
+{"fed":3.2934375000000014,"text":"I don't really get why we flipped the fraction when we divide.","words":[],"final":false,"file":"audio\/musing.samantha.wav","audioEnd":3.2934375,"wall":3.3228790760040283}
+{"fed":3.2934375000000014,"text":"I don't really get why we flipped the fraction when we divide.","words":[{"e":0.29999999999999999,"w":"I","s":0},{"e":0.54000000000000004,"w":" don't","s":0.29999999999999999},{"e":0.66000000000000003,"w":" really","s":0.54000000000000004},{"s":0.66000000000000003,"e":1.02,"w":" get"},{"s":1.02,"e":1.1399999999999999,"w":" why"},{"e":1.3200000000000001,"w":" we","s":1.1399999999999999},{"s":1.3200000000000001,"w":" flipped","e":1.6799999999999999},{"w":" the","e":1.98,"s":1.6799999999999999},{"s":1.98,"w":" fraction","e":2.2200000000000002},{"e":2.46,"w":" when","s":2.2200000000000002},{"w":" we","e":2.5800000000000001,"s":2.46},{"e":3.2934375,"w":" divide.","s":2.5800000000000001}],"final":true,"file":"audio\/musing.samantha.wav","audioEnd":3.2934375,"wall":3.4304369688034058}
+{"audioDone":3.2991870641708374,"file":"audio\/musing.samantha.wav","event":"done","finishedAt":3.4393090009689331}
+{"fed":1.0999999999999999,"text":"15%","words":[],"final":false,"file":"audio\/percent-of.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0445590019226074}
+{"fed":1.7158750000000005,"text":"15% of","words":[],"final":false,"file":"audio\/percent-of.daniel.wav","audioEnd":1.715875,"wall":1.7377389669418335}
+{"fed":1.7158750000000005,"text":"15% of 8","words":[],"final":false,"file":"audio\/percent-of.daniel.wav","audioEnd":1.715875,"wall":1.7382299900054932}
+{"fed":1.7158750000000005,"text":"15% of 80.","words":[],"final":false,"file":"audio\/percent-of.daniel.wav","audioEnd":1.715875,"wall":1.7383489608764648}
+{"fed":1.7158750000000005,"text":"15% of 80.","words":[{"e":0.71999999999999997,"s":0.41999999999999998,"w":"15%"},{"w":" of","s":0.71999999999999997,"e":1.1399999999999999},{"e":1.5600000000000001,"w":" 80.","s":1.1399999999999999}],"final":true,"file":"audio\/percent-of.daniel.wav","audioEnd":1.715875,"wall":1.7743409872055054}
+{"audioDone":1.718567967414856,"file":"audio\/percent-of.daniel.wav","event":"done","finishedAt":1.7751120328903198}
+{"fed":1.0999999999999999,"text":"15%","words":[],"final":false,"file":"audio\/percent-of.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0403299331665039}
+{"fed":1.5920625000000002,"text":"15% of","words":[],"final":false,"file":"audio\/percent-of.samantha.wav","audioEnd":1.5920624999999999,"wall":1.6258690357208252}
+{"fed":1.5920625000000002,"text":"15% of 8","words":[],"final":false,"file":"audio\/percent-of.samantha.wav","audioEnd":1.5920624999999999,"wall":1.6288130283355713}
+{"fed":1.5920625000000002,"text":"15% of 80.","words":[],"final":false,"file":"audio\/percent-of.samantha.wav","audioEnd":1.5920624999999999,"wall":1.6290439367294312}
+{"fed":1.5920625000000002,"text":"15% of 80.","words":[{"w":"15%","e":0.66000000000000003,"s":0.35999999999999999},{"s":0.66000000000000003,"e":1.0800000000000001,"w":" of"},{"e":1.5,"s":1.0800000000000001,"w":" 80."}],"final":true,"file":"audio\/percent-of.samantha.wav","audioEnd":1.5920624999999999,"wall":1.643779993057251}
+{"audioDone":1.6025919914245605,"file":"audio\/percent-of.samantha.wav","event":"done","finishedAt":1.648993968963623}
+{"fed":1.0999999999999999,"text":"Seven","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0400160551071167}
+{"fed":1.0999999999999999,"text":"Seven squ","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":1.1000000000000001,"wall":1.040276050567627}
+{"fed":2.0000000000000004,"text":"Seven squared","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":2,"wall":1.9256420135498047}
+{"fed":2.0000000000000004,"text":"Seven squared ","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":2,"wall":1.9270870685577393}
+{"fed":2.0000000000000004,"text":"Seven squared +2","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":2,"wall":1.9272950887680054}
+{"fed":3.0000000000000013,"text":"Seven squared +24","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":3,"wall":2.9316890239715576}
+{"fed":3.0000000000000013,"text":"Seven squared +24 squ","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":3,"wall":2.9319050312042236}
+{"fed":3.0000000000000013,"text":"Seven squared +24 squared","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":3,"wall":2.9320210218429565}
+{"fed":3.0000000000000013,"text":"Seven squared +24 squared and","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":3,"wall":2.9321260452270508}
+{"fed":4.0000000000000018,"text":"Seven squared +24 squared and then","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":4,"wall":3.9275850057601929}
+{"fed":4.0000000000000018,"text":"Seven squared +24 squared and then the","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":4,"wall":3.927725076675415}
+{"fed":4.0000000000000018,"text":"Seven squared +24 squared and then the square","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":4,"wall":3.9278610944747925}
+{"fed":4.0000000000000018,"text":"Seven squared +24 squared and then the square root","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":4,"wall":3.9281560182571411}
+{"fed":4.3984375000000009,"text":"Seven squared +24 squared and then the square root of","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":4.3984375,"wall":4.411965012550354}
+{"fed":4.3984375000000009,"text":"Seven squared +24 squared and then the square root of that","words":[],"final":false,"file":"audio\/pythagoras.daniel.wav","audioEnd":4.3984375,"wall":4.4120790958404541}
+{"fed":4.3984375000000009,"text":"7 squared +24 squared, and then the square root of that.","words":[{"s":0.059999999999999998,"e":0.35999999999999999,"w":"7"},{"w":" squared","e":1.02,"s":0.35999999999999999},{"e":1.98,"s":1.02,"w":" +24"},{"s":1.98,"w":" squared,","e":2.5800000000000001},{"w":" and","s":2.5800000000000001,"e":2.8199999999999998},{"w":" then","s":2.8199999999999998,"e":3},{"w":" the","e":3.1800000000000002,"s":3},{"s":3.1800000000000002,"w":" square","e":3.3599999999999999},{"e":3.6600000000000001,"w":" root","s":3.3599999999999999},{"s":3.6600000000000001,"e":3.96,"w":" of"},{"s":3.96,"e":4.1399999999999997,"w":" that."}],"final":true,"file":"audio\/pythagoras.daniel.wav","audioEnd":4.3984375,"wall":4.477168083190918}
+{"audioDone":4.4019290208816528,"file":"audio\/pythagoras.daniel.wav","event":"done","finishedAt":4.4797670841217041}
+{"fed":1.0999999999999999,"text":"7","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0336199998855591}
+{"fed":1.0999999999999999,"text":"7 squ","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0337170362472534}
+{"fed":1.0999999999999999,"text":"7 squared","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0337749719619751}
+{"fed":2.0000000000000004,"text":"7 squared ","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":2,"wall":1.9509390592575073}
+{"fed":2.0000000000000004,"text":"7 squared +2","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":2,"wall":1.9640380144119263}
+{"fed":2.0000000000000004,"text":"7 squared +24","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":2,"wall":1.9723540544509888}
+{"fed":3.0000000000000013,"text":"7 squared +24 squ","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":3,"wall":2.9232959747314453}
+{"fed":3.0000000000000013,"text":"7 squared +24 squared","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":3,"wall":2.9237910509109497}
+{"fed":3.0000000000000013,"text":"7 squared +24 squared,","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":3,"wall":2.9239100217819214}
+{"fed":3.0000000000000013,"text":"7 squared +24 squared, and","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":3,"wall":2.9240570068359375}
+{"fed":3.0000000000000013,"text":"7 squared +24 squared, and then","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":3,"wall":2.9241980314254761}
+{"fed":3.9618750000000023,"text":"7 squared +24 squared, and then the","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":3.961875,"wall":3.946599006652832}
+{"fed":3.9618750000000023,"text":"7 squared +24 squared, and then the square","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":3.961875,"wall":3.9467160701751709}
+{"fed":3.9618750000000023,"text":"7 squared +24 squared, and then the square root","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":3.961875,"wall":3.9467790126800537}
+{"fed":3.9618750000000023,"text":"7 squared +24 squared, and then the square root of","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":3.961875,"wall":3.9468320608139038}
+{"fed":3.9618750000000023,"text":"7 squared +24 squared, and then the square root of that","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":3.961875,"wall":3.946882963180542}
+{"fed":3.9618750000000023,"text":"7 squared +24 squared, and then the square root of that.","words":[],"final":false,"file":"audio\/pythagoras.samantha.wav","audioEnd":3.961875,"wall":3.9851350784301758}
+{"fed":3.9618750000000023,"text":"7 squared plus 24 squared, and then the square root of that.","words":[{"w":"7","e":0.29999999999999999,"s":0},{"e":0.78000000000000003,"w":" squared","s":0.29999999999999999},{"w":" plus","s":0.78000000000000003,"e":1.2},{"s":1.2,"e":1.6799999999999999,"w":" 24"},{"s":1.6799999999999999,"w":" squared,","e":2.3399999999999999},{"e":2.5800000000000001,"s":2.3399999999999999,"w":" and"},{"w":" then","e":2.7599999999999998,"s":2.5800000000000001},{"s":2.7599999999999998,"e":3,"w":" the"},{"e":3.1200000000000001,"w":" square","s":3},{"e":3.3599999999999999,"w":" root","s":3.1200000000000001},{"e":3.54,"w":" of","s":3.3599999999999999},{"w":" that.","s":3.54,"e":3.96}],"final":true,"file":"audio\/pythagoras.samantha.wav","audioEnd":3.961875,"wall":4.2163920402526855}
+{"audioDone":3.9727849960327148,"file":"audio\/pythagoras.samantha.wav","event":"done","finishedAt":4.2207599878311157}
+{"fed":1.0999999999999999,"text":"£","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0374929904937744}
+{"fed":1.0999999999999999,"text":"£15","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0379999876022339}
+{"fed":2.0000000000000004,"text":"£1500","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":2,"wall":1.9176609516143799}
+{"fed":2.0000000000000004,"text":"£1500 pack","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":2,"wall":1.9177759885787964}
+{"fed":2.0000000000000004,"text":"£1500 packets","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":2,"wall":1.9178439378738403}
+{"fed":2.0000000000000004,"text":"£1500 packets of","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":2,"wall":1.9179019927978516}
+{"fed":3.0000000000000013,"text":"£1500 packets of 15","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":3,"wall":2.9402749538421631}
+{"fed":3.0000000000000013,"text":"£1500 packets of 1500","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":3,"wall":2.9431118965148926}
+{"fed":3.0000000000000013,"text":"£1500 packets of 1500 by","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":3,"wall":2.9433259963989258}
+{"fed":3.0000000000000013,"text":"£1500 packets of 1500 byt","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":3,"wall":2.9434419870376587}
+{"fed":3.0000000000000013,"text":"£1500 packets of 1500 bytes","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":3,"wall":2.944261908531189}
+{"fed":4.0000000000000018,"text":"£1500 packets of 1500 bytes at","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":4,"wall":3.9370409250259399}
+{"fed":4.0000000000000018,"text":"£1500 packets of 1500 bytes at 100","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":4,"wall":3.9380049705505371}
+{"fed":4.0000000000000018,"text":"£1500 packets of 1500 bytes at 100 me","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":4,"wall":3.9381839036941528}
+{"fed":4.0000000000000018,"text":"£1500 packets of 1500 bytes at 100 meg","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":4,"wall":3.938296914100647}
+{"fed":4.0000000000000018,"text":"£1500 packets of 1500 bytes at 100 megab","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":4,"wall":3.9384799003601074}
+{"fed":4.8999999999999986,"text":"£1500 packets of 1500 bytes at 100 megabit per","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8378299474716187}
+{"fed":4.8999999999999986,"text":"£1500 packets of 1500 bytes at 100 megabit per second","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8380749225616455}
+{"fed":4.8999999999999986,"text":"£1500 packets of 1500 bytes at 100 megabit per 2","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8385919332504272}
+{"fed":5.8722499999999958,"text":"£1500 packets of 1500 bytes at 100 megabit per 2.","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":5.8722500000000002,"wall":5.8411699533462524}
+{"fed":5.8722499999999958,"text":"1500 packets of 1500 bytes at 100 megabit per second.","words":[{"s":0.059999999999999998,"e":1.02,"w":"1500"},{"e":1.3799999999999999,"w":" packets","s":1.02},{"s":1.3799999999999999,"e":1.5600000000000001,"w":" of"},{"w":" 1500","e":2.2799999999999998,"s":1.5600000000000001},{"e":2.7599999999999998,"s":2.2799999999999998,"w":" bytes"},{"s":2.7599999999999998,"w":" at","e":3},{"s":3,"e":3.2400000000000002,"w":" 100"},{"w":" megabit","s":3.2400000000000002,"e":3.8999999999999999},{"e":4.0800000000000001,"w":" per","s":3.8999999999999999},{"w":" second.","e":4.8600000000000003,"s":4.0800000000000001}],"final":true,"file":"audio\/queue-delay.daniel.wav","audioEnd":4.9199999999999999,"wall":5.9950429201126099}
+{"fed":5.8722499999999958,"text":" How","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":5.8722500000000002,"wall":6.0010979175567627}
+{"fed":5.8722499999999958,"text":" How long","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":5.8722500000000002,"wall":6.0072048902511597}
+{"fed":5.8722499999999958,"text":" How long is","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":5.8722500000000002,"wall":6.0080729722976685}
+{"fed":5.8722499999999958,"text":" How long is that","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":5.8722500000000002,"wall":6.0084549188613892}
+{"fed":5.8722499999999958,"text":" How long is that?","words":[],"final":false,"file":"audio\/queue-delay.daniel.wav","audioEnd":5.8722500000000002,"wall":6.0086759328842163}
+{"fed":5.8722499999999958,"text":" How long is that?","words":[{"w":" How","s":4.9199999999999999,"e":5.04},{"w":" long","e":5.1600000000000001,"s":5.04},{"s":5.1600000000000001,"w":" is","e":5.3399999999999999},{"e":5.8200000000000003,"w":" that?","s":5.3399999999999999}],"final":true,"file":"audio\/queue-delay.daniel.wav","audioEnd":5.8722500000000002,"wall":6.089311957359314}
+{"audioDone":5.8747109174728394,"file":"audio\/queue-delay.daniel.wav","event":"done","finishedAt":6.1544688940048218}
+{"fed":1.0999999999999999,"text":"15","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0485769510269165}
+{"fed":1.0999999999999999,"text":"155","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0555059909820557}
+{"fed":2.0000000000000004,"text":"15500","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":2,"wall":1.9590100049972534}
+{"fed":2.0000000000000004,"text":"15500 pack","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":2,"wall":1.9638569355010986}
+{"fed":2.0000000000000004,"text":"15500 packets","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":2,"wall":1.964015007019043}
+{"fed":2.0000000000000004,"text":"15500 packets of","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":2,"wall":1.9642050266265869}
+{"fed":2.0000000000000004,"text":"15500 packets of 15","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":2,"wall":1.9642670154571533}
+{"fed":3.0000000000000013,"text":"15500 packets of 1500","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":3,"wall":2.92802894115448}
+{"fed":3.0000000000000013,"text":"15500 packets of 1500 by","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":3,"wall":2.928246021270752}
+{"fed":3.0000000000000013,"text":"15500 packets of 1500 byt","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":3,"wall":2.9286730289459229}
+{"fed":3.0000000000000013,"text":"15500 packets of 1500 bytes","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":3,"wall":2.9288139343261719}
+{"fed":4.0000000000000018,"text":"15500 packets of 1500 bytes at","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":4,"wall":3.9306730031967163}
+{"fed":4.0000000000000018,"text":"15500 packets of 1500 bytes at 100","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":4,"wall":3.9334520101547241}
+{"fed":4.0000000000000018,"text":"15500 packets of 1500 bytes at 100 me","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":4,"wall":3.937263011932373}
+{"fed":4.0000000000000018,"text":"15500 packets of 1500 bytes at 100 meg","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":4,"wall":3.9400169849395752}
+{"fed":4.0000000000000018,"text":"15500 packets of 1500 bytes at 100 megab","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":4,"wall":3.9404139518737793}
+{"fed":4.8999999999999986,"text":"15500 packets of 1500 bytes at 100 megabig","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":4.9000000000000004,"wall":4.8276529312133789}
+{"fed":4.8999999999999986,"text":"15500 packets of 1500 bytes at 100 megabig per","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":4.9000000000000004,"wall":4.8278779983520508}
+{"fed":4.8999999999999986,"text":"15500 packets of 1500 bytes at 100 megabig per second","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":4.9000000000000004,"wall":4.8279420137405396}
+{"fed":4.8999999999999986,"text":"15500 packets of 1500 bytes at 100 megabig per second.","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":4.9000000000000004,"wall":4.829617977142334}
+{"fed":4.9999999999999982,"text":"1500 packets of 1500 bytes at 100 megabig per second.","words":[{"e":1.02,"w":"1500","s":0},{"w":" packets","s":1.02,"e":1.3799999999999999},{"s":1.3799999999999999,"w":" of","e":1.5},{"e":2.2200000000000002,"w":" 1500","s":1.5},{"w":" bytes","e":2.6400000000000001,"s":2.2200000000000002},{"e":2.9399999999999999,"w":" at","s":2.6400000000000001},{"w":" 100","s":2.9399999999999999,"e":3.1800000000000002},{"s":3.1800000000000002,"e":3.8999999999999999,"w":" megabig"},{"s":3.8999999999999999,"w":" per","e":4.0199999999999996},{"e":4.4400000000000004,"s":4.0199999999999996,"w":" second."}],"final":true,"file":"audio\/queue-delay.samantha.wav","audioEnd":4.5,"wall":4.9232200384140015}
+{"fed":5.7251249999999958,"text":" How","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":5.7251250000000002,"wall":5.7533190250396729}
+{"fed":5.7251249999999958,"text":" How long","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":5.7251250000000002,"wall":5.7537280321121216}
+{"fed":5.7251249999999958,"text":" How long is","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":5.7251250000000002,"wall":5.7538440227508545}
+{"fed":5.7251249999999958,"text":" How long is that","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":5.7251250000000002,"wall":5.7552130222320557}
+{"fed":5.7251249999999958,"text":" How long is that?","words":[],"final":false,"file":"audio\/queue-delay.samantha.wav","audioEnd":5.7251250000000002,"wall":5.7578510046005249}
+{"fed":5.7251249999999958,"text":" How long is that?","words":[{"w":" How","s":4.6200000000000001,"e":4.9199999999999999},{"w":" long","e":5.04,"s":4.9199999999999999},{"e":5.2199999999999998,"s":5.04,"w":" is"},{"s":5.2199999999999998,"w":" that?","e":5.7251250000000002}],"final":true,"file":"audio\/queue-delay.samantha.wav","audioEnd":5.7251250000000002,"wall":5.7876980304718018}
+{"audioDone":5.730525016784668,"file":"audio\/queue-delay.samantha.wav","event":"done","finishedAt":5.8075979948043823}
+{"fed":1.0999999999999999,"text":"The","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0304210186004639}
+{"fed":1.0999999999999999,"text":"The recipe","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0305670499801636}
+{"fed":2.0000000000000004,"text":"The recipe needs","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":2,"wall":1.9125419855117798}
+{"fed":3.0000000000000013,"text":"The recipe needs 25","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":3,"wall":2.9194619655609131}
+{"fed":3.0000000000000013,"text":"The recipe needs 250","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":3,"wall":2.9195740222930908}
+{"fed":3.0000000000000013,"text":"The recipe needs 250 grams","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":3,"wall":2.9196310043334961}
+{"fed":3.0000000000000013,"text":"The recipe needs 250 grams for","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":3,"wall":2.9200160503387451}
+{"fed":4.0000000000000018,"text":"The recipe needs 250 grams for 4","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":4,"wall":3.9249080419540405}
+{"fed":4.0000000000000018,"text":"The recipe needs 250 grams for 4 people","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":4,"wall":3.9253239631652832}
+{"fed":4.0000000000000018,"text":"The recipe needs 250 grams for 4 people,","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":4,"wall":3.9254089593887329}
+{"fed":4.0000000000000018,"text":"The recipe needs 250 grams for 4 people, but","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":4,"wall":3.9254709482192993}
+{"fed":4.0000000000000018,"text":"The recipe needs 250 grams for 4 people, but I","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":4,"wall":3.9255399703979492}
+{"fed":4.0000000000000018,"text":"The recipe needs 250 grams for 4 people, but I'","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":4,"wall":3.9256089925765991}
+{"fed":4.0000000000000018,"text":"The recipe needs 250 grams for 4 people, but I'm","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":4,"wall":3.9256659746170044}
+{"fed":4.8999999999999986,"text":"The recipe needs 250 grams for 4 people, but I'm cooking","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8547450304031372}
+{"fed":4.8999999999999986,"text":"The recipe needs 250 grams for 4 people, but I'm cooking for","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8574409484863281}
+{"fed":4.8999999999999986,"text":"The recipe needs 250 grams for 4 people, but I'm cooking for 6","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8636330366134644}
+{"fed":4.9899374999999981,"text":"The recipe needs 250 grams for 4 people, but I'm cooking for 6.","words":[],"final":false,"file":"audio\/recipe.daniel.wav","audioEnd":4.9899374999999999,"wall":5.014786958694458}
+{"fed":4.9899374999999981,"text":"The recipe needs 250 grams for 4 people, but I'm cooking for six.","words":[{"e":0.29999999999999999,"w":"The","s":0},{"w":" recipe","e":0.47999999999999998,"s":0.29999999999999999},{"s":0.47999999999999998,"w":" needs","e":1.02},{"s":1.02,"e":2.1600000000000001,"w":" 250"},{"w":" grams","e":2.2799999999999998,"s":2.1600000000000001},{"e":2.7000000000000002,"w":" for","s":2.2799999999999998},{"s":2.7000000000000002,"w":" 4","e":3.0600000000000001},{"w":" people,","s":3.0600000000000001,"e":3.3599999999999999},{"e":3.48,"w":" but","s":3.3599999999999999},{"w":" I'm","e":3.7799999999999998,"s":3.48},{"s":3.7799999999999998,"e":4.0199999999999996,"w":" cooking"},{"e":4.2599999999999998,"w":" for","s":4.0199999999999996},{"s":4.2599999999999998,"e":4.8600000000000003,"w":" six."}],"final":true,"file":"audio\/recipe.daniel.wav","audioEnd":4.9800000000000004,"wall":5.1570490598678589}
+{"audioDone":4.9977699518203735,"file":"audio\/recipe.daniel.wav","event":"done","finishedAt":5.1722960472106934}
+{"fed":1.0999999999999999,"text":"The","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0398789644241333}
+{"fed":1.0999999999999999,"text":"The recipe","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0399879217147827}
+{"fed":1.0999999999999999,"text":"The recipe needs","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0405359268188477}
+{"fed":3.0000000000000013,"text":"The recipe needs 25","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":3,"wall":2.9369219541549683}
+{"fed":3.0000000000000013,"text":"The recipe needs 250","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":3,"wall":2.9383509159088135}
+{"fed":3.0000000000000013,"text":"The recipe needs 250 grams","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":3,"wall":2.9385429620742798}
+{"fed":3.0000000000000013,"text":"The recipe needs 250 grams for","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":3,"wall":2.9394170045852661}
+{"fed":4.0000000000000018,"text":"The recipe needs 250 grams for 4","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":4,"wall":3.9349349737167358}
+{"fed":4.0000000000000018,"text":"The recipe needs 250 grams for 4 people","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":4,"wall":3.9350699186325073}
+{"fed":4.0000000000000018,"text":"The recipe needs 250 grams for 4 people,","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":4,"wall":3.935465931892395}
+{"fed":4.0000000000000018,"text":"The recipe needs 250 grams for 4 people, but","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":4,"wall":3.9356639385223389}
+{"fed":4.0000000000000018,"text":"The recipe needs 250 grams for 4 people, but I","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":4,"wall":3.9357420206069946}
+{"fed":4.0000000000000018,"text":"The recipe needs 250 grams for 4 people, but I'","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":4,"wall":3.9358009099960327}
+{"fed":4.0000000000000018,"text":"The recipe needs 250 grams for 4 people, but I'm","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":4,"wall":3.9359719753265381}
+{"fed":4.7838124999999989,"text":"The recipe needs 250 grams for 4 people, but I'm cooking","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":4.7838124999999998,"wall":4.8144869804382324}
+{"fed":4.7838124999999989,"text":"The recipe needs 250 grams for 4 people, but I'm cooking for","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":4.7838124999999998,"wall":4.8151259422302246}
+{"fed":4.7838124999999989,"text":"The recipe needs 250 grams for 4 people, but I'm cooking for 6","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":4.7838124999999998,"wall":4.8190540075302124}
+{"fed":4.7838124999999989,"text":"The recipe needs 250 grams for 4 people, but I'm cooking for 6.","words":[],"final":false,"file":"audio\/recipe.samantha.wav","audioEnd":4.7838124999999998,"wall":4.8237929344177246}
+{"fed":4.7838124999999989,"text":"recipe needs 250 grams for 4 people, but I'm cooking for six.","words":[{"e":0.47999999999999998,"s":0.17999999999999999,"w":"recipe"},{"e":0.90000000000000002,"w":" needs","s":0.47999999999999998},{"w":" 250","s":0.90000000000000002,"e":2.1000000000000001},{"w":" grams","e":2.2799999999999998,"s":2.1000000000000001},{"s":2.2799999999999998,"e":2.6400000000000001,"w":" for"},{"e":2.9399999999999999,"w":" 4","s":2.6400000000000001},{"w":" people,","s":2.9399999999999999,"e":3.2999999999999998},{"s":3.2999999999999998,"w":" but","e":3.3599999999999999},{"e":3.7200000000000002,"w":" I'm","s":3.3599999999999999},{"w":" cooking","e":3.8999999999999999,"s":3.7200000000000002},{"s":3.8999999999999999,"e":4.1399999999999997,"w":" for"},{"s":4.1399999999999997,"w":" six.","e":4.7838124999999998}],"final":true,"file":"audio\/recipe.samantha.wav","audioEnd":4.7838124999999998,"wall":5.0006300210952759}
+{"audioDone":4.7920969724655151,"file":"audio\/recipe.samantha.wav","event":"done","finishedAt":5.022462010383606}
+{"fed":1.0999999999999999,"text":"The","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0326980352401733}
+{"fed":1.0999999999999999,"text":"The re","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0328969955444336}
+{"fed":1.0999999999999999,"text":"The rect","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0329819917678833}
+{"fed":1.0999999999999999,"text":"The rectang","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0330469608306885}
+{"fed":1.0999999999999999,"text":"The rectangle","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0331059694290161}
+{"fed":2.0000000000000004,"text":"The rectangle is","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":2,"wall":1.9155260324478149}
+{"fed":2.0000000000000004,"text":"The rectangle is 12","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":2,"wall":1.9157719612121582}
+{"fed":2.0000000000000004,"text":"The rectangle is 12 by","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":2,"wall":1.9161139726638794}
+{"fed":2.0000000000000004,"text":"The rectangle is 12 by 5.","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":2,"wall":1.9164639711380005}
+{"fed":3.0000000000000013,"text":"The rectangle is 12 by 5.,","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":3,"wall":2.9245580434799194}
+{"fed":3.0000000000000013,"text":"The rectangle is 12 by 5., so","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":3,"wall":2.9249559640884399}
+{"fed":3.0000000000000013,"text":"The rectangle is 12 by 5., so that","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":3,"wall":2.9253439903259277}
+{"fed":3.0000000000000013,"text":"The rectangle is 12 by 5., so that'","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":3,"wall":2.9254350662231445}
+{"fed":4.0000000000000018,"text":"The rectangle is 12 by 5., so that's 60","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":4,"wall":3.9232120513916016}
+{"fed":4.0000000000000018,"text":"The rectangle is 12 by 5., so that's 60 and","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":4,"wall":3.9234510660171509}
+{"fed":4.0000000000000018,"text":"The rectangle is 12 by 5., so that's 60 and the","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":4,"wall":3.9236199855804443}
+{"fed":4.8999999999999986,"text":"The rectangle is 12 by 5., so that's 60 and the tri","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8273320198059082}
+{"fed":4.8999999999999986,"text":"The rectangle is 12 by 5., so that's 60 and the triang","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8275270462036133}
+{"fed":4.8999999999999986,"text":"The rectangle is 12 by 5., so that's 60 and the triangle","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8277130126953125}
+{"fed":4.8999999999999986,"text":"The rectangle is 12 by 5., so that's 60 and the triangle is","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8279440402984619}
+{"fed":4.8999999999999986,"text":"The rectangle is 12 by 5., so that's 60 and the triangle is half","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8282699584960938}
+{"fed":5.3173124999999972,"text":"The rectangle is 12 by 5., so that's 60 and the triangle is half of","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":5.3173124999999999,"wall":5.3358429670333862}
+{"fed":5.3173124999999972,"text":"The rectangle is 12 by 5., so that's 60 and the triangle is half of that","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":5.3173124999999999,"wall":5.3360580205917358}
+{"fed":5.3173124999999972,"text":"The rectangle is 12 by 5., so that's 60 and the triangle is half of that.","words":[],"final":false,"file":"audio\/refer-back.daniel.wav","audioEnd":5.3173124999999999,"wall":5.33617103099823}
+{"fed":5.3173124999999972,"text":"The rectangle is 12 by 5, so that's 60, and the triangle is half of that.","words":[{"w":"The","e":0.23999999999999999,"s":0},{"e":0.78000000000000003,"w":" rectangle","s":0.23999999999999999},{"w":" is","s":0.78000000000000003,"e":1.02},{"w":" 12","s":1.02,"e":1.1399999999999999},{"s":1.1399999999999999,"e":1.5,"w":" by"},{"s":1.5,"e":2.1000000000000001,"w":" 5,"},{"s":2.1000000000000001,"w":" so","e":2.3399999999999999},{"e":2.7000000000000002,"w":" that's","s":2.3399999999999999},{"s":2.7000000000000002,"e":3.3599999999999999,"w":" 60,"},{"w":" and","e":3.54,"s":3.3599999999999999},{"w":" the","s":3.54,"e":3.7799999999999998},{"e":4.3200000000000003,"w":" triangle","s":3.7799999999999998},{"e":4.4400000000000004,"s":4.3200000000000003,"w":" is"},{"w":" half","e":4.6200000000000001,"s":4.4400000000000004},{"e":4.8600000000000003,"w":" of","s":4.6200000000000001},{"s":4.8600000000000003,"w":" that.","e":5.1600000000000001}],"final":true,"file":"audio\/refer-back.daniel.wav","audioEnd":5.2199999999999998,"wall":5.46881103515625}
+{"audioDone":5.3215750455856323,"file":"audio\/refer-back.daniel.wav","event":"done","finishedAt":5.4754340648651123}
+{"fed":1.0999999999999999,"text":"The","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0304840803146362}
+{"fed":1.0999999999999999,"text":"The re","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0306540727615356}
+{"fed":1.0999999999999999,"text":"The rect","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0308240652084351}
+{"fed":1.0999999999999999,"text":"The rectang","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0309140682220459}
+{"fed":1.0999999999999999,"text":"The rectangle","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":1.1000000000000001,"wall":1.031033992767334}
+{"fed":1.0999999999999999,"text":"The rectangle is","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0311700105667114}
+{"fed":2.0000000000000004,"text":"The rectangle is 12","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":2,"wall":1.921146035194397}
+{"fed":2.0000000000000004,"text":"The rectangle is 12 by","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":2,"wall":1.9214060306549072}
+{"fed":2.0000000000000004,"text":"The rectangle is 12 by 5.","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":2,"wall":1.9215290546417236}
+{"fed":3.0000000000000013,"text":"The rectangle is 12 by 5.,","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":3,"wall":2.9514700174331665}
+{"fed":3.0000000000000013,"text":"The rectangle is 12 by 5., so","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":3,"wall":2.9567770957946777}
+{"fed":3.0000000000000013,"text":"The rectangle is 12 by 5., so that","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":3,"wall":2.9569430351257324}
+{"fed":3.0000000000000013,"text":"The rectangle is 12 by 5., so that'","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":3,"wall":2.9571610689163208}
+{"fed":4.0000000000000018,"text":"The rectangle is 12 by 5., so that's 60","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":4,"wall":3.9438070058822632}
+{"fed":4.0000000000000018,"text":"The rectangle is 12 by 5., so that's 60 and","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":4,"wall":3.9440391063690186}
+{"fed":4.0000000000000018,"text":"The rectangle is 12 by 5., so that's 60 and the","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":4,"wall":3.9442670345306396}
+{"fed":5.0856249999999985,"text":"The rectangle is 12 by 5., so that's 60 and the tri","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":5.0856250000000003,"wall":6.1474980115890503}
+{"fed":5.0856249999999985,"text":"The rectangle is 12 by 5., so that's 60 and the triang","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":5.0856250000000003,"wall":6.1706290245056152}
+{"fed":5.0856249999999985,"text":"The rectangle is 12 by 5., so that's 60 and the triangle","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":5.0856250000000003,"wall":6.2083450555801392}
+{"fed":5.0856249999999985,"text":"The rectangle is 12 by 5., so that's 60 and the triangle is","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":5.0856250000000003,"wall":6.2279850244522095}
+{"fed":5.0856249999999985,"text":"The rectangle is 12 by 5., so that's 60 and the triangle is half","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":5.0856250000000003,"wall":6.2283700704574585}
+{"fed":5.0856249999999985,"text":"The rectangle is 12 by 5., so that's 60 and the triangle is half of","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":5.0856250000000003,"wall":6.2361540794372559}
+{"fed":5.0856249999999985,"text":"The rectangle is 12 by 5., so that's 60 and the triangle is half of that","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":5.0856250000000003,"wall":6.36919105052948}
+{"fed":5.0856249999999985,"text":"The rectangle is 12 by 5., so that's 60 and the triangle is half of that.","words":[],"final":false,"file":"audio\/refer-back.samantha.wav","audioEnd":5.0856250000000003,"wall":6.3730130195617676}
+{"fed":5.0856249999999985,"text":"rectangle is 12 by 5, so that's 60, and the triangle is half of that.","words":[{"e":0.71999999999999997,"w":"rectangle","s":0.12},{"s":0.71999999999999997,"e":0.90000000000000002,"w":" is"},{"w":" 12","e":1.1399999999999999,"s":0.90000000000000002},{"e":1.4399999999999999,"w":" by","s":1.1399999999999999},{"s":1.4399999999999999,"w":" 5,","e":2.04},{"e":2.2200000000000002,"w":" so","s":2.04},{"w":" that's","e":2.5800000000000001,"s":2.2200000000000002},{"e":3.1800000000000002,"s":2.5800000000000001,"w":" 60,"},{"e":3.3599999999999999,"w":" and","s":3.1800000000000002},{"s":3.3599999999999999,"w":" the","e":3.54},{"s":3.54,"e":4.1399999999999997,"w":" triangle"},{"s":4.1399999999999997,"e":4.3200000000000003,"w":" is"},{"w":" half","s":4.3200000000000003,"e":4.4400000000000004},{"w":" of","s":4.4400000000000004,"e":4.6200000000000001},{"e":4.9800000000000004,"w":" that.","s":4.6200000000000001}],"final":true,"file":"audio\/refer-back.samantha.wav","audioEnd":5.04,"wall":8.8997629880905151}
+{"audioDone":5.937143087387085,"file":"audio\/refer-back.samantha.wav","event":"done","finishedAt":8.9593000411987305}
+{"fed":1.0999999999999999,"text":"3.","words":[],"final":false,"file":"audio\/sci-notation.daniel.wav","audioEnd":1.1000000000000001,"wall":1.1090430021286011}
+{"fed":2.0000000000000004,"text":"3.2","words":[],"final":false,"file":"audio\/sci-notation.daniel.wav","audioEnd":2,"wall":1.9862279891967773}
+{"fed":2.0000000000000004,"text":"3.2 times","words":[],"final":false,"file":"audio\/sci-notation.daniel.wav","audioEnd":2,"wall":1.9867019653320312}
+{"fed":2.0000000000000004,"text":"3.2 times 10","words":[],"final":false,"file":"audio\/sci-notation.daniel.wav","audioEnd":2,"wall":1.987002968788147}
+{"fed":2.0000000000000004,"text":"3.2 times 10 to","words":[],"final":false,"file":"audio\/sci-notation.daniel.wav","audioEnd":2,"wall":1.9871289730072021}
+{"fed":2.0000000000000004,"text":"3.2 times 10 to the","words":[],"final":false,"file":"audio\/sci-notation.daniel.wav","audioEnd":2,"wall":1.9872919321060181}
+{"fed":3.0000000000000013,"text":"3.2 times 10 to the 5","words":[],"final":false,"file":"audio\/sci-notation.daniel.wav","audioEnd":3,"wall":3.0017158985137939}
+{"fed":3.1000000000000014,"text":"3.2 times 10 to the 5th","words":[],"final":false,"file":"audio\/sci-notation.daniel.wav","audioEnd":3,"wall":3.0270569324493408}
+{"fed":3.1000000000000014,"text":"3.2 times 10 to the 5th,","words":[],"final":false,"file":"audio\/sci-notation.daniel.wav","audioEnd":3,"wall":3.0503699779510498}
+{"fed":3.7978750000000021,"text":"3.2 times 10 to the 5th, divided","words":[],"final":false,"file":"audio\/sci-notation.daniel.wav","audioEnd":3.7978749999999999,"wall":3.9497050046920776}
+{"fed":3.7978750000000021,"text":"3.2 times 10 to the 5th, divided by","words":[],"final":false,"file":"audio\/sci-notation.daniel.wav","audioEnd":3.7978749999999999,"wall":3.9713189601898193}
+{"fed":3.7978750000000021,"text":"3.2 times 10 to the 5th, divided by 4.","words":[],"final":false,"file":"audio\/sci-notation.daniel.wav","audioEnd":3.7978749999999999,"wall":3.9829668998718262}
+{"fed":3.7978750000000021,"text":"3.2 times 10 to the fifth, divided by four.","words":[{"s":0,"w":"3.2","e":1.02},{"s":1.02,"e":1.2,"w":" times"},{"s":1.2,"e":1.4399999999999999,"w":" 10"},{"e":1.6799999999999999,"w":" to","s":1.4399999999999999},{"s":1.6799999999999999,"e":1.8,"w":" the"},{"w":" fifth,","s":1.8,"e":2.3999999999999999},{"w":" divided","s":2.3999999999999999,"e":2.9399999999999999},{"e":3.2400000000000002,"s":2.9399999999999999,"w":" by"},{"w":" four.","e":3.7978749999999999,"s":3.2400000000000002}],"final":true,"file":"audio\/sci-notation.daniel.wav","audioEnd":3.7978749999999999,"wall":4.5815699100494385}
+{"audioDone":3.8176449537277222,"file":"audio\/sci-notation.daniel.wav","event":"done","finishedAt":4.6347599029541016}
+{"fed":1.0999999999999999,"text":"3.","words":[],"final":false,"file":"audio\/sci-notation.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0700840950012207}
+{"fed":1.0999999999999999,"text":"3.2","words":[],"final":false,"file":"audio\/sci-notation.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0746680498123169}
+{"fed":2.0000000000000004,"text":"3.2 times","words":[],"final":false,"file":"audio\/sci-notation.samantha.wav","audioEnd":2,"wall":1.9342820644378662}
+{"fed":2.0000000000000004,"text":"3.2 times 10","words":[],"final":false,"file":"audio\/sci-notation.samantha.wav","audioEnd":2,"wall":1.9364780187606812}
+{"fed":2.0000000000000004,"text":"3.2 times 10 to","words":[],"final":false,"file":"audio\/sci-notation.samantha.wav","audioEnd":2,"wall":1.9423050880432129}
+{"fed":2.0000000000000004,"text":"3.2 times 10 to the","words":[],"final":false,"file":"audio\/sci-notation.samantha.wav","audioEnd":2,"wall":1.9562230110168457}
+{"fed":3.0000000000000013,"text":"3.2 times 10 to the 5","words":[],"final":false,"file":"audio\/sci-notation.samantha.wav","audioEnd":3,"wall":2.9390400648117065}
+{"fed":3.0000000000000013,"text":"3.2 times 10 to the 5th","words":[],"final":false,"file":"audio\/sci-notation.samantha.wav","audioEnd":3,"wall":2.9399580955505371}
+{"fed":3.0000000000000013,"text":"3.2 times 10 to the 5th,","words":[],"final":false,"file":"audio\/sci-notation.samantha.wav","audioEnd":3,"wall":2.9402459859848022}
+{"fed":3.0000000000000013,"text":"3.2 times 10 to the 5th, divided","words":[],"final":false,"file":"audio\/sci-notation.samantha.wav","audioEnd":3,"wall":2.9454680681228638}
+{"fed":3.5308750000000018,"text":"3.2 times 10 to the 5th, divided by","words":[],"final":false,"file":"audio\/sci-notation.samantha.wav","audioEnd":3.530875,"wall":3.5818940401077271}
+{"fed":3.5308750000000018,"text":"3.2 times 10 to the 5th, divided by 4.","words":[],"final":false,"file":"audio\/sci-notation.samantha.wav","audioEnd":3.530875,"wall":3.6065740585327148}
+{"fed":3.5308750000000018,"text":"3.2 times 10 to the 5th, divided by 4.","words":[{"e":0.83999999999999997,"w":"3.2","s":0},{"e":1.1399999999999999,"w":" times","s":0.83999999999999997},{"s":1.1399999999999999,"e":1.3799999999999999,"w":" 10"},{"w":" to","s":1.3799999999999999,"e":1.6200000000000001},{"s":1.6200000000000001,"e":1.74,"w":" the"},{"s":1.74,"e":2.2799999999999998,"w":" 5th,"},{"s":2.2799999999999998,"w":" divided","e":2.6400000000000001},{"e":3,"w":" by","s":2.6400000000000001},{"s":3,"w":" 4.","e":3.2400000000000002}],"final":true,"file":"audio\/sci-notation.samantha.wav","audioEnd":3.530875,"wall":3.8491840362548828}
+{"audioDone":3.5346450805664062,"file":"audio\/sci-notation.samantha.wav","event":"done","finishedAt":3.873507022857666}
+{"fed":1.0999999999999999,"text":"That","words":[],"final":false,"file":"audio\/self-restart.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0656839609146118}
+{"fed":1.0999999999999999,"text":"That'","words":[],"final":false,"file":"audio\/self-restart.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0684469938278198}
+{"fed":1.0999999999999999,"text":"That's","words":[],"final":false,"file":"audio\/self-restart.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0691850185394287}
+{"fed":1.0999999999999999,"text":"That's like","words":[],"final":false,"file":"audio\/self-restart.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0707429647445679}
+{"fed":2.0000000000000004,"text":"That's like 3","words":[],"final":false,"file":"audio\/self-restart.daniel.wav","audioEnd":2,"wall":1.9614880084991455}
+{"fed":2.0000000000000004,"text":"That's like 32.","words":[],"final":false,"file":"audio\/self-restart.daniel.wav","audioEnd":2,"wall":1.9617029428482056}
+{"fed":3.0000000000000013,"text":"That's like 32. 32","words":[],"final":false,"file":"audio\/self-restart.daniel.wav","audioEnd":3,"wall":2.9749230146408081}
+{"fed":3.0000000000000013,"text":"That's like 32. 32 what","words":[],"final":false,"file":"audio\/self-restart.daniel.wav","audioEnd":3,"wall":2.9798409938812256}
+{"fed":4.0000000000000018,"text":"That's like 32. 32 what?","words":[],"final":false,"file":"audio\/self-restart.daniel.wav","audioEnd":4,"wall":3.955219030380249}
+{"fed":4.1000000000000014,"text":"That's like 32, 32 what?","words":[{"w":"That's","s":0,"e":0.47999999999999998},{"s":0.47999999999999998,"w":" like","e":0.59999999999999998},{"s":0.59999999999999998,"e":1.5600000000000001,"w":" 32,"},{"s":1.5600000000000001,"w":" 32","e":2.3399999999999999},{"s":2.3399999999999999,"e":2.9399999999999999,"w":" what?"}],"final":true,"file":"audio\/self-restart.daniel.wav","audioEnd":3,"wall":4.0754669904708862}
+{"fed":4.1000000000000014,"text":" 32","words":[],"final":false,"file":"audio\/self-restart.daniel.wav","audioEnd":4.0999999999999996,"wall":4.078624963760376}
+{"fed":4.8999999999999986,"text":" 32%","words":[],"final":false,"file":"audio\/self-restart.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8955680131912231}
+{"fed":4.8999999999999986,"text":" 32% of","words":[],"final":false,"file":"audio\/self-restart.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8962199687957764}
+{"fed":5.119749999999998,"text":" 32% of 25","words":[],"final":false,"file":"audio\/self-restart.daniel.wav","audioEnd":5.1197499999999998,"wall":5.1609510183334351}
+{"fed":5.119749999999998,"text":" 32% of 250.","words":[],"final":false,"file":"audio\/self-restart.daniel.wav","audioEnd":5.1197499999999998,"wall":5.1651660203933716}
+{"fed":5.119749999999998,"text":" 32% of 250.","words":[{"s":3.2999999999999998,"e":3.8999999999999999,"w":" 32%"},{"e":4.2000000000000002,"w":" of","s":3.8999999999999999},{"w":" 250.","e":4.9800000000000004,"s":4.2000000000000002}],"final":true,"file":"audio\/self-restart.daniel.wav","audioEnd":5.1197499999999998,"wall":5.2186949253082275}
+{"audioDone":5.1235169172286987,"file":"audio\/self-restart.daniel.wav","event":"done","finishedAt":5.2829089164733887}
+{"fed":1.0999999999999999,"text":"That","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0474520921707153}
+{"fed":1.0999999999999999,"text":"That'","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0476170778274536}
+{"fed":1.0999999999999999,"text":"That's","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0476980209350586}
+{"fed":1.0999999999999999,"text":"That's like","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0477710962295532}
+{"fed":2.0000000000000004,"text":"That's like 32","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":2,"wall":1.9433630704879761}
+{"fed":2.0000000000000004,"text":"That's like 32,","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":2,"wall":1.9440540075302124}
+{"fed":3.0000000000000013,"text":"That's like 32, 32","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":3,"wall":2.9388900995254517}
+{"fed":3.0000000000000013,"text":"That's like 32, 32 w","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":3,"wall":2.9405690431594849}
+{"fed":3.0000000000000013,"text":"That's like 32, 32 watt","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":3,"wall":2.9429850578308105}
+{"fed":3.0000000000000013,"text":"That's like 32, 32 watt,","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":3,"wall":2.94321608543396}
+{"fed":4.0000000000000018,"text":"That's like 32, 32 watt, 32","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":4,"wall":3.9529989957809448}
+{"fed":4.0000000000000018,"text":"That's like 32, 32 watt, 32%","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":4,"wall":3.9590690135955811}
+{"fed":4.0000000000000018,"text":"That's like 32, 32 watt, 32% of","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":4,"wall":3.9618620872497559}
+{"fed":4.7001874999999993,"text":"That's like 32, 32 watt, 32% of 25","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":4.7001875000000002,"wall":4.7256500720977783}
+{"fed":4.7001874999999993,"text":"That's like 32, 32 watt, 32% of 250.","words":[],"final":false,"file":"audio\/self-restart.samantha.wav","audioEnd":4.7001875000000002,"wall":4.725803017616272}
+{"fed":4.7001874999999993,"text":"That's like 32, 32 watt, 32% of 250.","words":[{"w":"That's","e":0.41999999999999998,"s":0},{"s":0.41999999999999998,"e":0.54000000000000004,"w":" like"},{"s":0.54000000000000004,"w":" 32,","e":1.3200000000000001},{"w":" 32","s":1.3200000000000001,"e":2.1000000000000001},{"w":" watt,","s":2.1000000000000001,"e":2.5800000000000001},{"e":3.48,"w":" 32%","s":2.5800000000000001},{"e":3.8399999999999999,"w":" of","s":3.48},{"s":3.8399999999999999,"e":4.5,"w":" 250."}],"final":true,"file":"audio\/self-restart.samantha.wav","audioEnd":4.7001875000000002,"wall":4.8001691102981567}
+{"audioDone":4.7042820453643799,"file":"audio\/self-restart.samantha.wav","event":"done","finishedAt":4.8022550344467163}
+{"fed":1.0999999999999999,"text":"So","words":[],"final":false,"file":"audio\/simple-times.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0368869304656982}
+{"fed":2.0000000000000004,"text":"So 27","words":[],"final":false,"file":"audio\/simple-times.daniel.wav","audioEnd":2,"wall":1.9148780107498169}
+{"fed":2.0000000000000004,"text":"So 27 times","words":[],"final":false,"file":"audio\/simple-times.daniel.wav","audioEnd":2,"wall":1.9150859117507935}
+{"fed":2.0000000000000004,"text":"So 27 times 3","words":[],"final":false,"file":"audio\/simple-times.daniel.wav","audioEnd":2,"wall":1.9153509140014648}
+{"fed":2.2525625000000007,"text":"So 27 times 3 years","words":[],"final":false,"file":"audio\/simple-times.daniel.wav","audioEnd":2.2525624999999998,"wall":2.2667279243469238}
+{"fed":2.2525625000000007,"text":"So 27 times 3 years.","words":[],"final":false,"file":"audio\/simple-times.daniel.wav","audioEnd":2.2525624999999998,"wall":2.2669450044631958}
+{"fed":2.2525625000000007,"text":"So 27 times 3 years.","words":[{"s":0,"e":0.29999999999999999,"w":"So"},{"e":1.0800000000000001,"s":0.29999999999999999,"w":" 27"},{"e":1.3200000000000001,"w":" times","s":1.0800000000000001},{"s":1.3200000000000001,"w":" 3","e":1.6799999999999999},{"e":2.2525624999999998,"w":" years.","s":1.6799999999999999}],"final":true,"file":"audio\/simple-times.daniel.wav","audioEnd":2.2525624999999998,"wall":2.2916449308395386}
+{"audioDone":2.2560769319534302,"file":"audio\/simple-times.daniel.wav","event":"done","finishedAt":2.3003469705581665}
+{"fed":1.0999999999999999,"text":"So","words":[],"final":false,"file":"audio\/simple-times.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0419399738311768}
+{"fed":2.0000000000000004,"text":"So 27","words":[],"final":false,"file":"audio\/simple-times.samantha.wav","audioEnd":2,"wall":1.9370020627975464}
+{"fed":2.0000000000000004,"text":"So 27 times","words":[],"final":false,"file":"audio\/simple-times.samantha.wav","audioEnd":2,"wall":1.9422720670700073}
+{"fed":2.0000000000000004,"text":"So 27 times 3","words":[],"final":false,"file":"audio\/simple-times.samantha.wav","audioEnd":2,"wall":1.9438129663467407}
+{"fed":2.0000000000000004,"text":"So 27 times 3 is","words":[],"final":false,"file":"audio\/simple-times.samantha.wav","audioEnd":2,"wall":1.9439300298690796}
+{"fed":2.1043125000000007,"text":"So 27 times 3 is.","words":[],"final":false,"file":"audio\/simple-times.samantha.wav","audioEnd":2.1043124999999998,"wall":2.1324009895324707}
+{"fed":2.1043125000000007,"text":"So 27 times 3 is.","words":[{"w":"So","s":0,"e":0.23999999999999999},{"w":" 27","s":0.23999999999999999,"e":1.0800000000000001},{"s":1.0800000000000001,"w":" times","e":1.3200000000000001},{"e":1.5600000000000001,"w":" 3","s":1.3200000000000001},{"w":" is.","s":1.5600000000000001,"e":2.1043124999999998}],"final":true,"file":"audio\/simple-times.samantha.wav","audioEnd":2.1043124999999998,"wall":2.1678570508956909}
+{"audioDone":2.1067889928817749,"file":"audio\/simple-times.samantha.wav","event":"done","finishedAt":2.1912820339202881}
+{"fed":1.0999999999999999,"text":"Sp","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0433719158172607}
+{"fed":1.0999999999999999,"text":"Speed","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0436059236526489}
+{"fed":1.0999999999999999,"text":"Speed is","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0439329147338867}
+{"fed":2.0000000000000004,"text":"Speed is distance","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":2,"wall":1.9215809106826782}
+{"fed":2.0000000000000004,"text":"Speed is distance over","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":2,"wall":1.9237629175186157}
+{"fed":2.0000000000000004,"text":"Speed is distance over time","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":2,"wall":1.9253770112991333}
+{"fed":3.0000000000000013,"text":"Speed is distance over time,","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":3,"wall":2.9243319034576416}
+{"fed":3.0000000000000013,"text":"Speed is distance over time, so","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":3,"wall":2.9246829748153687}
+{"fed":3.0000000000000013,"text":"Speed is distance over time, so a","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":3,"wall":2.92482590675354}
+{"fed":3.0000000000000013,"text":"Speed is distance over time, so a 100","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":3,"wall":2.9250569343566895}
+{"fed":4.0000000000000018,"text":"Speed is distance over time, so a 100 met","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":4,"wall":3.9259259700775146}
+{"fed":4.0000000000000018,"text":"Speed is distance over time, so a 100 meters","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":4,"wall":3.926177978515625}
+{"fed":4.0000000000000018,"text":"Speed is distance over time, so a 100 meters in","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":4,"wall":3.9263279438018799}
+{"fed":4.0000000000000018,"text":"Speed is distance over time, so a 100 meters in 9","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":4,"wall":3.9264649152755737}
+{"fed":4.0000000000000018,"text":"Speed is distance over time, so a 100 meters in 9.","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":4,"wall":3.9266679286956787}
+{"fed":4.8999999999999986,"text":"Speed is distance over time, so a 100 meters in 9.5","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8418349027633667}
+{"fed":4.8999999999999986,"text":"Speed is distance over time, so a 100 meters in 9.58","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":4.9000000000000004,"wall":4.8474729061126709}
+{"fed":5.2595624999999977,"text":"Speed is distance over time, so a 100 meters in 9.58 seconds","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":5.2595625000000004,"wall":5.2826659679412842}
+{"fed":5.2595624999999977,"text":"Speed is distance over time, so a 100 meters in 9.58 seconds.","words":[],"final":false,"file":"audio\/speed.daniel.wav","audioEnd":5.2595625000000004,"wall":5.2881269454956055}
+{"fed":5.2595624999999977,"text":"Speed is distance over time, so 100 meters in 9.58 seconds.","words":[{"w":"Speed","s":0,"e":0.41999999999999998},{"w":" is","s":0.41999999999999998,"e":0.66000000000000003},{"s":0.66000000000000003,"e":1.02,"w":" distance"},{"e":1.3200000000000001,"w":" over","s":1.02},{"s":1.3200000000000001,"w":" time,","e":1.98},{"s":1.98,"w":" so","e":2.2200000000000002},{"e":2.6400000000000001,"w":" 100","s":2.2200000000000002},{"s":2.6400000000000001,"w":" meters","e":3.1200000000000001},{"s":3.1200000000000001,"e":3.3599999999999999,"w":" in"},{"w":" 9.58","e":4.3799999999999999,"s":3.3599999999999999},{"e":5.0999999999999996,"w":" seconds.","s":4.3799999999999999}],"final":true,"file":"audio\/speed.daniel.wav","audioEnd":5.1600000000000001,"wall":5.371100902557373}
+{"audioDone":5.2646719217300415,"file":"audio\/speed.daniel.wav","event":"done","finishedAt":5.3913329839706421}
+{"fed":1.0999999999999999,"text":"Sp","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0346329212188721}
+{"fed":1.0999999999999999,"text":"Speed","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0350639820098877}
+{"fed":1.0999999999999999,"text":"Speed is","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0351959466934204}
+{"fed":2.0000000000000004,"text":"Speed is distance","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":2,"wall":1.9230989217758179}
+{"fed":2.0000000000000004,"text":"Speed is distance over","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":2,"wall":1.923380970954895}
+{"fed":2.0000000000000004,"text":"Speed is distance over time","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":2,"wall":1.9236809015274048}
+{"fed":3.0000000000000013,"text":"Speed is distance over time,","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":3,"wall":2.9397499561309814}
+{"fed":3.0000000000000013,"text":"Speed is distance over time, so","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":3,"wall":2.9399199485778809}
+{"fed":3.0000000000000013,"text":"Speed is distance over time, so 100","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":3,"wall":2.9401949644088745}
+{"fed":4.0000000000000018,"text":"Speed is distance over time, so 100 met","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":4,"wall":3.952130913734436}
+{"fed":4.0000000000000018,"text":"Speed is distance over time, so 100 meters","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":4,"wall":3.9572279453277588}
+{"fed":4.0000000000000018,"text":"Speed is distance over time, so 100 meters and","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":4,"wall":3.9736469984054565}
+{"fed":4.0000000000000018,"text":"Speed is distance over time, so 100 meters and 9","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":4,"wall":3.9833279848098755}
+{"fed":4.0000000000000018,"text":"Speed is distance over time, so 100 meters and 9.","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":4,"wall":3.9907219409942627}
+{"fed":4.8999999999999986,"text":"Speed is distance over time, so 100 meters and 9.5","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":4.9000000000000004,"wall":4.830035924911499}
+{"fed":4.8999999999999986,"text":"Speed is distance over time, so 100 meters and 9.58","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":4.9000000000000004,"wall":4.8345819711685181}
+{"fed":4.8999999999999986,"text":"Speed is distance over time, so 100 meters and 9.58 seconds","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":4.9000000000000004,"wall":4.8370459079742432}
+{"fed":5.0175624999999986,"text":"Speed is distance over time, so 100 meters and 9.58 seconds.","words":[],"final":false,"file":"audio\/speed.samantha.wav","audioEnd":5.0175625000000004,"wall":5.047685980796814}
+{"fed":5.0175624999999986,"text":"Speed is distance over time, so 100 meters and 9.58 seconds.","words":[{"s":0,"w":"Speed","e":0.35999999999999999},{"w":" is","e":0.59999999999999998,"s":0.35999999999999999},{"e":1.02,"w":" distance","s":0.59999999999999998},{"s":1.02,"w":" over","e":1.26},{"s":1.26,"w":" time,","e":1.98},{"e":2.1600000000000001,"w":" so","s":1.98},{"w":" 100","s":2.1600000000000001,"e":2.5800000000000001},{"e":3.0600000000000001,"w":" meters","s":2.5800000000000001},{"s":3.0600000000000001,"e":3.2999999999999998,"w":" and"},{"w":" 9.58","s":3.2999999999999998,"e":4.3200000000000003},{"w":" seconds.","s":4.3200000000000003,"e":4.8600000000000003}],"final":true,"file":"audio\/speed.samantha.wav","audioEnd":4.9199999999999999,"wall":5.1789029836654663}
+{"audioDone":5.0228759050369263,"file":"audio\/speed.samantha.wav","event":"done","finishedAt":5.2485989332199097}
+{"fed":1.0999999999999999,"text":"Also","words":[],"final":false,"file":"audio\/stutter-divide.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0404930114746094}
+{"fed":1.0999999999999999,"text":"Also I","words":[],"final":false,"file":"audio\/stutter-divide.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0409801006317139}
+{"fed":1.0999999999999999,"text":"Also I need","words":[],"final":false,"file":"audio\/stutter-divide.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0411140918731689}
+{"fed":1.0999999999999999,"text":"Also I need to","words":[],"final":false,"file":"audio\/stutter-divide.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0412770509719849}
+{"fed":2.0000000000000004,"text":"Also I need to div","words":[],"final":false,"file":"audio\/stutter-divide.daniel.wav","audioEnd":2,"wall":1.916498064994812}
+{"fed":2.0000000000000004,"text":"Also I need to divide","words":[],"final":false,"file":"audio\/stutter-divide.daniel.wav","audioEnd":2,"wall":1.9166300296783447}
+{"fed":3.0000000000000013,"text":"Also I need to divide what","words":[],"final":false,"file":"audio\/stutter-divide.daniel.wav","audioEnd":3,"wall":2.9339920282363892}
+{"fed":3.0000000000000013,"text":"Also I need to divide what?","words":[],"final":false,"file":"audio\/stutter-divide.daniel.wav","audioEnd":3,"wall":2.9399250745773315}
+{"fed":3.0000000000000013,"text":"Also, I need to divide, what?","words":[{"w":"Also,","s":0,"e":0.54000000000000004},{"s":0.54000000000000004,"w":" I","e":0.66000000000000003},{"s":0.66000000000000003,"e":0.78000000000000003,"w":" need"},{"e":0.90000000000000002,"w":" to","s":0.78000000000000003},{"s":0.90000000000000002,"w":" divide,","e":1.5},{"e":2.1600000000000001,"w":" what?","s":1.5}],"final":true,"file":"audio\/stutter-divide.daniel.wav","audioEnd":2.2200000000000002,"wall":2.9987530708312988}
+{"fed":3.0000000000000013,"text":" 3","words":[],"final":false,"file":"audio\/stutter-divide.daniel.wav","audioEnd":3,"wall":2.9989510774612427}
+{"fed":4.9839374999999988,"text":" 360","words":[],"final":false,"file":"audio\/stutter-divide.daniel.wav","audioEnd":4.5,"wall":5.0948750972747803}
+{"fed":4.9839374999999988,"text":" 360 by","words":[],"final":false,"file":"audio\/stutter-divide.daniel.wav","audioEnd":4.9839374999999997,"wall":6.1692500114440918}
+{"fed":4.9839374999999988,"text":" 360 by by","words":[],"final":false,"file":"audio\/stutter-divide.daniel.wav","audioEnd":4.9839374999999997,"wall":6.2456901073455811}
+{"fed":4.9839374999999988,"text":" 360 by by 12.","words":[],"final":false,"file":"audio\/stutter-divide.daniel.wav","audioEnd":4.9839374999999997,"wall":6.3025680780410767}
+{"fed":4.9839374999999988,"text":" 360 by by 12.","words":[{"e":3.4199999999999999,"w":" 360","s":2.3399999999999999},{"w":" by","s":3.4199999999999999,"e":3.96},{"s":3.96,"e":4.2599999999999998,"w":" by"},{"e":4.5599999999999996,"w":" 12.","s":4.2599999999999998}],"final":true,"file":"audio\/stutter-divide.daniel.wav","audioEnd":4.9839374999999997,"wall":7.2452510595321655}
+{"audioDone":4.9968430995941162,"file":"audio\/stutter-divide.daniel.wav","event":"done","finishedAt":7.3854480981826782}
+{"fed":1.0999999999999999,"text":"So","words":[],"final":false,"file":"audio\/stutter-divide.samantha.wav","audioEnd":1.1000000000000001,"wall":1.1115280389785767}
+{"fed":1.2,"text":"So I","words":[],"final":false,"file":"audio\/stutter-divide.samantha.wav","audioEnd":1.1000000000000001,"wall":1.130810022354126}
+{"fed":1.2,"text":"So I need","words":[],"final":false,"file":"audio\/stutter-divide.samantha.wav","audioEnd":1.1000000000000001,"wall":1.1362099647521973}
+{"fed":2.0000000000000004,"text":"So I need to","words":[],"final":false,"file":"audio\/stutter-divide.samantha.wav","audioEnd":2,"wall":1.9676510095596313}
+{"fed":2.0000000000000004,"text":"So I need to div","words":[],"final":false,"file":"audio\/stutter-divide.samantha.wav","audioEnd":2,"wall":1.9836809635162354}
+{"fed":2.0000000000000004,"text":"So I need to divide","words":[],"final":false,"file":"audio\/stutter-divide.samantha.wav","audioEnd":2,"wall":1.9992350339889526}
+{"fed":3.0000000000000013,"text":"So I need to divide what","words":[],"final":false,"file":"audio\/stutter-divide.samantha.wav","audioEnd":3,"wall":2.9924230575561523}
+{"fed":3.0000000000000013,"text":"So I need to divide what?","words":[],"final":false,"file":"audio\/stutter-divide.samantha.wav","audioEnd":3,"wall":2.9926140308380127}
+{"fed":3.5000000000000018,"text":"So I need to divide, what?","words":[{"e":0.47999999999999998,"w":"So","s":0.17999999999999999},{"e":0.71999999999999997,"w":" I","s":0.47999999999999998},{"e":0.90000000000000002,"w":" need","s":0.71999999999999997},{"w":" to","s":0.90000000000000002,"e":1.02},{"s":1.02,"e":1.98,"w":" divide,"},{"s":1.98,"w":" what?","e":2.2799999999999998}],"final":true,"file":"audio\/stutter-divide.samantha.wav","audioEnd":2.3399999999999999,"wall":3.4232050180435181}
+{"fed":3.5000000000000018,"text":" 3","words":[],"final":false,"file":"audio\/stutter-divide.samantha.wav","audioEnd":3.3999999999999999,"wall":3.4376610517501831}
+{"fed":4.0000000000000018,"text":" 360","words":[],"final":false,"file":"audio\/stutter-divide.samantha.wav","audioEnd":4,"wall":3.9445919990539551}
+{"fed":4.8999999999999986,"text":" 360 by","words":[],"final":false,"file":"audio\/stutter-divide.samantha.wav","audioEnd":4.9000000000000004,"wall":4.8569790124893188}
+{"fed":4.8999999999999986,"text":" 360 by by","words":[],"final":false,"file":"audio\/stutter-divide.samantha.wav","audioEnd":4.9000000000000004,"wall":4.8631789684295654}
+{"fed":4.8999999999999986,"text":" 360 by by 12.","words":[],"final":false,"file":"audio\/stutter-divide.samantha.wav","audioEnd":4.9000000000000004,"wall":4.8649140596389771}
+{"fed":4.9404999999999983,"text":" 360 by by 12.","words":[{"s":2.3399999999999999,"w":" 360","e":3.3599999999999999},{"w":" by","s":3.3599999999999999,"e":3.8999999999999999},{"s":3.8999999999999999,"w":" by","e":4.2599999999999998},{"e":4.5599999999999996,"w":" 12.","s":4.2599999999999998}],"final":true,"file":"audio\/stutter-divide.samantha.wav","audioEnd":4.9405000000000001,"wall":5.1569579839706421}
+{"audioDone":4.9505469799041748,"file":"audio\/stutter-divide.samantha.wav","event":"done","finishedAt":5.1719549894332886}
+{"fed":1.2,"text":"The","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":1.1000000000000001,"wall":1.1152380704879761}
+{"fed":1.2,"text":"The mass","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":1.1000000000000001,"wall":1.1176660060882568}
+{"fed":1.2,"text":"The mass is","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":1.1000000000000001,"wall":1.1179630756378174}
+{"fed":2.0000000000000004,"text":"The mass is 2","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":2,"wall":1.9834710359573364}
+{"fed":2.0000000000000004,"text":"The mass is 2 kil","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":2,"wall":1.9837440252304077}
+{"fed":2.0000000000000004,"text":"The mass is 2 kilos","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":2,"wall":1.9839390516281128}
+{"fed":2.0000000000000004,"text":"The mass is 2 kilos and","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":2,"wall":1.9840540885925293}
+{"fed":2.0000000000000004,"text":"The mass is 2 kilos and gra","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":2,"wall":1.9841690063476562}
+{"fed":2.0000000000000004,"text":"The mass is 2 kilos and grav","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":2,"wall":1.9842760562896729}
+{"fed":3.0000000000000013,"text":"The mass is 2 kilos and gravity is","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":3,"wall":2.9752180576324463}
+{"fed":3.0000000000000013,"text":"The mass is 2 kilos and gravity is 9","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":3,"wall":2.9760360717773438}
+{"fed":3.0000000000000013,"text":"The mass is 2 kilos and gravity is 9.","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":3,"wall":2.9764760732650757}
+{"fed":4.0000000000000018,"text":"The mass is 2 kilos and gravity is 9.8","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":4,"wall":3.9442139863967896}
+{"fed":4.0000000000000018,"text":"The mass is 2 kilos and gravity is 9.81","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":4,"wall":3.9447710514068604}
+{"fed":4.0000000000000018,"text":"The mass is 2 kilos and gravity is 9.81 so","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":4,"wall":3.9451910257339478}
+{"fed":4.0000000000000018,"text":"The mass is 2 kilos and gravity is 9.81 so the","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":4,"wall":3.9461719989776611}
+{"fed":4.2932500000000013,"text":"The mass is 2 kilos and gravity is 9.81 so the wait","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":4.2932499999999996,"wall":4.3278740644454956}
+{"fed":4.2932500000000013,"text":"The mass is 2 kilos and gravity is 9.81 so the wait is","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":4.2932499999999996,"wall":4.3281049728393555}
+{"fed":4.2932500000000013,"text":"The mass is 2 kilos and gravity is 9.81 so the wait is.","words":[],"final":false,"file":"audio\/weight.daniel.wav","audioEnd":4.2932499999999996,"wall":4.3282160758972168}
+{"fed":4.2932500000000013,"text":"The mass is 2 kilos and gravity is 9.81, so the wait is.","words":[{"s":0,"e":0.23999999999999999,"w":"The"},{"e":0.41999999999999998,"w":" mass","s":0.23999999999999999},{"w":" is","s":0.41999999999999998,"e":0.66000000000000003},{"s":0.66000000000000003,"w":" 2","e":1.02},{"w":" kilos","s":1.02,"e":1.3200000000000001},{"e":1.5,"w":" and","s":1.3200000000000001},{"s":1.5,"e":1.8600000000000001,"w":" gravity"},{"w":" is","s":1.8600000000000001,"e":2.1000000000000001},{"w":" 9.81,","e":3.2400000000000002,"s":2.1000000000000001},{"s":3.2400000000000002,"w":" so","e":3.3599999999999999},{"e":3.54,"w":" the","s":3.3599999999999999},{"w":" wait","e":3.8999999999999999,"s":3.54},{"s":3.8999999999999999,"e":4.2932499999999996,"w":" is."}],"final":true,"file":"audio\/weight.daniel.wav","audioEnd":4.2932499999999996,"wall":4.6952360868453979}
+{"audioDone":4.3077009916305542,"file":"audio\/weight.daniel.wav","event":"done","finishedAt":4.7849030494689941}
+{"fed":1.0999999999999999,"text":"The","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0526679754257202}
+{"fed":1.0999999999999999,"text":"The mass","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0534970760345459}
+{"fed":1.0999999999999999,"text":"The mass is","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0536540746688843}
+{"fed":1.0999999999999999,"text":"The mass is 2","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0537780523300171}
+{"fed":2.0000000000000004,"text":"The mass is 2 kil","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":2,"wall":1.940980076789856}
+{"fed":2.0000000000000004,"text":"The mass is 2 kilos","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":2,"wall":1.941336989402771}
+{"fed":2.0000000000000004,"text":"The mass is 2 kilos and","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":2,"wall":1.9416370391845703}
+{"fed":2.0000000000000004,"text":"The mass is 2 kilos and gra","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":2,"wall":1.9419350624084473}
+{"fed":2.0000000000000004,"text":"The mass is 2 kilos and grav","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":2,"wall":1.9421250820159912}
+{"fed":3.0000000000000013,"text":"The mass is 2 kilos and gravity is","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":3,"wall":2.9807649850845337}
+{"fed":3.0000000000000013,"text":"The mass is 2 kilos and gravity is 9","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":3,"wall":2.9917939901351929}
+{"fed":3.0000000000000013,"text":"The mass is 2 kilos and gravity is 9.","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":3,"wall":3.006013035774231}
+{"fed":3.1000000000000014,"text":"The mass is 2 kilos and gravity is 9.8","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":3,"wall":3.0190190076828003}
+{"fed":4.0000000000000018,"text":"The mass is 2 kilos and gravity is 9.81","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":4,"wall":3.9449499845504761}
+{"fed":4.0000000000000018,"text":"The mass is 2 kilos and gravity is 9.81 so","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":4,"wall":3.9453470706939697}
+{"fed":4.0000000000000018,"text":"The mass is 2 kilos and gravity is 9.81 so the","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":4,"wall":3.9472960233688354}
+{"fed":4.0000000000000018,"text":"The mass is 2 kilos and gravity is 9.81 so the weight","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":4,"wall":3.9476860761642456}
+{"fed":4.0000000000000018,"text":"The mass is 2 kilos and gravity is 9.81 so the weight is","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":4,"wall":3.9480170011520386}
+{"fed":4.098812500000002,"text":"The mass is 2 kilos and gravity is 9.81 so the weight is.","words":[],"final":false,"file":"audio\/weight.samantha.wav","audioEnd":4.0988125000000002,"wall":4.1338080167770386}
+{"fed":4.098812500000002,"text":"The mass is 2 kilos and gravity is 9.81, so the weight is.","words":[{"s":0,"e":0.23999999999999999,"w":"The"},{"s":0.23999999999999999,"e":0.41999999999999998,"w":" mass"},{"e":0.59999999999999998,"w":" is","s":0.41999999999999998},{"s":0.59999999999999998,"w":" 2","e":0.78000000000000003},{"w":" kilos","e":1.3200000000000001,"s":0.78000000000000003},{"w":" and","e":1.5,"s":1.3200000000000001},{"e":1.8,"w":" gravity","s":1.5},{"w":" is","s":1.8,"e":2.04},{"s":2.04,"w":" 9.81,","e":3.1800000000000002},{"w":" so","s":3.1800000000000002,"e":3.2400000000000002},{"e":3.4199999999999999,"w":" the","s":3.2400000000000002},{"s":3.4199999999999999,"e":3.54,"w":" weight"},{"e":4.0199999999999996,"w":" is.","s":3.54}],"final":true,"file":"audio\/weight.samantha.wav","audioEnd":4.0988125000000002,"wall":4.3080329895019531}
+{"audioDone":4.106605052947998,"file":"audio\/weight.samantha.wav","event":"done","finishedAt":4.3575540781021118}
+{"fed":1.0999999999999999,"text":"She","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0363240242004395}
+{"fed":1.0999999999999999,"text":"She was","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":1.1000000000000001,"wall":1.036531925201416}
+{"fed":1.0999999999999999,"text":"She was born","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0366479158401489}
+{"fed":1.0999999999999999,"text":"She was born in","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":1.1000000000000001,"wall":1.0367599725723267}
+{"fed":2.0000000000000004,"text":"She was born in 19","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":2,"wall":1.9137059450149536}
+{"fed":2.0000000000000004,"text":"She was born in 198","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":2,"wall":1.9143480062484741}
+{"fed":3.0000000000000013,"text":"She was born in 1984","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":3,"wall":2.9306669235229492}
+{"fed":3.0000000000000013,"text":"She was born in 1984 and","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":3,"wall":2.9308059215545654}
+{"fed":3.0000000000000013,"text":"She was born in 1984 and now","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":3,"wall":2.9308949708938599}
+{"fed":3.0000000000000013,"text":"She was born in 1984 and now it","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":3,"wall":2.9310319423675537}
+{"fed":3.0000000000000013,"text":"She was born in 1984 and now it'","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":3,"wall":2.9312549829483032}
+{"fed":3.0000000000000013,"text":"She was born in 1984 and now it's","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":3,"wall":2.9314839839935303}
+{"fed":4.0000000000000018,"text":"She was born in 1984 and now it's 202","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":4,"wall":3.9217729568481445}
+{"fed":4.0000000000000018,"text":"She was born in 1984 and now it's 2026","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":4,"wall":3.9219080209732056}
+{"fed":4.4112500000000008,"text":"She was born in 1984 and now it's 2026 so","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":4.4112499999999999,"wall":4.423664927482605}
+{"fed":4.4112500000000008,"text":"She was born in 1984 and now it's 2026 so she","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":4.4112499999999999,"wall":4.4239349365234375}
+{"fed":4.4112500000000008,"text":"She was born in 1984 and now it's 2026 so she'","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":4.4112499999999999,"wall":4.4240809679031372}
+{"fed":4.4112500000000008,"text":"She was born in 1984 and now it's 2026 so she's","words":[],"final":false,"file":"audio\/years.daniel.wav","audioEnd":4.4112499999999999,"wall":4.4241549968719482}
+{"fed":4.4112500000000008,"text":"She was born in 1984 and now it's 2026 so she's.","words":[{"e":0.23999999999999999,"w":"She","s":0},{"w":" was","s":0.23999999999999999,"e":0.41999999999999998},{"e":0.54000000000000004,"w":" born","s":0.41999999999999998},{"s":0.54000000000000004,"e":0.78000000000000003,"w":" in"},{"e":1.98,"w":" 1984","s":0.78000000000000003},{"s":1.98,"e":2.1600000000000001,"w":" and"},{"s":2.1600000000000001,"w":" now","e":2.2799999999999998},{"w":" it's","e":2.5800000000000001,"s":2.2799999999999998},{"w":" 2026","e":3.3599999999999999,"s":2.5800000000000001},{"s":3.3599999999999999,"w":" so","e":3.8999999999999999},{"e":4.3200000000000003,"w":" she's.","s":3.8999999999999999}],"final":true,"file":"audio\/years.daniel.wav","audioEnd":4.4112499999999999,"wall":4.5115419626235962}
+{"audioDone":4.4132490158081055,"file":"audio\/years.daniel.wav","event":"done","finishedAt":4.513698935508728}
+{"fed":1.0999999999999999,"text":"She","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0449490547180176}
+{"fed":1.0999999999999999,"text":"She was","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0451849699020386}
+{"fed":1.0999999999999999,"text":"She was born","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0453020334243774}
+{"fed":1.0999999999999999,"text":"She was born in","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":1.1000000000000001,"wall":1.0454089641571045}
+{"fed":3.800000000000002,"text":"She was born in 19","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":2.6000000000000001,"wall":3.8028190135955811}
+{"fed":3.9000000000000021,"text":"She was born in 198","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":2.7999999999999998,"wall":3.8634680509567261}
+{"fed":4.2000000000000011,"text":"She was born in 1984","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":3.5,"wall":4.2000919580459595}
+{"fed":4.2591875000000012,"text":"She was born in 1984 and","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":3.7999999999999998,"wall":4.2286069393157959}
+{"fed":4.2591875000000012,"text":"She was born in 1984 and now","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":3.8999999999999999,"wall":4.2288470268249512}
+{"fed":4.2591875000000012,"text":"She was born in 1984 and now it","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":3.8999999999999999,"wall":4.2535040378570557}
+{"fed":4.2591875000000012,"text":"She was born in 1984 and now it'","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":3.8999999999999999,"wall":4.2758229970932007}
+{"fed":4.2591875000000012,"text":"She was born in 1984 and now it's","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":3.8999999999999999,"wall":4.2852189540863037}
+{"fed":4.2591875000000012,"text":"She was born in 1984 and now it's 202","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":4.0999999999999996,"wall":4.3009020090103149}
+{"fed":4.2591875000000012,"text":"She was born in 1984 and now it's 2026","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":4.2000000000000002,"wall":4.3090659379959106}
+{"fed":4.2591875000000012,"text":"She was born in 1984 and now it's 2026 so","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":4.2000000000000002,"wall":4.3146489858627319}
+{"fed":4.2591875000000012,"text":"She was born in 1984 and now it's 2026 soies","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":4.2591875000000003,"wall":4.3732719421386719}
+{"fed":4.2591875000000012,"text":"She was born in 1984 and now it's 2026 soies.","words":[],"final":false,"file":"audio\/years.samantha.wav","audioEnd":4.2591875000000003,"wall":4.407567024230957}
+{"fed":4.2591875000000012,"text":"She was born in 1984 and now it's 2026 so she's.","words":[{"s":0,"w":"She","e":0.23999999999999999},{"w":" was","e":0.41999999999999998,"s":0.23999999999999999},{"e":0.59999999999999998,"w":" born","s":0.41999999999999998},{"s":0.59999999999999998,"e":0.78000000000000003,"w":" in"},{"e":1.98,"w":" 1984","s":0.78000000000000003},{"s":1.98,"e":2.1600000000000001,"w":" and"},{"e":2.2200000000000002,"w":" now","s":2.1600000000000001},{"w":" it's","s":2.2200000000000002,"e":2.52},{"e":3.2999999999999998,"w":" 2026","s":2.52},{"s":3.2999999999999998,"e":3.6600000000000001,"w":" so"},{"s":3.6600000000000001,"e":4.2591875000000003,"w":" she's."}],"final":true,"file":"audio\/years.samantha.wav","audioEnd":4.2591875000000003,"wall":4.8813929557800293}
+{"audioDone":4.2774310111999512,"file":"audio\/years.samantha.wav","event":"done","finishedAt":4.892874002456665}

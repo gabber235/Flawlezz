@@ -1,0 +1,93 @@
+{
+  "summary": {
+    "model": "openrouter:deepseek/deepseek-v4.1-flash",
+    "source": "parakeet-win-v3-nl",
+    "pass": 3,
+    "strictPass": 3,
+    "total": 3,
+    "wrongStay": 0,
+    "p50": 719,
+    "p90": 802,
+    "tokIn": 443,
+    "tokOut": 31,
+    "costPerCall": 0.000027549,
+    "load": "30.24, 16.62, 16.10"
+  },
+  "out": [
+    {
+      "id": "nl-divide",
+      "clip": "audio/nl-divide.xander.wav",
+      "text": "360 gedeeld door 12.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 660.265083,
+      "usage": {
+        "in": 440,
+        "out": 28,
+        "cost": 0.00002564,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "360 divided by 12",
+          "expr": "360 / 12",
+          "value": "30"
+        }
+      ]
+    },
+    {
+      "id": "nl-percent",
+      "clip": "audio/nl-percent.xander.wav",
+      "text": "Een 15% van 80 euro.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 718.636209,
+      "usage": {
+        "in": 441,
+        "out": 37,
+        "cost": 0.000031143,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "15% of 80",
+          "expr": "15 / 100 * 80",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "id": "nl-times",
+      "clip": "audio/nl-times.xander.wav",
+      "text": "Dus 27 keer 3, nee wacht, keer 4.",
+      "ok": true,
+      "strictOk": true,
+      "unitMissing": [],
+      "missing": [],
+      "wrong": [],
+      "ms": 802.3266669999998,
+      "usage": {
+        "in": 448,
+        "out": 27,
+        "cost": 0.000025864,
+        "provider": "InferenceNet"
+      },
+      "sums": [
+        {
+          "id": "s1",
+          "label": "27 keer 4",
+          "expr": "27 * 4",
+          "value": "108"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{"file":"audio\/nl-divide.xander.wav","wall":0.51455891132354736,"audioEnd":0.47999999999999998,"fed":0.59999999999999998,"final":false,"words":[],"text":"Drie"}
+{"audioEnd":0.59999999999999998,"final":false,"words":[],"file":"audio\/nl-divide.xander.wav","fed":0.79999999999999993,"text":"300","wall":0.71773099899291992}
+{"audioEnd":0.95999999999999996,"final":false,"words":[],"file":"audio\/nl-divide.xander.wav","fed":1.0999999999999999,"text":"360","wall":1.0196329355239868}
+{"audioEnd":1.3200000000000001,"final":false,"words":[],"file":"audio\/nl-divide.xander.wav","fed":1.6000000000000003,"text":"360 gedeeld","wall":1.5092819929122925}
+{"audioEnd":1.6799999999999999,"final":false,"words":[],"file":"audio\/nl-divide.xander.wav","fed":1.8000000000000005,"text":"360 gedeeld door","wall":1.7151730060577393}
+{"audioEnd":1.9199999999999999,"final":false,"words":[],"file":"audio\/nl-divide.xander.wav","fed":1.9945000000000006,"text":"360 ÷ 12","wall":1.9162119626998901}
+{"file":"audio\/nl-divide.xander.wav","final":true,"fed":1.9945000000000006,"wall":2.1648939847946167,"words":[{"e":0.51000000000000001,"s":0,"w":"3"},{"s":0.51000000000000001,"e":0.83999999999999997,"w":"60 "},{"s":0.83999999999999997,"w":"÷ ","e":1.3500000000000001},{"e":1.8300000000000001,"w":"12","s":1.3500000000000001}],"text":"360 ÷ 12","audioEnd":1.9944999999999999}
+{"finishedAt":2.1663029193878174,"file":"audio\/nl-divide.xander.wav","event":"done","audioDone":2.0006169080734253}
+{"file":"audio\/nl-percent.xander.wav","final":false,"fed":0.79999999999999993,"wall":0.77760994434356689,"words":[],"text":"15","audioEnd":0.71999999999999997}
+{"file":"audio\/nl-percent.xander.wav","final":false,"fed":1.3,"wall":1.2167379856109619,"words":[],"text":"15%","audioEnd":1.2}
+{"file":"audio\/nl-percent.xander.wav","final":false,"fed":1.6000000000000003,"wall":1.5110290050506592,"words":[],"text":"15% van","audioEnd":1.4399999999999999}
+{"file":"audio\/nl-percent.xander.wav","final":false,"fed":1.8000000000000005,"wall":1.7233060598373413,"words":[],"text":"15% van 80","audioEnd":1.6799999999999999}
+{"file":"audio\/nl-percent.xander.wav","final":false,"fed":2.1736875000000007,"wall":2.2257369756698608,"words":[],"text":"15% van € 80","audioEnd":2.1736875000000002}
+{"file":"audio\/nl-percent.xander.wav","final":true,"fed":2.1736875000000007,"wall":2.2727260589599609,"words":[{"s":0,"w":"15","e":0.59999999999999998},{"s":0.59999999999999998,"w":"% ","e":1.02},{"w":"van ","s":1.02,"e":1.1699999999999999},{"e":2.0099999999999998,"s":1.1699999999999999,"w":"€ 80"}],"text":"15% van € 80","audioEnd":2.1736875000000002}
+{"audioDone":2.1763780117034912,"finishedAt":2.2738989591598511,"event":"done","file":"audio\/nl-percent.xander.wav"}
+{"file":"audio\/nl-times.xander.wav","final":false,"fed":0.79999999999999993,"wall":0.71550703048706055,"words":[],"text":"Dus","audioEnd":0.71999999999999997}
+{"file":"audio\/nl-times.xander.wav","final":false,"fed":1.0999999999999999,"wall":1.0164879560470581,"words":[],"text":"Dus 27","audioEnd":0.95999999999999996}
+{"file":"audio\/nl-times.xander.wav","final":false,"fed":1.6000000000000003,"wall":1.5140290260314941,"words":[],"text":"Dus 27 keer","audioEnd":1.3799999999999999}
+{"file":"audio\/nl-times.xander.wav","final":false,"fed":1.8000000000000005,"wall":1.7114999294281006,"words":[],"text":"Dus 27 × 3","audioEnd":1.6799999999999999}
+{"file":"audio\/nl-times.xander.wav","final":false,"fed":2.3000000000000007,"wall":2.211298942565918,"words":[],"text":"Dus 27 × 3 nee","audioEnd":2.1000000000000001}
+{"file":"audio\/nl-times.xander.wav","final":false,"fed":2.5000000000000009,"wall":2.4148409366607666,"words":[],"text":"Dus 27 × 3 nee wacht","audioEnd":2.3999999999999999}
+{"file":"audio\/nl-times.xander.wav","final":false,"fed":2.9233125000000011,"wall":2.9417979717254639,"words":[],"text":"Dus 27 × 3 nee wacht keer","audioEnd":2.8799999999999999}
+{"file":"audio\/nl-times.xander.wav","final":false,"fed":2.9233125000000011,"wall":2.9524439573287964,"words":[],"text":"Dus 27 × 3 nee wacht keer vier","audioEnd":2.9233125000000002}
+{"file":"audio\/nl-times.xander.wav","final":true,"fed":2.9233125000000011,"wall":2.9640729427337646,"words":[{"s":0,"e":0.23999999999999999,"w":"Dus "},{"s":0.23999999999999999,"w":"27 ","e":0.95999999999999996},{"s":0.95999999999999996,"e":1.1699999999999999,"w":"× "},{"w":"3 ","s":1.1699999999999999,"e":1.4399999999999999},{"s":1.53,"e":1.8,"w":"nee "},{"w":"wacht ","s":1.8,"e":2.1299999999999999},{"e":2.46,"w":"keer ","s":2.2200000000000002},{"w":"vier","s":2.46,"e":2.79}],"text":"Dus 27 × 3 nee wacht keer vier","audioEnd":2.9233125000000002}
+{"file":"audio\/nl-times.xander.wav","event":"done","audioDone":2.9278849363327026,"finishedAt":2.9675499200820923}
