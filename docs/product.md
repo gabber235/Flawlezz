@@ -100,6 +100,7 @@ From the design discussion. Still being worked out.
 - **Juice comes in three sizes:** big at the end of a lesson, medium for earned skips and good predictions, small and springy on every button and sum.
 - **Sound is on, but never while you talk.** Sounds follow the three sizes and wait until you stop talking, or are skipped. One switch turns sound off.
 - **Haptics on the phone scale with the three sizes:** a tiny tick for small moments, bigger for medium and big. If a phone cannot do a small enough tap, it skips it rather than make a small thing feel big.
+- **When a lesson needs real work, the tutor brings the tool,** like a visual: a code editor that runs your test, or a writing pad for formulas and molecules (Pencil on iPad).
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 

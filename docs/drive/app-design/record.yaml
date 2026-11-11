@@ -209,6 +209,9 @@ decided:
     what: "I use it predominantly for computer science, but the application should also work for chemists, physicists, mathematicians, historians, any type of student subject, or basically anything you want to learn. Only one other real course exists now (Advanced Software Engineering: testing and verification), so we imagine other subjects."
   - id: browser-material-later
     what: "A friend becoming a pharmacist had material in the browser he couldn't download. An integration into the browser, where it can read what you have open and use it as background material, is a future thing, not the main focus."
+  - id: tutor-brings-tools
+    what: "Tutor brings the tool: when a lesson needs real work, a tool slides in like a visual. A small code editor that runs your test, or a writing pad for formulas and molecules, with the Pencil on iPad."
+    why: picked over a photo of paper and over talk and type only. Found by imagining software testing, maths and chemistry.
 
 open:
   - id: first-lesson-map
