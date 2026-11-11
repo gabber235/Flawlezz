@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { fauxAssistantMessage, fauxText, fauxToolCall } from "@earendil-works/pi-ai/providers/faux";
 import { conversationId, type ConversationEvent } from "@flawlezz/protocol";
+import { ConversationLog } from "./conversation-log.ts";
 import { memoryConversationStore } from "./conversation-store.ts";
 import { createEngine } from "./engine.ts";
 import { tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
@@ -383,6 +384,101 @@ describe("coming back", () => {
     expect(await engine.execute({ type: "forget-fact", fact: fact!.id })).toEqual({ ok: true });
     expect(engine.library.facts).toEqual([]);
     expect(await engine.execute({ type: "forget-fact", fact: fact!.id })).toMatchObject({ ok: false, error: { code: "unknown-fact" } });
+  });
+});
+
+describe("voice", () => {
+  const sumsReply = (sums: { id: string; expr: string; label: string }[]) => fauxAssistantMessage(fauxToolCall("show_sums", { sums }), { stopReason: "toolUse" });
+
+  test("hear shows what is heard, with the plain arithmetic in it worked out at once", async () => {
+    const { engine } = await testEngine();
+    const heard = nextEvent(engine, main, "listening");
+
+    expect(await engine.execute({ type: "hear", conversationId: main, words: "twenty seven times three" })).toEqual({ ok: true });
+
+    expect(await heard).toEqual({ type: "listening", listening: { words: "twenty seven times three", sums: [{ id: "s1", expression: "27 × 3", value: "81" }] } });
+    expect(engine.conversation(main)?.listening?.words).toBe("twenty seven times three");
+  });
+
+  test("the sums model turns words into sums and keeps a corrected sum's id", async () => {
+    const { engine, sumsPrompts } = await testEngine({
+      sums: [sumsReply([{ id: "s1", expr: "12 * 9", label: "crates" }]), sumsReply([{ id: "s1", expr: "11 * 9", label: "crates" }])],
+    });
+
+    await engine.execute({ type: "hear", conversationId: main, words: "twelve crates of nine bottles" });
+    await until(() => engine.conversation(main)?.listening?.sums.length === 1);
+    await engine.execute({ type: "hear", conversationId: main, words: "twelve crates of nine bottles, no, eleven crates" });
+    await until(() => engine.conversation(main)?.listening?.sums[0]?.value === "99");
+
+    expect(engine.conversation(main)?.listening?.sums).toEqual([{ id: "s1", expression: "11 × 9", value: "99", label: "crates" }]);
+    expect(sumsPrompts[1]).toContain("s1: crates = 12 * 9");
+  });
+
+  test("stop-hearing with send makes the learner message with its sums and the tutor replies, knowing the sums", async () => {
+    const { engine, contexts } = await testEngine({ responses: [fauxAssistantMessage("Right, 81 bottles.")] });
+    await engine.execute({ type: "hear", conversationId: main, words: "twenty seven times three" });
+    const replied = nextEvent(engine, main, "message-completed");
+
+    expect(await engine.execute({ type: "stop-hearing", conversationId: main, send: true })).toEqual({ ok: true });
+    await replied;
+
+    const conversation = engine.conversation(main)!;
+    expect(conversation.listening).toBeUndefined();
+    expect(conversation.messages.slice(1).map((m) => [m.role, m.parts])).toEqual([
+      ["learner", [{ kind: "text", text: "twenty seven times three" }, { kind: "sums", sums: [{ id: "s1", expression: "27 × 3", value: "81" }] }]],
+      ["tutor", [{ kind: "text", text: "Right, 81 bottles." }]],
+    ]);
+    expect(contexts[0]!.messages.at(-1)).toEqual({ role: "user", text: "(Spoken; as the app heard it:) twenty seven times three\n(The app worked out and showed: 27 × 3 = 81)" });
+    expect(contexts[0]!.systemPrompt).toContain("The learner may speak instead of type.");
+  });
+
+  test("stop-hearing without send drops the words", async () => {
+    const { engine } = await testEngine();
+    await engine.execute({ type: "hear", conversationId: main, words: "um, never mind" });
+    const stopped = nextEvent(engine, main, "listening");
+
+    expect(await engine.execute({ type: "stop-hearing", conversationId: main, send: false })).toEqual({ ok: true });
+
+    expect(await stopped).toEqual({ type: "listening" });
+    expect(engine.conversation(main)?.listening).toBeUndefined();
+    expect(engine.conversation(main)?.messages.map((m) => m.role)).toEqual(["tutor"]);
+  });
+
+  test("while the tutor replies the learner can talk, but sending waits until the reply ends and keeps the words", async () => {
+    const { engine } = await testEngine({ responses: [fauxAssistantMessage("a fairly long reply that takes its time")], fauxOptions: { tokensPerSecond: 4 } });
+    await engine.execute({ type: "say", conversationId: main, text: "hi" });
+
+    expect(await engine.execute({ type: "hear", conversationId: main, words: "two plus two" })).toEqual({ ok: true });
+    expect(await engine.execute({ type: "stop-hearing", conversationId: main, send: true })).toMatchObject({ ok: false, error: { code: "busy" } });
+    expect(engine.conversation(main)?.listening?.words).toBe("two plus two");
+    await engine.execute({ type: "stop", conversationId: main });
+  });
+
+  test("what is heard is never saved, and a saved conversation never brings it back", async () => {
+    const conversations = memoryConversationStore();
+    const test = await testAi({ connected: true, responses: [fauxAssistantMessage("a reply that streams for a while")], fauxOptions: { tokensPerSecond: 20 } });
+    const engine = createEngine({ ai: test.ai, library: await testLibrary(test.ai), search: await testSearch(test.ai), conversations });
+    const completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "hi" });
+    // Saves of the messages added so far run first.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    let saves = 0;
+    const save = conversations.save;
+    conversations.save = async (key, value) => {
+      saves++;
+      return save(key, value);
+    };
+    await engine.execute({ type: "hear", conversationId: main, words: "five times" });
+    await engine.execute({ type: "hear", conversationId: main, words: "five times six" });
+    expect(saves).toBe(0);
+    await completed;
+    await until(() => saves > 0);
+
+    expect(engine.conversation(main)?.listening).toBeDefined();
+    expect([...conversations.saved.values()].every((saved) => !("listening" in saved.conversation))).toBe(true);
+    const listening = { words: "five times six", sums: [] };
+    expect(new ConversationLog(main, { id: main, messages: [], listening }).state).toEqual({ id: main, messages: [] });
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
   });
 });
 

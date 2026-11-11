@@ -28,6 +28,8 @@ export interface AiSetup {
   execute(command: SetupCommand): Promise<CommandResult>;
   /** The tutor's model while connected and a model is picked. */
   tutorModel(): TutorModel | undefined;
+  /** Models that work out sums while the learner talks, best first, ending with the tutor's model. Empty while unconnected. */
+  sumsModels(): readonly TutorModel[];
   /** The same model, set up to read material. */
   reader(): Reader | undefined;
   /** The connected provider and its API key, for services billed to it, such as OpenRouter's web search. */
@@ -40,6 +42,8 @@ export interface AiSetupOptions {
   readonly settings: SettingsStore;
   /** The tutor's model per provider id, used right after signing in. Providers without one ask the learner. */
   readonly defaults: Readonly<Record<string, string>>;
+  /** Cheap fast models for sums per provider id, best first. Providers without any use the tutor's model. */
+  readonly sumsDefaults?: Readonly<Record<string, readonly string[]>>;
   /** Defaults to one tiny request through the provider, see `requestCheck`. */
   readonly check?: CredentialCheck;
 }
@@ -55,7 +59,7 @@ interface Flow {
  * credential store; the chosen provider and model live in settings. Runs sign in for any
  * provider pi-ai knows, relaying its questions to screens and their answers back.
  */
-export async function startAiSetup({ models, settings, defaults, check = requestCheck(models) }: AiSetupOptions): Promise<AiSetup> {
+export async function startAiSetup({ models, settings, defaults, sumsDefaults = {}, check = requestCheck(models) }: AiSetupOptions): Promise<AiSetup> {
   const providers = models.getProviders().filter((p) => p.getModels().length > 0 && signInOptions(p).length > 0);
   const offered: ProviderOption[] = providers
     .map((p) => ({ id: p.id, name: p.name, signIn: signInOptions(p) }))
@@ -219,6 +223,13 @@ export async function startAiSetup({ models, settings, defaults, check = request
     tutorModel() {
       const model = chosenModel();
       return model ? piTutorModel(models, model) : undefined;
+    },
+    sumsModels() {
+      if (ai.status !== "connected") return [];
+      const provider = ai.provider;
+      const tutor = chosenModel();
+      const fast = (sumsDefaults[provider] ?? []).flatMap((id) => models.getModel(provider, id) ?? []);
+      return [...fast, ...(tutor && !fast.some((m) => m.id === tutor.id) ? [tutor] : [])].map((model) => piTutorModel(models, model));
     },
     reader() {
       const model = chosenModel();

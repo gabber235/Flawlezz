@@ -15,7 +15,7 @@ import { openLibrary } from "./library/library.ts";
 import { folderLibraryStore } from "./library/store.ts";
 import { startServer } from "./server.ts";
 import { fileSettings } from "./settings.ts";
-import { tutorModelDefaults } from "./tutor-models.ts";
+import { sumsModelDefaults, tutorModelDefaults } from "./tutor-models.ts";
 import { startWebSearch } from "./web-search.ts";
 
 const token = process.env.FLAWLEZZ_ENGINE_TOKEN;
@@ -33,7 +33,7 @@ const dataDir = process.env.FLAWLEZZ_DATA_DIR ?? join(homedir(), "Library", "App
 const providerIds = builtinProviders().map((p) => p.id);
 const models = builtinModels({ credentials: keychainCredentials({ keychain: Bun.secrets, providerIds }), authContext: noAmbientAuth });
 const settings = fileSettings(join(dataDir, "settings.json"));
-const ai = await startAiSetup({ models, settings, defaults: tutorModelDefaults });
+const ai = await startAiSetup({ models, settings, defaults: tutorModelDefaults, sumsDefaults: sumsModelDefaults });
 
 const library = await openLibrary({ store: folderLibraryStore(join(dataDir, "library")), reader: () => ai.reader() });
 

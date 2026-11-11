@@ -42,6 +42,8 @@ const schemas = {
   "choose-search": Type.Object({ type: Type.Literal("choose-search"), engine: Type.Union([Type.Literal("auto"), SearchEngineField]) }, strict),
   "set-search-key": Type.Object({ type: Type.Literal("set-search-key"), engine: SearchEngineField, key: Type.String({ pattern: "\\S", maxLength: 500 }) }, strict),
   "forget-search-key": Type.Object({ type: Type.Literal("forget-search-key"), engine: SearchEngineField }, strict),
+  hear: Type.Object({ type: Type.Literal("hear"), conversationId: ConversationIdField, words: Type.String({ maxLength: 20_000 }) }, strict),
+  "stop-hearing": Type.Object({ type: Type.Literal("stop-hearing"), conversationId: ConversationIdField, send: Type.Boolean() }, strict),
   "stop-lesson": Type.Object({ type: Type.Literal("stop-lesson"), lesson: LessonIdField }, strict),
   "resume-lesson": Type.Object({ type: Type.Literal("resume-lesson"), lesson: LessonIdField }, strict),
 };
@@ -63,6 +65,13 @@ export type Command =
   | { readonly type: "report-visual"; readonly conversationId: ConversationId; readonly name: string; readonly problem: string }
   /** The learner removes a fact the tutor kept about them. */
   | { readonly type: "forget-fact"; readonly fact: FactId }
+  /**
+   * What the recognizer heard so far in this spoken turn, all of it each time (recognizers revise
+   * earlier words). The engine shows it as `listening` and works out sums from it.
+   */
+  | { readonly type: "hear"; readonly conversationId: ConversationId; readonly words: string }
+  /** The learner stopped talking: `send` makes the words their message (with its sums), otherwise they are dropped. */
+  | { readonly type: "stop-hearing"; readonly conversationId: ConversationId; readonly send: boolean }
   /** Picks how the tutor searches the web, or `auto`. */
   | { readonly type: "choose-search"; readonly engine: "auto" | SearchEngineId }
   /** Saves a search engine's key after one search with it works, and picks that engine. */

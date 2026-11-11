@@ -3,6 +3,7 @@ import type { AiConnection, ConversationId, LessonId, Library, SearchSetup } fro
 import type { EngineClient } from "../engine/client.ts";
 import { ModelPicker } from "../connect/ModelPicker.tsx";
 import { SearchSettings } from "../connect/SearchSettings.tsx";
+import { VoiceSettings } from "../voice/VoiceSettings.tsx";
 import { ConversationPane } from "./ConversationPane.tsx";
 import "./chat.css";
 
@@ -30,7 +31,7 @@ export function Chat({ client, conversationId, ai, search, library, onOpenLesson
   );
 }
 
-/** The tutor's model, top right: switch it, pick how it searches the web, see and remove what it remembers, or disconnect the provider. */
+/** The tutor's model, top right: switch it, pick how it searches the web and how it hears the learner, see and remove what it remembers, or disconnect the provider. */
 function ModelMenu({ client, ai, search, library }: { client: EngineClient; ai: Extract<AiConnection, { status: "connected" }>; search: SearchSetup; library: Library }) {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
@@ -64,6 +65,7 @@ function ModelMenu({ client, ai, search, library }: { client: EngineClient; ai: 
             }}
           />
           <SearchSettings client={client} search={search} />
+          <VoiceSettings />
           {library.facts.length > 0 && (
             <div className="memory">
               <p className="model-sheet-title">What I remember about you</p>
