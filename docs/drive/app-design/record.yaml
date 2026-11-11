@@ -90,6 +90,8 @@ precedent: # secondhand unless marked; most sources are blogs and vendor pages
     finding: "Explaining to yourself is linked to deeper understanding. Thinking aloud may add load but one study found no performance loss."
   - area: on-device speech
     finding: "Parakeet about 0.1 s after speech ends on Apple silicon, mostly vendor figures. Cloud real-time prices not found. Discovery scratch pad: extract then compute reached 12 of 12 on Claude, 0 of 12 on a small local model under load."
+  - area: phone reach
+    finding: "Sill: pair once by QR or code, same network or USB or peer-to-peer Wi-Fi, Tailscale for remote, no account or server. iroh: QR-able key, direct about 9 in 10 by its own figure, free public relays are rate limited and for development, Pro 19 dollars a month, relay software is open source. iTerm2 companion: QR plus encrypted relay on Cloudflare Workers. Tailscale Personal: free for non-commercial use, up to 6 users. Cellular results not found."
 
 decided:
   - id: discuss-before-mocks

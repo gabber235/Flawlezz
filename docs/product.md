@@ -17,7 +17,7 @@ Inspired by [learnharness.ai](https://learnharness.ai/). It keeps the probing, t
 ### The application
 
 - A **real installed application**, never a website. Nothing has to be hosted.
-- Runs on **Mac** and on a **phone or tablet**, and the phone gets connected. How they connect is decided later.
+- Runs on **Mac** and on a **phone or tablet**, and the phone gets connected.
 - The laptop staying on is fine. Doing parts of the work away from the computer is very useful.
 - Can be **given to other people**. Other platforms (Windows, Linux, Android) should stay possible.
 
@@ -90,6 +90,7 @@ From the design discussion. Still being worked out.
 - **During a lesson the map is like any other visual.** The tutor slides it in when it means something, and you can ask for it.
 - **A lesson opens with the map:** the whole world, then it zooms in to today and says why. Then teaching starts.
 - **The phone does everything the Mac does.** The tutor knows it is a phone and arranges for it: stacks visuals, uses simpler ones, keeps steps short.
+- **The phone pairs once by QR, even at home,** then reaches the Mac any way it can: home Wi-Fi, a private network the person already has, or a direct connection from anywhere. All should work, and ideally at no charge to whoever makes this.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 
