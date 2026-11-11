@@ -197,6 +197,9 @@ decided:
     why: picked over Lexend everywhere and Nunito everywhere. Evidence for dyslexia fonts is weak, so this is a reading preference.
   - id: light-and-dark
     what: "Both, follow system: light and dark, following the Mac or phone setting, with an override."
+  - id: juice-three-sizes
+    what: "Three sizes: big at the lesson end (the map moment), medium for earned skips and good predictions, small springy feedback on every button and sum."
+    why: picked over the full show for every win and over saving it all for the end
 
 open:
   - id: first-lesson-map
