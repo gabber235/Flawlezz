@@ -130,6 +130,9 @@ precedent: # secondhand unless marked; most sources are blogs and vendor pages
   - area: voice sums (measured on synthetic voices, spike/voice-sums-evaluation commit 9ae9278, spikes/voice-sums/README.md)
     finding: "Apple SpeechTranscriber: words 0.25 s after speech (p90 0.62 s), 50 of 52 sums right end to end, keeps real time under heavy load, exists on iPad, no Dutch. Parakeet re-decoding a short window is faster and as accurate but shares the GPU. Extraction: DeepSeek V4.1 Flash, Gemini 3.1 Flash Lite and Haiku 5.5 got 29 of 29 at about 0.8 to 1.2 s; local qwen3 30B 27 of 29 (31 GB), qwen3 4B 18 of 29. Eager replay: 51 of 52 right, no wrong sum left after a correction, right sum 0.9 s after speech ends, brief transient values from half spoken numbers. Cost: about $0.05 to $0.20 per hour of talking with DeepSeek; speech to text free on device. Recommended: Apple speech on device, DeepSeek with Gemini fallback, one call at a time, mathjs with grouping fixes."
 
+  - area: voice sums on a real voice (measured, spike/voice-sums-evaluation commit bac6667)
+    finding: "10 clips from the owner (8 English, 2 Dutch). Numbers transcribed right 16 of 16; eager sums right 8 of 8 with no wrong sum left. Time from the last spoken number to the right sum: 2.1 s default routing, 0.6 s with DeepSeek pinned to the fastest provider (Together), 0.3 s median (p90 1.45 s) adding a local instant path for plain arithmetic. Windowed Parakeet beats Apple on real speech (0.24 vs 0.42 s median). A model call has a floor of about 0.3 to 0.5 s, so only the local path reaches half a second. Pinned routing costs about $0.30 to $0.40 per hour of talking. Real speech errors seen: 'divide' heard as 'define', merged words in Dutch dictation."
+
 decided:
   - id: discuss-before-mocks
     what: "you started designing the UI without us even figuring out what the user journey looks like, what a good user experience is, how these things would work. We have to think and discuss about this way more."
@@ -354,8 +357,8 @@ decided:
 open:
   - id: first-lesson-map
     ask: "the first lesson opens on the map built by deep reading and probing (read-deeply-while-talking). Check on the next mock."
-  - id: voice-real-speech
-    ask: "voice sums are proven on synthetic macOS voices only. Still to prove: a real voice (about 2 minutes with bun record.ts, lines in spikes/voice-sums/RECORD.md on spike/voice-sums-evaluation), hiding sums over a long session, Dutch, and platforms without Apple's speech engine."
+  - id: voice-in-the-app
+    ask: "voice sums held on a small real sample (one speaker, 10 clips). Still to prove: live timing inside the app, how much real tutoring talk the instant local path covers, long sessions (hiding sums), iPad, Windows and Android, and relying on one fast provider."
   - id: not-tested-on-the-map
     ask: "tentative, the owner said 'probably on the map' but the question was unclear: a short note beside the unit during the end of lesson map moment. Check it on a mock."
   - id: free-web-search
