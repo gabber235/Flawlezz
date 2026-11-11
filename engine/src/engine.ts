@@ -2,6 +2,7 @@ import {
   mainConversation,
   messageId,
   type Command,
+  type Device,
   type CommandResult,
   type Conversation,
   type ConversationEvent,
@@ -27,7 +28,7 @@ import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
 import { eagerSums, type EagerSums } from "./sums.ts";
 import type { WebSearch } from "./web-search.ts";
 import { closeVisualTool, finishLessonTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showVisualTool, sourceTools, startLessonTool, type TutorTool } from "./tutor-tools.ts";
-import { comingBackNote, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
+import { comingBackNote, deviceLine, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 /** The result of adding material: its id, or why it was not taken. */
 export type AddMaterialResult = { readonly ok: true; readonly material: MaterialId } | Extract<CommandResult, { ok: false }>;
@@ -67,11 +68,13 @@ interface Session {
   readonly pages: Map<string, Page>;
   /** The learner is talking: what is heard, and the sums worked out from it. */
   hearing?: EagerSums;
+  /** Where the learner last did something here; the tutor arranges its replies for it. */
+  device: Device;
 }
 
 export interface Engine {
-  /** Runs a command. A `say` returns once the reply has started; watch the conversation for the rest. */
-  execute(command: Command): Promise<CommandResult>;
+  /** Runs a command from `device` (the Mac when left out). A `say` returns once the reply has started; watch the conversation for the rest. */
+  execute(command: Command, device?: Device): Promise<CommandResult>;
   conversation(id: ConversationId): Conversation | undefined;
   /** Sends a snapshot, then every event. Returns the unsubscribe function, or undefined for an unknown conversation. */
   subscribe(id: ConversationId, listener: ConversationListener): (() => void) | undefined;
@@ -95,7 +98,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
 
   /** A session saved whenever a message lands, so a restart loses at most the reply being written. */
   const newSession = (id: ConversationId, key: string, place: Session["place"], saved?: { conversation: Conversation; transcript: readonly Message[] }): Session => {
-    const session: Session = { log: new ConversationLog(id, saved?.conversation), transcript: [...(saved?.transcript ?? [])], place, brokenVisuals: new Set(), pages: new Map() };
+    const session: Session = { log: new ConversationLog(id, saved?.conversation), transcript: [...(saved?.transcript ?? [])], place, brokenVisuals: new Set(), pages: new Map(), device: "mac" };
     let saving = Promise.resolve();
     session.log.subscribe((event) => {
       // Streaming text and what is heard change many times a second; neither is worth a save on its own.
@@ -119,7 +122,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     const { materials, units, lessons } = library.library;
     if (materials.length === 0 && units.length === 0 && lessons.length === 0) {
       main.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "tutor", status: "complete", parts: [{ kind: "text", text: welcomeText }] } });
-      main.transcript.push(spokenByTutor(welcomeText));
+      main.transcript.push(spokenByTutor(welcomeText, now()));
       return;
     }
     void welcomeBack();
@@ -161,7 +164,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         let reply: AssistantMessage | undefined;
         let separated = !session.reply!.wrote;
         const prompt = session.place.kind === "main" ? tutorSystemPrompt : session.place.prompt;
-        const context = { systemPrompt: prompt + libraryContext(library.library) + setupLine(search.setup) + todayLine(now()), messages: [...transcript], tools: tools.map((t) => t.tool) };
+        const context = { systemPrompt: prompt + libraryContext(library.library) + setupLine(search.setup) + deviceLine(session.device) + todayLine(now()), messages: [...transcript], tools: tools.map((t) => t.tool) };
         for await (const event of model(context, controller.signal)) {
           if (event.type === "text_delta" && event.delta) {
             const current = session.reply!;
@@ -179,12 +182,12 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
           }
         }
         if (!reply) return drop("failed", "the reply ended before it was finished");
-        transcript.push(reply);
+        transcript.push({ ...reply, timestamp: now() });
         const calls = reply.content.filter((part): part is ToolCall => part.type === "toolCall");
         if (reply.stopReason !== "toolUse" || calls.length === 0) break;
         for (const call of calls) {
           const { text, isError } = await runToolCall(tools, call);
-          transcript.push({ role: "toolResult", toolCallId: call.id, toolName: call.name, content: [{ type: "text", text }], isError, timestamp: Date.now() });
+          transcript.push({ role: "toolResult", toolCallId: call.id, toolName: call.name, content: [{ type: "text", text }], isError, timestamp: now() });
         }
         if (controller.signal.aborted) return drop("stopped");
       }
@@ -246,7 +249,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     if (open) return `The lesson "${open.title}" is still open. It has to finish or stop first.`;
     const lesson = library.startLesson(plan);
     const { session } = await openLessonSession(lesson);
-    session.transcript.push({ role: "user", content: "(I opened the lesson.)", timestamp: Date.now() });
+    session.transcript.push({ role: "user", content: "(I opened the lesson.)", timestamp: now() });
     interject(from, { kind: "lesson", lesson: lesson.id });
     startTurn(session, model);
     return "The lesson is open and the learner is there now. Write nothing more.";
@@ -276,7 +279,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
 
   /** Tells the main tutor what happened elsewhere, and lets it reply when it is free. */
   function tellMain(note: string): void {
-    main.transcript.push({ role: "user", content: note, timestamp: Date.now() });
+    main.transcript.push({ role: "user", content: note, timestamp: now() });
     const model = ai.tutorModel();
     if (model && !main.turn) startTurn(main, model);
   }
@@ -316,16 +319,17 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     }
   }
 
-  async function converse(command: Extract<Command, { conversationId: ConversationId }>): Promise<CommandResult> {
+  async function converse(command: Extract<Command, { conversationId: ConversationId }>, device: Device): Promise<CommandResult> {
     const session = sessions.get(command.conversationId);
     if (!session) return { ok: false, error: { code: "unknown-conversation", message: `no conversation "${command.conversationId}"` } };
+    session.device = device;
     switch (command.type) {
       case "say": {
         if (session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
         const model = ai.tutorModel();
         if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
         session.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts: [{ kind: "text", text: command.text }] } });
-        session.transcript.push({ role: "user", content: command.text, timestamp: Date.now() });
+        session.transcript.push({ role: "user", content: command.text, timestamp: now() });
         startTurn(session, model);
         return { ok: true };
       }
@@ -343,7 +347,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
           type: "message-added",
           message: { id: messageId(newId()), role: "learner", status: "complete", parts: [{ kind: "answer", ask: command.ask, text, ...(command.dontKnow ? { dontKnow: true as const } : {}) }] },
         });
-        session.transcript.push({ role: "user", content: `(My locked answer to ${command.ask}: ${command.dontKnow ? "I don't know." : text})`, timestamp: Date.now() });
+        session.transcript.push({ role: "user", content: `(My locked answer to ${command.ask}: ${command.dontKnow ? "I don't know." : text})`, timestamp: now() });
         startTurn(session, model);
         return { ok: true };
       }
@@ -364,7 +368,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
           const words = heard.words.trim();
           const parts: Part[] = heard.sums.length > 0 ? [{ kind: "text", text: words }, { kind: "sums", sums: heard.sums }] : [{ kind: "text", text: words }];
           session.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts } });
-          session.transcript.push({ role: "user", content: spokenNote(words, heard.sums), timestamp: Date.now() });
+          session.transcript.push({ role: "user", content: spokenNote(words, heard.sums), timestamp: now() });
           startTurn(session, model);
           return { ok: true };
         }
@@ -381,7 +385,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         }
         const again = session.brokenVisuals.has(command.name);
         session.brokenVisuals.add(command.name);
-        session.transcript.push({ role: "user", content: `(The visual "${command.name}" could not be drawn: ${command.problem}${again ? " It failed again; explain it in words instead." : " Fix it, or explain in words."})`, timestamp: Date.now() });
+        session.transcript.push({ role: "user", content: `(The visual "${command.name}" could not be drawn: ${command.problem}${again ? " It failed again; explain it in words instead." : " Fix it, or explain in words."})`, timestamp: now() });
         const model = ai.tutorModel();
         if (model && !session.turn && !again) startTurn(session, model);
         return { ok: true };
@@ -408,15 +412,15 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     const { log, transcript } = session;
     log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts: [{ kind: "material", material: material.id, name: material.name }] } });
     log.publish({ type: "message-added", message: { id: messageId(newId()), role: "tutor", status: "complete", parts: [{ kind: "reading", material: material.id }] } });
-    transcript.push({ role: "user", content: `(I added "${material.name}", ${material.extent}. The app reads it in the background and shows the reading.)`, timestamp: Date.now() });
+    transcript.push({ role: "user", content: `(I added "${material.name}", ${material.extent}. The app reads it in the background and shows the reading.)`, timestamp: now() });
     const model = ai.tutorModel();
     if (model && !session.turn) startTurn(session, model);
     return { ok: true, material: material.id };
   }
 
   return {
-    async execute(command) {
-      if ("conversationId" in command) return converse(command);
+    async execute(command, device = "mac") {
+      if ("conversationId" in command) return converse(command, device);
       if (command.type === "retry-reading" || command.type === "remove-material") return library.execute(command);
       if (command.type === "stop-lesson" || command.type === "resume-lesson") return lessonCommand(command);
       if (command.type === "forget-fact") return library.forget(command.fact) ? { ok: true } : { ok: false, error: { code: "unknown-fact", message: `no fact "${command.fact}"` } };
@@ -471,7 +475,7 @@ function spokenNote(words: string, sums: readonly HeardSum[]): string {
 }
 
 /** A tutor message the engine wrote itself, in the transcript so the model knows it was said. */
-function spokenByTutor(text: string): Message {
+function spokenByTutor(text: string, at: number): Message {
   return {
     role: "assistant",
     content: [{ type: "text", text }],
@@ -480,6 +484,6 @@ function spokenByTutor(text: string): Message {
     model: "welcome",
     usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
     stopReason: "stop",
-    timestamp: Date.now(),
+    timestamp: at,
   };
 }

@@ -55,6 +55,14 @@ impl Engine {
         Engine { startup, child: Mutex::new(child) }
     }
 
+    /// Where the engine listens and its token, once it is up.
+    pub fn current(&self) -> Option<(std::net::SocketAddr, String)> {
+        let startup = self.startup.borrow();
+        let address = startup.as_ref()?.as_ref().ok()?;
+        let port = address.url.rsplit(':').next()?.parse().ok()?;
+        Some((std::net::SocketAddr::from(([127, 0, 0, 1], port)), address.token.clone()))
+    }
+
     /// Stops the engine now instead of waiting for it to notice its stdin closed.
     pub fn stop(&self) {
         if let Some(child) = self.child.lock().expect("engine child lock").take() {

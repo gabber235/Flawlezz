@@ -1,18 +1,31 @@
+#[cfg(desktop)]
 mod engine;
+pub mod link;
+#[cfg(desktop)]
 pub mod voice;
 
-use engine::Engine;
-use tauri::{Manager, RunEvent};
-
-/// Builds and runs the Flawlezz app: starts the engine, then shows the screen.
+/// Builds and runs the Flawlezz app. On a computer it starts the engine and lets phones pair;
+/// on a phone it reaches the engine on the paired Mac.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(desktop)]
+    desktop();
+    #[cfg(mobile)]
+    mobile();
+}
+
+#[cfg(desktop)]
+fn desktop() {
+    use engine::Engine;
+    use tauri::{Manager, RunEvent};
+
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             app.manage(Engine::start(app.handle()));
             app.manage(voice::Voice::new(app.handle()));
+            link::app::mac::start(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -21,7 +34,10 @@ pub fn run() {
             voice::voice_choose,
             voice::voice_download,
             voice::voice_start,
-            voice::voice_stop
+            voice::voice_stop,
+            link::app::mac::phone_offer,
+            link::app::mac::phones,
+            link::app::mac::phone_forget
         ])
         .build(tauri::generate_context!())
         .expect("the app could be built")
@@ -30,4 +46,23 @@ pub fn run() {
                 app.state::<Engine>().stop();
             }
         });
+}
+
+#[cfg(mobile)]
+fn mobile() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_barcode_scanner::init())
+        .setup(|app| {
+            link::app::phone::start(app.handle());
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            link::app::phone::link_state,
+            link::app::phone::link_pair,
+            link::app::phone::link_forget,
+            link::app::phone::link_retry
+        ])
+        .run(tauri::generate_context!())
+        .expect("the app could run");
 }
