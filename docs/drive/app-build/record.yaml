@@ -163,10 +163,19 @@ slices:
       - "Windows and Linux were not compiled; Linux needs libasound2-dev"
       - "Parakeet's speed on a busy Mac is not measured"
   - id: phone
-    tests: []
-    status: todo
+    tests: [shell/src/link/tests.rs, screen/src/phone/remember.test.ts, engine/src/engine.test.ts, engine/src/server.test.ts]
+    status: done
+    evidence: "devenv check green, clippy clean; the Mac shows a QR code under Phone in the menu (one time code, 10 minutes, single use); the phone scans or pastes it and reaches the Mac's engine over iroh, by relay first and direct about 3 s later; over the real network the example paired in about 0.7 s and reconnected by key alone in 0.5 s; the screen at iPhone size used the engine through the link, and the tutor, told the learner is on the phone, laid its reply out one step under another; with the Mac away the phone shows what it last saw (map, past lessons) under a line naming the Mac, and sending waits until it is back; recording phone-pair.mp4"
+    found:
+      - "a refusal was lost when the Mac closed the connection at once; it now waits until the phone read it"
+      - "a stale wake up turned a refused pairing into unpaired; the phone's goal is now watched state"
+      - "the phone started as unpaired before its saved Mac was read, which wiped the offline copy; a saved Mac now starts as connecting"
+    follow_ups:
+      - "no real iPhone or simulator yet: the iOS build needs a rust-overlay devenv input for the iOS Rust targets, which the permission check blocked; also cargo tauri ios init, camera and local network entries in Info.plist"
+      - "voice on the phone is not built"
+      - "synthetic clicks do not reach the app's web view; the Mac pairing card was checked with a stand in"
   - id: workspace-juice-polish
     tests: []
     status: todo
 
-next: "Phone, then reflection in chat, workspace and juice polish, the map mid lesson, older chats."
+next: "Reflection in chat, workspace and juice polish, the map mid lesson, older chats."
