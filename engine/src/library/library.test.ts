@@ -234,4 +234,19 @@ describe("material library", () => {
     expect(await library.sourceText(b.id, 1000)).toBe('From "a.pdf", Pages 3 to 4:\nText of Pages 3 to 4.');
     expect(await library.sourceText(b.id, 4)).toBe('From "a.pdf", Pages 3 to 4:\nText');
   });
+
+  test("one teaching change waits at a time, and one still waiting at a restart is dropped with its chat", async () => {
+    const store = memoryLibraryStore();
+    const before = await openLibrary({ store, reader: () => undefined, newId: ids() });
+    const first = before.proposeTeaching({ rule: "Picture first.", why: "Twice now." });
+    const second = before.proposeTeaching({ rule: "Let them try first.", why: "Three times now." });
+    expect(before.library.teaching.map((t) => t.status.kind)).toEqual(["dropped", "proposed"]);
+    expect(before.answerTeaching(first.id, { adopt: true })).toBe(false);
+    await before.close();
+
+    const after = await openLibrary({ store, reader: () => undefined, newId: ids() });
+    expect(after.library.teaching.find((t) => t.id === second.id)?.status.kind).toBe("dropped");
+    expect(after.answerTeaching(second.id, { adopt: true })).toBe(false);
+    await after.close();
+  });
 });

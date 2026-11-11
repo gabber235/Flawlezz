@@ -35,6 +35,7 @@ export function Chat({ client, conversationId, ai, search, library, onOpenLesson
 /** The tutor's model, top right: switch it, pick how it searches the web and how it hears the learner, see and remove what it remembers, or disconnect the provider. */
 function ModelMenu({ client, ai, search, library }: { client: EngineClient; ai: Extract<AiConnection, { status: "connected" }>; search: SearchSetup; library: Library }) {
   const [open, setOpen] = useState(false);
+  const adopted = library.teaching.filter((change) => change.status.kind === "adopted");
   const menu = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -79,6 +80,21 @@ function ModelMenu({ client, ai, search, library }: { client: EngineClient; ai: 
                       <svg viewBox="0 0 12 12" aria-hidden>
                         <path d="M2 2l8 8M10 2l-8 8" />
                       </svg>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {adopted.length > 0 && (
+            <div className="memory">
+              <p className="model-sheet-title">How I teach you</p>
+              <ul className="memory-list">
+                {adopted.map((change) => (
+                  <li key={change.id} className="memory-fact">
+                    <span>{change.rule}</span>
+                    <button className="text-button memory-undo" type="button" aria-label={`Take back: ${change.rule}`} onClick={() => void client.send({ type: "undo-teaching", change: change.id })}>
+                      Take back
                     </button>
                   </li>
                 ))}

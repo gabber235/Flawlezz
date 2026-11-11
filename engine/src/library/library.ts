@@ -1,4 +1,4 @@
-import { conversationId, factId, lessonId, materialId, unitId, type Command, type CommandResult, type KnowledgeState, type FactId, type Lesson, type LessonId, type LessonStatus, type Library, type Material, type MaterialId, type Reading, type Unit, type UnitId } from "@flawlezz/protocol";
+import { conversationId, factId, lessonId, materialId, teachingId, unitId, type Command, type CommandResult, type KnowledgeState, type FactId, type Lesson, type LessonId, type LessonStatus, type Library, type Material, type MaterialId, type Reading, type TeachingChange, type TeachingId, type Unit, type UnitId } from "@flawlezz/protocol";
 import type { TutorModel } from "../model.ts";
 import { extract as defaultExtract, type IncomingFile } from "./extract.ts";
 import { findUnit, mergeIdeas } from "./map.ts";
@@ -36,6 +36,12 @@ export interface MaterialLibrary {
   /** Keeps a fact about the learner; the same fact again is kept once. */
   remember(text: string): void;
   forget(id: FactId): boolean;
+  /** Proposes a change to the tutor's teaching. A proposal still waiting for an answer is dropped for it. */
+  proposeTeaching(change: { readonly rule: string; readonly why: string }): TeachingChange;
+  /** Settles the waiting proposal `id`: adopted (in the learner's wording when they changed it) or declined. False when it is not waiting. */
+  answerTeaching(id: TeachingId, answer: { readonly adopt: true; readonly rule?: string } | { readonly adopt: false }): boolean;
+  /** Takes back an adopted change. False when `id` is not adopted. */
+  undoTeaching(id: TeachingId): boolean;
   /** The named material's parts and their text, for the tutor to read; undefined when no material has that name. */
   materialSections(materialName: string): Promise<{ readonly name: string; readonly sections: readonly { readonly where: string; readonly text: string }[] } | undefined>;
   /** Where in the named material `quote` appears word for word, if it does. */
@@ -85,6 +91,8 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
     // A lesson's conversation does not survive a restart yet, so an open lesson becomes a stopped one to resume.
     lessons: (saved.library.lessons ?? []).map((l) => (l.status.kind === "open" ? { ...l, status: { kind: "stopped", at: Date.now() } } : l)),
     facts: saved.library.facts ?? [],
+    // A proposal belongs to the chat it was made in, which does not survive a restart.
+    teaching: (saved.library.teaching ?? []).map((t) => (t.status.kind === "proposed" ? { ...t, status: { kind: "dropped" } } : t)),
     materials: saved.library.materials.map((m) => (m.reading.status === "reading" ? { ...m, reading: { status: "waiting" } } : m)),
   };
   const next = new Map(Object.entries(saved.next) as [MaterialId, number][]);
@@ -227,6 +235,25 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
     forget(id) {
       if (!library.facts.some((f) => f.id === id)) return false;
       change((current) => ({ ...current, facts: current.facts.filter((f) => f.id !== id) }));
+      return true;
+    },
+    proposeTeaching({ rule, why }) {
+      const proposal: TeachingChange = { id: teachingId(newId()), rule: rule.trim(), why: why.trim(), at: Date.now(), status: { kind: "proposed" } };
+      change((current) => ({ ...current, teaching: [...current.teaching.map((t) => (t.status.kind === "proposed" ? { ...t, status: { kind: "dropped" as const } } : t)), proposal] }));
+      return proposal;
+    },
+    answerTeaching(id, answer) {
+      if (library.teaching.find((t) => t.id === id)?.status.kind !== "proposed") return false;
+      const at = Date.now();
+      change((current) => ({
+        ...current,
+        teaching: current.teaching.map((t) => (t.id !== id ? t : answer.adopt ? { ...t, rule: answer.rule?.trim() || t.rule, status: { kind: "adopted", at } } : { ...t, status: { kind: "declined", at } })),
+      }));
+      return true;
+    },
+    undoTeaching(id) {
+      if (library.teaching.find((t) => t.id === id)?.status.kind !== "adopted") return false;
+      change((current) => ({ ...current, teaching: current.teaching.map((t) => (t.id === id ? { ...t, status: { kind: "undone", at: Date.now() } } : t)) }));
       return true;
     },
     async materialSections(materialName) {

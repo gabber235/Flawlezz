@@ -1,6 +1,6 @@
 import Type from "typebox";
 import { Compile } from "typebox/compile";
-import type { ConversationId, FactId, LessonId, MaterialId } from "./ids.ts";
+import type { ConversationId, FactId, LessonId, MaterialId, TeachingId } from "./ids.ts";
 import { searchEngineIds, type SearchEngineId, type SignInMethod } from "./setup.ts";
 
 const strict = { additionalProperties: false } as const;
@@ -39,6 +39,7 @@ const schemas = {
     strict,
   ),
   "forget-fact": Type.Object({ type: Type.Literal("forget-fact"), fact: Type.String({ minLength: 1, maxLength: 100 }) }, strict),
+  "undo-teaching": Type.Object({ type: Type.Literal("undo-teaching"), change: Type.String({ minLength: 1, maxLength: 100 }) }, strict),
   "choose-search": Type.Object({ type: Type.Literal("choose-search"), engine: Type.Union([Type.Literal("auto"), SearchEngineField]) }, strict),
   "set-search-key": Type.Object({ type: Type.Literal("set-search-key"), engine: SearchEngineField, key: Type.String({ pattern: "\\S", maxLength: 500 }) }, strict),
   "forget-search-key": Type.Object({ type: Type.Literal("forget-search-key"), engine: SearchEngineField }, strict),
@@ -65,6 +66,8 @@ export type Command =
   | { readonly type: "report-visual"; readonly conversationId: ConversationId; readonly name: string; readonly problem: string }
   /** The learner removes a fact the tutor kept about them. */
   | { readonly type: "forget-fact"; readonly fact: FactId }
+  /** The learner takes back a teaching change they adopted. */
+  | { readonly type: "undo-teaching"; readonly change: TeachingId }
   /**
    * What the recognizer heard so far in this spoken turn, all of it each time (recognizers revise
    * earlier words). The engine shows it as `listening` and works out sums from it.
@@ -82,7 +85,7 @@ export type Command =
   /** Goes back into a stopped lesson. */
   | { readonly type: "resume-lesson"; readonly lesson: LessonId };
 
-export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material" | "unknown-ask" | "already-answered" | "unknown-lesson" | "lesson-not-open" | "lesson-not-stopped" | "unknown-fact" | "search-not-ready" | "key-rejected";
+export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material" | "unknown-ask" | "already-answered" | "unknown-lesson" | "lesson-not-open" | "lesson-not-stopped" | "unknown-fact" | "unknown-teaching" | "search-not-ready" | "key-rejected";
 
 export interface CommandError {
   readonly code: CommandErrorCode;

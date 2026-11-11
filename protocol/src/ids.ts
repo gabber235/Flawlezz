@@ -27,3 +27,7 @@ export const lessonId = (value: string) => value as LessonId;
 /** Names one fact the tutor keeps about the learner. */
 export type FactId = Branded<string, "FactId">;
 export const factId = (value: string) => value as FactId;
+
+/** Names one change the tutor proposed to its own teaching. */
+export type TeachingId = Branded<string, "TeachingId">;
+export const teachingId = (value: string) => value as TeachingId;

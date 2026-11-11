@@ -357,3 +357,8 @@
   stroke-width: 2;
   stroke-linecap: round;
 }
+
+.memory-undo {
+  flex: none;
+  font-size: 13px;
+}

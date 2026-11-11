@@ -1,4 +1,4 @@
-import type { ConversationId, LessonId, MaterialId, MessageId } from "./ids.ts";
+import type { ConversationId, LessonId, MaterialId, MessageId, TeachingId } from "./ids.ts";
 
 /**
  * The conversation is the one model the engine and every screen share. The engine owns it;
@@ -111,13 +111,19 @@ export interface SourcePart {
     | { readonly kind: "web"; readonly url: string; readonly site: string; readonly title: string };
 }
 
+/** A change the tutor proposed to its teaching: screens draw it live from the library. */
+export interface TeachingPart {
+  readonly kind: "teaching";
+  readonly change: TeachingId;
+}
+
 /** The sums worked out while the learner spoke this message, kept with it. */
 export interface SumsPart {
   readonly kind: "sums";
   readonly sums: readonly HeardSum[];
 }
 
-export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart | SourcePart | SumsPart;
+export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart | SourcePart | SumsPart | TeachingPart;
 
 /** Why a reply was removed before it completed. */
 export type DropReason = "failed" | "stopped";
