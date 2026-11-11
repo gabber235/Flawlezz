@@ -1,0 +1,194 @@
+/* The tutor's rich text: what stands out is big or coloured, what does not is small and soft. */
+
+.tutor-text {
+  line-height: 1.55;
+}
+
+.tutor-text > :first-child {
+  margin-top: 0;
+}
+
+.tutor-text > :last-child {
+  margin-bottom: 0;
+}
+
+.tutor-text p,
+.tutor-text ul,
+.tutor-text ol,
+.tutor-text table,
+.tutor-text pre,
+.tutor-text blockquote {
+  margin: 0 0 10px;
+}
+
+.tutor-text ul,
+.tutor-text ol {
+  padding-left: 22px;
+}
+
+.tutor-text li + li {
+  margin-top: 4px;
+}
+
+.tutor-text li::marker {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.tutor-text strong {
+  font-weight: 650;
+}
+
+.tutor-text .lead {
+  margin: 2px 0 8px;
+  font-family: var(--font-round);
+  font-size: 1.3em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.tutor-text mark.term {
+  padding: 0 4px;
+  border-radius: 6px;
+  color: inherit;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--sun) 45%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.tutor-text .soft {
+  color: var(--soft);
+  font-size: 0.92em;
+}
+
+.tutor-text .tone-coral {
+  color: color-mix(in srgb, var(--coral) 80%, var(--ink));
+  font-weight: 600;
+}
+
+.tutor-text .tone-mint {
+  color: color-mix(in srgb, var(--mint) 80%, var(--ink));
+  font-weight: 600;
+}
+
+.tutor-text .tone-sun {
+  color: color-mix(in srgb, var(--sun) 55%, var(--ink));
+  font-weight: 600;
+}
+
+.tutor-text .tone-primary {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.tutor-text .pill {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 999px;
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--primary-deep);
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+.tutor-text .kick {
+  display: inline-block;
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.tutor-text .key {
+  margin: 4px 0 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-small);
+  font-size: 1.05em;
+  font-weight: 500;
+  background: var(--panel);
+  box-shadow: inset 4px 0 0 var(--primary), 0 2px 0 var(--line);
+}
+
+.tutor-text .aside {
+  margin: 4px 0 10px;
+  font-size: 0.88em;
+  color: var(--soft);
+}
+
+.tutor-text .key > :last-child,
+.tutor-text .aside > :last-child {
+  margin-bottom: 0;
+}
+
+.tutor-text code {
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-size: 0.9em;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.tutor-text pre {
+  padding: 10px 12px;
+  border-radius: var(--radius-small);
+  overflow-x: auto;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.tutor-text pre code {
+  padding: 0;
+  background: none;
+}
+
+.tutor-text blockquote {
+  padding-left: 12px;
+  color: var(--soft);
+  border-left: 3px solid var(--grey);
+}
+
+.tutor-text a {
+  color: var(--primary);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tutor-text table {
+  border-collapse: collapse;
+  font-size: 0.92em;
+  display: block;
+  overflow-x: auto;
+}
+
+.tutor-text th,
+.tutor-text td {
+  padding: 5px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.tutor-text th {
+  font-weight: 600;
+}
+
+.tutor-text hr {
+  margin: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.tutor-text .katex {
+  font-size: 1.08em;
+}
+
+.tutor-text .katex-display {
+  margin: 8px 0 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
+/* A half written formula shows its source quietly until the closing sign arrives. */
+.tutor-text .katex-error {
+  color: var(--soft) !important;
+}

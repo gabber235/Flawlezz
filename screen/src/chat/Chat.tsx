@@ -5,6 +5,7 @@ import { ModelPicker } from "../connect/ModelPicker.tsx";
 import { TypingDots } from "../controls.tsx";
 import { Composer } from "./Composer.tsx";
 import { useConversation } from "./use-conversation.ts";
+import { TutorText } from "./TutorText.tsx";
 import "./chat.css";
 
 interface ChatProps {
@@ -97,7 +98,7 @@ function MessageBubble({ message }: { message: Message }) {
   const waiting = message.status === "streaming" && text === "";
   return (
     <div className={`bubble bubble-${message.role}`} data-status={message.status}>
-      {waiting ? <TypingDots label="The tutor is thinking" /> : text}
+      {waiting ? <TypingDots label="The tutor is thinking" /> : message.role === "tutor" ? <TutorText text={text} /> : text}
     </div>
   );
 }
