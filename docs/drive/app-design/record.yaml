@@ -34,6 +34,7 @@ pieces:
       - try: "map moment v2: zoomed in, today's island fills in with one big juice and a big haptic; three wins taken from the learner's own answers fly into the island; zoom out and the path to the next island lights up; a calm card with progress toward the exam, the not tested yet line, and one button"
         state: trying
         evidence: [map moment v2 shown in chat on 2026-11-11]
+        taught: "the owner liked it quite a bit, pretty nice and cute. The big button must not be 'Done for today' or 'Keep going': after the moment you go back to the normal fresh window, and the tutor does stuff in there. Some subtext is bloated."
       - id: lesson-first-order
         what: tackle the ten design questions in a set order, lesson screen first
         taught: the order assumed the app is a set of screens, which is the wrong starting point
@@ -342,6 +343,13 @@ decided:
   - id: remote-fallback-relay-honest
     what: "Relay, said honestly: when the direct route fails away from home, it still works through the free relay, but the phone shows 'slow connection' and suggests your own private network (Tailscale) if it happens often."
     why: "picked over own network only and over a paid relay, after the phone spike measured the free relay at about 340 ms and warned it is meant for development"
+
+  - id: map-moment-returns-to-chat
+    what: "The map moment as in v2 (fill in, wins from your answers, zoom out to the next path, calm card), with less subtext. Its one button leads back to the normal fresh window, where the tutor picks things up; no 'done for today' or 'keep going' choice inside the moment."
+    why: owner feedback on map moment v2
+  - id: voice-sums-half-second-ok
+    what: "It is fine to wait half a second before a sum shows up, but not much longer, because you are most often constantly talking."
+    why: owner reaction to the voice spike numbers (right sum about 0.9 s after speech ends)
 
 open:
   - id: first-lesson-map
