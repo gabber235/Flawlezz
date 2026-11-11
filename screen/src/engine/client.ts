@@ -1,6 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { Command, CommandErrorCode, ConversationEvent, ConversationId, Setup, SetupEvent } from "@flawlezz/protocol";
-import { eventStreamParser } from "./event-stream.ts";
 
 /** Where the engine listens, and the token it requires. */
 export interface EngineAddress {
@@ -48,29 +47,41 @@ const retryDelays = [250, 500, 1000, 2000, 5000];
 export function engineClient({ url, token }: EngineAddress): EngineClient {
   const headers = { authorization: `Bearer ${token}` };
 
-  /** Reads the event stream at `path` until stopped, reconnecting with growing delays. */
+  /**
+   * Follows the event stream at `path` until stopped. Uses EventSource, which hands over each
+   * event as it arrives; WebKit's fetch streams hold the newest bytes back until more follow.
+   * EventSource cannot send headers, so the token goes in the address (the engine allows that
+   * for streams only). After an error the stream is opened again with growing delays.
+   */
   function follow<T>(path: string, onEvent: (event: T) => void, onConnection: ConnectionListener): () => void {
-    const abort = new AbortController();
-    void (async () => {
-      for (let attempt = 0; !abort.signal.aborted; attempt++) {
-        onConnection(attempt === 0 ? "connecting" : "reconnecting");
-        try {
-          const response = await fetch(`${url}${path}`, { headers, signal: abort.signal });
-          if (!response.ok || !response.body) throw new Error(`engine answered ${response.status}`);
-          const parser = eventStreamParser((data) => {
-            attempt = 0;
-            onEvent(JSON.parse(data) as T);
-          });
-          onConnection("connected");
-          const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-          for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) parser.push(chunk.value);
-        } catch {
-          // Falls through to the retry below; an abort ends the loop instead.
-        }
-        if (!abort.signal.aborted) await sleep(retryDelays[Math.min(attempt, retryDelays.length - 1)]!);
-      }
-    })();
-    return () => abort.abort();
+    let source: EventSource | undefined;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    let attempt = 0;
+    let stopped = false;
+
+    const open = () => {
+      onConnection(attempt === 0 ? "connecting" : "reconnecting");
+      const address = new URL(`${url}${path}`);
+      address.searchParams.set("token", token);
+      source = new EventSource(address);
+      source.onopen = () => onConnection("connected");
+      source.onmessage = (message) => {
+        attempt = 0;
+        onEvent(JSON.parse(message.data as string) as T);
+      };
+      source.onerror = () => {
+        source?.close();
+        if (stopped) return;
+        onConnection("reconnecting");
+        retry = setTimeout(open, retryDelays[Math.min(attempt++, retryDelays.length - 1)]);
+      };
+    };
+    open();
+    return () => {
+      stopped = true;
+      clearTimeout(retry);
+      source?.close();
+    };
   }
 
   return {
@@ -90,4 +101,3 @@ export function engineClient({ url, token }: EngineAddress): EngineClient {
   };
 }
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

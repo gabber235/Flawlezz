@@ -1,16 +1,7 @@
-import type { AuthContext, AuthPrompt, MutableModels } from "@earendil-works/pi-ai";
-import type { AiConnection, AiProviderId, Command, CommandResult, Setup, SignIn, SignInAsk } from "@flawlezz/protocol";
+import type { Api, AuthContext, AuthEvent, AuthPrompt, Model, Models, MutableModels, Provider } from "@earendil-works/pi-ai";
+import type { AiConnection, Command, CommandResult, ModelOption, ProviderOption, Setup, SignIn, SignInAsk, SignInOption } from "@flawlezz/protocol";
+import type { SettingsStore } from "./settings.ts";
 import { piTutorModel, type TutorModel } from "./model.ts";
-
-/** A connectable AI provider and the model the tutor uses through it. */
-export interface AiProviderSpec {
-  /** Also the pi-ai provider id. */
-  readonly id: AiProviderId;
-  readonly name: string;
-  readonly tutorModelId: string;
-  /** Tries a new key. Throws a `ConnectProblem` the learner can act on when it does not work. */
-  verify(key: string, signal: AbortSignal): Promise<void>;
-}
 
 /** A sign in failure explained in words for the learner. */
 export class ConnectProblem extends Error {
@@ -20,23 +11,30 @@ export class ConnectProblem extends Error {
 /** Keeps pi-ai from picking up keys from the environment: the app connects only what the learner set up. */
 export const noAmbientAuth: AuthContext = { env: async () => undefined, fileExists: async () => false };
 
-export type SetupCommand = Extract<Command, { type: "sign-in" | "answer-sign-in" | "cancel-sign-in" | "disconnect" }>;
+/** Tries a fresh credential against `model`. Throws a `ConnectProblem` when it does not work. */
+export type CredentialCheck = (model: Model<Api>, signal: AbortSignal) => Promise<void>;
+
+export type SetupCommand = Extract<Command, { type: "sign-in" | "answer-sign-in" | "cancel-sign-in" | "disconnect" | "choose-model" }>;
 export type SetupListener = (setup: Setup) => void;
 
 export interface AiSetup {
   readonly setup: Setup;
   /** Calls `listener` with the current setup, then after every change. Returns the unsubscribe function. */
   subscribe(listener: SetupListener): () => void;
-  /** Starts, answers, cancels or ends a connection. Sign in runs on; watch the setup for how it goes. */
-  execute(command: SetupCommand): CommandResult;
-  /** The tutor's model while connected. */
+  /** Starts, answers, cancels or ends a connection, or picks the model. Sign in runs on; watch the setup. */
+  execute(command: SetupCommand): Promise<CommandResult>;
+  /** The tutor's model while connected and a model is picked. */
   tutorModel(): TutorModel | undefined;
 }
 
 export interface AiSetupOptions {
-  /** Must store credentials in the keychain and use `noAmbientAuth`. Every provider in `providers` must be registered. */
+  /** Must keep credentials in the keychain and use `noAmbientAuth`. Every provider it holds is offered. */
   readonly models: MutableModels;
-  readonly providers: readonly AiProviderSpec[];
+  readonly settings: SettingsStore;
+  /** The tutor's model per provider id, used right after signing in. Providers without one ask the learner. */
+  readonly defaults: Readonly<Record<string, string>>;
+  /** Defaults to one tiny request through the provider, see `requestCheck`. */
+  readonly check?: CredentialCheck;
 }
 
 /** The in-flight sign in: how to cancel it and the question it waits on. */
@@ -47,87 +45,104 @@ interface Flow {
 
 /**
  * Owns what the AI is connected to. Credentials live in the keychain through pi-ai's
- * credential store; this tracks which provider is connected and runs sign in, relaying
- * pi-ai's login questions to screens and their answers back.
+ * credential store; the chosen provider and model live in settings. Runs sign in for any
+ * provider pi-ai knows, relaying its questions to screens and their answers back.
  */
-export async function startAiSetup({ models, providers }: AiSetupOptions): Promise<AiSetup> {
+export async function startAiSetup({ models, settings, defaults, check = requestCheck(models) }: AiSetupOptions): Promise<AiSetup> {
+  const providers = models.getProviders().filter((p) => p.getModels().length > 0 && signInOptions(p).length > 0);
+  const offered: ProviderOption[] = providers
+    .map((p) => ({ id: p.id, name: p.name, signIn: signInOptions(p) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
   const listeners = new Set<SetupListener>();
-  let setup: Setup = { ai: { status: "unconnected" } };
+  let ai: AiConnection = { status: "unconnected" };
   let flow: Flow | undefined;
 
-  const publish = (ai: AiConnection) => {
-    setup = { ai };
-    for (const listener of listeners) listener(setup);
+  const publish = (next: AiConnection) => {
+    ai = next;
+    for (const listener of listeners) listener({ providers: offered, ai });
   };
-  const connected = (provider: AiProviderSpec): AiConnection => ({
-    status: "connected",
-    provider: provider.id,
-    providerName: provider.name,
-    modelName: models.getModel(provider.id, provider.tutorModelId)?.name ?? provider.tutorModelId,
-  });
+  const modelsOf = (provider: Provider): ModelOption[] => provider.getModels().map((m) => ({ id: m.id, name: shortName(m.name) }));
+  const connected = (provider: Provider, modelId: string | undefined): AiConnection => {
+    const model = modelId ? models.getModel(provider.id, modelId) : undefined;
+    return {
+      status: "connected",
+      provider: provider.id,
+      providerName: provider.name,
+      ...(model ? { model: { id: model.id, name: shortName(model.name) } } : {}),
+      models: modelsOf(provider),
+    };
+  };
   const updateSignIn = (change: (signIn: SignIn) => SignIn) => {
-    if (setup.ai.status === "unconnected" && setup.ai.signIn) publish({ status: "unconnected", signIn: change(setup.ai.signIn) });
+    if (ai.status === "unconnected" && ai.signIn) publish({ status: "unconnected", signIn: change(ai.signIn) });
   };
 
-  for (const provider of providers) {
-    if (await models.checkAuth(provider.id)) {
-      setup = { ai: connected(provider) };
-      break;
-    }
-  }
+  const initial = await settings.read();
+  const deviceId = initial.deviceId ?? crypto.randomUUID();
+  if (!initial.deviceId) await settings.write({ ...initial, deviceId });
+  const saved = initial.ai;
+  const savedProvider = saved && providers.find((p) => p.id === saved.provider);
+  if (savedProvider && (await models.checkAuth(savedProvider.id))) ai = connected(savedProvider, saved.model ?? defaults[savedProvider.id]);
 
-  async function signIn(provider: AiProviderSpec, method: SignIn["method"], current: Flow): Promise<void> {
+  async function signIn(provider: Provider, method: SignIn["method"], current: Flow): Promise<void> {
     const { signal } = current.controller;
     publish({ status: "unconnected", signIn: { provider: provider.id, method, phase: "waiting" } });
     try {
-      await models.login(provider.id, method === "browser" ? "oauth" : "api_key", {
-        signal,
-        notify(event) {
-          if (event.type === "auth_url") updateSignIn((s) => ({ ...s, browserUrl: event.url }));
-        },
-        prompt: (prompt) => ask(current, prompt),
-      });
+      await models.login(provider.id, method === "account" ? "oauth" : "api_key", { signal, notify: (event) => notify(event), prompt: (prompt) => ask(current, prompt) }, { agentName: "Flawlezz", getDeviceId: () => deviceId });
     } catch (error) {
       return finish(current, error);
     }
+    const modelId = defaults[provider.id];
+    const model = modelId ? models.getModel(provider.id, modelId) : undefined;
     try {
-      updateSignIn(({ ask: _, ...s }) => ({ ...s, phase: "checking" }));
-      const key = (await models.getAuth(provider.id))?.auth.apiKey;
-      if (!key) throw new ConnectProblem(`${provider.name} sent no key back.`);
-      await provider.verify(key, signal);
+      if (model) {
+        updateSignIn(({ ask: _, ...s }) => ({ ...s, phase: "checking" }));
+        await check(model, signal);
+      }
       signal.throwIfAborted();
+      await settings.write({ ...(await settings.read()), ai: { provider: provider.id, ...(model ? { model: model.id } : {}) } });
     } catch (error) {
       await models.logout(provider.id).catch(() => {});
       return finish(current, error);
     }
     flow = undefined;
-    publish(connected(provider));
+    publish(connected(provider, model?.id));
+  }
+
+  function notify(event: AuthEvent): void {
+    switch (event.type) {
+      case "auth_url":
+        return updateSignIn((s) => ({ ...s, browserUrl: event.url }));
+      case "device_code":
+        return updateSignIn((s) => ({ ...s, deviceCode: { code: event.userCode, url: event.verificationUri } }));
+      case "info":
+      case "progress":
+        return updateSignIn((s) => ({ ...s, note: event.message }));
+    }
   }
 
   /** Shows `prompt` until the learner answers it, the flow cancels it, or the sign in ends. */
   function ask(current: Flow, prompt: AuthPrompt): Promise<string> {
-    const shown: SignInAsk = {
-      kind: prompt.type === "secret" ? "secret" : prompt.type === "manual_code" ? "code" : "text",
-      message: prompt.message,
-      placeholder: "placeholder" in prompt ? prompt.placeholder : undefined,
-    };
+    const shown: SignInAsk =
+      prompt.type === "select"
+        ? { kind: "select", message: prompt.message, options: prompt.options.map(({ id, label, description }) => ({ id, label, ...(description ? { description } : {}) })) }
+        : { kind: prompt.type === "secret" ? "secret" : prompt.type === "manual_code" ? "code" : "text", message: prompt.message, ...(prompt.placeholder ? { placeholder: prompt.placeholder } : {}) };
     return new Promise((resolve, reject) => {
       const signals = [current.controller.signal, prompt.signal].filter((s) => s !== undefined);
-      const withdraw = () => {
-        if (current.answer !== answer) return;
-        current.answer = undefined;
-        updateSignIn(({ ask: _, ...s }) => s);
-        reject(new Error("the question was withdrawn"));
-      };
-      const answer = (text: string) => {
+      const settle = () => {
         current.answer = undefined;
         for (const signal of signals) signal.removeEventListener("abort", withdraw);
         updateSignIn(({ ask: _, ...s }) => s);
-        resolve(text.trim());
+      };
+      const withdraw = () => {
+        settle();
+        reject(new Error("the question was withdrawn"));
       };
       if (signals.some((s) => s.aborted)) return reject(new Error("the question was withdrawn"));
       for (const signal of signals) signal.addEventListener("abort", withdraw, { once: true });
-      current.answer = answer;
+      current.answer = (text) => {
+        settle();
+        resolve(text.trim());
+      };
       updateSignIn((s) => ({ ...s, ask: shown }));
     });
   }
@@ -142,20 +157,23 @@ export async function startAiSetup({ models, providers }: AiSetupOptions): Promi
 
   return {
     get setup() {
-      return setup;
+      return { providers: offered, ai };
     },
     subscribe(listener) {
-      listener(setup);
+      listener({ providers: offered, ai });
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    execute(command) {
+    async execute(command) {
       switch (command.type) {
         case "sign-in": {
           if (flow) return { ok: false, error: { code: "busy", message: "a sign in is already running" } };
-          if (setup.ai.status === "connected") return { ok: false, error: { code: "busy", message: "already connected; disconnect first" } };
+          if (ai.status === "connected") return { ok: false, error: { code: "busy", message: "already connected; disconnect first" } };
           const provider = providers.find((p) => p.id === command.provider);
-          if (!provider) return { ok: false, error: { code: "invalid-command", message: `cannot connect "${command.provider}"` } };
+          if (!provider) return { ok: false, error: { code: "unknown-provider", message: `cannot connect "${command.provider}"` } };
+          if (!signInOptions(provider).some((o) => o.method === command.method)) {
+            return { ok: false, error: { code: "invalid-command", message: `${provider.name} has no ${command.method} sign in` } };
+          }
           flow = { controller: new AbortController() };
           void signIn(provider, command.method, flow);
           return { ok: true };
@@ -170,38 +188,67 @@ export async function startAiSetup({ models, providers }: AiSetupOptions): Promi
           return { ok: true };
         case "disconnect": {
           flow?.controller.abort();
-          const ai = setup.ai;
-          if (ai.status === "connected") {
-            publish({ status: "unconnected" });
-            void models.logout(ai.provider).catch((error) => console.error("could not forget the credential:", error));
-          }
+          if (ai.status !== "connected") return { ok: true };
+          const { provider } = ai;
+          publish({ status: "unconnected" });
+          const { ai: _, ...rest } = await settings.read();
+          await settings.write(rest);
+          await models.logout(provider).catch((error) => console.error("could not forget the credential:", error));
+          return { ok: true };
+        }
+        case "choose-model": {
+          if (ai.status !== "connected") return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
+          const provider = providers.find((p) => p.id === (ai as { provider: string }).provider)!;
+          const model = models.getModel(provider.id, command.model);
+          if (!model) return { ok: false, error: { code: "unknown-model", message: `${provider.name} has no model "${command.model}"` } };
+          await settings.write({ ...(await settings.read()), ai: { provider: provider.id, model: model.id } });
+          publish(connected(provider, model.id));
           return { ok: true };
         }
       }
     },
     tutorModel() {
-      const ai = setup.ai;
-      if (ai.status !== "connected") return undefined;
-      const provider = providers.find((p) => p.id === ai.provider);
-      const model = provider && models.getModel(provider.id, provider.tutorModelId);
+      if (ai.status !== "connected" || !ai.model) return undefined;
+      const model = models.getModel(ai.provider, ai.model.id);
       return model ? piTutorModel(models, model) : undefined;
     },
   };
 }
 
-type Fetch = (input: string, init: RequestInit) => Promise<Response>;
+function signInOptions(provider: Provider): SignInOption[] {
+  const options: SignInOption[] = [];
+  const { oauth, apiKey } = provider.auth;
+  if (oauth) options.push({ method: "account", label: oauth.loginLabel ?? `Sign in with ${provider.name}`, ...(oauth.isSubscription ? { subscription: true as const } : {}) });
+  if (apiKey?.login) options.push({ method: "key", label: apiKey.name });
+  return options;
+}
 
-/** Checks an OpenRouter key against its key endpoint, which needs no credit. */
-export function openRouterVerify(fetchImpl: Fetch = fetch): AiProviderSpec["verify"] {
-  return async (key, signal) => {
-    let response: Response;
-    try {
-      response = await fetchImpl("https://openrouter.ai/api/v1/key", { headers: { authorization: `Bearer ${key}` }, signal });
-    } catch (error) {
-      if (signal.aborted) throw error;
-      throw new ConnectProblem("Could not reach OpenRouter to check the key. Try again in a moment.");
-    }
-    if (response.status === 401 || response.status === 403) throw new ConnectProblem("OpenRouter did not accept that key.");
-    if (!response.ok) throw new ConnectProblem("Could not reach OpenRouter to check the key. Try again in a moment.");
+/** Catalog names such as "Anthropic: Claude Sonnet 5.5" repeat the maker; the learner already picked the provider. */
+function shortName(name: string): string {
+  return name.replace(/^[^:]{1,40}:\s+/, "");
+}
+
+/** Checks a credential with one tiny request: the only check that works the same for every provider. */
+export function requestCheck(models: Models): CredentialCheck {
+  return async (model, signal) => {
+    const provider = models.getProvider(model.provider)?.name ?? model.provider;
+    const reply = await models.completeSimple(model, { messages: [{ role: "user", content: "Reply with the word OK.", timestamp: Date.now() }] }, { signal, maxTokens: 256 });
+    if (signal.aborted) throw signal.reason;
+    if (reply.stopReason === "error" || reply.stopReason === "aborted") throw explainFailure(provider, reply.errorMessage ?? "");
   };
+}
+
+/** Turns a provider's error into something the learner can act on. */
+export function explainFailure(provider: string, message: string): ConnectProblem {
+  if (/\b(401|403)\b|unauthori[sz]ed|forbidden|invalid.{0,20}(key|token|credential)|authentication|permission/i.test(message)) {
+    return new ConnectProblem(`${provider} did not accept that key.`);
+  }
+  if (/\b402\b|credit|balance|quota|billing|payment|insufficient/i.test(message)) {
+    return new ConnectProblem(`${provider} accepted the key, but the account has no credit left.`);
+  }
+  if (/fetch failed|network|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|timed? ?out/i.test(message)) {
+    return new ConnectProblem(`Could not reach ${provider}. Check the internet connection and try again.`);
+  }
+  const detail = message.trim().split("\n")[0]!.slice(0, 160);
+  return new ConnectProblem(detail ? `${provider} said: ${detail}` : `${provider} did not answer. Try again in a moment.`);
 }

@@ -1,32 +1,51 @@
 /**
  * What the app is connected to. The engine owns it and sends the whole value to screens on
- * every change; it is small, so there is no event folding as there is for conversations.
+ * every change; it changes rarely, so there is no event folding as there is for conversations.
  */
 
-/** AI providers a learner can connect. More join as their sign in is built. */
-export type AiProviderId = "openrouter";
+/** `account`: sign in with an account or subscription on the provider's site. `key`: paste a key made there. */
+export type SignInMethod = "account" | "key";
 
-/** `browser`: one click sign in on the provider's site. `key`: paste a key made there. */
-export type SignInMethod = "browser" | "key";
-
-/** A question the sign in needs answered, such as the key itself. */
-export interface SignInAsk {
-  readonly kind: "secret" | "text" | "code";
-  readonly message: string;
-  readonly placeholder?: string;
+export interface SignInOption {
+  readonly method: SignInMethod;
+  /** What the button says, from the provider, such as "Sign in with ChatGPT". */
+  readonly label: string;
+  /** True when it uses a paid plan the learner already has, such as ChatGPT Plus. */
+  readonly subscription?: true;
 }
 
+/** An AI provider the engine can connect, with the ways to sign in to it. */
+export interface ProviderOption {
+  readonly id: string;
+  readonly name: string;
+  readonly signIn: readonly SignInOption[];
+}
+
+export interface ModelOption {
+  readonly id: string;
+  readonly name: string;
+}
+
+/** A question the sign in needs answered, such as the key itself or a region. */
+export type SignInAsk =
+  | { readonly kind: "secret" | "text" | "code"; readonly message: string; readonly placeholder?: string }
+  | { readonly kind: "select"; readonly message: string; readonly options: readonly { readonly id: string; readonly label: string; readonly description?: string }[] };
+
 /**
- * A sign in in progress. `waiting` is waiting for the learner (the browser, or `ask`);
+ * A sign in in progress. `waiting` is waiting for the learner (the browser, a code, or `ask`);
  * `checking` is the engine trying the new credential.
  */
 export interface SignIn {
-  readonly provider: AiProviderId;
+  readonly provider: string;
   readonly method: SignInMethod;
   readonly phase: "waiting" | "checking";
   /** The provider page to finish signing in on. */
   readonly browserUrl?: string;
+  /** A code to type on the provider's page, for providers that sign in that way. */
+  readonly deviceCode?: { readonly code: string; readonly url: string };
   readonly ask?: SignInAsk;
+  /** The latest thing the provider said about the sign in. */
+  readonly note?: string;
 }
 
 export type AiConnection =
@@ -38,15 +57,16 @@ export type AiConnection =
     }
   | {
       readonly status: "connected";
-      readonly provider: AiProviderId;
+      readonly provider: string;
       readonly providerName: string;
-      readonly modelName: string;
+      /** The tutor's model. Missing until the learner picks one, for providers without a default. */
+      readonly model?: ModelOption;
+      readonly models: readonly ModelOption[];
     };
 
 export interface Setup {
+  readonly providers: readonly ProviderOption[];
   readonly ai: AiConnection;
 }
 
 export type SetupEvent = { readonly type: "setup"; readonly setup: Setup };
-
-export const unconnectedSetup: Setup = { ai: { status: "unconnected" } };

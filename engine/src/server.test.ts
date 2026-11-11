@@ -63,12 +63,23 @@ describe("server", () => {
     expect(types.at(-1)).toBe("message-completed");
   });
 
+  test("event streams take the token in the address, because EventSource cannot send headers", async () => {
+    const base = await start();
+
+    const stream = await fetch(`${base}/setup/events?token=${token}`);
+    expect(stream.status).toBe(200);
+    await stream.body?.cancel();
+    expect((await fetch(`${base}/setup/events?token=wrong`)).status).toBe(401);
+    const command = await fetch(`${base}/commands?token=${token}`, { method: "POST", body: JSON.stringify({ type: "cancel-sign-in" }) });
+    expect(command.status).toBe(401);
+  });
+
   test("streams the setup", async () => {
     const base = await start();
     const stream = await fetch(`${base}/setup/events`, { headers: auth });
 
     expect(await readEventsUntil(stream, "setup")).toEqual([
-      { type: "setup", setup: { ai: { status: "connected", provider: "openrouter", providerName: "OpenRouter", modelName: "Test Tutor" } } },
+      expect.objectContaining({ type: "setup", setup: expect.objectContaining({ ai: expect.objectContaining({ status: "connected", model: { id: "tutor", name: "Test Tutor" } }) }) }),
     ]);
   });
 

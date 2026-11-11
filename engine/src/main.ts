@@ -3,13 +3,16 @@
  * reads one ready line (`{"event":"ready","port":N}`) from stdout, and keeps stdin open.
  * When stdin closes, because the shell quit or crashed, the engine exits.
  */
-import { createModels } from "@earendil-works/pi-ai";
+import { join } from "node:path";
+import { homedir } from "node:os";
 import { registerBunOAuthFlows } from "@earendil-works/pi-ai/bun-oauth";
-import { openrouterProvider } from "@earendil-works/pi-ai/providers/openrouter";
-import { noAmbientAuth, openRouterVerify, startAiSetup } from "./ai-setup.ts";
+import { builtinModels, builtinProviders } from "@earendil-works/pi-ai/providers/all";
+import { noAmbientAuth, startAiSetup } from "./ai-setup.ts";
 import { keychainCredentials } from "./credentials.ts";
 import { createEngine } from "./engine.ts";
 import { startServer } from "./server.ts";
+import { fileSettings } from "./settings.ts";
+import { tutorModelDefaults } from "./tutor-models.ts";
 
 const token = process.env.FLAWLEZZ_ENGINE_TOKEN;
 if (!token) {
@@ -21,12 +24,11 @@ const allowedOrigins = (process.env.FLAWLEZZ_ALLOWED_ORIGINS ?? "tauri://localho
 
 // pi-ai loads sign in flows with dynamic imports a compiled binary cannot resolve; this embeds them.
 registerBunOAuthFlows();
-const models = createModels({ credentials: keychainCredentials({ keychain: Bun.secrets, providerIds: ["openrouter"] }), authContext: noAmbientAuth });
-models.setProvider(openrouterProvider());
-const ai = await startAiSetup({
-  models,
-  providers: [{ id: "openrouter", name: "OpenRouter", tutorModelId: "anthropic/claude-sonnet-5.5", verify: openRouterVerify() }],
-});
+// The shell passes the app's data folder; running the engine by hand uses the same place.
+const dataDir = process.env.FLAWLEZZ_DATA_DIR ?? join(homedir(), "Library", "Application Support", "app.flawlezz");
+const providerIds = builtinProviders().map((p) => p.id);
+const models = builtinModels({ credentials: keychainCredentials({ keychain: Bun.secrets, providerIds }), authContext: noAmbientAuth });
+const ai = await startAiSetup({ models, settings: fileSettings(join(dataDir, "settings.json")), defaults: tutorModelDefaults });
 
 const server = startServer({ engine: createEngine({ ai }), token, allowedOrigins, port: 0 });
 console.log(JSON.stringify({ event: "ready", port: server.port }));

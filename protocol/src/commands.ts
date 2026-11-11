@@ -1,7 +1,7 @@
 import Type from "typebox";
 import { Compile } from "typebox/compile";
 import type { ConversationId } from "./ids.ts";
-import type { AiProviderId, SignInMethod } from "./setup.ts";
+import type { SignInMethod } from "./setup.ts";
 
 const strict = { additionalProperties: false } as const;
 const ConversationIdField = Type.String({ minLength: 1 });
@@ -11,12 +11,14 @@ const schemas = {
   say: Type.Object({ type: Type.Literal("say"), conversationId: ConversationIdField, text: Type.String({ pattern: "\\S" }) }, strict),
   stop: Type.Object({ type: Type.Literal("stop"), conversationId: ConversationIdField }, strict),
   "sign-in": Type.Object(
-    { type: Type.Literal("sign-in"), provider: Type.Literal("openrouter"), method: Type.Union([Type.Literal("browser"), Type.Literal("key")]) },
+    { type: Type.Literal("sign-in"), provider: Type.String({ minLength: 1, maxLength: 100 }), method: Type.Union([Type.Literal("account"), Type.Literal("key")]) },
     strict,
   ),
-  "answer-sign-in": Type.Object({ type: Type.Literal("answer-sign-in"), text: Type.String({ pattern: "\\S", maxLength: 4096 }) }, strict),
+  // Blank is a real answer: "leave blank for github.com".
+  "answer-sign-in": Type.Object({ type: Type.Literal("answer-sign-in"), text: Type.String({ maxLength: 4096 }) }, strict),
   "cancel-sign-in": Type.Object({ type: Type.Literal("cancel-sign-in") }, strict),
   disconnect: Type.Object({ type: Type.Literal("disconnect") }, strict),
+  "choose-model": Type.Object({ type: Type.Literal("choose-model"), model: Type.String({ minLength: 1, maxLength: 300 }) }, strict),
 };
 const checkers = Object.fromEntries(Object.entries(schemas).map(([type, schema]) => [type, Compile(schema)]));
 
@@ -24,12 +26,13 @@ const checkers = Object.fromEntries(Object.entries(schemas).map(([type, schema])
 export type Command =
   | { readonly type: "say"; readonly conversationId: ConversationId; readonly text: string }
   | { readonly type: "stop"; readonly conversationId: ConversationId }
-  | { readonly type: "sign-in"; readonly provider: AiProviderId; readonly method: SignInMethod }
+  | { readonly type: "sign-in"; readonly provider: string; readonly method: SignInMethod }
   | { readonly type: "answer-sign-in"; readonly text: string }
   | { readonly type: "cancel-sign-in" }
-  | { readonly type: "disconnect" };
+  | { readonly type: "disconnect" }
+  | { readonly type: "choose-model"; readonly model: string };
 
-export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer";
+export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model";
 
 export interface CommandError {
   readonly code: CommandErrorCode;
