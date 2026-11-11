@@ -111,10 +111,13 @@ decided:
     what: "web search and the phone go on the connect page, but not extremely visible, more as a 'more things'. Web search free without an API key if possible, otherwise from the laptop, but it might be nice to also be able to connect it."
   - id: discover-from-fresh-chat
     what: "when a fresh new context starts, you also sometimes want it to tell you what additional things it can do if you connect other things: 'if you connect web search, then I can do this', 'did you know you can also use the phone?'. That increases discoverability, even after the initial setup."
+  - id: normal-day-one-pick
+    what: "One pick, others small: one clear suggestion in the fresh chat, plus two small buttons for other things."
+    why: picked over one suggestion only and over laying out all options
 
 open:
-  - id: normal-day-fresh-chat
-    ask: on a normal day, how much does the fresh chat suggest?
+  - id: what-to-discuss-next
+    ask: with the journey so far on one page, what is wrong or missing, and what do we talk through next?
   - id: free-web-search
     ask: "not checked yet: is free web search without a key workable?"
 
