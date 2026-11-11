@@ -1,4 +1,4 @@
-import type { ConversationId, FactId, LessonId, MaterialId, UnitId } from "./ids.ts";
+import type { ConversationId, FactId, LessonId, MaterialId, TeachingId, UnitId } from "./ids.ts";
 
 /**
  * Everything the learner works with, in one space: the material they added, the map of ideas
@@ -15,6 +15,8 @@ export interface Library {
   readonly lessons: readonly Lesson[];
   /** Facts about the learner the tutor keeps (an exam date, a goal, how they like to learn). They can see and remove them. */
   readonly facts: readonly Fact[];
+  /** Changes the tutor proposed to how it teaches this learner, oldest first. Only adopted ones shape its teaching. */
+  readonly teaching: readonly TeachingChange[];
 }
 
 export interface Fact {
@@ -23,6 +25,31 @@ export interface Fact {
   /** When the tutor noted it, in milliseconds since the epoch. */
   readonly at: number;
 }
+
+/**
+ * A change the tutor proposed to its own teaching, from what it saw across lessons. It shapes
+ * the teaching only once the learner said yes; at most one is proposed at a time.
+ */
+export interface TeachingChange {
+  readonly id: TeachingId;
+  /** The rule, addressed to the tutor: "Show a worked example before the general formula." */
+  readonly rule: string;
+  /** What the tutor saw that led to it, in a sentence the learner reads. */
+  readonly why: string;
+  /** When the tutor proposed it, in milliseconds since the epoch. */
+  readonly at: number;
+  readonly status: TeachingStatus;
+}
+
+export type TeachingStatus =
+  /** Waiting for the learner's answer. */
+  | { readonly kind: "proposed" }
+  | { readonly kind: "adopted"; readonly at: number }
+  | { readonly kind: "declined"; readonly at: number }
+  /** Adopted, then taken back by the learner. */
+  | { readonly kind: "undone"; readonly at: number }
+  /** Never answered: a newer proposal took its place. */
+  | { readonly kind: "dropped" };
 
 /**
  * A lesson: its own place with its own conversation, built from the gap the tutor found.
@@ -48,7 +75,13 @@ export interface Lesson {
 export type LessonStatus =
   | { readonly kind: "open" }
   | { readonly kind: "stopped"; readonly at: number }
-  | { readonly kind: "finished"; readonly learned: readonly UnitId[]; readonly summary: string };
+  | {
+      readonly kind: "finished";
+      readonly learned: readonly UnitId[];
+      readonly summary: string;
+      /** What the tutor noticed about its own teaching in this lesson, when something stood out: evidence for a teaching change. */
+      readonly noticed?: string;
+    };
 
 /** Where the learner stands on an idea, as far as the tutor could tell. */
 export type KnowledgeState = "knows" | "partly" | "not-yet";
@@ -109,4 +142,4 @@ export interface LibraryEvent {
   readonly library: Library;
 }
 
-export const emptyLibrary: Library = { materials: [], units: [], knowledge: {}, lessons: [], facts: [] };
+export const emptyLibrary: Library = { materials: [], units: [], knowledge: {}, lessons: [], facts: [], teaching: [] };

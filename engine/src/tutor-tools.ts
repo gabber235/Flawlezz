@@ -30,6 +30,13 @@ const checkStartLesson = Compile(StartLesson);
 const FinishLesson = Type.Object({
   learned: Type.Array(Type.String({ minLength: 1, maxLength: 120 }), { minItems: 1, maxItems: 12, description: "Titles of the ideas on the map that are now the learner's." }),
   summary: Type.String({ minLength: 1, maxLength: 300, description: "What they can do now, in one sentence." }),
+  noticed: Type.Optional(
+    Type.String({
+      minLength: 1,
+      maxLength: 300,
+      description: "Only when something stood out: what about your teaching worked or did not for this learner, in one sentence. 'The picture made it click; the formula first lost them.'",
+    }),
+  ),
 });
 const checkFinishLesson = Compile(FinishLesson);
 
@@ -45,6 +52,17 @@ const checkCloseVisual = Compile(CloseVisual);
 
 const Remember = Type.Object({ fact: Type.String({ minLength: 1, maxLength: 200, description: "One short fact about the learner, in the third person: 'Statistics exam on 5 December, written, 3 hours'." }) });
 const checkRemember = Compile(Remember);
+
+const ProposeTeaching = Type.Object({
+  rule: Type.String({ minLength: 1, maxLength: 200, description: "The change, as a rule for yourself: 'Show a picture before the formula.'" }),
+  why: Type.String({ minLength: 1, maxLength: 300, description: "What you saw that led to it, in one sentence to the learner: 'In the last two lessons the picture clicked before the formula did.'" }),
+});
+const checkProposeTeaching = Compile(ProposeTeaching);
+const AnswerTeaching = Type.Object({
+  answer: Type.Union([Type.Literal("adopt"), Type.Literal("decline")], { description: "What the learner said: yes (adopt) or no (decline)." }),
+  rule: Type.Optional(Type.String({ minLength: 1, maxLength: 200, description: "Only when they changed it: the rule in its new wording." })),
+});
+const checkAnswerTeaching = Compile(AnswerTeaching);
 
 const SearchSources = Type.Object({
   query: Type.String({ minLength: 1, maxLength: 200 }),
@@ -94,6 +112,31 @@ export function rememberTool(library: Pick<MaterialLibrary, "remember">): TutorT
       return "Kept.";
     },
   };
+}
+
+/**
+ * Proposing and settling a change to the tutor's own teaching. `propose` shows the proposal in
+ * the chat; `answer` settles it, and refuses until the learner has replied to it.
+ */
+export function teachingTools(propose: (change: Static<typeof ProposeTeaching>) => string, answer: (answer: Static<typeof AnswerTeaching>) => string): readonly TutorTool[] {
+  return [
+    {
+      tool: {
+        name: "propose_teaching_change",
+        description: "Propose one change to how you teach this learner, from what you saw across lessons. It shows as a card; it changes nothing until they say yes.",
+        parameters: ProposeTeaching,
+      },
+      async run(args) {
+        return checkProposeTeaching.Check(args) ? propose(args) : invalid(checkProposeTeaching.Errors(args));
+      },
+    },
+    {
+      tool: { name: "answer_teaching_change", description: "Settle the proposed teaching change once the learner answered it: adopt or decline.", parameters: AnswerTeaching },
+      async run(args) {
+        return checkAnswerTeaching.Check(args) ? answer(args) : invalid(checkAnswerTeaching.Errors(args));
+      },
+    },
+  ];
 }
 
 /** Opens a lesson from the main chat. `start` does the opening and returns what to tell the model. */

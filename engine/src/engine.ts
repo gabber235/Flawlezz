@@ -27,7 +27,7 @@ import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts
 import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
 import { eagerSums, type EagerSums } from "./sums.ts";
 import type { WebSearch } from "./web-search.ts";
-import { closeVisualTool, finishLessonTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showVisualTool, sourceTools, startLessonTool, type TutorTool } from "./tutor-tools.ts";
+import { closeVisualTool, finishLessonTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showVisualTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
 import { comingBackNote, deviceLine, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 /** The result of adding material: its id, or why it was not taken. */
@@ -237,8 +237,26 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       (part) => interject(session, part),
     );
     const always = [noteKnowledgeTool(library), rememberTool(library), ...visuals, readMaterialTool(library), ...sourceTools(sources, session.pages), quoting];
-    if (place.kind === "main") return [...always, startLessonTool((plan) => startLesson(session, plan))];
+    if (place.kind === "main") return [...always, startLessonTool((plan) => startLesson(session, plan)), ...teachingTools((change) => proposeTeaching(session, change), (answer) => answerTeaching(session, answer))];
     return [...always, finishLessonTool((result) => finishLesson(place.lesson, result))];
+  }
+
+  /** Shows a proposed teaching change in the chat; it waits there for the learner's answer. */
+  function proposeTeaching(session: Session, change: { readonly rule: string; readonly why: string }): string {
+    const proposal = library.proposeTeaching(change);
+    interject(session, { kind: "teaching", change: proposal.id });
+    return "Shown as a card. Ask them in one short line whether you should; it changes nothing until they answer.";
+  }
+
+  /** Settles the proposal, but only once the learner replied to it: a change to the teaching is theirs to approve. */
+  function answerTeaching(session: Session, answer: { readonly answer: "adopt" | "decline"; readonly rule?: string }): string {
+    const waiting = library.library.teaching.find((t) => t.status.kind === "proposed");
+    if (!waiting) return "No teaching change is waiting for an answer.";
+    const messages = session.log.state.messages;
+    const card = messages.findIndex((m) => m.parts.some((p) => p.kind === "teaching" && p.change === waiting.id));
+    if (card < 0 || !messages.slice(card + 1).some((m) => m.role === "learner")) return "Not settled: the learner has not answered it yet. Wait for their reply.";
+    library.answerTeaching(waiting.id, answer.answer === "adopt" ? { adopt: true, rule: answer.rule } : { adopt: false });
+    return answer.answer === "adopt" ? `Adopted. From now on: ${answer.rule?.trim() || waiting.rule}` : "Declined. It will not come up again.";
   }
 
   /** Opens a lesson the main tutor started: its own conversation, briefed from the gap, with a first turn of its own. */
@@ -264,7 +282,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     return { session, restored: saved !== undefined };
   }
 
-  function finishLesson(id: LessonId, { learned, summary }: { readonly learned: readonly string[]; readonly summary: string }): string {
+  function finishLesson(id: LessonId, { learned, summary, noticed }: { readonly learned: readonly string[]; readonly summary: string; readonly noticed?: string }): string {
     const lesson = library.library.lessons.find((l) => l.id === id);
     if (!lesson || lesson.status.kind !== "open") return "This lesson is not open any more.";
     const units = learned.flatMap((title) => findUnit(library.library.units, title) ?? []);
@@ -272,7 +290,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     for (const unit of units) {
       if (library.library.knowledge[unit.id]?.state !== "knows") library.noteKnowledge({ idea: unit.title, state: "knows", evidence: `Learned in the lesson "${lesson.title}": ${summary.trim()}` });
     }
-    library.setLessonStatus(id, { kind: "finished", learned: [...new Set(units.map((u) => u.id))], summary: summary.trim() });
+    library.setLessonStatus(id, { kind: "finished", learned: [...new Set(units.map((u) => u.id))], summary: summary.trim(), ...(noticed?.trim() ? { noticed: noticed.trim() } : {}) });
     tellMain(`(I finished the lesson "${lesson.title}". What I can do now: ${summary.trim()} The app is showing me the map.)`);
     return unknown.length > 0 ? `Finished. These are not on the map, so they did not light up: ${unknown.join(", ")}. Write nothing more.` : "Finished. The app shows the map now. Write nothing more.";
   }
@@ -423,6 +441,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       if ("conversationId" in command) return converse(command, device);
       if (command.type === "retry-reading" || command.type === "remove-material") return library.execute(command);
       if (command.type === "stop-lesson" || command.type === "resume-lesson") return lessonCommand(command);
+      if (command.type === "undo-teaching") return library.undoTeaching(command.change) ? { ok: true } : { ok: false, error: { code: "unknown-teaching", message: `no adopted teaching change "${command.change}"` } };
       if (command.type === "forget-fact") return library.forget(command.fact) ? { ok: true } : { ok: false, error: { code: "unknown-fact", message: `no fact "${command.fact}"` } };
       if (command.type === "choose-search" || command.type === "set-search-key" || command.type === "forget-search-key") return search.execute(command);
       return ai.execute(command);

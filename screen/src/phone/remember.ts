@@ -1,4 +1,4 @@
-import { applyEvent, emptyConversation, type Conversation, type ConversationId, type Library, type Setup } from "@flawlezz/protocol";
+import { applyEvent, emptyConversation, emptyLibrary, type Conversation, type ConversationId, type Library, type Setup } from "@flawlezz/protocol";
 import type { EngineClient, SendFailure } from "../engine/client.ts";
 
 /**
@@ -44,7 +44,8 @@ const away: SendFailure = { code: "unreachable", message: "Your Mac is asleep or
 export function remembered(storage: Storage): EngineClient | undefined {
   const setup = recall<Setup>(storage, keys.setup);
   if (!setup) return undefined;
-  const library = recall<Library>(storage, keys.library) ?? { materials: [], units: [], knowledge: {}, lessons: [], facts: [] };
+  // Kept by an older app, a library can lack what was added since.
+  const library: Library = { ...emptyLibrary, ...recall<Partial<Library>>(storage, keys.library) };
   return {
     watchSetup: (onSetup, onConnection) => (onConnection("reconnecting"), onSetup(setup), () => {}),
     watchLibrary: (onLibrary, onConnection) => (onConnection("reconnecting"), onLibrary(library), () => {}),

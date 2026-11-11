@@ -399,6 +399,42 @@ describe("coming back", () => {
     expect(engine.library.facts).toEqual([]);
     expect(await engine.execute({ type: "forget-fact", fact: fact!.id })).toMatchObject({ ok: false, error: { code: "unknown-fact" } });
   });
+
+  test("a change to the tutor's teaching counts only once the learner answered it, in their words, and they can take it back", async () => {
+    const propose = fauxToolCall("propose_teaching_change", { rule: "Show a picture before the formula.", why: "In the last two lessons the picture clicked before the formula did." });
+    const { engine, contexts } = await testEngine({
+      responses: [
+        fauxAssistantMessage(propose, { stopReason: "toolUse" }),
+        // Settling it in the same turn, before the learner said anything, is refused.
+        fauxAssistantMessage(fauxToolCall("answer_teaching_change", { answer: "adopt" }), { stopReason: "toolUse" }),
+        fauxAssistantMessage("Should I teach you like that?"),
+        fauxAssistantMessage(fauxToolCall("answer_teaching_change", { answer: "adopt", rule: "Show a picture before the formula, for new ideas." }), { stopReason: "toolUse" }),
+        fauxAssistantMessage("Done."),
+        fauxAssistantMessage("Ok."),
+      ],
+    });
+    let completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "How could you teach me better?" });
+    await completed;
+    const [change] = engine.library.teaching;
+    expect(change).toMatchObject({ rule: "Show a picture before the formula.", status: { kind: "proposed" } });
+    expect(engine.conversation(main)!.messages.some((m) => m.parts.some((p) => p.kind === "teaching" && p.change === change!.id))).toBe(true);
+    expect(contexts.at(-1)!.messages.some((m) => m.role === "toolResult" && m.text.startsWith("Not settled"))).toBe(true);
+
+    completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "Yes, but only for new ideas." });
+    await completed;
+    expect(engine.library.teaching[0]).toMatchObject({ rule: "Show a picture before the formula, for new ideas.", status: { kind: "adopted" } });
+
+    completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "Thanks." });
+    await completed;
+    expect(contexts.at(-1)!.systemPrompt).toContain("How you teach this learner (changes they agreed to; follow them in every chat and lesson):\n- Show a picture before the formula, for new ideas.");
+
+    expect(await engine.execute({ type: "undo-teaching", change: change!.id })).toEqual({ ok: true });
+    expect(engine.library.teaching[0]!.status.kind).toBe("undone");
+    expect(await engine.execute({ type: "undo-teaching", change: change!.id })).toMatchObject({ ok: false, error: { code: "unknown-teaching" } });
+  });
 });
 
 describe("voice", () => {

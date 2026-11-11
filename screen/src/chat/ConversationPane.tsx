@@ -3,6 +3,7 @@ import { messageText, type ConversationId, type LessonId, type Library, type Mat
 import type { EngineClient, SendFailure } from "../engine/client.ts";
 import { TypingDots } from "../controls.tsx";
 import { LessonCard } from "../lesson/LessonCard.tsx";
+import { TeachingCard } from "./TeachingCard.tsx";
 import { Composer } from "./Composer.tsx";
 import { layoutChat } from "./chat-layout.ts";
 import { MaterialChip, ReadingCard } from "./Material.tsx";
@@ -113,7 +114,8 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
               message={message}
               text={layout.texts.get(message.id)}
               past={message.role === "tutor" && index < lastLearner}
-              onSay={message.id === latestTutor ? sayFromButton : undefined}
+              // A teaching proposal stays answerable while the tutor's question about it follows below.
+              onSay={message.id === latestTutor || message.parts[0]?.kind === "teaching" ? sayFromButton : undefined}
               onAnswer={answer}
               answers={answers}
               library={library}
@@ -210,6 +212,7 @@ function MessageView({ message, text = messageText(message), past = false, onSay
   if (first?.kind === "answer") return null;
   if (first?.kind === "material") return <MaterialChip name={first.name} material={library.materials.find((m) => m.id === first.material)} />;
   if (first?.kind === "reading") return <ReadingCard id={first.material} library={library} onRetry={onRetry} />;
+  if (first?.kind === "teaching") return <TeachingCard id={first.change} library={library} onSay={onSay} />;
   if (first?.kind === "lesson") return <LessonCard id={first.lesson} library={library} onOpen={lessonActions.open} onResume={lessonActions.resume} />;
   if (message.role === "learner") {
     const bubble = (
@@ -273,6 +276,7 @@ function sendFailureText(failure: SendFailure): string {
     case "unknown-ask":
     case "unknown-lesson":
     case "unknown-fact":
+    case "unknown-teaching":
     case "search-not-ready":
     case "key-rejected":
       return `That didn't work: ${failure.message}`;

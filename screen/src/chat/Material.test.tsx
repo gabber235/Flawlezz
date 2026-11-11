@@ -9,6 +9,7 @@ const libraryWith = (reading: Reading, titles: string[] = [], topics: string[] =
   knowledge: {},
   lessons: [],
   facts: [],
+  teaching: [],
   units: titles.map((title, index) => ({ id: unitId(`u${index}`), title, summary: `About ${title}.`, topic: topics[index] ?? "Statistics", needs: [], from: [{ material: id, where: "Pages 1 to 6" }] })),
 });
 const card = (library: Library) => renderToStaticMarkup(<ReadingCard id={id} library={library} onRetry={() => {}} />);
@@ -44,6 +45,6 @@ describe("ReadingCard", () => {
   });
 
   test("removed material leaves a note instead of a broken card", () => {
-    expect(card({ materials: [], units: [], knowledge: {}, lessons: [], facts: [] })).toContain("This material was removed.");
+    expect(card({ materials: [], units: [], knowledge: {}, lessons: [], facts: [], teaching: [] })).toContain("This material was removed.");
   });
 });

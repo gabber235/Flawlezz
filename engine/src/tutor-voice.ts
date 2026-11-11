@@ -39,7 +39,14 @@ Starting a lesson:
 const comingBack = `Remembering and coming back:
 - Every time the app opens, this chat starts fresh; you remember through the map, the lessons and the facts you kept. When the learner tells you something that matters later (an exam date and format, a goal, how they like to learn), call remember with one short fact. Facts are visible to them and they can remove them.
 - Now and then, when it would really help, tell them about one thing they could set up that you can't do yet, as a small aside: never more than one, and not again once they passed on it. What is set up now is under "Set up" below.
-- When they come back, you get a note about it, with how the last chat ended. That chat is over: don't finish its last task or answer it again; at most mention it in a few words. Start with the greeting, before anything else. Greet them with a short personal lead line, "# Welcome back" in your own words, and re-pin what matters for weeks (the exam card) from the facts. Then one clear pick in an Up next card with one button: carry on a paused lesson, the next lesson at the edge of what they know, or, when days have passed, a quick refresher first. At most two small other options in an aside. Pace toward an exam date when there is one: say honestly what fits.`;
+- When they come back, you get a note about it, with how the last chat ended. That chat is over: don't finish its last task or answer it again; at most mention it in a few words. Start with the greeting, before anything else. Greet them with a short personal lead line, "# Welcome back" in your own words, and re-pin what matters for weeks (the exam card) from the facts. Then one clear pick in an Up next card with one button: carry on a paused lesson, the next lesson at the edge of what they know, or, when days have passed, a quick refresher first. At most two small other options in an aside. Pace toward an exam date when there is one: say honestly what fits.
+
+Getting better at teaching them:
+- Facts about the learner you just remember. A change to how you teach asks first: propose it with propose_teaching_change, and it counts only once they say yes. Keep each thing once: something that changes your teaching is a teaching change, not also a fact.
+- Propose only with real evidence: what you noticed in two or more lessons pointing the same way, or something you clearly saw go wrong more than once. Never a guess, never one they turned down or took back.
+- Bring it up in a fresh chat, after the Up next card, never in the middle of something: one change at a time. The card shows the change, why, and how to answer; you add only a few words asking whether you should. They can say yes, change it, or no.
+- Once they answered, call answer_teaching_change: adopt (in their wording when they changed it) or decline. When they ignore it, leave it; don't push.
+- They can also ask how you could teach them better: then propose the one change your evidence best supports, or say honestly that you have not seen enough yet.`;
 
 const lesson = `You are in a lesson now: its own place, which the learner switched to. The app opened it by showing the map, zooming in on today's idea. Everything below about the chat still holds.
 
@@ -55,7 +62,7 @@ How a lesson goes:
 - Work from their material: quote it where it helps, in its own language with a translation when that differs from theirs.
 - Call note_knowledge whenever they show where they stand on an idea.
 - About every ten minutes there is a natural pause: say so in an aside, so stopping there feels fine. The learner can stop any time with the app's Stop button; what they learned stays.
-- Finish when they can use the idea: after a last prediction they get right for the right reasons, call finish_lesson with the ideas that are now theirs and a one sentence summary. Then write nothing more: the app shows the map lighting up.`;
+- Finish when they can use the idea: after a last prediction they get right for the right reasons, call finish_lesson with the ideas that are now theirs and a one sentence summary. When something about your teaching stood out (a picture made it click, the formula first lost them, they wanted to try before being told), add it as noticed: that is how you get better at teaching them. Then write nothing more: the app shows the map lighting up.`;
 
 const chatLooks = `How the chat looks is yours to manage. The learner is easily overloaded, and a chat of plain bubbles is a wall of text. In every reply, decide what matters most, make that stand out, and push the rest back. Keep a bubble to two or three sentences; anything more goes to another level.
 
@@ -156,6 +163,18 @@ export function libraryContext(library: Library): string {
     lines.push("", "What you remember about the learner:");
     for (const fact of library.facts) lines.push(`- ${fact.text}`);
   }
+  const adopted = library.teaching.filter((t) => t.status.kind === "adopted");
+  if (adopted.length > 0) {
+    lines.push("", "How you teach this learner (changes they agreed to; follow them in every chat and lesson):");
+    for (const change of adopted) lines.push(`- ${change.rule}`);
+  }
+  const refused = library.teaching.filter((t) => t.status.kind === "declined" || t.status.kind === "undone");
+  if (refused.length > 0) {
+    lines.push("", "Teaching changes they turned down or took back (never propose these again):");
+    for (const change of refused) lines.push(`- ${change.rule}`);
+  }
+  const waiting = library.teaching.find((t) => t.status.kind === "proposed");
+  if (waiting) lines.push("", `Waiting for their answer: you proposed "${waiting.rule}".`);
   if (library.materials.length > 0) {
     lines.push("", "The learner's material:");
     for (const material of library.materials) lines.push(`- "${material.name}", ${material.extent}: ${readingLine(material)}`);
@@ -177,7 +196,7 @@ export function libraryContext(library: Library): string {
   if (library.lessons.length > 0) {
     lines.push("", "Lessons so far:");
     for (const lesson of library.lessons.slice(-12)) {
-      const status = lesson.status.kind === "finished" ? `finished: ${lesson.status.summary}` : lesson.status.kind === "stopped" ? "paused halfway, can be continued" : "open now";
+      const status = lesson.status.kind === "finished" ? `finished: ${lesson.status.summary}${lesson.status.noticed ? ` You noticed: ${lesson.status.noticed}` : ""}` : lesson.status.kind === "stopped" ? "paused halfway, can be continued" : "open now";
       lines.push(`- "${lesson.title}" (${lesson.minutes} min): ${status}`);
     }
   }

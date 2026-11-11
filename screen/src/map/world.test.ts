@@ -3,7 +3,7 @@ import { unitId, type Library, type Unit } from "@flawlezz/protocol";
 import { layoutWorld, viewOf } from "./world.ts";
 
 const unit = (id: string, topic: string, needs: string[] = []): Unit => ({ id: unitId(id), title: id, summary: "", topic, needs: needs.map(unitId), from: [] });
-const library = (units: Unit[]): Library => ({ materials: [], units, knowledge: {}, lessons: [], facts: [] });
+const library = (units: Unit[]): Library => ({ materials: [], units, knowledge: {}, lessons: [], facts: [], teaching: [] });
 
 describe("layoutWorld", () => {
   const units = [

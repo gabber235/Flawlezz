@@ -174,8 +174,19 @@ slices:
       - "no real iPhone or simulator yet: the iOS build needs a rust-overlay devenv input for the iOS Rust targets, which the permission check blocked; also cargo tauri ios init, camera and local network entries in Info.plist"
       - "voice on the phone is not built"
       - "synthetic clicks do not reach the app's web view; the Mac pairing card was checked with a stand in"
+  - id: reflection-in-chat
+    decision: "the design: 'when it has real evidence, a fresh chat brings up a proposed change to its own teaching, one at a time. You approve, change or refuse by talking. You can also ask for it.' and 'Only teaching rules ask: facts about you it just remembers'"
+    tests: [engine/src/engine.test.ts, engine/src/library/library.test.ts]
+    status: done
+    evidence: "devenv check green; finished lessons keep what the tutor noticed about its own teaching; the tutor proposes one change as a card (rule, why, Yes or No, or say how to change it) and the engine refuses to settle it until the learner replied after the card (the test fails with that guard removed); adopted rules reach every chat and lesson, turned down ones are never proposed again; the menu lists adopted rules under How I teach you with Take back; in the running app the tutor proposed picture first, then the formula, the learner changed it by talking, and it was adopted in their wording, the card shrinking to one checked line; Take back turned it into a quiet line"
+    found:
+      - "the tutor kept the change also as a fact; the prompt now says to keep each thing once (not yet seen live)"
+      - "the tutor's question repeated the answers the card already shows; the prompt now asks for a few words only (not yet seen live)"
+    follow_ups:
+      - "a proposal made by the tutor on its own in a fresh chat, from lesson notes alone, was not seen live: no lesson has notes yet"
+      - "the live try ran on the dev app's library, which keeps one taken back change ('picture first'), so that one will not be proposed again there"
   - id: workspace-juice-polish
     tests: []
     status: todo
 
-next: "Reflection in chat, workspace and juice polish, the map mid lesson, older chats."
+next: "Workspace and juice polish, the map mid lesson, older chats."
