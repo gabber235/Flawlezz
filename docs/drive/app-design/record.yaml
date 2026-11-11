@@ -13,7 +13,7 @@ constraints:
 
 pieces:
   - id: journey
-    status: figuring-out
+    status: done
     open: with a chat as the main place instead of fixed screens, how does the journey work? Talk it through before any mock.
     tries:
       - try: "whole journey mock in 8 steps (connect, first chat, material and grey map, lesson opens with map, in the lesson with voice sums and locking, reveal wrong or right, map moment, next day), Mac and phone views, Starlink as the example"
@@ -48,38 +48,38 @@ pieces:
         why: 'owner: "most of this is wrong"; "much more dynamic and much more free by leaning more into the AI side"'
         evidence: [chat mock "Rough flow, version 1"]
   - id: q1-first-run
-    status: figuring-out
+    status: done
     open: how does someone install it, add an AI key and get to their first lesson?
   - id: q2-adding-a-goal
-    status: figuring-out
+    status: done
     open: "files, web pages, browser tab: what does adding a goal and material feel like?"
   - id: q3-home
-    status: figuring-out
+    status: done
     open: what do you see when you open it?
   - id: q4-inside-a-lesson
-    status: figuring-out
+    status: done
     open: how do chat, visual, map, prediction and scratch pad share the screen on a Mac and on a phone?
   - id: q5-stop-and-return
-    status: figuring-out
+    status: done
     open: what happens mid-lesson, and how does the next lesson pick up?
   - id: q6-map-and-overview
-    status: figuring-out
+    status: done
     open: how the start map and end overview look and animate, and where sound belongs
   - id: q7-mac-and-phone
-    status: figuring-out
+    status: done
     open: what can the phone do, what still needs the Mac, how does pairing feel?
   - id: q8-reflection
-    status: figuring-out
+    status: done
     open: how are proposed rule changes shown and approved?
   - id: q9-the-look
-    status: figuring-out
+    status: done
     open: the current dark purple with Lexend was never chosen on purpose
   - id: q10-who-else
-    status: figuring-out
+    status: done
     open: one or two goals unlike Starlink, to check it generalizes
 
   - id: tutor-toolkit
-    status: figuring-out
+    status: done
     open: "which building blocks the tutor composes, what frame the app owns in each, and what the playbook holds"
     tries:
       - try: "five blocks (Scene, Ask, Workspace, Source, Memory); the app owns the frame, the tutor fills it freely; a playbook of named recipes"
@@ -373,4 +373,4 @@ open:
 
 slices: []
 
-next: "Open items are small (voice in the app, the not tested yet line on the map). Ask the owner whether the flow is settled enough to start building."
+next: "Design settled on 2026-11-11: the owner said we have prototyped enough and approved the build plan. Building continues in docs/drive/app-build/record.yaml."
