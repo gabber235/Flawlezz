@@ -160,10 +160,36 @@ decided:
     why: the test for tutor behaviour is what an actual teacher would do
   - id: right-prediction-by-reasoning
     what: "It depends on the reasoning. You should always still be able to watch it, probably with a bit more juice. Not necessarily affirmation, but you can move on more quickly: 'you did this, you were 100% correct, that's exactly how it works', and it can move on immediately. If you want to, you can still have the confirmation and watch it yourself."
+  - id: visual-card-in-chat
+    what: 'Card in the chat: a visual that leaves keeps a small card where it was in the chat. Tap it or just say so to bring it back.'
+    why: 'picked over a shelf of visuals and over asking only'
+  - id: map-like-any-visual
+    what: 'Like any other visual: during a lesson the tutor slides the map in when it means something, like an earned skip. You can also just ask.'
+    why: 'picked over an always visible corner map and over no map during a lesson'
+  - id: lesson-opens-with-map
+    what: 'Lesson opens with it: the whole world, then it zooms in to today and says why. Then teaching starts.'
+    why: 'mirrors the ending, which starts zoomed in and pulls out to everything'
+  - id: phone-does-everything
+    what: "Everything, arranged: the phone does the same lessons as the Mac. The tutor knows it's a phone and arranges for it: stacks visuals, uses simpler ones, keeps steps short."
+    why: 'picked over smaller things only and over talk first'
+  - id: phone-all-routes
+    what: "All of them should be possible. Auto-discoverable on a private network and on home Wi-Fi, and scan once then direct, and you still want to scan it, probably, even on home Wi-Fi. Free means free for me: somebody's own private network is free for me. If scan once then direct works without charge, that's great; otherwise it's not as amazing."
+  - id: phone-free-relay
+    what: "Free public relay: iroh's free relays for now, swapped for an own small relay later if needed."
+    why: 'costs nothing while it is one person and a few testers. Public relays are limited and carry no guarantee.'
+  - id: mac-away-shows-what-it-can
+    what: "Shows what it can: when the Mac is off or asleep the phone says so. Your map and past lessons still work. No tutor until it's back."
+    why: 'picked over the phone running the tutor and over a plain connect message'
 
 open:
+  - id: first-lesson-map
+    ask: "the very first lesson on a subject: the tutor does not know where you stand yet and the map is mostly unknown. What does the opening show?"
+  - id: phone-routes-unproven
+    ask: "to prove on a real phone: direct connection on cellular, iroh inside Tauri on iOS, local discovery on iOS (the Tauri mdns plugin says no iOS support, so likely a native bridge)."
+  - id: voice-on-phone
+    ask: where does the voice system run during a lesson on the phone?
   - id: remaining-topics
-    ask: the phone, reflection, the look, and other subjects to test with
+    ask: reflection, the look, and other subjects to test with
   - id: voice-accuracy
     ask: "to prove before relying on it: can a fast enough model produce correct, eager, self-editing sums from real speech? Discovery results: right on Claude, wrong on a small local model in an unfair run."
   - id: not-tested-on-the-map
@@ -173,4 +199,4 @@ open:
 
 slices: []
 
-next: Clarify the phone with the owner, one question at a time, then reflection, the look and other subjects.
+next: Clarify the voice system on the phone, then reflection, the look and other subjects, one question at a time.

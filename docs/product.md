@@ -91,6 +91,7 @@ From the design discussion. Still being worked out.
 - **A lesson opens with the map:** the whole world, then it zooms in to today and says why. Then teaching starts.
 - **The phone does everything the Mac does.** The tutor knows it is a phone and arranges for it: stacks visuals, uses simpler ones, keeps steps short.
 - **The phone pairs once by QR, even at home,** then reaches the Mac any way it can: home Wi-Fi, a private network the person already has, or a direct connection from anywhere. All should work, and ideally at no charge to whoever makes this.
+- **When the Mac is off or asleep,** the phone says so and still shows your map and past lessons. The tutor waits until the Mac is back.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 
