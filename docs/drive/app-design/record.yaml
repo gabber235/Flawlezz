@@ -160,8 +160,8 @@ decided:
     what: "It depends on the reasoning. You should always still be able to watch it, probably with a bit more juice. Not necessarily affirmation, but you can move on more quickly: 'you did this, you were 100% correct, that's exactly how it works', and it can move on immediately. If you want to, you can still have the confirmation and watch it yourself."
 
 open:
-  - id: rest-of-lesson
-    ask: the rest of a lesson (showing and bringing back visuals, the map during a lesson), then the phone, reflection, the look, and other subjects to test with
+  - id: remaining-topics
+    ask: the phone, reflection, the look, and other subjects to test with
   - id: voice-accuracy
     ask: "to prove before relying on it: can a fast enough model produce correct, eager, self-editing sums from real speech? Discovery results: right on Claude, wrong on a small local model in an unfair run."
   - id: not-tested-on-the-map
@@ -171,4 +171,4 @@ open:
 
 slices: []
 
-next: Clarify showing and bringing back visuals and the map during a lesson, one question at a time. Then the phone, reflection, the look and other subjects.
+next: Clarify the phone with the owner, one question at a time, then reflection, the look and other subjects.

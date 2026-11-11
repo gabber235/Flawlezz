@@ -88,6 +88,7 @@ From the design discussion. Still being worked out.
 - **A right prediction depends on the reasoning.** Good reasoning gets clear credit and can move on at once, with a bit more juice. You can always still watch it play.
 - **A visual that leaves keeps a small card in the chat.** Tap it or say so to bring it back.
 - **During a lesson the map is like any other visual.** The tutor slides it in when it means something, and you can ask for it.
+- **A lesson opens with the map:** the whole world, then it zooms in to today and says why. Then teaching starts.
 - **No fixed journey** of "first do this, then go to this page".
 - **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
 
