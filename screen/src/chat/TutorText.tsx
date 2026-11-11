@@ -1,6 +1,8 @@
-import { createContext, memo, useContext, type ComponentProps, type ReactNode } from "react";
+import { createContext, memo, useContext, useMemo, type ComponentProps, type ReactNode } from "react";
+import { AskCard } from "./AskCard.tsx";
 import Markdown, { type Components } from "react-markdown";
 import rehypeKatex from "rehype-katex";
+import remarkBreaks from "remark-breaks";
 import remarkDirective from "remark-directive";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -25,15 +27,26 @@ const inlineStyles: Readonly<Record<string, string>> = {
   primary: "tone-primary",
 };
 /** Blocks that stand on their own instead of inside the talk bubble. */
-const blockStyles: Readonly<Record<string, string>> = { card: "card", key: "card", aside: "aside", more: "more" };
+const blockStyles: Readonly<Record<string, string>> = { card: "card", key: "card", aside: "aside", more: "more", ask: "ask" };
+
+/** A locked answer to an ask block, by the block's name. */
+export interface LockedAnswer {
+  readonly text: string;
+  readonly dontKnow?: boolean;
+}
 
 interface TutorTextProps {
   readonly text: string;
   /** Sends a button's words as the learner's reply. Without it, buttons show but cannot be pressed. */
   readonly onSay?: (text: string) => void;
+  /** Locks in an answer to an ask block. Without it, open questions show but cannot be answered. */
+  readonly onAnswer?: (ask: string, answer: LockedAnswer) => Promise<boolean>;
+  /** Answers already locked in, by ask name. */
+  readonly answers?: ReadonlyMap<string, LockedAnswer>;
 }
 
 const SayContext = createContext<((text: string) => void) | undefined>(undefined);
+const AnswerContext = createContext<{ onAnswer?: TutorTextProps["onAnswer"]; answers?: TutorTextProps["answers"] }>({});
 
 /**
  * A tutor reply, composed rather than one bubble: a `# lead` line and `:::aside` notes sit on the
@@ -43,14 +56,17 @@ const SayContext = createContext<((text: string) => void) | undefined>(undefined
  * Raw HTML shows as text, images as their description, and links open in the browser.
  * Anything half written, as while a reply streams in, renders as far as it can.
  */
-export const TutorText = memo(function TutorText({ text, onSay }: TutorTextProps) {
+export const TutorText = memo(function TutorText({ text, onSay, onAnswer, answers }: TutorTextProps) {
+  const answering = useMemo(() => ({ onAnswer, answers }), [onAnswer, answers]);
   return (
     <SayContext.Provider value={onSay}>
-      <div className="tutor-text">
-        <Markdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} components={components}>
-          {text}
-        </Markdown>
-      </div>
+      <AnswerContext.Provider value={answering}>
+        <div className="tutor-text">
+          <Markdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} components={components}>
+            {text}
+          </Markdown>
+        </div>
+      </AnswerContext.Provider>
     </SayContext.Provider>
   );
 });
@@ -113,11 +129,15 @@ function styleDirectives(tree: Root) {
     const style = (node.type === "containerDirective" ? blockStyles : inlineStyles)[node.name];
     if (style && node.type === "textDirective") {
       node.data = { hName: "span", hProperties: { className: [style] } };
+      // A kick shows on its own line already; the line break written after it would leave a gap.
+      if (node.name === "kick" && index !== undefined && parent?.children[index + 1]?.type === "break") parent.children.splice(index + 1, 1);
       return;
     }
     if (style && node.type === "containerDirective") {
       const folds = node.name === "more";
-      node.data = { hName: folds ? "details" : "div", hProperties: { className: [style] } };
+      // An ask carries its name and answer type to the card that draws its answer box.
+      const ask = node.name === "ask" ? { dataAsk: node.attributes?.id ?? "", dataAnswer: node.attributes?.answer ?? "text" } : {};
+      node.data = { hName: folds ? "details" : "div", hProperties: { className: [style], ...ask } };
       // The label, `:::card[Up next]`, is a card's kick line and a fold's question.
       const [label] = node.children;
       const labelled = label?.type === "paragraph" && label.data !== undefined && "directiveLabel" in label.data;
@@ -135,7 +155,8 @@ function styleDirectives(tree: Root) {
   });
 }
 
-const remarkPlugins = [remarkGfm, remarkMath, remarkDirective, remarkTutorStyles];
+// A line break the tutor writes shows as one: it writes cards and lists of steps line by line.
+const remarkPlugins = [remarkGfm, remarkBreaks, remarkMath, remarkDirective, remarkTutorStyles];
 const rehypePlugins = [[rehypeKatex, { throwOnError: false, strict: "ignore" }]] as ComponentProps<typeof Markdown>["rehypePlugins"];
 
 /** Headings would shout in a chat; they become the lead line instead. */
@@ -152,6 +173,16 @@ function TutorButton({ children, className }: { children?: ReactNode; className?
   );
 }
 
+/** Connects an ask block to the chat's answers. */
+function AskSlot({ name, kind, children }: { name: string; kind: string; children?: ReactNode }) {
+  const { onAnswer, answers } = useContext(AnswerContext);
+  return (
+    <AskCard kind={kind === "number" || kind === "long" ? kind : "text"} answer={answers?.get(name)} onAnswer={name && onAnswer ? (answer) => onAnswer(name, answer) : undefined}>
+      {children}
+    </AskCard>
+  );
+}
+
 const components: Components = {
   h1: Lead,
   h2: Lead,
@@ -160,6 +191,12 @@ const components: Components = {
   h5: Lead,
   h6: Lead,
   button: TutorButton,
+  div: ({ node, className, children }) => {
+    if (className !== "ask") return <div className={className}>{children}</div>;
+    const name = String(node?.properties?.dataAsk ?? "");
+    const kind = String(node?.properties?.dataAnswer ?? "text");
+    return <AskSlot name={name} kind={kind}>{children}</AskSlot>;
+  },
   a: ({ href, children }) => (
     <a
       href={href}

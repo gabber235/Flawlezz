@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { messageText, type AiConnection, type ConversationId, type Library, type MaterialId, type Message } from "@flawlezz/protocol";
 import type { EngineClient, SendFailure } from "../engine/client.ts";
 import { ModelPicker } from "../connect/ModelPicker.tsx";
@@ -8,7 +8,7 @@ import { layoutChat } from "./chat-layout.ts";
 import { MaterialChip, ReadingCard } from "./Material.tsx";
 import { useConversation } from "./use-conversation.ts";
 import { useLibrary } from "./use-library.ts";
-import { TutorText } from "./TutorText.tsx";
+import { TutorText, type LockedAnswer } from "./TutorText.tsx";
 import "./chat.css";
 
 interface ChatProps {
@@ -28,13 +28,29 @@ export function Chat({ client, conversationId, ai }: ChatProps) {
   const latestTutor = conversation.messages.findLast((message) => message.role === "tutor" && message.parts.some((part) => part.kind === "text"))?.id;
   const lastLearner = conversation.messages.findLastIndex((message) => message.role === "learner");
   const layout = useMemo(() => layoutChat(conversation.messages.filter((m) => m.role === "tutor").map((m) => ({ id: m.id, text: messageText(m) }))), [conversation.messages]);
-  const sayFromButton = replying ? undefined : (text: string) => void say(text);
+  const say = useCallback(
+    async (text: string): Promise<boolean> => {
+      const result = await client.send({ type: "say", conversationId, text });
+      setSendFailure(result.ok ? undefined : result.error);
+      return result.ok;
+    },
+    [client, conversationId],
+  );
 
-  async function say(text: string): Promise<boolean> {
-    const result = await client.send({ type: "say", conversationId, text });
-    setSendFailure(result.ok ? undefined : result.error);
-    return result.ok;
-  }
+  // Stable while nothing they depend on changes, so finished messages skip re-rendering as a reply streams in.
+  const sayFromButton = useMemo(() => (replying ? undefined : (text: string) => void say(text)), [replying, say]);
+  const answers = useStableAnswers(conversation.messages);
+  const answer = useMemo(
+    () =>
+      replying
+        ? undefined
+        : async (ask: string, given: LockedAnswer) => {
+            const result = await client.send({ type: "answer", conversationId, ask, text: given.text, ...(given.dontKnow ? { dontKnow: true } : {}) });
+            setSendFailure(result.ok ? undefined : result.error);
+            return result.ok;
+          },
+    [replying, client, conversationId],
+  );
 
   /** Adds files one after another, so they show in the order they were dropped. */
   async function addFiles(files: readonly File[]) {
@@ -83,6 +99,8 @@ export function Chat({ client, conversationId, ai }: ChatProps) {
               text={layout.texts.get(message.id)}
               past={message.role === "tutor" && index < lastLearner}
               onSay={message.id === latestTutor ? sayFromButton : undefined}
+              onAnswer={answer}
+              answers={answers}
               library={library}
               onRetry={retry}
             />
@@ -152,12 +170,16 @@ interface MessageViewProps {
   /** A tutor message the conversation has moved past: its quiet parts and buttons fade away. */
   readonly past?: boolean;
   readonly onSay?: (text: string) => void;
+  readonly onAnswer?: (ask: string, answer: LockedAnswer) => Promise<boolean>;
+  readonly answers: ReadonlyMap<string, LockedAnswer>;
   readonly library: Library;
   readonly onRetry: (material: MaterialId) => void;
 }
 
-function MessageView({ message, text = messageText(message), past = false, onSay, library, onRetry }: MessageViewProps) {
+function MessageView({ message, text = messageText(message), past = false, onSay, onAnswer, answers, library, onRetry }: MessageViewProps) {
   const [first] = message.parts;
+  // A locked answer shows inside its question's card, not as a message of its own.
+  if (first?.kind === "answer") return null;
   if (first?.kind === "material") return <MaterialChip name={first.name} material={library.materials.find((m) => m.id === first.material)} />;
   if (first?.kind === "reading") return <ReadingCard id={first.material} library={library} onRetry={onRetry} />;
   if (message.role === "learner") {
@@ -179,10 +201,20 @@ function MessageView({ message, text = messageText(message), past = false, onSay
           </div>
         </div>
       ) : (
-        <TutorText text={text} onSay={onSay} />
+        <TutorText text={text} onSay={onSay} onAnswer={message.status === "complete" ? onAnswer : undefined} answers={answers} />
       )}
     </div>
   );
+}
+
+/** The learner's locked answers, by ask name; the same map until an answer is added. */
+function useStableAnswers(messages: readonly Message[]): ReadonlyMap<string, LockedAnswer> {
+  const previous = useRef<ReadonlyMap<string, LockedAnswer>>(new Map());
+  const parts = messages.flatMap((message) => message.parts.filter((part) => part.kind === "answer"));
+  if (parts.length !== previous.current.size) {
+    previous.current = new Map(parts.map((part) => [part.ask, { text: part.text, ...(part.dontKnow ? { dontKnow: true } : {}) }]));
+  }
+  return previous.current;
 }
 
 function sendFailureText(failure: SendFailure): string {
@@ -200,7 +232,10 @@ function sendFailureText(failure: SendFailure): string {
     case "unknown-model":
     case "unknown-material":
     case "unreadable-material":
+    case "unknown-ask":
       return `That didn't work: ${failure.message}`;
+    case "already-answered":
+      return "That answer is locked in already.";
   }
 }
 

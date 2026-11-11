@@ -1,13 +1,27 @@
 import type { MaterialId, UnitId } from "./ids.ts";
 
 /**
- * Everything the learner wants to learn from, in one space: the material they added and the
- * map of ideas read from it. The engine owns it and sends the whole library on every change.
+ * Everything the learner wants to learn from, in one space: the material they added, the map
+ * of ideas read from it, and where the learner stands on each idea. The engine owns it and
+ * sends the whole library on every change.
  */
 export interface Library {
   readonly materials: readonly Material[];
   /** The map: every idea found so far, across all material. Disjoint topics are fine. */
   readonly units: readonly Unit[];
+  /** What the tutor found out about the learner, per idea. Ideas not yet probed are absent. */
+  readonly knowledge: Readonly<Record<UnitId, Knowledge>>;
+}
+
+/** Where the learner stands on an idea, as far as the tutor could tell. */
+export type KnowledgeState = "knows" | "partly" | "not-yet";
+
+export interface Knowledge {
+  readonly state: KnowledgeState;
+  /** What the tutor saw, in a sentence: "explained the 95% as a property of the method". */
+  readonly evidence: string;
+  /** When the tutor noted it, in milliseconds since the epoch. */
+  readonly at: number;
 }
 
 export type MaterialKind = "pdf" | "text" | "image";
@@ -44,7 +58,7 @@ export interface Unit {
   readonly topic: string;
   /** Ideas this one builds on. */
   readonly needs: readonly UnitId[];
-  /** Where it was read: the material and the spot, such as "Pages 4 to 9". */
+  /** Where it was read: the material and the spot, such as "Pages 4 to 9". Empty for ideas from the conversation, which are not sourced. */
   readonly from: readonly UnitSource[];
 }
 
@@ -58,4 +72,4 @@ export interface LibraryEvent {
   readonly library: Library;
 }
 
-export const emptyLibrary: Library = { materials: [], units: [] };
+export const emptyLibrary: Library = { materials: [], units: [], knowledge: {} };

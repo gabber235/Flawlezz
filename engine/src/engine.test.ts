@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { fauxAssistantMessage } from "@earendil-works/pi-ai/providers/faux";
+import { fauxAssistantMessage, fauxText, fauxToolCall } from "@earendil-works/pi-ai/providers/faux";
 import { conversationId, type ConversationEvent } from "@flawlezz/protocol";
 import { createEngine } from "./engine.ts";
 import { tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
@@ -147,5 +147,53 @@ describe("engine", () => {
     expect(result).toMatchObject({ ok: false, error: { code: "unreadable-material", message: expect.stringContaining("PDFs, text and Markdown notes, and pictures work.") } });
     expect(engine.conversation(main)?.messages).toHaveLength(1);
     expect(engine.library.materials).toEqual([]);
+  });
+
+  test("the tutor can call tools mid reply; their results go back and the reply carries on", async () => {
+    const { engine, contexts } = await testEngine({
+      responses: [
+        fauxAssistantMessage([fauxText("Thanks."), fauxToolCall("note_knowledge", { idea: "Standard error", state: "knows", evidence: "Knew SE halves.", topic: "Estimation" })], { stopReason: "toolUse" }),
+        fauxAssistantMessage("Next question."),
+      ],
+    });
+    const completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "It halves." });
+    await completed;
+
+    expect(engine.conversation(main)?.messages.at(-1)?.parts).toEqual([{ kind: "text", text: "Thanks.\n\nNext question." }]);
+    const [unit] = engine.library.units;
+    expect(unit).toMatchObject({ title: "Standard error", topic: "Estimation", from: [] });
+    expect(engine.library.knowledge[unit!.id]).toMatchObject({ state: "knows", evidence: "Knew SE halves." });
+    expect(contexts[1]!.systemPrompt).toContain("- Standard error: Knew SE halves. (not sourced) [knows: Knew SE halves.]");
+  });
+
+  test("answers to ask blocks are locked: once, only for asked questions, and the tutor hears them", async () => {
+    const ask = ":::ask[1 of 2]{#q1 answer=number}\nBy what factor does the SE shrink when n quadruples?\n:::";
+    const { engine, contexts } = await testEngine({ responses: [fauxAssistantMessage(ask), fauxAssistantMessage("Noted.")] });
+    let completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "Quiz me." });
+    await completed;
+
+    expect(await engine.execute({ type: "answer", conversationId: main, ask: "q9", text: "2" })).toMatchObject({ ok: false, error: { code: "unknown-ask" } });
+    expect(await engine.execute({ type: "answer", conversationId: main, ask: "q1", text: "  " })).toMatchObject({ ok: false, error: { code: "invalid-command" } });
+    completed = nextEvent(engine, main, "message-completed");
+    expect(await engine.execute({ type: "answer", conversationId: main, ask: "q1", text: " 2 " })).toEqual({ ok: true });
+    await completed;
+    expect(await engine.execute({ type: "answer", conversationId: main, ask: "q1", text: "4" })).toMatchObject({ ok: false, error: { code: "already-answered" } });
+
+    expect(engine.conversation(main)?.messages.at(-2)?.parts).toEqual([{ kind: "answer", ask: "q1", text: "2" }]);
+    expect(contexts[1]!.messages.at(-1)).toEqual({ role: "user", text: "(My locked answer to q1: 2)" });
+  });
+
+  test("I don't know is always an answer", async () => {
+    const { engine, contexts } = await testEngine({ responses: [fauxAssistantMessage(":::ask{#why}\nWhy?\n:::"), fauxAssistantMessage("Fine.")] });
+    let completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "Go." });
+    await completed;
+    completed = nextEvent(engine, main, "message-completed");
+    expect(await engine.execute({ type: "answer", conversationId: main, ask: "why", text: "", dontKnow: true })).toEqual({ ok: true });
+    await completed;
+    expect(engine.conversation(main)?.messages.at(-2)?.parts).toEqual([{ kind: "answer", ask: "why", text: "", dontKnow: true }]);
+    expect(contexts[1]!.messages.at(-1)).toEqual({ role: "user", text: "(My locked answer to why: I don't know.)" });
   });
 });
