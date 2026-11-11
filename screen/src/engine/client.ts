@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { Command, CommandErrorCode, ConversationEvent, ConversationId } from "@flawlezz/protocol";
+import type { Command, CommandErrorCode, ConversationEvent, ConversationId, Setup, SetupEvent } from "@flawlezz/protocol";
 import { eventStreamParser } from "./event-stream.ts";
 
 /** Where the engine listens, and the token it requires. */
@@ -16,13 +16,17 @@ export interface SendFailure {
   readonly message: string;
 }
 
+export type ConnectionListener = (connection: Connection) => void;
+
 export interface EngineClient {
   /**
    * Follows a conversation: every event goes to `onEvent`, starting with a snapshot.
    * Reconnects by itself after a drop; the fresh snapshot replaces stale state.
    * Returns the function that stops following.
    */
-  watch(id: ConversationId, onEvent: (event: ConversationEvent) => void, onConnection: (connection: Connection) => void): () => void;
+  watchConversation(id: ConversationId, onEvent: (event: ConversationEvent) => void, onConnection: ConnectionListener): () => void;
+  /** Follows the setup, starting with the current one, reconnecting like `watchConversation`. */
+  watchSetup(onSetup: (setup: Setup) => void, onConnection: ConnectionListener): () => void;
   send(command: Command): Promise<{ ok: true } | { ok: false; error: SendFailure }>;
 }
 
@@ -44,30 +48,34 @@ const retryDelays = [250, 500, 1000, 2000, 5000];
 export function engineClient({ url, token }: EngineAddress): EngineClient {
   const headers = { authorization: `Bearer ${token}` };
 
-  return {
-    watch(id, onEvent, onConnection) {
-      const abort = new AbortController();
-      void (async () => {
-        for (let attempt = 0; !abort.signal.aborted; attempt++) {
-          onConnection(attempt === 0 ? "connecting" : "reconnecting");
-          try {
-            const response = await fetch(`${url}/conversations/${encodeURIComponent(id)}/events`, { headers, signal: abort.signal });
-            if (!response.ok || !response.body) throw new Error(`engine answered ${response.status}`);
-            const parser = eventStreamParser((data) => {
-              attempt = 0;
-              onEvent(JSON.parse(data) as ConversationEvent);
-            });
-            onConnection("connected");
-            const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-            for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) parser.push(chunk.value);
-          } catch {
-            // Falls through to the retry below; an abort ends the loop instead.
-          }
-          if (!abort.signal.aborted) await sleep(retryDelays[Math.min(attempt, retryDelays.length - 1)]!);
+  /** Reads the event stream at `path` until stopped, reconnecting with growing delays. */
+  function follow<T>(path: string, onEvent: (event: T) => void, onConnection: ConnectionListener): () => void {
+    const abort = new AbortController();
+    void (async () => {
+      for (let attempt = 0; !abort.signal.aborted; attempt++) {
+        onConnection(attempt === 0 ? "connecting" : "reconnecting");
+        try {
+          const response = await fetch(`${url}${path}`, { headers, signal: abort.signal });
+          if (!response.ok || !response.body) throw new Error(`engine answered ${response.status}`);
+          const parser = eventStreamParser((data) => {
+            attempt = 0;
+            onEvent(JSON.parse(data) as T);
+          });
+          onConnection("connected");
+          const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+          for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) parser.push(chunk.value);
+        } catch {
+          // Falls through to the retry below; an abort ends the loop instead.
         }
-      })();
-      return () => abort.abort();
-    },
+        if (!abort.signal.aborted) await sleep(retryDelays[Math.min(attempt, retryDelays.length - 1)]!);
+      }
+    })();
+    return () => abort.abort();
+  }
+
+  return {
+    watchConversation: (id, onEvent, onConnection) => follow(`/conversations/${encodeURIComponent(id)}/events`, onEvent, onConnection),
+    watchSetup: (onSetup, onConnection) => follow<SetupEvent>("/setup/events", (event) => onSetup(event.setup), onConnection),
 
     async send(command) {
       try {

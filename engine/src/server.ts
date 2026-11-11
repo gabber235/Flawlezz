@@ -18,11 +18,17 @@ export interface RunningServer {
 }
 
 const keepaliveMs = 15_000;
-const statusFor: Record<CommandErrorCode, number> = { "invalid-command": 400, "unknown-conversation": 404, busy: 409 };
+const statusFor: Record<CommandErrorCode, number> = {
+  "invalid-command": 400,
+  "unknown-conversation": 404,
+  busy: 409,
+  "not-connected": 409,
+  "nothing-to-answer": 409,
+};
 
 /**
- * Serves the engine on 127.0.0.1 only. Screens read a conversation as server-sent events
- * (`GET /conversations/:id/events`) and send commands (`POST /commands`). Every request needs
+ * Serves the engine on 127.0.0.1 only. Screens read a conversation (`GET /conversations/:id/events`)
+ * and the setup (`GET /setup/events`) as server-sent events, and send commands (`POST /commands`). Every request needs
  * the token, because any local process could otherwise reach the engine.
  */
 export function startServer({ engine, token, allowedOrigins, port }: ServerOptions): RunningServer {
@@ -58,25 +64,31 @@ export function startServer({ engine, token, allowedOrigins, port }: ServerOptio
 
       const url = new URL(request.url);
       const events = url.pathname.match(/^\/conversations\/([^/]+)\/events$/);
-      if (request.method === "GET" && events) return streamEvents(request, decodeURIComponent(events[1]!));
+      if (request.method === "GET" && events) return streamConversation(request, decodeURIComponent(events[1]!));
+      if (request.method === "GET" && url.pathname === "/setup/events") return stream(request, (send) => engine.subscribeSetup((setup) => send({ type: "setup", setup })));
       if (request.method === "POST" && url.pathname === "/commands") return runCommand(request);
       return json(request, 404, { error: { code: "not-found", message: `${request.method} ${url.pathname}` } });
     },
   });
 
-  function streamEvents(request: Request, id: string): Response {
+  function streamConversation(request: Request, id: string): Response {
     // Checked before the stream exists: its start() subscribes and arms the keepalive right away.
     if (!engine.conversation(conversationId(id))) return json(request, 404, { error: { code: "unknown-conversation", message: `no conversation "${id}"` } });
+    return stream(request, (send) => engine.subscribe(conversationId(id), send)!);
+  }
+
+  /** An event stream fed by `subscribe`, which returns its unsubscribe function. */
+  function stream(request: Request, subscribe: (send: (event: unknown) => void) => () => void): Response {
     const encoder = new TextEncoder();
     let cleanup = () => {};
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
-        const send = (text: string) => controller.enqueue(encoder.encode(text));
-        const unsubscribe = engine.subscribe(conversationId(id), (event) => send(`data: ${JSON.stringify(event)}\n\n`));
-        const keepalive = setInterval(() => send(": keepalive\n\n"), keepaliveMs);
+        const write = (text: string) => controller.enqueue(encoder.encode(text));
+        const unsubscribe = subscribe((event) => write(`data: ${JSON.stringify(event)}\n\n`));
+        const keepalive = setInterval(() => write(": keepalive\n\n"), keepaliveMs);
         cleanup = () => {
           clearInterval(keepalive);
-          unsubscribe?.();
+          unsubscribe();
         };
         request.signal.addEventListener("abort", () => cleanup());
       },

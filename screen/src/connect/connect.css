@@ -1,0 +1,161 @@
+.connect {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 56px 20px 32px;
+  overflow-y: auto;
+}
+
+.connect-card {
+  width: 100%;
+  max-width: 460px;
+  animation: connect-in 0.5s var(--spring) both;
+}
+
+@keyframes connect-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+.connect-title {
+  margin: 0 0 6px;
+  font-family: var(--font-round);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.connect-lead {
+  margin: 0 0 22px;
+  color: var(--soft);
+}
+
+.connect-step {
+  background: var(--panel);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--line);
+  padding: 18px 20px 20px;
+}
+
+.connect-step-name {
+  margin: 0 0 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--soft);
+}
+
+.connect-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  animation: connect-swap 0.3s ease both;
+}
+
+@keyframes connect-swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.connect-main {
+  font-size: 17px;
+  padding: 12px 22px;
+}
+
+.connect-hint {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--soft);
+}
+
+.connect-hint .text-button {
+  font-size: inherit;
+  padding: 0;
+}
+
+.connect-waiting {
+  align-items: center;
+  text-align: center;
+  color: var(--primary);
+  padding: 6px 0 2px;
+}
+
+.connect-waiting .typing i {
+  width: 9px;
+  height: 9px;
+}
+
+.connect-status {
+  margin: 4px 0 0;
+  font-family: var(--font-round);
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.connect-actions {
+  display: flex;
+  gap: 18px;
+  margin-top: 4px;
+}
+
+.connect-cancel {
+  color: var(--soft);
+}
+
+.connect-label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.connect-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  align-items: flex-start;
+}
+
+.connect-row .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.connect-fallback {
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+  color: var(--soft);
+  font-size: 13.5px;
+}
+
+.connect-fallback summary {
+  cursor: pointer;
+  width: fit-content;
+  margin: 0 auto 8px;
+}
+
+.connect-problem {
+  margin: 0 0 4px;
+  padding: 8px 12px;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.connect-step > .connect-problem {
+  margin: 12px 0 0;
+}
+
+.connect-privacy {
+  margin: 16px 4px 0;
+  font-size: 12.5px;
+  color: var(--soft);
+}

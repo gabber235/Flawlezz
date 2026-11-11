@@ -22,7 +22,7 @@ export function useConversation(client: EngineClient, id: ConversationId): Conve
   const [view, setView] = useState<ConversationView>({ conversation: emptyConversation(id), connection: "connecting" });
   useEffect(
     () =>
-      client.watch(
+      client.watchConversation(
         id,
         (event) => setView((current) => viewAfter(current, event)),
         (connection) => setView((current) => ({ ...current, connection })),

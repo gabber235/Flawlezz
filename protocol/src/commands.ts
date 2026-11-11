@@ -1,21 +1,35 @@
 import Type from "typebox";
 import { Compile } from "typebox/compile";
 import type { ConversationId } from "./ids.ts";
+import type { AiProviderId, SignInMethod } from "./setup.ts";
 
-const Say = Type.Object(
-  { type: Type.Literal("say"), conversationId: Type.String({ minLength: 1 }), text: Type.String({ pattern: "\\S" }) },
-  { additionalProperties: false },
-);
-const Stop = Type.Object({ type: Type.Literal("stop"), conversationId: Type.String({ minLength: 1 }) }, { additionalProperties: false });
-const CommandSchema = Type.Union([Say, Stop]);
-const checker = Compile(CommandSchema);
+const strict = { additionalProperties: false } as const;
+const ConversationIdField = Type.String({ minLength: 1 });
 
-/** What a screen asks the engine to do. Mirrors `CommandSchema`, which validates it on the wire. */
+/** One schema per command type, so a bad command is explained against the command it meant to be. */
+const schemas = {
+  say: Type.Object({ type: Type.Literal("say"), conversationId: ConversationIdField, text: Type.String({ pattern: "\\S" }) }, strict),
+  stop: Type.Object({ type: Type.Literal("stop"), conversationId: ConversationIdField }, strict),
+  "sign-in": Type.Object(
+    { type: Type.Literal("sign-in"), provider: Type.Literal("openrouter"), method: Type.Union([Type.Literal("browser"), Type.Literal("key")]) },
+    strict,
+  ),
+  "answer-sign-in": Type.Object({ type: Type.Literal("answer-sign-in"), text: Type.String({ pattern: "\\S", maxLength: 4096 }) }, strict),
+  "cancel-sign-in": Type.Object({ type: Type.Literal("cancel-sign-in") }, strict),
+  disconnect: Type.Object({ type: Type.Literal("disconnect") }, strict),
+};
+const checkers = Object.fromEntries(Object.entries(schemas).map(([type, schema]) => [type, Compile(schema)]));
+
+/** What a screen asks the engine to do. Mirrors `schemas`, which validate it on the wire. */
 export type Command =
   | { readonly type: "say"; readonly conversationId: ConversationId; readonly text: string }
-  | { readonly type: "stop"; readonly conversationId: ConversationId };
+  | { readonly type: "stop"; readonly conversationId: ConversationId }
+  | { readonly type: "sign-in"; readonly provider: AiProviderId; readonly method: SignInMethod }
+  | { readonly type: "answer-sign-in"; readonly text: string }
+  | { readonly type: "cancel-sign-in" }
+  | { readonly type: "disconnect" };
 
-export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy";
+export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer";
 
 export interface CommandError {
   readonly code: CommandErrorCode;
@@ -26,8 +40,10 @@ export type CommandResult = { readonly ok: true } | { readonly ok: false; readon
 
 /** Validates untrusted input from the wire. The only way to turn unknown data into a `Command`. */
 export function parseCommand(input: unknown): { ok: true; command: Command } | { ok: false; error: CommandError } {
+  const type = input && typeof input === "object" && "type" in input ? input.type : undefined;
+  const checker = typeof type === "string" && Object.hasOwn(checkers, type) ? checkers[type] : undefined;
+  if (!checker) return { ok: false, error: { code: "invalid-command", message: `unknown command type ${JSON.stringify(type ?? null)}` } };
   if (checker.Check(input)) return { ok: true, command: input as Command };
   const first = checker.Errors(input)[0];
-  const where = first?.instancePath || "command";
-  return { ok: false, error: { code: "invalid-command", message: `${where}: ${first?.message ?? "is not a command"}` } };
+  return { ok: false, error: { code: "invalid-command", message: `${first?.instancePath || type}: ${first?.message ?? "is not valid"}` } };
 }

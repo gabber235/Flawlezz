@@ -1,9 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { fauxAssistantMessage } from "@earendil-works/pi-ai/providers/faux";
-import type { ConversationEvent } from "@flawlezz/protocol";
-import { createEngine } from "./engine.ts";
+import type { ConversationEvent, SetupEvent } from "@flawlezz/protocol";
 import { startServer, type RunningServer } from "./server.ts";
-import { fauxTutorModel } from "./test-support.ts";
+import { testEngine } from "./test-support.ts";
 
 const token = "test-token";
 const origin = "tauri://localhost";
@@ -11,18 +10,20 @@ let server: RunningServer | undefined;
 
 afterEach(() => server?.stop());
 
-function start(responses = [fauxAssistantMessage("Hi from the tutor.")], tokensPerSecond?: number) {
-  const { model } = fauxTutorModel(responses, tokensPerSecond ? { tokensPerSecond } : {});
-  server = startServer({ engine: createEngine({ model }), token, allowedOrigins: [origin], port: 0 });
+async function start(responses = [fauxAssistantMessage("Hi from the tutor.")], tokensPerSecond?: number) {
+  const { engine } = await testEngine({ responses, fauxOptions: tokensPerSecond ? { tokensPerSecond } : {} });
+  server = startServer({ engine, token, allowedOrigins: [origin], port: 0 });
   return `http://127.0.0.1:${server.port}`;
 }
 
 const auth = { authorization: `Bearer ${token}` };
 
+type StreamEvent = ConversationEvent | SetupEvent;
+
 /** Reads server-sent events from a response until an event of type `until` arrived. */
-async function readEventsUntil(response: Response, until: ConversationEvent["type"]): Promise<ConversationEvent[]> {
+async function readEventsUntil(response: Response, until: StreamEvent["type"]): Promise<StreamEvent[]> {
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
-  const events: ConversationEvent[] = [];
+  const events: StreamEvent[] = [];
   let buffer = "";
   while (!events.some((event) => event.type === until)) {
     const { value, done } = await reader.read();
@@ -41,7 +42,7 @@ async function readEventsUntil(response: Response, until: ConversationEvent["typ
 
 describe("server", () => {
   test("refuses requests without the token", async () => {
-    const base = start();
+    const base = await start();
 
     expect((await fetch(`${base}/conversations/main/events`)).status).toBe(401);
     expect((await fetch(`${base}/commands`, { method: "POST", body: "{}" })).status).toBe(401);
@@ -49,7 +50,7 @@ describe("server", () => {
   });
 
   test("streams a snapshot first, then the reply to a command", async () => {
-    const base = start();
+    const base = await start();
     const stream = await fetch(`${base}/conversations/main/events`, { headers: auth });
     expect(stream.headers.get("content-type")).toStartWith("text/event-stream");
 
@@ -62,8 +63,25 @@ describe("server", () => {
     expect(types.at(-1)).toBe("message-completed");
   });
 
+  test("streams the setup", async () => {
+    const base = await start();
+    const stream = await fetch(`${base}/setup/events`, { headers: auth });
+
+    expect(await readEventsUntil(stream, "setup")).toEqual([
+      { type: "setup", setup: { ai: { status: "connected", provider: "openrouter", providerName: "OpenRouter", modelName: "Test Tutor" } } },
+    ]);
+  });
+
+  test("runs setup commands", async () => {
+    const base = await start();
+    const response = await fetch(`${base}/commands`, { method: "POST", headers: auth, body: JSON.stringify({ type: "answer-sign-in", text: "sk" }) });
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: { code: "nothing-to-answer" } });
+  });
+
   test("rejects a malformed command with a reason", async () => {
-    const base = start();
+    const base = await start();
     const response = await fetch(`${base}/commands`, { method: "POST", headers: auth, body: JSON.stringify({ type: "say", conversationId: "main" }) });
 
     expect(response.status).toBe(400);
@@ -71,20 +89,20 @@ describe("server", () => {
   });
 
   test("rejects invalid JSON with a reason", async () => {
-    const base = start();
+    const base = await start();
     const response = await fetch(`${base}/commands`, { method: "POST", headers: auth, body: "{nope" });
 
     expect(response.status).toBe(400);
   });
 
   test("answers 404 for an unknown conversation stream", async () => {
-    const base = start();
+    const base = await start();
 
     expect((await fetch(`${base}/conversations/nope/events`, { headers: auth })).status).toBe(404);
   });
 
   test("answers 409 when the tutor is busy", async () => {
-    const base = start([fauxAssistantMessage("a slow and long reply")], 2);
+    const base = await start([fauxAssistantMessage("a slow and long reply")], 2);
     const body = JSON.stringify({ type: "say", conversationId: "main", text: "hi" });
 
     await fetch(`${base}/commands`, { method: "POST", headers: auth, body });
@@ -94,7 +112,7 @@ describe("server", () => {
   });
 
   test("allows the app's own origin and nobody else's", async () => {
-    const base = start();
+    const base = await start();
     const preflight = (from: string) =>
       fetch(`${base}/commands`, { method: "OPTIONS", headers: { origin: from, "access-control-request-method": "POST", "access-control-request-headers": "authorization, content-type" } });
 
