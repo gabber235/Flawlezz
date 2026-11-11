@@ -100,3 +100,9 @@ export function parseCommand(input: unknown): { ok: true; command: Command } | {
   const first = checker.Errors(input)[0];
   return { ok: false, error: { code: "invalid-command", message: `${first?.instancePath || type}: ${first?.message ?? "is not valid"}` } };
 }
+
+/** Where a command came from. Screens send it as the `x-flawlezz-device` header; the Mac is the default. */
+export type Device = "mac" | "phone";
+
+/** Reads the device header; anything unknown counts as the Mac. */
+export const deviceFrom = (header: string | null | undefined): Device => (header === "phone" ? "phone" : "mac");

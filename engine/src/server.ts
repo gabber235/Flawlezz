@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { conversationId, parseCommand, type CommandErrorCode } from "@flawlezz/protocol";
+import { conversationId, deviceFrom, parseCommand, type CommandErrorCode } from "@flawlezz/protocol";
 import type { Engine } from "./engine.ts";
 
 export interface ServerOptions {
@@ -68,7 +68,7 @@ export function startServer({ engine, token, allowedOrigins, port }: ServerOptio
     return {
       "access-control-allow-origin": origin,
       "access-control-allow-methods": "GET, POST",
-      "access-control-allow-headers": "authorization, content-type, x-file-name",
+      "access-control-allow-headers": "authorization, content-type, x-file-name, x-flawlezz-device",
       "access-control-max-age": "600",
       vary: "origin",
     };
@@ -133,7 +133,7 @@ export function startServer({ engine, token, allowedOrigins, port }: ServerOptio
     }
     const parsed = parseCommand(input);
     if (!parsed.ok) return json(request, 400, { error: parsed.error });
-    const result = await engine.execute(parsed.command);
+    const result = await engine.execute(parsed.command, deviceFrom(request.headers.get("x-flawlezz-device")));
     return result.ok ? json(request, 200, result) : json(request, statusFor[result.error.code], { error: result.error });
   }
 

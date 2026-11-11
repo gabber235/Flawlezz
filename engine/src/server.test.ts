@@ -63,6 +63,18 @@ describe("server", () => {
     expect(types.at(-1)).toBe("message-completed");
   });
 
+  test("a command from the phone says so, and the tutor hears it", async () => {
+    const { engine, contexts } = await testEngine({ responses: [fauxAssistantMessage("Short one.")] });
+    server = startServer({ engine, token, allowedOrigins: [origin], port: 0 });
+    const base = `http://127.0.0.1:${server.port}`;
+    const stream = await fetch(`${base}/conversations/main/events`, { headers: auth });
+
+    const say = JSON.stringify({ type: "say", conversationId: "main", text: "hi" });
+    expect((await fetch(`${base}/commands`, { method: "POST", headers: { ...auth, "x-flawlezz-device": "phone" }, body: say })).status).toBe(200);
+    await readEventsUntil(stream, "message-completed");
+    expect(contexts[0]!.systemPrompt).toContain("on their phone");
+  });
+
   test("event streams take the token in the address, because EventSource cannot send headers", async () => {
     const base = await start();
 

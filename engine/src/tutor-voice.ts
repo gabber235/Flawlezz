@@ -1,4 +1,4 @@
-import { messageText, type Conversation, type Lesson, type Library, type Material, type SearchSetup } from "@flawlezz/protocol";
+import { messageText, type Conversation, type Lesson, type Library, type Material, type Device, type SearchSetup } from "@flawlezz/protocol";
 
 /**
  * The words the tutor starts from. Prompts are assembled from sections the main chat and
@@ -185,6 +185,13 @@ export function libraryContext(library: Library): string {
 }
 
 /** Today's date, so the tutor can pace toward dates the learner gave. */
+/** On the phone the tutor arranges for a small screen; on the Mac nothing needs saying. */
+export function deviceLine(device: Device): string {
+  return device === "phone"
+    ? "\n\nThe learner is on their phone now: a small screen, often held in one hand. Keep each step short, put things one under another, use simpler visuals with fewer parts, and avoid wide tables and long formulas on one line."
+    : "";
+}
+
 export function todayLine(now: number): string {
   return `\n\nToday is ${new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`;
 }

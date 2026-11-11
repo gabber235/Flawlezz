@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { Command, CommandErrorCode, ConversationEvent, ConversationId, Library, LibraryEvent, MaterialId, Setup, SetupEvent } from "@flawlezz/protocol";
+import type { Command, CommandErrorCode, ConversationEvent, ConversationId, Device, Library, LibraryEvent, MaterialId, Setup, SetupEvent } from "@flawlezz/protocol";
 
 /** Where the engine listens, and the token it requires. */
 export interface EngineAddress {
@@ -48,8 +48,9 @@ export async function engineAddress(): Promise<EngineAddress> {
 
 const retryDelays = [250, 500, 1000, 2000, 5000];
 
-export function engineClient({ url, token }: EngineAddress): EngineClient {
-  const headers = { authorization: `Bearer ${token}` };
+/** A client for the engine at `address`; `device` tells the engine (and so the tutor) where the learner is. */
+export function engineClient({ url, token }: EngineAddress, device: Device = "mac"): EngineClient {
+  const headers = { authorization: `Bearer ${token}`, "x-flawlezz-device": device };
 
   /**
    * Follows the event stream at `path` until stopped. Uses EventSource, which hands over each

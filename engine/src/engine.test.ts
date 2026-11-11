@@ -48,6 +48,20 @@ describe("engine", () => {
     });
   });
 
+  test("the tutor knows when the learner writes from the phone, and when they are back on the Mac", async () => {
+    const { engine, contexts } = await testEngine({ responses: [fauxAssistantMessage("Small."), fauxAssistantMessage("Wide.")] });
+
+    const first = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "on the bus" }, "phone");
+    await first;
+    const second = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "home again" });
+    await second;
+
+    expect(contexts[0]!.systemPrompt).toContain("The learner is on their phone");
+    expect(contexts[1]!.systemPrompt).not.toContain("phone");
+  });
+
   test("a failed reply is dropped with the reason, and the learner message stays", async () => {
     const { engine } = await testEngine({ responses: [fauxAssistantMessage("", { stopReason: "error", errorMessage: "provider exploded" })] });
 
