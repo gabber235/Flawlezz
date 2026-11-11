@@ -74,7 +74,7 @@ From the design discussion. Still being worked out.
 - **The first chat is instructional.** A few lines and maybe buttons that make clear what you can do: say what you want, drop in a file or PDF, ask it to search the web. Enough options to start easily, not too many.
 - **One overall space, not separate goals.** Drop in something new at any time and it becomes part of the whole. Subjects can be unrelated, as separate graphs.
 - **The main chat gives quick help:** short answers and small visuals, then it offers a lesson. Real teaching and checking stay in lessons.
-- **The connect page has the AI model and the voice system up front.** Web search and the phone sit under "more things". Web search is layered: free open sources (such as Wikipedia and arXiv) always, and whole web search through the AI you connected, at about half a cent per search shown quietly.
+- **The connect page has the AI model and the voice system up front.** Web search and the phone sit under "more things". Web search: free open sources (such as Wikipedia and arXiv) always; for the whole web, the connected AI's search tool by default (about half a cent per search, shown quietly), or a keyless server, or search running on the Mac. Changeable later in settings.
 - **The fresh chat sometimes shows what else is possible,** like "if you connect web search, I can do this", so features stay discoverable after setup.
 - **On a normal day the fresh chat makes one clear suggestion,** with two small buttons for other things.
 - **When a lesson finishes, the map takes over the whole window** and what you learned lights up. Still to work out: where "not tested yet and why" fits.

@@ -361,6 +361,10 @@ decided:
     what: "Layered: free open sources with no key (such as Wikipedia and arXiv) are always on; whole web search goes through the AI the learner already connected (OpenRouter's search tool, or the ChatGPT plan's own search), with the cost shown quietly. No reliance on keyless scrapers."
     why: "picked over keyless services (grey area, can break any day) and over SearXNG on the Mac (heavy, also blocked); free, whole web and reliable cannot all be had"
 
+  - id: web-search-three-choices
+    what: "All three are available: by default it uses the search tool of the connected AI (the easy one); you can select a keyless server instead, or run search on the Mac (which may need a bigger download). You can change it later in settings, as on the connect page."
+    why: owner refinement of web-search-layered
+
 open:
   - id: voice-in-the-app
     ask: "voice sums held on a small real sample (one speaker, 10 clips). Still to prove: live timing inside the app, how much real tutoring talk the instant local path covers, long sessions (hiding sums), iPad, Windows and Android, and relying on one fast provider."
