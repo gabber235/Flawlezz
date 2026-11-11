@@ -183,6 +183,9 @@ decided:
   - id: phone-hears-mac-thinks
     what: "Phone hears, Mac thinks: the phone turns speech into words, only text goes to the Mac, and the Mac does the sums."
     why: picked over streaming audio to the Mac and over typing only. Sums wait on the network, so test on a real phone.
+  - id: reflection-in-chat
+    what: "In the chat: when it has real evidence, a fresh chat brings up a proposed change to its own teaching, one at a time. You approve, change or refuse by talking. You can also ask for it."
+    why: picked over only when asked and over a review list. Long approval lists get rubber stamped.
 
 open:
   - id: first-lesson-map
