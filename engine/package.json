@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun build src/main.ts --compile --outfile ../shell/binaries/flawlezz-engine-$(rustc -vV | sed -n 's/host: //p')"
+    "build": "bun build.ts"
   },
   "dependencies": {
     "@earendil-works/pi-ai": "1.5.2",

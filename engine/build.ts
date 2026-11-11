@@ -1,0 +1,24 @@
+/**
+ * Compiles the engine into the shell's sidecar binary and signs it.
+ *
+ * Signing with the developer's Apple Development certificate under a fixed identifier gives
+ * every build the same code identity, so macOS remembers "Always Allow" for the engine's
+ * keychain items. An ad-hoc signature changes with every build and makes macOS ask again.
+ * Without such a certificate the binary stays ad-hoc signed and still runs.
+ */
+import { $ } from "bun";
+
+const triple = (await $`rustc -vV`.text()).match(/^host: (.+)$/m)?.[1];
+if (!triple) throw new Error("rustc did not report a host triple; build inside devenv");
+const out = `../shell/binaries/flawlezz-engine-${triple}`;
+
+await $`bun build src/main.ts --compile --outfile ${out}`;
+
+const identities = await $`security find-identity -v -p codesigning`.nothrow().text();
+const identity = identities.match(/^\s*\d+\) ([0-9A-F]{40}) "Apple Development: /m)?.[1];
+if (identity) {
+  await $`codesign --force --sign ${identity} --identifier app.flawlezz.engine ${out}`.quiet();
+  console.log("signed the engine with the Apple Development certificate");
+} else {
+  console.warn("no Apple Development certificate found; the engine stays ad-hoc signed and macOS may ask for keychain access after each build");
+}
