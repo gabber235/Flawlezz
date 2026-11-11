@@ -122,12 +122,15 @@ decided:
     why: picked over an exact pause and over closing and banking the lesson
   - id: map-world-with-main-island
     what: "a combination of one world of islands and centered: the main island is centered and much more visible than the other things, but you still see everything because it's super cool. Start zoomed in on the thing, the cool animation with lots of juice because you finished a thing, then it zooms out to show you everything."
+  - id: lesson-tutor-arranges
+    what: "Tutor arranges it: when just talking, the chat fills the window. A visual slides in beside it when needed, and leaves when done."
+    why: picked over always side by side and over a visual first layout
 
 open:
+  - id: while-you-talk
+    ask: what do you see in a lesson while you are talking?
   - id: not-tested-on-the-map
     ask: "tentative, the owner said 'probably on the map' but the question was unclear: a short note beside the unit during the end of lesson map moment. Check it on a mock."
-  - id: next-topic
-    ask: inside a lesson, the phone, or a first mock of the fresh chat?
   - id: free-web-search
     ask: "not checked yet: is free web search without a key workable?"
 
