@@ -147,10 +147,13 @@ decided:
   - id: visual-reacts-live
     what: "The visualization changing is really cool and really useful, especially if we can automatically include stuff like that because of the way we're going to do visualizations."
     why: "the kit already lets a parameter change mid-run (spikes/visual-kit/README.md:12), a sign this fits how visuals work."
+  - id: voice-simulation-feels-right
+    what: "Feels right: eager sums that correct themselves and leave on their own, sitting above the live words, with the visual reacting."
+    why: judged on a simulation with a scripted voice and scripted sums, so it says nothing yet about real speed or accuracy
 
 open:
-  - id: voice-feel-v2
-    ask: does an eager sum that edits itself and hides when no longer relevant feel right?
+  - id: rest-of-lesson
+    ask: the rest of a lesson (prediction, showing and bringing back visuals, the map during a lesson), then the phone, reflection, the look, and other subjects to test with
   - id: voice-accuracy
     ask: "to prove before relying on it: can a fast enough model produce correct, eager, self-editing sums from real speech? Discovery results: right on Claude, wrong on a small local model in an unfair run."
   - id: not-tested-on-the-map
@@ -160,4 +163,4 @@ open:
 
 slices: []
 
-next: Clarify. Talk through the journey with the owner, one question at a time, with no screen mocks until the owner asks for them.
+next: Clarify the rest of a lesson with the owner, one question at a time. Mock only when a question needs a feel, as with the voice simulation.
