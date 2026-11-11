@@ -6,6 +6,7 @@ import { LessonCard } from "../lesson/LessonCard.tsx";
 import { Composer } from "./Composer.tsx";
 import { layoutChat } from "./chat-layout.ts";
 import { MaterialChip, ReadingCard } from "./Material.tsx";
+import { SourceCard } from "./SourceCard.tsx";
 import { useConversation } from "./use-conversation.ts";
 import { TutorText, type LockedAnswer } from "./TutorText.tsx";
 import { VisualCard, VisualPane } from "../visual/VisualPane.tsx";
@@ -32,7 +33,10 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
   // Only the newest tutor message offers buttons; tutor messages before the learner's last word are past and fade.
   const latestTutor = conversation.messages.findLast((message) => message.role === "tutor" && message.parts.some((part) => part.kind === "text"))?.id;
   const lastLearner = conversation.messages.findLastIndex((message) => message.role === "learner");
-  const layout = useMemo(() => layoutChat(conversation.messages.filter((m) => m.role === "tutor").map((m) => ({ id: m.id, text: messageText(m) }))), [conversation.messages]);
+  const layout = useMemo(
+    () => layoutChat(conversation.messages.flatMap((m, index) => (m.role === "tutor" ? [{ id: m.id, text: messageText(m), past: index < lastLearner }] : []))),
+    [conversation.messages, lastLearner],
+  );
   const report = useCallback((result: { ok: true } | { ok: false; error: SendFailure }) => {
     setSendFailure(result.ok ? undefined : result.error);
     return result.ok;
@@ -190,6 +194,7 @@ interface MessageViewProps {
 function MessageView({ message, text = messageText(message), past = false, onSay, onAnswer, answers, library, onRetry, lessonActions, visual }: MessageViewProps) {
   const [first] = message.parts;
   if (first?.kind === "visual-closed") return null;
+  if (first?.kind === "source") return <SourceCard source={first} />;
   if (first?.kind === "visual") return <VisualCard title={first.title} showing={visual.shown?.id === message.id} onShow={() => visual.show(message.id)} />;
   // A locked answer shows inside its question's card, not as a message of its own.
   if (first?.kind === "answer") return null;
@@ -231,7 +236,7 @@ function useStableAnswers(messages: readonly Message[]): ReadonlyMap<string, Loc
   return previous.current;
 }
 
-export function sendFailureText(failure: SendFailure): string {
+function sendFailureText(failure: SendFailure): string {
   switch (failure.code) {
     case "busy":
       return "The tutor is still answering. Wait a moment, or stop the reply.";

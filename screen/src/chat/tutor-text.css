@@ -378,3 +378,23 @@
     transform: scale(1.02);
   }
 }
+
+/* A claim from the tutor's general knowledge: a dotted underline and a small mark, quiet but honest. */
+.tutor-text .unsourced {
+  text-decoration: underline dotted color-mix(in srgb, var(--soft) 70%, transparent);
+  text-underline-offset: 4px;
+  cursor: help;
+}
+
+.tutor-text .unsourced::after {
+  content: "not sourced";
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--soft) 14%, transparent);
+  color: var(--soft);
+  font-size: 0.7em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  vertical-align: 0.15em;
+}

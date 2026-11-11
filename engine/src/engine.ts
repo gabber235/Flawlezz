@@ -22,7 +22,8 @@ import { MaterialProblem, type IncomingFile } from "./library/extract.ts";
 import type { LibraryListener, MaterialLibrary } from "./library/library.ts";
 import { findUnit } from "./library/map.ts";
 import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts";
-import { closeVisualTool, finishLessonTool, noteKnowledgeTool, rememberTool, runToolCall, showVisualTool, startLessonTool, type TutorTool } from "./tutor-tools.ts";
+import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
+import { closeVisualTool, finishLessonTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showVisualTool, sourceTools, startLessonTool, type TutorTool } from "./tutor-tools.ts";
 import { comingBackNote, lessonBrief, lessonSystemPrompt, libraryContext, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 /** The result of adding material: its id, or why it was not taken. */
@@ -37,6 +38,8 @@ export interface EngineOptions {
   readonly conversations?: ConversationStore;
   /** The time, in milliseconds since the epoch. */
   readonly now?: () => number;
+  /** Wikipedia and arXiv. */
+  readonly sources?: OpenSources;
 }
 
 /**
@@ -53,6 +56,8 @@ interface Session {
   reply?: { readonly id: MessageId; wrote: boolean; readonly after: boolean };
   /** Visuals reported broken; each gets one turn to be fixed, so a scene that keeps failing cannot loop. */
   readonly brokenVisuals: Set<string>;
+  /** Pages the tutor read here, by address, so its quotes from them can be checked. */
+  readonly pages: Map<string, Page>;
 }
 
 export interface Engine {
@@ -74,14 +79,14 @@ export interface Engine {
   subscribeLibrary(listener: LibraryListener): () => void;
 }
 
-export function createEngine({ ai, library, newId = () => crypto.randomUUID(), conversations = memoryConversationStore(), now = Date.now }: EngineOptions): Engine {
+export function createEngine({ ai, library, newId = () => crypto.randomUUID(), conversations = memoryConversationStore(), now = Date.now, sources = openSources() }: EngineOptions): Engine {
   const startedAt = now();
   // Every opening of the app is a fresh main chat, saved under its own key; the tutor remembers through the library.
   const mainKey = chatKey(startedAt);
 
   /** A session saved whenever a message lands, so a restart loses at most the reply being written. */
   const newSession = (id: ConversationId, key: string, place: Session["place"], saved?: { conversation: Conversation; transcript: readonly Message[] }): Session => {
-    const session: Session = { log: new ConversationLog(id, saved?.conversation), transcript: [...(saved?.transcript ?? [])], place, brokenVisuals: new Set() };
+    const session: Session = { log: new ConversationLog(id, saved?.conversation), transcript: [...(saved?.transcript ?? [])], place, brokenVisuals: new Set(), pages: new Map() };
     let saving = Promise.resolve();
     session.log.subscribe((event) => {
       if (event.type === "snapshot" || event.type === "text-appended") return;
@@ -207,7 +212,16 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         return "Closed.";
       }),
     ];
-    const always = [noteKnowledgeTool(library), rememberTool(library), ...visuals];
+    const quoting = quoteTool(
+      async (from, quote) => {
+        const page = session.pages.get(from.trim());
+        if (page) return quotes(page.text, quote) ? { kind: "web", url: page.url, site: page.site, title: page.title } : undefined;
+        const found = await library.findQuote(from, quote);
+        return found && { kind: "material", ...found };
+      },
+      (part) => interject(session, part),
+    );
+    const always = [noteKnowledgeTool(library), rememberTool(library), ...visuals, readMaterialTool(library), ...sourceTools(sources, session.pages), quoting];
     if (place.kind === "main") return [...always, startLessonTool((plan) => startLesson(session, plan))];
     return [...always, finishLessonTool((result) => finishLesson(place.lesson, result))];
   }
