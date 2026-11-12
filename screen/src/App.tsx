@@ -52,26 +52,26 @@ function MacApp() {
 /** Connect first; once connected, studying. */
 function Home({ client }: { client: EngineClient }) {
   const { setup } = useSetup(client);
-  const status = setup?.ai.status;
-  const signingInWithBrowser = setup?.ai.status === "unconnected" && setup.ai.signIn?.method === "account";
+  const connectedCount = setup?.ai.connected.length ?? 0;
+  const signingInWithBrowser = setup?.ai.signIn?.method === "account";
 
   // After signing in through the browser, the app comes back to the front by itself.
   const wasInBrowser = useRef(false);
   useEffect(() => {
-    if (status === "connected" && wasInBrowser.current) void bringToFront();
+    if (!signingInWithBrowser && wasInBrowser.current && connectedCount > 0) void bringToFront();
     wasInBrowser.current = signingInWithBrowser;
-  }, [status, signingInWithBrowser]);
+  }, [connectedCount, signingInWithBrowser]);
 
   if (!setup) return <div className="startup" data-tauri-drag-region />;
   // The phone never picks a model: the tutor runs on the Mac and is set up there.
-  if (device === "phone" && (setup.ai.status === "unconnected" || !setup.ai.model))
+  if (device === "phone" && !setup.ai.model)
     return (
       <div className="startup">
         <p className="startup-message">Set up the tutor on your Mac first.</p>
         <p className="startup-detail">Open Flawlezz on your Mac and connect an AI model. This phone follows by itself.</p>
       </div>
     );
-  if (setup.ai.status === "unconnected") return <Connect client={client} providers={setup.providers} ai={setup.ai} search={setup.search} />;
+  if (setup.ai.connected.length === 0) return <Connect client={client} providers={setup.providers} ai={setup.ai} search={setup.search} />;
   if (!setup.ai.model) return <ChooseModel client={client} ai={setup.ai} />;
-  return <Study client={client} ai={setup.ai} search={setup.search} code={setup.code} />;
+  return <Study client={client} setup={setup} />;
 }

@@ -120,14 +120,14 @@ describe("engine", () => {
   test("signing in opens the empty conversation with the welcome, once", async () => {
     const { ai } = await testAi();
     const engine = createEngine({ ai, library: await testLibrary(ai), search: await testSearch(ai) });
-    const asked = setupWhere(ai, (setup) => setup.ai.status === "unconnected" && setup.ai.signIn?.ask !== undefined);
+    const asked = setupWhere(ai, (setup) => setup.ai.signIn?.ask !== undefined);
     await engine.execute({ type: "sign-in", provider: "openrouter", method: "key" });
     await asked;
     const welcomed = nextEvent(engine, main, "message-added");
     await engine.execute({ type: "answer-sign-in", text: "sk-or-good" });
 
     expect((await welcomed).message).toMatchObject({ role: "tutor", status: "complete", parts: [{ kind: "text", text: welcomeText }] });
-    await engine.execute({ type: "disconnect" });
+    await engine.execute({ type: "disconnect", provider: "openrouter" });
     expect(engine.conversation(main)?.messages.length).toBe(1);
   });
 
@@ -351,13 +351,13 @@ describe("engine", () => {
 test("the setup says how the tutor searches the web, and search commands change it", async () => {
   const { engine } = await testEngine();
   const seen: string[] = [];
-  const stop = engine.subscribeSetup((setup) => seen.push(`${setup.ai.status} ${setup.search.chosen} ${setup.search.using}`));
-  // The tutor is on OpenRouter, so its search is ready without another key.
+  const stop = engine.subscribeSetup((setup) => seen.push(`${setup.ai.connected.length} ${setup.search.chosen} ${setup.search.using}`));
+  // OpenRouter is connected, so its search is ready without another key.
   expect(engine.setup.search.using).toBe("openrouter");
   expect(await engine.execute({ type: "choose-search", engine: "duckduckgo" })).toEqual({ ok: true });
   expect(await engine.execute({ type: "choose-search", engine: "brave" })).toMatchObject({ ok: false, error: { code: "search-not-ready" } });
   stop();
-  expect(seen).toEqual(["connected auto openrouter", "connected duckduckgo duckduckgo"]);
+  expect(seen).toEqual(["1 auto openrouter", "1 duckduckgo duckduckgo"]);
 });
 
 describe("coming back", () => {

@@ -23,8 +23,8 @@ describe("parseCommand", () => {
       { type: "answer-sign-in", text: "sk-or-v1-abc" },
       { type: "answer-sign-in", text: "" },
       { type: "cancel-sign-in" },
-      { type: "disconnect" },
-      { type: "choose-model", model: "anthropic/claude-sonnet-5.5" },
+      { type: "disconnect", provider: "openrouter" },
+      { type: "choose-model", provider: "openrouter", model: "anthropic/claude-sonnet-5.5" },
     ]) {
       expect(parseCommand(input)).toEqual({ ok: true, command: input as never });
     }
@@ -42,7 +42,7 @@ describe("parseCommand", () => {
     ["a non object", "say hello"],
     ["extra fields", { type: "stop", conversationId: "main", force: true }],
     ["a blank provider", { type: "sign-in", provider: "", method: "key" }],
-    ["a blank model", { type: "choose-model", model: "" }],
+    ["a blank model", { type: "choose-model", provider: "openrouter", model: "" }],
     ["an unknown sign in method", { type: "sign-in", provider: "openrouter", method: "fax" }],
   ])("rejects %s", (_name, input) => {
     expect(parseCommand(input).ok).toBe(false);

@@ -1,19 +1,33 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { ModelOption } from "@flawlezz/protocol";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import type { ConnectedProvider } from "@flawlezz/protocol";
 
 interface ModelPickerProps {
-  readonly models: readonly ModelOption[];
-  readonly current?: string;
-  readonly onPick: (model: string) => void;
+  readonly providers: readonly ConnectedProvider[];
+  readonly current?: { readonly provider: string; readonly id: string };
+  readonly onPick: (provider: string, model: string) => void;
 }
 
-/** A searchable list of a provider's models. Some providers offer hundreds; the chosen one is scrolled into view, and the search takes focus only while none is chosen. */
-export function ModelPicker({ models, current, onPick }: ModelPickerProps) {
+/** The most models listed at once; the search narrows the rest. */
+const shownAtOnce = 200;
+
+/**
+ * A searchable list of the models every connected provider offers, under the provider's name
+ * when there are several. Some providers offer hundreds. The chosen one is scrolled into view,
+ * and the search takes focus only while none is chosen.
+ */
+export function ModelPicker({ providers, current, onPick }: ModelPickerProps) {
   const [query, setQuery] = useState("");
-  const shown = useMemo(() => {
+  const total = providers.reduce((sum, p) => sum + p.models.length, 0);
+  const groups = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return models.filter((m) => words.every((w) => `${m.name} ${m.id}`.toLowerCase().includes(w)));
-  }, [models, query]);
+    let left = shownAtOnce;
+    return providers.map((provider) => {
+      const models = provider.models.filter((m) => words.every((w) => `${m.name} ${m.id} ${provider.name}`.toLowerCase().includes(w))).slice(0, Math.max(0, left));
+      left -= models.length;
+      return { provider, models };
+    });
+  }, [providers, query]);
+  const titled = providers.length > 1;
   const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -21,21 +35,32 @@ export function ModelPicker({ models, current, onPick }: ModelPickerProps) {
     const box = list.current;
     const chosen = box?.querySelector<HTMLElement>('[aria-selected="true"]');
     if (box && chosen) box.scrollTop = chosen.offsetTop - box.offsetTop - (box.clientHeight - chosen.offsetHeight) / 2;
-  }, [current]);
+  }, [current?.provider, current?.id]);
 
   return (
     <div className="model-picker">
-      <input className="field" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search ${models.length} models`} aria-label="Search models" autoFocus={current === undefined} />
+      <input className="field" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search ${total} models`} aria-label="Search models" autoFocus={current === undefined} />
       <ul ref={list} className="model-items" role="listbox" aria-label="Models">
-        {shown.slice(0, 200).map((model) => (
-          <li key={model.id}>
-            <button role="option" aria-selected={model.id === current} className="model-item" onClick={() => onPick(model.id)}>
-              <span>{model.name}</span>
-              <span className="model-id">{model.id}</span>
-            </button>
-          </li>
-        ))}
-        {shown.length === 0 && <li className="connect-hint provider-none">No model matches “{query}”.</li>}
+        {groups.map(({ provider, models }) =>
+          models.length === 0 ? null : (
+            <Fragment key={provider.id}>
+              {titled && (
+                <li className="model-group" role="presentation">
+                  {provider.name}
+                </li>
+              )}
+              {models.map((model) => (
+                <li key={`${provider.id}/${model.id}`} role="presentation">
+                  <button role="option" aria-selected={current?.provider === provider.id && current.id === model.id} className="model-item" onClick={() => onPick(provider.id, model.id)}>
+                    <span>{model.name}</span>
+                    <span className="model-id">{model.id}</span>
+                  </button>
+                </li>
+              ))}
+            </Fragment>
+          ),
+        )}
+        {groups.every((g) => g.models.length === 0) && <li className="connect-hint provider-none">No model matches “{query}”.</li>}
       </ul>
     </div>
   );

@@ -1,6 +1,6 @@
 import type { Api, AuthContext, AuthEvent, AuthPrompt, Model, Models, MutableModels, Provider } from "@earendil-works/pi-ai";
-import type { AiConnection, Command, CommandResult, ModelOption, ProviderOption, Setup, SignIn, SignInAsk, SignInOption } from "@flawlezz/protocol";
-import type { SettingsStore } from "./settings.ts";
+import type { AiConnection, Command, CommandResult, ConnectedProvider, ModelOption, ProviderOption, Setup, SignIn, SignInAsk, SignInOption } from "@flawlezz/protocol";
+import type { SavedAi, SettingsStore } from "./settings.ts";
 import type { Reader } from "./library/library.ts";
 import { piTutorModel, type TutorModel } from "./model.ts";
 
@@ -26,14 +26,14 @@ export interface AiSetup {
   subscribe(listener: AiStateListener): () => void;
   /** Starts, answers, cancels or ends a connection, or picks the model. Sign in runs on; watch the setup. */
   execute(command: SetupCommand): Promise<CommandResult>;
-  /** The tutor's model while connected and a model is picked. */
+  /** The tutor's model while a model is picked. */
   tutorModel(): TutorModel | undefined;
   /** Models that work out sums while the learner talks, best first, ending with the tutor's model. Empty while unconnected. */
   sumsModels(): readonly TutorModel[];
   /** The same model, set up to read material. */
   reader(): Reader | undefined;
-  /** The connected provider and its API key, for services billed to it, such as OpenRouter's web search. */
-  apiKey(): Promise<{ readonly provider: string; readonly key: string } | undefined>;
+  /** A connected provider's API key, for services billed to it, such as OpenRouter's web search. Undefined when it is not connected or signed in another way. */
+  apiKey(provider: string): Promise<string | undefined>;
 }
 
 export interface AiSetupOptions {
@@ -55,9 +55,10 @@ interface Flow {
 }
 
 /**
- * Owns what the AI is connected to. Credentials live in the keychain through pi-ai's
- * credential store; the chosen provider and model live in settings. Runs sign in for any
- * provider pi-ai knows, relaying its questions to screens and their answers back.
+ * Owns what the AI is connected to: any number of providers at once, and the tutor's model on
+ * one of them. Credentials live in the keychain through pi-ai's credential store; which
+ * providers are connected and the model live in settings. Runs sign in for any provider pi-ai
+ * knows, relaying its questions to screens and their answers back.
  */
 export async function startAiSetup({ models, settings, defaults, sumsDefaults = {}, check = requestCheck(models) }: AiSetupOptions): Promise<AiSetup> {
   const providers = models.getProviders().filter((p) => p.getModels().length > 0 && signInOptions(p).length > 0);
@@ -65,58 +66,79 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
     .map((p) => ({ id: p.id, name: p.name, signIn: signInOptions(p) }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const listeners = new Set<AiStateListener>();
-  let ai: AiConnection = { status: "unconnected" };
+  let connected: Provider[] = [];
+  let model: { readonly provider: string; readonly id: string } | undefined;
+  let signing: { signIn?: SignIn; problem?: string } = {};
   let flow: Flow | undefined;
 
-  const publish = (next: AiConnection) => {
-    ai = next;
-    for (const listener of listeners) listener({ providers: offered, ai });
-  };
   const modelsOf = (provider: Provider): ModelOption[] => provider.getModels().map((m) => ({ id: m.id, name: shortName(m.name) }));
-  const connected = (provider: Provider, modelId: string | undefined): AiConnection => {
-    const model = modelId ? models.getModel(provider.id, modelId) : undefined;
+  const view = (): AiConnection => {
+    const chosen = model && models.getModel(model.provider, model.id);
     return {
-      status: "connected",
-      provider: provider.id,
-      providerName: provider.name,
-      ...(model ? { model: { id: model.id, name: shortName(model.name) } } : {}),
-      models: modelsOf(provider),
+      connected: connected.map((p): ConnectedProvider => ({ id: p.id, name: p.name, models: modelsOf(p) })),
+      ...(chosen ? { model: { provider: chosen.provider, id: chosen.id, name: shortName(chosen.name) } } : {}),
+      ...(signing.signIn ? { signIn: signing.signIn } : {}),
+      ...(signing.problem ? { problem: signing.problem } : {}),
     };
   };
+  const publish = () => {
+    const ai = view();
+    for (const listener of listeners) listener({ providers: offered, ai });
+  };
   const updateSignIn = (change: (signIn: SignIn) => SignIn) => {
-    if (ai.status === "unconnected" && ai.signIn) publish({ status: "unconnected", signIn: change(ai.signIn) });
+    if (!signing.signIn) return;
+    signing = { signIn: change(signing.signIn) };
+    publish();
+  };
+  /** The default model of the first connected provider that has one, for when the tutor needs a model again. */
+  const fallbackModel = () =>
+    connected.flatMap((p) => {
+      const id = defaults[p.id];
+      return id && models.getModel(p.id, id) ? [{ provider: p.id, id }] : [];
+    })[0];
+  const save = async () => {
+    const ai: SavedAi = { providers: connected.map((p) => p.id), ...(model ? { model } : {}) };
+    await settings.write({ ...(await settings.read()), ai });
   };
 
   const initial = await settings.read();
   const deviceId = initial.deviceId ?? crypto.randomUUID();
   if (!initial.deviceId) await settings.write({ ...initial, deviceId });
-  const saved = initial.ai;
-  const savedProvider = saved && providers.find((p) => p.id === saved.provider);
-  if (savedProvider && (await models.checkAuth(savedProvider.id))) ai = connected(savedProvider, saved.model ?? defaults[savedProvider.id]);
+  const saved = savedAi(initial.ai);
+  for (const id of saved.providers) {
+    const provider = providers.find((p) => p.id === id);
+    if (provider && (await models.checkAuth(provider.id))) connected.push(provider);
+  }
+  model = saved.model && connected.some((p) => p.id === saved.model!.provider) && models.getModel(saved.model.provider, saved.model.id) ? saved.model : fallbackModel();
 
   async function signIn(provider: Provider, method: SignIn["method"], current: Flow): Promise<void> {
     const { signal } = current.controller;
-    publish({ status: "unconnected", signIn: { provider: provider.id, method, phase: "waiting" } });
+    signing = { signIn: { provider: provider.id, method, phase: "waiting" } };
+    publish();
     try {
       await models.login(provider.id, method === "account" ? "oauth" : "api_key", { signal, notify: (event) => notify(event), prompt: (prompt) => ask(current, prompt) }, { agentName: "Flawlezz", getDeviceId: () => deviceId });
     } catch (error) {
       return finish(current, error);
     }
     const modelId = defaults[provider.id];
-    const model = modelId ? models.getModel(provider.id, modelId) : undefined;
+    const first = modelId ? models.getModel(provider.id, modelId) : undefined;
     try {
-      if (model) {
+      if (first) {
         updateSignIn(({ ask: _, ...s }) => ({ ...s, phase: "checking" }));
-        await check(model, signal);
+        await check(first, signal);
       }
       signal.throwIfAborted();
-      await settings.write({ ...(await settings.read()), ai: { provider: provider.id, ...(model ? { model: model.id } : {}) } });
     } catch (error) {
       await models.logout(provider.id).catch(() => {});
       return finish(current, error);
     }
     flow = undefined;
-    publish(connected(provider, model?.id));
+    connected = [...connected, provider];
+    // A new provider does not move the tutor off the model it has; it gives one only to a tutor without.
+    if (!model && first) model = { provider: provider.id, id: first.id };
+    signing = {};
+    await save();
+    publish();
   }
 
   function notify(event: AuthEvent): void {
@@ -161,19 +183,22 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
   function finish(current: Flow, error: unknown): void {
     if (flow !== current) return;
     flow = undefined;
-    if (current.controller.signal.aborted) return publish({ status: "unconnected" });
-    if (!(error instanceof ConnectProblem)) console.error("sign in failed:", error);
-    publish({ status: "unconnected", problem: error instanceof ConnectProblem ? error.message : "The sign in did not finish. Try again." });
+    if (current.controller.signal.aborted) signing = {};
+    else {
+      if (!(error instanceof ConnectProblem)) console.error("sign in failed:", error);
+      signing = { problem: error instanceof ConnectProblem ? error.message : "The sign in did not finish. Try again." };
+    }
+    publish();
   }
 
-  const chosenModel = () => (ai.status === "connected" && ai.model ? models.getModel(ai.provider, ai.model.id) : undefined);
+  const chosenModel = () => (model ? models.getModel(model.provider, model.id) : undefined);
 
   return {
     get setup() {
-      return { providers: offered, ai };
+      return { providers: offered, ai: view() };
     },
     subscribe(listener) {
-      listener({ providers: offered, ai });
+      listener({ providers: offered, ai: view() });
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
@@ -181,9 +206,9 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
       switch (command.type) {
         case "sign-in": {
           if (flow) return { ok: false, error: { code: "busy", message: "a sign in is already running" } };
-          if (ai.status === "connected") return { ok: false, error: { code: "busy", message: "already connected; disconnect first" } };
           const provider = providers.find((p) => p.id === command.provider);
           if (!provider) return { ok: false, error: { code: "unknown-provider", message: `cannot connect "${command.provider}"` } };
+          if (connected.includes(provider)) return { ok: false, error: { code: "busy", message: `${provider.name} is already connected` } };
           if (!signInOptions(provider).some((o) => o.method === command.method)) {
             return { ok: false, error: { code: "invalid-command", message: `${provider.name} has no ${command.method} sign in` } };
           }
@@ -200,22 +225,23 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
           flow?.controller.abort();
           return { ok: true };
         case "disconnect": {
-          flow?.controller.abort();
-          if (ai.status !== "connected") return { ok: true };
-          const { provider } = ai;
-          publish({ status: "unconnected" });
-          const { ai: _, ...rest } = await settings.read();
-          await settings.write(rest);
-          await models.logout(provider).catch((error) => console.error("could not forget the credential:", error));
+          const provider = connected.find((p) => p.id === command.provider);
+          if (!provider) return { ok: true };
+          connected = connected.filter((p) => p !== provider);
+          if (model?.provider === provider.id) model = fallbackModel();
+          await save();
+          publish();
+          await models.logout(provider.id).catch((error) => console.error("could not forget the credential:", error));
           return { ok: true };
         }
         case "choose-model": {
-          if (ai.status !== "connected") return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
-          const provider = providers.find((p) => p.id === (ai as { provider: string }).provider)!;
-          const model = models.getModel(provider.id, command.model);
-          if (!model) return { ok: false, error: { code: "unknown-model", message: `${provider.name} has no model "${command.model}"` } };
-          await settings.write({ ...(await settings.read()), ai: { provider: provider.id, model: model.id } });
-          publish(connected(provider, model.id));
+          const provider = connected.find((p) => p.id === command.provider);
+          if (!provider) return { ok: false, error: { code: "not-connected", message: `connect ${command.provider} first` } };
+          const chosen = models.getModel(provider.id, command.model);
+          if (!chosen) return { ok: false, error: { code: "unknown-model", message: `${provider.name} has no model "${command.model}"` } };
+          model = { provider: provider.id, id: chosen.id };
+          await save();
+          publish();
           return { ok: true };
         }
       }
@@ -225,9 +251,9 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
       return model ? piTutorModel(models, model) : undefined;
     },
     sumsModels() {
-      if (ai.status !== "connected") return [];
-      const provider = ai.provider;
       const tutor = chosenModel();
+      if (!tutor) return [];
+      const provider = tutor.provider;
       const fast = (sumsDefaults[provider] ?? []).flatMap((id) => models.getModel(provider, id) ?? []);
       return [...fast, ...(tutor && !fast.some((m) => m.id === tutor.id) ? [tutor] : [])].map((model) => piTutorModel(models, model));
     },
@@ -237,12 +263,20 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
       const provider = models.getProvider(model.provider)?.name ?? model.provider;
       return { model: piTutorModel(models, model), sees: model.input.includes("image"), explain: (message) => explainFailure(provider, message).message };
     },
-    async apiKey() {
-      if (ai.status !== "connected") return undefined;
-      const key = (await models.getAuth(ai.provider))?.auth.apiKey;
-      return key ? { provider: ai.provider, key } : undefined;
+    async apiKey(provider) {
+      if (!connected.some((p) => p.id === provider)) return undefined;
+      return (await models.getAuth(provider))?.auth.apiKey || undefined;
     },
   };
+}
+
+/** The saved connection, read from today's shape or the one-provider shape saved before. */
+function savedAi(saved: unknown): SavedAi {
+  if (!saved || typeof saved !== "object") return { providers: [] };
+  const old = saved as { provider?: unknown; model?: unknown };
+  if (typeof old.provider === "string") return { providers: [old.provider], ...(typeof old.model === "string" ? { model: { provider: old.provider, id: old.model } } : {}) };
+  const current = saved as Partial<SavedAi>;
+  return { providers: Array.isArray(current.providers) ? current.providers.filter((id) => typeof id === "string") : [], ...(current.model ? { model: current.model } : {}) };
 }
 
 function signInOptions(provider: Provider): SignInOption[] {

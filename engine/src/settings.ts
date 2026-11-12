@@ -1,10 +1,16 @@
 import type { SearchEngineId } from "@flawlezz/protocol";
 import { readJson, writeFileAtomic } from "./files.ts";
 
+/** The AI providers signed in to, in the order they were connected, and the tutor's model on one of them. */
+export interface SavedAi {
+  readonly providers: readonly string[];
+  readonly model?: { readonly provider: string; readonly id: string };
+}
+
 /** Choices the learner made that are not secret. Secrets live in the keychain. */
 export interface Settings {
-  /** The connected AI provider and the tutor's model on it. */
-  readonly ai?: { readonly provider: string; readonly model?: string };
+  /** Older settings saved `{ provider, model }` for one provider; ai-setup reads both. */
+  readonly ai?: SavedAi;
   /** A random UUID for this installation, which some sign ins (ChatGPT) send to the provider. */
   readonly deviceId?: string;
   /** How the tutor searches the web; missing means auto. */

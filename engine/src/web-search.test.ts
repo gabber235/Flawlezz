@@ -22,10 +22,11 @@ const braveAnswer = (request: { init?: RequestInit }) =>
     : new Response("unauthorized", { status: 401 });
 
 async function setUp(options: { provider?: { provider: string; key: string }; routes?: Parameters<typeof fakeFetch>[0] } = {}) {
+  const keyOf = async (provider: string) => (options.provider?.provider === provider ? options.provider.key : undefined);
   const keychain = memoryKeychain();
   const settings = memorySettings();
   const { fetcher, asked } = fakeFetch(options.routes ?? [[/api\.search\.brave\.com/, braveAnswer]]);
-  const web = await startWebSearch({ keychain, settings, fetch: fetcher, apiKey: async () => options.provider });
+  const web = await startWebSearch({ keychain, settings, fetch: fetcher, apiKey: keyOf });
   return { web, keychain, settings, asked };
 }
 
@@ -60,29 +61,31 @@ describe("web search", () => {
     expect(web.setup).toMatchObject({ chosen: "auto", using: "duckduckgo" });
   });
 
-  test("OpenRouter searches on the tutor's own key, and only while the tutor is on OpenRouter", async () => {
+  test("OpenRouter searches on its own key, and only while OpenRouter is connected, whatever the tutor's model", async () => {
     const answer = Response.json({ choices: [{ message: { annotations: [{ type: "url_citation", url_citation: { url: "https://stats.example/se", title: "SE", content: "The standard\n error" } }] } }] });
     const { web, asked } = await setUp({ provider: { provider: "openrouter", key: "sk-or" }, routes: [[/openrouter\.ai/, () => answer]] });
     expect(await web.execute({ type: "choose-search", engine: "openrouter" })).toMatchObject({ ok: false, error: { code: "search-not-ready" } });
 
-    web.aiChanged("openrouter");
+    web.aiChanged(["openrouter"]);
     expect(web.setup.using).toBe("openrouter");
     expect(await web.search("standard error")).toEqual([{ title: "SE", url: "https://stats.example/se", snippet: "The standard error" }]);
     expect(header(asked[0]!.init, "authorization")).toBe("Bearer sk-or");
 
-    web.aiChanged("anthropic");
+    web.aiChanged(["anthropic", "openrouter"]);
+    expect(web.setup.using).toBe("openrouter");
+    web.aiChanged(["anthropic"]);
     expect(web.setup.using).toBe("duckduckgo");
   });
 
   test("auto prefers a saved key over OpenRouter, and a choice that stops being ready falls back to auto", async () => {
     const { web } = await setUp({ provider: { provider: "openrouter", key: "sk-or" } });
-    web.aiChanged("openrouter");
+    web.aiChanged(["openrouter"]);
     await web.execute({ type: "choose-search", engine: "openrouter" });
     await web.execute({ type: "set-search-key", engine: "brave", key: "good-brave" });
     await web.execute({ type: "choose-search", engine: "auto" });
     expect(web.setup.using).toBe("brave");
     await web.execute({ type: "choose-search", engine: "openrouter" });
-    web.aiChanged(undefined);
+    web.aiChanged([]);
     expect(web.setup).toMatchObject({ chosen: "openrouter", using: "brave" });
   });
 
@@ -95,7 +98,7 @@ describe("web search", () => {
         [/html\.duckduckgo\.com/, () => new Response(page)],
       ],
     });
-    web.aiChanged("openrouter");
+    web.aiChanged(["openrouter"]);
     expect(await web.search("standard error")).toEqual([{ title: "SE", url: "https://stats.example/se", snippet: "" }]);
   });
 

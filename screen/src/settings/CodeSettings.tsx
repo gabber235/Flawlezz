@@ -1,6 +1,7 @@
 import type { CodeSetup } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
 import { device } from "../phone/link.ts";
+import { Switch } from "./Switch.tsx";
 
 /** Running code: turn it on (a download), watch it get ready, see and clear the languages it keeps. */
 export function CodeSettings({ client, code }: { client: EngineClient; code: CodeSetup }) {
@@ -21,21 +22,11 @@ export function CodeSettings({ client, code }: { client: EngineClient; code: Cod
         <div className="settings-row">
           <div className="settings-row-text">
             <p className="settings-row-title">Run code on {where}</p>
-            <p className="settings-row-note">The tutor can open workspaces for you and work things out in code. It runs in a sealed Linux machine with no network.</p>
+            <p className="settings-row-note">The tutor can open workspaces for you to write and run code, and run code itself to work things out.</p>
           </div>
-          {code.status === "off" && (
-            <button type="button" className="press-button" onClick={() => send("turn-on-code")}>
-              Turn on
-            </button>
-          )}
-          {code.status === "ready" && !code.builtHere && (
-            <button type="button" className="text-button" onClick={() => send("turn-off-code")}>
-              Turn off
-            </button>
-          )}
-          {code.status === "ready" && <span className="settings-on">On</span>}
+          <Switch on={code.status !== "off"} label={`Run code on ${where}`} onChange={(on) => send(on ? "turn-on-code" : "turn-off-code")} />
         </div>
-        {code.status === "off" && <p className="settings-row-note settings-fine">Turning it on downloads {megabytes(code.downloadBytes)}.</p>}
+        {code.status === "off" && code.downloadBytes > 0 && <p className="settings-row-note settings-fine">Turning it on downloads {megabytes(code.downloadBytes)}.</p>}
         {code.status === "off" && code.problem && (
           <p className="settings-problem" role="alert">
             {code.problem}
@@ -57,12 +48,22 @@ export function CodeSettings({ client, code }: { client: EngineClient; code: Cod
         {code.status === "ready" && code.builtHere && <p className="settings-row-note settings-fine">Using the runner built in this checkout.</p>}
       </div>
 
+      <div className="settings-group">
+        <p className="settings-group-title">How it stays safe</p>
+        <ul className="settings-safety">
+          <li>Every run gets its own small Linux computer, made fresh and thrown away after.</li>
+          <li>It sees only the workspace's files. Nothing else on {where}.</li>
+          <li>It has no internet.</li>
+          <li>It gets one processor and 512 MB of memory, and stops after 20 seconds (up to 2 minutes when the tutor runs it).</li>
+        </ul>
+      </div>
+
       {code.status === "ready" && (
         <div className="settings-group">
           <div className="settings-row">
             <div className="settings-row-text">
               <p className="settings-row-title">Languages</p>
-              <p className="settings-row-note">{code.languages.length === 0 ? "Each language downloads the first time it runs." : "Kept after their first run, so the next one starts at once."}</p>
+              <p className="settings-row-note">{code.languages.length === 0 ? "Each language downloads the first time it runs." : "Downloaded on their first run and kept, so the next run starts at once."}</p>
             </div>
             {code.languages.length > 0 && (
               <button type="button" className="text-button" onClick={() => send("clear-code-languages")}>

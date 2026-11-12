@@ -12,7 +12,7 @@ import "./connect.css";
 interface ConnectProps {
   readonly client: EngineClient;
   readonly providers: readonly ProviderOption[];
-  readonly ai: Extract<AiConnection, { status: "unconnected" }>;
+  readonly ai: AiConnection;
   readonly search: SearchSetup;
 }
 
@@ -23,6 +23,44 @@ type Send = (command: Command) => Promise<boolean>;
 
 /** The first thing a new learner sees: connect the AI model the tutor runs on. */
 export function Connect({ client, providers, ai, search }: ConnectProps) {
+  return (
+    <div className="connect" data-tauri-drag-region>
+      <main className="connect-card">
+        <h1 className="connect-title">Let's get you a tutor</h1>
+        <p className="connect-lead">Flawlezz runs on an AI model you connect. It takes a minute, and nothing runs on our servers.</p>
+
+        <section className="connect-step" aria-labelledby="connect-ai">
+          <h2 id="connect-ai" className="connect-step-name">
+            The AI model
+          </h2>
+          <ProviderSignIn client={client} providers={providers} ai={ai} start="featured" />
+        </section>
+
+        {/* Extras stay folded: the AI model is the one thing to do here. */}
+        <details className="connect-more">
+          <summary>More things you can connect</summary>
+          <SearchSettings client={client} search={search} />
+          <VoiceSettings />
+          <PhoneSettings />
+        </details>
+
+        <p className="connect-privacy">What you share with your tutor, like messages and files, goes to the AI provider you connect.</p>
+      </main>
+    </div>
+  );
+}
+
+interface ProviderSignInProps {
+  readonly client: EngineClient;
+  /** The providers that can be added; ones already connected are left out by the caller. */
+  readonly providers: readonly ProviderOption[];
+  readonly ai: AiConnection;
+  /** `featured`: OpenRouter first, as one click, for a first connection. `list`: the searchable list straight away. */
+  readonly start: "featured" | "list";
+}
+
+/** Picking a provider and signing in to it, step by step, on whichever screen started it. */
+export function ProviderSignIn({ client, providers, ai, start }: ProviderSignInProps) {
   const view = connectStage(ai);
   const [failure, setFailure] = useState<string>();
   const startedHere = useRef(false);
@@ -50,40 +88,27 @@ export function Connect({ client, providers, ai, search }: ConnectProps) {
   const name = (id: string) => providers.find((p) => p.id === id)?.name ?? id;
 
   return (
-    <div className="connect" data-tauri-drag-region>
-      <main className="connect-card">
-        <h1 className="connect-title">Let's get you a tutor</h1>
-        <p className="connect-lead">Flawlezz runs on an AI model you connect. It takes a minute, and nothing runs on our servers.</p>
-
-        <section className="connect-step" aria-labelledby="connect-ai">
-          <h2 id="connect-ai" className="connect-step-name">
-            The AI model
-          </h2>
-
-          {view.stage === "choose" ? (
-            <Choose providers={providers} problem={view.problem} onSignIn={signIn} />
-          ) : (
-            <SigningIn key={view.provider + view.method} providerName={name(view.provider)} step={view.step} send={send} />
-          )}
-
-          {failure && (
-            <p className="connect-problem connect-problem-below" role="alert">
-              {failure}
+    <>
+      {view.stage === "signing-in" ? (
+        <SigningIn key={view.provider + view.method} providerName={name(view.provider)} step={view.step} send={send} />
+      ) : start === "featured" ? (
+        <Choose providers={providers} problem={view.problem} onSignIn={signIn} />
+      ) : (
+        <div className="connect-body">
+          {view.problem && (
+            <p className="connect-problem" role="alert">
+              {view.problem}
             </p>
           )}
-        </section>
-
-        {/* Extras stay folded: the AI model is the one thing to do here. */}
-        <details className="connect-more">
-          <summary>More things you can connect</summary>
-          <SearchSettings client={client} search={search} />
-          <VoiceSettings />
-          <PhoneSettings />
-        </details>
-
-        <p className="connect-privacy">What you share with your tutor, like messages and files, goes to the AI provider you connect.</p>
-      </main>
-    </div>
+          <ProviderList providers={providers} onSignIn={signIn} />
+        </div>
+      )}
+      {failure && (
+        <p className="connect-problem connect-problem-below" role="alert">
+          {failure}
+        </p>
+      )}
+    </>
   );
 }
 

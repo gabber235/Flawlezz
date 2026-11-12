@@ -8,12 +8,12 @@ export type SignInStep =
   | { readonly kind: "device"; readonly code: string; readonly url: string }
   | { readonly kind: "checking" };
 
-/** What the connect page shows for an unconnected AI. */
+/** What a sign in shows: the providers to choose from, or the step a sign in is at. */
 export type ConnectStage =
   | { readonly stage: "choose"; readonly problem?: string }
   | { readonly stage: "signing-in"; readonly provider: string; readonly method: SignInMethod; readonly step: SignInStep };
 
-export function connectStage(ai: Extract<AiConnection, { status: "unconnected" }>): ConnectStage {
+export function connectStage(ai: Pick<AiConnection, "signIn" | "problem">): ConnectStage {
   const { signIn } = ai;
   if (!signIn) return ai.problem ? { stage: "choose", problem: ai.problem } : { stage: "choose" };
   const at = (step: SignInStep): ConnectStage => ({ stage: "signing-in", provider: signIn.provider, method: signIn.method, step });

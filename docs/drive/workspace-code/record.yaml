@@ -82,6 +82,12 @@ decided:
   - id: tutor-runs-visible
     what: "Small card: a chip like 'Worked it out in Python' that opens to the code and output"
     why: picked by the owner on 2026-11-12 over hidden and always open
+  - id: several-providers
+    what: "Several at once: connect many providers; pick any model from any of them"
+    why: picked by the owner on 2026-11-12 over switching one provider at a time; asked after "The tutor page doesn't allow you to connect new providers which is a big problem"
+  - id: code-off-and-sandbox-told
+    what: "The code thing doesn't allow you to turn it off and doesn't mention any sandboxing that I believe we are doing."
+    why: the owner on the live settings page, 2026-11-12
   - id: settings-polish
     what: "the Done button not really making sense. It should either be a Back button or, on the other side, there should be an X. This needs probably a lot more polishing before it's good."
     why: the owner on the first settings mock, 2026-11-12

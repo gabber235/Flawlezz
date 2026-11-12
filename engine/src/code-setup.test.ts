@@ -198,6 +198,28 @@ describe("code setup", () => {
     expect(asked).toEqual([]);
   });
 
+  test("a sandbox built here turns off and on again, stays off across a restart, and keeps its program", async () => {
+    const dir = dataDir();
+    const binary = join(folder, `built-off-${made}`);
+    writeFileSync(binary, sandboxScript, { mode: 0o755 });
+    const { fetcher, asked } = fakeFetch();
+    const service = await start({ dataDir: dir, fetch: fetcher, builtHere: binary });
+
+    expect(await service.execute({ type: "turn-off-code" })).toEqual({ ok: true });
+    expect(service.setup).toEqual({ status: "off", downloadBytes: 0 });
+    expect(service.runner.availability).toMatchObject({ available: false });
+    expect(statSync(binary).isFile()).toBe(true);
+
+    const restarted = await start({ dataDir: dir, fetch: fetcher, builtHere: binary });
+    expect(restarted.setup).toEqual({ status: "off", downloadBytes: 0 });
+
+    expect(await restarted.execute({ type: "turn-on-code" })).toEqual({ ok: true });
+    expect(restarted.setup).toEqual({ status: "ready", languages: [], builtHere: true });
+    expect(restarted.runner.availability).toEqual({ available: true });
+    expect((await start({ dataDir: dir, fetch: fetcher, builtHere: binary })).setup.status).toBe("ready");
+    expect(asked).toEqual([]);
+  });
+
   test("the download is refused in words while no release is published", async () => {
     const dir = dataDir();
     const service = await start({ dataDir: dir, files: runnerFiles(entries, "") });

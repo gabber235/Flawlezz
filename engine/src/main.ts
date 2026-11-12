@@ -38,7 +38,7 @@ const ai = await startAiSetup({ models, settings, defaults: tutorModelDefaults, 
 
 const library = await openLibrary({ store: folderLibraryStore(join(dataDir, "library")), reader: () => ai.reader() });
 
-const search = await startWebSearch({ keychain: Bun.secrets, settings, apiKey: () => ai.apiKey() });
+const search = await startWebSearch({ keychain: Bun.secrets, settings, apiKey: (provider) => ai.apiKey(provider) });
 
 // The runner files this build was made with; build.ts fills it in from sandbox-build's manifest.
 declare const FLAWLEZZ_RUNNER_MANIFEST: readonly RunnerEntry[];

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { AiConnection, CodeSetup, Library, SearchSetup } from "@flawlezz/protocol";
+import type { Library, Setup } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
 import { ModelPicker } from "../connect/ModelPicker.tsx";
+import { TutorProviders } from "./TutorProviders.tsx";
 import { SearchSettings } from "../connect/SearchSettings.tsx";
 import { VoiceSettings } from "../voice/VoiceSettings.tsx";
 import { voiceShell } from "../voice/shell.ts";
@@ -16,9 +17,7 @@ export type SectionId = "tutor" | "search" | "voice" | "code" | "phone" | "celeb
 
 interface SettingsPageProps {
   readonly client: EngineClient;
-  readonly ai: Extract<AiConnection, { status: "connected" }>;
-  readonly search: SearchSetup;
-  readonly code: CodeSetup;
+  readonly setup: Setup;
   readonly library: Library;
   /** The section to open on; a narrow screen otherwise starts at the list. */
   readonly section?: SectionId;
@@ -39,7 +38,8 @@ interface Section {
  * open section beside it (on a phone, the list first and the section on its own). Sections
  * this device cannot use are left out.
  */
-export function SettingsPage({ client, ai, search, code, library, section, onClose }: SettingsPageProps) {
+export function SettingsPage({ client, setup, library, section, onClose }: SettingsPageProps) {
+  const { ai, search, code } = setup;
   const juice = useJuiceSettings();
   const adopted = library.teaching.filter((change) => change.status.kind === "adopted");
   const using = search.engines.find((engine) => engine.id === search.using);
@@ -49,23 +49,14 @@ export function SettingsPage({ client, ai, search, code, library, section, onClo
       id: "tutor",
       name: "Tutor",
       status: ai.model?.name ?? "Pick a model",
-      intro: `The model that teaches you, on ${ai.providerName}.`,
+      intro: "The model that teaches you, from any AI account you connect.",
       body: (
         <>
           <div className="settings-group">
-            <ModelPicker models={ai.models} current={ai.model?.id} onPick={(model) => void client.send({ type: "choose-model", model })} />
+            <p className="settings-group-title">Model</p>
+            <ModelPicker providers={ai.connected} current={ai.model} onPick={(provider, model) => void client.send({ type: "choose-model", provider, model })} />
           </div>
-          <div className="settings-group">
-            <div className="settings-row">
-              <div className="settings-row-text">
-                <p className="settings-row-title">{ai.providerName}</p>
-                <p className="settings-row-note">Disconnecting forgets its key on this Mac. Your chats and what the tutor knows about you stay.</p>
-              </div>
-              <button type="button" className="text-button settings-danger" onClick={() => void client.send({ type: "disconnect" })}>
-                Disconnect
-              </button>
-            </div>
-          </div>
+          <TutorProviders client={client} offered={setup.providers} ai={ai} />
         </>
       ),
     },

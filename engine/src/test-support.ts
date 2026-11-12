@@ -10,7 +10,7 @@ import { keychainCredentials, type Keychain } from "./credentials.ts";
 import { createEngine, type Engine } from "./engine.ts";
 import { openLibrary, type MaterialLibrary } from "./library/library.ts";
 import { memoryLibraryStore } from "./library/store.ts";
-import { memorySettings } from "./settings.ts";
+import { memorySettings, type Settings } from "./settings.ts";
 import type { OpenSources } from "./sources.ts";
 import { startWebSearch, type WebSearch } from "./web-search.ts";
 
@@ -43,6 +43,8 @@ export interface TestAiOptions {
   readonly fauxOptions?: Omit<RegisterFauxProviderOptions, "provider" | "models">;
   /** Already connected to the faux OpenRouter when the engine starts: a key in the keychain and the choice in settings. */
   readonly connected?: boolean;
+  /** What settings hold for the connection when `connected`, for reading shapes older versions saved. */
+  readonly savedAi?: unknown;
   /** Makes the credential check fail, as a provider does for a wrong key. */
   readonly rejectKeys?: boolean;
 }
@@ -70,7 +72,7 @@ export interface TestAi {
  * both sign in methods and a default model, and "bedrock", which asks a region and then a
  * key, and has no default. Replies come from `responses`.
  */
-export async function testAi({ responses = [], lessonResponses = [], sums = [], reads = [], fauxOptions = {}, connected = false, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
+export async function testAi({ responses = [], lessonResponses = [], sums = [], reads = [], fauxOptions = {}, connected = false, savedAi = { providers: ["openrouter"], model: { provider: "openrouter", id: "tutor" } }, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
   const contexts: SeenContext[] = [];
   const toolNames: string[][] = [];
   const sumsPrompts: string[] = [];
@@ -134,7 +136,7 @@ export async function testAi({ responses = [], lessonResponses = [], sums = [], 
   const settings = memorySettings();
   if (connected) {
     await keychain.set({ service: "app.flawlezz", name: "openrouter", value: JSON.stringify({ type: "api_key", key: "sk-stored" }) });
-    await settings.write({ ai: { provider: "openrouter", model: "tutor" } });
+    await settings.write({ ai: savedAi as Settings["ai"] });
   }
   const models = createModels({ credentials: keychainCredentials({ keychain, providerIds: ["openrouter", "bedrock"] }), authContext: noAmbientAuth });
   models.setProvider({ ...faux.provider, name: "OpenRouter", auth: { apiKey: envApiKeyAuth("OpenRouter API key", ["OPENROUTER_API_KEY"]), oauth } });
@@ -165,7 +167,7 @@ const offlineFetch = (async () => {
 }) as unknown as typeof fetch;
 
 /** Web search with nothing set up, on a network that is never reachable. */
-export const testSearch = (ai: AiSetup) => startWebSearch({ keychain: memoryKeychain(), settings: memorySettings(), apiKey: () => ai.apiKey(), fetch: offlineFetch });
+export const testSearch = (ai: AiSetup) => startWebSearch({ keychain: memoryKeychain(), settings: memorySettings(), apiKey: (provider) => ai.apiKey(provider), fetch: offlineFetch });
 
 /** Open sources that are never reachable, so tests never touch the network. */
 export const offlineSources: OpenSources = {
