@@ -185,8 +185,42 @@ slices:
     follow_ups:
       - "a proposal made by the tutor on its own in a fresh chat, from lesson notes alone, was not seen live: no lesson has notes yet"
       - "the live try ran on the dev app's library, which keeps one taken back change ('picture first'), so that one will not be proposed again there"
-  - id: workspace-juice-polish
-    tests: []
+  - id: phone-docking
+    status: done
+    evidence: "below 760px wide a visual docks between the chat and the composer and slides up; the tutor is told it shows under the chat on the phone; seen in the preview at iPhone size"
+  - id: map-mid-lesson
+    tests: [engine/src/engine.test.ts]
+    status: done
+    evidence: "show_map slides the map into the visual slot (same card, closing and docking as a visual); it glides in on the named ideas, known ones light one by one, the next one is ringed; ideas not on the map are named back to the tutor; seen live in the main chat, the map clipped to its pane with faded edges"
+  - id: earlier-chats
+    tests: [engine/src/engine.test.ts, screen/src/chat/EarlierChats.test.ts]
+    status: done
+    evidence: "every opening of the app is kept as its own chat; Earlier lists them by day (time, first words, message count) from the store files, not stored twice; one opens read only with a way back to today; seen live"
+    follow_ups:
+      - "a disabled Start lesson card still shows inside a past chat"
+  - id: iphone
+    status: done
+    evidence: "cargo tauri ios build for the simulator succeeds; the app ran on the iPhone 17 Pro simulator, paired by pasting a code from the offer example and showed the Mac engine's chat over iroh (relay first); screenshot iphone-sim-chat.png"
+    found:
+      - "iOS zoomed in on every field under 16px and stayed zoomed, pushing Pair off screen; fields are 16px on touch screens now"
+      - "the bars sat under the status bar and the camera; the phone now keeps to the safe area"
+      - "the mic showed on the phone though the phone has no voice; hidden there"
+      - "the Nix clang wrapper broke iPhone C code, and libc 0.2.190 broke netdev 0.46 on iOS; Xcode's clang is named in shell/.cargo/config.toml and libc is held at 0.2.189 (a patch until iroh uses netdev 0.47)"
+    follow_ups:
+      - "no real iPhone yet: needs a development team for signing"
+      - "scanning with the camera was not tried in the simulator"
+      - "Tauri's ios init installed libimobiledevice with Homebrew on the developer's machine"
+  - id: juice
+    decision: "the design: 'Three sizes: big at the lesson end (the map moment), medium for earned skips and good predictions, small springy feedback on every button and sum.' and 'On, never while talking... One switch turns sound off.'"
+    tests: [screen/src/juice/juice.test.ts, engine/src/engine.test.ts]
+    status: done
+    evidence: "the tutor marked a right answer spot on by itself; the verdict landed on the answer with sparks (screenshot verdict-spot-on.png); sounds wait while the learner talks and are skipped after 2.5 s; Celebrations (Full or Quiet) and Sounds (On or Off) in the menu (juice-settings.png); press buttons spring back"
+    follow_ups:
+      - "the lesson end chord and the mid lesson map notes were not heard live; no audio check in the preview"
+      - "haptics only where the web view has vibrate (not iOS); the Tauri haptics plugin would add the iPhone"
+      - "sums pop with a spring but make no sound: they come while talking, and a late sound would be cut off from them"
+  - id: workspace
     status: todo
+    open: "the tutor brings a tool like a visual: a code editor that runs its test, or a pad for formulas; which languages run, and where"
 
-next: "Workspace and juice polish, the map mid lesson, older chats."
+next: "Workspace block: a code editor that runs the tutor's test, and a formula pad."
