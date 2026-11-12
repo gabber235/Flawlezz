@@ -17,7 +17,7 @@ export type CredentialCheck = (model: Model<Api>, signal: AbortSignal) => Promis
 
 export type SetupCommand = Extract<Command, { type: "sign-in" | "answer-sign-in" | "cancel-sign-in" | "disconnect" | "choose-model" }>;
 /** The setup as far as the AI connection goes; the engine adds the rest. */
-export type AiState = Omit<Setup, "search">;
+export type AiState = Omit<Setup, "search" | "code">;
 export type AiStateListener = (state: AiState) => void;
 
 export interface AiSetup {

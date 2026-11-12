@@ -12,7 +12,12 @@ const triple = (await $`rustc -vV`.text()).match(/^host: (.+)$/m)?.[1];
 if (!triple) throw new Error("rustc did not report a host triple; build inside devenv");
 const out = `../shell/binaries/flawlezz-engine-${triple}`;
 
-await $`bun build src/main.ts --compile --outfile ${out}`;
+// The checksums of the runner files sandbox-build made, so the engine only installs those exact files.
+const manifestFile = Bun.file("../sandbox/target/release/runner-manifest.json");
+const manifest = (await manifestFile.exists()) ? await manifestFile.text() : "[]";
+if (manifest === "[]") console.warn("no runner manifest; run sandbox-build first, or this engine offers no code runner download");
+
+await $`bun build src/main.ts --compile --define ${`FLAWLEZZ_RUNNER_MANIFEST=${manifest.trim()}`} --outfile ${out}`;
 
 const identities = await $`security find-identity -v -p codesigning`.nothrow().text();
 const identity = identities.match(/^\s*\d+\) ([0-9A-F]{40}) "Apple Development: /m)?.[1];

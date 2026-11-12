@@ -19,7 +19,9 @@ fn main() {
     println!("cargo:rustc-cfg=vm_host");
     println!("cargo:rustc-link-arg-bin=flawlezz-sandbox=-L{libdir}");
     println!("cargo:rustc-link-arg-bin=flawlezz-sandbox=-lkrun");
-    // libkrun opens libkrunfw by file name; the rpath lets the loader find both beside each other.
-    // A bundled app adds its own rpath to where it ships them.
+    // libkrun opens libkrunfw by file name; the rpaths let the loader find both. The installed
+    // runner keeps them beside the program; a dev build finds them in the nix store.
+    let beside = if target.contains("apple") { "@executable_path" } else { "$ORIGIN" };
+    println!("cargo:rustc-link-arg-bin=flawlezz-sandbox=-Wl,-rpath,{beside}");
     println!("cargo:rustc-link-arg-bin=flawlezz-sandbox=-Wl,-rpath,{libdir}");
 }
