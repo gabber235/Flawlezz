@@ -44,8 +44,15 @@ pieces:
       - id: libkrun
         what: "libkrun 1.19 with libkrunfw (bundled kernel), driven from a 20 line C program, images pulled with skopeo and umoci"
         taught: "boot 0.2 s, python test 0.21 s in the VM, C 0.45 s, Rust 1.15 s; warm second command 0.07 to 0.16 s through an agent in the VM; idle 108 to 143 MB; only its root is visible, network off works, RAM and vCPU limits hold, time limit is a host kill; copying the root per run (1.4 s python, 7 s gcc) dominates, so runs need a shared read only root with a throwaway layer; ships 5.4 MB libkrun plus 24 MB kernel, hypervisor entitlement, macOS 14+; same API on Linux KVM; Windows (WHP) announced, not shipped; no prebuilt macOS dylibs, the kernel builds natively in 11 minutes"
-        state: working
+        state: picked
+        why: "the owner approved on 2026-11-12: one small flawlezz-sandbox program on libkrun, WSL 2 on Windows, hidden when unavailable"
         evidence: [/Users/thijs/Bestanden/Flawlezz/.claude/worktrees/agent-aab0dae9086462dd1/proto (kept as build reference until the first build slice, then deleted)]
+      - id: layer-in-the-vm
+        parent: libkrun
+        what: "each run mounts a tmpfs overlay over the shared image root inside the VM, chroots into it and drops to an unprivileged user"
+        taught: "77 ms inside the VM; writes stay in the overlay and the cached image is untouched; the learner's process cannot write the image (permission denied as nobody); util-linux mount refuses in libkrun's guest but the mount system call works, so a small guest program does it; the same steps work in WSL 2"
+        state: picked
+        evidence: [proto m.py run in chat 2026-11-12]
   - id: settings-page
     status: figuring-out
     open: "one organized settings page for model, search, voice, celebrations, phone, code runner (local or hosted), memory"
@@ -67,4 +74,4 @@ open: []
 
 slices: []
 
-next: "Check in with the measurements and the shape of the runner (a small sandbox program on libkrun, Windows through WSL 2), then build."
+next: "Build: the sandbox program (host and guest) with its tests, libkrun in devenv, then the engine tool and the Workspace code block."
