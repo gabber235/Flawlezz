@@ -9,6 +9,7 @@ import { registerBunOAuthFlows } from "@earendil-works/pi-ai/bun-oauth";
 import { builtinModels, builtinProviders } from "@earendil-works/pi-ai/providers/all";
 import { noAmbientAuth, startAiSetup } from "./ai-setup.ts";
 import { keychainCredentials } from "./credentials.ts";
+import { startCodeRunner } from "./code-runner.ts";
 import { folderConversationStore } from "./conversation-store.ts";
 import { createEngine } from "./engine.ts";
 import { openLibrary } from "./library/library.ts";
@@ -39,7 +40,11 @@ const library = await openLibrary({ store: folderLibraryStore(join(dataDir, "lib
 
 const search = await startWebSearch({ keychain: Bun.secrets, settings, apiKey: () => ai.apiKey() });
 
-const server = startServer({ engine: createEngine({ ai, library, search, conversations: folderConversationStore(join(dataDir, "conversations")) }), token, allowedOrigins, port: 0 });
+// The app ships the sandbox beside the engine and says where; without it, workspaces stay hidden.
+const code = await startCodeRunner({ binary: process.env.FLAWLEZZ_SANDBOX, store: join(dataDir, "sandbox") });
+if (!code.availability.available) console.error(`workspaces are off: ${code.availability.reason}`);
+
+const server = startServer({ engine: createEngine({ ai, library, search, code, conversations: folderConversationStore(join(dataDir, "conversations")) }), token, allowedOrigins, port: 0 });
 console.log(JSON.stringify({ event: "ready", port: server.port }));
 
 for await (const _ of Bun.stdin.stream()) {

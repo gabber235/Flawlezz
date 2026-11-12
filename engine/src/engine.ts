@@ -15,6 +15,7 @@ import {
   type Lesson,
   type LessonId,
   type MessageId,
+  type CodeResult,
   type Part,
   type Library,
   type MaterialId,
@@ -29,9 +30,10 @@ import { findUnit } from "./library/map.ts";
 import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts";
 import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
 import { eagerSums, type EagerSums } from "./sums.ts";
+import { noCodeRunner, type CodeRunner } from "./code-runner.ts";
 import type { WebSearch } from "./web-search.ts";
-import { closeVisualTool, finishLessonTool, markAnswerTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, showVisualTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
-import { comingBackNote, deviceLine, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
+import { closeVisualTool, finishLessonTool, markAnswerTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, showVisualTool, showWorkspaceTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
+import { codeRunNote, comingBackNote, deviceLine, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 /** The result of adding material: its id, or why it was not taken. */
 export type AddMaterialResult = { readonly ok: true; readonly material: MaterialId } | Extract<CommandResult, { ok: false }>;
@@ -49,6 +51,8 @@ export interface EngineOptions {
   readonly search: WebSearch;
   /** Wikipedia, arXiv and the web. Defaults to the real ones, searching the web through `search`. */
   readonly sources?: OpenSources;
+  /** Runs the learner's code in the Workspace. Defaults to none, which keeps workspaces out of the tutor's tools. */
+  readonly code?: CodeRunner;
 }
 
 export type SetupListener = (setup: Setup) => void;
@@ -73,6 +77,11 @@ interface Session {
   hearing?: EagerSums;
   /** Where the learner last did something here; the tutor arranges its replies for it. */
   device: Device;
+  /**
+   * Notes for the tutor that came in while it was replying, such as a run it reads along with.
+   * They join the transcript when the turn ends, never between a tool call and its result.
+   */
+  readonly quiet: string[];
 }
 
 export interface Engine {
@@ -98,19 +107,19 @@ export interface Engine {
   pastChat(id: ConversationId): Promise<Conversation | undefined>;
 }
 
-export function createEngine({ ai, library, newId = () => crypto.randomUUID(), conversations = memoryConversationStore(), now = Date.now, search, sources = openSources({ web: search }) }: EngineOptions): Engine {
+export function createEngine({ ai, library, newId = () => crypto.randomUUID(), conversations = memoryConversationStore(), now = Date.now, search, sources = openSources({ web: search }), code = noCodeRunner }: EngineOptions): Engine {
   const startedAt = now();
   // Every opening of the app is a fresh main chat, saved under its own key; the tutor remembers through the library.
   const mainKey = chatKey(startedAt);
 
   /** A session saved whenever a message lands, so a restart loses at most the reply being written. */
   const newSession = (id: ConversationId, key: string, place: Session["place"], saved?: { conversation: Conversation; transcript: readonly Message[] }): Session => {
-    const session: Session = { log: new ConversationLog(id, saved?.conversation), transcript: [...(saved?.transcript ?? [])], place, brokenVisuals: new Set(), pages: new Map(), device: "mac" };
+    const session: Session = { log: new ConversationLog(id, saved?.conversation), transcript: [...(saved?.transcript ?? [])], place, brokenVisuals: new Set(), pages: new Map(), device: "mac", quiet: [] };
     let saving = Promise.resolve();
     session.log.subscribe((event) => {
       // Streaming text and what is heard change many times a second; neither is worth a save on its own.
-      if (event.type === "snapshot" || event.type === "text-appended" || event.type === "listening") return;
-      const { listening: _, ...conversation } = session.log.state;
+      if (event.type === "snapshot" || event.type === "text-appended" || event.type === "listening" || event.type === "running") return;
+      const { listening: _, running: __, ...conversation } = session.log.state;
       const snapshot = { conversation, transcript: [...session.transcript] };
       saving = saving.then(() => conversations.save(key, snapshot)).catch((error) => console.error(`could not save ${key}:`, error));
     });
@@ -173,6 +182,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       const reply = session.reply!;
       session.turn = undefined;
       session.reply = undefined;
+      for (const note of session.quiet.splice(0)) transcript.push({ role: "user", content: note, timestamp: now() });
       // After a card, a reply with nothing in it leaves no empty message behind.
       log.publish(reply.after && !reply.wrote && event(reply.id).type === "message-completed" ? { type: "message-dropped", messageId: reply.id, reason: "stopped" } : event(reply.id));
     };
@@ -256,6 +266,14 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         interject(session, { kind: "verdict", ask, verdict });
         return verdict === "spot-on" ? "Marked spot on." : "Marked close.";
       }),
+      ...(code.availability.available
+        ? [
+            showWorkspaceTool(({ name, title, ...workspace }) => {
+              interject(session, { kind: "visual", name, title, workspace });
+              return `Shown beside the chat as "${title}". You will see each run; reply when they press Check.`;
+            }),
+          ]
+        : []),
       closeVisualTool((name) => {
         if (!session.log.state.messages.some((m) => m.parts.some((p) => p.kind === "visual" && p.name === name))) return `There is no visual called ${name}.`;
         interject(session, { kind: "visual-closed", name });
@@ -432,6 +450,8 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       case "stop":
         session.turn?.abort();
         return { ok: true };
+      case "run-code":
+        return runCode(session, command);
       case "report-visual": {
         if (!session.log.state.messages.some((m) => m.parts.some((p) => p.kind === "visual" && p.name === command.name))) {
           return { ok: false, error: { code: "invalid-command", message: `no visual called "${command.name}"` } };
@@ -444,6 +464,45 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         return { ok: true };
       }
     }
+  }
+
+  /**
+   * Starts a run of the learner's files in a workspace and answers at once: the run shows as
+   * `running` until its result lands as a message. The tutor reads along with a run; a check
+   * also asks it to reply.
+   */
+  function runCode(session: Session, command: Extract<Command, { type: "run-code" }>): CommandResult {
+    if (!code.availability.available) return { ok: false, error: { code: "no-code-runner", message: code.availability.reason } };
+    const workspace = session.log.state.messages
+      .flatMap((m) => m.parts)
+      .findLast((p): p is Extract<Part, { kind: "visual" }> => p.kind === "visual" && p.name === command.workspace)?.workspace;
+    if (!workspace) return { ok: false, error: { code: "unknown-workspace", message: `no workspace called "${command.workspace}"` } };
+    const stranger = Object.keys(command.files).find((path) => !Object.hasOwn(workspace.files, path));
+    if (stranger !== undefined) return { ok: false, error: { code: "invalid-command", message: `the workspace has no file "${stranger}"` } };
+    const check = command.mode === "check" ? workspace.check : undefined;
+    if (command.mode === "check" && !check) return { ok: false, error: { code: "invalid-command", message: "this workspace has no check" } };
+    if (check && session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
+    if (session.log.state.running) return { ok: false, error: { code: "busy", message: "the last run is still going" } };
+
+    const files = { ...workspace.files, ...command.files };
+    session.log.publish({ type: "running", running: { workspace: command.workspace, mode: command.mode } });
+    void code.run({ image: workspace.image, files: { ...files, ...check?.files }, command: check?.command ?? workspace.run }).then((ran) => {
+      session.log.publish({ type: "running" });
+      ranCode(session, command, files, ran.ok ? { ok: true, ...ran.outcome } : ran);
+    });
+    return { ok: true };
+  }
+
+  /** A run's result: a message for every screen, and a note the tutor reads along with or, for a check, replies to. */
+  function ranCode(session: Session, command: Extract<Command, { type: "run-code" }>, files: Readonly<Record<string, string>>, result: CodeResult): void {
+    session.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts: [{ kind: "code-run", workspace: command.workspace, mode: command.mode, files, result }] } });
+
+    const note = codeRunNote(command.workspace, command.mode, files, result);
+    const model = ai.tutorModel();
+    // A run is read along with; so is a check that finds the tutor already replying, which it sees when that reply ends.
+    if (session.turn) session.quiet.push(note);
+    else session.transcript.push({ role: "user", content: note, timestamp: now() });
+    if (command.mode === "check" && model && !session.turn) startTurn(session, model);
   }
 
   function stopHearing(session: Session): void {

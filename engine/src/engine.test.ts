@@ -3,6 +3,7 @@ import { fauxAssistantMessage, fauxText, fauxToolCall } from "@earendil-works/pi
 import { conversationId, type ChatSummary, type ConversationEvent } from "@flawlezz/protocol";
 import { ConversationLog } from "./conversation-log.ts";
 import { memoryConversationStore } from "./conversation-store.ts";
+import type { CodeRunner, RunRequest } from "./code-runner.ts";
 import { createEngine } from "./engine.ts";
 import { tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 import { nextEvent, setupWhere, testAi, testEngine, testLibrary, testSearch } from "./test-support.ts";
@@ -575,6 +576,92 @@ describe("voice", () => {
     const listening = { words: "five times six", sums: [] };
     expect(new ConversationLog(main, { id: main, messages: [], listening }).state).toEqual({ id: main, messages: [] });
     await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
+  });
+
+  describe("workspace", () => {
+    const workspace = {
+      name: "mean",
+      title: "Average of a list",
+      language: "Python",
+      image: "python:3.13-slim",
+      files: { "main.py": "def mean(xs):\n    pass\n" },
+      run: ["python3", "main.py"],
+      check: { files: { "check.py": "from main import mean\nassert mean([2, 4]) == 3\n" }, command: ["python3", "check.py"] },
+    };
+    const showWorkspace = fauxAssistantMessage(fauxToolCall("show_workspace", workspace), { stopReason: "toolUse" });
+
+    /** A runner that answers every run with `stdout`, keeps what it was asked, and holds each run until `finish` while `held`. */
+    function fakeRunner(available = true) {
+      const asked: RunRequest[] = [];
+      let release = () => {};
+      const control = { held: false, finish: () => release() };
+      const runner: CodeRunner = {
+        availability: available ? { available: true } : { available: false, reason: "no VMs here" },
+        async run(request) {
+          asked.push(request);
+          if (control.held) await new Promise<void>((resolve) => (release = resolve));
+          return { ok: true, outcome: { exit: request.command[1] === "check.py" ? 1 : 0, stdout: "3.0\n", stderr: request.command[1] === "check.py" ? "AssertionError\n" : "", truncated: false, timedOut: false, millis: 90 } };
+        },
+      };
+      return { runner, asked, control };
+    }
+
+    test("the tutor is offered a workspace only where code can run", async () => {
+      for (const available of [true, false]) {
+        const { engine, toolNames } = await testEngine({ responses: [fauxAssistantMessage("Hi.")], code: fakeRunner(available).runner });
+        const completed = nextEvent(engine, main, "message-completed");
+        await engine.execute({ type: "say", conversationId: main, text: "hi" });
+        await completed;
+        expect(toolNames[0]!.includes("show_workspace")).toBe(available);
+      }
+    });
+
+    test("Run is read along quietly; Check runs the tutor's check next to the learner's files and asks for a reply", async () => {
+      const { runner, asked, control } = fakeRunner();
+      const { engine, contexts } = await testEngine({ responses: [showWorkspace, fauxAssistantMessage("Try it."), fauxAssistantMessage("Close: an empty list breaks it.")], code: runner });
+      let completed = nextEvent(engine, main, "message-completed");
+      await engine.execute({ type: "say", conversationId: main, text: "Let me code it." });
+      await completed;
+      await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+      expect(engine.conversation(main)!.messages.flatMap((m) => m.parts)).toContainEqual({ kind: "visual", name: "mean", title: "Average of a list", workspace: { language: "Python", image: workspace.image, files: workspace.files, run: workspace.run, check: workspace.check } });
+
+      const mine = { "main.py": "def mean(xs):\n    return sum(xs) / len(xs)\nprint(mean([2, 4]))\n" };
+      const tutorTurns = contexts.length;
+      const landed = nextEvent(engine, main, "message-added");
+      control.held = true;
+      expect(await engine.execute({ type: "run-code", conversationId: main, workspace: "mean", mode: "run", files: mine })).toEqual({ ok: true });
+      expect(engine.conversation(main)!.running).toEqual({ workspace: "mean", mode: "run" });
+      expect(await engine.execute({ type: "run-code", conversationId: main, workspace: "mean", mode: "run", files: mine })).toMatchObject({ ok: false, error: { code: "busy" } });
+      control.held = false;
+      control.finish();
+      await landed;
+      expect(engine.conversation(main)!.running).toBeUndefined();
+      expect(asked[0]).toEqual({ image: "python:3.13-slim", files: mine, command: ["python3", "main.py"] });
+      expect(engine.conversation(main)!.messages.at(-1)).toMatchObject({ role: "learner", parts: [{ kind: "code-run", workspace: "mean", mode: "run", files: mine, result: { ok: true, exit: 0, stdout: "3.0\n" } }] });
+      expect(contexts.length).toBe(tutorTurns);
+
+      completed = nextEvent(engine, main, "message-completed");
+      expect(await engine.execute({ type: "run-code", conversationId: main, workspace: "mean", mode: "check", files: mine })).toEqual({ ok: true });
+      await completed;
+      expect(asked[1]).toEqual({ image: "python:3.13-slim", files: { ...mine, ...workspace.check.files }, command: ["python3", "check.py"] });
+      const seen = contexts.at(-1)!.messages.slice(-2).map((m) => m.text);
+      expect(seen[0]).toContain('(I ran my code in "mean": it exited 0');
+      expect(seen[0]).toContain("return sum(xs) / len(xs)");
+      expect(seen[1]).toContain('(I pressed Check in "mean": the check failed');
+      expect(seen[1]).toContain("AssertionError");
+    });
+
+    test("runs are refused for a workspace that is not there, a file it does not have, or without a runner", async () => {
+      const { engine } = await testEngine({ responses: [showWorkspace, fauxAssistantMessage("Go.")], code: fakeRunner().runner });
+      const completed = nextEvent(engine, main, "message-completed");
+      await engine.execute({ type: "say", conversationId: main, text: "Code." });
+      await completed;
+      await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+      expect(await engine.execute({ type: "run-code", conversationId: main, workspace: "nope", mode: "run", files: {} })).toMatchObject({ ok: false, error: { code: "unknown-workspace" } });
+      expect(await engine.execute({ type: "run-code", conversationId: main, workspace: "mean", mode: "run", files: { "../x.py": "" } })).toMatchObject({ ok: false, error: { code: "invalid-command" } });
+      const none = await testEngine({ code: fakeRunner(false).runner });
+      expect(await none.engine.execute({ type: "run-code", conversationId: main, workspace: "mean", mode: "run", files: {} })).toMatchObject({ ok: false, error: { code: "no-code-runner", message: "no VMs here" } });
+    });
   });
 });
 

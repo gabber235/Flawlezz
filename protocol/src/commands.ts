@@ -45,6 +45,16 @@ const schemas = {
   "forget-search-key": Type.Object({ type: Type.Literal("forget-search-key"), engine: SearchEngineField }, strict),
   hear: Type.Object({ type: Type.Literal("hear"), conversationId: ConversationIdField, words: Type.String({ maxLength: 20_000 }) }, strict),
   "stop-hearing": Type.Object({ type: Type.Literal("stop-hearing"), conversationId: ConversationIdField, send: Type.Boolean() }, strict),
+  "run-code": Type.Object(
+    {
+      type: Type.Literal("run-code"),
+      conversationId: ConversationIdField,
+      workspace: Type.String({ minLength: 1, maxLength: 40 }),
+      mode: Type.Union([Type.Literal("run"), Type.Literal("check")]),
+      files: Type.Record(Type.String({ minLength: 1, maxLength: 200 }), Type.String({ maxLength: 200_000 })),
+    },
+    strict,
+  ),
   "stop-lesson": Type.Object({ type: Type.Literal("stop-lesson"), lesson: LessonIdField }, strict),
   "resume-lesson": Type.Object({ type: Type.Literal("resume-lesson"), lesson: LessonIdField }, strict),
 };
@@ -80,12 +90,17 @@ export type Command =
   /** Saves a search engine's key after one search with it works, and picks that engine. */
   | { readonly type: "set-search-key"; readonly engine: SearchEngineId; readonly key: string }
   | { readonly type: "forget-search-key"; readonly engine: SearchEngineId }
+  /**
+   * Runs the learner's files in a workspace: `run` with its command, `check` with the tutor's
+   * check, which also asks the tutor to reply. Answers once the run is done.
+   */
+  | { readonly type: "run-code"; readonly conversationId: ConversationId; readonly workspace: string; readonly mode: "run" | "check"; readonly files: Readonly<Record<string, string>> }
   /** Leaves an open lesson halfway; what was learned so far stays, and the main chat picks up. */
   | { readonly type: "stop-lesson"; readonly lesson: LessonId }
   /** Goes back into a stopped lesson. */
   | { readonly type: "resume-lesson"; readonly lesson: LessonId };
 
-export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material" | "unknown-ask" | "already-answered" | "unknown-lesson" | "lesson-not-open" | "lesson-not-stopped" | "unknown-fact" | "unknown-teaching" | "search-not-ready" | "key-rejected";
+export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material" | "unknown-ask" | "already-answered" | "unknown-lesson" | "lesson-not-open" | "lesson-not-stopped" | "unknown-fact" | "unknown-teaching" | "search-not-ready" | "key-rejected" | "unknown-workspace" | "no-code-runner";
 
 export interface CommandError {
   readonly code: CommandErrorCode;

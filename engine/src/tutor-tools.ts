@@ -59,6 +59,24 @@ const MarkAnswer = Type.Object({
 });
 const checkMarkAnswer = Compile(MarkAnswer);
 
+const files = (description: string) => Type.Record(Type.String({ pattern: "^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$", maxLength: 120 }), Type.String({ maxLength: 50_000 }), { minProperties: 1, maxProperties: 8, description });
+const command = (description: string) => Type.Array(Type.String({ minLength: 1, maxLength: 500 }), { minItems: 1, maxItems: 20, description });
+const ShowWorkspace = Type.Object({
+  name: Type.String({ pattern: "^[a-z0-9-]{1,40}$", description: "A short name, such as mean-of-a-list. Showing the same name again replaces it." }),
+  title: Type.String({ minLength: 1, maxLength: 80, description: "What the learner sees above it." }),
+  language: Type.String({ minLength: 1, maxLength: 40, description: "The language as the learner knows it: Python, Rust, SQL." }),
+  image: Type.String({ minLength: 1, maxLength: 200, description: "A public Linux container image with the language's tools, such as python:3.13-slim, node:22-slim, gcc:14, rust:1-slim, eclipse-temurin:21, golang:1.23. Prefer slim ones: the first run downloads it." }),
+  files: files("The files the learner edits, by path, with what they start with."),
+  run: command('What Run does, in the files\' folder with no shell: ["python3", "main.py"], or ["sh", "-c", "gcc main.c -o main && ./main"].'),
+  check: Type.Optional(
+    Type.Object({
+      files: files("Your test files, shown to the learner read only, placed next to theirs."),
+      command: command("Runs your test; it passes when it exits 0."),
+    }),
+  ),
+});
+const checkShowWorkspace = Compile(ShowWorkspace);
+
 const CloseVisual = Type.Object({ name: Type.String({ minLength: 1, maxLength: 40 }) });
 const checkCloseVisual = Compile(CloseVisual);
 
@@ -218,6 +236,21 @@ export function markAnswerTool(mark: (answer: Static<typeof MarkAnswer>) => stri
     },
     async run(args) {
       return checkMarkAnswer.Check(args) ? mark(args) : invalid(checkMarkAnswer.Errors(args));
+    },
+  };
+}
+
+/** Shows a workspace beside the chat, where the learner writes code and runs it. */
+export function showWorkspaceTool(show: (workspace: Static<typeof ShowWorkspace>) => string): TutorTool {
+  return {
+    tool: {
+      name: "show_workspace",
+      description:
+        "Show a workspace beside the chat where the learner writes and runs code, in nearly any language: you give the starting files, what Run does, and a check. You read along with every run; when they press Check, their run and your check's result come to you to reply to. Replaces the visual beside the chat.",
+      parameters: ShowWorkspace,
+    },
+    async run(args) {
+      return checkShowWorkspace.Check(args) ? show(args) : invalid(checkShowWorkspace.Errors(args));
     },
   };
 }

@@ -10,6 +10,14 @@ export interface Conversation {
   readonly messages: readonly Message[];
   /** The learner is talking: what was heard so far, and the sums worked out from it. Never saved. */
   readonly listening?: Listening;
+  /** A workspace run in progress. Never saved. */
+  readonly running?: Running;
+}
+
+/** The learner pressed Run or Check and the sandbox is at it; the first run of a language also downloads it. */
+export interface Running {
+  readonly workspace: string;
+  readonly mode: "run" | "check";
 }
 
 /**
@@ -97,7 +105,7 @@ export interface LessonPart {
  * or the learner's own map, closed in on some ideas. It shows beside the chat (under it on a
  * phone), and stays in the chat as a card that brings it back.
  */
-export type VisualPart = SceneVisual | MapVisual;
+export type VisualPart = SceneVisual | MapVisual | WorkspaceVisual;
 
 interface VisualBase {
   readonly kind: "visual";
@@ -109,12 +117,49 @@ interface VisualBase {
 export interface SceneVisual extends VisualBase {
   readonly code: string;
   readonly map?: undefined;
+  readonly workspace?: undefined;
 }
 
 /** The map, drawn live from the library: ideas the learner now knows light up. */
 export interface MapVisual extends VisualBase {
   readonly map: { readonly focus: readonly UnitId[] };
   readonly code?: undefined;
+  readonly workspace?: undefined;
+}
+
+/** A place where the learner writes code and runs it, in nearly any language. */
+export interface WorkspaceVisual extends VisualBase {
+  readonly workspace: Workspace;
+  readonly code?: undefined;
+  readonly map?: undefined;
+}
+
+/**
+ * The tutor's starting point: the language's container image, the files the learner edits, the
+ * command Run uses, and optionally a check, the tutor's own files and command, that Check runs
+ * next to the learner's files. The check passes when its command exits 0.
+ */
+export interface Workspace {
+  /** What the learner sees, such as Python or Rust. */
+  readonly language: string;
+  readonly image: string;
+  readonly files: Readonly<Record<string, string>>;
+  readonly run: readonly string[];
+  readonly check?: { readonly files: Readonly<Record<string, string>>; readonly command: readonly string[] };
+}
+
+/** What came out of a run, or why it could not run. `exit` is null when it was stopped at its time limit. */
+export type CodeResult =
+  | { readonly ok: true; readonly exit: number | null; readonly stdout: string; readonly stderr: string; readonly truncated: boolean; readonly timedOut: boolean; readonly millis: number }
+  | { readonly ok: false; readonly error: string };
+
+/** The learner ran their files in a workspace: Run (their command) or Check (the tutor's). The tutor reads along. */
+export interface CodeRunPart {
+  readonly kind: "code-run";
+  readonly workspace: string;
+  readonly mode: "run" | "check";
+  readonly files: Readonly<Record<string, string>>;
+  readonly result: CodeResult;
 }
 
 /** The tutor took a visual away; its card stays. */
@@ -149,7 +194,7 @@ export interface SumsPart {
   readonly sums: readonly HeardSum[];
 }
 
-export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart | SourcePart | SumsPart | TeachingPart | VerdictPart;
+export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart | SourcePart | SumsPart | TeachingPart | VerdictPart | CodeRunPart;
 
 /** Why a reply was removed before it completed. */
 export type DropReason = "failed" | "stopped";
@@ -161,7 +206,8 @@ export type ConversationEvent =
   | { readonly type: "message-completed"; readonly messageId: MessageId }
   | { readonly type: "message-dropped"; readonly messageId: MessageId; readonly reason: DropReason; readonly detail?: string }
   /** What is heard while the learner talks changed; missing when they stopped. */
-  | { readonly type: "listening"; readonly listening?: Listening };
+  | { readonly type: "listening"; readonly listening?: Listening }
+  | { readonly type: "running"; readonly running?: Running };
 
 /** A main chat from an earlier opening of the app, to look back at. */
 export interface ChatSummary {
@@ -201,6 +247,10 @@ export function applyEvent(conversation: Conversation, event: ConversationEvent)
     case "listening": {
       const { listening: _, ...rest } = conversation;
       return event.listening ? { ...rest, listening: event.listening } : rest;
+    }
+    case "running": {
+      const { running: _, ...rest } = conversation;
+      return event.running ? { ...rest, running: event.running } : rest;
     }
   }
 }

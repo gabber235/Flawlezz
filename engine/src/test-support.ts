@@ -1,3 +1,4 @@
+import type { CodeRunner } from "./code-runner.ts";
 import { createModels, envApiKeyAuth, type ApiKeyAuth, type AssistantMessage, type OAuthAuth } from "@earendil-works/pi-ai";
 import type { Message } from "@earendil-works/pi-ai";
 import { getCurrentTools } from "@earendil-works/pi-ai/utils/transcript";
@@ -53,6 +54,8 @@ export interface TestAi {
   readonly checked: string[];
   /** What the model was shown on each call. */
   readonly contexts: SeenContext[];
+  /** The tools the tutor was offered on each call, by name, alongside `contexts`. */
+  readonly toolNames: string[][];
   /** The prompt the sums model got on each call. */
   readonly sumsPrompts: string[];
   /** Plays the provider's page: the learner approves in the browser and it redirects back. */
@@ -68,6 +71,7 @@ export interface TestAi {
  */
 export async function testAi({ responses = [], lessonResponses = [], sums = [], reads = [], fauxOptions = {}, connected = false, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
   const contexts: SeenContext[] = [];
+  const toolNames: string[][] = [];
   const sumsPrompts: string[] = [];
   const sumsReplies = [...sums];
   const deviceIds: (string | undefined)[] = [];
@@ -89,6 +93,7 @@ export async function testAi({ responses = [], lessonResponses = [], sums = [], 
     const seen = context.messages.map((m) => ({ role: m.role, text: textOf(m.content) }));
     const systemPrompt = seen.find((m) => m.role === "system")?.text;
     contexts.push({ systemPrompt, messages: seen.filter((m) => m.role !== "system") });
+    toolNames.push(getCurrentTools([...context.messages]).map((tool) => tool.name));
     const script = systemPrompt?.includes("You are in a lesson now") ? lessonReplies : replies;
     return script.shift() ?? fauxAssistantMessage("", { stopReason: "error", errorMessage: "No more faux responses queued" });
   };
@@ -144,7 +149,7 @@ export async function testAi({ responses = [], lessonResponses = [], sums = [], 
       if (rejectKeys) throw new ConnectProblem("OpenRouter did not accept that key.");
     },
   });
-  return { ai, keychain, settings, checked, contexts, sumsPrompts, deviceIds, browser: { finish: (key) => finishInBrowser(key) } };
+  return { ai, keychain, settings, checked, contexts, toolNames, sumsPrompts, deviceIds, browser: { finish: (key) => finishInBrowser(key) } };
 }
 
 /** A library in memory that reads with `ai`'s model, with ids L1, L2, ... */
@@ -172,12 +177,12 @@ export const offlineSources: OpenSources = {
 };
 
 /** An engine connected to the faux OpenRouter, with message ids m1, m2, ... */
-export async function testEngine({ now, sources = offlineSources, ...options }: Omit<TestAiOptions, "connected"> & { readonly now?: () => number; readonly sources?: OpenSources } = {}): Promise<TestAi & { engine: Engine; library: MaterialLibrary; search: WebSearch }> {
+export async function testEngine({ now, sources = offlineSources, code, ...options }: Omit<TestAiOptions, "connected"> & { readonly now?: () => number; readonly sources?: OpenSources; readonly code?: CodeRunner } = {}): Promise<TestAi & { engine: Engine; library: MaterialLibrary; search: WebSearch }> {
   const test = await testAi({ ...options, connected: true });
   const library = await testLibrary(test.ai);
   let next = 0;
   const search = await testSearch(test.ai);
-  return { ...test, library, search, engine: createEngine({ ai: test.ai, library, newId: () => `m${++next}`, now, search, sources }) };
+  return { ...test, library, search, engine: createEngine({ ai: test.ai, library, newId: () => `m${++next}`, now, search, sources, ...(code ? { code } : {}) }) };
 }
 
 function textOf(content: unknown): string {
