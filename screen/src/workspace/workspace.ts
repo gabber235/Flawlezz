@@ -1,22 +1,46 @@
-import type { CodeRunPart, Message, MessageId } from "@flawlezz/protocol";
+import type { CodeRunPart, Message, MessageId, Pad, PadSentPart, Part } from "@flawlezz/protocol";
 
 export interface Run {
   readonly id: MessageId;
   readonly part: CodeRunPart;
 }
 
-/** The runs of the workspace shown in message `shownIn`, oldest first: those after it, under its name. Showing it again starts over. */
-export function runsOf(messages: readonly Message[], shownIn: MessageId): Run[] {
+export interface PadSend {
+  readonly id: MessageId;
+  readonly part: PadSentPart;
+}
+
+/**
+ * What the learner did with the visual shown in message `shownIn`, oldest first: the parts after
+ * it that `pick` takes as its own, given the visual's name. Showing it again starts over.
+ */
+function following<P extends Part>(messages: readonly Message[], shownIn: MessageId, pick: (part: Part, name: string) => part is P): { id: MessageId; part: P }[] {
   const start = messages.findIndex((m) => m.id === shownIn);
   const shown = messages[start]?.parts[0];
   if (start < 0 || shown?.kind !== "visual") return [];
-  const runs: Run[] = [];
+  const found: { id: MessageId; part: P }[] = [];
   for (const message of messages.slice(start + 1)) {
     const part = message.parts[0];
     if (part?.kind === "visual" && part.name === shown.name) break;
-    if (part?.kind === "code-run" && part.workspace === shown.name) runs.push({ id: message.id, part });
+    if (part && pick(part, shown.name)) found.push({ id: message.id, part });
   }
-  return runs;
+  return found;
+}
+
+/** The runs of the workspace shown in message `shownIn`, oldest first. */
+export function runsOf(messages: readonly Message[], shownIn: MessageId): Run[] {
+  return following(messages, shownIn, (part, name): part is CodeRunPart => part.kind === "code-run" && part.workspace === name);
+}
+
+/** What the learner sent from the pad shown in message `shownIn`, oldest first. */
+export function sendsOf(messages: readonly Message[], shownIn: MessageId): PadSend[] {
+  return following(messages, shownIn, (part, name): part is PadSentPart => part.kind === "pad-sent" && part.pad === name);
+}
+
+/** The lines a pad opens with: an unsent draft, then what was last sent, then the tutor's lines; always at least one line to write on. */
+export function padLines(pad: Pad, sends: readonly PadSend[], draft: readonly string[] | undefined): readonly string[] {
+  const lines = draft ?? sends.at(-1)?.part.lines ?? pad.lines;
+  return lines.length > 0 ? lines : [""];
 }
 
 export type Tone = "pass" | "fail" | "ok" | "error";

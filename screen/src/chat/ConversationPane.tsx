@@ -11,7 +11,8 @@ import { SourceCard } from "./SourceCard.tsx";
 import { useConversation } from "./use-conversation.ts";
 import { TutorText, type LockedAnswer } from "./TutorText.tsx";
 import { VisualCard, VisualPane, visualKind } from "../visual/VisualPane.tsx";
-import { outcome, runsOf } from "../workspace/workspace.ts";
+import { outcome, runsOf, sendsOf } from "../workspace/workspace.ts";
+import { PadSentCard } from "../workspace/PadSentCard.tsx";
 import { TutorCodeCard } from "../workspace/TutorCodeCard.tsx";
 import "../workspace/workspace.css";
 import { SumChips } from "../voice/Listening.tsx";
@@ -100,6 +101,14 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
     [client, conversationId, report, visual.shown?.part.name],
   );
 
+  const sendPad = useCallback(
+    async (lines: readonly string[]) => {
+      const name = visual.shown?.part.name;
+      return name !== undefined && report(await client.send({ type: "send-pad", conversationId, pad: name, lines }));
+    },
+    [client, conversationId, report, visual.shown?.part.name],
+  );
+
   const dragging = useFileDrop((files) => void addFiles(files), connection === "connected" && !readOnly);
   const retry = useCallback((material: MaterialId) => void client.send({ type: "retry-reading", material }), [client]);
 
@@ -172,6 +181,13 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
             runs: runsOf(conversation.messages, visual.shown.id),
             running: conversation.running?.workspace === visual.shown.part.name ? conversation.running : undefined,
             onRun: readOnly ? undefined : runCode,
+            replying,
+            readOnly,
+          }}
+          pad={{
+            draftKey: `flawlezz.pad.${conversationId}.${visual.shown.id}`,
+            sends: sendsOf(conversation.messages, visual.shown.id),
+            onSend: readOnly ? undefined : sendPad,
             replying,
             readOnly,
           }}
@@ -255,6 +271,7 @@ function MessageView({ message, text = messageText(message), past = false, onSay
   if (first?.kind === "source") return <SourceCard source={first} />;
   if (first?.kind === "visual") return <VisualCard title={first.title} kind={visualKind(first)} showing={visual.shown?.id === message.id} onShow={() => visual.show(message.id)} />;
   if (first?.kind === "tutor-code") return <TutorCodeCard part={first} />;
+  if (first?.kind === "pad-sent") return <PadSentCard part={first} />;
   if (first?.kind === "code-run") {
     const { tone, chip } = outcome(first);
     return (

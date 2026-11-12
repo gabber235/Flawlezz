@@ -105,7 +105,7 @@ export interface LessonPart {
  * or the learner's own map, closed in on some ideas. It shows beside the chat (under it on a
  * phone), and stays in the chat as a card that brings it back.
  */
-export type VisualPart = SceneVisual | MapVisual | WorkspaceVisual;
+export type VisualPart = SceneVisual | MapVisual | WorkspaceVisual | PadVisual;
 
 interface VisualBase {
   readonly kind: "visual";
@@ -118,6 +118,7 @@ export interface SceneVisual extends VisualBase {
   readonly code: string;
   readonly map?: undefined;
   readonly workspace?: undefined;
+  readonly pad?: undefined;
 }
 
 /** The map, drawn live from the library: ideas the learner now knows light up. */
@@ -125,6 +126,7 @@ export interface MapVisual extends VisualBase {
   readonly map: { readonly focus: readonly UnitId[] };
   readonly code?: undefined;
   readonly workspace?: undefined;
+  readonly pad?: undefined;
 }
 
 /** A place where the learner writes code and runs it, in nearly any language. */
@@ -132,6 +134,20 @@ export interface WorkspaceVisual extends VisualBase {
   readonly workspace: Workspace;
   readonly code?: undefined;
   readonly map?: undefined;
+  readonly pad?: undefined;
+}
+
+/** A pad where the learner works something out in formulas, a line at a time, and sends it to the tutor. */
+export interface PadVisual extends VisualBase {
+  readonly pad: Pad;
+  readonly code?: undefined;
+  readonly map?: undefined;
+  readonly workspace?: undefined;
+}
+
+/** The tutor's starting point: the lines the pad opens with, in LaTeX, such as the equation to solve. The learner can change them. */
+export interface Pad {
+  readonly lines: readonly string[];
 }
 
 /**
@@ -171,6 +187,13 @@ export interface CodeRunPart {
   readonly result: CodeResult;
 }
 
+/** The learner sent their lines from a pad, in LaTeX, for the tutor to reply to. */
+export interface PadSentPart {
+  readonly kind: "pad-sent";
+  readonly pad: string;
+  readonly lines: readonly string[];
+}
+
 /** The tutor took a visual away; its card stays. */
 export interface VisualClosedPart {
   readonly kind: "visual-closed";
@@ -203,7 +226,7 @@ export interface SumsPart {
   readonly sums: readonly HeardSum[];
 }
 
-export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart | SourcePart | SumsPart | TeachingPart | VerdictPart | CodeRunPart | TutorCodePart;
+export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart | SourcePart | SumsPart | TeachingPart | VerdictPart | CodeRunPart | TutorCodePart | PadSentPart;
 
 /** Why a reply was removed before it completed. */
 export type DropReason = "failed" | "stopped";

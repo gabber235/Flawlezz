@@ -3,6 +3,7 @@ import type { Running, Workspace } from "@flawlezz/protocol";
 import { Burst } from "../juice/Burst.tsx";
 import { juice } from "../juice/juice.ts";
 import { CodeEditor } from "./CodeEditor.tsx";
+import { readDraft, saveDraft } from "./drafts.ts";
 import { outcome, type Run } from "./workspace.ts";
 import "./workspace.css";
 
@@ -159,24 +160,9 @@ function useCelebrate(latest: Run | undefined): boolean {
 
 /** An unsent draft first, then the files of the last run, then the tutor's starting files; only the workspace's own paths. */
 function startingFiles(workspace: Workspace, runs: readonly Run[], draftKey: string): Record<string, string> {
-  const draft = readDraft(draftKey);
+  const draft = readDraft(draftKey, isFiles);
   const ran = runs.at(-1)?.part.files;
   return Object.fromEntries(Object.entries(workspace.files).map(([path, start]) => [path, draft?.[path] ?? ran?.[path] ?? start]));
 }
 
-function readDraft(key: string): Record<string, string> | undefined {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
-    return saved && typeof saved === "object" ? (saved as Record<string, string>) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function saveDraft(key: string, files: Record<string, string>): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(files));
-  } catch {
-    // Storage can be full or blocked; the draft then lives only while the pane is open.
-  }
-}
+const isFiles = (saved: unknown): saved is Record<string, string> => saved !== null && typeof saved === "object" && Object.values(saved).every((v) => typeof v === "string");

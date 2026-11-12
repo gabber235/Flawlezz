@@ -242,6 +242,11 @@ export function codeRunNote(workspace: string, mode: "run" | "check", files: Rea
   return [`(${what}: ${ending}.`, code, ...outputSections(result, 3000)].join("\n") + ")";
 }
 
+/** What the tutor reads when the learner sends a pad: their lines, numbered, in LaTeX. */
+export function padNote(pad: string, lines: readonly string[]): string {
+  return [`(I sent my working from the pad "${pad}", one line each, in LaTeX:`, ...lines.map((line, i) => `${i + 1}. ${line}`)].join("\n") + ")";
+}
+
 /** What the tutor reads back from its own run. */
 export function ownRunText(result: CodeResult): string {
   if (!result.ok) return `It could not run: ${result.error}`;

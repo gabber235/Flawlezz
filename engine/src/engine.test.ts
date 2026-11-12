@@ -683,6 +683,39 @@ describe("voice", () => {
       expect(await none.engine.execute({ type: "run-code", conversationId: main, workspace: "mean", mode: "run", files: {} })).toMatchObject({ ok: false, error: { code: "no-code-runner", message: "no VMs here" } });
     });
   });
+
+  describe("pad", () => {
+    const showPad = fauxAssistantMessage(fauxToolCall("show_pad", { name: "roots", title: "Solve for x", lines: ["x^2-5x+6=0"] }), { stopReason: "toolUse" });
+
+    test("the tutor opens a pad with starting lines; Send shows the learner's lines and the tutor replies to them", async () => {
+      const { engine, contexts, toolNames } = await testEngine({ responses: [showPad, fauxAssistantMessage("Go ahead."), fauxAssistantMessage("Right: x is 2 or 3.")] });
+      let completed = nextEvent(engine, main, "message-completed");
+      await engine.execute({ type: "say", conversationId: main, text: "Can I try one?" });
+      await completed;
+      await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+      expect(toolNames[0]).toContain("show_pad");
+      expect(engine.conversation(main)!.messages.flatMap((m) => m.parts)).toContainEqual({ kind: "visual", name: "roots", title: "Solve for x", pad: { lines: ["x^2-5x+6=0"] } });
+
+      const lines = ["x^2-5x+6=0", "(x-2)(x-3)=0", "x=2\\text{ or }x=3"];
+      completed = nextEvent(engine, main, "message-completed");
+      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines })).toEqual({ ok: true });
+      await completed;
+      expect(engine.conversation(main)!.messages.find((m) => m.role === "learner" && m.parts[0]?.kind === "pad-sent")).toMatchObject({ parts: [{ kind: "pad-sent", pad: "roots", lines }] });
+      const seen = contexts.at(-1)!.messages.at(-1)!.text;
+      expect(seen).toContain('(I sent my working from the pad "roots"');
+      expect(seen).toContain("2. (x-2)(x-3)=0");
+    });
+
+    test("sending is refused for a pad that is not there, or an empty pad", async () => {
+      const { engine } = await testEngine({ responses: [showPad, fauxAssistantMessage("Go.")] });
+      const completed = nextEvent(engine, main, "message-completed");
+      await engine.execute({ type: "say", conversationId: main, text: "Pad." });
+      await completed;
+      await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "nope", lines: ["x"] })).toMatchObject({ ok: false, error: { code: "unknown-workspace" } });
+      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: ["", "  "] })).toMatchObject({ ok: false, error: { code: "invalid-command" } });
+    });
+  });
 });
 
 /** Resolves once `condition` holds, checking every few milliseconds; fails after two seconds. */
