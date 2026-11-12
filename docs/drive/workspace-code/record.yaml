@@ -1,0 +1,41 @@
+# docs/drive/workspace-code/record.yaml: running the learner's code in the Workspace block.
+goal: >-
+  "Instead of supporting individual languages, it would be much more useful to support
+  virtually all of them. Can you figure out if that is possible and, if so, how we can do
+  this effectively?"
+
+pieces:
+  - id: runner
+    status: figuring-out
+    open: where code runs so that nearly any language works, safely, on the Mac and through it on the phone, without the learner installing tools
+    tries:
+      - id: mac-micro-vm
+        what: "the engine runs code in a Linux micro VM on the Mac (Apple Containerization, Apache 2.0, a signed helper with the virtualization entitlement); a language is a container image pulled on first use"
+        taught: "covers any language with a Linux image; the phone gets it for free because it already reaches the Mac's engine; needs macOS 26 and Apple silicon; about 0.8 to 0.9 s per container start (third party numbers), memory per VM not published"
+        state: trying
+        evidence: [research report in chat 2026-11-12, github.com/apple/containerization]
+      - id: in-app-wasm
+        what: "run code inside the web view with WebAssembly (Pyodide, ruby.wasm, php-wasm, Runno's C, C++, QuickJS, SQLite)"
+        taught: "about 5 to 7 languages, not 'virtually all'; Pyodide alone is 4 to 5 s to start; needs cross origin isolation in the web view; works offline and on the phone without the Mac"
+        state: trying
+        evidence: [research report in chat 2026-11-12]
+      - id: full-linux-in-browser
+        what: "a whole x86 Linux in the web view (CheerpX / WebVM, container2wasm, v86)"
+        taught: "any language in principle, but CheerpX needs a paid license for an organization, container2wasm is experimental and slow, v86 is 32 bit only; iPhone support unverified"
+        state: trying
+        evidence: [research report in chat 2026-11-12]
+      - id: hosted-sandbox
+        what: "send code to a hosted sandbox (e2b, Daytona, Modal; self hosted Judge0 or Piston)"
+        taught: "any language; about $0.07 per hour of sandbox; code leaves the device; Piston's public API closed in February 2026; Judge0 is GPL 3"
+        state: trying
+        evidence: [research report in chat 2026-11-12]
+
+decided: []
+
+open:
+  - id: direction
+    ask: "Mac micro VM as the runner (with a fallback for older Macs), measured first with a prototype?"
+
+slices: []
+
+next: "Check in with the four directions; then, if the Mac micro VM leads, prototype it on this Mac: container start, a run with a test in Python, C and Rust, memory, image sizes."
