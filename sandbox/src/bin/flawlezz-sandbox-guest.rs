@@ -52,6 +52,11 @@ mod linux {
         let job: Job = serde_json::from_slice(&fs::read(Path::new(RUN_MOUNT).join(JOB_FILE)).map_err(|e| format!("reading the job: {e}"))?).map_err(|e| format!("reading the job: {e}"))?;
         mount_share(IMAGE_TAG, IMAGE_MOUNT, libc::MS_RDONLY)?;
         build_layer()?;
+        if let Some(resolv) = &job.resolv_conf {
+            let etc = Path::new(MERGED).join("etc");
+            fs::create_dir_all(&etc).map_err(|e| e.to_string())?;
+            fs::write(etc.join("resolv.conf"), resolv).map_err(|e| format!("writing /etc/resolv.conf: {e}"))?;
+        }
         write_files(&job)?;
         execute(&job)
     }

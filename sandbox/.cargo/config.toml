@@ -1,0 +1,6 @@
+# The guest is a static Linux program; Rust's own linker builds it from any host.
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
+
+[target.x86_64-unknown-linux-musl]
+linker = "rust-lld"

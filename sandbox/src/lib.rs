@@ -2,6 +2,7 @@
 //! VM. A language is a container image; a run is files, a command and limits, and it leaves
 //! nothing behind.
 
+pub mod host;
 pub mod image;
 pub mod job;
 pub mod layers;
