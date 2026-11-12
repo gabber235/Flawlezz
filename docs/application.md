@@ -41,7 +41,7 @@ Before the build, a throwaway trial (branches `build-learning-tool` and `feat/ta
 
 ## Build setup surprises
 
-- `tauri ios init` ran Homebrew and installed six libraries (`libimobiledevice`, `libusbmuxd`, `libtatsu`, `libtasn1`, `libimobiledevice-glue`, `libplist`). They are not in `devenv.nix` yet.
+- `tauri ios init` installs any of `xcodegen`, `libimobiledevice` (found by `idevicesyslog`) and CocoaPods (`pod`) it cannot find on PATH with Homebrew. All three are in `devenv.nix`, so it no longer does.
 - Building `xcodegen` with Nix compiled Swift for about 25 minutes.
 - `tauri ios build` refuses to run when no simulator matches the SDK. Install a matching runtime.
 - A first launch on a newly booted simulator can take minutes.

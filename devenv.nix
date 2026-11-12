@@ -10,8 +10,12 @@ in
   packages = [
     pkgs.secretspec
     pkgs.cargo-tauri
-    # Generates the Xcode project for the iPhone build.
+    # The iPhone build: xcodegen generates the Xcode project, libimobiledevice (idevicesyslog)
+    # reads a real device's log, and CocoaPods installs the Podfile's pods. `tauri ios init`
+    # checks for these on PATH and installs any missing one with Homebrew.
     pkgs.xcodegen
+    pkgs.libimobiledevice
+    pkgs.cocoapods
     # libkrun runs workspace code in a small Linux VM. A Rust build script finds it with
     # pkg-config: `pkg-config libkrun` gives the link flags, and its libdir also holds
     # libkrunfw.5.dylib, which libkrun dlopens by file name at run time. Bundling copies both
@@ -46,8 +50,11 @@ in
       bun install --frozen-lockfile
       bun run typecheck
       bun test
-      cargo test --manifest-path shell/Cargo.toml
+      # The shell bundles the engine binary, and the engine embeds the runner's manifest, so a
+      # fresh checkout builds the runner, then the engine, before the shell compiles.
       sandbox-build
+      bun run --cwd engine build
+      cargo test --manifest-path shell/Cargo.toml
       (cd sandbox && FLAWLEZZ_SANDBOX_GUEST="$PWD/target/release/flawlezz-sandbox-guest" cargo test)
     '';
     # Builds the runner in sandbox/target/release: the sandbox program (signed for the Mac's
