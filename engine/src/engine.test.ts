@@ -727,7 +727,7 @@ describe("voice", () => {
     });
 
     test("each send is the whole pad: the tutor reads what changed, gets a picture only for new handwriting, and an unchanged pad is refused", async () => {
-      const { engine, contexts } = await testEngine({ responses: [showPad, fauxAssistantMessage("Go ahead."), fauxAssistantMessage("And?"), fauxAssistantMessage("Good.")] });
+      const { engine, contexts } = await testEngine({ responses: [showPad, fauxAssistantMessage("Go ahead."), fauxAssistantMessage("And?"), fauxAssistantMessage("Good."), fauxAssistantMessage("Yes."), fauxAssistantMessage("Better.")] });
       let completed = nextEvent(engine, main, "message-completed");
       await engine.execute({ type: "say", conversationId: main, text: "Can I try one?" });
       await completed;
@@ -746,6 +746,21 @@ describe("voice", () => {
       expect(seen.images ?? 0).toBe(0);
       expect(seen.text).toContain("my handwriting is as before; I removed my typed lines");
       expect(engine.conversation(main)!.messages.filter((m) => m.parts[0]?.kind === "pad-sent").at(-1)).toMatchObject({ parts: [{ kind: "pad-sent", lines: [], drawing }] });
+
+      // Handwriting the tutor already has comes without a picture; new handwriting without one is refused.
+      completed = nextEvent(engine, main, "message-completed");
+      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: ["x=3"], handwriting: { drawing } })).toEqual({ ok: true });
+      await completed;
+      expect(contexts.at(-1)!.messages.at(-1)!.text).toContain("my handwriting is as before; I typed these lines");
+      await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+      const more = { strokes: [...drawing.strokes, { pen: "accent" as const, points: [1, 1, 0.5] }] };
+      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: ["x=3"], handwriting: { drawing: more } })).toMatchObject({ ok: false, error: { message: "new handwriting needs its picture as a PNG" } });
+
+      // Only the newest picture of the pad stays: every picture goes to the model on every turn.
+      completed = nextEvent(engine, main, "message-completed");
+      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: ["x=3"], handwriting: { drawing: more, png } })).toEqual({ ok: true });
+      await completed;
+      expect(contexts.at(-1)!.messages.reduce((sum, m) => sum + (m.images ?? 0), 0)).toBe(1);
     });
 
     test("handwriting is refused when the tutor's model cannot see pictures, or when it is not a PNG", async () => {

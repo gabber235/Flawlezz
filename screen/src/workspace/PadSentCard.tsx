@@ -1,6 +1,6 @@
 import katex from "katex";
-import type { PadSentPart } from "@flawlezz/protocol";
-import { bounds, paintOrder, sameDrawing, strokePath } from "./ink.ts";
+import { padChange, type PadSentPart } from "@flawlezz/protocol";
+import { bounds, paintOrder, strokePath } from "./ink.ts";
 import "katex/dist/katex.min.css";
 
 /**
@@ -10,10 +10,9 @@ import "katex/dist/katex.min.css";
  */
 export function PadSentCard({ part, before }: { readonly part: PadSentPart; readonly before?: PadSentPart }) {
   const strokes = part.drawing?.strokes ?? [];
-  const linesChanged = !before || before.lines.join("\n") !== part.lines.join("\n");
-  const inkChanged = !before || !sameDrawing(before.drawing?.strokes ?? [], strokes);
-  const box = inkChanged ? bounds(strokes, 12) : undefined;
-  const wiped = [inkChanged && strokes.length === 0 && before?.drawing ? "Wiped the handwriting" : undefined, linesChanged && part.lines.length === 0 && before && before.lines.length > 0 ? "Removed the typed lines" : undefined].filter(Boolean);
+  const change = padChange(before, part);
+  const box = change.drawing ? bounds(strokes, 12) : undefined;
+  const wiped = [change.drawing && strokes.length === 0 ? "Wiped the handwriting" : undefined, change.lines && part.lines.length === 0 ? "Removed the typed lines" : undefined].filter(Boolean);
   return (
     <div className="pad-sent" aria-label="Sent from the pad">
       {box && (
@@ -23,7 +22,7 @@ export function PadSentCard({ part, before }: { readonly part: PadSentPart; read
           ))}
         </svg>
       )}
-      {linesChanged &&
+      {change.lines &&
         part.lines.map((line, i) => <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(line, { throwOnError: false, output: "htmlAndMathml" }) }} />)}
       {wiped.map((note) => (
         <small key={note} className="pad-sent-note">

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { messageId, type CodeRunPart, type Message, type PadVisual, type WorkspaceVisual } from "@flawlezz/protocol";
-import { lastSent, outcome, padLines, runsOf, sendsOf, sentBefore } from "./workspace.ts";
+import { lastSent, newestShowing, outcome, padLines, runsOf, sendsOf, sentBefore } from "./workspace.ts";
 
 const visual: WorkspaceVisual = { kind: "visual", name: "mean", title: "Mean", workspace: { language: "Python", image: "python:3.13-slim", files: { "main.py": "start" }, run: ["python3", "main.py"] } };
 const ok = { ok: true as const, exit: 0, stdout: "", stderr: "", truncated: false, timedOut: false, millis: 240 };
@@ -39,9 +39,17 @@ describe("workspace", () => {
     const strokes = [{ pen: "ink" as const, points: [1, 2, 0.5] }];
     const messages = [message("p", pad), message("s1", { kind: "pad-sent", pad: "roots", lines: ["x=2"] }), message("s2", { kind: "pad-sent", pad: "roots", lines: [], drawing: { strokes } })];
     const sends = sendsOf(messages, messageId("p"));
-    expect(lastSent(sends)).toEqual({ lines: [], strokes });
+    expect(lastSent(sends)).toEqual({ kind: "pad-sent", pad: "roots", lines: [], drawing: { strokes } });
     expect(padLines(pad.pad, sends, undefined)).toEqual([""]);
     expect(lastSent([])).toBeUndefined();
+  });
+
+  test("only the newest showing of a visual takes commands; an older one is for looking back", () => {
+    const pad: PadVisual = { kind: "visual", name: "roots", title: "Solve", pad: { lines: [] } };
+    const messages = [message("p", pad), message("s1", { kind: "pad-sent", pad: "roots", lines: ["x=2"] }), message("p2", pad)];
+    expect(newestShowing(messages, messageId("p"))).toBe(false);
+    expect(newestShowing(messages, messageId("p2"))).toBe(true);
+    expect(newestShowing(messages, messageId("s1"))).toBe(false);
   });
 
   test("a sent card compares with the send before it from the same showing of the pad", () => {

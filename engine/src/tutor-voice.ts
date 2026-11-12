@@ -243,6 +243,9 @@ export function codeRunNote(workspace: string, mode: "run" | "check", files: Rea
   return [`(${what}: ${ending}.`, code, ...outputSections(result, 3000)].join("\n") + ")";
 }
 
+/** How every note about a send from pad `pad` starts. */
+export const padNotePrefix = (pad: string) => `(I sent my working from the pad "${pad}"`;
+
 /**
  * What the tutor reads when the learner sends a pad: what changed since their last send from it.
  * New typed lines come numbered, in LaTeX; new handwriting comes as a picture next to this note.
@@ -254,7 +257,7 @@ export function padNote(pad: string, lines: readonly string[], handwritten: bool
   if (changed.lines) said.push(lines.length > 0 ? "I typed these lines, in LaTeX:" : "I removed my typed lines");
   else if (lines.length > 0) said.push("my typed lines are as before");
   const typed = changed.lines ? lines.map((line, i) => `${i + 1}. ${line}`) : [];
-  return [`(I sent my working from the pad "${pad}": ${said.join("; ")}`, ...typed].join("\n") + (typed.length > 0 ? ")" : ".)");
+  return [`${padNotePrefix(pad)}: ${said.join("; ")}`, ...typed].join("\n") + (typed.length > 0 ? ")" : ".)");
 }
 
 /** What the tutor reads back from its own run. */

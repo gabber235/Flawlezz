@@ -80,7 +80,7 @@ const schemas = {
               },
               strict,
             ),
-            png: Type.String({ minLength: 1, maxLength: 4_000_000, pattern: "^[A-Za-z0-9+/]+=*$" }),
+            png: Type.Optional(Type.String({ minLength: 1, maxLength: 4_000_000, pattern: "^[A-Za-z0-9+/]+=*$" })),
           },
           strict,
         ),
@@ -138,7 +138,7 @@ export type Command =
    * Sends the learner's working from a pad and asks the tutor to reply: typed lines in LaTeX,
    * and handwriting as its strokes with a PNG of them, which is what the tutor sees.
    */
-  | { readonly type: "send-pad"; readonly conversationId: ConversationId; readonly pad: string; readonly lines: readonly string[]; readonly handwriting?: { readonly drawing: Drawing; readonly png: string } }
+  | { readonly type: "send-pad"; readonly conversationId: ConversationId; readonly pad: string; readonly lines: readonly string[]; readonly handwriting?: { readonly drawing: Drawing; readonly png?: string } }
   /** Leaves an open lesson halfway; what was learned so far stays, and the main chat picks up. */
   | { readonly type: "stop-lesson"; readonly lesson: LessonId }
   /** Goes back into a stopped lesson. */
