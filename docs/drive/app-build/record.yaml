@@ -252,4 +252,17 @@ slices:
       - "on a phone the page is about 370 by 200 px under the chat; a larger writing view may be wanted there"
       - "a model without pictures shows Type only; nothing tells the learner why Write is missing"
 
-next: "The owner reviews the whole Workspace (code, typed pad, handwriting); then the PR leaves draft."
+  - id: writing-feel
+    decision: "the owner: 'Make sure that this is an amazing writing feeling, super native ... if you scribble, it goes away, and all sorts of those types of features that make it nice to write on ... learn from other note-taking apps.' Asked which extras: 'Lasso and move, Colors and highlighter, Pinch to zoom' (all three, on top of the core set)."
+    tests: [screen/src/workspace/ink.test.ts]
+    status: done
+    evidence: "after GoodNotes, Notability, OneNote and tldraw: scribble over ink crosses it out and it fades; resting the pen at the end of a line makes it straight (snapped level or upright when close); a page with its own camera (pinch, trackpad pinch, wheel, a zoom pill back to the full width); fingers pan once a Pencil touched the page, palms ignored while and just after it writes; two finger tap undoes, three finger tap redoes, plus Redo and Cmd Shift Z; predicted points and a separate live layer for the stroke being drawn; speed thins mouse and finger lines; a hover dot; ink, accent and a marker under the ink; lasso to move or delete. Strokes now carry their pen in the protocol. In the running app every gesture was driven with synthetic pen and touch input, and the tutor read a coloured, highlighted page correctly. bun test 336 pass, typecheck clean, screen builds."
+    found:
+      - "on a phone the taller page pushed Send under the chat box; the page now gives way first (160 px at least)"
+      - "a see through yellow on dark paper looks muddy, and blending cannot help on a transparent canvas; a lighter tint keeps light ink readable on it"
+    follow_ups:
+      - "nothing tried on a real iPad with a Pencil yet: latency, palm rejection and the hold to straighten timing need a hand on glass"
+      - "on a phone the page is still about 370 by 195 px; a full screen writing view may be wanted"
+      - "a model without pictures shows Type only; nothing tells the learner why Write is missing"
+
+next: "The owner tries the writing page (ideally on an iPad with a Pencil) and reviews the whole Workspace; then the PR leaves draft."

@@ -708,7 +708,7 @@ describe("voice", () => {
 
     // A real PNG's first bytes, which is all the engine checks.
     const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]).toString("base64");
-    const drawing = { strokes: [[100, 100, 0.5, 140, 120, 0.6]] };
+    const drawing = { strokes: [{ pen: "ink" as const, points: [100, 100, 0.5, 140, 120, 0.6] }] };
 
     test("handwriting is kept as strokes for screens, and the tutor sees it as a picture next to the typed lines", async () => {
       const { engine, contexts } = await testEngine({ responses: [showPad, fauxAssistantMessage("Go ahead."), fauxAssistantMessage("Nice factoring.")] });
