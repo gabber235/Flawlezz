@@ -12,7 +12,8 @@ pieces:
       - id: mac-micro-vm
         what: "the engine runs code in a Linux micro VM on the Mac (Apple Containerization, Apache 2.0, a signed helper with the virtualization entitlement); a language is a container image pulled on first use"
         taught: "covers any language with a Linux image; the phone gets it for free because it already reaches the Mac's engine; needs macOS 26 and Apple silicon; about 0.8 to 0.9 s per container start (third party numbers), memory per VM not published"
-        state: trying
+        state: picked
+        why: "the owner picked the Linux VM on 2026-11-12"
         evidence: [research report in chat 2026-11-12, github.com/apple/containerization]
       - id: in-app-wasm
         what: "run code inside the web view with WebAssembly (Pyodide, ruby.wasm, php-wasm, Runno's C, C++, QuickJS, SQLite)"
@@ -32,7 +33,19 @@ pieces:
 
   - id: vm-backend
     status: figuring-out
-    open: "which VM layer covers the most desktops with one piece: Apple Containerization (macOS 26+, Swift) or libkrun (macOS 14+ on Apple silicon through Hypervisor.framework, and Linux through KVM, Rust and C); Windows through WSL 2 or Hyper-V"
+    open: "which VM layer covers the most desktops with one piece; Windows through WSL 2 or Hyper-V until libkrun has WHP"
+    tries:
+      - id: apple-containerization
+        what: "Apple's Containerization package, built from source and driven by a small signed Swift program"
+        taught: "works embedded without admin rights; boot 0.5 s, python cold 1.4 s (rootfs made every run), warm exec 47 ms; idle VM 114 MB; no host files by default, network off works; networking needs macOS 26; ships a 55 MB helper, 15 MB kernel, 80 MB init image; Swift only, macOS only; its store sits in Application Support and is not relocatable"
+        state: dropped
+        why: "macOS only and slower to boot; libkrun covers macOS 14+ and Linux with the same API"
+        evidence: [prototype deleted after measuring; numbers in chat 2026-11-12]
+      - id: libkrun
+        what: "libkrun 1.19 with libkrunfw (bundled kernel), driven from a 20 line C program, images pulled with skopeo and umoci"
+        taught: "boot 0.2 s, python test 0.21 s in the VM, C 0.45 s, Rust 1.15 s; warm second command 0.07 to 0.16 s through an agent in the VM; idle 108 to 143 MB; only its root is visible, network off works, RAM and vCPU limits hold, time limit is a host kill; copying the root per run (1.4 s python, 7 s gcc) dominates, so runs need a shared read only root with a throwaway layer; ships 5.4 MB libkrun plus 24 MB kernel, hypervisor entitlement, macOS 14+; same API on Linux KVM; Windows (WHP) announced, not shipped; no prebuilt macOS dylibs, the kernel builds natively in 11 minutes"
+        state: working
+        evidence: [/Users/thijs/Bestanden/Flawlezz/.claude/worktrees/agent-aab0dae9086462dd1/proto (kept as build reference until the first build slice, then deleted)]
   - id: settings-page
     status: figuring-out
     open: "one organized settings page for model, search, voice, celebrations, phone, code runner (local or hosted), memory"
@@ -54,4 +67,4 @@ open: []
 
 slices: []
 
-next: "Prototype both VM layers on this Mac in throwaway worktrees and measure: cold and warm start, a Python, C and Rust run with a test, memory, image sizes."
+next: "Check in with the measurements and the shape of the runner (a small sandbox program on libkrun, Windows through WSL 2), then build."
