@@ -30,12 +30,28 @@ pieces:
         state: trying
         evidence: [research report in chat 2026-11-12]
 
-decided: []
+decided:
+  - id: linux-vm
+    what: "as with many other features in the application, I think we do the Linux VM on the Mac. Make it as small as possible and as reusable as possible."
+    why: picked by the owner on 2026-11-12 over WebAssembly, a Linux in the web view and hosted sandboxes
+  - id: every-desktop
+    what: "we have to think about how this also works on Linux, and how this works on Windows. Because this is not just for me; it is also for other people. Even though we might not be able to test all of them right now, we still want to think."
+  - id: shows-only-when-possible
+    what: "if it's not possible to do something, or if somebody doesn't have it configured, then, of course, it doesn't show up as an option."
+  - id: hosted-in-settings
+    what: "the hosted stuff is in the configuration settings section"
+  - id: settings-page
+    what: "in general, we need a much more formalized settings page, because there are now a ton of settings that you need to manage and have much better organized."
 
-open:
-  - id: direction
-    ask: "Mac micro VM as the runner (with a fallback for older Macs), measured first with a prototype?"
+open: []
+
+  - id: vm-backend
+    status: figuring-out
+    open: "which VM layer covers the most desktops with one piece: Apple Containerization (macOS 26+, Swift) or libkrun (macOS 14+ on Apple silicon through Hypervisor.framework, and Linux through KVM, Rust and C); Windows through WSL 2 or Hyper-V"
+  - id: settings-page
+    status: figuring-out
+    open: "one organized settings page for model, search, voice, celebrations, phone, code runner (local or hosted), memory"
 
 slices: []
 
-next: "Check in with the four directions; then, if the Mac micro VM leads, prototype it on this Mac: container start, a run with a test in Python, C and Rust, memory, image sizes."
+next: "Prototype both VM layers on this Mac in throwaway worktrees and measure: cold and warm start, a Python, C and Rust run with a test, memory, image sizes."
