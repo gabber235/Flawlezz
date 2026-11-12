@@ -185,55 +185,111 @@
   background: var(--primary);
 }
 
-/* The page to write on: ruled like paper, growing down as the writing does. */
+/* The page to write on: two canvases, the page with its rules and ink, and on top what moves. */
 .ink {
+  position: relative;
   flex: 1;
-  min-height: 180px;
-  overflow: hidden auto;
+  min-height: 160px;
+  overflow: hidden;
   border-radius: var(--radius-small);
-  background-color: var(--panel);
-  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--rule) - 1px), color-mix(in srgb, var(--line) 80%, transparent) calc(var(--rule) - 1px), color-mix(in srgb, var(--line) 80%, transparent) var(--rule));
-  background-attachment: local;
+  background: var(--panel);
   box-shadow: inset 0 0 0 1.5px var(--line);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.ink-canvas {
+.ink canvas {
+  position: absolute;
+  inset: 0;
   display: block;
+}
+
+.ink-page {
   color: var(--ink);
+  pointer-events: none;
+}
+
+.ink-live {
   touch-action: none;
+  cursor: none;
+  outline: none;
+}
+
+.ink[data-tool="lasso"] .ink-live {
   cursor: crosshair;
 }
 
-.ink[data-tool="eraser"] .ink-canvas {
-  cursor: cell;
+.ink[data-read-only] .ink-live {
+  cursor: grab;
 }
 
-.ink[data-read-only] .ink-canvas {
-  cursor: default;
+.ink-zoom {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 8%, var(--panel));
+  color: var(--soft);
+  font: 600 12px var(--font-round);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  animation: ink-chosen 0.25s var(--spring) both;
+}
+
+.ink-chosen {
+  position: absolute;
+  animation: ink-chosen 0.25s var(--spring) both;
+}
+
+.ink-chosen .pad-tool {
+  background: var(--panel);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+@keyframes ink-chosen {
+  from {
+    transform: scale(0.85) translateY(4px);
+    opacity: 0;
+  }
 }
 
 .pad-tools {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
+}
+
+.pad-tools-gap {
+  flex: 1;
 }
 
 .pad-tool {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 6px 12px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
   border: 0;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  background: transparent;
   color: var(--ink);
   font: 600 13px var(--font-round);
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.2s, color 0.2s, transform 0.2s var(--spring);
 }
 
 .pad-tool:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--ink) 11%, transparent);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.pad-tool:active:not(:disabled) {
+  transform: scale(0.92);
 }
 
 .pad-tool[aria-pressed="true"] {
@@ -242,18 +298,62 @@
 }
 
 .pad-tool:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: default;
 }
 
 .pad-tool svg {
-  width: 14px;
-  height: 14px;
+  width: 17px;
+  height: 17px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.6;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.pad-colors {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 4px;
+  animation: ink-chosen 0.25s var(--spring) both;
+}
+
+.pad-color {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.pad-color::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: box-shadow 0.2s, transform 0.2s var(--spring);
+}
+
+.pad-color[data-color="accent"]::before {
+  background: var(--primary);
+}
+
+.pad-color[aria-checked="true"]::before {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px currentColor;
+}
+
+.pad-color[data-color="ink"] {
+  color: var(--ink);
+}
+
+.pad-color[data-color="accent"] {
+  color: var(--primary);
 }
 
 /* What the learner sent, in the chat: their lines typeset, on their side. */
@@ -272,15 +372,42 @@
   font-size: 1.1em;
 }
 
+/* Handwriting keeps its colours on a small sheet of paper inside the bubble. */
 .pad-sent-ink {
   display: block;
+  box-sizing: border-box;
   width: min(320px, 100%);
   max-height: 260px;
-  fill: currentColor;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.pad-sent-ink [data-pen="ink"] {
+  fill: var(--ink);
+}
+
+.pad-sent-ink [data-pen="accent"] {
+  fill: var(--primary);
+}
+
+.pad-sent-ink [data-pen="marker"] {
+  fill: var(--sun);
+  opacity: 0.45;
+}
+
+/* Light ink lies on the marker on dark paper: a lighter tint keeps it readable. */
+@media (prefers-color-scheme: dark) {
+  .pad-sent-ink [data-pen="marker"] {
+    opacity: 0.32;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pad-status svg {
+  .pad-status svg,
+  .ink-chosen,
+  .ink-zoom,
+  .pad-colors {
     animation: none;
   }
 }

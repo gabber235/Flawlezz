@@ -1,4 +1,4 @@
-import type { CodeRunPart, Message, MessageId, Pad, PadSentPart, Part } from "@flawlezz/protocol";
+import type { CodeRunPart, InkStroke, Message, MessageId, Pad, PadSentPart, Part } from "@flawlezz/protocol";
 
 export interface Run {
   readonly id: MessageId;
@@ -41,7 +41,7 @@ export function sendsOf(messages: readonly Message[], shownIn: MessageId): PadSe
  * What the tutor has of a pad so far: the typed lines and the handwriting each as last sent.
  * A send carries only what changed, so each comes from the last send that had it.
  */
-export function padSent(sends: readonly PadSend[]): { readonly lines?: readonly string[]; readonly strokes?: readonly (readonly number[])[] } {
+export function padSent(sends: readonly PadSend[]): { readonly lines?: readonly string[]; readonly strokes?: readonly InkStroke[] } {
   const lines = sends.findLast((s) => s.part.lines.length > 0)?.part.lines;
   const strokes = sends.findLast((s) => s.part.drawing)?.part.drawing?.strokes;
   return { ...(lines ? { lines } : {}), ...(strokes ? { strokes } : {}) };

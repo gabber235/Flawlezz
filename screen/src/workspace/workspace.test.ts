@@ -36,7 +36,7 @@ describe("workspace", () => {
 
   test("a send carries only what changed, so the pad's lines and handwriting each come from the last send that had them", () => {
     const pad: PadVisual = { kind: "visual", name: "roots", title: "Solve", pad: { lines: [] } };
-    const strokes = [[1, 2, 0.5]];
+    const strokes = [{ pen: "ink" as const, points: [1, 2, 0.5] }];
     const messages = [message("p", pad), message("s1", { kind: "pad-sent", pad: "roots", lines: ["x=2"] }), message("s2", { kind: "pad-sent", pad: "roots", lines: [], drawing: { strokes } })];
     const sends = sendsOf(messages, messageId("p"));
     expect(padSent(sends)).toEqual({ lines: ["x=2"], strokes });

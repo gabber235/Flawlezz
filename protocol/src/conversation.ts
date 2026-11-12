@@ -196,13 +196,22 @@ export interface PadSentPart {
   readonly drawing?: Drawing;
 }
 
-/**
- * Handwriting: strokes on a page 1000 units wide, in the order drawn, each a flat list of
- * x, y and pressure (0 to 1) triples. Screens draw it in their own ink colour.
- */
+/** Handwriting: strokes on a page 1000 units wide, in the order drawn. */
 export interface Drawing {
-  readonly strokes: readonly (readonly number[])[];
+  readonly strokes: readonly InkStroke[];
 }
+
+/**
+ * One stroke: a flat list of x, y and pressure (0 to 1) triples, in a pen. "ink" is the
+ * screen's own ink colour and "accent" its accent; a "marker" is see through and lies under the
+ * other ink.
+ */
+export interface InkStroke {
+  readonly pen: InkPen;
+  readonly points: readonly number[];
+}
+
+export type InkPen = "ink" | "accent" | "marker";
 
 /** The tutor took a visual away; its card stays. */
 export interface VisualClosedPart {

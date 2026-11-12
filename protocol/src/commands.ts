@@ -71,7 +71,15 @@ const schemas = {
       handwriting: Type.Optional(
         Type.Object(
           {
-            drawing: Type.Object({ strokes: Type.Array(Type.Array(Type.Number(), { maxItems: 6000 }), { minItems: 1, maxItems: 1000 }) }, strict),
+            drawing: Type.Object(
+              {
+                strokes: Type.Array(
+                  Type.Object({ pen: Type.Union([Type.Literal("ink"), Type.Literal("accent"), Type.Literal("marker")]), points: Type.Array(Type.Number(), { minItems: 3, maxItems: 6000 }) }, strict),
+                  { minItems: 1, maxItems: 1000 },
+                ),
+              },
+              strict,
+            ),
             png: Type.String({ minLength: 1, maxLength: 4_000_000, pattern: "^[A-Za-z0-9+/]+=*$" }),
           },
           strict,
