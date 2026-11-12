@@ -10,7 +10,8 @@ import { MaterialChip, ReadingCard } from "./Material.tsx";
 import { SourceCard } from "./SourceCard.tsx";
 import { useConversation } from "./use-conversation.ts";
 import { TutorText, type LockedAnswer } from "./TutorText.tsx";
-import { VisualCard, VisualPane } from "../visual/VisualPane.tsx";
+import { VisualCard, VisualPane, visualKind } from "../visual/VisualPane.tsx";
+import { outcome, runsOf } from "../workspace/workspace.ts";
 import { SumChips } from "../voice/Listening.tsx";
 import { useVoiceCommands } from "../voice/use-voice.ts";
 import { device } from "../phone/link.ts";
@@ -39,11 +40,11 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
   const log = useStickToBottom(conversation.messages);
   // Only the newest tutor message offers buttons; tutor messages before the learner's last word are past and fade.
   const latestTutor = conversation.messages.findLast((message) => message.role === "tutor" && message.parts.some((part) => part.kind === "text"))?.id;
-  const lastLearner = conversation.messages.findLastIndex((message) => message.role === "learner");
+  const lastLearner = conversation.messages.findLastIndex(speaks);
   const layout = useMemo(
     () => {
       let turn = 0;
-      return layoutChat(conversation.messages.flatMap((m) => (m.role === "learner" ? (turn++, []) : [{ id: m.id, text: messageText(m), turn }])));
+      return layoutChat(conversation.messages.flatMap((m) => (speaks(m) ? (turn++, []) : m.role === "learner" ? [] : [{ id: m.id, text: messageText(m), turn }])));
     },
     [conversation.messages],
   );
@@ -89,6 +90,13 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
   }
   const visual = useShownVisual(conversation.messages);
   const reportVisual = useCallback((name: string, problem: string) => void client.send({ type: "report-visual", conversationId, name, problem }), [client, conversationId]);
+  const runCode = useCallback(
+    async (mode: "run" | "check", files: Readonly<Record<string, string>>) => {
+      const name = visual.shown?.part.name;
+      return name !== undefined && report(await client.send({ type: "run-code", conversationId, workspace: name, mode, files }));
+    },
+    [client, conversationId, report, visual.shown?.part.name],
+  );
 
   const dragging = useFileDrop((files) => void addFiles(files), connection === "connected" && !readOnly);
   const retry = useCallback((material: MaterialId) => void client.send({ type: "retry-reading", material }), [client]);
@@ -150,10 +158,28 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
         </div>
       )}
       </div>
-      {visual.shown && <VisualPane key={visual.shown.id} visual={visual.shown.part} library={library} onClose={visual.close} onProblem={(problem) => reportVisual(visual.shown!.part.name, problem)} />}
+      {visual.shown && (
+        <VisualPane
+          key={visual.shown.id}
+          visual={visual.shown.part}
+          library={library}
+          onClose={visual.close}
+          onProblem={(problem) => reportVisual(visual.shown!.part.name, problem)}
+          workspace={{
+            draftKey: `flawlezz.workspace.${conversationId}.${visual.shown.id}`,
+            runs: runsOf(conversation.messages, visual.shown.id),
+            running: conversation.running?.workspace === visual.shown.part.name ? conversation.running : undefined,
+            onRun: readOnly ? undefined : runCode,
+            replying,
+            readOnly,
+          }}
+        />
+      )}
     </div>
   );
 }
+
+const workspaceLingerMs = 1600;
 
 interface ShownVisual {
   readonly shown?: { readonly id: MessageId; readonly part: VisualPart };
@@ -184,10 +210,16 @@ function useShownVisual(messages: readonly Message[]): ShownVisual {
     if (!latestClosed || latestClosed.id === seen.current.closed) return;
     seen.current.closed = latestClosed.id;
     const name = latestClosed.parts[0]?.kind === "visual-closed" ? latestClosed.parts[0].name : undefined;
-    setShownId((current) => {
-      const part = messages.find((m) => m.id === current)?.parts[0];
-      return part?.kind === "visual" && part.name === name ? undefined : current;
-    });
+    const close = () =>
+      setShownId((current) => {
+        const part = messages.find((m) => m.id === current)?.parts[0];
+        return part?.kind === "visual" && part.name === name ? undefined : current;
+      });
+    // A workspace the tutor closes right after a run stays a moment, so its result (and a passed check's celebration) lands first.
+    const closing = messages.find((m) => m.id === shownId)?.parts[0];
+    // No cleanup: closing by name is safe to do late, and a cleared timer would never be set again.
+    if (closing?.kind !== "visual" || !closing.workspace || closing.name !== name) close();
+    else setTimeout(close, workspaceLingerMs);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [latestClosed?.id]);
 
@@ -219,7 +251,15 @@ function MessageView({ message, text = messageText(message), past = false, onSay
   // A closed visual and a verdict change other cards; they show nothing of their own.
   if (first?.kind === "visual-closed" || first?.kind === "verdict") return null;
   if (first?.kind === "source") return <SourceCard source={first} />;
-  if (first?.kind === "visual") return <VisualCard title={first.title} map={first.map !== undefined} showing={visual.shown?.id === message.id} onShow={() => visual.show(message.id)} />;
+  if (first?.kind === "visual") return <VisualCard title={first.title} kind={visualKind(first)} showing={visual.shown?.id === message.id} onShow={() => visual.show(message.id)} />;
+  if (first?.kind === "code-run") {
+    const { tone, chip } = outcome(first);
+    return (
+      <div className="code-run-chip" data-tone={tone}>
+        {chip}
+      </div>
+    );
+  }
   // A locked answer shows inside its question's card, not as a message of its own.
   if (first?.kind === "answer") return null;
   if (first?.kind === "material") return <MaterialChip name={first.name} material={library.materials.find((m) => m.id === first.material)} />;
@@ -275,6 +315,15 @@ function useStableAnswers(messages: readonly Message[]): ReadonlyMap<string, Loc
   return previous.current.answers;
 }
 
+/**
+ * The learner said something the tutor answers. A Run is read along with quietly, so it does
+ * not move the conversation on: the tutor's last message keeps its buttons.
+ */
+function speaks(message: Message): boolean {
+  const first = message.parts[0];
+  return message.role === "learner" && !(first?.kind === "code-run" && first.mode === "run");
+}
+
 function sendFailureText(failure: SendFailure): string {
   switch (failure.code) {
     case "busy":
@@ -296,6 +345,8 @@ function sendFailureText(failure: SendFailure): string {
     case "unknown-teaching":
     case "search-not-ready":
     case "key-rejected":
+    case "unknown-workspace":
+    case "no-code-runner":
       return `That didn't work: ${failure.message}`;
     case "already-answered":
       return "That answer is locked in already.";

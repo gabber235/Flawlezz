@@ -108,6 +108,14 @@
   fill: var(--primary);
 }
 
+.visual-card-glyph .visual-card-code {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .visual-card-title {
   font-weight: 600;
   overflow: hidden;

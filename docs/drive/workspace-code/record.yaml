@@ -69,8 +69,10 @@ decided:
     what: "the hosted stuff is in the configuration settings section"
   - id: settings-page
     what: "in general, we need a much more formalized settings page, because there are now a ton of settings that you need to manage and have much better organized."
+  - id: tutor-reads-along
+    what: "Reads along: the tutor sees every run quietly, and replies when the learner presses Check"
+    why: picked by the owner on 2026-11-12 over reacting to every run and seeing only Check
 
-open: []
 
 slices:
   - id: sandbox-program
@@ -78,9 +80,19 @@ slices:
     what: "flawlezz-sandbox: probe, pull and run (a request on stdin, the outcome on stdout); images pulled by digest and unpacked once; each run boots its own libkrun VM with the image shared read only, a throwaway layer, the learner's files in /work as nobody, hard limits; the network off unless asked, with the host's resolver when on"
     evidence: [sandbox/tests/vm.rs (6 real VM runs in devenv check), python:3.13-slim run in 0.98 s total and 83 ms inside the VM on 2026-11-12]
   - id: engine-tool
-    status: todo
+    status: done
+    what: "code-runner.ts asks the sandbox's probe once and queues runs; show_workspace is offered only when runs can happen; run-code answers at once and shows running to every screen; a Run is a quiet note the tutor reads along with (held while it replies, so it never splits a tool call from its result); a Check runs the tutor's check next to the learner's files and starts a reply"
+    evidence: [engine/src/engine.test.ts workspace tests, engine/src/code-runner.test.ts]
   - id: workspace-code-block
-    status: todo
+    status: done
+    what: "the Workspace in the visual slot: CodeMirror with highlighting for any language by file name, the tutor's check files read only, Run and Check, the result with output, a passed check celebrates; drafts kept per device; runs show as chips in the chat; a workspace the tutor closes lingers 1.6 s so the result lands"
+    evidence: ["live run on 2026-11-12: the tutor opened a Python standard error workspace, Run gave SE = None, Check passed all three tests and the tutor replied about the code it read", "warm runs 0.4 s end to end; the first runs after a download took 3 to 5 s"]
 
-next: "Build: the engine's code runner over flawlezz-sandbox (hidden when probe says unavailable), then the Workspace code block."
+open:
+  - "ship flawlezz-sandbox, its guest and the libkrun dylibs inside the app (externalBin plus rpath), so workspaces work outside devenv"
+  - "pull progress for a first download (the screen now says it can take a minute)"
+  - "Windows through WSL 2, and a check on Linux with KVM"
+  - "settings page piece: the code runner, local or hosted, and why it is off"
+
+next: "Check in with the owner on the Workspace; then bundle the sandbox in the app, then the settings page."
 

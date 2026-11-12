@@ -220,7 +220,7 @@ slices:
       - "haptics only where the web view has vibrate (not iOS); the Tauri haptics plugin would add the iPhone"
       - "sums pop with a spring but make no sound: they come while talking, and a late sound would be cut off from them"
   - id: workspace
-    status: todo
-    open: "the tutor brings a tool like a visual: a code editor that runs its test, or a pad for formulas; which languages run, and where"
+    status: building
+    what: "code is built (any language through the sandbox, see docs/drive/workspace-code/record.yaml); the formula pad is still to do"
 
-next: "Workspace block: a code editor that runs the tutor's test, and a formula pad."
+next: "Workspace: the formula pad, after the code workspace is checked in."

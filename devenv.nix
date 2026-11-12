@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, config, ... }:
 
 let
   libkrun = pkgs.callPackage ./nix/libkrun { };
@@ -35,6 +35,9 @@ in
     # static Linux for the sandbox's guest program, which runs inside its VM.
     targets = [ "aarch64-apple-ios" "aarch64-apple-ios-sim" "x86_64-apple-ios" "aarch64-unknown-linux-musl" "x86_64-unknown-linux-musl" ];
   };
+
+  # The engine runs Workspace code through the sandbox built by sandbox-build.
+  env.FLAWLEZZ_SANDBOX = "${config.devenv.root}/sandbox/target/release/flawlezz-sandbox";
 
   scripts = {
     # Runs every automated check: types, engine and screen tests, shell tests.

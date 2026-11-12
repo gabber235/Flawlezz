@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { Library, SceneVisual, VisualPart } from "@flawlezz/protocol";
+import { WorkspaceView } from "../workspace/WorkspaceView.tsx";
+import type { ComponentProps } from "react";
 import { MapView } from "../map/MapView.tsx";
 import kit from "./kit.js?raw";
 import font from "@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?inline";
@@ -13,12 +15,14 @@ interface VisualPaneProps {
   readonly onClose: () => void;
   /** The scene threw or could not be drawn. */
   readonly onProblem: (problem: string) => void;
+  /** For a workspace: its runs and how to start one. */
+  readonly workspace: Omit<ComponentProps<typeof WorkspaceView>, "workspace">;
 }
 
 /** A visual beside the chat (under it on a phone): the tutor's scene, or the learner's map. */
-export function VisualPane({ visual, library, onClose, onProblem }: VisualPaneProps) {
+export function VisualPane({ visual, library, onClose, onProblem, workspace }: VisualPaneProps) {
   return (
-    <aside className="visual-pane" data-kind={visual.map ? "map" : "scene"} aria-label={visual.title}>
+    <aside className="visual-pane" data-kind={visualKind(visual)} aria-label={visual.title}>
       <header className="visual-pane-bar">
         <span className="visual-pane-title">{visual.title}</span>
         <button className="visual-pane-close" type="button" onClick={onClose} aria-label="Put the visual away">
@@ -27,7 +31,13 @@ export function VisualPane({ visual, library, onClose, onProblem }: VisualPanePr
           </svg>
         </button>
       </header>
-      {visual.map ? <MapView focus={visual.map.focus} library={library} /> : <SceneFrame visual={visual} onProblem={onProblem} />}
+      {visual.map ? (
+        <MapView focus={visual.map.focus} library={library} />
+      ) : visual.workspace ? (
+        <WorkspaceView workspace={visual.workspace} {...workspace} />
+      ) : (
+        <SceneFrame visual={visual} onProblem={onProblem} />
+      )}
     </aside>
   );
 }
@@ -55,15 +65,25 @@ function SceneFrame({ visual, onProblem }: { visual: SceneVisual; onProblem: (pr
   return <iframe key={visual.code} ref={frame} className="visual-frame" title={visual.title} sandbox="allow-scripts" srcDoc={document} />;
 }
 
-export function VisualCard({ title, map = false, showing, onShow }: { title: string; map?: boolean; showing: boolean; onShow: () => void }) {
+export type VisualKind = "scene" | "map" | "workspace";
+
+export function visualKind(visual: VisualPart): VisualKind {
+  return visual.map ? "map" : visual.workspace ? "workspace" : "scene";
+}
+
+export function VisualCard({ title, kind, showing, onShow }: { title: string; kind: VisualKind; showing: boolean; onShow: () => void }) {
   return (
     <button className="visual-card" type="button" data-showing={showing || undefined} onClick={onShow} disabled={showing}>
       <span className="visual-card-glyph" aria-hidden>
-        {map ? (
+        {kind === "map" ? (
           <svg viewBox="0 0 20 20">
             <circle cx="4" cy="14" r="2.5" />
             <circle cx="10" cy="6" r="2.5" />
             <circle cx="16" cy="12" r="2.5" />
+          </svg>
+        ) : kind === "workspace" ? (
+          <svg viewBox="0 0 20 20" className="visual-card-code">
+            <path d="M7 5L2 10l5 5M13 5l5 5-5 5" />
           </svg>
         ) : (
           <svg viewBox="0 0 20 20">
