@@ -7,14 +7,24 @@
   packages = [
     pkgs.secretspec
     pkgs.cargo-tauri
+    # Generates the Xcode project for the iPhone build.
+    pkgs.xcodegen
   ];
+
+  # Builds with the installed Xcode: the Nix SDK has no iPhone parts.
+  apple.sdk = null;
 
   languages.javascript = {
     enable = true;
     bun.enable = true;
   };
 
-  languages.rust.enable = true;
+  languages.rust = {
+    enable = true;
+    channel = "stable";
+    # The Mac itself, plus the iPhone and its simulators (Tauri asks for the Intel one too).
+    targets = [ "aarch64-apple-ios" "aarch64-apple-ios-sim" "x86_64-apple-ios" ];
+  };
 
   scripts = {
     # Runs every automated check: types, engine and screen tests, shell tests.

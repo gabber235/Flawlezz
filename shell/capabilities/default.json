@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "What the main window may do: ask the shell where the engine is, open web links in the browser (sign in), and come to the front when sign in finishes.",
+  "description": "On the Mac: ask the shell where the engine is, open web links in the browser (sign in), and come to the front when sign in finishes.",
   "windows": [
     "main"
   ],
@@ -10,5 +10,10 @@
     "core:window:allow-set-focus",
     "opener:allow-open-url",
     "opener:allow-default-urls"
+  ],
+  "platforms": [
+    "macOS",
+    "windows",
+    "linux"
   ]
 }

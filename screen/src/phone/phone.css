@@ -201,7 +201,8 @@
   border-radius: var(--radius-small);
   border: 1.5px solid var(--line);
   background: var(--panel);
-  font-size: 13px;
+  /* 16px, or iOS zooms in on it. */
+  font-size: 16px;
   resize: none;
 }
 
@@ -265,6 +266,12 @@
 .phone-shell > :last-child {
   flex: 1;
   min-height: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Clear of the status bar and the camera; the Mac banner does that itself when it shows. */
+.phone-shell > :first-child:not(.link-banner) {
+  padding-top: env(safe-area-inset-top);
 }
 
 @media (prefers-reduced-motion: reduce) {

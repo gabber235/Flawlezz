@@ -2,6 +2,7 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { Listening } from "@flawlezz/protocol";
 import { demoVoice } from "./demo.ts";
+import { device } from "../phone/link.ts";
 
 /** A way to turn speech into words, as the shell offers it (docs/drive/app-build/voice-contract.md). */
 export interface Recognizer {
@@ -61,11 +62,13 @@ const tauriVoice: VoiceShell = {
 };
 
 /**
- * Voice as this page has it: the shell inside the app; in a development browser with
+ * Voice as this page has it: the shell inside the Mac app (the phone has none yet); in a development browser with
  * `?voice=demo`, a scripted stand in; otherwise none, and nothing about voice shows.
  */
 export const voiceShell: VoiceShell | undefined = isTauri()
-  ? tauriVoice
+  ? device === "mac"
+    ? tauriVoice
+    : undefined
   : import.meta.env?.DEV && typeof location !== "undefined" && new URLSearchParams(location.search).get("voice") === "demo"
     ? demoVoice()
     : undefined;

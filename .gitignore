@@ -5,4 +5,8 @@ dist/
 .DS_Store
 target/
 shell/binaries/
-shell/gen/
+# Generated schemas; the Xcode project under shell/gen/apple is kept, as Tauri advises.
+shell/gen/schemas/
+shell/gen/apple/build/
+shell/gen/apple/Externals/
+shell/gen/apple/assets/
