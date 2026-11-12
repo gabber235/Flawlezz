@@ -144,6 +144,7 @@
 
 .lesson-caption,
 .lesson-moment-panel {
+  position: relative;
   grid-area: 1 / 1;
   align-self: end;
   justify-self: center;

@@ -4,6 +4,7 @@ import type { EngineClient } from "../engine/client.ts";
 import { ModelPicker } from "../connect/ModelPicker.tsx";
 import { SearchSettings } from "../connect/SearchSettings.tsx";
 import { VoiceSettings } from "../voice/VoiceSettings.tsx";
+import { JuiceSettings } from "../juice/JuiceSettings.tsx";
 import { PhoneSettings } from "../phone/PhoneSettings.tsx";
 import { ConversationPane } from "./ConversationPane.tsx";
 import { EarlierChats } from "./EarlierChats.tsx";
@@ -61,6 +62,7 @@ function ModelMenu({ client, ai, search, library }: { client: EngineClient; ai: 
           />
           <SearchSettings client={client} search={search} />
           <VoiceSettings />
+          <JuiceSettings />
           <PhoneSettings />
           {library.facts.length > 0 && (
             <div className="memory">

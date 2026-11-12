@@ -1,4 +1,7 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
+import type { Verdict } from "@flawlezz/protocol";
+import { Burst } from "../juice/Burst.tsx";
+import { juice, useJuiceOnArrival } from "../juice/juice.ts";
 import type { LockedAnswer } from "./TutorText.tsx";
 
 export type AnswerKind = "text" | "number" | "long";
@@ -16,13 +19,16 @@ interface AskCardProps {
 /**
  * A question the tutor asked. The app owns the frame: the answer box, the lock that keeps an
  * answer once given, and an "I don't know" that is always there. The tutor owns the question.
- * No verdict shows here; whatever the tutor makes of the answer comes in its next reply.
+ * The tutor's verdict, when the answer earned one, lands on the locked answer; the rest of
+ * what it makes of the answer comes in its reply.
  */
 export function AskCard({ children, kind, answer, onAnswer }: AskCardProps) {
   const [draft, setDraft] = useState("");
   const [locking, setLocking] = useState(false);
   const field = useId();
   const open = !answer && onAnswer !== undefined && !locking;
+  const verdictSize = answer?.verdict === "spot-on" ? "medium" : "small";
+  const verdictArrived = useJuiceOnArrival(answer?.verdict !== undefined, verdictSize);
 
   async function lock(next: LockedAnswer) {
     if (!onAnswer || locking) return;
@@ -39,9 +45,10 @@ export function AskCard({ children, kind, answer, onAnswer }: AskCardProps) {
     <div className="ask" data-locked={answer ? true : undefined}>
       {children}
       {answer ? (
-        <div className="ask-locked" aria-label="Your locked answer">
+        <div className="ask-locked" aria-label="Your locked answer" data-verdict={answer.verdict}>
           <span className="ask-lock" aria-hidden />
           {answer.dontKnow ? <span className="ask-unsure">Not sure yet, and that's fine</span> : <span className="ask-answer">{answer.text}</span>}
+          {answer.verdict && <VerdictMark verdict={answer.verdict} arrived={verdictArrived} />}
         </div>
       ) : (
         <form className="ask-form" onSubmit={submit}>
@@ -73,5 +80,23 @@ export function AskCard({ children, kind, answer, onAnswer }: AskCardProps) {
         </form>
       )}
     </div>
+  );
+}
+
+const verdictWords: Readonly<Record<Verdict, string>> = { "spot-on": "Spot on", close: "Close" };
+
+/**
+ * The tutor's verdict on the answer. Spot on is a medium moment (sparks, a chime), close a
+ * small one. Read back from an earlier chat it just sits there.
+ */
+function VerdictMark({ verdict, arrived }: { verdict: Verdict; arrived: boolean }) {
+  return (
+    <span className="ask-verdict" data-verdict={verdict} data-arrived={arrived || undefined}>
+      {arrived && verdict === "spot-on" && juice.size("medium") === "medium" && <Burst size="medium" />}
+      <svg viewBox="0 0 16 16" aria-hidden>
+        {verdict === "spot-on" ? <path d="M3.5 8.5l3 3 6-7" /> : <path d="M4 8h8" />}
+      </svg>
+      {verdictWords[verdict]}
+    </span>
   );
 }

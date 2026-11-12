@@ -11,9 +11,10 @@
   color: var(--on-primary);
   box-shadow: 0 var(--press) 0 var(--primary-deep);
   cursor: pointer;
+  /* Lets go with a little spring; sinks fast (below). */
   transition:
-    transform 0.08s ease,
-    box-shadow 0.08s ease,
+    transform 0.32s var(--spring),
+    box-shadow 0.32s var(--spring),
     opacity 0.2s ease;
   margin-bottom: var(--press);
 }
@@ -21,6 +22,8 @@
 .press-button:active:not(:disabled) {
   transform: translateY(var(--press));
   box-shadow: 0 0 0 var(--primary-deep);
+  transition-duration: 0.06s, 0.06s, 0.2s;
+  transition-timing-function: ease-out;
 }
 
 .press-button:disabled {
@@ -125,4 +128,13 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--primary);
+}
+
+/* On a touch screen iOS zooms into a focused field whose text is under 16px, and stays zoomed. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
 }

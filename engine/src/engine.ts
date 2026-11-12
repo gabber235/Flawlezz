@@ -30,7 +30,7 @@ import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts
 import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
 import { eagerSums, type EagerSums } from "./sums.ts";
 import type { WebSearch } from "./web-search.ts";
-import { closeVisualTool, finishLessonTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, showVisualTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
+import { closeVisualTool, finishLessonTool, markAnswerTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, showVisualTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
 import { comingBackNote, deviceLine, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 /** The result of adding material: its id, or why it was not taken. */
@@ -248,6 +248,13 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         if (found.length === 0) return `None of these are on the map: ${missing.join(", ")}.`;
         interject(session, { kind: "visual", name: "map", title, map: { focus: [...new Set(found.map((unit) => unit.id))] } });
         return `The map is shown as "${title}".${missing.length > 0 ? ` Not on the map, so not shown: ${missing.join(", ")}.` : ""}`;
+      }),
+      markAnswerTool(({ ask, verdict }) => {
+        const parts = session.log.state.messages.flatMap((m) => m.parts);
+        if (!parts.some((p) => p.kind === "answer" && p.ask === ask)) return `${ask} is not answered yet; mark an answer after the learner locked it in.`;
+        if (parts.some((p) => p.kind === "verdict" && p.ask === ask)) return `${ask} is already marked.`;
+        interject(session, { kind: "verdict", ask, verdict });
+        return verdict === "spot-on" ? "Marked spot on." : "Marked close.";
       }),
       closeVisualTool((name) => {
         if (!session.log.state.messages.some((m) => m.parts.some((p) => p.kind === "visual" && p.name === name))) return `There is no visual called ${name}.`;

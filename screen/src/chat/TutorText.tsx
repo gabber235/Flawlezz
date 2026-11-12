@@ -1,5 +1,6 @@
 import { createContext, memo, useContext, useMemo, type ComponentProps, type ReactNode } from "react";
 import { AskCard } from "./AskCard.tsx";
+import type { Verdict } from "@flawlezz/protocol";
 import Markdown, { type Components } from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkBreaks from "remark-breaks";
@@ -34,6 +35,8 @@ const blockStyles: Readonly<Record<string, string>> = { card: "card", key: "card
 export interface LockedAnswer {
   readonly text: string;
   readonly dontKnow?: boolean;
+  /** The tutor's verdict, when the answer earned one. */
+  readonly verdict?: Verdict;
 }
 
 interface TutorTextProps {

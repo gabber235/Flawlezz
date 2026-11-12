@@ -391,6 +391,82 @@
   }
 }
 
+/* The tutor's verdict on a locked answer: a pill at the end of the answer line. */
+.ask-locked[data-verdict] {
+  transition: background-color 0.4s ease;
+}
+
+.ask-locked[data-verdict="spot-on"] {
+  background: color-mix(in srgb, var(--mint) 14%, transparent);
+}
+
+.ask-verdict {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 2px 10px 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-round);
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--verdict);
+  background: color-mix(in srgb, var(--verdict) 16%, var(--panel));
+}
+
+.ask-verdict[data-verdict="spot-on"] {
+  --verdict: color-mix(in srgb, var(--mint) 80%, var(--ink));
+}
+
+.ask-verdict[data-verdict="close"] {
+  --verdict: color-mix(in srgb, var(--sun) 55%, var(--ink));
+}
+
+.ask-verdict svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ask-verdict[data-arrived] {
+  animation: verdict-pop 0.55s var(--spring) both;
+}
+
+.ask-verdict[data-arrived] path {
+  stroke-dasharray: 16;
+  animation: verdict-draw 0.35s ease-out 0.15s both;
+}
+
+@keyframes verdict-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes verdict-draw {
+  from {
+    stroke-dashoffset: 16;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-verdict[data-arrived],
+  .ask-verdict[data-arrived] path {
+    animation: none;
+  }
+}
+
 /* A claim from the tutor's general knowledge: a dotted underline and a small mark, quiet but honest. */
 .tutor-text .unsourced {
   text-decoration: underline dotted color-mix(in srgb, var(--soft) 70%, transparent);

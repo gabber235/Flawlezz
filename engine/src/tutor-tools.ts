@@ -53,6 +53,12 @@ const ShowMap = Type.Object({
 });
 const checkShowMap = Compile(ShowMap);
 
+const MarkAnswer = Type.Object({
+  ask: Type.String({ minLength: 1, maxLength: 40, description: "The ask block's name, from {#name}." }),
+  verdict: Type.Union([Type.Literal("spot-on"), Type.Literal("close")], { description: "spot-on: right, for the right reasons. close: nearly there." }),
+});
+const checkMarkAnswer = Compile(MarkAnswer);
+
 const CloseVisual = Type.Object({ name: Type.String({ minLength: 1, maxLength: 40 }) });
 const checkCloseVisual = Compile(CloseVisual);
 
@@ -197,6 +203,21 @@ export function showVisualTool(show: (visual: Static<typeof ShowVisual>) => stri
     },
     async run(args) {
       return checkShowVisual.Check(args) ? show(args) : invalid(checkShowVisual.Errors(args));
+    },
+  };
+}
+
+/** Marks a locked answer that earned it; the app shows the verdict with juice to match. `mark` returns what to tell the model. */
+export function markAnswerTool(mark: (answer: Static<typeof MarkAnswer>) => string): TutorTool {
+  return {
+    tool: {
+      name: "mark_answer",
+      description:
+        "Mark a locked answer that earned it, before you reply about it: spot-on when it is right for the right reasons (it celebrates, so you can move on quickly), close when it is nearly there. A wrong answer gets no mark; talk it through instead.",
+      parameters: MarkAnswer,
+    },
+    async run(args) {
+      return checkMarkAnswer.Check(args) ? mark(args) : invalid(checkMarkAnswer.Errors(args));
     },
   };
 }
