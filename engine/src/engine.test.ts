@@ -201,6 +201,29 @@ describe("engine", () => {
     expect(contexts[1]!.messages.at(-1)).toEqual({ role: "user", text: "(My locked answer to q1: 2)" });
   });
 
+  test("the tutor can mark a locked answer spot on or close, once, and only after it was answered", async () => {
+    const { engine, contexts } = await testEngine({
+      responses: [
+        fauxAssistantMessage(":::ask{#q1 answer=number}\nBy what factor?\n:::\n:::ask{#q2}\nWhy?\n:::"),
+        fauxAssistantMessage(fauxToolCall("mark_answer", { ask: "q2", verdict: "close" }), { stopReason: "toolUse" }),
+        fauxAssistantMessage(fauxToolCall("mark_answer", { ask: "q1", verdict: "spot-on" }), { stopReason: "toolUse" }),
+        fauxAssistantMessage(fauxToolCall("mark_answer", { ask: "q1", verdict: "close" }), { stopReason: "toolUse" }),
+        fauxAssistantMessage("Exactly."),
+      ],
+    });
+    let completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "Quiz me." });
+    await completed;
+    completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "answer", conversationId: main, ask: "q1", text: "2" });
+    await completed;
+
+    const verdicts = engine.conversation(main)!.messages.flatMap((m) => m.parts).filter((p) => p.kind === "verdict");
+    expect(verdicts).toEqual([{ kind: "verdict", ask: "q1", verdict: "spot-on" }]);
+    const results = contexts.at(-1)!.messages.filter((m) => m.role === "toolResult").map((m) => m.text);
+    expect(results).toEqual(["q2 is not answered yet; mark an answer after the learner locked it in.", "Marked spot on.", "q1 is already marked."]);
+  });
+
   test("I don't know is always an answer", async () => {
     const { engine, contexts } = await testEngine({ responses: [fauxAssistantMessage(":::ask{#why}\nWhy?\n:::"), fauxAssistantMessage("Fine.")] });
     let completed = nextEvent(engine, main, "message-completed");

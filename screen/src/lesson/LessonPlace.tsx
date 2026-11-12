@@ -5,6 +5,8 @@ import { ConversationPane } from "../chat/ConversationPane.tsx";
 import { WorldMap } from "../map/WorldMap.tsx";
 import { layoutWorld, viewOf } from "../map/world.ts";
 import { useStage } from "../map/use-stage.ts";
+import { Burst } from "../juice/Burst.tsx";
+import { juice, useJuiceRun } from "../juice/juice.ts";
 import "./lesson.css";
 
 interface LessonPlaceProps {
@@ -93,11 +95,17 @@ function MapMoment({ lesson, library, onDone }: { lesson: Lesson; library: Libra
   const before = useMemo(() => new Set(learned.slice(litCount)), [learned, litCount]);
   const pulledOut = stage > learned.length;
   const settled = stage > learned.length + 1;
+  // Each idea lighting climbs a note; the panel landing is the big one.
+  useJuiceRun(litCount, "medium");
+  useEffect(() => {
+    if (settled) juice.fire("big");
+  }, [settled]);
 
   return (
     <div className="lesson-overlay lesson-moment">
       <WorldMap world={world} knowledge={library.knowledge} camera={pulledOut ? world.bounds : close} glide={1500} lit={lit} before={before} label={`Your map: ${learned.length} ideas from this lesson are yours now`} />
       <div className="lesson-moment-panel" data-shown={settled || undefined}>
+        {settled && juice.size("big") === "big" && <Burst size="big" />}
         <span className="kick">Lesson done</span>
         <strong className="lesson-moment-title">{learned.length === 1 ? "One more idea is yours" : `${learned.length} more ideas are yours`}</strong>
         <span className="lesson-moment-summary">{summary}</span>

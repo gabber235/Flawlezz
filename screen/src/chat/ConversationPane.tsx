@@ -14,6 +14,7 @@ import { VisualCard, VisualPane } from "../visual/VisualPane.tsx";
 import { SumChips } from "../voice/Listening.tsx";
 import { useVoiceCommands } from "../voice/use-voice.ts";
 import { device } from "../phone/link.ts";
+import { juice } from "../juice/juice.ts";
 
 interface ConversationPaneProps {
   readonly client: EngineClient;
@@ -52,6 +53,12 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
   }, []);
   const say = useCallback(async (text: string) => report(await client.send({ type: "say", conversationId, text })), [client, conversationId, report]);
   const voice = useVoiceCommands(client, conversationId, conversation.listening, report);
+  // Juice holds its sounds while the learner talks.
+  const talking = conversation.listening !== undefined;
+  useEffect(() => {
+    juice.talking(talking);
+    return () => juice.talking(false);
+  }, [talking]);
 
   // Stable while nothing they depend on changes, so finished messages skip re-rendering as a reply streams in.
   const sayFromButton = useMemo(() => (replying || readOnly ? undefined : (text: string) => void say(text)), [replying, readOnly, say]);
@@ -209,7 +216,8 @@ interface MessageViewProps {
 
 function MessageView({ message, text = messageText(message), past = false, onSay, onAnswer, answers, library, onRetry, lessonActions, visual }: MessageViewProps) {
   const [first] = message.parts;
-  if (first?.kind === "visual-closed") return null;
+  // A closed visual and a verdict change other cards; they show nothing of their own.
+  if (first?.kind === "visual-closed" || first?.kind === "verdict") return null;
   if (first?.kind === "source") return <SourceCard source={first} />;
   if (first?.kind === "visual") return <VisualCard title={first.title} map={first.map !== undefined} showing={visual.shown?.id === message.id} onShow={() => visual.show(message.id)} />;
   // A locked answer shows inside its question's card, not as a message of its own.
@@ -252,14 +260,19 @@ function MessageView({ message, text = messageText(message), past = false, onSay
   );
 }
 
-/** The learner's locked answers, by ask name; the same map until an answer is added. */
+/** The learner's locked answers with the tutor's verdicts, by ask name; the same map until one is added. */
 function useStableAnswers(messages: readonly Message[]): ReadonlyMap<string, LockedAnswer> {
-  const previous = useRef<ReadonlyMap<string, LockedAnswer>>(new Map());
-  const parts = messages.flatMap((message) => message.parts.filter((part) => part.kind === "answer"));
-  if (parts.length !== previous.current.size) {
-    previous.current = new Map(parts.map((part) => [part.ask, { text: part.text, ...(part.dontKnow ? { dontKnow: true } : {}) }]));
+  const previous = useRef<{ count: number; answers: ReadonlyMap<string, LockedAnswer> }>({ count: 0, answers: new Map() });
+  const parts = messages.flatMap((message) => message.parts.filter((part) => part.kind === "answer" || part.kind === "verdict"));
+  if (parts.length !== previous.current.count) {
+    const verdicts = new Map(parts.flatMap((part) => (part.kind === "verdict" ? [[part.ask, part.verdict] as const] : [])));
+    const answers = parts.flatMap((part) => (part.kind === "answer" ? [part] : []));
+    previous.current = {
+      count: parts.length,
+      answers: new Map(answers.map((part) => [part.ask, { text: part.text, ...(part.dontKnow ? { dontKnow: true } : {}), ...(verdicts.has(part.ask) ? { verdict: verdicts.get(part.ask) } : {}) }])),
+    };
   }
-  return previous.current;
+  return previous.current.answers;
 }
 
 function sendFailureText(failure: SendFailure): string {

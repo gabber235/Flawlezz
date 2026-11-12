@@ -73,6 +73,19 @@ export interface AnswerPart {
   readonly dontKnow?: true;
 }
 
+/**
+ * The tutor's verdict on a locked answer, when it earned one: `spot-on` for a right answer
+ * with the right reasons, `close` for nearly there. Screens show it on the answer, with
+ * juice to match; a wrong answer gets no verdict, only the tutor's reply.
+ */
+export interface VerdictPart {
+  readonly kind: "verdict";
+  readonly ask: string;
+  readonly verdict: Verdict;
+}
+
+export type Verdict = "spot-on" | "close";
+
 /** A lesson the tutor started: screens draw it live from the library, and open it. */
 export interface LessonPart {
   readonly kind: "lesson";
@@ -136,7 +149,7 @@ export interface SumsPart {
   readonly sums: readonly HeardSum[];
 }
 
-export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart | SourcePart | SumsPart | TeachingPart;
+export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart | SourcePart | SumsPart | TeachingPart | VerdictPart;
 
 /** Why a reply was removed before it completed. */
 export type DropReason = "failed" | "stopped";

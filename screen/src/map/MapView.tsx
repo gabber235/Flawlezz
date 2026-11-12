@@ -3,6 +3,7 @@ import type { Library, UnitId } from "@flawlezz/protocol";
 import { WorldMap } from "./WorldMap.tsx";
 import { layoutWorld, viewOf } from "./world.ts";
 import { useStage } from "./use-stage.ts";
+import { useJuiceRun } from "../juice/juice.ts";
 
 /**
  * The map slid in mid lesson: the whole world for a moment, then a glide in on the ideas the
@@ -20,6 +21,7 @@ export function MapView({ focus, library }: { focus: readonly UnitId[]; library:
   const litCount = Math.max(0, stage - 1);
   const lit = useMemo(() => new Set(known.slice(0, litCount)), [known, litCount]);
   const before = useMemo(() => new Set(known.slice(litCount)), [known, litCount]);
+  useJuiceRun(litCount, "medium");
   const titles = focus.flatMap((id) => library.units.find((u) => u.id === id)?.title ?? []);
 
   return (

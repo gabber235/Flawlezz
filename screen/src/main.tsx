@@ -7,6 +7,9 @@ import "./startup.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
+import { listenForPresses } from "./juice/juice.ts";
+
+listenForPresses(document);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
