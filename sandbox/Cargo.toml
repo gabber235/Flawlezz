@@ -1,0 +1,22 @@
+[package]
+name = "flawlezz-sandbox"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Runs a learner's code in nearly any language inside a throwaway Linux micro VM."
+
+[lib]
+name = "sandbox"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tar = "0.4"
+flate2 = "1"
+sha2 = "0.10"
+tempfile = "3"
+ureq = { version = "3", features = ["json"] }
+
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
