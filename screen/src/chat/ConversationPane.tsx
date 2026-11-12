@@ -21,6 +21,8 @@ interface ConversationPaneProps {
   readonly library: Library;
   /** Goes to a lesson from its card. */
   readonly onOpenLesson?: (lesson: LessonId) => void;
+  /** An earlier chat: shown as it was, with nothing to send or press. */
+  readonly readOnly?: boolean;
 }
 
 /**
@@ -28,7 +30,7 @@ interface ConversationPaneProps {
  * questions to lock answers into, material to drop in, and the composer. The main chat and
  * every lesson are this pane in a different frame.
  */
-export function ConversationPane({ client, conversationId, library, onOpenLesson }: ConversationPaneProps) {
+export function ConversationPane({ client, conversationId, library, onOpenLesson, readOnly = false }: ConversationPaneProps) {
   const { conversation, connection, failure } = useConversation(client, conversationId);
   const [sendFailure, setSendFailure] = useState<SendFailure>();
   const [adding, setAdding] = useState<string>();
@@ -52,14 +54,14 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
   const voice = useVoiceCommands(client, conversationId, conversation.listening, report);
 
   // Stable while nothing they depend on changes, so finished messages skip re-rendering as a reply streams in.
-  const sayFromButton = useMemo(() => (replying ? undefined : (text: string) => void say(text)), [replying, say]);
+  const sayFromButton = useMemo(() => (replying || readOnly ? undefined : (text: string) => void say(text)), [replying, readOnly, say]);
   const answers = useStableAnswers(conversation.messages);
   const answer = useMemo(
     () =>
-      replying
+      replying || readOnly
         ? undefined
         : async (ask: string, given: LockedAnswer) => report(await client.send({ type: "answer", conversationId, ask, text: given.text, ...(given.dontKnow ? { dontKnow: true } : {}) })),
-    [replying, client, conversationId, report],
+    [replying, readOnly, client, conversationId, report],
   );
   const lessonActions = useMemo(
     () => ({
@@ -81,7 +83,7 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
   const visual = useShownVisual(conversation.messages);
   const reportVisual = useCallback((name: string, problem: string) => void client.send({ type: "report-visual", conversationId, name, problem }), [client, conversationId]);
 
-  const dragging = useFileDrop((files) => void addFiles(files), connection === "connected");
+  const dragging = useFileDrop((files) => void addFiles(files), connection === "connected" && !readOnly);
   const retry = useCallback((material: MaterialId) => void client.send({ type: "retry-reading", material }), [client]);
 
   const notice =
@@ -127,19 +129,21 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
           {notice && <p className="chat-notice">{notice}</p>}
         </div>
       </div>
-      <div className="chat-dock">
-        <Composer
-          replying={replying}
-          disabled={connection !== "connected"}
-          onSay={say}
-          onStop={() => void client.send({ type: "stop", conversationId })}
-          onFiles={(files) => void addFiles(files)}
-          voice={voice}
-          listening={voice.listening}
-        />
+      {!readOnly && (
+        <div className="chat-dock">
+          <Composer
+            replying={replying}
+            disabled={connection !== "connected"}
+            onSay={say}
+            onStop={() => void client.send({ type: "stop", conversationId })}
+            onFiles={(files) => void addFiles(files)}
+            voice={voice}
+            listening={voice.listening}
+          />
+        </div>
+      )}
       </div>
-      </div>
-      {visual.shown && <VisualPane key={visual.shown.id} visual={visual.shown.part} onClose={visual.close} onProblem={(problem) => reportVisual(visual.shown!.part.name, problem)} />}
+      {visual.shown && <VisualPane key={visual.shown.id} visual={visual.shown.part} library={library} onClose={visual.close} onProblem={(problem) => reportVisual(visual.shown!.part.name, problem)} />}
     </div>
   );
 }
@@ -207,7 +211,7 @@ function MessageView({ message, text = messageText(message), past = false, onSay
   const [first] = message.parts;
   if (first?.kind === "visual-closed") return null;
   if (first?.kind === "source") return <SourceCard source={first} />;
-  if (first?.kind === "visual") return <VisualCard title={first.title} showing={visual.shown?.id === message.id} onShow={() => visual.show(message.id)} />;
+  if (first?.kind === "visual") return <VisualCard title={first.title} map={first.map !== undefined} showing={visual.shown?.id === message.id} onShow={() => visual.show(message.id)} />;
   // A locked answer shows inside its question's card, not as a message of its own.
   if (first?.kind === "answer") return null;
   if (first?.kind === "material") return <MaterialChip name={first.name} material={library.materials.find((m) => m.id === first.material)} />;

@@ -1,4 +1,4 @@
-import type { ConversationId, LessonId, MaterialId, MessageId, TeachingId } from "./ids.ts";
+import type { ConversationId, LessonId, MaterialId, MessageId, TeachingId, UnitId } from "./ids.ts";
 
 /**
  * The conversation is the one model the engine and every screen share. The engine owns it;
@@ -80,15 +80,28 @@ export interface LessonPart {
 }
 
 /**
- * A visual the tutor drew: a small scene script for the app's visual kit, run in a sandbox.
- * It shows beside the chat, and stays in the chat as a card that brings it back.
+ * A visual the tutor showed: a small scene script for the app's visual kit, run in a sandbox,
+ * or the learner's own map, closed in on some ideas. It shows beside the chat (under it on a
+ * phone), and stays in the chat as a card that brings it back.
  */
-export interface VisualPart {
+export type VisualPart = SceneVisual | MapVisual;
+
+interface VisualBase {
   readonly kind: "visual";
   /** The tutor's name for it; showing the same name again replaces it. */
   readonly name: string;
   readonly title: string;
+}
+
+export interface SceneVisual extends VisualBase {
   readonly code: string;
+  readonly map?: undefined;
+}
+
+/** The map, drawn live from the library: ideas the learner now knows light up. */
+export interface MapVisual extends VisualBase {
+  readonly map: { readonly focus: readonly UnitId[] };
+  readonly code?: undefined;
 }
 
 /** The tutor took a visual away; its card stays. */
@@ -136,6 +149,23 @@ export type ConversationEvent =
   | { readonly type: "message-dropped"; readonly messageId: MessageId; readonly reason: DropReason; readonly detail?: string }
   /** What is heard while the learner talks changed; missing when they stopped. */
   | { readonly type: "listening"; readonly listening?: Listening };
+
+/** A main chat from an earlier opening of the app, to look back at. */
+export interface ChatSummary {
+  readonly conversation: ConversationId;
+  /** When the app was opened for it, in milliseconds since the epoch. */
+  readonly startedAt: number;
+  /** The learner's first words in it. */
+  readonly preview: string;
+  /** How many times the learner wrote or spoke in it. */
+  readonly turns: number;
+}
+
+/** What the engine streams on /chats/events. */
+export interface ChatsEvent {
+  readonly type: "chats";
+  readonly chats: readonly ChatSummary[];
+}
 
 export const emptyConversation = (id: ConversationId): Conversation => ({ id, messages: [] });
 

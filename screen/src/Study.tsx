@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { mainConversation, type AiConnection, type LessonId, type SearchSetup } from "@flawlezz/protocol";
+import { mainConversation, type AiConnection, type ChatSummary, type LessonId, type SearchSetup } from "@flawlezz/protocol";
+import { EarlierChat } from "./chat/EarlierChats.tsx";
 import { Chat } from "./chat/Chat.tsx";
 import { useLibrary } from "./chat/use-library.ts";
 import type { EngineClient } from "./engine/client.ts";
 import { LessonPlace } from "./lesson/LessonPlace.tsx";
 
-type Place = { readonly kind: "chat" } | { readonly kind: "lesson"; readonly lesson: LessonId };
+type Place = { readonly kind: "chat" } | { readonly kind: "lesson"; readonly lesson: LessonId } | { readonly kind: "earlier"; readonly chat: ChatSummary };
 
 interface StudyProps {
   readonly client: EngineClient;
@@ -14,8 +15,9 @@ interface StudyProps {
 }
 
 /**
- * Where the learner is: the main chat or a lesson, each its own place. A lesson that opens
- * takes them there; stopping it, here or on another screen, brings them back to the chat.
+ * Where the learner is: the main chat, a lesson, or an earlier chat, each its own place. A
+ * lesson that opens takes them there; stopping it, here or on another screen, brings them
+ * back to the chat.
  */
 export function Study({ client, ai, search }: StudyProps) {
   const library = useLibrary(client);
@@ -37,5 +39,6 @@ export function Study({ client, ai, search }: StudyProps) {
 
   const lesson = place.kind === "lesson" ? library.lessons.find((l) => l.id === place.lesson) : undefined;
   if (lesson) return <LessonPlace key={lesson.id} client={client} lesson={lesson} library={library} onDone={() => setPlace({ kind: "chat" })} />;
-  return <Chat client={client} conversationId={mainConversation} ai={ai} search={search} library={library} onOpenLesson={(id) => setPlace({ kind: "lesson", lesson: id })} />;
+  if (place.kind === "earlier") return <EarlierChat key={place.chat.conversation} client={client} chat={place.chat} library={library} onBack={() => setPlace({ kind: "chat" })} />;
+  return <Chat client={client} conversationId={mainConversation} ai={ai} search={search} library={library} onOpenLesson={(id) => setPlace({ kind: "lesson", lesson: id })} onOpenChat={(chat) => setPlace({ kind: "earlier", chat })} />;
 }

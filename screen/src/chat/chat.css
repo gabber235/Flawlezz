@@ -22,6 +22,42 @@
   min-width: 0;
 }
 
+/*
+ * On a phone, or a narrow window, the visual docks at the bottom instead: the chat moves up
+ * and still scrolls above it, and the composer stays under the thumb.
+ */
+@media (max-width: 760px) {
+  .conversation[data-visual] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(220px, 46%) auto;
+  }
+
+  .conversation[data-visual] .conversation-main {
+    display: contents;
+  }
+
+  .conversation[data-visual] .chat-log {
+    grid-row: 1;
+  }
+
+  .conversation[data-visual] .visual-pane {
+    grid-row: 2;
+    margin: 4px 12px 6px;
+    animation-name: visual-up;
+  }
+
+  .conversation[data-visual] .chat-dock {
+    grid-row: 3;
+  }
+}
+
+@keyframes visual-up {
+  from {
+    opacity: 0;
+    transform: translateY(48px) scale(0.98);
+  }
+}
+
 /* Places slide in from the side they live on: lessons from the right, the chat from the left. */
 .place {
   animation: place-in 0.45s var(--spring) both;
@@ -377,4 +413,154 @@
 
 .composer > .voice-mic {
   margin-bottom: calc(var(--press) + (var(--composer-row) - 36px) / 2);
+}
+
+/* Earlier chats: a chip top left (clear of the Mac window buttons) and a list that unfolds under it. */
+.earlier {
+  position: absolute;
+  left: var(--bar-inset, 84px);
+  top: 7px;
+}
+
+.earlier-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  padding: 3px 12px 3px 9px;
+  font-size: 13px;
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, transform 0.2s var(--spring);
+}
+
+.earlier-chip svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.earlier-chip:hover,
+.earlier-chip[aria-expanded="true"] {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--line));
+}
+
+.earlier-chip:active {
+  transform: scale(0.95);
+}
+
+.earlier-back {
+  position: absolute;
+  left: var(--bar-inset, 84px);
+  top: 7px;
+}
+
+.earlier-sheet {
+  position: absolute;
+  left: 0;
+  top: 36px;
+  z-index: 10;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(520px, calc(100vh - 56px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 10px 10px;
+  background: var(--panel);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow:
+    0 4px 0 var(--line),
+    0 18px 40px rgb(0 0 0 / 0.18);
+  transform-origin: top left;
+  animation: sheet-in 0.25s var(--spring) both;
+}
+
+.earlier-sheet .model-sheet-title {
+  padding: 0 6px;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(-6px);
+  }
+}
+
+.earlier-day-group {
+  margin-top: 10px;
+  animation: bubble-in 0.3s var(--spring) both;
+  animation-delay: calc(var(--index) * 40ms);
+}
+
+.earlier-day {
+  margin: 0 6px 2px;
+  font-family: var(--font-round);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.earlier-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.earlier-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.earlier-row:hover {
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+}
+
+.earlier-time {
+  grid-row: span 2;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  padding-top: 1px;
+}
+
+.earlier-preview {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.earlier-turns {
+  font-size: 12px;
+  color: var(--soft);
+}
+
+/* An earlier chat slides in from the left, the way back in time. */
+.place[data-place="earlier"] {
+  --from: -32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .earlier-sheet,
+  .earlier-day-group {
+    animation: none;
+  }
 }

@@ -1,6 +1,9 @@
 import {
+  conversationId,
   mainConversation,
+  messageText,
   messageId,
+  type ChatSummary,
   type Command,
   type Device,
   type CommandResult,
@@ -19,7 +22,7 @@ import {
 } from "@flawlezz/protocol";
 import type { AiSetup } from "./ai-setup.ts";
 import { ConversationLog, type ConversationListener } from "./conversation-log.ts";
-import { chatKey, memoryConversationStore, type ConversationStore } from "./conversation-store.ts";
+import { chatKey, isChatKey, memoryConversationStore, type ConversationStore } from "./conversation-store.ts";
 import { MaterialProblem, type IncomingFile } from "./library/extract.ts";
 import type { LibraryListener, MaterialLibrary } from "./library/library.ts";
 import { findUnit } from "./library/map.ts";
@@ -27,7 +30,7 @@ import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts
 import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
 import { eagerSums, type EagerSums } from "./sums.ts";
 import type { WebSearch } from "./web-search.ts";
-import { closeVisualTool, finishLessonTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showVisualTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
+import { closeVisualTool, finishLessonTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, showVisualTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
 import { comingBackNote, deviceLine, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 /** The result of adding material: its id, or why it was not taken. */
@@ -89,6 +92,10 @@ export interface Engine {
   readonly library: Library;
   /** Sends the current library, then every change. Returns the unsubscribe function. */
   subscribeLibrary(listener: LibraryListener): () => void;
+  /** Sends the main chats from earlier openings, newest first, once they are read. Returns the unsubscribe function. */
+  subscribeChats(listener: (chats: readonly ChatSummary[]) => void): () => void;
+  /** An earlier main chat as it was saved, read only; undefined when there is none by that id. */
+  pastChat(id: ConversationId): Promise<Conversation | undefined>;
 }
 
 export function createEngine({ ai, library, newId = () => crypto.randomUUID(), conversations = memoryConversationStore(), now = Date.now, search, sources = openSources({ web: search }) }: EngineOptions): Engine {
@@ -110,6 +117,20 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     return session;
   };
   const main = newSession(mainConversation, mainKey, { kind: "main" });
+
+  // Earlier main chats, read once: today's chat joins them the next time the app opens.
+  let pastChats: readonly ChatSummary[] | undefined;
+  const chatListeners = new Set<(chats: readonly ChatSummary[]) => void>();
+  void (async () => {
+    const summaries: ChatSummary[] = [];
+    for (const key of await conversations.chatKeys()) {
+      const saved = key === mainKey ? undefined : await conversations.load(key);
+      const summary = saved && summarizeChat(key, saved.conversation);
+      if (summary) summaries.unshift(summary);
+    }
+    pastChats = summaries;
+    for (const listener of chatListeners) listener(summaries);
+  })().catch((error) => console.error("could not list the earlier chats:", error));
   const sessions = new Map<ConversationId, Session>([[mainConversation, main]]);
   let greeted = false;
 
@@ -220,6 +241,13 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       showVisualTool(({ name, title, code }) => {
         interject(session, { kind: "visual", name, title, code });
         return `Shown beside the chat as "${title}". The learner can step through it and use its controls.`;
+      }),
+      showMapTool(({ ideas, title }) => {
+        const found = ideas.flatMap((idea) => findUnit(library.library.units, idea) ?? []);
+        const missing = ideas.filter((idea) => !findUnit(library.library.units, idea));
+        if (found.length === 0) return `None of these are on the map: ${missing.join(", ")}.`;
+        interject(session, { kind: "visual", name: "map", title, map: { focus: [...new Set(found.map((unit) => unit.id))] } });
+        return `The map is shown as "${title}".${missing.length > 0 ? ` Not on the map, so not shown: ${missing.join(", ")}.` : ""}`;
       }),
       closeVisualTool((name) => {
         if (!session.log.state.messages.some((m) => m.parts.some((p) => p.kind === "visual" && p.name === name))) return `There is no visual called ${name}.`;
@@ -451,6 +479,15 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       return library.library;
     },
     subscribeLibrary: (listener) => library.subscribe(listener),
+    subscribeChats(listener) {
+      if (pastChats) listener(pastChats);
+      chatListeners.add(listener);
+      return () => chatListeners.delete(listener);
+    },
+    async pastChat(id) {
+      if (!isChatKey(id) || id === mainKey) return undefined;
+      return (await conversations.load(id))?.conversation;
+    },
     conversation: (id) => sessions.get(id)?.log.state,
     subscribe: (id, listener) => sessions.get(id)?.log.subscribe(listener),
     get setup() {
@@ -505,4 +542,11 @@ function spokenByTutor(text: string, at: number): Message {
     stopReason: "stop",
     timestamp: at,
   };
+}
+
+/** What the list of earlier chats shows for one; undefined for a chat the learner never wrote in. */
+function summarizeChat(key: string, conversation: Conversation): ChatSummary | undefined {
+  const said = conversation.messages.filter((m) => m.role === "learner" && messageText(m).trim() !== "");
+  if (said.length === 0) return undefined;
+  return { conversation: conversationId(key), startedAt: Number(key.slice("chat-".length)), preview: messageText(said[0]!).trim().slice(0, 160), turns: said.length };
 }

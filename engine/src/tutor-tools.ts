@@ -47,6 +47,12 @@ const ShowVisual = Type.Object({
 });
 const checkShowVisual = Compile(ShowVisual);
 
+const ShowMap = Type.Object({
+  ideas: Type.Array(Type.String({ minLength: 1, maxLength: 120 }), { minItems: 1, maxItems: 12, description: "Titles of the ideas on the map to close in on." }),
+  title: Type.String({ minLength: 1, maxLength: 80, description: "What the learner sees above it: 'You skipped two steps'." }),
+});
+const checkShowMap = Compile(ShowMap);
+
 const CloseVisual = Type.Object({ name: Type.String({ minLength: 1, maxLength: 40 }) });
 const checkCloseVisual = Compile(CloseVisual);
 
@@ -163,6 +169,20 @@ export function finishLessonTool(finish: (result: Static<typeof FinishLesson>) =
     },
     async run(args) {
       return checkFinishLesson.Check(args) ? finish(args) : invalid(checkFinishLesson.Errors(args));
+    },
+  };
+}
+
+/** Shows the learner's map beside the chat, closed in on some ideas. `show` puts it on screen and returns what to tell the model. */
+export function showMapTool(show: (map: Static<typeof ShowMap>) => string): TutorTool {
+  return {
+    tool: {
+      name: "show_map",
+      description: "Slide the learner's map in, closed in on some ideas, when it means something: they earned a skip, an idea just became theirs, or they ask where they are. Ideas they know light up. It replaces the visual beside the chat; close it with close_visual and the name map.",
+      parameters: ShowMap,
+    },
+    async run(args) {
+      return checkShowMap.Check(args) ? show(args) : invalid(checkShowMap.Errors(args));
     },
   };
 }

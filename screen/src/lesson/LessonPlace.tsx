@@ -4,6 +4,7 @@ import type { EngineClient } from "../engine/client.ts";
 import { ConversationPane } from "../chat/ConversationPane.tsx";
 import { WorldMap } from "../map/WorldMap.tsx";
 import { layoutWorld, viewOf } from "../map/world.ts";
+import { useStage } from "../map/use-stage.ts";
 import "./lesson.css";
 
 interface LessonPlaceProps {
@@ -41,23 +42,6 @@ export function LessonPlace({ client, lesson, library, onDone }: LessonPlaceProp
       {finished && <MapMoment lesson={lesson} library={library} onDone={onDone} />}
     </div>
   );
-}
-
-/** Milliseconds since mount, in steps: how many of `times` have passed. */
-function useStage(times: readonly number[]): number {
-  const [stage, setStage] = useState(0);
-  const key = times.join(",");
-  useEffect(() => {
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setStage(times.length);
-      return;
-    }
-    const timers = times.map((time, index) => setTimeout(() => setStage(index + 1), time));
-    return () => timers.forEach(clearTimeout);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return stage;
 }
 
 /** The whole world first, then a glide to today's idea and why it is next; any key or click skips it. */

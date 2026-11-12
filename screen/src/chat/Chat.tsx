@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from "react";
-import type { AiConnection, ConversationId, LessonId, Library, SearchSetup } from "@flawlezz/protocol";
+import { useCallback, useRef, useState } from "react";
+import type { AiConnection, ChatSummary, ConversationId, LessonId, Library, SearchSetup } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
 import { ModelPicker } from "../connect/ModelPicker.tsx";
 import { SearchSettings } from "../connect/SearchSettings.tsx";
 import { VoiceSettings } from "../voice/VoiceSettings.tsx";
 import { PhoneSettings } from "../phone/PhoneSettings.tsx";
 import { ConversationPane } from "./ConversationPane.tsx";
+import { EarlierChats } from "./EarlierChats.tsx";
+import { useDismiss } from "./use-dismiss.ts";
 import "./chat.css";
 
 interface ChatProps {
@@ -15,13 +17,15 @@ interface ChatProps {
   readonly search: SearchSetup;
   readonly library: Library;
   readonly onOpenLesson: (lesson: LessonId) => void;
+  readonly onOpenChat: (chat: ChatSummary) => void;
 }
 
 /** The main chat: the place the learner comes back to, with the tutor's model top right. */
-export function Chat({ client, conversationId, ai, search, library, onOpenLesson }: ChatProps) {
+export function Chat({ client, conversationId, ai, search, library, onOpenLesson, onOpenChat }: ChatProps) {
   return (
     <div className="chat place" data-place="chat">
       <header className="chat-bar" data-tauri-drag-region>
+        <EarlierChats client={client} onOpen={onOpenChat} />
         <span className="chat-title" data-tauri-drag-region>
           Flawlezz
         </span>
@@ -37,18 +41,7 @@ function ModelMenu({ client, ai, search, library }: { client: EngineClient; ai: 
   const [open, setOpen] = useState(false);
   const adopted = library.teaching.filter((change) => change.status.kind === "adopted");
   const menu = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: Event) => {
-      if (event instanceof KeyboardEvent ? event.key === "Escape" : !menu.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, [open]);
+  useDismiss(open, useCallback(() => setOpen(false), []), menu);
 
   return (
     <div className="model-menu" ref={menu}>

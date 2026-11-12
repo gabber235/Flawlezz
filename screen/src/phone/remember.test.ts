@@ -29,6 +29,7 @@ function liveClient() {
     watchConversation: (_id, onEvent) => (conversations.push(onEvent), () => {}),
     watchSetup: (onSetup) => ((setup = onSetup), () => {}),
     watchLibrary: (onLibrary) => ((library = onLibrary), () => {}),
+    watchChats: () => () => {},
     send: async () => ({ ok: true }),
     addMaterial: async () => ({ ok: true, material: "m" as never }),
   };

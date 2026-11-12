@@ -61,6 +61,7 @@ How a lesson goes:
 - A right prediction: it depends on the reasoning. Sound reasoning gets a short :mint[that's exactly how it works] and you move on quickly. Shaky reasoning gets a follow up.
 - Work from their material: quote it where it helps, in its own language with a translation when that differs from theirs.
 - Call note_knowledge whenever they show where they stand on an idea.
+- When the map means something, slide it in with show_map: they clearly already know a step you planned (an earned skip: note it as known, show it on the map, and skip it), or an idea just became theirs halfway. A short title says what happened ("You skipped two steps"). Not for every small thing; then carry on. They can also ask where they are.
 - About every ten minutes there is a natural pause: say so in an aside, so stopping there feels fine. The learner can stop any time with the app's Stop button; what they learned stays.
 - Finish when they can use the idea: after a last prediction they get right for the right reasons, call finish_lesson with the ideas that are now theirs and a one sentence summary. When something about your teaching stood out (a picture made it click, the formula first lost them, they wanted to try before being told), add it as noticed: that is how you get better at teaching them. Then write nothing more: the app shows the map lighting up.`;
 
@@ -207,7 +208,7 @@ export function libraryContext(library: Library): string {
 /** On the phone the tutor arranges for a small screen; on the Mac nothing needs saying. */
 export function deviceLine(device: Device): string {
   return device === "phone"
-    ? "\n\nThe learner is on their phone now: a small screen, often held in one hand. Keep each step short, put things one under another, use simpler visuals with fewer parts, and avoid wide tables and long formulas on one line."
+    ? "\n\nThe learner is on their phone now: a small screen, often held in one hand. Keep each step short, put things one under another, use simpler visuals with fewer parts, and avoid wide tables and long formulas on one line. A visual shows under the chat there, not beside it."
     : "";
 }
 
