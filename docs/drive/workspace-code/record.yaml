@@ -54,8 +54,8 @@ pieces:
         state: picked
         evidence: [proto m.py run in chat 2026-11-12]
   - id: settings-page
-    status: figuring-out
-    open: "one organized settings page for model, search, voice, celebrations, phone, code runner (local or hosted), memory"
+    status: building
+    open: "the owner's look at the live page; the hosted runner card waits until a hosted runner exists"
 
 decided:
   - id: linux-vm
@@ -72,6 +72,19 @@ decided:
   - id: tutor-reads-along
     what: "Reads along: the tutor sees every run quietly, and replies when the learner presses Check"
     why: picked by the owner on 2026-11-12 over reacting to every run and seeing only Check
+  - id: runner-downloaded
+    what: "build it into the app, though not on mobile; as an external download since many people likely won't need this"
+    why: picked by the owner on 2026-11-12 (download when turned on, checked against a fingerprint) over shipping it inside every install
+  - id: tutor-runs-code
+    what: "can the agent use it itself? if it needs something for physics, write and execute code on its own: simulations, much more difficult math"
+  - id: other-systems-later
+    what: "other systems is for later"
+  - id: tutor-runs-visible
+    what: "Small card: a chip like 'Worked it out in Python' that opens to the code and output"
+    why: picked by the owner on 2026-11-12 over hidden and always open
+  - id: settings-polish
+    what: "the Done button not really making sense. It should either be a Back button or, on the other side, there should be an X. This needs probably a lot more polishing before it's good."
+    why: the owner on the first settings mock, 2026-11-12
 
 
 slices:
@@ -87,23 +100,21 @@ slices:
     status: done
     what: "the Workspace in the visual slot: CodeMirror with highlighting for any language by file name, the tutor's check files read only, Run and Check, the result with output, a passed check celebrates; drafts kept per device; runs show as chips in the chat; a workspace the tutor closes lingers 1.6 s so the result lands"
     evidence: ["live run on 2026-11-12: the tutor opened a Python standard error workspace, Run gave SE = None, Check passed all three tests and the tutor replied about the code it read", "warm runs 0.4 s end to end; the first runs after a download took 3 to 5 s"]
-  - id: runner-downloaded
-    what: "build it into the app, though not on mobile; as an external download since many people likely won't need this"
-    why: picked by the owner on 2026-11-12 (download when turned on, checked against a fingerprint) over shipping it inside every install
-  - id: tutor-runs-code
-    what: "can the agent use it itself? if it needs something for physics, write and execute code on its own: simulations, much more difficult math"
-  - id: other-systems-later
-    what: "other systems is for later"
-  - id: tutor-runs-visible
-    what: "Small card: a chip like 'Worked it out in Python' that opens to the code and output"
-    why: picked by the owner on 2026-11-12 over hidden and always open
+  - id: runner-download
+    status: done
+    what: "code-setup.ts: off, downloading, ready or unavailable; turning it on downloads the runner files listed in a manifest built into the engine, checks each sha256, installs by rename; a checkout uses its own build; languages kept are listed with their size and can be cleared"
+    evidence: [engine/src/code-setup.test.ts, "a scratch install ran probe, run and images with only the @executable_path rpath"]
+  - id: settings-page-ui
+    status: done
+    what: "one Settings page over the chat: a list of sections (tutor, web search, voice, code, phone, celebrations, about you) with a colour and a state each, the open section beside it; X and Escape close it; on a phone the list first, then a section with Back; sections this device cannot use are left out"
+    evidence: ["screenshots 2026-11-12 at 1280x800 and iPhone 14 Pro Max: /Users/thijs/.t3/userdata/browser-artifacts/browser-screenshot-localhost-mwd0n8ra-11a77349.png, mwd0nc62-5a9656a2.png, mwd0kq58-c532f6f1.png, mwd0new3-545bfb56.png"]
 
   # tutor run_code: built 2026-11-12 (engine test 'the tutor can run code for itself'), card in screen/src/workspace/TutorCodeCard.tsx
 open:
-  - "download the runner (sandbox, guest, libkrun, libkrunfw) when it is turned on in settings, checked against fingerprints the app carries; hosting waits for a release pipeline"
+  - "hosting for the runner download: the manifest has no release URL until a release pipeline exists, so a packaged app says it is not published yet"
   - "pull progress for a first download (the screen now says it can take a minute)"
   - "Windows through WSL 2, and a check on Linux with KVM"
-  - "settings page piece: the code runner, local or hosted, and why it is off"
+  - "the Connect page still uses the small summary layouts"
 
-next: "Check in with the owner on the Workspace; then bundle the sandbox in the app, then the settings page."
+next: "Check in with the owner on the settings page and the runner download."
 

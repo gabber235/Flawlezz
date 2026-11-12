@@ -73,5 +73,5 @@ function Home({ client }: { client: EngineClient }) {
     );
   if (setup.ai.status === "unconnected") return <Connect client={client} providers={setup.providers} ai={setup.ai} search={setup.search} />;
   if (!setup.ai.model) return <ChooseModel client={client} ai={setup.ai} />;
-  return <Study client={client} ai={setup.ai} search={setup.search} />;
+  return <Study client={client} ai={setup.ai} search={setup.search} code={setup.code} />;
 }
