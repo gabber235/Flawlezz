@@ -54,7 +54,7 @@ pieces:
         state: picked
         evidence: [proto m.py run in chat 2026-11-12]
   - id: settings-page
-    status: building
+    status: done
     open: "the owner's look at the live page; the hosted runner card waits until a hosted runner exists"
 
 decided:
@@ -114,6 +114,15 @@ slices:
     status: done
     what: "one Settings page over the chat: a list of sections (tutor, web search, voice, code, phone, celebrations, about you) with a colour and a state each, the open section beside it; X and Escape close it; on a phone the list first, then a section with Back; sections this device cannot use are left out"
     evidence: ["screenshots 2026-11-12 at 1280x800 and iPhone 14 Pro Max: /Users/thijs/.t3/userdata/browser-artifacts/browser-screenshot-localhost-mwd0n8ra-11a77349.png, mwd0nc62-5a9656a2.png, mwd0kq58-c532f6f1.png, mwd0new3-545bfb56.png"]
+
+  - id: several-providers-built
+    status: done
+    what: "the setup holds every connected provider and the tutor's model on one; Settings lists AI accounts, adds one with the first-run sign in, asks before disconnecting; the model list spans every account; OpenRouter search works whenever OpenRouter is connected; one-provider settings read as before"
+    evidence: [engine/src/ai-setup.test.ts, "live: the dev settings carried over and Add an AI account listed every provider but OpenRouter"]
+  - id: settings-review-fixes
+    status: done
+    what: "a fresh UI and UX review; fixed: a real cog, a confirm before every removal, focus that follows the phone list and back (Escape goes back first), the bar names the section on a phone and lines up with the content, the tutor's model as one row with Change, Celebrations and Web search on the shared row style with arrow keys, engines that need a key under More engines, one voice in About you, the list slides back from the left"
+    evidence: ["live checks at 1280x800 and iPhone 14 Pro Max on 2026-11-12"]
 
   # tutor run_code: built 2026-11-12 (engine test 'the tutor can run code for itself'), card in screen/src/workspace/TutorCodeCard.tsx
 open:

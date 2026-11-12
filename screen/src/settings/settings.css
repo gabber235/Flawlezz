@@ -44,8 +44,10 @@
   display: grid;
   grid-template-columns: 44px 1fr 44px;
   align-items: center;
+  /* As wide as the list and the section together, so the X sits at the content's edge. */
+  width: min(968px, 100% - 48px);
   height: 56px;
-  padding: 0 16px;
+  margin-inline: auto;
   padding-top: env(safe-area-inset-top);
   box-sizing: content-box;
 }
@@ -56,6 +58,11 @@
   font-family: var(--font-round);
   font-weight: 600;
   font-size: 17px;
+}
+
+/* On a phone the bar names the open section; the page's own heading steps aside. */
+.settings-title-section {
+  display: none;
 }
 
 .settings-back,
@@ -178,7 +185,7 @@
 }
 
 .settings-tab[aria-current="page"] .settings-glyph {
-  transform: rotate(-6deg) scale(1.06);
+  transform: scale(1.06);
 }
 
 .settings-glyph svg {
@@ -233,6 +240,13 @@
   animation: settings-pane-in 0.32s ease both;
 }
 
+@keyframes settings-list-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
 @keyframes settings-pane-in {
   from {
     opacity: 0;
@@ -251,7 +265,18 @@
   width: 48px;
   height: 48px;
   border-radius: 15px;
-  transform: rotate(-6deg);
+  animation: settings-glyph-in 0.5s var(--spring) both;
+}
+
+/* A small turn as a section opens, so the mark greets it and then rests straight. */
+@keyframes settings-glyph-in {
+  from {
+    transform: rotate(-14deg) scale(0.8);
+  }
+}
+
+.settings-heading:focus {
+  outline: none;
 }
 
 .settings-glyph-big svg {
@@ -418,8 +443,86 @@
   border: 0;
 }
 
+/* Rows inside one group read as a list: a line between each. */
+.settings-group > .settings-row + .settings-row {
+  padding-top: 12px;
+  border-top: 1.5px solid var(--line);
+}
+
+.settings-model-name {
+  margin: 1px 0;
+  font-family: var(--font-round);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.settings-model-picker {
+  padding-top: 12px;
+  border-top: 1.5px solid var(--line);
+  animation: settings-pane-in 0.28s ease both;
+}
+
+/* Model ids are for people who know them; they show on hover. */
+.settings .model-id {
+  display: none;
+}
+
+.settings-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 14px;
+  animation: settings-pane-in 0.2s ease both;
+}
+
+.settings-confirm-question {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.search-more {
+  margin-top: 10px;
+}
+
+/* On the page, engine names match every other row title. */
+.settings .search-engine-name {
+  font-size: 15px;
+}
+
+.search-offer {
+  padding: 7px 8px;
+}
+
 /* Narrow screens: the list, then one section on its own with a way back. */
 @media (max-width: 720px) {
+  .settings-bar {
+    width: calc(100% - 32px);
+  }
+
+  .settings[data-section-open] .settings-title-all {
+    display: none;
+  }
+
+  .settings[data-section-open] .settings-title-section {
+    display: inline;
+  }
+
+  .settings-pane-head .settings-glyph-big,
+  .settings-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* The list comes back from the left, the way the section left it. */
+  .settings-rail {
+    animation: settings-list-in 0.32s ease both;
+  }
+
   .settings-body {
     grid-template-columns: minmax(0, 1fr);
     padding: 4px 16px 16px;
@@ -460,11 +563,24 @@
   .settings-row {
     flex-wrap: wrap;
   }
+
+  /* A question in a row takes its own line, so the text it is about keeps its width. */
+  .settings-list li:has(.settings-confirm) {
+    flex-wrap: wrap;
+  }
+
+  .settings-list li .settings-confirm {
+    flex-basis: 100%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .settings,
-  .settings-pane {
+  .settings-pane,
+  .settings-rail,
+  .settings-glyph-big,
+  .settings-model-picker,
+  .settings-confirm {
     animation: none;
   }
 
@@ -557,10 +673,6 @@
   flex-direction: column;
 }
 
-.settings-provider-actions {
-  display: flex;
-  gap: 14px;
-}
 
 .settings-add {
   display: flex;

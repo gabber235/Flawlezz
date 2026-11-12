@@ -52,14 +52,7 @@
   }
 }
 
-/* The menu's two switches: a label, and a small two way pill. */
-.juice-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
+/* A small two way pill for a setting with two choices. */
 .juice-choice {
   display: inline-flex;
   padding: 2px;
@@ -70,9 +63,9 @@
 .juice-choice button {
   border: 0;
   border-radius: 999px;
-  padding: 3px 12px;
+  padding: 5px 14px;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--soft);
   background: none;
   cursor: pointer;
@@ -80,6 +73,11 @@
     background-color 0.25s var(--spring),
     color 0.2s ease,
     box-shadow 0.25s ease;
+}
+
+.juice-choice button:focus-visible {
+  outline: 2.5px solid var(--primary);
+  outline-offset: 1px;
 }
 
 .juice-choice button[aria-checked="true"] {

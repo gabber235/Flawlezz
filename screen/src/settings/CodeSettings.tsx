@@ -2,6 +2,7 @@ import type { CodeSetup } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
 import { device } from "../phone/link.ts";
 import { Switch } from "./Switch.tsx";
+import { ConfirmButton } from "./Confirm.tsx";
 
 /** Running code: turn it on (a download), watch it get ready, see and clear the languages it keeps. */
 export function CodeSettings({ client, code }: { client: EngineClient; code: CodeSetup }) {
@@ -66,9 +67,7 @@ export function CodeSettings({ client, code }: { client: EngineClient; code: Cod
               <p className="settings-row-note">{code.languages.length === 0 ? "Each language downloads the first time it runs." : "Downloaded on their first run and kept, so the next run starts at once."}</p>
             </div>
             {code.languages.length > 0 && (
-              <button type="button" className="text-button" onClick={() => send("clear-code-languages")}>
-                Clear {megabytes(code.languages.reduce((sum, language) => sum + language.bytes, 0))}
-              </button>
+              <ConfirmButton label={`Clear ${megabytes(code.languages.reduce((sum, language) => sum + language.bytes, 0))}`} question="Download them again next time?" onConfirm={() => send("clear-code-languages")} />
             )}
           </div>
           {code.languages.length > 0 && (

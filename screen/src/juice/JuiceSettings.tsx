@@ -1,14 +1,16 @@
 import { useId } from "react";
 import { juice, useJuiceSettings, type JuiceSettings as Settings } from "./juice.ts";
+import { radioKeys } from "../settings/radio.ts";
 import "./juice.css";
 
-/** Two small switches in the menu: how big the celebrations are, and whether they make a sound. Kept per device. */
+/** How celebrations feel: their size and whether they make a sound. Kept per device. */
 export function JuiceSettings() {
   const settings = useJuiceSettings();
   return (
-    <div className="search-settings juice-settings">
+    <>
       <Choice<Settings["juice"]>
-        label="Celebrations"
+        label="Size"
+        note="Full: confetti and a bounce. Quiet: a small tick."
         value={settings.juice}
         options={[
           ["full", "Full"],
@@ -17,7 +19,8 @@ export function JuiceSettings() {
         onChange={(value) => juice.change({ juice: value })}
       />
       <Choice<boolean>
-        label="Sounds"
+        label="Sound"
+        note="A short sound with each celebration."
         value={settings.sound}
         options={[
           [true, "On"],
@@ -25,20 +28,23 @@ export function JuiceSettings() {
         ]}
         onChange={(value) => juice.change({ sound: value })}
       />
-    </div>
+    </>
   );
 }
 
-function Choice<T extends string | boolean>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (value: T) => void }) {
+function Choice<T extends string | boolean>({ label, note, value, options, onChange }: { label: string; note: string; value: T; options: readonly (readonly [T, string])[]; onChange: (value: T) => void }) {
   const id = useId();
   return (
-    <div className="juice-row">
-      <p className="search-title" id={id}>
-        {label}
-      </p>
-      <div className="juice-choice" role="radiogroup" aria-labelledby={id}>
+    <div className="settings-row">
+      <div className="settings-row-text">
+        <p className="settings-row-title" id={id}>
+          {label}
+        </p>
+        <p className="settings-row-note">{note}</p>
+      </div>
+      <div className="juice-choice" role="radiogroup" aria-labelledby={id} onKeyDown={radioKeys}>
         {options.map(([option, name]) => (
-          <button key={String(option)} type="button" role="radio" aria-checked={option === value} onClick={() => onChange(option)}>
+          <button key={String(option)} type="button" role="radio" aria-checked={option === value} tabIndex={option === value ? 0 : -1} onClick={() => onChange(option)}>
             {name}
           </button>
         ))}

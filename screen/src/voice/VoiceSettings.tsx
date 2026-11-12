@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { EngineRow, type SettingsLayout } from "../connect/SearchSettings.tsx";
+import { radioKeys } from "../settings/radio.ts";
 import { voiceShell, voiceProblem, type Recognizer, type VoiceShell } from "./shell.ts";
 import "../connect/search.css";
 import "./voice.css";
@@ -78,7 +79,7 @@ function RecognizerChoice({ shell, layout }: { shell: VoiceShell; layout: Settin
         </p>
       )}
       {open && (
-        <ul className="search-engines" role="radiogroup" aria-label="Voice">
+        <ul className="search-engines" role="radiogroup" aria-label="Voice" onKeyDown={radioKeys}>
           {recognizers.map((recognizer) => {
             const progress = downloads.get(recognizer.id);
             const needsDownload = recognizer.available && !recognizer.ready && recognizer.downloadMb !== undefined;

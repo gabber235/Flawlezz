@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ConfirmButton } from "../settings/Confirm.tsx";
 import { linkProblem, macPhones, type MacPhones, type PairedPhone, type PhoneOffer } from "./link.ts";
 import type { SettingsLayout } from "../connect/SearchSettings.tsx";
 import "../connect/search.css";
@@ -82,9 +83,7 @@ function Phones({ link, layout }: { link: MacPhones; layout: SettingsLayout }) {
               <span className="phone-dot" data-on={phone.connected || undefined} aria-hidden />
               <span className="phone-name">{phone.name}</span>
               <span className="search-soft">{phone.connected ? "connected now" : `paired ${pairedOn(phone.pairedAt)}`}</span>
-              <button className="text-button phone-forget" type="button" onClick={() => void link.forget(phone.id).catch((error: unknown) => setProblem(linkProblem(error)))}>
-                Unpair
-              </button>
+              <ConfirmButton label="Unpair" question="Unpair this phone?" onConfirm={() => void link.forget(phone.id).catch((error: unknown) => setProblem(linkProblem(error)))} />
             </li>
           ))}
         </ul>

@@ -3,6 +3,7 @@ import type { AiConnection, ConnectedProvider, ProviderOption } from "@flawlezz/
 import type { EngineClient } from "../engine/client.ts";
 import { ProviderSignIn } from "../connect/Connect.tsx";
 import { device } from "../phone/link.ts";
+import { ConfirmButton } from "./Confirm.tsx";
 import "../connect/connect.css";
 
 /** The AI accounts the tutor can use: each with a way to disconnect it, and adding another. */
@@ -54,27 +55,13 @@ export function TutorProviders({ client, offered, ai }: { client: EngineClient; 
 
 /** One connected account. Disconnecting forgets its key, so it asks once more first. */
 function ProviderRow({ provider, usedByTutor, onDisconnect }: { provider: ConnectedProvider; usedByTutor: boolean; onDisconnect: () => void }) {
-  const [confirming, setConfirming] = useState(false);
   return (
-    <li className="settings-provider" data-confirming={confirming || undefined}>
+    <li className="settings-provider">
       <span className="settings-provider-text">
         <span className="settings-row-title">{provider.name}</span>
-        <span className="settings-row-note">{confirming ? "Its key is forgotten on this Mac. Your chats stay." : usedByTutor ? "The tutor's model is here" : `${provider.models.length} models`}</span>
+        <span className="settings-row-note">{usedByTutor ? "The tutor's model is here" : `${provider.models.length} models`}</span>
       </span>
-      {confirming ? (
-        <span className="settings-provider-actions">
-          <button type="button" className="text-button" onClick={() => setConfirming(false)}>
-            Keep
-          </button>
-          <button type="button" className="text-button settings-danger" onClick={onDisconnect}>
-            Disconnect
-          </button>
-        </span>
-      ) : (
-        <button type="button" className="text-button" aria-label={`Disconnect ${provider.name}`} onClick={() => setConfirming(true)}>
-          Disconnect
-        </button>
-      )}
+      <ConfirmButton label="Disconnect" aria={`Disconnect ${provider.name}`} question="Forget its key on this Mac?" onConfirm={onDisconnect} />
     </li>
   );
 }

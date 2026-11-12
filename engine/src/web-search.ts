@@ -57,7 +57,7 @@ const engines: Readonly<Record<SearchEngineId, Engine>> = {
   brave: {
     name: "Brave Search",
     needs: "key",
-    note: "Its own index. About 1,000 searches a month free, then $5 per 1,000.",
+    note: "1,000 searches a month free, then $5 per 1,000.",
     keyUrl: "https://api-dashboard.search.brave.com/app/keys",
     async search(query, key, fetcher) {
       const url = `https://api.search.brave.com/res/v1/web/search?count=${results}&q=${encodeURIComponent(query)}`;
@@ -69,7 +69,7 @@ const engines: Readonly<Record<SearchEngineId, Engine>> = {
   tavily: {
     name: "Tavily",
     needs: "key",
-    note: "Made for AI search. 1,000 searches a month free.",
+    note: "Made for AI. 1,000 searches a month free.",
     keyUrl: "https://app.tavily.com/home",
     async search(query, key, fetcher) {
       const response = await answer(
@@ -83,7 +83,7 @@ const engines: Readonly<Record<SearchEngineId, Engine>> = {
   exa: {
     name: "Exa",
     needs: "key",
-    note: "Finds pages by meaning. Free credit to start, then about $7 per 1,000.",
+    note: "Finds pages by meaning. Free credit, then about $7 per 1,000.",
     keyUrl: "https://dashboard.exa.ai/api-keys",
     async search(query, key, fetcher) {
       const response = await answer(
@@ -97,7 +97,7 @@ const engines: Readonly<Record<SearchEngineId, Engine>> = {
   openrouter: {
     name: "OpenRouter",
     needs: "openrouter",
-    note: "Uses your OpenRouter connection. Under a cent per search.",
+    note: "Uses your OpenRouter account. Under a cent a search.",
     // OpenRouter has no plain search call; its web plugin searches before a tiny model answers, and the results come back as citations.
     async search(query, key, fetcher) {
       // Spare models, in case one is rate limited upstream for a moment.
@@ -113,7 +113,7 @@ const engines: Readonly<Record<SearchEngineId, Engine>> = {
   duckduckgo: {
     name: "DuckDuckGo",
     needs: "nothing",
-    note: "Free and needs nothing: this Mac reads DuckDuckGo's results page. May stop working if DuckDuckGo blocks it.",
+    note: "Free, nothing to set up. Can stop working if DuckDuckGo blocks it.",
     async search(query, _key, fetcher) {
       const response = await answer(
         await fetcher("https://html.duckduckgo.com/html/", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15" }, body: new URLSearchParams({ q: query }), signal: timeout() }),

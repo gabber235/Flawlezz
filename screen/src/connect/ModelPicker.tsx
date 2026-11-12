@@ -51,7 +51,7 @@ export function ModelPicker({ providers, current, onPick }: ModelPickerProps) {
               )}
               {models.map((model) => (
                 <li key={`${provider.id}/${model.id}`} role="presentation">
-                  <button role="option" aria-selected={current?.provider === provider.id && current.id === model.id} className="model-item" onClick={() => onPick(provider.id, model.id)}>
+                  <button role="option" aria-selected={current?.provider === provider.id && current.id === model.id} className="model-item" title={model.id} onClick={() => onPick(provider.id, model.id)}>
                     <span>{model.name}</span>
                     <span className="model-id">{model.id}</span>
                   </button>
