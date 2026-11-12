@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Library, Setup } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
-import { ModelPicker } from "../connect/ModelPicker.tsx";
+import { TutorModel } from "./TutorModel.tsx";
 import { TutorProviders } from "./TutorProviders.tsx";
+import { ConfirmButton } from "./Confirm.tsx";
 import { SearchSettings } from "../connect/SearchSettings.tsx";
 import { VoiceSettings } from "../voice/VoiceSettings.tsx";
 import { voiceShell } from "../voice/shell.ts";
@@ -52,10 +53,7 @@ export function SettingsPage({ client, setup, library, section, onClose }: Setti
       intro: "The model that teaches you, from any AI account you connect.",
       body: (
         <>
-          <div className="settings-group">
-            <p className="settings-group-title">Model</p>
-            <ModelPicker providers={ai.connected} current={ai.model} onPick={(provider, model) => void client.send({ type: "choose-model", provider, model })} />
-          </div>
+          <TutorModel client={client} ai={ai} />
           <TutorProviders client={client} offered={setup.providers} ai={ai} />
         </>
       ),
@@ -63,7 +61,7 @@ export function SettingsPage({ client, setup, library, section, onClose }: Setti
     {
       id: "search",
       name: "Web search",
-      status: using ? `${using.name}${search.chosen === "auto" ? ", auto" : ""}` : undefined,
+      status: using ? (search.chosen === "auto" ? `Auto (${using.name})` : using.name) : undefined,
       intro: "How the tutor searches the web. Wikipedia and arXiv always work.",
       body: (
         <div className="settings-group">
@@ -85,7 +83,7 @@ export function SettingsPage({ client, setup, library, section, onClose }: Setti
           },
         ]
       : []),
-    { id: "code", name: "Code", status: codeStatus(code), intro: "Workspaces where you write and run code, and code the tutor runs to work things out.", body: <CodeSettings client={client} code={code} /> },
+    { id: "code", name: "Code", status: codeStatus(code), intro: "Run real code, in nearly any language, safely on your Mac.", body: <CodeSettings client={client} code={code} /> },
     ...(macPhones
       ? [
           {
@@ -115,38 +113,34 @@ export function SettingsPage({ client, setup, library, section, onClose }: Setti
       id: "about",
       name: "About you",
       status: aboutStatus(library.facts.length, adopted.length),
-      intro: "What the tutor keeps about you, and the ways of teaching you agreed to. Remove anything.",
+      intro: "What the tutor keeps about you, and how it agreed to teach you. You can remove any of it.",
       body: (
         <>
           <div className="settings-group">
-            <p className="settings-group-title">What I remember</p>
+            <p className="settings-group-title">What the tutor remembers</p>
             {library.facts.length === 0 ? (
-              <p className="settings-row-note">Nothing yet. The tutor keeps things like your exam date when you tell it.</p>
+              <p className="settings-row-note">Nothing yet. It keeps things like your exam date when you tell it.</p>
             ) : (
               <ul className="settings-list">
                 {library.facts.map((fact) => (
                   <li key={fact.id}>
                     <span>{fact.text}</span>
-                    <button className="text-button" type="button" aria-label={`Forget: ${fact.text}`} onClick={() => void client.send({ type: "forget-fact", fact: fact.id })}>
-                      Forget
-                    </button>
+                    <ConfirmButton label="Forget" aria={`Forget: ${fact.text}`} question="Forget this?" onConfirm={() => void client.send({ type: "forget-fact", fact: fact.id })} />
                   </li>
                 ))}
               </ul>
             )}
           </div>
           <div className="settings-group">
-            <p className="settings-group-title">How I teach you</p>
+            <p className="settings-group-title">How the tutor teaches you</p>
             {adopted.length === 0 ? (
-              <p className="settings-row-note">No changes yet. The tutor asks before it changes how it teaches.</p>
+              <p className="settings-row-note">No changes yet. It asks before it changes how it teaches.</p>
             ) : (
               <ul className="settings-list">
                 {adopted.map((change) => (
                   <li key={change.id}>
                     <span>{change.rule}</span>
-                    <button className="text-button" type="button" aria-label={`Take back: ${change.rule}`} onClick={() => void client.send({ type: "undo-teaching", change: change.id })}>
-                      Take back
-                    </button>
+                    <ConfirmButton label="Take back" aria={`Take back: ${change.rule}`} question="Take this back?" onConfirm={() => void client.send({ type: "undo-teaching", change: change.id })} />
                   </li>
                 ))}
               </ul>
@@ -158,11 +152,36 @@ export function SettingsPage({ client, setup, library, section, onClose }: Setti
   ];
 
   const [openId, setOpenId] = useState<SectionId | undefined>(section);
+  const openIdRef = useRef(openId);
+  openIdRef.current = openId;
   const shown = sections.find((s) => s.id === openId);
   const wideShown = shown ?? sections[0]!;
   const close = useRef(onClose);
   close.current = onClose;
   const page = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const tabs = useRef(new Map<SectionId, HTMLButtonElement>());
+  // Where focus goes once the section or the list has rendered: the section's heading, or the row it was opened from.
+  const focusNext = useRef<"heading" | SectionId>(undefined);
+  const narrow = () => window.matchMedia(narrowQuery).matches;
+
+  const openSection = (id: SectionId) => {
+    if (narrow()) focusNext.current = "heading";
+    setOpenId(id);
+  };
+  const back = () => {
+    focusNext.current = openId;
+    setOpenId(undefined);
+  };
+  const backRef = useRef(back);
+  backRef.current = back;
+
+  useEffect(() => {
+    const target = focusNext.current;
+    focusNext.current = undefined;
+    if (target === "heading") heading.current?.focus({ preventScroll: true });
+    else if (target) tabs.current.get(target)?.focus({ preventScroll: true });
+  }, [openId]);
 
   // A modal takes focus while open and hands it back to what opened it.
   useEffect(() => {
@@ -173,7 +192,10 @@ export function SettingsPage({ client, setup, library, section, onClose }: Setti
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close.current();
+      if (event.key !== "Escape") return;
+      // On a phone a section goes back to the list first.
+      if (narrow() && openIdRef.current) backRef.current();
+      else close.current();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -182,13 +204,14 @@ export function SettingsPage({ client, setup, library, section, onClose }: Setti
   return (
     <div ref={page} tabIndex={-1} className="settings" role="dialog" aria-modal="true" aria-label="Settings" data-section-open={shown ? true : undefined}>
       <header className="settings-bar" data-tauri-drag-region>
-        <button type="button" className="settings-back" onClick={() => setOpenId(undefined)} aria-label="All settings">
+        <button type="button" className="settings-back" onClick={back} aria-label="All settings">
           <svg viewBox="0 0 12 12" aria-hidden>
             <path d="M7.5 2.5L4 6l3.5 3.5" />
           </svg>
         </button>
         <h1 className="settings-title" data-tauri-drag-region>
-          Settings
+          <span className="settings-title-all">Settings</span>
+          {shown && <span className="settings-title-section">{shown.name}</span>}
         </h1>
         <button type="button" className="settings-close" onClick={onClose} aria-label="Close settings">
           <svg viewBox="0 0 12 12" aria-hidden>
@@ -199,7 +222,7 @@ export function SettingsPage({ client, setup, library, section, onClose }: Setti
       <div className="settings-body">
         <nav className="settings-rail" aria-label="Sections">
           {sections.map((s) => (
-            <button key={s.id} type="button" className="settings-tab" data-section={s.id} aria-current={wideShown.id === s.id ? "page" : undefined} data-current={shown?.id === s.id || undefined} onClick={() => setOpenId(s.id)}>
+            <button key={s.id} type="button" className="settings-tab" data-section={s.id} aria-current={wideShown.id === s.id ? "page" : undefined} data-current={shown?.id === s.id || undefined} ref={(node) => void (node ? tabs.current.set(s.id, node) : tabs.current.delete(s.id))} onClick={() => openSection(s.id)}>
               <span className="settings-glyph" aria-hidden>
                 {glyphs[s.id]}
               </span>
@@ -219,7 +242,7 @@ export function SettingsPage({ client, setup, library, section, onClose }: Setti
               {glyphs[wideShown.id]}
             </span>
             <div>
-              <h2 className="settings-heading" id="settings-heading">
+              <h2 className="settings-heading" id="settings-heading" ref={heading} tabIndex={-1}>
                 {wideShown.name}
               </h2>
               <p className="settings-intro">{wideShown.intro}</p>
@@ -231,6 +254,9 @@ export function SettingsPage({ client, setup, library, section, onClose }: Setti
     </div>
   );
 }
+
+/** Where the list and the section take turns; matches the breakpoint in settings.css. */
+const narrowQuery = "(max-width: 720px)";
 
 function aboutStatus(facts: number, rules: number): string {
   const parts = [facts > 0 && `${facts} ${facts === 1 ? "fact" : "facts"}`, rules > 0 && `${rules} ${rules === 1 ? "rule" : "rules"}`].filter(Boolean);

@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { SearchEngineId, SearchEngineOption, SearchSetup } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
 import { openInBrowser } from "../platform.ts";
+import { ConfirmButton } from "../settings/Confirm.tsx";
+import { radioKeys } from "../settings/radio.ts";
 import "./search.css";
 
 /** `summary`: one line that opens into the choices, for small menus. `page`: the choices, open, under a heading of the settings page. */
@@ -16,6 +18,9 @@ export function SearchSettings({ client, search, layout = "summary" }: { client:
   const open = layout === "page" || opened;
   const [adding, setAdding] = useState<SearchEngineId>();
   const using = search.engines.find((e) => e.id === search.using);
+  // On the page, engines that cannot search yet wait below the choices, each with what it needs.
+  const ready = search.engines.filter((e) => e.ready);
+  const more = search.engines.filter((e) => !e.ready);
 
   return (
     <div className="search-settings">
@@ -34,45 +39,67 @@ export function SearchSettings({ client, search, layout = "summary" }: { client:
         </p>
       )}
       {open && (
-        <ul className="search-engines" role="radiogroup" aria-label="Web search">
-          <li>
-            <EngineRow name="Auto" note={`The best one that is ready. Now: ${using?.name}.`} chosen={search.chosen === "auto"} onChoose={() => void client.send({ type: "choose-search", engine: "auto" })} />
-          </li>
-          {search.engines.map((engine) => (
-            <li key={engine.id}>
-              <EngineRow
-                name={engine.name}
-                note={engine.ready || engine.needs !== "openrouter" ? engine.note : "Works when the tutor is connected to OpenRouter."}
-                chosen={search.chosen === engine.id}
-                onChoose={engine.ready ? () => void client.send({ type: "choose-search", engine: engine.id }) : undefined}
-                action={
-                  engine.needs !== "key" ? undefined : engine.ready ? (
-                    <button className="text-button search-action" type="button" onClick={() => void client.send({ type: "forget-search-key", engine: engine.id })}>
-                      Forget key
-                    </button>
-                  ) : (
-                    adding !== engine.id && (
-                      <button className="text-button search-action" type="button" onClick={() => setAdding(engine.id)}>
-                        Add key
-                      </button>
-                    )
-                  )
-                }
-              />
-              {adding === engine.id && !engine.ready && <KeyField client={client} engine={engine} search={search} onDone={() => setAdding(undefined)} />}
+        <>
+          <ul className="search-engines" role="radiogroup" aria-label="Web search" onKeyDown={radioKeys}>
+            <li>
+              <EngineRow name="Auto" note={`The best one that is ready. Now: ${using?.name}.`} chosen={search.chosen === "auto"} onChoose={() => void client.send({ type: "choose-search", engine: "auto" })} />
             </li>
-          ))}
-        </ul>
+            {(layout === "page" ? ready : search.engines).map((engine) => (
+              <li key={engine.id}>{engineItem(engine)}</li>
+            ))}
+          </ul>
+          {layout === "page" && more.length > 0 && (
+            <>
+              <p className="settings-group-title search-more">More engines</p>
+              <ul className="search-engines">
+                {more.map((engine) => (
+                  <li key={engine.id}>{engineItem(engine)}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
       )}
     </div>
   );
+
+  function engineItem(engine: SearchEngineOption) {
+    const note = engine.ready || engine.needs !== "openrouter" ? engine.note : "Works when OpenRouter is connected.";
+    const action =
+      engine.needs !== "key" ? undefined : engine.ready ? (
+              <ConfirmButton label="Forget key" question={`Forget the ${engine.name} key?`} onConfirm={() => void client.send({ type: "forget-search-key", engine: engine.id })} />
+            ) : (
+              adding !== engine.id && (
+                <button className="text-button search-action" type="button" onClick={() => setAdding(engine.id)}>
+                  Add key
+                </button>
+              )
+            );
+    return (
+      <>
+        {layout === "page" && !engine.ready ? (
+          // Not a choice yet: what it is and what it needs.
+          <div className="search-engine search-offer">
+            <span className="search-engine-text">
+              <span className="search-engine-name">{engine.name}</span>
+              <span className="search-soft">{note}</span>
+            </span>
+            {action}
+          </div>
+        ) : (
+          <EngineRow name={engine.name} note={note} chosen={search.chosen === engine.id} onChoose={engine.ready ? () => void client.send({ type: "choose-search", engine: engine.id }) : undefined} action={action} />
+        )}
+        {adding === engine.id && !engine.ready && <KeyField client={client} engine={engine} search={search} onDone={() => setAdding(undefined)} />}
+      </>
+    );
+  }
 }
 
 /** One choice in a quiet settings list: a radio row with a note, and an optional action beside it. */
 export function EngineRow({ name, note, chosen, onChoose, action }: { name: string; note: string; chosen: boolean; onChoose?: () => void; action?: ReactNode }) {
   return (
     <div className="search-engine" data-chosen={chosen || undefined} data-disabled={!onChoose || undefined}>
-      <button className="search-engine-pick" type="button" role="radio" aria-checked={chosen} disabled={!onChoose} onClick={onChoose}>
+      <button className="search-engine-pick" type="button" role="radio" aria-checked={chosen} disabled={!onChoose} tabIndex={chosen ? 0 : -1} onClick={onChoose}>
         <span className="search-dot" aria-hidden />
         <span className="search-engine-text">
           <span className="search-engine-name">{name}</span>
