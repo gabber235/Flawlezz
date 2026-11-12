@@ -21,7 +21,7 @@ Build the main application. The owner: "Make sure that everything feels very pol
 | Handwriting | "build the handwriting thing next. I think that will be very nice." A Type and Write switch on one pad. Each send is the whole pad; the tutor gets a cropped picture only of new handwriting, and only when its model sees pictures. |
 | A writing page that feels like paper | "Make sure that this is an amazing writing feeling, super native ... if you scribble, it goes away." Extras picked: lasso and move, colours and a marker, pinch to zoom. |
 
-Chosen without asking, and named here so they can be revisited: MathLive for typed formula lines, perfect-freehand for drawing strokes, strokes kept as points (x, y, pressure, pen) on a page 1000 units wide, the tutor keeping only the newest picture of a pad, older showings of a visual being read only, and very long strokes thinned to 2000 points.
+Chosen first and then kept by the owner at review: MathLive for typed formula lines, perfect-freehand for drawing strokes, and strokes kept as points (x, y, pressure, pen) on a page 1000 units wide. Chosen without asking, and named here so they can be revisited: the tutor keeping only the newest picture of a pad, older showings of a visual being read only, and very long strokes thinned to 2000 points.
 
 ## What was built
 
@@ -58,4 +58,4 @@ Chosen without asking, and named here so they can be revisited: MathLive for typ
 - A model without pictures shows Type only, with nothing saying why Write is missing. Ink already on the page still sends; the tutor is told it changed and asks the learner to type it.
 - Old pad pictures are found by the wording of the tutor's note and replaced in place; tracking them per pad where the context is built would drop that coupling.
 - A pad's unsent work lives in one browser's storage, so two devices can show different drafts, and old draft keys are never removed.
-- Visuals are named, so commands reach the newest showing by name; naming a showing by message id would remove the read only stopgap.
+- Follow up PRs the owner agreed to: a kind field on each visual instead of exclusive optional keys, commands that name a showing by message id (removing the read only stopgap), and the engine making the handwriting picture. Each needs saved conversations migrated.
