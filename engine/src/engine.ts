@@ -146,8 +146,8 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
   // A connected tutor opens the fresh chat: the welcome the first time, a welcome back once there is something to come back to.
   ai.subscribe((setup) => {
     library.modelChanged();
-    search.aiChanged(setup.ai.status === "connected" ? setup.ai.provider : undefined);
-    if (setup.ai.status !== "connected" || !setup.ai.model || greeted || main.turn || main.log.state.messages.length > 0) return;
+    search.aiChanged(setup.ai.connected.map((p) => p.id));
+    if (!setup.ai.model || greeted || main.turn || main.log.state.messages.length > 0) return;
     greeted = true;
     const { materials, units, lessons } = library.library;
     if (materials.length === 0 && units.length === 0 && lessons.length === 0) {

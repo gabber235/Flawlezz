@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { AiConnection, ChatSummary, CodeSetup, ConversationId, LessonId, Library, SearchSetup } from "@flawlezz/protocol";
+import type { ChatSummary, ConversationId, LessonId, Library, Setup } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
 import { SettingsPage, type SectionId } from "../settings/SettingsPage.tsx";
 import { ConversationPane } from "./ConversationPane.tsx";
@@ -9,16 +9,14 @@ import "./chat.css";
 interface ChatProps {
   readonly client: EngineClient;
   readonly conversationId: ConversationId;
-  readonly ai: Extract<AiConnection, { status: "connected" }>;
-  readonly search: SearchSetup;
-  readonly code: CodeSetup;
+  readonly setup: Setup;
   readonly library: Library;
   readonly onOpenLesson: (lesson: LessonId) => void;
   readonly onOpenChat: (chat: ChatSummary) => void;
 }
 
 /** The main chat: the place the learner comes back to, with the tutor's model top right. */
-export function Chat({ client, conversationId, ai, search, code, library, onOpenLesson, onOpenChat }: ChatProps) {
+export function Chat({ client, conversationId, setup, library, onOpenLesson, onOpenChat }: ChatProps) {
   // Open, and on which section; undefined is closed.
   const [settings, setSettings] = useState<{ section?: SectionId }>();
   return (
@@ -28,10 +26,10 @@ export function Chat({ client, conversationId, ai, search, code, library, onOpen
         <span className="chat-title" data-tauri-drag-region>
           Flawlezz
         </span>
-        <SettingsButtons model={ai.model?.name} onOpen={(section) => setSettings({ section })} />
+        <SettingsButtons model={setup.ai.model?.name} onOpen={(section) => setSettings({ section })} />
       </header>
       <ConversationPane client={client} conversationId={conversationId} library={library} onOpenLesson={onOpenLesson} />
-      {settings && <SettingsPage client={client} ai={ai} search={search} code={code} library={library} section={settings.section} onClose={() => setSettings(undefined)} />}
+      {settings && <SettingsPage client={client} setup={setup} library={library} section={settings.section} onClose={() => setSettings(undefined)} />}
     </div>
   );
 }

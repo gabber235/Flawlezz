@@ -21,8 +21,9 @@ describe("fileSettings", () => {
 
   test("keeps what was written, creating the folder", async () => {
     const path = await settingsPath();
-    await fileSettings(path).write({ ai: { provider: "anthropic", model: "claude-sonnet-5-5" } });
-    expect(await fileSettings(path).read()).toEqual({ ai: { provider: "anthropic", model: "claude-sonnet-5-5" } });
+    const ai = { providers: ["anthropic"], model: { provider: "anthropic", id: "claude-sonnet-5-5" } };
+    await fileSettings(path).write({ ai });
+    expect(await fileSettings(path).read()).toEqual({ ai });
   });
 
   test("an unreadable file reads as empty", async () => {

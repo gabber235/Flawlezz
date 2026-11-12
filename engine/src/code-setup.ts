@@ -8,7 +8,11 @@
  * <dataDir>/runner/           the installed runner and installed.json, naming the files it holds
  * <dataDir>/.runner-download/ a download in progress, renamed to runner/ once every file checks out
  * <dataDir>/sandbox/          the sandbox's store: language images, kept when the runner is removed
+ * <dataDir>/code-off          present while a sandbox built on this computer is turned off
  * ```
+ *
+ * A downloaded runner is off when it is not installed, so turning it off removes it. A sandbox
+ * built here has nothing to remove; turning it off is remembered by the marker instead.
  */
 import type { CodeLanguage, CodeSetup, Command, CommandResult } from "@flawlezz/protocol";
 import { chmod, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
@@ -101,6 +105,7 @@ export async function startCodeSetup({ dataDir, files, fetch: fetcher = fetch, p
   const installed = join(dataDir, "runner");
   const partial = join(dataDir, ".runner-download");
   const store = join(dataDir, "sandbox");
+  const offMarker = join(dataDir, "code-off");
   const total = files.reduce((sum, file) => sum + file.bytes, 0);
   const listeners = new Set<CodeSetupListener>();
   // Runs and clearing the store wait for each other, so a clear never pulls an image out from under a run.
@@ -111,7 +116,7 @@ export async function startCodeSetup({ dataDir, files, fetch: fetcher = fetch, p
       case "unavailable":
         return { status: "unavailable", reason: state.reason };
       case "off":
-        return { status: "off", downloadBytes: total, ...(state.problem ? { problem: state.problem } : {}) };
+        return { status: "off", downloadBytes: builtHere ? 0 : total, ...(state.problem ? { problem: state.problem } : {}) };
       case "downloading":
         return { status: "downloading", done: state.done, total };
       case "ready":
@@ -128,6 +133,12 @@ export async function startCodeSetup({ dataDir, files, fetch: fetcher = fetch, p
     const inner = await startCodeRunner({ binary, store });
     if (!inner.availability.available) return { status: "off", problem: `the code runner cannot run here: ${inner.availability.reason}` };
     return { status: "ready", inner, binary, languages: await storedImages(binary, store) };
+  }
+
+  /** A sandbox built here that cannot run is a fact about this computer, not something to download. */
+  async function readyBuiltHere(binary: string): Promise<State> {
+    const probed = await readyWith(binary);
+    return probed.status === "off" ? { status: "unavailable", reason: probed.problem! } : probed;
   }
 
   async function installedMatches(): Promise<boolean> {
@@ -200,7 +211,9 @@ export async function startCodeSetup({ dataDir, files, fetch: fetcher = fetch, p
   let state: State = unavailableReason
     ? { status: "unavailable", reason: unavailableReason }
     : builtHere
-      ? await readyWith(builtHere).then((probed): State => (probed.status === "off" ? { status: "unavailable", reason: probed.problem! } : probed))
+      ? (await Bun.file(offMarker).exists())
+        ? { status: "off" }
+        : await readyBuiltHere(builtHere)
       : (await installedMatches())
         ? await readyWith(join(installed, program))
         : { status: "off" };
@@ -244,6 +257,12 @@ export async function startCodeSetup({ dataDir, files, fetch: fetcher = fetch, p
         case "turn-on-code": {
           if (state.status === "unavailable") return { ok: false, error: { code: "no-code-runner", message: state.reason } };
           if (state.status !== "off") return { ok: true };
+          if (builtHere) {
+            await rm(offMarker, { force: true });
+            state = await readyBuiltHere(builtHere);
+            publish();
+            return state.status === "unavailable" ? { ok: false, error: { code: "no-code-runner", message: state.reason } } : { ok: true };
+          }
           if (files.length === 0 || files.some((file) => !file.url)) {
             state = { status: "off", problem: "the download is not published yet" };
             publish();
@@ -257,8 +276,11 @@ export async function startCodeSetup({ dataDir, files, fetch: fetcher = fetch, p
         }
         case "turn-off-code": {
           if (state.status === "unavailable") return { ok: false, error: { code: "no-code-runner", message: state.reason } };
-          if (builtHere) return { ok: false, error: { code: "invalid-command", message: "this sandbox was built here; it has nothing to remove" } };
-          if (state.status === "downloading") {
+          if (builtHere) {
+            await mkdir(dataDir, { recursive: true });
+            await writeFile(offMarker, "");
+            state = { status: "off" };
+          } else if (state.status === "downloading") {
             const { stop, finished } = state;
             stop.abort();
             state = { status: "off" };

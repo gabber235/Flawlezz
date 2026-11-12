@@ -36,7 +36,7 @@ function liveClient() {
   return { client, conversation: (event: ConversationEvent) => conversations.forEach((f) => f(event)), setup: (s: Setup) => setup!(s), library: (l: Library) => library!(l) };
 }
 
-const someSetup = { ai: { status: "connected" } } as unknown as Setup;
+const someSetup = { ai: { connected: [] } } as unknown as Setup;
 const someLibrary = { materials: [], units: [], knowledge: {}, lessons: [], facts: [], teaching: [] } as Library;
 
 describe("remembering on the phone", () => {

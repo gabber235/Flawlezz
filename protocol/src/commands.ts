@@ -20,8 +20,11 @@ const schemas = {
   // Blank is a real answer: "leave blank for github.com".
   "answer-sign-in": Type.Object({ type: Type.Literal("answer-sign-in"), text: Type.String({ maxLength: 4096 }) }, strict),
   "cancel-sign-in": Type.Object({ type: Type.Literal("cancel-sign-in") }, strict),
-  disconnect: Type.Object({ type: Type.Literal("disconnect") }, strict),
-  "choose-model": Type.Object({ type: Type.Literal("choose-model"), model: Type.String({ minLength: 1, maxLength: 300 }) }, strict),
+  disconnect: Type.Object({ type: Type.Literal("disconnect"), provider: Type.String({ minLength: 1, maxLength: 100 }) }, strict),
+  "choose-model": Type.Object(
+    { type: Type.Literal("choose-model"), provider: Type.String({ minLength: 1, maxLength: 100 }), model: Type.String({ minLength: 1, maxLength: 300 }) },
+    strict,
+  ),
   answer: Type.Object(
     {
       type: Type.Literal("answer"),
@@ -70,8 +73,8 @@ export type Command =
   | { readonly type: "sign-in"; readonly provider: string; readonly method: SignInMethod }
   | { readonly type: "answer-sign-in"; readonly text: string }
   | { readonly type: "cancel-sign-in" }
-  | { readonly type: "disconnect" }
-  | { readonly type: "choose-model"; readonly model: string }
+  | { readonly type: "disconnect"; readonly provider: string }
+  | { readonly type: "choose-model"; readonly provider: string; readonly model: string }
   | { readonly type: "answer"; readonly conversationId: ConversationId; readonly ask: string; readonly text: string; readonly dontKnow?: boolean }
   | { readonly type: "retry-reading"; readonly material: MaterialId }
   | { readonly type: "remove-material"; readonly material: MaterialId }

@@ -18,15 +18,15 @@ export interface WebSearch {
   execute(command: SearchCommand): Promise<CommandResult>;
   /** Searches with the engine in use. Throws a `SourceProblem` the tutor can read. */
   search(query: string): Promise<readonly SearchHit[]>;
-  /** Tells which AI provider the tutor is connected to now, which decides whether OpenRouter can search. */
-  aiChanged(provider: string | undefined): void;
+  /** Tells which AI providers are connected now; OpenRouter can search while it is one of them. */
+  aiChanged(connected: readonly string[]): void;
 }
 
 export interface WebSearchOptions {
   readonly keychain: Keychain;
   readonly settings: SettingsStore;
-  /** The tutor's provider and key, for OpenRouter's search. */
-  readonly apiKey: () => Promise<{ readonly provider: string; readonly key: string } | undefined>;
+  /** A connected provider's key, for OpenRouter's search. */
+  readonly apiKey: (provider: string) => Promise<string | undefined>;
   readonly fetch?: typeof fetch;
   readonly service?: string;
 }
@@ -97,7 +97,7 @@ const engines: Readonly<Record<SearchEngineId, Engine>> = {
   openrouter: {
     name: "OpenRouter",
     needs: "openrouter",
-    note: "Uses the tutor's OpenRouter key. Under a cent per search.",
+    note: "Uses your OpenRouter connection. Under a cent per search.",
     // OpenRouter has no plain search call; its web plugin searches before a tiny model answers, and the results come back as citations.
     async search(query, key, fetcher) {
       // Spare models, in case one is rate limited upstream for a moment.
@@ -181,7 +181,7 @@ export async function startWebSearch({ keychain, settings, apiKey, fetch: fetche
   let problem: string | undefined;
 
   const ready = (id: SearchEngineId) => (engines[id].needs === "key" ? saved.has(id) : engines[id].needs === "openrouter" ? onOpenRouter : true);
-  // A choice that stopped being ready (its key forgotten, the tutor moved off OpenRouter) falls back to auto rather than failing every search.
+  // A choice that stopped being ready (its key forgotten, OpenRouter disconnected) falls back to auto rather than failing every search.
   const using = (): SearchEngineId => (chosen !== "auto" && ready(chosen) ? chosen : (searchEngineIds.find(ready) ?? "duckduckgo"));
   const state = (): SearchSetup => ({
     chosen,
@@ -210,9 +210,9 @@ export async function startWebSearch({ keychain, settings, apiKey, fetch: fetche
         return key;
       }
       case "openrouter": {
-        const ai = await apiKey();
-        if (ai?.provider !== "openrouter") throw new SourceProblem("OpenRouter search needs the tutor connected to OpenRouter with a key");
-        return ai.key;
+        const key = await apiKey("openrouter");
+        if (!key) throw new SourceProblem("OpenRouter search needs OpenRouter connected with a key");
+        return key;
       }
       case "nothing":
         return "";
@@ -228,9 +228,9 @@ export async function startWebSearch({ keychain, settings, apiKey, fetch: fetche
       listener(state());
       return () => listeners.delete(listener);
     },
-    aiChanged(provider) {
-      if (onOpenRouter === (provider === "openrouter")) return;
-      onOpenRouter = provider === "openrouter";
+    aiChanged(connected) {
+      if (onOpenRouter === connected.includes("openrouter")) return;
+      onOpenRouter = connected.includes("openrouter");
       publish();
     },
     async search(query) {

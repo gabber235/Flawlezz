@@ -3,12 +3,12 @@ import type { SignIn } from "@flawlezz/protocol";
 import { connectStage } from "./connect-stage.ts";
 
 const signingIn = (signIn: Partial<SignIn>) =>
-  connectStage({ status: "unconnected", signIn: { provider: "openai", method: "account", phase: "waiting", ...signIn } });
+  connectStage({ signIn: { provider: "openai", method: "account", phase: "waiting", ...signIn } });
 
 describe("connectStage", () => {
   test("offers the choices when nothing is happening", () => {
-    expect(connectStage({ status: "unconnected" })).toEqual({ stage: "choose" });
-    expect(connectStage({ status: "unconnected", problem: "OpenAI did not accept that key." })).toEqual({ stage: "choose", problem: "OpenAI did not accept that key." });
+    expect(connectStage({})).toEqual({ stage: "choose" });
+    expect(connectStage({ problem: "OpenAI did not accept that key." })).toEqual({ stage: "choose", problem: "OpenAI did not accept that key." });
   });
 
   test("starts with what the provider says, if anything", () => {

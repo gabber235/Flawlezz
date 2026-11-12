@@ -48,21 +48,31 @@ export interface SignIn {
   readonly note?: string;
 }
 
-export type AiConnection =
-  | {
-      readonly status: "unconnected";
-      readonly signIn?: SignIn;
-      /** Why the last sign in failed, in words for the learner. */
-      readonly problem?: string;
-    }
-  | {
-      readonly status: "connected";
-      readonly provider: string;
-      readonly providerName: string;
-      /** The tutor's model. Missing until the learner picks one, for providers without a default. */
-      readonly model?: ModelOption;
-      readonly models: readonly ModelOption[];
-    };
+/** A provider the learner signed in to, with the models it offers. */
+export interface ConnectedProvider {
+  readonly id: string;
+  readonly name: string;
+  readonly models: readonly ModelOption[];
+}
+
+/** The tutor's model: one model of one connected provider. */
+export interface ChosenModel extends ModelOption {
+  readonly provider: string;
+}
+
+/**
+ * What the AI runs on: every provider signed in to, at once, and the one model the tutor
+ * thinks with. A sign in adds a provider; while one runs, `signIn` shows its steps.
+ */
+export interface AiConnection {
+  /** In the order they were connected; empty until the first sign in. */
+  readonly connected: readonly ConnectedProvider[];
+  /** Missing until the learner picks one, for providers without a default, or after its provider is disconnected. */
+  readonly model?: ChosenModel;
+  readonly signIn?: SignIn;
+  /** Why the last sign in failed, in words for the learner. */
+  readonly problem?: string;
+}
 
 /** The ways the tutor can search the whole web. Wikipedia and arXiv need none of them. */
 export const searchEngineIds = ["brave", "tavily", "exa", "openrouter", "duckduckgo"] as const;
