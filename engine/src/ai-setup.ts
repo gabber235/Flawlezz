@@ -76,7 +76,7 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
     const chosen = model && models.getModel(model.provider, model.id);
     return {
       connected: connected.map((p): ConnectedProvider => ({ id: p.id, name: p.name, models: modelsOf(p) })),
-      ...(chosen ? { model: { provider: chosen.provider, id: chosen.id, name: shortName(chosen.name) } } : {}),
+      ...(chosen ? { model: { provider: chosen.provider, id: chosen.id, name: shortName(chosen.name), seesImages: chosen.input.includes("image") } } : {}),
       ...(signing.signIn ? { signIn: signing.signIn } : {}),
       ...(signing.problem ? { problem: signing.problem } : {}),
     };

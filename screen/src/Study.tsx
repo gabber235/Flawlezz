@@ -37,7 +37,7 @@ export function Study({ client, setup }: StudyProps) {
   }, [library.lessons]);
 
   const lesson = place.kind === "lesson" ? library.lessons.find((l) => l.id === place.lesson) : undefined;
-  if (lesson) return <LessonPlace key={lesson.id} client={client} lesson={lesson} library={library} onDone={() => setPlace({ kind: "chat" })} />;
+  if (lesson) return <LessonPlace key={lesson.id} client={client} lesson={lesson} library={library} onDone={() => setPlace({ kind: "chat" })} seesImages={setup.ai.model?.seesImages} />;
   if (place.kind === "earlier") return <EarlierChat key={place.chat.conversation} client={client} chat={place.chat} library={library} onBack={() => setPlace({ kind: "chat" })} />;
   return <Chat client={client} conversationId={mainConversation} setup={setup} library={library} onOpenLesson={(id) => setPlace({ kind: "lesson", lesson: id })} onOpenChat={(chat) => setPlace({ kind: "earlier", chat })} />;
 }

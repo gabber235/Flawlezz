@@ -221,7 +221,7 @@ slices:
       - "sums pop with a spring but make no sound: they come while talking, and a late sound would be cut off from them"
   - id: workspace
     status: building
-    what: "code is built (any language through the sandbox, see docs/drive/workspace-code/record.yaml); the formula pad's typed lines are built, handwriting is next"
+    what: "code is built (any language through the sandbox, see docs/drive/workspace-code/record.yaml); the pad takes typed formula lines and handwriting"
   - id: formula-pad-typed
     decision: "the design: 'a writing pad for formulas and molecules (Pencil on iPad)' and 'Workspace: app owns editor, pad, Pencil ... tutor fills starting content, the test, what to look at.' The owner said 'Go' with the pad as the next piece. Typed lines came first, as one MathLive field per line, since the tutor reads their LaTeX directly; handwriting needs images to reach the model and follows. Not asked: MathLive as the typed input."
     tests: [engine/src/engine.test.ts, screen/src/workspace/workspace.test.ts]
@@ -235,4 +235,21 @@ slices:
       - "not tried on a real touch screen: MathLive's own keyboard on the iPhone"
       - "the virtual keyboard's return key does not start a new line; New line does"
 
-next: "Workspace: handwriting on the pad (Pencil on iPad, finger or mouse elsewhere), sent to the tutor as an image. Then the owner reviews the whole Workspace and the PR leaves draft."
+  - id: hints-hold-back
+    decision: "the owner, after the typed pad: 'the chat-like agents already filled in the answer ... that second part already gives the answer away ... We should strengthen it so that it doesn't give away the answer immediately and tries to hold off on it and make the user think.'"
+    status: done
+    evidence: "the lesson rule (point and ask, not too specific) moved into the shared teaching rules, so the main chat has it too, with the owner's case as the example of giving it away; the same partial solution (only x = 2) now got 'What does it tell you about the values of x that make the product zero? Is x = 2 the only one?' instead of 'Try putting x = 3 into it'"
+  - id: formula-pad-handwriting
+    decision: "the owner: 'build the handwriting thing next. I think that will be very nice.' Built as a Type and Write switch on the same pad; strokes are kept as points (perfect-freehand draws them, with Pencil pressure) so the chat card follows light and dark; the tutor gets a cropped PNG; Write shows only when the tutor's model sees pictures. Not asked: these choices."
+    tests: [engine/src/engine.test.ts, screen/src/workspace/ink.test.ts, screen/src/workspace/workspace.test.ts]
+    status: done
+    evidence: "bun test 322 pass, typecheck clean; in the running app on Claude Sonnet 5.5 the pad showed Type and Write, 'x = 3' written on the ruled page went into the chat as handwriting, and the tutor read it ('You now have both solutions, x = 2 and x = 3') and asked why the factored form gives them"
+    found:
+      - "Send repeated unchanged typed lines next to new handwriting; a send now carries only what changed, and the pad reads each part from the last send that had it"
+      - "pointer capture throws for a pointer that already lifted; capture is best effort now"
+    follow_ups:
+      - "not tried with a real Apple Pencil or finger: palm rejection (fingers stop drawing once a pen touched) is untested on a device"
+      - "on a phone the page is about 370 by 200 px under the chat; a larger writing view may be wanted there"
+      - "a model without pictures shows Type only; nothing tells the learner why Write is missing"
+
+next: "The owner reviews the whole Workspace (code, typed pad, handwriting); then the PR leaves draft."

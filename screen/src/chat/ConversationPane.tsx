@@ -13,6 +13,7 @@ import { TutorText, type LockedAnswer } from "./TutorText.tsx";
 import { VisualCard, VisualPane, visualKind } from "../visual/VisualPane.tsx";
 import { outcome, runsOf, sendsOf } from "../workspace/workspace.ts";
 import { PadSentCard } from "../workspace/PadSentCard.tsx";
+import type { PadSending } from "../workspace/PadView.tsx";
 import { TutorCodeCard } from "../workspace/TutorCodeCard.tsx";
 import "../workspace/workspace.css";
 import { SumChips } from "../voice/Listening.tsx";
@@ -28,6 +29,8 @@ interface ConversationPaneProps {
   readonly onOpenLesson?: (lesson: LessonId) => void;
   /** An earlier chat: shown as it was, with nothing to send or press. */
   readonly readOnly?: boolean;
+  /** The tutor's model reads pictures, so the pad offers handwriting. */
+  readonly seesImages?: boolean;
 }
 
 /**
@@ -35,7 +38,7 @@ interface ConversationPaneProps {
  * questions to lock answers into, material to drop in, and the composer. The main chat and
  * every lesson are this pane in a different frame.
  */
-export function ConversationPane({ client, conversationId, library, onOpenLesson, readOnly = false }: ConversationPaneProps) {
+export function ConversationPane({ client, conversationId, library, onOpenLesson, readOnly = false, seesImages = false }: ConversationPaneProps) {
   const { conversation, connection, failure } = useConversation(client, conversationId);
   const [sendFailure, setSendFailure] = useState<SendFailure>();
   const [adding, setAdding] = useState<string>();
@@ -102,9 +105,9 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
   );
 
   const sendPad = useCallback(
-    async (lines: readonly string[]) => {
+    async (sending: PadSending) => {
       const name = visual.shown?.part.name;
-      return name !== undefined && report(await client.send({ type: "send-pad", conversationId, pad: name, lines }));
+      return name !== undefined && report(await client.send({ type: "send-pad", conversationId, pad: name, ...sending }));
     },
     [client, conversationId, report, visual.shown?.part.name],
   );
@@ -190,6 +193,7 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
             onSend: readOnly ? undefined : sendPad,
             replying,
             readOnly,
+            canWrite: seesImages,
           }}
         />
       )}

@@ -277,7 +277,7 @@ export function showPadTool(show: (pad: Static<typeof ShowPad>) => string): Tuto
     tool: {
       name: "show_pad",
       description:
-        "Show a pad beside the chat where the learner works something out in formulas, a line at a time: solving an equation, simplifying, a derivation, balancing a reaction. You give the lines it opens with. Their lines come to you, in LaTeX, when they press Send; reply to their working, not just the last line. Replaces the visual beside the chat.",
+        "Show a pad beside the chat where the learner works something out, a line at a time: solving an equation, simplifying, a derivation, balancing a reaction, drawing a molecule. They type formulas, or write by hand when your model sees pictures. You give the typed lines it opens with. When they press Send, their typed lines come to you in LaTeX and their handwriting as a picture; reply to their working, not just the last line, and when a step is wrong or missing, point at where to look without giving it. Replaces the visual beside the chat.",
       parameters: ShowPad,
     },
     async run(args) {

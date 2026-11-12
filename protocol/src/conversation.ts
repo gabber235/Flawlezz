@@ -187,11 +187,21 @@ export interface CodeRunPart {
   readonly result: CodeResult;
 }
 
-/** The learner sent their lines from a pad, in LaTeX, for the tutor to reply to. */
+/** The learner sent their working from a pad, for the tutor to reply to: typed lines in LaTeX, handwriting, or both. */
 export interface PadSentPart {
   readonly kind: "pad-sent";
   readonly pad: string;
+  /** May be empty when they only wrote by hand. */
   readonly lines: readonly string[];
+  readonly drawing?: Drawing;
+}
+
+/**
+ * Handwriting: strokes on a page 1000 units wide, in the order drawn, each a flat list of
+ * x, y and pressure (0 to 1) triples. Screens draw it in their own ink colour.
+ */
+export interface Drawing {
+  readonly strokes: readonly (readonly number[])[];
 }
 
 /** The tutor took a visual away; its card stays. */

@@ -2,6 +2,7 @@ import Type from "typebox";
 import { Compile } from "typebox/compile";
 import type { ConversationId, FactId, LessonId, MaterialId, TeachingId } from "./ids.ts";
 import { searchEngineIds, type SearchEngineId, type SignInMethod } from "./setup.ts";
+import type { Drawing } from "./conversation.ts";
 
 const strict = { additionalProperties: false } as const;
 const ConversationIdField = Type.String({ minLength: 1 });
@@ -66,7 +67,16 @@ const schemas = {
       type: Type.Literal("send-pad"),
       conversationId: ConversationIdField,
       pad: Type.String({ minLength: 1, maxLength: 40 }),
-      lines: Type.Array(Type.String({ maxLength: 2000 }), { minItems: 1, maxItems: 60 }),
+      lines: Type.Array(Type.String({ maxLength: 2000 }), { maxItems: 60 }),
+      handwriting: Type.Optional(
+        Type.Object(
+          {
+            drawing: Type.Object({ strokes: Type.Array(Type.Array(Type.Number(), { maxItems: 6000 }), { minItems: 1, maxItems: 1000 }) }, strict),
+            png: Type.String({ minLength: 1, maxLength: 4_000_000, pattern: "^[A-Za-z0-9+/]+=*$" }),
+          },
+          strict,
+        ),
+      ),
     },
     strict,
   ),
@@ -116,8 +126,11 @@ export type Command =
    * check, which also asks the tutor to reply. Answers once the run is done.
    */
   | { readonly type: "run-code"; readonly conversationId: ConversationId; readonly workspace: string; readonly mode: "run" | "check"; readonly files: Readonly<Record<string, string>> }
-  /** Sends the learner's lines from a pad, in LaTeX, and asks the tutor to reply. */
-  | { readonly type: "send-pad"; readonly conversationId: ConversationId; readonly pad: string; readonly lines: readonly string[] }
+  /**
+   * Sends the learner's working from a pad and asks the tutor to reply: typed lines in LaTeX,
+   * and handwriting as its strokes with a PNG of them, which is what the tutor sees.
+   */
+  | { readonly type: "send-pad"; readonly conversationId: ConversationId; readonly pad: string; readonly lines: readonly string[]; readonly handwriting?: { readonly drawing: Drawing; readonly png: string } }
   /** Leaves an open lesson halfway; what was learned so far stays, and the main chat picks up. */
   | { readonly type: "stop-lesson"; readonly lesson: LessonId }
   /** Goes back into a stopped lesson. */

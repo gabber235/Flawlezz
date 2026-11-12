@@ -28,7 +28,7 @@ export function Chat({ client, conversationId, setup, library, onOpenLesson, onO
         </span>
         <SettingsButtons model={setup.ai.model?.name} onOpen={(section) => setSettings({ section })} />
       </header>
-      <ConversationPane client={client} conversationId={conversationId} library={library} onOpenLesson={onOpenLesson} />
+      <ConversationPane client={client} conversationId={conversationId} library={library} onOpenLesson={onOpenLesson} seesImages={setup.ai.model?.seesImages} />
       {settings && <SettingsPage client={client} setup={setup} library={library} section={settings.section} onClose={() => setSettings(undefined)} />}
     </div>
   );
