@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { messageId, type CodeRunPart, type Message, type PadVisual, type WorkspaceVisual } from "@flawlezz/protocol";
-import { outcome, padLines, padSent, runsOf, sendsOf } from "./workspace.ts";
+import { lastSent, outcome, padLines, runsOf, sendsOf, sentBefore } from "./workspace.ts";
 
 const visual: WorkspaceVisual = { kind: "visual", name: "mean", title: "Mean", workspace: { language: "Python", image: "python:3.13-slim", files: { "main.py": "start" }, run: ["python3", "main.py"] } };
 const ok = { ok: true as const, exit: 0, stdout: "", stderr: "", truncated: false, timedOut: false, millis: 240 };
@@ -34,13 +34,22 @@ describe("workspace", () => {
     expect(padLines({ lines: [] }, [], undefined)).toEqual([""]);
   });
 
-  test("a send carries only what changed, so the pad's lines and handwriting each come from the last send that had them", () => {
+  test("every send is the whole pad, so lines the learner deleted before a later send stay deleted", () => {
     const pad: PadVisual = { kind: "visual", name: "roots", title: "Solve", pad: { lines: [] } };
     const strokes = [{ pen: "ink" as const, points: [1, 2, 0.5] }];
     const messages = [message("p", pad), message("s1", { kind: "pad-sent", pad: "roots", lines: ["x=2"] }), message("s2", { kind: "pad-sent", pad: "roots", lines: [], drawing: { strokes } })];
     const sends = sendsOf(messages, messageId("p"));
-    expect(padSent(sends)).toEqual({ lines: ["x=2"], strokes });
-    expect(padLines(pad.pad, sends, undefined)).toEqual(["x=2"]);
-    expect(padSent([])).toEqual({});
+    expect(lastSent(sends)).toEqual({ lines: [], strokes });
+    expect(padLines(pad.pad, sends, undefined)).toEqual([""]);
+    expect(lastSent([])).toBeUndefined();
+  });
+
+  test("a sent card compares with the send before it from the same showing of the pad", () => {
+    const pad: PadVisual = { kind: "visual", name: "roots", title: "Solve", pad: { lines: [] } };
+    const first = { kind: "pad-sent" as const, pad: "roots", lines: ["x=2"] };
+    const messages = [message("p", pad), message("s1", first), message("t", { kind: "text", text: "and?" }), message("s2", { kind: "pad-sent", pad: "roots", lines: ["x=2", "x=3"] }), message("p2", pad), message("s3", { kind: "pad-sent", pad: "roots", lines: ["y"] })];
+    expect(sentBefore(messages, 1)).toBeUndefined();
+    expect(sentBefore(messages, 3)).toEqual(first);
+    expect(sentBefore(messages, 5)).toBeUndefined();
   });
 });

@@ -372,6 +372,11 @@
   font-size: 1.1em;
 }
 
+.pad-sent-note {
+  font-size: 0.75em;
+  opacity: 0.8;
+}
+
 /* Handwriting keeps its colours on a small sheet of paper inside the bubble. */
 .pad-sent-ink {
   display: block;

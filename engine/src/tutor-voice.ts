@@ -243,12 +243,18 @@ export function codeRunNote(workspace: string, mode: "run" | "check", files: Rea
   return [`(${what}: ${ending}.`, code, ...outputSections(result, 3000)].join("\n") + ")";
 }
 
-/** What the tutor reads when the learner sends a pad: their typed lines, numbered, in LaTeX, and whether a picture of their handwriting comes with it. */
-export function padNote(pad: string, lines: readonly string[], handwritten: boolean): string {
-  const typed = lines.map((line, i) => `${i + 1}. ${line}`);
-  if (!handwritten) return [`(I sent my working from the pad "${pad}", one line each, in LaTeX:`, ...typed].join("\n") + ")";
-  if (lines.length === 0) return `(I sent my working from the pad "${pad}", in my handwriting: it is in the picture.)`;
-  return [`(I sent my working from the pad "${pad}": my handwriting is in the picture, and I typed these lines, in LaTeX:`, ...typed].join("\n") + ")";
+/**
+ * What the tutor reads when the learner sends a pad: what changed since their last send from it.
+ * New typed lines come numbered, in LaTeX; new handwriting comes as a picture next to this note.
+ */
+export function padNote(pad: string, lines: readonly string[], handwritten: boolean, changed: { readonly lines: boolean; readonly drawing: boolean }): string {
+  const said: string[] = [];
+  if (changed.drawing) said.push(handwritten ? "my handwriting is in the picture" : "I wiped my handwriting off");
+  else if (handwritten) said.push("my handwriting is as before");
+  if (changed.lines) said.push(lines.length > 0 ? "I typed these lines, in LaTeX:" : "I removed my typed lines");
+  else if (lines.length > 0) said.push("my typed lines are as before");
+  const typed = changed.lines ? lines.map((line, i) => `${i + 1}. ${line}`) : [];
+  return [`(I sent my working from the pad "${pad}": ${said.join("; ")}`, ...typed].join("\n") + (typed.length > 0 ? ")" : ".)");
 }
 
 /** What the tutor reads back from its own run. */

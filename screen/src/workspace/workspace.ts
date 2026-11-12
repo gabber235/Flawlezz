@@ -37,20 +37,28 @@ export function sendsOf(messages: readonly Message[], shownIn: MessageId): PadSe
   return following(messages, shownIn, (part, name): part is PadSentPart => part.kind === "pad-sent" && part.pad === name);
 }
 
-/**
- * What the tutor has of a pad so far: the typed lines and the handwriting each as last sent.
- * A send carries only what changed, so each comes from the last send that had it.
- */
-export function padSent(sends: readonly PadSend[]): { readonly lines?: readonly string[]; readonly strokes?: readonly InkStroke[] } {
-  const lines = sends.findLast((s) => s.part.lines.length > 0)?.part.lines;
-  const strokes = sends.findLast((s) => s.part.drawing)?.part.drawing?.strokes;
-  return { ...(lines ? { lines } : {}), ...(strokes ? { strokes } : {}) };
+/** The pad as the learner last sent it from this showing: every send is the whole pad. */
+export function lastSent(sends: readonly PadSend[]): { readonly lines: readonly string[]; readonly strokes: readonly InkStroke[] } | undefined {
+  const last = sends.at(-1)?.part;
+  return last && { lines: last.lines, strokes: last.drawing?.strokes ?? [] };
 }
 
 /** The lines a pad opens with: an unsent draft, then what was last sent, then the tutor's lines; always at least one line to write on. */
 export function padLines(pad: Pad, sends: readonly PadSend[], draft: readonly string[] | undefined): readonly string[] {
-  const lines = draft ?? padSent(sends).lines ?? pad.lines;
+  const lines = draft ?? lastSent(sends)?.lines ?? pad.lines;
   return lines.length > 0 ? lines : [""];
+}
+
+/** The send from the same pad before the one in message `index`, so its card can show only what changed. */
+export function sentBefore(messages: readonly Message[], index: number): PadSentPart | undefined {
+  const sent = messages[index]?.parts[0];
+  if (sent?.kind !== "pad-sent") return undefined;
+  for (let i = index - 1; i >= 0; i--) {
+    const part = messages[i]!.parts[0];
+    if (part?.kind === "visual" && part.name === sent.pad) return undefined;
+    if (part?.kind === "pad-sent" && part.pad === sent.pad) return part;
+  }
+  return undefined;
 }
 
 export type Tone = "pass" | "fail" | "ok" | "error";

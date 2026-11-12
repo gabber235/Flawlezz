@@ -40,7 +40,7 @@ const statusFor: Record<CommandErrorCode, number> = {
   "unknown-teaching": 404,
   "search-not-ready": 409,
   "key-rejected": 422,
-  "unknown-workspace": 404,
+  "unknown-visual": 404,
   "no-code-runner": 409,
 };
 

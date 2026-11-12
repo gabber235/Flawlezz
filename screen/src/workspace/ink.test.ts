@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { clamp, panBy, startCamera, toPage, zoomAround } from "./ink-camera.ts";
-import { bounds, compact, erase, lassoed, moved, paintOrder, sameDrawing, scribbledOut, straightened, strokePath, type Stroke } from "./ink.ts";
+import { bounds, compact, erase, lassoed, moved, paintOrder, pieces, sameDrawing, scribbledOut, straightened, strokePath, type Stroke } from "./ink.ts";
 
 /** A stroke through the given x, y points, at even pressure. */
 const through = (...at: number[][]): number[] => at.flatMap(([x, y]) => [x!, y!, 0.5]);
@@ -50,6 +50,13 @@ describe("ink", () => {
     expect(sameDrawing([line], [{ pen: "accent", points: line.points }])).toBe(false);
     expect(sameDrawing([line], [other])).toBe(false);
     expect(sameDrawing([line], [])).toBe(false);
+  });
+
+  test("a stroke too long for a send is cut into pieces that join where they meet", () => {
+    const long = ink(...Array.from({ length: 7 }, (_, i) => [i, 0]));
+    const cut = pieces(long, 3);
+    expect(cut.map((s) => s.points.filter((_, i) => i % 3 === 0))).toEqual([[0, 1, 2], [2, 3, 4], [4, 5, 6]]);
+    expect(pieces(line, 3)).toEqual([line]);
   });
 
   test("the marker is painted first, so it lies under the ink", () => {

@@ -213,6 +213,9 @@ export interface InkStroke {
 
 export type InkPen = "ink" | "accent" | "marker";
 
+/** How much handwriting one send may carry: strokes on a page, and x, y and pressure triples in a stroke. */
+export const inkLimits = { strokes: 1000, points: 2000 } as const;
+
 /** The tutor took a visual away; its card stays. */
 export interface VisualClosedPart {
   readonly kind: "visual-closed";
