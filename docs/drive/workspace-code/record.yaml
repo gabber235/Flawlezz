@@ -87,9 +87,20 @@ slices:
     status: done
     what: "the Workspace in the visual slot: CodeMirror with highlighting for any language by file name, the tutor's check files read only, Run and Check, the result with output, a passed check celebrates; drafts kept per device; runs show as chips in the chat; a workspace the tutor closes lingers 1.6 s so the result lands"
     evidence: ["live run on 2026-11-12: the tutor opened a Python standard error workspace, Run gave SE = None, Check passed all three tests and the tutor replied about the code it read", "warm runs 0.4 s end to end; the first runs after a download took 3 to 5 s"]
+  - id: runner-downloaded
+    what: "build it into the app, though not on mobile; as an external download since many people likely won't need this"
+    why: picked by the owner on 2026-11-12 (download when turned on, checked against a fingerprint) over shipping it inside every install
+  - id: tutor-runs-code
+    what: "can the agent use it itself? if it needs something for physics, write and execute code on its own: simulations, much more difficult math"
+  - id: other-systems-later
+    what: "other systems is for later"
+  - id: tutor-runs-visible
+    what: "Small card: a chip like 'Worked it out in Python' that opens to the code and output"
+    why: picked by the owner on 2026-11-12 over hidden and always open
 
+  # tutor run_code: built 2026-11-12 (engine test 'the tutor can run code for itself'), card in screen/src/workspace/TutorCodeCard.tsx
 open:
-  - "ship flawlezz-sandbox, its guest and the libkrun dylibs inside the app (externalBin plus rpath), so workspaces work outside devenv"
+  - "download the runner (sandbox, guest, libkrun, libkrunfw) when it is turned on in settings, checked against fingerprints the app carries; hosting waits for a release pipeline"
   - "pull progress for a first download (the screen now says it can take a minute)"
   - "Windows through WSL 2, and a check on Linux with KVM"
   - "settings page piece: the code runner, local or hosted, and why it is off"

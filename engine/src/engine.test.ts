@@ -651,6 +651,26 @@ describe("voice", () => {
       expect(seen[1]).toContain("AssertionError");
     });
 
+    test("the tutor can run code for itself; the learner sees a card with the code and what came out", async () => {
+      const { runner, asked } = fakeRunner();
+      const files = { "fall.py": "print(0.5 * 9.81 * 2 ** 2)" };
+      const { engine, contexts, toolNames } = await testEngine({
+        responses: [
+          fauxAssistantMessage(fauxToolCall("run_code", { language: "Python", image: "python:3.13-slim", files, command: ["python3", "fall.py"], seconds: 60 }), { stopReason: "toolUse" }),
+          fauxAssistantMessage("It falls about 19.6 m."),
+        ],
+        code: runner,
+      });
+      const completed = nextEvent(engine, main, "message-completed");
+      await engine.execute({ type: "say", conversationId: main, text: "How far does it fall in 2 s?" });
+      await completed;
+      await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+      expect(toolNames[0]).toContain("run_code");
+      expect(asked[0]).toEqual({ image: "python:3.13-slim", files, command: ["python3", "fall.py"], limits: { seconds: 60 } });
+      expect(engine.conversation(main)!.messages.flatMap((m) => m.parts)).toContainEqual({ kind: "tutor-code", language: "Python", files, command: ["python3", "fall.py"], result: { ok: true, exit: 0, stdout: "3.0\n", stderr: "", truncated: false, timedOut: false, millis: 90 } });
+      expect(contexts[1]!.messages.at(-1)).toEqual({ role: "toolResult", text: "It exited 0 after 90 ms.\nOutput:\n```\n3.0\n```" });
+    });
+
     test("runs are refused for a workspace that is not there, a file it does not have, or without a runner", async () => {
       const { engine } = await testEngine({ responses: [showWorkspace, fauxAssistantMessage("Go.")], code: fakeRunner().runner });
       const completed = nextEvent(engine, main, "message-completed");

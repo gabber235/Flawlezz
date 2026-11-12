@@ -231,8 +231,6 @@ export function since(then: number, now: number): string {
 /** The note a fresh chat starts with when the learner comes back: how long it has been, and how the last chat ended. */
 /** What the tutor reads of a workspace run: the learner's files and what came out, cut to a size worth reading. */
 export function codeRunNote(workspace: string, mode: "run" | "check", files: Readonly<Record<string, string>>, result: CodeResult): string {
-  const cut = (text: string, limit: number) => (text.length > limit ? `${text.slice(0, limit)}\n… (cut)` : text);
-  const fenced = (text: string) => "```\n" + text.replace(/\n$/, "") + "\n```";
   const code = Object.entries(files).map(([path, contents]) => `${path}:\n${fenced(cut(contents, 6000))}`).join("\n");
   const what = mode === "check" ? `I pressed Check in "${workspace}"` : `I ran my code in "${workspace}"`;
   if (!result.ok) return `(${what}, but it could not run: ${result.error}\n${code})`;
@@ -241,8 +239,22 @@ export function codeRunNote(workspace: string, mode: "run" | "check", files: Rea
     : mode === "check"
       ? `the check ${result.exit === 0 ? "passed" : `failed (exit ${result.exit})`} after ${result.millis} ms`
       : `it exited ${result.exit} after ${result.millis} ms`;
-  const output = [result.stdout && `Output:\n${fenced(cut(result.stdout, 3000))}`, result.stderr && `Errors:\n${fenced(cut(result.stderr, 3000))}`].filter(Boolean).join("\n");
-  return `(${what}: ${ending}.\n${code}${output ? `\n${output}` : ""})`;
+  return [`(${what}: ${ending}.`, code, ...outputSections(result, 3000)].join("\n") + ")";
+}
+
+/** What the tutor reads back from its own run. */
+export function ownRunText(result: CodeResult): string {
+  if (!result.ok) return `It could not run: ${result.error}`;
+  const ending = result.timedOut ? `It was stopped at its time limit after ${result.millis} ms.` : `It exited ${result.exit} after ${result.millis} ms.`;
+  return [ending, ...outputSections(result, 8000)].join("\n");
+}
+
+const cut = (text: string, limit: number) => (text.length > limit ? `${text.slice(0, limit)}\n… (cut)` : text);
+const fenced = (text: string) => "```\n" + text.replace(/\n$/, "") + "\n```";
+
+/** A run's output and errors, fenced and cut to `limit` characters each. */
+function outputSections(result: Extract<CodeResult, { ok: true }>, limit: number): string[] {
+  return [result.stdout && `Output:\n${fenced(cut(result.stdout, limit))}`, result.stderr && `Errors:\n${fenced(cut(result.stderr, limit))}`].filter((s): s is string => Boolean(s));
 }
 
 export function comingBackNote(last: { readonly conversation: Conversation; readonly transcript: readonly { readonly timestamp: number }[] } | undefined, now: number): string {

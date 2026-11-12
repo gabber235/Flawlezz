@@ -12,6 +12,8 @@ import { useConversation } from "./use-conversation.ts";
 import { TutorText, type LockedAnswer } from "./TutorText.tsx";
 import { VisualCard, VisualPane, visualKind } from "../visual/VisualPane.tsx";
 import { outcome, runsOf } from "../workspace/workspace.ts";
+import { TutorCodeCard } from "../workspace/TutorCodeCard.tsx";
+import "../workspace/workspace.css";
 import { SumChips } from "../voice/Listening.tsx";
 import { useVoiceCommands } from "../voice/use-voice.ts";
 import { device } from "../phone/link.ts";
@@ -252,6 +254,7 @@ function MessageView({ message, text = messageText(message), past = false, onSay
   if (first?.kind === "visual-closed" || first?.kind === "verdict") return null;
   if (first?.kind === "source") return <SourceCard source={first} />;
   if (first?.kind === "visual") return <VisualCard title={first.title} kind={visualKind(first)} showing={visual.shown?.id === message.id} onShow={() => visual.show(message.id)} />;
+  if (first?.kind === "tutor-code") return <TutorCodeCard part={first} />;
   if (first?.kind === "code-run") {
     const { tone, chip } = outcome(first);
     return (
