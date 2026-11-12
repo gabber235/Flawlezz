@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { linkProblem, macPhones, type MacPhones, type PairedPhone, type PhoneOffer } from "./link.ts";
+import type { SettingsLayout } from "../connect/SearchSettings.tsx";
 import "../connect/search.css";
 import "./phone.css";
 
 /** Pairing a phone with this Mac, where the Mac has a phone link at all. */
-export function PhoneSettings() {
-  return macPhones ? <Phones link={macPhones} /> : null;
+export function PhoneSettings({ layout = "summary" }: { layout?: SettingsLayout }) {
+  return macPhones ? <Phones link={macPhones} layout={layout} /> : null;
 }
 
 /**
  * One quiet line, like web search: the paired phones, or an invitation. Pairing shows a QR code
  * that works once; the moment a phone uses it, the code gives way to the phone's name.
  */
-function Phones({ link }: { link: MacPhones }) {
+function Phones({ link, layout }: { link: MacPhones; layout: SettingsLayout }) {
   const [phones, setPhones] = useState<readonly PairedPhone[]>();
   const [offer, setOffer] = useState<PhoneOffer>();
   const [paired, setPaired] = useState<PairedPhone>();
@@ -47,9 +48,9 @@ function Phones({ link }: { link: MacPhones }) {
 
   if (!phones) return null;
   return (
-    <div className="search-settings phone-settings">
+    <div className="search-settings phone-settings" data-layout={layout}>
       <div className="search-summary">
-        <p className="search-title">Phone</p>
+        {layout === "summary" && <p className="search-title">Phone</p>}
         {offer ? (
           <button className="text-button search-change" type="button" onClick={() => setOffer(undefined)}>
             Cancel

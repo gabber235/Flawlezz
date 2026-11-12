@@ -1,21 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
-import { EngineRow } from "../connect/SearchSettings.tsx";
+import { EngineRow, type SettingsLayout } from "../connect/SearchSettings.tsx";
 import { voiceShell, voiceProblem, type Recognizer, type VoiceShell } from "./shell.ts";
 import "../connect/search.css";
 import "./voice.css";
 
 /** Which recognizer turns the learner's voice into words, when this page has voice at all. */
-export function VoiceSettings() {
-  return voiceShell ? <RecognizerChoice shell={voiceShell} /> : null;
+export function VoiceSettings({ layout = "summary" }: { layout?: SettingsLayout }) {
+  return voiceShell ? <RecognizerChoice shell={voiceShell} layout={layout} /> : null;
 }
 
 /**
  * One quiet line naming the recognizer in use, which opens into the list, like web search.
  * One that needs a model offers the download, then is picked once it is ready.
  */
-function RecognizerChoice({ shell }: { shell: VoiceShell }) {
+function RecognizerChoice({ shell, layout }: { shell: VoiceShell; layout: SettingsLayout }) {
   const [recognizers, setRecognizers] = useState<readonly Recognizer[]>();
-  const [open, setOpen] = useState(false);
+  const [opened, setOpen] = useState(false);
+  const open = layout === "page" || opened;
   const [downloads, setDownloads] = useState<ReadonlyMap<string, number>>(new Map());
   const [problem, setProblem] = useState<string>();
   const refresh = useCallback(() => shell.recognizers().then(setRecognizers, (error: unknown) => setProblem(voiceProblem(error))), [shell]);
@@ -56,12 +57,14 @@ function RecognizerChoice({ shell }: { shell: VoiceShell }) {
 
   return (
     <div className="search-settings voice-settings">
-      <div className="search-summary">
-        <p className="search-title">Voice</p>
-        <button className="text-button search-change" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? "Done" : "Change"}
-        </button>
-      </div>
+      {layout === "summary" && (
+        <div className="search-summary">
+          <p className="search-title">Voice</p>
+          <button className="text-button search-change" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? "Done" : "Change"}
+          </button>
+        </div>
+      )}
       {!open && (
         <p className="search-using">
           {using ? (

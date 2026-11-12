@@ -99,6 +99,43 @@
   position: absolute;
   right: 12px;
   top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.settings-gear {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, transform 0.4s var(--spring);
+}
+
+.settings-gear:hover {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--line));
+  transform: rotate(45deg);
+}
+
+.settings-gear svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-gear:hover {
+    transform: none;
+  }
 }
 
 .model-chip {

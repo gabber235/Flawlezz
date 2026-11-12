@@ -4,23 +4,29 @@ import type { EngineClient } from "../engine/client.ts";
 import { openInBrowser } from "../platform.ts";
 import "./search.css";
 
+/** `summary`: one line that opens into the choices, for small menus. `page`: the choices, open, under a heading of the settings page. */
+export type SettingsLayout = "summary" | "page";
+
 /**
  * How the tutor searches the web: one quiet line naming the engine in use, which opens into
  * the choices. An engine that needs a key takes it right in its row, and is tried before it is kept.
  */
-export function SearchSettings({ client, search }: { client: EngineClient; search: SearchSetup }) {
-  const [open, setOpen] = useState(false);
+export function SearchSettings({ client, search, layout = "summary" }: { client: EngineClient; search: SearchSetup; layout?: SettingsLayout }) {
+  const [opened, setOpen] = useState(false);
+  const open = layout === "page" || opened;
   const [adding, setAdding] = useState<SearchEngineId>();
   const using = search.engines.find((e) => e.id === search.using);
 
   return (
     <div className="search-settings">
-      <div className="search-summary">
-        <p className="search-title">Web search</p>
-        <button className="text-button search-change" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? "Done" : "Change"}
-        </button>
-      </div>
+      {layout === "summary" && (
+        <div className="search-summary">
+          <p className="search-title">Web search</p>
+          <button className="text-button search-change" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? "Done" : "Change"}
+          </button>
+        </div>
+      )}
       {!open && (
         <p className="search-using">
           Searching with <strong>{using?.name}</strong>

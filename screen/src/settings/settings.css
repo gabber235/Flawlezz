@@ -1,0 +1,499 @@
+/* Settings: a place of its own over the chat. The list of sections on the left, each with its
+   colour and state; the open section beside it. On a phone the list comes first. */
+.settings {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  animation: settings-in 0.42s var(--spring) both;
+}
+
+@keyframes settings-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+}
+
+/* Each section's colour: its mark in the list and on its heading. */
+[data-section="tutor"] {
+  --section: var(--primary);
+}
+[data-section="search"] {
+  --section: color-mix(in srgb, var(--sun) 80%, var(--coral));
+}
+[data-section="voice"] {
+  --section: var(--coral);
+}
+[data-section="code"] {
+  --section: color-mix(in srgb, var(--mint) 85%, var(--ink));
+}
+[data-section="phone"] {
+  --section: var(--primary-deep);
+}
+[data-section="celebrations"] {
+  --section: color-mix(in srgb, var(--coral) 55%, var(--sun));
+}
+[data-section="about"] {
+  --section: color-mix(in srgb, var(--primary) 55%, var(--coral));
+}
+
+.settings-bar {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  height: 56px;
+  padding: 0 16px;
+  padding-top: env(safe-area-inset-top);
+  box-sizing: content-box;
+}
+
+.settings-title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-round);
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.settings-back,
+.settings-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.25s var(--spring), background 0.15s;
+}
+
+.settings-close {
+  grid-column: 3;
+  justify-self: end;
+}
+
+
+
+.settings-back:active,
+.settings-close:active {
+  transform: scale(0.92);
+}
+
+.settings-back svg,
+.settings-close svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The back button only matters where the list and the section take turns. */
+.settings-back {
+  visibility: hidden;
+}
+
+.settings-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 680px);
+  justify-content: center;
+  gap: 28px;
+  padding: 8px 24px 24px;
+  overflow: hidden;
+}
+
+.settings-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.settings-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px 9px 9px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.25s var(--spring);
+}
+
+
+
+.settings-tab[aria-current="page"] {
+  background: var(--panel);
+  box-shadow: 0 0 0 1.5px var(--line), 0 3px 0 var(--line);
+}
+
+/* Hover only where there is a pointer; a tap on a phone would otherwise leave a row lit. */
+@media (hover: hover) {
+  .settings-back:hover,
+  .settings-close:hover {
+    background: color-mix(in srgb, var(--ink) 5%, var(--panel));
+  }
+
+  .settings-tab:hover {
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+  }
+}
+
+.settings-tab:active {
+  transform: scale(0.98);
+}
+
+.settings-tab:focus-visible,
+.settings-back:focus-visible,
+.settings-close:focus-visible {
+  outline: 2.5px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.settings-glyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--section) 15%, var(--panel));
+  color: var(--section);
+  transition: transform 0.35s var(--spring);
+}
+
+.settings-tab[aria-current="page"] .settings-glyph {
+  transform: rotate(-6deg) scale(1.06);
+}
+
+.settings-glyph svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settings-tab-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-tab-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.settings-tab-status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--soft);
+}
+
+.settings-tab-chevron {
+  display: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settings-pane {
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 4px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: settings-pane-in 0.32s ease both;
+}
+
+@keyframes settings-pane-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+
+.settings-pane-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+
+.settings-glyph-big {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  transform: rotate(-6deg);
+}
+
+.settings-glyph-big svg {
+  width: 24px;
+  height: 24px;
+}
+
+.settings-heading {
+  margin: 2px 0 2px;
+  font-family: var(--font-round);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.15;
+}
+
+.settings-intro {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--soft);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+/* A group of related settings: one panel, rows divided inside it. */
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.settings-group-title {
+  margin: 0;
+  font-family: var(--font-round);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.settings-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-row-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.settings-row-note,
+.settings-lead {
+  margin: 2px 0 0;
+  color: var(--soft);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.settings-lead {
+  color: var(--ink);
+  font-size: 14.5px;
+}
+
+.settings-fine {
+  margin-top: -2px;
+}
+
+.settings-problem {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13.5px;
+}
+
+.settings-danger {
+  color: var(--danger);
+}
+
+.settings-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mint) 16%, var(--panel));
+  color: color-mix(in srgb, var(--mint) 80%, var(--ink));
+  font: 600 13px var(--font-round);
+}
+
+.settings-on::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.settings-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-progress {
+  flex: 1;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 7%, var(--panel));
+}
+
+.settings-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--section, var(--primary));
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.settings-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-chips li {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--panel));
+  font-size: 13px;
+}
+
+.settings-chip-name {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.settings-chip-size {
+  color: var(--soft);
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.settings-list li + li {
+  border-top: 1.5px solid var(--line);
+}
+
+.settings-list li span {
+  flex: 1;
+}
+
+/* Inside the page the shared settings drop the outer spacing they have in small menus. */
+.settings-group .search-settings {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Narrow screens: the list, then one section on its own with a way back. */
+@media (max-width: 720px) {
+  .settings-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 4px 16px 16px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .settings:not([data-section-open]) .settings-pane,
+  .settings[data-section-open] .settings-rail {
+    display: none;
+  }
+
+  .settings[data-section-open] .settings-back {
+    visibility: visible;
+  }
+
+  .settings-tab {
+    padding: 12px 12px 12px 10px;
+    background: var(--panel);
+    box-shadow: 0 0 0 1.5px var(--line);
+  }
+
+  .settings-tab[aria-current="page"]:not([data-current]) {
+    box-shadow: 0 0 0 1.5px var(--line);
+  }
+
+  .settings-tab[aria-current="page"]:not([data-current]) .settings-glyph {
+    transform: none;
+  }
+
+  .settings-rail {
+    gap: 8px;
+  }
+
+  .settings-tab-chevron {
+    display: block;
+  }
+
+  .settings-row {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings,
+  .settings-pane {
+    animation: none;
+  }
+
+  .settings-glyph,
+  .settings-tab,
+  .settings-progress-fill {
+    transition: none;
+  }
+}
+
+.settings:focus {
+  outline: none;
+}
