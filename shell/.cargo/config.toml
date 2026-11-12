@@ -1,0 +1,23 @@
+# Builds link with Xcode's clang, and the iPhone targets build their C code with it. The Nix
+# clang wrapper on the PATH adds macOS flags that break iPhone code and, in the trimmed
+# environment Tauri gives Xcode's Rust step, loses its library paths; so this cannot live
+# in devenv.
+[env]
+CC_aarch64_apple_ios = "/usr/bin/clang"
+CC_aarch64_apple_ios_sim = "/usr/bin/clang"
+CC_x86_64_apple_ios = "/usr/bin/clang"
+CXX_aarch64_apple_ios = "/usr/bin/clang++"
+CXX_aarch64_apple_ios_sim = "/usr/bin/clang++"
+CXX_x86_64_apple_ios = "/usr/bin/clang++"
+
+[target.aarch64-apple-ios]
+linker = "/usr/bin/clang"
+
+[target.aarch64-apple-ios-sim]
+linker = "/usr/bin/clang"
+
+[target.x86_64-apple-ios]
+linker = "/usr/bin/clang"
+
+[target.aarch64-apple-darwin]
+linker = "/usr/bin/clang"
