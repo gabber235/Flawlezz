@@ -61,6 +61,15 @@ const schemas = {
     },
     strict,
   ),
+  "send-pad": Type.Object(
+    {
+      type: Type.Literal("send-pad"),
+      conversationId: ConversationIdField,
+      pad: Type.String({ minLength: 1, maxLength: 40 }),
+      lines: Type.Array(Type.String({ maxLength: 2000 }), { minItems: 1, maxItems: 60 }),
+    },
+    strict,
+  ),
   "stop-lesson": Type.Object({ type: Type.Literal("stop-lesson"), lesson: LessonIdField }, strict),
   "resume-lesson": Type.Object({ type: Type.Literal("resume-lesson"), lesson: LessonIdField }, strict),
 };
@@ -107,6 +116,8 @@ export type Command =
    * check, which also asks the tutor to reply. Answers once the run is done.
    */
   | { readonly type: "run-code"; readonly conversationId: ConversationId; readonly workspace: string; readonly mode: "run" | "check"; readonly files: Readonly<Record<string, string>> }
+  /** Sends the learner's lines from a pad, in LaTeX, and asks the tutor to reply. */
+  | { readonly type: "send-pad"; readonly conversationId: ConversationId; readonly pad: string; readonly lines: readonly string[] }
   /** Leaves an open lesson halfway; what was learned so far stays, and the main chat picks up. */
   | { readonly type: "stop-lesson"; readonly lesson: LessonId }
   /** Goes back into a stopped lesson. */

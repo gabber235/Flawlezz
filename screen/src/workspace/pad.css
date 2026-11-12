@@ -1,0 +1,170 @@
+/* The formula pad: numbered lines like a page of working, a new line under them, then Send. */
+.pad {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.pad-lines {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  counter-reset: pad-line;
+  border-radius: var(--radius-small);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.pad-line {
+  counter-increment: pad-line;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px 0 0;
+}
+
+.pad-line + .pad-line {
+  border-top: 1px dashed var(--line);
+}
+
+.pad-line::before {
+  content: counter(pad-line);
+  flex: 0 0 36px;
+  text-align: right;
+  padding-right: 8px;
+  font: 600 13px var(--font-round);
+  font-variant-numeric: tabular-nums;
+  color: var(--soft);
+  transition: color 0.2s;
+}
+
+.pad-line:focus-within::before {
+  color: var(--primary);
+}
+
+.math-line {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+}
+
+.math-line-field {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 22px;
+  outline: none;
+  --caret-color: var(--primary);
+  --selection-background-color: color-mix(in srgb, var(--primary) 22%, transparent);
+  --contains-highlight-background-color: color-mix(in srgb, var(--primary) 8%, transparent);
+  --placeholder-color: var(--soft);
+  transition: background 0.2s;
+}
+
+.math-line-field:focus-within {
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+
+.math-line-field::part(virtual-keyboard-toggle) {
+  color: var(--soft);
+}
+
+.math-line-field::part(menu-toggle) {
+  display: none;
+}
+
+.pad-add {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+  font: 600 13px var(--font-round);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.pad-add:hover {
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+
+.pad-add svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.pad-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.pad-status {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--soft);
+}
+
+.pad-status svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: pad-tick 0.45s var(--spring) both;
+}
+
+@keyframes pad-tick {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* What the learner sent, in the chat: their lines typeset, on their side. */
+.pad-sent {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  border-bottom-right-radius: 6px;
+  background: var(--learner-bubble);
+  color: var(--on-learner-bubble);
+  font-size: 1.1em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pad-status svg {
+    animation: none;
+  }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { Library, SceneVisual, VisualPart } from "@flawlezz/protocol";
 import { WorkspaceView } from "../workspace/WorkspaceView.tsx";
+import { PadView } from "../workspace/PadView.tsx";
 import type { ComponentProps } from "react";
 import { MapView } from "../map/MapView.tsx";
 import kit from "./kit.js?raw";
@@ -17,10 +18,12 @@ interface VisualPaneProps {
   readonly onProblem: (problem: string) => void;
   /** For a workspace: its runs and how to start one. */
   readonly workspace: Omit<ComponentProps<typeof WorkspaceView>, "workspace">;
+  /** For a pad: what was sent and how to send. */
+  readonly pad: Omit<ComponentProps<typeof PadView>, "pad">;
 }
 
 /** A visual beside the chat (under it on a phone): the tutor's scene, or the learner's map. */
-export function VisualPane({ visual, library, onClose, onProblem, workspace }: VisualPaneProps) {
+export function VisualPane({ visual, library, onClose, onProblem, workspace, pad }: VisualPaneProps) {
   return (
     <aside className="visual-pane" data-kind={visualKind(visual)} aria-label={visual.title}>
       <header className="visual-pane-bar">
@@ -35,6 +38,8 @@ export function VisualPane({ visual, library, onClose, onProblem, workspace }: V
         <MapView focus={visual.map.focus} library={library} />
       ) : visual.workspace ? (
         <WorkspaceView workspace={visual.workspace} {...workspace} />
+      ) : visual.pad ? (
+        <PadView pad={visual.pad} {...pad} />
       ) : (
         <SceneFrame visual={visual} onProblem={onProblem} />
       )}
@@ -65,10 +70,10 @@ function SceneFrame({ visual, onProblem }: { visual: SceneVisual; onProblem: (pr
   return <iframe key={visual.code} ref={frame} className="visual-frame" title={visual.title} sandbox="allow-scripts" srcDoc={document} />;
 }
 
-export type VisualKind = "scene" | "map" | "workspace";
+export type VisualKind = "scene" | "map" | "workspace" | "pad";
 
 export function visualKind(visual: VisualPart): VisualKind {
-  return visual.map ? "map" : visual.workspace ? "workspace" : "scene";
+  return visual.map ? "map" : visual.workspace ? "workspace" : visual.pad ? "pad" : "scene";
 }
 
 export function VisualCard({ title, kind, showing, onShow }: { title: string; kind: VisualKind; showing: boolean; onShow: () => void }) {
@@ -80,6 +85,10 @@ export function VisualCard({ title, kind, showing, onShow }: { title: string; ki
             <circle cx="4" cy="14" r="2.5" />
             <circle cx="10" cy="6" r="2.5" />
             <circle cx="16" cy="12" r="2.5" />
+          </svg>
+        ) : kind === "pad" ? (
+          <svg viewBox="0 0 20 20" className="visual-card-code">
+            <path d="M3 6h3l3 9 3-12h5M11 9l5 5M16 9l-5 5" />
           </svg>
         ) : kind === "workspace" ? (
           <svg viewBox="0 0 20 20" className="visual-card-code">

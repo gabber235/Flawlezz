@@ -77,6 +77,13 @@ const ShowWorkspace = Type.Object({
 });
 const checkShowWorkspace = Compile(ShowWorkspace);
 
+const ShowPad = Type.Object({
+  name: Type.String({ pattern: "^[a-z0-9-]{1,40}$", description: "A short name, such as solve-quadratic. Showing the same name again replaces it." }),
+  title: Type.String({ minLength: 1, maxLength: 80, description: "What the learner sees above it: the task, such as Solve for x." }),
+  lines: Type.Array(Type.String({ maxLength: 2000 }), { maxItems: 20, description: "The lines the pad opens with, one formula each, in LaTeX without $ signs: the equation to solve, or the first step. Empty for a blank pad." }),
+});
+const checkShowPad = Compile(ShowPad);
+
 const RunCode = Type.Object({
   language: Type.String({ minLength: 1, maxLength: 40, description: "The language as the learner knows it: Python, Julia, R." }),
   image: Type.String({ minLength: 1, maxLength: 200, description: "A public Linux container image with what the code needs, such as python:3.13-slim (add numpy and friends with a python image that has them, like jupyter/scipy-notebook), julia:1, r-base. The first run downloads it." }),
@@ -260,6 +267,21 @@ export function showWorkspaceTool(show: (workspace: Static<typeof ShowWorkspace>
     },
     async run(args) {
       return checkShowWorkspace.Check(args) ? show(args) : invalid(checkShowWorkspace.Errors(args));
+    },
+  };
+}
+
+/** Shows a pad beside the chat, where the learner works something out in formulas. */
+export function showPadTool(show: (pad: Static<typeof ShowPad>) => string): TutorTool {
+  return {
+    tool: {
+      name: "show_pad",
+      description:
+        "Show a pad beside the chat where the learner works something out in formulas, a line at a time: solving an equation, simplifying, a derivation, balancing a reaction. You give the lines it opens with. Their lines come to you, in LaTeX, when they press Send; reply to their working, not just the last line. Replaces the visual beside the chat.",
+      parameters: ShowPad,
+    },
+    async run(args) {
+      return checkShowPad.Check(args) ? show(args) : invalid(checkShowPad.Errors(args));
     },
   };
 }
