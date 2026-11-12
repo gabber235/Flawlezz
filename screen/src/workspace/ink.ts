@@ -126,10 +126,6 @@ export function thinned(stroke: Stroke, most: number = inkLimits.points): Stroke
   return { pen: stroke.pen, points };
 }
 
-/** Whether two drawings have the same strokes. */
-export function sameDrawing(a: readonly Stroke[], b: readonly Stroke[]): boolean {
-  return a.length === b.length && a.every((stroke, i) => stroke.pen === b[i]!.pen && stroke.points.length === b[i]!.points.length && stroke.points.every((n, j) => n === b[i]!.points[j]));
-}
 
 /** Points along a path, `gap` units apart. */
 function resample(at: readonly Point[], gap: number): Point[] {

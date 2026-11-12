@@ -173,7 +173,10 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
         </div>
       )}
       </div>
-      {visual.shown && (
+      {visual.shown && (() => {
+        // Commands go to the newest showing of a visual, so an older one is only for looking back.
+        const looking = readOnly || !newestShowing(conversation.messages, visual.shown.id);
+        return (
         <VisualPane
           key={visual.shown.id}
           visual={visual.shown.part}
@@ -184,21 +187,21 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
             draftKey: `flawlezz.workspace.${conversationId}.${visual.shown.id}`,
             runs: runsOf(conversation.messages, visual.shown.id),
             running: conversation.running?.workspace === visual.shown.part.name ? conversation.running : undefined,
-            onRun: readOnly ? undefined : runCode,
+            onRun: looking ? undefined : runCode,
             replying,
-            readOnly,
+            readOnly: looking,
           }}
           pad={{
             draftKey: `flawlezz.pad.${conversationId}.${visual.shown.id}`,
             sends: sendsOf(conversation.messages, visual.shown.id),
-            // Sends go to the newest showing of a pad, so an older one is only for looking back.
-            onSend: readOnly || !newestShowing(conversation.messages, visual.shown.id) ? undefined : sendPad,
+            onSend: looking ? undefined : sendPad,
             replying,
-            readOnly: readOnly || !newestShowing(conversation.messages, visual.shown.id),
+            readOnly: looking,
             canWrite: seesImages,
           }}
         />
-      )}
+        );
+      })()}
     </div>
   );
 }

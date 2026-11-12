@@ -1,6 +1,6 @@
 # Teaching
 
-What five acted-out trial lessons taught us. The current rules are in [experiments/starlink/tutor.md](../experiments/starlink/tutor.md) (version 6). Background research is in [research/probing-and-retention.md](research/probing-and-retention.md). The original feedback, word for word, is in the [discovery record](drive/learning-tool/record.yaml).
+What five acted-out trial lessons taught us. The rules the trials used are in [experiments/starlink/tutor.md](../experiments/starlink/tutor.md) (version 6); the application's own rules are in `engine/src/tutor-voice.ts`. Background research is in [research/probing-and-retention.md](research/probing-and-retention.md). The original feedback, word for word, is in the [discovery record](drive/learning-tool/record.yaml).
 
 ## The core
 

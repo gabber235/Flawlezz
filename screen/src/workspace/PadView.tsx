@@ -88,24 +88,20 @@ export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = fal
 
   const written = lines.map((l) => l.latex.trim()).filter(Boolean);
   const before = lastSent(sends);
-  // When the tutor's model cannot read handwriting, the page stays as it is and a send keeps the handwriting it already has.
-  const withheld = !canWrite && strokes.length > 0;
-  const ink = canWrite ? strokes : (before?.drawing?.strokes ?? []);
   const full = strokes.length >= inkLimits.strokes;
-  const change = padChange(before, { lines: written, ...(ink.length > 0 ? { drawing: { strokes: ink } } : {}) });
+  const change = padChange(before, { lines: written, ...(strokes.length > 0 ? { drawing: { strokes } } : {}) });
   const changed = change.lines || change.drawing;
   const sent = before !== undefined && !changed;
-  const canSend = !readOnly && onSend !== undefined && !replying && !sending && changed && (written.length > 0 || ink.length > 0);
+  const canSend = !readOnly && onSend !== undefined && !replying && !sending && changed && (written.length > 0 || strokes.length > 0);
 
   const send = async () => {
     if (!canSend) return;
     setSending(true);
     setProblem(undefined);
     try {
-      // Only new handwriting needs a picture: the tutor has seen the rest.
-      const handwriting = ink.length > 0 ? { drawing: { strokes: ink }, ...(change.drawing ? { png: await drawingPng({ strokes: ink }) } : {}) } : undefined;
-      // A send is the whole pad; the draft stays only for handwriting that could not go with it.
-      if (await onSend({ lines: written, ...(handwriting ? { handwriting } : {}) })) saveDraft(draftKey, withheld ? { lines: written, strokes } : null);
+      // A send is the whole pad. Only new handwriting needs a picture, and only a tutor that sees pictures can use one.
+      const handwriting = strokes.length > 0 ? { drawing: { strokes }, ...(change.drawing && canWrite ? { png: await drawingPng({ strokes }) } : {}) } : undefined;
+      if (await onSend({ lines: written, ...(handwriting ? { handwriting } : {}) })) saveDraft(draftKey, null);
     } catch (error) {
       setProblem(`The handwriting could not be made into a picture: ${error instanceof Error ? error.message : String(error)}`);
     } finally {
@@ -143,13 +139,13 @@ export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = fal
             onChange={changeStrokes}
             tool={tool}
             color={color}
-            readOnly={readOnly || withheld}
+            readOnly={readOnly}
             canAdd={!full}
             label={strokes.length > 0 ? "Your handwriting" : "A page to write on"}
             onUndo={stepBack}
             onRedo={stepForward}
           />
-          {!readOnly && !withheld && (
+          {!readOnly && (
             <div className="pad-tools" role="toolbar" aria-label="Writing tools">
               {tools.map(({ tool: each, name, Glyph }) => (
                 <button key={each} type="button" className="pad-tool" aria-pressed={tool === each} aria-label={name} title={name} onClick={() => setTool(each)}>
@@ -190,8 +186,8 @@ export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = fal
             problem
           ) : mode === "type" ? (
             "One step per line. Enter starts the next."
-          ) : withheld ? (
-            "This tutor's model can't read handwriting. Pick one that sees pictures to send it."
+          ) : !canWrite ? (
+            "This tutor's model can't see handwriting. It is told when the page changes, so type what matters."
           ) : full ? (
             "The page is full. Send it, or erase some ink."
           ) : (
