@@ -44,6 +44,22 @@ in
       bun run typecheck
       bun test
       cargo test --manifest-path shell/Cargo.toml
+      sandbox-build
+      (cd sandbox && FLAWLEZZ_SANDBOX_GUEST="$PWD/target/release/flawlezz-sandbox-guest" cargo test)
+    '';
+    # Builds the sandbox program and its guest side by side in sandbox/target/release, signed
+    # for the Mac's hypervisor.
+    sandbox-build.exec = ''
+      set -e
+      cd "$DEVENV_ROOT/sandbox"
+      arch=$(uname -m)
+      [ "$arch" = arm64 ] && arch=aarch64
+      cargo build --release --target "$arch-unknown-linux-musl" --bin flawlezz-sandbox-guest
+      cargo build --release --bin flawlezz-sandbox
+      cp "target/$arch-unknown-linux-musl/release/flawlezz-sandbox-guest" target/release/
+      if [ "$(uname)" = Darwin ]; then
+        codesign --sign - --force --entitlements entitlements.plist target/release/flawlezz-sandbox
+      fi
     '';
     # Starts the Mac app with live reload of the screen.
     dev.exec = "cd shell && cargo tauri dev";

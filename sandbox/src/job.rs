@@ -28,6 +28,10 @@ pub struct Job {
     pub command: Vec<String>,
     pub env: Vec<String>,
     pub seconds: u32,
+    /// The host's resolver settings for `/etc/resolv.conf`, given only when the run may use
+    /// the network: images rarely carry their own, and without one no name resolves.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolv_conf: Option<String>,
 }
 
 impl Job {
@@ -41,7 +45,7 @@ impl Job {
             env.push("PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin".to_owned());
         }
         env.extend(ours);
-        Job { files, command, env, seconds: limits.seconds }
+        Job { files, command, env, seconds: limits.seconds, resolv_conf: None }
     }
 }
 
