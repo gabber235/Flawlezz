@@ -110,13 +110,20 @@ export function compact(points: readonly number[]): number[] {
   return points.map((n, i) => (i % 3 === 2 ? Math.round(n * 100) / 100 : Math.round(n)));
 }
 
-/** A stroke cut into pieces a send can carry, each starting where the last ended, so it draws as one line. */
-export function pieces(stroke: Stroke, most: number = inkLimits.points): Stroke[] {
-  const size = most * 3;
-  if (stroke.points.length <= size) return [stroke];
-  const out: Stroke[] = [];
-  for (let start = 0; start + 3 < stroke.points.length; start += size - 3) out.push({ pen: stroke.pen, points: stroke.points.slice(start, start + size) });
-  return out;
+/**
+ * A stroke a send can carry: one with more points than `most` keeps evenly spaced ones and its
+ * last, so a long stroke stays one stroke. Only many seconds of unbroken writing get that long.
+ */
+export function thinned(stroke: Stroke, most: number = inkLimits.points): Stroke {
+  const count = stroke.points.length / 3;
+  if (count <= most) return stroke;
+  const step = (count - 1) / (most - 1);
+  const points: number[] = [];
+  for (let i = 0; i < most; i++) {
+    const at = Math.round(i * step) * 3;
+    points.push(stroke.points[at]!, stroke.points[at + 1]!, stroke.points[at + 2]!);
+  }
+  return { pen: stroke.pen, points };
 }
 
 /** Whether two drawings have the same strokes. */

@@ -187,13 +187,22 @@ export interface CodeRunPart {
   readonly result: CodeResult;
 }
 
-/** The learner sent their working from a pad, for the tutor to reply to: typed lines in LaTeX, handwriting, or both. */
+/**
+ * The learner sent their working from a pad, for the tutor to reply to: the whole pad as it was,
+ * typed lines in LaTeX, handwriting, or both. What it changed is `padChange` from the send before.
+ */
 export interface PadSentPart {
   readonly kind: "pad-sent";
   readonly pad: string;
   /** May be empty when they only wrote by hand. */
   readonly lines: readonly string[];
   readonly drawing?: Drawing;
+}
+
+/** What a pad's content changed since the send before it, if any: its typed lines, its handwriting. */
+export function padChange(before: Pick<PadSentPart, "lines" | "drawing"> | undefined, now: Pick<PadSentPart, "lines" | "drawing">): { readonly lines: boolean; readonly drawing: boolean } {
+  const strokes = (pad: Pick<PadSentPart, "drawing"> | undefined) => JSON.stringify(pad?.drawing?.strokes ?? []);
+  return { lines: (before?.lines ?? []).join("\n") !== now.lines.join("\n"), drawing: strokes(before) !== strokes(now) };
 }
 
 /** Handwriting: strokes on a page 1000 units wide, in the order drawn. */

@@ -1,14 +1,14 @@
 import { useRef, useState } from "react";
-import { inkLimits, type Drawing, type Pad } from "@flawlezz/protocol";
+import { inkLimits, padChange, type Drawing, type Pad } from "@flawlezz/protocol";
 import { readDraft, saveDraft } from "./drafts.ts";
-import { drawingPng, sameDrawing, type Stroke } from "./ink.ts";
+import { drawingPng, type Stroke } from "./ink.ts";
 import { InkCanvas, type InkTool } from "./InkCanvas.tsx";
 import { TypedLines, type Line } from "./TypedLines.tsx";
 import { lastSent, padLines, type PadSend } from "./workspace.ts";
 import "./pad.css";
 
 /** What Send takes: the whole pad, its typed lines and its handwriting with the picture the tutor sees. */
-export type PadSending = { readonly lines: readonly string[]; readonly handwriting?: { readonly drawing: Drawing; readonly png: string } };
+export type PadSending = { readonly lines: readonly string[]; readonly handwriting?: { readonly drawing: Drawing; readonly png?: string } };
 
 interface PadViewProps {
   readonly pad: Pad;
@@ -34,24 +34,23 @@ const pens: readonly unknown[] = ["ink", "accent", "marker"] satisfies Stroke["p
 const isStroke = (value: unknown): value is Stroke =>
   !!value && typeof value === "object" && "pen" in value && "points" in value && pens.includes(value.pen) && Array.isArray(value.points) && value.points.every((n) => typeof n === "number");
 
-/** A draft as saved now; or the typed lines alone, as saved before handwriting or before strokes had pens. */
-function asDraft(saved: unknown): Draft | undefined {
-  const isLines = (value: unknown): value is string[] => Array.isArray(value) && value.every((line) => typeof line === "string");
-  if (isLines(saved)) return { lines: saved, strokes: [] };
-  if (!saved || typeof saved !== "object" || !("lines" in saved) || !("strokes" in saved)) return undefined;
-  const { lines, strokes } = saved;
-  if (!isLines(lines)) return undefined;
-  return { lines, strokes: Array.isArray(strokes) && strokes.every(isStroke) ? strokes : [] };
-}
+const isDraft = (saved: unknown): saved is Draft =>
+  !!saved &&
+  typeof saved === "object" &&
+  "lines" in saved &&
+  "strokes" in saved &&
+  Array.isArray(saved.lines) &&
+  saved.lines.every((line) => typeof line === "string") &&
+  Array.isArray(saved.strokes) &&
+  saved.strokes.every(isStroke);
 
 /** The pad: the learner works something out in typed formula lines, by hand, or both, and sends it to the tutor. */
 export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = false, canWrite }: PadViewProps) {
   const nextKey = useRef(0);
   const line = (latex: string): Line => ({ key: nextKey.current++, latex });
   const [start] = useState(() => {
-    const draft = readOnly ? undefined : readDraft(draftKey, (saved): saved is Draft => asDraft(saved) !== undefined);
-    const saved = draft ? asDraft(draft) : undefined;
-    return { lines: padLines(pad, sends, saved?.lines), strokes: saved?.strokes ?? lastSent(sends)?.strokes ?? [] };
+    const saved = readOnly ? undefined : readDraft(draftKey, isDraft);
+    return { lines: padLines(pad, sends, saved?.lines), strokes: saved?.strokes ?? lastSent(sends)?.drawing?.strokes ?? [] };
   });
   const [lines, setLines] = useState<readonly Line[]>(() => start.lines.map(line));
   const [strokes, setStrokes] = useState<readonly Stroke[]>(start.strokes);
@@ -88,12 +87,13 @@ export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = fal
   };
 
   const written = lines.map((l) => l.latex.trim()).filter(Boolean);
-  // Handwriting stays on the page when the tutor's model cannot read it, but it cannot be sent.
-  const withheld = !canWrite && strokes.length > 0;
-  const ink = canWrite ? strokes : [];
-  const full = strokes.length >= inkLimits.strokes;
   const before = lastSent(sends);
-  const changed = !before || written.join("\n") !== before.lines.join("\n") || !sameDrawing(before.strokes, ink);
+  // When the tutor's model cannot read handwriting, the page stays as it is and a send keeps the handwriting it already has.
+  const withheld = !canWrite && strokes.length > 0;
+  const ink = canWrite ? strokes : (before?.drawing?.strokes ?? []);
+  const full = strokes.length >= inkLimits.strokes;
+  const change = padChange(before, { lines: written, ...(ink.length > 0 ? { drawing: { strokes: ink } } : {}) });
+  const changed = change.lines || change.drawing;
   const sent = before !== undefined && !changed;
   const canSend = !readOnly && onSend !== undefined && !replying && !sending && changed && (written.length > 0 || ink.length > 0);
 
@@ -102,7 +102,8 @@ export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = fal
     setSending(true);
     setProblem(undefined);
     try {
-      const handwriting = ink.length > 0 ? { drawing: { strokes: ink }, png: await drawingPng({ strokes: ink }) } : undefined;
+      // Only new handwriting needs a picture: the tutor has seen the rest.
+      const handwriting = ink.length > 0 ? { drawing: { strokes: ink }, ...(change.drawing ? { png: await drawingPng({ strokes: ink }) } : {}) } : undefined;
       // A send is the whole pad; the draft stays only for handwriting that could not go with it.
       if (await onSend({ lines: written, ...(handwriting ? { handwriting } : {}) })) saveDraft(draftKey, withheld ? { lines: written, strokes } : null);
     } catch (error) {

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { clamp, panBy, startCamera, toPage, unit, zoomAround, type Camera, type View } from "./ink-camera.ts";
-import { bounds, compact, erase, eraserReach, lassoed, moved, paintOrder, pageWidth, penSize, pieces, ruleGap, scribbledOut, speedPressure, straightened, strokePath, type Box, type Pen, type Stroke } from "./ink.ts";
+import { bounds, compact, erase, eraserReach, lassoed, moved, paintOrder, pageWidth, penSize, ruleGap, scribbledOut, speedPressure, straightened, strokePath, thinned, type Box, type Pen, type Stroke } from "./ink.ts";
 
 export type InkTool = "pen" | "marker" | "eraser" | "lasso";
 
@@ -416,7 +416,7 @@ export function InkCanvas({ strokes, onChange, tool, color, readOnly, canAdd, la
       if (crossed) {
         fadeOut([...crossed, stroke]);
         change(all.filter((s) => !crossed.includes(s)));
-      } else change([...all, ...pieces(stroke)]);
+      } else change([...all, thinned(stroke)]);
     } else if (live.kind === "erase") {
       if (live.left.length !== all.length) change(live.left);
     } else if (live.kind === "lasso") {

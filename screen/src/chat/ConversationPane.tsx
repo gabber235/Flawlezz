@@ -11,7 +11,7 @@ import { SourceCard } from "./SourceCard.tsx";
 import { useConversation } from "./use-conversation.ts";
 import { TutorText, type LockedAnswer } from "./TutorText.tsx";
 import { VisualCard, VisualPane, visualKind } from "../visual/VisualPane.tsx";
-import { outcome, runsOf, sendsOf, sentBefore } from "../workspace/workspace.ts";
+import { newestShowing, outcome, runsOf, sendsOf, sentBefore } from "../workspace/workspace.ts";
 import { PadSentCard } from "../workspace/PadSentCard.tsx";
 import type { PadSending } from "../workspace/PadView.tsx";
 import { TutorCodeCard } from "../workspace/TutorCodeCard.tsx";
@@ -191,9 +191,10 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
           pad={{
             draftKey: `flawlezz.pad.${conversationId}.${visual.shown.id}`,
             sends: sendsOf(conversation.messages, visual.shown.id),
-            onSend: readOnly ? undefined : sendPad,
+            // Sends go to the newest showing of a pad, so an older one is only for looking back.
+            onSend: readOnly || !newestShowing(conversation.messages, visual.shown.id) ? undefined : sendPad,
             replying,
-            readOnly,
+            readOnly: readOnly || !newestShowing(conversation.messages, visual.shown.id),
             canWrite: seesImages,
           }}
         />

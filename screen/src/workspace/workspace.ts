@@ -1,4 +1,4 @@
-import type { CodeRunPart, InkStroke, Message, MessageId, Pad, PadSentPart, Part } from "@flawlezz/protocol";
+import type { CodeRunPart, Message, MessageId, Pad, PadSentPart, Part } from "@flawlezz/protocol";
 
 export interface Run {
   readonly id: MessageId;
@@ -27,6 +27,13 @@ function following<P extends Part>(messages: readonly Message[], shownIn: Messag
   return found;
 }
 
+/** Whether message `shownIn` shows the newest visual under its name: commands for that name reach the newest one. */
+export function newestShowing(messages: readonly Message[], shownIn: MessageId): boolean {
+  const shown = messages.find((m) => m.id === shownIn)?.parts[0];
+  if (shown?.kind !== "visual") return false;
+  return messages.findLast((m) => m.parts[0]?.kind === "visual" && m.parts[0].name === shown.name)?.id === shownIn;
+}
+
 /** The runs of the workspace shown in message `shownIn`, oldest first. */
 export function runsOf(messages: readonly Message[], shownIn: MessageId): Run[] {
   return following(messages, shownIn, (part, name): part is CodeRunPart => part.kind === "code-run" && part.workspace === name);
@@ -38,10 +45,7 @@ export function sendsOf(messages: readonly Message[], shownIn: MessageId): PadSe
 }
 
 /** The pad as the learner last sent it from this showing: every send is the whole pad. */
-export function lastSent(sends: readonly PadSend[]): { readonly lines: readonly string[]; readonly strokes: readonly InkStroke[] } | undefined {
-  const last = sends.at(-1)?.part;
-  return last && { lines: last.lines, strokes: last.drawing?.strokes ?? [] };
-}
+export const lastSent = (sends: readonly PadSend[]): PadSentPart | undefined => sends.at(-1)?.part;
 
 /** The lines a pad opens with: an unsent draft, then what was last sent, then the tutor's lines; always at least one line to write on. */
 export function padLines(pad: Pad, sends: readonly PadSend[], draft: readonly string[] | undefined): readonly string[] {

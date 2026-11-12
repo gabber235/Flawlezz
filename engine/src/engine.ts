@@ -3,6 +3,7 @@ import {
   mainConversation,
   messageText,
   messageId,
+  padChange,
   type ChatSummary,
   type Command,
   type Device,
@@ -35,7 +36,7 @@ import { eagerSums, type EagerSums } from "./sums.ts";
 import { noCode, type CodeService } from "./code-setup.ts";
 import type { WebSearch } from "./web-search.ts";
 import { closeVisualTool, finishLessonTool, markAnswerTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, runCodeTool, showPadTool, showVisualTool, showWorkspaceTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
-import { codeRunNote, padNote, comingBackNote, ownRunText, deviceLine, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
+import { codeRunNote, padNote, padNotePrefix, comingBackNote, ownRunText, deviceLine, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 /** The result of adding material: its id, or why it was not taken. */
 export type AddMaterialResult = { readonly ok: true; readonly material: MaterialId } | Extract<CommandResult, { ok: false }>;
@@ -532,18 +533,20 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       .slice(shown.index + 1)
       .flatMap((m) => m.parts)
       .findLast((p): p is PadSentPart => p.kind === "pad-sent" && p.pad === command.pad);
-    const change = { lines: !sameJson(before?.lines ?? [], lines), drawing: !sameJson(before?.drawing ?? null, hand?.drawing ?? null) };
+    const change = padChange(before, { lines, ...(hand ? { drawing: hand.drawing } : {}) });
     if (!change.lines && !change.drawing) return { ok: false, error: { code: "invalid-command", message: "nothing changed since the last send" } };
-    if (hand && !ai.setup.ai.model?.seesImages) return { ok: false, error: { code: "invalid-command", message: "the tutor's model cannot read handwriting" } };
-    if (hand && !isPng(hand.png)) return { ok: false, error: { code: "invalid-command", message: "the handwriting is not a PNG" } };
+    // Handwriting the tutor already has needs no picture; new handwriting does.
+    const picture = change.drawing ? hand?.png : undefined;
+    if (hand && change.drawing && !ai.setup.ai.model?.seesImages) return { ok: false, error: { code: "invalid-command", message: "the tutor's model cannot read handwriting" } };
+    if (hand && change.drawing && (picture === undefined || !isPng(picture))) return { ok: false, error: { code: "invalid-command", message: "new handwriting needs its picture as a PNG" } };
     if (session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
     const model = ai.tutorModel();
     if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
     const part: Part = { kind: "pad-sent", pad: command.pad, lines, ...(hand ? { drawing: hand.drawing } : {}) };
     session.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts: [part] } });
     const note = padNote(command.pad, lines, hand !== undefined, change);
-    const picture = hand && change.drawing;
-    session.transcript.push({ role: "user", content: picture ? [{ type: "text", text: note }, { type: "image", data: hand.png, mimeType: "image/png" }] : note, timestamp: now() });
+    if (picture) forgetPadPictures(session.transcript, command.pad);
+    session.transcript.push({ role: "user", content: picture ? [{ type: "text", text: note }, { type: "image", data: picture, mimeType: "image/png" }] : note, timestamp: now() });
     startTurn(session, model);
     return { ok: true };
   }
@@ -661,7 +664,6 @@ function summarizeChat(key: string, conversation: Conversation): ChatSummary | u
   return { conversation: conversationId(key), startedAt: Number(key.slice("chat-".length)), preview: messageText(said[0]!).trim().slice(0, 160), turns: said.length };
 }
 
-/** Whether base64 `data` starts like a PNG file. */
 /** The visual on screen under `name`: the latest one shown with it, and the index of its message. */
 function shownVisual(state: Pick<Conversation, "messages">, name: string): { readonly part: VisualPart; readonly index: number } | undefined {
   for (let index = state.messages.length - 1; index >= 0; index--) {
@@ -671,8 +673,20 @@ function shownVisual(state: Pick<Conversation, "messages">, name: string): { rea
   return undefined;
 }
 
-const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/**
+ * Takes earlier pictures of a pad out of the transcript once a newer one comes: each send is the
+ * whole pad, so only the newest picture is needed, and every picture goes to the model each turn.
+ */
+function forgetPadPictures(transcript: Message[], pad: string): void {
+  const from = padNotePrefix(pad);
+  transcript.forEach((message, index) => {
+    if (message.role !== "user" || typeof message.content === "string") return;
+    if (!message.content.some((c) => c.type === "text" && c.text.startsWith(from)) || !message.content.some((c) => c.type === "image")) return;
+    transcript[index] = { ...message, content: message.content.map((c) => (c.type === "image" ? { type: "text", text: "(A newer picture of this pad replaced this one.)" } : c)) };
+  });
+}
 
+/** Whether base64 `data` starts like a PNG file. */
 function isPng(data: string): boolean {
   const head = Buffer.from(data.slice(0, 12), "base64");
   return head.length >= 8 && head.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
