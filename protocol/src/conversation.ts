@@ -153,6 +153,15 @@ export type CodeResult =
   | { readonly ok: true; readonly exit: number | null; readonly stdout: string; readonly stderr: string; readonly truncated: boolean; readonly timedOut: boolean; readonly millis: number }
   | { readonly ok: false; readonly error: string };
 
+/** The tutor ran code for itself, to work something out; the learner sees a card that opens to the code and what came out. */
+export interface TutorCodePart {
+  readonly kind: "tutor-code";
+  readonly language: string;
+  readonly files: Readonly<Record<string, string>>;
+  readonly command: readonly string[];
+  readonly result: CodeResult;
+}
+
 /** The learner ran their files in a workspace: Run (their command) or Check (the tutor's). The tutor reads along. */
 export interface CodeRunPart {
   readonly kind: "code-run";
@@ -194,7 +203,7 @@ export interface SumsPart {
   readonly sums: readonly HeardSum[];
 }
 
-export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart | SourcePart | SumsPart | TeachingPart | VerdictPart | CodeRunPart;
+export type Part = TextPart | MaterialPart | ReadingPart | AnswerPart | LessonPart | VisualPart | VisualClosedPart | SourcePart | SumsPart | TeachingPart | VerdictPart | CodeRunPart | TutorCodePart;
 
 /** Why a reply was removed before it completed. */
 export type DropReason = "failed" | "stopped";

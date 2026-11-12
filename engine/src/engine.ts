@@ -32,8 +32,8 @@ import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
 import { eagerSums, type EagerSums } from "./sums.ts";
 import { noCodeRunner, type CodeRunner } from "./code-runner.ts";
 import type { WebSearch } from "./web-search.ts";
-import { closeVisualTool, finishLessonTool, markAnswerTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, showVisualTool, showWorkspaceTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
-import { codeRunNote, comingBackNote, deviceLine, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
+import { closeVisualTool, finishLessonTool, markAnswerTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, runCodeTool, showVisualTool, showWorkspaceTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
+import { codeRunNote, comingBackNote, ownRunText, deviceLine, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 /** The result of adding material: its id, or why it was not taken. */
 export type AddMaterialResult = { readonly ok: true; readonly material: MaterialId } | Extract<CommandResult, { ok: false }>;
@@ -271,6 +271,12 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
             showWorkspaceTool(({ name, title, ...workspace }) => {
               interject(session, { kind: "visual", name, title, workspace });
               return `Shown beside the chat as "${title}". You will see each run; reply when they press Check.`;
+            }),
+            runCodeTool(async ({ language, image, files, command, seconds }) => {
+              const ran = await code.run({ image, files, command, ...(seconds ? { limits: { seconds } } : {}) });
+              const result: CodeResult = ran.ok ? { ok: true, ...ran.outcome } : ran;
+              interject(session, { kind: "tutor-code", language, files, command, result });
+              return ownRunText(result);
             }),
           ]
         : []),

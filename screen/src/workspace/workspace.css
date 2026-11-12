@@ -225,3 +225,107 @@
 .code-run-chip[data-tone="error"] {
   --tone: color-mix(in srgb, var(--coral) 85%, var(--ink));
 }
+
+/* Code the tutor ran for itself: a quiet chip on the tutor's side that opens to the code. */
+.tutor-code {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.tutor-code[data-open] {
+  align-self: stretch;
+}
+
+.tutor-code-chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 600 13px var(--font-round);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.25s var(--spring);
+}
+
+.tutor-code-chip:hover {
+  background: color-mix(in srgb, var(--ink) 4%, var(--panel));
+}
+
+.tutor-code-chip svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tutor-code-status {
+  font-weight: 500;
+  color: var(--soft);
+}
+
+.tutor-code-status[data-failed] {
+  color: color-mix(in srgb, var(--coral) 85%, var(--ink));
+}
+
+.tutor-code-chip .tutor-code-caret {
+  width: 10px;
+  height: 10px;
+  stroke: var(--soft);
+  transition: transform 0.3s var(--spring);
+}
+
+.tutor-code[data-open] .tutor-code-caret {
+  transform: rotate(180deg);
+}
+
+.tutor-code-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: workspace-fade 0.3s ease both;
+}
+
+.tutor-code-path {
+  display: block;
+  margin-bottom: 4px;
+  font: 12px var(--font-mono, ui-monospace, monospace);
+  color: var(--soft);
+}
+
+.tutor-code-editor {
+  max-height: 320px;
+  overflow: auto;
+  border-radius: var(--radius-small);
+  background: var(--code-surface, #1f1d33);
+  font-size: 13px;
+}
+
+.tutor-code-output {
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-small);
+  max-height: 240px;
+  overflow: auto;
+}
+
+.tutor-code-error {
+  margin: 0;
+  color: color-mix(in srgb, var(--coral) 85%, var(--ink));
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutor-code-body {
+    animation: none;
+  }
+}

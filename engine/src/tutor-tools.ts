@@ -77,6 +77,15 @@ const ShowWorkspace = Type.Object({
 });
 const checkShowWorkspace = Compile(ShowWorkspace);
 
+const RunCode = Type.Object({
+  language: Type.String({ minLength: 1, maxLength: 40, description: "The language as the learner knows it: Python, Julia, R." }),
+  image: Type.String({ minLength: 1, maxLength: 200, description: "A public Linux container image with what the code needs, such as python:3.13-slim (add numpy and friends with a python image that has them, like jupyter/scipy-notebook), julia:1, r-base. The first run downloads it." }),
+  files: files("The files, by path."),
+  command: command('What to run, in the files\' folder with no shell: ["python3", "sim.py"].'),
+  seconds: Type.Optional(Type.Integer({ minimum: 1, maximum: 120, description: "Time limit; 20 seconds unless a simulation needs longer." })),
+});
+const checkRunCode = Compile(RunCode);
+
 const CloseVisual = Type.Object({ name: Type.String({ minLength: 1, maxLength: 40 }) });
 const checkCloseVisual = Compile(CloseVisual);
 
@@ -251,6 +260,21 @@ export function showWorkspaceTool(show: (workspace: Static<typeof ShowWorkspace>
     },
     async run(args) {
       return checkShowWorkspace.Check(args) ? show(args) : invalid(checkShowWorkspace.Errors(args));
+    },
+  };
+}
+
+/** Runs code for the tutor itself, in a throwaway Linux machine; `run` shows the learner a card and returns what came out. */
+export function runCodeTool(run: (code: Static<typeof RunCode>) => Promise<string>): TutorTool {
+  return {
+    tool: {
+      name: "run_code",
+      description:
+        "Run code yourself, in nearly any language, to work something out: a simulation, a numeric answer, a check of your own maths, data for a visual. There is no network. The learner sees a small card that opens to your code and its output, so write it to be read.",
+      parameters: RunCode,
+    },
+    async run(args) {
+      return checkRunCode.Check(args) ? run(args) : invalid(checkRunCode.Errors(args));
     },
   };
 }
