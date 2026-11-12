@@ -22,8 +22,9 @@
   languages.rust = {
     enable = true;
     channel = "stable";
-    # The Mac itself, plus the iPhone and its simulators (Tauri asks for the Intel one too).
-    targets = [ "aarch64-apple-ios" "aarch64-apple-ios-sim" "x86_64-apple-ios" ];
+    # The Mac itself, plus the iPhone and its simulators (Tauri asks for the Intel one too), and
+    # static Linux for the sandbox's guest program, which runs inside its VM.
+    targets = [ "aarch64-apple-ios" "aarch64-apple-ios-sim" "x86_64-apple-ios" "aarch64-unknown-linux-musl" "x86_64-unknown-linux-musl" ];
   };
 
   scripts = {
