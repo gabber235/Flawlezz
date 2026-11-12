@@ -727,7 +727,7 @@ describe("voice", () => {
     });
 
     test("each send is the whole pad: the tutor reads what changed, gets a picture only for new handwriting, and an unchanged pad is refused", async () => {
-      const { engine, contexts } = await testEngine({ responses: [showPad, fauxAssistantMessage("Go ahead."), fauxAssistantMessage("And?"), fauxAssistantMessage("Good."), fauxAssistantMessage("Yes."), fauxAssistantMessage("Better.")] });
+      const { engine, contexts } = await testEngine({ responses: [showPad, fauxAssistantMessage("Go ahead."), fauxAssistantMessage("And?"), fauxAssistantMessage("Good."), fauxAssistantMessage("Yes."), fauxAssistantMessage("Better."), fauxAssistantMessage("Fine.")] });
       let completed = nextEvent(engine, main, "message-completed");
       await engine.execute({ type: "say", conversationId: main, text: "Can I try one?" });
       await completed;
@@ -761,15 +761,28 @@ describe("voice", () => {
       expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: ["x=3"], handwriting: { drawing: more, png } })).toEqual({ ok: true });
       await completed;
       expect(contexts.at(-1)!.messages.reduce((sum, m) => sum + (m.images ?? 0), 0)).toBe(1);
+
+      // Wiped handwriting leaves no picture behind.
+      await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+      completed = nextEvent(engine, main, "message-completed");
+      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: ["x=3"] })).toEqual({ ok: true });
+      await completed;
+      expect(contexts.at(-1)!.messages.reduce((sum, m) => sum + (m.images ?? 0), 0)).toBe(0);
+      expect(contexts.at(-1)!.messages.at(-1)!.text).toContain("I wiped my handwriting off");
     });
 
-    test("handwriting is refused when the tutor's model cannot see pictures, or when it is not a PNG", async () => {
-      const { engine } = await testEngine({ responses: [showPad, fauxAssistantMessage("Go.")], savedAi: { providers: ["openrouter"], model: { provider: "openrouter", id: "other" } } });
-      const completed = nextEvent(engine, main, "message-completed");
+    test("a tutor that cannot see pictures is told the handwriting changed; one that can needs a PNG", async () => {
+      const { engine, contexts } = await testEngine({ responses: [showPad, fauxAssistantMessage("Go."), fauxAssistantMessage("Type it.")], savedAi: { providers: ["openrouter"], model: { provider: "openrouter", id: "other" } } });
+      let completed = nextEvent(engine, main, "message-completed");
       await engine.execute({ type: "say", conversationId: main, text: "Pad." });
       await completed;
       await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
-      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: [], handwriting: { drawing, png } })).toMatchObject({ ok: false, error: { code: "invalid-command", message: "the tutor's model cannot read handwriting" } });
+      completed = nextEvent(engine, main, "message-completed");
+      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: [], handwriting: { drawing } })).toEqual({ ok: true });
+      await completed;
+      expect(engine.conversation(main)!.messages.at(-2)!.parts[0]).toMatchObject({ kind: "pad-sent", drawing });
+      expect(contexts.at(-1)!.messages.at(-1)!.images ?? 0).toBe(0);
+      expect(contexts.at(-1)!.messages.at(-1)!.text).toContain("your model cannot see pictures");
       const sees = await testEngine({ responses: [showPad, fauxAssistantMessage("Go.")] });
       const shown = nextEvent(sees.engine, main, "message-completed");
       await sees.engine.execute({ type: "say", conversationId: main, text: "Pad." });

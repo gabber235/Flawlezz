@@ -40,7 +40,7 @@ in
   env.FLAWLEZZ_SANDBOX = "${config.devenv.root}/sandbox/target/release/flawlezz-sandbox";
 
   scripts = {
-    # Runs every automated check: types, engine and screen tests, shell tests.
+    # Runs every automated check: types, engine and screen tests, shell tests, and the sandbox with real VM runs.
     check.exec = ''
       set -e
       bun install --frozen-lockfile

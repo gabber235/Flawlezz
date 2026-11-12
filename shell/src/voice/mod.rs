@@ -1,6 +1,6 @@
 //! Voice: the learner speaks, the shell turns it into text for the screen.
 //!
-//! Implements the Shell API in docs/drive/app-build/voice-contract.md. The microphone and both
+//! Implements the Shell API in docs/voice-contract.md. The microphone and both
 //! recognizers run here, on the learner's computer; the screen only sees text and a level.
 
 #[cfg(target_os = "macos")]

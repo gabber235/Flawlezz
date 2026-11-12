@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { clamp, panBy, startCamera, toPage, zoomAround } from "./ink-camera.ts";
-import { bounds, compact, erase, lassoed, moved, paintOrder, sameDrawing, thinned, scribbledOut, straightened, strokePath, type Stroke } from "./ink.ts";
+import { bounds, compact, erase, lassoed, moved, paintOrder, thinned, scribbledOut, straightened, strokePath, type Stroke } from "./ink.ts";
 
 /** A stroke through the given x, y points, at even pressure. */
 const through = (...at: number[][]): number[] => at.flatMap(([x, y]) => [x!, y!, 0.5]);
@@ -43,13 +43,6 @@ describe("ink", () => {
 
   test("compacting rounds positions to units and pressure to two decimals", () => {
     expect(compact([10.4, 20.6, 0.4567])).toEqual([10, 21, 0.46]);
-  });
-
-  test("drawings are the same only when every pen and point is", () => {
-    expect(sameDrawing([line], [{ pen: "ink", points: [...line.points] }])).toBe(true);
-    expect(sameDrawing([line], [{ pen: "accent", points: line.points }])).toBe(false);
-    expect(sameDrawing([line], [other])).toBe(false);
-    expect(sameDrawing([line], [])).toBe(false);
   });
 
   test("a stroke too long for a send keeps evenly spaced points and its ends, and stays one stroke", () => {

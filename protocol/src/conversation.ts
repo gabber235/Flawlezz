@@ -201,8 +201,26 @@ export interface PadSentPart {
 
 /** What a pad's content changed since the send before it, if any: its typed lines, its handwriting. */
 export function padChange(before: Pick<PadSentPart, "lines" | "drawing"> | undefined, now: Pick<PadSentPart, "lines" | "drawing">): { readonly lines: boolean; readonly drawing: boolean } {
-  const strokes = (pad: Pick<PadSentPart, "drawing"> | undefined) => JSON.stringify(pad?.drawing?.strokes ?? []);
-  return { lines: (before?.lines ?? []).join("\n") !== now.lines.join("\n"), drawing: strokes(before) !== strokes(now) };
+  const same = <T>(a: readonly T[], b: readonly T[], equal: (x: T, y: T) => boolean) => a.length === b.length && a.every((x, i) => equal(x, b[i]!));
+  const sameStroke = (a: InkStroke, b: InkStroke) => a.pen === b.pen && same(a.points, b.points, (x, y) => x === y);
+  return {
+    lines: !same(before?.lines ?? [], now.lines, (x, y) => x === y),
+    drawing: !same(before?.drawing?.strokes ?? [], now.drawing?.strokes ?? [], sameStroke),
+  };
+}
+
+/**
+ * The pad's latest send in `messages` since the pad was last shown: what the next send from it is
+ * compared with. Undefined when nothing was sent from this showing yet.
+ */
+export function lastPadSend(messages: readonly Message[], pad: string): PadSentPart | undefined {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    for (const part of messages[i]!.parts) {
+      if (part.kind === "pad-sent" && part.pad === pad) return part;
+      if (part.kind === "visual" && part.name === pad) return undefined;
+    }
+  }
+  return undefined;
 }
 
 /** Handwriting: strokes on a page 1000 units wide, in the order drawn. */

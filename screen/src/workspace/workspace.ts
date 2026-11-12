@@ -1,4 +1,4 @@
-import type { CodeRunPart, Message, MessageId, Pad, PadSentPart, Part } from "@flawlezz/protocol";
+import { lastPadSend, type CodeRunPart, type Message, type MessageId, type Pad, type PadSentPart, type Part } from "@flawlezz/protocol";
 
 export interface Run {
   readonly id: MessageId;
@@ -56,13 +56,7 @@ export function padLines(pad: Pad, sends: readonly PadSend[], draft: readonly st
 /** The send from the same pad before the one in message `index`, so its card can show only what changed. */
 export function sentBefore(messages: readonly Message[], index: number): PadSentPart | undefined {
   const sent = messages[index]?.parts[0];
-  if (sent?.kind !== "pad-sent") return undefined;
-  for (let i = index - 1; i >= 0; i--) {
-    const part = messages[i]!.parts[0];
-    if (part?.kind === "visual" && part.name === sent.pad) return undefined;
-    if (part?.kind === "pad-sent" && part.pad === sent.pad) return part;
-  }
-  return undefined;
+  return sent?.kind === "pad-sent" ? lastPadSend(messages.slice(0, index), sent.pad) : undefined;
 }
 
 export type Tone = "pass" | "fail" | "ok" | "error";

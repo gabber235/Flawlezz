@@ -1,28 +1,19 @@
 # Application
 
-Technical decisions and what the builds proved. Two builds exist as throwaway references on local branches. Neither is on `main`, and new code is written from scratch.
-
-| Branch | What it is |
-|---|---|
-| `build-learning-tool` | A Bun server and React page with the tutor engine, 29 tests |
-| `feat/tauri-app-prototype` | That same code in a Tauri app for Mac and iPad, hacked together |
+How the application is put together. The build itself, with every decision in the owner's words, is in [the app build record](drive/app-build.md).
 
 ## Decided
 
-- **Tauri 2** is the application shell. It targets macOS, iOS, Android, Windows and Linux from one codebase. Only macOS and an iPad simulator have been tried.
-- **Our own small agent loop** with our own tutor tools, behind a model port.
-- **[pi-ai](https://www.npmjs.com/package/@earendil-works/pi-ai)** for providers. OpenRouter with Anthropic models first.
-- **Bring your own key.**
-
-## Working assumption, open to design
-
-The Mac holds the engine, files, memory and key. The phone connects to it and shows the same screens.
-
-- This is why the engine does not need to run on a phone.
-- Compiled Bun binaries target macOS, Windows and Linux, not phones.
-- The cost: the phone needs the laptop to be on and reachable.
+- **Tauri 2** is the application shell. It targets macOS, iOS, Android, Windows and Linux from one codebase. The Mac app and the iPhone simulator have run; Android, Windows and Linux have not been built.
+- **One engine on the Mac.** The engine (TypeScript on Bun, compiled with `bun build --compile`) is a sidecar of the Mac app and owns all state: conversations, material, memory, credentials. The screen only shows its conversation stream.
+- **The phone reaches the Mac.** It pairs once by QR code and then talks to the Mac's engine over iroh, by relay first and directly when it can. While the Mac is away, the phone shows what it last saw. The cost: the phone needs the Mac to be on.
+- **Our own small agent loop** with our own tutor tools, on **[pi-ai](https://www.npmjs.com/package/@earendil-works/pi-ai)**: every provider pi-ai supports, several at once, each with its own sign in.
+- **Credentials in the Mac keychain,** through Bun.secrets, owned by the engine.
+- **Code runs in a libkrun micro VM,** one per run, downloaded when the learner turns Code on (see [workspace code](drive/workspace-code.md)).
 
 ## What the Tauri trial proved
+
+Before the build, a throwaway trial (branches `build-learning-tool` and `feat/tauri-app-prototype`, not on `main`) tested the idea.
 
 ![The Mac app showing a lesson and a visual](images/tauri-trial-mac.jpg)
 
@@ -43,19 +34,16 @@ The Mac holds the engine, files, memory and key. The phone connects to it and sh
 
 ## Not tested
 
-- A **real phone.** The simulator shares the Mac's network and skips all of this: LAN binding, pairing and auth, TLS or a transport exception, discovery. Today any local process can reach the engine without auth. QR pairing with a pinned key is the common pattern, for example [iTerm2's companion design](https://iterm2.com/companion-relay-design.html).
-- **iPhone screen size.** Only the iPad was available.
-- **Android, Windows, Linux.** No Android SDK is installed here.
-- **Giving it to others.** The app was only ad-hoc signed. Mac and iPhone distribution need a paid Apple developer account.
-- A real content security policy (`csp` was `null`).
-- Smoothness while playing a visual.
+- A **real phone.** Pairing and the iroh link ran between the Mac and the iPhone simulator, and over the real network in an example; no app has been signed for a real iPhone (that needs a development team).
+- **Android, Windows, Linux.** None was built. Linux voice needs `libasound2-dev`; Windows code runs need WSL 2.
+- **Giving it to others.** Mac and iPhone distribution need a paid Apple developer account, and the code runner download has no release address yet.
+- A **real Apple Pencil** on the writing pad.
 
 ## Build setup surprises
 
-- `tauri ios init` ran Homebrew and installed six libraries (`libimobiledevice`, `libusbmuxd`, `libtatsu`, `libtasn1`, `libimobiledevice-glue`, `libplist`). When the build starts, move these into the project setup.
-- `devenv.nix` will need Rust with the iOS targets, including `aarch64-apple-ios-sim`, and `xcodegen`.
+- `tauri ios init` ran Homebrew and installed six libraries (`libimobiledevice`, `libusbmuxd`, `libtatsu`, `libtasn1`, `libimobiledevice-glue`, `libplist`). They are not in `devenv.nix` yet.
 - Building `xcodegen` with Nix compiled Swift for about 25 minutes.
-- `tauri ios build` refuses to run when no simulator matches the SDK (here SDK 27.2, simulator iOS 26.5). The trial bypassed it by hand. Install a matching runtime instead.
+- `tauri ios build` refuses to run when no simulator matches the SDK. Install a matching runtime.
 - A first launch on a newly booted simulator can take minutes.
 
 ## Engine lessons
@@ -79,5 +67,5 @@ From the tutor engine on `build-learning-tool`:
 
 ### Model access
 
-- `anthropic/claude-haiku-5.5` through OpenRouter answered real tutor turns. Claude Opus 5.5 has taught only in the trial lessons, never in an application.
-- The key is at `secretspec/flawlezz/default/OPENROUTER_API_KEY` in the Seamlezz vault, read with `secretspec run --reason "..." -- <command>`.
+- The application signs in on its own connect page and keeps credentials in the keychain; it reads no key from the environment.
+- The spikes read `OPENROUTER_API_KEY` from 1Password through `secretspec run --reason "..." -- <command>`.

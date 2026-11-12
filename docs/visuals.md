@@ -13,7 +13,7 @@ Interactive visuals help far more than one-way teaching. Background research and
 
 ## The visual kit
 
-`spikes/visual-kit/` is a working prototype, and its [README](../spikes/visual-kit/README.md) is the guide for agents. The tutor writes a scene (state, step, draw). The kit owns controls, captions, rules, motion and theming.
+The app's kit is `screen/src/visual/kit.js`, framed by `screen/src/visual/frame.ts`. It grew from the prototype in `spikes/visual-kit/`, whose [README](../spikes/visual-kit/README.md) still explains the idea. The tutor writes a scene (state, step, draw). The kit owns controls, captions, rules, motion and theming.
 
 Worth keeping in any version:
 

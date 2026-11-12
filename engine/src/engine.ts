@@ -3,6 +3,7 @@ import {
   mainConversation,
   messageText,
   messageId,
+  lastPadSend,
   padChange,
   type ChatSummary,
   type Command,
@@ -17,7 +18,6 @@ import {
   type LessonId,
   type MessageId,
   type CodeResult,
-  type PadSentPart,
   type Part,
   type VisualPart,
   type Library,
@@ -521,7 +521,8 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
   /**
    * The learner's pad, as it is now, becomes their message, and the tutor replies to it. The
    * tutor reads what changed since the last send from this showing, and gets a picture only when
-   * the handwriting changed.
+   * the handwriting changed and its model can see pictures; otherwise it is told the handwriting
+   * changed.
    */
   function sendPad(session: Session, command: Extract<Command, { type: "send-pad" }>): CommandResult {
     const shown = shownVisual(session.log.state, command.pad);
@@ -529,23 +530,21 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     const lines = command.lines.map((line) => line.trim()).filter(Boolean);
     const hand = command.handwriting;
     if (lines.length === 0 && !hand) return { ok: false, error: { code: "invalid-command", message: "the pad is empty" } };
-    const before = session.log.state.messages
-      .slice(shown.index + 1)
-      .flatMap((m) => m.parts)
-      .findLast((p): p is PadSentPart => p.kind === "pad-sent" && p.pad === command.pad);
+    const before = lastPadSend(session.log.state.messages, command.pad);
     const change = padChange(before, { lines, ...(hand ? { drawing: hand.drawing } : {}) });
     if (!change.lines && !change.drawing) return { ok: false, error: { code: "invalid-command", message: "nothing changed since the last send" } };
-    // Handwriting the tutor already has needs no picture; new handwriting does.
-    const picture = change.drawing ? hand?.png : undefined;
-    if (hand && change.drawing && !ai.setup.ai.model?.seesImages) return { ok: false, error: { code: "invalid-command", message: "the tutor's model cannot read handwriting" } };
-    if (hand && change.drawing && (picture === undefined || !isPng(picture))) return { ok: false, error: { code: "invalid-command", message: "new handwriting needs its picture as a PNG" } };
+    // Handwriting the tutor already has needs no picture; new handwriting does, when the tutor can see it.
+    const pictured = hand !== undefined && change.drawing && ai.setup.ai.model?.seesImages === true;
+    const picture = pictured ? hand.png : undefined;
+    if (pictured && (picture === undefined || !isPng(picture))) return { ok: false, error: { code: "invalid-command", message: "new handwriting needs its picture as a PNG" } };
     if (session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
     const model = ai.tutorModel();
     if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
     const part: Part = { kind: "pad-sent", pad: command.pad, lines, ...(hand ? { drawing: hand.drawing } : {}) };
     session.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts: [part] } });
-    const note = padNote(command.pad, lines, hand !== undefined, change);
-    if (picture) forgetPadPictures(session.transcript, command.pad);
+    const note = padNote(command.pad, lines, !hand ? "none" : picture ? "pictured" : "unseen", change);
+    // The tutor keeps only the newest picture of the pad, and none once the handwriting is wiped.
+    if (change.drawing) forgetPadPictures(session.transcript, command.pad);
     session.transcript.push({ role: "user", content: picture ? [{ type: "text", text: note }, { type: "image", data: picture, mimeType: "image/png" }] : note, timestamp: now() });
     startTurn(session, model);
     return { ok: true };

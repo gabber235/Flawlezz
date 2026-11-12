@@ -4,7 +4,7 @@ import type { Listening } from "@flawlezz/protocol";
 import { demoVoice } from "./demo.ts";
 import { device } from "../phone/link.ts";
 
-/** A way to turn speech into words, as the shell offers it (docs/drive/app-build/voice-contract.md). */
+/** A way to turn speech into words, as the shell offers it (docs/voice-contract.md). */
 export interface Recognizer {
   readonly id: string;
   readonly name: string;

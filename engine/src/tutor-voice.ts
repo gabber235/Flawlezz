@@ -250,10 +250,10 @@ export const padNotePrefix = (pad: string) => `(I sent my working from the pad "
  * What the tutor reads when the learner sends a pad: what changed since their last send from it.
  * New typed lines come numbered, in LaTeX; new handwriting comes as a picture next to this note.
  */
-export function padNote(pad: string, lines: readonly string[], handwritten: boolean, changed: { readonly lines: boolean; readonly drawing: boolean }): string {
+export function padNote(pad: string, lines: readonly string[], handwriting: "none" | "pictured" | "unseen", changed: { readonly lines: boolean; readonly drawing: boolean }): string {
   const said: string[] = [];
-  if (changed.drawing) said.push(handwritten ? "my handwriting is in the picture" : "I wiped my handwriting off");
-  else if (handwritten) said.push("my handwriting is as before");
+  if (changed.drawing) said.push({ none: "I wiped my handwriting off", pictured: "my handwriting is in the picture", unseen: "I changed my handwriting, but your model cannot see pictures, so ask me to type what matters" }[handwriting]);
+  else if (handwriting !== "none") said.push("my handwriting is as before");
   if (changed.lines) said.push(lines.length > 0 ? "I typed these lines, in LaTeX:" : "I removed my typed lines");
   else if (lines.length > 0) said.push("my typed lines are as before");
   const typed = changed.lines ? lines.map((line, i) => `${i + 1}. ${line}`) : [];
