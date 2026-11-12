@@ -147,6 +147,115 @@
   }
 }
 
+/* Type or Write: a small segmented switch; a dot says the other side has work that goes too. */
+.pad-modes {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.pad-mode {
+  position: relative;
+  padding: 5px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--soft);
+  font: 600 14px var(--font-round);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.pad-mode[aria-selected="true"] {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.pad-mode-dot {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+/* The page to write on: ruled like paper, growing down as the writing does. */
+.ink {
+  flex: 1;
+  min-height: 180px;
+  overflow: hidden auto;
+  border-radius: var(--radius-small);
+  background-color: var(--panel);
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--rule) - 1px), color-mix(in srgb, var(--line) 80%, transparent) calc(var(--rule) - 1px), color-mix(in srgb, var(--line) 80%, transparent) var(--rule));
+  background-attachment: local;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.ink-canvas {
+  display: block;
+  color: var(--ink);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.ink[data-tool="eraser"] .ink-canvas {
+  cursor: cell;
+}
+
+.ink[data-read-only] .ink-canvas {
+  cursor: default;
+}
+
+.pad-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pad-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+  font: 600 13px var(--font-round);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.pad-tool:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+
+.pad-tool[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.pad-tool:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pad-tool svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* What the learner sent, in the chat: their lines typeset, on their side. */
 .pad-sent {
   align-self: flex-end;
@@ -161,6 +270,13 @@
   background: var(--learner-bubble);
   color: var(--on-learner-bubble);
   font-size: 1.1em;
+}
+
+.pad-sent-ink {
+  display: block;
+  width: min(320px, 100%);
+  max-height: 260px;
+  fill: currentColor;
 }
 
 @media (prefers-reduced-motion: reduce) {

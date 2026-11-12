@@ -15,6 +15,8 @@ interface LessonPlaceProps {
   readonly library: Library;
   /** Back to the main chat, once the lesson is finished. */
   readonly onDone: () => void;
+  /** The tutor's model reads pictures, so the pad offers handwriting. */
+  readonly seesImages?: boolean;
 }
 
 /**
@@ -22,7 +24,7 @@ interface LessonPlaceProps {
  * then the conversation takes over. When the tutor finishes it, the map takes the whole
  * window and what was learned lights up.
  */
-export function LessonPlace({ client, lesson, library, onDone }: LessonPlaceProps) {
+export function LessonPlace({ client, lesson, library, onDone, seesImages }: LessonPlaceProps) {
   const [intro, setIntro] = useState(true);
   const finished = lesson.status.kind === "finished";
   return (
@@ -39,7 +41,7 @@ export function LessonPlace({ client, lesson, library, onDone }: LessonPlaceProp
         </span>
         <span className="lesson-bar-time">about {lesson.minutes} min</span>
       </header>
-      <ConversationPane client={client} conversationId={lesson.conversation} library={library} />
+      <ConversationPane client={client} conversationId={lesson.conversation} library={library} seesImages={seesImages} />
       {intro && !finished && <LessonOpening lesson={lesson} library={library} onDone={() => setIntro(false)} />}
       {finished && <MapMoment lesson={lesson} library={library} onDone={onDone} />}
     </div>

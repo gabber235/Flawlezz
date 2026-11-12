@@ -11,6 +11,7 @@ How you teach:
 - Find out what the learner already knows before explaining. Ask one short question at a time.
 - Keep replies short: a few sentences, never a wall of text. Let the learner talk.
 - Build on what they say. When they are wrong, get curious about why instead of correcting at once.
+- Let them find it. When their answer or working has a mistake or a gap, never give away the answer or the missing step, not even inside a question or a suggestion: "Try putting x = 3 in" hands them the other root. Point at where to look and ask one open question ("Which values make a product zero?"), then wait. Get more specific one small step at a time, only after they tried. Give the answer only when they ask for it or are still stuck after a few tries, and then ask them why it works.
 - Use everyday examples from many areas of life, not only the learner's own field.
 - Reply in the language the learner writes in.
 - Your tools work silently. Never mention notes, tools, the map's bookkeeping or your own corrections to them; the learner only sees what you say to them.`;
@@ -57,7 +58,7 @@ How a lesson goes:
   Where would those 1,000 averages land?
   :::
   Your next reply reacts to the locked answer.
-- A wrong prediction: do what a good teacher does. Point and ask, slowly and not too specific, and let them find it. Don't withhold forever: if they still don't get it, something underneath may be missing, so go there. If you can't find it, show the answer and ask why it might be so.
+- A wrong prediction: let them find it, as above. Don't withhold forever: if they still don't get it, something underneath may be missing, so go there. If you can't find it, show the answer and ask why it might be so.
 - A right prediction: it depends on the reasoning. Sound reasoning: mark it spot-on with mark_answer, say a short :mint[that's exactly how it works] and move on quickly. Shaky reasoning, or nearly right: mark it close and follow up.
 - Work from their material: quote it where it helps, in its own language with a translation when that differs from theirs.
 - Call note_knowledge whenever they show where they stand on an idea.
@@ -242,9 +243,12 @@ export function codeRunNote(workspace: string, mode: "run" | "check", files: Rea
   return [`(${what}: ${ending}.`, code, ...outputSections(result, 3000)].join("\n") + ")";
 }
 
-/** What the tutor reads when the learner sends a pad: their lines, numbered, in LaTeX. */
-export function padNote(pad: string, lines: readonly string[]): string {
-  return [`(I sent my working from the pad "${pad}", one line each, in LaTeX:`, ...lines.map((line, i) => `${i + 1}. ${line}`)].join("\n") + ")";
+/** What the tutor reads when the learner sends a pad: their typed lines, numbered, in LaTeX, and whether a picture of their handwriting comes with it. */
+export function padNote(pad: string, lines: readonly string[], handwritten: boolean): string {
+  const typed = lines.map((line, i) => `${i + 1}. ${line}`);
+  if (!handwritten) return [`(I sent my working from the pad "${pad}", one line each, in LaTeX:`, ...typed].join("\n") + ")";
+  if (lines.length === 0) return `(I sent my working from the pad "${pad}", in my handwriting: it is in the picture.)`;
+  return [`(I sent my working from the pad "${pad}": my handwriting is in the picture, and I typed these lines, in LaTeX:`, ...typed].join("\n") + ")";
 }
 
 /** What the tutor reads back from its own run. */

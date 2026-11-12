@@ -58,6 +58,8 @@ export interface ConnectedProvider {
 /** The tutor's model: one model of one connected provider. */
 export interface ChosenModel extends ModelOption {
   readonly provider: string;
+  /** Whether it reads pictures, such as handwriting on the pad. */
+  readonly seesImages: boolean;
 }
 
 /**

@@ -91,7 +91,7 @@ describe("server", () => {
     const stream = await fetch(`${base}/setup/events`, { headers: auth });
 
     expect(await readEventsUntil(stream, "setup")).toEqual([
-      expect.objectContaining({ type: "setup", setup: expect.objectContaining({ ai: expect.objectContaining({ model: { provider: "openrouter", id: "tutor", name: "Test Tutor" } }) }) }),
+      expect.objectContaining({ type: "setup", setup: expect.objectContaining({ ai: expect.objectContaining({ model: { provider: "openrouter", id: "tutor", name: "Test Tutor", seesImages: true } }) }) }),
     ]);
   });
 

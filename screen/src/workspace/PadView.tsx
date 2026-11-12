@@ -1,114 +1,142 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import type { MathfieldElement } from "mathlive";
-import type { Pad } from "@flawlezz/protocol";
+import { useRef, useState } from "react";
+import type { Drawing, Pad } from "@flawlezz/protocol";
 import { readDraft, saveDraft } from "./drafts.ts";
-import { padLines, type PadSend } from "./workspace.ts";
+import { drawingPng, sameDrawing, type Stroke } from "./ink.ts";
+import { InkCanvas, type InkTool } from "./InkCanvas.tsx";
+import { TypedLines, type Line } from "./TypedLines.tsx";
+import { padLines, padSent, type PadSend } from "./workspace.ts";
 import "./pad.css";
+
+/** What Send takes: the typed lines, and handwriting with the picture the tutor sees. */
+export type PadSending = { readonly lines: readonly string[]; readonly handwriting?: { readonly drawing: Drawing; readonly png: string } };
 
 interface PadViewProps {
   readonly pad: Pad;
   readonly draftKey: string;
   /** What was sent from this showing, oldest first. */
   readonly sends: readonly PadSend[];
-  /** Sends the lines; false when the engine refused (the reason shows in the chat). */
-  readonly onSend?: (lines: readonly string[]) => Promise<boolean>;
+  /** Sends the working; false when the engine refused (the reason shows in the chat). */
+  readonly onSend?: (sending: PadSending) => Promise<boolean>;
   /** The tutor is replying: Send waits, since it asks for a reply. */
   readonly replying: boolean;
-  /** An earlier chat: the lines as they were sent. */
+  /** An earlier chat: the working as it was sent. */
   readonly readOnly?: boolean;
+  /** The tutor's model reads pictures, so handwriting can go to it. */
+  readonly canWrite: boolean;
 }
 
-interface Line {
-  readonly key: number;
-  readonly latex: string;
+interface Draft {
+  readonly lines: readonly string[];
+  readonly strokes: readonly Stroke[];
 }
 
-// MathLive is large and only runs in a browser, so it loads when a pad first opens.
-const MathLine = lazy(() => import("./MathLine.tsx"));
+/** A draft as saved now, or the typed lines alone as saved before handwriting. */
+function asDraft(saved: unknown): Draft | undefined {
+  const isLines = (value: unknown): value is string[] => Array.isArray(value) && value.every((line) => typeof line === "string");
+  if (isLines(saved)) return { lines: saved, strokes: [] };
+  if (!saved || typeof saved !== "object" || !("lines" in saved) || !("strokes" in saved)) return undefined;
+  const { lines, strokes } = saved;
+  return isLines(lines) && Array.isArray(strokes) && strokes.every((s) => Array.isArray(s) && s.every((n) => typeof n === "number")) ? { lines, strokes } : undefined;
+}
 
-const isLines = (saved: unknown): saved is string[] => Array.isArray(saved) && saved.every((line) => typeof line === "string");
-
-/** The formula pad: the learner works something out a line at a time, and sends it to the tutor. */
-export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = false }: PadViewProps) {
+/** The pad: the learner works something out in typed formula lines, by hand, or both, and sends it to the tutor. */
+export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = false, canWrite }: PadViewProps) {
   const nextKey = useRef(0);
   const line = (latex: string): Line => ({ key: nextKey.current++, latex });
-  const [lines, setLines] = useState<readonly Line[]>(() => padLines(pad, sends, readOnly ? undefined : readDraft(draftKey, isLines)).map(line));
-  const fields = useRef(new Map<number, MathfieldElement>());
-  const [focus, setFocus] = useState<{ key: number; at: "start" | "end" }>();
+  const [start] = useState(() => {
+    const draft = readOnly ? undefined : readDraft(draftKey, (saved): saved is Draft => asDraft(saved) !== undefined);
+    const saved = draft ? asDraft(draft) : undefined;
+    return { lines: padLines(pad, sends, saved?.lines), strokes: saved?.strokes ?? padSent(sends).strokes ?? [] };
+  });
+  const [lines, setLines] = useState<readonly Line[]>(() => start.lines.map(line));
+  const [strokes, setStrokes] = useState<readonly Stroke[]>(start.strokes);
+  const [undo, setUndo] = useState<readonly (readonly Stroke[])[]>([]);
+  const writable = canWrite || strokes.length > 0;
+  const [mode, setMode] = useState<"type" | "write">(() => (start.strokes.length > 0 && start.lines.every((l) => l.trim() === "") ? "write" : "type"));
+  const [tool, setTool] = useState<InkTool>("pen");
   const [sending, setSending] = useState(false);
 
-  useEffect(() => {
-    if (!focus) return;
-    // Just after: the move often starts inside MathLive's own key handling, which keeps focus where it was.
-    const timer = setTimeout(() => {
-      const field = fields.current.get(focus.key);
-      if (!field) return;
-      field.focus();
-      field.position = focus.at === "start" ? 0 : field.lastOffset;
-      setFocus(undefined);
-    });
-    return () => clearTimeout(timer);
-  }, [focus, lines]);
-
-  const change = (next: readonly Line[]) => {
+  const save = (next: { lines?: readonly Line[]; strokes?: readonly Stroke[] }) => saveDraft(draftKey, { lines: (next.lines ?? lines).map((l) => l.latex), strokes: next.strokes ?? strokes });
+  const changeLines = (next: readonly Line[]) => {
     setLines(next);
-    saveDraft(draftKey, next.map((l) => l.latex));
+    save({ lines: next });
   };
-  const insertAfter = (index: number) => {
-    const added = line("");
-    change([...lines.slice(0, index + 1), added, ...lines.slice(index + 1)]);
-    setFocus({ key: added.key, at: "start" });
+  const changeStrokes = (next: readonly Stroke[]) => {
+    setUndo((past) => [...past.slice(-50), strokes]);
+    setStrokes(next);
+    save({ strokes: next });
   };
-  const remove = (index: number) => {
-    if (lines.length === 1) return;
-    change(lines.filter((_, i) => i !== index));
-    const previous = lines[Math.max(0, index - 1)]!;
-    setFocus({ key: index === 0 ? lines[1]!.key : previous.key, at: "end" });
-  };
-  const leave = (index: number, direction: "up" | "down") => {
-    const target = lines[direction === "up" ? index - 1 : index + 1];
-    if (target) setFocus({ key: target.key, at: direction === "up" ? "end" : "start" });
+  const stepBack = () => {
+    const previous = undo.at(-1);
+    if (!previous) return;
+    setUndo(undo.slice(0, -1));
+    setStrokes(previous);
+    save({ strokes: previous });
   };
 
   const written = lines.map((l) => l.latex.trim()).filter(Boolean);
-  const lastSent = sends.at(-1)?.part.lines;
-  const sent = lastSent !== undefined && lastSent.join("\n") === written.join("\n");
-  const canSend = !readOnly && onSend !== undefined && !replying && !sending && written.length > 0 && !sent;
+  const ink = canWrite ? strokes : [];
+  // The tutor already has what was sent; Send carries only what changed since.
+  const before = padSent(sends);
+  const newLines = written.length > 0 && written.join("\n") !== (before.lines ?? []).join("\n");
+  const newInk = ink.length > 0 && !sameDrawing(before.strokes ?? [], ink);
+  const sent = sends.length > 0 && !newLines && !newInk;
+  const canSend = !readOnly && onSend !== undefined && !replying && !sending && (newLines || newInk);
 
   const send = async () => {
     if (!canSend) return;
     setSending(true);
-    if (await onSend(written)) saveDraft(draftKey, null);
-    setSending(false);
+    try {
+      const handwriting = newInk ? { drawing: { strokes: ink }, png: await drawingPng({ strokes: ink }) } : undefined;
+      if (await onSend({ lines: newLines ? written : [], ...(handwriting ? { handwriting } : {}) })) saveDraft(draftKey, null);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const keys = (event: React.KeyboardEvent) => {
+    if (event.key === "Enter" && event.metaKey) void send();
+    else if (mode === "write" && event.key === "z" && (event.metaKey || event.ctrlKey) && !event.shiftKey) {
+      event.preventDefault();
+      stepBack();
+    }
   };
 
   return (
-    <div className="pad" onKeyDown={(event) => event.key === "Enter" && event.metaKey && void send()}>
-      <Suspense fallback={<p className="pad-status">Opening the pad…</p>}>
-      <ol className="pad-lines">
-        {lines.map((l, index) => (
-          <li key={l.key} className="pad-line">
-            <MathLine
-              value={l.latex}
-              label={`Line ${index + 1}`}
-              readOnly={readOnly}
-              onChange={(latex) => change(lines.map((other) => (other.key === l.key ? { ...other, latex } : other)))}
-              onEnter={() => insertAfter(index)}
-              onRemove={() => remove(index)}
-              onLeave={(direction) => leave(index, direction)}
-              fieldRef={(field) => (field ? fields.current.set(l.key, field) : fields.current.delete(l.key))}
-            />
-          </li>
-        ))}
-      </ol>
-      </Suspense>
-      {!readOnly && (
-        <button type="button" className="pad-add" onClick={() => insertAfter(lines.length - 1)}>
-          <svg viewBox="0 0 12 12" aria-hidden>
-            <path d="M6 2v8M2 6h8" />
-          </svg>
-          New line
-        </button>
+    <div className="pad" data-mode={mode} onKeyDown={keys}>
+      {writable && (
+        <div className="pad-modes" role="tablist" aria-label="How to write">
+          {(["type", "write"] as const).map((each) => (
+            <button key={each} type="button" role="tab" className="pad-mode" aria-selected={mode === each} onClick={() => setMode(each)}>
+              {each === "type" ? "Type" : "Write"}
+              {mode !== each && (each === "type" ? written.length > 0 : strokes.length > 0) && <span className="pad-mode-dot" aria-label="has work" />}
+            </button>
+          ))}
+        </div>
+      )}
+      {mode === "type" ? (
+        <TypedLines lines={lines} onChange={changeLines} newLine={() => line("")} readOnly={readOnly} />
+      ) : (
+        <>
+          <InkCanvas strokes={strokes} onChange={changeStrokes} tool={tool} readOnly={readOnly} label={strokes.length > 0 ? "Your handwriting" : "A page to write on"} />
+          {!readOnly && (
+            <div className="pad-tools" role="toolbar" aria-label="Writing tools">
+              {(["pen", "eraser"] as const).map((each) => (
+                <button key={each} type="button" className="pad-tool" aria-pressed={tool === each} onClick={() => setTool(each)}>
+                  {each === "pen" ? <PenGlyph /> : <EraserGlyph />}
+                  {each === "pen" ? "Pen" : "Eraser"}
+                </button>
+              ))}
+              <button type="button" className="pad-tool" disabled={undo.length === 0} onClick={stepBack} title="Undo (Cmd Z)">
+                <UndoGlyph />
+                Undo
+              </button>
+              <button type="button" className="pad-tool" disabled={strokes.length === 0} onClick={() => changeStrokes([])}>
+                Clear
+              </button>
+            </div>
+          )}
+        </>
       )}
       <div className="pad-foot">
         <p className="pad-status" aria-live="polite">
@@ -119,8 +147,10 @@ export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = fal
               </svg>
               Sent. The tutor answers in the chat.
             </>
-          ) : (
+          ) : mode === "type" ? (
             "One step per line. Enter starts the next."
+          ) : (
+            "Write with a Pencil, a finger or the mouse."
           )}
         </p>
         {!readOnly && (
@@ -130,5 +160,29 @@ export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = fal
         )}
       </div>
     </div>
+  );
+}
+
+function PenGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden>
+      <path d="M3 13l1-3.5L11 2.5a1.4 1.4 0 012 2L6 11.5z" />
+    </svg>
+  );
+}
+
+function EraserGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden>
+      <path d="M7 13.5h6.5M3 9.5l6-6 4 4-5.5 5.5H6zM5.5 7l3.5 3.5" />
+    </svg>
+  );
+}
+
+function UndoGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden>
+      <path d="M5 4L2 7l3 3M2.5 7H10a3.5 3.5 0 010 7H8" />
+    </svg>
   );
 }

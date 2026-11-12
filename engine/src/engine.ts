@@ -522,12 +522,17 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     const shown = session.log.state.messages.flatMap((m) => m.parts).some((p) => p.kind === "visual" && p.pad && p.name === command.pad);
     if (!shown) return { ok: false, error: { code: "unknown-workspace", message: `no pad called "${command.pad}"` } };
     const lines = command.lines.map((line) => line.trim()).filter(Boolean);
-    if (lines.length === 0) return { ok: false, error: { code: "invalid-command", message: "the pad is empty" } };
+    const hand = command.handwriting;
+    if (lines.length === 0 && !hand) return { ok: false, error: { code: "invalid-command", message: "the pad is empty" } };
+    if (hand && !ai.setup.ai.model?.seesImages) return { ok: false, error: { code: "invalid-command", message: "the tutor's model cannot read handwriting" } };
+    if (hand && !isPng(hand.png)) return { ok: false, error: { code: "invalid-command", message: "the handwriting is not a PNG" } };
     if (session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
     const model = ai.tutorModel();
     if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
-    session.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts: [{ kind: "pad-sent", pad: command.pad, lines }] } });
-    session.transcript.push({ role: "user", content: padNote(command.pad, lines), timestamp: now() });
+    const part: Part = { kind: "pad-sent", pad: command.pad, lines, ...(hand ? { drawing: hand.drawing } : {}) };
+    session.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts: [part] } });
+    const note = padNote(command.pad, lines, hand !== undefined);
+    session.transcript.push({ role: "user", content: hand ? [{ type: "text", text: note }, { type: "image", data: hand.png, mimeType: "image/png" }] : note, timestamp: now() });
     startTurn(session, model);
     return { ok: true };
   }
@@ -643,4 +648,10 @@ function summarizeChat(key: string, conversation: Conversation): ChatSummary | u
   const said = conversation.messages.filter((m) => m.role === "learner" && messageText(m).trim() !== "");
   if (said.length === 0) return undefined;
   return { conversation: conversationId(key), startedAt: Number(key.slice("chat-".length)), preview: messageText(said[0]!).trim().slice(0, 160), turns: said.length };
+}
+
+/** Whether base64 `data` starts like a PNG file. */
+function isPng(data: string): boolean {
+  const head = Buffer.from(data.slice(0, 12), "base64");
+  return head.length >= 8 && head.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
 }

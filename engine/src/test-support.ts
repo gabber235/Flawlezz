@@ -28,7 +28,8 @@ export function memoryKeychain(): Keychain & { readonly entries: Map<string, str
 /** A context reduced to what tests assert on. */
 export interface SeenContext {
   readonly systemPrompt?: string;
-  readonly messages: readonly { readonly role: string; readonly text: string }[];
+  /** `images` counts the pictures in a message, when it has any. */
+  readonly messages: readonly { readonly role: string; readonly text: string; readonly images?: number }[];
 }
 
 export interface TestAiOptions {
@@ -78,7 +79,7 @@ export async function testAi({ responses = [], lessonResponses = [], sums = [], 
   const sumsPrompts: string[] = [];
   const sumsReplies = [...sums];
   const deviceIds: (string | undefined)[] = [];
-  const faux = fauxProvider({ ...fauxOptions, provider: "openrouter", models: [{ id: "tutor", name: "Faux: Test Tutor" }, { id: "other", name: "Other Model" }] });
+  const faux = fauxProvider({ ...fauxOptions, provider: "openrouter", models: [{ id: "tutor", name: "Faux: Test Tutor" }, { id: "other", name: "Other Model", input: ["text"] }] });
   // Reading and the tutor share the model; each call is routed to its own script.
   const replies = [...responses];
   const lessonReplies = [...lessonResponses];
@@ -93,7 +94,7 @@ export async function testAi({ responses = [], lessonResponses = [], sums = [], 
       return sumsReplies.shift() ?? fauxAssistantMessage("", { stopReason: "error", errorMessage: "No more faux sums queued" });
     }
     // pi-ai hands providers the system prompt as the first message.
-    const seen = context.messages.map((m) => ({ role: m.role, text: textOf(m.content) }));
+    const seen = context.messages.map((m) => ({ role: m.role, text: textOf(m.content), ...imagesOf(m.content) }));
     const systemPrompt = seen.find((m) => m.role === "system")?.text;
     contexts.push({ systemPrompt, messages: seen.filter((m) => m.role !== "system") });
     toolNames.push(getCurrentTools([...context.messages]).map((tool) => tool.name));
@@ -200,6 +201,11 @@ function readyCode(runner: CodeRunner): CodeService {
     execute: async () => ({ ok: true }),
     runner,
   };
+}
+
+function imagesOf(content: unknown): { images?: number } {
+  const images = Array.isArray(content) ? content.filter((part) => part && typeof part === "object" && part.type === "image").length : 0;
+  return images > 0 ? { images } : {};
 }
 
 function textOf(content: unknown): string {

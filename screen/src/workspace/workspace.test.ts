@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { messageId, type CodeRunPart, type Message, type PadVisual, type WorkspaceVisual } from "@flawlezz/protocol";
-import { outcome, padLines, runsOf, sendsOf } from "./workspace.ts";
+import { outcome, padLines, padSent, runsOf, sendsOf } from "./workspace.ts";
 
 const visual: WorkspaceVisual = { kind: "visual", name: "mean", title: "Mean", workspace: { language: "Python", image: "python:3.13-slim", files: { "main.py": "start" }, run: ["python3", "main.py"] } };
 const ok = { ok: true as const, exit: 0, stdout: "", stderr: "", truncated: false, timedOut: false, millis: 240 };
@@ -32,5 +32,15 @@ describe("workspace", () => {
     expect(padLines(pad.pad, sends, undefined)).toEqual(["x^2=4", "x=2"]);
     expect(padLines(pad.pad, [], undefined)).toEqual(["x^2=4"]);
     expect(padLines({ lines: [] }, [], undefined)).toEqual([""]);
+  });
+
+  test("a send carries only what changed, so the pad's lines and handwriting each come from the last send that had them", () => {
+    const pad: PadVisual = { kind: "visual", name: "roots", title: "Solve", pad: { lines: [] } };
+    const strokes = [[1, 2, 0.5]];
+    const messages = [message("p", pad), message("s1", { kind: "pad-sent", pad: "roots", lines: ["x=2"] }), message("s2", { kind: "pad-sent", pad: "roots", lines: [], drawing: { strokes } })];
+    const sends = sendsOf(messages, messageId("p"));
+    expect(padSent(sends)).toEqual({ lines: ["x=2"], strokes });
+    expect(padLines(pad.pad, sends, undefined)).toEqual(["x=2"]);
+    expect(padSent([])).toEqual({});
   });
 });

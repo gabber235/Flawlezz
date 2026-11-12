@@ -37,9 +37,19 @@ export function sendsOf(messages: readonly Message[], shownIn: MessageId): PadSe
   return following(messages, shownIn, (part, name): part is PadSentPart => part.kind === "pad-sent" && part.pad === name);
 }
 
+/**
+ * What the tutor has of a pad so far: the typed lines and the handwriting each as last sent.
+ * A send carries only what changed, so each comes from the last send that had it.
+ */
+export function padSent(sends: readonly PadSend[]): { readonly lines?: readonly string[]; readonly strokes?: readonly (readonly number[])[] } {
+  const lines = sends.findLast((s) => s.part.lines.length > 0)?.part.lines;
+  const strokes = sends.findLast((s) => s.part.drawing)?.part.drawing?.strokes;
+  return { ...(lines ? { lines } : {}), ...(strokes ? { strokes } : {}) };
+}
+
 /** The lines a pad opens with: an unsent draft, then what was last sent, then the tutor's lines; always at least one line to write on. */
 export function padLines(pad: Pad, sends: readonly PadSend[], draft: readonly string[] | undefined): readonly string[] {
-  const lines = draft ?? sends.at(-1)?.part.lines ?? pad.lines;
+  const lines = draft ?? padSent(sends).lines ?? pad.lines;
   return lines.length > 0 ? lines : [""];
 }
 

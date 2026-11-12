@@ -706,6 +706,41 @@ describe("voice", () => {
       expect(seen).toContain("2. (x-2)(x-3)=0");
     });
 
+    // A real PNG's first bytes, which is all the engine checks.
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]).toString("base64");
+    const drawing = { strokes: [[100, 100, 0.5, 140, 120, 0.6]] };
+
+    test("handwriting is kept as strokes for screens, and the tutor sees it as a picture next to the typed lines", async () => {
+      const { engine, contexts } = await testEngine({ responses: [showPad, fauxAssistantMessage("Go ahead."), fauxAssistantMessage("Nice factoring.")] });
+      let completed = nextEvent(engine, main, "message-completed");
+      await engine.execute({ type: "say", conversationId: main, text: "Can I try one?" });
+      await completed;
+      await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+
+      completed = nextEvent(engine, main, "message-completed");
+      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: [], handwriting: { drawing, png } })).toEqual({ ok: true });
+      await completed;
+      expect(engine.conversation(main)!.messages.find((m) => m.parts[0]?.kind === "pad-sent")).toMatchObject({ role: "learner", parts: [{ kind: "pad-sent", pad: "roots", lines: [], drawing }] });
+      const seen = contexts.at(-1)!.messages.at(-1)!;
+      expect(seen.images).toBe(1);
+      expect(seen.text).toContain("handwriting");
+    });
+
+    test("handwriting is refused when the tutor's model cannot see pictures, or when it is not a PNG", async () => {
+      const { engine } = await testEngine({ responses: [showPad, fauxAssistantMessage("Go.")], savedAi: { providers: ["openrouter"], model: { provider: "openrouter", id: "other" } } });
+      const completed = nextEvent(engine, main, "message-completed");
+      await engine.execute({ type: "say", conversationId: main, text: "Pad." });
+      await completed;
+      await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: [], handwriting: { drawing, png } })).toMatchObject({ ok: false, error: { code: "invalid-command", message: "the tutor's model cannot read handwriting" } });
+      const sees = await testEngine({ responses: [showPad, fauxAssistantMessage("Go.")] });
+      const shown = nextEvent(sees.engine, main, "message-completed");
+      await sees.engine.execute({ type: "say", conversationId: main, text: "Pad." });
+      await shown;
+      await until(() => !sees.engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+      expect(await sees.engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: [], handwriting: { drawing, png: Buffer.from("not a picture").toString("base64") } })).toMatchObject({ ok: false, error: { code: "invalid-command" } });
+    });
+
     test("sending is refused for a pad that is not there, or an empty pad", async () => {
       const { engine } = await testEngine({ responses: [showPad, fauxAssistantMessage("Go.")] });
       const completed = nextEvent(engine, main, "message-completed");
