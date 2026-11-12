@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { clamp, panBy, startCamera, toPage, unit, zoomAround, type Camera, type View } from "./ink-camera.ts";
-import { bounds, compact, erase, eraserReach, lassoed, moved, paintOrder, pageWidth, penSize, ruleGap, scribbledOut, speedPressure, straightened, strokePath, type Box, type Pen, type Stroke } from "./ink.ts";
+import { bounds, compact, erase, eraserReach, lassoed, moved, paintOrder, pageWidth, penSize, pieces, ruleGap, scribbledOut, speedPressure, straightened, strokePath, type Box, type Pen, type Stroke } from "./ink.ts";
 
 export type InkTool = "pen" | "marker" | "eraser" | "lasso";
 
@@ -12,6 +12,8 @@ interface InkCanvasProps {
   /** The pen's colour; the marker has its own. */
   readonly color: "ink" | "accent";
   readonly readOnly: boolean;
+  /** False when the page is full: the eraser and the lasso still work, the pens do not. */
+  readonly canAdd: boolean;
   readonly label: string;
   /** A two finger tap. */
   readonly onUndo: () => void;
@@ -74,7 +76,7 @@ const quiet = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-re
  * marks; before that a single finger draws, and two fingers pan and zoom. A two finger tap undoes
  * and a three finger tap redoes, as in other note apps.
  */
-export function InkCanvas({ strokes, onChange, tool, color, readOnly, label, onUndo, onRedo }: InkCanvasProps) {
+export function InkCanvas({ strokes, onChange, tool, color, readOnly, canAdd, label, onUndo, onRedo }: InkCanvasProps) {
   const box = useRef<HTMLDivElement>(null);
   const base = useRef<HTMLCanvasElement>(null);
   const top = useRef<HTMLCanvasElement>(null);
@@ -96,8 +98,8 @@ export function InkCanvas({ strokes, onChange, tool, color, readOnly, label, onU
   const lowest = strokes.reduce((low, stroke) => stroke.points.reduce((l, n, i) => (i % 3 === 1 ? Math.max(l, n) : l), low), 0);
   const pageHeight = Math.max(lowest + roomBelow, view.width > 0 ? (view.height * pageWidth) / view.width : 0);
   // The latest values, for pointer handlers and timers that outlive a render.
-  const now = useRef({ strokes, camera, view, pageHeight, selection, tool, color, readOnly, onChange, onUndo, onRedo });
-  now.current = { strokes, camera, view, pageHeight, selection, tool, color, readOnly, onChange, onUndo, onRedo };
+  const now = useRef({ strokes, camera, view, pageHeight, selection, tool, color, readOnly, canAdd, onChange, onUndo, onRedo });
+  now.current = { strokes, camera, view, pageHeight, selection, tool, color, readOnly, canAdd, onChange, onUndo, onRedo };
 
   useLayoutEffect(() => {
     const element = box.current!;
@@ -337,6 +339,8 @@ export function InkCanvas({ strokes, onChange, tool, color, readOnly, label, onU
       drawBase();
     } else if (t === "lasso") {
       action.current = { kind: "lasso", id, loop: [x, y] };
+    } else if (!now.current.canAdd) {
+      return;
     } else {
       const pen: Pen = t === "marker" ? "marker" : c;
       action.current = { kind: "draw", id, pen, points: [x, y, event.pointerType === "pen" ? event.pressure || 0.5 : 0.55], ahead: [], at: event.timeStamp, straight: false, anchor: [x, y] };
@@ -412,7 +416,7 @@ export function InkCanvas({ strokes, onChange, tool, color, readOnly, label, onU
       if (crossed) {
         fadeOut([...crossed, stroke]);
         change(all.filter((s) => !crossed.includes(s)));
-      } else change([...all, stroke]);
+      } else change([...all, ...pieces(stroke)]);
     } else if (live.kind === "erase") {
       if (live.left.length !== all.length) change(live.left);
     } else if (live.kind === "lasso") {

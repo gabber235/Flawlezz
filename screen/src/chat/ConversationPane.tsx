@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { messageText, type ConversationId, type LessonId, type Library, type MaterialId, type Message, type MessageId, type VisualPart } from "@flawlezz/protocol";
+import { messageText, type ConversationId, type LessonId, type Library, type MaterialId, type Message, type MessageId, type PadSentPart, type VisualPart } from "@flawlezz/protocol";
 import type { EngineClient, SendFailure } from "../engine/client.ts";
 import { TypingDots } from "../controls.tsx";
 import { LessonCard } from "../lesson/LessonCard.tsx";
@@ -11,7 +11,7 @@ import { SourceCard } from "./SourceCard.tsx";
 import { useConversation } from "./use-conversation.ts";
 import { TutorText, type LockedAnswer } from "./TutorText.tsx";
 import { VisualCard, VisualPane, visualKind } from "../visual/VisualPane.tsx";
-import { outcome, runsOf, sendsOf } from "../workspace/workspace.ts";
+import { outcome, runsOf, sendsOf, sentBefore } from "../workspace/workspace.ts";
 import { PadSentCard } from "../workspace/PadSentCard.tsx";
 import type { PadSending } from "../workspace/PadView.tsx";
 import { TutorCodeCard } from "../workspace/TutorCodeCard.tsx";
@@ -153,6 +153,7 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
               onRetry={retry}
               lessonActions={lessonActions}
               visual={visual}
+              padBefore={sentBefore(conversation.messages, index)}
             />
           ))}
           {notice && <p className="chat-notice">{notice}</p>}
@@ -266,16 +267,18 @@ interface MessageViewProps {
   readonly onRetry: (material: MaterialId) => void;
   readonly lessonActions: { readonly open: (lesson: LessonId) => void; readonly resume: (lesson: LessonId) => Promise<void> };
   readonly visual: ShownVisual;
+  /** For a pad send: the send from that pad before it. */
+  readonly padBefore?: PadSentPart;
 }
 
-function MessageView({ message, text = messageText(message), past = false, onSay, onAnswer, answers, library, onRetry, lessonActions, visual }: MessageViewProps) {
+function MessageView({ message, text = messageText(message), past = false, onSay, onAnswer, answers, library, onRetry, lessonActions, visual, padBefore }: MessageViewProps) {
   const [first] = message.parts;
   // A closed visual and a verdict change other cards; they show nothing of their own.
   if (first?.kind === "visual-closed" || first?.kind === "verdict") return null;
   if (first?.kind === "source") return <SourceCard source={first} />;
   if (first?.kind === "visual") return <VisualCard title={first.title} kind={visualKind(first)} showing={visual.shown?.id === message.id} onShow={() => visual.show(message.id)} />;
   if (first?.kind === "tutor-code") return <TutorCodeCard part={first} />;
-  if (first?.kind === "pad-sent") return <PadSentCard part={first} />;
+  if (first?.kind === "pad-sent") return <PadSentCard part={first} {...(padBefore ? { before: padBefore } : {})} />;
   if (first?.kind === "code-run") {
     const { tone, chip } = outcome(first);
     return (
@@ -369,7 +372,7 @@ function sendFailureText(failure: SendFailure): string {
     case "unknown-teaching":
     case "search-not-ready":
     case "key-rejected":
-    case "unknown-workspace":
+    case "unknown-visual":
     case "no-code-runner":
       return `That didn't work: ${failure.message}`;
     case "already-answered":

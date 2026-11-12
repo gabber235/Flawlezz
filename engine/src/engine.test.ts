@@ -677,7 +677,7 @@ describe("voice", () => {
       await engine.execute({ type: "say", conversationId: main, text: "Code." });
       await completed;
       await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
-      expect(await engine.execute({ type: "run-code", conversationId: main, workspace: "nope", mode: "run", files: {} })).toMatchObject({ ok: false, error: { code: "unknown-workspace" } });
+      expect(await engine.execute({ type: "run-code", conversationId: main, workspace: "nope", mode: "run", files: {} })).toMatchObject({ ok: false, error: { code: "unknown-visual" } });
       expect(await engine.execute({ type: "run-code", conversationId: main, workspace: "mean", mode: "run", files: { "../x.py": "" } })).toMatchObject({ ok: false, error: { code: "invalid-command" } });
       const none = await testEngine({ code: fakeRunner(false).runner });
       expect(await none.engine.execute({ type: "run-code", conversationId: main, workspace: "mean", mode: "run", files: {} })).toMatchObject({ ok: false, error: { code: "no-code-runner", message: "no VMs here" } });
@@ -726,6 +726,28 @@ describe("voice", () => {
       expect(seen.text).toContain("handwriting");
     });
 
+    test("each send is the whole pad: the tutor reads what changed, gets a picture only for new handwriting, and an unchanged pad is refused", async () => {
+      const { engine, contexts } = await testEngine({ responses: [showPad, fauxAssistantMessage("Go ahead."), fauxAssistantMessage("And?"), fauxAssistantMessage("Good.")] });
+      let completed = nextEvent(engine, main, "message-completed");
+      await engine.execute({ type: "say", conversationId: main, text: "Can I try one?" });
+      await completed;
+      await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+
+      completed = nextEvent(engine, main, "message-completed");
+      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: ["x=2"], handwriting: { drawing, png } })).toEqual({ ok: true });
+      await completed;
+      await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
+      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: ["x=2"], handwriting: { drawing, png } })).toMatchObject({ ok: false, error: { message: "nothing changed since the last send" } });
+
+      completed = nextEvent(engine, main, "message-completed");
+      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: [], handwriting: { drawing, png } })).toEqual({ ok: true });
+      await completed;
+      const seen = contexts.at(-1)!.messages.at(-1)!;
+      expect(seen.images ?? 0).toBe(0);
+      expect(seen.text).toContain("my handwriting is as before; I removed my typed lines");
+      expect(engine.conversation(main)!.messages.filter((m) => m.parts[0]?.kind === "pad-sent").at(-1)).toMatchObject({ parts: [{ kind: "pad-sent", lines: [], drawing }] });
+    });
+
     test("handwriting is refused when the tutor's model cannot see pictures, or when it is not a PNG", async () => {
       const { engine } = await testEngine({ responses: [showPad, fauxAssistantMessage("Go.")], savedAi: { providers: ["openrouter"], model: { provider: "openrouter", id: "other" } } });
       const completed = nextEvent(engine, main, "message-completed");
@@ -747,7 +769,7 @@ describe("voice", () => {
       await engine.execute({ type: "say", conversationId: main, text: "Pad." });
       await completed;
       await until(() => !engine.conversation(main)!.messages.some((m) => m.status === "streaming"));
-      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "nope", lines: ["x"] })).toMatchObject({ ok: false, error: { code: "unknown-workspace" } });
+      expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "nope", lines: ["x"] })).toMatchObject({ ok: false, error: { code: "unknown-visual" } });
       expect(await engine.execute({ type: "send-pad", conversationId: main, pad: "roots", lines: ["", "  "] })).toMatchObject({ ok: false, error: { code: "invalid-command" } });
     });
   });

@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
-import type { Drawing, Pad } from "@flawlezz/protocol";
+import { inkLimits, type Drawing, type Pad } from "@flawlezz/protocol";
 import { readDraft, saveDraft } from "./drafts.ts";
 import { drawingPng, sameDrawing, type Stroke } from "./ink.ts";
 import { InkCanvas, type InkTool } from "./InkCanvas.tsx";
 import { TypedLines, type Line } from "./TypedLines.tsx";
-import { padLines, padSent, type PadSend } from "./workspace.ts";
+import { lastSent, padLines, type PadSend } from "./workspace.ts";
 import "./pad.css";
 
-/** What Send takes: the typed lines, and handwriting with the picture the tutor sees. */
+/** What Send takes: the whole pad, its typed lines and its handwriting with the picture the tutor sees. */
 export type PadSending = { readonly lines: readonly string[]; readonly handwriting?: { readonly drawing: Drawing; readonly png: string } };
 
 interface PadViewProps {
@@ -51,7 +51,7 @@ export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = fal
   const [start] = useState(() => {
     const draft = readOnly ? undefined : readDraft(draftKey, (saved): saved is Draft => asDraft(saved) !== undefined);
     const saved = draft ? asDraft(draft) : undefined;
-    return { lines: padLines(pad, sends, saved?.lines), strokes: saved?.strokes ?? padSent(sends).strokes ?? [] };
+    return { lines: padLines(pad, sends, saved?.lines), strokes: saved?.strokes ?? lastSent(sends)?.strokes ?? [] };
   });
   const [lines, setLines] = useState<readonly Line[]>(() => start.lines.map(line));
   const [strokes, setStrokes] = useState<readonly Stroke[]>(start.strokes);
@@ -61,6 +61,7 @@ export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = fal
   const [tool, setTool] = useState<InkTool>("pen");
   const [color, setColor] = useState<"ink" | "accent">("ink");
   const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState<string | undefined>(undefined);
 
   const save = (next: { lines?: readonly Line[]; strokes?: readonly Stroke[] }) => saveDraft(draftKey, { lines: (next.lines ?? lines).map((l) => l.latex), strokes: next.strokes ?? strokes });
   const changeLines = (next: readonly Line[]) => {
@@ -87,20 +88,25 @@ export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = fal
   };
 
   const written = lines.map((l) => l.latex.trim()).filter(Boolean);
+  // Handwriting stays on the page when the tutor's model cannot read it, but it cannot be sent.
+  const withheld = !canWrite && strokes.length > 0;
   const ink = canWrite ? strokes : [];
-  // The tutor already has what was sent; Send carries only what changed since.
-  const before = padSent(sends);
-  const newLines = written.length > 0 && written.join("\n") !== (before.lines ?? []).join("\n");
-  const newInk = ink.length > 0 && !sameDrawing(before.strokes ?? [], ink);
-  const sent = sends.length > 0 && !newLines && !newInk;
-  const canSend = !readOnly && onSend !== undefined && !replying && !sending && (newLines || newInk);
+  const full = strokes.length >= inkLimits.strokes;
+  const before = lastSent(sends);
+  const changed = !before || written.join("\n") !== before.lines.join("\n") || !sameDrawing(before.strokes, ink);
+  const sent = before !== undefined && !changed;
+  const canSend = !readOnly && onSend !== undefined && !replying && !sending && changed && (written.length > 0 || ink.length > 0);
 
   const send = async () => {
     if (!canSend) return;
     setSending(true);
+    setProblem(undefined);
     try {
-      const handwriting = newInk ? { drawing: { strokes: ink }, png: await drawingPng({ strokes: ink }) } : undefined;
-      if (await onSend({ lines: newLines ? written : [], ...(handwriting ? { handwriting } : {}) })) saveDraft(draftKey, null);
+      const handwriting = ink.length > 0 ? { drawing: { strokes: ink }, png: await drawingPng({ strokes: ink }) } : undefined;
+      // A send is the whole pad; the draft stays only for handwriting that could not go with it.
+      if (await onSend({ lines: written, ...(handwriting ? { handwriting } : {}) })) saveDraft(draftKey, withheld ? { lines: written, strokes } : null);
+    } catch (error) {
+      setProblem(`The handwriting could not be made into a picture: ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       setSending(false);
     }
@@ -136,12 +142,13 @@ export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = fal
             onChange={changeStrokes}
             tool={tool}
             color={color}
-            readOnly={readOnly}
+            readOnly={readOnly || withheld}
+            canAdd={!full}
             label={strokes.length > 0 ? "Your handwriting" : "A page to write on"}
             onUndo={stepBack}
             onRedo={stepForward}
           />
-          {!readOnly && (
+          {!readOnly && !withheld && (
             <div className="pad-tools" role="toolbar" aria-label="Writing tools">
               {tools.map(({ tool: each, name, Glyph }) => (
                 <button key={each} type="button" className="pad-tool" aria-pressed={tool === each} aria-label={name} title={name} onClick={() => setTool(each)}>
@@ -178,8 +185,14 @@ export function PadView({ pad, draftKey, sends, onSend, replying, readOnly = fal
               </svg>
               Sent. The tutor answers in the chat.
             </>
+          ) : problem ? (
+            problem
           ) : mode === "type" ? (
             "One step per line. Enter starts the next."
+          ) : withheld ? (
+            "This tutor's model can't read handwriting. Pick one that sees pictures to send it."
+          ) : full ? (
+            "The page is full. Send it, or erase some ink."
           ) : (
             "Scribble over ink to cross it out. Rest the pen to draw straight."
           )}

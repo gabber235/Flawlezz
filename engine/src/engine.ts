@@ -16,7 +16,9 @@ import {
   type LessonId,
   type MessageId,
   type CodeResult,
+  type PadSentPart,
   type Part,
+  type VisualPart,
   type Library,
   type MaterialId,
   type Setup,
@@ -465,7 +467,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       case "send-pad":
         return sendPad(session, command);
       case "report-visual": {
-        if (!session.log.state.messages.some((m) => m.parts.some((p) => p.kind === "visual" && p.name === command.name))) {
+        if (!shownVisual(session.log.state, command.name)) {
           return { ok: false, error: { code: "invalid-command", message: `no visual called "${command.name}"` } };
         }
         const again = session.brokenVisuals.has(command.name);
@@ -485,10 +487,8 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
    */
   function runCode(session: Session, command: Extract<Command, { type: "run-code" }>): CommandResult {
     if (!code.runner.availability.available) return { ok: false, error: { code: "no-code-runner", message: code.runner.availability.reason } };
-    const workspace = session.log.state.messages
-      .flatMap((m) => m.parts)
-      .findLast((p): p is Extract<Part, { kind: "visual" }> => p.kind === "visual" && p.name === command.workspace)?.workspace;
-    if (!workspace) return { ok: false, error: { code: "unknown-workspace", message: `no workspace called "${command.workspace}"` } };
+    const workspace = shownVisual(session.log.state, command.workspace)?.part.workspace;
+    if (!workspace) return { ok: false, error: { code: "unknown-visual", message: `no workspace called "${command.workspace}"` } };
     const stranger = Object.keys(command.files).find((path) => !Object.hasOwn(workspace.files, path));
     if (stranger !== undefined) return { ok: false, error: { code: "invalid-command", message: `the workspace has no file "${stranger}"` } };
     const check = command.mode === "check" ? workspace.check : undefined;
@@ -517,13 +517,23 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     if (command.mode === "check" && model && !session.turn) startTurn(session, model);
   }
 
-  /** The learner's lines from a pad become their message, and the tutor replies to them. */
+  /**
+   * The learner's pad, as it is now, becomes their message, and the tutor replies to it. The
+   * tutor reads what changed since the last send from this showing, and gets a picture only when
+   * the handwriting changed.
+   */
   function sendPad(session: Session, command: Extract<Command, { type: "send-pad" }>): CommandResult {
-    const shown = session.log.state.messages.flatMap((m) => m.parts).some((p) => p.kind === "visual" && p.pad && p.name === command.pad);
-    if (!shown) return { ok: false, error: { code: "unknown-workspace", message: `no pad called "${command.pad}"` } };
+    const shown = shownVisual(session.log.state, command.pad);
+    if (!shown?.part.pad) return { ok: false, error: { code: "unknown-visual", message: `no pad called "${command.pad}"` } };
     const lines = command.lines.map((line) => line.trim()).filter(Boolean);
     const hand = command.handwriting;
     if (lines.length === 0 && !hand) return { ok: false, error: { code: "invalid-command", message: "the pad is empty" } };
+    const before = session.log.state.messages
+      .slice(shown.index + 1)
+      .flatMap((m) => m.parts)
+      .findLast((p): p is PadSentPart => p.kind === "pad-sent" && p.pad === command.pad);
+    const change = { lines: !sameJson(before?.lines ?? [], lines), drawing: !sameJson(before?.drawing ?? null, hand?.drawing ?? null) };
+    if (!change.lines && !change.drawing) return { ok: false, error: { code: "invalid-command", message: "nothing changed since the last send" } };
     if (hand && !ai.setup.ai.model?.seesImages) return { ok: false, error: { code: "invalid-command", message: "the tutor's model cannot read handwriting" } };
     if (hand && !isPng(hand.png)) return { ok: false, error: { code: "invalid-command", message: "the handwriting is not a PNG" } };
     if (session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
@@ -531,8 +541,9 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
     const part: Part = { kind: "pad-sent", pad: command.pad, lines, ...(hand ? { drawing: hand.drawing } : {}) };
     session.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts: [part] } });
-    const note = padNote(command.pad, lines, hand !== undefined);
-    session.transcript.push({ role: "user", content: hand ? [{ type: "text", text: note }, { type: "image", data: hand.png, mimeType: "image/png" }] : note, timestamp: now() });
+    const note = padNote(command.pad, lines, hand !== undefined, change);
+    const picture = hand && change.drawing;
+    session.transcript.push({ role: "user", content: picture ? [{ type: "text", text: note }, { type: "image", data: hand.png, mimeType: "image/png" }] : note, timestamp: now() });
     startTurn(session, model);
     return { ok: true };
   }
@@ -651,6 +662,17 @@ function summarizeChat(key: string, conversation: Conversation): ChatSummary | u
 }
 
 /** Whether base64 `data` starts like a PNG file. */
+/** The visual on screen under `name`: the latest one shown with it, and the index of its message. */
+function shownVisual(state: Pick<Conversation, "messages">, name: string): { readonly part: VisualPart; readonly index: number } | undefined {
+  for (let index = state.messages.length - 1; index >= 0; index--) {
+    const part = state.messages[index]!.parts.find((p): p is VisualPart => p.kind === "visual" && p.name === name);
+    if (part) return { part, index };
+  }
+  return undefined;
+}
+
+const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 function isPng(data: string): boolean {
   const head = Buffer.from(data.slice(0, 12), "base64");
   return head.length >= 8 && head.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));

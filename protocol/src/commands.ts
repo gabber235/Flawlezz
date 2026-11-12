@@ -2,7 +2,7 @@ import Type from "typebox";
 import { Compile } from "typebox/compile";
 import type { ConversationId, FactId, LessonId, MaterialId, TeachingId } from "./ids.ts";
 import { searchEngineIds, type SearchEngineId, type SignInMethod } from "./setup.ts";
-import type { Drawing } from "./conversation.ts";
+import { inkLimits, type Drawing } from "./conversation.ts";
 
 const strict = { additionalProperties: false } as const;
 const ConversationIdField = Type.String({ minLength: 1 });
@@ -74,8 +74,8 @@ const schemas = {
             drawing: Type.Object(
               {
                 strokes: Type.Array(
-                  Type.Object({ pen: Type.Union([Type.Literal("ink"), Type.Literal("accent"), Type.Literal("marker")]), points: Type.Array(Type.Number(), { minItems: 3, maxItems: 6000 }) }, strict),
-                  { minItems: 1, maxItems: 1000 },
+                  Type.Object({ pen: Type.Union([Type.Literal("ink"), Type.Literal("accent"), Type.Literal("marker")]), points: Type.Array(Type.Number(), { minItems: 3, maxItems: inkLimits.points * 3 }) }, strict),
+                  { minItems: 1, maxItems: inkLimits.strokes },
                 ),
               },
               strict,
@@ -144,7 +144,7 @@ export type Command =
   /** Goes back into a stopped lesson. */
   | { readonly type: "resume-lesson"; readonly lesson: LessonId };
 
-export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material" | "unknown-ask" | "already-answered" | "unknown-lesson" | "lesson-not-open" | "lesson-not-stopped" | "unknown-fact" | "unknown-teaching" | "search-not-ready" | "key-rejected" | "unknown-workspace" | "no-code-runner";
+export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material" | "unknown-ask" | "already-answered" | "unknown-lesson" | "lesson-not-open" | "lesson-not-stopped" | "unknown-fact" | "unknown-teaching" | "search-not-ready" | "key-rejected" | "unknown-visual" | "no-code-runner";
 
 export interface CommandError {
   readonly code: CommandErrorCode;

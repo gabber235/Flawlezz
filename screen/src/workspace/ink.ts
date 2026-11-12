@@ -1,5 +1,5 @@
 import { getStroke, type StrokeOptions } from "perfect-freehand";
-import type { Drawing, InkPen, InkStroke } from "@flawlezz/protocol";
+import { inkLimits, type Drawing, type InkPen, type InkStroke } from "@flawlezz/protocol";
 
 /** A stroke as the protocol keeps it: x, y and pressure triples on a page `pageWidth` units wide, in a pen. */
 export type Stroke = InkStroke;
@@ -108,6 +108,15 @@ export function bounds(strokes: readonly Stroke[], margin = 0): Box | undefined 
 /** Rounds points to keep a drawing small on the wire: positions to whole units, pressure to two decimals. */
 export function compact(points: readonly number[]): number[] {
   return points.map((n, i) => (i % 3 === 2 ? Math.round(n * 100) / 100 : Math.round(n)));
+}
+
+/** A stroke cut into pieces a send can carry, each starting where the last ended, so it draws as one line. */
+export function pieces(stroke: Stroke, most: number = inkLimits.points): Stroke[] {
+  const size = most * 3;
+  if (stroke.points.length <= size) return [stroke];
+  const out: Stroke[] = [];
+  for (let start = 0; start + 3 < stroke.points.length; start += size - 3) out.push({ pen: stroke.pen, points: stroke.points.slice(start, start + size) });
+  return out;
 }
 
 /** Whether two drawings have the same strokes. */
