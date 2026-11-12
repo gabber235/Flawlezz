@@ -30,6 +30,13 @@ pieces:
         state: trying
         evidence: [research report in chat 2026-11-12]
 
+  - id: vm-backend
+    status: figuring-out
+    open: "which VM layer covers the most desktops with one piece: Apple Containerization (macOS 26+, Swift) or libkrun (macOS 14+ on Apple silicon through Hypervisor.framework, and Linux through KVM, Rust and C); Windows through WSL 2 or Hyper-V"
+  - id: settings-page
+    status: figuring-out
+    open: "one organized settings page for model, search, voice, celebrations, phone, code runner (local or hosted), memory"
+
 decided:
   - id: linux-vm
     what: "as with many other features in the application, I think we do the Linux VM on the Mac. Make it as small as possible and as reusable as possible."
@@ -44,13 +51,6 @@ decided:
     what: "in general, we need a much more formalized settings page, because there are now a ton of settings that you need to manage and have much better organized."
 
 open: []
-
-  - id: vm-backend
-    status: figuring-out
-    open: "which VM layer covers the most desktops with one piece: Apple Containerization (macOS 26+, Swift) or libkrun (macOS 14+ on Apple silicon through Hypervisor.framework, and Linux through KVM, Rust and C); Windows through WSL 2 or Hyper-V"
-  - id: settings-page
-    status: figuring-out
-    open: "one organized settings page for model, search, voice, celebrations, phone, code runner (local or hosted), memory"
 
 slices: []
 
