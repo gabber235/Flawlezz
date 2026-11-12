@@ -92,6 +92,7 @@ export function startServer({ engine, token, allowedOrigins, port }: ServerOptio
       const events = url.pathname.match(/^\/conversations\/([^/]+)\/events$/);
       if (request.method === "GET" && events) return streamConversation(request, decodeURIComponent(events[1]!));
       if (request.method === "GET" && url.pathname === "/setup/events") return stream(request, (send) => engine.subscribeSetup((setup) => send({ type: "setup", setup })));
+      if (request.method === "GET" && url.pathname === "/chats/events") return stream(request, (send) => engine.subscribeChats((chats) => send({ type: "chats", chats })));
       if (request.method === "GET" && url.pathname === "/library/events") return stream(request, (send) => engine.subscribeLibrary((library) => send({ type: "library", library })));
       if (request.method === "POST" && url.pathname === "/commands") return runCommand(request);
       if (request.method === "POST" && url.pathname === "/materials") return addMaterial(request, url);
@@ -99,10 +100,13 @@ export function startServer({ engine, token, allowedOrigins, port }: ServerOptio
     },
   });
 
-  function streamConversation(request: Request, id: string): Response {
+  async function streamConversation(request: Request, id: string): Promise<Response> {
     // Checked before the stream exists: its start() subscribes and arms the keepalive right away.
-    if (!engine.conversation(conversationId(id))) return json(request, 404, { error: { code: "unknown-conversation", message: `no conversation "${id}"` } });
-    return stream(request, (send) => engine.subscribe(conversationId(id), send)!);
+    if (engine.conversation(conversationId(id))) return stream(request, (send) => engine.subscribe(conversationId(id), send)!);
+    // An earlier chat never changes: one snapshot, then only keepalives.
+    const past = await engine.pastChat(conversationId(id));
+    if (past) return stream(request, (send) => (send({ type: "snapshot", conversation: past }), () => {}));
+    return json(request, 404, { error: { code: "unknown-conversation", message: `no conversation "${id}"` } });
   }
 
   /** An event stream fed by `subscribe`, which returns its unsubscribe function. */

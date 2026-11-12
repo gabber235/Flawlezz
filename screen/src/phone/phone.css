@@ -255,6 +255,8 @@
 }
 
 .phone-shell {
+  /* No Mac window buttons to keep clear of at the top left. */
+  --bar-inset: 12px;
   height: 100%;
   display: flex;
   flex-direction: column;

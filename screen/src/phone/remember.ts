@@ -54,6 +54,8 @@ export function remembered(storage: Storage): EngineClient | undefined {
       onEvent({ type: "snapshot", conversation: recall<Conversation>(storage, keys.conversation(id)) ?? emptyConversation(id) });
       return () => {};
     },
+    // Earlier chats are not kept on the phone: they open from the Mac.
+    watchChats: (onChats, onConnection) => (onConnection("reconnecting"), onChats([]), () => {}),
     send: async () => ({ ok: false, error: away }),
     addMaterial: async () => ({ ok: false, error: away }),
   };

@@ -123,3 +123,20 @@
 .visual-card[data-showing] .visual-card-state {
   color: var(--primary);
 }
+
+/* The map as a visual: it fills the pane; the islands carry their own colour. */
+.map-view {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  /* The map is drawn larger than the view; only the framed part shows. */
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  /* Islands run on past the frame; their ends fade instead of being cut. */
+  mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+}
+
+.map-view .world-map {
+  width: 100%;
+  height: 100%;
+}

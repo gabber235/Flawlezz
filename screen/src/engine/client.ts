@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { Command, CommandErrorCode, ConversationEvent, ConversationId, Device, Library, LibraryEvent, MaterialId, Setup, SetupEvent } from "@flawlezz/protocol";
+import type { ChatsEvent, ChatSummary, Command, CommandErrorCode, ConversationEvent, ConversationId, Device, Library, LibraryEvent, MaterialId, Setup, SetupEvent } from "@flawlezz/protocol";
 
 /** Where the engine listens, and the token it requires. */
 export interface EngineAddress {
@@ -28,6 +28,8 @@ export interface EngineClient {
   watchSetup(onSetup: (setup: Setup) => void, onConnection: ConnectionListener): () => void;
   /** Follows the library, starting with the current one, reconnecting like `watchConversation`. */
   watchLibrary(onLibrary: (library: Library) => void, onConnection: ConnectionListener): () => void;
+  /** Follows the list of earlier chats, newest first. */
+  watchChats(onChats: (chats: readonly ChatSummary[]) => void, onConnection: ConnectionListener): () => void;
   send(command: Command): Promise<{ ok: true } | { ok: false; error: SendFailure }>;
   /** Adds a file the learner dropped into a conversation; the engine reads it in the background. */
   addMaterial(id: ConversationId, file: File): Promise<{ ok: true; material: MaterialId } | { ok: false; error: SendFailure }>;
@@ -93,6 +95,7 @@ export function engineClient({ url, token }: EngineAddress, device: Device = "ma
     watchConversation: (id, onEvent, onConnection) => follow(`/conversations/${encodeURIComponent(id)}/events`, onEvent, onConnection),
     watchSetup: (onSetup, onConnection) => follow<SetupEvent>("/setup/events", (event) => onSetup(event.setup), onConnection),
     watchLibrary: (onLibrary, onConnection) => follow<LibraryEvent>("/library/events", (event) => onLibrary(event.library), onConnection),
+    watchChats: (onChats, onConnection) => follow<ChatsEvent>("/chats/events", (event) => onChats(event.chats), onConnection),
 
     send: (command) => post("/commands", { "content-type": "application/json" }, JSON.stringify(command)),
 

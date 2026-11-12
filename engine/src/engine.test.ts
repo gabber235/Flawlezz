@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { fauxAssistantMessage, fauxText, fauxToolCall } from "@earendil-works/pi-ai/providers/faux";
-import { conversationId, type ConversationEvent } from "@flawlezz/protocol";
+import { conversationId, type ChatSummary, type ConversationEvent } from "@flawlezz/protocol";
 import { ConversationLog } from "./conversation-log.ts";
 import { memoryConversationStore } from "./conversation-store.ts";
 import { createEngine } from "./engine.ts";
@@ -359,6 +359,12 @@ describe("coming back", () => {
     expect(note).toStartWith("(I opened the app again. We last talked 2 days ago. The end of our last chat:");
     expect(note).toContain("Me: My exam is on 5 December.\nYou: Exam noted.");
     expect(first.contexts.at(-1)!.systemPrompt).toContain("Today is Friday, 13 November 2026.");
+    // The earlier chat is there to look back at, read only; today's is not in the list.
+    const chats = await new Promise<readonly ChatSummary[]>((resolve) => again.subscribeChats(resolve));
+    expect(chats).toEqual([{ conversation: expect.any(String), startedAt: Date.parse("2026-11-11T10:00:00Z"), preview: "My exam is on 5 December.", turns: 1 }]);
+    const past = await again.pastChat(chats[0]!.conversation);
+    expect(past!.messages.map((m) => m.parts)).toContainEqual([{ kind: "text", text: "Exam noted." }]);
+    expect(await again.pastChat(main)).toBeUndefined();
   });
 
   test("a stopped lesson resumes after a restart from what was saved", async () => {
@@ -398,6 +404,23 @@ describe("coming back", () => {
     expect(await engine.execute({ type: "forget-fact", fact: fact!.id })).toEqual({ ok: true });
     expect(engine.library.facts).toEqual([]);
     expect(await engine.execute({ type: "forget-fact", fact: fact!.id })).toMatchObject({ ok: false, error: { code: "unknown-fact" } });
+  });
+
+  test("the tutor slides the map in on ideas it names, and says which are not on the map", async () => {
+    const { engine, contexts } = await testEngine({
+      responses: [
+        fauxAssistantMessage(fauxToolCall("note_knowledge", { idea: "Standard error", state: "knows", evidence: "Explained it unprompted." }), { stopReason: "toolUse" }),
+        fauxAssistantMessage(fauxToolCall("show_map", { ideas: ["Standard error", "Bootstrap"], title: "You skipped a step" }), { stopReason: "toolUse" }),
+        fauxAssistantMessage("On we go."),
+      ],
+    });
+    const completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "SE is sigma over root n." });
+    await completed;
+    const unit = engine.library.units.find((u) => u.title === "Standard error")!;
+    const map = engine.conversation(main)!.messages.flatMap((m) => m.parts).find((p) => p.kind === "visual");
+    expect(map).toEqual({ kind: "visual", name: "map", title: "You skipped a step", map: { focus: [unit.id] } });
+    expect(contexts.at(-1)!.messages.some((m) => m.role === "toolResult" && m.text.includes("Not on the map, so not shown: Bootstrap"))).toBe(true);
   });
 
   test("a change to the tutor's teaching counts only once the learner answered it, in their words, and they can take it back", async () => {

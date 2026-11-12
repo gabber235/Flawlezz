@@ -19,7 +19,12 @@ export interface ConversationStore {
   save(key: string, saved: SavedConversation): Promise<void>;
   /** The newest main chat saved before this one, if any. */
   lastChat(before: string): Promise<SavedConversation | undefined>;
+  /** The keys of every main chat saved, oldest first. */
+  chatKeys(): Promise<readonly string[]>;
 }
+
+/** Whether `key` names a main chat. */
+export const isChatKey = (key: string) => /^chat-\d{15}$/.test(key);
 
 const safeKey = /^[\w-]{1,120}$/;
 const check = (key: string) => {
@@ -37,19 +42,22 @@ export function folderConversationStore(dir: string): ConversationStore {
     const saved = await readJson(path(key));
     return saved && typeof saved === "object" && "conversation" in saved && "transcript" in saved ? (saved as SavedConversation) : undefined;
   };
+  const chatKeys = async () => {
+    const names = await readdir(dir).catch(() => [] as string[]);
+    return names
+      .filter((name) => name.endsWith(".json"))
+      .map((name) => name.slice(0, -".json".length))
+      .filter(isChatKey)
+      .sort();
+  };
   return {
     load: read,
     save: (key, saved) => writeFileAtomic(path(key), JSON.stringify(saved)),
     async lastChat(before) {
-      const names = await readdir(dir).catch(() => [] as string[]);
-      const earlier = names
-        .filter((name) => name.startsWith("chat-") && name.endsWith(".json"))
-        .map((name) => name.slice(0, -".json".length))
-        .filter((key) => key < before)
-        .sort();
-      const last = earlier.at(-1);
+      const last = (await chatKeys()).filter((key) => key < before).at(-1);
       return last ? read(last) : undefined;
     },
+    chatKeys,
   };
 }
 
@@ -60,8 +68,9 @@ export function memoryConversationStore(): ConversationStore & { readonly saved:
     load: async (key) => saved.get(key),
     save: async (key, value) => void saved.set(key, structuredClone(value)),
     lastChat: async (before) => {
-      const last = [...saved.keys()].filter((key) => key.startsWith("chat-") && key < before).sort().at(-1);
+      const last = [...saved.keys()].filter((key) => isChatKey(key) && key < before).sort().at(-1);
       return last ? saved.get(last) : undefined;
     },
+    chatKeys: async () => [...saved.keys()].filter(isChatKey).sort(),
   };
 }
