@@ -30,7 +30,7 @@ import { findUnit } from "./library/map.ts";
 import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts";
 import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
 import { eagerSums, type EagerSums } from "./sums.ts";
-import { noCodeRunner, type CodeRunner } from "./code-runner.ts";
+import { noCode, type CodeService } from "./code-setup.ts";
 import type { WebSearch } from "./web-search.ts";
 import { closeVisualTool, finishLessonTool, markAnswerTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, runCodeTool, showVisualTool, showWorkspaceTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
 import { codeRunNote, comingBackNote, ownRunText, deviceLine, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
@@ -51,8 +51,8 @@ export interface EngineOptions {
   readonly search: WebSearch;
   /** Wikipedia, arXiv and the web. Defaults to the real ones, searching the web through `search`. */
   readonly sources?: OpenSources;
-  /** Runs the learner's code in the Workspace. Defaults to none, which keeps workspaces out of the tutor's tools. */
-  readonly code?: CodeRunner;
+  /** Runs the learner's code in the Workspace, once turned on in settings. Defaults to none, which keeps workspaces out of the tutor's tools. */
+  readonly code?: CodeService;
 }
 
 export type SetupListener = (setup: Setup) => void;
@@ -107,7 +107,7 @@ export interface Engine {
   pastChat(id: ConversationId): Promise<Conversation | undefined>;
 }
 
-export function createEngine({ ai, library, newId = () => crypto.randomUUID(), conversations = memoryConversationStore(), now = Date.now, search, sources = openSources({ web: search }), code = noCodeRunner }: EngineOptions): Engine {
+export function createEngine({ ai, library, newId = () => crypto.randomUUID(), conversations = memoryConversationStore(), now = Date.now, search, sources = openSources({ web: search }), code = noCode }: EngineOptions): Engine {
   const startedAt = now();
   // Every opening of the app is a fresh main chat, saved under its own key; the tutor remembers through the library.
   const mainKey = chatKey(startedAt);
@@ -266,14 +266,14 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         interject(session, { kind: "verdict", ask, verdict });
         return verdict === "spot-on" ? "Marked spot on." : "Marked close.";
       }),
-      ...(code.availability.available
+      ...(code.runner.availability.available
         ? [
             showWorkspaceTool(({ name, title, ...workspace }) => {
               interject(session, { kind: "visual", name, title, workspace });
               return `Shown beside the chat as "${title}". You will see each run; reply when they press Check.`;
             }),
             runCodeTool(async ({ language, image, files, command, seconds }) => {
-              const ran = await code.run({ image, files, command, ...(seconds ? { limits: { seconds } } : {}) });
+              const ran = await code.runner.run({ image, files, command, ...(seconds ? { limits: { seconds } } : {}) });
               const result: CodeResult = ran.ok ? { ok: true, ...ran.outcome } : ran;
               interject(session, { kind: "tutor-code", language, files, command, result });
               return ownRunText(result);
@@ -478,7 +478,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
    * also asks it to reply.
    */
   function runCode(session: Session, command: Extract<Command, { type: "run-code" }>): CommandResult {
-    if (!code.availability.available) return { ok: false, error: { code: "no-code-runner", message: code.availability.reason } };
+    if (!code.runner.availability.available) return { ok: false, error: { code: "no-code-runner", message: code.runner.availability.reason } };
     const workspace = session.log.state.messages
       .flatMap((m) => m.parts)
       .findLast((p): p is Extract<Part, { kind: "visual" }> => p.kind === "visual" && p.name === command.workspace)?.workspace;
@@ -492,7 +492,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
 
     const files = { ...workspace.files, ...command.files };
     session.log.publish({ type: "running", running: { workspace: command.workspace, mode: command.mode } });
-    void code.run({ image: workspace.image, files: { ...files, ...check?.files }, command: check?.command ?? workspace.run }).then((ran) => {
+    void code.runner.run({ image: workspace.image, files: { ...files, ...check?.files }, command: check?.command ?? workspace.run }).then((ran) => {
       session.log.publish({ type: "running" });
       ranCode(session, command, files, ran.ok ? { ok: true, ...ran.outcome } : ran);
     });
@@ -544,6 +544,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       if (command.type === "undo-teaching") return library.undoTeaching(command.change) ? { ok: true } : { ok: false, error: { code: "unknown-teaching", message: `no adopted teaching change "${command.change}"` } };
       if (command.type === "forget-fact") return library.forget(command.fact) ? { ok: true } : { ok: false, error: { code: "unknown-fact", message: `no fact "${command.fact}"` } };
       if (command.type === "choose-search" || command.type === "set-search-key" || command.type === "forget-search-key") return search.execute(command);
+      if (command.type === "turn-on-code" || command.type === "turn-off-code" || command.type === "clear-code-languages") return code.execute(command);
       return ai.execute(command);
     },
     addMaterial,
@@ -563,13 +564,13 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     conversation: (id) => sessions.get(id)?.log.state,
     subscribe: (id, listener) => sessions.get(id)?.log.subscribe(listener),
     get setup() {
-      return { ...ai.setup, search: search.setup };
+      return { ...ai.setup, search: search.setup, code: code.setup };
     },
     subscribeSetup(listener) {
-      // Both parts call back right away on subscribing; the listener hears the whole setup once both are in.
+      // Every part calls back right away on subscribing; the listener hears the whole setup once all are in.
       let subscribed = false;
-      const send = () => subscribed && listener({ ...ai.setup, search: search.setup });
-      const stops = [ai.subscribe(send), search.subscribe(send)];
+      const send = () => subscribed && listener({ ...ai.setup, search: search.setup, code: code.setup });
+      const stops = [ai.subscribe(send), search.subscribe(send), code.subscribe(send)];
       subscribed = true;
       send();
       return () => stops.forEach((stop) => stop());

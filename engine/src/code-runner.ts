@@ -6,6 +6,8 @@
  * why and everything that runs code stays hidden.
  */
 
+import type { CodeLanguage } from "@flawlezz/protocol";
+
 /** What to run: an image (the language), the files, and the command. Limits are the sandbox's defaults unless given. */
 export interface RunRequest {
   readonly image: string;
@@ -60,6 +62,16 @@ export async function startCodeRunner({ binary, store }: CodeRunnerOptions): Pro
       return result;
     },
   };
+}
+
+/** The language images the store keeps, with their unpacked size; empty when the sandbox cannot say. */
+export async function storedImages(binary: string, store: string): Promise<CodeLanguage[]> {
+  const answer = await call(binary, ["images", "--store", store]);
+  if ("error" in answer || !Array.isArray(answer.value)) return [];
+  return (answer.value as unknown[]).flatMap((entry) => {
+    const { image, bytes } = (entry ?? {}) as Record<string, unknown>;
+    return typeof image === "string" && typeof bytes === "number" ? [{ image, bytes }] : [];
+  });
 }
 
 async function probe(binary: string): Promise<Availability> {

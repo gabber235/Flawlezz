@@ -95,10 +95,29 @@ export interface SearchSetup {
   readonly problem?: string;
 }
 
+/** A language image kept on the Mac after its first run. */
+export interface CodeLanguage {
+  /** The image reference, such as python:3.13-slim. */
+  readonly image: string;
+  readonly bytes: number;
+}
+
+/**
+ * Running code (workspaces and the tutor's own runs) on the Mac: a small Linux machine the
+ * learner downloads when they turn it on. `unavailable` says why this computer cannot; the
+ * phone shows the Mac's state, since code runs there.
+ */
+export type CodeSetup =
+  | { readonly status: "unavailable"; readonly reason: string }
+  | { readonly status: "off"; readonly downloadBytes: number; readonly problem?: string }
+  | { readonly status: "downloading"; readonly done: number; readonly total: number }
+  | { readonly status: "ready"; readonly languages: readonly CodeLanguage[]; readonly builtHere?: true };
+
 export interface Setup {
   readonly providers: readonly ProviderOption[];
   readonly ai: AiConnection;
   readonly search: SearchSetup;
+  readonly code: CodeSetup;
 }
 
 export type SetupEvent = { readonly type: "setup"; readonly setup: Setup };

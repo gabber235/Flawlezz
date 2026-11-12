@@ -50,8 +50,9 @@ in
       sandbox-build
       (cd sandbox && FLAWLEZZ_SANDBOX_GUEST="$PWD/target/release/flawlezz-sandbox-guest" cargo test)
     '';
-    # Builds the sandbox program and its guest side by side in sandbox/target/release, signed
-    # for the Mac's hypervisor.
+    # Builds the runner in sandbox/target/release: the sandbox program (signed for the Mac's
+    # hypervisor), its guest, and the libkrun libraries it finds beside itself. Writes
+    # runner-manifest.json there with each file's checksum, which engine/build.ts embeds.
     sandbox-build.exec = ''
       set -e
       cd "$DEVENV_ROOT/sandbox"
@@ -61,8 +62,33 @@ in
       cargo build --release --bin flawlezz-sandbox
       cp "target/$arch-unknown-linux-musl/release/flawlezz-sandbox-guest" target/release/
       if [ "$(uname)" = Darwin ]; then
+        # The runner ships outside the nix store, so it links the system libiconv, as libkrun does.
+        for store_lib in $(otool -L target/release/flawlezz-sandbox | awk '/^\t\/nix\/store\/.*libiconv/ { print $1 }'); do
+          install_name_tool -change "$store_lib" "/usr/lib/$(basename "$store_lib")" target/release/flawlezz-sandbox
+        done
         codesign --sign - --force --entitlements entitlements.plist target/release/flawlezz-sandbox
+        libs="libkrun.1.dylib libkrunfw.5.dylib"
+      else
+        libs="libkrun.so.1 libkrunfw.so.5"
       fi
+      # The devenv profile's lib folder holds libkrunfw beside libkrun.
+      libdir=$(pkg-config --variable=libdir libkrun)
+      cd target/release
+      for lib in $libs; do
+        cp -fL "$libdir/$lib" .
+        chmod u+w "$lib"
+      done
+      {
+        printf '['
+        sep=
+        for file in flawlezz-sandbox flawlezz-sandbox-guest $libs; do
+          executable=false
+          case "$file" in flawlezz-*) executable=true ;; esac
+          printf '%s{"name":"%s","sha256":"%s","bytes":%s,"executable":%s}' "$sep" "$file" "$(shasum -a 256 "$file" | cut -d' ' -f1)" "$(wc -c < "$file" | tr -d ' ')" "$executable"
+          sep=,
+        done
+        printf ']\n'
+      } > runner-manifest.json
     '';
     # Starts the Mac app with live reload of the screen.
     dev.exec = "cd shell && cargo tauri dev";

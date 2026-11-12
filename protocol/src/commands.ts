@@ -45,6 +45,9 @@ const schemas = {
   "forget-search-key": Type.Object({ type: Type.Literal("forget-search-key"), engine: SearchEngineField }, strict),
   hear: Type.Object({ type: Type.Literal("hear"), conversationId: ConversationIdField, words: Type.String({ maxLength: 20_000 }) }, strict),
   "stop-hearing": Type.Object({ type: Type.Literal("stop-hearing"), conversationId: ConversationIdField, send: Type.Boolean() }, strict),
+  "turn-on-code": Type.Object({ type: Type.Literal("turn-on-code") }, strict),
+  "turn-off-code": Type.Object({ type: Type.Literal("turn-off-code") }, strict),
+  "clear-code-languages": Type.Object({ type: Type.Literal("clear-code-languages") }, strict),
   "run-code": Type.Object(
     {
       type: Type.Literal("run-code"),
@@ -90,6 +93,12 @@ export type Command =
   /** Saves a search engine's key after one search with it works, and picks that engine. */
   | { readonly type: "set-search-key"; readonly engine: SearchEngineId; readonly key: string }
   | { readonly type: "forget-search-key"; readonly engine: SearchEngineId }
+  /** Downloads the code runner and checks it; progress shows in the setup. */
+  | { readonly type: "turn-on-code" }
+  /** Stops a download, or removes the runner; downloaded languages stay until cleared. */
+  | { readonly type: "turn-off-code" }
+  /** Removes the downloaded languages; each downloads again on its next run. */
+  | { readonly type: "clear-code-languages" }
   /**
    * Runs the learner's files in a workspace: `run` with its command, `check` with the tutor's
    * check, which also asks the tutor to reply. Answers once the run is done.

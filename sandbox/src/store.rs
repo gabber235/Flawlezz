@@ -2,8 +2,8 @@
 //!
 //! ```text
 //! <store>/images/<manifest digest>/root/        the unpacked layers
-//! <store>/images/<manifest digest>/image.json   what a run needs from the image config
-//! <store>/refs/<reference>                      the manifest digest a reference resolved to
+//! <store>/images/<manifest digest>/image.json   what a run needs from the image config, and its size
+//! <store>/refs/<reference>                      the manifest digest a reference resolved to, then the reference
 //! ```
 //!
 //! An image is unpacked into a temporary folder and renamed into place, so a half pulled image
@@ -26,6 +26,22 @@ pub struct ImageConfig {
     /// `KEY=value` pairs, such as the `PATH` that finds `cargo` in the rust image.
     pub env: Vec<String>,
     pub working_dir: Option<String>,
+}
+
+/// What `image.json` holds: the config a run needs and the unpacked size, for the settings page.
+#[derive(Serialize, Deserialize)]
+struct ImageFile {
+    #[serde(flatten)]
+    config: ImageConfig,
+    /// Absent in images unpacked before sizes were kept; those are measured when listed.
+    bytes: Option<u64>,
+}
+
+/// An image kept in the store, by the reference it was pulled as.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct StoredImage {
+    pub image: String,
+    pub bytes: u64,
 }
 
 /// An image ready to run: its root and config.
@@ -183,7 +199,8 @@ impl Store {
                 io::copy(&mut verified, &mut io::sink())?;
             }
         }
-        fs::write(partial.path().join("image.json"), serde_json::to_vec_pretty(&config).expect("an image config always serializes"))?;
+        let file = ImageFile { config, bytes: Some(tree_bytes(&root)?) };
+        fs::write(partial.path().join("image.json"), serde_json::to_vec_pretty(&file).expect("an image file always serializes"))?;
 
         let target = self.image_dir(digest);
         match fs::rename(partial.keep(), &target) {
@@ -197,8 +214,35 @@ impl Store {
 
     fn unpacked(&self, digest: &str) -> Option<Image> {
         let dir = self.image_dir(digest);
-        let config = serde_json::from_slice(&fs::read(dir.join("image.json")).ok()?).ok()?;
-        Some(Image { root: dir.join("root"), config })
+        let file: ImageFile = serde_json::from_slice(&fs::read(dir.join("image.json")).ok()?).ok()?;
+        Some(Image { root: dir.join("root"), config: file.config })
+    }
+
+    /// Every reference pulled so far whose image is still unpacked, with that image's size.
+    pub fn images(&self) -> io::Result<Vec<StoredImage>> {
+        let refs = match fs::read_dir(self.dir.join("refs")) {
+            Ok(refs) => refs,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(error) => return Err(error),
+        };
+        let mut images = Vec::new();
+        for entry in refs {
+            let entry = entry?;
+            let text = fs::read_to_string(entry.path())?;
+            let mut lines = text.lines();
+            let Some(digest) = lines.next().map(str::trim) else { continue };
+            let dir = self.image_dir(digest);
+            let Ok(json) = fs::read(dir.join("image.json")) else { continue };
+            let Ok(file) = serde_json::from_slice::<ImageFile>(&json) else { continue };
+            let bytes = match file.bytes {
+                Some(bytes) => bytes,
+                None => tree_bytes(&dir.join("root"))?,
+            };
+            let name = lines.next().map(str::to_owned).unwrap_or_else(|| entry.file_name().to_string_lossy().into_owned());
+            images.push(StoredImage { image: short_name(&name).to_owned(), bytes });
+        }
+        images.sort_by(|a, b| a.image.cmp(&b.image));
+        Ok(images)
     }
 
     fn image_dir(&self, digest: &str) -> PathBuf {
@@ -211,19 +255,42 @@ impl Store {
     }
 
     fn resolved(&self, image: &ImageRef) -> Option<String> {
-        fs::read_to_string(self.ref_file(image)).ok().map(|s| s.trim().to_owned())
+        fs::read_to_string(self.ref_file(image)).ok().and_then(|s| s.lines().next().map(|digest| digest.trim().to_owned()))
     }
 
     fn remember(&self, image: &ImageRef, digest: &str) -> io::Result<()> {
         let file = self.ref_file(image);
         fs::create_dir_all(file.parent().expect("a ref file is inside refs/"))?;
-        fs::write(file, digest)
+        fs::write(file, format!("{digest}\n{image}\n"))
     }
 
     /// Where the store keeps everything, for a caller that needs the path.
     pub fn dir(&self) -> &Path {
         &self.dir
     }
+}
+
+/// How a learner would write the reference: Docker Hub's official images without their registry.
+fn short_name(reference: &str) -> &str {
+    reference.strip_prefix("registry-1.docker.io/library/").or_else(|| reference.strip_prefix("registry-1.docker.io/")).unwrap_or(reference)
+}
+
+/// The bytes of every file under `dir`, counting a link as itself rather than what it points to.
+fn tree_bytes(dir: &Path) -> io::Result<u64> {
+    let mut total = 0;
+    let mut pending = vec![dir.to_path_buf()];
+    while let Some(dir) = pending.pop() {
+        for entry in fs::read_dir(&dir)? {
+            let entry = entry?;
+            let meta = entry.metadata()?;
+            if meta.is_dir() {
+                pending.push(entry.path());
+            } else {
+                total += meta.len();
+            }
+        }
+    }
+    Ok(total)
 }
 
 fn is_index(body: &[u8]) -> bool {
@@ -351,6 +418,33 @@ mod tests {
         assert_eq!(fake.fetches.get(), fetches);
         // Nothing half pulled is left lying around.
         assert_eq!(fs::read_dir(dir.path().join("images")).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn the_store_lists_each_pulled_reference_with_its_unpacked_size() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::new(dir.path());
+        assert_eq!(store.images().unwrap(), vec![]);
+        let (fake, _) = python();
+        store.image("python:3", &fake).unwrap();
+        // The layers hold "py" and "hi".
+        assert_eq!(store.images().unwrap(), vec![StoredImage { image: "python:3".into(), bytes: 4 }]);
+    }
+
+    #[test]
+    fn an_image_unpacked_before_sizes_were_kept_is_measured_and_still_runs() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::new(dir.path());
+        let (fake, manifest) = python();
+        store.image("python:3", &fake).unwrap();
+        let image_dir = dir.path().join("images").join(manifest.replace(':', "-"));
+        fs::write(image_dir.join("image.json"), r#"{"env":[],"workingDir":null}"#).unwrap();
+        let ref_file = fs::read_dir(dir.path().join("refs")).unwrap().next().unwrap().unwrap().path();
+        fs::write(&ref_file, &manifest).unwrap();
+
+        fake.offline.set(true);
+        assert!(store.image("python:3", &fake).is_ok());
+        assert_eq!(store.images().unwrap()[0].bytes, 4);
     }
 
     #[test]

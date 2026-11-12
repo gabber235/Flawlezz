@@ -4,6 +4,7 @@
 //! flawlezz-sandbox probe                          can this computer run code? {"available": ...}
 //! flawlezz-sandbox pull <image> --store <dir>     fetch an image ahead of its first run
 //! flawlezz-sandbox run --store <dir>              a run request on stdin, its outcome on stdout
+//! flawlezz-sandbox images --store <dir>           the images kept: [{"image": ..., "bytes": ...}]
 //! ```
 //!
 //! Results go to stdout as one JSON value; failures as `{"error": "..."}` with exit code 1.
@@ -23,9 +24,10 @@ fn main() -> ExitCode {
         Some("probe") => Ok(probe()),
         Some("pull") => pull(&args[1..]),
         Some("run") => run(&args[1..]),
+        Some("images") => images(&args[1..]),
         #[cfg(vm_host)]
         Some("vm") => boot(&args[1..]),
-        _ => Err("usage: flawlezz-sandbox probe | pull <image> --store <dir> | run --store <dir>".to_owned()),
+        _ => Err("usage: flawlezz-sandbox probe | pull <image> --store <dir> | run --store <dir> | images --store <dir>".to_owned()),
     };
     match result {
         Ok(value) => {
@@ -48,6 +50,11 @@ fn pull(args: &[String]) -> Result<serde_json::Value, String> {
     let store = Store::new(store_dir(args)?);
     let image = store.image(reference, &HttpRegistry::default()).map_err(|e| e.to_string())?;
     Ok(serde_json::json!({ "root": image.root, "env": image.config.env, "workingDir": image.config.working_dir }))
+}
+
+fn images(args: &[String]) -> Result<serde_json::Value, String> {
+    let images = Store::new(store_dir(args)?).images().map_err(|e| e.to_string())?;
+    Ok(serde_json::to_value(images).expect("a list of images always serializes"))
 }
 
 /// Whether runs can happen here, and if not, why in words for the settings page.

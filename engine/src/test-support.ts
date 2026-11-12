@@ -1,4 +1,5 @@
 import type { CodeRunner } from "./code-runner.ts";
+import type { CodeService } from "./code-setup.ts";
 import { createModels, envApiKeyAuth, type ApiKeyAuth, type AssistantMessage, type OAuthAuth } from "@earendil-works/pi-ai";
 import type { Message } from "@earendil-works/pi-ai";
 import { getCurrentTools } from "@earendil-works/pi-ai/utils/transcript";
@@ -182,7 +183,21 @@ export async function testEngine({ now, sources = offlineSources, code, ...optio
   const library = await testLibrary(test.ai);
   let next = 0;
   const search = await testSearch(test.ai);
-  return { ...test, library, search, engine: createEngine({ ai: test.ai, library, newId: () => `m${++next}`, now, search, sources, ...(code ? { code } : {}) }) };
+  return { ...test, library, search, engine: createEngine({ ai: test.ai, library, newId: () => `m${++next}`, now, search, sources, ...(code ? { code: readyCode(code) } : {}) }) };
+}
+
+/** A code service that is ready with `runner` and ignores settings commands. */
+function readyCode(runner: CodeRunner): CodeService {
+  const setup = { status: "ready", languages: [] } as const;
+  return {
+    setup,
+    subscribe(listener) {
+      listener(setup);
+      return () => {};
+    },
+    execute: async () => ({ ok: true }),
+    runner,
+  };
 }
 
 function textOf(content: unknown): string {
