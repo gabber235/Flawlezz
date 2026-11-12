@@ -1,5 +1,8 @@
 { pkgs, ... }:
 
+let
+  libkrun = pkgs.callPackage ./nix/libkrun { };
+in
 {
   # Secrets come from 1Password through SecretSpec (see secretspec.toml).
   env.SECRETSPEC_PROVIDER = "onepassword://Seamlezz";
@@ -9,6 +12,12 @@
     pkgs.cargo-tauri
     # Generates the Xcode project for the iPhone build.
     pkgs.xcodegen
+    # libkrun runs workspace code in a small Linux VM. A Rust build script finds it with
+    # pkg-config: `pkg-config libkrun` gives the link flags, and its libdir also holds
+    # libkrunfw.5.dylib, which libkrun dlopens by file name at run time. Bundling copies both
+    # dylibs from that libdir; the program needs the com.apple.security.hypervisor entitlement.
+    pkgs.pkg-config
+    libkrun
   ];
 
   # Builds with the installed Xcode: the Nix SDK has no iPhone parts.
