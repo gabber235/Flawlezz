@@ -50,6 +50,12 @@ export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, li
     input.current?.focus();
   }
 
+  // Saying "lock it in" ends the turn, as the stop button does, so the card's answer locks.
+  const lock = talking && listening?.answer?.lock === true;
+  useEffect(() => {
+    if (lock) turn.finish(true);
+  }, [lock, turn]);
+
   // Escape drops what was said, wherever focus is.
   useEffect(() => {
     if (!talking) return;
@@ -74,7 +80,7 @@ export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, li
               <path d="M3 3l8 8M11 3l-8 8" />
             </svg>
           </button>
-          <LiveWords words={turn.words} />
+          <LiveWords words={turn.words} mark={listening?.answer?.from} />
           <MicButton live={turn.phase === "listening"} busy={turn.phase !== "listening"} disabled={turn.phase !== "listening"} onClick={() => turn.finish(true)} />
         </div>
       </div>

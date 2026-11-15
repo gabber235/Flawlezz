@@ -112,6 +112,8 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
     try {
       await voiceShell.start();
       setPhase((now) => (now === "starting" ? "listening" : now));
+      // Tells the engine at once, before any words, so an open question card shows it listens.
+      turn.current?.sender.push("");
     } catch (error) {
       turn.current = undefined;
       setPhase("idle");

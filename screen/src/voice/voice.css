@@ -112,6 +112,15 @@
   color: var(--soft);
 }
 
+/* The words the card's answer came from. */
+.voice-mark {
+  background: color-mix(in srgb, var(--primary) 24%, transparent);
+  color: inherit;
+  border-radius: 4px;
+  padding: 0 2px;
+  transition: background 0.3s;
+}
+
 @keyframes voice-open {
   from {
     height: calc(1.45em + 16px);

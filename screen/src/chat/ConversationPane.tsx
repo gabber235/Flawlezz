@@ -9,7 +9,7 @@ import { layoutChat } from "./chat-layout.ts";
 import { MaterialChip, ReadingCard } from "./Material.tsx";
 import { SourceCard } from "./SourceCard.tsx";
 import { useConversation } from "./use-conversation.ts";
-import { TutorText, type LockedAnswer } from "./TutorText.tsx";
+import { HeardAnswerContext, TutorText, type LockedAnswer } from "./TutorText.tsx";
 import { VisualCard, VisualPane, visualKind } from "../visual/VisualPane.tsx";
 import { newestShowing, outcome, runsOf, sendsOf, sentBefore } from "../workspace/workspace.ts";
 import { PadSentCard } from "../workspace/PadSentCard.tsx";
@@ -139,23 +139,25 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
           </div>
         )}
         <div className="chat-column">
-          {conversation.messages.map((message, index) => (
-            <MessageView
-              key={message.id}
-              message={message}
-              text={layout.texts.get(message.id)}
-              past={message.role === "tutor" && index < lastLearner}
-              // A teaching proposal stays answerable while the tutor's question about it follows below.
-              onSay={message.id === latestTutor || message.parts[0]?.kind === "teaching" ? sayFromButton : undefined}
-              onAnswer={answer}
-              answers={answers}
-              library={library}
-              onRetry={retry}
-              lessonActions={lessonActions}
-              visual={visual}
-              padBefore={sentBefore(conversation.messages, index)}
-            />
-          ))}
+          <HeardAnswerContext.Provider value={voice.listening?.answer}>
+            {conversation.messages.map((message, index) => (
+              <MessageView
+                key={message.id}
+                message={message}
+                text={layout.texts.get(message.id)}
+                past={message.role === "tutor" && index < lastLearner}
+                // A teaching proposal stays answerable while the tutor's question about it follows below.
+                onSay={message.id === latestTutor || message.parts[0]?.kind === "teaching" ? sayFromButton : undefined}
+                onAnswer={answer}
+                answers={answers}
+                library={library}
+                onRetry={retry}
+                lessonActions={lessonActions}
+                visual={visual}
+                padBefore={sentBefore(conversation.messages, index)}
+              />
+            ))}
+          </HeardAnswerContext.Provider>
           {notice && <p className="chat-notice">{notice}</p>}
         </div>
       </div>

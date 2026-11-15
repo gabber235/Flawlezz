@@ -127,10 +127,10 @@ slices:
     tests: [engine/src/engine.test.ts "voice on an open question card"]
     status: done
   - id: card-and-words-hints
-    tests: [screen AskCard listening and highlight cases]
-    status: todo
+    tests: [screen/src/chat/TutorText.test.tsx open card listens, screen/src/voice/Listening.test.tsx LiveWords marks]
+    status: done
   - id: cleanup
     tests: [engine cleaned text for the bubble, raw words in the transcript]
     status: todo
 
-next: Build card-and-words-hints (screen): pill and glow on the open card while the mic is on, draft fills the field, highlighted words, end the turn on lock. The speech clip test waits on the owner's recordings.
+next: Build cleanup (tidied words in the bubble, raw words to the tutor), then try everything in the running app with the owner. The speech clip test waits on the owner's recordings.

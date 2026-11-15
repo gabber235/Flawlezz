@@ -337,6 +337,61 @@
   gap: 14px;
 }
 
+/* While the learner talks: the card says it listens, and what it heard glows in the box. */
+.ask-listening {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+  font-size: 0.85em;
+  font-weight: 600;
+  animation: ask-listening-in 0.35s var(--spring) both;
+}
+
+.ask-listening-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: ask-listening-pulse 1.2s ease-in-out infinite;
+}
+
+.ask-field[data-heard] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.ask-say {
+  color: var(--soft);
+  font-size: 0.9em;
+}
+
+@keyframes ask-listening-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+}
+
+@keyframes ask-listening-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-listening,
+  .ask-listening-dot {
+    animation: none;
+  }
+}
+
 .ask-locked {
   display: flex;
   align-items: center;

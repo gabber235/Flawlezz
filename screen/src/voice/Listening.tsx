@@ -41,7 +41,7 @@ export function MicButton({ live, busy, disabled, onClick }: { live: boolean; bu
  * The words heard so far, in a window of three lines. When a new line starts, the text glides
  * up from where it was instead of jumping, so the learner sees it keeping up with them.
  */
-export function LiveWords({ words }: { words: string }) {
+export function LiveWords({ words, mark }: { words: string; mark?: string | undefined }) {
   const text = useRef<HTMLParagraphElement>(null);
   const height = useRef(0);
   useLayoutEffect(() => {
@@ -60,7 +60,7 @@ export function LiveWords({ words }: { words: string }) {
   return (
     <div className="voice-words" aria-live="polite">
       <p ref={text} className="voice-words-text" data-empty={words === "" || undefined}>
-        {words || "Listening… tap the microphone again to send"}
+        {words ? <Marked words={words} mark={mark} /> : "Listening… tap the microphone again to send"}
       </p>
     </div>
   );
@@ -121,5 +121,18 @@ function SumChip({ sum, version = 0, newest, leaving, onGone }: { sum: HeardSum;
         <strong className="sum-value">{sum.value}</strong>
       </span>
     </span>
+  );
+}
+
+/** The words with the stretch an answer came from marked, where it was said last. */
+function Marked({ words, mark }: { words: string; mark?: string | undefined }) {
+  const at = mark ? words.lastIndexOf(mark) : -1;
+  if (!mark || at < 0) return words;
+  return (
+    <>
+      {words.slice(0, at)}
+      <mark className="voice-mark">{mark}</mark>
+      {words.slice(at + mark.length)}
+    </>
   );
 }
