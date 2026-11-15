@@ -12,9 +12,11 @@ import { useJuiceSettings } from "../juice/juice.ts";
 import { PhoneSettings } from "../phone/PhoneSettings.tsx";
 import { macPhones } from "../phone/link.ts";
 import { CodeSettings, codeStatus } from "./CodeSettings.tsx";
+import { TextSizeSettings } from "../text-size/TextSizeSettings.tsx";
+import { sizeName, textSize, useTextSize } from "../text-size/text-size.ts";
 import "./settings.css";
 
-export type SectionId = "tutor" | "search" | "voice" | "code" | "phone" | "celebrations" | "about";
+export type SectionId = "tutor" | "search" | "voice" | "code" | "phone" | "text" | "celebrations" | "about";
 
 interface SettingsPageProps {
   readonly client: EngineClient;
@@ -42,6 +44,7 @@ interface Section {
 export function SettingsPage({ client, setup, library, section, onClose }: SettingsPageProps) {
   const { ai, search, code } = setup;
   const juice = useJuiceSettings();
+  const size = useTextSize();
   const adopted = library.teaching.filter((change) => change.status.kind === "adopted");
   const using = search.engines.find((engine) => engine.id === search.using);
 
@@ -93,6 +96,21 @@ export function SettingsPage({ client, setup, library, section, onClose }: Setti
             body: (
               <div className="settings-group">
                 <PhoneSettings layout="page" />
+              </div>
+            ),
+          },
+        ]
+      : []),
+    ...(textSize
+      ? [
+          {
+            id: "text" as const,
+            name: "Text size",
+            status: sizeName(size),
+            intro: "Make everything bigger and easier to read. Kept on this device.",
+            body: (
+              <div className="settings-group">
+                <TextSizeSettings />
               </div>
             ),
           },
@@ -291,6 +309,11 @@ const glyphs: Record<SectionId, ReactNode> = {
     <svg viewBox="0 0 20 20">
       <rect x="5.5" y="2" width="9" height="16" rx="2.5" />
       <path d="M8.5 15h3" />
+    </svg>
+  ),
+  text: (
+    <svg viewBox="0 0 20 20">
+      <path d="M2.5 16l4-11 4 11M4 12h5M12 16l2.75-7.5L17.5 16M13 13.5h3.5" />
     </svg>
   ),
   celebrations: (
