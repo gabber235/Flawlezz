@@ -6,6 +6,75 @@
   font-family: var(--font-round);
 }
 
+/* A map to look around in: grab and drag it. */
+.world-map[data-explore] {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.world-map[data-dragging] {
+  cursor: grabbing;
+}
+
+.world-map[data-explore]:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Zoom buttons, laid over the map in its corner. */
+.map-zoom {
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: end;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: var(--map-zoom-at, 12px);
+  padding: 3px;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.map-zoom button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.2s var(--spring);
+}
+
+.map-zoom button:hover {
+  background: color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.map-zoom button:active {
+  transform: scale(0.92);
+}
+
+.map-zoom svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-zoom button {
+    transition: none;
+  }
+}
+
 /* Islands: chunky land with a darker shore below, like the app's buttons. */
 .island-shore {
   fill: color-mix(in srgb, var(--line) 80%, var(--ink) 8%);

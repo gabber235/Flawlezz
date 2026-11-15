@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Lesson, Library } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
 import { ConversationPane } from "../chat/ConversationPane.tsx";
@@ -102,11 +102,23 @@ function MapMoment({ lesson, library, onDone }: { lesson: Lesson; library: Libra
   useEffect(() => {
     if (settled) juice.fire("big");
   }, [settled]);
+  // The map keeps the panel's height free below it, so no idea ever sits under the panel.
+  const panel = useRef<HTMLDivElement>(null);
+  const [panelRoom, setPanelRoom] = useState<number>();
+  useLayoutEffect(() => {
+    const element = panel.current;
+    if (!element) return;
+    const measure = () => setPanelRoom(element.offsetHeight + parseFloat(getComputedStyle(element).marginBottom));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="lesson-overlay lesson-moment">
-      <WorldMap world={world} knowledge={library.knowledge} camera={pulledOut ? world.bounds : close} glide={1500} lit={lit} before={before} label={`Your map: ${learned.length} ideas from this lesson are yours now`} />
-      <div className="lesson-moment-panel" data-shown={settled || undefined}>
+    <div className="lesson-overlay lesson-moment" style={panelRoom === undefined ? undefined : ({ "--panel-room": `${panelRoom}px` } as React.CSSProperties)}>
+      <WorldMap world={world} knowledge={library.knowledge} camera={pulledOut ? world.bounds : close} glide={1500} explore around={close} lit={lit} before={before} label={`Your map: ${learned.length} ideas from this lesson are yours now`} />
+      <div ref={panel} className="lesson-moment-panel" data-shown={settled || undefined}>
         {settled && juice.size("big") === "big" && <Burst size="big" />}
         <span className="kick">Lesson done</span>
         <strong className="lesson-moment-title">{learned.length === 1 ? "One more idea is yours" : `${learned.length} more ideas are yours`}</strong>

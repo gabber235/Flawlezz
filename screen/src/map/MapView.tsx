@@ -26,7 +26,7 @@ export function MapView({ focus, library }: { focus: readonly UnitId[]; library:
 
   return (
     <div className="map-view">
-      <WorldMap world={world} knowledge={library.knowledge} camera={stage >= 1 ? close : world.bounds} glide={1000} focus={ahead} lit={lit} before={before} label={`Your map, closed in on: ${titles.join(", ")}`} />
+      <WorldMap world={world} knowledge={library.knowledge} camera={stage >= 1 ? close : world.bounds} glide={1000} explore around={close} focus={ahead} lit={lit} before={before} label={`Your map, closed in on: ${titles.join(", ")}`} />
     </div>
   );
 }
