@@ -39,6 +39,20 @@ export interface HeardSum {
 export interface Listening {
   readonly words: string;
   readonly sums: readonly HeardSum[];
+  /** The open question card the words are filling in; missing when no card is open. */
+  readonly answer?: HeardAnswer;
+}
+
+/** What the words so far make of the open question card's answer. */
+export interface HeardAnswer {
+  /** The ask block's name, from `{#name}`. */
+  readonly ask: string;
+  /** The answer as the learner means it; missing until they gave one. */
+  readonly draft?: string;
+  /** The stretch of `words` the draft comes from, exactly as heard, so a screen can mark it. */
+  readonly from?: string;
+  /** They said to lock it in; the turn should end so the answer locks. */
+  readonly lock?: true;
 }
 
 export type Role = "learner" | "tutor";
@@ -79,6 +93,8 @@ export interface AnswerPart {
   readonly text: string;
   /** They chose "I don't know"; `text` is empty. */
   readonly dontKnow?: true;
+  /** What they said out loud while answering, as the app heard it, when they answered by talking. */
+  readonly said?: string;
 }
 
 /**

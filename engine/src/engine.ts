@@ -34,6 +34,7 @@ import { findUnit } from "./library/map.ts";
 import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts";
 import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
 import { eagerSums, type EagerSums } from "./sums.ts";
+import { eagerAnswer, openAsk, type EagerAnswer } from "./heard-answer.ts";
 import { noCode, type CodeService } from "./code-setup.ts";
 import type { WebSearch } from "./web-search.ts";
 import { closeVisualTool, editMapTool, finishLessonTool, markAnswerTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, runCodeTool, showPadTool, showVisualTool, showWorkspaceTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
@@ -77,8 +78,10 @@ interface Session {
   readonly brokenVisuals: Set<string>;
   /** Pages the tutor read here, by address, so its quotes from them can be checked. */
   readonly pages: Map<string, Page>;
-  /** The learner is talking: what is heard, and the sums worked out from it. */
-  hearing?: EagerSums;
+  /** The learner is talking: what is heard, the sums worked out from it, and the open card's draft. */
+  hearing?: { readonly sums: EagerSums; readonly answer?: EagerAnswer };
+  /** What the learner said while answering a card, kept when they stopped talking without locking it in. */
+  said?: { readonly ask: string; readonly draft?: string; readonly words: string; readonly sums: readonly HeardSum[] };
   /** Where the learner last did something here; the tutor arranges its replies for it. */
   device: Device;
   /**
@@ -420,38 +423,39 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         return { ok: true };
       }
       case "answer": {
-        if (session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
-        const asks = asksIn(session.log.state);
-        if (!asks.asked.has(command.ask)) return { ok: false, error: { code: "unknown-ask", message: `the tutor asked nothing called "${command.ask}"` } };
-        // The app owns the lock: an answer, once given, stays.
-        if (asks.answered.has(command.ask)) return { ok: false, error: { code: "already-answered", message: "that question is already answered" } };
-        const text = command.dontKnow ? "" : command.text.trim();
-        if (!command.dontKnow && !text) return { ok: false, error: { code: "invalid-command", message: "an answer needs text, or dontKnow" } };
-        const model = ai.tutorModel();
-        if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
-        session.log.publish({
-          type: "message-added",
-          message: { id: messageId(newId()), role: "learner", status: "complete", parts: [{ kind: "answer", ask: command.ask, text, ...(command.dontKnow ? { dontKnow: true as const } : {}) }] },
-        });
-        session.transcript.push({ role: "user", content: `(My locked answer to ${command.ask}: ${command.dontKnow ? "I don't know." : text})`, timestamp: now() });
-        startTurn(session, model);
-        return { ok: true };
+        const said = session.said?.ask === command.ask ? session.said : undefined;
+        return lockAnswer(session, command.ask, command.dontKnow ? undefined : command.text, said);
       }
       case "hear": {
         // Works while the tutor replies too: the learner may think aloud before the reply ends.
-        session.hearing ??= eagerSums({ models: () => ai.backgroundModels(), onChange: (listening) => session.log.publish({ type: "listening", listening }) });
-        session.hearing.hear(command.words);
+        session.hearing ??= startHearing(session);
+        // The answer hears a lock first, so the sums' update shows both.
+        session.hearing.answer?.hear(command.words);
+        session.hearing.sums.hear(command.words);
         return { ok: true };
       }
       case "stop-hearing": {
-        const heard = session.hearing?.listening;
-        if (command.send && heard?.words.trim()) {
+        const hearing = session.hearing;
+        if (command.send && hearing?.sums.listening.words.trim()) {
           // Refused like `say`, and the words stay, so they can still be sent once the reply ends.
           if (session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
           const model = ai.tutorModel();
           if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
+          // A lock or a kept draft needs the draft for the last words said.
+          await hearing.answer?.settled();
+          if (session.hearing !== hearing) return { ok: true };
+          const heard = hearing.sums.listening;
+          const answer = hearing.answer?.answer;
           stopHearing(session);
           const words = heard.words.trim();
+          if (answer?.draft) {
+            // Talking on a card with an answer in it answers the card: it locks when they said so, else it waits for them.
+            const earlier = session.said?.ask === answer.ask ? session.said : undefined;
+            const said = { ask: answer.ask, draft: answer.draft, words: earlier ? `${earlier.words} ${words}` : words, sums: [...(earlier?.sums ?? []), ...heard.sums] };
+            if (answer.lock) return lockAnswer(session, answer.ask, answer.draft, said);
+            session.said = said;
+            return { ok: true };
+          }
           const parts: Part[] = heard.sums.length > 0 ? [{ kind: "text", text: words }, { kind: "sums", sums: heard.sums }] : [{ kind: "text", text: words }];
           session.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts } });
           session.transcript.push({ role: "user", content: spokenNote(words, heard.sums), timestamp: now() });
@@ -552,8 +556,49 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     return { ok: true };
   }
 
+  /** Starts listening to a spoken turn: sums always, and the newest open card's draft when one waits for an answer. */
+  function startHearing(session: Session): NonNullable<Session["hearing"]> {
+    const models = () => ai.backgroundModels();
+    const publish = () => {
+      if (!session.hearing) return;
+      const { sums, answer } = session.hearing;
+      session.log.publish({ type: "listening", listening: { ...sums.listening, ...(answer ? { answer: answer.answer } : {}) } });
+    };
+    const ask = openAsk(session.log.state);
+    // Talking again on a card picks up the draft kept from the last time.
+    const draft = session.said?.ask === ask?.id ? session.said?.draft : undefined;
+    const answer = ask && eagerAnswer({ ask, draft, models, onChange: publish });
+    const hearing = { sums: eagerSums({ models, onChange: publish }), ...(answer ? { answer } : {}) };
+    return hearing;
+  }
+
+  /**
+   * Locks the learner's answer to `ask`: once, only for a question that was asked. No text is
+   * "I don't know". What they said out loud while answering goes along for the tutor.
+   */
+  function lockAnswer(session: Session, ask: string, given: string | undefined, said: Session["said"]): CommandResult {
+    if (session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
+    const asks = asksIn(session.log.state);
+    if (!asks.asked.has(ask)) return { ok: false, error: { code: "unknown-ask", message: `the tutor asked nothing called "${ask}"` } };
+    // The app owns the lock: an answer, once given, stays.
+    if (asks.answered.has(ask)) return { ok: false, error: { code: "already-answered", message: "that question is already answered" } };
+    const text = given?.trim() ?? "";
+    if (given !== undefined && !text) return { ok: false, error: { code: "invalid-command", message: "an answer needs text, or dontKnow" } };
+    const model = ai.tutorModel();
+    if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
+    if (session.said?.ask === ask) session.said = undefined;
+    const part: Part = { kind: "answer", ask, text, ...(given === undefined ? { dontKnow: true as const } : {}), ...(said ? { said: said.words } : {}) };
+    const parts: Part[] = said && said.sums.length > 0 ? [part, { kind: "sums", sums: said.sums }] : [part];
+    session.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts } });
+    const locked = `(My locked answer to ${ask}: ${given === undefined ? "I don't know." : text})`;
+    session.transcript.push({ role: "user", content: said ? `${locked}\n${spokenNote(said.words, said.sums)}` : locked, timestamp: now() });
+    startTurn(session, model);
+    return { ok: true };
+  }
+
   function stopHearing(session: Session): void {
-    session.hearing?.stop();
+    session.hearing?.sums.stop();
+    session.hearing?.answer?.stop();
     session.hearing = undefined;
     if (session.log.state.listening) session.log.publish({ type: "listening" });
   }

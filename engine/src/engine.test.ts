@@ -4,7 +4,7 @@ import { conversationId, type ChatSummary, type ConversationEvent } from "@flawl
 import { ConversationLog } from "./conversation-log.ts";
 import { memoryConversationStore } from "./conversation-store.ts";
 import type { CodeRunner, RunRequest } from "./code-runner.ts";
-import { createEngine } from "./engine.ts";
+import { createEngine, type Engine } from "./engine.ts";
 import { tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 import { nextEvent, setupWhere, testAi, testEngine, testLibrary, testSearch } from "./test-support.ts";
 
@@ -843,6 +843,120 @@ describe("voice", () => {
 });
 
 /** Resolves once `condition` holds, checking every few milliseconds; fails after two seconds. */
+describe("voice on an open question card", () => {
+  const ask = ":::ask[Your guess]{#q1 answer=number}\nBy what factor does the SE shrink when n quadruples?\n:::";
+  const answerReply = (draft: string, from = "") => fauxAssistantMessage(fauxToolCall("show_answer", { draft, from }), { stopReason: "toolUse" });
+  /** An engine whose tutor has just asked q1. */
+  async function asked(options: Parameters<typeof testEngine>[0] = {}) {
+    const test = await testEngine({ ...options, responses: [fauxAssistantMessage(ask), ...(options.responses ?? [])] });
+    const completed = nextEvent(test.engine, main, "message-completed");
+    await test.engine.execute({ type: "say", conversationId: main, text: "Quiz me." });
+    await completed;
+    return test;
+  }
+  const answer = (engine: Engine) => engine.conversation(main)?.listening?.answer;
+
+  test("talking fills the open card's draft, with the words it came from", async () => {
+    const { engine, answerPrompts } = await asked({ answers: [answerReply("2", "it halves, so two")] });
+
+    await engine.execute({ type: "hear", conversationId: main, words: "um I think it halves, so two" });
+    expect(answer(engine)).toMatchObject({ ask: "q1" });
+    await until(() => answer(engine)?.draft === "2");
+
+    expect(answer(engine)).toEqual({ ask: "q1", draft: "2", from: "it halves, so two" });
+    expect(answerPrompts[0]).toContain("By what factor does the SE shrink when n quadruples?");
+    expect(answerPrompts[0]).toContain("number");
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
+  });
+
+  test("a number said in words becomes digits", async () => {
+    const { engine } = await asked({ answers: [answerReply("two", "two")] });
+    await engine.execute({ type: "hear", conversationId: main, words: "two" });
+    await until(() => answer(engine)?.draft !== undefined);
+    expect(answer(engine)?.draft).toBe("2");
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
+  });
+
+  test("without an open card nothing is drafted", async () => {
+    const { engine, answerPrompts } = await testEngine();
+    await engine.execute({ type: "hear", conversationId: main, words: "twenty seven times three" });
+    expect(answer(engine)).toBeUndefined();
+    expect(answerPrompts).toEqual([]);
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
+  });
+
+  test.each([
+    ["lock it in", "it's two, lock it in", true],
+    ["that's my answer", "two. That's my answer.", true],
+    ["go on its own", "two. Go.", true],
+    ["Dutch", "twee, zet hem maar vast", true],
+    ["a phrase cut off", "it's two, lock", false],
+    ["going somewhere else", "I'm not ready to go yet", false],
+    ["a lock that is something else", "the lock-in time of the beam", false],
+  ])("saying lock shows at once: %s", async (_name, words, lock) => {
+    const { engine } = await asked({ answers: [answerReply("2", "two")] });
+    await engine.execute({ type: "hear", conversationId: main, words });
+    expect(answer(engine)?.lock ?? false).toBe(lock);
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
+  });
+
+  test("stopping after a lock locks the newest draft, the words go along, and the tutor replies", async () => {
+    const { engine, contexts } = await asked({ answers: [answerReply("2", "it's two")], responses: [fauxAssistantMessage("Why two?")] });
+    await engine.execute({ type: "hear", conversationId: main, words: "it's two, lock it in" });
+    const replied = nextEvent(engine, main, "message-completed");
+
+    // Sent before the draft arrived: the lock waits for it.
+    expect(await engine.execute({ type: "stop-hearing", conversationId: main, send: true })).toEqual({ ok: true });
+    await replied;
+
+    const conversation = engine.conversation(main)!;
+    expect(conversation.listening).toBeUndefined();
+    expect(conversation.messages.at(-2)?.parts).toEqual([{ kind: "answer", ask: "q1", text: "2", said: "it's two, lock it in" }]);
+    expect(contexts.at(-1)!.messages.at(-1)).toEqual({ role: "user", text: "(My locked answer to q1: 2)\n(Spoken; as the app heard it:) it's two, lock it in" });
+  });
+
+  test("stopping without a lock keeps the draft for the card and sends nothing; locking it later carries the words", async () => {
+    const { engine, contexts } = await asked({ answers: [answerReply("2", "maybe two")], responses: [fauxAssistantMessage("Why two?")] });
+    await engine.execute({ type: "hear", conversationId: main, words: "hmm, maybe two" });
+    await until(() => answer(engine)?.draft === "2");
+
+    expect(await engine.execute({ type: "stop-hearing", conversationId: main, send: true })).toEqual({ ok: true });
+    expect(engine.conversation(main)?.listening).toBeUndefined();
+    expect(engine.conversation(main)?.messages.map((m) => m.role)).toEqual(["tutor", "learner", "tutor"]);
+
+    const replied = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "answer", conversationId: main, ask: "q1", text: "2" });
+    await replied;
+    expect(engine.conversation(main)?.messages.at(-2)?.parts).toEqual([{ kind: "answer", ask: "q1", text: "2", said: "hmm, maybe two" }]);
+    expect(contexts.at(-1)!.messages.at(-1)).toEqual({ role: "user", text: "(My locked answer to q1: 2)\n(Spoken; as the app heard it:) hmm, maybe two" });
+  });
+
+  test("talking again on a card picks up its kept draft, so lock it in alone locks it", async () => {
+    const { engine } = await asked({ answers: [answerReply("2", "maybe two"), answerReply("2", "")], responses: [fauxAssistantMessage("Why two?")] });
+    await engine.execute({ type: "hear", conversationId: main, words: "maybe two" });
+    await until(() => answer(engine)?.draft === "2");
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: true });
+
+    await engine.execute({ type: "hear", conversationId: main, words: "lock it in" });
+    expect(answer(engine)).toMatchObject({ ask: "q1", draft: "2", lock: true });
+    const replied = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: true });
+    await replied;
+    expect(engine.conversation(main)?.messages.at(-2)?.parts).toEqual([{ kind: "answer", ask: "q1", text: "2", said: "maybe two lock it in" }]);
+  });
+
+  test("stopping when no answer was heard sends the words as a message, as before", async () => {
+    const { engine } = await asked({ answers: [answerReply("")], responses: [fauxAssistantMessage("The standard error.")] });
+    await engine.execute({ type: "hear", conversationId: main, words: "what does SE mean?" });
+    const replied = nextEvent(engine, main, "message-completed");
+
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: true });
+    await replied;
+
+    expect(engine.conversation(main)?.messages.at(-2)?.parts).toEqual([{ kind: "text", text: "what does SE mean?" }]);
+  });
+});
+
 async function until(condition: () => boolean): Promise<void> {
   for (let waited = 0; !condition(); waited += 5) {
     if (waited > 2000) throw new Error("timed out waiting");

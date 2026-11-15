@@ -1,9 +1,10 @@
-import type { Tool, ToolCall } from "@earendil-works/pi-ai";
+import type { Tool } from "@earendil-works/pi-ai";
 import type { HeardSum, Listening } from "@flawlezz/protocol";
 import { all, create } from "mathjs";
 import Type from "typebox";
 import { Compile } from "typebox/compile";
-import type { AssistantMessage, TutorModel } from "./model.ts";
+import { eager, toolArguments } from "./eager.ts";
+import type { TutorModel } from "./model.ts";
 
 /**
  * Sums worked out while the learner talks. A model only turns the words into mathjs
@@ -293,21 +294,6 @@ export function sumsPrompt(words: string, visible: readonly HeardSum[], written:
   return `Transcript (most recent speech, may end mid sentence):\n"${words}"\n\nSums currently visible:\n${lines}`;
 }
 
-/** The sums a model reply asks for: its show_sums call, or a JSON object in its text from a model that answered in words. */
-export function writtenSums(reply: AssistantMessage): WrittenSum[] | undefined {
-  const call = reply.content.find((part): part is ToolCall => part.type === "toolCall" && part.name === "show_sums");
-  let args: unknown = call?.arguments;
-  if (!call) {
-    const text = reply.content.map((part) => (part.type === "text" ? part.text : "")).join("");
-    try {
-      args = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
-    } catch {
-      return undefined;
-    }
-  }
-  return checkSumsArgs.Check(args) ? args.sums : undefined;
-}
-
 export interface EagerSumsOptions {
   /** Models to ask, best first: a failing or slow one hands over to the next for the rest of this spoken turn. */
   readonly models: () => readonly TutorModel[];
@@ -325,46 +311,33 @@ export interface EagerSums {
   stop(): void;
 }
 
-export function eagerSums({ models, onChange, timeout = 4000 }: EagerSumsOptions): EagerSums {
+export function eagerSums({ models, onChange, timeout }: EagerSumsOptions): EagerSums {
   let words = "";
   /** The last model reply, and the words it was for. */
   let fromModel: { readonly words: string; readonly sums: readonly HeardSum[] } = { words: "", sums: [] };
   let shown: readonly HeardSum[] = [];
   /** Expressions as written, by id, so the model sees what it wrote rather than the readable form. */
   const written = new Map<string, string>();
-  let asking: AbortController | undefined;
-  let preferred = 0;
-  let stopped = false;
   /** Whether anything was heard yet, so the first words show even when empty. */
   let started = false;
+  let stopped = false;
 
   const show = () => {
     shown = fromModel.words === words ? fromModel.sums : withLocal(fromModel.sums, words, written);
     onChange({ words, sums: shown });
   };
-
-  async function ask(): Promise<void> {
-    while (!stopped && words.trim() && words !== fromModel.words) {
-      const asked = words;
-      const candidates = models();
-      let reply: WrittenSum[] | undefined;
-      for (let i = preferred; i < candidates.length && !stopped && reply === undefined; i++) {
-        asking = new AbortController();
-        reply = await call(candidates[i]!, sumsPrompt(asked, shown, written), asking, timeout);
-        if (reply === undefined && !stopped) preferred = Math.min(i + 1, candidates.length - 1);
-      }
-      asking = undefined;
-      if (stopped) return;
-      if (reply === undefined) {
-        // Every model failed: the local sums stay, and the next words try again.
-        fromModel = { words: asked, sums: fromModel.sums };
-        continue;
-      }
+  const asking = eager<WrittenSum[]>({
+    models,
+    timeout,
+    ask: (model, asked, signal) => call(model, sumsPrompt(asked, shown, written), signal),
+    onReply(asked, reply) {
+      // Every model failed: the local sums stay, and the next words try again.
+      if (reply === undefined) return void (fromModel = { words: asked, sums: fromModel.sums });
       for (const sum of reply) written.set(sum.id, sum.expr);
       fromModel = { words: asked, sums: computeSums(reply) };
       show();
-    }
-  }
+    },
+  });
 
   return {
     get listening() {
@@ -375,30 +348,19 @@ export function eagerSums({ models, onChange, timeout = 4000 }: EagerSumsOptions
       started = true;
       words = heard;
       show();
-      if (!asking) void ask();
+      asking.hear(heard);
     },
     stop() {
       stopped = true;
-      asking?.abort();
+      asking.stop();
     },
   };
 }
 
-/** Asks one model for the sums; undefined when it fails, answers without sums, or takes too long. */
-async function call(model: TutorModel, prompt: string, controller: AbortController, timeout: number): Promise<WrittenSum[] | undefined> {
-  const timer = setTimeout(() => controller.abort(), timeout);
-  try {
-    let reply: AssistantMessage | undefined;
-    for await (const event of model({ systemPrompt: sumsSystemPrompt, messages: [{ role: "user", content: prompt, timestamp: Date.now() }], tools: [showSumsTool] }, controller.signal)) {
-      if (event.type === "done") reply = event.message;
-      if (event.type === "error") return undefined;
-    }
-    return reply && writtenSums(reply);
-  } catch {
-    return undefined;
-  } finally {
-    clearTimeout(timer);
-  }
+/** Asks one model for the sums; undefined when it fails or answers without sums. */
+async function call(model: TutorModel, prompt: string, signal: AbortSignal): Promise<WrittenSum[] | undefined> {
+  const args = await toolArguments(model, sumsSystemPrompt, prompt, showSumsTool, signal);
+  return checkSumsArgs.Check(args) ? args.sums : undefined;
 }
 
 /**

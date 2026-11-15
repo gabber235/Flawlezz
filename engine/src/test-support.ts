@@ -39,6 +39,8 @@ export interface TestAiOptions {
   readonly lessonResponses?: readonly AssistantMessage[];
   /** The sums model's replies while the learner talks, in order; it runs beside the tutor, so it has its own script. */
   readonly sums?: readonly AssistantMessage[];
+  /** The answer model's replies while the learner talks with a question card open, in order. */
+  readonly answers?: readonly AssistantMessage[];
   /** Ideas the model notes for each section it reads, in order. Defaults to none. */
   readonly reads?: readonly (readonly string[])[];
   readonly fauxOptions?: Omit<RegisterFauxProviderOptions, "provider" | "models">;
@@ -64,6 +66,8 @@ export interface TestAi {
   readonly toolNames: string[][];
   /** The prompt the sums model got on each call. */
   readonly sumsPrompts: string[];
+  /** What the answer model was asked, in order. */
+  readonly answerPrompts: string[];
   /** Plays the provider's page: the learner approves in the browser and it redirects back. */
   readonly browser: { finish(key: string): void };
   /** The installation id each account sign in was given. */
@@ -75,11 +79,13 @@ export interface TestAi {
  * both sign in methods and a default model, and "bedrock", which asks a region and then a
  * key, and has no default. Replies come from `responses`.
  */
-export async function testAi({ responses = [], lessonResponses = [], sums = [], reads = [], fauxOptions = {}, connected = false, sumsDefaults = {}, savedAi = { providers: ["openrouter"], model: { provider: "openrouter", id: "tutor" } }, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
+export async function testAi({ responses = [], lessonResponses = [], sums = [], answers = [], reads = [], fauxOptions = {}, connected = false, sumsDefaults = {}, savedAi = { providers: ["openrouter"], model: { provider: "openrouter", id: "tutor" } }, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
   const contexts: SeenContext[] = [];
   const toolNames: string[][] = [];
   const sumsPrompts: string[] = [];
   const sumsReplies = [...sums];
+  const answerPrompts: string[] = [];
+  const answerReplies = [...answers];
   const deviceIds: (string | undefined)[] = [];
   const faux = fauxProvider({ ...fauxOptions, provider: "openrouter", models: [{ id: "tutor", name: "Faux: Test Tutor" }, { id: "other", name: "Other Model", input: ["text"] }] });
   // Reading and the tutor share the model; each call is routed to its own script.
@@ -94,6 +100,10 @@ export async function testAi({ responses = [], lessonResponses = [], sums = [], 
     if (getCurrentTools([...context.messages]).some((tool) => tool.name === "show_sums")) {
       sumsPrompts.push(textOf(context.messages.at(-1)?.content));
       return sumsReplies.shift() ?? fauxAssistantMessage("", { stopReason: "error", errorMessage: "No more faux sums queued" });
+    }
+    if (getCurrentTools([...context.messages]).some((tool) => tool.name === "show_answer")) {
+      answerPrompts.push(textOf(context.messages.at(-1)?.content));
+      return answerReplies.shift() ?? fauxAssistantMessage("", { stopReason: "error", errorMessage: "No more faux answers queued" });
     }
     // pi-ai hands providers the system prompt as the first message.
     const seen = context.messages.map((m) => ({ role: m.role, text: textOf(m.content), ...imagesOf(m.content) }));
@@ -156,7 +166,7 @@ export async function testAi({ responses = [], lessonResponses = [], sums = [], 
       if (rejectKeys) throw new ConnectProblem("OpenRouter did not accept that key.");
     },
   });
-  return { ai, keychain, settings, checked, contexts, toolNames, sumsPrompts, deviceIds, browser: { finish: (key) => finishInBrowser(key) } };
+  return { ai, keychain, settings, checked, contexts, toolNames, sumsPrompts, answerPrompts, deviceIds, browser: { finish: (key) => finishInBrowser(key) } };
 }
 
 /** A library in memory that reads with `ai`'s model, with ids L1, L2, ... */

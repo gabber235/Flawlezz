@@ -102,6 +102,10 @@ decided:
     what: Separate answer call next to the unchanged sums call; a phrase check locks.
   - id: background-model-picker
     what: One background model picker for sums, card filling and cleanup, defaulting to today's cheap model per provider.
+  - id: stop-without-lock-keeps-draft
+    what: >-
+      Tapping stop without "lock it in" while a card is open and an answer was heard: the draft
+      stays in the card and nothing is sent until Lock in. No answer heard: sent as a message.
   - id: voice-lock-like-button
     what: Saying "lock it in" is the same as tapping Lock in; the card locks, the mic stops and the tutor replies.
   - id: commit-slices
@@ -120,8 +124,8 @@ slices:
     tests: [engine/src/ai-setup.test.ts "background model", protocol/src/commands.test.ts choose-model role]
     status: done
   - id: answer-draft
-    tests: [engine answer listener cases, lock phrase cases]
-    status: todo
+    tests: [engine/src/engine.test.ts "voice on an open question card"]
+    status: done
   - id: card-and-words-hints
     tests: [screen AskCard listening and highlight cases]
     status: todo
@@ -129,4 +133,4 @@ slices:
     tests: [engine cleaned text for the bubble, raw words in the transcript]
     status: todo
 
-next: Build answer-draft (engine), then card-and-words-hints (screen). The speech clip test waits on the owner's recordings.
+next: Build card-and-words-hints (screen): pill and glow on the open card while the mic is on, draft fills the field, highlighted words, end the turn on lock. The speech clip test waits on the owner's recordings.
