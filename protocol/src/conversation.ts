@@ -70,6 +70,8 @@ export interface Message {
 export interface TextPart {
   readonly kind: "text";
   readonly text: string;
+  /** Spoken words tidied for the learner's bubble; `text` stays as heard, and the tutor reads that. */
+  readonly tidied?: string;
 }
 
 /** Material the learner added, shown in their message. */
@@ -301,6 +303,8 @@ export type ConversationEvent =
   | { readonly type: "message-added"; readonly message: Message }
   | { readonly type: "text-appended"; readonly messageId: MessageId; readonly text: string }
   | { readonly type: "message-completed"; readonly messageId: MessageId }
+  /** A spoken message's words, tidied for its bubble. */
+  | { readonly type: "text-tidied"; readonly messageId: MessageId; readonly text: string }
   | { readonly type: "message-dropped"; readonly messageId: MessageId; readonly reason: DropReason; readonly detail?: string }
   /** What is heard while the learner talks changed; missing when they stopped. */
   | { readonly type: "listening"; readonly listening?: Listening }
@@ -339,6 +343,13 @@ export function applyEvent(conversation: Conversation, event: ConversationEvent)
       return updateMessage(conversation, event.messageId, (message) => ({ ...message, parts: appendText(message.parts, event.text) }));
     case "message-completed":
       return updateMessage(conversation, event.messageId, (message) => ({ ...message, status: "complete" }));
+    case "text-tidied": {
+      const tidied = event.text;
+      return updateMessage(conversation, event.messageId, (message) => {
+        const at = message.parts.findIndex((part) => part.kind === "text");
+        return { ...message, parts: message.parts.map((part, index) => (index === at && part.kind === "text" ? { ...part, tidied } : part)) };
+      });
+    }
     case "message-dropped":
       return { ...conversation, messages: conversation.messages.filter((message) => message.id !== event.messageId) };
     case "listening": {

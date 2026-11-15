@@ -300,9 +300,11 @@ function MessageView({ message, text = messageText(message), past = false, onSay
   if (first?.kind === "teaching") return <TeachingCard id={first.change} library={library} onSay={onSay} />;
   if (first?.kind === "lesson") return <LessonCard id={first.lesson} library={library} onOpen={lessonActions.open} onResume={lessonActions.resume} />;
   if (message.role === "learner") {
+    // Spoken words show tidied once they are ready; the words as heard stay for the tutor.
+    const tidied = message.parts.find((part) => part.kind === "text")?.tidied;
     const bubble = (
-      <div className="bubble bubble-learner" data-status={message.status}>
-        {text}
+      <div className="bubble bubble-learner" data-status={message.status} data-tidied={tidied !== undefined || undefined}>
+        {tidied ?? text}
       </div>
     );
     const spoken = message.parts.find((part) => part.kind === "sums");

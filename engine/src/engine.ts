@@ -35,6 +35,7 @@ import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts
 import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
 import { eagerSums, type EagerSums } from "./sums.ts";
 import { eagerAnswer, openAsk, type EagerAnswer } from "./heard-answer.ts";
+import { tidyWords } from "./tidy.ts";
 import { noCode, type CodeService } from "./code-setup.ts";
 import type { WebSearch } from "./web-search.ts";
 import { closeVisualTool, editMapTool, finishLessonTool, markAnswerTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, runCodeTool, showPadTool, showVisualTool, showWorkspaceTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
@@ -457,9 +458,14 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
             return { ok: true };
           }
           const parts: Part[] = heard.sums.length > 0 ? [{ kind: "text", text: words }, { kind: "sums", sums: heard.sums }] : [{ kind: "text", text: words }];
-          session.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts } });
+          const id = messageId(newId());
+          session.log.publish({ type: "message-added", message: { id, role: "learner", status: "complete", parts } });
           session.transcript.push({ role: "user", content: spokenNote(words, heard.sums), timestamp: now() });
           startTurn(session, model);
+          // The bubble gets tidied words when they are ready; the tutor already has the words as heard.
+          void tidyWords(ai.backgroundModels(), words).then((tidied) => {
+            if (tidied && tidied !== words) session.log.publish({ type: "text-tidied", messageId: id, text: tidied });
+          });
           return { ok: true };
         }
         // Dropped, or sent with nothing heard: there is no message to make.

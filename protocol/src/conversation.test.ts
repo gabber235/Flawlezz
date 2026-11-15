@@ -26,6 +26,15 @@ describe("applyEvent", () => {
     ]);
   });
 
+  test("spoken words get their tidied form beside the words as heard", () => {
+    const conversation = replay([
+      { type: "message-added", message: { id: learnerId, role: "learner", status: "complete", parts: [{ kind: "text", text: "um so it's uh 81" }, { kind: "sums", sums: [] }] } },
+      { type: "text-tidied", messageId: learnerId, text: "So it's 81." },
+    ]);
+
+    expect(conversation.messages[0]!.parts).toEqual([{ kind: "text", text: "um so it's uh 81", tidied: "So it's 81." }, { kind: "sums", sums: [] }]);
+  });
+
   test("a dropped reply disappears entirely, so a failed or stopped partial is never kept", () => {
     const conversation = replay([
       { type: "message-added", message: { id: tutorId, role: "tutor", status: "streaming", parts: [] } },

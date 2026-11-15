@@ -843,6 +843,46 @@ describe("voice", () => {
 });
 
 /** Resolves once `condition` holds, checking every few milliseconds; fails after two seconds. */
+describe("tidied words", () => {
+  const tidyReply = (text: string) => fauxAssistantMessage(fauxToolCall("show_tidied", { text }), { stopReason: "toolUse" });
+
+  test("a spoken message shows tidied words once they are ready, and the tutor keeps the words as heard", async () => {
+    const { engine, contexts, tidyPrompts } = await testEngine({ tidies: [tidyReply("I think it's 81.")], responses: [fauxAssistantMessage("Yes.")] });
+    await engine.execute({ type: "hear", conversationId: main, words: "um so I think uh it's like 81" });
+    const replied = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: true });
+    await replied;
+    await until(() => engine.conversation(main)?.messages[1]?.parts[0]?.kind === "text" && "tidied" in engine.conversation(main)!.messages[1]!.parts[0]!);
+
+    expect(engine.conversation(main)?.messages[1]?.parts[0]).toEqual({ kind: "text", text: "um so I think uh it's like 81", tidied: "I think it's 81." });
+    expect(tidyPrompts[0]).toContain("um so I think uh it's like 81");
+    expect(contexts[0]!.messages.at(-1)).toEqual({ role: "user", text: "(Spoken; as the app heard it:) um so I think uh it's like 81" });
+  });
+
+  test.each([
+    ["the same words", [fauxAssistantMessage(fauxToolCall("show_tidied", { text: "it's 81" }), { stopReason: "toolUse" })]],
+    ["a failing model", []],
+  ])("%s leave the words as heard", async (_name, tidies) => {
+    const { engine, tidyPrompts } = await testEngine({ tidies, responses: [fauxAssistantMessage("Yes.")] });
+    await engine.execute({ type: "hear", conversationId: main, words: "it's 81" });
+    const replied = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: true });
+    await replied;
+    await until(() => tidyPrompts.length > 0);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(engine.conversation(main)?.messages[1]?.parts[0]).toEqual({ kind: "text", text: "it's 81" });
+  });
+
+  test("typed messages are never tidied", async () => {
+    const { engine, tidyPrompts } = await testEngine({ responses: [fauxAssistantMessage("Hi.")] });
+    const replied = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "um hi" });
+    await replied;
+    expect(tidyPrompts).toEqual([]);
+  });
+});
+
 describe("voice on an open question card", () => {
   const ask = ":::ask[Your guess]{#q1 answer=number}\nBy what factor does the SE shrink when n quadruples?\n:::";
   const answerReply = (draft: string, from = "") => fauxAssistantMessage(fauxToolCall("show_answer", { draft, from }), { stopReason: "toolUse" });
