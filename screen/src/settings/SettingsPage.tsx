@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Library, Setup } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
-import { TutorModel } from "./TutorModel.tsx";
+import { ModelChoice } from "./ModelChoice.tsx";
 import { TutorProviders } from "./TutorProviders.tsx";
 import { ConfirmButton } from "./Confirm.tsx";
 import { SearchSettings } from "../connect/SearchSettings.tsx";
@@ -56,7 +56,8 @@ export function SettingsPage({ client, setup, library, section, onClose }: Setti
       intro: "The model that teaches you, from any AI account you connect.",
       body: (
         <>
-          <TutorModel client={client} ai={ai} />
+          <ModelChoice client={client} ai={ai} role="tutor" />
+          <ModelChoice client={client} ai={ai} role="background" />
           <TutorProviders client={client} offered={setup.providers} ai={ai} />
         </>
       ),

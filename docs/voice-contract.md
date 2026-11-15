@@ -7,7 +7,7 @@ How the shell, the screen and the engine share voice. Decided with the owner: vo
 1. The screen asks the shell to listen with the chosen recognizer.
 2. The shell captures the microphone (cpal), runs the recognizer, and emits the whole text heard so far in this turn each time it changes.
 3. The screen forwards it to the engine: `{ type: "hear", conversationId, words }` (protocol/src/commands.ts).
-4. The engine keeps `conversation.listening = { words, sums }` and publishes `{ type: "listening", listening }` events (protocol/src/conversation.ts). It works out sums eagerly: a cheap fast model on the connected provider turns the words into expressions, mathjs computes them, one model call in flight, the newest words next.
+4. The engine keeps `conversation.listening = { words, sums }` and publishes `{ type: "listening", listening }` events (protocol/src/conversation.ts). It works out sums eagerly: the background model (the learner's pick in settings, else a fast model on the tutor's provider, else the tutor's model) turns the words into expressions, mathjs computes them, one model call in flight, the newest words next.
 5. The learner taps stop: the screen tells the shell to stop and sends `{ type: "stop-hearing", conversationId, send: true }`. The engine adds the learner message (a text part with the raw words, then a `sums` part when there are sums), clears `listening`, and the tutor replies. `send: false` drops the words.
 
 On the phone the same screen code runs, with the phone's recognizer, and sends the same commands to the Mac.

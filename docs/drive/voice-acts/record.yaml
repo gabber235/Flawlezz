@@ -1,0 +1,132 @@
+# docs/drive/voice-acts/record.yaml: the working state of one piece of work.
+goal: >-
+  While I talk, the app should visibly listen and do things depending on what I say, not just
+  transcribe: fill in the answer of the open question so I can see it, keep doing the sums, and
+  clean up the ums and ahs. Hints that it is listening for more things, without being overwhelming.
+
+pieces:
+  - id: fill-the-card
+    status: building
+    tries:
+      - id: one-listener
+        what: >-
+          Grow the eager sums listener (engine/src/sums.ts:328) into one cheap model call that keeps
+          everything shown while talking: sums, the draft answer for the open ask, and whether the
+          learner asked to lock it. Listening (protocol/src/conversation.ts:39) gains the draft.
+        taught: >-
+          The combined call drafts late (answer said but no draft on 19 to 24 of 93 steps, vs 5 to 6
+          for a separate call). Every model false lock was a lock phrase cut off mid chunk; Haiku
+          flips the lock flag between calls. A local phrase check alone gave 0 false and 0 missed
+          locks on the 14 cases, so locking needs no model. Sums scores are inside the noise.
+        state: dropped
+        why: drafts late; the lock is better found locally
+        evidence: [spike/answer-listener-eval branch, spikes/answer-listener/README.md, results-answer-v2.json, results-answer-v2b.json]
+      - id: separate-answer-call
+        what: >-
+          Today's sums call unchanged, plus a small answer call (draft and highlight span) for the
+          open card; the lock is a local phrase check on the transcript, not the model.
+        taught: draft final correct 14/14 and 13/14; span always an exact substring; 2 to 3 steps drafted while only thinking aloud
+        state: picked
+        why: picked by the owner; the card fills while the learner talks, and the phrase check never locked falsely
+        evidence: [spikes/answer-listener/prompts.ts answerSystemPrompt, rescore.ts lockPhrase]
+  - id: listening-hints
+    status: building
+    tries:
+      - id: card-listens
+        what: A listening pill on the open card; the field fills and glows.
+        state: picked
+        why: picked by the owner, together with highlight-words
+      - id: listening-for-line
+        what: A quiet line of chips naming what the listener watches for.
+        state: dropped
+        why: not picked; one more line of text
+      - id: highlight-words
+        what: The part of the live words that became the answer is highlighted.
+        state: picked
+        why: picked by the owner, together with card-listens
+  - id: cleanup
+    status: building
+    tries:
+      - id: screen-only
+        what: A cheap call when the turn ends cleans the words for the learner's bubble; the tutor keeps the raw words.
+        state: picked
+        why: keeps docs/product.md:85 (the tutor gets the raw transcript) and the hesitation the tutor reads
+      - id: both
+        what: The tutor also gets the cleaned words.
+        state: dropped
+        why: the tutor loses hesitation and self corrections
+      - id: fillers-only
+        what: Strip fillers locally, no model.
+        state: dropped
+        why: no grammar fix
+  - id: recognizer-accuracy
+    status: figuring-out
+    open: >-
+      Is the garbage text from the models or from our live pipeline (shell/src/voice/parakeet.rs:27
+      re-decodes the last 12 s every 0.5 s and glues at quiet moments; both recognizers share the
+      resampler at shell/src/voice/listen.rs:101)?
+    tries:
+      - id: fluid-speech-pro
+        what: >-
+          Swap Parakeet v3 for Fluid Speech Pro (Parakeet v3 fine tune, Nov 2026, CC BY 4.0, 25
+          languages with Dutch, ONNX and Core ML builds, about 650 MB). Open ASR average WER 6.06 vs 7.04.
+        taught: not tried yet; about 14% fewer errors on paper, batch only like Parakeet
+        state: trying
+        evidence: [https://huggingface.co/FluidVoice-Labs/fluid-speech-pro]
+      - id: real-streaming-model
+        what: Nemotron Unified ASR 0.6B (streaming, 25 languages with Dutch, 0.56 to 2.08 s latency bundles).
+        taught: not tried yet; no published WER found
+        state: trying
+        evidence: [https://github.com/FluidInference/FluidAudio/blob/main/Documentation/Models.md]
+
+decided:
+  - id: learner-confirms-lock
+    what: Speech fills the card live; I lock it by tapping Lock in or saying "lock it in".
+  - id: explicit-start-stop
+    what: >-
+      Starting and stopping stay explicit. It should not automatically submit, because sometimes
+      I'm thinking.
+    why: >-
+      If they stop being explicit, you might be doing other things at the same time, like talking
+      to friends, and you don't want that to interfere.
+  - id: show-it-acts
+    what: >-
+      The bigger thing is showing, while you're talking, that it's doing stuff and actually
+      listening and not just transcribing. Hints, not overwhelming.
+  - id: recognizer-too-weak
+    what: >-
+      Both voice models we have now are woefully inaccurate and create the weirdest stuff ever.
+      I want one that is incredibly fast, which is very important, not extremely big but it can be
+      somewhat big, and much more accurate, especially for English.
+  - id: separate-listener
+    what: Separate answer call next to the unchanged sums call; a phrase check locks.
+  - id: background-model-picker
+    what: One background model picker for sums, card filling and cleanup, defaulting to today's cheap model per provider.
+  - id: voice-lock-like-button
+    what: Saying "lock it in" is the same as tapping Lock in; the card locks, the mic stops and the tutor replies.
+  - id: commit-slices
+    what: Commit each finished slice on the voice-acts branch.
+  - id: hints-card-and-words
+    what: >-
+      Both highlight the words and do the card listening. The card listening should not show when
+      you're not actively using voice; once dictation is active, it should change the card to show it.
+  - id: cleanup-screen-only
+    what: Cleaned up words show on the screen only; the tutor keeps the raw words.
+
+open: []
+
+slices:
+  - id: background-model
+    tests: [engine/src/ai-setup.test.ts "background model", protocol/src/commands.test.ts choose-model role]
+    status: done
+  - id: answer-draft
+    tests: [engine answer listener cases, lock phrase cases]
+    status: todo
+  - id: card-and-words-hints
+    tests: [screen AskCard listening and highlight cases]
+    status: todo
+  - id: cleanup
+    tests: [engine cleaned text for the bubble, raw words in the transcript]
+    status: todo
+
+next: Build answer-draft (engine), then card-and-words-hints (screen). The speech clip test waits on the owner's recordings.

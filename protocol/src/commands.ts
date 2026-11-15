@@ -1,7 +1,7 @@
 import Type from "typebox";
 import { Compile } from "typebox/compile";
 import type { ConversationId, FactId, LessonId, MaterialId, TeachingId } from "./ids.ts";
-import { searchEngineIds, type SearchEngineId, type SignInMethod } from "./setup.ts";
+import { searchEngineIds, type ModelRole, type SearchEngineId, type SignInMethod } from "./setup.ts";
 import { inkLimits, type Drawing } from "./conversation.ts";
 
 const strict = { additionalProperties: false } as const;
@@ -23,7 +23,12 @@ const schemas = {
   "cancel-sign-in": Type.Object({ type: Type.Literal("cancel-sign-in") }, strict),
   disconnect: Type.Object({ type: Type.Literal("disconnect"), provider: Type.String({ minLength: 1, maxLength: 100 }) }, strict),
   "choose-model": Type.Object(
-    { type: Type.Literal("choose-model"), provider: Type.String({ minLength: 1, maxLength: 100 }), model: Type.String({ minLength: 1, maxLength: 300 }) },
+    {
+      type: Type.Literal("choose-model"),
+      provider: Type.String({ minLength: 1, maxLength: 100 }),
+      model: Type.String({ minLength: 1, maxLength: 300 }),
+      role: Type.Optional(Type.Union([Type.Literal("tutor"), Type.Literal("background")])),
+    },
     strict,
   ),
   answer: Type.Object(
@@ -101,7 +106,8 @@ export type Command =
   | { readonly type: "answer-sign-in"; readonly text: string }
   | { readonly type: "cancel-sign-in" }
   | { readonly type: "disconnect"; readonly provider: string }
-  | { readonly type: "choose-model"; readonly provider: string; readonly model: string }
+  /** `role` picks what the model is for; the tutor when missing. */
+  | { readonly type: "choose-model"; readonly provider: string; readonly model: string; readonly role?: ModelRole }
   | { readonly type: "answer"; readonly conversationId: ConversationId; readonly ask: string; readonly text: string; readonly dontKnow?: boolean }
   | { readonly type: "retry-reading"; readonly material: MaterialId }
   | { readonly type: "remove-material"; readonly material: MaterialId }

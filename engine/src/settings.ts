@@ -5,6 +5,8 @@ import { readJson, writeFileAtomic } from "./files.ts";
 export interface SavedAi {
   readonly providers: readonly string[];
   readonly model?: { readonly provider: string; readonly id: string };
+  /** The learner's pick for background work; missing means the default. */
+  readonly background?: { readonly provider: string; readonly id: string };
 }
 
 /** Choices the learner made that are not secret. Secrets live in the keychain. */

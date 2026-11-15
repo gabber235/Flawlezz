@@ -437,7 +437,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       }
       case "hear": {
         // Works while the tutor replies too: the learner may think aloud before the reply ends.
-        session.hearing ??= eagerSums({ models: () => ai.sumsModels(), onChange: (listening) => session.log.publish({ type: "listening", listening }) });
+        session.hearing ??= eagerSums({ models: () => ai.backgroundModels(), onChange: (listening) => session.log.publish({ type: "listening", listening }) });
         session.hearing.hear(command.words);
         return { ok: true };
       }

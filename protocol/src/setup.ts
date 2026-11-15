@@ -56,6 +56,9 @@ export interface ConnectedProvider {
 }
 
 /** The tutor's model: one model of one connected provider. */
+/** What a model is for: the tutor thinks with one, background work runs on a fast one. */
+export type ModelRole = "tutor" | "background";
+
 export interface ChosenModel extends ModelOption {
   readonly provider: string;
   /** Whether it reads pictures, such as handwriting on the pad. */
@@ -71,6 +74,12 @@ export interface AiConnection {
   readonly connected: readonly ConnectedProvider[];
   /** Missing until the learner picks one, for providers without a default, or after its provider is disconnected. */
   readonly model?: ChosenModel;
+  /**
+   * The fast model for background work while the learner talks (sums, filling in answers,
+   * tidying words): the learner's pick, else the tutor's provider's fast model, else the tutor's
+   * own model. Missing while there is no tutor model.
+   */
+  readonly background?: ChosenModel;
   readonly signIn?: SignIn;
   /** Why the last sign in failed, in words for the learner. */
   readonly problem?: string;

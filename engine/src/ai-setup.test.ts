@@ -50,14 +50,14 @@ describe("AI setup", () => {
 
   test("starts connected with what was chosen before, without going online", async () => {
     const { ai, checked } = await testAi({ connected: true });
-    expect(ai.setup.ai).toEqual({ connected: [openRouter], model: { provider: "openrouter", id: "tutor", name: "Test Tutor", seesImages: true } });
+    expect(ai.setup.ai).toEqual({ connected: [openRouter], model: { provider: "openrouter", id: "tutor", name: "Test Tutor", seesImages: true }, background: { provider: "openrouter", id: "tutor", name: "Test Tutor", seesImages: true } });
     expect(checked).toEqual([]);
     expect(ai.tutorModel()).toBeDefined();
   });
 
   test("reads the one provider saved by earlier versions", async () => {
     const { ai } = await testAi({ connected: true, savedAi: { provider: "openrouter", model: "other" } });
-    expect(ai.setup.ai).toEqual({ connected: [openRouter], model: { provider: "openrouter", id: "other", name: "Other Model", seesImages: false } });
+    expect(ai.setup.ai).toEqual({ connected: [openRouter], model: { provider: "openrouter", id: "other", name: "Other Model", seesImages: false }, background: { provider: "openrouter", id: "other", name: "Other Model", seesImages: false } });
   });
 
   test("a pasted key is asked for, checked on the default model, and kept", async () => {
@@ -143,7 +143,7 @@ describe("AI setup", () => {
 
   test("a second provider joins the first, keeps the tutor's model, and offers its own models", async () => {
     const { ai, settings } = await testAi({ connected: true });
-    expect((await connectBedrock(ai)).ai).toEqual({ connected: [openRouter, bedrock], model: { provider: "openrouter", id: "tutor", name: "Test Tutor", seesImages: true } });
+    expect((await connectBedrock(ai)).ai).toEqual({ connected: [openRouter, bedrock], model: { provider: "openrouter", id: "tutor", name: "Test Tutor", seesImages: true }, background: { provider: "openrouter", id: "tutor", name: "Test Tutor", seesImages: true } });
     expect(settings.current().ai).toEqual({ providers: ["openrouter", "bedrock"], model: { provider: "openrouter", id: "tutor" } });
 
     expect(await ai.execute({ type: "choose-model", provider: "bedrock", model: "claude" })).toEqual({ ok: true });
@@ -211,7 +211,7 @@ describe("AI setup", () => {
     const { ai } = await testAi({ connected: true });
     await connectBedrock(ai);
     expect(await ai.execute({ type: "disconnect", provider: "bedrock" })).toEqual({ ok: true });
-    expect(ai.setup.ai).toEqual({ connected: [openRouter], model: { provider: "openrouter", id: "tutor", name: "Test Tutor", seesImages: true } });
+    expect(ai.setup.ai).toEqual({ connected: [openRouter], model: { provider: "openrouter", id: "tutor", name: "Test Tutor", seesImages: true }, background: { provider: "openrouter", id: "tutor", name: "Test Tutor", seesImages: true } });
   });
 });
 
@@ -225,5 +225,69 @@ describe("explainFailure", () => {
     ["", "Acme did not answer. Try again in a moment."],
   ])("explains %j", (message, expected) => {
     expect(explainFailure("Acme", message).message).toBe(expected);
+  });
+});
+
+describe("background model", () => {
+  const tutor = { provider: "openrouter", id: "tutor", name: "Test Tutor", seesImages: true };
+  const other = { provider: "openrouter", id: "other", name: "Other Model", seesImages: false };
+  const claude = { provider: "bedrock", id: "claude", name: "Claude on Bedrock", seesImages: true };
+  const count = (ai: Awaited<ReturnType<typeof testAi>>["ai"]) => ai.backgroundModels().length;
+
+  test("starts as the provider's fast model, with the tutor's model to fall back on", async () => {
+    const { ai } = await testAi({ connected: true, sumsDefaults: { openrouter: ["other"] } });
+    expect(ai.setup.ai.background).toEqual(other);
+    expect(count(ai)).toBe(2);
+  });
+
+  test("is the tutor's model when the provider has no fast model", async () => {
+    const { ai } = await testAi({ connected: true });
+    expect(ai.setup.ai.background).toEqual(tutor);
+    expect(count(ai)).toBe(1);
+  });
+
+  test("is missing while unconnected", async () => {
+    const { ai } = await testAi();
+    expect(ai.setup.ai.background).toBeUndefined();
+    expect(count(ai)).toBe(0);
+  });
+
+  test("the learner picks it on any connected provider, and the tutor keeps its model", async () => {
+    const { ai, settings } = await testAi({ connected: true, sumsDefaults: { openrouter: ["other"] } });
+    await connectBedrock(ai);
+    expect(await ai.execute({ type: "choose-model", provider: "bedrock", model: "claude", role: "background" })).toEqual({ ok: true });
+    expect(ai.setup.ai).toMatchObject({ model: tutor, background: claude });
+    expect(count(ai)).toBe(2);
+    expect(settings.current().ai).toEqual({ providers: ["openrouter", "bedrock"], model: { provider: "openrouter", id: "tutor" }, background: { provider: "bedrock", id: "claude" } });
+  });
+
+  test("a picked background model stays when the tutor's model changes", async () => {
+    const { ai } = await testAi({ connected: true });
+    await ai.execute({ type: "choose-model", provider: "openrouter", model: "other", role: "background" });
+    await ai.execute({ type: "choose-model", provider: "openrouter", model: "other" });
+    expect(ai.setup.ai).toMatchObject({ model: other, background: other });
+    await ai.execute({ type: "choose-model", provider: "openrouter", model: "tutor", role: "tutor" });
+    expect(ai.setup.ai).toMatchObject({ model: tutor, background: other });
+  });
+
+  test("comes back after a restart", async () => {
+    const { ai } = await testAi({ connected: true, savedAi: { providers: ["openrouter"], model: { provider: "openrouter", id: "tutor" }, background: { provider: "openrouter", id: "other" } } });
+    expect(ai.setup.ai.background).toEqual(other);
+    expect(count(ai)).toBe(2);
+  });
+
+  test("goes back to the default when its provider is disconnected", async () => {
+    const { ai, settings } = await testAi({ connected: true, sumsDefaults: { openrouter: ["other"] } });
+    await connectBedrock(ai);
+    await ai.execute({ type: "choose-model", provider: "bedrock", model: "claude", role: "background" });
+    await ai.execute({ type: "disconnect", provider: "bedrock" });
+    expect(ai.setup.ai.background).toEqual(other);
+    expect(settings.current().ai).toEqual({ providers: ["openrouter"], model: { provider: "openrouter", id: "tutor" } });
+  });
+
+  test("needs its provider connected and a model the provider has", async () => {
+    const { ai } = await testAi({ connected: true });
+    expect(await ai.execute({ type: "choose-model", provider: "bedrock", model: "claude", role: "background" })).toMatchObject({ ok: false, error: { code: "not-connected" } });
+    expect(await ai.execute({ type: "choose-model", provider: "openrouter", model: "gpt-9", role: "background" })).toMatchObject({ ok: false, error: { code: "unknown-model" } });
   });
 });

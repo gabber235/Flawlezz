@@ -1,5 +1,5 @@
 import type { Api, AuthContext, AuthEvent, AuthPrompt, Model, Models, MutableModels, Provider } from "@earendil-works/pi-ai";
-import type { AiConnection, Command, CommandResult, ConnectedProvider, ModelOption, ProviderOption, Setup, SignIn, SignInAsk, SignInOption } from "@flawlezz/protocol";
+import type { AiConnection, ChosenModel, Command, CommandResult, ConnectedProvider, ModelOption, ProviderOption, Setup, SignIn, SignInAsk, SignInOption } from "@flawlezz/protocol";
 import type { SavedAi, SettingsStore } from "./settings.ts";
 import type { Reader } from "./library/library.ts";
 import { piTutorModel, type TutorModel } from "./model.ts";
@@ -28,8 +28,8 @@ export interface AiSetup {
   execute(command: SetupCommand): Promise<CommandResult>;
   /** The tutor's model while a model is picked. */
   tutorModel(): TutorModel | undefined;
-  /** Models that work out sums while the learner talks, best first, ending with the tutor's model. Empty while unconnected. */
-  sumsModels(): readonly TutorModel[];
+  /** Models for background work while the learner talks, best first, ending with the tutor's model. Empty while unconnected. */
+  backgroundModels(): readonly TutorModel[];
   /** The same model, set up to read material. */
   reader(): Reader | undefined;
   /** A connected provider's API key, for services billed to it, such as OpenRouter's web search. Undefined when it is not connected or signed in another way. */
@@ -47,6 +47,8 @@ export interface AiSetupOptions {
   /** Defaults to one tiny request through the provider, see `requestCheck`. */
   readonly check?: CredentialCheck;
 }
+
+type ModelRef = { readonly provider: string; readonly id: string };
 
 /** The in-flight sign in: how to cancel it and the question it waits on. */
 interface Flow {
@@ -67,16 +69,21 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
     .sort((a, b) => a.name.localeCompare(b.name));
   const listeners = new Set<AiStateListener>();
   let connected: Provider[] = [];
-  let model: { readonly provider: string; readonly id: string } | undefined;
+  let model: ModelRef | undefined;
+  /** The learner's pick for background work; missing means the default. */
+  let background: ModelRef | undefined;
   let signing: { signIn?: SignIn; problem?: string } = {};
   let flow: Flow | undefined;
 
   const modelsOf = (provider: Provider): ModelOption[] => provider.getModels().map((m) => ({ id: m.id, name: shortName(m.name) }));
+  const shown = (chosen: Model<Api>): ChosenModel => ({ provider: chosen.provider, id: chosen.id, name: shortName(chosen.name), seesImages: chosen.input.includes("image") });
   const view = (): AiConnection => {
-    const chosen = model && models.getModel(model.provider, model.id);
+    const chosen = chosenModel();
+    const fast = backgroundModel();
     return {
       connected: connected.map((p): ConnectedProvider => ({ id: p.id, name: p.name, models: modelsOf(p) })),
-      ...(chosen ? { model: { provider: chosen.provider, id: chosen.id, name: shortName(chosen.name), seesImages: chosen.input.includes("image") } } : {}),
+      ...(chosen ? { model: shown(chosen) } : {}),
+      ...(fast ? { background: shown(fast) } : {}),
       ...(signing.signIn ? { signIn: signing.signIn } : {}),
       ...(signing.problem ? { problem: signing.problem } : {}),
     };
@@ -97,7 +104,7 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
       return id && models.getModel(p.id, id) ? [{ provider: p.id, id }] : [];
     })[0];
   const save = async () => {
-    const ai: SavedAi = { providers: connected.map((p) => p.id), ...(model ? { model } : {}) };
+    const ai: SavedAi = { providers: connected.map((p) => p.id), ...(model ? { model } : {}), ...(background ? { background } : {}) };
     await settings.write({ ...(await settings.read()), ai });
   };
 
@@ -109,7 +116,9 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
     const provider = providers.find((p) => p.id === id);
     if (provider && (await models.checkAuth(provider.id))) connected.push(provider);
   }
-  model = saved.model && connected.some((p) => p.id === saved.model!.provider) && models.getModel(saved.model.provider, saved.model.id) ? saved.model : fallbackModel();
+  const available = (ref: ModelRef | undefined) => (ref && connected.some((p) => p.id === ref.provider) ? models.getModel(ref.provider, ref.id) : undefined);
+  model = available(saved.model) ? saved.model : fallbackModel();
+  background = available(saved.background) ? saved.background : undefined;
 
   async function signIn(provider: Provider, method: SignIn["method"], current: Flow): Promise<void> {
     const { signal } = current.controller;
@@ -192,6 +201,13 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
   }
 
   const chosenModel = () => (model ? models.getModel(model.provider, model.id) : undefined);
+  /** The learner's pick, else the tutor's provider's first fast model, else the tutor's model. */
+  const backgroundModel = () => {
+    const tutor = chosenModel();
+    if (!tutor) return undefined;
+    const picked = background && models.getModel(background.provider, background.id);
+    return picked ?? (sumsDefaults[tutor.provider] ?? []).flatMap((id) => models.getModel(tutor.provider, id) ?? [])[0] ?? tutor;
+  };
 
   return {
     get setup() {
@@ -229,6 +245,7 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
           if (!provider) return { ok: true };
           connected = connected.filter((p) => p !== provider);
           if (model?.provider === provider.id) model = fallbackModel();
+          if (background?.provider === provider.id) background = undefined;
           await save();
           publish();
           await models.logout(provider.id).catch((error) => console.error("could not forget the credential:", error));
@@ -239,7 +256,8 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
           if (!provider) return { ok: false, error: { code: "not-connected", message: `connect ${command.provider} first` } };
           const chosen = models.getModel(provider.id, command.model);
           if (!chosen) return { ok: false, error: { code: "unknown-model", message: `${provider.name} has no model "${command.model}"` } };
-          model = { provider: provider.id, id: chosen.id };
+          if (command.role === "background") background = { provider: provider.id, id: chosen.id };
+          else model = { provider: provider.id, id: chosen.id };
           await save();
           publish();
           return { ok: true };
@@ -250,12 +268,11 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
       const model = chosenModel();
       return model ? piTutorModel(models, model) : undefined;
     },
-    sumsModels() {
+    backgroundModels() {
       const tutor = chosenModel();
-      if (!tutor) return [];
-      const provider = tutor.provider;
-      const fast = (sumsDefaults[provider] ?? []).flatMap((id) => models.getModel(provider, id) ?? []);
-      return [...fast, ...(tutor && !fast.some((m) => m.id === tutor.id) ? [tutor] : [])].map((model) => piTutorModel(models, model));
+      const fast = backgroundModel();
+      if (!tutor || !fast) return [];
+      return (fast === tutor ? [tutor] : [fast, tutor]).map((model) => piTutorModel(models, model));
     },
     reader() {
       const model = chosenModel();
@@ -276,7 +293,11 @@ function savedAi(saved: unknown): SavedAi {
   const old = saved as { provider?: unknown; model?: unknown };
   if (typeof old.provider === "string") return { providers: [old.provider], ...(typeof old.model === "string" ? { model: { provider: old.provider, id: old.model } } : {}) };
   const current = saved as Partial<SavedAi>;
-  return { providers: Array.isArray(current.providers) ? current.providers.filter((id) => typeof id === "string") : [], ...(current.model ? { model: current.model } : {}) };
+  return {
+    providers: Array.isArray(current.providers) ? current.providers.filter((id) => typeof id === "string") : [],
+    ...(current.model ? { model: current.model } : {}),
+    ...(current.background ? { background: current.background } : {}),
+  };
 }
 
 function signInOptions(provider: Provider): SignInOption[] {

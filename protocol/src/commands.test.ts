@@ -25,6 +25,8 @@ describe("parseCommand", () => {
       { type: "cancel-sign-in" },
       { type: "disconnect", provider: "openrouter" },
       { type: "choose-model", provider: "openrouter", model: "anthropic/claude-sonnet-5.5" },
+      { type: "choose-model", provider: "groq", model: "openai/gpt-oss-20b", role: "background" },
+      { type: "choose-model", provider: "openrouter", model: "anthropic/claude-sonnet-5.5", role: "tutor" },
     ]) {
       expect(parseCommand(input)).toEqual({ ok: true, command: input as never });
     }
@@ -43,6 +45,7 @@ describe("parseCommand", () => {
     ["extra fields", { type: "stop", conversationId: "main", force: true }],
     ["a blank provider", { type: "sign-in", provider: "", method: "key" }],
     ["a blank model", { type: "choose-model", provider: "openrouter", model: "" }],
+    ["an unknown model role", { type: "choose-model", provider: "openrouter", model: "tutor", role: "reader" }],
     ["an unknown sign in method", { type: "sign-in", provider: "openrouter", method: "fax" }],
   ])("rejects %s", (_name, input) => {
     expect(parseCommand(input).ok).toBe(false);
