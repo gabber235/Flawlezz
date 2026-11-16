@@ -25,8 +25,8 @@ pieces:
         why: stores each fact once; renaming an island touches only regions
         evidence: [engine/src/library/map.test.ts]
   - id: map-redesign
-    status: building
-    open: how A plus C holds up with the real library (46 ideas, 93 links, 12 regions) in the running app
+    status: done
+    open: review by the user
     tries:
       - id: level-zoom
         what: "A: zoom shows one level at a time (islands, then regions with counts, then ideas); links between regions bundle into roads"
@@ -42,10 +42,17 @@ pieces:
         evidence: []
       - id: links-on-demand
         what: "C: ideas in neat rows per region, no links unless they tell a story (plan path, tapped idea)"
-        taught: picked together with A
+        taught: picked together with A; on the real library, roads between all regions were a tangle too, so roads follow the same rule as links
         state: picked
         why: the user picked A plus C
-        evidence: []
+        evidence: ["real library render at each level (scratchpad screenshots)"]
+      - id: wrap-columns
+        parent: level-zoom
+        what: regions and ideas that build on nothing wrap into several columns
+        taught: without it the real library laid out 2556 wide by 15147 tall, because most regions do not build on each other
+        state: picked
+        why: keeps islands and regions wider than tall
+        evidence: ["screen/src/map/world.test.ts: many ideas or regions that build on nothing wrap"]
 
 decided:
   - id: tool-shape
@@ -71,9 +78,8 @@ slices:
     tests: [engine/src/library/edit.test.ts, engine/src/library/map.test.ts, engine/src/library/library.test.ts, engine/src/engine.test.ts]
     status: done
   - id: map-levels
-    tests: [screen/src/map/world.test.ts]
-    status: todo
+    tests: [screen/src/map/world.test.ts, screen/src/map/frame.test.ts]
+    status: done
 
 next: >-
-  Build the map redesign: layout of islands holding regions holding ideas, zoom that shows one
-  level at a time, and links only for the plan path or a tapped idea.
+  Show the result to the user; then code health review and Finish.

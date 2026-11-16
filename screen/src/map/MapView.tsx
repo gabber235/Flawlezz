@@ -23,10 +23,11 @@ export function MapView({ focus, library }: { focus: readonly UnitId[]; library:
   const before = useMemo(() => new Set(known.slice(litCount)), [known, litCount]);
   useJuiceRun(litCount, "medium");
   const titles = focus.flatMap((id) => library.units.find((u) => u.id === id)?.title ?? []);
+  const story = useMemo(() => new Set(focus), [focus]);
 
   return (
     <div className="map-view">
-      <WorldMap world={world} knowledge={library.knowledge} camera={stage >= 1 ? close : world.bounds} glide={1000} explore around={close} focus={ahead} lit={lit} before={before} label={`Your map, closed in on: ${titles.join(", ")}`} />
+      <WorldMap world={world} knowledge={library.knowledge} camera={stage >= 1 ? close : world.bounds} glide={1000} explore around={close} focus={ahead} lit={lit} before={before} story={story} label={`Your map, closed in on: ${titles.join(", ")}`} />
     </div>
   );
 }

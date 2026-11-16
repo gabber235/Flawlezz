@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { frame, panBy, readableScale, scaleOf, zoomAt } from "./frame.ts";
+import { frame, levelAt, panBy, readableScale, scaleOf, zoomAt } from "./frame.ts";
 
 const world = { x: 0, y: 0, w: 2000, h: 1000 };
 const size = { w: 1000, h: 500 };
@@ -38,5 +38,12 @@ describe("map frame", () => {
   test("panning stops at the world's edge", () => {
     const view = panBy({ x: 500, y: 250, w: 1000, h: 500 }, 5000, -5000, size, world);
     expect(view).toEqual({ x: 1000, y: 0, w: 1000, h: 500 });
+  });
+
+  test("zooming out shows ideas while their names read, then regions, then islands", () => {
+    expect(levelAt(readableScale)).toBe("ideas");
+    expect(levelAt(readableScale * 0.6)).toBe("ideas");
+    expect(levelAt(readableScale * 0.4)).toBe("regions");
+    expect(levelAt(readableScale * 0.12)).toBe("islands");
   });
 });

@@ -17,6 +17,19 @@ const closestScale = readableScale * 2.5;
 
 export const scaleOf = (view: Box, size: Size) => size.w / view.w;
 
+/** What the map shows at a zoom: each idea, each region as one place, or each island as one place. */
+export type Level = "ideas" | "regions" | "islands";
+
+/**
+ * The level for `scale`: ideas while their names still read, regions while a region's name
+ * fits its land, islands beyond that. One level at a time keeps a big map calm.
+ */
+export function levelAt(scale: number): Level {
+  if (scale >= readableScale * 0.55) return "ideas";
+  if (scale >= readableScale * 0.2) return "regions";
+  return "islands";
+}
+
 /** A view of `scale` at the size's aspect, centred on (cx, cy) and kept over the world. */
 function viewAt(cx: number, cy: number, scale: number, size: Size, world: Box): Box {
   const w = size.w / scale;

@@ -92,10 +92,83 @@
 }
 
 .island-name {
-  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink);
+  transition: opacity 0.35s ease;
+}
+
+/* Regions: softer land on the island, one per part of the domain. */
+.region-land {
+  fill: color-mix(in srgb, var(--ink) 3%, var(--panel));
+  stroke: color-mix(in srgb, var(--line) 80%, transparent);
+  stroke-width: 1.5;
+  transition: opacity 0.35s ease;
+}
+
+.island[data-main] .region-land {
+  fill: color-mix(in srgb, var(--primary) 4%, var(--panel));
+}
+
+.region-name {
   font-weight: 600;
   letter-spacing: 0.08em;
   fill: var(--soft);
+}
+
+/* One level at a time: the others fade out of the way. */
+.map-layer {
+  transition: opacity 0.35s ease;
+}
+
+.world-map[data-level="ideas"] .map-layer:not([data-layer="ideas"]),
+.world-map[data-level="regions"] .map-layer:not([data-layer="regions"]),
+.world-map[data-level="islands"] .map-layer:not([data-layer="islands"]) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.world-map[data-level="islands"] .island-name,
+.world-map[data-level="islands"] .region-land {
+  opacity: 0;
+}
+
+/* Roads: the links between two places, bundled; thicker for more links. */
+.map-road {
+  stroke: color-mix(in srgb, var(--soft) 30%, transparent);
+  stroke-linecap: round;
+}
+
+.map-place-name,
+.map-place-detail {
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.map-place-name {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  fill: var(--ink);
+}
+
+.map-place[data-big] .map-place-name {
+  letter-spacing: 0;
+}
+
+.map-place-detail {
+  font-weight: 500;
+  fill: var(--soft);
+}
+
+.world-map[data-explore] .map-dot {
+  cursor: pointer;
+}
+
+.map-dot[data-picked] .map-dot-body {
+  stroke: var(--primary);
+  stroke-width: 4;
 }
 
 .map-link {
@@ -242,6 +315,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .map-layer,
+  .island-name,
+  .region-land {
+    transition: none;
+  }
   .map-dot-ring,
   .map-burst,
   .map-dot[data-state="lit"] .map-dot-body {
