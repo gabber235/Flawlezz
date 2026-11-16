@@ -45,7 +45,7 @@ export function VisualPane({
 					onClick={onClose}
 					aria-label="Put the visual away"
 				>
-					<svg viewBox="0 0 12 12" aria-hidden>
+					<svg viewBox="0 0 12 12" aria-hidden={true}>
 						<path d="M2 2l8 8M10 2l-8 8" />
 					</svg>
 				</button>
@@ -85,7 +85,9 @@ function SceneFrame({
 
 	useEffect(() => {
 		const listen = (event: MessageEvent) => {
-			if (event.source !== frame.current?.contentWindow) return;
+			if (event.source !== frame.current?.contentWindow) {
+				return;
+			}
 			const data: unknown = event.data;
 			if (
 				data &&
@@ -93,8 +95,9 @@ function SceneFrame({
 				"kit" in data &&
 				data.kit === "error" &&
 				"message" in data
-			)
+			) {
 				latest.current(String(data.message));
+			}
 		};
 		window.addEventListener("message", listen);
 		return () => window.removeEventListener("message", listen);
@@ -143,7 +146,7 @@ export function VisualCard({
 			onClick={onShow}
 			disabled={showing}
 		>
-			<span className="visual-card-glyph" aria-hidden>
+			<span className="visual-card-glyph" aria-hidden={true}>
 				{kind === "map" ? (
 					<svg aria-hidden="true" viewBox="0 0 20 20">
 						<circle cx="4" cy="14" r="2.5" />

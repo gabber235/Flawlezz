@@ -6,7 +6,9 @@ import { fileSettings } from "./settings.ts";
 
 let folder: string | undefined;
 afterEach(async () => {
-	if (folder) await rm(folder, { recursive: true, force: true });
+	if (folder) {
+		await rm(folder, { recursive: true, force: true });
+	}
 });
 
 async function settingsPath() {

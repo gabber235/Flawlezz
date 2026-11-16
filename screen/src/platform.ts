@@ -12,7 +12,9 @@ export async function openInBrowser(url: string): Promise<void> {
 
 /** Brings the app back to the front, for example when a sign in in the browser finished. */
 export async function bringToFront(): Promise<void> {
-	if (!isTauri()) return window.focus();
+	if (!isTauri()) {
+		return window.focus();
+	}
 	const { getCurrentWindow } = await import("@tauri-apps/api/window");
 	await getCurrentWindow().setFocus();
 }

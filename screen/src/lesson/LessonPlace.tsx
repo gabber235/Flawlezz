@@ -35,7 +35,7 @@ export function LessonPlace({
 	const finished = lesson.status.kind === "finished";
 	return (
 		<div className="lesson place" data-place="lesson">
-			<header className="lesson-bar" data-tauri-drag-region>
+			<header className="lesson-bar" data-tauri-drag-region={true}>
 				{!finished && (
 					<button
 						className="lesson-stop"
@@ -47,7 +47,7 @@ export function LessonPlace({
 						Stop
 					</button>
 				)}
-				<span className="lesson-bar-title" data-tauri-drag-region>
+				<span className="lesson-bar-title" data-tauri-drag-region={true}>
 					<span className="lesson-bar-kick">Lesson</span>
 					{lesson.title}
 				</span>
@@ -99,7 +99,9 @@ function LessonOpening({
 	// 0: the world; 1: gliding in; 2: the caption; 3: leaving; 4: gone.
 	const stage = useStage([500, 1500, 4200, 4700]);
 	useEffect(() => {
-		if (stage >= 4) onDone();
+		if (stage >= 4) {
+			onDone();
+		}
 	}, [stage, onDone]);
 	useEffect(() => {
 		const skip = () => onDone();
@@ -177,18 +179,22 @@ function MapMoment({
 	// Each idea lighting climbs a note; the panel landing is the big one.
 	useJuiceRun(litCount, "medium");
 	useEffect(() => {
-		if (settled) juice.fire("big");
+		if (settled) {
+			juice.fire("big");
+		}
 	}, [settled]);
 	// The map keeps the panel's height free below it, so no idea ever sits under the panel.
 	const panel = useRef<HTMLDivElement>(null);
 	const [panelRoom, setPanelRoom] = useState<number>();
 	useLayoutEffect(() => {
 		const element = panel.current;
-		if (!element) return;
+		if (!element) {
+			return;
+		}
 		const measure = () =>
 			setPanelRoom(
 				element.offsetHeight +
-					parseFloat(getComputedStyle(element).marginBottom),
+					Number.parseFloat(getComputedStyle(element).marginBottom),
 			);
 		measure();
 		const observer = new ResizeObserver(measure);
@@ -210,7 +216,7 @@ function MapMoment({
 				knowledge={library.knowledge}
 				look={pulledOut ? "all" : close}
 				glide={1500}
-				explore
+				explore={true}
 				around={close}
 				lit={lit}
 				before={before}

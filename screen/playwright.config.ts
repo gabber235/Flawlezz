@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import process from "node:process";
 
 // The look tests play a learner through the real screen against the stage (a real engine with a
 // scripted tutor, engine/src/stage). Each toHaveScreenshot call is a still Fearlezz compares with
@@ -21,7 +22,7 @@ export default defineConfig({
 	forbidOnly: true,
 	retries: 0,
 	webServer: {
-		command: `bun run build && bun ../engine/src/stage/main.ts dist`,
+		command: "bun run build && bun ../engine/src/stage/main.ts dist",
 		url: `http://127.0.0.1:${port}`,
 		env: { FEARLEZZ_PORT: String(port) },
 		reuseExistingServer: false,

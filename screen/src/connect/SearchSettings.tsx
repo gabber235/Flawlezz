@@ -96,8 +96,10 @@ export function SearchSettings({
 
 	/** For an engine that needs a key: forget it once kept, or add one. */
 	function keyAction(engine: SearchEngineOption) {
-		if (engine.needs !== "key") return undefined;
-		if (engine.ready)
+		if (engine.needs !== "key") {
+			return;
+		}
+		if (engine.ready) {
 			return (
 				<ConfirmButton
 					label="Forget key"
@@ -107,6 +109,7 @@ export function SearchSettings({
 					}
 				/>
 			);
+		}
 		return (
 			adding !== engine.id && (
 				<button
@@ -196,7 +199,7 @@ export function EngineRow({
 				tabIndex={chosen ? 0 : -1}
 				onClick={onChoose}
 			>
-				<span className="search-dot" aria-hidden />
+				<span className="search-dot" aria-hidden={true} />
 				<span className="search-engine-text">
 					<span className="search-engine-name">{name}</span>
 					<span className="search-soft">{note}</span>
@@ -224,7 +227,9 @@ function KeyField({
 	const [tried, setTried] = useState(false);
 	// The row closes once the key is kept.
 	useEffect(() => {
-		if (engine.ready) onDone();
+		if (engine.ready) {
+			onDone();
+		}
 	}, [engine.ready, onDone]);
 
 	return (
@@ -232,7 +237,9 @@ function KeyField({
 			className="search-key"
 			onSubmit={(event) => {
 				event.preventDefault();
-				if (!key.trim() || checking) return;
+				if (!key.trim() || checking) {
+					return;
+				}
 				setTried(true);
 				client.send({ type: "set-search-key", engine: engine.id, key });
 			}}
@@ -246,7 +253,7 @@ function KeyField({
 					placeholder={`${engine.name} key`}
 					aria-label={`${engine.name} key`}
 					// biome-ignore lint/a11y/noAutofocus: The key form opens on the learner's request, and the key field is where they type next.
-					autoFocus
+					autoFocus={true}
 					disabled={checking}
 				/>
 				<button

@@ -158,13 +158,14 @@ export const scenes: Readonly<Record<string, Scene>> = {
 				["Sampling distribution", "not-yet", "Estimation"],
 				["Confidence interval", "not-yet", "Estimation"],
 			] as const;
-			for (const [idea, state, region] of known)
+			for (const [idea, state, region] of known) {
 				library.noteKnowledge({
 					idea,
 					state,
 					evidence: `Noted while talking about ${idea.toLowerCase()}.`,
 					region,
 				});
+			}
 		},
 	},
 };

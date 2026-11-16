@@ -52,7 +52,9 @@ const talking = 7600;
 export function demoVoice(): VoiceShell {
 	const listeners = new Set<(event: VoiceEvent) => void>();
 	const emit = (event: VoiceEvent) => {
-		for (const listener of listeners) listener(event);
+		for (const listener of listeners) {
+			listener(event);
+		}
 	};
 	let timers: ReturnType<typeof setTimeout>[] = [];
 	let levels: ReturnType<typeof setInterval> | undefined;
@@ -105,7 +107,9 @@ export function demoVoice(): VoiceShell {
 				const step = setInterval(() => {
 					doneMb = Math.min(totalMb, doneMb + totalMb / 30);
 					emit({ type: "download", id, doneMb, totalMb });
-					if (doneMb < totalMb) return;
+					if (doneMb < totalMb) {
+						return;
+					}
 					clearInterval(step);
 					recognizers = recognizers.map((r) =>
 						r.id === id ? { ...r, ready: true } : r,
@@ -115,8 +119,9 @@ export function demoVoice(): VoiceShell {
 			}),
 		async start() {
 			quiet();
-			for (const { at, words } of script)
+			for (const { at, words } of script) {
 				timers.push(setTimeout(() => emit({ type: "heard", text: words }), at));
+			}
 			const begun = Date.now();
 			levels = setInterval(() => {
 				const t = Date.now() - begun;

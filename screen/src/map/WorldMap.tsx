@@ -116,15 +116,18 @@ export function WorldMap({
 	// Only a new look moves the camera; the layout it is in now is read, not followed.
 	const turnToLook = useEffectEvent(() => {
 		const next = look === "all" ? "tiles" : "cards";
-		if (next !== layout) switchTo(next);
-		else {
+		if (next === layout) {
 			setOwn(undefined);
 			setInto(undefined);
+		} else {
+			switchTo(next);
 		}
 	});
 	const lookedAt = useRef(lookKey);
 	useLayoutEffect(() => {
-		if (lookedAt.current === lookKey) return;
+		if (lookedAt.current === lookKey) {
+			return;
+		}
 		lookedAt.current = lookKey;
 		turnToLook();
 	}, [lookKey]);
@@ -142,8 +145,9 @@ export function WorldMap({
 		factor: number,
 		point: { x: number; y: number },
 	) => {
-		if (!size || !placed || element.current?.dataset.morphing !== undefined)
+		if (!(size && placed) || element.current?.dataset.morphing !== undefined) {
 			return true;
+		}
 		const next = layoutAfter(
 			layout,
 			scaleOf(from, size),
@@ -163,8 +167,12 @@ export function WorldMap({
 	};
 	const pick = ({ unit, region }: Picked) => {
 		if (layout === "tiles") {
-			if (region) switchTo("cards", region);
-		} else setPicked((old) => (unit === old ? undefined : unit));
+			if (region) {
+				switchTo("cards", region);
+			}
+		} else {
+			setPicked((old) => (unit === old ? undefined : unit));
+		}
 	};
 	useLook(
 		element,
@@ -180,11 +188,16 @@ export function WorldMap({
 			: undefined,
 	);
 	const zoom = (factor: number) => {
-		if (!view) return;
-		if (factor > 0)
+		if (!view) {
+			return;
+		}
+		if (factor > 0) {
 			zoomBy(view, factor, { x: view.x + view.w / 2, y: view.y + view.h / 2 });
-		else if (layout === "cards") switchTo("tiles");
-		else setOwn(undefined);
+		} else if (layout === "cards") {
+			switchTo("tiles");
+		} else {
+			setOwn(undefined);
+		}
 	};
 
 	const { scale, shift, far } = fitView(view, size, layout);
@@ -209,7 +222,7 @@ export function WorldMap({
 				<div
 					ref={root}
 					className="map-world"
-					aria-hidden
+					aria-hidden={true}
 					style={
 						{
 							transform: `translate(${shift.x}px, ${shift.y}px) scale(${scale})`,
@@ -245,12 +258,13 @@ function fitView(
 	size: (Size & { readonly left: number; readonly top: number }) | undefined,
 	layout: Layout,
 ) {
-	if (!size || !view)
+	if (!(size && view)) {
 		return {
 			scale: readableScale,
 			shift: { x: 0, y: 0 },
 			far: islandsOnly(layout, readableScale),
 		};
+	}
 	const scale = Math.min(size.w / view.w, size.h / view.h);
 	return {
 		scale,
@@ -267,12 +281,12 @@ function ZoomButtons({ zoom }: { zoom: (factor: number) => void }) {
 	return (
 		<div className="map-zoom" role="group" aria-label="Zoom the map">
 			<button type="button" onClick={() => zoom(1.4)} aria-label="Zoom in">
-				<svg viewBox="0 0 12 12" aria-hidden>
+				<svg viewBox="0 0 12 12" aria-hidden={true}>
 					<path d="M6 2v8M2 6h8" />
 				</svg>
 			</button>
 			<button type="button" onClick={() => zoom(1 / 1.4)} aria-label="Zoom out">
-				<svg viewBox="0 0 12 12" aria-hidden>
+				<svg viewBox="0 0 12 12" aria-hidden={true}>
 					<path d="M2 6h8" />
 				</svg>
 			</button>
@@ -281,7 +295,7 @@ function ZoomButtons({ zoom }: { zoom: (factor: number) => void }) {
 				onClick={() => zoom(0)}
 				aria-label="Show the whole map"
 			>
-				<svg viewBox="0 0 12 12" aria-hidden>
+				<svg viewBox="0 0 12 12" aria-hidden={true}>
 					<path d="M1.5 4.5v-3h3M7.5 1.5h3v3M10.5 7.5v3h-3M4.5 10.5h-3v-3" />
 				</svg>
 			</button>
@@ -295,11 +309,11 @@ function ZoomButtons({ zoom }: { zoom: (factor: number) => void }) {
  */
 function morph(map: HTMLDivElement | null, apply: () => void) {
 	if (
-		!map ||
-		!document.startViewTransition ||
+		!(map && document.startViewTransition) ||
 		window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-	)
+	) {
 		return apply();
+	}
 	// The morph draws above the whole page; clipped to the map, so it never covers the rest.
 	const page = document.documentElement;
 	const rect = map.getBoundingClientRect();
@@ -341,7 +355,9 @@ function cameraTarget({
 	around: readonly UnitId[] | undefined;
 	minimum: number | undefined;
 }): Box {
-	if (layout === "tiles") return overview(placed.bounds, size);
+	if (layout === "tiles") {
+		return overview(placed.bounds, size);
+	}
 	const openedIdeas =
 		into &&
 		model.islands
@@ -369,8 +385,12 @@ function stateOf(
 	lit?: ReadonlySet<UnitId>,
 	before?: ReadonlySet<UnitId>,
 ): DotState {
-	if (lit?.has(id)) return "lit";
-	if (before?.has(id)) return "not-yet";
+	if (lit?.has(id)) {
+		return "lit";
+	}
+	if (before?.has(id)) {
+		return "not-yet";
+	}
 	return knowledge[id]?.state ?? "unknown";
 }
 
@@ -476,7 +496,7 @@ function RegionCard({
 					className="map-arcs"
 					width={gutter + 8}
 					height={place.ideas.length * row}
-					aria-hidden
+					aria-hidden={true}
 				>
 					{[...place.arcs]
 						.sort((a, b) => Number(isLit(a)) - Number(isLit(b)))
@@ -566,7 +586,9 @@ function usePlaced(
 	const [placed, setPlaced] = useState<Placed>();
 	useLayoutEffect(() => {
 		const element = root.current;
-		if (!element) return;
+		if (!element) {
+			return;
+		}
 		const measure = () => {
 			const origin = element.getBoundingClientRect();
 			// The map is drawn zoomed; its own width undoes the zoom.
@@ -580,7 +602,9 @@ function usePlaced(
 						const found = element.querySelector(selector(CSS.escape(id)));
 						const rect = found?.getBoundingClientRect();
 						// Hidden in this layout.
-						if (!rect || rect.width === 0) return [];
+						if (!rect || rect.width === 0) {
+							return [];
+						}
 						return [
 							[
 								id,
@@ -634,7 +658,9 @@ function useCamera(
 	const lastLayout = useRef(layout);
 	// The target by value, so a new but equal box does not restart the glide.
 	const [steady, setSteady] = useState(target);
-	if (!sameBox(steady, target)) setSteady(target);
+	if (!sameBox(steady, target)) {
+		setSteady(target);
+	}
 	/** Whether the camera moved since the last target, in the same layout: only then does the view glide. */
 	const cameraMoved = useEffectEvent(() => {
 		const moved = lastCamera.current !== cameraKey;
@@ -646,7 +672,9 @@ function useCamera(
 	// Before paint, so the map never shows a frame at the old view after it was placed.
 	useLayoutEffect(() => {
 		const target = steady;
-		if (!target) return;
+		if (!target) {
+			return;
+		}
 		const from = current.current;
 		const reduced = window.matchMedia?.(
 			"(prefers-reduced-motion: reduce)",
@@ -669,7 +697,9 @@ function useCamera(
 			};
 			current.current = next;
 			setView(next);
-			if (t < 1) frame = requestAnimationFrame(step);
+			if (t < 1) {
+				frame = requestAnimationFrame(step);
+			}
 		});
 		return () => cancelAnimationFrame(frame);
 	}, [steady, glide]);
@@ -693,19 +723,24 @@ function useDrawingSize(
 	// Measured before the first paint, so the first frame is already readable.
 	useLayoutEffect(() => {
 		const element = container.current;
-		if (!element) return;
+		if (!element) {
+			return;
+		}
 		const read = () => {
 			const style = getComputedStyle(element);
-			const left = parseFloat(style.paddingLeft);
-			const top = parseFloat(style.paddingTop);
-			const w = element.clientWidth - left - parseFloat(style.paddingRight);
-			const h = element.clientHeight - top - parseFloat(style.paddingBottom);
-			if (w > 0 && h > 0)
+			const left = Number.parseFloat(style.paddingLeft);
+			const top = Number.parseFloat(style.paddingTop);
+			const w =
+				element.clientWidth - left - Number.parseFloat(style.paddingRight);
+			const h =
+				element.clientHeight - top - Number.parseFloat(style.paddingBottom);
+			if (w > 0 && h > 0) {
 				setSize((old) =>
 					old?.w === w && old.h === h && old.left === left && old.top === top
 						? old
 						: { w, h, left, top },
 				);
+			}
 		};
 		read();
 		const observer = new ResizeObserver(read);
@@ -749,7 +784,9 @@ function useLook(
 	const on = look !== undefined;
 	useEffect(() => {
 		const element = container.current;
-		if (!on || !element) return;
+		if (!(on && element)) {
+			return;
+		}
 		// The map point under a place on screen.
 		const pointAt = (
 			clientX: number,
@@ -762,8 +799,10 @@ function useLook(
 			return {
 				x:
 					view.x +
-					(clientX - rect.left - parseFloat(style.paddingLeft)) / scale,
-				y: view.y + (clientY - rect.top - parseFloat(style.paddingTop)) / scale,
+					(clientX - rect.left - Number.parseFloat(style.paddingLeft)) / scale,
+				y:
+					view.y +
+					(clientY - rect.top - Number.parseFloat(style.paddingTop)) / scale,
 			};
 		};
 		let dragFrom:
@@ -778,7 +817,9 @@ function useLook(
 			| undefined;
 		const down = (event: globalThis.PointerEvent) => {
 			const now = latest.current;
-			if (!now || event.button !== 0) return;
+			if (!now || event.button !== 0) {
+				return;
+			}
 			// Read before capture, which sends every later event to the map itself.
 			const target = event.target as Element | null;
 			const unit = target?.closest?.("[data-unit]")?.getAttribute("data-unit");
@@ -802,13 +843,16 @@ function useLook(
 		};
 		const move = (event: globalThis.PointerEvent) => {
 			const now = latest.current;
-			if (!now || !dragFrom || event.pointerId !== dragFrom.id) return;
+			if (!(now && dragFrom) || event.pointerId !== dragFrom.id) {
+				return;
+			}
 			if (
 				!dragFrom.moved &&
 				Math.hypot(event.clientX - dragFrom.x, event.clientY - dragFrom.y) <
 					tapSlop
-			)
+			) {
 				return;
+			}
 			dragFrom.moved = true;
 			const scale = scaleOf(dragFrom.view, now.size);
 			now.setView(
@@ -822,24 +866,29 @@ function useLook(
 			);
 		};
 		const up = (event: globalThis.PointerEvent) => {
-			if (dragFrom?.id !== event.pointerId) return;
-			if (!dragFrom.moved && event.type === "pointerup")
+			if (dragFrom?.id !== event.pointerId) {
+				return;
+			}
+			if (!dragFrom.moved && event.type === "pointerup") {
 				latest.current?.pick(dragFrom.picked);
+			}
 			dragFrom = undefined;
 			delete element.dataset.dragging;
 		};
 		// A trackpad pinch arrives as a wheel with Ctrl held; a scroll moves the map.
 		const wheel = (event: WheelEvent) => {
 			const now = latest.current;
-			if (!now) return;
+			if (!now) {
+				return;
+			}
 			event.preventDefault();
-			if (event.ctrlKey)
+			if (event.ctrlKey) {
 				now.zoom(
 					now.view,
 					Math.exp(-event.deltaY * 0.01),
 					pointAt(event.clientX, event.clientY, now),
 				);
-			else {
+			} else {
 				const scale = scaleOf(now.view, now.size);
 				now.setView(
 					panBy(
@@ -856,7 +905,9 @@ function useLook(
 		let pinchFrom: { view: Box; point: { x: number; y: number } } | undefined;
 		const gestureStart = (event: Event) => {
 			const now = latest.current;
-			if (!now) return;
+			if (!now) {
+				return;
+			}
 			event.preventDefault();
 			const { clientX, clientY } = event as unknown as {
 				clientX: number;
@@ -866,7 +917,9 @@ function useLook(
 		};
 		const gestureChange = (event: Event) => {
 			const now = latest.current;
-			if (!now || !pinchFrom) return;
+			if (!(now && pinchFrom)) {
+				return;
+			}
 			event.preventDefault();
 			if (
 				now.zoom(
@@ -874,12 +927,15 @@ function useLook(
 					(event as unknown as { scale: number }).scale,
 					pinchFrom.point,
 				)
-			)
+			) {
 				pinchFrom = undefined;
+			}
 		};
 		const keys = (event: globalThis.KeyboardEvent) => {
 			const now = latest.current;
-			if (!now || event.metaKey || event.ctrlKey || event.altKey) return;
+			if (!now || event.metaKey || event.ctrlKey || event.altKey) {
+				return;
+			}
 			const step = 80 / scaleOf(now.view, now.size);
 			const pan = {
 				ArrowLeft: [-step, 0],
@@ -891,12 +947,15 @@ function useLook(
 				x: now.view.x + now.view.w / 2,
 				y: now.view.y + now.view.h / 2,
 			};
-			if (pan)
+			if (pan) {
 				now.setView(panBy(now.view, pan[0]!, pan[1]!, now.size, now.world));
-			else if (event.key === "+" || event.key === "=")
+			} else if (event.key === "+" || event.key === "=") {
 				now.zoom(now.view, 1.25, middle);
-			else if (event.key === "-") now.zoom(now.view, 0.8, middle);
-			else return;
+			} else if (event.key === "-") {
+				now.zoom(now.view, 0.8, middle);
+			} else {
+				return;
+			}
 			event.preventDefault();
 		};
 		element.addEventListener("pointerdown", down);

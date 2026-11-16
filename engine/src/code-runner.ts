@@ -62,14 +62,17 @@ export async function startCodeRunner({
 	binary,
 	store,
 }: CodeRunnerOptions): Promise<CodeRunner> {
-	if (!binary) return noCodeRunner;
+	if (!binary) {
+		return noCodeRunner;
+	}
 	const availability = await probe(binary);
 	let queue: Promise<unknown> = Promise.resolve();
 	return {
 		availability,
 		run(request) {
-			if (!availability.available)
+			if (!availability.available) {
 				return Promise.resolve({ ok: false, error: availability.reason });
+			}
 			const result = queue.then(() => runOnce(binary, store, request));
 			queue = result;
 			return result;
@@ -83,7 +86,9 @@ export async function storedImages(
 	store: string,
 ): Promise<CodeLanguage[]> {
 	const answer = await call(binary, ["images", "--store", store]);
-	if ("error" in answer || !Array.isArray(answer.value)) return [];
+	if ("error" in answer || !Array.isArray(answer.value)) {
+		return [];
+	}
 	return (answer.value as unknown[]).flatMap((entry) => {
 		const { image, bytes } = (entry ?? {}) as Record<string, unknown>;
 		return typeof image === "string" && typeof bytes === "number"
@@ -94,7 +99,9 @@ export async function storedImages(
 
 async function probe(binary: string): Promise<Availability> {
 	const answer = await call(binary, ["probe"]);
-	if ("error" in answer) return { available: false, reason: answer.error };
+	if ("error" in answer) {
+		return { available: false, reason: answer.error };
+	}
 	return answer.value.available === true
 		? { available: true }
 		: {
@@ -115,9 +122,12 @@ async function runOnce(
 		["run", "--store", store],
 		JSON.stringify(request),
 	);
-	if ("error" in answer) return { ok: false, error: answer.error };
-	if (typeof answer.value.error === "string")
+	if ("error" in answer) {
+		return { ok: false, error: answer.error };
+	}
+	if (typeof answer.value.error === "string") {
 		return { ok: false, error: answer.value.error };
+	}
 	return { ok: true, outcome: answer.value as unknown as RunOutcome };
 }
 
@@ -145,8 +155,9 @@ async function call(
 	}
 	try {
 		const value: unknown = JSON.parse(text);
-		if (typeof value === "object" && value !== null)
+		if (typeof value === "object" && value !== null) {
 			return { value: value as Record<string, unknown> };
+		}
 	} catch {
 		// Falls through to the same answer as a non object.
 	}

@@ -61,7 +61,9 @@ export function Composer({
 	// After every render the box fits its text, which only the draft changes; fitting again changes nothing.
 	useLayoutEffect(() => {
 		const element = input.current;
-		if (!element) return;
+		if (!element) {
+			return;
+		}
 		element.style.height = "auto";
 		element.style.height = `${Math.min(element.scrollHeight, 180)}px`;
 		// It scrolls only once it reaches its cap. Below that, scrollHeight is rounded to whole pixels
@@ -71,21 +73,28 @@ export function Composer({
 
 	async function submit(event?: FormEvent) {
 		event?.preventDefault();
-		if (!canSend) return;
+		if (!canSend) {
+			return;
+		}
 		setSending(true);
 		const accepted = await onSay(draft.trim());
 		setSending(false);
-		if (accepted) setDraft("");
+		if (accepted) {
+			setDraft("");
+		}
 		input.current?.focus();
 	}
 
 	// The engine ends the turn itself when "lock it in" locked the card; the microphone stops with it.
 	const heardOnce = useRef(false);
 	useEffect(() => {
-		if (!talking) heardOnce.current = false;
-		else if (listening) heardOnce.current = true;
-		else if (heardOnce.current && turn.phase === "listening")
+		if (!talking) {
+			heardOnce.current = false;
+		} else if (listening) {
+			heardOnce.current = true;
+		} else if (heardOnce.current && turn.phase === "listening") {
 			turn.finish(false);
+		}
 	}, [talking, listening, turn]);
 
 	// Once they said to lock it in, the turn is over on screen: no more recording shown, even
@@ -95,9 +104,13 @@ export function Composer({
 
 	// Escape drops what was said, wherever focus is.
 	useEffect(() => {
-		if (!talking) return;
+		if (!talking) {
+			return;
+		}
 		const cancel = (event: globalThis.KeyboardEvent) => {
-			if (event.key === "Escape") turn.finish(false);
+			if (event.key === "Escape") {
+				turn.finish(false);
+			}
 		};
 		window.addEventListener("keydown", cancel);
 		return () => window.removeEventListener("keydown", cancel);
@@ -108,15 +121,16 @@ export function Composer({
 			event.key === "Enter" &&
 			!event.shiftKey &&
 			!event.nativeEvent.isComposing
-		)
+		) {
 			submit(event);
+		}
 	}
 
 	if (talking) {
 		return (
 			<div className="composer-stack">
 				<LiveSums sums={listening?.sums ?? []} />
-				<div className="composer" data-listening>
+				<div className="composer" data-listening={true}>
 					<button
 						type="button"
 						className="voice-cancel"
@@ -124,7 +138,7 @@ export function Composer({
 						aria-label="Cancel, drop what you said"
 						title="Cancel (Esc)"
 					>
-						<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+						<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden={true}>
 							<path d="M3 3l8 8M11 3l-8 8" />
 						</svg>
 					</button>
@@ -198,7 +212,7 @@ export function Composer({
 					aria-label="Add material"
 					title="Add a PDF, notes or a picture"
 				>
-					<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+					<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden={true}>
 						<path
 							d="M9 3v12M3 9h12"
 							stroke="currentColor"
@@ -211,12 +225,14 @@ export function Composer({
 					ref={picker}
 					type="file"
 					accept={readable}
-					multiple
-					hidden
+					multiple={true}
+					hidden={true}
 					onChange={(event) => {
 						const files = [...(event.target.files ?? [])];
 						event.target.value = "";
-						if (files.length > 0) onFiles(files);
+						if (files.length > 0) {
+							onFiles(files);
+						}
 					}}
 				/>
 				<textarea
@@ -229,7 +245,7 @@ export function Composer({
 					onChange={(event) => setDraft(event.target.value)}
 					onKeyDown={onKeyDown}
 					// biome-ignore lint/a11y/noAutofocus: The composer is the one thing to type into; it takes focus when the chat opens so the learner can start typing at once.
-					autoFocus
+					autoFocus={true}
 				/>
 				{voiceShell && (
 					<MicButton

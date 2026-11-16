@@ -70,7 +70,9 @@ function fakeFetch({
 		asked.push(url);
 		const name = url.slice(url.lastIndexOf("/") + 1);
 		const bytes = served[name];
-		if (!bytes) return new Response("missing", { status: 404 });
+		if (!bytes) {
+			return new Response("missing", { status: 404 });
+		}
 		const chunks = Array.from(
 			{ length: Math.ceil(bytes.length / 1000) },
 			(_, i) => bytes.slice(i * 1000, (i + 1) * 1000),
@@ -80,14 +82,18 @@ function fakeFetch({
 			async pull(controller) {
 				if (name === held && sent > 0) {
 					const signal = init?.signal;
-					if (signal?.aborted) throw signal.reason;
+					if (signal?.aborted) {
+						throw signal.reason;
+					}
 					await new Promise((_, reject) =>
 						signal?.addEventListener("abort", () => reject(signal.reason)),
 					);
 					return;
 				}
 				const chunk = chunks.shift();
-				if (!chunk) return controller.close();
+				if (!chunk) {
+					return controller.close();
+				}
 				sent += 1;
 				controller.enqueue(chunk);
 			},
@@ -118,9 +124,13 @@ function watch(service: CodeService) {
 	}[] = [];
 	service.subscribe((setup) => {
 		seen.push(setup);
-		for (const wait of waiting.splice(0))
-			if (wait.matches(setup)) wait.resolve(setup);
-			else waiting.push(wait);
+		for (const wait of waiting.splice(0)) {
+			if (wait.matches(setup)) {
+				wait.resolve(setup);
+			} else {
+				waiting.push(wait);
+			}
+		}
 	});
 	return {
 		seen,

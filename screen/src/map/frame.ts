@@ -31,7 +31,9 @@ export const islandsOnly = (layout: Layout, scale: number) =>
 
 /** How far a layout zooms: cards between readable names and close, tiles out to the whole world. */
 function limits(layout: Layout, size: Size, world: Box) {
-	if (layout === "cards") return { widest: cardsWidest, closest: closestScale };
+	if (layout === "cards") {
+		return { widest: cardsWidest, closest: closestScale };
+	}
 	return {
 		widest: Math.min(size.w / world.w, size.h / world.h, tilesClosest),
 		closest: tilesClosest,
@@ -47,10 +49,12 @@ export function layoutAfter(
 	world: Box,
 ): Layout {
 	const { widest, closest } = limits(layout, size, world);
-	if (layout === "cards" && factor < 1 && scale * factor < widest)
+	if (layout === "cards" && factor < 1 && scale * factor < widest) {
 		return "tiles";
-	if (layout === "tiles" && factor > 1 && scale * factor > closest)
+	}
+	if (layout === "tiles" && factor > 1 && scale * factor > closest) {
 		return "cards";
+	}
 	return layout;
 }
 
@@ -79,7 +83,9 @@ function keep(
 	start: number,
 	worldLength: number,
 ): number {
-	if (length >= worldLength) return start + worldLength / 2;
+	if (length >= worldLength) {
+		return start + worldLength / 2;
+	}
 	return Math.min(
 		Math.max(c, start + length / 2),
 		start + worldLength - length / 2,
@@ -98,8 +104,9 @@ export function frame(
 	world: Box,
 	around: Box = target,
 ): Box {
-	if (Math.min(size.w / target.w, size.h / target.h) >= readableScale)
+	if (Math.min(size.w / target.w, size.h / target.h) >= readableScale) {
 		return fitBox(target, size);
+	}
 	const { cx, cy } = centre(around);
 	return viewAt(cx, cy, readableScale, size, world);
 }

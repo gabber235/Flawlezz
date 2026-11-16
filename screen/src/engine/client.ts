@@ -73,14 +73,17 @@ export interface EngineClient {
  * tests) it comes from `?engine=<url>&token=<token>`.
  */
 export async function engineAddress(): Promise<EngineAddress> {
-	if (isTauri()) return invoke<EngineAddress>("engine_address");
+	if (isTauri()) {
+		return invoke<EngineAddress>("engine_address");
+	}
 	const params = new URLSearchParams(location.search);
 	const url = params.get("engine");
 	const token = params.get("token");
-	if (!url || !token)
+	if (!(url && token)) {
 		throw new Error(
 			"Open this page from the app, or add ?engine=<url>&token=<token> to the address.",
 		);
+	}
 	return { url, token };
 }
 
@@ -124,7 +127,9 @@ export function engineClient(
 			};
 			source.onerror = () => {
 				source?.close();
-				if (stopped) return;
+				if (stopped) {
+					return;
+				}
 				onConnection("reconnecting");
 				retry = setTimeout(
 					open,
@@ -199,7 +204,9 @@ export function engineClient(
 			const answer = (await response.json().catch(() => undefined)) as
 				| (T & { error?: SendFailure })
 				| undefined;
-			if (response.ok) return { ...(answer as T), ok: true };
+			if (response.ok) {
+				return { ...(answer as T), ok: true };
+			}
 			return {
 				ok: false,
 				error: answer?.error ?? {

@@ -136,7 +136,8 @@ const sources = `Sources: be true to sources.
 - When sources disagree, say so and show each side. Numbers that matter, such as doses, are always quoted from a source, never made up.
 - Quote in the source's own language; add translation when the learner's language differs.`;
 
-const formatting = `Formatting: Markdown (**bold**, lists, tables, \`code\`); no headings except the one lead line. Math in LaTeX: $x^2$ inline, $$\\frac{a}{b}$$ on its own line.`;
+const formatting =
+	"Formatting: Markdown (**bold**, lists, tables, `code`); no headings except the one lead line. Math in LaTeX: $x^2$ inline, $$\\frac{a}{b}$$ on its own line.";
 
 /** The main chat's prompt: getting to know the learner, probing, and starting lessons. */
 const speaking = `The learner may speak instead of type. A spoken message starts with "(Spoken; as the app heard it:)" and is the raw transcript of speech recognition: expect misheard words, missing punctuation and false starts. Read it for what they meant; never correct or comment on its grammar or wording. While they spoke, the app worked out the sums they said and showed them; those are computed by the app, not by you, and listed after the words. You can refer to them. When they answer a question card by talking, the locked answer comes with what they said while answering: that is their reasoning, so judge it the same way as written reasoning.`;
@@ -181,7 +182,9 @@ export function lessonBrief(
 	if (unit) {
 		lines.push(`The idea: ${unit.title}. ${unit.summary}`);
 		const built = unit.needs.flatMap((id) => names.get(id) ?? []);
-		if (built.length > 0) lines.push(`It builds on: ${built.join(", ")}.`);
+		if (built.length > 0) {
+			lines.push(`It builds on: ${built.join(", ")}.`);
+		}
 	}
 	lines.push(
 		sources
@@ -205,7 +208,9 @@ I read what you drop in while we talk, then find out what you already know, so w
 const unitsShown = 200;
 
 function factLines(library: Library): string[] {
-	if (library.facts.length === 0) return [];
+	if (library.facts.length === 0) {
+		return [];
+	}
 	return [
 		"",
 		"What you remember about the learner:",
@@ -216,29 +221,34 @@ function factLines(library: Library): string[] {
 function teachingLines(library: Library): string[] {
 	const lines: string[] = [];
 	const adopted = library.teaching.filter((t) => t.status.kind === "adopted");
-	if (adopted.length > 0)
+	if (adopted.length > 0) {
 		lines.push(
 			"",
 			"How you teach this learner (changes they agreed to; follow them in every chat and lesson):",
 			...adopted.map((change) => `- ${change.rule}`),
 		);
+	}
 	const refused = library.teaching.filter(
 		(t) => t.status.kind === "declined" || t.status.kind === "undone",
 	);
-	if (refused.length > 0)
+	if (refused.length > 0) {
 		lines.push(
 			"",
 			"Teaching changes they turned down or took back (never propose these again):",
 			...refused.map((change) => `- ${change.rule}`),
 		);
+	}
 	const waiting = library.teaching.find((t) => t.status.kind === "proposed");
-	if (waiting)
+	if (waiting) {
 		lines.push("", `Waiting for their answer: you proposed "${waiting.rule}".`);
+	}
 	return lines;
 }
 
 function materialLines(library: Library): string[] {
-	if (library.materials.length === 0) return [];
+	if (library.materials.length === 0) {
+		return [];
+	}
 	return [
 		"",
 		"The learner's material:",
@@ -265,7 +275,9 @@ function ideaLine(
 
 function mapLines(library: Library): string[] {
 	const mapped = onMap(library.units);
-	if (mapped.length === 0) return [];
+	if (mapped.length === 0) {
+		return [];
+	}
 	// What an idea builds on names only ideas on the map.
 	const names = new Map(mapped.map((unit) => [unit.id, unit.title]));
 	const shown = Map.groupBy(mapped.slice(0, unitsShown), (unit) => unit.region);
@@ -281,18 +293,22 @@ function mapLines(library: Library): string[] {
 		lines.push(`Island ${island}:`);
 		for (const region of regions) {
 			lines.push(` Region ${region.name}:`);
-			for (const unit of shown.get(region.id)!)
+			for (const unit of shown.get(region.id)!) {
 				lines.push(ideaLine(unit, library, names));
+			}
 		}
 	}
-	if (mapped.length > unitsShown)
+	if (mapped.length > unitsShown) {
 		lines.push(`(${mapped.length - unitsShown} more ideas not shown)`);
+	}
 	return lines;
 }
 
 function asideLines(library: Library): string[] {
 	const aside = library.units.filter((unit) => unit.aside);
-	if (aside.length === 0) return [];
+	if (aside.length === 0) {
+		return [];
+	}
 	return [
 		"",
 		`Set aside by the learner (off the map; bring one back only when they ask): ${aside.map((unit) => unit.title).join(", ")}`,
@@ -311,7 +327,9 @@ function lessonStatus(lesson: Lesson): string {
 }
 
 function lessonLines(library: Library): string[] {
-	if (library.lessons.length === 0) return [];
+	if (library.lessons.length === 0) {
+		return [];
+	}
 	return [
 		"",
 		"Lessons so far:",
@@ -353,12 +371,20 @@ export function todayLine(now: number): string {
 /** How long ago, in the learner's words: "a few minutes", "3 hours", "2 days". */
 export function since(then: number, now: number): string {
 	const minutes = Math.max(0, Math.round((now - then) / 60_000));
-	if (minutes < 15) return "a few minutes";
-	if (minutes < 90) return `${minutes} minutes`;
+	if (minutes < 15) {
+		return "a few minutes";
+	}
+	if (minutes < 90) {
+		return `${minutes} minutes`;
+	}
 	const hours = Math.round(minutes / 60);
-	if (hours < 36) return `${hours} hours`;
+	if (hours < 36) {
+		return `${hours} hours`;
+	}
 	const days = Math.round(hours / 24);
-	if (days < 14) return `${days} days`;
+	if (days < 14) {
+		return `${days} days`;
+	}
 	return `${Math.round(days / 7)} weeks`;
 }
 
@@ -377,8 +403,9 @@ export function codeRunNote(
 		mode === "check"
 			? `I pressed Check in "${workspace}"`
 			: `I ran my code in "${workspace}"`;
-	if (!result.ok)
+	if (!result.ok) {
 		return `(${what}, but it could not run: ${result.error}\n${code})`;
+	}
 	const ending = result.timedOut
 		? `it was stopped at its time limit after ${result.millis} ms`
 		: mode === "check"
@@ -405,7 +432,7 @@ export function padNote(
 	changed: { readonly lines: boolean; readonly drawing: boolean },
 ): string {
 	const said: string[] = [];
-	if (changed.drawing)
+	if (changed.drawing) {
 		said.push(
 			{
 				none: "I wiped my handwriting off",
@@ -414,14 +441,18 @@ export function padNote(
 					"I changed my handwriting, but your model cannot see pictures, so ask me to type what matters",
 			}[handwriting],
 		);
-	else if (handwriting !== "none") said.push("my handwriting is as before");
-	if (changed.lines)
+	} else if (handwriting !== "none") {
+		said.push("my handwriting is as before");
+	}
+	if (changed.lines) {
 		said.push(
 			lines.length > 0
 				? "I typed these lines, in LaTeX:"
 				: "I removed my typed lines",
 		);
-	else if (lines.length > 0) said.push("my typed lines are as before");
+	} else if (lines.length > 0) {
+		said.push("my typed lines are as before");
+	}
 	const typed = changed.lines
 		? lines.map((line, i) => `${i + 1}. ${line}`)
 		: [];
@@ -433,7 +464,9 @@ export function padNote(
 
 /** What the tutor reads back from its own run. */
 export function ownRunText(result: CodeResult): string {
-	if (!result.ok) return `It could not run: ${result.error}`;
+	if (!result.ok) {
+		return `It could not run: ${result.error}`;
+	}
 	const ending = result.timedOut
 		? `It was stopped at its time limit after ${result.millis} ms.`
 		: `It exited ${result.exit} after ${result.millis} ms.`;
@@ -442,7 +475,7 @@ export function ownRunText(result: CodeResult): string {
 
 const cut = (text: string, limit: number) =>
 	text.length > limit ? `${text.slice(0, limit)}\n… (cut)` : text;
-const fenced = (text: string) => "```\n" + text.replace(/\n$/, "") + "\n```";
+const fenced = (text: string) => `\`\`\`\n${text.replace(/\n$/, "")}\n\`\`\``;
 
 /** A run's output and errors, fenced and cut to `limit` characters each. */
 function outputSections(

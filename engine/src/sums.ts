@@ -54,16 +54,18 @@ export function computeSums(written: readonly WrittenSum[]): HeardSum[] {
 	const shown = new Map<string, string>();
 	const sums: HeardSum[] = [];
 	for (const { id, expr, label } of written) {
-		if (!/^[a-z]\w{0,15}$/i.test(id) || shown.has(id) || expr.length > 200)
+		if (!/^[a-z]\w{0,15}$/i.test(id) || shown.has(id) || expr.length > 200) {
 			continue;
+		}
 		try {
 			const money = expr.match(/[€$]/)?.[0];
 			const value: unknown = evaluateExpression(prepare(expr), scope);
 			if (
 				!(typeof value === "number" && Number.isFinite(value)) &&
 				!math.isUnit(value)
-			)
+			) {
 				continue;
+			}
 			scope.set(id, value);
 			const text =
 				money && typeof value === "number"
@@ -88,8 +90,9 @@ function format(value: unknown): string {
 		typeof value === "number" &&
 		Number.isInteger(value) &&
 		Math.abs(value) < 1e15
-	)
+	) {
 		return String(value);
+	}
 	return math.format(value as number, {
 		precision: 6,
 		lowerExp: -9,
@@ -114,9 +117,12 @@ function prepare(expr: string): string {
 			const parts = unit
 				.split("/")
 				.map((part) => part.trim().replace(/\^\d$/, ""));
-			if (parts.every(isUnit)) return `(${number} ${unit})`;
-			if (isUnit(parts[0]!))
+			if (parts.every(isUnit)) {
+				return `(${number} ${unit})`;
+			}
+			if (isUnit(parts[0]!)) {
 				return `(${number} ${unit.split("/")[0]!.trim()})${unit.slice(unit.indexOf("/"))}`;
+			}
 			return whole;
 		},
 	);
@@ -209,13 +215,17 @@ const englishValue = (word: string | undefined) =>
 
 /** Dutch writes numbers as one word: "zevenentwintig", "driehonderdzestig", "duizendtweehonderd". */
 function dutchValue(word: string): number | undefined {
-	if (Object.hasOwn(dutch, word)) return dutch[word];
+	if (Object.hasOwn(dutch, word)) {
+		return dutch[word];
+	}
 	for (const [name, size] of [
 		["duizend", 1000],
 		["honderd", 100],
 	] as const) {
 		const at = word.indexOf(name);
-		if (at < 0) continue;
+		if (at < 0) {
+			continue;
+		}
 		const times = at > 0 ? dutchValue(word.slice(0, at)) : 1;
 		const rest = word.slice(at + name.length);
 		const plus = rest ? dutchValue(rest) : 0;
@@ -253,35 +263,47 @@ const isDigits = (token: string) => /^\d+(\.\d+)?$/.test(token);
 /** The first token of a number: digits, or "a hundred" and "a thousand". */
 const startNumber: NumberStep = (tokens, at, run) => {
 	const token = tokens[at]!;
-	if (run.any) return undefined;
-	if (isDigits(token)) run.current = Number(token);
-	else if (
+	if (run.any) {
+		return undefined;
+	}
+	if (isDigits(token)) {
+		run.current = Number(token);
+	} else if (
 		token === "a" &&
 		(tokens[at + 1] === "hundred" || tokens[at + 1] === "thousand")
-	)
+	) {
 		run.current = 1;
-	else return undefined;
+	} else {
+		return undefined;
+	}
 	run.any = true;
 	return at + 1;
 };
 
 /** Adds a number word to the digits so far when they can go together: "twenty one", "nineteen eighty four". */
 function joinWord(run: NumberRun, word: number): boolean {
-	if (!run.any) run.current = word;
-	else if (run.current % 10 === 0 && run.current % 100 !== 0 && word < 10)
+	if (!run.any) {
+		run.current = word;
+	} else if (run.current % 10 === 0 && run.current % 100 !== 0 && word < 10) {
 		run.current += word;
-	else if (run.current >= 100 && run.current % 100 === 0) run.current += word;
+	} else if (run.current >= 100 && run.current % 100 === 0) {
+		run.current += word;
+	}
 	// "nineteen eighty four", "twelve fifty"
-	else if (word >= 10 && run.current >= 10 && run.current < 100)
+	else if (word >= 10 && run.current >= 10 && run.current < 100) {
 		run.current = run.current * 100 + word;
-	else return false;
+	} else {
+		return false;
+	}
 	run.any = true;
 	return true;
 }
 
 const englishWord: NumberStep = (tokens, at, run) => {
 	const word = englishValue(tokens[at]);
-	if (word === undefined) return undefined;
+	if (word === undefined) {
+		return undefined;
+	}
 	if (run.any && run.current === 0 && run.total > 0) {
 		run.current = word;
 		return at + 1;
@@ -291,21 +313,32 @@ const englishWord: NumberStep = (tokens, at, run) => {
 
 const scaleWord: NumberStep = (tokens, at, run) => {
 	const token = tokens[at];
-	if (!run.any) return undefined;
-	if (token === "hundred") run.current *= 100;
-	else if (token === "thousand" || token === "million") {
+	if (!run.any) {
+		return undefined;
+	}
+	if (token === "hundred") {
+		run.current *= 100;
+	} else if (token === "thousand" || token === "million") {
 		run.total += run.current * (token === "thousand" ? 1000 : 1e6);
 		run.current = 0;
-	} else return undefined;
+	} else {
+		return undefined;
+	}
 	return at + 1;
 };
 
 /** "and" inside a number: skipped in "three hundred and sixty", and "and a half" adds one half. */
 const andWord: NumberStep = (tokens, at, run) => {
 	const next = tokens[at + 1];
-	if (tokens[at] !== "and" || !run.any) return undefined;
-	if (englishValue(next) !== undefined && (run.current >= 100 || run.total > 0))
+	if (tokens[at] !== "and" || !run.any) {
+		return undefined;
+	}
+	if (
+		englishValue(next) !== undefined &&
+		(run.current >= 100 || run.total > 0)
+	) {
 		return at + 1;
+	}
 	if (next === "a" && tokens[at + 2] === "half") {
 		run.current += 0.5;
 		return at + 3;
@@ -321,17 +354,24 @@ const decimalPoint: NumberStep = (tokens, at, run) => {
 		!run.any ||
 		next === undefined ||
 		(englishValue(next) === undefined && !/^\d+$/.test(next))
-	)
+	) {
 		return undefined;
+	}
 	let fraction = "";
 	let end = at + 1;
 	for (; end < tokens.length; end++) {
 		const digit = englishValue(tokens[end]);
-		if (digit !== undefined && digit < 10) fraction += digit;
-		else if (/^\d$/.test(tokens[end]!)) fraction += tokens[end];
-		else break;
+		if (digit !== undefined && digit < 10) {
+			fraction += digit;
+		} else if (/^\d$/.test(tokens[end]!)) {
+			fraction += tokens[end];
+		} else {
+			break;
+		}
 	}
-	if (!fraction) return undefined;
+	if (!fraction) {
+		return undefined;
+	}
 	run.current = Number(`${run.current}.${fraction}`);
 	return end;
 };
@@ -339,7 +379,9 @@ const decimalPoint: NumberStep = (tokens, at, run) => {
 /** The first word of a number, in Dutch: "zevenentwintig". */
 const dutchWord: NumberStep = (tokens, at, run) => {
 	const value = run.any ? undefined : dutchValue(tokens[at]!);
-	if (value === undefined) return undefined;
+	if (value === undefined) {
+		return undefined;
+	}
 	run.current = value;
 	run.any = true;
 	return at + 1;
@@ -365,9 +407,13 @@ function readNumber(
 		let next: number | undefined;
 		for (const step of numberSteps) {
 			next = step(tokens, at, run);
-			if (next !== undefined) break;
+			if (next !== undefined) {
+				break;
+			}
 		}
-		if (next === undefined) break;
+		if (next === undefined) {
+			break;
+		}
 		at = next;
 	}
 	return run.any
@@ -424,7 +470,9 @@ function sumAt(
 	at: number,
 ): { readonly sum: Sum; readonly end: number } | undefined {
 	const token = tokens[at]!;
-	if (!isNumber(token)) return undefined;
+	if (!isNumber(token)) {
+		return undefined;
+	}
 	const op = operatorOf(tokens[at + 1]);
 	if (op && isNumber(tokens[at + 2])) {
 		let sum: Sum = { a: token, op, b: tokens[at + 2]! };
@@ -444,13 +492,15 @@ function sumAt(
 		(tokens[at + 1] === "percent" || tokens[at + 1] === "procent") &&
 		(tokens[at + 2] === "of" || tokens[at + 2] === "van") &&
 		isNumber(tokens[at + 3])
-	)
+	) {
 		return {
 			sum: { a: `${token} / 100`, op: "*", b: tokens[at + 3]! },
 			end: at + 3,
 		};
-	if (tokens[at + 1] === "squared" || tokens[at + 1] === "kwadraat")
+	}
+	if (tokens[at + 1] === "squared" || tokens[at + 1] === "kwadraat") {
 		return { sum: { a: token, op: "^", b: "2" }, end: at + 1 };
+	}
 	return undefined;
 }
 
@@ -464,7 +514,9 @@ function corrected(
 	const token = tokens[at]!;
 	const cue = correction.test(token);
 	const pause = token === "…" && operatorOf(tokens[at + 1]) === last.op;
-	if (!cue && !pause) return undefined;
+	if (!cue && !pause) {
+		return undefined;
+	}
 	const rest = tokens.slice(at + 1, at + 5);
 	const found = rest.findIndex(
 		(word, n) =>
@@ -472,7 +524,9 @@ function corrected(
 			rest[n - 1] !== "not" &&
 			isNumber(rest[n + 1]),
 	);
-	if (found < 0 || (found > 0 && isNumber(rest[found - 1]))) return undefined;
+	if (found < 0 || (found > 0 && isNumber(rest[found - 1]))) {
+		return undefined;
+	}
 	// "divided by sixteen, wait, by eighteen" keeps dividing.
 	const op =
 		rest[found] === "by" && last.op === "/" ? "/" : operatorOf(rest[found])!;
@@ -496,7 +550,9 @@ export function localExpression(words: string): string | undefined {
 		if (found) {
 			last = found.sum;
 			i = found.end;
-		} else if (last) last = corrected(tokens, i, last) ?? last;
+		} else if (last) {
+			last = corrected(tokens, i, last) ?? last;
+		}
 	}
 	return last && `${last.a} ${last.op} ${last.b}`;
 }
@@ -606,9 +662,12 @@ export function eagerSums({
 			call(model, sumsPrompt(asked, shown, written), signal),
 		onReply(asked, reply) {
 			// Every model failed: the local sums stay, and the next words try again.
-			if (reply === undefined)
+			if (reply === undefined) {
 				return void (fromModel = { words: asked, sums: fromModel.sums });
-			for (const sum of reply) written.set(sum.id, sum.expr);
+			}
+			for (const sum of reply) {
+				written.set(sum.id, sum.expr);
+			}
 			fromModel = { words: asked, sums: computeSums(reply) };
 			show();
 		},
@@ -619,7 +678,9 @@ export function eagerSums({
 			return { words, sums: shown };
 		},
 		hear(heard) {
-			if (stopped || (heard === words && started)) return;
+			if (stopped || (heard === words && started)) {
+				return;
+			}
 			started = true;
 			words = heard;
 			show();
@@ -658,19 +719,29 @@ function withLocal(
 	written: Map<string, string>,
 ): readonly HeardSum[] {
 	const expr = localExpression(words);
-	if (!expr) return sums;
+	if (!expr) {
+		return sums;
+	}
 	const id = (() => {
 		const last = sums.at(-1);
 		const first = (text: string | undefined) =>
 			text?.match(/^\(?\s*(\d+(?:\.\d+)?)/)?.[1];
-		if (last && first(written.get(last.id) ?? last.expression) === first(expr))
+		if (
+			last &&
+			first(written.get(last.id) ?? last.expression) === first(expr)
+		) {
 			return last.id;
+		}
 		let n = sums.length + 1;
-		while (sums.some((sum) => sum.id === `s${n}`)) n++;
+		while (sums.some((sum) => sum.id === `s${n}`)) {
+			n++;
+		}
 		return `s${n}`;
 	})();
 	const [local] = computeSums([{ id, expr }]);
-	if (!local || sums.some((sum) => sum.value === local.value)) return sums;
+	if (!local || sums.some((sum) => sum.value === local.value)) {
+		return sums;
+	}
 	written.set(id, expr);
 	const kept = sums.filter((sum) => sum.id !== id);
 	const label = sums.find((sum) => sum.id === id)?.label;

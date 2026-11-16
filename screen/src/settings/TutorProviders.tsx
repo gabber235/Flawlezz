@@ -30,7 +30,9 @@ export function TutorProviders({
 	// A provider that finished connecting closes the list it was picked from.
 	const count = useRef(ai.connected.length);
 	useEffect(() => {
-		if (ai.connected.length > count.current) setAdding(false);
+		if (ai.connected.length > count.current) {
+			setAdding(false);
+		}
 		count.current = ai.connected.length;
 	}, [ai.connected.length]);
 

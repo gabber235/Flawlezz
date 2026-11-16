@@ -37,7 +37,9 @@ export function toPage(
 
 /** The camera kept on the page: zoom within bounds, no looking past its sides, its top, or `pageHeight` units down. */
 export function clamp(camera: Camera, view: View, pageHeight: number): Camera {
-	if (view.width === 0) return camera;
+	if (view.width === 0) {
+		return camera;
+	}
 	const zoom = Math.min(maxZoom, Math.max(minZoom, camera.zoom));
 	const u = unit({ ...camera, zoom }, view);
 	const x = Math.min(pageWidth - view.width / u, Math.max(0, camera.x));

@@ -174,4 +174,7 @@ export interface Setup {
 	readonly code: CodeSetup;
 }
 
-export type SetupEvent = { readonly type: "setup"; readonly setup: Setup };
+export interface SetupEvent {
+	readonly type: "setup";
+	readonly setup: Setup;
+}

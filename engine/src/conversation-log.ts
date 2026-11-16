@@ -30,7 +30,9 @@ export class ConversationLog {
 
 	publish(event: ConversationEvent): void {
 		this.#state = applyEvent(this.#state, event);
-		for (const listener of this.#listeners) listener(event);
+		for (const listener of this.#listeners) {
+			listener(event);
+		}
 	}
 
 	/** Sends a snapshot to `listener` first, then every later event. Returns the unsubscribe function. */

@@ -53,13 +53,14 @@ const textExtensions = new Set([
 export async function extract(file: IncomingFile): Promise<Extracted> {
 	const extension = file.name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? "";
 	const type = file.mediaType.toLowerCase().split(";")[0]!.trim();
-	if (type === "application/pdf" || extension === "pdf")
+	if (type === "application/pdf" || extension === "pdf") {
 		return extractPdf(file.bytes);
+	}
 	const imageType =
 		type.startsWith("image/") && Object.values(imageTypes).includes(type)
 			? type
 			: imageTypes[extension];
-	if (imageType)
+	if (imageType) {
 		return {
 			kind: "image",
 			extent: "a picture",
@@ -73,8 +74,10 @@ export async function extract(file: IncomingFile): Promise<Extracted> {
 				},
 			],
 		};
-	if (type.startsWith("text/") || textExtensions.has(extension))
+	}
+	if (type.startsWith("text/") || textExtensions.has(extension)) {
 		return extractNotes(new TextDecoder().decode(file.bytes));
+	}
 	throw new MaterialProblem(
 		`Flawlezz can't read "${file.name}" yet. PDFs, text and Markdown notes, and pictures work.`,
 	);
@@ -93,16 +96,17 @@ async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
 			{ cause: error },
 		);
 	}
-	if (pages.every((page) => page.length === 0))
+	if (pages.every((page) => page.length === 0)) {
 		throw new MaterialProblem(
 			"That PDF has no text to read; it may be scanned pages. Pictures of pages work instead.",
 		);
+	}
 
 	const sections: Section[] = [];
 	let first = 0;
 	let text = "";
 	const flush = (last: number) => {
-		if (text.trim())
+		if (text.trim()) {
 			sections.push({
 				where:
 					first === last
@@ -110,6 +114,7 @@ async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
 						: `Pages ${first + 1} to ${last + 1}`,
 				text: text.trim(),
 			});
+		}
 		text = "";
 	};
 	pages.forEach((page, index) => {
@@ -117,8 +122,12 @@ async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
 			flush(index - 1);
 			first = index;
 		}
-		if (!text) first = index;
-		if (page) text += `${text ? "\n\n" : ""}[Page ${index + 1}]\n${page}`;
+		if (!text) {
+			first = index;
+		}
+		if (page) {
+			text += `${text ? "\n\n" : ""}[Page ${index + 1}]\n${page}`;
+		}
 	});
 	flush(pages.length - 1);
 	return {
@@ -131,21 +140,26 @@ async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
 /** Splits notes at their headings, then packs the pieces into sections. */
 function extractNotes(raw: string): Extracted {
 	const text = raw.replace(/\r\n?/g, "\n").trim();
-	if (!text) throw new MaterialProblem("That file is empty.");
+	if (!text) {
+		throw new MaterialProblem("That file is empty.");
+	}
 	const pieces: { heading?: string | undefined; text: string }[] = [];
 	for (const block of text.split(/\n(?=#{1,3} )/)) {
 		const heading = block.match(/^#{1,3} +(.+)/)?.[1]?.trim();
 		// A piece bigger than a section is cut at paragraphs; the heading names its first part.
-		for (const [index, part] of cut(block, sectionBudget).entries())
+		for (const [index, part] of cut(block, sectionBudget).entries()) {
 			pieces.push({ heading: index === 0 ? heading : undefined, text: part });
+		}
 	}
 
 	const packed: { heading?: string | undefined; text: string }[] = [];
 	for (const piece of pieces) {
 		const last = packed.at(-1);
-		if (last && last.text.length + piece.text.length <= sectionBudget)
+		if (last && last.text.length + piece.text.length <= sectionBudget) {
 			last.text += `\n\n${piece.text}`;
-		else packed.push({ ...piece });
+		} else {
+			packed.push({ ...piece });
+		}
 	}
 	const sections = packed.map((section, index) => ({
 		where:
@@ -163,7 +177,9 @@ function extractNotes(raw: string): Extracted {
 }
 
 function cut(text: string, budget: number): string[] {
-	if (text.length <= budget) return [text];
+	if (text.length <= budget) {
+		return [text];
+	}
 	const parts: string[] = [];
 	let current = "";
 	for (const paragraph of text.split(/\n\n+/)) {
@@ -176,6 +192,8 @@ function cut(text: string, budget: number): string[] {
 			current += `${current ? "\n\n" : ""}${chunk}`;
 		}
 	}
-	if (current) parts.push(current);
+	if (current) {
+		parts.push(current);
+	}
 	return parts;
 }

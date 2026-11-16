@@ -67,11 +67,16 @@ export function layoutChat(messages: readonly TutorTextIn[]): ChatLayout {
 	const pinned: PinnedBlock[] = [];
 	for (const [name, occurrences] of namedBlocks(messages)) {
 		const newest = occurrences.findLast((o) => !o.empty);
-		if (!newest) continue;
+		if (!newest) {
+			continue;
+		}
 		const flags = stateAfter(occurrences);
-		if (flags.pin && !flags.remove) pinned.push({ name, text: newest.source });
-		for (const edit of blockEdits(occurrences, newest, flags, messages))
+		if (flags.pin && !flags.remove) {
+			pinned.push({ name, text: newest.source });
+		}
+		for (const edit of blockEdits(occurrences, newest, flags, messages)) {
 			edits[edit.message]!.push(edit);
+		}
 	}
 
 	const texts = new Map<string, string>();
@@ -95,8 +100,9 @@ function namedBlocks(
 				!id ||
 				node.position?.start.offset === undefined ||
 				node.position.end.offset === undefined
-			)
+			) {
 				continue;
+			}
 			const occurrences = byName.get(id) ?? [];
 			occurrences.push(occurrenceOf(node, text, message));
 			byName.set(id, occurrences);
@@ -128,16 +134,19 @@ function blockEdits(
 	// A block rewritten after the learner spoke comes forward to its newest spot.
 	const forward =
 		!gone && messages[first.message]!.turn < messages[newest.message]!.turn;
-	if (forward)
+	if (forward) {
 		return occurrences.map((occurrence) =>
 			at(occurrence, occurrence === newest ? inPlace : ""),
 		);
+	}
 	return occurrences.map((occurrence, index) => {
-		if (index === 0) return at(occurrence, inPlace);
+		if (index === 0) {
+			return at(occurrence, inPlace);
+		}
 		const note =
-			!occurrence.empty && !gone
-				? `:soft[Updated above: ${occurrence.label ?? newest.label ?? "an earlier note"}]`
-				: "";
+			occurrence.empty || gone
+				? ""
+				: `:soft[Updated above: ${occurrence.label ?? newest.label ?? "an earlier note"}]`;
 		return at(occurrence, note);
 	});
 }
@@ -145,8 +154,9 @@ function blockEdits(
 /** Applies a message's edits from the end, so the offsets of the others hold. */
 function applyEdits(text: string, edits: Edit[]): string {
 	let out = text;
-	for (const edit of edits.sort((a, b) => b.start - a.start))
+	for (const edit of edits.sort((a, b) => b.start - a.start)) {
 		out = out.slice(0, edit.start) + edit.text + out.slice(edit.end);
+	}
 	return out;
 }
 
@@ -201,11 +211,21 @@ function stateAfter(occurrences: readonly Occurrence[]): {
 } {
 	const state = { pin: false, fold: false, remove: false };
 	for (const { empty, flags } of occurrences) {
-		if (!empty) state.fold = state.remove = false;
-		if (flags.pin) state.pin = true;
-		if (flags.unpin) state.pin = false;
-		if (flags.fold) state.fold = true;
-		if (flags.remove) state.remove = true;
+		if (!empty) {
+			state.fold = state.remove = false;
+		}
+		if (flags.pin) {
+			state.pin = true;
+		}
+		if (flags.unpin) {
+			state.pin = false;
+		}
+		if (flags.fold) {
+			state.fold = true;
+		}
+		if (flags.remove) {
+			state.remove = true;
+		}
 	}
 	return state;
 }

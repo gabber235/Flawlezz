@@ -38,8 +38,9 @@ function zigzag(
 		const x = i % 2 === 0 ? left : right;
 		const y = top + ((bottom - top) * i) / passes;
 		const [px, py] = at.at(-1) ?? [x, y];
-		for (let s = 1; s <= 8; s++)
+		for (let s = 1; s <= 8; s++) {
 			at.push([px! + ((x - px!) * s) / 8, py! + ((y - py!) * s) / 8]);
+		}
 	}
 	return through(...at);
 }

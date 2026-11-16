@@ -20,7 +20,9 @@ export const teachingAnswers = {
  */
 export function TeachingCard({ id, library, onSay }: TeachingCardProps) {
 	const change = library.teaching.find((t) => t.id === id);
-	if (!change) return null;
+	if (!change) {
+		return null;
+	}
 	const { status } = change;
 
 	if (status.kind === "proposed") {
@@ -62,7 +64,7 @@ export function TeachingCard({ id, library, onSay }: TeachingCardProps) {
 		<p className="teaching-settled" data-status={status.kind}>
 			<span
 				className={status.kind === "adopted" ? "reading-check" : "teaching-dot"}
-				aria-hidden
+				aria-hidden={true}
 			/>
 			<span>
 				{said}: <strong>{change.rule}</strong>

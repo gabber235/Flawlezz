@@ -21,14 +21,16 @@ export function viewAfter(
 	event: ConversationEvent,
 ): ConversationView {
 	const conversation = applyEvent(view.conversation, event);
-	if (event.type === "message-dropped" && event.reason === "failed")
+	if (event.type === "message-dropped" && event.reason === "failed") {
 		return {
 			...view,
 			conversation,
 			failure: event.detail ?? "Something went wrong.",
 		};
-	if (event.type === "message-added" || event.type === "snapshot")
+	}
+	if (event.type === "message-added" || event.type === "snapshot") {
 		return { ...view, conversation, failure: undefined };
+	}
 	return { ...view, conversation };
 }
 

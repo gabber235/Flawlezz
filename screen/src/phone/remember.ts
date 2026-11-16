@@ -47,8 +47,9 @@ export function remembering(
 						event,
 					);
 					// Streamed words change nothing that is kept: a reply is kept once it is finished.
-					if (event.type !== "text-appended" && event.type !== "listening")
+					if (event.type !== "text-appended" && event.type !== "listening") {
 						keep(storage, keys.conversation(id), settled(conversation));
+					}
 					onEvent(event);
 				},
 				onConnection,
@@ -65,7 +66,9 @@ const away: SendFailure = {
 /** A client that shows what was kept and refuses everything else; undefined when nothing was kept yet. */
 export function remembered(storage: Storage): EngineClient | undefined {
 	const setup = recall<Setup>(storage, keys.setup);
-	if (!setup) return undefined;
+	if (!setup) {
+		return undefined;
+	}
 	// Kept by an older app, a library can lack what was added since.
 	const library: Library = {
 		...emptyLibrary,
@@ -102,7 +105,9 @@ export function forgetSeen(storage: Storage) {
 	const kept = Array.from({ length: storage.length }, (_, index) =>
 		storage.key(index),
 	).filter((key) => key?.startsWith("flawlezz.seen."));
-	for (const key of kept) storage.removeItem(key!);
+	for (const key of kept) {
+		storage.removeItem(key!);
+	}
 }
 
 /** Without what was still being written or heard: on the phone that only made sense live. */

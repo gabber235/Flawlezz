@@ -49,15 +49,17 @@ type Point = readonly [x: number, y: number];
 
 function triples(points: readonly number[]): [number, number, number][] {
 	const out: [number, number, number][] = [];
-	for (let i = 0; i + 2 < points.length; i += 3)
+	for (let i = 0; i + 2 < points.length; i += 3) {
 		out.push([points[i]!, points[i + 1]!, points[i + 2]!]);
+	}
 	return out;
 }
 
 function positions(points: readonly number[]): Point[] {
 	const out: Point[] = [];
-	for (let i = 0; i + 2 < points.length; i += 3)
+	for (let i = 0; i + 2 < points.length; i += 3) {
 		out.push([points[i]!, points[i + 1]!]);
+	}
 	return out;
 }
 
@@ -68,7 +70,9 @@ export function strokePath(
 	done = true,
 ): string {
 	const outline = getStroke(triples(points), { ...looks[pen], last: done });
-	if (outline.length < 2) return "";
+	if (outline.length < 2) {
+		return "";
+	}
 	const [first] = outline;
 	let path = `M${round(first![0])} ${round(first![1])}Q`;
 	for (let i = 0; i < outline.length; i++) {
@@ -113,9 +117,14 @@ export function touches(
 ): boolean {
 	const at = positions(stroke.points);
 	const near = reach + penSize(stroke.pen) / 2;
-	if (at.length === 1) return Math.hypot(at[0]![0] - x, at[0]![1] - y) <= near;
-	for (let i = 1; i < at.length; i++)
-		if (segmentDistance([x, y], at[i - 1]!, at[i]!) <= near) return true;
+	if (at.length === 1) {
+		return Math.hypot(at[0]![0] - x, at[0]![1] - y) <= near;
+	}
+	for (let i = 1; i < at.length; i++) {
+		if (segmentDistance([x, y], at[i - 1]!, at[i]!) <= near) {
+			return true;
+		}
+	}
 	return false;
 }
 
@@ -141,10 +150,10 @@ export function bounds(
 	strokes: readonly Stroke[],
 	margin = 0,
 ): Box | undefined {
-	let left = Infinity;
-	let top = Infinity;
-	let right = -Infinity;
-	let bottom = -Infinity;
+	let left = Number.POSITIVE_INFINITY;
+	let top = Number.POSITIVE_INFINITY;
+	let right = Number.NEGATIVE_INFINITY;
+	let bottom = Number.NEGATIVE_INFINITY;
 	for (const stroke of strokes) {
 		const half = penSize(stroke.pen) / 2;
 		for (const [x, y] of positions(stroke.points)) {
@@ -154,7 +163,9 @@ export function bounds(
 			bottom = Math.max(bottom, y + half);
 		}
 	}
-	if (left === Infinity) return undefined;
+	if (left === Number.POSITIVE_INFINITY) {
+		return undefined;
+	}
 	return {
 		x: left - margin,
 		y: top - margin,
@@ -179,7 +190,9 @@ export function thinned(
 	most: number = inkLimits.points,
 ): Stroke {
 	const count = stroke.points.length / 3;
-	if (count <= most) return stroke;
+	if (count <= most) {
+		return stroke;
+	}
 	const step = (count - 1) / (most - 1);
 	const points: number[] = [];
 	for (let i = 0; i < most; i++) {
@@ -195,7 +208,9 @@ export function thinned(
 
 /** Points along a path, `gap` units apart. */
 function resample(at: readonly Point[], gap: number): Point[] {
-	if (at.length === 0) return [];
+	if (at.length === 0) {
+		return [];
+	}
 	const out: Point[] = [at[0]!];
 	let [px, py] = at[0]!;
 	let left = gap;
@@ -218,8 +233,9 @@ function resample(at: readonly Point[], gap: number): Point[] {
 
 function pathLength(at: readonly Point[]): number {
 	let length = 0;
-	for (let i = 1; i < at.length; i++)
+	for (let i = 1; i < at.length; i++) {
 		length += Math.hypot(at[i]![0] - at[i - 1]![0], at[i]![1] - at[i - 1]![1]);
+	}
 	return length;
 }
 
@@ -231,10 +247,13 @@ function reversals(at: readonly Point[]): number {
 		const dx = at[i]![0] - at[i - 1]![0];
 		const dy = at[i]![1] - at[i - 1]![1];
 		const length = Math.hypot(dx, dy);
-		if (length === 0) continue;
+		if (length === 0) {
+			continue;
+		}
 		const step: Point = [dx / length, dy / length];
-		if (!heading) heading = step;
-		else if (step[0] * heading[0] + step[1] * heading[1] < -0.3) {
+		if (!heading) {
+			heading = step;
+		} else if (step[0] * heading[0] + step[1] * heading[1] < -0.3) {
 			count++;
 			heading = step;
 		} else {
@@ -257,10 +276,13 @@ export function scribbledOut(
 	points: readonly number[],
 ): Stroke[] | undefined {
 	const path = resample(positions(points), 6);
-	if (path.length < 8 || reversals(path) < 3) return undefined;
-	const box = bounds([{ pen: "ink", points }])!;
-	if (pathLength(path) < 3.5 * Math.hypot(box.width, box.height))
+	if (path.length < 8 || reversals(path) < 3) {
 		return undefined;
+	}
+	const box = bounds([{ pen: "ink", points }])!;
+	if (pathLength(path) < 3.5 * Math.hypot(box.width, box.height)) {
+		return undefined;
+	}
 	const crossed = strokes.filter((stroke) => {
 		const b = bounds([stroke])!;
 		const cx = b.x + b.width / 2;
@@ -289,32 +311,44 @@ export function straightened(
 	check = true,
 ): number[] | undefined {
 	const at = positions(points);
-	if (at.length < 2) return undefined;
+	if (at.length < 2) {
+		return undefined;
+	}
 	const [sx, sy] = at[0]!;
 	const chord = Math.hypot(toX - sx, toY - sy);
 	if (check) {
-		if (chord < 24) return undefined;
-		if (pathLength(at) > 1.3 * chord) return undefined;
+		if (chord < 24) {
+			return undefined;
+		}
+		if (pathLength(at) > 1.3 * chord) {
+			return undefined;
+		}
 		const off = Math.max(
 			...at.map((p) => segmentDistance(p, [sx, sy], [toX, toY])),
 		);
-		if (off > Math.max(5, 0.12 * chord)) return undefined;
+		if (off > Math.max(5, 0.12 * chord)) {
+			return undefined;
+		}
 	}
 	const angle = (Math.atan2(toY - sy, toX - sx) * 180) / Math.PI;
 	const level = Math.abs(((angle + 360) % 180) - 90);
 	let [ex, ey] = [toX, toY];
-	if (level > 90 - levelSnap) ey = sy;
-	else if (level < levelSnap) ex = sx;
+	if (level > 90 - levelSnap) {
+		ey = sy;
+	} else if (level < levelSnap) {
+		ex = sx;
+	}
 	const pressure =
 		triples(points).reduce((sum, p) => sum + p[2], 0) / at.length;
 	const steps = Math.max(1, Math.ceil(Math.hypot(ex - sx, ey - sy) / 8));
 	const out: number[] = [];
-	for (let i = 0; i <= steps; i++)
+	for (let i = 0; i <= steps; i++) {
 		out.push(
 			sx + ((ex - sx) * i) / steps,
 			sy + ((ey - sy) * i) / steps,
 			pressure,
 		);
+	}
 	return out;
 }
 
@@ -323,8 +357,9 @@ function inside([x, y]: Point, polygon: readonly Point[]): boolean {
 	for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
 		const [xi, yi] = polygon[i]!;
 		const [xj, yj] = polygon[j]!;
-		if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi)
+		if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
 			hit = !hit;
+		}
 	}
 	return hit;
 }
@@ -335,9 +370,12 @@ export function lassoed(
 	loop: readonly number[],
 ): number[] {
 	const polygon: Point[] = [];
-	for (let i = 0; i + 1 < loop.length; i += 2)
+	for (let i = 0; i + 1 < loop.length; i += 2) {
 		polygon.push([loop[i]!, loop[i + 1]!]);
-	if (polygon.length < 3) return [];
+	}
+	if (polygon.length < 3) {
+		return [];
+	}
 	return strokes.flatMap((stroke, index) => {
 		const at = positions(stroke.points);
 		return at.filter((p) => inside(p, polygon)).length * 2 >= at.length
@@ -404,7 +442,8 @@ export async function drawingPng(drawing: Drawing): Promise<string> {
 	);
 	const bytes = new Uint8Array(await blob.arrayBuffer());
 	let binary = "";
-	for (let i = 0; i < bytes.length; i += 0x8000)
-		binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+	for (let i = 0; i < bytes.length; i += 0x80_00) {
+		binary += String.fromCharCode(...bytes.subarray(i, i + 0x80_00));
+	}
 	return btoa(binary);
 }

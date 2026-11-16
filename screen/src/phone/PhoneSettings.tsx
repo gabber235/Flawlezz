@@ -62,7 +62,9 @@ function Phones({ link, layout }: { link: MacPhones; layout: SettingsLayout }) {
 			.then(setOffer, (error: unknown) => setProblem(linkProblem(error)));
 	}
 
-	if (!phones) return null;
+	if (!phones) {
+		return null;
+	}
 	return (
 		<div className="search-settings phone-settings" data-layout={layout}>
 			<div className="search-summary">
@@ -91,7 +93,7 @@ function Phones({ link, layout }: { link: MacPhones; layout: SettingsLayout }) {
 			)}
 			{paired && !offer && (
 				<p className="phone-paired" role="status">
-					<span className="phone-paired-check" aria-hidden>
+					<span className="phone-paired-check" aria-hidden={true}>
 						<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
 							<path
 								d="M3.5 8.4 6.6 11.3 12.5 4.9"
@@ -121,7 +123,7 @@ function Phones({ link, layout }: { link: MacPhones; layout: SettingsLayout }) {
 							<span
 								className="phone-dot"
 								data-on={phone.connected || undefined}
-								aria-hidden
+								aria-hidden={true}
 							/>
 							<span className="phone-name">{phone.name}</span>
 							<span className="search-soft">
@@ -163,7 +165,9 @@ function PairingCode({
 			const remaining =
 				offer.expiresInSeconds - Math.floor((Date.now() - started) / 1000);
 			setLeft(remaining);
-			if (remaining <= 0) onExpired();
+			if (remaining <= 0) {
+				onExpired();
+			}
 		}, 1000);
 		return () => clearInterval(tick);
 	}, [offer, onExpired]);

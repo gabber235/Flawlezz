@@ -237,7 +237,9 @@ export function SettingsPage({
 	const focusNext = useRef<"heading" | SectionId>(undefined);
 
 	const openSection = (id: SectionId) => {
-		if (narrow()) focusNext.current = "heading";
+		if (narrow()) {
+			focusNext.current = "heading";
+		}
 		setOpenId(id);
 	};
 	const back = () => {
@@ -251,8 +253,11 @@ export function SettingsPage({
 	useEffect(() => {
 		const target = focusNext.current;
 		focusNext.current = undefined;
-		if (target === "heading") heading.current?.focus({ preventScroll: true });
-		else if (target) tabs.current.get(target)?.focus({ preventScroll: true });
+		if (target === "heading") {
+			heading.current?.focus({ preventScroll: true });
+		} else if (target) {
+			tabs.current.get(target)?.focus({ preventScroll: true });
+		}
 	});
 
 	// A modal takes focus while open and hands it back to what opened it.
@@ -261,17 +266,23 @@ export function SettingsPage({
 			document.activeElement instanceof HTMLElement
 				? document.activeElement
 				: undefined;
-		if (!page.current?.contains(document.activeElement))
+		if (!page.current?.contains(document.activeElement)) {
 			page.current?.focus({ preventScroll: true });
+		}
 		return () => opener?.focus({ preventScroll: true });
 	}, []);
 
 	useEffect(() => {
 		const onKey = (event: KeyboardEvent) => {
-			if (event.key !== "Escape") return;
+			if (event.key !== "Escape") {
+				return;
+			}
 			// On a phone a section goes back to the list first.
-			if (narrow() && openIdRef.current) backRef.current();
-			else close.current();
+			if (narrow() && openIdRef.current) {
+				backRef.current();
+			} else {
+				close.current();
+			}
 		};
 		window.addEventListener("keydown", onKey);
 		return () => window.removeEventListener("keydown", onKey);
@@ -287,18 +298,18 @@ export function SettingsPage({
 			aria-label="Settings"
 			data-section-open={shown ? true : undefined}
 		>
-			<header className="settings-bar" data-tauri-drag-region>
+			<header className="settings-bar" data-tauri-drag-region={true}>
 				<button
 					type="button"
 					className="settings-back"
 					onClick={back}
 					aria-label="All settings"
 				>
-					<svg viewBox="0 0 12 12" aria-hidden>
+					<svg viewBox="0 0 12 12" aria-hidden={true}>
 						<path d="M7.5 2.5L4 6l3.5 3.5" />
 					</svg>
 				</button>
-				<h1 className="settings-title" data-tauri-drag-region>
+				<h1 className="settings-title" data-tauri-drag-region={true}>
 					<span className="settings-title-all">Settings</span>
 					{shown && (
 						<span className="settings-title-section">{shown.name}</span>
@@ -310,7 +321,7 @@ export function SettingsPage({
 					onClick={onClose}
 					aria-label="Close settings"
 				>
-					<svg viewBox="0 0 12 12" aria-hidden>
+					<svg viewBox="0 0 12 12" aria-hidden={true}>
 						<path d="M2.5 2.5l7 7M9.5 2.5l-7 7" />
 					</svg>
 				</button>
@@ -326,12 +337,15 @@ export function SettingsPage({
 							aria-current={wideShown.id === s.id ? "page" : undefined}
 							data-current={shown?.id === s.id || undefined}
 							ref={(node) => {
-								if (node) tabs.current.set(s.id, node);
-								else tabs.current.delete(s.id);
+								if (node) {
+									tabs.current.set(s.id, node);
+								} else {
+									tabs.current.delete(s.id);
+								}
 							}}
 							onClick={() => openSection(s.id)}
 						>
-							<span className="settings-glyph" aria-hidden>
+							<span className="settings-glyph" aria-hidden={true}>
 								{glyphs[s.id]}
 							</span>
 							<span className="settings-tab-text">
@@ -343,7 +357,7 @@ export function SettingsPage({
 							<svg
 								className="settings-tab-chevron"
 								viewBox="0 0 12 12"
-								aria-hidden
+								aria-hidden={true}
 							>
 								<path d="M4.5 2.5L8 6l-3.5 3.5" />
 							</svg>
@@ -357,7 +371,10 @@ export function SettingsPage({
 					aria-labelledby="settings-heading"
 				>
 					<div className="settings-pane-head">
-						<span className="settings-glyph settings-glyph-big" aria-hidden>
+						<span
+							className="settings-glyph settings-glyph-big"
+							aria-hidden={true}
+						>
 							{glyphs[wideShown.id]}
 						</span>
 						<div>

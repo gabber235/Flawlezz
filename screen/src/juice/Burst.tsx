@@ -12,7 +12,7 @@ export function Burst({ size }: { size: "medium" | "big" }) {
 	const count = counts[size];
 	const reach = size === "big" ? 90 : 46;
 	return (
-		<span className="burst" data-size={size} aria-hidden>
+		<span className="burst" data-size={size} aria-hidden={true}>
 			{Array.from({ length: count }, (_, index) => {
 				// Spread evenly, nudged so it never looks like a clock face.
 				const angle = (index / count) * 360 + (index % 2 ? 9 : -6);

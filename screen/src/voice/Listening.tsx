@@ -21,13 +21,16 @@ export function MicButton({
 }) {
 	const button = useRef<HTMLButtonElement>(null);
 	useEffect(() => {
-		if (!live) return;
+		if (!live) {
+			return;
+		}
 		return voiceShell?.listen((event) => {
-			if (event.type === "level")
+			if (event.type === "level") {
 				button.current?.style.setProperty(
 					"--level",
 					String(Math.min(1, Math.max(0, event.level))),
 				);
+			}
 		});
 	}, [live]);
 
@@ -75,13 +78,19 @@ export function LiveWords({
 	const [more, setMore] = useState(false);
 	useLayoutEffect(() => {
 		const element = box.current;
-		if (!element) return;
-		if (following.current) element.scrollTop = element.scrollHeight;
+		if (!element) {
+			return;
+		}
+		if (following.current) {
+			element.scrollTop = element.scrollHeight;
+		}
 		setMore(element.scrollTop > 0);
 	}, [words]);
 	const scrolled = () => {
 		const element = box.current;
-		if (!element) return;
+		if (!element) {
+			return;
+		}
 		following.current =
 			element.scrollHeight - element.scrollTop - element.clientHeight < 8;
 		setMore(element.scrollTop > 0);
@@ -117,8 +126,9 @@ export function SaidBubble({ words }: { words: string }) {
 	const [long, setLong] = useState(false);
 	useLayoutEffect(() => {
 		const element = text.current;
-		if (element && !open)
+		if (element && !open) {
 			setLong(element.scrollHeight > element.clientHeight + 1);
+		}
 	}, [words, open]);
 
 	return (
@@ -203,7 +213,9 @@ function SumChip({
 			data-newest={newest || undefined}
 			data-leaving={leaving || undefined}
 			onAnimationEnd={(event) => {
-				if (event.animationName === "sum-leave") onGone?.();
+				if (event.animationName === "sum-leave") {
+					onGone?.();
+				}
 			}}
 		>
 			{sum.label && <span className="sum-label">{sum.label}</span>}
@@ -224,7 +236,9 @@ function SumChip({
 /** The words with the stretch an answer came from marked, where it was said last. */
 function Marked({ words, mark }: { words: string; mark?: string | undefined }) {
 	const at = mark ? words.lastIndexOf(mark) : -1;
-	if (!mark || at < 0) return words;
+	if (!mark || at < 0) {
+		return words;
+	}
 	return (
 		<>
 			{words.slice(0, at)}

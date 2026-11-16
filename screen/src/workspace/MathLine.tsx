@@ -71,10 +71,12 @@ export default function MathLine({
 		);
 		element.addEventListener("move-out", (event) => {
 			const direction = event.detail.direction;
-			if (direction === "upward" || direction === "backward")
+			if (direction === "upward" || direction === "backward") {
 				latest.current.onLeave("up");
-			if (direction === "downward" || direction === "forward")
+			}
+			if (direction === "downward" || direction === "forward") {
 				latest.current.onLeave("down");
+			}
 			event.preventDefault();
 		});
 		field.current = element;
@@ -87,12 +89,15 @@ export default function MathLine({
 	}, []);
 
 	useEffect(() => {
-		if (field.current && field.current.value !== value)
+		if (field.current && field.current.value !== value) {
 			field.current.value = value;
+		}
 	}, [value]);
 
 	useEffect(() => {
-		if (!field.current) return;
+		if (!field.current) {
+			return;
+		}
 		field.current.readOnly = readOnly;
 		field.current.setAttribute("aria-label", label);
 	}, [readOnly, label]);

@@ -37,6 +37,7 @@ import {
 	type CodeRunner,
 } from "./code-runner.ts";
 import { refuse } from "./refusal.ts";
+import process from "node:process";
 
 export type CodeCommand = Extract<
 	Command,
@@ -112,8 +113,9 @@ export const noCode: CodeService = {
 /** Whether this computer can run the sandbox's VMs, in the words the settings page shows. */
 export function hostPlatform(): string | undefined {
 	if (process.platform === "darwin") {
-		if (process.arch !== "arm64")
+		if (process.arch !== "arm64") {
 			return "running code needs a Mac with Apple silicon";
+		}
 		const support = Bun.spawnSync(["/usr/sbin/sysctl", "-n", "kern.hv_support"])
 			.stdout.toString()
 			.trim();
@@ -198,17 +200,20 @@ export async function startCodeSetup({
 	};
 	const publish = () => {
 		const setup = view();
-		for (const listener of listeners) listener(setup);
+		for (const listener of listeners) {
+			listener(setup);
+		}
 	};
 
 	/** Probes a sandbox program and becomes ready with it, or says why it cannot run code. */
 	async function readyWith(binary: string): Promise<State> {
 		const inner = await startCodeRunner({ binary, store });
-		if (!inner.availability.available)
+		if (!inner.availability.available) {
 			return {
 				status: "off",
 				problem: `the code runner cannot run here: ${inner.availability.reason}`,
 			};
+		}
 		return {
 			status: "ready",
 			inner,
@@ -262,10 +267,11 @@ export async function startCodeSetup({
 		counted: (bytes: number) => void,
 	): Promise<void> {
 		const response = await fetcher(file.url, { signal: stop.signal });
-		if (!response.ok || !response.body)
+		if (!(response.ok && response.body)) {
 			throw new DownloadProblem(
 				`the download of ${file.name} answered ${response.status}`,
 			);
+		}
 		const hasher = new Bun.CryptoHasher("sha256");
 		const sink = Bun.file(join(partial, file.name)).writer();
 		for await (const chunk of response.body) {
@@ -274,11 +280,14 @@ export async function startCodeSetup({
 			counted(chunk.length);
 		}
 		await sink.end();
-		if (hasher.digest("hex") !== file.sha256)
+		if (hasher.digest("hex") !== file.sha256) {
 			throw new DownloadProblem(
 				`${file.name} did not match its checksum, so nothing was installed`,
 			);
-		if (file.executable) await chmod(join(partial, file.name), 0o755);
+		}
+		if (file.executable) {
+			await chmod(join(partial, file.name), 0o755);
+		}
 	}
 
 	/** Records what the partial folder holds and swaps it in as the installed runner. */
@@ -304,8 +313,9 @@ export async function startCodeSetup({
 			return;
 		}
 		state = next;
-		if (state.status !== "ready")
+		if (state.status !== "ready") {
 			await rm(installed, { recursive: true, force: true });
+		}
 		publish();
 	}
 
@@ -313,8 +323,12 @@ export async function startCodeSetup({
 		let done = 0;
 		let shown = 0;
 		const progress = (force: boolean) => {
-			if (state.status !== "downloading" || state.stop !== stop) return;
-			if (!force && Date.now() - shown < progressMillis) return;
+			if (state.status !== "downloading" || state.stop !== stop) {
+				return;
+			}
+			if (!force && Date.now() - shown < progressMillis) {
+				return;
+			}
 			shown = Date.now();
 			state = { ...state, done };
 			publish();
@@ -322,16 +336,19 @@ export async function startCodeSetup({
 		try {
 			await rm(partial, { recursive: true, force: true });
 			await mkdir(partial, { recursive: true });
-			for (const file of files)
+			for (const file of files) {
 				await fetchFile(file, stop, (bytes) => {
 					done += bytes;
 					progress(false);
 				});
+			}
 			progress(true);
 			await installPartial();
 		} catch (error) {
 			await rm(partial, { recursive: true, force: true });
-			if (stop.signal.aborted) return;
+			if (stop.signal.aborted) {
+				return;
+			}
 			state = {
 				status: "off",
 				problem:
@@ -346,14 +363,17 @@ export async function startCodeSetup({
 	}
 
 	async function refreshLanguages(): Promise<void> {
-		if (state.status !== "ready") return;
+		if (state.status !== "ready") {
+			return;
+		}
 		const current = state;
 		const languages = await storedImages(current.binary, store);
 		if (
 			state !== current ||
 			JSON.stringify(languages) === JSON.stringify(current.languages)
-		)
+		) {
 			return;
+		}
 		state = { ...current, languages };
 		publish();
 	}
@@ -369,7 +389,9 @@ export async function startCodeSetup({
 				? await readyWith(join(installed, program))
 				: { status: "off" };
 	// A download the engine quit in the middle of is never resumed.
-	if (!builtHere) await rm(partial, { recursive: true, force: true });
+	if (!builtHere) {
+		await rm(partial, { recursive: true, force: true });
+	}
 
 	const availability = (): Availability => {
 		switch (state.status) {
@@ -388,8 +410,12 @@ export async function startCodeSetup({
 	const noRunner = (message: string) => refuse("no-code-runner", message);
 
 	async function turnOn(): Promise<CommandResult> {
-		if (state.status === "unavailable") return noRunner(state.reason);
-		if (state.status !== "off") return { ok: true };
+		if (state.status === "unavailable") {
+			return noRunner(state.reason);
+		}
+		if (state.status !== "off") {
+			return { ok: true };
+		}
 		if (builtHere) {
 			await rm(offMarker, { force: true });
 			state = await readyBuiltHere(builtHere);
@@ -417,7 +443,9 @@ export async function startCodeSetup({
 	}
 
 	async function turnOff(): Promise<CommandResult> {
-		if (state.status === "unavailable") return noRunner(state.reason);
+		if (state.status === "unavailable") {
+			return noRunner(state.reason);
+		}
 		if (builtHere) {
 			await mkdir(dataDir, { recursive: true });
 			await writeFile(offMarker, "");
@@ -444,7 +472,9 @@ export async function startCodeSetup({
 		);
 		queue = cleared.catch(() => {});
 		await cleared;
-		if (state.status === "ready") state = { ...state, languages: [] };
+		if (state.status === "ready") {
+			state = { ...state, languages: [] };
+		}
 		publish();
 		return { ok: true };
 	}
@@ -474,11 +504,12 @@ export async function startCodeSetup({
 				return availability();
 			},
 			run(request) {
-				if (state.status !== "ready")
+				if (state.status !== "ready") {
 					return Promise.resolve({
 						ok: false,
 						error: (availability() as { reason: string }).reason,
 					});
+				}
 				const inner = state.inner;
 				const result = queue.then(() => inner.run(request));
 				queue = result.then(refreshLanguages);

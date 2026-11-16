@@ -2,8 +2,9 @@ import { expect, test } from "bun:test";
 import { isPublicAddress, readWebPage, withoutSiteName } from "./web-page.ts";
 
 test("only addresses on the public internet count as public", () => {
-	for (const address of ["93.184.216.34", "1.1.1.1", "2606:4700::1111"])
+	for (const address of ["93.184.216.34", "1.1.1.1", "2606:4700::1111"]) {
 		expect(isPublicAddress(address)).toBe(true);
+	}
 	for (const address of [
 		"127.0.0.1",
 		"10.0.0.8",

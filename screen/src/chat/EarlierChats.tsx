@@ -14,8 +14,12 @@ function useChats(client: EngineClient): readonly ChatSummary[] {
 /** "Today", "Yesterday", or "Wednesday 11 November" (with the year when it is not this year). */
 export function chatDay(at: number, now = Date.now()): string {
 	const day = (time: number) => new Date(time).toDateString();
-	if (day(at) === day(now)) return "Today";
-	if (day(at) === day(now - 86_400_000)) return "Yesterday";
+	if (day(at) === day(now)) {
+		return "Today";
+	}
+	if (day(at) === day(now - 86_400_000)) {
+		return "Yesterday";
+	}
 	const date = new Date(at);
 	const part = (options: Intl.DateTimeFormatOptions) =>
 		date.toLocaleDateString("en-GB", options);
@@ -52,7 +56,9 @@ export function EarlierChats({
 		useCallback(() => setOpen(false), []),
 		menu,
 	);
-	if (chats.length === 0) return null;
+	if (chats.length === 0) {
+		return null;
+	}
 
 	return (
 		<div className="earlier" ref={menu}>
@@ -62,7 +68,7 @@ export function EarlierChats({
 				aria-expanded={open}
 				onClick={() => setOpen((shown) => !shown)}
 			>
-				<svg viewBox="0 0 16 16" aria-hidden>
+				<svg viewBox="0 0 16 16" aria-hidden={true}>
 					<circle cx="8" cy="8" r="6" />
 					<path d="M8 4.5V8l2.5 1.5" />
 				</svg>
@@ -126,18 +132,21 @@ export function EarlierChat({
 }) {
 	return (
 		<div className="chat place" data-place="earlier">
-			<header className="chat-bar" data-tauri-drag-region>
+			<header className="chat-bar" data-tauri-drag-region={true}>
 				<button
 					className="earlier-chip earlier-back"
 					type="button"
 					onClick={onBack}
 				>
-					<svg viewBox="0 0 16 16" aria-hidden>
+					<svg viewBox="0 0 16 16" aria-hidden={true}>
 						<path d="M10 3.5L5.5 8l4.5 4.5" />
 					</svg>
 					Today
 				</button>
-				<span className="chat-title earlier-title" data-tauri-drag-region>
+				<span
+					className="chat-title earlier-title"
+					data-tauri-drag-region={true}
+				>
 					{chatDay(chat.startedAt)}, {clock(chat.startedAt)}
 				</span>
 			</header>
@@ -145,7 +154,7 @@ export function EarlierChat({
 				client={client}
 				conversationId={chat.conversation}
 				library={library}
-				readOnly
+				readOnly={true}
 			/>
 		</div>
 	);

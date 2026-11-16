@@ -52,16 +52,19 @@ function RecognizerChoice({
 	useEffect(() => {
 		refresh();
 		return shell.listen((event) => {
-			if (event.type === "download")
+			if (event.type === "download") {
 				setDownloads((current) =>
 					current.has(event.id)
 						? new Map(current).set(event.id, event.doneMb / event.totalMb)
 						: current,
 				);
+			}
 		});
 	}, [shell, refresh]);
 
-	if (!recognizers) return null;
+	if (!recognizers) {
+		return null;
+	}
 	const using = recognizers.find((r) => r.chosen);
 
 	async function choose(id: string) {

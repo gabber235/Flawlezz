@@ -48,7 +48,7 @@ export function MapView({
 				look={stage >= 1 ? focus : "all"}
 				minimum={520}
 				glide={1000}
-				explore
+				explore={true}
 				around={focus}
 				focus={ahead}
 				lit={lit}

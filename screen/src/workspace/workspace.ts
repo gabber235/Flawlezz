@@ -29,12 +29,18 @@ function following<P extends Part>(
 ): { id: MessageId; part: P }[] {
 	const start = messages.findIndex((m) => m.id === shownIn);
 	const shown = messages[start]?.parts[0];
-	if (start < 0 || shown?.kind !== "visual") return [];
+	if (start < 0 || shown?.kind !== "visual") {
+		return [];
+	}
 	const found: { id: MessageId; part: P }[] = [];
 	for (const message of messages.slice(start + 1)) {
 		const part = message.parts[0];
-		if (part?.kind === "visual" && part.name === shown.name) break;
-		if (part && pick(part, shown.name)) found.push({ id: message.id, part });
+		if (part?.kind === "visual" && part.name === shown.name) {
+			break;
+		}
+		if (part && pick(part, shown.name)) {
+			found.push({ id: message.id, part });
+		}
 	}
 	return found;
 }
@@ -45,7 +51,9 @@ export function newestShowing(
 	shownIn: MessageId,
 ): boolean {
 	const shown = messages.find((m) => m.id === shownIn)?.parts[0];
-	if (shown?.kind !== "visual") return false;
+	if (shown?.kind !== "visual") {
+		return false;
+	}
 	return (
 		messages.findLast(
 			(m) => m.parts[0]?.kind === "visual" && m.parts[0].name === shown.name,
@@ -112,19 +120,21 @@ export function outcome({ mode, result }: CodeRunPart): {
 	readonly headline: string;
 	readonly chip: string;
 } {
-	if (!result.ok)
+	if (!result.ok) {
 		return {
 			tone: "error",
 			headline: `Couldn't run it: ${result.error}`,
 			chip: "Couldn't run",
 		};
-	if (result.timedOut)
+	}
+	if (result.timedOut) {
 		return {
 			tone: "fail",
 			headline: "Stopped: it ran past the time limit",
 			chip: mode === "check" ? "Check: too long" : "Ran it: too long",
 		};
-	if (mode === "check")
+	}
+	if (mode === "check") {
 		return result.exit === 0
 			? { tone: "pass", headline: "Check passed", chip: "Check passed" }
 			: {
@@ -132,6 +142,7 @@ export function outcome({ mode, result }: CodeRunPart): {
 					headline: "Not yet: the check failed",
 					chip: "Check: not yet",
 				};
+	}
 	return result.exit === 0
 		? {
 				tone: "ok",

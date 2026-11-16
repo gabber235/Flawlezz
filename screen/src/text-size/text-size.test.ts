@@ -48,7 +48,9 @@ describe("text size", () => {
 		const { size } = setup();
 		expect(size.key(press("-"))).toBe(true);
 		expect(size.size()).toBe(1);
-		for (let i = 0; i < 10; i++) size.key(press("="));
+		for (let i = 0; i < 10; i++) {
+			size.key(press("="));
+		}
 		expect(size.size()).toBe(1.75);
 		size.key(press("0"));
 		expect(size.size()).toBe(1);

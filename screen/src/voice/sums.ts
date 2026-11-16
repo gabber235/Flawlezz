@@ -23,7 +23,9 @@ export function followSums(
 	const next = new Map(incoming.map((sum) => [sum.id, sum]));
 	const kept = shown.map((item): ShownSum => {
 		const sum = next.get(item.sum.id);
-		if (!sum) return item.leaving ? item : { ...item, leaving: true };
+		if (!sum) {
+			return item.leaving ? item : { ...item, leaving: true };
+		}
 		const changed =
 			sum.expression !== item.sum.expression ||
 			sum.value !== item.sum.value ||
@@ -44,9 +46,11 @@ export function followSums(
 /** The sum that appeared or changed last and is still there. */
 export function newestSum(shown: readonly ShownSum[]): string | undefined {
 	let newest: ShownSum | undefined;
-	for (const item of shown)
-		if (!item.leaving && (!newest || item.touched >= newest.touched))
+	for (const item of shown) {
+		if (!item.leaving && (!newest || item.touched >= newest.touched)) {
 			newest = item;
+		}
+	}
 	return newest?.sum.id;
 }
 

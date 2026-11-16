@@ -29,11 +29,15 @@ export function TypedLines({
 
 	useEffect(() => {
 		// Waits until the line is there; a new line often arrives a render after the focus move.
-		if (!focus || !lines.some((line) => line.key === focus.key)) return;
+		if (!(focus && lines.some((line) => line.key === focus.key))) {
+			return;
+		}
 		// Just after: the move often starts inside MathLive's own key handling, which keeps focus where it was.
 		const timer = setTimeout(() => {
 			const field = fields.current.get(focus.key);
-			if (!field) return;
+			if (!field) {
+				return;
+			}
 			field.focus();
 			field.position = focus.at === "start" ? 0 : field.lastOffset;
 			setFocus(undefined);
@@ -47,7 +51,9 @@ export function TypedLines({
 		setFocus({ key: added.key, at: "start" });
 	};
 	const remove = (index: number) => {
-		if (lines.length === 1) return;
+		if (lines.length === 1) {
+			return;
+		}
 		onChange(lines.filter((_, i) => i !== index));
 		setFocus({
 			key: index === 0 ? lines[1]!.key : lines[index - 1]!.key,
@@ -56,8 +62,9 @@ export function TypedLines({
 	};
 	const leave = (index: number, direction: "up" | "down") => {
 		const target = lines[direction === "up" ? index - 1 : index + 1];
-		if (target)
+		if (target) {
 			setFocus({ key: target.key, at: direction === "up" ? "end" : "start" });
+		}
 	};
 
 	return (
@@ -96,7 +103,7 @@ export function TypedLines({
 					className="pad-add"
 					onClick={() => insertAfter(lines.length - 1)}
 				>
-					<svg viewBox="0 0 12 12" aria-hidden>
+					<svg viewBox="0 0 12 12" aria-hidden={true}>
 						<path d="M6 2v8M2 6h8" />
 					</svg>
 					New line

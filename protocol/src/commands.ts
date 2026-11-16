@@ -409,7 +409,7 @@ export function parseCommand(
 		typeof type === "string" && Object.hasOwn(checkers, type)
 			? checkers[type]
 			: undefined;
-	if (!checker)
+	if (!checker) {
 		return {
 			ok: false,
 			error: {
@@ -417,7 +417,10 @@ export function parseCommand(
 				message: `unknown command type ${JSON.stringify(type ?? null)}`,
 			},
 		};
-	if (checker.Check(input)) return { ok: true, command: input as Command };
+	}
+	if (checker.Check(input)) {
+		return { ok: true, command: input as Command };
+	}
 	const first = checker.Errors(input)[0];
 	return {
 		ok: false,

@@ -78,7 +78,9 @@ export function placeIn(
 		? findRegion(regions, place.region, place.island)
 		: (findRegion(regions, place.region, otherwise) ??
 			findRegion(regions, place.region));
-	if (found) return { regions, region: found };
+	if (found) {
+		return { regions, region: found };
+	}
 	const region: Region = {
 		id: regionId(newId()),
 		name: place.region.trim(),
@@ -118,7 +120,9 @@ export function mergeIdeas(
 			const seen = unit.from.some(
 				(s) => s.material === source.material && s.where === source.where,
 			);
-			if (!seen) units[found] = { ...unit, from: [...unit.from, source] };
+			if (!seen) {
+				units[found] = { ...unit, from: [...unit.from, source] };
+			}
 			return found;
 		}
 		const placed = placeIn(
@@ -147,10 +151,13 @@ export function mergeIdeas(
 		for (const title of idea.needs) {
 			const need = byKey.get(keyOf(title));
 			const needed = need === undefined ? undefined : units[need];
-			if (needed && needed.id !== unit.id) needs.add(needed.id);
+			if (needed && needed.id !== unit.id) {
+				needs.add(needed.id);
+			}
 		}
-		if (needs.size !== unit.needs.length)
+		if (needs.size !== unit.needs.length) {
 			units[index] = { ...unit, needs: [...needs] };
+		}
 	});
 	return { units, regions };
 }
@@ -161,7 +168,9 @@ export function mergeIdeas(
  * regroup.
  */
 export function upgradeMap(saved: Library, newId: () => string): MapPart {
-	if (saved.regions) return { units: saved.units, regions: saved.regions };
+	if (saved.regions) {
+		return { units: saved.units, regions: saved.regions };
+	}
 	let regions: readonly Region[] = [];
 	const units = saved.units.map((old) => {
 		const { topic, ...unit } = old as Unit & { readonly topic?: string };

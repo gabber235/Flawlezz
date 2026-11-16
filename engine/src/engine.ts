@@ -230,8 +230,9 @@ export function createEngine({
 				event.type === "text-appended" ||
 				event.type === "listening" ||
 				event.type === "running"
-			)
+			) {
 				return;
+			}
 			const { listening: _, running: __, ...conversation } = session.log.state;
 			const snapshot = { conversation, transcript: [...session.transcript] };
 			saving = saving
@@ -250,10 +251,14 @@ export function createEngine({
 		for (const key of await conversations.chatKeys()) {
 			const saved = key === mainKey ? undefined : await conversations.load(key);
 			const summary = saved && summarizeChat(key, saved.conversation);
-			if (summary) summaries.unshift(summary);
+			if (summary) {
+				summaries.unshift(summary);
+			}
 		}
 		pastChats = summaries;
-		for (const listener of chatListeners) listener(summaries);
+		for (const listener of chatListeners) {
+			listener(summaries);
+		}
 	}
 	listEarlierChats().catch((error) =>
 		console.error("could not list the earlier chats:", error),
@@ -270,8 +275,9 @@ export function createEngine({
 			greeted ||
 			main.turn ||
 			main.log.state.messages.length > 0
-		)
+		) {
 			return;
+		}
 		greeted = true;
 		const { materials, units, lessons } = library.library;
 		if (materials.length === 0 && units.length === 0 && lessons.length === 0) {
@@ -300,7 +306,9 @@ export function createEngine({
 			timestamp: now(),
 		});
 		const model = ai.tutorModel();
-		if (model && !main.turn) startTurn(main, model);
+		if (model && !main.turn) {
+			startTurn(main, model);
+		}
 	}
 
 	/** Starts the tutor's reply to the transcript as it stands. */
@@ -323,12 +331,13 @@ export function createEngine({
 		const reply = session.reply!;
 		session.turn = undefined;
 		session.reply = undefined;
-		for (const note of session.quiet.splice(0))
+		for (const note of session.quiet.splice(0)) {
 			session.transcript.push({
 				role: "user",
 				content: note,
 				timestamp: now(),
 			});
+		}
 		// After a card, a reply with nothing in it leaves no empty message behind.
 		session.log.publish(
 			reply.after &&
@@ -404,16 +413,21 @@ export function createEngine({
 				contextFor(session, tools),
 				signal,
 			);
-			if (!("reply" in streamed)) return streamed;
+			if (!("reply" in streamed)) {
+				return streamed;
+			}
 			const { reply } = streamed;
 			session.transcript.push({ ...reply, timestamp: now() });
 			const calls = reply.content.filter(
 				(part): part is ToolCall => part.type === "toolCall",
 			);
-			if (reply.stopReason !== "toolUse" || calls.length === 0)
+			if (reply.stopReason !== "toolUse" || calls.length === 0) {
 				return undefined;
+			}
 			await answerToolCalls(session.transcript, tools, calls);
-			if (signal.aborted) return { reason: "stopped" };
+			if (signal.aborted) {
+				return { reason: "stopped" };
+			}
 		}
 		return undefined;
 	}
@@ -436,20 +450,24 @@ export function createEngine({
 				toolsFor(session),
 				controller.signal,
 			);
-			if (ended) dropTurn(session, ended.reason, ended.detail);
-			else
+			if (ended) {
+				dropTurn(session, ended.reason, ended.detail);
+			} else {
 				settleTurn(session, (id) => ({
 					type: "message-completed",
 					messageId: id,
 				}));
+			}
 		} catch (error) {
-			if (controller.signal.aborted) dropTurn(session, "stopped");
-			else
+			if (controller.signal.aborted) {
+				dropTurn(session, "stopped");
+			} else {
 				dropTurn(
 					session,
 					"failed",
 					error instanceof Error ? error.message : String(error),
 				);
+			}
 		}
 	}
 
@@ -460,12 +478,13 @@ export function createEngine({
 	function interject(session: Session, part: Part): void {
 		const { log } = session;
 		const reply = session.reply;
-		if (reply)
+		if (reply) {
 			log.publish(
 				reply.wrote
 					? { type: "message-completed", messageId: reply.id }
 					: { type: "message-dropped", messageId: reply.id, reason: "stopped" },
 			);
+		}
 		log.publish({
 			type: "message-added",
 			message: {
@@ -496,8 +515,9 @@ export function createEngine({
 				const mapped = onMap(library.library.units);
 				const found = ideas.flatMap((idea) => findUnit(mapped, idea) ?? []);
 				const missing = ideas.filter((idea) => !findUnit(mapped, idea));
-				if (found.length === 0)
+				if (found.length === 0) {
 					return `None of these are on the map: ${missing.join(", ")}.`;
+				}
 				interject(session, {
 					kind: "visual",
 					name: "map",
@@ -508,10 +528,12 @@ export function createEngine({
 			}),
 			markAnswerTool(({ ask, verdict }) => {
 				const parts = session.log.state.messages.flatMap((m) => m.parts);
-				if (!parts.some((p) => p.kind === "answer" && p.ask === ask))
+				if (!parts.some((p) => p.kind === "answer" && p.ask === ask)) {
 					return `${ask} is not answered yet; mark an answer after the learner locked it in.`;
-				if (parts.some((p) => p.kind === "verdict" && p.ask === ask))
+				}
+				if (parts.some((p) => p.kind === "verdict" && p.ask === ask)) {
 					return `${ask} is already marked.`;
+				}
 				interject(session, { kind: "verdict", ask, verdict });
 				return verdict === "spot-on" ? "Marked spot on." : "Marked close.";
 			}),
@@ -553,8 +575,9 @@ export function createEngine({
 					!session.log.state.messages.some((m) =>
 						m.parts.some((p) => p.kind === "visual" && p.name === name),
 					)
-				)
+				) {
 					return `There is no visual called ${name}.`;
+				}
 				interject(session, { kind: "visual-closed", name });
 				return "Closed.";
 			}),
@@ -562,10 +585,11 @@ export function createEngine({
 		const quoting = quoteTool(
 			async (from, quote) => {
 				const page = session.pages.get(from.trim());
-				if (page)
+				if (page) {
 					return quotes(page.text, quote)
 						? { kind: "web", url: page.url, site: page.site, title: page.title }
 						: undefined;
+				}
 				const found = await library.findQuote(from, quote);
 				return found && { kind: "material", ...found };
 			},
@@ -579,7 +603,7 @@ export function createEngine({
 			...sourceTools(sources, session.pages),
 			quoting,
 		];
-		if (place.kind === "main")
+		if (place.kind === "main") {
 			return [
 				...always,
 				editMapTool(library),
@@ -589,6 +613,7 @@ export function createEngine({
 					(answer) => answerTeaching(session, answer),
 				),
 			];
+		}
 		return [
 			...always,
 			finishLessonTool((result) => finishLesson(place.lesson, result)),
@@ -613,13 +638,19 @@ export function createEngine({
 		const waiting = library.library.teaching.find(
 			(t) => t.status.kind === "proposed",
 		);
-		if (!waiting) return "No teaching change is waiting for an answer.";
+		if (!waiting) {
+			return "No teaching change is waiting for an answer.";
+		}
 		const messages = session.log.state.messages;
 		const card = messages.findIndex((m) =>
 			m.parts.some((p) => p.kind === "teaching" && p.change === waiting.id),
 		);
-		if (card < 0 || !messages.slice(card + 1).some((m) => m.role === "learner"))
+		if (
+			card < 0 ||
+			!messages.slice(card + 1).some((m) => m.role === "learner")
+		) {
 			return "Not settled: the learner has not answered it yet. Wait for their reply.";
+		}
 		library.answerTeaching(
 			waiting.id,
 			answer.answer === "adopt"
@@ -637,10 +668,13 @@ export function createEngine({
 		plan: Parameters<MaterialLibrary["startLesson"]>[0],
 	): Promise<string> {
 		const model = ai.tutorModel();
-		if (!model) return "No model is connected, so the lesson could not open.";
+		if (!model) {
+			return "No model is connected, so the lesson could not open.";
+		}
 		const open = library.library.lessons.find((l) => l.status.kind === "open");
-		if (open)
+		if (open) {
 			return `The lesson "${open.title}" is still open. It has to finish or stop first.`;
+		}
 		const lesson = library.startLesson(plan);
 		const { session } = await openLessonSession(lesson);
 		session.transcript.push({
@@ -688,8 +722,9 @@ export function createEngine({
 		},
 	): string {
 		const lesson = library.library.lessons.find((l) => l.id === id);
-		if (!lesson || lesson.status.kind !== "open")
+		if (!lesson || lesson.status.kind !== "open") {
 			return "This lesson is not open any more.";
+		}
 		const units = learned.flatMap(
 			(title) => findUnit(library.library.units, title) ?? [],
 		);
@@ -697,12 +732,13 @@ export function createEngine({
 			(title) => !findUnit(library.library.units, title),
 		);
 		for (const unit of units) {
-			if (library.library.knowledge[unit.id]?.state !== "knows")
+			if (library.library.knowledge[unit.id]?.state !== "knows") {
 				library.noteKnowledge({
 					idea: unit.title,
 					state: "knows",
 					evidence: `Learned in the lesson "${lesson.title}": ${summary.trim()}`,
 				});
+			}
 		}
 		library.setLessonStatus(id, {
 			kind: "finished",
@@ -722,12 +758,15 @@ export function createEngine({
 	function tellMain(note: string): void {
 		main.transcript.push({ role: "user", content: note, timestamp: now() });
 		const model = ai.tutorModel();
-		if (model && !main.turn) startTurn(main, model);
+		if (model && !main.turn) {
+			startTurn(main, model);
+		}
 	}
 
 	function stopLesson(lesson: Lesson): CommandResult {
-		if (lesson.status.kind !== "open")
+		if (lesson.status.kind !== "open") {
 			return refuse("lesson-not-open", "that lesson is not open");
+		}
 		sessions.get(lesson.conversation)?.turn?.abort();
 		library.setLessonStatus(lesson.id, { kind: "stopped", at: now() });
 		tellMain(
@@ -737,12 +776,17 @@ export function createEngine({
 	}
 
 	async function resumeLesson(lesson: Lesson): Promise<CommandResult> {
-		if (lesson.status.kind !== "stopped")
+		if (lesson.status.kind !== "stopped") {
 			return refuse("lesson-not-stopped", "that lesson is not stopped");
+		}
 		const open = library.library.lessons.find((l) => l.status.kind === "open");
-		if (open) return refuse("busy", `the lesson "${open.title}" is still open`);
+		if (open) {
+			return refuse("busy", `the lesson "${open.title}" is still open`);
+		}
 		const model = ai.tutorModel();
-		if (!model) return noModelConnected();
+		if (!model) {
+			return noModelConnected();
+		}
 		// After a restart the lesson opens from what was saved; without that, from its brief alone.
 		const existing = sessions.get(lesson.conversation);
 		const { session, restored } = existing
@@ -762,8 +806,9 @@ export function createEngine({
 		command: CommandOf<"stop-lesson" | "resume-lesson">,
 	): Promise<CommandResult> {
 		const lesson = library.library.lessons.find((l) => l.id === command.lesson);
-		if (!lesson)
+		if (!lesson) {
 			return refuse("unknown-lesson", `no lesson "${command.lesson}"`);
+		}
 		return command.type === "stop-lesson"
 			? stopLesson(lesson)
 			: resumeLesson(lesson);
@@ -791,8 +836,9 @@ export function createEngine({
 		session: Session,
 		command: CommandOf<"report-visual">,
 	): CommandResult {
-		if (!shownVisual(session.log.state, command.name))
+		if (!shownVisual(session.log.state, command.name)) {
 			return refuse("invalid-command", `no visual called "${command.name}"`);
+		}
 		const again = session.brokenVisuals.has(command.name);
 		session.brokenVisuals.add(command.name);
 		session.transcript.push({
@@ -801,7 +847,9 @@ export function createEngine({
 			timestamp: now(),
 		});
 		const model = ai.tutorModel();
-		if (model && !session.turn && !again) startTurn(session, model);
+		if (model && !session.turn && !again) {
+			startTurn(session, model);
+		}
 		return { ok: true };
 	}
 
@@ -810,21 +858,23 @@ export function createEngine({
 		device: Device,
 	): Promise<CommandResult> {
 		const session = sessions.get(command.conversationId);
-		if (!session)
+		if (!session) {
 			return refuse(
 				"unknown-conversation",
 				`no conversation "${command.conversationId}"`,
 			);
+		}
 		session.device = device;
 		switch (command.type) {
 			case "say": {
-				if (session.turn)
+				if (session.turn) {
 					return {
 						ok: false,
 						error: { code: "busy", message: "the tutor is still replying" },
 					};
+				}
 				const model = ai.tutorModel();
-				if (!model)
+				if (!model) {
 					return {
 						ok: false,
 						error: {
@@ -832,6 +882,7 @@ export function createEngine({
 							message: "connect an AI model first",
 						},
 					};
+				}
 				session.log.publish({
 					type: "message-added",
 					message: {
@@ -865,12 +916,14 @@ export function createEngine({
 					command.dontKnow ? undefined : command.text,
 					spoken,
 				);
-				if (result.ok && live) endHearing(session);
+				if (result.ok && live) {
+					endHearing(session);
+				}
 				return result;
 			}
 			case "send-queued": {
 				const queued = session.log.state.queued;
-				if (!queued)
+				if (!queued) {
 					return {
 						ok: false,
 						error: {
@@ -878,13 +931,15 @@ export function createEngine({
 							message: "no spoken words are waiting",
 						},
 					};
-				if (session.turn)
+				}
+				if (session.turn) {
 					return {
 						ok: false,
 						error: { code: "busy", message: "the tutor is still replying" },
 					};
+				}
 				const model = ai.tutorModel();
-				if (!model)
+				if (!model) {
 					return {
 						ok: false,
 						error: {
@@ -892,17 +947,19 @@ export function createEngine({
 							message: "connect an AI model first",
 						},
 					};
+				}
 				session.log.publish({ type: "words-queued" });
 				sendSpoken(session, model, queued);
 				return { ok: true };
 			}
 			case "drop-queued":
-				if (session.log.state.queued)
+				if (session.log.state.queued) {
 					session.log.publish({ type: "words-queued" });
+				}
 				return { ok: true };
 			case "draft-answer": {
 				const asked = asks(session.log.state).find((a) => a.id === command.ask);
-				if (!asked)
+				if (!asked) {
 					return {
 						ok: false,
 						error: {
@@ -910,7 +967,8 @@ export function createEngine({
 							message: `the tutor asked nothing called "${command.ask}"`,
 						},
 					};
-				if (asked.answered)
+				}
+				if (asked.answered) {
 					return {
 						ok: false,
 						error: {
@@ -918,6 +976,7 @@ export function createEngine({
 							message: "that question is already answered",
 						},
 					};
+				}
 				session.log.publish({
 					type: "answer-drafted",
 					ask: command.ask,
@@ -926,7 +985,9 @@ export function createEngine({
 				return { ok: true };
 			}
 			case "hear": {
-				if (session.ended && command.words !== "") return { ok: true };
+				if (session.ended && command.words !== "") {
+					return { ok: true };
+				}
 				session.ended = false;
 				// Works while the tutor replies too: the learner may think aloud before the reply ends.
 				const hearing = (session.hearing ??= {
@@ -939,13 +1000,16 @@ export function createEngine({
 					}),
 				});
 				// A said lock is final, as if Lock in was tapped: what follows it is not part of the turn.
-				if (hearing.locking) return { ok: true };
+				if (hearing.locking) {
+					return { ok: true };
+				}
 				followOpenAsk(session, hearing);
 				hearing.answer?.hear(command.words);
 				hearing.sums.hear(command.words);
 				publishListening(session);
-				if (hearing.answer && saysLock(command.words))
+				if (hearing.answer && saysLock(command.words)) {
 					void lockByVoice(session, hearing, hearing.answer);
+				}
 				return { ok: true };
 			}
 			case "stop-hearing": {
@@ -953,7 +1017,7 @@ export function createEngine({
 				const hearing = session.hearing;
 				if (command.send && hearing?.sums.listening.words.trim()) {
 					const model = ai.tutorModel();
-					if (!model)
+					if (!model) {
 						return {
 							ok: false,
 							error: {
@@ -961,31 +1025,38 @@ export function createEngine({
 								message: "connect an AI model first",
 							},
 						};
+					}
 					// The card's draft needs the draft for the last words said, though not at any cost.
-					if (hearing.answer) await within(hearing.answer.settled(), draftWait);
+					if (hearing.answer) {
+						await within(hearing.answer.settled(), draftWait);
+					}
 					// A lock may have ended the turn meanwhile.
-					if (session.hearing !== hearing) return { ok: true };
+					if (session.hearing !== hearing) {
+						return { ok: true };
+					}
 					const heard = hearing.sums.listening;
 					const answer = hearing.answer?.answer;
 					stopHearing(session);
 					// An answer heard on the open card fills the card's draft.
-					if (answer?.draft && answer.from !== undefined)
+					if (answer?.draft && answer.from !== undefined) {
 						session.log.publish({
 							type: "answer-drafted",
 							ask: answer.ask,
 							draft: { text: answer.draft },
 						});
+					}
 					const spoken = withQueued(
 						session.log.state.queued,
 						heard.words.trim(),
 						heard.sums,
 					);
 					// The words wait when something else could take them (an open card) or the tutor still replies; else they go.
-					if (openAsk(session.log.state) || session.turn)
+					if (openAsk(session.log.state) || session.turn) {
 						session.log.publish({ type: "words-queued", queued: spoken });
-					else {
-						if (session.log.state.queued)
+					} else {
+						if (session.log.state.queued) {
 							session.log.publish({ type: "words-queued" });
+						}
 						sendSpoken(session, model, spoken);
 					}
 					return { ok: true };
@@ -1026,7 +1097,9 @@ export function createEngine({
 			code.runner.availability,
 			session.turn !== undefined,
 		);
-		if ("error" in plan) return plan;
+		if ("error" in plan) {
+			return plan;
+		}
 		const { workspace, check } = plan;
 		const files = { ...workspace.files, ...command.files };
 		session.log.publish({
@@ -1083,15 +1156,18 @@ export function createEngine({
 		const note = codeRunNote(command.workspace, command.mode, files, result);
 		const model = ai.tutorModel();
 		// A run is read along with; so is a check that finds the tutor already replying, which it sees when that reply ends.
-		if (session.turn) session.quiet.push(note);
-		else
+		if (session.turn) {
+			session.quiet.push(note);
+		} else {
 			session.transcript.push({
 				role: "user",
 				content: note,
 				timestamp: now(),
 			});
-		if (command.mode === "check" && model && !session.turn)
+		}
+		if (command.mode === "check" && model && !session.turn) {
 			startTurn(session, model);
+		}
 	}
 
 	/**
@@ -1109,11 +1185,17 @@ export function createEngine({
 			command,
 			ai.setup.ai.model?.seesImages === true,
 		);
-		if ("error" in read) return read;
+		if ("error" in read) {
+			return read;
+		}
 		const { lines, hand, change, picture } = read;
-		if (session.turn) return stillReplying();
+		if (session.turn) {
+			return stillReplying();
+		}
 		const model = ai.tutorModel();
-		if (!model) return noModelConnected();
+		if (!model) {
+			return noModelConnected();
+		}
 		const note = padNote(
 			command.pad,
 			lines,
@@ -1121,7 +1203,9 @@ export function createEngine({
 			change,
 		);
 		// The tutor keeps only the newest picture of the pad, and none once the handwriting is wiped.
-		if (change.drawing) forgetPadPictures(session.transcript, command.pad);
+		if (change.drawing) {
+			forgetPadPictures(session.transcript, command.pad);
+		}
 		learnerSays(
 			session,
 			[padPart(command.pad, lines, hand)],
@@ -1161,19 +1245,22 @@ export function createEngine({
 	/** Tidies the spoken words of message `id` for the learner's bubble, in the background. */
 	function tidy(session: Session, id: MessageId, words: string): void {
 		void tidyWords(ai.backgroundModels(), words).then((tidied) => {
-			if (tidied && tidied !== words)
+			if (tidied && tidied !== words) {
 				session.log.publish({
 					type: "text-tidied",
 					messageId: id,
 					text: tidied,
 				});
+			}
 		});
 	}
 
 	/** Shows what is heard now, when it changed. */
 	function publishListening(session: Session): void {
 		const hearing = session.hearing;
-		if (!hearing) return;
+		if (!hearing) {
+			return;
+		}
 		const answer = hearing.answer && {
 			...hearing.answer.answer,
 			...(hearing.locking ? { locking: true as const } : {}),
@@ -1184,14 +1271,17 @@ export function createEngine({
 		};
 		if (
 			JSON.stringify(listening) !== JSON.stringify(session.log.state.listening)
-		)
+		) {
 			session.log.publish({ type: "listening", listening });
+		}
 	}
 
 	/** Keeps the live draft on the newest card that takes an answer, which can arrive while the learner talks. */
 	function followOpenAsk(session: Session, hearing: Hearing): void {
 		const ask = openAsk(session.log.state);
-		if (ask?.id === hearing.answer?.answer.ask) return;
+		if (ask?.id === hearing.answer?.answer.ask) {
+			return;
+		}
 		hearing.answer?.stop();
 		hearing.answer =
 			ask &&
@@ -1214,13 +1304,17 @@ export function createEngine({
 		hearing: Hearing,
 		answer: EagerAnswer,
 	): Promise<void> {
-		if (hearing.locking) return;
+		if (hearing.locking) {
+			return;
+		}
 		hearing.locking = true;
 		publishListening(session);
 		// The draft may lag the words by a call or two; a lock that waits longer feels broken.
 		await within(answer.settled(), draftWait);
 		hearing.locking = false;
-		if (session.hearing !== hearing || hearing.answer !== answer) return;
+		if (session.hearing !== hearing || hearing.answer !== answer) {
+			return;
+		}
 		const heard = hearing.sums.listening;
 		const { ask, draft } = answer.answer;
 		const text = draft ?? session.log.state.answerDrafts?.[ask]?.text;
@@ -1260,13 +1354,14 @@ export function createEngine({
 		given: string | undefined,
 		spoken: QueuedWords | undefined,
 	): CommandResult {
-		if (session.turn)
+		if (session.turn) {
 			return {
 				ok: false,
 				error: { code: "busy", message: "the tutor is still replying" },
 			};
+		}
 		const asked = asks(session.log.state).find((a) => a.id === ask);
-		if (!asked)
+		if (!asked) {
 			return {
 				ok: false,
 				error: {
@@ -1274,8 +1369,9 @@ export function createEngine({
 					message: `the tutor asked nothing called "${ask}"`,
 				},
 			};
+		}
 		// The app owns the lock: an answer, once given, stays.
-		if (asked.answered)
+		if (asked.answered) {
 			return {
 				ok: false,
 				error: {
@@ -1283,8 +1379,9 @@ export function createEngine({
 					message: "that question is already answered",
 				},
 			};
+		}
 		const text = given?.trim() ?? "";
-		if (given !== undefined && !text)
+		if (given !== undefined && !text) {
 			return {
 				ok: false,
 				error: {
@@ -1292,15 +1389,20 @@ export function createEngine({
 					message: "an answer needs text, or dontKnow",
 				},
 			};
+		}
 		const model = ai.tutorModel();
-		if (!model)
+		if (!model) {
 			return {
 				ok: false,
 				error: { code: "not-connected", message: "connect an AI model first" },
 			};
-		if (session.log.state.answerDrafts?.[ask])
+		}
+		if (session.log.state.answerDrafts?.[ask]) {
 			session.log.publish({ type: "answer-drafted", ask });
-		if (session.log.state.queued) session.log.publish({ type: "words-queued" });
+		}
+		if (session.log.state.queued) {
+			session.log.publish({ type: "words-queued" });
+		}
 		const said = spoken?.words || undefined;
 		const sums = spoken?.sums ?? [];
 		const part: Part = {
@@ -1317,7 +1419,9 @@ export function createEngine({
 			type: "message-added",
 			message: { id, role: "learner", status: "complete", parts },
 		});
-		if (said) tidy(session, id, said);
+		if (said) {
+			tidy(session, id, said);
+		}
 		const locked = `(My locked answer to ${ask}: ${given === undefined ? "I don't know." : text})`;
 		session.transcript.push({
 			role: "user",
@@ -1332,7 +1436,9 @@ export function createEngine({
 		session.hearing?.sums.stop();
 		session.hearing?.answer?.stop();
 		session.hearing = undefined;
-		if (session.log.state.listening) session.log.publish({ type: "listening" });
+		if (session.log.state.listening) {
+			session.log.publish({ type: "listening" });
+		}
 	}
 
 	async function addMaterial(
@@ -1340,17 +1446,19 @@ export function createEngine({
 		file: IncomingFile,
 	): Promise<AddMaterialResult> {
 		const session = sessions.get(id);
-		if (!session)
+		if (!session) {
 			return refuse("unknown-conversation", `no conversation "${id}"`);
+		}
 		let material: Awaited<ReturnType<MaterialLibrary["add"]>>;
 		try {
 			material = await library.add(file);
 		} catch (error) {
-			if (error instanceof MaterialProblem)
+			if (error instanceof MaterialProblem) {
 				return {
 					ok: false,
 					error: { code: "unreadable-material", message: error.message },
 				};
+			}
 			throw error;
 		}
 		const { log, transcript } = session;
@@ -1380,7 +1488,9 @@ export function createEngine({
 			timestamp: now(),
 		});
 		const model = ai.tutorModel();
-		if (model && !session.turn) startTurn(session, model);
+		if (model && !session.turn) {
+			startTurn(session, model);
+		}
 		return { ok: true, material: material.id };
 	}
 
@@ -1388,7 +1498,9 @@ export function createEngine({
 		command: Command,
 		device: Device = "mac",
 	): Promise<CommandResult> {
-		if ("conversationId" in command) return converse(command, device);
+		if ("conversationId" in command) {
+			return converse(command, device);
+		}
 		switch (command.type) {
 			case "retry-reading":
 			case "remove-material":
@@ -1428,12 +1540,16 @@ export function createEngine({
 		},
 		subscribeLibrary: (listener) => library.subscribe(listener),
 		subscribeChats(listener) {
-			if (pastChats) listener(pastChats);
+			if (pastChats) {
+				listener(pastChats);
+			}
 			chatListeners.add(listener);
 			return () => chatListeners.delete(listener);
 		},
 		async pastChat(id) {
-			if (!isChatKey(id) || id === mainKey) return undefined;
+			if (!isChatKey(id) || id === mainKey) {
+				return undefined;
+			}
 			return (await conversations.load(id))?.conversation;
 		},
 		conversation: (id) => sessions.get(id)?.log.state,
@@ -1455,7 +1571,9 @@ export function createEngine({
 			subscribed = true;
 			send();
 			return () => {
-				for (const stop of stops) stop();
+				for (const stop of stops) {
+					stop();
+				}
 			};
 		},
 	};
@@ -1486,7 +1604,9 @@ function appendDelta(
 	delta: string,
 	separated: boolean,
 ): void {
-	if (!separated) appendText(session, "\n\n");
+	if (!separated) {
+		appendText(session, "\n\n");
+	}
 	appendText(session, delta);
 	session.reply!.wrote = true;
 }
@@ -1525,26 +1645,33 @@ function planRun(
 ):
 	| Refusal
 	| { readonly workspace: Workspace; readonly check: Workspace["check"] } {
-	if (!availability.available)
+	if (!availability.available) {
 		return refuse("no-code-runner", availability.reason);
+	}
 	const workspace = shownVisual(conversation, command.workspace)?.part
 		.workspace;
-	if (!workspace)
+	if (!workspace) {
 		return refuse(
 			"unknown-visual",
 			`no workspace called "${command.workspace}"`,
 		);
+	}
 	const stranger = Object.keys(command.files).find(
 		(path) => !Object.hasOwn(workspace.files, path),
 	);
-	if (stranger !== undefined)
+	if (stranger !== undefined) {
 		return refuse("invalid-command", `the workspace has no file "${stranger}"`);
+	}
 	const check = command.mode === "check" ? workspace.check : undefined;
-	if (command.mode === "check" && !check)
+	if (command.mode === "check" && !check) {
 		return refuse("invalid-command", "this workspace has no check");
-	if (check && replying) return stillReplying();
-	if (conversation.running)
+	}
+	if (check && replying) {
+		return stillReplying();
+	}
+	if (conversation.running) {
 		return refuse("busy", "the last run is still going");
+	}
 	return { workspace, check };
 }
 
@@ -1561,26 +1688,30 @@ function readPad(
 	command: CommandOf<"send-pad">,
 	tutorSeesImages: boolean,
 ): Refusal | PadSend {
-	if (!shownVisual(conversation, command.pad)?.part.pad)
+	if (!shownVisual(conversation, command.pad)?.part.pad) {
 		return refuse("unknown-visual", `no pad called "${command.pad}"`);
+	}
 	const lines = command.lines.map((line) => line.trim()).filter(Boolean);
 	const hand = command.handwriting;
-	if (lines.length === 0 && !hand)
+	if (lines.length === 0 && !hand) {
 		return refuse("invalid-command", "the pad is empty");
+	}
 	const change = padChange(lastPadSend(conversation.messages, command.pad), {
 		lines,
 		...(hand ? { drawing: hand.drawing } : {}),
 	});
-	if (!change.lines && !change.drawing)
+	if (!change.lines && !change.drawing) {
 		return refuse("invalid-command", "nothing changed since the last send");
+	}
 	// Handwriting the tutor already has needs no picture; new handwriting does, when the tutor can see it.
 	const pictured = hand !== undefined && change.drawing && tutorSeesImages;
 	const picture = pictured ? hand.png : undefined;
-	if (pictured && (picture === undefined || !isPng(picture)))
+	if (pictured && (picture === undefined || !isPng(picture))) {
 		return refuse(
 			"invalid-command",
 			"new handwriting needs its picture as a PNG",
 		);
+	}
 	return { lines, hand, change, picture };
 }
 
@@ -1588,7 +1719,9 @@ function handwritingSeen(
 	hand: PadSend["hand"],
 	picture: string | undefined,
 ): "none" | "pictured" | "unseen" {
-	if (!hand) return "none";
+	if (!hand) {
+		return "none";
+	}
 	return picture ? "pictured" : "unseen";
 }
 
@@ -1621,8 +1754,9 @@ const noModelConnected = () =>
 
 /** What the tutor is told when a stopped lesson reopens. */
 function cameBackNote(restored: boolean, away: string): string {
-	if (!restored)
+	if (!restored) {
 		return "(I came back to this lesson. What we said in it before is not available, so pick up from what is noted about me.)";
+	}
 	const long = away.includes("day") || away.includes("week");
 	return `(I came back to the lesson, ${away} after stopping.${long ? " Check briefly what stuck before carrying on, or replan." : ""})`;
 }
@@ -1705,7 +1839,9 @@ function summarizeChat(
 	const said = conversation.messages.filter(
 		(m) => m.role === "learner" && messageText(m).trim() !== "",
 	);
-	if (said.length === 0) return undefined;
+	if (said.length === 0) {
+		return undefined;
+	}
 	return {
 		conversation: conversationId(key),
 		startedAt: Number(key.slice("chat-".length)),
@@ -1723,7 +1859,9 @@ function shownVisual(
 		const part = state.messages[index]!.parts.find(
 			(p): p is VisualPart => p.kind === "visual" && p.name === name,
 		);
-		if (part) return { part, index };
+		if (part) {
+			return { part, index };
+		}
 	}
 	return undefined;
 }
@@ -1735,14 +1873,17 @@ function shownVisual(
 function forgetPadPictures(transcript: Message[], pad: string): void {
 	const from = padNotePrefix(pad);
 	transcript.forEach((message, index) => {
-		if (message.role !== "user" || typeof message.content === "string") return;
+		if (message.role !== "user" || typeof message.content === "string") {
+			return;
+		}
 		if (
 			!message.content.some(
 				(c) => c.type === "text" && c.text.startsWith(from),
 			) ||
 			!message.content.some((c) => c.type === "image")
-		)
+		) {
 			return;
+		}
 		transcript[index] = {
 			...message,
 			content: message.content.map((c) =>

@@ -27,7 +27,9 @@ const asking =
 	/^\s*(should|shall|can|could|do|does|is|are|will|would|may|moet|kan|zal|mag)\b/i;
 
 export function saysLock(words: string): boolean {
-	if (!lockPhrase.test(words)) return false;
+	if (!lockPhrase.test(words)) {
+		return false;
+	}
 	// The last clause is the one that says it; it must neither negate nor ask.
 	const clause = words.split(/[,.!?;]\s*(?=\S)/).at(-1) ?? words;
 	return !negated.test(clause) && !asking.test(clause);
@@ -41,7 +43,9 @@ export function withoutLock(words: string): string {
 			.replace(endingLock, "")
 			.trim()
 			.replace(/[,;:]$/, "");
-		if (shorter === rest) break;
+		if (shorter === rest) {
+			break;
+		}
 		rest = shorter;
 	}
 	return rest;
@@ -138,7 +142,9 @@ export function eagerAnswer({
 			return call(model, answerPrompt(words, ask, answer.draft, sums), signal);
 		},
 		onReply(asked, reply) {
-			if (!reply) return;
+			if (!reply) {
+				return;
+			}
 			const { words } = JSON.parse(asked) as { words: string };
 			const draft =
 				ask.kind === "number"
@@ -162,7 +168,9 @@ export function eagerAnswer({
 			asking.hear(input(words));
 		},
 		sumsChanged() {
-			if (heard.trim()) asking.hear(input(heard));
+			if (heard.trim()) {
+				asking.hear(input(heard));
+			}
 		},
 		settled: () => asking.settled(),
 		stop: () => asking.stop(),

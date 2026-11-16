@@ -52,7 +52,9 @@ export function AskCard({
 	const [typed, setTyped] = useState(saved ?? "");
 	const sent = useRef<string>(undefined);
 	useEffect(() => {
-		if (saved !== sent.current) setTyped(saved ?? "");
+		if (saved !== sent.current) {
+			setTyped(saved ?? "");
+		}
 	}, [saved]);
 	const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
 	useEffect(() => () => clearTimeout(pause.current), []);
@@ -71,7 +73,9 @@ export function AskCard({
 	const box = useRef<HTMLTextAreaElement>(null);
 	useLayoutEffect(() => {
 		const element = box.current;
-		if (!element) return;
+		if (!element) {
+			return;
+		}
 		element.style.height = "auto";
 		element.style.height = `${element.scrollHeight + element.offsetHeight - element.clientHeight}px`;
 	}, [draft]);
@@ -86,14 +90,20 @@ export function AskCard({
 	);
 
 	async function lock(next: LockedAnswer) {
-		if (!onAnswer || locking) return;
+		if (!onAnswer || locking) {
+			return;
+		}
 		setLocking(true);
 		// On success the answer arrives from the engine and replaces the form; on failure the form opens again.
-		if (!(await onAnswer(next))) setLocking(false);
+		if (!(await onAnswer(next))) {
+			setLocking(false);
+		}
 	}
 	const submit = (event: FormEvent) => {
 		event.preventDefault();
-		if (draft.trim()) lock({ text: draft.trim() });
+		if (draft.trim()) {
+			lock({ text: draft.trim() });
+		}
 	};
 
 	return (
@@ -165,7 +175,7 @@ export function AskCard({
 						<button
 							className="press-button"
 							type="submit"
-							disabled={!open || !draft.trim()}
+							disabled={!(open && draft.trim())}
 						>
 							Lock in
 						</button>
@@ -201,7 +211,7 @@ function LockedAnswerView({
 			aria-label="Your locked answer"
 			data-verdict={answer.verdict}
 		>
-			<span className="ask-lock" aria-hidden />
+			<span className="ask-lock" aria-hidden={true} />
 			{answer.dontKnow ? (
 				<span className="ask-unsure">Not sure yet, and that's fine</span>
 			) : (
@@ -239,7 +249,7 @@ function VerdictMark({
 			{arrived &&
 				verdict === "spot-on" &&
 				juice.size("medium") === "medium" && <Burst size="medium" />}
-			<svg viewBox="0 0 16 16" aria-hidden>
+			<svg viewBox="0 0 16 16" aria-hidden={true}>
 				{verdict === "spot-on" ? (
 					<path d="M3.5 8.5l3 3 6-7" />
 				) : (

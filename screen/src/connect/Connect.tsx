@@ -31,7 +31,7 @@ type Send = (command: Command) => Promise<boolean>;
 /** The first thing a new learner sees: connect the AI model the tutor runs on. */
 export function Connect({ client, providers, ai, search }: ConnectProps) {
 	return (
-		<div className="connect" data-tauri-drag-region>
+		<div className="connect" data-tauri-drag-region={true}>
 			<main className="connect-card">
 				<h1 className="connect-title">Let's get you a tutor</h1>
 				<p className="connect-lead">
@@ -112,7 +112,9 @@ export function ProviderSignIn({
 			? view.step.url
 			: undefined;
 	useEffect(() => {
-		if (!url || !startedHere.current || openedUrl.current === url) return;
+		if (!(url && startedHere.current) || openedUrl.current === url) {
+			return;
+		}
 		openedUrl.current = url;
 		openInBrowser(url);
 	}, [url]);
@@ -242,7 +244,7 @@ function ProviderList({
 				placeholder="Search providers"
 				aria-label="Search providers"
 				// biome-ignore lint/a11y/noAutofocus: The provider list opens on the learner's request, and the search box is where they start typing.
-				autoFocus
+				autoFocus={true}
 			/>
 			<ul className="provider-items">
 				{shown.map((provider) => (
@@ -409,7 +411,9 @@ function Question({
 	const required = ask.kind !== "text";
 
 	async function answer(text: string) {
-		if ((required && !text.trim()) || sending) return;
+		if ((required && !text.trim()) || sending) {
+			return;
+		}
 		setSending(true);
 		await send({ type: "answer-sign-in", text: text.trim() });
 		setSending(false);
@@ -462,7 +466,7 @@ function Question({
 					autoComplete="off"
 					spellCheck={false}
 					// biome-ignore lint/a11y/noAutofocus: The question appears after the learner chose a sign in step, and its field is where they answer.
-					autoFocus
+					autoFocus={true}
 				/>
 				<button
 					className="press-button"
@@ -487,8 +491,9 @@ function PasteFallback({ send }: { send: Send }) {
 		if (
 			code.trim() &&
 			(await send({ type: "answer-sign-in", text: code.trim() }))
-		)
+		) {
 			setCode("");
+		}
 	}
 	return (
 		<details className="connect-fallback">
