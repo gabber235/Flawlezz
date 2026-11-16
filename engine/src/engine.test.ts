@@ -974,6 +974,31 @@ describe("voice on an open question card", () => {
     expect(contexts.at(-1)!.messages.at(-1)).toEqual({ role: "user", text: "(My locked answer to q1: 2)\n(Spoken; as the app heard it:) it's two" });
   });
 
+  test("a lock phrase they go on talking from is not a lock", async () => {
+    const { engine } = await asked({ answers: [answerReply("200", "200"), answerReply("300", "300")], fauxOptions: { tokensPerSecond: 40 } });
+
+    await engine.execute({ type: "hear", conversationId: main, words: "200, but my final answer" });
+    expect(live(engine)?.locking).toBe(true);
+    await engine.execute({ type: "hear", conversationId: main, words: "200, but my final answer is 300" });
+    await until(() => live(engine)?.locking === undefined && live(engine)?.draft === "300");
+
+    expect(engine.conversation(main)?.messages.at(-1)?.role).toBe("tutor");
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
+  });
+
+  test("what the recognizer still sends after a lock does not open the turn again", async () => {
+    const { engine } = await asked({ answers: [answerReply("2", "it's two")], responses: [fauxAssistantMessage("Why two?")] });
+    const replied = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "hear", conversationId: main, words: "it's two, lock it in" });
+    await replied;
+
+    await engine.execute({ type: "hear", conversationId: main, words: "it's two, lock it in." });
+    expect(engine.conversation(main)?.listening).toBeUndefined();
+    await engine.execute({ type: "hear", conversationId: main, words: "" });
+    expect(engine.conversation(main)?.listening).toEqual({ words: "", sums: [] });
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
+  });
+
   test("a lock they say shows at once, and words after it are not part of the turn", async () => {
     const { engine } = await asked({ answers: [answerReply("2", "it's two")], responses: [fauxAssistantMessage("Why two?")], fauxOptions: { tokensPerSecond: 40 } });
     const replied = nextEvent(engine, main, "message-completed");

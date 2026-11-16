@@ -23,8 +23,9 @@ pieces:
         evidence: [14 scripted cases over 93 steps, Claude Haiku, two runs each; the spike was deleted once its numbers were recorded here]
       - id: separate-answer-call
         what: >-
-          Today's sums call unchanged, plus a small answer call (draft and highlight span) for the
-          open card; the lock is a local phrase check on the transcript, not the model.
+          Today's sums call, plus a small answer call (draft and highlight span) for the open card
+          that also reads the worked out sums, so a result needs no repeating; the lock is a local
+          phrase check on the transcript, not the model.
         taught: draft final correct 14/14 and 13/14; span always an exact substring; 2 to 3 steps drafted while only thinking aloud
         state: picked
         why: picked by the owner; the card fills while the learner talks, and the phrase check never locked falsely
@@ -172,6 +173,7 @@ decided:
     what: >-
       Tapping stop without "lock it in" while a card is open and an answer was heard: the draft
       stays in the card and nothing is sent until Lock in. No answer heard: sent as a message.
+      Superseded for the words by queue-when-something-forwards: with a card open they queue.
   - id: voice-lock-like-button
     what: Saying "lock it in" is the same as tapping Lock in; the card locks, the mic stops and the tutor replies.
   - id: commit-slices
@@ -192,7 +194,10 @@ decided:
       nothing, it should just send the message.
     why: I forgot to lock in, pressed the voice button, and my words were gone.
   - id: queue-while-busy
-    what: Words stopped while the tutor still replies queue instead of disappearing (inferred from the lost words; confirm with the owner).
+    what: >-
+      Words stopped while the tutor still replies queue instead of disappearing. Inferred from the
+      lost words, not asked: the engine cannot send while the tutor replies, so the queue is the
+      only way to keep them.
   - id: hints-card-and-words
     what: >-
       Both highlight the words and do the card listening. The card listening should not show when
@@ -249,6 +254,22 @@ slices:
   - id: fluid-neural-engine
     what: Fluid Speech Pro through FluidAudio on the Neural Engine, built in as a Swift static library; ONNX path removed; background warm up at start; previews every 400 ms.
     tests: [shell/src/voice/fluid.rs removes_the_old_model, hear example replays (turn 2 final 0.11 s at load 222, clip 2 exact)]
+    status: done
+
+  - id: sums-in-draft
+    what: The card's draft reads the worked out sums and asks again when one arrives (e9e2cd5).
+    tests: [engine/src/engine.test.ts "a sum worked out from the words goes into the draft"]
+    status: done
+  - id: lock-closes-card-and-talk-box
+    what: A said lock closes the card like Lock in and stops the recording look (1814370); the talk box grows to six lines, then scrolls and follows (a6e9875).
+    tests: [screen/src/chat/TutorText.test.tsx locking, screen/src/voice/Listening.test.tsx]
+    status: done
+  - id: review-round-2
+    what: >-
+      A lock phrase is checked again on the newest words after the draft wait ("my final answer" can
+      go on "is 300"); hears after the engine ended a turn are ignored until a new turn; stopping
+      waits at most 3 s for the draft, like a said lock.
+    tests: [engine/src/engine.test.ts "a lock phrase they go on talking from is not a lock", "what the recognizer still sends after a lock"]
     status: done
 
 next: The developer downloads Fluid Speech Pro again (Neural Engine build, 652 MB) in voice settings and tries talking under the usual load; check the start up warm up in the running app.

@@ -84,6 +84,12 @@ interface Session {
   readonly pages: Map<string, Page>;
   /** The learner is talking: what is heard, the sums worked out from it, and the open card's live draft. */
   hearing?: Hearing;
+  /**
+   * The engine ended the spoken turn itself (a lock). The recognizer may still send what it heard
+   * until the screen catches up, so hears are ignored until a new turn starts (the screen opens
+   * every turn with empty words) or the screen stops this one.
+   */
+  ended?: boolean;
   /** Where the learner last did something here; the tutor arranges its replies for it. */
   device: Device;
   /**
@@ -429,7 +435,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         const live = session.hearing?.sums.listening;
         const spoken = live?.words.trim() ? withQueued(session.log.state.queued, withoutLock(live.words), live.sums) : session.log.state.queued;
         const result = lockAnswer(session, command.ask, command.dontKnow ? undefined : command.text, spoken);
-        if (result.ok && live) stopHearing(session);
+        if (result.ok && live) endHearing(session);
         return result;
       }
       case "send-queued": {
@@ -453,6 +459,8 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         return { ok: true };
       }
       case "hear": {
+        if (session.ended && command.words !== "") return { ok: true };
+        session.ended = false;
         // Works while the tutor replies too: the learner may think aloud before the reply ends.
         const hearing = (session.hearing ??= {
           sums: eagerSums({
@@ -463,8 +471,6 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
             },
           }),
         });
-        // Once they said to lock it in, the turn is over; words after that are not part of it.
-        if (hearing.locking) return { ok: true };
         followOpenAsk(session, hearing);
         hearing.answer?.hear(command.words);
         hearing.sums.hear(command.words);
@@ -473,12 +479,13 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         return { ok: true };
       }
       case "stop-hearing": {
+        session.ended = false;
         const hearing = session.hearing;
         if (command.send && hearing?.sums.listening.words.trim()) {
           const model = ai.tutorModel();
           if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
-          // The card's draft needs the draft for the last words said.
-          await hearing.answer?.settled();
+          // The card's draft needs the draft for the last words said, though not at any cost.
+          if (hearing.answer) await within(hearing.answer.settled(), draftWait);
           // A lock may have ended the turn meanwhile.
           if (session.hearing !== hearing) return { ok: true };
           const heard = hearing.sums.listening;
@@ -633,12 +640,17 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
   async function lockByVoice(session: Session, hearing: Hearing, answer: EagerAnswer): Promise<void> {
     if (hearing.locking) return;
     hearing.locking = true;
-    const heard = hearing.sums.listening;
     publishListening(session);
     // The draft may lag the words by a call or two; a lock that waits longer feels broken.
-    await within(answer.settled(), lockWait);
+    await within(answer.settled(), draftWait);
     hearing.locking = false;
     if (session.hearing !== hearing || hearing.answer !== answer) return;
+    // Words go on arriving meanwhile: "my final answer" can turn out to be "my final answer is 300".
+    const heard = hearing.sums.listening;
+    if (!saysLock(heard.words)) {
+      publishListening(session);
+      return;
+    }
     const { ask, draft } = answer.answer;
     const text = draft ?? session.log.state.answerDrafts?.[ask]?.text;
     if (!text?.trim() || !lockAnswer(session, ask, text, withQueued(session.log.state.queued, withoutLock(heard.words), heard.sums)).ok) {
@@ -646,7 +658,13 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       publishListening(session);
       return;
     }
+    endHearing(session);
+  }
+
+  /** The engine ends the spoken turn itself; what the recognizer still sends for it is not taken. */
+  function endHearing(session: Session): void {
     stopHearing(session);
+    session.ended = true;
   }
 
   /**
@@ -749,8 +767,8 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
 /** Characters of material a lesson is briefed with: plenty for one idea, small next to a model's context. */
 const lessonSourceBudget = 24_000;
 
-/** How long a lock they say waits for the card's draft to catch up with their words, in milliseconds. */
-const lockWait = 3000;
+/** How long ending a spoken turn waits for the card's draft to catch up with the words, in milliseconds. */
+const draftWait = 3000;
 
 /** Settles when `promise` does or after `ms`, whichever is first. */
 async function within(promise: Promise<void>, ms: number): Promise<void> {
