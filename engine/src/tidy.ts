@@ -36,6 +36,7 @@ export async function tidyWords(
 	for (const model of models) {
 		const controller = new AbortController();
 		const timer = setTimeout(() => controller.abort(), timeout);
+		// biome-ignore lint/performance/noAwaitInLoops: a fallback: the next model is asked only when this one fails.
 		const args = await toolArguments(
 			model,
 			tidySystemPrompt,

@@ -25,6 +25,81 @@ import type { SavedAi, SettingsStore } from "./settings.ts";
 import type { Reader } from "./library/library.ts";
 import { refuse } from "./refusal.ts";
 import { piTutorModel, type TutorModel } from "./model.ts";
+import { logProblem } from "./log.ts";
+
+const makerPrefix = /^[^:]{1,40}:\s+/;
+const refusedKey =
+	/\b(401|403)\b|unauthori[sz]ed|forbidden|invalid.{0,20}(key|token|credential)|authentication|permission/i;
+const noCredit = /\b402\b|credit|balance|quota|billing|payment|insufficient/i;
+const unreachable =
+	/fetch failed|network|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|timed? ?out/i;
+
+interface ModelRef {
+	readonly provider: string;
+	readonly id: string;
+}
+
+/** The in-flight sign in: how to cancel it and the question it waits on. */
+interface Flow {
+	readonly controller: AbortController;
+	answer?: ((text: string) => void) | undefined;
+}
+
+/** The saved connection, read from today's shape or the one-provider shape saved before. */
+function savedAi(saved: unknown): SavedAi {
+	if (!saved || typeof saved !== "object") {
+		return { providers: [] };
+	}
+	const old = saved as { provider?: unknown; model?: unknown };
+	if (typeof old.provider === "string") {
+		return {
+			providers: [old.provider],
+			...(typeof old.model === "string"
+				? { model: { provider: old.provider, id: old.model } }
+				: {}),
+		};
+	}
+	const current = saved as Partial<SavedAi>;
+	return {
+		providers: Array.isArray(current.providers)
+			? current.providers.filter((id) => typeof id === "string")
+			: [],
+		...(current.model ? { model: current.model } : {}),
+		...(current.background ? { background: current.background } : {}),
+	};
+}
+
+function signInOptions(provider: Provider): SignInOption[] {
+	const options: SignInOption[] = [];
+	const { oauth, apiKey } = provider.auth;
+	if (oauth) {
+		options.push({
+			method: "account",
+			label: oauth.loginLabel ?? `Sign in with ${provider.name}`,
+			...(oauth.isSubscription ? { subscription: true as const } : {}),
+		});
+	}
+	if (apiKey?.login) {
+		options.push({ method: "key", label: apiKey.name });
+	}
+	return options;
+}
+
+/** Catalog names such as "Anthropic: Claude Sonnet 5.5" repeat the maker; the learner already picked the provider. */
+function shortName(name: string): string {
+	return name.replace(makerPrefix, "");
+}
+
+/** The kind of answer a question other than a choice takes. */
+function inputKind(type: AuthPrompt["type"]): "secret" | "code" | "text" {
+	if (type === "secret") {
+		return "secret";
+	}
+	if (type === "manual_code") {
+		return "code";
+	}
+	return "text";
+}
 
 /** A sign in failure explained in words for the learner. */
 export class ConnectProblem extends Error {
@@ -62,17 +137,17 @@ export type AiStateListener = (state: AiState) => void;
 export interface AiSetup {
 	readonly setup: AiState;
 	/** Calls `listener` with the current setup, then after every change. Returns the unsubscribe function. */
-	subscribe(listener: AiStateListener): () => void;
+	readonly subscribe: (listener: AiStateListener) => () => void;
 	/** Starts, answers, cancels or ends a connection, or picks the model. Sign in runs on; watch the setup. */
-	execute(command: SetupCommand): Promise<CommandResult>;
+	readonly execute: (command: SetupCommand) => Promise<CommandResult>;
 	/** The tutor's model while a model is picked. */
-	tutorModel(): TutorModel | undefined;
+	readonly tutorModel: () => TutorModel | undefined;
 	/** Models for background work while the learner talks, best first, ending with the tutor's model. Empty while unconnected. */
-	backgroundModels(): readonly TutorModel[];
+	readonly backgroundModels: () => readonly TutorModel[];
 	/** The same model, set up to read material. */
-	reader(): Reader | undefined;
+	readonly reader: () => Reader | undefined;
 	/** A connected provider's API key, for services billed to it, such as OpenRouter's web search. Undefined when it is not connected or signed in another way. */
-	apiKey(provider: string): Promise<string | undefined>;
+	readonly apiKey: (provider: string) => Promise<string | undefined>;
 }
 
 export interface AiSetupOptions {
@@ -85,14 +160,6 @@ export interface AiSetupOptions {
 	readonly backgroundDefaults?: Readonly<Record<string, readonly string[]>>;
 	/** Defaults to one tiny request through the provider, see `requestCheck`. */
 	readonly check?: CredentialCheck;
-}
-
-type ModelRef = { readonly provider: string; readonly id: string };
-
-/** The in-flight sign in: how to cancel it and the question it waits on. */
-interface Flow {
-	readonly controller: AbortController;
-	answer?: ((text: string) => void) | undefined;
 }
 
 /**
@@ -132,7 +199,7 @@ export async function startAiSetup({
 	});
 	const view = (): AiConnection => {
 		const chosen = chosenModel();
-		const fast = backgroundModels()[0];
+		const [fast] = backgroundModels();
 		return {
 			connected: connected.map(
 				(p): ConnectedProvider => ({
@@ -190,6 +257,7 @@ export async function startAiSetup({
 	const saved = savedAi(initial.ai);
 	for (const id of saved.providers) {
 		const provider = providers.find((p) => p.id === id);
+		// biome-ignore lint/performance/noAwaitInLoops: the keychain is asked one entry at a time, so the Mac shows at most one access prompt at once.
 		if (provider && (await models.checkAuth(provider.id))) {
 			connected.push(provider);
 		}
@@ -232,7 +300,9 @@ export async function startAiSetup({
 			}
 			signal.throwIfAborted();
 		} catch (error) {
-			await models.logout(provider.id).catch(() => {});
+			await models.logout(provider.id).catch(() => {
+				// The sign in failed already; that failure is what the learner hears about.
+			});
 			return finish(current, error);
 		}
 		flow = undefined;
@@ -266,7 +336,7 @@ export async function startAiSetup({
 
 	/** Shows `prompt` until the learner answers it, the flow cancels it, or the sign in ends. */
 	function ask(current: Flow, prompt: AuthPrompt): Promise<string> {
-		const shown: SignInAsk =
+		const question: SignInAsk =
 			prompt.type === "select"
 				? {
 						kind: "select",
@@ -278,12 +348,7 @@ export async function startAiSetup({
 						})),
 					}
 				: {
-						kind:
-							prompt.type === "secret"
-								? "secret"
-								: prompt.type === "manual_code"
-									? "code"
-									: "text",
+						kind: inputKind(prompt.type),
 						message: prompt.message,
 						...(prompt.placeholder ? { placeholder: prompt.placeholder } : {}),
 					};
@@ -312,7 +377,7 @@ export async function startAiSetup({
 				settle();
 				resolve(text.trim());
 			};
-			updateSignIn((s) => ({ ...s, ask: shown }));
+			updateSignIn((s) => ({ ...s, ask: question }));
 		});
 	}
 
@@ -325,7 +390,7 @@ export async function startAiSetup({
 			signing = {};
 		} else {
 			if (!(error instanceof ConnectProblem)) {
-				console.error("sign in failed:", error);
+				logProblem("sign in failed:", error);
 			}
 			signing = {
 				problem:
@@ -353,12 +418,13 @@ export async function startAiSetup({
 			(id) => models.getModel(tutor.provider, id) ?? [],
 		);
 		const all = [pickedBackground(), ...fast, tutor].filter(
-			(model) => model !== undefined,
+			(candidate) => candidate !== undefined,
 		);
 		return all.filter(
-			(model, index) =>
+			(candidate, index) =>
 				all.findIndex(
-					(other) => other.provider === model.provider && other.id === model.id,
+					(other) =>
+						other.provider === candidate.provider && other.id === candidate.id,
 				) === index,
 		);
 	};
@@ -385,7 +451,7 @@ export async function startAiSetup({
 		const current: Flow = { controller: new AbortController() };
 		flow = current;
 		signIn(provider, command.method, current).catch((error) =>
-			console.error("sign in failed:", error),
+			logProblem("sign in failed:", error),
 		);
 		return { ok: true };
 	}
@@ -414,9 +480,7 @@ export async function startAiSetup({
 		publish();
 		await models
 			.logout(provider.id)
-			.catch((error) =>
-				console.error("could not forget the credential:", error),
-			);
+			.catch((error) => logProblem("could not forget the credential:", error));
 		return { ok: true };
 	}
 
@@ -476,77 +540,32 @@ export async function startAiSetup({
 		},
 		execute,
 		tutorModel() {
-			const model = chosenModel();
-			return model ? piTutorModel(models, model) : undefined;
+			const chosen = chosenModel();
+			return chosen ? piTutorModel(models, chosen) : undefined;
 		},
 		backgroundModels() {
-			return backgroundModels().map((model) => piTutorModel(models, model));
+			return backgroundModels().map((each) => piTutorModel(models, each));
 		},
 		reader() {
-			const model = chosenModel();
-			if (!model) {
-				return undefined;
+			const chosen = chosenModel();
+			if (!chosen) {
+				return;
 			}
 			const provider =
-				models.getProvider(model.provider)?.name ?? model.provider;
+				models.getProvider(chosen.provider)?.name ?? chosen.provider;
 			return {
-				model: piTutorModel(models, model),
-				sees: model.input.includes("image"),
+				model: piTutorModel(models, chosen),
+				sees: chosen.input.includes("image"),
 				explain: (message) => explainFailure(provider, message).message,
 			};
 		},
 		async apiKey(provider) {
 			if (!connected.some((p) => p.id === provider)) {
-				return undefined;
+				return;
 			}
 			return (await models.getAuth(provider))?.auth.apiKey || undefined;
 		},
 	};
-}
-
-/** The saved connection, read from today's shape or the one-provider shape saved before. */
-function savedAi(saved: unknown): SavedAi {
-	if (!saved || typeof saved !== "object") {
-		return { providers: [] };
-	}
-	const old = saved as { provider?: unknown; model?: unknown };
-	if (typeof old.provider === "string") {
-		return {
-			providers: [old.provider],
-			...(typeof old.model === "string"
-				? { model: { provider: old.provider, id: old.model } }
-				: {}),
-		};
-	}
-	const current = saved as Partial<SavedAi>;
-	return {
-		providers: Array.isArray(current.providers)
-			? current.providers.filter((id) => typeof id === "string")
-			: [],
-		...(current.model ? { model: current.model } : {}),
-		...(current.background ? { background: current.background } : {}),
-	};
-}
-
-function signInOptions(provider: Provider): SignInOption[] {
-	const options: SignInOption[] = [];
-	const { oauth, apiKey } = provider.auth;
-	if (oauth) {
-		options.push({
-			method: "account",
-			label: oauth.loginLabel ?? `Sign in with ${provider.name}`,
-			...(oauth.isSubscription ? { subscription: true as const } : {}),
-		});
-	}
-	if (apiKey?.login) {
-		options.push({ method: "key", label: apiKey.name });
-	}
-	return options;
-}
-
-/** Catalog names such as "Anthropic: Claude Sonnet 5.5" repeat the maker; the learner already picked the provider. */
-function shortName(name: string): string {
-	return name.replace(/^[^:]{1,40}:\s+/, "");
 }
 
 /** Checks a credential with one tiny request: the only check that works the same for every provider. */
@@ -580,30 +599,20 @@ export function explainFailure(
 	provider: string,
 	message: string,
 ): ConnectProblem {
-	if (
-		/\b(401|403)\b|unauthori[sz]ed|forbidden|invalid.{0,20}(key|token|credential)|authentication|permission/i.test(
-			message,
-		)
-	) {
+	if (refusedKey.test(message)) {
 		return new ConnectProblem(`${provider} did not accept that key.`);
 	}
-	if (
-		/\b402\b|credit|balance|quota|billing|payment|insufficient/i.test(message)
-	) {
+	if (noCredit.test(message)) {
 		return new ConnectProblem(
 			`${provider} accepted the key, but the account has no credit left.`,
 		);
 	}
-	if (
-		/fetch failed|network|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|timed? ?out/i.test(
-			message,
-		)
-	) {
+	if (unreachable.test(message)) {
 		return new ConnectProblem(
 			`Could not reach ${provider}. Check the internet connection and try again.`,
 		);
 	}
-	const detail = message.trim().split("\n")[0]!.slice(0, 160);
+	const detail = (message.trim().split("\n")[0] ?? "").slice(0, 160);
 	return new ConnectProblem(
 		detail
 			? `${provider} said: ${detail}`

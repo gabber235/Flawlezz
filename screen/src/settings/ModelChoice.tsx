@@ -36,7 +36,7 @@ export function ModelChoice({
 					{provider && (
 						<p className="settings-row-note">
 							on {provider.name}
-							{automatic && ", picked by the app"}
+							{automatic ? ", picked by the app" : null}
 						</p>
 					)}
 				</div>
@@ -58,7 +58,7 @@ export function ModelChoice({
 							type="button"
 							className="text-button"
 							onClick={() => {
-								void client.send({ type: "reset-background-model" });
+								client.send({ type: "reset-background-model" });
 								setPicking(false);
 							}}
 						>

@@ -12,7 +12,13 @@ import type { TutorModel } from "./model.ts";
  * also read locally, which shows a sum before any model replies.
  */
 
-const math = create(all!);
+// mathjs types its full bundle as possibly missing (TypeScript agrees); the package always ships it.
+// biome-ignore lint/suspicious/noUnnecessaryConditions: Biome reads `all` as always defined, TypeScript as possibly undefined.
+if (all === undefined) {
+	throw new Error("mathjs ships without its function bundle");
+}
+const math = create(all);
+
 // Model output is evaluated, so nothing in an expression may change the calculator itself.
 const refuse = () => {
 	throw new Error("not available in sums");
@@ -41,49 +47,9 @@ const isUnit = (word: string) => {
 };
 math.import(limited, { override: true });
 
-/** A sum as a model or the local reader writes it, before it is computed. */
-export interface WrittenSum {
-	readonly id: string;
-	readonly expr: string;
-	readonly label?: string;
-}
-
-/** Computes written sums in order; a later sum may use an earlier one's id. Sums that do not compute are left out. */
-export function computeSums(written: readonly WrittenSum[]): HeardSum[] {
-	const scope = new Map<string, unknown>();
-	const shown = new Map<string, string>();
-	const sums: HeardSum[] = [];
-	for (const { id, expr, label } of written) {
-		if (!/^[a-z]\w{0,15}$/i.test(id) || shown.has(id) || expr.length > 200) {
-			continue;
-		}
-		try {
-			const money = expr.match(/[€$]/)?.[0];
-			const value: unknown = evaluateExpression(prepare(expr), scope);
-			if (
-				!(typeof value === "number" && Number.isFinite(value)) &&
-				!math.isUnit(value)
-			) {
-				continue;
-			}
-			scope.set(id, value);
-			const text =
-				money && typeof value === "number"
-					? `${money} ${value.toFixed(2)}`
-					: format(value);
-			shown.set(id, text);
-			sums.push({
-				id,
-				expression: readable(expr, shown),
-				value: text,
-				...(label?.trim() ? { label: label.trim() } : {}),
-			});
-		} catch {
-			// A sum that does not compute (half spoken, misheard) is not shown.
-		}
-	}
-	return sums;
-}
+const sumId = /^[a-z]\w{0,15}$/i;
+const currencySign = /[€$]/;
+const unitPower = /\^\d$/;
 
 function format(value: unknown): string {
 	if (
@@ -114,14 +80,15 @@ function prepare(expr: string): string {
 	return plain.replace(
 		/(\d+(?:\.\d+)?(?:e[+-]?\d+)?)\s*([A-Za-z]+(?:\^\d)?(?:\s*\/\s*[A-Za-z]+(?:\^\d)?)?)\b/g,
 		(whole, number: string, unit: string) => {
-			const parts = unit
-				.split("/")
-				.map((part) => part.trim().replace(/\^\d$/, ""));
-			if (parts.every(isUnit)) {
+			const bare = (part: string) => part.trim().replace(unitPower, "");
+			if (unit.split("/").every((part) => isUnit(bare(part)))) {
 				return `(${number} ${unit})`;
 			}
-			if (isUnit(parts[0]!)) {
-				return `(${number} ${unit.split("/")[0]!.trim()})${unit.slice(unit.indexOf("/"))}`;
+			// Not all parts are units, so `unit` has a slash: group the quantity before it.
+			const slash = unit.indexOf("/");
+			const quantity = unit.slice(0, slash);
+			if (slash > 0 && isUnit(bare(quantity))) {
+				return `(${number} ${quantity.trim()})${unit.slice(slash)}`;
 			}
 			return whole;
 		},
@@ -208,15 +175,21 @@ const dutch: Readonly<Record<string, number>> = {
 	tachtig: 80,
 	negentig: 90,
 };
-const englishValue = (word: string | undefined) =>
-	word !== undefined && Object.hasOwn(english, word)
-		? english[word]
-		: undefined;
+/** The value of `word` in a table of number words; undefined when the table lacks it. */
+const valueIn =
+	(table: Readonly<Record<string, number>>) => (word: string | undefined) =>
+		word !== undefined && Object.hasOwn(table, word) ? table[word] : undefined;
+const englishValue = valueIn(english);
+const dutchDigitValue = valueIn(dutchDigits);
+const dutchWordValue = valueIn(dutch);
+const dutchCompound =
+	/^(een|twee|drie|vier|vijf|zes|zeven|acht|negen)(?:en|ën)(twintig|dertig|veertig|vijftig|zestig|zeventig|tachtig|negentig)$/;
 
 /** Dutch writes numbers as one word: "zevenentwintig", "driehonderdzestig", "duizendtweehonderd". */
 function dutchValue(word: string): number | undefined {
-	if (Object.hasOwn(dutch, word)) {
-		return dutch[word];
+	const whole = dutchWordValue(word);
+	if (whole !== undefined) {
+		return whole;
 	}
 	for (const [name, size] of [
 		["duizend", 1000],
@@ -233,12 +206,10 @@ function dutchValue(word: string): number | undefined {
 			? times * size + plus
 			: undefined;
 	}
-	const compound = word.match(
-		/^(een|twee|drie|vier|vijf|zes|zeven|acht|negen)(?:en|ën)(twintig|dertig|veertig|vijftig|zestig|zeventig|tachtig|negentig)$/,
-	);
-	return compound
-		? dutchDigits[compound[1]!]! + dutch[compound[2]!]!
-		: undefined;
+	const [, onesWord, tensWord] = word.match(dutchCompound) ?? [];
+	const ones = dutchDigitValue(onesWord);
+	const tens = dutchWordValue(tensWord);
+	return ones !== undefined && tens !== undefined ? ones + tens : undefined;
 }
 
 /** A number being read from words: "three hundred and sixty" is `current` 360 once read, and `total` collects thousands and millions before it. */
@@ -258,13 +229,16 @@ type NumberStep = (
 	run: NumberRun,
 ) => number | undefined;
 
-const isDigits = (token: string) => /^\d+(\.\d+)?$/.test(token);
+const digits = /^\d+(\.\d+)?$/;
+const singleDigit = /^\d$/;
+const wholeDigits = /^\d+$/;
+const isDigits = (token: string) => digits.test(token);
 
 /** The first token of a number: digits, or "a hundred" and "a thousand". */
 const startNumber: NumberStep = (tokens, at, run) => {
-	const token = tokens[at]!;
-	if (run.any) {
-		return undefined;
+	const token = tokens[at];
+	if (run.any || token === undefined) {
+		return;
 	}
 	if (isDigits(token)) {
 		run.current = Number(token);
@@ -274,7 +248,7 @@ const startNumber: NumberStep = (tokens, at, run) => {
 	) {
 		run.current = 1;
 	} else {
-		return undefined;
+		return;
 	}
 	run.any = true;
 	return at + 1;
@@ -302,7 +276,7 @@ function joinWord(run: NumberRun, word: number): boolean {
 const englishWord: NumberStep = (tokens, at, run) => {
 	const word = englishValue(tokens[at]);
 	if (word === undefined) {
-		return undefined;
+		return;
 	}
 	if (run.any && run.current === 0 && run.total > 0) {
 		run.current = word;
@@ -314,7 +288,7 @@ const englishWord: NumberStep = (tokens, at, run) => {
 const scaleWord: NumberStep = (tokens, at, run) => {
 	const token = tokens[at];
 	if (!run.any) {
-		return undefined;
+		return;
 	}
 	if (token === "hundred") {
 		run.current *= 100;
@@ -322,7 +296,7 @@ const scaleWord: NumberStep = (tokens, at, run) => {
 		run.total += run.current * (token === "thousand" ? 1000 : 1e6);
 		run.current = 0;
 	} else {
-		return undefined;
+		return;
 	}
 	return at + 1;
 };
@@ -331,7 +305,7 @@ const scaleWord: NumberStep = (tokens, at, run) => {
 const andWord: NumberStep = (tokens, at, run) => {
 	const next = tokens[at + 1];
 	if (tokens[at] !== "and" || !run.any) {
-		return undefined;
+		return;
 	}
 	if (
 		englishValue(next) !== undefined &&
@@ -339,11 +313,11 @@ const andWord: NumberStep = (tokens, at, run) => {
 	) {
 		return at + 1;
 	}
-	if (next === "a" && tokens[at + 2] === "half") {
-		run.current += 0.5;
-		return at + 3;
+	if (next !== "a" || tokens[at + 2] !== "half") {
+		return;
 	}
-	return undefined;
+	run.current += 0.5;
+	return at + 3;
 };
 
 /** "twelve point five": the digits after "point", up to the first token that is not one. */
@@ -353,24 +327,25 @@ const decimalPoint: NumberStep = (tokens, at, run) => {
 		tokens[at] !== "point" ||
 		!run.any ||
 		next === undefined ||
-		(englishValue(next) === undefined && !/^\d+$/.test(next))
+		(englishValue(next) === undefined && !wholeDigits.test(next))
 	) {
-		return undefined;
+		return;
 	}
 	let fraction = "";
 	let end = at + 1;
 	for (; end < tokens.length; end++) {
-		const digit = englishValue(tokens[end]);
+		const token = tokens[end];
+		const digit = englishValue(token);
 		if (digit !== undefined && digit < 10) {
 			fraction += digit;
-		} else if (/^\d$/.test(tokens[end]!)) {
-			fraction += tokens[end];
+		} else if (token !== undefined && singleDigit.test(token)) {
+			fraction += token;
 		} else {
 			break;
 		}
 	}
 	if (!fraction) {
-		return undefined;
+		return;
 	}
 	run.current = Number(`${run.current}.${fraction}`);
 	return end;
@@ -378,9 +353,10 @@ const decimalPoint: NumberStep = (tokens, at, run) => {
 
 /** The first word of a number, in Dutch: "zevenentwintig". */
 const dutchWord: NumberStep = (tokens, at, run) => {
-	const value = run.any ? undefined : dutchValue(tokens[at]!);
+	const token = tokens[at];
+	const value = run.any || token === undefined ? undefined : dutchValue(token);
 	if (value === undefined) {
-		return undefined;
+		return;
 	}
 	run.current = value;
 	run.any = true;
@@ -421,28 +397,6 @@ function readNumber(
 		: undefined;
 }
 
-/** Turns number words into digits: "three hundred and sixty" becomes "360", "twelve point five" becomes "12.5". */
-export function digitize(text: string): string {
-	const tokens =
-		text
-			.toLowerCase()
-			.replace(/(\d),(\d{3})/g, "$1$2")
-			.replace(/-/g, " ")
-			.replace(/[×✕*]/g, " × ")
-			.replace(/[÷/]/g, " ÷ ")
-			.replace(/%/g, " percent ")
-			.replace(/\.{3}|…/g, " … ")
-			.match(/\d+(?:\.\d+)?|\p{L}+|[^\s\p{L}\d]/gu) ?? [];
-	const out: string[] = [];
-	let i = 0;
-	while (i < tokens.length) {
-		const number = readNumber(tokens, i);
-		out.push(number ? number.digits : tokens[i]!);
-		i = number ? number.end : i + 1;
-	}
-	return out.join(" ");
-}
-
 const operators: readonly (readonly [RegExp, string])[] = [
 	[/^(times|x|×|keer|maal|by)$/, "*"],
 	[/^(÷|over)$/, "/"],
@@ -455,8 +409,8 @@ const operatorOf = (word: string | undefined) =>
 		: operators.find(([pattern]) => pattern.test(word))?.[1];
 const correction = /^(no|wait|sorry|nee|wacht|sorry|actually|eigenlijk)$/;
 const filler = /^(um+|uh+|eh+|hmm+|mm+|er+|ehm|[,.?!:;])$/;
-const isNumber = (token: string | undefined) =>
-	token !== undefined && /^\d+(\.\d+)?$/.test(token);
+const isNumber = (token: string | undefined): token is string =>
+	token !== undefined && digits.test(token);
 
 interface Sum {
 	readonly a: string;
@@ -469,34 +423,33 @@ function sumAt(
 	tokens: readonly string[],
 	at: number,
 ): { readonly sum: Sum; readonly end: number } | undefined {
-	const token = tokens[at]!;
+	const token = tokens[at];
 	if (!isNumber(token)) {
 		return undefined;
 	}
 	const op = operatorOf(tokens[at + 1]);
-	if (op && isNumber(tokens[at + 2])) {
-		let sum: Sum = { a: token, op, b: tokens[at + 2]! };
+	const b = tokens[at + 2];
+	if (op && isNumber(b)) {
+		let sum: Sum = { a: token, op, b };
 		let end = at + 2;
 		// Chained: "ten plus five plus three".
-		while (operatorOf(tokens[end + 1]) && isNumber(tokens[end + 2])) {
-			sum = {
-				a: `${sum.a} ${sum.op} ${sum.b}`,
-				op: operatorOf(tokens[end + 1])!,
-				b: tokens[end + 2]!,
-			};
+		let nextOp = operatorOf(tokens[end + 1]);
+		let nextB = tokens[end + 2];
+		while (nextOp && isNumber(nextB)) {
+			sum = { a: `${sum.a} ${sum.op} ${sum.b}`, op: nextOp, b: nextB };
 			end += 2;
+			nextOp = operatorOf(tokens[end + 1]);
+			nextB = tokens[end + 2];
 		}
 		return { sum, end };
 	}
+	const whole = tokens[at + 3];
 	if (
 		(tokens[at + 1] === "percent" || tokens[at + 1] === "procent") &&
 		(tokens[at + 2] === "of" || tokens[at + 2] === "van") &&
-		isNumber(tokens[at + 3])
+		isNumber(whole)
 	) {
-		return {
-			sum: { a: `${token} / 100`, op: "*", b: tokens[at + 3]! },
-			end: at + 3,
-		};
+		return { sum: { a: `${token} / 100`, op: "*", b: whole }, end: at + 3 };
 	}
 	if (tokens[at + 1] === "squared" || tokens[at + 1] === "kwadraat") {
 		return { sum: { a: token, op: "^", b: "2" }, end: at + 1 };
@@ -511,51 +464,35 @@ function corrected(
 	last: Sum,
 ): Sum | undefined {
 	// A correction names a new operator and operand; a full "A op B" said after it is read next and wins.
-	const token = tokens[at]!;
+	const token = tokens[at];
+	if (token === undefined) {
+		return undefined;
+	}
 	const cue = correction.test(token);
 	const pause = token === "…" && operatorOf(tokens[at + 1]) === last.op;
-	if (!cue && !pause) {
+	if (!(cue || pause)) {
 		return undefined;
 	}
 	const rest = tokens.slice(at + 1, at + 5);
-	const found = rest.findIndex(
-		(word, n) =>
-			operatorOf(word) !== undefined &&
-			rest[n - 1] !== "not" &&
-			isNumber(rest[n + 1]),
-	);
-	if (found < 0 || (found > 0 && isNumber(rest[found - 1]))) {
-		return undefined;
+	for (const [n, word] of rest.entries()) {
+		const op = operatorOf(word);
+		const b = rest[n + 1];
+		if (op === undefined || rest[n - 1] === "not" || !isNumber(b)) {
+			continue;
+		}
+		if (n > 0 && isNumber(rest[n - 1])) {
+			return undefined;
+		}
+		// "divided by sixteen, wait, by eighteen" keeps dividing.
+		return { a: last.a, op: word === "by" && last.op === "/" ? "/" : op, b };
 	}
-	// "divided by sixteen, wait, by eighteen" keeps dividing.
-	const op =
-		rest[found] === "by" && last.op === "/" ? "/" : operatorOf(rest[found])!;
-	return { a: last.a, op, b: rest[found + 1]! };
+	return undefined;
 }
 
-/**
- * The plain arithmetic in what was said so far, as an expression, or undefined when it is not
- * plain arithmetic. The last sum spoken wins. A correction cue ("no wait, times four") or a
- * pause before the same operator ("minus eight… minus eight hundred") replaces the last operand.
- */
-export function localExpression(words: string): string | undefined {
-	const tokens = digitize(words)
-		.replace(/\b(divided by|gedeeld door|delen door)\b/g, "÷")
-		.replace(/\bmultiplied by\b/g, "×")
-		.split(/\s+/)
-		.filter((token) => token && !filler.test(token));
-	let last: Sum | undefined;
-	for (let i = 0; i < tokens.length; i++) {
-		const found = sumAt(tokens, i);
-		if (found) {
-			last = found.sum;
-			i = found.end;
-		} else if (last) {
-			last = corrected(tokens, i, last) ?? last;
-		}
-	}
-	return last && `${last.a} ${last.op} ${last.b}`;
-}
+const divisionWords = /\b(divided by|gedeeld door|delen door)\b/g;
+const multiplicationWords = /\bmultiplied by\b/g;
+const whitespace = /\s+/;
+const leadingNumber = /^\(?\s*(\d+(?:\.\d+)?)/;
 
 // The model path.
 
@@ -580,6 +517,152 @@ const showSumsTool: Tool = {
 	description: "Shows the complete list of sums that should be visible now.",
 	parameters: SumsArgs,
 };
+
+/** Asks one model for the sums; undefined when it fails or answers without sums. */
+async function call(
+	model: TutorModel,
+	prompt: string,
+	signal: AbortSignal,
+): Promise<WrittenSum[] | undefined> {
+	const args = await toolArguments(
+		model,
+		sumsSystemPrompt,
+		prompt,
+		showSumsTool,
+		signal,
+	);
+	return checkSumsArgs.Check(args) ? args.sums : undefined;
+}
+
+/**
+ * The model's sums with the local sum for newer words: shown beside them, or in place of the
+ * last one when it corrects it (same first number). Its id is one the model then keeps.
+ */
+function withLocal(
+	sums: readonly HeardSum[],
+	words: string,
+	written: Map<string, string>,
+): readonly HeardSum[] {
+	const expr = localExpression(words);
+	if (!expr) {
+		return sums;
+	}
+	const id = (() => {
+		const last = sums.at(-1);
+		const first = (text: string | undefined) => text?.match(leadingNumber)?.[1];
+		if (
+			last &&
+			first(written.get(last.id) ?? last.expression) === first(expr)
+		) {
+			return last.id;
+		}
+		let n = sums.length + 1;
+		while (sums.some((sum) => sum.id === `s${n}`)) {
+			n++;
+		}
+		return `s${n}`;
+	})();
+	const [local] = computeSums([{ id, expr }]);
+	if (!local || sums.some((sum) => sum.value === local.value)) {
+		return sums;
+	}
+	written.set(id, expr);
+	const kept = sums.filter((sum) => sum.id !== id);
+	const label = sums.find((sum) => sum.id === id)?.label;
+	return [...kept, label ? { ...local, label } : local];
+}
+
+/** A sum as a model or the local reader writes it, before it is computed. */
+export interface WrittenSum {
+	readonly id: string;
+	readonly expr: string;
+	readonly label?: string;
+}
+
+/** Computes written sums in order; a later sum may use an earlier one's id. Sums that do not compute are left out. */
+export function computeSums(written: readonly WrittenSum[]): HeardSum[] {
+	const scope = new Map<string, unknown>();
+	const shown = new Map<string, string>();
+	const sums: HeardSum[] = [];
+	for (const { id, expr, label } of written) {
+		if (!sumId.test(id) || shown.has(id) || expr.length > 200) {
+			continue;
+		}
+		try {
+			const money = expr.match(currencySign)?.[0];
+			const value: unknown = evaluateExpression(prepare(expr), scope);
+			if (
+				!(
+					(typeof value === "number" && Number.isFinite(value)) ||
+					math.isUnit(value)
+				)
+			) {
+				continue;
+			}
+			scope.set(id, value);
+			const text =
+				money && typeof value === "number"
+					? `${money} ${value.toFixed(2)}`
+					: format(value);
+			shown.set(id, text);
+			sums.push({
+				id,
+				expression: readable(expr, shown),
+				value: text,
+				...(label?.trim() ? { label: label.trim() } : {}),
+			});
+		} catch {
+			// A sum that does not compute (half spoken, misheard) is not shown.
+		}
+	}
+	return sums;
+}
+
+/** Turns number words into digits: "three hundred and sixty" becomes "360", "twelve point five" becomes "12.5". */
+export function digitize(text: string): string {
+	const tokens =
+		text
+			.toLowerCase()
+			.replace(/(\d),(\d{3})/g, "$1$2")
+			.replace(/-/g, " ")
+			.replace(/[×✕*]/g, " × ")
+			.replace(/[÷/]/g, " ÷ ")
+			.replace(/%/g, " percent ")
+			.replace(/\.{3}|…/g, " … ")
+			.match(/\d+(?:\.\d+)?|\p{L}+|[^\s\p{L}\d]/gu) ?? [];
+	const out: string[] = [];
+	let i = 0;
+	while (i < tokens.length) {
+		const number = readNumber(tokens, i);
+		out.push(number ? number.digits : (tokens[i] ?? ""));
+		i = number ? number.end : i + 1;
+	}
+	return out.join(" ");
+}
+
+/**
+ * The plain arithmetic in what was said so far, as an expression, or undefined when it is not
+ * plain arithmetic. The last sum spoken wins. A correction cue ("no wait, times four") or a
+ * pause before the same operator ("minus eight… minus eight hundred") replaces the last operand.
+ */
+export function localExpression(words: string): string | undefined {
+	const tokens = digitize(words)
+		.replace(divisionWords, "÷")
+		.replace(multiplicationWords, "×")
+		.split(whitespace)
+		.filter((token) => token && !filler.test(token));
+	let last: Sum | undefined;
+	for (let i = 0; i < tokens.length; i++) {
+		const found = sumAt(tokens, i);
+		if (found) {
+			last = found.sum;
+			i = found.end;
+		} else if (last) {
+			last = corrected(tokens, i, last) ?? last;
+		}
+	}
+	return last && `${last.a} ${last.op} ${last.b}`;
+}
 
 /** What the sums model is told; measured on spoken maths in the voice sums evaluation. */
 export const sumsSystemPrompt = `You keep the "sums" shown above a learner's live speech transcript.
@@ -625,9 +708,9 @@ export interface EagerSumsOptions {
 /** One spoken turn's sums: one model call in flight, the newest words next, each reply replacing the sums. */
 export interface EagerSums {
 	readonly listening: Listening;
-	hear(words: string): void;
+	readonly hear: (words: string) => void;
 	/** Ends the turn: the call in flight is cancelled and nothing changes any more. */
-	stop(): void;
+	readonly stop: () => void;
 }
 
 export function eagerSums({
@@ -663,7 +746,8 @@ export function eagerSums({
 		onReply(asked, reply) {
 			// Every model failed: the local sums stay, and the next words try again.
 			if (reply === undefined) {
-				return void (fromModel = { words: asked, sums: fromModel.sums });
+				fromModel = { words: asked, sums: fromModel.sums };
+				return;
 			}
 			for (const sum of reply) {
 				written.set(sum.id, sum.expr);
@@ -691,59 +775,4 @@ export function eagerSums({
 			asking.stop();
 		},
 	};
-}
-
-/** Asks one model for the sums; undefined when it fails or answers without sums. */
-async function call(
-	model: TutorModel,
-	prompt: string,
-	signal: AbortSignal,
-): Promise<WrittenSum[] | undefined> {
-	const args = await toolArguments(
-		model,
-		sumsSystemPrompt,
-		prompt,
-		showSumsTool,
-		signal,
-	);
-	return checkSumsArgs.Check(args) ? args.sums : undefined;
-}
-
-/**
- * The model's sums with the local sum for newer words: shown beside them, or in place of the
- * last one when it corrects it (same first number). Its id is one the model then keeps.
- */
-function withLocal(
-	sums: readonly HeardSum[],
-	words: string,
-	written: Map<string, string>,
-): readonly HeardSum[] {
-	const expr = localExpression(words);
-	if (!expr) {
-		return sums;
-	}
-	const id = (() => {
-		const last = sums.at(-1);
-		const first = (text: string | undefined) =>
-			text?.match(/^\(?\s*(\d+(?:\.\d+)?)/)?.[1];
-		if (
-			last &&
-			first(written.get(last.id) ?? last.expression) === first(expr)
-		) {
-			return last.id;
-		}
-		let n = sums.length + 1;
-		while (sums.some((sum) => sum.id === `s${n}`)) {
-			n++;
-		}
-		return `s${n}`;
-	})();
-	const [local] = computeSums([{ id, expr }]);
-	if (!local || sums.some((sum) => sum.value === local.value)) {
-		return sums;
-	}
-	written.set(id, expr);
-	const kept = sums.filter((sum) => sum.id !== id);
-	const label = sums.find((sum) => sum.id === id)?.label;
-	return [...kept, label ? { ...local, label } : local];
 }

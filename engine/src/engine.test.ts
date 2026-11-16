@@ -2226,7 +2226,7 @@ describe("tidied words", () => {
 		await until(
 			() =>
 				engine.conversation(main)?.messages[1]?.parts[0]?.kind === "text" &&
-				"tidied" in engine.conversation(main)!.messages[1]!.parts[0]!,
+				"tidied" in defined(engine.conversation(main)?.messages[1]?.parts[0]),
 		);
 
 		expect(engine.conversation(main)?.messages[1]?.parts[0]).toEqual({
@@ -2235,7 +2235,7 @@ describe("tidied words", () => {
 			tidied: "I think it's 81.",
 		});
 		expect(tidyPrompts[0]).toContain("um so I think uh it's like 81");
-		expect(contexts[0]!.messages.at(-1)).toEqual({
+		expect(defined(contexts[0]).messages.at(-1)).toEqual({
 			role: "user",
 			text: "(Spoken; as the app heard it:) um so I think uh it's like 81",
 		});
@@ -2297,18 +2297,18 @@ describe("voice on an open question card", () => {
 		});
 	/** An engine whose tutor has just asked q1. */
 	async function asked(options: Parameters<typeof testEngine>[0] = {}) {
-		const test = await testEngine({
+		const tested = await testEngine({
 			...options,
 			responses: [fauxAssistantMessage(ask), ...(options.responses ?? [])],
 		});
-		const completed = nextEvent(test.engine, main, "message-completed");
-		await test.engine.execute({
+		const completed = nextEvent(tested.engine, main, "message-completed");
+		await tested.engine.execute({
 			type: "say",
 			conversationId: main,
 			text: "Quiz me.",
 		});
 		await completed;
-		return test;
+		return tested;
 	}
 	const live = (engine: Engine) => engine.conversation(main)?.listening?.answer;
 	const kept = (engine: Engine) => engine.conversation(main)?.answerDrafts?.q1;
@@ -2452,12 +2452,12 @@ describe("voice on an open question card", () => {
 		});
 		await replied;
 
-		const conversation = engine.conversation(main)!;
+		const conversation = defined(engine.conversation(main));
 		expect(conversation.listening).toBeUndefined();
 		expect(lastParts(engine)).toEqual([
 			{ kind: "answer", ask: "q1", text: "2", said: "it's two" },
 		]);
-		expect(contexts.at(-1)!.messages.at(-1)).toEqual({
+		expect(defined(contexts.at(-1)).messages.at(-1)).toEqual({
 			role: "user",
 			text: "(My locked answer to q1: 2)\n(Spoken; as the app heard it:) it's two",
 		});
@@ -2670,7 +2670,7 @@ describe("voice on an open question card", () => {
 			{ kind: "answer", ask: "q1", text: "2.5", said: "hmm, maybe two" },
 		]);
 		expect(engine.conversation(main)?.queued).toBeUndefined();
-		expect(contexts.at(-1)!.messages.at(-1)).toEqual({
+		expect(defined(contexts.at(-1)).messages.at(-1)).toEqual({
 			role: "user",
 			text: "(My locked answer to q1: 2.5)\n(Spoken; as the app heard it:) hmm, maybe two",
 		});

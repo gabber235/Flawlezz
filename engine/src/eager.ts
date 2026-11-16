@@ -8,11 +8,11 @@ import type { AssistantMessage, TutorModel } from "./model.ts";
  */
 export interface Eager {
 	/** The newest words; asked about as soon as no call is in flight. */
-	hear(words: string): void;
+	readonly hear: (words: string) => void;
 	/** Resolves once the newest words have been answered, or every model failed on them. */
-	settled(): Promise<void>;
+	readonly settled: () => Promise<void>;
 	/** Ends the turn: the call in flight is cancelled and no reply is taken any more. */
-	stop(): void;
+	readonly stop: () => void;
 }
 
 export interface EagerOptions<Reply> {
@@ -43,27 +43,37 @@ export function eager<Reply>({
 	let preferred = 0;
 	let stopped = false;
 
+	/** Asks the models about `asked`, from the preferred one on, until one replies. */
+	async function askModels(asked: string): Promise<Reply | undefined> {
+		const candidates = models();
+		let reply: Reply | undefined;
+		for (
+			let i = preferred;
+			i < candidates.length && !stopped && reply === undefined;
+			i++
+		) {
+			const model = candidates[i];
+			if (!model) {
+				break;
+			}
+			asking = new AbortController();
+			const timer = setTimeout(() => asking?.abort(), timeout);
+			// biome-ignore lint/performance/noAwaitInLoops: a fallback: the next model is asked only when this one fails.
+			reply = await ask(model, asked, asking.signal).catch(() => undefined);
+			clearTimeout(timer);
+			if (reply === undefined && !stopped) {
+				preferred = Math.min(i + 1, candidates.length - 1);
+			}
+		}
+		asking = undefined;
+		return reply;
+	}
+
 	async function run(): Promise<void> {
 		while (!stopped && words.trim() && words !== answered) {
 			const asked = words;
-			const candidates = models();
-			let reply: Reply | undefined;
-			for (
-				let i = preferred;
-				i < candidates.length && !stopped && reply === undefined;
-				i++
-			) {
-				asking = new AbortController();
-				const timer = setTimeout(() => asking?.abort(), timeout);
-				reply = await ask(candidates[i]!, asked, asking.signal).catch(
-					() => undefined,
-				);
-				clearTimeout(timer);
-				if (reply === undefined && !stopped) {
-					preferred = Math.min(i + 1, candidates.length - 1);
-				}
-			}
-			asking = undefined;
+			// biome-ignore lint/performance/noAwaitInLoops: one call in flight: the newest words are asked about once the last reply is in.
+			const reply = await askModels(asked);
 			if (stopped) {
 				return;
 			}
@@ -94,6 +104,7 @@ export function eager<Reply>({
 		},
 		async settled() {
 			while (running) {
+				// biome-ignore lint/performance/noAwaitInLoops: a run can start another when it ends, so each is awaited in turn until none is left.
 				await running;
 			}
 		},

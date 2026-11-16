@@ -3,8 +3,8 @@ import {
 	useLayoutEffect,
 	useRef,
 	useState,
-	type FormEvent,
 	type KeyboardEvent,
+	type SyntheticEvent,
 } from "react";
 import type { Listening, QueuedWords } from "@flawlezz/protocol";
 import {
@@ -71,7 +71,7 @@ export function Composer({
 		element.style.overflowY = element.scrollHeight > 180 ? "auto" : "hidden";
 	});
 
-	async function submit(event?: FormEvent) {
+	async function submit(event?: SyntheticEvent) {
 		event?.preventDefault();
 		if (!canSend) {
 			return;
@@ -86,7 +86,7 @@ export function Composer({
 	}
 
 	// The engine ends the turn itself when "lock it in" locked the card; the microphone stops with it.
-	const heardOnce = useRef(false);
+	const heardOnce = useRef<boolean>(false);
 	useEffect(() => {
 		if (!talking) {
 			heardOnce.current = false;
@@ -112,8 +112,8 @@ export function Composer({
 				turn.finish(false);
 			}
 		};
-		window.addEventListener("keydown", cancel);
-		return () => window.removeEventListener("keydown", cancel);
+		globalThis.addEventListener("keydown", cancel);
+		return () => globalThis.removeEventListener("keydown", cancel);
 	}, [talking, turn]);
 
 	function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -160,7 +160,8 @@ export function Composer({
 
 	return (
 		<div className="composer-stack">
-			{queued && (
+			{queued ? (
+				// biome-ignore lint/a11y/useSemanticElements: spoken words waiting to be sent, shown as a card, not a set of form controls, which a fieldset is for
 				<div
 					className="voice-queued"
 					role="group"
@@ -168,7 +169,7 @@ export function Composer({
 				>
 					<p className="voice-queued-kick">Ready to send</p>
 					<p className="voice-queued-words">{queued.words}</p>
-					{queued.sums.length > 0 && <SumChips sums={queued.sums} />}
+					{queued.sums.length > 0 ? <SumChips sums={queued.sums} /> : null}
 					<div className="voice-queued-actions">
 						<button
 							type="button"
@@ -178,7 +179,7 @@ export function Composer({
 						>
 							Send
 						</button>
-						{voiceShell && (
+						{voiceShell === undefined ? null : (
 							<button
 								type="button"
 								className="text-button"
@@ -197,12 +198,12 @@ export function Composer({
 						</button>
 					</div>
 				</div>
-			)}
-			{turn.problem && (
+			) : null}
+			{turn.problem ? (
 				<p className="voice-problem" role="alert">
 					{turn.problem}
 				</p>
-			)}
+			) : null}
 			<form className="composer" onSubmit={submit}>
 				<button
 					type="button"
@@ -247,7 +248,7 @@ export function Composer({
 					// biome-ignore lint/a11y/noAutofocus: The composer is the one thing to type into; it takes focus when the chat opens so the learner can start typing at once.
 					autoFocus={true}
 				/>
-				{voiceShell && (
+				{voiceShell === undefined ? null : (
 					<MicButton
 						live={false}
 						disabled={disabled || replying}

@@ -22,34 +22,11 @@ import { digitize } from "./sums.ts";
 const lockPhrase =
 	/\b(lock (it |that )?in|lock (it|that)|look (it|that) in|that'?s my (final )?answer|submit( it)?|zet (hem|het) (maar )?vast|vastzetten|dat is mijn antwoord|indienen)[.!]?\s*$|(^|[,.!;]\s*)(go|klaar|final answer)[.!]?\s*$/i;
 const endingLock = new RegExp(lockPhrase.source, "i");
+const clauseBreak = /[,.!?;]\s*(?=\S)/;
+const trailingBreak = /[,;:]$/;
 const negated = /\b(don'?t|do not|not|never|no|niet|nog niet|geen)\b/i;
-const asking =
+const asksBack =
 	/^\s*(should|shall|can|could|do|does|is|are|will|would|may|moet|kan|zal|mag)\b/i;
-
-export function saysLock(words: string): boolean {
-	if (!lockPhrase.test(words)) {
-		return false;
-	}
-	// The last clause is the one that says it; it must neither negate nor ask.
-	const clause = words.split(/[,.!?;]\s*(?=\S)/).at(-1) ?? words;
-	return !negated.test(clause) && !asking.test(clause);
-}
-
-/** `words` without the lock phrases that end them ("it stays at 300. Lock it in. Lock it in."). */
-export function withoutLock(words: string): string {
-	let rest = words.trim();
-	while (saysLock(rest)) {
-		const shorter = rest
-			.replace(endingLock, "")
-			.trim()
-			.replace(/[,;:]$/, "");
-		if (shorter === rest) {
-			break;
-		}
-		rest = shorter;
-	}
-	return rest;
-}
 
 const AnswerArgs = Type.Object({
 	draft: Type.String({
@@ -68,6 +45,46 @@ const showAnswerTool: Tool = {
 	description: "Shows the answer draft the question card should hold now.",
 	parameters: AnswerArgs,
 };
+
+async function call(
+	model: TutorModel,
+	prompt: string,
+	signal: AbortSignal,
+): Promise<{ draft: string; from: string } | undefined> {
+	const args = await toolArguments(
+		model,
+		answerSystemPrompt,
+		prompt,
+		showAnswerTool,
+		signal,
+	);
+	return checkAnswerArgs.Check(args) ? args : undefined;
+}
+
+export function saysLock(words: string): boolean {
+	if (!lockPhrase.test(words)) {
+		return false;
+	}
+	// The last clause is the one that says it; it must neither negate nor ask.
+	const clause = words.split(clauseBreak).at(-1) ?? words;
+	return !(negated.test(clause) || asksBack.test(clause));
+}
+
+/** `words` without the lock phrases that end them ("it stays at 300. Lock it in. Lock it in."). */
+export function withoutLock(words: string): string {
+	let rest = words.trim();
+	while (saysLock(rest)) {
+		const shorter = rest
+			.replace(endingLock, "")
+			.trim()
+			.replace(trailingBreak, "");
+		if (shorter === rest) {
+			break;
+		}
+		rest = shorter;
+	}
+	return rest;
+}
 
 export const answerSystemPrompt = `You keep the answer draft on a question card while a learner answers it out loud.
 The transcript comes from speech recognition: it may contain fillers, stutters, self corrections, recognition errors, and it may stop mid sentence.
@@ -99,12 +116,12 @@ export function answerPrompt(
 
 export interface EagerAnswer {
 	readonly answer: HeardAnswer;
-	hear(words: string): void;
+	readonly hear: (words: string) => void;
 	/** The worked out sums changed: the draft is made again, so it can use a new result. */
-	sumsChanged(): void;
+	readonly sumsChanged: () => void;
 	/** Resolves once the draft is up to date with the newest words. */
-	settled(): Promise<void>;
-	stop(): void;
+	readonly settled: () => Promise<void>;
+	readonly stop: () => void;
 }
 
 /**
@@ -135,26 +152,34 @@ export function eagerAnswer({
 		models,
 		timeout,
 		ask: (model, asked, signal) => {
-			const { words, sums } = JSON.parse(asked) as {
+			const { words, sums: worked } = JSON.parse(asked) as {
 				words: string;
 				sums: HeardSum[];
 			};
-			return call(model, answerPrompt(words, ask, answer.draft, sums), signal);
+			return call(
+				model,
+				answerPrompt(words, ask, answer.draft, worked),
+				signal,
+			);
 		},
 		onReply(asked, reply) {
 			if (!reply) {
 				return;
 			}
 			const { words } = JSON.parse(asked) as { words: string };
-			const draft =
+			const heardDraft =
 				ask.kind === "number"
 					? digitize(reply.draft.trim())
 					: reply.draft.trim();
 			// Once an answer was heard this turn it stays heard, even when a later reply leaves out where it came from.
 			const from =
 				reply.from && words.includes(reply.from) ? reply.from : answer.from;
-			answer = draft
-				? { ask: ask.id, draft, ...(from !== undefined ? { from } : {}) }
+			answer = heardDraft
+				? {
+						ask: ask.id,
+						draft: heardDraft,
+						...(from === undefined ? {} : { from }),
+					}
 				: { ask: ask.id };
 			onChange();
 		},
@@ -175,19 +200,4 @@ export function eagerAnswer({
 		settled: () => asking.settled(),
 		stop: () => asking.stop(),
 	};
-}
-
-async function call(
-	model: TutorModel,
-	prompt: string,
-	signal: AbortSignal,
-): Promise<{ draft: string; from: string } | undefined> {
-	const args = await toolArguments(
-		model,
-		answerSystemPrompt,
-		prompt,
-		showAnswerTool,
-		signal,
-	);
-	return checkAnswerArgs.Check(args) ? args : undefined;
 }

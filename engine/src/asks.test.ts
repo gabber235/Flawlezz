@@ -27,6 +27,7 @@ describe("asks", () => {
 		const chat = conversation(
 			tutor(
 				"m1",
+				// biome-ignore lint/security/noSecrets: ask block markup, not a secret.
 				':::ask[1 of 2]{#q1 answer=number}\nHow many?\n:::\n:::ask{#q2 answer="long"}\nWhy?\n:::',
 			),
 			{
@@ -56,6 +57,7 @@ describe("asks", () => {
 
 	test("a block still arriving is asked but takes no answer yet", () => {
 		const chat = conversation(
+			// biome-ignore lint/security/noSecrets: ask block markup, not a secret.
 			tutor("m1", ":::ask{#q1}\nOld?\n:::"),
 			tutor("m2", ":::ask{#q2}\nHow ma", "streaming"),
 		);
@@ -72,7 +74,9 @@ describe("asks", () => {
 		expect(
 			openAsk(
 				conversation(
+					// biome-ignore lint/security/noSecrets: ask block markup, not a secret.
 					tutor("m1", ":::ask{#q1}\nA?\n:::"),
+					// biome-ignore lint/security/noSecrets: ask block markup, not a secret.
 					tutor("m2", ":::ask{#q2}\nB?\n:::"),
 				),
 			)?.id,

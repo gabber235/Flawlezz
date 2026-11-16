@@ -4,15 +4,14 @@ import {
 	useLayoutEffect,
 	useRef,
 	useState,
-	type FormEvent,
 	type ReactNode,
+	type RefObject,
+	type SubmitEvent,
 } from "react";
 import type { HeardAnswer, Verdict } from "@flawlezz/protocol";
 import { Burst } from "../juice/Burst.tsx";
 import { juice, useJuiceOnArrival } from "../juice/juice.ts";
 import type { LockedAnswer } from "./TutorText.tsx";
-
-export type AnswerKind = "text" | "number" | "long";
 
 interface AskCardProps {
 	/** The question, as the tutor wrote it (its label and text). */
@@ -33,170 +32,6 @@ interface AskCardProps {
 /** Typing is saved once the learner pauses this long, in milliseconds. */
 const draftPause = 400;
 
-/**
- * A question the tutor asked. The app owns the frame: the answer box, the lock that keeps an
- * answer once given, and an "I don't know" that is always there. The tutor owns the question.
- * The tutor's verdict, when the answer earned one, lands on the locked answer; the rest of
- * what it makes of the answer comes in its reply.
- */
-export function AskCard({
-	children,
-	kind,
-	answer,
-	onAnswer,
-	heard,
-	saved,
-	onDraft,
-}: AskCardProps) {
-	// The engine owns the draft. The box follows it, except for an echo of typing it already shows.
-	const [typed, setTyped] = useState(saved ?? "");
-	const sent = useRef<string>(undefined);
-	useEffect(() => {
-		if (saved !== sent.current) {
-			setTyped(saved ?? "");
-		}
-	}, [saved]);
-	const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
-	useEffect(() => () => clearTimeout(pause.current), []);
-	const type = (text: string) => {
-		setTyped(text);
-		clearTimeout(pause.current);
-		pause.current = setTimeout(() => {
-			sent.current = text;
-			onDraft?.(text);
-		}, draftPause);
-	};
-	// While they talk the box shows what is heard; dropping the words shows the saved draft again.
-	const draft = heard?.draft ?? typed;
-	const hearing = heard !== undefined;
-	// A written answer grows with its text, so a long one said out loud stays readable.
-	const box = useRef<HTMLTextAreaElement>(null);
-	useLayoutEffect(() => {
-		const element = box.current;
-		if (!element) {
-			return;
-		}
-		element.style.height = "auto";
-		element.style.height = `${element.scrollHeight + element.offsetHeight - element.clientHeight}px`;
-	}, [draft]);
-	const [locking, setLocking] = useState(false);
-	const field = useId();
-	// A lock they said closes the card like a press on Lock in, while the engine makes it.
-	const open = !answer && onAnswer !== undefined && !locking && !heard?.locking;
-	const verdictSize = answer?.verdict === "spot-on" ? "medium" : "small";
-	const verdictArrived = useJuiceOnArrival(
-		answer?.verdict !== undefined,
-		verdictSize,
-	);
-
-	async function lock(next: LockedAnswer) {
-		if (!onAnswer || locking) {
-			return;
-		}
-		setLocking(true);
-		// On success the answer arrives from the engine and replaces the form; on failure the form opens again.
-		if (!(await onAnswer(next))) {
-			setLocking(false);
-		}
-	}
-	const submit = (event: FormEvent) => {
-		event.preventDefault();
-		if (draft.trim()) {
-			lock({ text: draft.trim() });
-		}
-	};
-
-	return (
-		<div className="ask" data-locked={answer ? true : undefined}>
-			{children}
-			{answer ? (
-				<LockedAnswerView answer={answer} verdictArrived={verdictArrived} />
-			) : (
-				<form className="ask-form" onSubmit={submit}>
-					{hearing &&
-						!answer &&
-						onAnswer !== undefined &&
-						(open || heard.locking) && (
-							<p
-								className="ask-listening"
-								role="status"
-								data-locking={heard.locking || undefined}
-							>
-								<span className="ask-listening-dot" aria-hidden />
-								{heard.locking ? "Locking in" : "Listening for your answer"}
-							</p>
-						)}
-					<label className="sr-only" htmlFor={field}>
-						Your answer
-					</label>
-					{kind !== "number" ? (
-						<textarea
-							ref={box}
-							id={field}
-							className="field ask-field"
-							data-heard={(heard?.draft !== undefined && open) || undefined}
-							rows={kind === "long" ? 3 : 1}
-							onKeyDown={(event) => {
-								// A short answer locks on Enter, as it did in a one line box.
-								if (
-									kind === "text" &&
-									event.key === "Enter" &&
-									!event.shiftKey
-								) {
-									event.preventDefault();
-									event.currentTarget.form?.requestSubmit();
-								}
-							}}
-							value={draft}
-							disabled={!open}
-							readOnly={hearing}
-							onChange={(event) => type(event.target.value)}
-							placeholder={
-								kind === "long"
-									? "Your answer, in your own words"
-									: "Your answer"
-							}
-						/>
-					) : (
-						<input
-							id={field}
-							className="field ask-field"
-							data-heard={(heard?.draft !== undefined && open) || undefined}
-							value={draft}
-							disabled={!open}
-							readOnly={hearing}
-							inputMode="decimal"
-							autoComplete="off"
-							onChange={(event) => type(event.target.value)}
-							placeholder="A number"
-						/>
-					)}
-					<div className="ask-actions">
-						<button
-							className="press-button"
-							type="submit"
-							disabled={!(open && draft.trim())}
-						>
-							Lock in
-						</button>
-						<button
-							className="text-button"
-							type="button"
-							disabled={!open}
-							onClick={() => lock({ text: "", dontKnow: true })}
-						>
-							I don't know
-						</button>
-						{hearing && open && (
-							<span className="ask-say">or say “lock it in”</span>
-						)}
-					</div>
-				</form>
-			)}
-		</div>
-	);
-}
-
 /** The answer once locked in, with the tutor's verdict when it has one. */
 function LockedAnswerView({
 	answer,
@@ -206,8 +41,10 @@ function LockedAnswerView({
 	verdictArrived: boolean;
 }) {
 	return (
+		// biome-ignore lint/a11y/useSemanticElements: the learner's locked answer shown as a card, not a set of form controls, which a fieldset is for
 		<div
 			className="ask-locked"
+			role="group"
 			aria-label="Your locked answer"
 			data-verdict={answer.verdict}
 		>
@@ -217,7 +54,7 @@ function LockedAnswerView({
 			) : (
 				<span className="ask-answer">{answer.text}</span>
 			)}
-			{answer.verdict && (
+			{answer.verdict === undefined ? null : (
 				<VerdictMark verdict={answer.verdict} arrived={verdictArrived} />
 			)}
 		</div>
@@ -258,5 +95,205 @@ function VerdictMark({
 			</svg>
 			{verdictWords[verdict]}
 		</span>
+	);
+}
+
+/** Says the card hears the learner's answer, or that it is locking what they said. */
+function ListeningNote({ locking }: { locking: boolean }) {
+	return (
+		<p
+			className="ask-listening"
+			role="status"
+			data-locking={locking || undefined}
+		>
+			<span className="ask-listening-dot" aria-hidden={true} />
+			{locking ? "Locking in" : "Listening for your answer"}
+		</p>
+	);
+}
+
+/** The answer box: a number field, or a written answer that grows with its text. */
+function AnswerField({
+	kind,
+	box,
+	field,
+	draft,
+	open,
+	hearing,
+	heardDraft,
+	onType,
+}: {
+	kind: AnswerKind;
+	box: RefObject<HTMLTextAreaElement | null>;
+	field: string;
+	draft: string;
+	open: boolean;
+	hearing: boolean;
+	heardDraft: boolean;
+	onType: (text: string) => void;
+}) {
+	if (kind === "number") {
+		return (
+			<input
+				id={field}
+				className="field ask-field"
+				data-heard={(heardDraft && open) || undefined}
+				value={draft}
+				disabled={!open}
+				readOnly={hearing}
+				inputMode="decimal"
+				autoComplete="off"
+				onChange={(event) => onType(event.target.value)}
+				placeholder="A number"
+			/>
+		);
+	}
+	return (
+		<textarea
+			ref={box}
+			id={field}
+			className="field ask-field"
+			data-heard={(heardDraft && open) || undefined}
+			rows={kind === "long" ? 3 : 1}
+			onKeyDown={(event) => {
+				// A short answer locks on Enter, as it did in a one line box.
+				if (kind === "text" && event.key === "Enter" && !event.shiftKey) {
+					event.preventDefault();
+					event.currentTarget.form?.requestSubmit();
+				}
+			}}
+			value={draft}
+			disabled={!open}
+			readOnly={hearing}
+			onChange={(event) => onType(event.target.value)}
+			placeholder={
+				kind === "long" ? "Your answer, in your own words" : "Your answer"
+			}
+		/>
+	);
+}
+
+export type AnswerKind = "text" | "number" | "long";
+
+/**
+ * A question the tutor asked. The app owns the frame: the answer box, the lock that keeps an
+ * answer once given, and an "I don't know" that is always there. The tutor owns the question.
+ * The tutor's verdict, when the answer earned one, lands on the locked answer; the rest of
+ * what it makes of the answer comes in its reply.
+ */
+export function AskCard({
+	children,
+	kind,
+	answer,
+	onAnswer,
+	heard,
+	saved,
+	onDraft,
+}: AskCardProps) {
+	// The engine owns the draft. The box follows it, except for an echo of typing it already shows.
+	const [typed, setTyped] = useState(saved ?? "");
+	const sent = useRef<string>(undefined);
+	useEffect(() => {
+		if (saved !== sent.current) {
+			setTyped(saved ?? "");
+		}
+	}, [saved]);
+	const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
+	useEffect(() => () => clearTimeout(pause.current), []);
+	const type = (text: string) => {
+		setTyped(text);
+		clearTimeout(pause.current);
+		pause.current = setTimeout(() => {
+			sent.current = text;
+			onDraft?.(text);
+		}, draftPause);
+	};
+	// While they talk the box shows what is heard; dropping the words shows the saved draft again.
+	const draft = heard?.draft ?? typed;
+	const hearing = heard !== undefined;
+	// A written answer grows with its text, so a long one said out loud stays readable. After every
+	// render the box fits its text, which only the draft changes; fitting again changes nothing.
+	const box = useRef<HTMLTextAreaElement>(null);
+	useLayoutEffect(() => {
+		const element = box.current;
+		if (!element) {
+			return;
+		}
+		element.style.height = "auto";
+		element.style.height = `${element.scrollHeight + element.offsetHeight - element.clientHeight}px`;
+	});
+	const [locking, setLocking] = useState(false);
+	const field = useId();
+	// A lock they said closes the card like a press on Lock in, while the engine makes it.
+	const open = !answer && onAnswer !== undefined && !locking && !heard?.locking;
+	const verdictSize = answer?.verdict === "spot-on" ? "medium" : "small";
+	const verdictArrived = useJuiceOnArrival(
+		answer?.verdict !== undefined,
+		verdictSize,
+	);
+
+	async function lock(next: LockedAnswer) {
+		if (!onAnswer || locking) {
+			return;
+		}
+		setLocking(true);
+		// On success the answer arrives from the engine and replaces the form; on failure the form opens again.
+		if (!(await onAnswer(next))) {
+			setLocking(false);
+		}
+	}
+	const submit = (event: SubmitEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		if (draft.trim()) {
+			lock({ text: draft.trim() });
+		}
+	};
+
+	return (
+		<div className="ask" data-locked={answer ? true : undefined}>
+			{children}
+			{answer ? (
+				<LockedAnswerView answer={answer} verdictArrived={verdictArrived} />
+			) : (
+				<form className="ask-form" onSubmit={submit}>
+					{hearing && onAnswer !== undefined && (open || heard.locking) ? (
+						<ListeningNote locking={heard.locking === true} />
+					) : null}
+					<label className="sr-only" htmlFor={field}>
+						Your answer
+					</label>
+					<AnswerField
+						kind={kind}
+						box={box}
+						field={field}
+						draft={draft}
+						open={open}
+						hearing={hearing}
+						heardDraft={heard?.draft !== undefined}
+						onType={type}
+					/>
+					<div className="ask-actions">
+						<button
+							className="press-button"
+							type="submit"
+							disabled={!(open && draft.trim())}
+						>
+							Lock in
+						</button>
+						<button
+							className="text-button"
+							type="button"
+							disabled={!open}
+							onClick={() => lock({ text: "", dontKnow: true })}
+						>
+							I don't know
+						</button>
+						{hearing && open ? (
+							<span className="ask-say">or say “lock it in”</span>
+						) : null}
+					</div>
+				</form>
+			)}
+		</div>
 	);
 }

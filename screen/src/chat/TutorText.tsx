@@ -320,16 +320,6 @@ function TutorButton({
 	);
 }
 
-/** The cards' drafts: saved ones by ask name, the live one while the learner talks, and how to save typing. */
-export interface CardDrafts {
-	readonly heard?: HeardAnswer | undefined;
-	readonly saved?: Readonly<Record<string, AnswerDraft>> | undefined;
-	readonly onDraft?: ((ask: string, text: string) => void) | undefined;
-}
-
-/** A context of its own, so drafts and live words reach only the cards, not every message. */
-export const CardDraftsContext = createContext<CardDrafts>({});
-
 /** Connects an ask block to the chat's answers. */
 function AskSlot({
 	name,
@@ -397,6 +387,16 @@ const components: Components = {
 	// Loading pictures from anywhere the model names would leak what the learner reads.
 	img: ({ alt }) => (alt ? <span className="soft">{alt}</span> : null),
 };
+
+/** The cards' drafts: saved ones by ask name, the live one while the learner talks, and how to save typing. */
+export interface CardDrafts {
+	readonly heard?: HeardAnswer | undefined;
+	readonly saved?: Readonly<Record<string, AnswerDraft>> | undefined;
+	readonly onDraft?: ((ask: string, text: string) => void) | undefined;
+}
+
+/** A context of its own, so drafts and live words reach only the cards, not every message. */
+export const CardDraftsContext = createContext<CardDrafts>({});
 
 /** A locked answer to an ask block, by the block's name. */
 export interface LockedAnswer {

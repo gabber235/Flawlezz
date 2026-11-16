@@ -98,30 +98,7 @@ import {
 	tutorSystemPrompt,
 	welcomeText,
 } from "./tutor-voice.ts";
-
-/** The result of adding material: its id, or why it was not taken. */
-export type AddMaterialResult =
-	| { readonly ok: true; readonly material: MaterialId }
-	| Extract<CommandResult, { ok: false }>;
-
-export interface EngineOptions {
-	readonly ai: AiSetup;
-	readonly library: MaterialLibrary;
-	/** Makes message ids. Defaults to random UUIDs. */
-	readonly newId?: () => string;
-	/** Keeps conversations across restarts. Defaults to memory only. */
-	readonly conversations?: ConversationStore;
-	/** The time, in milliseconds since the epoch. */
-	readonly now?: (() => number) | undefined;
-	/** How the tutor searches the whole web, as the learner set it up. */
-	readonly search: WebSearch;
-	/** Wikipedia, arXiv and the web. Defaults to the real ones, searching the web through `search`. */
-	readonly sources?: OpenSources;
-	/** Runs the learner's code in the Workspace, once turned on in settings. Defaults to none, which keeps workspaces out of the tutor's tools. */
-	readonly code?: CodeService;
-}
-
-export type SetupListener = (setup: Setup) => void;
+import { logProblem } from "./log.ts";
 
 /**
  * One conversation's state inside the engine. The log is what screens see; the transcript
@@ -164,33 +141,431 @@ interface Session {
 	readonly quiet: string[];
 }
 
+/** Streams one round of the model's reply into the log: the message it finished, or why the turn ends. */
+type Round = { readonly reply: AssistantMessage } | Ended;
+
+/** Why a turn ends before it is complete. */
+interface Ended {
+	readonly reason: DropReason;
+	readonly detail?: string | undefined;
+}
+
+type ModelContext = Parameters<TutorModel>[0];
+
+/** The tutor message the running turn writes into; there is one from the start of a turn to its end. */
+function currentReply(session: Session): NonNullable<Session["reply"]> {
+	if (!session.reply) {
+		throw new Error("no turn is running, so there is no reply to write into");
+	}
+	return session.reply;
+}
+
+function appendText(session: Session, text: string): void {
+	session.log.publish({
+		type: "text-appended",
+		messageId: currentReply(session).id,
+		text,
+	});
+}
+
+/** Writes streamed text into the reply; text after a tool round starts a new paragraph. */
+function appendDelta(
+	session: Session,
+	delta: string,
+	separated: boolean,
+): void {
+	if (!separated) {
+		appendText(session, "\n\n");
+	}
+	appendText(session, delta);
+	currentReply(session).wrote = true;
+}
+
+async function streamRound(
+	session: Session,
+	model: TutorModel,
+	context: ModelContext,
+	signal: AbortSignal,
+): Promise<Round> {
+	let reply: AssistantMessage | undefined;
+	let separated = !currentReply(session).wrote;
+	for await (const event of model(context, signal)) {
+		if (event.type === "text_delta" && event.delta) {
+			appendDelta(session, event.delta, separated);
+			separated = true;
+		} else if (event.type === "done") {
+			reply = event.message;
+		} else if (event.type === "error") {
+			return signal.aborted || event.reason === "aborted"
+				? { reason: "stopped" }
+				: { reason: "failed", detail: event.error.errorMessage };
+		}
+	}
+	return reply
+		? { reply }
+		: { reason: "failed", detail: "the reply ended before it was finished" };
+}
+
+/** Why a run cannot start, or the workspace it will run and the check that goes with it. */
+function planRun(
+	conversation: Conversation,
+	command: CommandOf<"run-code">,
+	availability: Availability,
+	replying: boolean,
+):
+	| Refusal
+	| { readonly workspace: Workspace; readonly check: Workspace["check"] } {
+	if (!availability.available) {
+		return refuse("no-code-runner", availability.reason);
+	}
+	const workspace = shownVisual(conversation, command.workspace)?.part
+		.workspace;
+	if (!workspace) {
+		return refuse(
+			"unknown-visual",
+			`no workspace called "${command.workspace}"`,
+		);
+	}
+	const stranger = Object.keys(command.files).find(
+		(path) => !Object.hasOwn(workspace.files, path),
+	);
+	if (stranger !== undefined) {
+		return refuse("invalid-command", `the workspace has no file "${stranger}"`);
+	}
+	const check = command.mode === "check" ? workspace.check : undefined;
+	if (command.mode === "check" && !check) {
+		return refuse("invalid-command", "this workspace has no check");
+	}
+	if (check && replying) {
+		return stillReplying();
+	}
+	if (conversation.running) {
+		return refuse("busy", "the last run is still going");
+	}
+	return { workspace, check };
+}
+
+/** What a pad send adds up to once checked: its lines, handwriting, what changed, and the picture the tutor gets. */
+interface PadSend {
+	readonly lines: string[];
+	readonly hand: CommandOf<"send-pad">["handwriting"];
+	readonly change: ReturnType<typeof padChange>;
+	readonly picture: string | undefined;
+}
+
+function readPad(
+	conversation: Conversation,
+	command: CommandOf<"send-pad">,
+	tutorSeesImages: boolean,
+): Refusal | PadSend {
+	if (!shownVisual(conversation, command.pad)?.part.pad) {
+		return refuse("unknown-visual", `no pad called "${command.pad}"`);
+	}
+	const lines = command.lines.map((line) => line.trim()).filter(Boolean);
+	const hand = command.handwriting;
+	if (lines.length === 0 && !hand) {
+		return refuse("invalid-command", "the pad is empty");
+	}
+	const change = padChange(lastPadSend(conversation.messages, command.pad), {
+		lines,
+		...(hand ? { drawing: hand.drawing } : {}),
+	});
+	if (!(change.lines || change.drawing)) {
+		return refuse("invalid-command", "nothing changed since the last send");
+	}
+	// Handwriting the tutor already has needs no picture; new handwriting does, when the tutor can see it.
+	const pictured = hand !== undefined && change.drawing && tutorSeesImages;
+	const picture = pictured ? hand.png : undefined;
+	if (pictured && (picture === undefined || !isPng(picture))) {
+		return refuse(
+			"invalid-command",
+			"new handwriting needs its picture as a PNG",
+		);
+	}
+	return { lines, hand, change, picture };
+}
+
+function handwritingSeen(
+	hand: PadSend["hand"],
+	picture: string | undefined,
+): "none" | "pictured" | "unseen" {
+	if (!hand) {
+		return "none";
+	}
+	return picture ? "pictured" : "unseen";
+}
+
+function padPart(pad: string, lines: string[], hand: PadSend["hand"]): Part {
+	return {
+		kind: "pad-sent",
+		pad,
+		lines,
+		...(hand ? { drawing: hand.drawing } : {}),
+	};
+}
+
+function padContent(note: string, picture: string | undefined): UserContent {
+	return picture
+		? [
+				{ type: "text", text: note },
+				{ type: "image", data: picture, mimeType: "image/png" },
+			]
+		: note;
+}
+
+type CommandOf<T extends Command["type"]> = Extract<Command, { type: T }>;
+type Workspace = NonNullable<VisualPart["workspace"]>;
+type Refusal = Extract<CommandResult, { ok: false }>;
+type UserContent = Extract<Message, { role: "user" }>["content"];
+
+const stillReplying = () => refuse("busy", "the tutor is still replying");
+const noModelConnected = () =>
+	refuse("not-connected", "connect an AI model first");
+
+/** What the tutor is told when a stopped lesson reopens. */
+function cameBackNote(restored: boolean, away: string): string {
+	if (!restored) {
+		return "(I came back to this lesson. What we said in it before is not available, so pick up from what is noted about me.)";
+	}
+	const long = away.includes("day") || away.includes("week");
+	return `(I came back to the lesson, ${away} after stopping.${long ? " Check briefly what stuck before carrying on, or replan." : ""})`;
+}
+
+/** Characters of material a lesson is briefed with: plenty for one idea, small next to a model's context. */
+const lessonSourceBudget = 24_000;
+
+/** How long ending a spoken turn waits for the card's draft to catch up with the words, in milliseconds. */
+const draftWait = 3000;
+
+/** Settles when `promise` does or after `ms`, whichever is first. */
+async function within(promise: Promise<void>, ms: number): Promise<void> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	await Promise.race([
+		promise,
+		new Promise<void>((resolve) => {
+			timer = setTimeout(resolve, ms);
+		}),
+	]);
+	clearTimeout(timer);
+}
+
+/** A turn stops calling tools after this many rounds, so a looping model cannot run up costs. */
+const maxToolRounds = 6;
+
+/** The learner is talking: the sums, the open card's live draft, and whether a lock is being made. */
+interface Hearing {
+	readonly sums: EagerSums;
+	answer?: EagerAnswer | undefined;
+	locking?: boolean;
+}
+
+/** The queued words with the newest ones added. */
+function withQueued(
+	queued: QueuedWords | undefined,
+	words: string,
+	sums: readonly HeardSum[],
+): QueuedWords {
+	return {
+		words: queued ? `${queued.words} ${words}` : words,
+		sums: [...(queued?.sums ?? []), ...sums],
+	};
+}
+
+/** A locked answer as the learner's message shows it, and as the tutor reads it, with what they said while answering. */
+function lockedAnswer(
+	ask: string,
+	given: string | undefined,
+	text: string,
+	spoken: QueuedWords | undefined,
+): {
+	readonly said: string | undefined;
+	readonly parts: Part[];
+	readonly note: string;
+} {
+	const said = spoken?.words || undefined;
+	const sums = spoken?.sums ?? [];
+	const part: Part = {
+		kind: "answer",
+		ask,
+		text,
+		...(given === undefined ? { dontKnow: true as const } : {}),
+		...(said ? { said } : {}),
+	};
+	const parts: Part[] =
+		said && sums.length > 0 ? [part, { kind: "sums", sums }] : [part];
+	const locked = `(My locked answer to ${ask}: ${given === undefined ? "I don't know." : text})`;
+	return {
+		said,
+		parts,
+		note: said ? `${locked}\n${spokenNote(said, sums)}` : locked,
+	};
+}
+
+/** A spoken message as the tutor sees it: the words as heard, and the sums the app showed with them. */
+function spokenNote(words: string, sums: readonly HeardSum[]): string {
+	const shown = sums
+		.map(
+			(sum) =>
+				`${sum.label ? `${sum.label}: ` : ""}${sum.expression} = ${sum.value}`,
+		)
+		.join("; ");
+	return `(Spoken; as the app heard it:) ${words}${shown ? `\n(The app worked out and showed: ${shown})` : ""}`;
+}
+
+/** A tutor message the engine wrote itself, in the transcript so the model knows it was said. */
+function spokenByTutor(text: string, at: number): Message {
+	return {
+		role: "assistant",
+		content: [{ type: "text", text }],
+		api: "flawlezz",
+		provider: "flawlezz",
+		model: "welcome",
+		usage: {
+			input: 0,
+			output: 0,
+			cacheRead: 0,
+			cacheWrite: 0,
+			totalTokens: 0,
+			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+		},
+		stopReason: "stop",
+		timestamp: at,
+	};
+}
+
+/** What the list of earlier chats shows for one; undefined for a chat the learner never wrote in. */
+function summarizeChat(
+	key: string,
+	conversation: Conversation,
+): ChatSummary | undefined {
+	const said = conversation.messages.filter(
+		(m) => m.role === "learner" && messageText(m).trim() !== "",
+	);
+	const [first] = said;
+	if (first === undefined) {
+		return undefined;
+	}
+	return {
+		conversation: conversationId(key),
+		startedAt: Number(key.slice("chat-".length)),
+		preview: messageText(first).trim().slice(0, 160),
+		turns: said.length,
+	};
+}
+
+/** The visual on screen under `name`: the latest one shown with it, and the index of its message. */
+function shownVisual(
+	state: Pick<Conversation, "messages">,
+	name: string,
+): { readonly part: VisualPart; readonly index: number } | undefined {
+	for (let index = state.messages.length - 1; index >= 0; index--) {
+		const part = state.messages[index]?.parts.find(
+			(p): p is VisualPart => p.kind === "visual" && p.name === name,
+		);
+		if (part) {
+			return { part, index };
+		}
+	}
+	return undefined;
+}
+
+/**
+ * Takes earlier pictures of a pad out of the transcript once a newer one comes: each send is the
+ * whole pad, so only the newest picture is needed, and every picture goes to the model each turn.
+ */
+function forgetPadPictures(transcript: Message[], pad: string): void {
+	const from = padNotePrefix(pad);
+	transcript.forEach((message, index) => {
+		if (message.role !== "user" || typeof message.content === "string") {
+			return;
+		}
+		if (
+			!(
+				message.content.some(
+					(c) => c.type === "text" && c.text.startsWith(from),
+				) && message.content.some((c) => c.type === "image")
+			)
+		) {
+			return;
+		}
+		transcript[index] = {
+			...message,
+			content: message.content.map((c) =>
+				c.type === "image"
+					? {
+							type: "text",
+							text: "(A newer picture of this pad replaced this one.)",
+						}
+					: c,
+			),
+		};
+	});
+}
+
+/** Whether base64 `data` starts like a PNG file. */
+function isPng(data: string): boolean {
+	const head = Buffer.from(data.slice(0, 12), "base64");
+	return (
+		head.length >= 8 &&
+		head
+			.subarray(0, 8)
+			.equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+	);
+}
+
+/** The result of adding material: its id, or why it was not taken. */
+export type AddMaterialResult =
+	| { readonly ok: true; readonly material: MaterialId }
+	| Extract<CommandResult, { ok: false }>;
+
+export interface EngineOptions {
+	readonly ai: AiSetup;
+	readonly library: MaterialLibrary;
+	/** Makes message ids. Defaults to random UUIDs. */
+	readonly newId?: () => string;
+	/** Keeps conversations across restarts. Defaults to memory only. */
+	readonly conversations?: ConversationStore;
+	/** The time, in milliseconds since the epoch. */
+	readonly now?: (() => number) | undefined;
+	/** How the tutor searches the whole web, as the learner set it up. */
+	readonly search: WebSearch;
+	/** Wikipedia, arXiv and the web. Defaults to the real ones, searching the web through `search`. */
+	readonly sources?: OpenSources;
+	/** Runs the learner's code in the Workspace, once turned on in settings. Defaults to none, which keeps workspaces out of the tutor's tools. */
+	readonly code?: CodeService;
+}
+
+export type SetupListener = (setup: Setup) => void;
+
 export interface Engine {
 	/** Runs a command from `device` (the Mac when left out). A `say` returns once the reply has started; watch the conversation for the rest. */
-	execute(command: Command, device?: Device): Promise<CommandResult>;
-	conversation(id: ConversationId): Conversation | undefined;
+	execute: (command: Command, device?: Device) => Promise<CommandResult>;
+	conversation: (id: ConversationId) => Conversation | undefined;
 	/** Sends a snapshot, then every event. Returns the unsubscribe function, or undefined for an unknown conversation. */
-	subscribe(
+	subscribe: (
 		id: ConversationId,
 		listener: ConversationListener,
-	): (() => void) | undefined;
+	) => (() => void) | undefined;
 	readonly setup: Setup;
 	/** Sends the current setup, then every change. Returns the unsubscribe function. */
-	subscribeSetup(listener: SetupListener): () => void;
+	subscribeSetup: (listener: SetupListener) => () => void;
 	/**
 	 * Takes material the learner added in a conversation: it shows there with a live reading
 	 * card, reading starts in the background, and the tutor replies while it reads.
 	 */
-	addMaterial(
+	addMaterial: (
 		id: ConversationId,
 		file: IncomingFile,
-	): Promise<AddMaterialResult>;
+	) => Promise<AddMaterialResult>;
 	readonly library: Library;
 	/** Sends the current library, then every change. Returns the unsubscribe function. */
-	subscribeLibrary(listener: LibraryListener): () => void;
+	subscribeLibrary: (listener: LibraryListener) => () => void;
 	/** Sends the main chats from earlier openings, newest first, once they are read. Returns the unsubscribe function. */
-	subscribeChats(listener: (chats: readonly ChatSummary[]) => void): () => void;
+	subscribeChats: (
+		listener: (chats: readonly ChatSummary[]) => void,
+	) => () => void;
 	/** An earlier main chat as it was saved, read only; undefined when there is none by that id. */
-	pastChat(id: ConversationId): Promise<Conversation | undefined>;
+	pastChat: (id: ConversationId) => Promise<Conversation | undefined>;
 }
 
 export function createEngine({
@@ -238,7 +613,7 @@ export function createEngine({
 			const snapshot = { conversation, transcript: [...session.transcript] };
 			saving = saving
 				.then(() => conversations.save(key, snapshot))
-				.catch((error) => console.error(`could not save ${key}:`, error));
+				.catch((error) => logProblem(`could not save ${key}:`, error));
 		});
 		return session;
 	};
@@ -248,21 +623,26 @@ export function createEngine({
 	let pastChats: readonly ChatSummary[] | undefined;
 	const chatListeners = new Set<(chats: readonly ChatSummary[]) => void>();
 	async function listEarlierChats(): Promise<void> {
-		const summaries: ChatSummary[] = [];
-		for (const key of await conversations.chatKeys()) {
-			const saved = key === mainKey ? undefined : await conversations.load(key);
-			const summary = saved && summarizeChat(key, saved.conversation);
-			if (summary) {
-				summaries.unshift(summary);
-			}
-		}
+		const keys = await conversations.chatKeys();
+		const found = await Promise.all(
+			keys
+				.filter((key) => key !== mainKey)
+				.map(async (key) => {
+					const saved = await conversations.load(key);
+					return saved && summarizeChat(key, saved.conversation);
+				}),
+		);
+		// Newest first: the store lists chats oldest first.
+		const summaries = found
+			.filter((summary): summary is ChatSummary => summary !== undefined)
+			.reverse();
 		pastChats = summaries;
 		for (const listener of chatListeners) {
 			listener(summaries);
 		}
 	}
 	listEarlierChats().catch((error) =>
-		console.error("could not list the earlier chats:", error),
+		logProblem("could not list the earlier chats:", error),
 	);
 	const sessions = new Map<ConversationId, Session>([[mainConversation, main]]);
 	let greeted = false;
@@ -295,7 +675,7 @@ export function createEngine({
 			return;
 		}
 		welcomeBack().catch((error) =>
-			console.error("could not welcome the learner back:", error),
+			logProblem("could not welcome the learner back:", error),
 		);
 	});
 
@@ -317,7 +697,7 @@ export function createEngine({
 		const controller = new AbortController();
 		session.turn = controller;
 		runTurn(session, model, controller).catch((error) =>
-			console.error("the tutor's turn failed:", error),
+			logProblem("the tutor's turn failed:", error),
 		);
 	}
 
@@ -329,7 +709,7 @@ export function createEngine({
 		session: Session,
 		event: (id: MessageId) => ConversationEvent,
 	): void {
-		const reply = session.reply!;
+		const reply = currentReply(session);
 		session.turn = undefined;
 		session.reply = undefined;
 		for (const note of session.quiet.splice(0)) {
@@ -369,6 +749,7 @@ export function createEngine({
 		calls: readonly ToolCall[],
 	): Promise<void> {
 		for (const call of calls) {
+			// biome-ignore lint/performance/noAwaitInLoops: tool calls run in the order the model made them; each may show a card or change the library the next one reads.
 			const { text, isError } = await runToolCall(tools, call);
 			transcript.push({
 				role: "toolResult",
@@ -408,6 +789,7 @@ export function createEngine({
 		signal: AbortSignal,
 	): Promise<Ended | undefined> {
 		for (let round = 0; round < maxToolRounds; round++) {
+			// biome-ignore lint/performance/noAwaitInLoops: each round reads the results of the one before it.
 			const streamed = await streamRound(
 				session,
 				model,
@@ -477,8 +859,7 @@ export function createEngine({
 	 * reply so far ends above the card and whatever the tutor writes next goes below it.
 	 */
 	function interject(session: Session, part: Part): void {
-		const { log } = session;
-		const reply = session.reply;
+		const { log, reply } = session;
 		if (reply) {
 			log.publish(
 				reply.wrote
@@ -506,10 +887,10 @@ export function createEngine({
 	}
 
 	function toolsFor(session: Session): readonly TutorTool[] {
-		const place = session.place;
+		const { place } = session;
 		const visuals = [
-			showVisualTool(({ name, title, code }) => {
-				interject(session, { kind: "visual", name, title, code });
+			showVisualTool(({ name, title, code: scene }) => {
+				interject(session, { kind: "visual", name, title, code: scene });
 				return `Shown beside the chat as "${title}". The learner can step through it and use its controls.`;
 			}),
 			showMapTool(({ ideas, title }) => {
@@ -642,7 +1023,7 @@ export function createEngine({
 		if (!waiting) {
 			return "No teaching change is waiting for an answer.";
 		}
-		const messages = session.log.state.messages;
+		const { messages } = session.log.state;
 		const card = messages.findIndex((m) =>
 			m.parts.some((p) => p.kind === "teaching" && p.change === waiting.id),
 		);
@@ -692,7 +1073,7 @@ export function createEngine({
 	async function openLessonSession(
 		lesson: Lesson,
 	): Promise<{ readonly session: Session; readonly restored: boolean }> {
-		const sources = await library.sourceText(lesson.idea, lessonSourceBudget);
+		const brief = await library.sourceText(lesson.idea, lessonSourceBudget);
 		const saved = await conversations.load(lesson.conversation);
 		const session = newSession(
 			lesson.conversation,
@@ -700,9 +1081,7 @@ export function createEngine({
 			{
 				kind: "lesson",
 				lesson: lesson.id,
-				prompt: lessonSystemPrompt(
-					lessonBrief(library.library, lesson, sources),
-				),
+				prompt: lessonSystemPrompt(lessonBrief(library.library, lesson, brief)),
 			},
 			saved,
 		);
@@ -723,7 +1102,7 @@ export function createEngine({
 		},
 	): string {
 		const lesson = library.library.lessons.find((l) => l.id === id);
-		if (!lesson || lesson.status.kind !== "open") {
+		if (lesson?.status.kind !== "open") {
 			return "This lesson is not open any more.";
 		}
 		const units = learned.flatMap(
@@ -803,9 +1182,9 @@ export function createEngine({
 		return { ok: true };
 	}
 
-	async function lessonCommand(
+	function lessonCommand(
 		command: CommandOf<"stop-lesson" | "resume-lesson">,
-	): Promise<CommandResult> {
+	): CommandResult | Promise<CommandResult> {
 		const lesson = library.library.lessons.find((l) => l.id === command.lesson);
 		if (!lesson) {
 			return refuse("unknown-lesson", `no lesson "${command.lesson}"`);
@@ -854,10 +1233,183 @@ export function createEngine({
 		return { ok: true };
 	}
 
-	async function converse(
+	function sayText(session: Session, command: CommandOf<"say">): CommandResult {
+		if (session.turn) {
+			return stillReplying();
+		}
+		const model = ai.tutorModel();
+		if (!model) {
+			return noModelConnected();
+		}
+		learnerSays(session, [{ kind: "text", text: command.text }], command.text);
+		startTurn(session, model);
+		return { ok: true };
+	}
+
+	function answerAsk(
+		session: Session,
+		command: CommandOf<"answer">,
+	): CommandResult {
+		// Words they are saying right now go along with the answer, like a lock they say.
+		const live = session.hearing?.sums.listening;
+		const spoken = live?.words.trim()
+			? withQueued(session.log.state.queued, withoutLock(live.words), live.sums)
+			: session.log.state.queued;
+		const result = lockAnswer(
+			session,
+			command.ask,
+			command.dontKnow ? undefined : command.text,
+			spoken,
+		);
+		if (result.ok && live) {
+			endHearing(session);
+		}
+		return result;
+	}
+
+	function sendQueued(session: Session): CommandResult {
+		const { queued } = session.log.state;
+		if (!queued) {
+			return refuse("nothing-queued", "no spoken words are waiting");
+		}
+		if (session.turn) {
+			return stillReplying();
+		}
+		const model = ai.tutorModel();
+		if (!model) {
+			return noModelConnected();
+		}
+		session.log.publish({ type: "words-queued" });
+		sendSpoken(session, model, queued);
+		return { ok: true };
+	}
+
+	function dropQueued(session: Session): CommandResult {
+		if (session.log.state.queued) {
+			session.log.publish({ type: "words-queued" });
+		}
+		return { ok: true };
+	}
+
+	function draftAnswer(
+		session: Session,
+		command: CommandOf<"draft-answer">,
+	): CommandResult {
+		const asked = asks(session.log.state).find((a) => a.id === command.ask);
+		if (!asked) {
+			return refuse(
+				"unknown-ask",
+				`the tutor asked nothing called "${command.ask}"`,
+			);
+		}
+		if (asked.answered) {
+			return refuse("already-answered", "that question is already answered");
+		}
+		session.log.publish({
+			type: "answer-drafted",
+			ask: command.ask,
+			...(command.text ? { draft: { text: command.text } } : {}),
+		});
+		return { ok: true };
+	}
+
+	function hearWords(
+		session: Session,
+		command: CommandOf<"hear">,
+	): CommandResult {
+		if (session.ended && command.words !== "") {
+			return { ok: true };
+		}
+		session.ended = false;
+		// Works while the tutor replies too: the learner may think aloud before the reply ends.
+		const hearing = session.hearing ?? {
+			sums: eagerSums({
+				models: () => ai.backgroundModels(),
+				onChange: () => {
+					publishListening(session);
+					session.hearing?.answer?.sumsChanged();
+				},
+			}),
+		};
+		session.hearing = hearing;
+		// A said lock is final, as if Lock in was tapped: what follows it is not part of the turn.
+		if (hearing.locking) {
+			return { ok: true };
+		}
+		followOpenAsk(session, hearing);
+		hearing.answer?.hear(command.words);
+		hearing.sums.hear(command.words);
+		publishListening(session);
+		if (hearing.answer && saysLock(command.words)) {
+			lockByVoice(session, hearing, hearing.answer).catch((error) =>
+				logProblem("could not lock the answer by voice:", error),
+			);
+		}
+		return { ok: true };
+	}
+
+	async function stopListening(
+		session: Session,
+		command: CommandOf<"stop-hearing">,
+	): Promise<CommandResult> {
+		session.ended = false;
+		const { hearing } = session;
+		if (!(command.send && hearing?.sums.listening.words.trim())) {
+			// Dropped, or sent with nothing heard: there is no message to make; the card's draft and the queue stay as they were.
+			stopHearing(session);
+			return { ok: true };
+		}
+		const model = ai.tutorModel();
+		if (!model) {
+			return noModelConnected();
+		}
+		// The card's draft needs the draft for the last words said, though not at any cost.
+		if (hearing.answer) {
+			await within(hearing.answer.settled(), draftWait);
+		}
+		// A lock may have ended the turn meanwhile.
+		if (session.hearing !== hearing) {
+			return { ok: true };
+		}
+		const heard = hearing.sums.listening;
+		const answer = hearing.answer?.answer;
+		stopHearing(session);
+		// An answer heard on the open card fills the card's draft.
+		if (answer?.draft && answer.from !== undefined) {
+			session.log.publish({
+				type: "answer-drafted",
+				ask: answer.ask,
+				draft: { text: answer.draft },
+			});
+		}
+		queueOrSend(
+			session,
+			model,
+			withQueued(session.log.state.queued, heard.words.trim(), heard.sums),
+		);
+		return { ok: true };
+	}
+
+	/** The words wait when something else could take them (an open card) or the tutor still replies; else they go. */
+	function queueOrSend(
+		session: Session,
+		model: TutorModel,
+		spoken: QueuedWords,
+	): void {
+		if (openAsk(session.log.state) || session.turn) {
+			session.log.publish({ type: "words-queued", queued: spoken });
+			return;
+		}
+		if (session.log.state.queued) {
+			session.log.publish({ type: "words-queued" });
+		}
+		sendSpoken(session, model, spoken);
+	}
+
+	function converse(
 		command: Extract<Command, { conversationId: ConversationId }>,
 		device: Device,
-	): Promise<CommandResult> {
+	): CommandResult | Promise<CommandResult> {
 		const session = sessions.get(command.conversationId);
 		if (!session) {
 			return refuse(
@@ -867,205 +1419,20 @@ export function createEngine({
 		}
 		session.device = device;
 		switch (command.type) {
-			case "say": {
-				if (session.turn) {
-					return {
-						ok: false,
-						error: { code: "busy", message: "the tutor is still replying" },
-					};
-				}
-				const model = ai.tutorModel();
-				if (!model) {
-					return {
-						ok: false,
-						error: {
-							code: "not-connected",
-							message: "connect an AI model first",
-						},
-					};
-				}
-				session.log.publish({
-					type: "message-added",
-					message: {
-						id: messageId(newId()),
-						role: "learner",
-						status: "complete",
-						parts: [{ kind: "text", text: command.text }],
-					},
-				});
-				session.transcript.push({
-					role: "user",
-					content: command.text,
-					timestamp: now(),
-				});
-				startTurn(session, model);
-				return { ok: true };
-			}
-			case "answer": {
-				// Words they are saying right now go along with the answer, like a lock they say.
-				const live = session.hearing?.sums.listening;
-				const spoken = live?.words.trim()
-					? withQueued(
-							session.log.state.queued,
-							withoutLock(live.words),
-							live.sums,
-						)
-					: session.log.state.queued;
-				const result = lockAnswer(
-					session,
-					command.ask,
-					command.dontKnow ? undefined : command.text,
-					spoken,
-				);
-				if (result.ok && live) {
-					endHearing(session);
-				}
-				return result;
-			}
-			case "send-queued": {
-				const queued = session.log.state.queued;
-				if (!queued) {
-					return {
-						ok: false,
-						error: {
-							code: "nothing-queued",
-							message: "no spoken words are waiting",
-						},
-					};
-				}
-				if (session.turn) {
-					return {
-						ok: false,
-						error: { code: "busy", message: "the tutor is still replying" },
-					};
-				}
-				const model = ai.tutorModel();
-				if (!model) {
-					return {
-						ok: false,
-						error: {
-							code: "not-connected",
-							message: "connect an AI model first",
-						},
-					};
-				}
-				session.log.publish({ type: "words-queued" });
-				sendSpoken(session, model, queued);
-				return { ok: true };
-			}
+			case "say":
+				return sayText(session, command);
+			case "answer":
+				return answerAsk(session, command);
+			case "send-queued":
+				return sendQueued(session);
 			case "drop-queued":
-				if (session.log.state.queued) {
-					session.log.publish({ type: "words-queued" });
-				}
-				return { ok: true };
-			case "draft-answer": {
-				const asked = asks(session.log.state).find((a) => a.id === command.ask);
-				if (!asked) {
-					return {
-						ok: false,
-						error: {
-							code: "unknown-ask",
-							message: `the tutor asked nothing called "${command.ask}"`,
-						},
-					};
-				}
-				if (asked.answered) {
-					return {
-						ok: false,
-						error: {
-							code: "already-answered",
-							message: "that question is already answered",
-						},
-					};
-				}
-				session.log.publish({
-					type: "answer-drafted",
-					ask: command.ask,
-					...(command.text ? { draft: { text: command.text } } : {}),
-				});
-				return { ok: true };
-			}
-			case "hear": {
-				if (session.ended && command.words !== "") {
-					return { ok: true };
-				}
-				session.ended = false;
-				// Works while the tutor replies too: the learner may think aloud before the reply ends.
-				const hearing = (session.hearing ??= {
-					sums: eagerSums({
-						models: () => ai.backgroundModels(),
-						onChange: () => {
-							publishListening(session);
-							session.hearing?.answer?.sumsChanged();
-						},
-					}),
-				});
-				// A said lock is final, as if Lock in was tapped: what follows it is not part of the turn.
-				if (hearing.locking) {
-					return { ok: true };
-				}
-				followOpenAsk(session, hearing);
-				hearing.answer?.hear(command.words);
-				hearing.sums.hear(command.words);
-				publishListening(session);
-				if (hearing.answer && saysLock(command.words)) {
-					void lockByVoice(session, hearing, hearing.answer);
-				}
-				return { ok: true };
-			}
-			case "stop-hearing": {
-				session.ended = false;
-				const hearing = session.hearing;
-				if (command.send && hearing?.sums.listening.words.trim()) {
-					const model = ai.tutorModel();
-					if (!model) {
-						return {
-							ok: false,
-							error: {
-								code: "not-connected",
-								message: "connect an AI model first",
-							},
-						};
-					}
-					// The card's draft needs the draft for the last words said, though not at any cost.
-					if (hearing.answer) {
-						await within(hearing.answer.settled(), draftWait);
-					}
-					// A lock may have ended the turn meanwhile.
-					if (session.hearing !== hearing) {
-						return { ok: true };
-					}
-					const heard = hearing.sums.listening;
-					const answer = hearing.answer?.answer;
-					stopHearing(session);
-					// An answer heard on the open card fills the card's draft.
-					if (answer?.draft && answer.from !== undefined) {
-						session.log.publish({
-							type: "answer-drafted",
-							ask: answer.ask,
-							draft: { text: answer.draft },
-						});
-					}
-					const spoken = withQueued(
-						session.log.state.queued,
-						heard.words.trim(),
-						heard.sums,
-					);
-					// The words wait when something else could take them (an open card) or the tutor still replies; else they go.
-					if (openAsk(session.log.state) || session.turn) {
-						session.log.publish({ type: "words-queued", queued: spoken });
-					} else {
-						if (session.log.state.queued) {
-							session.log.publish({ type: "words-queued" });
-						}
-						sendSpoken(session, model, spoken);
-					}
-					return { ok: true };
-				}
-				// Dropped, or sent with nothing heard: there is no message to make; the card's draft and the queue stay as they were.
-				stopHearing(session);
-				return { ok: true };
-			}
+				return dropQueued(session);
+			case "draft-answer":
+				return draftAnswer(session, command);
+			case "hear":
+				return hearWords(session, command);
+			case "stop-hearing":
+				return stopListening(session, command);
 			case "stop":
 				session.turn?.abort();
 				return { ok: true };
@@ -1120,7 +1487,7 @@ export function createEngine({
 				session.log.publish({ type: "running" });
 				ranCode(session, command, files, result);
 			})
-			.catch((error) => console.error("could not show the run:", error));
+			.catch((error) => logProblem("could not show the run:", error));
 		return { ok: true };
 	}
 
@@ -1240,20 +1607,22 @@ export function createEngine({
 
 	/** Tidies the spoken words of message `id` for the learner's bubble, in the background. */
 	function tidy(session: Session, id: MessageId, words: string): void {
-		void tidyWords(ai.backgroundModels(), words).then((tidied) => {
-			if (tidied && tidied !== words) {
-				session.log.publish({
-					type: "text-tidied",
-					messageId: id,
-					text: tidied,
-				});
-			}
-		});
+		tidyWords(ai.backgroundModels(), words)
+			.then((tidied) => {
+				if (tidied && tidied !== words) {
+					session.log.publish({
+						type: "text-tidied",
+						messageId: id,
+						text: tidied,
+					});
+				}
+			})
+			.catch((error) => logProblem("could not tidy the spoken words:", error));
 	}
 
 	/** Shows what is heard now, when it changed. */
 	function publishListening(session: Session): void {
-		const hearing = session.hearing;
+		const { hearing } = session;
 		if (!hearing) {
 			return;
 		}
@@ -1315,17 +1684,19 @@ export function createEngine({
 		const { ask, draft } = answer.answer;
 		const text = draft ?? session.log.state.answerDrafts?.[ask]?.text;
 		if (
-			!text?.trim() ||
-			!lockAnswer(
-				session,
-				ask,
-				text,
-				withQueued(
-					session.log.state.queued,
-					withoutLock(heard.words),
-					heard.sums,
-				),
-			).ok
+			!(
+				text?.trim() &&
+				lockAnswer(
+					session,
+					ask,
+					text,
+					withQueued(
+						session.log.state.queued,
+						withoutLock(heard.words),
+						heard.sums,
+					),
+				).ok
+			)
 		) {
 			// Nothing to lock (or the tutor is still replying): they keep talking.
 			publishListening(session);
@@ -1350,66 +1721,18 @@ export function createEngine({
 		given: string | undefined,
 		spoken: QueuedWords | undefined,
 	): CommandResult {
-		if (session.turn) {
-			return {
-				ok: false,
-				error: { code: "busy", message: "the tutor is still replying" },
-			};
+		const lock = lockable(session, ask, given);
+		if ("error" in lock) {
+			return lock;
 		}
-		const asked = asks(session.log.state).find((a) => a.id === ask);
-		if (!asked) {
-			return {
-				ok: false,
-				error: {
-					code: "unknown-ask",
-					message: `the tutor asked nothing called "${ask}"`,
-				},
-			};
-		}
-		// The app owns the lock: an answer, once given, stays.
-		if (asked.answered) {
-			return {
-				ok: false,
-				error: {
-					code: "already-answered",
-					message: "that question is already answered",
-				},
-			};
-		}
-		const text = given?.trim() ?? "";
-		if (given !== undefined && !text) {
-			return {
-				ok: false,
-				error: {
-					code: "invalid-command",
-					message: "an answer needs text, or dontKnow",
-				},
-			};
-		}
-		const model = ai.tutorModel();
-		if (!model) {
-			return {
-				ok: false,
-				error: { code: "not-connected", message: "connect an AI model first" },
-			};
-		}
+		const { model, text } = lock;
 		if (session.log.state.answerDrafts?.[ask]) {
 			session.log.publish({ type: "answer-drafted", ask });
 		}
 		if (session.log.state.queued) {
 			session.log.publish({ type: "words-queued" });
 		}
-		const said = spoken?.words || undefined;
-		const sums = spoken?.sums ?? [];
-		const part: Part = {
-			kind: "answer",
-			ask,
-			text,
-			...(given === undefined ? { dontKnow: true as const } : {}),
-			...(said ? { said } : {}),
-		};
-		const parts: Part[] =
-			said && sums.length > 0 ? [part, { kind: "sums", sums }] : [part];
+		const { said, parts, note } = lockedAnswer(ask, given, text, spoken);
 		const id = messageId(newId());
 		session.log.publish({
 			type: "message-added",
@@ -1418,14 +1741,37 @@ export function createEngine({
 		if (said) {
 			tidy(session, id, said);
 		}
-		const locked = `(My locked answer to ${ask}: ${given === undefined ? "I don't know." : text})`;
-		session.transcript.push({
-			role: "user",
-			content: said ? `${locked}\n${spokenNote(said, sums)}` : locked,
-			timestamp: now(),
-		});
+		session.transcript.push({ role: "user", content: note, timestamp: now() });
 		startTurn(session, model);
 		return { ok: true };
+	}
+
+	/** Why `given` cannot lock `ask` now; otherwise the model that replies to it and the answer's text. */
+	function lockable(
+		session: Session,
+		ask: string,
+		given: string | undefined,
+	): Refusal | { readonly model: TutorModel; readonly text: string } {
+		if (session.turn) {
+			return stillReplying();
+		}
+		const asked = asks(session.log.state).find((a) => a.id === ask);
+		if (!asked) {
+			return refuse("unknown-ask", `the tutor asked nothing called "${ask}"`);
+		}
+		// The app owns the lock: an answer, once given, stays.
+		if (asked.answered) {
+			return refuse("already-answered", "that question is already answered");
+		}
+		const text = given?.trim() ?? "";
+		if (given !== undefined && !text) {
+			return refuse("invalid-command", "an answer needs text, or dontKnow");
+		}
+		const model = ai.tutorModel();
+		if (!model) {
+			return noModelConnected();
+		}
+		return { model, text };
 	}
 
 	function stopHearing(session: Session): void {
@@ -1490,6 +1836,7 @@ export function createEngine({
 		return { ok: true, material: material.id };
 	}
 
+	// biome-ignore lint/suspicious/useAwait: the Engine contract returns a promise, and async turns a command that throws into a rejection rather than a throw at the caller.
 	async function execute(
 		command: Command,
 		device: Device = "mac",
@@ -1544,7 +1891,7 @@ export function createEngine({
 		},
 		async pastChat(id) {
 			if (!isChatKey(id) || id === mainKey) {
-				return undefined;
+				return;
 			}
 			return (await conversations.load(id))?.conversation;
 		},
@@ -1556,9 +1903,12 @@ export function createEngine({
 		subscribeSetup(listener) {
 			// Every part calls back right away on subscribing; the listener hears the whole setup once all are in.
 			let subscribed = false;
-			const send = () =>
-				subscribed &&
-				listener({ ...ai.setup, search: search.setup, code: code.setup });
+			const send = () => {
+				// biome-ignore lint/suspicious/noUnnecessaryConditions: `subscribed` turns true below, once every part has called back.
+				if (subscribed) {
+					listener({ ...ai.setup, search: search.setup, code: code.setup });
+				}
+			};
 			const stops = [
 				ai.subscribe(send),
 				search.subscribe(send),
@@ -1573,334 +1923,4 @@ export function createEngine({
 			};
 		},
 	};
-}
-
-/** Streams one round of the model's reply into the log: the message it finished, or why the turn ends. */
-type Round = { readonly reply: AssistantMessage } | Ended;
-
-/** Why a turn ends before it is complete. */
-interface Ended {
-	readonly reason: DropReason;
-	readonly detail?: string | undefined;
-}
-
-type ModelContext = Parameters<TutorModel>[0];
-
-function appendText(session: Session, text: string): void {
-	session.log.publish({
-		type: "text-appended",
-		messageId: session.reply!.id,
-		text,
-	});
-}
-
-/** Writes streamed text into the reply; text after a tool round starts a new paragraph. */
-function appendDelta(
-	session: Session,
-	delta: string,
-	separated: boolean,
-): void {
-	if (!separated) {
-		appendText(session, "\n\n");
-	}
-	appendText(session, delta);
-	session.reply!.wrote = true;
-}
-
-async function streamRound(
-	session: Session,
-	model: TutorModel,
-	context: ModelContext,
-	signal: AbortSignal,
-): Promise<Round> {
-	let reply: AssistantMessage | undefined;
-	let separated = !session.reply!.wrote;
-	for await (const event of model(context, signal)) {
-		if (event.type === "text_delta" && event.delta) {
-			appendDelta(session, event.delta, separated);
-			separated = true;
-		} else if (event.type === "done") {
-			reply = event.message;
-		} else if (event.type === "error") {
-			return signal.aborted || event.reason === "aborted"
-				? { reason: "stopped" }
-				: { reason: "failed", detail: event.error.errorMessage };
-		}
-	}
-	return reply
-		? { reply }
-		: { reason: "failed", detail: "the reply ended before it was finished" };
-}
-
-/** Why a run cannot start, or the workspace it will run and the check that goes with it. */
-function planRun(
-	conversation: Conversation,
-	command: CommandOf<"run-code">,
-	availability: Availability,
-	replying: boolean,
-):
-	| Refusal
-	| { readonly workspace: Workspace; readonly check: Workspace["check"] } {
-	if (!availability.available) {
-		return refuse("no-code-runner", availability.reason);
-	}
-	const workspace = shownVisual(conversation, command.workspace)?.part
-		.workspace;
-	if (!workspace) {
-		return refuse(
-			"unknown-visual",
-			`no workspace called "${command.workspace}"`,
-		);
-	}
-	const stranger = Object.keys(command.files).find(
-		(path) => !Object.hasOwn(workspace.files, path),
-	);
-	if (stranger !== undefined) {
-		return refuse("invalid-command", `the workspace has no file "${stranger}"`);
-	}
-	const check = command.mode === "check" ? workspace.check : undefined;
-	if (command.mode === "check" && !check) {
-		return refuse("invalid-command", "this workspace has no check");
-	}
-	if (check && replying) {
-		return stillReplying();
-	}
-	if (conversation.running) {
-		return refuse("busy", "the last run is still going");
-	}
-	return { workspace, check };
-}
-
-/** What a pad send adds up to once checked: its lines, handwriting, what changed, and the picture the tutor gets. */
-interface PadSend {
-	readonly lines: string[];
-	readonly hand: CommandOf<"send-pad">["handwriting"];
-	readonly change: ReturnType<typeof padChange>;
-	readonly picture: string | undefined;
-}
-
-function readPad(
-	conversation: Conversation,
-	command: CommandOf<"send-pad">,
-	tutorSeesImages: boolean,
-): Refusal | PadSend {
-	if (!shownVisual(conversation, command.pad)?.part.pad) {
-		return refuse("unknown-visual", `no pad called "${command.pad}"`);
-	}
-	const lines = command.lines.map((line) => line.trim()).filter(Boolean);
-	const hand = command.handwriting;
-	if (lines.length === 0 && !hand) {
-		return refuse("invalid-command", "the pad is empty");
-	}
-	const change = padChange(lastPadSend(conversation.messages, command.pad), {
-		lines,
-		...(hand ? { drawing: hand.drawing } : {}),
-	});
-	if (!change.lines && !change.drawing) {
-		return refuse("invalid-command", "nothing changed since the last send");
-	}
-	// Handwriting the tutor already has needs no picture; new handwriting does, when the tutor can see it.
-	const pictured = hand !== undefined && change.drawing && tutorSeesImages;
-	const picture = pictured ? hand.png : undefined;
-	if (pictured && (picture === undefined || !isPng(picture))) {
-		return refuse(
-			"invalid-command",
-			"new handwriting needs its picture as a PNG",
-		);
-	}
-	return { lines, hand, change, picture };
-}
-
-function handwritingSeen(
-	hand: PadSend["hand"],
-	picture: string | undefined,
-): "none" | "pictured" | "unseen" {
-	if (!hand) {
-		return "none";
-	}
-	return picture ? "pictured" : "unseen";
-}
-
-function padPart(pad: string, lines: string[], hand: PadSend["hand"]): Part {
-	return {
-		kind: "pad-sent",
-		pad,
-		lines,
-		...(hand ? { drawing: hand.drawing } : {}),
-	};
-}
-
-function padContent(note: string, picture: string | undefined): UserContent {
-	return picture
-		? [
-				{ type: "text", text: note },
-				{ type: "image", data: picture, mimeType: "image/png" },
-			]
-		: note;
-}
-
-type CommandOf<T extends Command["type"]> = Extract<Command, { type: T }>;
-type Workspace = NonNullable<VisualPart["workspace"]>;
-type Refusal = Extract<CommandResult, { ok: false }>;
-type UserContent = Extract<Message, { role: "user" }>["content"];
-
-const stillReplying = () => refuse("busy", "the tutor is still replying");
-const noModelConnected = () =>
-	refuse("not-connected", "connect an AI model first");
-
-/** What the tutor is told when a stopped lesson reopens. */
-function cameBackNote(restored: boolean, away: string): string {
-	if (!restored) {
-		return "(I came back to this lesson. What we said in it before is not available, so pick up from what is noted about me.)";
-	}
-	const long = away.includes("day") || away.includes("week");
-	return `(I came back to the lesson, ${away} after stopping.${long ? " Check briefly what stuck before carrying on, or replan." : ""})`;
-}
-
-/** Characters of material a lesson is briefed with: plenty for one idea, small next to a model's context. */
-const lessonSourceBudget = 24_000;
-
-/** How long ending a spoken turn waits for the card's draft to catch up with the words, in milliseconds. */
-const draftWait = 3000;
-
-/** Settles when `promise` does or after `ms`, whichever is first. */
-async function within(promise: Promise<void>, ms: number): Promise<void> {
-	let timer: ReturnType<typeof setTimeout> | undefined;
-	await Promise.race([
-		promise,
-		new Promise<void>((resolve) => (timer = setTimeout(resolve, ms))),
-	]);
-	clearTimeout(timer);
-}
-
-/** A turn stops calling tools after this many rounds, so a looping model cannot run up costs. */
-const maxToolRounds = 6;
-
-/** The learner is talking: the sums, the open card's live draft, and whether a lock is being made. */
-interface Hearing {
-	readonly sums: EagerSums;
-	answer?: EagerAnswer | undefined;
-	locking?: boolean;
-}
-
-/** The queued words with the newest ones added. */
-function withQueued(
-	queued: QueuedWords | undefined,
-	words: string,
-	sums: readonly HeardSum[],
-): QueuedWords {
-	return {
-		words: queued ? `${queued.words} ${words}` : words,
-		sums: [...(queued?.sums ?? []), ...sums],
-	};
-}
-
-/** A spoken message as the tutor sees it: the words as heard, and the sums the app showed with them. */
-function spokenNote(words: string, sums: readonly HeardSum[]): string {
-	const shown = sums
-		.map(
-			(sum) =>
-				`${sum.label ? `${sum.label}: ` : ""}${sum.expression} = ${sum.value}`,
-		)
-		.join("; ");
-	return `(Spoken; as the app heard it:) ${words}${shown ? `\n(The app worked out and showed: ${shown})` : ""}`;
-}
-
-/** A tutor message the engine wrote itself, in the transcript so the model knows it was said. */
-function spokenByTutor(text: string, at: number): Message {
-	return {
-		role: "assistant",
-		content: [{ type: "text", text }],
-		api: "flawlezz",
-		provider: "flawlezz",
-		model: "welcome",
-		usage: {
-			input: 0,
-			output: 0,
-			cacheRead: 0,
-			cacheWrite: 0,
-			totalTokens: 0,
-			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
-		},
-		stopReason: "stop",
-		timestamp: at,
-	};
-}
-
-/** What the list of earlier chats shows for one; undefined for a chat the learner never wrote in. */
-function summarizeChat(
-	key: string,
-	conversation: Conversation,
-): ChatSummary | undefined {
-	const said = conversation.messages.filter(
-		(m) => m.role === "learner" && messageText(m).trim() !== "",
-	);
-	if (said.length === 0) {
-		return undefined;
-	}
-	return {
-		conversation: conversationId(key),
-		startedAt: Number(key.slice("chat-".length)),
-		preview: messageText(said[0]!).trim().slice(0, 160),
-		turns: said.length,
-	};
-}
-
-/** The visual on screen under `name`: the latest one shown with it, and the index of its message. */
-function shownVisual(
-	state: Pick<Conversation, "messages">,
-	name: string,
-): { readonly part: VisualPart; readonly index: number } | undefined {
-	for (let index = state.messages.length - 1; index >= 0; index--) {
-		const part = state.messages[index]!.parts.find(
-			(p): p is VisualPart => p.kind === "visual" && p.name === name,
-		);
-		if (part) {
-			return { part, index };
-		}
-	}
-	return undefined;
-}
-
-/**
- * Takes earlier pictures of a pad out of the transcript once a newer one comes: each send is the
- * whole pad, so only the newest picture is needed, and every picture goes to the model each turn.
- */
-function forgetPadPictures(transcript: Message[], pad: string): void {
-	const from = padNotePrefix(pad);
-	transcript.forEach((message, index) => {
-		if (message.role !== "user" || typeof message.content === "string") {
-			return;
-		}
-		if (
-			!message.content.some(
-				(c) => c.type === "text" && c.text.startsWith(from),
-			) ||
-			!message.content.some((c) => c.type === "image")
-		) {
-			return;
-		}
-		transcript[index] = {
-			...message,
-			content: message.content.map((c) =>
-				c.type === "image"
-					? {
-							type: "text",
-							text: "(A newer picture of this pad replaced this one.)",
-						}
-					: c,
-			),
-		};
-	});
-}
-
-/** Whether base64 `data` starts like a PNG file. */
-function isPng(data: string): boolean {
-	const head = Buffer.from(data.slice(0, 12), "base64");
-	return (
-		head.length >= 8 &&
-		head
-			.subarray(0, 8)
-			.equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
-	);
 }

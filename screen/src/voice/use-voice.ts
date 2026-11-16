@@ -165,18 +165,22 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
 			return;
 		}
 		setProblem(undefined);
-		turn.current = {
+		const started = {
 			words: "",
-			sender: latestOnly((text) => latest.current.hear(text)),
+			sender: latestOnly((text: string) => latest.current.hear(text)),
 			finishing: false,
 			closed: false,
 		};
+		turn.current = started;
 		setPhase("starting");
 		try {
 			await voiceShell.start();
 			setPhase((now) => (now === "starting" ? "listening" : now));
-			// Tells the engine at once, before any words, so an open question card shows it listens.
-			turn.current?.sender.push("");
+			// Tells the engine at once, before any words, so an open question card shows it listens;
+			// unless the turn already ended while the shell was starting.
+			if (turn.current === started) {
+				started.sender.push("");
+			}
 		} catch (error) {
 			turn.current = undefined;
 			setPhase("idle");
