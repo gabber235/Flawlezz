@@ -31,10 +31,11 @@ stage = "working"
 tests = "junit"
 test_files = ["**/*.test.ts", "**/*.test.tsx"]
 
-# Biome reads only the application code; the reference folders and Tauri's generated files
-# are left alone.
+# Biome reads only the application code: it skips what git ignores (biome.json turns on its git
+# ignore file, which keeps it out of .devenv and build output), the reference folders and Tauri's
+# generated files.
 [settings.biome.files]
-includes = ["**", "!.claude", "!.agents", "!.codex", "!.cursor", "!.devenv", "!**/target", "!experiments", "!spikes", "!shell/gen", "!**/dist"]
+includes = ["**", "!.claude", "!.agents", "!.codex", "!.cursor", "!experiments", "!spikes", "!shell/gen"]
 
 # Rust: the shell and the sandbox are two separate Cargo projects, so each has its own clippy
 # and tests. The shell compiles only once the engine binary and the screen it bundles exist,
