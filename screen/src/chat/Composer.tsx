@@ -35,6 +35,9 @@ export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, li
     if (!element) return;
     element.style.height = "auto";
     element.style.height = `${Math.min(element.scrollHeight, 180)}px`;
+    // It scrolls only once it reaches its cap. Below that, scrollHeight is rounded to whole pixels
+    // and can fall a fraction short of the text when the window is zoomed, which would add scrollbars.
+    element.style.overflowY = element.scrollHeight > 180 ? "auto" : "hidden";
   }, [draft]);
 
   async function submit(event?: FormEvent) {

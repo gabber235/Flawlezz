@@ -8,8 +8,10 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
 import { listenForPresses } from "./juice/juice.ts";
+import { startTextSize } from "./text-size/text-size.ts";
 
 listenForPresses(document);
+startTextSize(window);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

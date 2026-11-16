@@ -3,6 +3,7 @@ import {
   mainConversation,
   messageText,
   messageId,
+  onMap,
   lastPadSend,
   padChange,
   type ChatSummary,
@@ -35,7 +36,7 @@ import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
 import { eagerSums, type EagerSums } from "./sums.ts";
 import { noCode, type CodeService } from "./code-setup.ts";
 import type { WebSearch } from "./web-search.ts";
-import { closeVisualTool, finishLessonTool, markAnswerTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, runCodeTool, showPadTool, showVisualTool, showWorkspaceTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
+import { closeVisualTool, editMapTool, finishLessonTool, markAnswerTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, runCodeTool, showPadTool, showVisualTool, showWorkspaceTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
 import { codeRunNote, padNote, padNotePrefix, comingBackNote, ownRunText, deviceLine, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 /** The result of adding material: its id, or why it was not taken. */
@@ -256,8 +257,9 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         return `Shown beside the chat as "${title}". The learner can step through it and use its controls.`;
       }),
       showMapTool(({ ideas, title }) => {
-        const found = ideas.flatMap((idea) => findUnit(library.library.units, idea) ?? []);
-        const missing = ideas.filter((idea) => !findUnit(library.library.units, idea));
+        const mapped = onMap(library.library.units);
+        const found = ideas.flatMap((idea) => findUnit(mapped, idea) ?? []);
+        const missing = ideas.filter((idea) => !findUnit(mapped, idea));
         if (found.length === 0) return `None of these are on the map: ${missing.join(", ")}.`;
         interject(session, { kind: "visual", name: "map", title, map: { focus: [...new Set(found.map((unit) => unit.id))] } });
         return `The map is shown as "${title}".${missing.length > 0 ? ` Not on the map, so not shown: ${missing.join(", ")}.` : ""}`;
@@ -303,7 +305,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       (part) => interject(session, part),
     );
     const always = [noteKnowledgeTool(library), rememberTool(library), ...visuals, readMaterialTool(library), ...sourceTools(sources, session.pages), quoting];
-    if (place.kind === "main") return [...always, startLessonTool((plan) => startLesson(session, plan)), ...teachingTools((change) => proposeTeaching(session, change), (answer) => answerTeaching(session, answer))];
+    if (place.kind === "main") return [...always, editMapTool(library), startLessonTool((plan) => startLesson(session, plan)), ...teachingTools((change) => proposeTeaching(session, change), (answer) => answerTeaching(session, answer))];
     return [...always, finishLessonTool((result) => finishLesson(place.lesson, result))];
   }
 
@@ -437,7 +439,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       }
       case "hear": {
         // Works while the tutor replies too: the learner may think aloud before the reply ends.
-        session.hearing ??= eagerSums({ models: () => ai.sumsModels(), onChange: (listening) => session.log.publish({ type: "listening", listening }) });
+        session.hearing ??= eagerSums({ models: () => ai.backgroundModels(), onChange: (listening) => session.log.publish({ type: "listening", listening }) });
         session.hearing.hear(command.words);
         return { ok: true };
       }

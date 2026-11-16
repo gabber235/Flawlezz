@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Lesson, Library } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
 import { ConversationPane } from "../chat/ConversationPane.tsx";
 import { WorldMap } from "../map/WorldMap.tsx";
-import { layoutWorld, viewOf } from "../map/world.ts";
+import { mapModel } from "../map/world.ts";
 import { useStage } from "../map/use-stage.ts";
 import { Burst } from "../juice/Burst.tsx";
 import { juice, useJuiceRun } from "../juice/juice.ts";
@@ -50,13 +50,14 @@ export function LessonPlace({ client, lesson, library, onDone, seesImages }: Les
 
 /** The whole world first, then a glide to today's idea and why it is next; any key or click skips it. */
 function LessonOpening({ lesson, library, onDone }: { lesson: Lesson; library: Library; onDone: () => void }) {
-  const world = useMemo(() => layoutWorld(library, lesson.idea), [library, lesson.idea]);
+  const model = useMemo(() => mapModel(library, lesson.idea), [library, lesson.idea]);
   const idea = library.units.find((u) => u.id === lesson.idea);
   // Today's idea among its neighbours: what it builds on and what builds on it.
-  const near = useMemo(() => {
+  const neighbours = useMemo(() => {
     const next = library.units.filter((u) => u.needs.includes(lesson.idea)).map((u) => u.id);
-    return viewOf(world, [lesson.idea, ...(idea?.needs ?? []), ...next]);
-  }, [world, library.units, lesson.idea, idea]);
+    return [lesson.idea, ...(idea?.needs ?? []), ...next];
+  }, [library.units, lesson.idea, idea]);
+  const story = useMemo(() => new Set(neighbours), [neighbours]);
   // 0: the world; 1: gliding in; 2: the caption; 3: leaving; 4: gone.
   const stage = useStage([500, 1500, 4200, 4700]);
   useEffect(() => {
@@ -70,7 +71,7 @@ function LessonOpening({ lesson, library, onDone }: { lesson: Lesson; library: L
 
   return (
     <div className="lesson-overlay" data-leaving={stage >= 3 || undefined} onClick={onDone}>
-      <WorldMap world={world} knowledge={library.knowledge} camera={stage >= 1 ? near : world.bounds} glide={1300} focus={lesson.idea} label={`Your map, zooming in on today's idea: ${idea?.title ?? lesson.title}`} />
+      <WorldMap model={model} knowledge={library.knowledge} look={stage >= 1 ? neighbours : "all"} glide={1300} focus={lesson.idea} story={story} label={`Your map, zooming in on today's idea: ${idea?.title ?? lesson.title}`} />
       <div className="lesson-caption" data-shown={stage >= 2 || undefined}>
         <span className="kick">Today</span>
         <strong className="lesson-caption-title">{lesson.title}</strong>
@@ -87,8 +88,9 @@ function LessonOpening({ lesson, library, onDone }: { lesson: Lesson; library: L
 function MapMoment({ lesson, library, onDone }: { lesson: Lesson; library: Library; onDone: () => void }) {
   const learned = lesson.status.kind === "finished" ? lesson.status.learned : [];
   const summary = lesson.status.kind === "finished" ? lesson.status.summary : "";
-  const world = useMemo(() => layoutWorld(library, lesson.idea), [library, lesson.idea]);
-  const close = useMemo(() => viewOf(world, learned.length > 0 ? learned : [lesson.idea]), [world, learned, lesson.idea]);
+  const model = useMemo(() => mapModel(library, lesson.idea), [library, lesson.idea]);
+  const close = useMemo(() => (learned.length > 0 ? learned : [lesson.idea]), [learned, lesson.idea]);
+  const story = useMemo(() => new Set([lesson.idea, ...learned]), [lesson.idea, learned]);
   const lightAt = learned.map((_, index) => 700 + index * 420);
   const pullOut = (lightAt.at(-1) ?? 700) + 1100;
   const stage = useStage([...lightAt, pullOut, pullOut + 1500]);
@@ -102,11 +104,23 @@ function MapMoment({ lesson, library, onDone }: { lesson: Lesson; library: Libra
   useEffect(() => {
     if (settled) juice.fire("big");
   }, [settled]);
+  // The map keeps the panel's height free below it, so no idea ever sits under the panel.
+  const panel = useRef<HTMLDivElement>(null);
+  const [panelRoom, setPanelRoom] = useState<number>();
+  useLayoutEffect(() => {
+    const element = panel.current;
+    if (!element) return;
+    const measure = () => setPanelRoom(element.offsetHeight + parseFloat(getComputedStyle(element).marginBottom));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="lesson-overlay lesson-moment">
-      <WorldMap world={world} knowledge={library.knowledge} camera={pulledOut ? world.bounds : close} glide={1500} lit={lit} before={before} label={`Your map: ${learned.length} ideas from this lesson are yours now`} />
-      <div className="lesson-moment-panel" data-shown={settled || undefined}>
+    <div className="lesson-overlay lesson-moment" style={panelRoom === undefined ? undefined : ({ "--panel-room": `${panelRoom}px` } as React.CSSProperties)}>
+      <WorldMap model={model} knowledge={library.knowledge} look={pulledOut ? "all" : close} glide={1500} explore around={close} lit={lit} before={before} story={story} label={`Your map: ${learned.length} ideas from this lesson are yours now`} />
+      <div ref={panel} className="lesson-moment-panel" data-shown={settled || undefined}>
         {settled && juice.size("big") === "big" && <Burst size="big" />}
         <span className="kick">Lesson done</span>
         <strong className="lesson-moment-title">{learned.length === 1 ? "One more idea is yours" : `${learned.length} more ideas are yours`}</strong>

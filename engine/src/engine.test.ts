@@ -169,7 +169,7 @@ describe("engine", () => {
   test("the tutor can call tools mid reply; their results go back and the reply carries on", async () => {
     const { engine, contexts } = await testEngine({
       responses: [
-        fauxAssistantMessage([fauxText("Thanks."), fauxToolCall("note_knowledge", { idea: "Standard error", state: "knows", evidence: "Knew SE halves.", topic: "Estimation" })], { stopReason: "toolUse" }),
+        fauxAssistantMessage([fauxText("Thanks."), fauxToolCall("note_knowledge", { idea: "Standard error", state: "knows", evidence: "Knew SE halves.", region: "Estimation", island: "Statistics" })], { stopReason: "toolUse" }),
         fauxAssistantMessage("Next question."),
       ],
     });
@@ -179,9 +179,46 @@ describe("engine", () => {
 
     expect(engine.conversation(main)?.messages.at(-1)?.parts).toEqual([{ kind: "text", text: "Thanks.\n\nNext question." }]);
     const [unit] = engine.library.units;
-    expect(unit).toMatchObject({ title: "Standard error", topic: "Estimation", from: [] });
+    expect(unit).toMatchObject({ title: "Standard error", from: [] });
+    expect(engine.library.regions).toEqual([{ id: unit!.region, name: "Estimation", island: "Statistics" }]);
     expect(engine.library.knowledge[unit!.id]).toMatchObject({ state: "knows", evidence: "Knew SE halves." });
-    expect(contexts[1]!.systemPrompt).toContain("- Standard error: Knew SE halves. (not sourced) [knows: Knew SE halves.]");
+    expect(contexts[1]!.systemPrompt).toContain("Island Statistics:\n Region Estimation:\n- Standard error: Knew SE halves. (not sourced) [knows: Knew SE halves.]");
+  });
+
+  test("when the learner asks, the main tutor edits the map all or nothing, and still sees what it set aside", async () => {
+    const setAside = { op: "set-aside", idea: "Standard error" };
+    const { engine, library, contexts, toolNames } = await testEngine({
+      responses: [
+        fauxAssistantMessage(fauxToolCall("edit_map", { changes: [setAside, { op: "delete", idea: "Nowhere" }] }), { stopReason: "toolUse" }),
+        fauxAssistantMessage(fauxToolCall("edit_map", { changes: [setAside, { op: "rename-island", island: "Statistics", to: "Maths" }] }), { stopReason: "toolUse" }),
+        fauxAssistantMessage("Done, it is out of the way."),
+        fauxAssistantMessage("Sure."),
+      ],
+    });
+    library.noteKnowledge({ idea: "Standard error", state: "knows", evidence: "Knew SE halves.", region: "Estimation", island: "Statistics" });
+    library.noteKnowledge({ idea: "Sampling", state: "partly", evidence: "Unsure.", region: "Estimation" });
+
+    let completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "Take standard error off my map." });
+    await completed;
+
+    expect(toolNames[0]).toContain("edit_map");
+    const results = contexts.flatMap((c) => c.messages.filter((m) => m.role === "toolResult").map((m) => m.text));
+    expect(results[0]).toContain('Nothing changed: No idea called "Nowhere"');
+    expect(results.at(-1)).toBe("Done: the map changed.");
+    expect(engine.library.units.map((u) => [u.title, u.aside ?? false])).toEqual([
+      ["Standard error", true],
+      ["Sampling", false],
+    ]);
+    expect(engine.library.regions.map((r) => r.island)).toEqual(["Maths"]);
+
+    completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "Thanks." });
+    await completed;
+    const prompt = contexts.at(-1)!.systemPrompt!;
+    expect(prompt).toContain("Island Maths:\n Region Estimation:\n- Sampling:");
+    expect(prompt).toContain("Set aside by the learner (off the map; bring one back only when they ask): Standard error");
+    expect(prompt).not.toContain("- Standard error:");
   });
 
   test("answers to ask blocks are locked: once, only for asked questions, and the tutor hears them", async () => {
@@ -298,7 +335,7 @@ describe("engine", () => {
     /** An engine whose map has the idea and whose main tutor has just opened a lesson on it. */
     async function withOpenLesson(options: { responses?: ReturnType<typeof fauxAssistantMessage>[]; lessonResponses?: ReturnType<typeof fauxAssistantMessage>[] } = {}) {
       const test = await testEngine({ responses: [startLesson, fauxAssistantMessage(""), ...(options.responses ?? [])], lessonResponses: [fauxAssistantMessage("Why this one, now."), ...(options.lessonResponses ?? [])] });
-      test.library.noteKnowledge({ idea: "Sampling distribution", state: "not-yet", evidence: "Unsure where averages cluster.", topic: "Estimation" });
+      test.library.noteKnowledge({ idea: "Sampling distribution", state: "not-yet", evidence: "Unsure where averages cluster.", region: "Estimation" });
       const card = until(() => test.engine.conversation(main)?.messages.at(-1)?.parts[0]?.kind === "lesson");
       await test.engine.execute({ type: "say", conversationId: main, text: "Start lesson" });
       await card;
@@ -308,8 +345,10 @@ describe("engine", () => {
     }
 
     test("start_lesson opens a lesson with its own conversation, briefed from the gap, and its card shows below the reply", async () => {
-      const { engine, lesson, contexts } = await withOpenLesson();
+      const { engine, lesson, contexts, toolNames } = await withOpenLesson();
       expect(lesson).toMatchObject({ title: "Where averages land", minutes: 20, status: { kind: "open" }, idea: engine.library.units[0]!.id });
+      // Reshaping the map is for the main chat, where the learner asks for it.
+      expect(toolNames[contexts.findIndex((c) => c.systemPrompt?.includes("You are in a lesson now"))]).not.toContain("edit_map");
       expect(engine.conversation(main)?.messages.at(-1)?.parts).toEqual([{ kind: "lesson", lesson: lesson.id }]);
       expect(engine.conversation(lesson.conversation)?.messages.map((m) => m.parts)).toEqual([[{ kind: "text", text: "Why this one, now." }]]);
       const briefing = contexts.find((c) => c.systemPrompt?.includes("You are in a lesson now"))!;

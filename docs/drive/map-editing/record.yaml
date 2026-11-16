@@ -1,0 +1,121 @@
+# docs/drive/map-editing/record.yaml: the working state of one piece of work.
+goal: >-
+  Allow the big model to change the graph much more thoroughly. Normally it shouldn't do it,
+  but if a user requests it, it should be capable of doing that. And add a higher level above
+  today's islands so the organization feels much more natural, because otherwise the map gets
+  incredibly hectic; that needs a bit of a redesign.
+
+pieces:
+  - id: edit-map-tool
+    status: done
+    tries:
+      - id: one-batch-tool
+        what: one edit_map tool taking a list of changes, applied all or nothing, main chat only
+        taught: covers delete, set aside, bring back, rename, describe, merge, link, unlink, forget, move, and region and island renames, moves and merges
+        state: picked
+        why: the user accepted the shape
+        evidence: [engine/src/library/edit.test.ts, "engine/src/engine.test.ts: when the learner asks, the main tutor edits the map"]
+  - id: regions-and-islands
+    status: done
+    tries:
+      - id: region-table
+        what: regions as their own list { id, name, island }; an idea points at its region id, so moving or renaming a region is one change
+        taught: the reader now sees the islands and regions so far, so it can reuse them (it saw none before, which is why the Starlink paper split into many near duplicate topics)
+        state: picked
+        why: stores each fact once; renaming an island touches only regions
+        evidence: [engine/src/library/map.test.ts]
+  - id: map-redesign
+    status: figuring-out
+    open: >-
+      Cards with arcs and tiles are built and checked on the real library; waiting for the
+      user's review.
+    tries:
+      - id: covers-over-cards
+        parent: list-with-arcs
+        what: zoomed out, a solid cover over each card shows its name and dots, in the same layout
+        taught: a card with one idea is about 30px tall on screen at the whole map zoom, so names came out at very uneven sizes
+        state: dropped
+        why: the user picked tiles instead
+        evidence: ["scratchpad v6-whole.png"]
+      - id: tiles
+        parent: list-with-arcs
+        what: zoomed out past readable idea names, every region becomes an even tile (name and dots) and islands stack; a tap or zooming in opens a region's card; each card morphs into its tile
+        taught: the morph (a view transition) draws above the whole page, so it is clipped to the map and the rest of the page is left out of it; a cross fade dimmed the map and showed ghost text, so the new look is solid from the start
+        state: picked
+        why: the user picked "A. Tiles"
+        evidence: ["screen/src/map/frame.test.ts", "scratchpad v8-tiles.png, v9-opened.png, v11-morph.png"]
+      - id: as-built-a-plus-c
+        what: A plus C as first built, an SVG map with every idea labelled
+        taught: noisy and hard to read (cut labels, all caps, boxes in boxes, see-through lines over text, no "you are here")
+        state: dropped
+        why: the user rejected it as super noisy and not very readable
+        evidence: []
+      - id: plain-list
+        what: region cards with ideas as a plain list, zoomed out a name and a strip of dots
+        taught: calm and readable, and the zoomed out view was liked
+        state: dropped
+        why: a linear list removes the very clear relationship between ideas
+        evidence: ["scratchpad mock2.html"]
+      - id: list-with-arcs
+        parent: plain-list
+        what: the list foundations first, with arcs on the left for what builds on what, implied links left out; a tap lights an idea's arcs and names what it builds on in other regions
+        taught: on the real library the busiest region has 9 arcs, 5 on one idea; half ellipses that widen with distance nest instead of bunching, and lit arcs draw on top
+        state: picked
+        why: the user picked it ("Yes, build this")
+        evidence: ["screen/src/map/world.test.ts", "real library renders at each level (scratchpad v5-tap.png, v6-mid.png, v6-whole.png)"]
+      - id: level-zoom
+        what: "A: zoom shows one level at a time (islands, then regions with counts, then ideas); links between regions bundle into roads"
+        taught: one level at a time stayed (cards, tiles, islands); the roads went with the SVG map
+        state: dropped
+        why: replaced by list-with-arcs and tiles after the user rejected the first build
+        evidence: []
+      - id: one-island-open
+        what: "B: one island open, only the current region shows ideas, others asleep"
+        taught: good for lesson focus, hides too much when browsing
+        state: dropped
+        why: the user picked A plus C
+        evidence: []
+      - id: links-on-demand
+        what: "C: ideas in neat rows per region, no links unless they tell a story (plan path, tapped idea)"
+        taught: on the real library, roads between all regions were a tangle too; hiding links lost the relationships, so arcs inside a region now always show and a story or a tap lights them
+        state: dropped
+        why: replaced by list-with-arcs after the user rejected the first build
+        evidence: ["real library render at each level (scratchpad screenshots)"]
+      - id: wrap-columns
+        parent: level-zoom
+        what: regions and ideas that build on nothing wrap into several columns
+        taught: without it the real library laid out 2556 wide by 15147 tall, because most regions do not build on each other; cards and tiles now wrap with CSS instead
+        state: dropped
+        why: the SVG layout it fixed is gone
+        evidence: []
+
+decided:
+  - id: tool-shape
+    what: one edit_map tool; normally the tutor does not use it, but if the user requests it, it can
+  - id: both-removals
+    what: both should be possible, delete something for good and set something aside
+  - id: three-levels
+    what: islands are domains (networking, history); what are islands today become regions; ideas stay
+  - id: map-look
+    what: "region cards listing ideas with arcs for what builds on what (a story or a tap lights them); zoomed out, even tiles of name and dots"
+    why: the user rejected the first A plus C build as noisy, then picked list with arcs and tiles
+  - id: region-name
+    what: the middle level is called Region
+  - id: build-directly
+    what: skip the throwaway prototype and go straight into building, in a worktree so the main checkout stays free
+  - id: migration
+    what: an old library opens with one region per topic, each on an island of the same name, for the learner to regroup by asking the tutor
+    why: deterministic and needs no model call; regrouping is exactly what edit_map is for
+
+open: []
+
+slices:
+  - id: model-and-tool
+    tests: [engine/src/library/edit.test.ts, engine/src/library/map.test.ts, engine/src/library/library.test.ts, engine/src/engine.test.ts]
+    status: done
+  - id: map-levels
+    tests: [screen/src/map/world.test.ts, screen/src/map/frame.test.ts]
+    status: done
+
+next: >-
+  Show the result to the user; then code health review and Finish.

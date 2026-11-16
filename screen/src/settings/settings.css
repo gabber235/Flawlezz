@@ -33,6 +33,9 @@
 [data-section="phone"] {
   --section: var(--primary-deep);
 }
+[data-section="text"] {
+  --section: var(--mint);
+}
 [data-section="celebrations"] {
   --section: color-mix(in srgb, var(--coral) 55%, var(--sun));
 }

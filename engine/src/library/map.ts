@@ -1,54 +1,117 @@
-import { unitId, type Unit, type UnitId, type UnitSource } from "@flawlezz/protocol";
+import { regionId, unitId, type Library, type Region, type RegionId, type Unit, type UnitId, type UnitSource } from "@flawlezz/protocol";
 import type { Idea } from "./reader.ts";
 
-/** Titles match when they differ only in case, spacing or punctuation. */
-const keyOf = (title: string) =>
-  title
+/** The parts of the library that make up the map. */
+export type MapPart = Pick<Library, "units" | "regions">;
+
+/** Titles, regions and islands match when they differ only in case, spacing or punctuation. */
+export const keyOf = (name: string) =>
+  name
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
-/** The idea on the map with this title, matched the same way reads merge. */
+/** The idea among `units` with this title, matched the same way reads merge. */
 export function findUnit(units: readonly Unit[], title: string): Unit | undefined {
   const key = keyOf(title);
   return units.find((unit) => keyOf(unit.title) === key);
 }
 
 /**
- * Adds what one read found to the map. An idea whose title is already on the map adds its
- * source there instead of a copy; topics merge the same way. "Needs" resolve by title to ideas
- * on the map, old or new, and unknown titles are dropped. Returns a new array.
+ * The region with this name on `island`, matched the same way reads merge; with no island
+ * named, the first with this name on any island. Two islands may each have a "Basics".
  */
-export function mergeIdeas(units: readonly Unit[], ideas: readonly Idea[], source: UnitSource, newId: () => string): Unit[] {
-  const merged = [...units];
-  const byKey = new Map(merged.map((unit, index) => [keyOf(unit.title), index]));
-  const topics = new Map(merged.map((unit) => [keyOf(unit.topic), unit.topic]));
+export function findRegion(regions: readonly Region[], name: string, island?: string): Region | undefined {
+  const key = keyOf(name);
+  const on = island?.trim() ? keyOf(island) : undefined;
+  return regions.find((region) => keyOf(region.name) === key && (on === undefined || keyOf(region.island) === on));
+}
 
-  const indexes = ideas.map((idea) => {
-    const key = keyOf(idea.title);
-    const found = byKey.get(key);
+/** The island name as the map already spells it, or `name` itself for a new island. */
+export function islandNamed(regions: readonly Region[], name: string): string {
+  const key = keyOf(name);
+  return regions.find((region) => keyOf(region.island) === key)?.island ?? name.trim();
+}
+
+/** Where an idea goes: a region by name, on an island when one is named. */
+export interface Place {
+  readonly region: string;
+  readonly island?: string;
+}
+
+/**
+ * The region for `place`: the one with its name on the island it names, or, when it names
+ * none, on `otherwise` first and then on any island. Else a new region on the named island,
+ * or on `otherwise`, spelled as the map already spells it. Returns the regions, with the new
+ * one added when there was none. Every way an idea is placed goes through here.
+ */
+export function placeIn(regions: readonly Region[], place: Place, otherwise: string, newId: () => string): { readonly regions: readonly Region[]; readonly region: Region } {
+  const found = place.island?.trim() ? findRegion(regions, place.region, place.island) : (findRegion(regions, place.region, otherwise) ?? findRegion(regions, place.region));
+  if (found) return { regions, region: found };
+  const region: Region = { id: regionId(newId()), name: place.region.trim(), island: islandNamed(regions, place.island?.trim() || otherwise) };
+  return { regions: [...regions, region], region };
+}
+
+/** Drops regions that no idea sits in any more, on the map or set aside. */
+export function withoutEmptyRegions<M extends MapPart>(map: M): M {
+  const used = new Set<RegionId>(map.units.map((unit) => unit.region));
+  return map.regions.every((region) => used.has(region.id)) ? map : { ...map, regions: map.regions.filter((region) => used.has(region.id)) };
+}
+
+/**
+ * Adds what one read found to the map. An idea whose title is already there adds its source
+ * instead of a copy, and one the learner set aside stays aside. A new idea lands in its region
+ * (see `placeIn`). "Needs" resolve by title to ideas old or new; unknown titles are dropped.
+ * Returns a new map.
+ */
+export function mergeIdeas(map: MapPart, ideas: readonly Idea[], source: UnitSource, newId: () => string): MapPart {
+  const units = [...map.units];
+  let regions = map.regions;
+  const byKey = new Map(units.map((unit, index) => [keyOf(unit.title), index]));
+
+  const places = ideas.map((idea) => {
+    const found = byKey.get(keyOf(idea.title));
     if (found !== undefined) {
-      const unit = merged[found]!;
+      const unit = units[found]!;
       const seen = unit.from.some((s) => s.material === source.material && s.where === source.where);
-      if (!seen) merged[found] = { ...unit, from: [...unit.from, source] };
+      if (!seen) units[found] = { ...unit, from: [...unit.from, source] };
       return found;
     }
-    const topic = topics.get(keyOf(idea.topic)) ?? idea.topic.trim();
-    topics.set(keyOf(topic), topic);
-    merged.push({ id: unitId(newId()), title: idea.title.trim(), summary: idea.summary.trim(), topic, needs: [], from: [source] });
-    byKey.set(key, merged.length - 1);
-    return merged.length - 1;
+    const placed = placeIn(regions, { region: idea.region, island: idea.island }, idea.island, newId);
+    regions = placed.regions;
+    units.push({ id: unitId(newId()), title: idea.title.trim(), summary: idea.summary.trim(), region: placed.region.id, needs: [], from: [source] });
+    byKey.set(keyOf(idea.title), units.length - 1);
+    return units.length - 1;
   });
 
   ideas.forEach((idea, position) => {
-    const index = indexes[position]!;
-    const unit = merged[index]!;
+    const index = places[position]!;
+    const unit = units[index]!;
     const needs = new Set<UnitId>(unit.needs);
     for (const title of idea.needs) {
       const need = byKey.get(keyOf(title));
-      if (need !== undefined && need !== index) needs.add(merged[need]!.id);
+      const needed = need === undefined ? undefined : units[need];
+      if (needed && needed.id !== unit.id) needs.add(needed.id);
     }
-    if (needs.size !== unit.needs.length) merged[index] = { ...unit, needs: [...needs] };
+    if (needs.size !== unit.needs.length) units[index] = { ...unit, needs: [...needs] };
   });
-  return merged;
+  return { units, regions };
+}
+
+/**
+ * The map of a library as saved, in today's shape. Libraries saved before regions had a topic
+ * per idea: each topic becomes a region on an island of the same name, for the learner to
+ * regroup.
+ */
+export function upgradeMap(saved: Library, newId: () => string): MapPart {
+  if (saved.regions) return { units: saved.units, regions: saved.regions };
+  let regions: readonly Region[] = [];
+  const units = saved.units.map((old) => {
+    const { topic, ...unit } = old as Unit & { readonly topic?: string };
+    const name = topic?.trim() || "From our conversation";
+    const placed = placeIn(regions, { region: name, island: name }, name, newId);
+    regions = placed.regions;
+    return { ...unit, region: placed.region.id };
+  });
+  return { units, regions };
 }

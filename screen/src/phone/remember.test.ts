@@ -37,7 +37,7 @@ function liveClient() {
 }
 
 const someSetup = { ai: { connected: [] } } as unknown as Setup;
-const someLibrary = { materials: [], units: [], knowledge: {}, lessons: [], facts: [], teaching: [] } as Library;
+const someLibrary = { materials: [], units: [], regions: [], aside: [], knowledge: {}, lessons: [], facts: [], teaching: [] } as Library;
 
 describe("remembering on the phone", () => {
   test("nothing seen yet means nothing to show", () => {

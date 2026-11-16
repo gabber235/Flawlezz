@@ -44,6 +44,8 @@ export interface TestAiOptions {
   readonly fauxOptions?: Omit<RegisterFauxProviderOptions, "provider" | "models">;
   /** Already connected to the faux OpenRouter when the engine starts: a key in the keychain and the choice in settings. */
   readonly connected?: boolean;
+  /** Fast models per provider for background work, like the app's own `sumsModelDefaults`. Defaults to none. */
+  readonly sumsDefaults?: Readonly<Record<string, readonly string[]>>;
   /** What settings hold for the connection when `connected`, for reading shapes older versions saved. */
   readonly savedAi?: unknown;
   /** Makes the credential check fail, as a provider does for a wrong key. */
@@ -73,7 +75,7 @@ export interface TestAi {
  * both sign in methods and a default model, and "bedrock", which asks a region and then a
  * key, and has no default. Replies come from `responses`.
  */
-export async function testAi({ responses = [], lessonResponses = [], sums = [], reads = [], fauxOptions = {}, connected = false, savedAi = { providers: ["openrouter"], model: { provider: "openrouter", id: "tutor" } }, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
+export async function testAi({ responses = [], lessonResponses = [], sums = [], reads = [], fauxOptions = {}, connected = false, sumsDefaults = {}, savedAi = { providers: ["openrouter"], model: { provider: "openrouter", id: "tutor" } }, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
   const contexts: SeenContext[] = [];
   const toolNames: string[][] = [];
   const sumsPrompts: string[] = [];
@@ -87,7 +89,7 @@ export async function testAi({ responses = [], lessonResponses = [], sums = [], 
   const route = (context: { messages: readonly Message[] }): AssistantMessage => {
     if (getCurrentTools([...context.messages]).some((tool) => tool.name === "note_ideas")) {
       const titles = noted.shift() ?? [];
-      return fauxAssistantMessage(fauxToolCall("note_ideas", { ideas: titles.map((title) => ({ title, summary: `About ${title}.`, topic: "Testing", needs: [] })) }), { stopReason: "toolUse" });
+      return fauxAssistantMessage(fauxToolCall("note_ideas", { ideas: titles.map((title) => ({ title, summary: `About ${title}.`, region: "Testing", island: "Software", needs: [] })) }), { stopReason: "toolUse" });
     }
     if (getCurrentTools([...context.messages]).some((tool) => tool.name === "show_sums")) {
       sumsPrompts.push(textOf(context.messages.at(-1)?.content));
@@ -148,6 +150,7 @@ export async function testAi({ responses = [], lessonResponses = [], sums = [], 
     models,
     settings,
     defaults: { openrouter: "tutor" },
+    sumsDefaults,
     async check(model) {
       checked.push(model.id);
       if (rejectKeys) throw new ConnectProblem("OpenRouter did not accept that key.");

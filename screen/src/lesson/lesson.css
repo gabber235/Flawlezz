@@ -188,6 +188,16 @@
   cursor: default;
 }
 
+/* Zoom buttons below the lesson bar. */
+.lesson-moment {
+  --map-zoom-at: 56px 20px 0 0;
+}
+
+/* The panel's measured height plus a gap, so the bottom row of ideas clears it. */
+.lesson-moment > .world-map {
+  padding-bottom: calc(var(--panel-room, 180px) + 24px);
+}
+
 .lesson-moment-panel .press-button {
   margin-top: 12px;
 }

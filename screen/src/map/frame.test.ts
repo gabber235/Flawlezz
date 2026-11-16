@@ -1,0 +1,56 @@
+import { describe, expect, test } from "bun:test";
+import { frame, islandsOnly, layoutAfter, panBy, readableScale, scaleOf, zoomAt } from "./frame.ts";
+
+const world = { x: 0, y: 0, w: 2000, h: 1000 };
+const size = { w: 1000, h: 500 };
+
+describe("map frame", () => {
+  test("a target that reads when it fits is shown whole", () => {
+    const view = frame({ x: 100, y: 100, w: 600, h: 300 }, size, world);
+    expect(view).toEqual({ x: 100, y: 100, w: 600, h: 300 });
+  });
+
+  test("a target too big to read is shown at readable size around what matters", () => {
+    const view = frame(world, size, world, { x: 1400, y: 400, w: 200, h: 200 });
+    expect(scaleOf(view, size)).toBe(readableScale);
+    expect(view).toEqual({ x: 1000, y: 250, w: 1000, h: 500 });
+  });
+
+  test("a readable view never runs past the world's edge", () => {
+    const view = frame(world, size, world, { x: 1900, y: 900, w: 100, h: 100 });
+    expect(view).toEqual({ x: 1000, y: 500, w: 1000, h: 500 });
+  });
+
+  test("tiles zoom out until the whole world shows; cards only while names read", () => {
+    const start = frame(world, size, world);
+    expect(zoomAt(start, 0.01, { x: 1000, y: 500 }, size, world, "tiles").w).toBe(2000);
+    expect(scaleOf(zoomAt(start, 0.01, { x: 1000, y: 500 }, size, world, "cards"), size)).toBe(readableScale * 0.8);
+  });
+
+  test("zooming keeps the point under the pointer in place", () => {
+    const start = { x: 500, y: 250, w: 1000, h: 500 };
+    const point = { x: 750, y: 375 };
+    const before = (point.x - start.x) / start.w;
+    const zoomed = zoomAt(start, 1.5, point, size, world, "cards");
+    expect((point.x - zoomed.x) / zoomed.w).toBeCloseTo(before);
+  });
+
+  test("panning stops at the world's edge", () => {
+    const view = panBy({ x: 500, y: 250, w: 1000, h: 500 }, 5000, -5000, size, world);
+    expect(view).toEqual({ x: 1000, y: 0, w: 1000, h: 500 });
+  });
+
+  test("tiles show regions while their names read, then only islands", () => {
+    expect(islandsOnly("cards", readableScale * 0.12)).toBe(false);
+    expect(islandsOnly("tiles", readableScale * 0.7)).toBe(false);
+    expect(islandsOnly("tiles", readableScale * 0.12)).toBe(true);
+  });
+
+  test("zooming out of cards past readable names turns to tiles, and zooming into tiles turns back", () => {
+    expect(layoutAfter("cards", readableScale, 0.9, size, world)).toBe("cards");
+    expect(layoutAfter("cards", readableScale * 0.85, 0.9, size, world)).toBe("tiles");
+    expect(layoutAfter("tiles", readableScale * 0.6, 1.2, size, world)).toBe("tiles");
+    expect(layoutAfter("tiles", readableScale * 1.2, 1.2, size, world)).toBe("cards");
+    expect(layoutAfter("tiles", readableScale * 1.2, 0.9, size, world)).toBe("tiles");
+  });
+});

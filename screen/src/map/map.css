@@ -1,123 +1,286 @@
 .world-map {
+  /* The zoom buttons share this grid cell, above the map. */
+  grid-area: 1 / 1;
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
-  font-family: var(--font-round);
+  font-family: var(--font-read);
 }
 
-/* Islands: chunky land with a darker shore below, like the app's buttons. */
-.island-shore {
-  fill: color-mix(in srgb, var(--line) 80%, var(--ink) 8%);
+/* A map to look around in: grab and drag it. */
+.world-map[data-explore] {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.island-land {
-  fill: var(--panel);
-  stroke: var(--line);
-  stroke-width: 2;
+.world-map[data-dragging] {
+  cursor: grabbing;
 }
 
-.island[data-main] .island-land {
-  fill: color-mix(in srgb, var(--primary) 7%, var(--panel));
-  stroke: color-mix(in srgb, var(--primary) 30%, var(--line));
+.world-map[data-explore]:focus-visible {
+  outline-offset: -3px;
 }
 
-.island-name {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  fill: var(--soft);
+/* Zoom buttons, laid over the map in its corner. */
+.map-zoom {
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: end;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: var(--map-zoom-at, 12px);
+  padding: 3px;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 18%, transparent);
 }
 
-.map-link {
+.map-zoom button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.2s var(--spring);
+}
+
+.map-zoom button:hover {
+  background: color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.map-zoom button:active {
+  transform: scale(0.92);
+}
+
+.map-zoom svg {
+  width: 14px;
+  height: 14px;
   fill: none;
-  stroke: color-mix(in srgb, var(--soft) 35%, transparent);
-  stroke-width: 2.5;
+  stroke: currentColor;
+  stroke-width: 1.6;
   stroke-linecap: round;
-  transition: stroke 0.6s;
-}
-
-.map-link[data-across] {
-  stroke-dasharray: 2 8;
-}
-
-.map-link[data-lit] {
-  stroke: var(--mint);
-}
-
-/* Dots: the state shows in fill and outline, and in each dot's accessible name. */
-.map-dot-body {
-  fill: var(--panel);
-  stroke: color-mix(in srgb, var(--soft) 45%, transparent);
-  stroke-width: 2.5;
-  transition: fill 0.5s, stroke 0.5s;
-}
-
-.map-dot[data-state="knows"] .map-dot-body,
-.map-dot[data-state="lit"] .map-dot-body {
-  fill: var(--mint);
-  stroke: color-mix(in srgb, var(--mint) 70%, var(--ink));
-}
-
-.map-dot[data-state="partly"] .map-dot-body {
-  fill: var(--sun);
-  stroke: color-mix(in srgb, var(--sun) 70%, var(--ink));
-}
-
-.map-dot[data-state="not-yet"] .map-dot-body {
-  stroke-dasharray: 4 4;
-}
-
-.map-dot[data-focus] .map-dot-body {
-  stroke-dasharray: none;
-  fill: var(--primary);
-  stroke: color-mix(in srgb, var(--primary) 70%, var(--ink));
-}
-
-.map-dot-label {
-  font-size: 14px;
-  font-weight: 500;
-  text-anchor: middle;
-  fill: var(--ink);
-  paint-order: stroke;
-  stroke: var(--panel);
-  stroke-width: 5px;
   stroke-linejoin: round;
 }
 
-.map-dot[data-state="unknown"] .map-dot-label {
-  fill: var(--soft);
+@media (prefers-reduced-motion: reduce) {
+  .map-zoom button {
+    transition: none;
+  }
 }
 
-.map-dot[data-focus] .map-dot-label {
-  font-weight: 700;
+/*
+ * The map itself, laid out by the browser at its own size and zoomed as a whole by the camera.
+ * --inverse is one over the zoom, so text sized with it keeps its size on screen.
+ */
+.map-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 72px;
+  width: max-content;
+  max-width: 2800px;
+  padding: 40px;
 }
 
-.map-dot-ring {
+/* An island: one solid landmass holding its region cards. */
+.map-island {
+  position: relative;
+  padding: 26px 28px 30px;
+  border-radius: 36px;
+  background: color-mix(in srgb, var(--line) 55%, var(--bg));
+  box-shadow: 0 8px 0 color-mix(in srgb, var(--line) 80%, var(--ink) 10%);
+}
+
+.map-island-name {
+  margin: 0 0 18px 6px;
+  font-family: var(--font-round);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.map-regions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+  max-width: 1640px;
+}
+
+/* A region: a card with its name, a bar for how much of it is known, and its ideas. */
+.map-region {
+  position: relative;
+  padding: 14px 20px 12px 16px;
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--line) 90%, var(--ink) 6%);
+}
+
+/* Where the learner is: the region of today's idea. */
+.map-region[data-here] {
+  box-shadow: 0 0 0 3px var(--primary);
+}
+
+.map-region-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 0 8px;
+}
+
+.map-region-head h4 {
+  margin: 0;
+  font-family: var(--font-round);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.map-progress {
+  flex: none;
+  display: block;
+  width: 56px;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.map-progress i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--mint);
+}
+
+/* The ideas: one row each, foundations first; arcs on the left join what builds on what. */
+.map-ideas {
+  position: relative;
+  padding-left: var(--gutter);
+}
+
+.map-arcs {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.map-arc {
   fill: none;
+  stroke: color-mix(in srgb, var(--soft) 40%, var(--panel));
+  stroke-width: 1.4;
+}
+
+.map-arc[data-lit] {
   stroke: var(--primary);
-  stroke-width: 3;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: map-pulse 1.8s ease-out infinite;
+  stroke-width: 2.6;
 }
 
-@keyframes map-pulse {
-  from {
-    opacity: 0.9;
-    transform: scale(0.7);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.5);
-  }
+.map-ideas ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* Lighting up: the dot pops, a ring rolls out and sparks fly. */
-.map-dot[data-state="lit"] .map-dot-body {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: map-pop 0.7s var(--spring) both;
+.map-idea {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  white-space: nowrap;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.map-idea[data-state="unknown"],
+.map-idea[data-state="not-yet"] {
+  color: var(--soft);
+}
+
+.map-idea[data-focus] .map-idea-name,
+.map-idea[data-picked] .map-idea-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.map-idea[data-picked] .map-idea-name {
+  color: var(--primary);
+}
+
+.world-map[data-explore] .map-idea {
+  cursor: pointer;
+}
+
+/* Dots: the state shows in fill and outline, and in each idea's accessible name. */
+.map-dot {
+  flex: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--soft) 70%, var(--panel));
+  background: var(--panel);
+  transition: background-color 0.5s, border-color 0.5s;
+}
+
+[data-state="knows"] > .map-dot,
+[data-state="lit"] > .map-dot {
+  border-color: var(--mint);
+  background: var(--mint);
+}
+
+[data-state="partly"] > .map-dot {
+  border-color: var(--sun);
+  background: var(--sun);
+}
+
+[data-state="not-yet"] > .map-dot {
+  border-style: dashed;
+}
+
+[data-focus] > .map-dot {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 30%, var(--panel));
+}
+
+/* What a tapped idea builds on in other regions: a solid note under it, over the rows below. */
+.map-idea-outside {
+  position: absolute;
+  z-index: 2;
+  top: 30px;
+  left: 0;
+  width: max-content;
+  max-width: 360px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  white-space: normal;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 0 0 2px var(--primary), 0 6px 16px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+/* Lighting up: the dot pops and a ring rolls out. */
+[data-state="lit"] > .map-dot {
+  animation: map-pop 0.7s var(--spring) both, map-ring 0.9s ease-out both;
 }
 
 @keyframes map-pop {
@@ -132,53 +295,166 @@
   }
 }
 
-.map-burst-ring {
-  fill: none;
-  stroke: var(--mint);
-  stroke-width: 4;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: map-ring 0.9s ease-out both;
-}
-
 @keyframes map-ring {
   from {
-    opacity: 1;
-    transform: scale(0.8);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--mint) 70%, transparent);
   }
   to {
-    opacity: 0;
-    transform: scale(3.2);
+    box-shadow: 0 0 0 22px transparent;
   }
 }
 
-.map-spark {
-  fill: var(--sun);
-  animation: map-spark 0.8s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+/* Tiles: zoomed out, every region is an even tile of its name and a row of its dots. */
+.map-tile {
+  display: none;
 }
 
-.map-spark:nth-child(odd) {
-  fill: var(--mint);
+/* Islands stack, so the whole map stays about one island wide and its tiles read. */
+.world-map[data-layout="tiles"] .map-world {
+  max-width: calc(4 * 232px + 3 * 20px + 2 * 28px + 2 * 40px);
 }
 
-@keyframes map-spark {
-  from {
-    opacity: 1;
-    transform: rotate(var(--angle)) translateX(10px) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: rotate(var(--angle)) translateX(54px) scale(0.3);
-  }
+.world-map[data-layout="tiles"] .map-regions {
+  align-items: stretch;
+  max-width: calc(4 * 232px + 3 * 20px);
+}
+
+.world-map[data-layout="tiles"] .map-region {
+  display: flex;
+  width: 232px;
+  min-height: 112px;
+  padding: 16px;
+  cursor: pointer;
+}
+
+.world-map[data-layout="tiles"] .map-region > :not(.map-tile) {
+  display: none;
+}
+
+.world-map[data-layout="tiles"] .map-tile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.map-tile-name {
+  font-family: var(--font-round);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.map-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.map-strip i {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--soft) 70%, var(--panel));
+}
+
+.map-strip i[data-state="knows"],
+.map-strip i[data-state="lit"] {
+  border-color: var(--mint);
+  background: var(--mint);
+}
+
+.map-strip i[data-state="partly"] {
+  border-color: var(--sun);
+  background: var(--sun);
+}
+
+.map-strip i[data-focus] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, var(--panel));
+}
+
+/*
+ * From afar, a solid cover shows only the island's name and how much of it is known. Its text
+ * grows as the map shrinks, so it keeps its size on screen, but never past what fits the cover
+ * (the cq units). It is not in the layout, so the camera stays put.
+ */
+.map-island-far {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  container-type: size;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: min(calc(12px * var(--inverse)), 6%);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--line) 55%, var(--bg));
+  text-align: center;
+}
+
+.world-map[data-islands] .map-island-far {
+  display: flex;
+}
+
+.map-island-far-name {
+  font-family: var(--font-round);
+  font-size: min(calc(24px * var(--inverse)), 18cqh, 12cqw);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.map-island-far .map-progress {
+  width: min(calc(120px * var(--inverse)), 60cqw);
+  height: min(calc(8px * var(--inverse)), 5cqh);
+}
+
+/*
+ * Turning between cards and tiles: each island and region morphs from where it was to where it
+ * is now (a view transition), named only while this map morphs so two maps never clash. The
+ * rest of the page is not part of it and stays as it is, and the morph is clipped to the map.
+ * The new look is solid from the start and flies from where the old one was, so old and new
+ * text never show through each other.
+ */
+.world-map[data-morphing] .map-island,
+.world-map[data-morphing] .map-region {
+  view-transition-name: var(--morph);
+}
+
+:root[data-map-morphing] {
+  view-transition-name: none;
+}
+
+:root[data-map-morphing]::view-transition {
+  clip-path: var(--map-morph-clip);
+}
+
+:root[data-map-morphing]::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+:root[data-map-morphing]::view-transition-old(*) {
+  display: none;
+}
+
+:root[data-map-morphing]::view-transition-new(*) {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .map-dot-ring,
-  .map-burst,
-  .map-dot[data-state="lit"] .map-dot-body {
-    animation: none;
+  .map-dot {
+    transition: none;
   }
-  .map-burst {
-    display: none;
+  [data-state="lit"] > .map-dot {
+    animation: none;
   }
 }
