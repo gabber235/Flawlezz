@@ -28,6 +28,7 @@ import {
 	type Setup,
 } from "@flawlezz/protocol";
 import type { AiSetup } from "./ai-setup.ts";
+import { refuse } from "./refusal.ts";
 import {
 	ConversationLog,
 	type ConversationListener,
@@ -58,6 +59,7 @@ import {
 } from "./heard-answer.ts";
 import { tidyWords } from "./tidy.ts";
 import { noCode, type CodeService } from "./code-setup.ts";
+import type { Availability } from "./code-runner.ts";
 import type { WebSearch } from "./web-search.ts";
 import {
 	closeVisualTool,
@@ -243,7 +245,7 @@ export function createEngine({
 	// Earlier main chats, read once: today's chat joins them the next time the app opens.
 	let pastChats: readonly ChatSummary[] | undefined;
 	const chatListeners = new Set<(chats: readonly ChatSummary[]) => void>();
-	void (async () => {
+	async function listEarlierChats(): Promise<void> {
 		const summaries: ChatSummary[] = [];
 		for (const key of await conversations.chatKeys()) {
 			const saved = key === mainKey ? undefined : await conversations.load(key);
@@ -252,7 +254,8 @@ export function createEngine({
 		}
 		pastChats = summaries;
 		for (const listener of chatListeners) listener(summaries);
-	})().catch((error) =>
+	}
+	listEarlierChats().catch((error) =>
 		console.error("could not list the earlier chats:", error),
 	);
 	const sessions = new Map<ConversationId, Session>([[mainConversation, main]]);
@@ -284,7 +287,9 @@ export function createEngine({
 			main.transcript.push(spokenByTutor(welcomeText, now()));
 			return;
 		}
-		void welcomeBack();
+		welcomeBack().catch((error) =>
+			console.error("could not welcome the learner back:", error),
+		);
 	});
 
 	async function welcomeBack(): Promise<void> {
@@ -302,7 +307,115 @@ export function createEngine({
 	function startTurn(session: Session, model: TutorModel): void {
 		const controller = new AbortController();
 		session.turn = controller;
-		void runTurn(session, model, controller);
+		runTurn(session, model, controller).catch((error) =>
+			console.error("the tutor's turn failed:", error),
+		);
+	}
+
+	/**
+	 * Ends the turn with its final event. The turn is over before the event goes out, so a
+	 * listener reacting to it can start the next turn.
+	 */
+	function settleTurn(
+		session: Session,
+		event: (id: MessageId) => ConversationEvent,
+	): void {
+		const reply = session.reply!;
+		session.turn = undefined;
+		session.reply = undefined;
+		for (const note of session.quiet.splice(0))
+			session.transcript.push({
+				role: "user",
+				content: note,
+				timestamp: now(),
+			});
+		// After a card, a reply with nothing in it leaves no empty message behind.
+		session.log.publish(
+			reply.after &&
+				!reply.wrote &&
+				event(reply.id).type === "message-completed"
+				? { type: "message-dropped", messageId: reply.id, reason: "stopped" }
+				: event(reply.id),
+		);
+	}
+
+	function dropTurn(
+		session: Session,
+		reason: DropReason,
+		detail?: string,
+	): void {
+		settleTurn(session, (id) => ({
+			type: "message-dropped",
+			messageId: id,
+			reason,
+			detail,
+		}));
+	}
+
+	/** Runs each tool call the model made, and puts the results in the transcript for the next round. */
+	async function answerToolCalls(
+		transcript: Message[],
+		tools: readonly TutorTool[],
+		calls: readonly ToolCall[],
+	): Promise<void> {
+		for (const call of calls) {
+			const { text, isError } = await runToolCall(tools, call);
+			transcript.push({
+				role: "toolResult",
+				toolCallId: call.id,
+				toolName: call.name,
+				content: [{ type: "text", text }],
+				isError,
+				timestamp: now(),
+			});
+		}
+	}
+
+	/** The model's context for a round: the prompt as the library and setup stand now, and the transcript. */
+	function contextFor(
+		session: Session,
+		tools: readonly TutorTool[],
+	): ModelContext {
+		const prompt =
+			session.place.kind === "main" ? tutorSystemPrompt : session.place.prompt;
+		return {
+			systemPrompt:
+				prompt +
+				libraryContext(library.library) +
+				setupLine(search.setup) +
+				deviceLine(session.device) +
+				todayLine(now()),
+			messages: [...session.transcript],
+			tools: tools.map((t) => t.tool),
+		};
+	}
+
+	/** Plays the rounds of a reply: each streams text and may call tools, whose results go back for another round. Returns why the turn ends early, or nothing once it is complete. */
+	async function runRounds(
+		session: Session,
+		model: TutorModel,
+		tools: readonly TutorTool[],
+		signal: AbortSignal,
+	): Promise<Ended | undefined> {
+		for (let round = 0; round < maxToolRounds; round++) {
+			const streamed = await streamRound(
+				session,
+				model,
+				contextFor(session, tools),
+				signal,
+			);
+			if (!("reply" in streamed)) return streamed;
+			const { reply } = streamed;
+			session.transcript.push({ ...reply, timestamp: now() });
+			const calls = reply.content.filter(
+				(part): part is ToolCall => part.type === "toolCall",
+			);
+			if (reply.stopReason !== "toolUse" || calls.length === 0)
+				return undefined;
+			await answerToolCalls(session.transcript, tools, calls);
+			if (signal.aborted) return { reason: "stopped" };
+		}
+		return undefined;
 	}
 
 	async function runTurn(
@@ -310,108 +423,33 @@ export function createEngine({
 		model: TutorModel,
 		controller: AbortController,
 	): Promise<void> {
-		const { log, transcript } = session;
 		const first = messageId(newId());
 		session.reply = { id: first, wrote: false, after: false };
-		log.publish({
+		session.log.publish({
 			type: "message-added",
 			message: { id: first, role: "tutor", status: "streaming", parts: [] },
 		});
-		// The turn ends before its final event goes out, so a listener reacting to that event can start the next turn.
-		const settle = (event: (id: MessageId) => ConversationEvent) => {
-			const reply = session.reply!;
-			session.turn = undefined;
-			session.reply = undefined;
-			for (const note of session.quiet.splice(0))
-				transcript.push({ role: "user", content: note, timestamp: now() });
-			// After a card, a reply with nothing in it leaves no empty message behind.
-			log.publish(
-				reply.after &&
-					!reply.wrote &&
-					event(reply.id).type === "message-completed"
-					? { type: "message-dropped", messageId: reply.id, reason: "stopped" }
-					: event(reply.id),
-			);
-		};
-		const drop = (reason: DropReason, detail?: string) =>
-			settle((messageId) => ({
-				type: "message-dropped",
-				messageId,
-				reason,
-				detail,
-			}));
-		const tools = toolsFor(session);
-
 		try {
-			// Each round streams text and may call tools; their results go back for another round, all in one reply.
-			for (let round = 0; round < maxToolRounds; round++) {
-				let reply: AssistantMessage | undefined;
-				let separated = !session.reply!.wrote;
-				const prompt =
-					session.place.kind === "main"
-						? tutorSystemPrompt
-						: session.place.prompt;
-				const context = {
-					systemPrompt:
-						prompt +
-						libraryContext(library.library) +
-						setupLine(search.setup) +
-						deviceLine(session.device) +
-						todayLine(now()),
-					messages: [...transcript],
-					tools: tools.map((t) => t.tool),
-				};
-				for await (const event of model(context, controller.signal)) {
-					if (event.type === "text_delta" && event.delta) {
-						const current = session.reply!;
-						// Text after a tool round starts a new paragraph.
-						if (!separated) {
-							log.publish({
-								type: "text-appended",
-								messageId: current.id,
-								text: "\n\n",
-							});
-							separated = true;
-						}
-						log.publish({
-							type: "text-appended",
-							messageId: current.id,
-							text: event.delta,
-						});
-						current.wrote = true;
-					} else if (event.type === "done") {
-						reply = event.message;
-					} else if (event.type === "error") {
-						return controller.signal.aborted || event.reason === "aborted"
-							? drop("stopped")
-							: drop("failed", event.error.errorMessage);
-					}
-				}
-				if (!reply)
-					return drop("failed", "the reply ended before it was finished");
-				transcript.push({ ...reply, timestamp: now() });
-				const calls = reply.content.filter(
-					(part): part is ToolCall => part.type === "toolCall",
-				);
-				if (reply.stopReason !== "toolUse" || calls.length === 0) break;
-				for (const call of calls) {
-					const { text, isError } = await runToolCall(tools, call);
-					transcript.push({
-						role: "toolResult",
-						toolCallId: call.id,
-						toolName: call.name,
-						content: [{ type: "text", text }],
-						isError,
-						timestamp: now(),
-					});
-				}
-				if (controller.signal.aborted) return drop("stopped");
-			}
-			settle((messageId) => ({ type: "message-completed", messageId }));
-		} catch (error) {
-			if (controller.signal.aborted) drop("stopped");
+			const ended = await runRounds(
+				session,
+				model,
+				toolsFor(session),
+				controller.signal,
+			);
+			if (ended) dropTurn(session, ended.reason, ended.detail);
 			else
-				drop("failed", error instanceof Error ? error.message : String(error));
+				settleTurn(session, (id) => ({
+					type: "message-completed",
+					messageId: id,
+				}));
+		} catch (error) {
+			if (controller.signal.aborted) dropTurn(session, "stopped");
+			else
+				dropTurn(
+					session,
+					"failed",
+					error instanceof Error ? error.message : String(error),
+				);
 		}
 	}
 
@@ -687,82 +725,84 @@ export function createEngine({
 		if (model && !main.turn) startTurn(main, model);
 	}
 
+	function stopLesson(lesson: Lesson): CommandResult {
+		if (lesson.status.kind !== "open")
+			return refuse("lesson-not-open", "that lesson is not open");
+		sessions.get(lesson.conversation)?.turn?.abort();
+		library.setLessonStatus(lesson.id, { kind: "stopped", at: now() });
+		tellMain(
+			`(I stopped the lesson "${lesson.title}" halfway. What I learned so far is noted.)`,
+		);
+		return { ok: true };
+	}
+
+	async function resumeLesson(lesson: Lesson): Promise<CommandResult> {
+		if (lesson.status.kind !== "stopped")
+			return refuse("lesson-not-stopped", "that lesson is not stopped");
+		const open = library.library.lessons.find((l) => l.status.kind === "open");
+		if (open) return refuse("busy", `the lesson "${open.title}" is still open`);
+		const model = ai.tutorModel();
+		if (!model) return noModelConnected();
+		// After a restart the lesson opens from what was saved; without that, from its brief alone.
+		const existing = sessions.get(lesson.conversation);
+		const { session, restored } = existing
+			? { session: existing, restored: true }
+			: await openLessonSession(lesson);
+		session.transcript.push({
+			role: "user",
+			content: cameBackNote(restored, since(lesson.status.at, now())),
+			timestamp: now(),
+		});
+		library.setLessonStatus(lesson.id, { kind: "open" });
+		startTurn(session, model);
+		return { ok: true };
+	}
+
 	async function lessonCommand(
-		command: Extract<Command, { type: "stop-lesson" | "resume-lesson" }>,
+		command: CommandOf<"stop-lesson" | "resume-lesson">,
 	): Promise<CommandResult> {
 		const lesson = library.library.lessons.find((l) => l.id === command.lesson);
 		if (!lesson)
-			return {
-				ok: false,
-				error: {
-					code: "unknown-lesson",
-					message: `no lesson "${command.lesson}"`,
-				},
-			};
-		switch (command.type) {
-			case "stop-lesson": {
-				if (lesson.status.kind !== "open")
-					return {
-						ok: false,
-						error: {
-							code: "lesson-not-open",
-							message: "that lesson is not open",
-						},
-					};
-				sessions.get(lesson.conversation)?.turn?.abort();
-				library.setLessonStatus(lesson.id, { kind: "stopped", at: now() });
-				tellMain(
-					`(I stopped the lesson "${lesson.title}" halfway. What I learned so far is noted.)`,
-				);
-				return { ok: true };
-			}
-			case "resume-lesson": {
-				if (lesson.status.kind !== "stopped")
-					return {
-						ok: false,
-						error: {
-							code: "lesson-not-stopped",
-							message: "that lesson is not stopped",
-						},
-					};
-				const open = library.library.lessons.find(
-					(l) => l.status.kind === "open",
-				);
-				if (open)
-					return {
-						ok: false,
-						error: {
-							code: "busy",
-							message: `the lesson "${open.title}" is still open`,
-						},
-					};
-				const model = ai.tutorModel();
-				if (!model)
-					return {
-						ok: false,
-						error: {
-							code: "not-connected",
-							message: "connect an AI model first",
-						},
-					};
-				// After a restart the lesson opens from what was saved; without that, from its brief alone.
-				const existing = sessions.get(lesson.conversation);
-				const { session, restored } = existing
-					? { session: existing, restored: true }
-					: await openLessonSession(lesson);
-				const away = since(lesson.status.at, now());
-				session.transcript.push({
-					role: "user",
-					content: restored
-						? `(I came back to the lesson, ${away} after stopping.${away.includes("day") || away.includes("week") ? " Check briefly what stuck before carrying on, or replan." : ""})`
-						: "(I came back to this lesson. What we said in it before is not available, so pick up from what is noted about me.)",
-					timestamp: now(),
-				});
-				library.setLessonStatus(lesson.id, { kind: "open" });
-				startTurn(session, model);
-				return { ok: true };
-			}
-		}
+			return refuse("unknown-lesson", `no lesson "${command.lesson}"`);
+		return command.type === "stop-lesson"
+			? stopLesson(lesson)
+			: resumeLesson(lesson);
+	}
+
+	/** A message the learner wrote, and what the tutor reads of it. */
+	function learnerSays(
+		session: Session,
+		parts: Part[],
+		content: UserContent,
+	): void {
+		session.log.publish({
+			type: "message-added",
+			message: {
+				id: messageId(newId()),
+				role: "learner",
+				status: "complete",
+				parts,
+			},
+		});
+		session.transcript.push({ role: "user", content, timestamp: now() });
+	}
+
+	function reportVisual(
+		session: Session,
+		command: CommandOf<"report-visual">,
+	): CommandResult {
+		if (!shownVisual(session.log.state, command.name))
+			return refuse("invalid-command", `no visual called "${command.name}"`);
+		const again = session.brokenVisuals.has(command.name);
+		session.brokenVisuals.add(command.name);
+		session.transcript.push({
+			role: "user",
+			content: `(The visual "${command.name}" could not be drawn: ${command.problem}${again ? " It failed again; explain it in words instead." : " Fix it, or explain in words."})`,
+			timestamp: now(),
+		});
+		const model = ai.tutorModel();
+		if (model && !session.turn && !again) startTurn(session, model);
+		return { ok: true };
 	}
 
 	async function converse(
@@ -771,13 +811,10 @@ export function createEngine({
 	): Promise<CommandResult> {
 		const session = sessions.get(command.conversationId);
 		if (!session)
-			return {
-				ok: false,
-				error: {
-					code: "unknown-conversation",
-					message: `no conversation "${command.conversationId}"`,
-				},
-			};
+			return refuse(
+				"unknown-conversation",
+				`no conversation "${command.conversationId}"`,
+			);
 		session.device = device;
 		switch (command.type) {
 			case "say": {
@@ -964,27 +1001,8 @@ export function createEngine({
 				return runCode(session, command);
 			case "send-pad":
 				return sendPad(session, command);
-			case "report-visual": {
-				if (!shownVisual(session.log.state, command.name)) {
-					return {
-						ok: false,
-						error: {
-							code: "invalid-command",
-							message: `no visual called "${command.name}"`,
-						},
-					};
-				}
-				const again = session.brokenVisuals.has(command.name);
-				session.brokenVisuals.add(command.name);
-				session.transcript.push({
-					role: "user",
-					content: `(The visual "${command.name}" could not be drawn: ${command.problem}${again ? " It failed again; explain it in words instead." : " Fix it, or explain in words."})`,
-					timestamp: now(),
-				});
-				const model = ai.tutorModel();
-				if (model && !session.turn && !again) startTurn(session, model);
-				return { ok: true };
-			}
+			case "report-visual":
+				return reportVisual(session, command);
 		}
 	}
 
@@ -993,79 +1011,47 @@ export function createEngine({
 	 * `running` until its result lands as a message. The tutor reads along with a run; a check
 	 * also asks it to reply.
 	 */
+	/**
+	 * Starts a run of the learner's files in a workspace and answers at once: the run shows as
+	 * `running` until its result lands as a message. The tutor reads along with a run; a check
+	 * also asks it to reply.
+	 */
 	function runCode(
 		session: Session,
-		command: Extract<Command, { type: "run-code" }>,
+		command: CommandOf<"run-code">,
 	): CommandResult {
-		if (!code.runner.availability.available)
-			return {
-				ok: false,
-				error: {
-					code: "no-code-runner",
-					message: code.runner.availability.reason,
-				},
-			};
-		const workspace = shownVisual(session.log.state, command.workspace)?.part
-			.workspace;
-		if (!workspace)
-			return {
-				ok: false,
-				error: {
-					code: "unknown-visual",
-					message: `no workspace called "${command.workspace}"`,
-				},
-			};
-		const stranger = Object.keys(command.files).find(
-			(path) => !Object.hasOwn(workspace.files, path),
+		const plan = planRun(
+			session.log.state,
+			command,
+			code.runner.availability,
+			session.turn !== undefined,
 		);
-		if (stranger !== undefined)
-			return {
-				ok: false,
-				error: {
-					code: "invalid-command",
-					message: `the workspace has no file "${stranger}"`,
-				},
-			};
-		const check = command.mode === "check" ? workspace.check : undefined;
-		if (command.mode === "check" && !check)
-			return {
-				ok: false,
-				error: {
-					code: "invalid-command",
-					message: "this workspace has no check",
-				},
-			};
-		if (check && session.turn)
-			return {
-				ok: false,
-				error: { code: "busy", message: "the tutor is still replying" },
-			};
-		if (session.log.state.running)
-			return {
-				ok: false,
-				error: { code: "busy", message: "the last run is still going" },
-			};
-
+		if ("error" in plan) return plan;
+		const { workspace, check } = plan;
 		const files = { ...workspace.files, ...command.files };
 		session.log.publish({
 			type: "running",
 			running: { workspace: command.workspace, mode: command.mode },
 		});
-		void code.runner
+		code.runner
 			.run({
 				image: workspace.image,
 				files: { ...files, ...check?.files },
 				command: check?.command ?? workspace.run,
 			})
-			.then((ran) => {
+			.then(
+				(ran): CodeResult => (ran.ok ? { ok: true, ...ran.outcome } : ran),
+				// A run that broke shows as a failed run, so the learner is not left waiting.
+				(error): CodeResult => ({
+					ok: false,
+					error: error instanceof Error ? error.message : String(error),
+				}),
+			)
+			.then((result) => {
 				session.log.publish({ type: "running" });
-				ranCode(
-					session,
-					command,
-					files,
-					ran.ok ? { ok: true, ...ran.outcome } : ran,
-				);
-			});
+				ranCode(session, command, files, result);
+			})
+			.catch((error) => console.error("could not show the run:", error));
 		return { ok: true };
 	}
 
@@ -1116,95 +1102,31 @@ export function createEngine({
 	 */
 	function sendPad(
 		session: Session,
-		command: Extract<Command, { type: "send-pad" }>,
+		command: CommandOf<"send-pad">,
 	): CommandResult {
-		const shown = shownVisual(session.log.state, command.pad);
-		if (!shown?.part.pad)
-			return {
-				ok: false,
-				error: {
-					code: "unknown-visual",
-					message: `no pad called "${command.pad}"`,
-				},
-			};
-		const lines = command.lines.map((line) => line.trim()).filter(Boolean);
-		const hand = command.handwriting;
-		if (lines.length === 0 && !hand)
-			return {
-				ok: false,
-				error: { code: "invalid-command", message: "the pad is empty" },
-			};
-		const before = lastPadSend(session.log.state.messages, command.pad);
-		const change = padChange(before, {
-			lines,
-			...(hand ? { drawing: hand.drawing } : {}),
-		});
-		if (!change.lines && !change.drawing)
-			return {
-				ok: false,
-				error: {
-					code: "invalid-command",
-					message: "nothing changed since the last send",
-				},
-			};
-		// Handwriting the tutor already has needs no picture; new handwriting does, when the tutor can see it.
-		const pictured =
-			hand !== undefined &&
-			change.drawing &&
-			ai.setup.ai.model?.seesImages === true;
-		const picture = pictured ? hand.png : undefined;
-		if (pictured && (picture === undefined || !isPng(picture)))
-			return {
-				ok: false,
-				error: {
-					code: "invalid-command",
-					message: "new handwriting needs its picture as a PNG",
-				},
-			};
-		if (session.turn)
-			return {
-				ok: false,
-				error: { code: "busy", message: "the tutor is still replying" },
-			};
+		const read = readPad(
+			session.log.state,
+			command,
+			ai.setup.ai.model?.seesImages === true,
+		);
+		if ("error" in read) return read;
+		const { lines, hand, change, picture } = read;
+		if (session.turn) return stillReplying();
 		const model = ai.tutorModel();
-		if (!model)
-			return {
-				ok: false,
-				error: { code: "not-connected", message: "connect an AI model first" },
-			};
-		const part: Part = {
-			kind: "pad-sent",
-			pad: command.pad,
-			lines,
-			...(hand ? { drawing: hand.drawing } : {}),
-		};
-		session.log.publish({
-			type: "message-added",
-			message: {
-				id: messageId(newId()),
-				role: "learner",
-				status: "complete",
-				parts: [part],
-			},
-		});
+		if (!model) return noModelConnected();
 		const note = padNote(
 			command.pad,
 			lines,
-			!hand ? "none" : picture ? "pictured" : "unseen",
+			handwritingSeen(hand, picture),
 			change,
 		);
 		// The tutor keeps only the newest picture of the pad, and none once the handwriting is wiped.
 		if (change.drawing) forgetPadPictures(session.transcript, command.pad);
-		session.transcript.push({
-			role: "user",
-			content: picture
-				? [
-						{ type: "text", text: note },
-						{ type: "image", data: picture, mimeType: "image/png" },
-					]
-				: note,
-			timestamp: now(),
-		});
+		learnerSays(
+			session,
+			[padPart(command.pad, lines, hand)],
+			padContent(note, picture),
+		);
 		startTurn(session, model);
 		return { ok: true };
 	}
@@ -1419,14 +1341,8 @@ export function createEngine({
 	): Promise<AddMaterialResult> {
 		const session = sessions.get(id);
 		if (!session)
-			return {
-				ok: false,
-				error: {
-					code: "unknown-conversation",
-					message: `no conversation "${id}"`,
-				},
-			};
-		let material;
+			return refuse("unknown-conversation", `no conversation "${id}"`);
+		let material: Awaited<ReturnType<MaterialLibrary["add"]>>;
 		try {
 			material = await library.add(file);
 		} catch (error) {
@@ -1468,50 +1384,44 @@ export function createEngine({
 		return { ok: true, material: material.id };
 	}
 
-	return {
-		async execute(command, device = "mac") {
-			if ("conversationId" in command) return converse(command, device);
-			if (
-				command.type === "retry-reading" ||
-				command.type === "remove-material"
-			)
+	async function execute(
+		command: Command,
+		device: Device = "mac",
+	): Promise<CommandResult> {
+		if ("conversationId" in command) return converse(command, device);
+		switch (command.type) {
+			case "retry-reading":
+			case "remove-material":
 				return library.execute(command);
-			if (command.type === "stop-lesson" || command.type === "resume-lesson")
+			case "stop-lesson":
+			case "resume-lesson":
 				return lessonCommand(command);
-			if (command.type === "undo-teaching")
+			case "undo-teaching":
 				return library.undoTeaching(command.change)
 					? { ok: true }
-					: {
-							ok: false,
-							error: {
-								code: "unknown-teaching",
-								message: `no adopted teaching change "${command.change}"`,
-							},
-						};
-			if (command.type === "forget-fact")
+					: refuse(
+							"unknown-teaching",
+							`no adopted teaching change "${command.change}"`,
+						);
+			case "forget-fact":
 				return library.forget(command.fact)
 					? { ok: true }
-					: {
-							ok: false,
-							error: {
-								code: "unknown-fact",
-								message: `no fact "${command.fact}"`,
-							},
-						};
-			if (
-				command.type === "choose-search" ||
-				command.type === "set-search-key" ||
-				command.type === "forget-search-key"
-			)
+					: refuse("unknown-fact", `no fact "${command.fact}"`);
+			case "choose-search":
+			case "set-search-key":
+			case "forget-search-key":
 				return search.execute(command);
-			if (
-				command.type === "turn-on-code" ||
-				command.type === "turn-off-code" ||
-				command.type === "clear-code-languages"
-			)
+			case "turn-on-code":
+			case "turn-off-code":
+			case "clear-code-languages":
 				return code.execute(command);
-			return ai.execute(command);
-		},
+			default:
+				return ai.execute(command);
+		}
+	}
+
+	return {
+		execute,
 		addMaterial,
 		get library() {
 			return library.library;
@@ -1544,9 +1454,177 @@ export function createEngine({
 			];
 			subscribed = true;
 			send();
-			return () => stops.forEach((stop) => stop());
+			return () => {
+				for (const stop of stops) stop();
+			};
 		},
 	};
+}
+
+/** Streams one round of the model's reply into the log: the message it finished, or why the turn ends. */
+type Round = { readonly reply: AssistantMessage } | Ended;
+
+/** Why a turn ends before it is complete. */
+interface Ended {
+	readonly reason: DropReason;
+	readonly detail?: string | undefined;
+}
+
+type ModelContext = Parameters<TutorModel>[0];
+
+function appendText(session: Session, text: string): void {
+	session.log.publish({
+		type: "text-appended",
+		messageId: session.reply!.id,
+		text,
+	});
+}
+
+/** Writes streamed text into the reply; text after a tool round starts a new paragraph. */
+function appendDelta(
+	session: Session,
+	delta: string,
+	separated: boolean,
+): void {
+	if (!separated) appendText(session, "\n\n");
+	appendText(session, delta);
+	session.reply!.wrote = true;
+}
+
+async function streamRound(
+	session: Session,
+	model: TutorModel,
+	context: ModelContext,
+	signal: AbortSignal,
+): Promise<Round> {
+	let reply: AssistantMessage | undefined;
+	let separated = !session.reply!.wrote;
+	for await (const event of model(context, signal)) {
+		if (event.type === "text_delta" && event.delta) {
+			appendDelta(session, event.delta, separated);
+			separated = true;
+		} else if (event.type === "done") {
+			reply = event.message;
+		} else if (event.type === "error") {
+			return signal.aborted || event.reason === "aborted"
+				? { reason: "stopped" }
+				: { reason: "failed", detail: event.error.errorMessage };
+		}
+	}
+	return reply
+		? { reply }
+		: { reason: "failed", detail: "the reply ended before it was finished" };
+}
+
+/** Why a run cannot start, or the workspace it will run and the check that goes with it. */
+function planRun(
+	conversation: Conversation,
+	command: CommandOf<"run-code">,
+	availability: Availability,
+	replying: boolean,
+):
+	| Refusal
+	| { readonly workspace: Workspace; readonly check: Workspace["check"] } {
+	if (!availability.available)
+		return refuse("no-code-runner", availability.reason);
+	const workspace = shownVisual(conversation, command.workspace)?.part
+		.workspace;
+	if (!workspace)
+		return refuse(
+			"unknown-visual",
+			`no workspace called "${command.workspace}"`,
+		);
+	const stranger = Object.keys(command.files).find(
+		(path) => !Object.hasOwn(workspace.files, path),
+	);
+	if (stranger !== undefined)
+		return refuse("invalid-command", `the workspace has no file "${stranger}"`);
+	const check = command.mode === "check" ? workspace.check : undefined;
+	if (command.mode === "check" && !check)
+		return refuse("invalid-command", "this workspace has no check");
+	if (check && replying) return stillReplying();
+	if (conversation.running)
+		return refuse("busy", "the last run is still going");
+	return { workspace, check };
+}
+
+/** What a pad send adds up to once checked: its lines, handwriting, what changed, and the picture the tutor gets. */
+interface PadSend {
+	readonly lines: string[];
+	readonly hand: CommandOf<"send-pad">["handwriting"];
+	readonly change: ReturnType<typeof padChange>;
+	readonly picture: string | undefined;
+}
+
+function readPad(
+	conversation: Conversation,
+	command: CommandOf<"send-pad">,
+	tutorSeesImages: boolean,
+): Refusal | PadSend {
+	if (!shownVisual(conversation, command.pad)?.part.pad)
+		return refuse("unknown-visual", `no pad called "${command.pad}"`);
+	const lines = command.lines.map((line) => line.trim()).filter(Boolean);
+	const hand = command.handwriting;
+	if (lines.length === 0 && !hand)
+		return refuse("invalid-command", "the pad is empty");
+	const change = padChange(lastPadSend(conversation.messages, command.pad), {
+		lines,
+		...(hand ? { drawing: hand.drawing } : {}),
+	});
+	if (!change.lines && !change.drawing)
+		return refuse("invalid-command", "nothing changed since the last send");
+	// Handwriting the tutor already has needs no picture; new handwriting does, when the tutor can see it.
+	const pictured = hand !== undefined && change.drawing && tutorSeesImages;
+	const picture = pictured ? hand.png : undefined;
+	if (pictured && (picture === undefined || !isPng(picture)))
+		return refuse(
+			"invalid-command",
+			"new handwriting needs its picture as a PNG",
+		);
+	return { lines, hand, change, picture };
+}
+
+function handwritingSeen(
+	hand: PadSend["hand"],
+	picture: string | undefined,
+): "none" | "pictured" | "unseen" {
+	if (!hand) return "none";
+	return picture ? "pictured" : "unseen";
+}
+
+function padPart(pad: string, lines: string[], hand: PadSend["hand"]): Part {
+	return {
+		kind: "pad-sent",
+		pad,
+		lines,
+		...(hand ? { drawing: hand.drawing } : {}),
+	};
+}
+
+function padContent(note: string, picture: string | undefined): UserContent {
+	return picture
+		? [
+				{ type: "text", text: note },
+				{ type: "image", data: picture, mimeType: "image/png" },
+			]
+		: note;
+}
+
+type CommandOf<T extends Command["type"]> = Extract<Command, { type: T }>;
+type Workspace = NonNullable<VisualPart["workspace"]>;
+type Refusal = Extract<CommandResult, { ok: false }>;
+type UserContent = Extract<Message, { role: "user" }>["content"];
+
+const stillReplying = () => refuse("busy", "the tutor is still replying");
+const noModelConnected = () =>
+	refuse("not-connected", "connect an AI model first");
+
+/** What the tutor is told when a stopped lesson reopens. */
+function cameBackNote(restored: boolean, away: string): string {
+	if (!restored)
+		return "(I came back to this lesson. What we said in it before is not available, so pick up from what is noted about me.)";
+	const long = away.includes("day") || away.includes("week");
+	return `(I came back to the lesson, ${away} after stopping.${long ? " Check briefly what stuck before carrying on, or replan." : ""})`;
 }
 
 /** Characters of material a lesson is briefed with: plenty for one idea, small next to a model's context. */

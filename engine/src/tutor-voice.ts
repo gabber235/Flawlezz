@@ -5,6 +5,7 @@ import {
 	type Conversation,
 	type Lesson,
 	type Library,
+	type Unit,
 	type Material,
 	type Device,
 	type SearchSetup,
@@ -203,93 +204,137 @@ I read what you drop in while we talk, then find out what you already know, so w
 /** Caps the map shown to the tutor, so a huge library cannot crowd out the conversation. */
 const unitsShown = 200;
 
-/** What the tutor knows: facts about the learner, each piece of material and where its reading stands, the map so far, and the lessons. */
-export function libraryContext(library: Library): string {
-	const lines = [""];
-	if (library.facts.length > 0) {
-		lines.push("", "What you remember about the learner:");
-		for (const fact of library.facts) lines.push(`- ${fact.text}`);
-	}
+function factLines(library: Library): string[] {
+	if (library.facts.length === 0) return [];
+	return [
+		"",
+		"What you remember about the learner:",
+		...library.facts.map((fact) => `- ${fact.text}`),
+	];
+}
+
+function teachingLines(library: Library): string[] {
+	const lines: string[] = [];
 	const adopted = library.teaching.filter((t) => t.status.kind === "adopted");
-	if (adopted.length > 0) {
+	if (adopted.length > 0)
 		lines.push(
 			"",
 			"How you teach this learner (changes they agreed to; follow them in every chat and lesson):",
+			...adopted.map((change) => `- ${change.rule}`),
 		);
-		for (const change of adopted) lines.push(`- ${change.rule}`);
-	}
 	const refused = library.teaching.filter(
 		(t) => t.status.kind === "declined" || t.status.kind === "undone",
 	);
-	if (refused.length > 0) {
+	if (refused.length > 0)
 		lines.push(
 			"",
 			"Teaching changes they turned down or took back (never propose these again):",
+			...refused.map((change) => `- ${change.rule}`),
 		);
-		for (const change of refused) lines.push(`- ${change.rule}`);
-	}
 	const waiting = library.teaching.find((t) => t.status.kind === "proposed");
 	if (waiting)
 		lines.push("", `Waiting for their answer: you proposed "${waiting.rule}".`);
-	if (library.materials.length > 0) {
-		lines.push("", "The learner's material:");
-		for (const material of library.materials)
-			lines.push(
+	return lines;
+}
+
+function materialLines(library: Library): string[] {
+	if (library.materials.length === 0) return [];
+	return [
+		"",
+		"The learner's material:",
+		...library.materials.map(
+			(material) =>
 				`- "${material.name}", ${material.extent}: ${readingLine(material)}`,
-			);
-	}
+		),
+	];
+}
+
+/** One idea as a line of the map: its summary, what it builds on, where it came from and what the tutor noted. */
+function ideaLine(
+	unit: Unit,
+	library: Library,
+	names: ReadonlyMap<string, string>,
+): string {
+	const known = library.knowledge[unit.id];
+	const built = unit.needs.flatMap((id) => names.get(id) ?? []);
+	const needs = built.length > 0 ? ` (builds on ${built.join(", ")})` : "";
+	const sourced = unit.from.length === 0 ? " (not sourced)" : "";
+	const noted = known ? ` [${known.state}: ${known.evidence}]` : "";
+	return `- ${unit.title}: ${unit.summary}${needs}${sourced}${noted}`;
+}
+
+function mapLines(library: Library): string[] {
 	const mapped = onMap(library.units);
-	if (mapped.length > 0) {
-		// What an idea builds on names only ideas on the map.
-		const names = new Map(mapped.map((unit) => [unit.id, unit.title]));
-		const shown = Map.groupBy(
-			mapped.slice(0, unitsShown),
-			(unit) => unit.region,
-		);
-		const islands = Map.groupBy(
-			library.regions.filter((region) => shown.has(region.id)),
-			(region) => region.island,
-		);
-		lines.push(
-			"",
-			"The map: ideas found so far, by island and region (title: summary; builds on; [what you noted about the learner]). Ideas marked (not sourced) came up in conversation, not from material:",
-		);
-		for (const [island, regions] of islands) {
-			lines.push(`Island ${island}:`);
-			for (const region of regions) {
-				lines.push(` Region ${region.name}:`);
-				for (const unit of shown.get(region.id)!) {
-					const known = library.knowledge[unit.id];
-					const built = unit.needs.flatMap((id) => names.get(id) ?? []);
-					const needs =
-						built.length > 0 ? ` (builds on ${built.join(", ")})` : "";
-					lines.push(
-						`- ${unit.title}: ${unit.summary}${needs}${unit.from.length === 0 ? " (not sourced)" : ""}${known ? ` [${known.state}: ${known.evidence}]` : ""}`,
-					);
-				}
-			}
+	if (mapped.length === 0) return [];
+	// What an idea builds on names only ideas on the map.
+	const names = new Map(mapped.map((unit) => [unit.id, unit.title]));
+	const shown = Map.groupBy(mapped.slice(0, unitsShown), (unit) => unit.region);
+	const islands = Map.groupBy(
+		library.regions.filter((region) => shown.has(region.id)),
+		(region) => region.island,
+	);
+	const lines = [
+		"",
+		"The map: ideas found so far, by island and region (title: summary; builds on; [what you noted about the learner]). Ideas marked (not sourced) came up in conversation, not from material:",
+	];
+	for (const [island, regions] of islands) {
+		lines.push(`Island ${island}:`);
+		for (const region of regions) {
+			lines.push(` Region ${region.name}:`);
+			for (const unit of shown.get(region.id)!)
+				lines.push(ideaLine(unit, library, names));
 		}
-		if (mapped.length > unitsShown)
-			lines.push(`(${mapped.length - unitsShown} more ideas not shown)`);
 	}
+	if (mapped.length > unitsShown)
+		lines.push(`(${mapped.length - unitsShown} more ideas not shown)`);
+	return lines;
+}
+
+function asideLines(library: Library): string[] {
 	const aside = library.units.filter((unit) => unit.aside);
-	if (aside.length > 0)
-		lines.push(
-			"",
-			`Set aside by the learner (off the map; bring one back only when they ask): ${aside.map((unit) => unit.title).join(", ")}`,
-		);
-	if (library.lessons.length > 0) {
-		lines.push("", "Lessons so far:");
-		for (const lesson of library.lessons.slice(-12)) {
-			const status =
-				lesson.status.kind === "finished"
-					? `finished: ${lesson.status.summary}${lesson.status.noticed ? ` You noticed: ${lesson.status.noticed}` : ""}`
-					: lesson.status.kind === "stopped"
-						? "paused halfway, can be continued"
-						: "open now";
-			lines.push(`- "${lesson.title}" (${lesson.minutes} min): ${status}`);
-		}
+	if (aside.length === 0) return [];
+	return [
+		"",
+		`Set aside by the learner (off the map; bring one back only when they ask): ${aside.map((unit) => unit.title).join(", ")}`,
+	];
+}
+
+function lessonStatus(lesson: Lesson): string {
+	switch (lesson.status.kind) {
+		case "finished":
+			return `finished: ${lesson.status.summary}${lesson.status.noticed ? ` You noticed: ${lesson.status.noticed}` : ""}`;
+		case "stopped":
+			return "paused halfway, can be continued";
+		default:
+			return "open now";
 	}
+}
+
+function lessonLines(library: Library): string[] {
+	if (library.lessons.length === 0) return [];
+	return [
+		"",
+		"Lessons so far:",
+		...library.lessons
+			.slice(-12)
+			.map(
+				(lesson) =>
+					`- "${lesson.title}" (${lesson.minutes} min): ${lessonStatus(lesson)}`,
+			),
+	];
+}
+
+/** What the tutor knows: facts about the learner, each piece of material and where its reading stands, the map so far, and the lessons. */
+export function libraryContext(library: Library): string {
+	const lines = [
+		"",
+		...factLines(library),
+		...teachingLines(library),
+		...materialLines(library),
+		...mapLines(library),
+		...asideLines(library),
+		...lessonLines(library),
+	];
 	return lines.length > 1 ? lines.join("\n") : "";
 }
 

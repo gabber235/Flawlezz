@@ -136,9 +136,8 @@ function extractNotes(raw: string): Extracted {
 	for (const block of text.split(/\n(?=#{1,3} )/)) {
 		const heading = block.match(/^#{1,3} +(.+)/)?.[1]?.trim();
 		// A piece bigger than a section is cut at paragraphs; the heading names its first part.
-		cut(block, sectionBudget).forEach((part, index) =>
-			pieces.push({ heading: index === 0 ? heading : undefined, text: part }),
-		);
+		for (const [index, part] of cut(block, sectionBudget).entries())
+			pieces.push({ heading: index === 0 ? heading : undefined, text: part });
 	}
 
 	const packed: { heading?: string | undefined; text: string }[] = [];

@@ -62,6 +62,68 @@ export function openSources({
 			);
 		return response;
 	};
+	async function searchWikipedia(query: string, language: string) {
+		const lang = /^[a-z]{2,3}$/.test(language) ? language : "en";
+		const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=6&srsearch=${encodeURIComponent(query)}`;
+		const data = (await (await get(url)).json()) as {
+			query?: { search?: { title: string; snippet: string }[] };
+		};
+		return (data.query?.search ?? []).map((hit) => ({
+			title: hit.title,
+			url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(hit.title.replaceAll(" ", "_"))}`,
+			snippet: plain(hit.snippet),
+		}));
+	}
+
+	async function searchArxiv(query: string) {
+		const url = `https://export.arxiv.org/api/query?max_results=6&search_query=${encodeURIComponent(`all:${query}`)}`;
+		return entries(await (await get(url)).text()).map(
+			({ id, title, summary }) => ({
+				title,
+				url: id.replace("http://", "https://"),
+				snippet: summary.slice(0, 240),
+			}),
+		);
+	}
+
+	async function readWikipedia(language: string, title: string): Promise<Page> {
+		const api = `https://${language}.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&titles=${encodeURIComponent(title)}`;
+		const data = (await (await get(api)).json()) as {
+			query?: {
+				pages?: Record<
+					string,
+					{ title?: string; extract?: string; missing?: string }
+				>;
+			};
+		};
+		const page = Object.values(data.query?.pages ?? {})[0];
+		if (!page || page.missing !== undefined || !page.extract)
+			throw new SourceProblem(`Wikipedia has no article "${title}"`);
+		return {
+			url: `https://${language}.wikipedia.org/wiki/${encodeURIComponent((page.title ?? title).replaceAll(" ", "_"))}`,
+			site: `${language}.wikipedia.org`,
+			title: page.title ?? title,
+			text: page.extract.slice(0, pageChars),
+		};
+	}
+
+	async function readArxiv(id: string): Promise<Page> {
+		const [entry] = entries(
+			await (
+				await get(
+					`https://export.arxiv.org/api/query?id_list=${encodeURIComponent(id)}`,
+				)
+			).text(),
+		);
+		if (!entry) throw new SourceProblem(`arXiv has no paper ${id}`);
+		return {
+			url: `https://arxiv.org/abs/${id}`,
+			site: "arxiv.org",
+			title: entry.title,
+			text: `${entry.title}\n\n${entry.summary}`,
+		};
+	}
+
 	return {
 		async search(where, query, language = "en") {
 			if (where === "web") {
@@ -69,80 +131,34 @@ export function openSources({
 					throw new SourceProblem("Searching the whole web is not set up.");
 				return web.search(query);
 			}
-			if (where === "wikipedia") {
-				const lang = /^[a-z]{2,3}$/.test(language) ? language : "en";
-				const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=6&srsearch=${encodeURIComponent(query)}`;
-				const data = (await (await get(url)).json()) as {
-					query?: { search?: { title: string; snippet: string }[] };
-				};
-				return (data.query?.search ?? []).map((hit) => ({
-					title: hit.title,
-					url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(hit.title.replaceAll(" ", "_"))}`,
-					snippet: plain(hit.snippet),
-				}));
-			}
-			const url = `https://export.arxiv.org/api/query?max_results=6&search_query=${encodeURIComponent(`all:${query}`)}`;
-			return entries(await (await get(url)).text()).map(
-				({ id, title, summary }) => ({
-					title,
-					url: id.replace("http://", "https://"),
-					snippet: summary.slice(0, 240),
-				}),
-			);
+			return where === "wikipedia"
+				? searchWikipedia(query, language)
+				: searchArxiv(query);
 		},
 		async read(url) {
 			const address = new URL(url);
 			const wiki = address.host.match(/^([a-z]{2,3})\.(?:m\.)?wikipedia\.org$/);
-			if (wiki && address.pathname.startsWith("/wiki/")) {
-				const title = decodeURIComponent(
-					address.pathname.slice("/wiki/".length),
+			if (wiki && address.pathname.startsWith("/wiki/"))
+				return readWikipedia(
+					wiki[1]!,
+					decodeURIComponent(address.pathname.slice("/wiki/".length)),
 				);
-				const api = `https://${wiki[1]}.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&titles=${encodeURIComponent(title)}`;
-				const data = (await (await get(api)).json()) as {
-					query?: {
-						pages?: Record<
-							string,
-							{ title?: string; extract?: string; missing?: string }
-						>;
-					};
-				};
-				const page = Object.values(data.query?.pages ?? {})[0];
-				if (!page || page.missing !== undefined || !page.extract)
-					throw new SourceProblem(`Wikipedia has no article "${title}"`);
-				return {
-					url: `https://${wiki[1]}.wikipedia.org/wiki/${encodeURIComponent((page.title ?? title).replaceAll(" ", "_"))}`,
-					site: `${wiki[1]}.wikipedia.org`,
-					title: page.title ?? title,
-					text: page.extract.slice(0, pageChars),
-				};
-			}
-			const paper = address.host.endsWith("arxiv.org")
-				? address.pathname.match(
-						/^\/(?:abs|pdf)\/([\w.\/-]+?)(?:v\d+)?(?:\.pdf)?$/,
-					)
-				: null;
-			if (paper) {
-				const [entry] = entries(
-					await (
-						await get(
-							`https://export.arxiv.org/api/query?id_list=${encodeURIComponent(paper[1]!)}`,
-						)
-					).text(),
-				);
-				if (!entry) throw new SourceProblem(`arXiv has no paper ${paper[1]}`);
-				return {
-					url: `https://arxiv.org/abs/${paper[1]}`,
-					site: "arxiv.org",
-					title: entry.title,
-					text: `${entry.title}\n\n${entry.summary}`,
-				};
-			}
+			const paper = arxivId(address);
+			if (paper) return readArxiv(paper);
 			return readWebPage(url, {
 				fetch: fetcher,
 				...(lookup ? { lookup } : {}),
 			});
 		},
 	};
+}
+
+/** The paper id of an arXiv abstract or PDF address, without its version. */
+function arxivId(address: URL): string | undefined {
+	if (!address.host.endsWith("arxiv.org")) return undefined;
+	return address.pathname.match(
+		/^\/(?:abs|pdf)\/([\w.\/-]+?)(?:v\d+)?(?:\.pdf)?$/,
+	)?.[1];
 }
 
 /** The entries of an arXiv Atom feed: id, title, summary. Enough of a reader for this one, well known format. */

@@ -40,8 +40,11 @@ async function readEventsUntil(
 		const { value, done } = await reader.read();
 		if (done) break;
 		buffer += value;
-		let end: number;
-		while ((end = buffer.indexOf("\n\n")) >= 0) {
+		for (
+			let end = buffer.indexOf("\n\n");
+			end >= 0;
+			end = buffer.indexOf("\n\n")
+		) {
 			const data = buffer
 				.slice(0, end)
 				.split("\n")

@@ -11,6 +11,7 @@ import {
 	type SearchEngineOption,
 	type SearchSetup,
 } from "@flawlezz/protocol";
+import { refuse } from "./refusal.ts";
 import type { Keychain } from "./credentials.ts";
 import type { SettingsStore } from "./settings.ts";
 import { SourceProblem, type SearchHit } from "./sources.ts";
@@ -377,6 +378,75 @@ export async function startWebSearch({
 		}
 	}
 
+	async function chooseSearch(
+		command: Extract<SearchCommand, { type: "choose-search" }>,
+	): Promise<CommandResult> {
+		if (command.engine !== "auto" && !ready(command.engine))
+			return refuse(
+				"search-not-ready",
+				`${engines[command.engine].name} needs ${engines[command.engine].needs === "key" ? "a key" : "the tutor on OpenRouter"} first`,
+			);
+		problem = undefined;
+		await choose(command.engine);
+		publish();
+		return { ok: true };
+	}
+
+	/** Why a key failed its check, in words for the learner. */
+	function keyProblem(name: string, error: unknown): string {
+		if (error instanceof KeyRejected)
+			return `${name} did not accept that key. Copy it again from its site.`;
+		return `Could not check the key: ${error instanceof Error ? error.message : String(error)}. Try again in a moment.`;
+	}
+
+	async function setSearchKey(
+		command: Extract<SearchCommand, { type: "set-search-key" }>,
+	): Promise<CommandResult> {
+		const engine = engines[command.engine];
+		if (engine.needs !== "key")
+			return refuse("invalid-command", `${engine.name} takes no key`);
+		if (checking) return refuse("busy", "a key is being checked");
+		checking = command.engine;
+		problem = undefined;
+		publish();
+		const key = command.key.trim();
+		try {
+			await engine.search("Wikipedia", key, fetcher);
+		} catch (error) {
+			checking = undefined;
+			problem = keyProblem(engine.name, error);
+			publish();
+			return refuse("key-rejected", problem);
+		}
+		await keychain.set({ ...entry(command.engine), value: key });
+		saved.add(command.engine);
+		checking = undefined;
+		await choose(command.engine);
+		publish();
+		return { ok: true };
+	}
+
+	async function forgetSearchKey(
+		command: Extract<SearchCommand, { type: "forget-search-key" }>,
+	): Promise<CommandResult> {
+		await keychain.delete(entry(command.engine));
+		saved.delete(command.engine);
+		if (chosen === command.engine) await choose("auto");
+		publish();
+		return { ok: true };
+	}
+
+	function execute(command: SearchCommand): Promise<CommandResult> {
+		switch (command.type) {
+			case "choose-search":
+				return chooseSearch(command);
+			case "set-search-key":
+				return setSearchKey(command);
+			case "forget-search-key":
+				return forgetSearchKey(command);
+		}
+	}
+
 	return {
 		get setup() {
 			return state();
@@ -407,71 +477,6 @@ export async function startWebSearch({
 			}
 			throw first;
 		},
-		async execute(command) {
-			switch (command.type) {
-				case "choose-search": {
-					if (command.engine !== "auto" && !ready(command.engine)) {
-						return {
-							ok: false,
-							error: {
-								code: "search-not-ready",
-								message: `${engines[command.engine].name} needs ${engines[command.engine].needs === "key" ? "a key" : "the tutor on OpenRouter"} first`,
-							},
-						};
-					}
-					problem = undefined;
-					await choose(command.engine);
-					publish();
-					return { ok: true };
-				}
-				case "set-search-key": {
-					const engine = engines[command.engine];
-					if (engine.needs !== "key")
-						return {
-							ok: false,
-							error: {
-								code: "invalid-command",
-								message: `${engine.name} takes no key`,
-							},
-						};
-					if (checking)
-						return {
-							ok: false,
-							error: { code: "busy", message: "a key is being checked" },
-						};
-					checking = command.engine;
-					problem = undefined;
-					publish();
-					const key = command.key.trim();
-					try {
-						await engine.search("Wikipedia", key, fetcher);
-					} catch (error) {
-						checking = undefined;
-						problem =
-							error instanceof KeyRejected
-								? `${engine.name} did not accept that key. Copy it again from its site.`
-								: `Could not check the key: ${error instanceof Error ? error.message : String(error)}. Try again in a moment.`;
-						publish();
-						return {
-							ok: false,
-							error: { code: "key-rejected", message: problem },
-						};
-					}
-					await keychain.set({ ...entry(command.engine), value: key });
-					saved.add(command.engine);
-					checking = undefined;
-					await choose(command.engine);
-					publish();
-					return { ok: true };
-				}
-				case "forget-search-key": {
-					await keychain.delete(entry(command.engine));
-					saved.delete(command.engine);
-					if (chosen === command.engine) await choose("auto");
-					publish();
-					return { ok: true };
-				}
-			}
-		},
+		execute,
 	};
 }

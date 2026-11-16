@@ -78,9 +78,15 @@ export function memoryLibraryStore(
 		saved: () => saved,
 		files,
 		load: async () => saved,
-		save: async (next) => void (saved = next),
-		put: async (id, _original, sections) => void files.set(id, sections),
+		save: async (next) => {
+			saved = next;
+		},
+		put: async (id, _original, sections) => {
+			files.set(id, sections);
+		},
 		sections: async (id) => files.get(id),
-		remove: async (id) => void files.delete(id),
+		remove: async (id) => {
+			files.delete(id);
+		},
 	};
 }

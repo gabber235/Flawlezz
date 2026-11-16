@@ -23,6 +23,7 @@ import type {
 } from "@flawlezz/protocol";
 import type { SavedAi, SettingsStore } from "./settings.ts";
 import type { Reader } from "./library/library.ts";
+import { refuse } from "./refusal.ts";
 import { piTutorModel, type TutorModel } from "./model.ts";
 
 /** A sign in failure explained in words for the learner. */
@@ -239,15 +240,18 @@ export async function startAiSetup({
 	function notify(event: AuthEvent): void {
 		switch (event.type) {
 			case "auth_url":
-				return updateSignIn((s) => ({ ...s, browserUrl: event.url }));
+				updateSignIn((s) => ({ ...s, browserUrl: event.url }));
+				break;
 			case "device_code":
-				return updateSignIn((s) => ({
+				updateSignIn((s) => ({
 					...s,
 					deviceCode: { code: event.userCode, url: event.verificationUri },
 				}));
+				break;
 			case "info":
 			case "progress":
-				return updateSignIn((s) => ({ ...s, note: event.message }));
+				updateSignIn((s) => ({ ...s, note: event.message }));
+				break;
 		}
 	}
 
@@ -341,6 +345,92 @@ export async function startAiSetup({
 		);
 	};
 
+	type Of<T extends SetupCommand["type"]> = Extract<SetupCommand, { type: T }>;
+
+	function startSignIn(command: Of<"sign-in">): CommandResult {
+		if (flow) return refuse("busy", "a sign in is already running");
+		const provider = providers.find((p) => p.id === command.provider);
+		if (!provider)
+			return refuse("unknown-provider", `cannot connect "${command.provider}"`);
+		if (connected.includes(provider))
+			return refuse("busy", `${provider.name} is already connected`);
+		if (!signInOptions(provider).some((o) => o.method === command.method))
+			return refuse(
+				"invalid-command",
+				`${provider.name} has no ${command.method} sign in`,
+			);
+		const current: Flow = { controller: new AbortController() };
+		flow = current;
+		signIn(provider, command.method, current).catch((error) =>
+			console.error("sign in failed:", error),
+		);
+		return { ok: true };
+	}
+
+	function answerSignIn(command: Of<"answer-sign-in">): CommandResult {
+		if (!flow?.answer)
+			return refuse("nothing-to-answer", "the sign in is not asking anything");
+		flow.answer(command.text);
+		return { ok: true };
+	}
+
+	async function disconnect(command: Of<"disconnect">): Promise<CommandResult> {
+		const provider = connected.find((p) => p.id === command.provider);
+		if (!provider) return { ok: true };
+		connected = connected.filter((p) => p !== provider);
+		if (model?.provider === provider.id) model = fallbackModel();
+		if (background?.provider === provider.id) background = undefined;
+		await save();
+		publish();
+		await models
+			.logout(provider.id)
+			.catch((error) =>
+				console.error("could not forget the credential:", error),
+			);
+		return { ok: true };
+	}
+
+	async function chooseModel(
+		command: Of<"choose-model">,
+	): Promise<CommandResult> {
+		const provider = connected.find((p) => p.id === command.provider);
+		if (!provider)
+			return refuse("not-connected", `connect ${command.provider} first`);
+		const chosen = models.getModel(provider.id, command.model);
+		if (!chosen)
+			return refuse(
+				"unknown-model",
+				`${provider.name} has no model "${command.model}"`,
+			);
+		if (command.role === "background")
+			background = { provider: provider.id, id: chosen.id };
+		else model = { provider: provider.id, id: chosen.id };
+		await save();
+		publish();
+		return { ok: true };
+	}
+
+	async function execute(command: SetupCommand): Promise<CommandResult> {
+		switch (command.type) {
+			case "sign-in":
+				return startSignIn(command);
+			case "answer-sign-in":
+				return answerSignIn(command);
+			case "cancel-sign-in":
+				flow?.controller.abort();
+				return { ok: true };
+			case "disconnect":
+				return disconnect(command);
+			case "reset-background-model":
+				background = undefined;
+				await save();
+				publish();
+				return { ok: true };
+			case "choose-model":
+				return chooseModel(command);
+		}
+	}
+
 	return {
 		get setup() {
 			return { providers: offered, ai: view() };
@@ -350,110 +440,7 @@ export async function startAiSetup({
 			listeners.add(listener);
 			return () => listeners.delete(listener);
 		},
-		async execute(command) {
-			switch (command.type) {
-				case "sign-in": {
-					if (flow)
-						return {
-							ok: false,
-							error: { code: "busy", message: "a sign in is already running" },
-						};
-					const provider = providers.find((p) => p.id === command.provider);
-					if (!provider)
-						return {
-							ok: false,
-							error: {
-								code: "unknown-provider",
-								message: `cannot connect "${command.provider}"`,
-							},
-						};
-					if (connected.includes(provider))
-						return {
-							ok: false,
-							error: {
-								code: "busy",
-								message: `${provider.name} is already connected`,
-							},
-						};
-					if (
-						!signInOptions(provider).some((o) => o.method === command.method)
-					) {
-						return {
-							ok: false,
-							error: {
-								code: "invalid-command",
-								message: `${provider.name} has no ${command.method} sign in`,
-							},
-						};
-					}
-					flow = { controller: new AbortController() };
-					void signIn(provider, command.method, flow);
-					return { ok: true };
-				}
-				case "answer-sign-in": {
-					if (!flow?.answer)
-						return {
-							ok: false,
-							error: {
-								code: "nothing-to-answer",
-								message: "the sign in is not asking anything",
-							},
-						};
-					flow.answer(command.text);
-					return { ok: true };
-				}
-				case "cancel-sign-in":
-					flow?.controller.abort();
-					return { ok: true };
-				case "disconnect": {
-					const provider = connected.find((p) => p.id === command.provider);
-					if (!provider) return { ok: true };
-					connected = connected.filter((p) => p !== provider);
-					if (model?.provider === provider.id) model = fallbackModel();
-					if (background?.provider === provider.id) background = undefined;
-					await save();
-					publish();
-					await models
-						.logout(provider.id)
-						.catch((error) =>
-							console.error("could not forget the credential:", error),
-						);
-					return { ok: true };
-				}
-				case "reset-background-model": {
-					background = undefined;
-					await save();
-					publish();
-					return { ok: true };
-				}
-				case "choose-model": {
-					const provider = connected.find((p) => p.id === command.provider);
-					if (!provider)
-						return {
-							ok: false,
-							error: {
-								code: "not-connected",
-								message: `connect ${command.provider} first`,
-							},
-						};
-					const chosen = models.getModel(provider.id, command.model);
-					if (!chosen)
-						return {
-							ok: false,
-							error: {
-								code: "unknown-model",
-								message: `${provider.name} has no model "${command.model}"`,
-							},
-						};
-					if (command.role === "background")
-						background = { provider: provider.id, id: chosen.id };
-					else model = { provider: provider.id, id: chosen.id };
-					await save();
-					publish();
-					return { ok: true };
-				}
-			}
-		},
+		execute,
 		tutorModel() {
 			const model = chosenModel();
 			return model ? piTutorModel(models, model) : undefined;

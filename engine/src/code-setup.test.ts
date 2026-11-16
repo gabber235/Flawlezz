@@ -81,9 +81,10 @@ function fakeFetch({
 				if (name === held && sent > 0) {
 					const signal = init?.signal;
 					if (signal?.aborted) throw signal.reason;
-					return void (await new Promise((_, reject) =>
+					await new Promise((_, reject) =>
 						signal?.addEventListener("abort", () => reject(signal.reason)),
-					));
+					);
+					return;
 				}
 				const chunk = chunks.shift();
 				if (!chunk) return controller.close();
@@ -118,7 +119,8 @@ function watch(service: CodeService) {
 	service.subscribe((setup) => {
 		seen.push(setup);
 		for (const wait of waiting.splice(0))
-			wait.matches(setup) ? wait.resolve(setup) : waiting.push(wait);
+			if (wait.matches(setup)) wait.resolve(setup);
+			else waiting.push(wait);
 	});
 	return {
 		seen,

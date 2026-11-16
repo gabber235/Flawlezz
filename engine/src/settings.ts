@@ -47,6 +47,8 @@ export function memorySettings(
 	return {
 		current: () => settings,
 		read: async () => settings,
-		write: async (next) => void (settings = next),
+		write: async (next) => {
+			settings = next;
+		},
 	};
 }

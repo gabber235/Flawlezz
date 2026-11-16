@@ -66,6 +66,52 @@ async function checkAddress(url: URL, lookup: Lookup): Promise<void> {
 		throw new SourceProblem(`${host} is not a public web address.`);
 }
 
+/** The address as a URL, or the problem the tutor can read. */
+function parseAddress(address: string): URL {
+	try {
+		return new URL(address);
+	} catch {
+		throw new SourceProblem(`"${address}" is not a web address.`);
+	}
+}
+
+/** Where a redirect response points, or undefined when it is not a redirect. */
+function redirectLocation(response: Response): string | undefined {
+	const next = response.headers.get("location");
+	return response.status >= 300 && response.status < 400 && next
+		? next
+		: undefined;
+}
+
+/** The page a successful response holds: its title and readable text, or why it cannot be read. */
+async function pageFrom(response: Response, url: URL): Promise<Page> {
+	if (!response.ok)
+		throw new SourceProblem(`${url.host} answered ${response.status}`);
+	const type = response.headers.get("content-type") ?? "";
+	if (type.includes("pdf"))
+		throw new SourceProblem(
+			"That is a PDF. PDFs from the web can not be read yet; the learner can drop it into the chat.",
+		);
+	if (!type.includes("html") && !type.includes("text/plain"))
+		throw new SourceProblem(
+			`That is not a web page (${type.split(";")[0] || "unknown type"}).`,
+		);
+	const raw = await limitedText(response);
+	const { title, text } = type.includes("html")
+		? await pageText(raw)
+		: { title: url.pathname.split("/").pop() || url.host, text: raw };
+	if (text.trim().length < 200)
+		throw new SourceProblem(
+			"The page has almost no readable text; it may need a browser to show it.",
+		);
+	return {
+		url: url.href,
+		site: url.hostname.replace(/^www\./, ""),
+		title: withoutSiteName(title) || url.host,
+		text: text.slice(0, pageChars),
+	};
+}
+
 /** Reads `address`, following redirects to public addresses only. Throws a `SourceProblem` the tutor can read. */
 export async function readWebPage(
 	address: string,
@@ -74,12 +120,7 @@ export async function readWebPage(
 		lookup = systemLookup,
 	}: { fetch?: typeof fetch; lookup?: Lookup } = {},
 ): Promise<Page> {
-	let url: URL;
-	try {
-		url = new URL(address);
-	} catch {
-		throw new SourceProblem(`"${address}" is not a web address.`);
-	}
+	let url = parseAddress(address);
 	for (let hop = 0; ; hop++) {
 		await checkAddress(url, lookup);
 		const response = await fetcher(url, {
@@ -91,38 +132,11 @@ export async function readWebPage(
 			},
 			signal: AbortSignal.timeout(15_000),
 		});
-		const next = response.headers.get("location");
-		if (response.status >= 300 && response.status < 400 && next) {
-			if (hop >= maxRedirects)
-				throw new SourceProblem("The page redirects too often.");
-			url = new URL(next, url);
-			continue;
-		}
-		if (!response.ok)
-			throw new SourceProblem(`${url.host} answered ${response.status}`);
-		const type = response.headers.get("content-type") ?? "";
-		if (type.includes("pdf"))
-			throw new SourceProblem(
-				"That is a PDF. PDFs from the web can not be read yet; the learner can drop it into the chat.",
-			);
-		if (!type.includes("html") && !type.includes("text/plain"))
-			throw new SourceProblem(
-				`That is not a web page (${type.split(";")[0] || "unknown type"}).`,
-			);
-		const raw = await limitedText(response);
-		const { title, text } = type.includes("html")
-			? await pageText(raw)
-			: { title: url.pathname.split("/").pop() || url.host, text: raw };
-		if (text.trim().length < 200)
-			throw new SourceProblem(
-				"The page has almost no readable text; it may need a browser to show it.",
-			);
-		return {
-			url: url.href,
-			site: url.hostname.replace(/^www\./, ""),
-			title: withoutSiteName(title) || url.host,
-			text: text.slice(0, pageChars),
-		};
+		const next = redirectLocation(response);
+		if (next === undefined) return pageFrom(response, url);
+		if (hop >= maxRedirects)
+			throw new SourceProblem("The page redirects too often.");
+		url = new URL(next, url);
 	}
 }
 
@@ -204,7 +218,9 @@ export async function pageText(
 		.on("title", {
 			element(el) {
 				inTitle = true;
-				el.onEndTag(() => void (inTitle = false));
+				el.onEndTag(() => {
+					inTitle = false;
+				});
 			},
 			text(chunk) {
 				if (inTitle) title += chunk.text;
@@ -214,14 +230,18 @@ export async function pageText(
 			element(el) {
 				if (!el.canHaveContent || el.selfClosing) return;
 				skipDepth++;
-				el.onEndTag(() => void skipDepth--);
+				el.onEndTag(() => {
+					skipDepth--;
+				});
 			},
 		})
 		.on("article, main, [role=main]", {
 			element(el) {
 				if (!el.canHaveContent || el.selfClosing) return;
 				mainDepth++;
-				el.onEndTag(() => void mainDepth--);
+				el.onEndTag(() => {
+					mainDepth--;
+				});
 			},
 		})
 		.on("*", {
@@ -229,7 +249,9 @@ export async function pageText(
 				if (!blocks.has(el.tagName)) return;
 				if (skipDepth === 0) write("\n");
 				if (el.canHaveContent && !el.selfClosing)
-					el.onEndTag(() => void (skipDepth === 0 && write("\n")));
+					el.onEndTag(() => {
+						if (skipDepth === 0) write("\n");
+					});
 			},
 		})
 		.on("body", {
