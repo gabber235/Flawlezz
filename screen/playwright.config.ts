@@ -17,6 +17,7 @@ const mac = {
 export default defineConfig({
 	testDir: "look",
 	testMatch: "**/*.look.ts",
+	// One at a time: the stage holds one engine, and each scene replaces the one before.
 	fullyParallel: false,
 	workers: 1,
 	forbidOnly: true,
@@ -35,7 +36,6 @@ export default defineConfig({
 		locale: "en-GB",
 		timezoneId: "Europe/Amsterdam",
 	},
-	expect: { toHaveScreenshot: { stylePath: "look/stills.css" } },
 	projects: [
 		{ name: "mac-light", use: { ...mac, colorScheme: "light" } },
 		{ name: "mac-dark", use: { ...mac, colorScheme: "dark" } },

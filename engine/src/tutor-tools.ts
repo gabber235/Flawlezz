@@ -350,7 +350,7 @@ const checkQuote = Compile(Quote);
 const invalid = (errors: Iterable<{ message: string }>) =>
 	`Not done: ${[...errors][0]?.message ?? "invalid arguments"}.`;
 
-/** A tool the tutor can call during its turn. Runs never throw; failures come back as text the model can act on. */
+/** A tool the tutor can call during its turn. Whatever happens, the model gets text back it can act on. */
 export interface TutorTool {
 	readonly tool: Tool;
 	/** Answers the call. May throw; the caller turns that into a failed tool result. */

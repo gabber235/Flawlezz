@@ -38,6 +38,10 @@ Before the build, a throwaway trial (branches `build-learning-tool` and `feat/ta
 - **Android, Windows, Linux.** None was built. Linux voice needs `libasound2-dev`; Windows code runs need WSL 2.
 - **Giving it to others.** Mac and iPhone distribution need a paid Apple developer account, and the code runner download has no release address yet.
 - A **real Apple Pencil** on the writing pad.
+- **Automatically, only on the Mac screen in a browser.** The screen pictures (`screen/look`) play the Mac layout in WebKit against a scripted tutor; there are no pictures of the phone layout and no film of the real app.
+- **A real tutor.** Every automatic test talks to a scripted model; nothing measures how well a real model teaches.
+- **No CI.** Fearlezz proves changes on the developer's machine only.
+- **Rust lint settings.** Fearlezz cannot yet write its clippy and rustc rules into the two nested Cargo projects (`shell`, `sandbox`), so clippy runs with their own settings.
 
 ## Build setup surprises
 

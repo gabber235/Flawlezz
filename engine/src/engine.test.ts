@@ -5,24 +5,25 @@ import {
 	fauxToolCall,
 } from "@earendil-works/pi-ai/providers/faux";
 import {
-	conversationId,
 	type ChatSummary,
 	type ConversationEvent,
+	conversationId,
 } from "@flawlezz/protocol";
+import type { CodeRunner } from "./code-runner.ts";
 import { ConversationLog } from "./conversation-log.ts";
 import { memoryConversationStore } from "./conversation-store.ts";
-import type { CodeRunner, RunRequest } from "./code-runner.ts";
 import { createEngine, type Engine } from "./engine.ts";
-import { tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 import {
 	defined,
 	nextEvent,
+	scriptedRunner,
 	setupWhere,
 	testAi,
 	testEngine,
 	testLibrary,
 	testSearch,
 } from "./test-support.ts";
+import { tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 const main = conversationId("main");
 
@@ -1516,48 +1517,12 @@ describe("voice", () => {
 			{ stopReason: "toolUse" },
 		);
 
-		/** A runner that answers every run with `stdout`, keeps what it was asked, and holds each run until `finish` while `held`. */
-		function fakeRunner(available = true) {
-			const asked: RunRequest[] = [];
-			let release = () => {
-				// Nothing is held until a run waits.
-			};
-			const control = { held: false, finish: () => release() };
-			const runner: CodeRunner = {
-				availability: available
-					? { available: true }
-					: { available: false, reason: "no VMs here" },
-				async run(request) {
-					asked.push(request);
-					// biome-ignore lint/suspicious/noUnnecessaryConditions: tests set `held` from outside to hold runs.
-					if (control.held) {
-						await new Promise<void>((resolve) => {
-							release = resolve;
-						});
-					}
-					return {
-						ok: true,
-						outcome: {
-							exit: request.command[1] === "check.py" ? 1 : 0,
-							stdout: "3.0\n",
-							stderr:
-								request.command[1] === "check.py" ? "AssertionError\n" : "",
-							truncated: false,
-							timedOut: false,
-							millis: 90,
-						},
-					};
-				},
-			};
-			return { runner, asked, control };
-		}
-
 		test("the tutor is offered a workspace only where code can run", async () => {
 			const offered = await Promise.all(
 				[true, false].map(async (available) => {
 					const { engine, toolNames } = await testEngine({
 						responses: [fauxAssistantMessage("Hi.")],
-						code: fakeRunner(available).runner,
+						code: scriptedRunner(available).runner,
 					});
 					const completed = nextEvent(engine, main, "message-completed");
 					await engine.execute({
@@ -1573,7 +1538,7 @@ describe("voice", () => {
 		});
 
 		test("Run is read along quietly; Check runs the tutor's check next to the learner's files and asks for a reply", async () => {
-			const { runner, asked, control } = fakeRunner();
+			const { runner, asked, control } = scriptedRunner();
 			const { engine, contexts } = await testEngine({
 				responses: [
 					showWorkspace,
@@ -1688,8 +1653,53 @@ describe("voice", () => {
 			expect(seen[1]).toContain("AssertionError");
 		});
 
+		test("a run that breaks lands as a failed run, so the learner is not left waiting", async () => {
+			const broken: CodeRunner = {
+				availability: { available: true },
+				run: () => Promise.reject(new Error("the VM fell over")),
+			};
+			const { engine } = await testEngine({
+				responses: [showWorkspace, fauxAssistantMessage("Try it.")],
+				code: broken,
+			});
+			const completed = nextEvent(engine, main, "message-completed");
+			await engine.execute({
+				type: "say",
+				conversationId: main,
+				text: "Let me code it.",
+			});
+			await completed;
+			await until(
+				() =>
+					!defined(engine.conversation(main)).messages.some(
+						(m) => m.status === "streaming",
+					),
+			);
+			const landed = nextEvent(engine, main, "message-added");
+			expect(
+				await engine.execute({
+					type: "run-code",
+					conversationId: main,
+					workspace: "mean",
+					mode: "run",
+					files: workspace.files,
+				}),
+			).toEqual({ ok: true });
+			await landed;
+			expect(defined(engine.conversation(main)).running).toBeUndefined();
+			expect(defined(engine.conversation(main)).messages.at(-1)).toMatchObject({
+				role: "learner",
+				parts: [
+					{
+						kind: "code-run",
+						result: { ok: false, error: "the VM fell over" },
+					},
+				],
+			});
+		});
+
 		test("the tutor can run code for itself; the learner sees a card with the code and what came out", async () => {
-			const { runner, asked } = fakeRunner();
+			const { runner, asked } = scriptedRunner();
 			const files = { "fall.py": "print(0.5 * 9.81 * 2 ** 2)" };
 			const { engine, contexts, toolNames } = await testEngine({
 				responses: [
@@ -1753,7 +1763,7 @@ describe("voice", () => {
 		test("runs are refused for a workspace that is not there, a file it does not have, or without a runner", async () => {
 			const { engine } = await testEngine({
 				responses: [showWorkspace, fauxAssistantMessage("Go.")],
-				code: fakeRunner().runner,
+				code: scriptedRunner().runner,
 			});
 			const completed = nextEvent(engine, main, "message-completed");
 			await engine.execute({
@@ -1786,7 +1796,7 @@ describe("voice", () => {
 					files: { "../x.py": "" },
 				}),
 			).toMatchObject({ ok: false, error: { code: "invalid-command" } });
-			const none = await testEngine({ code: fakeRunner(false).runner });
+			const none = await testEngine({ code: scriptedRunner(false).runner });
 			expect(
 				await none.engine.execute({
 					type: "run-code",

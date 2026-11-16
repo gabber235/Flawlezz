@@ -9,8 +9,7 @@ import {
 	fauxToolCall,
 } from "@earendil-works/pi-ai/providers/faux";
 import type { MaterialLibrary } from "../library/library.ts";
-
-type Reply = ReturnType<typeof fauxAssistantMessage>;
+import type { TestAiOptions } from "../test-support.ts";
 
 const done = fauxAssistantMessage("");
 
@@ -25,18 +24,16 @@ const dice = `Kit.scene({
   },
 });`;
 
-export interface Scene {
-	/** Whether a model provider is signed in, so the app opens on studying rather than connecting. */
-	readonly connected: boolean;
-	/** The main tutor's replies, in order. */
-	readonly responses?: readonly Reply[];
-	/** The lesson tutor's replies, in order. */
-	readonly lessonResponses?: readonly Reply[];
+/** What the tutor says and whether it is signed in, as the engine tests script them. */
+export interface Scene
+	extends Pick<TestAiOptions, "connected" | "responses" | "lessonResponses"> {
+	/** Whether code can run, so the tutor may open a workspace (runs answer from a script). */
+	readonly code?: boolean;
 	/** What the learner already knows before the scene starts. */
-	readonly prepare?: (library: MaterialLibrary) => void;
+	readonly known?: (library: MaterialLibrary) => void;
 }
 
-export const scenes: Readonly<Record<string, Scene>> = {
+export const scenes = {
 	/** Nothing signed in yet: the first thing a new learner sees. */
 	connect: { connected: false },
 
@@ -104,7 +101,7 @@ export const scenes: Readonly<Record<string, Scene>> = {
 				"Before we start: if you rolled 10 dice and took the average, what number would you expect?",
 			),
 		],
-		prepare(library) {
+		known(library) {
 			library.noteKnowledge({
 				idea: "Sampling distribution",
 				state: "not-yet",
@@ -151,7 +148,7 @@ export const scenes: Readonly<Record<string, Scene>> = {
 				"Welcome back. The averages are the gap; the rest you have.",
 			),
 		],
-		prepare(library) {
+		known(library) {
 			const known = [
 				["Mean", "knows", "Descriptive statistics"],
 				["Variance", "knows", "Descriptive statistics"],
@@ -169,4 +166,36 @@ export const scenes: Readonly<Record<string, Scene>> = {
 			}
 		},
 	},
-};
+
+	/** The tutor opens a code workspace with a file to finish and a check to pass. */
+	workspace: {
+		connected: true,
+		code: true,
+		responses: [
+			fauxAssistantMessage(
+				[
+					fauxText("Finish this function, then run the check."),
+					fauxToolCall("show_workspace", {
+						name: "mean",
+						title: "Average of a list",
+						language: "Python",
+						image: "python:3.13-slim",
+						files: { "main.py": "def mean(xs):\n    pass\n" },
+						run: ["python3", "main.py"],
+						check: {
+							files: {
+								"check.py": "from main import mean\nassert mean([2, 4]) == 3\n",
+							},
+							command: ["python3", "check.py"],
+						},
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Run it whenever you like."),
+		],
+	},
+} satisfies Readonly<Record<string, Scene>>;
+
+/** The scenes the stage can start; the look tests name them. */
+export type SceneName = keyof typeof scenes;

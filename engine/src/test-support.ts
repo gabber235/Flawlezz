@@ -1,4 +1,4 @@
-import type { CodeRunner } from "./code-runner.ts";
+import type { CodeRunner, RunRequest } from "./code-runner.ts";
 import type { CodeService } from "./code-setup.ts";
 import {
 	createModels,
@@ -392,21 +392,26 @@ export const offlineSources: OpenSources = {
 	},
 };
 
-/** An engine connected to the faux OpenRouter, with message ids m1, m2, ... */
+/** An engine on the faux OpenRouter (connected unless told otherwise), with message ids m1, m2, ... */
 export async function testEngine({
 	now,
 	sources = offlineSources,
 	code,
+	connected = true,
+	known,
 	...options
-}: Omit<TestAiOptions, "connected"> & {
+}: TestAiOptions & {
 	readonly now?: () => number;
 	readonly sources?: OpenSources;
 	readonly code?: CodeRunner;
+	/** What the learner already knows; the engine reads it when it starts. */
+	readonly known?: (library: MaterialLibrary) => void;
 } = {}): Promise<
 	TestAi & { engine: Engine; library: MaterialLibrary; search: WebSearch }
 > {
-	const test = await testAi({ ...options, connected: true });
+	const test = await testAi({ ...options, connected });
 	const library = await testLibrary(test.ai);
+	known?.(library);
 	let next = 0;
 	const search = await testSearch(test.ai);
 	return {
@@ -462,6 +467,44 @@ function textOf(content: unknown): string {
 				: "",
 		)
 		.join("");
+}
+
+/**
+ * A code runner that answers every run with "3.0" (and fails a run of check.py), keeps what it
+ * was asked, and holds each run until `finish` while `held`.
+ */
+export function scriptedRunner(available = true) {
+	const asked: RunRequest[] = [];
+	let release = () => {
+		// Nothing is held until a run waits.
+	};
+	const control = { held: false, finish: () => release() };
+	const runner: CodeRunner = {
+		availability: available
+			? { available: true }
+			: { available: false, reason: "no VMs here" },
+		async run(request) {
+			asked.push(request);
+			// biome-ignore lint/suspicious/noUnnecessaryConditions: tests set `held` from outside to hold runs.
+			if (control.held) {
+				await new Promise<void>((resolve) => {
+					release = resolve;
+				});
+			}
+			return {
+				ok: true,
+				outcome: {
+					exit: request.command[1] === "check.py" ? 1 : 0,
+					stdout: "3.0\n",
+					stderr: request.command[1] === "check.py" ? "AssertionError\n" : "",
+					truncated: false,
+					timedOut: false,
+					millis: 90,
+				},
+			};
+		},
+	};
+	return { runner, asked, control };
 }
 
 /** Resolves with the first setup, current or later, that satisfies `matches`. */

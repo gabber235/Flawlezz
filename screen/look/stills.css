@@ -1,4 +1,0 @@
-/* Hidden in every still: things that change on their own between runs. */
-[data-volatile] {
-	visibility: hidden;
-}
