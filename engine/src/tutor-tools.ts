@@ -4,13 +4,9 @@ import { Compile } from "typebox/compile";
 import type { SourcePart } from "@flawlezz/protocol";
 import { MapChangeSchema } from "./library/edit.ts";
 import type { MaterialLibrary } from "./library/library.ts";
-import type { OpenSources, Page } from "./sources.ts";
-
-/** A tool the tutor can call during its turn. Runs never throw; failures come back as text the model can act on. */
-export interface TutorTool {
-	readonly tool: Tool;
-	run(args: unknown): Promise<string>;
-}
+import type { Page } from "./page.ts";
+import type { OpenSources } from "./sources.ts";
+import { logProblem } from "./log.ts";
 
 const NoteKnowledge = Type.Object({
 	idea: Type.String({
@@ -354,6 +350,13 @@ const checkQuote = Compile(Quote);
 const invalid = (errors: Iterable<{ message: string }>) =>
 	`Not done: ${[...errors][0]?.message ?? "invalid arguments"}.`;
 
+/** A tool the tutor can call during its turn. Runs never throw; failures come back as text the model can act on. */
+export interface TutorTool {
+	readonly tool: Tool;
+	/** Answers the call. May throw; the caller turns that into a failed tool result. */
+	run: (args: unknown) => string | Promise<string>;
+}
+
 /** Records where the learner stands on an idea; every turn has it. */
 export function noteKnowledgeTool(
 	library: Pick<MaterialLibrary, "noteKnowledge">,
@@ -365,7 +368,7 @@ export function noteKnowledgeTool(
 				"Silently record where the learner stands on one idea, after they showed it (an answer, an explanation, a mistake). The learner never sees this.",
 			parameters: NoteKnowledge,
 		},
-		async run(args) {
+		run(args) {
 			if (!checkNoteKnowledge.Check(args)) {
 				return invalid(checkNoteKnowledge.Errors(args));
 			}
@@ -388,7 +391,7 @@ export function editMapTool(
 				"Change the learner's map, only when they ask for it: remove (delete for good or set aside), bring back, rename, merge or move ideas, change what builds on what, and rename, move or merge regions and islands. The changes apply all or nothing.",
 			parameters: EditMap,
 		},
-		async run(args) {
+		run(args) {
 			if (!checkEditMap.Check(args)) {
 				return invalid(checkEditMap.Errors(args));
 			}
@@ -411,7 +414,7 @@ export function rememberTool(
 				"Keep one fact about the learner for every later chat. They can see it and remove it.",
 			parameters: Remember,
 		},
-		async run(args) {
+		run(args) {
 			if (!checkRemember.Check(args)) {
 				return invalid(checkRemember.Errors(args));
 			}
@@ -437,7 +440,7 @@ export function teachingTools(
 					"Propose one change to how you teach this learner, from what you saw across lessons. It shows as a card; it changes nothing until they say yes.",
 				parameters: ProposeTeaching,
 			},
-			async run(args) {
+			run(args) {
 				return checkProposeTeaching.Check(args)
 					? propose(args)
 					: invalid(checkProposeTeaching.Errors(args));
@@ -450,7 +453,7 @@ export function teachingTools(
 					"Settle the proposed teaching change once the learner answered it: adopt or decline.",
 				parameters: AnswerTeaching,
 			},
-			async run(args) {
+			run(args) {
 				return checkAnswerTeaching.Check(args)
 					? answer(args)
 					: invalid(checkAnswerTeaching.Errors(args));
@@ -470,7 +473,7 @@ export function startLessonTool(
 				"Open a lesson on one idea, once the learner agreed. The app switches to the lesson, which is its own place with its own conversation.",
 			parameters: StartLesson,
 		},
-		async run(args) {
+		run(args) {
 			return checkStartLesson.Check(args)
 				? start(args)
 				: invalid(checkStartLesson.Errors(args));
@@ -489,7 +492,7 @@ export function finishLessonTool(
 				"Close this lesson once the learner can use the idea. The app shows the map with what they learned lighting up.",
 			parameters: FinishLesson,
 		},
-		async run(args) {
+		run(args) {
 			return checkFinishLesson.Check(args)
 				? finish(args)
 				: invalid(checkFinishLesson.Errors(args));
@@ -508,7 +511,7 @@ export function showMapTool(
 				"Slide the learner's map in, closed in on some ideas, when it means something: they earned a skip, an idea just became theirs, or they ask where they are. Ideas they know light up. It replaces the visual beside the chat; close it with close_visual and the name map.",
 			parameters: ShowMap,
 		},
-		async run(args) {
+		run(args) {
 			return checkShowMap.Check(args)
 				? show(args)
 				: invalid(checkShowMap.Errors(args));
@@ -527,7 +530,7 @@ export function showVisualTool(
 				"Show a visual beside the chat: a picture, an animation to step through, or something to explore with controls. It stays as a card in the chat that brings it back.",
 			parameters: ShowVisual,
 		},
-		async run(args) {
+		run(args) {
 			return checkShowVisual.Check(args)
 				? show(args)
 				: invalid(checkShowVisual.Errors(args));
@@ -546,7 +549,7 @@ export function markAnswerTool(
 				"Mark a locked answer that earned it, before you reply about it: spot-on when it is right for the right reasons (it celebrates, so you can move on quickly), close when it is nearly there. A wrong answer gets no mark; talk it through instead.",
 			parameters: MarkAnswer,
 		},
-		async run(args) {
+		run(args) {
 			return checkMarkAnswer.Check(args)
 				? mark(args)
 				: invalid(checkMarkAnswer.Errors(args));
@@ -565,7 +568,7 @@ export function showWorkspaceTool(
 				"Show a workspace beside the chat where the learner writes and runs code, in nearly any language: you give the starting files, what Run does, and a check. You read along with every run; when they press Check, their run and your check's result come to you to reply to. Replaces the visual beside the chat.",
 			parameters: ShowWorkspace,
 		},
-		async run(args) {
+		run(args) {
 			return checkShowWorkspace.Check(args)
 				? show(args)
 				: invalid(checkShowWorkspace.Errors(args));
@@ -584,7 +587,7 @@ export function showPadTool(
 				"Show a pad beside the chat where the learner works something out, a line at a time: solving an equation, simplifying, a derivation, balancing a reaction, drawing a molecule. They type formulas, or write by hand when your model sees pictures. You give the typed lines it opens with. When they press Send, you get what changed on the pad: new typed lines in LaTeX, new handwriting as a picture; reply to their working, not just the last line, and when a step is wrong or missing, point at where to look without giving it. Replaces the visual beside the chat.",
 			parameters: ShowPad,
 		},
-		async run(args) {
+		run(args) {
 			return checkShowPad.Check(args)
 				? show(args)
 				: invalid(checkShowPad.Errors(args));
@@ -603,7 +606,7 @@ export function runCodeTool(
 				"Run code yourself, in nearly any language, to work something out: a simulation, a numeric answer, a check of your own maths, data for a visual. There is no network. The learner sees a small card that opens to your code and its output, so write it to be read.",
 			parameters: RunCode,
 		},
-		async run(args) {
+		run(args) {
 			return checkRunCode.Check(args)
 				? run(args)
 				: invalid(checkRunCode.Errors(args));
@@ -620,7 +623,7 @@ export function closeVisualTool(close: (name: string) => string): TutorTool {
 				"Take a visual away once it has done its job, so the chat has the room again.",
 			parameters: CloseVisual,
 		},
-		async run(args) {
+		run(args) {
 			return checkCloseVisual.Check(args)
 				? close(args.name)
 				: invalid(checkCloseVisual.Errors(args));
@@ -702,15 +705,16 @@ export function readMaterialTool(
 			if (!found) {
 				return `There is no material called "${args.from}".`;
 			}
-			if (!args.where) {
+			const { where } = args;
+			if (!where) {
 				return `"${found.name}" has these parts:\n${found.sections.map((s) => `- ${s.where}: ${s.text.slice(0, 160).replace(/\s+/g, " ")}…`).join("\n")}`;
 			}
 			const section = found.sections.find(
-				(s) => s.where.toLowerCase() === args.where!.trim().toLowerCase(),
+				(s) => s.where.toLowerCase() === where.trim().toLowerCase(),
 			);
 			return section
 				? `"${found.name}", ${section.where}:\n${section.text.slice(0, 24_000)}`
-				: `"${found.name}" has no part called "${args.where}". Leave where out to list the parts.`;
+				: `"${found.name}" has no part called "${where}". Leave where out to list the parts.`;
 		},
 	};
 }
@@ -761,7 +765,7 @@ export async function runToolCall(
 	try {
 		return { text: await tool.run(call.arguments), isError: false };
 	} catch (error) {
-		console.error(`tool ${call.name} failed:`, error);
+		logProblem(`tool ${call.name} failed:`, error);
 		return { text: `${call.name} failed. Carry on without it.`, isError: true };
 	}
 }

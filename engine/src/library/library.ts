@@ -38,6 +38,45 @@ import {
 import { ReadFailure, readSection } from "./reader.ts";
 import type { LibraryStore, SavedLibrary } from "./store.ts";
 import { pageOf, quotes } from "../sources.ts";
+import { logProblem } from "../log.ts";
+
+/**
+ * The library without a material: ideas read only from it go, on the map or set aside, and
+ * others lose it as a source. Ideas from the conversation stay, and so do regions with ideas left.
+ */
+function removeMaterial(library: Library, id: MaterialId): Library {
+	const units = library.units.flatMap((unit) => {
+		if (!unit.from.some((source) => source.material === id)) {
+			return [unit];
+		}
+		const from = unit.from.filter((source) => source.material !== id);
+		return from.length === 0 ? [] : [{ ...unit, from }];
+	});
+	const ids = new Set(units.map((unit) => unit.id));
+	const unlink = (unit: Unit) =>
+		unit.needs.every((need) => ids.has(need))
+			? unit
+			: { ...unit, needs: unit.needs.filter((need) => ids.has(need)) };
+	return withoutEmptyRegions({
+		...library,
+		knowledge: Object.fromEntries(
+			Object.entries(library.knowledge).filter(([unit]) =>
+				ids.has(unit as never),
+			),
+		),
+		materials: library.materials.filter((m) => m.id !== id),
+		units: units.map(unlink),
+	});
+}
+
+/** What the learner reads when a section could not be read; an unexpected failure is logged. */
+function readingProblem(error: unknown, explain: Reader["explain"]): string {
+	if (error instanceof ReadFailure) {
+		return explain(error.message);
+	}
+	logProblem("reading failed:", error);
+	return "Reading stopped unexpectedly. Try again.";
+}
 
 /** The model that reads, while one is connected. */
 export interface Reader {
@@ -57,44 +96,44 @@ export type LibraryListener = (library: Library) => void;
 export interface MaterialLibrary {
 	readonly library: Library;
 	/** Calls `listener` with the library now and after every change. Returns the unsubscribe function. */
-	subscribe(listener: LibraryListener): () => void;
+	subscribe: (listener: LibraryListener) => () => void;
 	/** Keeps a new file and queues it for reading. Throws a `MaterialProblem` for files it cannot read. */
-	add(file: IncomingFile): Promise<Material>;
-	execute(command: LibraryCommand): Promise<CommandResult>;
+	add: (file: IncomingFile) => Promise<Material>;
+	execute: (command: LibraryCommand) => Promise<CommandResult>;
 	/**
 	 * Records where the learner stands on an idea, found by title. An idea the map does not have
 	 * yet is added without a source, so the tutor can map what comes up in conversation.
 	 */
-	noteKnowledge(note: KnowledgeNote): {
+	noteKnowledge: (note: KnowledgeNote) => {
 		readonly title: string;
 		readonly added: boolean;
 	};
 	/** Applies changes to the map in order, all or nothing; a change that cannot apply leaves it as it was and says why. */
-	editMap(
+	editMap: (
 		changes: readonly MapChange[],
-	): { readonly ok: true } | { readonly ok: false; readonly problem: string };
+	) => { readonly ok: true } | { readonly ok: false; readonly problem: string };
 	/** Starts a lesson on an idea, found by title (added unsourced when the map lacks it), with a conversation of its own. */
-	startLesson(plan: LessonPlan): Lesson;
-	setLessonStatus(id: LessonId, status: LessonStatus): void;
+	startLesson: (plan: LessonPlan) => Lesson;
+	setLessonStatus: (id: LessonId, status: LessonStatus) => void;
 	/** Keeps a fact about the learner; the same fact again is kept once. */
-	remember(text: string): void;
-	forget(id: FactId): boolean;
+	remember: (text: string) => void;
+	forget: (id: FactId) => boolean;
 	/** Proposes a change to the tutor's teaching. A proposal still waiting for an answer is dropped for it. */
-	proposeTeaching(change: {
+	proposeTeaching: (change: {
 		readonly rule: string;
 		readonly why: string;
-	}): TeachingChange;
+	}) => TeachingChange;
 	/** Settles the waiting proposal `id`: adopted (in the learner's wording when they changed it) or declined. False when it is not waiting. */
-	answerTeaching(
+	answerTeaching: (
 		id: TeachingId,
 		answer:
 			| { readonly adopt: true; readonly rule?: string | undefined }
 			| { readonly adopt: false },
-	): boolean;
+	) => boolean;
 	/** Takes back an adopted change. False when `id` is not adopted. */
-	undoTeaching(id: TeachingId): boolean;
+	undoTeaching: (id: TeachingId) => boolean;
 	/** The named material's parts and their text, for the tutor to read; undefined when no material has that name. */
-	materialSections(materialName: string): Promise<
+	materialSections: (materialName: string) => Promise<
 		| {
 				readonly name: string;
 				readonly sections: readonly {
@@ -105,10 +144,10 @@ export interface MaterialLibrary {
 		| undefined
 	>;
 	/** Where in the named material `quote` appears word for word, if it does. */
-	findQuote(
+	findQuote: (
 		materialName: string,
 		quote: string,
-	): Promise<
+	) => Promise<
 		| {
 				readonly material: MaterialId;
 				readonly name: string;
@@ -117,11 +156,11 @@ export interface MaterialLibrary {
 		| undefined
 	>;
 	/** The material text an idea was read from, at most `budget` characters, with where each part is from. */
-	sourceText(unit: UnitId, budget: number): Promise<string>;
+	sourceText: (unit: UnitId, budget: number) => Promise<string>;
 	/** Call when the connected model changes: reading pauses without one and resumes with one. */
-	modelChanged(): void;
+	modelChanged: () => void;
 	/** Stops reading and waits for the last save, so the process can exit cleanly. */
-	close(): Promise<void>;
+	close: () => Promise<void>;
 }
 
 export interface KnowledgeNote {
@@ -203,7 +242,7 @@ export async function openLibrary({
 		const snapshot: SavedLibrary = { library, next: Object.fromEntries(next) };
 		saving = saving
 			.then(() => store.save(snapshot))
-			.catch((error) => console.error("could not save the library:", error));
+			.catch((error) => logProblem("could not save the library:", error));
 	};
 	const updateMaterial = (
 		id: MaterialId,
@@ -235,16 +274,21 @@ export async function openLibrary({
 		running = { id: material.id, controller, done };
 	}
 
-	/** Reads the section at `index` and adds what it taught; false when the reading ends here, stopped, failed or cancelled. */
+	/** Reads `section`, number `index` of `total`, and adds what it taught; false when the reading ends here, stopped, failed or cancelled. */
 	async function readStep(
 		id: MaterialId,
 		{ model, sees, explain }: Reader,
-		sections: readonly Section[],
-		index: number,
+		{
+			section,
+			index,
+			total,
+		}: {
+			readonly section: Section;
+			readonly index: number;
+			readonly total: number;
+		},
 		signal: AbortSignal,
 	): Promise<boolean> {
-		const section = sections[index]!;
-		const total = sections.length;
 		if (signal.aborted) {
 			return false;
 		}
@@ -302,7 +346,7 @@ export async function openLibrary({
 
 	async function read(
 		id: MaterialId,
-		reader: Reader,
+		activeReader: Reader,
 		signal: AbortSignal,
 	): Promise<void> {
 		const sections = await store.sections(id);
@@ -315,8 +359,20 @@ export async function openLibrary({
 			});
 			return;
 		}
-		for (let index = next.get(id) ?? 0; index < sections.length; index++) {
-			if (!(await readStep(id, reader, sections, index, signal))) {
+		const start = next.get(id) ?? 0;
+		const total = sections.length;
+		for (const [index, section] of sections.entries()) {
+			if (index < start) {
+				continue;
+			}
+			// biome-ignore lint/performance/noAwaitInLoops: sections are read in order, one at a time: each is told the ideas found before it, and a stop ends the reading where it is.
+			const goOn = await readStep(
+				id,
+				activeReader,
+				{ section, index, total },
+				signal,
+			);
+			if (!goOn) {
 				return;
 			}
 		}
@@ -379,7 +435,9 @@ export async function openLibrary({
 			return;
 		}
 		current.controller.abort();
-		await current.done.catch(() => {});
+		await current.done.catch(() => {
+			// The read reports its own failure; stopping only waits for it to end.
+		});
 	}
 
 	queueMicrotask(pump);
@@ -437,7 +495,7 @@ export async function openLibrary({
 					await store
 						.remove(material.id)
 						.catch((error) =>
-							console.error("could not delete the material's files:", error),
+							logProblem("could not delete the material's files:", error),
 						);
 					return { ok: true };
 			}
@@ -541,19 +599,17 @@ export async function openLibrary({
 				return false;
 			}
 			const at = Date.now();
+			const settle = (t: TeachingChange): TeachingChange =>
+				answer.adopt
+					? {
+							...t,
+							rule: answer.rule?.trim() || t.rule,
+							status: { kind: "adopted", at },
+						}
+					: { ...t, status: { kind: "declined", at } };
 			change((current) => ({
 				...current,
-				teaching: current.teaching.map((t) =>
-					t.id === id
-						? answer.adopt
-							? {
-									...t,
-									rule: answer.rule?.trim() || t.rule,
-									status: { kind: "adopted", at },
-								}
-							: { ...t, status: { kind: "declined", at } }
-						: t,
-				),
+				teaching: current.teaching.map((t) => (t.id === id ? settle(t) : t)),
 			}));
 			return true;
 		},
@@ -610,15 +666,19 @@ export async function openLibrary({
 			if (!unit) {
 				return "";
 			}
+			const found = await Promise.all(
+				unit.from.map(async (source) => ({
+					source,
+					sections: await store.sections(source.material),
+				})),
+			);
 			const parts: string[] = [];
 			let left = budget;
-			for (const source of unit.from) {
+			for (const { source, sections } of found) {
 				const material = library.materials.find(
 					(m) => m.id === source.material,
 				);
-				const section = (await store.sections(source.material))?.find(
-					(s) => s.where === source.where,
-				);
+				const section = sections?.find((s) => s.where === source.where);
 				if (!(material && section?.text) || left <= 0) {
 					continue;
 				}
@@ -638,7 +698,7 @@ export async function openLibrary({
 			}
 			stopReading()
 				.then(() => setReading(current.id, { status: "waiting" }))
-				.catch((error) => console.error("could not pause the reading:", error));
+				.catch((error) => logProblem("could not pause the reading:", error));
 		},
 		async close() {
 			closed = true;
@@ -646,42 +706,4 @@ export async function openLibrary({
 			await saving;
 		},
 	};
-}
-
-/**
- * The library without a material: ideas read only from it go, on the map or set aside, and
- * others lose it as a source. Ideas from the conversation stay, and so do regions with ideas left.
- */
-function removeMaterial(library: Library, id: MaterialId): Library {
-	const units = library.units.flatMap((unit) => {
-		if (!unit.from.some((source) => source.material === id)) {
-			return [unit];
-		}
-		const from = unit.from.filter((source) => source.material !== id);
-		return from.length === 0 ? [] : [{ ...unit, from }];
-	});
-	const ids = new Set(units.map((unit) => unit.id));
-	const unlink = (unit: Unit) =>
-		unit.needs.every((need) => ids.has(need))
-			? unit
-			: { ...unit, needs: unit.needs.filter((need) => ids.has(need)) };
-	return withoutEmptyRegions({
-		...library,
-		knowledge: Object.fromEntries(
-			Object.entries(library.knowledge).filter(([unit]) =>
-				ids.has(unit as never),
-			),
-		),
-		materials: library.materials.filter((m) => m.id !== id),
-		units: units.map(unlink),
-	});
-}
-
-/** What the learner reads when a section could not be read; an unexpected failure is logged. */
-function readingProblem(error: unknown, explain: Reader["explain"]): string {
-	if (error instanceof ReadFailure) {
-		return explain(error.message);
-	}
-	console.error("reading failed:", error);
-	return "Reading stopped unexpectedly. Try again.";
 }

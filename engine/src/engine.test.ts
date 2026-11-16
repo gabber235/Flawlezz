@@ -15,6 +15,7 @@ import type { CodeRunner, RunRequest } from "./code-runner.ts";
 import { createEngine, type Engine } from "./engine.ts";
 import { tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 import {
+	defined,
 	nextEvent,
 	setupWhere,
 	testAi,
@@ -103,10 +104,10 @@ describe("engine", () => {
 		});
 		await second;
 
-		expect(contexts[0]!.systemPrompt).toContain(
+		expect(defined(contexts[0]).systemPrompt).toContain(
 			"The learner is on their phone",
 		);
-		expect(contexts[1]!.systemPrompt).not.toContain("phone");
+		expect(defined(contexts[1]).systemPrompt).not.toContain("phone");
 	});
 
 	test("a failed reply is dropped with the reason, and the learner message stays", async () => {
@@ -248,7 +249,7 @@ describe("engine", () => {
 
 		const result = await engine.addMaterial(main, file);
 		expect(result).toEqual({ ok: true, material: expect.any(String) });
-		const material = (result as { material: string }).material;
+		const { material } = result as { material: string };
 		await replied;
 
 		expect(
@@ -261,11 +262,13 @@ describe("engine", () => {
 			["tutor", [{ kind: "reading", material }]],
 			["tutor", [{ kind: "text", text: "What is it for?" }]],
 		]);
-		expect(contexts[0]!.messages.at(-1)).toEqual({
+		expect(defined(contexts[0]).messages.at(-1)).toEqual({
 			role: "user",
 			text: '(I added "notes.md", 1 part. The app reads it in the background and shows the reading.)',
 		});
-		expect(contexts[0]!.systemPrompt).toContain('- "notes.md", 1 part:');
+		expect(defined(contexts[0]).systemPrompt).toContain(
+			'- "notes.md", 1 part:',
+		);
 		await new Promise<void>((resolve) => {
 			const stop = engine.subscribeLibrary((library) => {
 				if (library.units.length === 0) {
@@ -331,13 +334,13 @@ describe("engine", () => {
 		const [unit] = engine.library.units;
 		expect(unit).toMatchObject({ title: "Standard error", from: [] });
 		expect(engine.library.regions).toEqual([
-			{ id: unit!.region, name: "Estimation", island: "Statistics" },
+			{ id: defined(unit).region, name: "Estimation", island: "Statistics" },
 		]);
-		expect(engine.library.knowledge[unit!.id]).toMatchObject({
+		expect(engine.library.knowledge[defined(unit).id]).toMatchObject({
 			state: "knows",
 			evidence: "Knew SE halves.",
 		});
-		expect(contexts[1]!.systemPrompt).toContain(
+		expect(defined(contexts[1]).systemPrompt).toContain(
 			"Island Statistics:\n Region Estimation:\n- Standard error: Knew SE halves. (not sourced) [knows: Knew SE halves.]",
 		);
 	});
@@ -408,7 +411,7 @@ describe("engine", () => {
 			text: "Thanks.",
 		});
 		await completed;
-		const prompt = contexts.at(-1)!.systemPrompt!;
+		const prompt = defined(defined(contexts.at(-1)).systemPrompt);
 		expect(prompt).toContain("Island Maths:\n Region Estimation:\n- Sampling:");
 		expect(prompt).toContain(
 			"Set aside by the learner (off the map; bring one back only when they ask): Standard error",
@@ -468,7 +471,7 @@ describe("engine", () => {
 		expect(engine.conversation(main)?.messages.at(-2)?.parts).toEqual([
 			{ kind: "answer", ask: "q1", text: "2" },
 		]);
-		expect(contexts[1]!.messages.at(-1)).toEqual({
+		expect(defined(contexts[1]).messages.at(-1)).toEqual({
 			role: "user",
 			text: "(My locked answer to q1: 2)",
 		});
@@ -478,6 +481,7 @@ describe("engine", () => {
 		const { engine, contexts } = await testEngine({
 			responses: [
 				fauxAssistantMessage(
+					// biome-ignore lint/security/noSecrets: tutor markup, not a secret.
 					":::ask{#q1 answer=number}\nBy what factor?\n:::\n:::ask{#q2}\nWhy?\n:::",
 				),
 				fauxAssistantMessage(
@@ -511,15 +515,13 @@ describe("engine", () => {
 		});
 		await completed;
 
-		const verdicts = engine
-			.conversation(main)!
+		const verdicts = defined(engine.conversation(main))
 			.messages.flatMap((m) => m.parts)
 			.filter((p) => p.kind === "verdict");
 		expect(verdicts).toEqual([
 			{ kind: "verdict", ask: "q1", verdict: "spot-on" },
 		]);
-		const results = contexts
-			.at(-1)!
+		const results = defined(contexts.at(-1))
 			.messages.filter((m) => m.role === "toolResult")
 			.map((m) => m.text);
 		expect(results).toEqual([
@@ -532,6 +534,7 @@ describe("engine", () => {
 	test("I don't know is always an answer", async () => {
 		const { engine, contexts } = await testEngine({
 			responses: [
+				// biome-ignore lint/security/noSecrets: tutor markup, not a secret.
 				fauxAssistantMessage(":::ask{#why}\nWhy?\n:::"),
 				fauxAssistantMessage("Fine."),
 			],
@@ -553,7 +556,7 @@ describe("engine", () => {
 		expect(engine.conversation(main)?.messages.at(-2)?.parts).toEqual([
 			{ kind: "answer", ask: "why", text: "", dontKnow: true },
 		]);
-		expect(contexts[1]!.messages.at(-1)).toEqual({
+		expect(defined(contexts[1]).messages.at(-1)).toEqual({
 			role: "user",
 			text: "(My locked answer to why: I don't know.)",
 		});
@@ -596,13 +599,12 @@ describe("engine", () => {
 		await completed;
 		await until(
 			() =>
-				!engine
-					.conversation(main)!
-					.messages.some((m) => m.status === "streaming"),
+				!defined(engine.conversation(main)).messages.some(
+					(m) => m.status === "streaming",
+				),
 		);
 		expect(
-			engine
-				.conversation(main)!
+			defined(engine.conversation(main))
 				.messages.slice(2)
 				.map((m) => m.parts),
 		).toEqual([
@@ -661,19 +663,19 @@ describe("engine", () => {
 		await until(
 			() =>
 				library.library.materials[0]?.reading.status === "read" &&
-				!engine
-					.conversation(main)!
-					.messages.some((m) => m.status === "streaming"),
+				!defined(engine.conversation(main)).messages.some(
+					(m) => m.status === "streaming",
+				),
 		);
-		const material = library.library.materials[0]!;
+		const material = defined(library.library.materials[0]);
 
 		const listing = contexts.findLast((c) =>
 			c.messages.some((m) => m.text.startsWith('"notes.md" has these parts')),
 		);
 		expect(listing).toBeDefined();
-		const sourcesShown = engine
-			.conversation(main)!
-			.messages.flatMap((m) => m.parts.filter((p) => p.kind === "source"));
+		const sourcesShown = defined(engine.conversation(main)).messages.flatMap(
+			(m) => m.parts.filter((p) => p.kind === "source"),
+		);
 		expect(sourcesShown).toEqual([
 			{
 				kind: "source",
@@ -717,7 +719,7 @@ describe("engine", () => {
 				lessonResponses?: ReturnType<typeof fauxAssistantMessage>[];
 			} = {},
 		) {
-			const test = await testEngine({
+			const opened = await testEngine({
 				responses: [
 					startLesson,
 					fauxAssistantMessage(""),
@@ -728,7 +730,7 @@ describe("engine", () => {
 					...(options.lessonResponses ?? []),
 				],
 			});
-			test.library.noteKnowledge({
+			opened.library.noteKnowledge({
 				idea: "Sampling distribution",
 				state: "not-yet",
 				evidence: "Unsure where averages cluster.",
@@ -736,22 +738,22 @@ describe("engine", () => {
 			});
 			const card = until(
 				() =>
-					test.engine.conversation(main)?.messages.at(-1)?.parts[0]?.kind ===
+					opened.engine.conversation(main)?.messages.at(-1)?.parts[0]?.kind ===
 					"lesson",
 			);
-			await test.engine.execute({
+			await opened.engine.execute({
 				type: "say",
 				conversationId: main,
 				text: "Start lesson",
 			});
 			await card;
-			const lesson = test.engine.library.lessons[0]!;
+			const lesson = defined(opened.engine.library.lessons[0]);
 			await until(
 				() =>
-					test.engine.conversation(lesson.conversation)?.messages.at(-1)
+					opened.engine.conversation(lesson.conversation)?.messages.at(-1)
 						?.status === "complete",
 			);
-			return { ...test, lesson };
+			return { ...opened, lesson };
 		}
 
 		test("start_lesson opens a lesson with its own conversation, briefed from the gap, and its card shows below the reply", async () => {
@@ -760,7 +762,7 @@ describe("engine", () => {
 				title: "Where averages land",
 				minutes: 20,
 				status: { kind: "open" },
-				idea: engine.library.units[0]!.id,
+				idea: defined(engine.library.units[0]).id,
 			});
 			// Reshaping the map is for the main chat, where the learner asks for it.
 			expect(
@@ -776,9 +778,11 @@ describe("engine", () => {
 			expect(
 				engine.conversation(lesson.conversation)?.messages.map((m) => m.parts),
 			).toEqual([[{ kind: "text", text: "Why this one, now." }]]);
-			const briefing = contexts.find((c) =>
-				c.systemPrompt?.includes("You are in a lesson now"),
-			)!;
+			const briefing = defined(
+				contexts.find((c) =>
+					c.systemPrompt?.includes("You are in a lesson now"),
+				),
+			);
 			expect(briefing.systemPrompt).toContain(
 				'This lesson: "Where averages land", about 20 minutes.',
 			);
@@ -813,7 +817,7 @@ describe("engine", () => {
 			});
 			await picked;
 
-			expect(engine.library.lessons[0]!.status).toEqual({
+			expect(defined(engine.library.lessons[0]).status).toEqual({
 				kind: "finished",
 				learned: [lesson.idea],
 				summary: "You can say where sample averages land.",
@@ -823,10 +827,12 @@ describe("engine", () => {
 				evidence:
 					'Learned in the lesson "Where averages land": You can say where sample averages land.',
 			});
-			const mainContext = contexts.findLast(
-				(c) => !c.systemPrompt?.includes("You are in a lesson now"),
-			)!;
-			expect(mainContext.messages.at(-1)!.text).toBe(
+			const mainContext = defined(
+				contexts.findLast(
+					(c) => !c.systemPrompt?.includes("You are in a lesson now"),
+				),
+			);
+			expect(defined(mainContext.messages.at(-1)).text).toBe(
 				'(I finished the lesson "Where averages land". What I can do now: You can say where sample averages land. The app is showing me the map.)',
 			);
 		});
@@ -842,7 +848,7 @@ describe("engine", () => {
 			expect(
 				await engine.execute({ type: "stop-lesson", lesson: lesson.id }),
 			).toEqual({ ok: true });
-			expect(engine.library.lessons[0]!.status).toMatchObject({
+			expect(defined(engine.library.lessons[0]).status).toMatchObject({
 				kind: "stopped",
 			});
 			expect(
@@ -851,9 +857,9 @@ describe("engine", () => {
 			await until(
 				() =>
 					engine.conversation(main)?.messages.at(-1)?.status === "complete" &&
-					!engine
-						.conversation(main)!
-						.messages.some((m) => m.status === "streaming"),
+					!defined(engine.conversation(main)).messages.some(
+						(m) => m.status === "streaming",
+					),
 			);
 
 			expect(
@@ -862,11 +868,13 @@ describe("engine", () => {
 			await until(
 				() =>
 					engine.conversation(lesson.conversation)?.messages.length === 2 &&
-					engine.conversation(lesson.conversation)!.messages[1]!.status ===
-						"complete",
+					defined(defined(engine.conversation(lesson.conversation)).messages[1])
+						.status === "complete",
 			);
-			expect(engine.library.lessons[0]!.status).toEqual({ kind: "open" });
-			expect(contexts.at(-1)!.messages.map((m) => m.text)).toEqual([
+			expect(defined(engine.library.lessons[0]).status).toEqual({
+				kind: "open",
+			});
+			expect(defined(contexts.at(-1)).messages.map((m) => m.text)).toEqual([
 				"(I opened the lesson.)",
 				"Why this one, now.",
 				"(I came back to the lesson, a few minutes after stopping.)",
@@ -899,8 +907,6 @@ test("the setup says how the tutor searches the web, and search commands change 
 });
 
 describe("coming back", () => {
-	const main = conversationId("main");
-
 	test("conversations are saved; a new opening starts a fresh chat that welcomes back from where the last one ended", async () => {
 		const conversations = memoryConversationStore();
 		const first = await testAi({
@@ -958,15 +964,15 @@ describe("coming back", () => {
 		await until(
 			() => again.conversation(main)?.messages.at(-1)?.status === "complete",
 		);
-		expect(again.conversation(main)!.messages.map((m) => m.parts)).toEqual([
-			[{ kind: "text", text: "# Welcome back!" }],
-		]);
-		const note = first.contexts.at(-1)!.messages[0]!.text;
+		expect(
+			defined(again.conversation(main)).messages.map((m) => m.parts),
+		).toEqual([[{ kind: "text", text: "# Welcome back!" }]]);
+		const note = defined(defined(first.contexts.at(-1)).messages[0]).text;
 		expect(note).toStartWith(
 			"(I opened the app again. We last talked 2 days ago. The end of our last chat:",
 		);
 		expect(note).toContain("Me: My exam is on 5 December.\nYou: Exam noted.");
-		expect(first.contexts.at(-1)!.systemPrompt).toContain(
+		expect(defined(first.contexts.at(-1)).systemPrompt).toContain(
 			"Today is Friday, 13 November 2026.",
 		);
 		// The earlier chat is there to look back at, read only; today's is not in the list.
@@ -981,8 +987,8 @@ describe("coming back", () => {
 				turns: 1,
 			},
 		]);
-		const past = await again.pastChat(chats[0]!.conversation);
-		expect(past!.messages.map((m) => m.parts)).toContainEqual([
+		const past = await again.pastChat(defined(chats[0]).conversation);
+		expect(defined(past).messages.map((m) => m.parts)).toContainEqual([
 			{ kind: "text", text: "Exam noted." },
 		]);
 		expect(await again.pastChat(main)).toBeUndefined();
@@ -1036,7 +1042,7 @@ describe("coming back", () => {
 					.conversation(engine.library.lessons[0].conversation)
 					?.messages.at(-1)?.status === "complete",
 		);
-		const lesson = engine.library.lessons[0]!;
+		const lesson = defined(engine.library.lessons[0]);
 		await engine.execute({ type: "stop-lesson", lesson: lesson.id });
 		await until(
 			() =>
@@ -1056,18 +1062,22 @@ describe("coming back", () => {
 		await until(
 			() =>
 				again.conversation(lesson.conversation)?.messages.length === 2 &&
-				again.conversation(lesson.conversation)!.messages[1]!.status ===
-					"complete",
+				defined(defined(again.conversation(lesson.conversation)).messages[1])
+					.status === "complete",
 		);
 		expect(
-			again.conversation(lesson.conversation)!.messages.map((m) => m.parts),
+			defined(again.conversation(lesson.conversation)).messages.map(
+				(m) => m.parts,
+			),
 		).toEqual([
 			[{ kind: "text", text: "Lesson starts." }],
 			[{ kind: "text", text: "Picking up." }],
 		]);
-		const resumed = test1.contexts.findLast((c) =>
-			c.systemPrompt?.includes("You are in a lesson now"),
-		)!;
+		const resumed = defined(
+			test1.contexts.findLast((c) =>
+				c.systemPrompt?.includes("You are in a lesson now"),
+			),
+		);
 		expect(resumed.messages.map((m) => m.text)).toEqual([
 			"(I opened the lesson.)",
 			"Lesson starts.",
@@ -1102,15 +1112,15 @@ describe("coming back", () => {
 			text: "Thanks.",
 		});
 		await completed;
-		expect(contexts.at(-1)!.systemPrompt).toContain(
+		expect(defined(contexts.at(-1)).systemPrompt).toContain(
 			"What you remember about the learner:\n- Exam on 5 December, written.",
 		);
 		expect(
-			await engine.execute({ type: "forget-fact", fact: fact!.id }),
+			await engine.execute({ type: "forget-fact", fact: defined(fact).id }),
 		).toEqual({ ok: true });
 		expect(engine.library.facts).toEqual([]);
 		expect(
-			await engine.execute({ type: "forget-fact", fact: fact!.id }),
+			await engine.execute({ type: "forget-fact", fact: defined(fact).id }),
 		).toMatchObject({ ok: false, error: { code: "unknown-fact" } });
 	});
 
@@ -1142,11 +1152,10 @@ describe("coming back", () => {
 			text: "SE is sigma over root n.",
 		});
 		await completed;
-		const unit = engine.library.units.find(
-			(u) => u.title === "Standard error",
-		)!;
-		const map = engine
-			.conversation(main)!
+		const unit = defined(
+			engine.library.units.find((u) => u.title === "Standard error"),
+		);
+		const map = defined(engine.conversation(main))
 			.messages.flatMap((m) => m.parts)
 			.find((p) => p.kind === "visual");
 		expect(map).toEqual({
@@ -1156,13 +1165,11 @@ describe("coming back", () => {
 			map: { focus: [unit.id] },
 		});
 		expect(
-			contexts
-				.at(-1)!
-				.messages.some(
-					(m) =>
-						m.role === "toolResult" &&
-						m.text.includes("Not on the map, so not shown: Bootstrap"),
-				),
+			defined(contexts.at(-1)).messages.some(
+				(m) =>
+					m.role === "toolResult" &&
+					m.text.includes("Not on the map, so not shown: Bootstrap"),
+			),
 		).toBe(true);
 	});
 
@@ -1204,18 +1211,16 @@ describe("coming back", () => {
 			status: { kind: "proposed" },
 		});
 		expect(
-			engine
-				.conversation(main)!
-				.messages.some((m) =>
-					m.parts.some((p) => p.kind === "teaching" && p.change === change!.id),
+			defined(engine.conversation(main)).messages.some((m) =>
+				m.parts.some(
+					(p) => p.kind === "teaching" && p.change === defined(change).id,
 				),
+			),
 		).toBe(true);
 		expect(
-			contexts
-				.at(-1)!
-				.messages.some(
-					(m) => m.role === "toolResult" && m.text.startsWith("Not settled"),
-				),
+			defined(contexts.at(-1)).messages.some(
+				(m) => m.role === "toolResult" && m.text.startsWith("Not settled"),
+			),
 		).toBe(true);
 
 		completed = nextEvent(engine, main, "message-completed");
@@ -1237,16 +1242,22 @@ describe("coming back", () => {
 			text: "Thanks.",
 		});
 		await completed;
-		expect(contexts.at(-1)!.systemPrompt).toContain(
+		expect(defined(contexts.at(-1)).systemPrompt).toContain(
 			"How you teach this learner (changes they agreed to; follow them in every chat and lesson):\n- Show a picture before the formula, for new ideas.",
 		);
 
 		expect(
-			await engine.execute({ type: "undo-teaching", change: change!.id }),
+			await engine.execute({
+				type: "undo-teaching",
+				change: defined(change).id,
+			}),
 		).toEqual({ ok: true });
-		expect(engine.library.teaching[0]!.status.kind).toBe("undone");
+		expect(defined(engine.library.teaching[0]).status.kind).toBe("undone");
 		expect(
-			await engine.execute({ type: "undo-teaching", change: change!.id }),
+			await engine.execute({
+				type: "undo-teaching",
+				change: defined(change).id,
+			}),
 		).toMatchObject({ ok: false, error: { code: "unknown-teaching" } });
 	});
 });
@@ -1330,7 +1341,7 @@ describe("voice", () => {
 		).toEqual({ ok: true });
 		await replied;
 
-		const conversation = engine.conversation(main)!;
+		const conversation = defined(engine.conversation(main));
 		expect(conversation.listening).toBeUndefined();
 		expect(
 			conversation.messages.slice(1).map((m) => [m.role, m.parts]),
@@ -1347,11 +1358,11 @@ describe("voice", () => {
 			],
 			["tutor", [{ kind: "text", text: "Right, 81 bottles." }]],
 		]);
-		expect(contexts[0]!.messages.at(-1)).toEqual({
+		expect(defined(contexts[0]).messages.at(-1)).toEqual({
 			role: "user",
 			text: "(Spoken; as the app heard it:) twenty seven times three\n(The app worked out and showed: 27 × 3 = 81)",
 		});
-		expect(contexts[0]!.systemPrompt).toContain(
+		expect(defined(contexts[0]).systemPrompt).toContain(
 			"The learner may speak instead of type.",
 		);
 	});
@@ -1433,15 +1444,15 @@ describe("voice", () => {
 	});
 	test("what is heard is never saved, and a saved conversation never brings it back", async () => {
 		const conversations = memoryConversationStore();
-		const test = await testAi({
+		const setup = await testAi({
 			connected: true,
 			responses: [fauxAssistantMessage("a reply that streams for a while")],
 			fauxOptions: { tokensPerSecond: 20 },
 		});
 		const engine = createEngine({
-			ai: test.ai,
-			library: await testLibrary(test.ai),
-			search: await testSearch(test.ai),
+			ai: setup.ai,
+			library: await testLibrary(setup.ai),
+			search: await testSearch(setup.ai),
 			conversations,
 		});
 		const completed = nextEvent(engine, main, "message-completed");
@@ -1449,8 +1460,8 @@ describe("voice", () => {
 		// Saves of the messages added so far run first.
 		await new Promise((resolve) => setTimeout(resolve, 20));
 		let saves = 0;
-		const save = conversations.save;
-		conversations.save = async (key, value) => {
+		const { save } = conversations;
+		conversations.save = (key, value) => {
 			saves++;
 			return save(key, value);
 		};
@@ -1508,7 +1519,9 @@ describe("voice", () => {
 		/** A runner that answers every run with `stdout`, keeps what it was asked, and holds each run until `finish` while `held`. */
 		function fakeRunner(available = true) {
 			const asked: RunRequest[] = [];
-			let release = () => {};
+			let release = () => {
+				// Nothing is held until a run waits.
+			};
 			const control = { held: false, finish: () => release() };
 			const runner: CodeRunner = {
 				availability: available
@@ -1516,8 +1529,11 @@ describe("voice", () => {
 					: { available: false, reason: "no VMs here" },
 				async run(request) {
 					asked.push(request);
+					// biome-ignore lint/suspicious/noUnnecessaryConditions: tests set `held` from outside to hold runs.
 					if (control.held) {
-						await new Promise<void>((resolve) => (release = resolve));
+						await new Promise<void>((resolve) => {
+							release = resolve;
+						});
 					}
 					return {
 						ok: true,
@@ -1537,16 +1553,23 @@ describe("voice", () => {
 		}
 
 		test("the tutor is offered a workspace only where code can run", async () => {
-			for (const available of [true, false]) {
-				const { engine, toolNames } = await testEngine({
-					responses: [fauxAssistantMessage("Hi.")],
-					code: fakeRunner(available).runner,
-				});
-				const completed = nextEvent(engine, main, "message-completed");
-				await engine.execute({ type: "say", conversationId: main, text: "hi" });
-				await completed;
-				expect(toolNames[0]!.includes("show_workspace")).toBe(available);
-			}
+			const offered = await Promise.all(
+				[true, false].map(async (available) => {
+					const { engine, toolNames } = await testEngine({
+						responses: [fauxAssistantMessage("Hi.")],
+						code: fakeRunner(available).runner,
+					});
+					const completed = nextEvent(engine, main, "message-completed");
+					await engine.execute({
+						type: "say",
+						conversationId: main,
+						text: "hi",
+					});
+					await completed;
+					return defined(toolNames[0]).includes("show_workspace");
+				}),
+			);
+			expect(offered).toEqual([true, false]);
 		});
 
 		test("Run is read along quietly; Check runs the tutor's check next to the learner's files and asks for a reply", async () => {
@@ -1568,12 +1591,12 @@ describe("voice", () => {
 			await completed;
 			await until(
 				() =>
-					!engine
-						.conversation(main)!
-						.messages.some((m) => m.status === "streaming"),
+					!defined(engine.conversation(main)).messages.some(
+						(m) => m.status === "streaming",
+					),
 			);
 			expect(
-				engine.conversation(main)!.messages.flatMap((m) => m.parts),
+				defined(engine.conversation(main)).messages.flatMap((m) => m.parts),
 			).toContainEqual({
 				kind: "visual",
 				name: "mean",
@@ -1589,6 +1612,7 @@ describe("voice", () => {
 
 			const mine = {
 				"main.py":
+					// biome-ignore lint/security/noSecrets: Python source, not a secret.
 					"def mean(xs):\n    return sum(xs) / len(xs)\nprint(mean([2, 4]))\n",
 			};
 			const tutorTurns = contexts.length;
@@ -1603,7 +1627,7 @@ describe("voice", () => {
 					files: mine,
 				}),
 			).toEqual({ ok: true });
-			expect(engine.conversation(main)!.running).toEqual({
+			expect(defined(engine.conversation(main)).running).toEqual({
 				workspace: "mean",
 				mode: "run",
 			});
@@ -1619,13 +1643,13 @@ describe("voice", () => {
 			control.held = false;
 			control.finish();
 			await landed;
-			expect(engine.conversation(main)!.running).toBeUndefined();
+			expect(defined(engine.conversation(main)).running).toBeUndefined();
 			expect(asked[0]).toEqual({
 				image: "python:3.13-slim",
 				files: mine,
 				command: ["python3", "main.py"],
 			});
-			expect(engine.conversation(main)!.messages.at(-1)).toMatchObject({
+			expect(defined(engine.conversation(main)).messages.at(-1)).toMatchObject({
 				role: "learner",
 				parts: [
 					{
@@ -1655,8 +1679,7 @@ describe("voice", () => {
 				files: { ...mine, ...workspace.check.files },
 				command: ["python3", "check.py"],
 			});
-			const seen = contexts
-				.at(-1)!
+			const seen = defined(contexts.at(-1))
 				.messages.slice(-2)
 				.map((m) => m.text);
 			expect(seen[0]).toContain('(I ran my code in "mean": it exited 0');
@@ -1693,9 +1716,9 @@ describe("voice", () => {
 			await completed;
 			await until(
 				() =>
-					!engine
-						.conversation(main)!
-						.messages.some((m) => m.status === "streaming"),
+					!defined(engine.conversation(main)).messages.some(
+						(m) => m.status === "streaming",
+					),
 			);
 			expect(toolNames[0]).toContain("run_code");
 			expect(asked[0]).toEqual({
@@ -1705,7 +1728,7 @@ describe("voice", () => {
 				limits: { seconds: 60 },
 			});
 			expect(
-				engine.conversation(main)!.messages.flatMap((m) => m.parts),
+				defined(engine.conversation(main)).messages.flatMap((m) => m.parts),
 			).toContainEqual({
 				kind: "tutor-code",
 				language: "Python",
@@ -1721,7 +1744,7 @@ describe("voice", () => {
 					millis: 90,
 				},
 			});
-			expect(contexts[1]!.messages.at(-1)).toEqual({
+			expect(defined(contexts[1]).messages.at(-1)).toEqual({
 				role: "toolResult",
 				text: "It exited 0 after 90 ms.\nOutput:\n```\n3.0\n```",
 			});
@@ -1741,9 +1764,9 @@ describe("voice", () => {
 			await completed;
 			await until(
 				() =>
-					!engine
-						.conversation(main)!
-						.messages.some((m) => m.status === "streaming"),
+					!defined(engine.conversation(main)).messages.some(
+						(m) => m.status === "streaming",
+					),
 			);
 			expect(
 				await engine.execute({
@@ -1806,13 +1829,13 @@ describe("voice", () => {
 			await completed;
 			await until(
 				() =>
-					!engine
-						.conversation(main)!
-						.messages.some((m) => m.status === "streaming"),
+					!defined(engine.conversation(main)).messages.some(
+						(m) => m.status === "streaming",
+					),
 			);
 			expect(toolNames[0]).toContain("show_pad");
 			expect(
-				engine.conversation(main)!.messages.flatMap((m) => m.parts),
+				defined(engine.conversation(main)).messages.flatMap((m) => m.parts),
 			).toContainEqual({
 				kind: "visual",
 				name: "roots",
@@ -1832,13 +1855,11 @@ describe("voice", () => {
 			).toEqual({ ok: true });
 			await completed;
 			expect(
-				engine
-					.conversation(main)!
-					.messages.find(
-						(m) => m.role === "learner" && m.parts[0]?.kind === "pad-sent",
-					),
+				defined(engine.conversation(main)).messages.find(
+					(m) => m.role === "learner" && m.parts[0]?.kind === "pad-sent",
+				),
 			).toMatchObject({ parts: [{ kind: "pad-sent", pad: "roots", lines }] });
-			const seen = contexts.at(-1)!.messages.at(-1)!.text;
+			const seen = defined(defined(contexts.at(-1)).messages.at(-1)).text;
 			expect(seen).toContain('(I sent my working from the pad "roots"');
 			expect(seen).toContain("2. (x-2)(x-3)=0");
 		});
@@ -1870,9 +1891,9 @@ describe("voice", () => {
 			await completed;
 			await until(
 				() =>
-					!engine
-						.conversation(main)!
-						.messages.some((m) => m.status === "streaming"),
+					!defined(engine.conversation(main)).messages.some(
+						(m) => m.status === "streaming",
+					),
 			);
 
 			completed = nextEvent(engine, main, "message-completed");
@@ -1887,14 +1908,14 @@ describe("voice", () => {
 			).toEqual({ ok: true });
 			await completed;
 			expect(
-				engine
-					.conversation(main)!
-					.messages.find((m) => m.parts[0]?.kind === "pad-sent"),
+				defined(engine.conversation(main)).messages.find(
+					(m) => m.parts[0]?.kind === "pad-sent",
+				),
 			).toMatchObject({
 				role: "learner",
 				parts: [{ kind: "pad-sent", pad: "roots", lines: [], drawing }],
 			});
-			const seen = contexts.at(-1)!.messages.at(-1)!;
+			const seen = defined(defined(contexts.at(-1)).messages.at(-1));
 			expect(seen.images).toBe(1);
 			expect(seen.text).toContain("handwriting");
 		});
@@ -1920,9 +1941,9 @@ describe("voice", () => {
 			await completed;
 			await until(
 				() =>
-					!engine
-						.conversation(main)!
-						.messages.some((m) => m.status === "streaming"),
+					!defined(engine.conversation(main)).messages.some(
+						(m) => m.status === "streaming",
+					),
 			);
 
 			completed = nextEvent(engine, main, "message-completed");
@@ -1938,9 +1959,9 @@ describe("voice", () => {
 			await completed;
 			await until(
 				() =>
-					!engine
-						.conversation(main)!
-						.messages.some((m) => m.status === "streaming"),
+					!defined(engine.conversation(main)).messages.some(
+						(m) => m.status === "streaming",
+					),
 			);
 			expect(
 				await engine.execute({
@@ -1966,14 +1987,13 @@ describe("voice", () => {
 				}),
 			).toEqual({ ok: true });
 			await completed;
-			const seen = contexts.at(-1)!.messages.at(-1)!;
+			const seen = defined(defined(contexts.at(-1)).messages.at(-1));
 			expect(seen.images ?? 0).toBe(0);
 			expect(seen.text).toContain(
 				"my handwriting is as before; I removed my typed lines",
 			);
 			expect(
-				engine
-					.conversation(main)!
+				defined(engine.conversation(main))
 					.messages.filter((m) => m.parts[0]?.kind === "pad-sent")
 					.at(-1),
 			).toMatchObject({ parts: [{ kind: "pad-sent", lines: [], drawing }] });
@@ -1990,14 +2010,14 @@ describe("voice", () => {
 				}),
 			).toEqual({ ok: true });
 			await completed;
-			expect(contexts.at(-1)!.messages.at(-1)!.text).toContain(
+			expect(defined(defined(contexts.at(-1)).messages.at(-1)).text).toContain(
 				"my handwriting is as before; I typed these lines",
 			);
 			await until(
 				() =>
-					!engine
-						.conversation(main)!
-						.messages.some((m) => m.status === "streaming"),
+					!defined(engine.conversation(main)).messages.some(
+						(m) => m.status === "streaming",
+					),
 			);
 			const more = {
 				strokes: [
@@ -2031,15 +2051,18 @@ describe("voice", () => {
 			).toEqual({ ok: true });
 			await completed;
 			expect(
-				contexts.at(-1)!.messages.reduce((sum, m) => sum + (m.images ?? 0), 0),
+				defined(contexts.at(-1)).messages.reduce(
+					(sum, m) => sum + (m.images ?? 0),
+					0,
+				),
 			).toBe(1);
 
 			// Wiped handwriting leaves no picture behind.
 			await until(
 				() =>
-					!engine
-						.conversation(main)!
-						.messages.some((m) => m.status === "streaming"),
+					!defined(engine.conversation(main)).messages.some(
+						(m) => m.status === "streaming",
+					),
 			);
 			completed = nextEvent(engine, main, "message-completed");
 			expect(
@@ -2052,9 +2075,12 @@ describe("voice", () => {
 			).toEqual({ ok: true });
 			await completed;
 			expect(
-				contexts.at(-1)!.messages.reduce((sum, m) => sum + (m.images ?? 0), 0),
+				defined(contexts.at(-1)).messages.reduce(
+					(sum, m) => sum + (m.images ?? 0),
+					0,
+				),
 			).toBe(0);
-			expect(contexts.at(-1)!.messages.at(-1)!.text).toContain(
+			expect(defined(defined(contexts.at(-1)).messages.at(-1)).text).toContain(
 				"I wiped my handwriting off",
 			);
 		});
@@ -2076,9 +2102,9 @@ describe("voice", () => {
 			await completed;
 			await until(
 				() =>
-					!engine
-						.conversation(main)!
-						.messages.some((m) => m.status === "streaming"),
+					!defined(engine.conversation(main)).messages.some(
+						(m) => m.status === "streaming",
+					),
 			);
 			completed = nextEvent(engine, main, "message-completed");
 			expect(
@@ -2092,10 +2118,12 @@ describe("voice", () => {
 			).toEqual({ ok: true });
 			await completed;
 			expect(
-				engine.conversation(main)!.messages.at(-2)!.parts[0],
+				defined(defined(engine.conversation(main)).messages.at(-2)).parts[0],
 			).toMatchObject({ kind: "pad-sent", drawing });
-			expect(contexts.at(-1)!.messages.at(-1)!.images ?? 0).toBe(0);
-			expect(contexts.at(-1)!.messages.at(-1)!.text).toContain(
+			expect(
+				defined(defined(contexts.at(-1)).messages.at(-1)).images ?? 0,
+			).toBe(0);
+			expect(defined(defined(contexts.at(-1)).messages.at(-1)).text).toContain(
 				"your model cannot see pictures",
 			);
 			const sees = await testEngine({
@@ -2110,9 +2138,9 @@ describe("voice", () => {
 			await shown;
 			await until(
 				() =>
-					!sees.engine
-						.conversation(main)!
-						.messages.some((m) => m.status === "streaming"),
+					!defined(sees.engine.conversation(main)).messages.some(
+						(m) => m.status === "streaming",
+					),
 			);
 			expect(
 				await sees.engine.execute({
@@ -2137,9 +2165,9 @@ describe("voice", () => {
 			await completed;
 			await until(
 				() =>
-					!engine
-						.conversation(main)!
-						.messages.some((m) => m.status === "streaming"),
+					!defined(engine.conversation(main)).messages.some(
+						(m) => m.status === "streaming",
+					),
 			);
 			expect(
 				await engine.execute({
@@ -2767,6 +2795,7 @@ async function until(condition: () => boolean): Promise<void> {
 		if (waited > 2000) {
 			throw new Error("timed out waiting");
 		}
+		// biome-ignore lint/performance/noAwaitInLoops: polling: each check comes a few milliseconds after the one before.
 		await new Promise((resolve) => setTimeout(resolve, 5));
 	}
 }

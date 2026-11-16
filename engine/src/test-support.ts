@@ -505,3 +505,11 @@ export function nextEvent<T extends ConversationEvent["type"]>(
 		}
 	});
 }
+
+/** The value a test needs to go on, or a failure saying it was missing; a test's stand in for `!`. */
+export function defined<T>(value: T | null | undefined): T {
+	if (value === undefined || value === null) {
+		throw new Error(`expected a value, got ${value}`);
+	}
+	return value;
+}

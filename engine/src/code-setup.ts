@@ -39,6 +39,28 @@ import {
 import { refuse } from "./refusal.ts";
 import process from "node:process";
 
+const program = "flawlezz-sandbox";
+const marker = "installed.json";
+
+/** A download that failed in a way the learner should read. */
+class DownloadProblem extends Error {}
+
+type State =
+	| { readonly status: "unavailable"; readonly reason: string }
+	| { readonly status: "off"; readonly problem?: string }
+	| {
+			readonly status: "downloading";
+			readonly done: number;
+			readonly stop: AbortController;
+			readonly finished: Promise<void>;
+	  }
+	| {
+			readonly status: "ready";
+			readonly inner: CodeRunner;
+			readonly binary: string;
+			readonly languages: readonly CodeLanguage[];
+	  };
+
 export type CodeCommand = Extract<
 	Command,
 	{ type: "turn-on-code" | "turn-off-code" | "clear-code-languages" }
@@ -62,8 +84,8 @@ export interface RunnerFile extends RunnerEntry {
 export interface CodeService {
 	readonly setup: CodeSetup;
 	/** Calls `listener` with the current setup, then after every change. Returns the unsubscribe function. */
-	subscribe(listener: CodeSetupListener): () => void;
-	execute(command: CodeCommand): Promise<CommandResult>;
+	subscribe: (listener: CodeSetupListener) => () => void;
+	execute: (command: CodeCommand) => Promise<CommandResult>;
 	/** Follows the setup: available only while ready. */
 	readonly runner: CodeRunner;
 }
@@ -98,7 +120,9 @@ export const noCode: CodeService = {
 	setup: { status: "unavailable", reason: "this build has no code runner" },
 	subscribe(listener) {
 		listener(this.setup);
-		return () => {};
+		return () => {
+			// Nothing to stop: this setup never changes.
+		};
 	},
 	execute: async () => ({
 		ok: false,
@@ -138,28 +162,6 @@ export function hostPlatform(): string | undefined {
 	}
 	return "running code on this system comes later";
 }
-
-const program = "flawlezz-sandbox";
-const marker = "installed.json";
-
-/** A download that failed in a way the learner should read. */
-class DownloadProblem extends Error {}
-
-type State =
-	| { readonly status: "unavailable"; readonly reason: string }
-	| { readonly status: "off"; readonly problem?: string }
-	| {
-			readonly status: "downloading";
-			readonly done: number;
-			readonly stop: AbortController;
-			readonly finished: Promise<void>;
-	  }
-	| {
-			readonly status: "ready";
-			readonly inner: CodeRunner;
-			readonly binary: string;
-			readonly languages: readonly CodeLanguage[];
-	  };
 
 export async function startCodeSetup({
 	dataDir,
@@ -206,7 +208,12 @@ export async function startCodeSetup({
 	};
 
 	/** Probes a sandbox program and becomes ready with it, or says why it cannot run code. */
-	async function readyWith(binary: string): Promise<State> {
+	async function readyWith(
+		binary: string,
+	): Promise<
+		| Extract<State, { status: "ready" }>
+		| { readonly status: "off"; readonly problem: string }
+	> {
 		const inner = await startCodeRunner({ binary, store });
 		if (!inner.availability.available) {
 			return {
@@ -226,7 +233,7 @@ export async function startCodeSetup({
 	async function readyBuiltHere(binary: string): Promise<State> {
 		const probed = await readyWith(binary);
 		return probed.status === "off"
-			? { status: "unavailable", reason: probed.problem! }
+			? { status: "unavailable", reason: probed.problem }
 			: probed;
 	}
 
@@ -337,6 +344,7 @@ export async function startCodeSetup({
 			await rm(partial, { recursive: true, force: true });
 			await mkdir(partial, { recursive: true });
 			for (const file of files) {
+				// biome-ignore lint/performance/noAwaitInLoops: one file at a time by design: the bandwidth goes to one file, and a stop ends the download at the file it is on.
 				await fetchFile(file, stop, (bytes) => {
 					done += bytes;
 					progress(false);
@@ -379,15 +387,20 @@ export async function startCodeSetup({
 	}
 
 	const unavailableReason = platform();
-	let state: State = unavailableReason
-		? { status: "unavailable", reason: unavailableReason }
-		: builtHere
-			? (await Bun.file(offMarker).exists())
+	async function initialState(): Promise<State> {
+		if (unavailableReason) {
+			return { status: "unavailable", reason: unavailableReason };
+		}
+		if (builtHere) {
+			return (await Bun.file(offMarker).exists())
 				? { status: "off" }
-				: await readyBuiltHere(builtHere)
-			: (await installedMatches())
-				? await readyWith(join(installed, program))
-				: { status: "off" };
+				: readyBuiltHere(builtHere);
+		}
+		return (await installedMatches())
+			? readyWith(join(installed, program))
+			: { status: "off" };
+	}
+	let state: State = await initialState();
 	// A download the engine quit in the middle of is never resumed.
 	if (!builtHere) {
 		await rm(partial, { recursive: true, force: true });
@@ -470,7 +483,9 @@ export async function startCodeSetup({
 				rm(join(store, "refs"), { recursive: true, force: true }),
 			]),
 		);
-		queue = cleared.catch(() => {});
+		queue = cleared.catch(() => {
+			// The failure reaches the caller below; the queue only waits for the clearing to end.
+		});
 		await cleared;
 		if (state.status === "ready") {
 			state = { ...state, languages: [] };
@@ -510,7 +525,7 @@ export async function startCodeSetup({
 						error: (availability() as { reason: string }).reason,
 					});
 				}
-				const inner = state.inner;
+				const { inner } = state;
 				const result = queue.then(() => inner.run(request));
 				queue = result.then(refreshLanguages);
 				return result;

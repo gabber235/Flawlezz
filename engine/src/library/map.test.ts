@@ -8,6 +8,7 @@ import {
 	type UnitSource,
 } from "@flawlezz/protocol";
 import { mergeIdeas, upgradeMap, type MapPart } from "./map.ts";
+import { defined } from "../test-support.ts";
 
 const ids = () => {
 	let next = 0;
@@ -25,7 +26,7 @@ const idea = (
 ) => ({ title, summary: `About ${title}.`, region, island, needs });
 const empty: MapPart = { units: [], regions: [] };
 const regionOf = (map: MapPart, unit: Unit) =>
-	map.regions.find((r) => r.id === unit.region)!;
+	defined(map.regions.find((r) => r.id === unit.region));
 
 describe("mergeIdeas", () => {
 	test("adds new ideas with where they were read, what they build on, and their region on an island", () => {

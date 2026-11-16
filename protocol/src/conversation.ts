@@ -7,6 +7,37 @@ import type {
 	UnitId,
 } from "./ids.ts";
 
+interface VisualBase {
+	readonly kind: "visual";
+	/** The tutor's name for it; showing the same name again replaces it. */
+	readonly name: string;
+	readonly title: string;
+}
+
+function updateMessage(
+	conversation: Conversation,
+	id: MessageId,
+	update: (message: Message) => Message,
+): Conversation {
+	if (!conversation.messages.some((message) => message.id === id)) {
+		return conversation;
+	}
+	return {
+		...conversation,
+		messages: conversation.messages.map((message) =>
+			message.id === id ? update(message) : message,
+		),
+	};
+}
+
+function appendText(parts: readonly Part[], text: string): readonly Part[] {
+	const last = parts.at(-1);
+	if (last?.kind === "text") {
+		return [...parts.slice(0, -1), { kind: "text", text: last.text + text }];
+	}
+	return [...parts, { kind: "text", text }];
+}
+
 /**
  * The conversation is the one model the engine and every screen share. The engine owns it;
  * screens receive a snapshot and then events, and fold them with `applyEvent`. The engine
@@ -156,13 +187,6 @@ export interface LessonPart {
  */
 export type VisualPart = SceneVisual | MapVisual | WorkspaceVisual | PadVisual;
 
-interface VisualBase {
-	readonly kind: "visual";
-	/** The tutor's name for it; showing the same name again replaces it. */
-	readonly name: string;
-	readonly title: string;
-}
-
 export interface SceneVisual extends VisualBase {
 	readonly code: string;
 	readonly map?: undefined;
@@ -268,7 +292,12 @@ export function padChange(
 		a: readonly T[],
 		b: readonly T[],
 		equal: (x: T, y: T) => boolean,
-	) => a.length === b.length && a.every((x, i) => equal(x, b[i]!));
+	) =>
+		a.length === b.length &&
+		a.every((x, i) => {
+			const y = b[i];
+			return y !== undefined && equal(x, y);
+		});
 	const sameStroke = (a: InkStroke, b: InkStroke) =>
 		a.pen === b.pen && same(a.points, b.points, (x, y) => x === y);
 	return {
@@ -289,8 +318,8 @@ export function lastPadSend(
 	messages: readonly Message[],
 	pad: string,
 ): PadSentPart | undefined {
-	for (let i = messages.length - 1; i >= 0; i--) {
-		for (const part of messages[i]!.parts) {
+	for (const message of [...messages].reverse()) {
+		for (const part of message.parts) {
 			if (part.kind === "pad-sent" && part.pad === pad) {
 				return part;
 			}
@@ -511,30 +540,6 @@ export function applyEvent(
 			return event.running ? { ...rest, running: event.running } : rest;
 		}
 	}
-}
-
-function updateMessage(
-	conversation: Conversation,
-	id: MessageId,
-	update: (message: Message) => Message,
-): Conversation {
-	if (!conversation.messages.some((message) => message.id === id)) {
-		return conversation;
-	}
-	return {
-		...conversation,
-		messages: conversation.messages.map((message) =>
-			message.id === id ? update(message) : message,
-		),
-	};
-}
-
-function appendText(parts: readonly Part[], text: string): readonly Part[] {
-	const last = parts.at(-1);
-	if (last?.kind === "text") {
-		return [...parts.slice(0, -1), { kind: "text", text: last.text + text }];
-	}
-	return [...parts, { kind: "text", text }];
 }
 
 /** The plain text of a message, for model context and screen readers. */

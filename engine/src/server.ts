@@ -7,22 +7,12 @@ import {
 } from "@flawlezz/protocol";
 import type { Engine } from "./engine.ts";
 
-export interface ServerOptions {
-	readonly engine: Engine;
-	/** Shared secret every request must carry as `Authorization: Bearer <token>`. */
-	readonly token: string;
-	/** Origins allowed to call from a browser context, for example `tauri://localhost`. */
-	readonly allowedOrigins: readonly string[];
-	/** 0 picks a free port. */
-	readonly port: number;
-}
-
-export interface RunningServer {
-	readonly port: number;
-	stop(): void;
-}
-
 const keepaliveMs = 15_000;
+const conversationEvents = /^\/conversations\/([^/]+)\/events$/;
+
+/** The unsubscribe function of a stream with nothing to unsubscribe from. */
+const nothingToStop = () => undefined;
+
 /** Big enough for a long textbook PDF; anything larger is more likely a mistake. */
 const maxMaterialBytes = 100 * 1024 * 1024;
 const tooBig =
@@ -50,6 +40,21 @@ const statusFor: Record<CommandErrorCode, number> = {
 	"unknown-visual": 404,
 	"no-code-runner": 409,
 };
+
+export interface ServerOptions {
+	readonly engine: Engine;
+	/** Shared secret every request must carry as `Authorization: Bearer <token>`. */
+	readonly token: string;
+	/** Origins allowed to call from a browser context, for example `tauri://localhost`. */
+	readonly allowedOrigins: readonly string[];
+	/** 0 picks a free port. */
+	readonly port: number;
+}
+
+export interface RunningServer {
+	readonly port: number;
+	stop: () => void;
+}
 
 /**
  * Serves the engine on 127.0.0.1 only. Screens read a conversation (`GET /conversations/:id/events`),
@@ -117,9 +122,9 @@ export function startServer({
 		request: Request,
 		url: URL,
 	): Promise<Response> | Response | undefined {
-		const events = url.pathname.match(/^\/conversations\/([^/]+)\/events$/);
-		if (events) {
-			return streamConversation(request, decodeURIComponent(events[1]!));
+		const [, conversation] = url.pathname.match(conversationEvents) ?? [];
+		if (conversation !== undefined) {
+			return streamConversation(request, decodeURIComponent(conversation));
 		}
 		const subscribe = Object.hasOwn(eventStreams, url.pathname)
 			? eventStreams[url.pathname]
@@ -193,16 +198,17 @@ export function startServer({
 		if (engine.conversation(conversationId(id))) {
 			return stream(
 				request,
-				(send) => engine.subscribe(conversationId(id), send)!,
+				// Conversations are never removed, so the subscription finds the one just checked.
+				(send) => engine.subscribe(conversationId(id), send) ?? nothingToStop,
 			);
 		}
 		// An earlier chat never changes: one snapshot, then only keepalives.
 		const past = await engine.pastChat(conversationId(id));
 		if (past) {
-			return stream(
-				request,
-				(send) => (send({ type: "snapshot", conversation: past }), () => {}),
-			);
+			return stream(request, (send) => {
+				send({ type: "snapshot", conversation: past });
+				return nothingToStop;
+			});
 		}
 		return json(request, 404, {
 			error: {
@@ -218,7 +224,7 @@ export function startServer({
 		subscribe: (send: (event: unknown) => void) => () => void,
 	): Response {
 		const encoder = new TextEncoder();
-		let cleanup = () => {};
+		let cleanup: () => void = nothingToStop;
 		const body = new ReadableStream<Uint8Array>({
 			start(controller) {
 				const write = (text: string) =>
@@ -332,5 +338,9 @@ export function startServer({
 			: json(request, statusFor[result.error.code], { error: result.error });
 	}
 
-	return { port: server.port!, stop: () => server.stop(true) };
+	if (server.port === undefined) {
+		server.stop(true);
+		throw new Error("the engine's server did not get a port");
+	}
+	return { port: server.port, stop: () => server.stop(true) };
 }

@@ -12,6 +12,7 @@ import {
 	type Unit,
 } from "@flawlezz/protocol";
 import { editMap, type MapChange } from "./edit.ts";
+import { defined } from "../test-support.ts";
 
 const ids = () => {
 	let next = 0;
@@ -84,11 +85,11 @@ const titles = (l: Library) => onMap(l.units).map((u) => u.title);
 const asideTitles = (l: Library) =>
 	l.units.filter((u) => u.aside).map((u) => u.title);
 const byTitle = (l: Library, title: string) =>
-	l.units.find((u) => u.title === title)!;
+	defined(l.units.find((u) => u.title === title));
 const regionName = (l: Library, title: string) =>
-	l.regions.find((r) => r.id === byTitle(l, title).region)!.name;
+	defined(l.regions.find((r) => r.id === byTitle(l, title).region)).name;
 const islandOf = (l: Library, title: string) =>
-	l.regions.find((r) => r.id === byTitle(l, title).region)!.island;
+	defined(l.regions.find((r) => r.id === byTitle(l, title).region)).island;
 
 describe("editMap", () => {
 	test("delete takes an idea away for good, with its links and what was noted", () => {

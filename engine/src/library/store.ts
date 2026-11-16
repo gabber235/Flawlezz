@@ -8,27 +8,36 @@ import {
 import { readJson, writeFileAtomic } from "../files.ts";
 import type { Section } from "./extract.ts";
 
+/** Parts of the library added after its first version; a library saved before them lacks them. */
+type LaterParts = "regions" | "knowledge" | "lessons" | "facts" | "teaching";
+
+const fileExtension = /\.[a-z0-9]{1,8}$/;
+
+const empty: SavedLibrary = { library: emptyLibrary, next: {} };
+
+/** The library as any version saved it. */
+export type StoredLibrary = Omit<Library, LaterParts> &
+	Partial<Pick<Library, LaterParts>>;
+
 /** What survives a restart: the library and, per material, the next section to read. */
 export interface SavedLibrary {
-	readonly library: Library;
+	readonly library: StoredLibrary;
 	readonly next: Readonly<Record<MaterialId, number>>;
 }
 
 /** Keeps the library and each material's original file and sections. */
 export interface LibraryStore {
-	load(): Promise<SavedLibrary>;
-	save(saved: SavedLibrary): Promise<void>;
+	load: () => Promise<SavedLibrary>;
+	save: (saved: SavedLibrary) => Promise<void>;
 	/** Keeps the original file and its sections. */
-	put(
+	put: (
 		id: MaterialId,
 		original: { readonly name: string; readonly bytes: Uint8Array },
 		sections: readonly Section[],
-	): Promise<void>;
-	sections(id: MaterialId): Promise<readonly Section[] | undefined>;
-	remove(id: MaterialId): Promise<void>;
+	) => Promise<void>;
+	sections: (id: MaterialId) => Promise<readonly Section[] | undefined>;
+	remove: (id: MaterialId) => Promise<void>;
 }
-
-const empty: SavedLibrary = { library: emptyLibrary, next: {} };
 
 /**
  * The library in a folder: `library.json`, and per material a folder with the original file
@@ -47,7 +56,7 @@ export function folderLibraryStore(dir: string): LibraryStore {
 		save: (saved) => writeFileAtomic(indexPath, JSON.stringify(saved)),
 		async put(id, original, sections) {
 			const extension =
-				original.name.toLowerCase().match(/\.[a-z0-9]{1,8}$/)?.[0] ?? "";
+				original.name.toLowerCase().match(fileExtension)?.[0] ?? "";
 			await writeFileAtomic(
 				join(materialDir(id), `original${extension}`),
 				original.bytes,
@@ -78,15 +87,18 @@ export function memoryLibraryStore(
 		saved: () => saved,
 		files,
 		load: async () => saved,
-		save: async (next) => {
+		save: (next) => {
 			saved = next;
+			return Promise.resolve();
 		},
-		put: async (id, _original, sections) => {
+		put: (id, _original, sections) => {
 			files.set(id, sections);
+			return Promise.resolve();
 		},
 		sections: async (id) => files.get(id),
-		remove: async (id) => {
+		remove: (id) => {
 			files.delete(id);
+			return Promise.resolve();
 		},
 	};
 }

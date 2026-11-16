@@ -47,6 +47,7 @@ const outcome = {
 };
 const request = {
 	image: "python:3.13-slim",
+	// biome-ignore lint/security/noSecrets: Python source, not a secret.
 	files: { "main.py": "print(sum(range(10)))" },
 	command: ["python3", "main.py"],
 };

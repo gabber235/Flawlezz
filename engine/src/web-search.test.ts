@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { memorySettings } from "./settings.ts";
-import { memoryKeychain } from "./test-support.ts";
+import { defined, memoryKeychain } from "./test-support.ts";
 import { duckDuckGoHits, startWebSearch } from "./web-search.ts";
+
+const braveApi = /api\.search\.brave\.com/;
+const duckDuckGo = /html\.duckduckgo\.com/;
+const openRouter = /openrouter\.ai/;
 
 /** Answers each request by the first route whose pattern matches its address, and records the requests. */
 function fakeFetch(
@@ -11,15 +15,12 @@ function fakeFetch(
 	][],
 ) {
 	const asked: { url: string; init?: RequestInit }[] = [];
-	const fetcher = (async (
-		input: string | URL | Request,
-		init?: RequestInit,
-	) => {
+	const fetcher = ((input: string | URL | Request, init?: RequestInit) => {
 		const request = { url: String(input), ...(init ? { init } : {}) };
 		asked.push(request);
-		return (
+		return Promise.resolve(
 			routes.find(([pattern]) => pattern.test(request.url))?.[1](request) ??
-			new Response("no", { status: 404 })
+				new Response("no", { status: 404 }),
 		);
 	}) as typeof fetch;
 	return { fetcher, asked };
@@ -54,7 +55,7 @@ async function setUp(
 	const keychain = memoryKeychain();
 	const settings = memorySettings();
 	const { fetcher, asked } = fakeFetch(
-		options.routes ?? [[/api\.search\.brave\.com/, braveAnswer]],
+		options.routes ?? [[braveApi, braveAnswer]],
 	);
 	const web = await startWebSearch({
 		keychain,
@@ -69,7 +70,7 @@ describe("web search", () => {
 	test("with nothing set up it searches DuckDuckGo from this Mac", async () => {
 		const page = `<a rel="nofollow" class="result__a" href="https://stats.example/se">Standard error &amp; more</a><a class="result__snippet" href="https://stats.example/se">The <b>standard</b> error</a>`;
 		const { web } = await setUp({
-			routes: [[/html\.duckduckgo\.com/, () => new Response(page)]],
+			routes: [[duckDuckGo, () => new Response(page)]],
 		});
 		expect(web.setup).toMatchObject({ chosen: "auto", using: "duckduckgo" });
 		expect(await web.search("standard error")).toEqual([
@@ -139,6 +140,7 @@ describe("web search", () => {
 						annotations: [
 							{
 								type: "url_citation",
+								// biome-ignore lint/style/useNamingConvention: OpenRouter's response field.
 								url_citation: {
 									url: "https://stats.example/se",
 									title: "SE",
@@ -152,7 +154,7 @@ describe("web search", () => {
 		});
 		const { web, asked } = await setUp({
 			provider: { provider: "openrouter", key: "sk-or" },
-			routes: [[/openrouter\.ai/, () => answer]],
+			routes: [[openRouter, () => answer]],
 		});
 		expect(
 			await web.execute({ type: "choose-search", engine: "openrouter" }),
@@ -167,7 +169,9 @@ describe("web search", () => {
 				snippet: "The standard error",
 			},
 		]);
-		expect(header(asked[0]!.init, "authorization")).toBe("Bearer sk-or");
+		expect(header(defined(asked[0]).init, "authorization")).toBe(
+			"Bearer sk-or",
+		);
 
 		web.aiChanged(["anthropic", "openrouter"]);
 		expect(web.setup.using).toBe("openrouter");
@@ -198,8 +202,8 @@ describe("web search", () => {
 		const { web } = await setUp({
 			provider: { provider: "openrouter", key: "sk-or" },
 			routes: [
-				[/openrouter\.ai/, () => new Response("busy", { status: 429 })],
-				[/html\.duckduckgo\.com/, () => new Response(page)],
+				[openRouter, () => new Response("busy", { status: 429 })],
+				[duckDuckGo, () => new Response(page)],
 			],
 		});
 		web.aiChanged(["openrouter"]);
@@ -211,7 +215,7 @@ describe("web search", () => {
 	test("a saved key and choice survive a restart", async () => {
 		const keychain = memoryKeychain();
 		const settings = memorySettings();
-		const { fetcher } = fakeFetch([[/api\.search\.brave\.com/, braveAnswer]]);
+		const { fetcher } = fakeFetch([[braveApi, braveAnswer]]);
 		const first = await startWebSearch({
 			keychain,
 			settings,

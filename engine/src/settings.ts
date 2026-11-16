@@ -21,8 +21,8 @@ export interface Settings {
 
 export interface SettingsStore {
 	/** Missing or unreadable settings read as empty: the app starts fresh instead of failing. */
-	read(): Promise<Settings>;
-	write(settings: Settings): Promise<void>;
+	read: () => Promise<Settings>;
+	write: (settings: Settings) => Promise<void>;
 }
 
 /** Settings in a JSON file, written atomically. */
@@ -47,8 +47,9 @@ export function memorySettings(
 	return {
 		current: () => settings,
 		read: async () => settings,
-		write: async (next) => {
+		write: (next) => {
 			settings = next;
+			return Promise.resolve();
 		},
 	};
 }
