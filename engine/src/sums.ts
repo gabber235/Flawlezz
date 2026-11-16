@@ -231,6 +231,150 @@ function dutchValue(word: string): number | undefined {
 		: undefined;
 }
 
+/** A number being read from words: "three hundred and sixty" is `current` 360 once read, and `total` collects thousands and millions before it. */
+interface NumberRun {
+	current: number;
+	total: number;
+	any: boolean;
+}
+
+/**
+ * One way of taking the next token into a number. Returns the index after what it took, or
+ * undefined when the token is not for it.
+ */
+type NumberStep = (
+	tokens: readonly string[],
+	at: number,
+	run: NumberRun,
+) => number | undefined;
+
+const isDigits = (token: string) => /^\d+(\.\d+)?$/.test(token);
+
+/** The first token of a number: digits, or "a hundred" and "a thousand". */
+const startNumber: NumberStep = (tokens, at, run) => {
+	const token = tokens[at]!;
+	if (run.any) return undefined;
+	if (isDigits(token)) run.current = Number(token);
+	else if (
+		token === "a" &&
+		(tokens[at + 1] === "hundred" || tokens[at + 1] === "thousand")
+	)
+		run.current = 1;
+	else return undefined;
+	run.any = true;
+	return at + 1;
+};
+
+/** Adds a number word to the digits so far when they can go together: "twenty one", "nineteen eighty four". */
+function joinWord(run: NumberRun, word: number): boolean {
+	if (!run.any) run.current = word;
+	else if (run.current % 10 === 0 && run.current % 100 !== 0 && word < 10)
+		run.current += word;
+	else if (run.current >= 100 && run.current % 100 === 0) run.current += word;
+	// "nineteen eighty four", "twelve fifty"
+	else if (word >= 10 && run.current >= 10 && run.current < 100)
+		run.current = run.current * 100 + word;
+	else return false;
+	run.any = true;
+	return true;
+}
+
+const englishWord: NumberStep = (tokens, at, run) => {
+	const word = englishValue(tokens[at]);
+	if (word === undefined) return undefined;
+	if (run.any && run.current === 0 && run.total > 0) {
+		run.current = word;
+		return at + 1;
+	}
+	return joinWord(run, word) ? at + 1 : undefined;
+};
+
+const scaleWord: NumberStep = (tokens, at, run) => {
+	const token = tokens[at];
+	if (!run.any) return undefined;
+	if (token === "hundred") run.current *= 100;
+	else if (token === "thousand" || token === "million") {
+		run.total += run.current * (token === "thousand" ? 1000 : 1e6);
+		run.current = 0;
+	} else return undefined;
+	return at + 1;
+};
+
+/** "and" inside a number: skipped in "three hundred and sixty", and "and a half" adds one half. */
+const andWord: NumberStep = (tokens, at, run) => {
+	const next = tokens[at + 1];
+	if (tokens[at] !== "and" || !run.any) return undefined;
+	if (englishValue(next) !== undefined && (run.current >= 100 || run.total > 0))
+		return at + 1;
+	if (next === "a" && tokens[at + 2] === "half") {
+		run.current += 0.5;
+		return at + 3;
+	}
+	return undefined;
+};
+
+/** "twelve point five": the digits after "point", up to the first token that is not one. */
+const decimalPoint: NumberStep = (tokens, at, run) => {
+	const next = tokens[at + 1];
+	if (
+		tokens[at] !== "point" ||
+		!run.any ||
+		next === undefined ||
+		(englishValue(next) === undefined && !/^\d+$/.test(next))
+	)
+		return undefined;
+	let fraction = "";
+	let end = at + 1;
+	for (; end < tokens.length; end++) {
+		const digit = englishValue(tokens[end]);
+		if (digit !== undefined && digit < 10) fraction += digit;
+		else if (/^\d$/.test(tokens[end]!)) fraction += tokens[end];
+		else break;
+	}
+	if (!fraction) return undefined;
+	run.current = Number(`${run.current}.${fraction}`);
+	return end;
+};
+
+/** The first word of a number, in Dutch: "zevenentwintig". */
+const dutchWord: NumberStep = (tokens, at, run) => {
+	const value = run.any ? undefined : dutchValue(tokens[at]!);
+	if (value === undefined) return undefined;
+	run.current = value;
+	run.any = true;
+	return at + 1;
+};
+
+const numberSteps: readonly NumberStep[] = [
+	startNumber,
+	englishWord,
+	scaleWord,
+	andWord,
+	decimalPoint,
+	dutchWord,
+];
+
+/** The number written from `start` on, as digits, and the index after it; undefined when no number starts there. */
+function readNumber(
+	tokens: readonly string[],
+	start: number,
+): { readonly digits: string; readonly end: number } | undefined {
+	const run: NumberRun = { current: 0, total: 0, any: false };
+	let at = start;
+	while (at < tokens.length) {
+		let next: number | undefined;
+		for (const step of numberSteps) {
+			next = step(tokens, at, run);
+			if (next !== undefined) break;
+		}
+		if (next === undefined) break;
+		at = next;
+	}
+	return run.any
+		? { digits: String(run.total + run.current), end: at }
+		: undefined;
+}
+
 /** Turns number words into digits: "three hundred and sixty" becomes "360", "twelve point five" becomes "12.5". */
 export function digitize(text: string): string {
 	const tokens =
@@ -246,90 +390,9 @@ export function digitize(text: string): string {
 	const out: string[] = [];
 	let i = 0;
 	while (i < tokens.length) {
-		let current = 0;
-		let total = 0;
-		let any = false;
-		let j = i;
-		for (; j < tokens.length; j++) {
-			const token = tokens[j]!;
-			const next = tokens[j + 1];
-			const word = englishValue(token);
-			if (/^\d+(\.\d+)?$/.test(token) && !any) {
-				current = Number(token);
-				any = true;
-			} else if (
-				token === "a" &&
-				!any &&
-				(next === "hundred" || next === "thousand")
-			) {
-				current = 1;
-				any = true;
-			} else if (word !== undefined && any && current === 0 && total > 0) {
-				current = word;
-			} else if (word !== undefined) {
-				if (!any) current = word;
-				else if (current % 10 === 0 && current % 100 !== 0 && word < 10)
-					current += word;
-				else if (current >= 100 && current % 100 === 0) current += word;
-				// "nineteen eighty four", "twelve fifty"
-				else if (word >= 10 && current >= 10 && current < 100)
-					current = current * 100 + word;
-				else break;
-				any = true;
-			} else if (token === "hundred" && any) {
-				current *= 100;
-			} else if (token === "thousand" && any) {
-				total += current * 1000;
-				current = 0;
-			} else if (token === "million" && any) {
-				total += current * 1e6;
-				current = 0;
-			} else if (
-				token === "and" &&
-				any &&
-				englishValue(next) !== undefined &&
-				(current >= 100 || total > 0)
-			) {
-				continue;
-			} else if (
-				token === "and" &&
-				any &&
-				next === "a" &&
-				tokens[j + 2] === "half"
-			) {
-				current += 0.5;
-				j += 2;
-			} else if (
-				token === "point" &&
-				any &&
-				next !== undefined &&
-				(englishValue(next) !== undefined || /^\d+$/.test(next))
-			) {
-				let fraction = "";
-				let k = j + 1;
-				for (; k < tokens.length; k++) {
-					const digit = englishValue(tokens[k]);
-					if (digit !== undefined && digit < 10) fraction += digit;
-					else if (/^\d$/.test(tokens[k]!)) fraction += tokens[k];
-					else break;
-				}
-				if (!fraction) break;
-				current = Number(`${current}.${fraction}`);
-				j = k - 1;
-			} else {
-				const value = any ? undefined : dutchValue(token);
-				if (value === undefined) break;
-				current = value;
-				any = true;
-			}
-		}
-		if (any) {
-			out.push(String(total + current));
-			i = j;
-		} else {
-			out.push(tokens[i]!);
-			i++;
-		}
+		const number = readNumber(tokens, i);
+		out.push(number ? number.digits : tokens[i]!);
+		i = number ? number.end : i + 1;
 	}
 	return out.join(" ");
 }
@@ -349,6 +412,73 @@ const filler = /^(um+|uh+|eh+|hmm+|mm+|er+|ehm|[,.?!:;])$/;
 const isNumber = (token: string | undefined) =>
 	token !== undefined && /^\d+(\.\d+)?$/.test(token);
 
+interface Sum {
+	readonly a: string;
+	readonly op: string;
+	readonly b: string;
+}
+
+/** The sum that starts at the number at `at`, and the index of its last token: "A op B", chained, "N percent of M", "N squared". */
+function sumAt(
+	tokens: readonly string[],
+	at: number,
+): { readonly sum: Sum; readonly end: number } | undefined {
+	const token = tokens[at]!;
+	if (!isNumber(token)) return undefined;
+	const op = operatorOf(tokens[at + 1]);
+	if (op && isNumber(tokens[at + 2])) {
+		let sum: Sum = { a: token, op, b: tokens[at + 2]! };
+		let end = at + 2;
+		// Chained: "ten plus five plus three".
+		while (operatorOf(tokens[end + 1]) && isNumber(tokens[end + 2])) {
+			sum = {
+				a: `${sum.a} ${sum.op} ${sum.b}`,
+				op: operatorOf(tokens[end + 1])!,
+				b: tokens[end + 2]!,
+			};
+			end += 2;
+		}
+		return { sum, end };
+	}
+	if (
+		(tokens[at + 1] === "percent" || tokens[at + 1] === "procent") &&
+		(tokens[at + 2] === "of" || tokens[at + 2] === "van") &&
+		isNumber(tokens[at + 3])
+	)
+		return {
+			sum: { a: `${token} / 100`, op: "*", b: tokens[at + 3]! },
+			end: at + 3,
+		};
+	if (tokens[at + 1] === "squared" || tokens[at + 1] === "kwadraat")
+		return { sum: { a: token, op: "^", b: "2" }, end: at + 1 };
+	return undefined;
+}
+
+/** `last` as a cue at `at` corrects it: the new operator and operand replace the old ones. Undefined when there is no correction. */
+function corrected(
+	tokens: readonly string[],
+	at: number,
+	last: Sum,
+): Sum | undefined {
+	// A correction names a new operator and operand; a full "A op B" said after it is read next and wins.
+	const token = tokens[at]!;
+	const cue = correction.test(token);
+	const pause = token === "…" && operatorOf(tokens[at + 1]) === last.op;
+	if (!cue && !pause) return undefined;
+	const rest = tokens.slice(at + 1, at + 5);
+	const found = rest.findIndex(
+		(word, n) =>
+			operatorOf(word) !== undefined &&
+			rest[n - 1] !== "not" &&
+			isNumber(rest[n + 1]),
+	);
+	if (found < 0 || (found > 0 && isNumber(rest[found - 1]))) return undefined;
+	// "divided by sixteen, wait, by eighteen" keeps dividing.
+	const op =
+		rest[found] === "by" && last.op === "/" ? "/" : operatorOf(rest[found])!;
+	return { a: last.a, op, b: rest[found + 1]! };
+}
+
 /**
  * The plain arithmetic in what was said so far, as an expression, or undefined when it is not
  * plain arithmetic. The last sum spoken wins. A correction cue ("no wait, times four") or a
@@ -360,57 +490,13 @@ export function localExpression(words: string): string | undefined {
 		.replace(/\bmultiplied by\b/g, "×")
 		.split(/\s+/)
 		.filter((token) => token && !filler.test(token));
-	let last: { a: string; op: string; b: string } | undefined;
+	let last: Sum | undefined;
 	for (let i = 0; i < tokens.length; i++) {
-		const token = tokens[i]!;
-		if (isNumber(token)) {
-			const op = operatorOf(tokens[i + 1]);
-			if (op && isNumber(tokens[i + 2])) {
-				last = { a: token, op, b: tokens[i + 2]! };
-				i += 2;
-				// Chained: "ten plus five plus three".
-				while (operatorOf(tokens[i + 1]) && isNumber(tokens[i + 2])) {
-					last = {
-						a: `${last.a} ${last.op} ${last.b}`,
-						op: operatorOf(tokens[i + 1])!,
-						b: tokens[i + 2]!,
-					};
-					i += 2;
-				}
-				continue;
-			}
-			if (
-				(tokens[i + 1] === "percent" || tokens[i + 1] === "procent") &&
-				(tokens[i + 2] === "of" || tokens[i + 2] === "van") &&
-				isNumber(tokens[i + 3])
-			) {
-				last = { a: `${token} / 100`, op: "*", b: tokens[i + 3]! };
-				i += 3;
-				continue;
-			}
-			if (tokens[i + 1] === "squared" || tokens[i + 1] === "kwadraat") {
-				last = { a: token, op: "^", b: "2" };
-				i += 1;
-				continue;
-			}
-		}
-		if (!last) continue;
-		// A correction names a new operator and operand; a full "A op B" said after it is read next and wins.
-		const cue = correction.test(token);
-		const pause = token === "…" && operatorOf(tokens[i + 1]) === last.op;
-		if (!cue && !pause) continue;
-		const rest = tokens.slice(i + 1, i + 5);
-		const at = rest.findIndex(
-			(word, n) =>
-				operatorOf(word) !== undefined &&
-				rest[n - 1] !== "not" &&
-				isNumber(rest[n + 1]),
-		);
-		if (at < 0 || (at > 0 && isNumber(rest[at - 1]))) continue;
-		// "divided by sixteen, wait, by eighteen" keeps dividing.
-		const op =
-			rest[at] === "by" && last.op === "/" ? "/" : operatorOf(rest[at])!;
-		last = { a: last.a, op, b: rest[at + 1]! };
+		const found = sumAt(tokens, i);
+		if (found) {
+			last = found.sum;
+			i = found.end;
+		} else if (last) last = corrected(tokens, i, last) ?? last;
 	}
 	return last && `${last.a} ${last.op} ${last.b}`;
 }

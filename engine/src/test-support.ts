@@ -39,7 +39,9 @@ export function memoryKeychain(): Keychain & {
 	return {
 		entries,
 		get: async ({ name }) => entries.get(name) ?? null,
-		set: async ({ name, value }) => void entries.set(name, value),
+		set: async ({ name, value }) => {
+			entries.set(name, value);
+		},
 		delete: async ({ name }) => entries.delete(name),
 	};
 }

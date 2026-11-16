@@ -36,6 +36,7 @@ import {
 	type Availability,
 	type CodeRunner,
 } from "./code-runner.ts";
+import { refuse } from "./refusal.ts";
 
 export type CodeCommand = Extract<
 	Command,
@@ -254,6 +255,60 @@ export async function startCodeSetup({
 		}
 	}
 
+	/** Fetches one runner file into the partial folder, checked against its checksum. */
+	async function fetchFile(
+		file: RunnerFile,
+		stop: AbortController,
+		counted: (bytes: number) => void,
+	): Promise<void> {
+		const response = await fetcher(file.url, { signal: stop.signal });
+		if (!response.ok || !response.body)
+			throw new DownloadProblem(
+				`the download of ${file.name} answered ${response.status}`,
+			);
+		const hasher = new Bun.CryptoHasher("sha256");
+		const sink = Bun.file(join(partial, file.name)).writer();
+		for await (const chunk of response.body) {
+			hasher.update(chunk);
+			sink.write(chunk);
+			counted(chunk.length);
+		}
+		await sink.end();
+		if (hasher.digest("hex") !== file.sha256)
+			throw new DownloadProblem(
+				`${file.name} did not match its checksum, so nothing was installed`,
+			);
+		if (file.executable) await chmod(join(partial, file.name), 0o755);
+	}
+
+	/** Records what the partial folder holds and swaps it in as the installed runner. */
+	async function installPartial(): Promise<void> {
+		await writeFile(
+			join(partial, marker),
+			JSON.stringify({
+				files: files.map(({ name, sha256 }) => ({ name, sha256 })),
+			}),
+		);
+		await rm(installed, { recursive: true, force: true });
+		await rename(partial, installed);
+	}
+
+	/** Makes the installed runner the state, or removes it when it cannot run or the learner turned it off. */
+	async function settleInstall(stop: AbortController): Promise<void> {
+		const next = stop.signal.aborted
+			? undefined
+			: await readyWith(join(installed, program));
+		// Turned off while the last step ran: what was installed goes too.
+		if (!next || stop.signal.aborted) {
+			await rm(installed, { recursive: true, force: true });
+			return;
+		}
+		state = next;
+		if (state.status !== "ready")
+			await rm(installed, { recursive: true, force: true });
+		publish();
+	}
+
 	async function download(stop: AbortController): Promise<void> {
 		let done = 0;
 		let shown = 0;
@@ -267,36 +322,13 @@ export async function startCodeSetup({
 		try {
 			await rm(partial, { recursive: true, force: true });
 			await mkdir(partial, { recursive: true });
-			for (const file of files) {
-				const response = await fetcher(file.url, { signal: stop.signal });
-				if (!response.ok || !response.body)
-					throw new DownloadProblem(
-						`the download of ${file.name} answered ${response.status}`,
-					);
-				const hasher = new Bun.CryptoHasher("sha256");
-				const sink = Bun.file(join(partial, file.name)).writer();
-				for await (const chunk of response.body) {
-					hasher.update(chunk);
-					sink.write(chunk);
-					done += chunk.length;
+			for (const file of files)
+				await fetchFile(file, stop, (bytes) => {
+					done += bytes;
 					progress(false);
-				}
-				await sink.end();
-				if (hasher.digest("hex") !== file.sha256)
-					throw new DownloadProblem(
-						`${file.name} did not match its checksum, so nothing was installed`,
-					);
-				if (file.executable) await chmod(join(partial, file.name), 0o755);
-			}
+				});
 			progress(true);
-			await writeFile(
-				join(partial, marker),
-				JSON.stringify({
-					files: files.map(({ name, sha256 }) => ({ name, sha256 })),
-				}),
-			);
-			await rm(installed, { recursive: true, force: true });
-			await rename(partial, installed);
+			await installPartial();
 		} catch (error) {
 			await rm(partial, { recursive: true, force: true });
 			if (stop.signal.aborted) return;
@@ -310,16 +342,7 @@ export async function startCodeSetup({
 			publish();
 			return;
 		}
-		const next = stop.signal.aborted
-			? undefined
-			: await readyWith(join(installed, program));
-		// Turned off while the last step ran: what was installed goes too.
-		if (!next || stop.signal.aborted)
-			return void (await rm(installed, { recursive: true, force: true }));
-		state = next;
-		if (state.status !== "ready")
-			await rm(installed, { recursive: true, force: true });
-		publish();
+		await settleInstall(stop);
 	}
 
 	async function refreshLanguages(): Promise<void> {
@@ -362,6 +385,81 @@ export async function startCodeSetup({
 		}
 	};
 
+	const noRunner = (message: string) => refuse("no-code-runner", message);
+
+	async function turnOn(): Promise<CommandResult> {
+		if (state.status === "unavailable") return noRunner(state.reason);
+		if (state.status !== "off") return { ok: true };
+		if (builtHere) {
+			await rm(offMarker, { force: true });
+			state = await readyBuiltHere(builtHere);
+			publish();
+			return state.status === "unavailable"
+				? noRunner(state.reason)
+				: { ok: true };
+		}
+		if (files.length === 0 || files.some((file) => !file.url)) {
+			const problem = "the download is not published yet";
+			state = { status: "off", problem };
+			publish();
+			return noRunner(problem);
+		}
+		const stop = new AbortController();
+		// The download only reads the state after its first await, so the state is in place by then.
+		state = {
+			status: "downloading",
+			done: 0,
+			stop,
+			finished: download(stop),
+		};
+		publish();
+		return { ok: true };
+	}
+
+	async function turnOff(): Promise<CommandResult> {
+		if (state.status === "unavailable") return noRunner(state.reason);
+		if (builtHere) {
+			await mkdir(dataDir, { recursive: true });
+			await writeFile(offMarker, "");
+			state = { status: "off" };
+		} else if (state.status === "downloading") {
+			const { stop, finished } = state;
+			stop.abort();
+			state = { status: "off" };
+			await finished;
+		} else {
+			state = { status: "off" };
+			await rm(installed, { recursive: true, force: true });
+		}
+		publish();
+		return { ok: true };
+	}
+
+	async function clearLanguages(): Promise<CommandResult> {
+		const cleared = queue.then(() =>
+			Promise.all([
+				rm(join(store, "images"), { recursive: true, force: true }),
+				rm(join(store, "refs"), { recursive: true, force: true }),
+			]),
+		);
+		queue = cleared.catch(() => {});
+		await cleared;
+		if (state.status === "ready") state = { ...state, languages: [] };
+		publish();
+		return { ok: true };
+	}
+
+	function execute(command: CodeCommand): Promise<CommandResult> {
+		switch (command.type) {
+			case "turn-on-code":
+				return turnOn();
+			case "turn-off-code":
+				return turnOff();
+			case "clear-code-languages":
+				return clearLanguages();
+		}
+	}
+
 	return {
 		get setup() {
 			return view();
@@ -387,84 +485,6 @@ export async function startCodeSetup({
 				return result;
 			},
 		},
-		async execute(command) {
-			switch (command.type) {
-				case "turn-on-code": {
-					if (state.status === "unavailable")
-						return {
-							ok: false,
-							error: { code: "no-code-runner", message: state.reason },
-						};
-					if (state.status !== "off") return { ok: true };
-					if (builtHere) {
-						await rm(offMarker, { force: true });
-						state = await readyBuiltHere(builtHere);
-						publish();
-						return state.status === "unavailable"
-							? {
-									ok: false,
-									error: { code: "no-code-runner", message: state.reason },
-								}
-							: { ok: true };
-					}
-					if (files.length === 0 || files.some((file) => !file.url)) {
-						state = {
-							status: "off",
-							problem: "the download is not published yet",
-						};
-						publish();
-						return {
-							ok: false,
-							error: { code: "no-code-runner", message: state.problem! },
-						};
-					}
-					const stop = new AbortController();
-					// The download only reads the state after its first await, so the state is in place by then.
-					state = {
-						status: "downloading",
-						done: 0,
-						stop,
-						finished: download(stop),
-					};
-					publish();
-					return { ok: true };
-				}
-				case "turn-off-code": {
-					if (state.status === "unavailable")
-						return {
-							ok: false,
-							error: { code: "no-code-runner", message: state.reason },
-						};
-					if (builtHere) {
-						await mkdir(dataDir, { recursive: true });
-						await writeFile(offMarker, "");
-						state = { status: "off" };
-					} else if (state.status === "downloading") {
-						const { stop, finished } = state;
-						stop.abort();
-						state = { status: "off" };
-						await finished;
-					} else {
-						state = { status: "off" };
-						await rm(installed, { recursive: true, force: true });
-					}
-					publish();
-					return { ok: true };
-				}
-				case "clear-code-languages": {
-					const cleared = queue.then(() =>
-						Promise.all([
-							rm(join(store, "images"), { recursive: true, force: true }),
-							rm(join(store, "refs"), { recursive: true, force: true }),
-						]),
-					);
-					queue = cleared.catch(() => {});
-					await cleared;
-					if (state.status === "ready") state = { ...state, languages: [] };
-					publish();
-					return { ok: true };
-				}
-			}
-		},
+		execute,
 	};
 }

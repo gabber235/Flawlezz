@@ -68,6 +68,9 @@ export function folderConversationStore(dir: string): ConversationStore {
 	};
 }
 
+/** Keys in code unit order, the order chat keys are written to sort in. */
+const byKey = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
 export function memoryConversationStore(): ConversationStore & {
 	readonly saved: Map<string, SavedConversation>;
 } {
@@ -75,14 +78,16 @@ export function memoryConversationStore(): ConversationStore & {
 	return {
 		saved,
 		load: async (key) => saved.get(key),
-		save: async (key, value) => void saved.set(key, structuredClone(value)),
+		save: async (key, value) => {
+			saved.set(key, structuredClone(value));
+		},
 		lastChat: async (before) => {
 			const last = [...saved.keys()]
 				.filter((key) => isChatKey(key) && key < before)
-				.sort()
+				.sort(byKey)
 				.at(-1);
 			return last ? saved.get(last) : undefined;
 		},
-		chatKeys: async () => [...saved.keys()].filter(isChatKey).sort(),
+		chatKeys: async () => [...saved.keys()].filter(isChatKey).sort(byKey),
 	};
 }

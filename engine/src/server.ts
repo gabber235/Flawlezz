@@ -98,6 +98,48 @@ export function startServer({
 			headers: { "content-type": "application/json", ...corsHeaders(request) },
 		});
 
+	const eventStreams: Readonly<
+		Record<string, (send: (event: unknown) => void) => () => void>
+	> = {
+		"/setup/events": (send) =>
+			engine.subscribeSetup((setup) => send({ type: "setup", setup })),
+		"/chats/events": (send) =>
+			engine.subscribeChats((chats) => send({ type: "chats", chats })),
+		"/library/events": (send) =>
+			engine.subscribeLibrary((library) => send({ type: "library", library })),
+	};
+
+	function routeGet(
+		request: Request,
+		url: URL,
+	): Promise<Response> | Response | undefined {
+		const events = url.pathname.match(/^\/conversations\/([^/]+)\/events$/);
+		if (events)
+			return streamConversation(request, decodeURIComponent(events[1]!));
+		const subscribe = Object.hasOwn(eventStreams, url.pathname)
+			? eventStreams[url.pathname]
+			: undefined;
+		return subscribe && stream(request, subscribe);
+	}
+
+	function routePost(
+		request: Request,
+		url: URL,
+	): Promise<Response> | undefined {
+		if (url.pathname === "/commands") return runCommand(request);
+		if (url.pathname === "/materials") return addMaterial(request, url);
+		return undefined;
+	}
+
+	function route(
+		request: Request,
+		url: URL,
+	): Promise<Response> | Response | undefined {
+		if (request.method === "GET") return routeGet(request, url);
+		if (request.method === "POST") return routePost(request, url);
+		return undefined;
+	}
+
 	const server = Bun.serve({
 		hostname: "127.0.0.1",
 		port,
@@ -116,33 +158,15 @@ export function startServer({
 				});
 
 			const url = new URL(request.url);
-			const events = url.pathname.match(/^\/conversations\/([^/]+)\/events$/);
-			if (request.method === "GET" && events)
-				return streamConversation(request, decodeURIComponent(events[1]!));
-			if (request.method === "GET" && url.pathname === "/setup/events")
-				return stream(request, (send) =>
-					engine.subscribeSetup((setup) => send({ type: "setup", setup })),
-				);
-			if (request.method === "GET" && url.pathname === "/chats/events")
-				return stream(request, (send) =>
-					engine.subscribeChats((chats) => send({ type: "chats", chats })),
-				);
-			if (request.method === "GET" && url.pathname === "/library/events")
-				return stream(request, (send) =>
-					engine.subscribeLibrary((library) =>
-						send({ type: "library", library }),
-					),
-				);
-			if (request.method === "POST" && url.pathname === "/commands")
-				return runCommand(request);
-			if (request.method === "POST" && url.pathname === "/materials")
-				return addMaterial(request, url);
-			return json(request, 404, {
-				error: {
-					code: "not-found",
-					message: `${request.method} ${url.pathname}`,
-				},
-			});
+			return (
+				(await route(request, url)) ??
+				json(request, 404, {
+					error: {
+						code: "not-found",
+						message: `${request.method} ${url.pathname}`,
+					},
+				})
+			);
 		},
 	});
 
@@ -226,21 +250,41 @@ export function startServer({
 			: json(request, statusFor[result.error.code], { error: result.error });
 	}
 
+	/** The dropped file's name from the `x-file-name` header, or undefined when it is missing or not decodable. */
+	function droppedName(request: Request): string | undefined {
+		const rawName = request.headers.get("x-file-name");
+		try {
+			return rawName
+				? decodeURIComponent(rawName).trim().slice(0, 300)
+				: undefined;
+		} catch {
+			return undefined;
+		}
+	}
+
+	/** The dropped file's bytes, or the reply that refuses it. */
+	async function droppedBytes(
+		request: Request,
+	): Promise<Uint8Array | Response> {
+		const refuse = (status: number, message: string) =>
+			json(request, status, {
+				error: { code: "unreadable-material", message },
+			});
+		const length = Number(request.headers.get("content-length") ?? 0);
+		if (length > maxMaterialBytes) return refuse(413, tooBig);
+		const bytes = new Uint8Array(await request.arrayBuffer());
+		if (bytes.length > maxMaterialBytes) return refuse(413, tooBig);
+		if (bytes.length === 0) return refuse(400, "That file is empty.");
+		return bytes;
+	}
+
 	/**
 	 * Takes a file the learner dropped in: the raw bytes as the body, the file name in the
 	 * `x-file-name` header (URI encoded) and the conversation in `?conversation=`.
 	 */
 	async function addMaterial(request: Request, url: URL): Promise<Response> {
 		const conversation = url.searchParams.get("conversation");
-		const rawName = request.headers.get("x-file-name");
-		let name: string | undefined;
-		try {
-			name = rawName
-				? decodeURIComponent(rawName).trim().slice(0, 300)
-				: undefined;
-		} catch {
-			name = undefined;
-		}
+		const name = droppedName(request);
 		if (!conversation || !name)
 			return json(request, 400, {
 				error: {
@@ -248,20 +292,8 @@ export function startServer({
 					message: "needs ?conversation= and an x-file-name header",
 				},
 			});
-		const length = Number(request.headers.get("content-length") ?? 0);
-		if (length > maxMaterialBytes)
-			return json(request, 413, {
-				error: { code: "unreadable-material", message: tooBig },
-			});
-		const bytes = new Uint8Array(await request.arrayBuffer());
-		if (bytes.length > maxMaterialBytes)
-			return json(request, 413, {
-				error: { code: "unreadable-material", message: tooBig },
-			});
-		if (bytes.length === 0)
-			return json(request, 400, {
-				error: { code: "unreadable-material", message: "That file is empty." },
-			});
+		const bytes = await droppedBytes(request);
+		if (bytes instanceof Response) return bytes;
 		const result = await engine.addMaterial(conversationId(conversation), {
 			name,
 			mediaType: request.headers.get("content-type") ?? "",

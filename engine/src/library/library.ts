@@ -22,7 +22,11 @@ import {
 	type UnitId,
 } from "@flawlezz/protocol";
 import type { TutorModel } from "../model.ts";
-import { extract as defaultExtract, type IncomingFile } from "./extract.ts";
+import {
+	extract as defaultExtract,
+	type IncomingFile,
+	type Section,
+} from "./extract.ts";
 import { editMap, type MapChange } from "./edit.ts";
 import {
 	findUnit,
@@ -225,78 +229,83 @@ export async function openLibrary({
 		running = { id: material.id, controller, done };
 	}
 
-	async function read(
+	/** Reads the section at `index` and adds what it taught; false when the reading ends here, stopped, failed or cancelled. */
+	async function readStep(
 		id: MaterialId,
 		{ model, sees, explain }: Reader,
+		sections: readonly Section[],
+		index: number,
+		signal: AbortSignal,
+	): Promise<boolean> {
+		const section = sections[index]!;
+		const total = sections.length;
+		if (signal.aborted) return false;
+		setReading(id, {
+			status: "reading",
+			at: section.where,
+			done: index,
+			total,
+		});
+		if (section.image && !sees) {
+			setReading(id, {
+				status: "stopped",
+				problem:
+					"The connected model can't see pictures. Pick one that can, then try again.",
+				done: index,
+				total,
+			});
+			return false;
+		}
+		try {
+			const known = {
+				titles: library.units.map((unit) => unit.title),
+				regions: library.regions,
+			};
+			const { ideas, cost } = await readSection(model, section, known, signal);
+			if (signal.aborted) return false;
+			next.set(id, index + 1);
+			change((current) => ({
+				...current,
+				materials: current.materials.map((m) =>
+					m.id === id ? { ...m, cost: m.cost + cost } : m,
+				),
+				...mergeIdeas(
+					current,
+					ideas,
+					{ material: id, where: section.where },
+					newId,
+				),
+			}));
+			return true;
+		} catch (error) {
+			if (!signal.aborted)
+				setReading(id, {
+					status: "stopped",
+					problem: readingProblem(error, explain),
+					done: index,
+					total,
+				});
+			return false;
+		}
+	}
+
+	async function read(
+		id: MaterialId,
+		reader: Reader,
 		signal: AbortSignal,
 	): Promise<void> {
 		const sections = await store.sections(id);
-		if (!sections)
-			return setReading(id, {
+		if (!sections) {
+			setReading(id, {
 				status: "stopped",
 				problem: "The file for this material is missing. Add it again.",
 				done: 0,
 				total: 0,
 			});
-		const total = sections.length;
-		for (let index = next.get(id) ?? 0; index < total; index++) {
-			const section = sections[index]!;
-			if (signal.aborted) return;
-			setReading(id, {
-				status: "reading",
-				at: section.where,
-				done: index,
-				total,
-			});
-			if (section.image && !sees)
-				return setReading(id, {
-					status: "stopped",
-					problem:
-						"The connected model can't see pictures. Pick one that can, then try again.",
-					done: index,
-					total,
-				});
-			try {
-				const known = {
-					titles: library.units.map((unit) => unit.title),
-					regions: library.regions,
-				};
-				const { ideas, cost } = await readSection(
-					model,
-					section,
-					known,
-					signal,
-				);
-				if (signal.aborted) return;
-				next.set(id, index + 1);
-				change((current) => ({
-					...current,
-					materials: current.materials.map((m) =>
-						m.id === id ? { ...m, cost: m.cost + cost } : m,
-					),
-					...mergeIdeas(
-						current,
-						ideas,
-						{ material: id, where: section.where },
-						newId,
-					),
-				}));
-			} catch (error) {
-				if (signal.aborted) return;
-				if (!(error instanceof ReadFailure))
-					console.error("reading failed:", error);
-				const problem =
-					error instanceof ReadFailure
-						? explain(error.message)
-						: "Reading stopped unexpectedly. Try again.";
-				return setReading(id, {
-					status: "stopped",
-					problem,
-					done: index,
-					total,
-				});
-			}
+			return;
 		}
+		for (let index = next.get(id) ?? 0; index < sections.length; index++)
+			if (!(await readStep(id, reader, sections, index, signal))) return;
 		setReading(id, { status: "read" });
 	}
 
@@ -582,9 +591,9 @@ export async function openLibrary({
 			if (reader()) return pump();
 			const current = running;
 			if (!current) return;
-			void stopReading().then(() =>
-				setReading(current.id, { status: "waiting" }),
-			);
+			stopReading()
+				.then(() => setReading(current.id, { status: "waiting" }))
+				.catch((error) => console.error("could not pause the reading:", error));
 		},
 		async close() {
 			closed = true;
@@ -619,4 +628,11 @@ function removeMaterial(library: Library, id: MaterialId): Library {
 		materials: library.materials.filter((m) => m.id !== id),
 		units: units.map(unlink),
 	});
+}
+
+/** What the learner reads when a section could not be read; an unexpected failure is logged. */
+function readingProblem(error: unknown, explain: Reader["explain"]): string {
+	if (error instanceof ReadFailure) return explain(error.message);
+	console.error("reading failed:", error);
+	return "Reading stopped unexpectedly. Try again.";
 }

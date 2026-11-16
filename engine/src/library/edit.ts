@@ -149,6 +149,116 @@ export function editMap(
 	}
 }
 
+type Edit<Op extends MapChange["op"]> = Extract<MapChange, { op: Op }>;
+
+function bringBack(library: Library, edit: Edit<"bring-back">): Library {
+	const unit = findUnit(library.units, edit.idea);
+	if (!unit?.aside) refuse(`No idea called "${edit.idea}" is set aside.`);
+	return {
+		...library,
+		units: library.units.map((u) => (u.id === unit.id ? withoutAside(u) : u)),
+	};
+}
+
+function renameIdea(library: Library, edit: Edit<"rename">): Library {
+	const unit = idea(library, edit.idea);
+	const taken = findUnit(library.units, edit.to);
+	if (taken && taken.id !== unit.id)
+		refuse(
+			`There is already an idea called "${taken.title}". Merge the two instead.`,
+		);
+	return updateIdea(library, unit.id, { title: edit.to.trim() });
+}
+
+function linkIdeas(library: Library, edit: Edit<"link">): Library {
+	const unit = idea(library, edit.idea);
+	const needed = idea(library, edit.needs);
+	if (unit.id === needed.id) refuse(`"${unit.title}" cannot build on itself.`);
+	return unit.needs.includes(needed.id)
+		? library
+		: updateIdea(library, unit.id, { needs: [...unit.needs, needed.id] });
+}
+
+function moveIdea(
+	library: Library,
+	edit: Edit<"move">,
+	newId: () => string,
+): Library {
+	const unit = idea(library, edit.idea);
+	// Every idea sits in a region that exists.
+	const home = library.regions.find((r) => r.id === unit.region)!.island;
+	const placed = placeIn(
+		library.regions,
+		{ region: edit.region, island: edit.island },
+		home,
+		newId,
+	);
+	return updateIdea({ ...library, regions: placed.regions }, unit.id, {
+		region: placed.region.id,
+	});
+}
+
+function renameRegion(library: Library, edit: Edit<"rename-region">): Library {
+	const area = region(library, edit.region);
+	const taken = findRegion(library.regions, edit.to, area.island);
+	if (taken && taken.id !== area.id)
+		refuse(
+			`${area.island} already has a region called "${taken.name}". Merge the two instead.`,
+		);
+	return updateRegion(library, area, { name: edit.to.trim() });
+}
+
+function moveRegion(library: Library, edit: Edit<"move-region">): Library {
+	const area = region(library, edit.region);
+	const island = islandNamed(library.regions, edit.island);
+	const taken = findRegion(library.regions, area.name, island);
+	if (taken && taken.id !== area.id)
+		refuse(
+			`${island} already has a region called "${taken.name}". Merge the two instead.`,
+		);
+	return updateRegion(library, area, { island });
+}
+
+function mergeRegion(library: Library, edit: Edit<"merge-region">): Library {
+	const gone = region(library, edit.region);
+	const kept = region(library, edit.into);
+	if (gone.id === kept.id) refuse(`"${gone.name}" cannot merge into itself.`);
+	return {
+		...library,
+		units: library.units.map((unit) =>
+			unit.region === gone.id ? { ...unit, region: kept.id } : unit,
+		),
+	};
+}
+
+function renameIsland(library: Library, edit: Edit<"rename-island">): Library {
+	const key = keyOf(edit.island);
+	if (!library.regions.some((r) => keyOf(r.island) === key))
+		refuse(
+			`No island called "${edit.island}". Islands: ${islands(library.regions)}.`,
+		);
+	const to = islandNamed(
+		library.regions.filter((r) => keyOf(r.island) !== key),
+		edit.to,
+	);
+	const regions = library.regions.map((r) =>
+		keyOf(r.island) === key ? { ...r, island: to } : r,
+	);
+	const twice = regions.find((r, i) =>
+		regions.some(
+			(other, j) =>
+				j < i &&
+				keyOf(other.island) === keyOf(r.island) &&
+				keyOf(other.name) === keyOf(r.name),
+		),
+	);
+	if (twice)
+		refuse(
+			`Both islands have a region called "${twice.name}". Merge or rename one first.`,
+		);
+	return { ...library, regions };
+}
+
 function apply(
 	library: Library,
 	edit: MapChange,
@@ -165,25 +275,10 @@ function apply(
 			);
 		case "set-aside":
 			return updateIdea(library, idea(library, edit.idea).id, { aside: true });
-		case "bring-back": {
-			const unit = findUnit(library.units, edit.idea);
-			if (!unit?.aside) refuse(`No idea called "${edit.idea}" is set aside.`);
-			return {
-				...library,
-				units: library.units.map((u) =>
-					u.id === unit.id ? withoutAside(u) : u,
-				),
-			};
-		}
-		case "rename": {
-			const unit = idea(library, edit.idea);
-			const taken = findUnit(library.units, edit.to);
-			if (taken && taken.id !== unit.id)
-				refuse(
-					`There is already an idea called "${taken.title}". Merge the two instead.`,
-				);
-			return updateIdea(library, unit.id, { title: edit.to.trim() });
-		}
+		case "bring-back":
+			return bringBack(library, edit);
+		case "rename":
+			return renameIdea(library, edit);
 		case "describe":
 			return updateIdea(library, idea(library, edit.idea).id, {
 				summary: edit.summary.trim(),
@@ -194,15 +289,8 @@ function apply(
 				idea(library, edit.idea),
 				idea(library, edit.into),
 			);
-		case "link": {
-			const unit = idea(library, edit.idea);
-			const needed = idea(library, edit.needs);
-			if (unit.id === needed.id)
-				refuse(`"${unit.title}" cannot build on itself.`);
-			return unit.needs.includes(needed.id)
-				? library
-				: updateIdea(library, unit.id, { needs: [...unit.needs, needed.id] });
-		}
+		case "link":
+			return linkIdeas(library, edit);
 		case "unlink": {
 			const unit = idea(library, edit.idea);
 			const needed = idea(library, edit.needs);
@@ -215,78 +303,16 @@ function apply(
 				library.knowledge;
 			return { ...library, knowledge };
 		}
-		case "move": {
-			const unit = idea(library, edit.idea);
-			// Every idea sits in a region that exists.
-			const home = library.regions.find((r) => r.id === unit.region)!.island;
-			const placed = placeIn(
-				library.regions,
-				{ region: edit.region, island: edit.island },
-				home,
-				newId,
-			);
-			return updateIdea({ ...library, regions: placed.regions }, unit.id, {
-				region: placed.region.id,
-			});
-		}
-		case "rename-region": {
-			const area = region(library, edit.region);
-			const taken = findRegion(library.regions, edit.to, area.island);
-			if (taken && taken.id !== area.id)
-				refuse(
-					`${area.island} already has a region called "${taken.name}". Merge the two instead.`,
-				);
-			return updateRegion(library, area, { name: edit.to.trim() });
-		}
-		case "move-region": {
-			const area = region(library, edit.region);
-			const island = islandNamed(library.regions, edit.island);
-			const taken = findRegion(library.regions, area.name, island);
-			if (taken && taken.id !== area.id)
-				refuse(
-					`${island} already has a region called "${taken.name}". Merge the two instead.`,
-				);
-			return updateRegion(library, area, { island });
-		}
-		case "merge-region": {
-			const gone = region(library, edit.region);
-			const kept = region(library, edit.into);
-			if (gone.id === kept.id)
-				refuse(`"${gone.name}" cannot merge into itself.`);
-			return {
-				...library,
-				units: library.units.map((unit) =>
-					unit.region === gone.id ? { ...unit, region: kept.id } : unit,
-				),
-			};
-		}
-		case "rename-island": {
-			const key = keyOf(edit.island);
-			if (!library.regions.some((r) => keyOf(r.island) === key))
-				refuse(
-					`No island called "${edit.island}". Islands: ${islands(library.regions)}.`,
-				);
-			const to = islandNamed(
-				library.regions.filter((r) => keyOf(r.island) !== key),
-				edit.to,
-			);
-			const regions = library.regions.map((r) =>
-				keyOf(r.island) === key ? { ...r, island: to } : r,
-			);
-			const twice = regions.find((r, i) =>
-				regions.some(
-					(other, j) =>
-						j < i &&
-						keyOf(other.island) === keyOf(r.island) &&
-						keyOf(other.name) === keyOf(r.name),
-				),
-			);
-			if (twice)
-				refuse(
-					`Both islands have a region called "${twice.name}". Merge or rename one first.`,
-				);
-			return { ...library, regions };
-		}
+		case "move":
+			return moveIdea(library, edit, newId);
+		case "rename-region":
+			return renameRegion(library, edit);
+		case "move-region":
+			return moveRegion(library, edit);
+		case "merge-region":
+			return mergeRegion(library, edit);
+		case "rename-island":
+			return renameIsland(library, edit);
 	}
 }
 
