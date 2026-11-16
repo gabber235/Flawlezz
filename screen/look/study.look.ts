@@ -32,11 +32,17 @@ test("a visual sits between the tutor's words", async ({ page }) => {
 	await expect(page).toHaveScreenshot("visual.png");
 });
 
+/** The map the lesson opens with, flying to today's idea. */
+const lessonOpening = /Your map, zooming in/;
+
 test("when the tutor starts a lesson, the learner is taken into it", async ({
 	page,
 }) => {
 	await openScene(page, "lesson");
-	await say(page, "Can we do a lesson?");
+	// The lesson opens with a short flight over the map (under five seconds); the still is after it.
+	const opening = page.getByRole("img", { name: lessonOpening });
+	await expect(opening).toBeVisible();
+	await expect(opening).toBeHidden({ timeout: 10_000 });
 	await expect(page.getByText("what number would you expect")).toBeVisible();
 	await expect(page.getByRole("banner")).toContainText("Where averages land");
 	await expect(page).toHaveScreenshot("lesson.png");

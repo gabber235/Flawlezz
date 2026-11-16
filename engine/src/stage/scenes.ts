@@ -81,7 +81,11 @@ export const scenes = {
 		],
 	},
 
-	/** The tutor opens a lesson on a gap; its card shows below the reply. */
+	/**
+	 * A returning learner with a gap: the tutor opens on its own and starts a lesson on it, and the
+	 * screen takes the learner into the lesson. (A returning learner always gets that opening turn,
+	 * so a scene with knowledge noted never waits for the learner to speak first.)
+	 */
 	lesson: {
 		connected: true,
 		responses: [
