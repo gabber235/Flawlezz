@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { emptyLibrary, regionId, unitId, type Library, type Unit } from "@flawlezz/protocol";
-import { mapModel, viewOf, type RegionPlace } from "./world.ts";
+import { mapModel, nearest, viewOf, type RegionPlace } from "./world.ts";
 
 const unit = (id: string, region: string, needs: string[] = []): Unit => ({ id: unitId(id), title: id, summary: "", region: regionId(region), needs: needs.map(unitId), from: [] });
 const islandOf: Record<string, string> = { Estimation: "Statistics", Testing: "Statistics", Programming: "Computing" };
@@ -56,6 +56,22 @@ describe("mapModel", () => {
   test("a cycle, between ideas or between regions, does not hang", () => {
     const model = mapModel(library([unit("a", "T", ["b"]), unit("b", "T", ["a"]), unit("c", "Testing", ["d"]), unit("d", "Estimation", ["c"])]));
     expect(model.islands.flatMap((island) => island.regions.flatMap((r) => r.ideas)).length).toBe(4);
+  });
+});
+
+describe("nearest", () => {
+  const boxes = new Map([
+    ["big", { x: 0, y: 0, w: 1000, h: 1000 }],
+    ["small", { x: 1100, y: 0, w: 100, h: 100 }],
+  ]);
+
+  test("the box under the point wins, even when another box's centre is closer", () => {
+    expect(nearest(boxes, { x: 990, y: 50 })).toBe("big");
+  });
+
+  test("off every box, the closest centre wins", () => {
+    expect(nearest(boxes, { x: 1300, y: 50 })).toBe("small");
+    expect(nearest(new Map(), { x: 0, y: 0 })).toBeUndefined();
   });
 });
 

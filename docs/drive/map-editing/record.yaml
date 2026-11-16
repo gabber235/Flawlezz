@@ -27,9 +27,23 @@ pieces:
   - id: map-redesign
     status: figuring-out
     open: >-
-      Cards with arcs are built. Zoomed all the way out, short cards (one or two ideas) are too
-      small on screen for a readable name, so card names come out at uneven sizes.
+      Cards with arcs and tiles are built and checked on the real library; waiting for the
+      user's review.
     tries:
+      - id: covers-over-cards
+        parent: list-with-arcs
+        what: zoomed out, a solid cover over each card shows its name and dots, in the same layout
+        taught: a card with one idea is about 30px tall on screen at the whole map zoom, so names came out at very uneven sizes
+        state: dropped
+        why: the user picked tiles instead
+        evidence: ["scratchpad v6-whole.png"]
+      - id: tiles
+        parent: list-with-arcs
+        what: zoomed out past readable idea names, every region becomes an even tile (name and dots) and islands stack; a tap or zooming in opens a region's card; each card morphs into its tile
+        taught: the morph (a view transition) draws above the whole page, so it is clipped to the map and the rest of the page is left out of it; a cross fade dimmed the map and showed ghost text, so the new look is solid from the start
+        state: picked
+        why: the user picked "A. Tiles"
+        evidence: ["screen/src/map/frame.test.ts", "scratchpad v8-tiles.png, v9-opened.png, v11-morph.png"]
       - id: as-built-a-plus-c
         what: A plus C as first built, an SVG map with every idea labelled
         taught: noisy and hard to read (cut labels, all caps, boxes in boxes, see-through lines over text, no "you are here")

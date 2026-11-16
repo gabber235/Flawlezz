@@ -304,72 +304,64 @@
   }
 }
 
-/*
- * Further out, a card shows only its name and a row of its dots, and from afar an island only
- * its name and a bar: solid covers over the detail. Their text grows as the map shrinks, so it
- * keeps its size on screen, but never past what fits the cover (the cq units).
- */
-.map-far {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
+/* Tiles: zoomed out, every region is an even tile of its name and a row of its dots. */
+.map-tile {
   display: none;
-  container-type: size;
+}
+
+/* Islands stack, so the whole map stays about one island wide and its tiles read. */
+.world-map[data-layout="tiles"] .map-world {
+  max-width: calc(4 * 232px + 3 * 20px + 2 * 28px + 2 * 40px);
+}
+
+.world-map[data-layout="tiles"] .map-regions {
+  align-items: stretch;
+  max-width: calc(4 * 232px + 3 * 20px);
+}
+
+.world-map[data-layout="tiles"] .map-region {
+  display: flex;
+  width: 232px;
+  min-height: 112px;
+  padding: 16px;
+  cursor: pointer;
+}
+
+.world-map[data-layout="tiles"] .map-region > :not(.map-tile) {
+  display: none;
+}
+
+.world-map[data-layout="tiles"] .map-tile {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: min(calc(10px * var(--inverse)), 6%);
-  padding: 8px;
-  border-radius: inherit;
-  background: var(--panel);
+  gap: 12px;
   text-align: center;
 }
 
-.map-island-far {
-  background: color-mix(in srgb, var(--line) 55%, var(--bg));
-}
-
-.world-map[data-level="regions"] .map-region > .map-far,
-.world-map[data-level="islands"] .map-island-far {
-  display: flex;
-}
-
-/* The island's name grows above its land; a transform, so the layout and camera stay put. */
-.world-map[data-level="regions"] .map-island-name {
-  transform-origin: left bottom;
-  scale: max(1, calc(var(--inverse) * 0.65));
-}
-
-.map-far-name {
+.map-tile-name {
   font-family: var(--font-round);
-  font-size: min(calc(16px * var(--inverse)), 20cqh, 11cqw);
+  font-size: 18px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
   color: var(--ink);
-}
-
-.map-island-far .map-far-name {
-  font-size: min(calc(24px * var(--inverse)), 18cqh, 12cqw);
-}
-
-.map-island-far .map-progress {
-  width: min(calc(120px * var(--inverse)), 60cqw);
-  height: min(calc(8px * var(--inverse)), 5cqh);
 }
 
 .map-strip {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: min(calc(4px * var(--inverse)), 3cqh);
+  gap: 5px;
 }
 
 .map-strip i {
   box-sizing: border-box;
-  width: min(calc(11px * var(--inverse)), 11cqh);
-  height: min(calc(11px * var(--inverse)), 11cqh);
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  border: min(calc(2px * var(--inverse)), 2cqh) solid color-mix(in srgb, var(--soft) 70%, var(--panel));
+  border: 2px solid color-mix(in srgb, var(--soft) 70%, var(--panel));
 }
 
 .map-strip i[data-state="knows"],
@@ -385,7 +377,77 @@
 
 .map-strip i[data-focus] {
   border-color: var(--primary);
-  box-shadow: 0 0 0 calc(3px * var(--inverse)) color-mix(in srgb, var(--primary) 30%, var(--panel));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, var(--panel));
+}
+
+/*
+ * From afar, a solid cover shows only the island's name and how much of it is known. Its text
+ * grows as the map shrinks, so it keeps its size on screen, but never past what fits the cover
+ * (the cq units). It is not in the layout, so the camera stays put.
+ */
+.map-island-far {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  container-type: size;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: min(calc(12px * var(--inverse)), 6%);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--line) 55%, var(--bg));
+  text-align: center;
+}
+
+.world-map[data-level="islands"] .map-island-far {
+  display: flex;
+}
+
+.map-island-far-name {
+  font-family: var(--font-round);
+  font-size: min(calc(24px * var(--inverse)), 18cqh, 12cqw);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.map-island-far .map-progress {
+  width: min(calc(120px * var(--inverse)), 60cqw);
+  height: min(calc(8px * var(--inverse)), 5cqh);
+}
+
+/*
+ * Turning between cards and tiles: each island and region morphs from where it was to where it
+ * is now (a view transition), named only while this map morphs so two maps never clash. The
+ * rest of the page is not part of it and stays as it is, and the morph is clipped to the map.
+ * The new look is solid from the start and flies from where the old one was, so old and new
+ * text never show through each other.
+ */
+.world-map[data-morphing] .map-island,
+.world-map[data-morphing] .map-region {
+  view-transition-name: var(--morph);
+}
+
+:root[data-map-morphing] {
+  view-transition-name: none;
+}
+
+:root[data-map-morphing]::view-transition {
+  clip-path: var(--map-morph-clip);
+}
+
+:root[data-map-morphing]::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+:root[data-map-morphing]::view-transition-old(*) {
+  display: none;
+}
+
+:root[data-map-morphing]::view-transition-new(*) {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

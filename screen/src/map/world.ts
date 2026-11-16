@@ -140,6 +140,17 @@ export function around(boxes: readonly Box[]): Box {
   return { x: left, y: top, w: right - left, h: bottom - top };
 }
 
+/** The key of the box under `point`, or else of the box whose centre is closest to it. */
+export function nearest<K>(boxes: ReadonlyMap<K, Box>, point: { x: number; y: number }): K | undefined {
+  let best: { key: K; distance: number } | undefined;
+  for (const [key, box] of boxes) {
+    const inside = point.x >= box.x && point.x <= box.x + box.w && point.y >= box.y && point.y <= box.y + box.h;
+    const distance = inside ? -1 : Math.hypot(box.x + box.w / 2 - point.x, box.y + box.h / 2 - point.y);
+    if (!best || distance < best.distance) best = { key, distance };
+  }
+  return best?.key;
+}
+
 /**
  * A view of the ideas `ids` (where `at` says they are) and some room around them, at least
  * `minimum` wide so a single idea is not a close-up. With none of them on the map, all of it.
