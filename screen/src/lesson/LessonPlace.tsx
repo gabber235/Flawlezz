@@ -16,7 +16,7 @@ interface LessonPlaceProps {
   /** Back to the main chat, once the lesson is finished. */
   readonly onDone: () => void;
   /** The tutor's model reads pictures, so the pad offers handwriting. */
-  readonly seesImages?: boolean;
+  readonly seesImages?: boolean | undefined;
 }
 
 /**

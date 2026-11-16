@@ -112,7 +112,7 @@ export function ProviderSignIn({ client, providers, ai, start }: ProviderSignInP
   );
 }
 
-function Choose({ providers, problem, onSignIn }: { providers: readonly ProviderOption[]; problem?: string; onSignIn: (provider: string, method: SignInMethod) => void }) {
+function Choose({ providers, problem, onSignIn }: { providers: readonly ProviderOption[]; problem?: string | undefined; onSignIn: (provider: string, method: SignInMethod) => void }) {
   const [others, setOthers] = useState(false);
   const hasFeatured = providers.some((p) => p.id === featured);
 

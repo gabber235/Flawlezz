@@ -30,7 +30,7 @@ interface ConversationPaneProps {
   /** An earlier chat: shown as it was, with nothing to send or press. */
   readonly readOnly?: boolean;
   /** The tutor's model reads pictures, so the pad offers handwriting. */
-  readonly seesImages?: boolean;
+  readonly seesImages?: boolean | undefined;
 }
 
 /**
@@ -220,7 +220,7 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
 const workspaceLingerMs = 1600;
 
 interface ShownVisual {
-  readonly shown?: { readonly id: MessageId; readonly part: VisualPart };
+  readonly shown?: { readonly id: MessageId; readonly part: VisualPart } | undefined;
   readonly show: (id: MessageId) => void;
   readonly close: () => void;
 }
@@ -272,18 +272,18 @@ function useShownVisual(messages: readonly Message[]): ShownVisual {
 interface MessageViewProps {
   readonly message: Message;
   /** The text as laid out across the chat; defaults to the message's own text. */
-  readonly text?: string;
+  readonly text?: string | undefined;
   /** A tutor message the conversation has moved past: its quiet parts and buttons fade away. */
   readonly past?: boolean;
-  readonly onSay?: (text: string) => void;
-  readonly onAnswer?: (ask: string, answer: LockedAnswer) => Promise<boolean>;
+  readonly onSay?: ((text: string) => void) | undefined;
+  readonly onAnswer?: ((ask: string, answer: LockedAnswer) => Promise<boolean>) | undefined;
   readonly answers: ReadonlyMap<string, LockedAnswer>;
   readonly library: Library;
   readonly onRetry: (material: MaterialId) => void;
   readonly lessonActions: { readonly open: (lesson: LessonId) => void; readonly resume: (lesson: LessonId) => Promise<void> };
   readonly visual: ShownVisual;
   /** For a pad send: the send from that pad before it. */
-  readonly padBefore?: PadSentPart;
+  readonly padBefore?: PadSentPart | undefined;
 }
 
 function MessageView({ message, text = messageText(message), past = false, onSay, onAnswer, answers, library, onRetry, lessonActions, visual, padBefore }: MessageViewProps) {

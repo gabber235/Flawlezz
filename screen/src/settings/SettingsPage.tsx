@@ -23,7 +23,7 @@ interface SettingsPageProps {
   readonly setup: Setup;
   readonly library: Library;
   /** The section to open on; a narrow screen otherwise starts at the list. */
-  readonly section?: SectionId;
+  readonly section?: SectionId | undefined;
   readonly onClose: () => void;
 }
 
@@ -31,7 +31,7 @@ interface Section {
   readonly id: SectionId;
   readonly name: string;
   /** Its state in a few words, shown under its name in the list. */
-  readonly status?: string;
+  readonly status?: string | undefined;
   readonly intro: string;
   readonly body: ReactNode;
 }

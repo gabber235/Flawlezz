@@ -53,7 +53,7 @@ type ModelRef = { readonly provider: string; readonly id: string };
 /** The in-flight sign in: how to cancel it and the question it waits on. */
 interface Flow {
   readonly controller: AbortController;
-  answer?: (text: string) => void;
+  answer?: ((text: string) => void) | undefined;
 }
 
 /**

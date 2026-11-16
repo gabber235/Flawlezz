@@ -11,5 +11,5 @@ export type TutorModel = (context: Context, signal: AbortSignal) => AsyncIterabl
 
 /** A `TutorModel` backed by a pi-ai model collection. */
 export function piTutorModel(models: Models, model: Model<Api>, reasoning?: ThinkingLevel): TutorModel {
-  return (context, signal) => models.streamSimple(model, normalizeContext(context), { signal, reasoning: model.reasoning ? reasoning : undefined });
+  return (context, signal) => models.streamSimple(model, normalizeContext(context), { signal, ...(model.reasoning && reasoning ? { reasoning } : {}) });
 }

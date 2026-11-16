@@ -18,7 +18,7 @@ interface ChatProps {
 /** The main chat: the place the learner comes back to, with the tutor's model top right. */
 export function Chat({ client, conversationId, setup, library, onOpenLesson, onOpenChat }: ChatProps) {
   // Open, and on which section; undefined is closed.
-  const [settings, setSettings] = useState<{ section?: SectionId }>();
+  const [settings, setSettings] = useState<{ section?: SectionId | undefined }>();
   return (
     <div className="chat place" data-place="chat">
       <header className="chat-bar" data-tauri-drag-region>
@@ -35,7 +35,7 @@ export function Chat({ client, conversationId, setup, library, onOpenLesson, onO
 }
 
 /** Top right: the tutor's model, which opens the settings at the tutor, and a gear for all settings. */
-function SettingsButtons({ model, onOpen }: { model?: string; onOpen: (section?: SectionId) => void }) {
+function SettingsButtons({ model, onOpen }: { model?: string | undefined; onOpen: (section?: SectionId) => void }) {
   return (
     <div className="model-menu">
       <button className="model-chip" type="button" onClick={() => onOpen("tutor")}>

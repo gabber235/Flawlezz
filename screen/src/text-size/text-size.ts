@@ -13,7 +13,7 @@ interface TextSizeDeps {
   /** Zooms the window; may fail, and the size is still kept. */
   readonly apply: (size: TextSize) => Promise<void>;
   /** Where the size is kept on this device; absent or failing storage keeps the default. */
-  readonly storage?: Pick<Storage, "getItem" | "setItem">;
+  readonly storage?: Pick<Storage, "getItem" | "setItem"> | undefined;
 }
 
 const sizeKey = "flawlezz.text-size";

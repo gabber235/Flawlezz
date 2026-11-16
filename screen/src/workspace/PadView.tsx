@@ -16,7 +16,7 @@ interface PadViewProps {
   /** What was sent from this showing, oldest first. */
   readonly sends: readonly PadSend[];
   /** Sends the working; false when the engine refused (the reason shows in the chat). */
-  readonly onSend?: (sending: PadSending) => Promise<boolean>;
+  readonly onSend?: ((sending: PadSending) => Promise<boolean>) | undefined;
   /** The tutor is replying: Send waits, since it asks for a reply. */
   readonly replying: boolean;
   /** An earlier chat: the working as it was sent. */

@@ -13,9 +13,9 @@ interface WorkspaceViewProps {
   readonly draftKey: string;
   /** This workspace's runs, oldest first. */
   readonly runs: readonly Run[];
-  readonly running?: Running;
+  readonly running?: Running | undefined;
   /** Starts a run; false when the engine refused it (the reason shows in the chat). */
-  readonly onRun?: (mode: "run" | "check", files: Readonly<Record<string, string>>) => Promise<boolean>;
+  readonly onRun?: ((mode: "run" | "check", files: Readonly<Record<string, string>>) => Promise<boolean>) | undefined;
   /** The tutor is replying: Check waits, since it asks for a reply. */
   readonly replying: boolean;
   /** An earlier chat: the code as it was, nothing to run. */

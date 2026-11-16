@@ -78,14 +78,14 @@ async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
 function extractNotes(raw: string): Extracted {
   const text = raw.replace(/\r\n?/g, "\n").trim();
   if (!text) throw new MaterialProblem("That file is empty.");
-  const pieces: { heading?: string; text: string }[] = [];
+  const pieces: { heading?: string | undefined; text: string }[] = [];
   for (const block of text.split(/\n(?=#{1,3} )/)) {
     const heading = block.match(/^#{1,3} +(.+)/)?.[1]?.trim();
     // A piece bigger than a section is cut at paragraphs; the heading names its first part.
     cut(block, sectionBudget).forEach((part, index) => pieces.push({ heading: index === 0 ? heading : undefined, text: part }));
   }
 
-  const packed: { heading?: string; text: string }[] = [];
+  const packed: { heading?: string | undefined; text: string }[] = [];
   for (const piece of pieces) {
     const last = packed.at(-1);
     if (last && last.text.length + piece.text.length <= sectionBudget) last.text += `\n\n${piece.text}`;

@@ -333,7 +333,7 @@ export type ConversationEvent =
   | { readonly type: "answer-drafted"; readonly ask: string; readonly draft?: AnswerDraft }
   /** A spoken message's words, tidied for its bubble. */
   | { readonly type: "text-tidied"; readonly messageId: MessageId; readonly text: string }
-  | { readonly type: "message-dropped"; readonly messageId: MessageId; readonly reason: DropReason; readonly detail?: string }
+  | { readonly type: "message-dropped"; readonly messageId: MessageId; readonly reason: DropReason; readonly detail?: string | undefined }
   /** What is heard while the learner talks changed; missing when they stopped. */
   | { readonly type: "listening"; readonly listening?: Listening }
   | { readonly type: "running"; readonly running?: Running };

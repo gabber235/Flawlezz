@@ -25,7 +25,7 @@ interface JuiceDeps {
   readonly play: (sound: JuiceSound) => void;
   readonly buzz: (size: JuiceSize) => void;
   /** Where the settings are kept on this device; absent or failing storage keeps the defaults. */
-  readonly storage?: Pick<Storage, "getItem" | "setItem">;
+  readonly storage?: Pick<Storage, "getItem" | "setItem"> | undefined;
 }
 
 /** A sound asked for while the learner talked plays once they stop, if they stop within this. */

@@ -5,7 +5,7 @@ interface TeachingCardProps {
   readonly id: TeachingId;
   readonly library: Library;
   /** Says something to the tutor as the learner; missing while sending is not possible. */
-  readonly onSay?: (text: string) => void;
+  readonly onSay?: ((text: string) => void) | undefined;
 }
 
 /** What the two buttons say: the learner answers by talking, and these are the two short answers. */

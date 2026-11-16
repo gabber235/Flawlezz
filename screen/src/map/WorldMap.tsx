@@ -23,13 +23,13 @@ interface WorldMapProps {
   /** What stays in view when the look cannot show all of itself readably; the look by default. */
   readonly around?: readonly UnitId[];
   /** Today's idea: ringed, and its region outlined as where the learner is. */
-  readonly focus?: UnitId;
+  readonly focus?: UnitId | undefined;
   /** Ideas that just became the learner's: they light up, with a pop. */
   readonly lit?: ReadonlySet<UnitId>;
   /** Ideas drawn as not known yet, whatever the knowledge says, until they light up. */
   readonly before?: ReadonlySet<UnitId>;
   /** The ideas this moment is about: the arcs between them stand out. */
-  readonly story?: ReadonlySet<UnitId>;
+  readonly story?: ReadonlySet<UnitId> | undefined;
   readonly label: string;
 }
 
@@ -197,9 +197,9 @@ const isKnown = (state: DotState) => state === "knows" || state === "lit";
 
 interface Marks {
   readonly stateFor: (id: UnitId) => DotState;
-  readonly focus?: UnitId;
-  readonly story?: ReadonlySet<UnitId>;
-  readonly picked?: UnitId;
+  readonly focus?: UnitId | undefined;
+  readonly story?: ReadonlySet<UnitId> | undefined;
+  readonly picked?: UnitId | undefined;
 }
 
 /**
@@ -416,8 +416,8 @@ interface Look {
 
 /** What a tap landed on: an idea, a region, both, or open map. */
 interface Picked {
-  readonly unit?: UnitId;
-  readonly region?: RegionId;
+  readonly unit?: UnitId | undefined;
+  readonly region?: RegionId | undefined;
 }
 
 /** How far a pointer may move and still count as a tap, in CSS pixels. */

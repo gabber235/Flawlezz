@@ -36,7 +36,7 @@ export function islandNamed(regions: readonly Region[], name: string): string {
 /** Where an idea goes: a region by name, on an island when one is named. */
 export interface Place {
   readonly region: string;
-  readonly island?: string;
+  readonly island?: string | undefined;
 }
 
 /**

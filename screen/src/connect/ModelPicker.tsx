@@ -3,7 +3,7 @@ import type { ConnectedProvider } from "@flawlezz/protocol";
 
 interface ModelPickerProps {
   readonly providers: readonly ConnectedProvider[];
-  readonly current?: { readonly provider: string; readonly id: string };
+  readonly current?: { readonly provider: string; readonly id: string } | undefined;
   readonly onPick: (provider: string, model: string) => void;
 }
 

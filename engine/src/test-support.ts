@@ -27,7 +27,7 @@ export function memoryKeychain(): Keychain & { readonly entries: Map<string, str
 
 /** A context reduced to what tests assert on. */
 export interface SeenContext {
-  readonly systemPrompt?: string;
+  readonly systemPrompt?: string | undefined;
   /** `images` counts the pictures in a message, when it has any. */
   readonly messages: readonly { readonly role: string; readonly text: string; readonly images?: number }[];
 }

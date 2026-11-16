@@ -36,15 +36,15 @@ export interface LockedAnswer {
   readonly text: string;
   readonly dontKnow?: boolean;
   /** The tutor's verdict, when the answer earned one. */
-  readonly verdict?: Verdict;
+  readonly verdict?: Verdict | undefined;
 }
 
 interface TutorTextProps {
   readonly text: string;
   /** Sends a button's words as the learner's reply. Without it, buttons show but cannot be pressed. */
-  readonly onSay?: (text: string) => void;
+  readonly onSay?: ((text: string) => void) | undefined;
   /** Locks in an answer to an ask block. Without it, open questions show but cannot be answered. */
-  readonly onAnswer?: (ask: string, answer: LockedAnswer) => Promise<boolean>;
+  readonly onAnswer?: ((ask: string, answer: LockedAnswer) => Promise<boolean>) | undefined;
   /** Answers already locked in, by ask name. */
   readonly answers?: ReadonlyMap<string, LockedAnswer>;
 }
@@ -169,7 +169,7 @@ const rehypePlugins = [[rehypeKatex, { throwOnError: false, strict: "ignore" }]]
 const Lead = ({ children }: { children?: ReactNode }) => <p className="lead">{children}</p>;
 
 /** A reply the tutor offers: pressing it says its words. */
-function TutorButton({ children, className }: { children?: ReactNode; className?: string }) {
+function TutorButton({ children, className }: { children?: ReactNode; className?: string | undefined }) {
   const say = useContext(SayContext);
   const words = (node: ReactNode): string => (typeof node === "string" || typeof node === "number" ? String(node) : Array.isArray(node) ? node.map(words).join("") : "");
   return (
