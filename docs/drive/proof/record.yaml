@@ -85,6 +85,9 @@ decided:
     what: on v0.3.0; its gaps fix is not in it, the Fearlezz thread asks the developer first
   - id: map-crash
     what: fix it properly, investigate why this is the case and fix the root cause. No patches
+  - id: draft-until-nested-cargo
+    what: draft it now, and merge once Fearlezz supports nested Cargo projects; somebody must be working on that
+    why: only the settings check gates; the Fearlezz thread was asked to start gap 1 on 2026-11-16
   - id: biome-flags
     what: fix them now
     why: flags only count on touched lines, but the branch touches nearly every line through the reformat
@@ -123,4 +126,4 @@ slices:
     status: todo
     note: waits for Fearlezz to write lint levels into nested Cargo projects
 
-next: "ask the open review questions (lint levels for noSecrets and file names, landing with the settings gate red, hooks calling the Homebrew fearlezz), then the final Fearlezz stage"
+next: "draft PR #3 is up; ask the open review questions (lint levels for noSecrets and file names, hooks calling the Homebrew fearlezz); when Fearlezz ships nested Cargo support, update it, drop the hand written Rust checks, run the merge stage"
