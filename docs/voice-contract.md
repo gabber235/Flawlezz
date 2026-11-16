@@ -43,7 +43,7 @@ event "voice-download": { id, doneMb: number, totalMb: number }
 event "voice-stopped":  { problem?: string }                // listening ended; problem in words for the learner when it failed
 ```
 
-Defaults: on macOS the chosen recognizer starts as `apple`; elsewhere `fluid`. Fluid Speech Pro (a Parakeet v3 fine tune, int8 ONNX, multilingual including Dutch) downloads into the app data folder on request; a choice saved as `parakeet` reads as `fluid`. Its live text settles words two decodes agree on at sentence ends and cuts the audio where the model heard the next word start. More recognizers (Windows' built in speech, cloud speech to text) fit behind the same list later.
+Defaults: on macOS the chosen recognizer starts as `apple`. Fluid Speech Pro (a Parakeet v3 fine tune, multilingual including Dutch) runs as Core ML on the Neural Engine through FluidAudio, so it keeps up while builds fill the CPU; it is Mac only. It downloads into the app data folder on request (about 650 MB) and a choice saved as `parakeet` reads as `fluid`. Its first load on a Mac takes about 50 s while the Neural Engine compiles it, so the shell loads it in the background at start when it is the choice, and keeps it loaded between turns. Live text comes from FluidAudio's incremental session, which keeps finished 15 s windows and recognizes only the unfinished tail again, at most every 400 ms. More recognizers (Windows' built in speech, cloud speech to text) fit behind the same list later.
 
 The shell keeps the audio of the last 5 turns (at the microphone's rate, before resampling) in the app data folder under `voice/turns`, so a recognizer problem can be replayed with `cargo run --example hear -- fluid <file.wav>`.
 

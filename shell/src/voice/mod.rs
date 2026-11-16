@@ -40,7 +40,10 @@ impl RecognizerId {
             RecognizerId::Apple => apple::available(),
             #[cfg(not(target_os = "macos"))]
             RecognizerId::Apple => false,
-            RecognizerId::Fluid => true,
+            #[cfg(target_os = "macos")]
+            RecognizerId::Fluid => fluid::available(),
+            #[cfg(not(target_os = "macos"))]
+            RecognizerId::Fluid => false,
         }
     }
 
@@ -81,7 +84,10 @@ pub fn opener(id: RecognizerId, data_dir: &Path, locale: &str, loaded: Loaded) -
         }
         #[cfg(not(target_os = "macos"))]
         RecognizerId::Apple => Box::new(|| Err("Apple speech only runs on a Mac.".into())),
+        #[cfg(target_os = "macos")]
         RecognizerId::Fluid => Box::new(move || Ok(Box::new(fluid::Fluid::open(&data_dir, loaded)?) as Box<dyn Recognizer>)),
+        #[cfg(not(target_os = "macos"))]
+        RecognizerId::Fluid => Box::new(|| Err("Fluid Speech Pro only runs on a Mac.".into())),
     }
 }
 
@@ -137,7 +143,18 @@ pub struct Voice {
 impl Voice {
     pub fn new(app: &AppHandle) -> Voice {
         let data_dir = app.path().app_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("flawlezz"));
-        Voice { data_dir, turn: Mutex::new(None), downloading: AtomicBool::new(false), loaded: Loaded::default() }
+        let voice = Voice { data_dir, turn: Mutex::new(None), downloading: AtomicBool::new(false), loaded: Loaded::default() };
+        voice.warm_up();
+        voice
+    }
+
+    /// Starts loading Fluid Speech Pro when it is the choice and downloaded, so its first load
+    /// (about a minute while the Neural Engine compiles it) does not hold up the first turn.
+    fn warm_up(&self) {
+        #[cfg(target_os = "macos")]
+        if load_choice(&self.data_dir) == RecognizerId::Fluid && fluid::ready(&self.data_dir) {
+            fluid::warm(&self.data_dir, self.loaded.clone());
+        }
     }
 }
 
@@ -213,7 +230,9 @@ pub fn voice_choose(voice: State<'_, Voice>, id: RecognizerId) -> Result<(), Str
     }
     fs::create_dir_all(&voice.data_dir).map_err(|error| format!("Could not save the choice: {error}"))?;
     let settings = serde_json::to_vec(&Settings { recognizer: id }).expect("settings serialize");
-    fs::write(settings_path(&voice.data_dir), settings).map_err(|error| format!("Could not save the choice: {error}"))
+    fs::write(settings_path(&voice.data_dir), settings).map_err(|error| format!("Could not save the choice: {error}"))?;
+    voice.warm_up();
+    Ok(())
 }
 
 #[tauri::command]
@@ -232,6 +251,9 @@ pub async fn voice_download(app: AppHandle, id: RecognizerId) -> Result<(), Stri
     .await
     .unwrap_or_else(|_| Err("The download stopped unexpectedly.".into()));
     voice.downloading.store(false, Ordering::SeqCst);
+    if outcome.is_ok() {
+        voice.warm_up();
+    }
     outcome
 }
 

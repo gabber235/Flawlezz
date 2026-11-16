@@ -1,73 +1,98 @@
-//! Fluid Speech Pro (FluidVoice Labs' fine tune of NVIDIA Parakeet TDT 0.6b v3; int8 ONNX, 25
-//! European languages, CC BY 4.0) through transcribe-rs's Parakeet decoder. On the developer's
-//! recordings it made far fewer errors than Parakeet v3 (numbers in docs/drive/voice-acts/record.yaml).
+//! Fluid Speech Pro (FluidVoice Labs' fine tune of NVIDIA Parakeet TDT 0.6b v3; 25 European
+//! languages, CC BY 4.0) as Core ML on the Neural Engine, through FluidAudio, bridged from
+//! swift/FluidSpeech. On the developer's recordings it made far fewer errors than Parakeet v3
+//! (numbers in docs/drive/voice-acts/record.yaml).
 //!
-//! The model is an offline one. Live text comes from decoding the audio not yet settled again
-//! every half second. Words two decodes in a row agree on, ending well before the newest audio,
-//! settle at the end of a sentence (or at any word once the audio grows long): their text is kept
-//! and their audio set aside, cut where the model heard the next word start. Cutting anywhere else splits a word, which the next decode turns into junk
-//! on both sides.
+//! The Neural Engine keeps recognition fast while builds fill the CPU: the ONNX build on the CPU
+//! fell up to 87 s behind at that load, this one stays within a fraction of a second. Mac only.
+//!
+//! FluidAudio's incremental session hears the turn in 15 s windows with 2 s overlap: windows that
+//! are complete are recognized once and kept, and each preview recognizes only the unfinished
+//! tail again. Previews run at most every `PREVIEW_EVERY`, which keeps the CPU work (the audio
+//! front end and the decoder run there) small.
+//!
+//! The first load on a Mac compiles the model for the Neural Engine, which takes about a minute,
+//! and macOS may drop that compiled copy later. So the model loads in the background when the app
+//! starts and stays loaded between turns.
 
-use super::listen::{RATE, Recognizer};
 use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use transcribe_rs::onnx::Quantization;
-use transcribe_rs::onnx::parakeet::{ParakeetModel, ParakeetParams, TimestampGranularity};
 
-/// Fluid Speech Pro's int8 ONNX build at a fixed revision, and the mel front end it shares with
-/// Parakeet v3 (Fluid's build leaves it out). Each file with its size in bytes.
-const FLUID: &str = "https://huggingface.co/FluidVoice-Labs/fluid-speech-pro-onnx/resolve/fa588e9f87f1b9ad0ca2e2d8f7eaf84dc3803581";
-const PARAKEET: &str = "https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/resolve/8f23f0c03c8761650bdb5b40aaf3e40d2c15f1ce";
-const FILES: [(&str, &str, u64); 6] = [
-    (FLUID, "encoder-model.int8.onnx", 955_592),
-    (FLUID, "encoder-model.int8.onnx.data", 745_971_712),
-    (FLUID, "decoder_joint-model.int8.onnx", 8_586),
-    (FLUID, "decoder_joint-model.int8.onnx.data", 53_817_344),
-    (FLUID, "vocab.txt", 93_939),
-    (PARAKEET, "nemo128.onnx", 139_764),
+/// Fluid Speech Pro's Core ML build at a fixed revision: the four compiled models and the
+/// vocabulary FluidAudio loads, each with its size in bytes.
+const REPOSITORY: &str = "https://huggingface.co/FluidVoice-Labs/fluid-speech-pro-coreml/resolve/3b9d38a93d606f84011e5a0a669b7ea146375a22";
+const FILES: [(&str, u64); 21] = [
+    ("Preprocessor.mlmodelc/analytics/coremldata.bin", 243),
+    ("Preprocessor.mlmodelc/coremldata.bin", 429),
+    ("Preprocessor.mlmodelc/metadata.json", 2_606),
+    ("Preprocessor.mlmodelc/model.mil", 11_891),
+    ("Preprocessor.mlmodelc/weights/weight.bin", 2_150_580),
+    ("Encoder.mlmodelc/analytics/coremldata.bin", 243),
+    ("Encoder.mlmodelc/coremldata.bin", 427),
+    ("Encoder.mlmodelc/metadata.json", 2_758),
+    ("Encoder.mlmodelc/model.mil", 621_903),
+    ("Encoder.mlmodelc/weights/weight.bin", 613_088_448),
+    ("Decoder.mlmodelc/analytics/coremldata.bin", 243),
+    ("Decoder.mlmodelc/coremldata.bin", 491),
+    ("Decoder.mlmodelc/metadata.json", 3_311),
+    ("Decoder.mlmodelc/model.mil", 11_823),
+    ("Decoder.mlmodelc/weights/weight.bin", 23_604_992),
+    ("JointDecision.mlmodelc/analytics/coremldata.bin", 243),
+    ("JointDecision.mlmodelc/coremldata.bin", 462),
+    ("JointDecision.mlmodelc/metadata.json", 2_728),
+    ("JointDecision.mlmodelc/model.mil", 7_178),
+    ("JointDecision.mlmodelc/weights/weight.bin", 12_642_764),
+    ("parakeet_vocab.json", 151_122),
 ];
 
-/// Decode again after this much new audio.
-const DECODE_EVERY: usize = RATE as usize / 2;
-/// Words settle only when they end at least this many seconds before the newest audio.
-const SETTLE_MARGIN: f32 = 1.0;
-/// Past this many seconds of unsettled audio, words settle without waiting for a sentence end.
-const LONGEST_WINDOW: f32 = 10.0;
+/// The int8 ONNX build the CPU recognizer used; removed once the Core ML model works.
+const OLD_FOLDER: &str = "fluid-speech-pro-int8";
 
 pub fn download_bytes() -> u64 {
-    FILES.iter().map(|(_, _, size)| size).sum()
+    FILES.iter().map(|(_, size)| size).sum()
 }
 
 pub fn folder(data_dir: &Path) -> PathBuf {
-    data_dir.join("voice").join("fluid-speech-pro-int8")
+    data_dir.join("voice").join("fluid-speech-pro-coreml")
 }
 
 /// Whether every model file is in place and complete.
 pub fn ready(data_dir: &Path) -> bool {
     let folder = folder(data_dir);
-    FILES.iter().all(|(_, name, size)| fs::metadata(folder.join(name)).is_ok_and(|file| file.len() == *size))
+    FILES.iter().all(|(name, size)| fs::metadata(folder.join(name)).is_ok_and(|file| file.len() == *size))
+}
+
+/// Removes the old ONNX model, which nothing reads any more, to give its 800 MB back.
+fn forget_old(data_dir: &Path) {
+    let old = data_dir.join("voice").join(OLD_FOLDER);
+    if old.exists()
+        && let Err(error) = fs::remove_dir_all(&old)
+    {
+        eprintln!("could not remove the old Fluid Speech Pro model at {}: {error}", old.display());
+    }
 }
 
 /// Downloads the missing model files, reporting bytes done and the total about ten times a second.
 pub fn download(data_dir: &Path, mut progress: impl FnMut(u64, u64)) -> Result<(), String> {
     let folder = folder(data_dir);
-    fs::create_dir_all(&folder).map_err(|error| format!("Could not make a folder for Fluid Speech Pro: {error}"))?;
     let total = download_bytes();
     let mut done = 0;
     let mut last_report = Instant::now();
     progress(0, total);
-    for (repository, name, size) in FILES {
+    for (name, size) in FILES {
         let path = folder.join(name);
         if fs::metadata(&path).is_ok_and(|file| file.len() == size) {
             done += size;
             continue;
         }
-        let partial = folder.join(format!("{name}.part"));
         let failed = |error: String| format!("Downloading Fluid Speech Pro failed: {error}. Check the internet connection and try again.");
-        let mut response = ureq::get(&format!("{repository}/{name}")).call().map_err(|error| failed(error.to_string()))?;
+        let parent = path.parent().expect("model files sit in the model folder");
+        fs::create_dir_all(parent).map_err(|error| format!("Could not make a folder for Fluid Speech Pro: {error}"))?;
+        let partial = folder.join(format!("{name}.part"));
+        let mut response = ureq::get(&format!("{REPOSITORY}/{name}")).call().map_err(|error| failed(error.to_string()))?;
         let mut body = response.body_mut().as_reader();
         let mut file = File::create(&partial).map_err(|error| failed(error.to_string()))?;
         let mut buffer = vec![0; 256 * 1024];
@@ -92,166 +117,217 @@ pub fn download(data_dir: &Path, mut progress: impl FnMut(u64, u64)) -> Result<(
         fs::rename(&partial, &path).map_err(|error| failed(error.to_string()))?;
         done += size;
     }
+    forget_old(data_dir);
     progress(total, total);
     Ok(())
 }
 
-/// The loaded model, kept between turns because loading it takes a second or two.
-pub type Loaded = Arc<Mutex<Option<ParakeetModel>>>;
+/// The model on the Neural Engine, kept between turns because loading it can take a minute.
+/// Whoever loads it holds the lock meanwhile, so a turn that starts during the background load
+/// waits for it instead of loading a second copy.
+pub type Loaded = Arc<Mutex<Option<Arc<Model>>>>;
 
-pub struct Fluid {
-    model: Option<ParakeetModel>,
-    keep: Loaded,
-    /// The text of the settled pieces, as the model wrote it.
-    kept: String,
-    /// The audio after the settled words.
-    audio: Vec<f32>,
-    undecoded: usize,
-    /// The previous decode of `audio`, to agree with.
-    last: Vec<Piece>,
+/// A loaded model, shared by the turns that use it.
+pub struct Model {
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    handle: *mut std::ffi::c_void,
 }
 
-/// A piece of a word as the model writes it (a new word's first piece starts with a space), and
-/// when the model heard it, in seconds from the start of the unsettled audio.
-#[derive(Clone, Debug, PartialEq)]
-struct Piece {
-    text: String,
-    at: f32,
-}
+// SAFETY: the handle points to a FluidAudio AsrManager, a Swift actor, which serializes its own
+// state, so any thread may use and release it.
+unsafe impl Send for Model {}
+unsafe impl Sync for Model {}
 
-impl Fluid {
-    pub fn open(data_dir: &Path, keep: Loaded) -> Result<Fluid, String> {
-        let cached = keep.lock().map_err(|_| "Fluid Speech Pro is unavailable.".to_string())?.take();
-        let model = match cached {
-            Some(model) => model,
-            None if !ready(data_dir) => return Err("Fluid Speech Pro is not downloaded yet. Download it in the voice settings first.".into()),
-            None => ParakeetModel::load(&folder(data_dir), &Quantization::Int8)
-                .map_err(|error| format!("Fluid Speech Pro could not load its model ({error}). Download it again to repair it."))?,
-        };
-        Ok(Fluid { model: Some(model), keep, kept: String::new(), audio: Vec::new(), undecoded: 0, last: Vec::new() })
+#[cfg(target_os = "macos")]
+pub use engine::{Fluid, available, warm};
+
+#[cfg(target_os = "macos")]
+mod engine {
+    use super::{Loaded, Model, folder, forget_old, ready};
+    use crate::voice::listen::{RATE, Recognizer};
+    use std::ffi::{CStr, CString, c_char, c_void};
+    use std::path::Path;
+    use std::sync::Arc;
+    use std::time::{Duration, Instant};
+
+    /// The shortest time between previews. The text still follows speech closely, and the CPU
+    /// work a preview does happens at most this often.
+    const PREVIEW_EVERY: Duration = Duration::from_millis(400);
+    /// FluidAudio refuses to recognize less than a second of audio.
+    const SHORTEST: usize = RATE as usize;
+
+    unsafe extern "C" {
+        fn flawlezz_fluid_available() -> bool;
+        fn flawlezz_fluid_load(folder: *const c_char, problem: *mut *mut c_char) -> *mut c_void;
+        fn flawlezz_fluid_unload(model: *mut c_void);
+        fn flawlezz_fluid_open(model: *mut c_void, problem: *mut *mut c_char) -> *mut c_void;
+        fn flawlezz_fluid_append(session: *mut c_void, samples: *const f32, count: isize, problem: *mut *mut c_char) -> bool;
+        fn flawlezz_fluid_preview(session: *mut c_void, problem: *mut *mut c_char) -> *mut c_char;
+        fn flawlezz_fluid_finish(session: *mut c_void, problem: *mut *mut c_char) -> *mut c_char;
+        fn flawlezz_fluid_close(session: *mut c_void);
+        fn flawlezz_fluid_free(text: *mut c_char);
     }
 
-    fn decode(&mut self) -> Result<Vec<Piece>, String> {
-        let model = self.model.as_mut().expect("the model stays until drop");
-        let params = ParakeetParams { timestamp_granularity: Some(TimestampGranularity::Token), ..ParakeetParams::default() };
-        let result = model.transcribe_with(&self.audio, &params).map_err(|error| format!("Fluid Speech Pro stopped: {error}"))?;
-        Ok(result.segments.unwrap_or_default().into_iter().map(|segment| Piece { text: segment.text, at: segment.start }).collect())
+    /// Whether this Mac can run the model.
+    pub fn available() -> bool {
+        // SAFETY: takes no arguments and only reads the system version.
+        unsafe { flawlezz_fluid_available() }
     }
 
-    /// Decodes the unsettled audio, settles what is safe to settle, and returns the whole turn's text.
-    fn turn(&mut self) -> Result<String, String> {
-        let mut pieces = self.decode()?;
-        let heard = self.audio.len() as f32 / RATE as f32;
-        if let Some(settled) = settled(&self.last, &pieces, heard) {
-            // The model writes a piece as it hears the word start, so the next word begins there.
-            let cut = pieces.get(settled).map_or(heard, |next| next.at);
-            self.kept.extend(pieces.drain(..settled).map(|piece| piece.text));
-            self.audio.drain(..((cut.max(0.0) * RATE as f32) as usize).min(self.audio.len()));
-            for piece in &mut pieces {
-                piece.at -= cut;
+    /// Takes ownership of a string the Swift library returned.
+    fn take(text: *mut c_char) -> Option<String> {
+        if text.is_null() {
+            return None;
+        }
+        // SAFETY: Swift returned a NUL terminated string from strdup, freed once here.
+        let owned = unsafe { CStr::from_ptr(text) }.to_string_lossy().into_owned();
+        unsafe { flawlezz_fluid_free(text) };
+        Some(owned)
+    }
+
+    /// Calls a Swift function that may report a problem; returns its result or the problem.
+    fn call<T>(body: impl FnOnce(*mut *mut c_char) -> T) -> Result<T, Option<String>> {
+        let mut problem = std::ptr::null_mut();
+        let result = body(&mut problem);
+        match take(problem) {
+            Some(problem) => Err(Some(problem)),
+            None => Ok(result),
+        }
+    }
+
+    impl Model {
+        fn load(folder: &Path) -> Result<Model, String> {
+            let repair = |why: String| format!("Fluid Speech Pro could not load its model ({why}). Download it again to repair it.");
+            let folder = CString::new(folder.to_string_lossy().into_owned()).map_err(|_| repair("the folder name is not valid".into()))?;
+            // SAFETY: `folder` outlives the call; the problem pointer is ours to fill.
+            let handle = call(|problem| unsafe { flawlezz_fluid_load(folder.as_ptr(), problem) }).map_err(|why| repair(why.unwrap_or_default()))?;
+            if handle.is_null() {
+                return Err(repair("no reason given".into()));
             }
-        }
-        let shown = format!("{}{}", self.kept, text(&pieces)).trim().to_string();
-        self.last = pieces;
-        Ok(shown)
-    }
-}
-
-impl Recognizer for Fluid {
-    fn hear(&mut self, samples: &[f32]) -> Result<Option<String>, String> {
-        self.audio.extend_from_slice(samples);
-        self.undecoded += samples.len();
-        if self.undecoded < DECODE_EVERY {
-            return Ok(None);
-        }
-        self.undecoded = 0;
-        self.turn().map(Some)
-    }
-
-    fn finish(&mut self) -> Result<Option<String>, String> {
-        if self.audio.is_empty() {
-            return Ok(None);
-        }
-        self.undecoded = 0;
-        self.turn().map(Some)
-    }
-}
-
-impl Drop for Fluid {
-    fn drop(&mut self) {
-        if let Ok(mut keep) = self.keep.lock() {
-            *keep = self.model.take();
+            Ok(Model { handle })
         }
     }
-}
 
-/// How many leading pieces of `now` settle: whole words the previous decode agrees on, heard
-/// at least `SETTLE_MARGIN` before the newest audio, up to the last sentence end among them, or
-/// once `heard` (seconds of unsettled audio) passes `LONGEST_WINDOW`, up to the last comma or
-/// else the last word among them.
-fn settled(last: &[Piece], now: &[Piece], heard: f32) -> Option<usize> {
-    let agreed = last.iter().zip(now).take_while(|(a, b)| a.text.trim().to_lowercase() == b.text.trim().to_lowercase()).count();
-    // A piece is safe once the one after it, which closes it, was heard well before the newest audio.
-    let safe = (1..=agreed).take_while(|&count| now.get(count).is_some_and(|next| next.at <= heard - SETTLE_MARGIN)).last().unwrap_or(0);
-    let ends_word = |count: usize| now.get(count).is_none_or(|next| next.text.starts_with(' '));
-    let sentence = (1..=safe).rev().find(|&count| ends_word(count) && now[count - 1].text.ends_with(['.', '?', '!']));
-    let long = || {
-        let comma = (1..=safe).rev().find(|&count| ends_word(count) && now[count - 1].text.ends_with(','));
-        comma.or_else(|| (1..=safe).rev().find(|&count| ends_word(count)))
-    };
-    sentence.or_else(|| (heard > LONGEST_WINDOW).then(long).flatten())
-}
+    impl Drop for Model {
+        fn drop(&mut self) {
+            // SAFETY: the handle came from load and is released once, after every session closed,
+            // since each session holds an Arc of its model.
+            unsafe { flawlezz_fluid_unload(self.handle) };
+        }
+    }
 
-fn text(pieces: &[Piece]) -> String {
-    pieces.iter().map(|piece| piece.text.as_str()).collect()
+    /// The kept model, loading it first when needed.
+    fn model(data_dir: &Path, loaded: &Loaded) -> Result<Arc<Model>, String> {
+        let mut kept = loaded.lock().map_err(|_| "Fluid Speech Pro is unavailable.".to_string())?;
+        if let Some(model) = kept.as_ref() {
+            return Ok(model.clone());
+        }
+        if !ready(data_dir) {
+            return Err("Fluid Speech Pro is not downloaded yet. Download it in the voice settings first.".into());
+        }
+        let model = Arc::new(Model::load(&folder(data_dir))?);
+        *kept = Some(model.clone());
+        forget_old(data_dir);
+        Ok(model)
+    }
+
+    /// Loads the model in the background, so the first turn does not wait for the Neural Engine
+    /// to compile it. A failure is only logged; the turn that needs the model reports it.
+    pub fn warm(data_dir: &Path, loaded: Loaded) {
+        let data_dir = data_dir.to_path_buf();
+        std::thread::spawn(move || {
+            if let Err(problem) = model(&data_dir, &loaded) {
+                eprintln!("Fluid Speech Pro did not load in the background: {problem}");
+            }
+        });
+    }
+
+    pub struct Fluid {
+        /// Kept alive while the session uses it.
+        _model: Arc<Model>,
+        session: *mut c_void,
+        heard: usize,
+        unpreviewed: bool,
+        last_preview: Option<Instant>,
+    }
+
+    // SAFETY: the recognizer thread is the only caller of the session; FluidAudio's session is an
+    // actor that serializes its own state.
+    unsafe impl Send for Fluid {}
+
+    fn stopped(problem: Option<String>) -> String {
+        format!("Fluid Speech Pro stopped: {}", problem.unwrap_or_else(|| "no reason given".into()))
+    }
+
+    impl Fluid {
+        pub fn open(data_dir: &Path, loaded: Loaded) -> Result<Fluid, String> {
+            let model = model(data_dir, &loaded)?;
+            // SAFETY: the model handle stays alive while `model` is held.
+            let session = call(|problem| unsafe { flawlezz_fluid_open(model.handle, problem) }).map_err(stopped)?;
+            if session.is_null() {
+                return Err(stopped(None));
+            }
+            Ok(Fluid { _model: model, session, heard: 0, unpreviewed: false, last_preview: None })
+        }
+    }
+
+    impl Recognizer for Fluid {
+        fn hear(&mut self, samples: &[f32]) -> Result<Option<String>, String> {
+            if !samples.is_empty() {
+                // SAFETY: the session is live until drop; Swift copies the samples before returning.
+                let appended = call(|problem| unsafe { flawlezz_fluid_append(self.session, samples.as_ptr(), samples.len() as isize, problem) }).map_err(stopped)?;
+                if !appended {
+                    return Err(stopped(None));
+                }
+                self.heard += samples.len();
+                self.unpreviewed = true;
+            }
+            let due = self.last_preview.is_none_or(|last| last.elapsed() >= PREVIEW_EVERY);
+            if !self.unpreviewed || !due || self.heard < SHORTEST {
+                return Ok(None);
+            }
+            self.last_preview = Some(Instant::now());
+            self.unpreviewed = false;
+            // SAFETY: the session is live until drop.
+            call(|problem| take(unsafe { flawlezz_fluid_preview(self.session, problem) })).map_err(stopped)
+        }
+
+        fn finish(&mut self) -> Result<Option<String>, String> {
+            if self.heard < SHORTEST {
+                return Ok(None);
+            }
+            // SAFETY: the session is live until drop.
+            call(|problem| take(unsafe { flawlezz_fluid_finish(self.session, problem) })).map_err(stopped)
+        }
+    }
+
+    impl Drop for Fluid {
+        fn drop(&mut self) {
+            // SAFETY: the session came from open and is closed once, here.
+            unsafe { flawlezz_fluid_close(self.session) };
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn pieces(spec: &[(&str, f32)]) -> Vec<Piece> {
-        spec.iter().map(|&(text, at)| Piece { text: text.into(), at }).collect()
-    }
-
-    #[test]
-    fn settles_agreed_words_up_to_a_sentence_end() {
-        let last = pieces(&[(" One", 0.0), (" dis", 0.5), ("h.", 0.7), (" At", 1.5)]);
-        let now = pieces(&[(" One", 0.0), (" dis", 0.5), ("h.", 0.7), (" At", 1.5), (" first", 1.8)]);
-        assert_eq!(settled(&last, &now, 3.0), Some(3));
-    }
-
-    #[test]
-    fn leaves_words_too_close_to_the_newest_audio() {
-        let both = pieces(&[(" One", 0.0), (" dish.", 0.5), (" At", 1.2)]);
-        assert_eq!(settled(&both, &both, 2.0), None);
-    }
-
-    #[test]
-    fn leaves_words_the_decodes_disagree_on() {
-        let last = pieces(&[(" F", 0.0), (" four.", 0.3), (" Times", 2.0)]);
-        let now = pieces(&[(" Four.", 0.0), (" Times", 2.0)]);
-        assert_eq!(settled(&last, &now, 3.5), None);
-        assert_eq!(settled(&now, &now, 3.5), Some(1));
-    }
-
-    #[test]
-    fn settles_at_a_word_end_once_the_audio_grows_long() {
-        let both = pieces(&[(" and", 0.0), (" s", 5.0), ("o", 5.2), (" on", 9.0)]);
-        assert_eq!(settled(&both, &both, 9.8), None);
-        assert_eq!(settled(&both, &both, 10.5), Some(3));
-        let comma = pieces(&[(" and,", 0.0), (" so", 5.0), (" on", 9.0)]);
-        assert_eq!(settled(&comma, &comma, 10.5), Some(1));
-    }
-
-    #[test]
-    fn keeps_the_space_before_a_number() {
-        assert_eq!(text(&pieces(&[(" sends", 0.0), (" ", 0.3), ("5", 0.4), ("0", 0.5), ("0", 0.6)])), " sends 500");
-    }
-
     #[test]
     fn is_not_ready_without_files() {
         assert!(!ready(Path::new("/nonexistent")));
-        assert_eq!(download_bytes() / 1_000_000, 800);
+        assert_eq!(download_bytes().div_ceil(1_000_000), 653);
+    }
+
+    #[test]
+    fn removes_the_old_model() {
+        let dir = std::env::temp_dir().join(format!("flawlezz-fluid-{}", std::process::id()));
+        let old = dir.join("voice").join(OLD_FOLDER);
+        fs::create_dir_all(&old).unwrap();
+        fs::write(old.join("encoder-model.int8.onnx"), "").unwrap();
+        forget_old(&dir);
+        assert!(!old.exists());
+        forget_old(&dir);
+        let _ = fs::remove_dir_all(&dir);
     }
 }

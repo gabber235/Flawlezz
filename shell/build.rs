@@ -3,8 +3,45 @@ use std::{env, path::Path, process::Command};
 fn main() {
     if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
         build_apple_speech();
+        build_fluid_speech();
     }
     tauri_build::build()
+}
+
+/// Builds the swift/FluidSpeech package (Fluid Speech Pro through FluidAudio) into a static
+/// library and links it.
+///
+/// SwiftPM puts the package's own code and every dependency into one archive, and the Swift
+/// objects name their runtime libraries and frameworks themselves (autolinking), so the search
+/// paths build_apple_speech adds are enough for them. The build directory lives in OUT_DIR, so
+/// SwiftPM's own incremental build applies and the source tree stays clean. The package's
+/// minimum macOS is the app's (MACOSX_DEPLOYMENT_TARGET, 14.0), so the linker sees no newer objects.
+fn build_fluid_speech() {
+    let package = "swift/FluidSpeech";
+    for path in ["Package.swift", "Package.resolved", "Sources"] {
+        println!("cargo:rerun-if-changed={package}/{path}");
+    }
+
+    let out_dir = env::var("OUT_DIR").expect("cargo sets OUT_DIR");
+    let scratch = Path::new(&out_dir).join("fluid-speech");
+    let swift = xcrun(&["--sdk", "macosx", "--find", "swift"]);
+    let status = Command::new(&swift)
+        .env_remove("DEVELOPER_DIR")
+        .env_remove("SDKROOT")
+        .args(["build", "-c", "release", "--package-path", package, "--scratch-path"])
+        .arg(&scratch)
+        .status()
+        .expect("swift build could run");
+    assert!(status.success(), "swift build failed on {package}");
+
+    let release = scratch.join("release");
+    println!("cargo:rustc-link-search=native={}", release.display());
+    println!("cargo:rustc-link-lib=static=FluidSpeech");
+    // FluidAudio's clustering helper is C++; autolinking does not name the C++ library.
+    println!("cargo:rustc-link-lib=c++");
+    for framework in ["CoreML", "Accelerate"] {
+        println!("cargo:rustc-link-lib=framework={framework}");
+    }
 }
 
 /// Compiles swift/AppleSpeech.swift into a static library and links it with the Swift runtime.
