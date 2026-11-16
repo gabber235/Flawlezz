@@ -45,10 +45,14 @@ export default function MathLine({
 	latest.current = { onChange, onEnter, onRemove, onLeave };
 
 	useEffect(() => {
+		const parent = host.current;
+		if (!parent) {
+			return;
+		}
 		const element = new MathfieldElement();
 		element.className = "math-line-field";
 		// Most properties need the field in the page first.
-		host.current!.append(element);
+		parent.append(element);
 		element.menuItems = [];
 		element.smartFence = true;
 		element.value = first.current.value;
@@ -70,7 +74,7 @@ export default function MathLine({
 			{ capture: true },
 		);
 		element.addEventListener("move-out", (event) => {
-			const direction = event.detail.direction;
+			const { direction } = event.detail;
 			if (direction === "upward" || direction === "backward") {
 				latest.current.onLeave("up");
 			}

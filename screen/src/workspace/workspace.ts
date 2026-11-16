@@ -8,16 +8,6 @@ import {
 	type Part,
 } from "@flawlezz/protocol";
 
-export interface Run {
-	readonly id: MessageId;
-	readonly part: CodeRunPart;
-}
-
-export interface PadSend {
-	readonly id: MessageId;
-	readonly part: PadSentPart;
-}
-
 /**
  * What the learner did with the visual shown in message `shownIn`, oldest first: the parts after
  * it that `pick` takes as its own, given the visual's name. Showing it again starts over.
@@ -34,7 +24,7 @@ function following<P extends Part>(
 	}
 	const found: { id: MessageId; part: P }[] = [];
 	for (const message of messages.slice(start + 1)) {
-		const part = message.parts[0];
+		const [part] = message.parts;
 		if (part?.kind === "visual" && part.name === shown.name) {
 			break;
 		}
@@ -43,6 +33,16 @@ function following<P extends Part>(
 		}
 	}
 	return found;
+}
+
+export interface Run {
+	readonly id: MessageId;
+	readonly part: CodeRunPart;
+}
+
+export interface PadSend {
+	readonly id: MessageId;
+	readonly part: PadSentPart;
 }
 
 /** Whether message `shownIn` shows the newest visual under its name: commands for that name reach the newest one. */

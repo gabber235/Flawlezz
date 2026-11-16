@@ -24,9 +24,11 @@ import {
 	moved,
 	paintOrder,
 	pageWidth,
+	pairs,
 	penSize,
 	ruleGap,
 	scribbledOut,
+	segments,
 	speedPressure,
 	straightened,
 	strokePath,
@@ -35,8 +37,6 @@ import {
 	type Pen,
 	type Stroke,
 } from "./ink.ts";
-
-export type InkTool = "pen" | "marker" | "eraser" | "lasso";
 
 interface InkCanvasProps {
 	readonly strokes: readonly Stroke[];
@@ -57,12 +57,16 @@ interface InkCanvasProps {
 
 /** Room left below the lowest ink, in page units, so there is always space to keep writing. */
 const roomBelow = 320;
+
 /** How long the pen rests at the end of a line before it snaps straight, in milliseconds. */
 const holdTime = 450;
+
 /** How long crossed out or erased ink takes to fade, in milliseconds. */
 const fadeTime = 220;
+
 /** How long the eraser's trail lingers, in milliseconds. */
 const trailTime = 160;
+
 /** After a pen lifts, fingers are ignored this long: the palm usually lands or lifts just then. */
 const palmTime = 400;
 
@@ -86,6 +90,7 @@ type Action =
 	| { kind: "lasso"; id: number; loop: number[] }
 	| { kind: "move"; id: number; from: [number, number]; by: [number, number] };
 type DrawAction = Extract<Action, { kind: "draw" }>;
+
 type EraseAction = Extract<Action, { kind: "erase" }>;
 
 interface Fingers {
@@ -130,6 +135,7 @@ const startColors: Colors = {
 };
 
 const paths = new WeakMap<Stroke, Path2D>();
+
 function pathOf(stroke: Stroke): Path2D {
 	let path = paths.get(stroke);
 	if (!path) {
@@ -139,12 +145,23 @@ function pathOf(stroke: Stroke): Path2D {
 	return path;
 }
 
-const fillFor = (colors: Colors, pen: Pen) =>
-	pen === "ink" ? colors.ink : pen === "accent" ? colors.accent : colors.marker;
+/** The last x, y and pressure of a stroke's points, or undefined while it has none. */
+function lastPoint(points: readonly number[]) {
+	const [x, y, pressure] = points.slice(-3);
+	if (x === undefined || y === undefined || pressure === undefined) {
+		return;
+	}
+	return { x, y, pressure };
+}
+
+const fillFor = (colors: Colors, pen: Pen) => colors[pen];
 
 /** Clears the canvas and sets it to page units; `u` is page units to CSS pixels. */
 function prepare(canvas: HTMLCanvasElement, { camera: c, view: v }: Scene) {
-	const context = canvas.getContext("2d")!;
+	const context = canvas.getContext("2d");
+	if (!context) {
+		throw new Error("the pad could not get a canvas to draw on");
+	}
 	const ratio = window.devicePixelRatio || 1;
 	const u = unit(c, v) * ratio;
 	context.setTransform(1, 0, 0, 1, 0, 0);
@@ -254,10 +271,14 @@ function paintLasso(
 	loop: readonly number[],
 	u: number,
 ) {
+	const [start, ...rest] = pairs(loop);
+	if (!start) {
+		return;
+	}
 	context.beginPath();
-	context.moveTo(loop[0]!, loop[1]!);
-	for (let i = 2; i + 1 < loop.length; i += 2) {
-		context.lineTo(loop[i]!, loop[i + 1]!);
+	context.moveTo(start[0], start[1]);
+	for (const [x, y] of rest) {
+		context.lineTo(x, y);
 	}
 	context.closePath();
 	context.fillStyle = colors.accent;
@@ -285,9 +306,7 @@ function paintTrail(
 	context.lineCap = "round";
 	context.lineJoin = "round";
 	context.strokeStyle = colors.soft;
-	for (let i = 1; i < live.trail.length; i++) {
-		const p = live.trail[i]!;
-		const q = live.trail[i - 1]!;
+	for (const [q, p] of segments(live.trail)) {
 		context.globalAlpha = 0.3 * (1 - (time - p.at) / trailTime);
 		context.lineWidth = 2 * eraserReach * (1 - (time - p.at) / trailTime);
 		context.beginPath();
@@ -356,12 +375,15 @@ function selectionBoxOf(
 	if (chosen.length === 0) {
 		return undefined;
 	}
-	const b = bounds(chosen.map((i) => all[i]!).filter(Boolean), 10);
+	const b = bounds(
+		chosen.map((i) => all[i]).filter((stroke) => stroke !== undefined),
+		10,
+	);
 	if (!b) {
 		return undefined;
 	}
-	const shift = live?.kind === "move" ? live.by : [0, 0];
-	return { ...b, x: b.x + shift[0]!, y: b.y + shift[1]! };
+	const [dx, dy] = live?.kind === "move" ? live.by : [0, 0];
+	return { ...b, x: b.x + dx, y: b.y + dy };
 }
 
 const inside = (b: Box | undefined, x: number, y: number) =>
@@ -401,6 +423,7 @@ const middle = (list: { x: number; y: number }[]) => ({
 	x: list.reduce((s, p) => s + p.x, 0) / list.length,
 	y: list.reduce((s, p) => s + p.y, 0) / list.length,
 });
+
 const spread = (
 	list: { x: number; y: number }[],
 	m: { x: number; y: number },
@@ -451,7 +474,7 @@ export function InkCanvas({
 	const fingers = useRef<Fingers | undefined>(undefined);
 	const hover = useRef<{ x: number; y: number } | undefined>(undefined);
 	const fades = useRef<{ stroke: Stroke; at: number }[]>([]);
-	const penSeen = useRef(false);
+	const penSeen = useRef<boolean>(false);
 	const penLifted = useRef(0);
 	const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	const frame = useRef(0);
@@ -501,7 +524,10 @@ export function InkCanvas({
 	};
 
 	useLayoutEffect(() => {
-		const element = box.current!;
+		const element = box.current;
+		if (!element) {
+			return;
+		}
 		const observer = new ResizeObserver(() =>
 			setView({ width: element.clientWidth, height: element.clientHeight }),
 		);
@@ -618,8 +644,16 @@ export function InkCanvas({
 
 	const selectionBox = () => selectionBoxOf(now.current, action.current);
 
+	/** Where the pad sits on screen; pointers only reach it while it is mounted. */
+	const padRect = () => {
+		if (!box.current) {
+			throw new Error("the pad is not mounted");
+		}
+		return box.current.getBoundingClientRect();
+	};
+
 	const pageAt = (event: { clientX: number; clientY: number }) => {
-		const rect = box.current!.getBoundingClientRect();
+		const rect = padRect();
 		return toPage(
 			now.current.camera,
 			now.current.view,
@@ -628,15 +662,15 @@ export function InkCanvas({
 		);
 	};
 	const screenAt = (event: { clientX: number; clientY: number }) => {
-		const rect = box.current!.getBoundingClientRect();
+		const rect = padRect();
 		return { x: event.clientX - rect.left, y: event.clientY - rect.top };
 	};
 
 	const moveCamera = (next: (c: Camera) => Camera) =>
 		setCamera((c) => {
-			const moved = clamp(next(c), now.current.view, now.current.pageHeight);
-			now.current.camera = moved;
-			return moved;
+			const kept = clamp(next(c), now.current.view, now.current.pageHeight);
+			now.current.camera = kept;
+			return kept;
 		});
 
 	const fadeOut = (gone: readonly Stroke[]) => {
@@ -737,21 +771,30 @@ export function InkCanvas({
 	const drawTo = (live: DrawAction, each: PointerEvent, pen: boolean) => {
 		const [x, y] = pageAt(each);
 		if (live.straight) {
-			live.points = straightened(live.points, x, y, false)!;
+			// A stroke of a single point has no line to straighten, so it stays as it is.
+			live.points = straightened(live.points, x, y, false) ?? live.points;
 		} else {
-			const [px, py] = [live.points.at(-3)!, live.points.at(-2)!];
-			const step = Math.hypot(x - px, y - py);
+			const last = lastPoint(live.points);
+			// A stroke starts with its first point, so this holds; without one there is nothing to extend.
+			if (!last) {
+				return;
+			}
+			const step = Math.hypot(x - last.x, y - last.y);
 			if (step < 0.5) {
 				return;
 			}
 			const pressure = pen
 				? each.pressure || 0.5
-				: live.points.at(-1)! * 0.6 +
+				: last.pressure * 0.6 +
 					speedPressure(step / Math.max(1, each.timeStamp - live.at)) * 0.4;
 			live.points.push(x, y, pressure);
 			live.at = each.timeStamp;
 		}
-		// Resting counts from the last real move, so a shaky hand still snaps.
+		restFrom(live, x, y);
+	};
+
+	/** Resting counts from the last real move, so a shaky hand still snaps. */
+	const restFrom = (live: DrawAction, x: number, y: number) => {
 		if (
 			Math.hypot(x - live.anchor[0], y - live.anchor[1]) *
 				unit(now.current.camera, now.current.view) >
@@ -773,12 +816,14 @@ export function InkCanvas({
 		for (const each of events) {
 			drawTo(live, each, pen);
 		}
-		live.ahead = live.straight
-			? []
-			: (native.getPredictedEvents?.() ?? []).flatMap((p) => [
-					...pageAt(p),
-					live.points.at(-1)!,
-				]);
+		const pressure = live.points.at(-1);
+		live.ahead =
+			live.straight || pressure === undefined
+				? []
+				: (native.getPredictedEvents?.() ?? []).flatMap((p) => [
+						...pageAt(p),
+						pressure,
+					]);
 	};
 
 	const followErase = (live: EraseAction, events: readonly PointerEvent[]) => {
@@ -1020,7 +1065,10 @@ export function InkCanvas({
 	// Scrolling and pinching with a trackpad or a mouse wheel; React cannot stop a page from scrolling with its own wheel handler.
 	const moveCameraBy = useEffectEvent(moveCamera);
 	useEffect(() => {
-		const element = box.current!;
+		const element = box.current;
+		if (!element) {
+			return;
+		}
 		const wheel = (event: WheelEvent) => {
 			event.preventDefault();
 			const rect = element.getBoundingClientRect();
@@ -1098,11 +1146,11 @@ export function InkCanvas({
 		}
 	};
 
-	const ratio =
-		typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+	const ratio = globalThis.devicePixelRatio || 1;
 	const chosenBox = busy ? undefined : selectionBox();
 	const u = unit(camera, view);
 	return (
+		// biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: keys bubble up from the focusable live canvas and the buttons inside; the container never takes focus itself
 		<div
 			ref={box}
 			className="ink"
@@ -1151,7 +1199,7 @@ export function InkCanvas({
 					{Math.round(camera.zoom * 100)}%
 				</button>
 			)}
-			{chosenBox && (
+			{chosenBox !== undefined && (
 				<div
 					className="ink-chosen"
 					style={{
@@ -1170,3 +1218,5 @@ export function InkCanvas({
 		</div>
 	);
 }
+
+export type InkTool = "pen" | "marker" | "eraser" | "lasso";

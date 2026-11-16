@@ -19,60 +19,6 @@ interface LessonPlaceProps {
 	readonly seesImages?: boolean | undefined;
 }
 
-/**
- * A lesson: its own place. It opens on the map, zooming from the whole world to today's idea,
- * then the conversation takes over. When the tutor finishes it, the map takes the whole
- * window and what was learned lights up.
- */
-export function LessonPlace({
-	client,
-	lesson,
-	library,
-	onDone,
-	seesImages,
-}: LessonPlaceProps) {
-	const [intro, setIntro] = useState(true);
-	const finished = lesson.status.kind === "finished";
-	return (
-		<div className="lesson place" data-place="lesson">
-			<header className="lesson-bar" data-tauri-drag-region={true}>
-				{!finished && (
-					<button
-						className="lesson-stop"
-						type="button"
-						onClick={() =>
-							client.send({ type: "stop-lesson", lesson: lesson.id })
-						}
-					>
-						Stop
-					</button>
-				)}
-				<span className="lesson-bar-title" data-tauri-drag-region={true}>
-					<span className="lesson-bar-kick">Lesson</span>
-					{lesson.title}
-				</span>
-				<span className="lesson-bar-time">about {lesson.minutes} min</span>
-			</header>
-			<ConversationPane
-				client={client}
-				conversationId={lesson.conversation}
-				library={library}
-				seesImages={seesImages}
-			/>
-			{intro && !finished && (
-				<LessonOpening
-					lesson={lesson}
-					library={library}
-					onDone={() => setIntro(false)}
-				/>
-			)}
-			{finished && (
-				<MapMoment lesson={lesson} library={library} onDone={onDone} />
-			)}
-		</div>
-	);
-}
-
 /** The whole world first, then a glide to today's idea and why it is next; any key or click skips it. */
 function LessonOpening({
 	lesson,
@@ -105,11 +51,12 @@ function LessonOpening({
 	}, [stage, onDone]);
 	useEffect(() => {
 		const skip = () => onDone();
-		window.addEventListener("keydown", skip);
-		return () => window.removeEventListener("keydown", skip);
+		globalThis.addEventListener("keydown", skip);
+		return () => globalThis.removeEventListener("keydown", skip);
 	}, [onDone]);
 
 	return (
+		// biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: a click anywhere skips the intro, and any key does too through the window listener above
 		<div
 			className="lesson-overlay"
 			data-leaving={stage >= 3 || undefined}
@@ -185,7 +132,7 @@ function MapMoment({
 	}, [settled]);
 	// The map keeps the panel's height free below it, so no idea ever sits under the panel.
 	const panel = useRef<HTMLDivElement>(null);
-	const [panelRoom, setPanelRoom] = useState<number>();
+	const [panelRoom, setPanelRoom] = useState<number | undefined>();
 	useLayoutEffect(() => {
 		const element = panel.current;
 		if (!element) {
@@ -245,6 +192,60 @@ function MapMoment({
 					Back to chat
 				</button>
 			</div>
+		</div>
+	);
+}
+
+/**
+ * A lesson: its own place. It opens on the map, zooming from the whole world to today's idea,
+ * then the conversation takes over. When the tutor finishes it, the map takes the whole
+ * window and what was learned lights up.
+ */
+export function LessonPlace({
+	client,
+	lesson,
+	library,
+	onDone,
+	seesImages,
+}: LessonPlaceProps) {
+	const [intro, setIntro] = useState(true);
+	const finished = lesson.status.kind === "finished";
+	return (
+		<div className="lesson place" data-place="lesson">
+			<header className="lesson-bar" data-tauri-drag-region={true}>
+				{!finished && (
+					<button
+						className="lesson-stop"
+						type="button"
+						onClick={() =>
+							client.send({ type: "stop-lesson", lesson: lesson.id })
+						}
+					>
+						Stop
+					</button>
+				)}
+				<span className="lesson-bar-title" data-tauri-drag-region={true}>
+					<span className="lesson-bar-kick">Lesson</span>
+					{lesson.title}
+				</span>
+				<span className="lesson-bar-time">about {lesson.minutes} min</span>
+			</header>
+			<ConversationPane
+				client={client}
+				conversationId={lesson.conversation}
+				library={library}
+				seesImages={seesImages}
+			/>
+			{intro && !finished && (
+				<LessonOpening
+					lesson={lesson}
+					library={library}
+					onDone={() => setIntro(false)}
+				/>
+			)}
+			{finished && (
+				<MapMoment lesson={lesson} library={library} onDone={onDone} />
+			)}
 		</div>
 	);
 }

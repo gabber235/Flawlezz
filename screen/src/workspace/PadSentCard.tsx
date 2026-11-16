@@ -3,6 +3,16 @@ import { padChange, type PadSentPart } from "@flawlezz/protocol";
 import { bounds, paintOrder, strokePath } from "./ink.ts";
 import "katex/dist/katex.min.css";
 
+/** Each line with a key from its text and how many times that text came before. */
+function keyedByRepeat(lines: readonly string[]) {
+	const seen = new Map<string, number>();
+	return lines.map((line) => {
+		const repeat = seen.get(line) ?? 0;
+		seen.set(line, repeat + 1);
+		return { key: `${repeat} ${line}`, line };
+	});
+}
+
 /**
  * The learner's working from a pad, in the chat on their side. A send is the whole pad; the card
  * shows what changed since `before`, the send from this pad ahead of it, so a second send does
@@ -31,8 +41,9 @@ export function PadSentCard({
 			: undefined,
 	].filter(Boolean);
 	return (
-		<div className="pad-sent" aria-label="Sent from the pad">
-			{box && (
+		// biome-ignore lint/a11y/useSemanticElements: a card of sent work in the chat, not a set of form controls, which a fieldset is for
+		<div className="pad-sent" role="group" aria-label="Sent from the pad">
+			{box !== undefined && (
 				<svg
 					className="pad-sent-ink"
 					viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
@@ -49,19 +60,20 @@ export function PadSentCard({
 					))}
 				</svg>
 			)}
-			{change.lines &&
-				lines.map(({ key, line }) => (
-					<span
-						key={key}
-						// biome-ignore lint/security/noDangerouslySetInnerHtml: KaTeX's own output for the learner's typed line, which KaTeX escapes; the typeset math is only available as markup.
-						dangerouslySetInnerHTML={{
-							__html: katex.renderToString(line, {
-								throwOnError: false,
-								output: "htmlAndMathml",
-							}),
-						}}
-					/>
-				))}
+			{change.lines
+				? lines.map(({ key, line }) => (
+						<span
+							key={key}
+							// biome-ignore lint/security/noDangerouslySetInnerHtml: KaTeX's own output for the learner's typed line, which KaTeX escapes; the typeset math is only available as markup.
+							dangerouslySetInnerHTML={{
+								__html: katex.renderToString(line, {
+									throwOnError: false,
+									output: "htmlAndMathml",
+								}),
+							}}
+						/>
+					))
+				: null}
 			{wiped.map((note) => (
 				<small key={note} className="pad-sent-note">
 					{note}
@@ -69,14 +81,4 @@ export function PadSentCard({
 			))}
 		</div>
 	);
-}
-
-/** Each line with a key from its text and how many times that text came before. */
-function keyedByRepeat(lines: readonly string[]) {
-	const seen = new Map<string, number>();
-	return lines.map((line) => {
-		const repeat = seen.get(line) ?? 0;
-		seen.set(line, repeat + 1);
-		return { key: `${repeat} ${line}`, line };
-	});
 }

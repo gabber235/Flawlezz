@@ -86,12 +86,15 @@ describe("layoutChat", () => {
 	test("a block still streaming in already updates its first place", () => {
 		const { texts } = layout(
 			next("Sampling"),
+			// biome-ignore lint/security/noSecrets: expected markup in a test, not a secret
 			":::card[Up next]{#next}\nConfid",
 		);
+		// biome-ignore lint/security/noSecrets: expected markup in a test, not a secret
 		expect(texts[0]).toBe(":::card[Up next]{#next}\nConfid");
 	});
 
 	test("folding wraps with a longer fence than any inside", () => {
+		// biome-ignore lint/security/noSecrets: expected markup in a test, not a secret
 		const nested = "::::card[Outer]{#o}\n:::more[x]\ny\n:::\n::::";
 		expect(layout(nested, ":::card{#o fold}\n:::").texts[0]).toBe(
 			`:::::more[Outer]\n${nested}\n:::::`,

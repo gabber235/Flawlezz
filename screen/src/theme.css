@@ -79,7 +79,9 @@ textarea {
 	*,
 	*::before,
 	*::after {
+		/* biome-ignore lint/complexity/noImportantStyles: reduced motion must win over every component's own animation and transition */
 		animation-duration: 1ms !important;
+		/* biome-ignore lint/complexity/noImportantStyles: reduced motion must win over every component's own animation and transition */
 		transition-duration: 1ms !important;
 	}
 }

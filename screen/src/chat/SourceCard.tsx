@@ -11,9 +11,9 @@ export function SourceCard({ source }: { source: SourcePart }) {
 	return (
 		<figure className="source-card">
 			<blockquote className="source-quote">{source.quote}</blockquote>
-			{source.translation && (
+			{source.translation ? (
 				<p className="source-translation">{source.translation}</p>
-			)}
+			) : null}
 			<figcaption className="source-from">
 				<span className="source-check" aria-hidden={true} />
 				{origin.kind === "material" ? (

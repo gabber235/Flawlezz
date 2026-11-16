@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { Library, Setup } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
 import { ModelChoice } from "./ModelChoice.tsx";
 import { TutorProviders } from "./TutorProviders.tsx";
-import { ConfirmButton } from "./Confirm.tsx";
+import { ConfirmButton } from "./ConfirmButton.tsx";
 import { SearchSettings } from "../connect/SearchSettings.tsx";
 import { VoiceSettings } from "../voice/VoiceSettings.tsx";
 import { voiceShell } from "../voice/shell.ts";
@@ -16,15 +16,76 @@ import { TextSizeSettings } from "../text-size/TextSizeSettings.tsx";
 import { sizeName, textSize, useTextSize } from "../text-size/text-size.ts";
 import "./settings.css";
 
-export type SectionId =
-	| "tutor"
-	| "search"
-	| "voice"
-	| "code"
-	| "phone"
-	| "text"
-	| "celebrations"
-	| "about";
+interface Section {
+	readonly id: SectionId;
+	readonly name: string;
+	/** Its state in a few words, shown under its name in the list. */
+	readonly status?: string | undefined;
+	readonly intro: string;
+	readonly body: ReactNode;
+}
+
+/** Where the list and the section take turns; matches the breakpoint in settings.css. */
+const narrowQuery = "(max-width: 720px)";
+
+const narrow = () => globalThis.matchMedia(narrowQuery).matches;
+
+function aboutStatus(facts: number, rules: number): string {
+	const parts = [
+		facts > 0 && `${facts} ${facts === 1 ? "fact" : "facts"}`,
+		rules > 0 && `${rules} ${rules === 1 ? "rule" : "rules"}`,
+	].filter(Boolean);
+	return parts.length > 0 ? parts.join(", ") : "Nothing kept yet";
+}
+
+/** A small mark per section, in its own colour, so the list reads at a glance. */
+const glyphs: Record<SectionId, ReactNode> = {
+	tutor: (
+		<svg aria-hidden="true" viewBox="0 0 20 20">
+			<path d="M10 2.5l1.9 4.6 4.6 1.9-4.6 1.9L10 15.5l-1.9-4.6L3.5 9l4.6-1.9z" />
+		</svg>
+	),
+	search: (
+		<svg aria-hidden="true" viewBox="0 0 20 20">
+			<circle cx="8.5" cy="8.5" r="5" />
+			<path d="M12.5 12.5l4.5 4.5" />
+		</svg>
+	),
+	voice: (
+		<svg aria-hidden="true" viewBox="0 0 20 20">
+			<rect x="7" y="2.5" width="6" height="10" rx="3" />
+			<path d="M4 9.5a6 6 0 0012 0M10 15.5v2.5" />
+		</svg>
+	),
+	code: (
+		<svg aria-hidden="true" viewBox="0 0 20 20">
+			<path d="M7 5L2 10l5 5M13 5l5 5-5 5" />
+		</svg>
+	),
+	phone: (
+		<svg aria-hidden="true" viewBox="0 0 20 20">
+			<rect x="5.5" y="2" width="9" height="16" rx="2.5" />
+			<path d="M8.5 15h3" />
+		</svg>
+	),
+	text: (
+		<svg aria-hidden="true" viewBox="0 0 20 20">
+			<path d="M2.5 16l4-11 4 11M4 12h5M12 16l2.75-7.5L17.5 16M13 13.5h3.5" />
+		</svg>
+	),
+	celebrations: (
+		<svg aria-hidden="true" viewBox="0 0 20 20">
+			<path d="M3 17l4.5-11 6.5 6.5z" />
+			<path d="M12 3.5v1.5M15.5 5l-1 1M16.5 8.5H15" />
+		</svg>
+	),
+	about: (
+		<svg aria-hidden="true" viewBox="0 0 20 20">
+			<circle cx="10" cy="7" r="3.5" />
+			<path d="M3.5 17.5c1-3.3 3.5-5 6.5-5s5.5 1.7 6.5 5" />
+		</svg>
+	),
+};
 
 interface SettingsPageProps {
 	readonly client: EngineClient;
@@ -35,14 +96,20 @@ interface SettingsPageProps {
 	readonly onClose: () => void;
 }
 
-interface Section {
-	readonly id: SectionId;
-	readonly name: string;
-	/** Its state in a few words, shown under its name in the list. */
-	readonly status?: string | undefined;
-	readonly intro: string;
-	readonly body: ReactNode;
+/** The web search row's status: the engine in use, and whether it was picked on its own. */
+function searchStatus(engine: string, auto: boolean): string {
+	return auto ? `Auto (${engine})` : engine;
 }
+
+export type SectionId =
+	| "tutor"
+	| "search"
+	| "voice"
+	| "code"
+	| "phone"
+	| "text"
+	| "celebrations"
+	| "about";
 
 /**
  * Every setting in one place: a list of sections, each with its state at a glance, and the
@@ -64,7 +131,8 @@ export function SettingsPage({
 	);
 	const using = search.engines.find((engine) => engine.id === search.using);
 
-	const sections: Section[] = [
+	// The first section shows on a wide screen until the learner opens another.
+	const sections: [Section, ...Section[]] = [
 		{
 			id: "tutor",
 			name: "Tutor",
@@ -81,11 +149,7 @@ export function SettingsPage({
 		{
 			id: "search",
 			name: "Web search",
-			status: using
-				? search.chosen === "auto"
-					? `Auto (${using.name})`
-					: using.name
-				: undefined,
+			status: using && searchStatus(using.name, search.chosen === "auto"),
 			intro: "How the tutor searches the web. Wikipedia and arXiv always work.",
 			body: (
 				<div className="settings-group">
@@ -227,14 +291,15 @@ export function SettingsPage({
 	const openIdRef = useRef(openId);
 	openIdRef.current = openId;
 	const shown = sections.find((s) => s.id === openId);
-	const wideShown = shown ?? sections[0]!;
+	const wideShown = shown ?? sections[0];
+	const headingId = useId();
 	const close = useRef(onClose);
 	close.current = onClose;
 	const page = useRef<HTMLDivElement>(null);
 	const heading = useRef<HTMLHeadingElement>(null);
 	const tabs = useRef(new Map<SectionId, HTMLButtonElement>());
 	// Where focus goes once the section or the list has rendered: the section's heading, or the row it was opened from.
-	const focusNext = useRef<"heading" | SectionId>(undefined);
+	const focusNext = useRef<"heading" | SectionId | undefined>(undefined);
 
 	const openSection = (id: SectionId) => {
 		if (narrow()) {
@@ -255,7 +320,7 @@ export function SettingsPage({
 		focusNext.current = undefined;
 		if (target === "heading") {
 			heading.current?.focus({ preventScroll: true });
-		} else if (target) {
+		} else if (target !== undefined) {
 			tabs.current.get(target)?.focus({ preventScroll: true });
 		}
 	});
@@ -284,8 +349,8 @@ export function SettingsPage({
 				close.current();
 			}
 		};
-		window.addEventListener("keydown", onKey);
-		return () => window.removeEventListener("keydown", onKey);
+		globalThis.addEventListener("keydown", onKey);
+		return () => globalThis.removeEventListener("keydown", onKey);
 	}, []);
 
 	return (
@@ -350,9 +415,9 @@ export function SettingsPage({
 							</span>
 							<span className="settings-tab-text">
 								<span className="settings-tab-name">{s.name}</span>
-								{s.status && (
+								{s.status ? (
 									<span className="settings-tab-status">{s.status}</span>
-								)}
+								) : null}
 							</span>
 							<svg
 								className="settings-tab-chevron"
@@ -368,7 +433,7 @@ export function SettingsPage({
 					className="settings-pane"
 					key={wideShown.id}
 					data-section={wideShown.id}
-					aria-labelledby="settings-heading"
+					aria-labelledby={headingId}
 				>
 					<div className="settings-pane-head">
 						<span
@@ -380,7 +445,7 @@ export function SettingsPage({
 						<div>
 							<h2
 								className="settings-heading"
-								id="settings-heading"
+								id={headingId}
 								ref={heading}
 								tabIndex={-1}
 							>
@@ -395,64 +460,3 @@ export function SettingsPage({
 		</div>
 	);
 }
-
-/** Where the list and the section take turns; matches the breakpoint in settings.css. */
-const narrowQuery = "(max-width: 720px)";
-const narrow = () => window.matchMedia(narrowQuery).matches;
-
-function aboutStatus(facts: number, rules: number): string {
-	const parts = [
-		facts > 0 && `${facts} ${facts === 1 ? "fact" : "facts"}`,
-		rules > 0 && `${rules} ${rules === 1 ? "rule" : "rules"}`,
-	].filter(Boolean);
-	return parts.length > 0 ? parts.join(", ") : "Nothing kept yet";
-}
-
-/** A small mark per section, in its own colour, so the list reads at a glance. */
-const glyphs: Record<SectionId, ReactNode> = {
-	tutor: (
-		<svg aria-hidden="true" viewBox="0 0 20 20">
-			<path d="M10 2.5l1.9 4.6 4.6 1.9-4.6 1.9L10 15.5l-1.9-4.6L3.5 9l4.6-1.9z" />
-		</svg>
-	),
-	search: (
-		<svg aria-hidden="true" viewBox="0 0 20 20">
-			<circle cx="8.5" cy="8.5" r="5" />
-			<path d="M12.5 12.5l4.5 4.5" />
-		</svg>
-	),
-	voice: (
-		<svg aria-hidden="true" viewBox="0 0 20 20">
-			<rect x="7" y="2.5" width="6" height="10" rx="3" />
-			<path d="M4 9.5a6 6 0 0012 0M10 15.5v2.5" />
-		</svg>
-	),
-	code: (
-		<svg aria-hidden="true" viewBox="0 0 20 20">
-			<path d="M7 5L2 10l5 5M13 5l5 5-5 5" />
-		</svg>
-	),
-	phone: (
-		<svg aria-hidden="true" viewBox="0 0 20 20">
-			<rect x="5.5" y="2" width="9" height="16" rx="2.5" />
-			<path d="M8.5 15h3" />
-		</svg>
-	),
-	text: (
-		<svg aria-hidden="true" viewBox="0 0 20 20">
-			<path d="M2.5 16l4-11 4 11M4 12h5M12 16l2.75-7.5L17.5 16M13 13.5h3.5" />
-		</svg>
-	),
-	celebrations: (
-		<svg aria-hidden="true" viewBox="0 0 20 20">
-			<path d="M3 17l4.5-11 6.5 6.5z" />
-			<path d="M12 3.5v1.5M15.5 5l-1 1M16.5 8.5H15" />
-		</svg>
-	),
-	about: (
-		<svg aria-hidden="true" viewBox="0 0 20 20">
-			<circle cx="10" cy="7" r="3.5" />
-			<path d="M3.5 17.5c1-3.3 3.5-5 6.5-5s5.5 1.7 6.5 5" />
-		</svg>
-	),
-};

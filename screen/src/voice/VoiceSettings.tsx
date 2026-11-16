@@ -10,17 +10,6 @@ import {
 import "../connect/search.css";
 import "./voice.css";
 
-/** Which recognizer turns the learner's voice into words, when this page has voice at all. */
-export function VoiceSettings({
-	layout = "summary",
-}: {
-	layout?: SettingsLayout;
-}) {
-	return voiceShell ? (
-		<RecognizerChoice shell={voiceShell} layout={layout} />
-	) : null;
-}
-
 /**
  * One quiet line naming the recognizer in use, which opens into the list, like web search.
  * One that needs a model offers the download, then is picked once it is ready.
@@ -126,8 +115,8 @@ function RecognizerChoice({
 					)}
 				</p>
 			)}
-			{open && (
-				<ul
+			{open ? (
+				<div
 					className="search-engines"
 					role="radiogroup"
 					aria-label="Voice"
@@ -135,12 +124,13 @@ function RecognizerChoice({
 				>
 					{recognizers.map((recognizer) => {
 						const progress = downloads.get(recognizer.id);
-						const needsDownload =
-							recognizer.available &&
-							!recognizer.ready &&
-							recognizer.downloadMb !== undefined;
+						// The size to download, for one that is here but not ready yet.
+						const downloadMb =
+							recognizer.available && !recognizer.ready
+								? recognizer.downloadMb
+								: undefined;
 						return (
-							<li key={recognizer.id}>
+							<div key={recognizer.id}>
 								<EngineRow
 									name={recognizer.name}
 									note={
@@ -155,14 +145,14 @@ function RecognizerChoice({
 											: undefined
 									}
 									action={
-										needsDownload &&
+										downloadMb !== undefined &&
 										progress === undefined && (
 											<button
 												className="text-button search-action"
 												type="button"
 												onClick={() => download(recognizer.id)}
 											>
-												Download {formatSize(recognizer.downloadMb!)}
+												Download {formatSize(downloadMb)}
 											</button>
 										)
 									}
@@ -180,19 +170,30 @@ function RecognizerChoice({
 										/>
 									</div>
 								)}
-							</li>
+							</div>
 						);
 					})}
-				</ul>
-			)}
-			{problem && (
+				</div>
+			) : null}
+			{problem ? (
 				<p className="search-problem" role="alert">
 					{problem}
 				</p>
-			)}
+			) : null}
 		</div>
 	);
 }
 
 const formatSize = (mb: number) =>
 	mb >= 1000 ? `${(mb / 1000).toFixed(1)} GB` : `${Math.round(mb)} MB`;
+
+/** Which recognizer turns the learner's voice into words, when this page has voice at all. */
+export function VoiceSettings({
+	layout = "summary",
+}: {
+	layout?: SettingsLayout;
+}) {
+	return voiceShell ? (
+		<RecognizerChoice shell={voiceShell} layout={layout} />
+	) : null;
+}

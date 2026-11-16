@@ -28,11 +28,14 @@ describe("visualDocument", () => {
 
 	test("a scene cannot close its script element early", () => {
 		const doc = visualDocument({
+			// biome-ignore lint/security/noSecrets: a script injection sample in a test, not a secret
 			code: 'const s = "</script><script>alert(1)</script>";',
 			kit: "",
 			theme,
 		});
+		// biome-ignore lint/security/noSecrets: a script injection sample in a test, not a secret
 		expect(doc).not.toContain("</script><script>alert(1)");
+		// biome-ignore lint/security/noSecrets: a script injection sample in a test, not a secret
 		expect(doc).toContain('"<\\/script><script>alert(1)<\\/script>"');
 	});
 });

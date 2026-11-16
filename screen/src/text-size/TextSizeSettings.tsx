@@ -25,6 +25,7 @@ export function TextSizeSettings() {
 				onKeyDown={radioKeys}
 			>
 				{textSizes.map((option) => (
+					// biome-ignore lint/a11y/useSemanticElements: a choice drawn as a button, with radioKeys for the arrow keys; a native radio input would change how WebKit focuses and picks it
 					<button
 						key={option}
 						type="button"

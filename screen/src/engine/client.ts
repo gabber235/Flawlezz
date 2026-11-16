@@ -14,6 +14,8 @@ import type {
 	SetupEvent,
 } from "@flawlezz/protocol";
 
+const retryDelays = [250, 500, 1000, 2000, 5000];
+
 /** Where the engine listens, and the token it requires. */
 export interface EngineAddress {
 	readonly url: string;
@@ -36,34 +38,34 @@ export interface EngineClient {
 	 * Reconnects by itself after a drop; the fresh snapshot replaces stale state.
 	 * Returns the function that stops following.
 	 */
-	watchConversation(
+	watchConversation: (
 		id: ConversationId,
 		onEvent: (event: ConversationEvent) => void,
 		onConnection: ConnectionListener,
-	): () => void;
+	) => () => void;
 	/** Follows the setup, starting with the current one, reconnecting like `watchConversation`. */
-	watchSetup(
+	watchSetup: (
 		onSetup: (setup: Setup) => void,
 		onConnection: ConnectionListener,
-	): () => void;
+	) => () => void;
 	/** Follows the library, starting with the current one, reconnecting like `watchConversation`. */
-	watchLibrary(
+	watchLibrary: (
 		onLibrary: (library: Library) => void,
 		onConnection: ConnectionListener,
-	): () => void;
+	) => () => void;
 	/** Follows the list of earlier chats, newest first. */
-	watchChats(
+	watchChats: (
 		onChats: (chats: readonly ChatSummary[]) => void,
 		onConnection: ConnectionListener,
-	): () => void;
-	send(
+	) => () => void;
+	send: (
 		command: Command,
-	): Promise<{ ok: true } | { ok: false; error: SendFailure }>;
+	) => Promise<{ ok: true } | { ok: false; error: SendFailure }>;
 	/** Adds a file the learner dropped into a conversation; the engine reads it in the background. */
-	addMaterial(
+	addMaterial: (
 		id: ConversationId,
 		file: File,
-	): Promise<
+	) => Promise<
 		{ ok: true; material: MaterialId } | { ok: false; error: SendFailure }
 	>;
 }
@@ -72,7 +74,7 @@ export interface EngineClient {
  * Finds the engine. Inside the app the shell knows it; in a plain browser (development,
  * tests) it comes from `?engine=<url>&token=<token>`.
  */
-export async function engineAddress(): Promise<EngineAddress> {
+export function engineAddress(): Promise<EngineAddress> {
 	if (isTauri()) {
 		return invoke<EngineAddress>("engine_address");
 	}
@@ -80,14 +82,15 @@ export async function engineAddress(): Promise<EngineAddress> {
 	const url = params.get("engine");
 	const token = params.get("token");
 	if (!(url && token)) {
-		throw new Error(
-			"Open this page from the app, or add ?engine=<url>&token=<token> to the address.",
+		return Promise.reject(
+			new Error(
+				// biome-ignore lint/security/noSecrets: a help message that names the address parameters, not a secret
+				"Open this page from the app, or add ?engine=<url>&token=<token> to the address.",
+			),
 		);
 	}
-	return { url, token };
+	return Promise.resolve({ url, token });
 }
-
-const retryDelays = [250, 500, 1000, 2000, 5000];
 
 /** A client for the engine at `address`; `device` tells the engine (and so the tutor) where the learner is. */
 export function engineClient(

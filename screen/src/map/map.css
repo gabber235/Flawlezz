@@ -34,8 +34,10 @@
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
+	min-inline-size: 0;
 	margin: var(--map-zoom-at, 12px);
 	padding: 3px;
+	border: 0;
 	border-radius: var(--radius-small);
 	background: color-mix(in srgb, var(--panel) 92%, transparent);
 	box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 18%, transparent);

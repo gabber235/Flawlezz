@@ -96,7 +96,7 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
 
 	const finish = useCallback(
 		async (send: boolean, failed?: string, shellStopped = false) => {
-			const current = turn.current;
+			const { current } = turn;
 			if (!current || current.finishing) {
 				return;
 			}
@@ -137,7 +137,7 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
 	useEffect(
 		() =>
 			voiceShell?.listen((event) => {
-				const current = turn.current;
+				const { current } = turn;
 				if (!current || current.closed) {
 					return;
 				}

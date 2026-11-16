@@ -93,6 +93,7 @@ async function stroke(
 	await page.mouse.move(first[0], first[1]);
 	await page.mouse.down();
 	for (const [x, y] of rest) {
+		// biome-ignore lint/performance/noAwaitInLoops: a stroke is a sequence; each move must land before the next
 		await page.mouse.move(x, y, { steps: 8 });
 	}
 	await page.mouse.up();

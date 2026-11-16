@@ -9,6 +9,9 @@ interface ModelPickerProps {
 	readonly onPick: (provider: string, model: string) => void;
 }
 
+/** What separates the words of a search. */
+const whitespace = /\s+/;
+
 /** The most models listed at once; the search narrows the rest. */
 const shownAtOnce = 200;
 
@@ -21,7 +24,7 @@ export function ModelPicker({ providers, current, onPick }: ModelPickerProps) {
 	const [query, setQuery] = useState("");
 	const total = providers.reduce((sum, p) => sum + p.models.length, 0);
 	const groups = useMemo(() => {
-		const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+		const words = query.toLowerCase().split(whitespace).filter(Boolean);
 		let left = shownAtOnce;
 		return providers.map((provider) => {
 			const models = provider.models
@@ -36,7 +39,7 @@ export function ModelPicker({ providers, current, onPick }: ModelPickerProps) {
 		});
 	}, [providers, query]);
 	const titled = providers.length > 1;
-	const list = useRef<HTMLUListElement>(null);
+	const list = useRef<HTMLDivElement>(null);
 	const chosenKey = current ? `${current.provider}/${current.id}` : undefined;
 
 	useEffect(() => {
@@ -65,17 +68,18 @@ export function ModelPicker({ providers, current, onPick }: ModelPickerProps) {
 				// biome-ignore lint/a11y/noAutofocus: The picker opens on the learner's request, and the search box is where they start typing.
 				autoFocus={current === undefined}
 			/>
-			<ul ref={list} className="model-items" role="listbox" aria-label="Models">
+			<div
+				ref={list}
+				className="model-items"
+				role="listbox"
+				aria-label="Models"
+			>
 				{groups.map(({ provider, models }) =>
 					models.length === 0 ? null : (
 						<Fragment key={provider.id}>
-							{titled && (
-								<li className="model-group" role="presentation">
-									{provider.name}
-								</li>
-							)}
+							{titled && <div className="model-group">{provider.name}</div>}
 							{models.map((model) => (
-								<li key={`${provider.id}/${model.id}`} role="presentation">
+								<div key={`${provider.id}/${model.id}`}>
 									<button
 										type="button"
 										role="option"
@@ -90,17 +94,17 @@ export function ModelPicker({ providers, current, onPick }: ModelPickerProps) {
 										<span>{model.name}</span>
 										<span className="model-id">{model.id}</span>
 									</button>
-								</li>
+								</div>
 							))}
 						</Fragment>
 					),
 				)}
 				{groups.every((g) => g.models.length === 0) && (
-					<li className="connect-hint provider-none">
+					<div className="connect-hint provider-none">
 						No model matches “{query}”.
-					</li>
+					</div>
 				)}
-			</ul>
+			</div>
 		</div>
 	);
 }

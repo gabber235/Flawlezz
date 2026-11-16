@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ConfirmButton } from "../settings/Confirm.tsx";
+import { ConfirmButton } from "../settings/ConfirmButton.tsx";
 import {
 	linkProblem,
 	macPhones,
@@ -11,22 +11,13 @@ import type { SettingsLayout } from "../connect/SearchSettings.tsx";
 import "../connect/search.css";
 import "./phone.css";
 
-/** Pairing a phone with this Mac, where the Mac has a phone link at all. */
-export function PhoneSettings({
-	layout = "summary",
-}: {
-	layout?: SettingsLayout;
-}) {
-	return macPhones ? <Phones link={macPhones} layout={layout} /> : null;
-}
-
 /**
  * One quiet line, like web search: the paired phones, or an invitation. Pairing shows a QR code
  * that works once; the moment a phone uses it, the code gives way to the phone's name.
  */
 function Phones({ link, layout }: { link: MacPhones; layout: SettingsLayout }) {
 	const [phones, setPhones] = useState<readonly PairedPhone[]>();
-	const [offer, setOffer] = useState<PhoneOffer>();
+	const [offer, setOffer] = useState<PhoneOffer | undefined>();
 	const [paired, setPaired] = useState<PairedPhone>();
 	const [problem, setProblem] = useState<string>();
 	const known = useRef<ReadonlySet<string>>(new Set());
@@ -88,7 +79,7 @@ function Phones({ link, layout }: { link: MacPhones; layout: SettingsLayout }) {
 				)}
 			</div>
 
-			{offer && (
+			{offer !== undefined && (
 				<PairingCode offer={offer} onExpired={() => setOffer(undefined)} />
 			)}
 			{paired && !offer && (
@@ -144,7 +135,7 @@ function Phones({ link, layout }: { link: MacPhones; layout: SettingsLayout }) {
 					))}
 				</ul>
 			)}
-			{problem && <p className="search-problem">{problem}</p>}
+			{problem ? <p className="search-problem">{problem}</p> : null}
 		</div>
 	);
 }
@@ -212,4 +203,13 @@ function pairedOn(seconds: number): string {
 		day: "numeric",
 		month: "short",
 	});
+}
+
+/** Pairing a phone with this Mac, where the Mac has a phone link at all. */
+export function PhoneSettings({
+	layout = "summary",
+}: {
+	layout?: SettingsLayout;
+}) {
+	return macPhones ? <Phones link={macPhones} layout={layout} /> : null;
 }

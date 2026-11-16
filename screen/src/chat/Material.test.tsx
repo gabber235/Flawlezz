@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/useFilenamingConvention: the test is named after Material.tsx, the module it tests
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -10,6 +11,7 @@ import {
 	type Reading,
 } from "@flawlezz/protocol";
 import { ReadingCard } from "./Material.tsx";
+import { noop } from "../noop.ts";
 
 const id = materialId("m1");
 const libraryWith = (
@@ -47,7 +49,7 @@ const libraryWith = (
 });
 const card = (library: Library) =>
 	renderToStaticMarkup(
-		<ReadingCard id={id} library={library} onRetry={() => {}} />,
+		<ReadingCard id={id} library={library} onRetry={noop} />,
 	);
 
 describe("ReadingCard", () => {
@@ -94,6 +96,7 @@ describe("ReadingCard", () => {
 				["Estimation", "Estimation", "Testing"],
 			),
 		);
+		// biome-ignore lint/security/noSecrets: expected markup in a test, not a secret
 		expect(out).toStartWith('<details class="reading-done"><summary>');
 		expect(out).toContain("<strong>Week 3.pdf</strong>: 3 ideas in 2 regions");
 		expect(out).toContain("$0.01");

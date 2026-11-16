@@ -3,31 +3,13 @@ import type { ChatSummary, Library } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
 import { ConversationPane } from "./ConversationPane.tsx";
 import { useDismiss } from "./use-dismiss.ts";
+import { noop } from "../noop.ts";
 
 /** Follows the list of earlier chats; empty until the engine sent it. */
 function useChats(client: EngineClient): readonly ChatSummary[] {
 	const [chats, setChats] = useState<readonly ChatSummary[]>([]);
-	useEffect(() => client.watchChats(setChats, () => {}), [client]);
+	useEffect(() => client.watchChats(setChats, noop), [client]);
 	return chats;
-}
-
-/** "Today", "Yesterday", or "Wednesday 11 November" (with the year when it is not this year). */
-export function chatDay(at: number, now = Date.now()): string {
-	const day = (time: number) => new Date(time).toDateString();
-	if (day(at) === day(now)) {
-		return "Today";
-	}
-	if (day(at) === day(now - 86_400_000)) {
-		return "Yesterday";
-	}
-	const date = new Date(at);
-	const part = (options: Intl.DateTimeFormatOptions) =>
-		date.toLocaleDateString("en-GB", options);
-	const year =
-		date.getFullYear() === new Date(now).getFullYear()
-			? ""
-			: ` ${date.getFullYear()}`;
-	return `${part({ weekday: "long" })} ${date.getDate()} ${part({ month: "long" })}${year}`;
 }
 
 /** "14:05". */
@@ -74,7 +56,7 @@ export function EarlierChats({
 				</svg>
 				Earlier
 			</button>
-			{open && (
+			{open ? (
 				<div className="earlier-sheet" role="dialog" aria-label="Earlier chats">
 					<p className="model-sheet-title">Earlier chats</p>
 					{[...Map.groupBy(chats, (chat) => chatDay(chat.startedAt))].map(
@@ -113,9 +95,28 @@ export function EarlierChats({
 						),
 					)}
 				</div>
-			)}
+			) : null}
 		</div>
 	);
+}
+
+/** "Today", "Yesterday", or "Wednesday 11 November" (with the year when it is not this year). */
+export function chatDay(at: number, now = Date.now()): string {
+	const day = (time: number) => new Date(time).toDateString();
+	if (day(at) === day(now)) {
+		return "Today";
+	}
+	if (day(at) === day(now - 86_400_000)) {
+		return "Yesterday";
+	}
+	const date = new Date(at);
+	const part = (options: Intl.DateTimeFormatOptions) =>
+		date.toLocaleDateString("en-GB", options);
+	const year =
+		date.getFullYear() === new Date(now).getFullYear()
+			? ""
+			: ` ${date.getFullYear()}`;
+	return `${part({ weekday: "long" })} ${date.getDate()} ${part({ month: "long" })}${year}`;
 }
 
 /** An earlier chat, read only, with the way back to today's. */

@@ -42,6 +42,7 @@ const inlineStyles: Readonly<Record<string, string>> = {
 	primary: "tone-primary",
 	unsourced: "unsourced",
 };
+
 /** Blocks that stand on their own instead of inside the talk bubble. */
 const blockStyles: Readonly<Record<string, string>> = {
 	card: "card",
@@ -50,14 +51,6 @@ const blockStyles: Readonly<Record<string, string>> = {
 	more: "more",
 	ask: "ask",
 };
-
-/** A locked answer to an ask block, by the block's name. */
-export interface LockedAnswer {
-	readonly text: string;
-	readonly dontKnow?: boolean;
-	/** The tutor's verdict, when the answer earned one. */
-	readonly verdict?: Verdict | undefined;
-}
 
 interface TutorTextProps {
 	readonly text: string;
@@ -74,42 +67,11 @@ interface TutorTextProps {
 const SayContext = createContext<((text: string) => void) | undefined>(
 	undefined,
 );
+
 const AnswerContext = createContext<{
 	onAnswer?: TutorTextProps["onAnswer"];
 	answers?: TutorTextProps["answers"];
 }>({});
-
-/**
- * A tutor reply, composed rather than one bubble: a `# lead` line and `:::aside` notes sit on the
- * background, `:::card[Label]` blocks stand out as cards (with `:button[...]` replies),
- * `:::more[Question]` folds detail away, and the rest is talk, grouped into bubbles (`---` starts a new one). Inside, Markdown with LaTeX (`$x$`, `$$x$$`), `==key terms==`,
- * and directives that colour or quiet text (`:coral[...]`, `:soft[...]`, `:pill[...]`, `:kick[...]`).
- * Raw HTML shows as text, images as their description, and links open in the browser.
- * Anything half written, as while a reply streams in, renders as far as it can.
- */
-export const TutorText = memo(function TutorText({
-	text,
-	onSay,
-	onAnswer,
-	answers,
-}: TutorTextProps) {
-	const answering = useMemo(() => ({ onAnswer, answers }), [onAnswer, answers]);
-	return (
-		<SayContext.Provider value={onSay}>
-			<AnswerContext.Provider value={answering}>
-				<div className="tutor-text">
-					<Markdown
-						remarkPlugins={remarkPlugins}
-						rehypePlugins={rehypePlugins}
-						components={components}
-					>
-						{text}
-					</Markdown>
-				</div>
-			</AnswerContext.Provider>
-		</SayContext.Provider>
-	);
-});
 
 function remarkTutorStyles() {
 	return (tree: Root) => {
@@ -178,8 +140,11 @@ function blockLoneFormulas(tree: Root) {
 }
 
 type TextDirective = Extract<RootContent, { type: "textDirective" }>;
+
 type LeafDirective = Extract<RootContent, { type: "leafDirective" }>;
+
 type ContainerDirective = Extract<RootContent, { type: "containerDirective" }>;
+
 type Directive = TextDirective | LeafDirective | ContainerDirective;
 
 /** Gives known directives their element and class. Unknown ones turn back into their words. */
@@ -286,23 +251,26 @@ function unwrapDirective(
 	if (!parent || index === undefined) {
 		return;
 	}
-	const words = node.children as RootContent[];
-	// Text such as "note:this" parses as a directive with no label; give its colon back.
-	const replacement: RootContent[] =
-		node.type === "textDirective"
-			? words.length > 0
-				? words
-				: [{ type: "text", value: `:${node.name}` } satisfies Text]
-			: node.type === "leafDirective"
-				? [
-						{
-							type: "paragraph",
-							children: words as PhrasingContent[],
-						} satisfies Paragraph,
-					]
-				: words;
-	parent.children.splice(index, 1, ...(replacement as never[]));
+	parent.children.splice(index, 1, ...(wordsOf(node) as never[]));
 	return [SKIP, index];
+}
+
+/** The words of a directive, as a paragraph when it stood on its own line. */
+function wordsOf(node: Directive): RootContent[] {
+	const words = node.children as RootContent[];
+	if (node.type === "leafDirective") {
+		return [
+			{
+				type: "paragraph",
+				children: words as PhrasingContent[],
+			} satisfies Paragraph,
+		];
+	}
+	// Text such as "note:this" parses as a directive with no label; give its colon back.
+	if (node.type === "textDirective" && words.length === 0) {
+		return [{ type: "text", value: `:${node.name}` } satisfies Text];
+	}
+	return words;
 }
 
 // A line break the tutor writes shows as one: it writes cards and lists of steps line by line.
@@ -313,6 +281,7 @@ const remarkPlugins = [
 	remarkDirective,
 	remarkTutorStyles,
 ];
+
 const rehypePlugins = [
 	[rehypeKatex, { throwOnError: false, strict: "ignore" }],
 ] as ComponentProps<typeof Markdown>["rehypePlugins"];
@@ -321,6 +290,14 @@ const rehypePlugins = [
 const Lead = ({ children }: { children?: ReactNode }) => (
 	<p className="lead">{children}</p>
 );
+
+/** The text in a button, as the words pressing it says. */
+function textOf(node: ReactNode): string {
+	if (typeof node === "string" || typeof node === "number") {
+		return String(node);
+	}
+	return Array.isArray(node) ? node.map(textOf).join("") : "";
+}
 
 /** A reply the tutor offers: pressing it says its words. */
 function TutorButton({
@@ -331,18 +308,12 @@ function TutorButton({
 	className?: string | undefined;
 }) {
 	const say = useContext(SayContext);
-	const words = (node: ReactNode): string =>
-		typeof node === "string" || typeof node === "number"
-			? String(node)
-			: Array.isArray(node)
-				? node.map(words).join("")
-				: "";
 	return (
 		<button
 			className={className}
 			type="button"
 			disabled={!say}
-			onClick={() => say?.(words(children))}
+			onClick={() => say?.(textOf(children))}
 		>
 			{children}
 		</button>
@@ -426,3 +397,43 @@ const components: Components = {
 	// Loading pictures from anywhere the model names would leak what the learner reads.
 	img: ({ alt }) => (alt ? <span className="soft">{alt}</span> : null),
 };
+
+/** A locked answer to an ask block, by the block's name. */
+export interface LockedAnswer {
+	readonly text: string;
+	readonly dontKnow?: boolean;
+	/** The tutor's verdict, when the answer earned one. */
+	readonly verdict?: Verdict | undefined;
+}
+
+/**
+ * A tutor reply, composed rather than one bubble: a `# lead` line and `:::aside` notes sit on the
+ * background, `:::card[Label]` blocks stand out as cards (with `:button[...]` replies),
+ * `:::more[Question]` folds detail away, and the rest is talk, grouped into bubbles (`---` starts a new one). Inside, Markdown with LaTeX (`$x$`, `$$x$$`), `==key terms==`,
+ * and directives that colour or quiet text (`:coral[...]`, `:soft[...]`, `:pill[...]`, `:kick[...]`).
+ * Raw HTML shows as text, images as their description, and links open in the browser.
+ * Anything half written, as while a reply streams in, renders as far as it can.
+ */
+export const TutorText = memo(function TutorReply({
+	text,
+	onSay,
+	onAnswer,
+	answers,
+}: TutorTextProps) {
+	const answering = useMemo(() => ({ onAnswer, answers }), [onAnswer, answers]);
+	return (
+		<SayContext.Provider value={onSay}>
+			<AnswerContext.Provider value={answering}>
+				<div className="tutor-text">
+					<Markdown
+						remarkPlugins={remarkPlugins}
+						rehypePlugins={rehypePlugins}
+						components={components}
+					>
+						{text}
+					</Markdown>
+				</div>
+			</AnswerContext.Provider>
+		</SayContext.Provider>
+	);
+});

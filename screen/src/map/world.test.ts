@@ -6,7 +6,13 @@ import {
 	type Library,
 	type Unit,
 } from "@flawlezz/protocol";
-import { mapModel, nearest, viewOf, type RegionPlace } from "./world.ts";
+import {
+	mapModel,
+	nearest,
+	viewOf,
+	type MapModel,
+	type RegionPlace,
+} from "./world.ts";
 
 const unit = (id: string, region: string, needs: string[] = []): Unit => ({
 	id: unitId(id),
@@ -16,25 +22,38 @@ const unit = (id: string, region: string, needs: string[] = []): Unit => ({
 	needs: needs.map(unitId),
 	from: [],
 });
-const islandOf: Record<string, string> = {
-	Estimation: "Statistics",
-	Testing: "Statistics",
-	Programming: "Computing",
-};
+const islandOf = new Map([
+	["Estimation", "Statistics"],
+	["Testing", "Statistics"],
+	["Programming", "Computing"],
+]);
 const library = (units: Unit[]): Library => ({
 	...emptyLibrary,
 	units,
 	regions: [...new Set(units.map((u) => u.region))].map((id) => ({
 		id,
 		name: id,
-		island: islandOf[id] ?? id,
+		island: islandOf.get(id) ?? id,
 	})),
 });
+
+/** The region at the given places in the model, or a failure saying which is missing. */
+function regionAt(
+	model: MapModel,
+	island: number,
+	region: number,
+): RegionPlace {
+	const found = model.islands[island]?.regions[region];
+	if (!found) {
+		throw new Error(`the map has no region ${region} on island ${island}`);
+	}
+	return found;
+}
 
 const titles = (region: RegionPlace) => region.ideas.map((u) => u.title);
 const arcs = (region: RegionPlace) =>
 	region.arcs.map(
-		(arc) => `${region.ideas[arc.from]!.title}>${region.ideas[arc.to]!.title}`,
+		(arc) => `${region.ideas[arc.from]?.title}>${region.ideas[arc.to]?.title}`,
 	);
 
 describe("mapModel", () => {
@@ -71,26 +90,30 @@ describe("mapModel", () => {
 	});
 
 	test("ideas list foundations first, and regions on an island do too", () => {
-		const estimation = mapModel(library(units)).islands[0]!.regions[0]!;
+		const estimation = regionAt(mapModel(library(units)), 0, 0);
 		expect(titles(estimation)).toEqual(["sampling", "se", "spread", "ci"]);
 	});
 
 	test("arcs join ideas in a region, leaving out links a longer path already implies", () => {
-		const region = mapModel(
-			library([
-				unit("a", "T"),
-				unit("b", "T", ["a"]),
-				unit("c", "T", ["a", "b"]),
-				unit("d", "T", ["c", "a"]),
-			]),
-		).islands[0]!.regions[0]!;
+		const region = regionAt(
+			mapModel(
+				library([
+					unit("a", "T"),
+					unit("b", "T", ["a"]),
+					unit("c", "T", ["a", "b"]),
+					unit("d", "T", ["c", "a"]),
+				]),
+			),
+			0,
+			0,
+		);
 		expect(titles(region)).toEqual(["a", "b", "c", "d"]);
 		expect(arcs(region)).toEqual(["a>b", "b>c", "c>d"]);
 	});
 
 	test("what an idea builds on in other regions is kept beside it, for a tap to show", () => {
 		const model = mapModel(library(units));
-		const testing = model.islands[0]!.regions[1]!;
+		const testing = regionAt(model, 0, 1);
 		expect(
 			[...testing.outside].map(([id, needs]) => [
 				id,
@@ -115,13 +138,17 @@ describe("mapModel", () => {
 	});
 
 	test("every arc runs down the list, even in a circle", () => {
-		const region = mapModel(
-			library([
-				unit("a", "T", ["c"]),
-				unit("b", "T", ["a"]),
-				unit("c", "T", ["b"]),
-			]),
-		).islands[0]!.regions[0]!;
+		const region = regionAt(
+			mapModel(
+				library([
+					unit("a", "T", ["c"]),
+					unit("b", "T", ["a"]),
+					unit("c", "T", ["b"]),
+				]),
+			),
+			0,
+			0,
+		);
 		expect(region.arcs.length).toBeGreaterThan(0);
 		expect(region.arcs.every((arc) => arc.from < arc.to)).toBe(true);
 	});
@@ -130,7 +157,7 @@ describe("mapModel", () => {
 		const model = mapModel(
 			library([unit("a", "T"), { ...unit("b", "T", ["a"]), aside: true }]),
 		);
-		expect(titles(model.islands[0]!.regions[0]!)).toEqual(["a"]);
+		expect(titles(regionAt(model, 0, 0))).toEqual(["a"]);
 	});
 });
 

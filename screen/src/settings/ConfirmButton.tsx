@@ -29,7 +29,7 @@ export function ConfirmButton({
 		);
 	}
 	return (
-		<span className="settings-confirm" role="group" aria-label={question}>
+		<fieldset className="settings-confirm" aria-label={question}>
 			<span className="settings-confirm-question">{question}</span>
 			<button
 				type="button"
@@ -50,6 +50,6 @@ export function ConfirmButton({
 			>
 				{label}
 			</button>
-		</span>
+		</fieldset>
 	);
 }

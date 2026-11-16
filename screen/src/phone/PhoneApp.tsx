@@ -4,88 +4,6 @@ import { linkProblem, type LinkState, type PhoneLink } from "./link.ts";
 import { forgetSeen, remembered, remembering } from "./remember.ts";
 import "./phone.css";
 
-/**
- * The phone: pairs with a Mac once, then shows the same app as the Mac, reaching its engine
- * over the link. While the Mac is out of reach the last screen stays, under a line saying so.
- */
-export function PhoneApp({
-	link,
-	home,
-}: {
-	link: PhoneLink;
-	home: (client: EngineClient) => ReactNode;
-}) {
-	const [state, setState] = useState<LinkState>();
-	useEffect(() => {
-		let current = true;
-		const stop = link.listen(setState);
-		link.state().then((first) => current && setState((seen) => seen ?? first));
-		// Coming back to the app is the moment to try an away Mac again.
-		const visible = () => {
-			if (document.visibilityState === "visible") {
-				link.retry();
-			}
-		};
-		document.addEventListener("visibilitychange", visible);
-		return () => {
-			current = false;
-			stop();
-			document.removeEventListener("visibilitychange", visible);
-		};
-	}, [link]);
-
-	// The engine's address changes when the Mac restarts; a new client follows it, and the last
-	// one stays on screen while the Mac is away.
-	const url = state?.state === "connected" ? state.url : undefined;
-	const token = state?.state === "connected" ? state.token : undefined;
-	const fresh = useMemo(
-		() =>
-			url && token
-				? remembering(engineClient({ url, token }, "phone"), localStorage)
-				: undefined,
-		[url, token],
-	);
-	const lastClient = useRef<EngineClient>(undefined);
-	if (fresh) {
-		lastClient.current = fresh;
-	}
-	// Started while the Mac is away: what the phone saw last time, read only.
-	const paired = state !== undefined && state.state !== "unpaired";
-	const offline = useMemo(
-		() => (paired ? remembered(localStorage) : undefined),
-		[paired],
-	);
-	// An unpaired phone keeps nothing from the Mac.
-	useEffect(() => {
-		if (state?.state === "unpaired") {
-			forgetSeen(localStorage);
-		}
-	}, [state?.state]);
-	const client = fresh ?? lastClient.current ?? offline;
-
-	if (!state) {
-		return <div className="startup" />;
-	}
-	if (
-		!client ||
-		state.state === "unpaired" ||
-		state.state === "pairing" ||
-		(state.state === "refused" && !state.mac)
-	) {
-		return <PairPage link={link} state={state} />;
-	}
-	return (
-		<div className="phone-shell">
-			<LinkBanner
-				state={state}
-				onRetry={() => link.retry()}
-				onPairAgain={() => link.forget()}
-			/>
-			{home(client)}
-		</div>
-	);
-}
-
 /** Says what is wrong with the link, only when something is; quiet otherwise. */
 function LinkBanner({
 	state,
@@ -160,7 +78,7 @@ function LinkBanner({
 /** Pairing with the Mac: scan its code, or paste it. */
 function PairPage({ link, state }: { link: PhoneLink; state: LinkState }) {
 	const [code, setCode] = useState("");
-	const [problem, setProblem] = useState<string>();
+	const [problem, setProblem] = useState<string | undefined>();
 	const pairing = state.state === "pairing";
 	const refused = state.state === "refused" ? state.reason : undefined;
 
@@ -175,8 +93,12 @@ function PairPage({ link, state }: { link: PhoneLink; state: LinkState }) {
 	}
 
 	async function scan() {
+		// Only a link that can scan offers the button.
+		if (!link.scan) {
+			return;
+		}
 		setProblem(undefined);
-		const scanned = await link.scan!().catch((error: unknown) => {
+		const scanned = await link.scan().catch((error: unknown) => {
 			setProblem(linkProblem(error));
 		});
 		if (scanned) {
@@ -214,7 +136,7 @@ function PairPage({ link, state }: { link: PhoneLink; state: LinkState }) {
 				</p>
 			) : (
 				<div className="pair-actions">
-					{link.scan && (
+					{link.scan !== undefined && (
 						<button
 							className="press-button"
 							type="button"
@@ -250,5 +172,87 @@ function PairPage({ link, state }: { link: PhoneLink; state: LinkState }) {
 				</div>
 			)}
 		</main>
+	);
+}
+
+/**
+ * The phone: pairs with a Mac once, then shows the same app as the Mac, reaching its engine
+ * over the link. While the Mac is out of reach the last screen stays, under a line saying so.
+ */
+export function PhoneApp({
+	link,
+	home,
+}: {
+	link: PhoneLink;
+	home: (client: EngineClient) => ReactNode;
+}) {
+	const [state, setState] = useState<LinkState | undefined>();
+	useEffect(() => {
+		let current = true;
+		const stop = link.listen(setState);
+		link.state().then((first) => current && setState((seen) => seen ?? first));
+		// Coming back to the app is the moment to try an away Mac again.
+		const visible = () => {
+			if (document.visibilityState === "visible") {
+				link.retry();
+			}
+		};
+		document.addEventListener("visibilitychange", visible);
+		return () => {
+			current = false;
+			stop();
+			document.removeEventListener("visibilitychange", visible);
+		};
+	}, [link]);
+
+	// The engine's address changes when the Mac restarts; a new client follows it, and the last
+	// one stays on screen while the Mac is away.
+	const url = state?.state === "connected" ? state.url : undefined;
+	const token = state?.state === "connected" ? state.token : undefined;
+	const fresh = useMemo(
+		() =>
+			url && token
+				? remembering(engineClient({ url, token }, "phone"), localStorage)
+				: undefined,
+		[url, token],
+	);
+	const lastClient = useRef<EngineClient>(undefined);
+	if (fresh) {
+		lastClient.current = fresh;
+	}
+	// Started while the Mac is away: what the phone saw last time, read only.
+	const paired = state !== undefined && state.state !== "unpaired";
+	const offline = useMemo(
+		() => (paired ? remembered(localStorage) : undefined),
+		[paired],
+	);
+	// An unpaired phone keeps nothing from the Mac.
+	useEffect(() => {
+		if (state?.state === "unpaired") {
+			forgetSeen(localStorage);
+		}
+	}, [state?.state]);
+	const client = fresh ?? lastClient.current ?? offline;
+
+	if (!state) {
+		return <div className="startup" />;
+	}
+	if (
+		!client ||
+		state.state === "unpaired" ||
+		state.state === "pairing" ||
+		(state.state === "refused" && !state.mac)
+	) {
+		return <PairPage link={link} state={state} />;
+	}
+	return (
+		<div className="phone-shell">
+			<LinkBanner
+				state={state}
+				onRetry={() => link.retry()}
+				onPairAgain={() => link.forget()}
+			/>
+			{home(client)}
+		</div>
 	);
 }

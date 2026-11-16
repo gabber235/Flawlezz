@@ -17,28 +17,6 @@ type Startup =
 	| { state: "ready"; client: EngineClient }
 	| { state: "failed"; message: string };
 
-export function App() {
-	if (device === "phone") {
-		if (phoneLink) {
-			return (
-				<PhoneApp
-					link={phoneLink}
-					home={(client) => <Home client={client} />}
-				/>
-			);
-		}
-		return (
-			<div className="startup">
-				<p className="startup-message">This page has no link to a Mac.</p>
-				<p className="startup-detail">
-					Add &link=demo to the address to try the phone's screens.
-				</p>
-			</div>
-		);
-	}
-	return <MacApp />;
-}
-
 /** On the Mac the shell starts the engine; the screen waits for it, then connects. */
 function MacApp() {
 	const [startup, setStartup] = useState<Startup>({ state: "starting" });
@@ -114,4 +92,26 @@ function Home({ client }: { client: EngineClient }) {
 		return <ChooseModel client={client} ai={setup.ai} />;
 	}
 	return <Study client={client} setup={setup} />;
+}
+
+export function App() {
+	if (device === "phone") {
+		if (phoneLink) {
+			return (
+				<PhoneApp
+					link={phoneLink}
+					home={(client) => <Home client={client} />}
+				/>
+			);
+		}
+		return (
+			<div className="startup">
+				<p className="startup-message">This page has no link to a Mac.</p>
+				<p className="startup-detail">
+					Add &link=demo to the address to try the phone's screens.
+				</p>
+			</div>
+		);
+	}
+	return <MacApp />;
 }

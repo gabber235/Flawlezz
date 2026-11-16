@@ -1,5 +1,124 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
+interface JuiceDeps {
+	readonly now: () => number;
+	readonly play: (sound: JuiceSound) => void;
+	readonly buzz: (size: JuiceSize) => void;
+	/** Where the settings are kept on this device; absent or failing storage keeps the defaults. */
+	readonly storage?: Pick<Storage, "getItem" | "setItem"> | undefined;
+}
+
+const sizes: readonly JuiceSize[] = ["small", "medium", "big"];
+
+const defaults: JuiceSettings = { juice: "full", sound: true };
+
+const settingsKey = "flawlezz.juice";
+
+function readSettings(storage: JuiceDeps["storage"]): JuiceSettings {
+	try {
+		const saved = JSON.parse(
+			storage?.getItem(settingsKey) ?? "null",
+		) as Partial<JuiceSettings> | null;
+		return {
+			juice: saved?.juice === "quiet" ? "quiet" : "full",
+			sound: saved?.sound !== false,
+		};
+	} catch {
+		return defaults;
+	}
+}
+
+// The sounds are drawn with Web Audio: a few soft notes, no files to ship.
+let audio: AudioContext | undefined;
+
+/** A pentatonic run upwards, so ideas lighting one by one climb and never clash. */
+const run = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
+
+function note(
+	context: AudioContext,
+	frequency: number,
+	at: number,
+	length: number,
+	volume: number,
+	type: OscillatorType = "sine",
+) {
+	const oscillator = context.createOscillator();
+	const gain = context.createGain();
+	oscillator.type = type;
+	oscillator.frequency.setValueAtTime(frequency, at);
+	gain.gain.setValueAtTime(0, at);
+	gain.gain.linearRampToValueAtTime(volume, at + 0.008);
+	gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+	oscillator.connect(gain).connect(context.destination);
+	oscillator.start(at);
+	oscillator.stop(at + length + 0.02);
+}
+
+function playSound({ size, step }: JuiceSound) {
+	try {
+		audio ??= new AudioContext();
+		if (audio.state === "suspended") {
+			audio.resume();
+		}
+		const at = audio.currentTime + 0.01;
+		if (step !== undefined) {
+			// Steps past the top of the run repeat its last note; a step before the run has none.
+			const pitch = run[Math.min(step, run.length - 1)];
+			if (pitch !== undefined) {
+				note(
+					audio,
+					pitch,
+					at,
+					size === "small" ? 0.18 : 0.35,
+					size === "small" ? 0.05 : 0.09,
+					"triangle",
+				);
+			}
+			return;
+		}
+		switch (size) {
+			case "small":
+				note(audio, 1320, at, 0.06, 0.035);
+				return;
+			case "medium":
+				note(audio, 659.25, at, 0.3, 0.09, "triangle");
+				note(audio, 987.77, at + 0.09, 0.45, 0.08, "triangle");
+				return;
+			case "big":
+				for (const [index, frequency] of [
+					523.25, 659.25, 783.99, 1046.5,
+				].entries()) {
+					note(
+						audio,
+						frequency,
+						at + index * 0.08,
+						0.9 - index * 0.1,
+						0.08,
+						"triangle",
+					);
+				}
+				note(audio, 2093, at + 0.32, 0.6, 0.025);
+				return;
+		}
+	} catch {
+		// No audio on this device: the moment still shows.
+	}
+}
+
+const buzzes: Readonly<Record<JuiceSize, number | number[]>> = {
+	small: 8,
+	medium: [14, 40, 22],
+	big: [20, 60, 30, 60, 50],
+};
+
+function storageOrNothing(): Storage | undefined {
+	try {
+		return localStorage;
+	} catch {
+		return undefined;
+	}
+}
+
 /**
  * Juice comes in three sizes: big at the end of a lesson, medium for an earned skip or a
  * spot-on answer, small for every button and sum. Each size has a sound to match. A sound
@@ -20,34 +139,8 @@ export interface JuiceSound {
 	readonly step?: number;
 }
 
-interface JuiceDeps {
-	readonly now: () => number;
-	readonly play: (sound: JuiceSound) => void;
-	readonly buzz: (size: JuiceSize) => void;
-	/** Where the settings are kept on this device; absent or failing storage keeps the defaults. */
-	readonly storage?: Pick<Storage, "getItem" | "setItem"> | undefined;
-}
-
 /** A sound asked for while the learner talked plays once they stop, if they stop within this. */
 export const talkWaitMs = 2500;
-
-const sizes: readonly JuiceSize[] = ["small", "medium", "big"];
-const defaults: JuiceSettings = { juice: "full", sound: true };
-const settingsKey = "flawlezz.juice";
-
-function readSettings(storage: JuiceDeps["storage"]): JuiceSettings {
-	try {
-		const saved = JSON.parse(
-			storage?.getItem(settingsKey) ?? "null",
-		) as Partial<JuiceSettings> | null;
-		return {
-			juice: saved?.juice === "quiet" ? "quiet" : "full",
-			sound: saved?.sound !== false,
-		};
-	} catch {
-		return defaults;
-	}
-}
 
 export type Juice = ReturnType<typeof createJuice>;
 
@@ -119,93 +212,6 @@ export function createJuice(deps: JuiceDeps) {
 			}
 		},
 	};
-}
-
-// The sounds are drawn with Web Audio: a few soft notes, no files to ship.
-let audio: AudioContext | undefined;
-
-/** A pentatonic run upwards, so ideas lighting one by one climb and never clash. */
-const run = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
-
-function note(
-	context: AudioContext,
-	frequency: number,
-	at: number,
-	length: number,
-	volume: number,
-	type: OscillatorType = "sine",
-) {
-	const oscillator = context.createOscillator();
-	const gain = context.createGain();
-	oscillator.type = type;
-	oscillator.frequency.setValueAtTime(frequency, at);
-	gain.gain.setValueAtTime(0, at);
-	gain.gain.linearRampToValueAtTime(volume, at + 0.008);
-	gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
-	oscillator.connect(gain).connect(context.destination);
-	oscillator.start(at);
-	oscillator.stop(at + length + 0.02);
-}
-
-function playSound({ size, step }: JuiceSound) {
-	try {
-		audio ??= new AudioContext();
-		if (audio.state === "suspended") {
-			audio.resume();
-		}
-		const at = audio.currentTime + 0.01;
-		if (step !== undefined) {
-			note(
-				audio,
-				run[Math.min(step, run.length - 1)]!,
-				at,
-				size === "small" ? 0.18 : 0.35,
-				size === "small" ? 0.05 : 0.09,
-				"triangle",
-			);
-			return;
-		}
-		switch (size) {
-			case "small":
-				note(audio, 1320, at, 0.06, 0.035);
-				return;
-			case "medium":
-				note(audio, 659.25, at, 0.3, 0.09, "triangle");
-				note(audio, 987.77, at + 0.09, 0.45, 0.08, "triangle");
-				return;
-			case "big":
-				for (const [index, frequency] of [
-					523.25, 659.25, 783.99, 1046.5,
-				].entries()) {
-					note(
-						audio,
-						frequency,
-						at + index * 0.08,
-						0.9 - index * 0.1,
-						0.08,
-						"triangle",
-					);
-				}
-				note(audio, 2093, at + 0.32, 0.6, 0.025);
-				return;
-		}
-	} catch {
-		// No audio on this device: the moment still shows.
-	}
-}
-
-const buzzes: Readonly<Record<JuiceSize, number | number[]>> = {
-	small: 8,
-	medium: [14, 40, 22],
-	big: [20, 60, 30, 60, 50],
-};
-
-function storageOrNothing(): Storage | undefined {
-	try {
-		return localStorage;
-	} catch {
-		return undefined;
-	}
 }
 
 /** This screen's juice. */

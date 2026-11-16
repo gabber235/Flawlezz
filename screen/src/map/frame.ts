@@ -1,62 +1,20 @@
 import type { Box } from "./world.ts";
 
-/** The map's drawing area on screen, in CSS pixels. */
-export interface Size {
-	readonly w: number;
-	readonly h: number;
-}
-
 /**
  * CSS pixels per map unit at which labels show at their CSS size. A view never frames the map
  * smaller than this on its own; the learner can still zoom out to see it all. CSS pixels follow
  * the app's text size, so a bigger text size frames the map closer.
  */
-export const readableScale = 1;
+const readableScale = 1;
+
 /** How far in the learner can zoom, as a multiple of readable. */
 const closestScale = readableScale * 2.5;
 
-export const scaleOf = (view: Box, size: Size) => size.w / view.w;
-
-/** How the map is laid out: a card per region listing its ideas, or one small tile per region. */
-export type Layout = "cards" | "tiles";
-
 /** Cards zoom out only while idea names still read; further out, the map turns to tiles. */
 const cardsWidest = readableScale * 0.8;
+
 /** Tiles zoom in this far; further in, the map turns to cards again. */
 const tilesClosest = readableScale * 1.25;
-
-/** Whether tiles at `scale` are too small for their names to read, so each island shows only its name. */
-export const islandsOnly = (layout: Layout, scale: number) =>
-	layout === "tiles" && scale < readableScale * 0.6;
-
-/** How far a layout zooms: cards between readable names and close, tiles out to the whole world. */
-function limits(layout: Layout, size: Size, world: Box) {
-	if (layout === "cards") {
-		return { widest: cardsWidest, closest: closestScale };
-	}
-	return {
-		widest: Math.min(size.w / world.w, size.h / world.h, tilesClosest),
-		closest: tilesClosest,
-	};
-}
-
-/** The layout a zoom by `factor` from `scale` asks for: the other one, once it passes this one's limit. */
-export function layoutAfter(
-	layout: Layout,
-	scale: number,
-	factor: number,
-	size: Size,
-	world: Box,
-): Layout {
-	const { widest, closest } = limits(layout, size, world);
-	if (layout === "cards" && factor < 1 && scale * factor < widest) {
-		return "tiles";
-	}
-	if (layout === "tiles" && factor > 1 && scale * factor > closest) {
-		return "cards";
-	}
-	return layout;
-}
 
 /** A view of `scale` at the size's aspect, centred on (cx, cy) and kept over the world. */
 function viewAt(
@@ -94,6 +52,63 @@ function keep(
 
 const centre = (box: Box) => ({ cx: box.x + box.w / 2, cy: box.y + box.h / 2 });
 
+/** How far a layout zooms: cards between readable names and close, tiles out to the whole world. */
+function limits(layout: Layout, size: Size, world: Box) {
+	if (layout === "cards") {
+		return { widest: cardsWidest, closest: closestScale };
+	}
+	return {
+		widest: Math.min(size.w / world.w, size.h / world.h, tilesClosest),
+		closest: tilesClosest,
+	};
+}
+
+/** All of `target`, centred, at the size's aspect, never closer than `closest`. */
+// Not `fit`: Biome reads that name as a focused test.
+function fitBox(target: Box, size: Size, closest = closestScale): Box {
+	const fits = Math.min(size.w / target.w, size.h / target.h, closest);
+	const { cx, cy } = centre(target);
+	return {
+		x: cx - size.w / fits / 2,
+		y: cy - size.h / fits / 2,
+		w: size.w / fits,
+		h: size.h / fits,
+	};
+}
+
+/** The map's drawing area on screen, in CSS pixels. */
+export interface Size {
+	readonly w: number;
+	readonly h: number;
+}
+
+export const scaleOf = (view: Box, size: Size) => size.w / view.w;
+
+/** How the map is laid out: a card per region listing its ideas, or one small tile per region. */
+export type Layout = "cards" | "tiles";
+
+/** Whether tiles at `scale` are too small for their names to read, so each island shows only its name. */
+export const islandsOnly = (layout: Layout, scale: number) =>
+	layout === "tiles" && scale < readableScale * 0.6;
+
+/** The layout a zoom by `factor` from `scale` asks for: the other one, once it passes this one's limit. */
+export function layoutAfter(
+	layout: Layout,
+	scale: number,
+	factor: number,
+	size: Size,
+	world: Box,
+): Layout {
+	const { widest, closest } = limits(layout, size, world);
+	if (layout === "cards" && factor < 1 && scale * factor < widest) {
+		return "tiles";
+	}
+	if (layout === "tiles" && factor > 1 && scale * factor > closest) {
+		return "cards";
+	}
+	return layout;
+}
+
 /**
  * What the camera shows for `target` on a drawing area of `size`: all of the target when that
  * still reads, else a readable part of it centred on `around` (the ideas that matter right now).
@@ -114,19 +129,6 @@ export function frame(
 /** The tiles' view of the whole world, however small that makes it. */
 export const overview = (world: Box, size: Size) =>
 	fitBox(world, size, tilesClosest);
-
-/** All of `target`, centred, at the size's aspect, never closer than `closest`. */
-// Not `fit`: Biome reads that name as a focused test.
-function fitBox(target: Box, size: Size, closest = closestScale): Box {
-	const fits = Math.min(size.w / target.w, size.h / target.h, closest);
-	const { cx, cy } = centre(target);
-	return {
-		x: cx - size.w / fits / 2,
-		y: cy - size.h / fits / 2,
-		w: size.w / fits,
-		h: size.h / fits,
-	};
-}
 
 /** The view zoomed by `factor` around a map point, within what the layout zooms to. */
 export function zoomAt(
@@ -158,3 +160,5 @@ export function panBy(
 	const { cx, cy } = centre(view);
 	return viewAt(cx + dx, cy + dy, scaleOf(view, size), size, world);
 }
+
+export { readableScale };

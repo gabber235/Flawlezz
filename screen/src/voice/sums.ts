@@ -55,9 +55,9 @@ export function newestSum(shown: readonly ShownSum[]): string | undefined {
 }
 
 export interface LatestOnly<T> {
-	push(value: T): void;
+	push: (value: T) => void;
 	/** Resolves once everything pushed so far was sent. */
-	flush(): Promise<void>;
+	flush: () => Promise<void>;
 }
 
 /**
@@ -74,6 +74,7 @@ export function latestOnly<T>(
 		while (pending) {
 			const { value } = pending;
 			pending = undefined;
+			// biome-ignore lint/performance/noAwaitInLoops: one send at a time is the point, so a newer text never arrives before an older one
 			await send(value).catch(() => undefined);
 		}
 		running = undefined;

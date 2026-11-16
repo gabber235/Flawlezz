@@ -97,8 +97,9 @@ export function demoVoice(): VoiceShell {
 
 	return {
 		recognizers: async () => recognizers,
-		choose: async (id) => {
+		choose: (id) => {
 			recognizers = recognizers.map((r) => ({ ...r, chosen: r.id === id }));
+			return Promise.resolve();
 		},
 		download: (id) =>
 			new Promise((resolve) => {
@@ -117,7 +118,7 @@ export function demoVoice(): VoiceShell {
 					resolve();
 				}, 100);
 			}),
-		async start() {
+		start() {
 			quiet();
 			for (const { at, words } of script) {
 				timers.push(setTimeout(() => emit({ type: "heard", text: words }), at));
@@ -135,10 +136,12 @@ export function demoVoice(): VoiceShell {
 						: 0.04 + Math.random() * 0.04,
 				});
 			}, 66);
+			return Promise.resolve();
 		},
-		async stop() {
+		stop() {
 			quiet();
 			emit({ type: "stopped" });
+			return Promise.resolve();
 		},
 		listen(onEvent) {
 			listeners.add(onEvent);

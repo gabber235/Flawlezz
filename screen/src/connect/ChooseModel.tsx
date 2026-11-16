@@ -12,6 +12,9 @@ export function ChooseModel({
 	ai: AiConnection;
 }) {
 	const names = ai.connected.map((p) => p.name).join(" and ");
+	// With one provider, the learner may have meant another and can step back from it.
+	const [only, ...others] = ai.connected;
+	const single = others.length === 0 ? only : undefined;
 	return (
 		<div className="connect" data-tauri-drag-region={true}>
 			<main className="connect-card">
@@ -28,7 +31,7 @@ export function ChooseModel({
 						}
 					/>
 				</section>
-				{ai.connected.length === 1 && (
+				{single !== undefined && (
 					<p className="connect-privacy">
 						Wrong provider?{" "}
 						<button
@@ -37,7 +40,7 @@ export function ChooseModel({
 							onClick={() =>
 								client.send({
 									type: "disconnect",
-									provider: ai.connected[0]!.id,
+									provider: single.id,
 								})
 							}
 						>

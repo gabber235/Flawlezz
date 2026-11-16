@@ -34,7 +34,7 @@ export function Study({ client, setup }: StudyProps) {
 
 	useEffect(() => {
 		const open = library.lessons.find(
-			(lesson) => lesson.status.kind === "open",
+			(candidate) => candidate.status.kind === "open",
 		);
 		if (open && !taken.current.has(open.id)) {
 			taken.current.add(open.id);
