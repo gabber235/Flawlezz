@@ -74,6 +74,19 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
     const current = turn.current;
     if (!current || current.finishing) return;
     current.finishing = true;
+    if (!send) {
+      // Dropped words need nothing more from the shell, so the turn ends on screen at once; a
+      // busy recognizer can take long to stop, and the words must not linger until it has.
+      current.closed = true;
+      setPhase("idle");
+      setWords("");
+      setProblem(failed);
+      await current.sender.flush();
+      await latest.current.stopHearing(false, current.words);
+      if (!shellStopped) await voiceShell?.stop().catch(() => undefined);
+      turn.current = undefined;
+      return;
+    }
     setPhase("stopping");
     if (!shellStopped) await voiceShell?.stop().catch(() => undefined);
     current.closed = true;

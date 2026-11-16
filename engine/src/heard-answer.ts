@@ -19,7 +19,7 @@ import { digitize } from "./sums.ts";
  * goes on, one they negate ("don't lock it") and one they ask about ("should I submit it") is
  * not one.
  */
-const lockPhrase = /\b(lock (it|that)( in)?|that'?s my (final )?answer|final answer|submit( it)?|zet (hem|het) (maar )?vast|vastzetten|dat is mijn antwoord|indienen)[.!]?\s*$|(^|[,.!;]\s*)(go|klaar)[.!]?\s*$/i;
+const lockPhrase = /\b(lock (it |that )?in|lock (it|that)|look (it|that) in|that'?s my (final )?answer|final answer|submit( it)?|zet (hem|het) (maar )?vast|vastzetten|dat is mijn antwoord|indienen)[.!]?\s*$|(^|[,.!;]\s*)(go|klaar)[.!]?\s*$/i;
 const endingLock = new RegExp(lockPhrase.source, "i");
 const negated = /\b(don'?t|do not|not|never|no|niet|nog niet|geen)\b/i;
 const asking = /^\s*(should|shall|can|could|do|does|is|are|will|would|may|moet|kan|zal|mag)\b/i;
