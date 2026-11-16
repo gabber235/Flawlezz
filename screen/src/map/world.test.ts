@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { unitId, type Library, type Unit } from "@flawlezz/protocol";
+import { emptyLibrary, regionId, unitId, type Library, type Unit } from "@flawlezz/protocol";
 import { layoutWorld, viewOf } from "./world.ts";
 
-const unit = (id: string, topic: string, needs: string[] = []): Unit => ({ id: unitId(id), title: id, summary: "", topic, needs: needs.map(unitId), from: [] });
-const library = (units: Unit[]): Library => ({ materials: [], units, knowledge: {}, lessons: [], facts: [], teaching: [] });
+const unit = (id: string, region: string, needs: string[] = []): Unit => ({ id: unitId(id), title: id, summary: "", region: regionId(region), needs: needs.map(unitId), from: [] });
+const library = (units: Unit[]): Library => ({ ...emptyLibrary, units, regions: [...new Set(units.map((u) => u.region))].map((id) => ({ id, name: id, island: "Maths" })) });
 
 describe("layoutWorld", () => {
   const units = [

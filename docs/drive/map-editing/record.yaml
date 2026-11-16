@@ -1,0 +1,79 @@
+# docs/drive/map-editing/record.yaml: the working state of one piece of work.
+goal: >-
+  Allow the big model to change the graph much more thoroughly. Normally it shouldn't do it,
+  but if a user requests it, it should be capable of doing that. And add a higher level above
+  today's islands so the organization feels much more natural, because otherwise the map gets
+  incredibly hectic; that needs a bit of a redesign.
+
+pieces:
+  - id: edit-map-tool
+    status: done
+    tries:
+      - id: one-batch-tool
+        what: one edit_map tool taking a list of changes, applied all or nothing, main chat only
+        taught: covers delete, set aside, bring back, rename, describe, merge, link, unlink, forget, move, and region and island renames, moves and merges
+        state: picked
+        why: the user accepted the shape
+        evidence: [engine/src/library/edit.test.ts, "engine/src/engine.test.ts: when the learner asks, the main tutor edits the map"]
+  - id: regions-and-islands
+    status: done
+    tries:
+      - id: region-table
+        what: regions as their own list { id, name, island }; an idea points at its region id, so moving or renaming a region is one change
+        taught: the reader now sees the islands and regions so far, so it can reuse them (it saw none before, which is why the Starlink paper split into many near duplicate topics)
+        state: picked
+        why: stores each fact once; renaming an island touches only regions
+        evidence: [engine/src/library/map.test.ts]
+  - id: map-redesign
+    status: building
+    open: how A plus C holds up with the real library (46 ideas, 93 links, 12 regions) in the running app
+    tries:
+      - id: level-zoom
+        what: "A: zoom shows one level at a time (islands, then regions with counts, then ideas); links between regions bundle into roads"
+        taught: picked together with C
+        state: picked
+        why: the user picked A plus C
+        evidence: []
+      - id: one-island-open
+        what: "B: one island open, only the current region shows ideas, others asleep"
+        taught: good for lesson focus, hides too much when browsing
+        state: dropped
+        why: the user picked A plus C
+        evidence: []
+      - id: links-on-demand
+        what: "C: ideas in neat rows per region, no links unless they tell a story (plan path, tapped idea)"
+        taught: picked together with A
+        state: picked
+        why: the user picked A plus C
+        evidence: []
+
+decided:
+  - id: tool-shape
+    what: one edit_map tool; normally the tutor does not use it, but if the user requests it, it can
+  - id: both-removals
+    what: both should be possible, delete something for good and set something aside
+  - id: three-levels
+    what: islands are domains (networking, history); what are islands today become regions; ideas stay
+  - id: map-look
+    what: "A plus C: zoom shows one level at a time, links hidden unless they tell a story"
+  - id: region-name
+    what: the middle level is called Region
+  - id: build-directly
+    what: skip the throwaway prototype and go straight into building, in a worktree so the main checkout stays free
+  - id: migration
+    what: an old library opens with one region per topic, each on an island of the same name, for the learner to regroup by asking the tutor
+    why: deterministic and needs no model call; regrouping is exactly what edit_map is for
+
+open: []
+
+slices:
+  - id: model-and-tool
+    tests: [engine/src/library/edit.test.ts, engine/src/library/map.test.ts, engine/src/library/library.test.ts, engine/src/engine.test.ts]
+    status: done
+  - id: map-levels
+    tests: [screen/src/map/world.test.ts]
+    status: todo
+
+next: >-
+  Build the map redesign: layout of islands holding regions holding ideas, zoom that shows one
+  level at a time, and links only for the plan path or a tapped idea.

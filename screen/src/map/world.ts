@@ -51,8 +51,11 @@ const sea = 70;
  * without overlapping. The same library always gives the same world.
  */
 export function layoutWorld(library: Library, focus?: UnitId): World {
-  const topics = Map.groupBy(library.units, (unit) => unit.topic);
-  const focusTopic = library.units.find((unit) => unit.id === focus)?.topic;
+  const regionNames = new Map(library.regions.map((region) => [region.id, region.name]));
+  const topicOf = (unit: Unit) => regionNames.get(unit.region) ?? "";
+  const topics = Map.groupBy(library.units, topicOf);
+  const focusUnit = library.units.find((unit) => unit.id === focus);
+  const focusTopic = focusUnit && topicOf(focusUnit);
   const mainTopic = focusTopic ?? [...topics].sort(([, a], [, b]) => b.length - a.length)[0]?.[0];
 
   const local = [...topics].map(([topic, units]) => ({ topic, ...arrange(units) }));
@@ -76,7 +79,7 @@ export function layoutWorld(library: Library, focus?: UnitId): World {
     island.units.flatMap((to) =>
       to.unit.needs.flatMap((need) => {
         const from = at.get(need);
-        return from ? [{ from, to, across: from.unit.topic !== to.unit.topic }] : [];
+        return from ? [{ from, to, across: from.unit.region !== to.unit.region }] : [];
       }),
     ),
   );

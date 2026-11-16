@@ -2,6 +2,7 @@ import type { Tool, ToolCall } from "@earendil-works/pi-ai";
 import Type, { type Static } from "typebox";
 import { Compile } from "typebox/compile";
 import type { SourcePart } from "@flawlezz/protocol";
+import { MapChangeSchema } from "./library/edit.ts";
 import type { MaterialLibrary } from "./library/library.ts";
 import type { OpenSources, Page } from "./sources.ts";
 
@@ -15,9 +16,13 @@ const NoteKnowledge = Type.Object({
   idea: Type.String({ minLength: 1, maxLength: 120, description: "The idea's title on the map. A new title adds the idea to the map." }),
   state: Type.Union([Type.Literal("knows"), Type.Literal("partly"), Type.Literal("not-yet")], { description: "Where the learner stands on it." }),
   evidence: Type.String({ minLength: 1, maxLength: 400, description: "What you saw, in one sentence, so you can build on it later." }),
-  topic: Type.Optional(Type.String({ maxLength: 80, description: "Only for a new idea: the topic it belongs to." })),
+  region: Type.Optional(Type.String({ maxLength: 80, description: "Only for a new idea: the region it belongs to, such as 'Hypothesis testing'." })),
+  island: Type.Optional(Type.String({ maxLength: 80, description: "Only for a new region: the whole domain it lies in, such as 'Statistics'." })),
 });
 const checkNoteKnowledge = Compile(NoteKnowledge);
+
+const EditMap = Type.Object({ changes: Type.Array(MapChangeSchema, { minItems: 1, maxItems: 60, description: "Applied in order, all or nothing." }) });
+const checkEditMap = Compile(EditMap);
 
 const StartLesson = Type.Object({
   idea: Type.String({ minLength: 1, maxLength: 120, description: "The title of the idea on the map that the lesson teaches." }),
@@ -144,6 +149,23 @@ export function noteKnowledgeTool(library: Pick<MaterialLibrary, "noteKnowledge"
       if (!checkNoteKnowledge.Check(args)) return invalid(checkNoteKnowledge.Errors(args));
       const { title, added } = library.noteKnowledge(args);
       return added ? `Added "${title}" to the map and noted it.` : `Noted for "${title}".`;
+    },
+  };
+}
+
+/** Reshapes the map when the learner asks: ideas, their links, regions and islands. */
+export function editMapTool(library: Pick<MaterialLibrary, "editMap">): TutorTool {
+  return {
+    tool: {
+      name: "edit_map",
+      description:
+        "Change the learner's map, only when they ask for it: remove (delete for good or set aside), bring back, rename, merge or move ideas, change what builds on what, and rename, move or merge regions and islands. The changes apply all or nothing.",
+      parameters: EditMap,
+    },
+    async run(args) {
+      if (!checkEditMap.Check(args)) return invalid(checkEditMap.Errors(args));
+      const result = library.editMap(args.changes);
+      return result.ok ? "Done: the map changed." : `Nothing changed: ${result.problem}`;
     },
   };
 }

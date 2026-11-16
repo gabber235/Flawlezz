@@ -35,7 +35,7 @@ import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
 import { eagerSums, type EagerSums } from "./sums.ts";
 import { noCode, type CodeService } from "./code-setup.ts";
 import type { WebSearch } from "./web-search.ts";
-import { closeVisualTool, finishLessonTool, markAnswerTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, runCodeTool, showPadTool, showVisualTool, showWorkspaceTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
+import { closeVisualTool, editMapTool, finishLessonTool, markAnswerTool, noteKnowledgeTool, quoteTool, readMaterialTool, rememberTool, runToolCall, showMapTool, runCodeTool, showPadTool, showVisualTool, showWorkspaceTool, sourceTools, startLessonTool, teachingTools, type TutorTool } from "./tutor-tools.ts";
 import { codeRunNote, padNote, padNotePrefix, comingBackNote, ownRunText, deviceLine, lessonBrief, lessonSystemPrompt, libraryContext, setupLine, since, todayLine, tutorSystemPrompt, welcomeText } from "./tutor-voice.ts";
 
 /** The result of adding material: its id, or why it was not taken. */
@@ -303,7 +303,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       (part) => interject(session, part),
     );
     const always = [noteKnowledgeTool(library), rememberTool(library), ...visuals, readMaterialTool(library), ...sourceTools(sources, session.pages), quoting];
-    if (place.kind === "main") return [...always, startLessonTool((plan) => startLesson(session, plan)), ...teachingTools((change) => proposeTeaching(session, change), (answer) => answerTeaching(session, answer))];
+    if (place.kind === "main") return [...always, editMapTool(library), startLessonTool((plan) => startLesson(session, plan)), ...teachingTools((change) => proposeTeaching(session, change), (answer) => answerTeaching(session, answer))];
     return [...always, finishLessonTool((result) => finishLesson(place.lesson, result))];
   }
 

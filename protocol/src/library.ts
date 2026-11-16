@@ -1,4 +1,4 @@
-import type { ConversationId, FactId, LessonId, MaterialId, TeachingId, UnitId } from "./ids.ts";
+import type { ConversationId, FactId, LessonId, MaterialId, RegionId, TeachingId, UnitId } from "./ids.ts";
 
 /**
  * Everything the learner works with, in one space: the material they added, the map of ideas
@@ -7,8 +7,15 @@ import type { ConversationId, FactId, LessonId, MaterialId, TeachingId, UnitId }
  */
 export interface Library {
   readonly materials: readonly Material[];
-  /** The map: every idea found so far, across all material. Disjoint topics are fine. */
+  /** The map: every idea found so far, across all material. Disjoint subjects are fine. */
   readonly units: readonly Unit[];
+  /** The regions ideas sit in, each on an island. Every region holds at least one idea, on the map or set aside. */
+  readonly regions: readonly Region[];
+  /**
+   * Ideas the learner set aside: off the map and out of the tutor's way, with what the tutor
+   * noted kept. Reading never brings them back; only the learner asking does.
+   */
+  readonly aside: readonly Unit[];
   /** What the tutor found out about the learner, per idea. Ideas not yet probed are absent. */
   readonly knowledge: Readonly<Record<UnitId, Knowledge>>;
   /** Every lesson, oldest first. */
@@ -124,12 +131,23 @@ export interface Unit {
   readonly title: string;
   /** One or two sentences in the material's own terms. */
   readonly summary: string;
-  /** The broad subject it belongs to; ideas sharing a topic form an island on the map. */
-  readonly topic: string;
-  /** Ideas this one builds on. */
+  /** The region it sits in. */
+  readonly region: RegionId;
+  /** Ideas this one builds on. An id with no idea on the map points at one set aside. */
   readonly needs: readonly UnitId[];
   /** Where it was read: the material and the spot, such as "Pages 4 to 9". Empty for ideas from the conversation, which are not sourced. */
   readonly from: readonly UnitSource[];
+}
+
+/**
+ * A part of an island where related ideas sit: "Starlink queue management" on the island
+ * "Networking". Islands are whole domains, far apart from each other.
+ */
+export interface Region {
+  readonly id: RegionId;
+  readonly name: string;
+  /** The island it lies on. Regions with the same island name share that island. */
+  readonly island: string;
 }
 
 export interface UnitSource {
@@ -142,4 +160,4 @@ export interface LibraryEvent {
   readonly library: Library;
 }
 
-export const emptyLibrary: Library = { materials: [], units: [], knowledge: {}, lessons: [], facts: [], teaching: [] };
+export const emptyLibrary: Library = { materials: [], units: [], regions: [], aside: [], knowledge: {}, lessons: [], facts: [], teaching: [] };

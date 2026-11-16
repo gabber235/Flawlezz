@@ -89,7 +89,7 @@ export async function testAi({ responses = [], lessonResponses = [], sums = [], 
   const route = (context: { messages: readonly Message[] }): AssistantMessage => {
     if (getCurrentTools([...context.messages]).some((tool) => tool.name === "note_ideas")) {
       const titles = noted.shift() ?? [];
-      return fauxAssistantMessage(fauxToolCall("note_ideas", { ideas: titles.map((title) => ({ title, summary: `About ${title}.`, topic: "Testing", needs: [] })) }), { stopReason: "toolUse" });
+      return fauxAssistantMessage(fauxToolCall("note_ideas", { ideas: titles.map((title) => ({ title, summary: `About ${title}.`, region: "Testing", island: "Software", needs: [] })) }), { stopReason: "toolUse" });
     }
     if (getCurrentTools([...context.messages]).some((tool) => tool.name === "show_sums")) {
       sumsPrompts.push(textOf(context.messages.at(-1)?.content));

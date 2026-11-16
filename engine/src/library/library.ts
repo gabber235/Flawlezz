@@ -1,7 +1,8 @@
 import { conversationId, factId, lessonId, materialId, teachingId, unitId, type Command, type CommandResult, type KnowledgeState, type FactId, type Lesson, type LessonId, type LessonStatus, type Library, type Material, type MaterialId, type Reading, type TeachingChange, type TeachingId, type Unit, type UnitId } from "@flawlezz/protocol";
 import type { TutorModel } from "../model.ts";
 import { extract as defaultExtract, type IncomingFile } from "./extract.ts";
-import { findUnit, mergeIdeas } from "./map.ts";
+import { editMap, type MapChange } from "./edit.ts";
+import { findUnit, mergeIdeas, regionFor, upgradeMap, withoutEmptyRegions } from "./map.ts";
 import { ReadFailure, readSection } from "./reader.ts";
 import type { LibraryStore, SavedLibrary } from "./store.ts";
 import { pageOf, quotes } from "../sources.ts";
@@ -30,6 +31,8 @@ export interface MaterialLibrary {
    * yet is added without a source, so the tutor can map what comes up in conversation.
    */
   noteKnowledge(note: KnowledgeNote): { readonly title: string; readonly added: boolean };
+  /** Applies changes to the map in order, all or nothing; a change that cannot apply leaves it as it was and says why. */
+  editMap(changes: readonly MapChange[]): { readonly ok: true } | { readonly ok: false; readonly problem: string };
   /** Starts a lesson on an idea, found by title (added unsourced when the map lacks it), with a conversation of its own. */
   startLesson(plan: LessonPlan): Lesson;
   setLessonStatus(id: LessonId, status: LessonStatus): void;
@@ -58,8 +61,10 @@ export interface KnowledgeNote {
   readonly idea: string;
   readonly state: KnowledgeState;
   readonly evidence: string;
-  /** For an idea not on the map yet: the topic it belongs to. */
-  readonly topic?: string;
+  /** For an idea not on the map yet: the region it belongs to. */
+  readonly region?: string;
+  /** For an idea in a region not on the map yet: the island the region lies on. */
+  readonly island?: string;
 }
 
 export interface LessonPlan {
@@ -86,6 +91,7 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
   // A read cut off by a restart starts over at its saved section.
   let library: Library = {
     ...saved.library,
+    ...upgradeMap(saved.library, newId),
     // Libraries saved before knowledge existed have none.
     knowledge: saved.library.knowledge ?? {},
     // A lesson's conversation does not survive a restart yet, so an open lesson becomes a stopped one to resume.
@@ -134,14 +140,14 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
       setReading(id, { status: "reading", at: section.where, done: index, total });
       if (section.image && !sees) return setReading(id, { status: "stopped", problem: "The connected model can't see pictures. Pick one that can, then try again.", done: index, total });
       try {
-        const known = library.units.map((unit) => unit.title);
+        const known = { titles: [...library.units, ...library.aside].map((unit) => unit.title), regions: library.regions };
         const { ideas, cost } = await readSection(model, section, known, signal);
         if (signal.aborted) return;
         next.set(id, index + 1);
         change((current) => ({
           ...current,
           materials: current.materials.map((m) => (m.id === id ? { ...m, cost: m.cost + cost } : m)),
-          units: mergeIdeas(current.units, ideas, { material: id, where: section.where }, newId),
+          ...mergeIdeas(current, ideas, { material: id, where: section.where }, newId),
         }));
       } catch (error) {
         if (signal.aborted) return;
@@ -159,12 +165,17 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
     return library.materials.find((m) => m.name.toLowerCase() === wanted) ?? library.materials.find((m) => m.name.toLowerCase().includes(wanted));
   }
 
-  /** The idea with this title, added to the map without a source when it is not there yet. */
-  function ensureUnit(title: string, summary: string, topic?: string): { readonly unit: Unit; readonly added: boolean } {
-    const existing = findUnit(library.units, title);
+  /**
+   * The idea with this title, on the map or set aside (where it stays), added to the map without
+   * a source when it is in neither. A new idea lands in `region`, on `island` when the region is new.
+   */
+  function ensureUnit(title: string, summary: string, place: { readonly region?: string; readonly island?: string } = {}): { readonly unit: Unit; readonly added: boolean } {
+    const existing = findUnit(library.units, title) ?? findUnit(library.aside, title);
     if (existing) return { unit: existing, added: false };
-    const unit: Unit = { id: unitId(newId()), title: title.trim(), summary: summary.trim(), topic: topic?.trim() || "From our conversation", needs: [], from: [] };
-    change((current) => ({ ...current, units: [...current.units, unit] }));
+    const name = place.region?.trim() || "From our conversation";
+    const { regions, region } = regionFor(library.regions, name, place.island?.trim() || name, newId);
+    const unit: Unit = { id: unitId(newId()), title: title.trim(), summary: summary.trim(), region: region.id, needs: [], from: [] };
+    change((current) => ({ ...current, regions, units: [...current.units, unit] }));
     return { unit, added: true };
   }
 
@@ -212,10 +223,16 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
           return { ok: true };
       }
     },
-    noteKnowledge({ idea, state, evidence, topic }) {
-      const { unit, added } = ensureUnit(idea, evidence, topic);
+    noteKnowledge({ idea, state, evidence, region, island }) {
+      const { unit, added } = ensureUnit(idea, evidence, { region, island });
       change((current) => ({ ...current, knowledge: { ...current.knowledge, [unit.id]: { state, evidence: evidence.trim(), at: Date.now() } } }));
       return { title: unit.title, added };
+    },
+    editMap(changes) {
+      const result = editMap(library, changes, newId);
+      if (!result.ok) return result;
+      change(() => result.library);
+      return { ok: true };
     },
     startLesson({ title, idea, why, minutes }) {
       const { unit } = ensureUnit(idea, why);
@@ -299,18 +316,26 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
   };
 }
 
-/** The library without a material: ideas read only from it go, others lose it as a source. Ideas from the conversation stay. */
+/**
+ * The library without a material: ideas read only from it go, on the map or set aside, and
+ * others lose it as a source. Ideas from the conversation stay, and so do regions with ideas left.
+ */
 function removeMaterial(library: Library, id: MaterialId): Library {
-  const kept = library.units.flatMap((unit) => {
-    if (!unit.from.some((source) => source.material === id)) return [unit];
-    const from = unit.from.filter((source) => source.material !== id);
-    return from.length === 0 ? [] : [{ ...unit, from }];
-  });
-  const ids = new Set(kept.map((unit) => unit.id));
-  return {
+  const keep = (units: readonly Unit[]) =>
+    units.flatMap((unit) => {
+      if (!unit.from.some((source) => source.material === id)) return [unit];
+      const from = unit.from.filter((source) => source.material !== id);
+      return from.length === 0 ? [] : [{ ...unit, from }];
+    });
+  const units = keep(library.units);
+  const aside = keep(library.aside);
+  const ids = new Set([...units, ...aside].map((unit) => unit.id));
+  const unlink = (unit: Unit) => (unit.needs.every((need) => ids.has(need)) ? unit : { ...unit, needs: unit.needs.filter((need) => ids.has(need)) });
+  return withoutEmptyRegions({
     ...library,
     knowledge: Object.fromEntries(Object.entries(library.knowledge).filter(([unit]) => ids.has(unit as never))),
     materials: library.materials.filter((m) => m.id !== id),
-    units: kept.map((unit) => (unit.needs.every((need) => ids.has(need)) ? unit : { ...unit, needs: unit.needs.filter((need) => ids.has(need)) })),
-  };
+    units: units.map(unlink),
+    aside: aside.map(unlink),
+  });
 }

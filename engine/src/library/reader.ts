@@ -1,13 +1,15 @@
 import type { AssistantMessage, Tool } from "@earendil-works/pi-ai";
 import Type, { type Static } from "typebox";
 import { Compile } from "typebox/compile";
+import type { Region } from "@flawlezz/protocol";
 import type { TutorModel } from "../model.ts";
 import type { Section } from "./extract.ts";
 
 const IdeaSchema = Type.Object({
   title: Type.String({ minLength: 1, maxLength: 120, description: "A short name for the idea, like a textbook subheading." }),
   summary: Type.String({ minLength: 1, maxLength: 600, description: "One or two sentences on what the idea says, in the material's own terms." }),
-  topic: Type.String({ minLength: 1, maxLength: 80, description: "The broad subject it belongs to, such as 'Software testing' or 'Cell biology'. Reuse topic names." }),
+  region: Type.String({ minLength: 1, maxLength: 80, description: "The part of a subject it belongs to, such as 'Hypothesis testing' or 'Congestion control'. Reuse region names." }),
+  island: Type.String({ minLength: 1, maxLength: 80, description: "The whole domain the region lies in, such as 'Statistics', 'Networking' or 'History'. Reuse island names; keep them few and broad." }),
   needs: Type.Array(Type.String({ maxLength: 120 }), { maxItems: 8, description: "Titles of ideas a learner must understand first: ideas from this part or already found." }),
 });
 const NoteIdeas = Type.Object({ ideas: Type.Array(IdeaSchema, { maxItems: 20 }) });
@@ -38,11 +40,25 @@ An idea is one teachable unit: a concept, a method, a result, a cluster of relat
 
 When this part covers an idea already found, reuse its exact title so the two merge. Give every idea the ideas it builds on in "needs", using exact titles.
 
+The map is a world of islands. An island is a whole domain (Statistics, Networking, History); its regions are the parts of it (Sampling, Hypothesis testing). Put each idea in a region of a few to a dozen related ideas, reusing a region or island already there whenever it fits rather than a near-duplicate name.
+
 Write titles and summaries in the material's language. Call note_ideas once with everything from this part; call it with an empty list when the part teaches nothing.`;
 
-/** Reads one section with `model` and returns the ideas it found. `known` are titles found so far. */
-export async function readSection(model: TutorModel, section: Section, known: readonly string[], signal: AbortSignal): Promise<ReadResult> {
-  const intro = `${known.length > 0 ? `Ideas already found:\n${known.map((title) => `- ${title}`).join("\n")}` : "No ideas found yet."}\n\nThis part: ${section.where}.`;
+/** What the reader is told about the map so far. */
+export interface KnownMap {
+  /** Titles of the ideas found so far, including ones set aside, so those merge too. */
+  readonly titles: readonly string[];
+  readonly regions: readonly Region[];
+}
+
+/** Reads one section with `model` and returns the ideas it found. */
+export async function readSection(model: TutorModel, section: Section, known: KnownMap, signal: AbortSignal): Promise<ReadResult> {
+  const islands = Map.groupBy(known.regions, (region) => region.island);
+  const intro = [
+    islands.size > 0 ? `Islands and their regions so far:\n${[...islands].map(([island, regions]) => `- ${island}: ${regions.map((r) => r.name).join(", ")}`).join("\n")}` : "No islands yet.",
+    known.titles.length > 0 ? `Ideas already found:\n${known.titles.map((title) => `- ${title}`).join("\n")}` : "No ideas found yet.",
+    `This part: ${section.where}.`,
+  ].join("\n\n");
   const content = section.image ? [{ type: "image" as const, ...section.image }, { type: "text" as const, text: intro }] : `${intro}\n\n${section.text ?? ""}`;
 
   let reply: AssistantMessage | undefined;

@@ -32,14 +32,15 @@ export function ReadingCard({ id, library, onRetry }: ReadingCardProps) {
   const { reading } = material;
 
   if (reading.status === "read") {
-    const topics = Map.groupBy(ideas, (unit) => unit.topic);
+    const regionNames = new Map(library.regions.map((region) => [region.id, region.name]));
+    const topics = Map.groupBy(ideas, (unit) => regionNames.get(unit.region) ?? "");
     return (
       <details className="reading-done">
         <summary>
           <span className="reading-check" aria-hidden />
           <span>
             Read <strong>{material.name}</strong>: {count(ideas.length, "idea")}
-            {topics.size > 1 ? ` in ${topics.size} topics` : ""}
+            {topics.size > 1 ? ` in ${topics.size} regions` : ""}
           </span>
           {material.cost > 0 && <span className="reading-cost">{money(material.cost)}</span>}
         </summary>

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { materialId, unitId, type Library, type Material, type Reading } from "@flawlezz/protocol";
+import { emptyLibrary, materialId, regionId, unitId, type Library, type Material, type Reading } from "@flawlezz/protocol";
 import { ReadingCard } from "./Material.tsx";
 
 const id = materialId("m1");
@@ -10,7 +10,9 @@ const libraryWith = (reading: Reading, titles: string[] = [], topics: string[] =
   lessons: [],
   facts: [],
   teaching: [],
-  units: titles.map((title, index) => ({ id: unitId(`u${index}`), title, summary: `About ${title}.`, topic: topics[index] ?? "Statistics", needs: [], from: [{ material: id, where: "Pages 1 to 6" }] })),
+  units: titles.map((title, index) => ({ id: unitId(`u${index}`), title, summary: `About ${title}.`, region: regionId(topics[index] ?? "Statistics"), needs: [], from: [{ material: id, where: "Pages 1 to 6" }] })),
+  regions: [...new Set(["Statistics", ...topics])].map((name) => ({ id: regionId(name), name, island: "Maths" })),
+  aside: [],
 });
 const card = (library: Library) => renderToStaticMarkup(<ReadingCard id={id} library={library} onRetry={() => {}} />);
 
@@ -36,15 +38,15 @@ describe("ReadingCard", () => {
     expect(out).toContain("Try again");
   });
 
-  test("once read it is one quiet line that opens to the ideas by topic", () => {
+  test("once read it is one quiet line that opens to the ideas by region", () => {
     const out = card(libraryWith({ status: "read" }, ["Sampling", "Standard error", "p values"], ["Estimation", "Estimation", "Testing"]));
     expect(out).toStartWith('<details class="reading-done"><summary>');
-    expect(out).toContain("<strong>Week 3.pdf</strong>: 3 ideas in 2 topics");
+    expect(out).toContain("<strong>Week 3.pdf</strong>: 3 ideas in 2 regions");
     expect(out).toContain("$0.01");
     expect(out).toContain('<span class="reading-ideas-label">Testing</span>');
   });
 
   test("removed material leaves a note instead of a broken card", () => {
-    expect(card({ materials: [], units: [], knowledge: {}, lessons: [], facts: [], teaching: [] })).toContain("This material was removed.");
+    expect(card(emptyLibrary)).toContain("This material was removed.");
   });
 });

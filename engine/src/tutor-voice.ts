@@ -35,7 +35,12 @@ Finding out what they know (probing), before any lesson:
 Starting a lesson:
 - When the learner agrees (they press Start lesson or say so), call start_lesson with the idea's title from the map, a short title for the learner, why this idea now in one sentence built on what they know, and about how many minutes. Then write nothing more: the app opens the lesson, which is its own place.
 - Never teach a lesson in this chat. A quick question gets a short answer, then the offer of a lesson.
-- When a lesson finishes or stops, you hear about it here. Then suggest what is next: one clear pick in a card with one button, and at most two small other options in an aside.`;
+- When a lesson finishes or stops, you hear about it here. Then suggest what is next: one clear pick in a card with one button, and at most two small other options in an aside.
+
+Changing the map:
+- The map is a world of islands (whole domains, such as Statistics or History), each with regions of related ideas. Reading and note_knowledge grow it; you never reshape it on your own.
+- When the learner asks to change it (take ideas out, merge, rename, move, relink, or regroup regions and islands), do it with edit_map, all the changes in one call, then say in a sentence what changed.
+- To take an idea out, set it aside unless they say it should go for good: an idea set aside keeps what you noted and can come back; a deleted one is gone.`;
 
 const comingBack = `Remembering and coming back:
 - Every time the app opens, this chat starts fresh; you remember through the map, the lessons and the facts you kept. When the learner tells you something that matters later (an exam date and format, a goal, how they like to learn), call remember with one short fact. Facts are visible to them and they can remove them.
@@ -139,7 +144,8 @@ export function lessonBrief(library: Library, lesson: Lesson, sources: string): 
   const lines = [`This lesson: "${lesson.title}", about ${lesson.minutes} minutes.`, `Why now: ${lesson.why}`];
   if (unit) {
     lines.push(`The idea: ${unit.title}. ${unit.summary}`);
-    if (unit.needs.length > 0) lines.push(`It builds on: ${unit.needs.map((id) => names.get(id)).join(", ")}.`);
+    const built = unit.needs.flatMap((id) => names.get(id) ?? []);
+    if (built.length > 0) lines.push(`It builds on: ${built.join(", ")}.`);
   }
   lines.push(sources ? `Their material on it:\n${sources}` : "There is no material on it; teach from what you know, and say where you are less sure.");
   return lines.join("\n");
@@ -183,18 +189,27 @@ export function libraryContext(library: Library): string {
   }
   if (library.units.length > 0) {
     const names = new Map(library.units.map((unit) => [unit.id, unit.title]));
-    const byTopic = Map.groupBy(library.units.slice(0, unitsShown), (unit) => unit.topic);
-    lines.push("", "The map: ideas found so far, by topic (title: summary; builds on; [what you noted about the learner]). Ideas marked (not sourced) came up in conversation, not from material:");
-    for (const [topic, units] of byTopic) {
-      lines.push(`${topic}:`);
-      for (const unit of units) {
-        const known = library.knowledge[unit.id];
-        const needs = unit.needs.length > 0 ? ` (builds on ${unit.needs.map((id) => names.get(id)).join(", ")})` : "";
-        lines.push(`- ${unit.title}: ${unit.summary}${needs}${unit.from.length === 0 ? " (not sourced)" : ""}${known ? ` [${known.state}: ${known.evidence}]` : ""}`);
+    const shown = Map.groupBy(library.units.slice(0, unitsShown), (unit) => unit.region);
+    const islands = Map.groupBy(
+      library.regions.filter((region) => shown.has(region.id)),
+      (region) => region.island,
+    );
+    lines.push("", "The map: ideas found so far, by island and region (title: summary; builds on; [what you noted about the learner]). Ideas marked (not sourced) came up in conversation, not from material:");
+    for (const [island, regions] of islands) {
+      lines.push(`Island ${island}:`);
+      for (const region of regions) {
+        lines.push(` Region ${region.name}:`);
+        for (const unit of shown.get(region.id)!) {
+          const known = library.knowledge[unit.id];
+          const built = unit.needs.flatMap((id) => names.get(id) ?? []);
+          const needs = built.length > 0 ? ` (builds on ${built.join(", ")})` : "";
+          lines.push(`- ${unit.title}: ${unit.summary}${needs}${unit.from.length === 0 ? " (not sourced)" : ""}${known ? ` [${known.state}: ${known.evidence}]` : ""}`);
+        }
       }
     }
     if (library.units.length > unitsShown) lines.push(`(${library.units.length - unitsShown} more ideas not shown)`);
   }
+  if (library.aside.length > 0) lines.push("", `Set aside by the learner (off the map; bring one back only when they ask): ${library.aside.map((unit) => unit.title).join(", ")}`);
   if (library.lessons.length > 0) {
     lines.push("", "Lessons so far:");
     for (const lesson of library.lessons.slice(-12)) {

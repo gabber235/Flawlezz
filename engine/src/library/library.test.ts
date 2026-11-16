@@ -28,7 +28,7 @@ function scriptedModel(replies: Reply[]) {
 }
 
 const noted = (titles: string[], cost = 0.01): AssistantMessage => {
-  const message = fauxAssistantMessage(fauxToolCall("note_ideas", { ideas: titles.map((title) => ({ title, summary: `About ${title}.`, topic: "Testing", needs: [] })) }), { stopReason: "toolUse" });
+  const message = fauxAssistantMessage(fauxToolCall("note_ideas", { ideas: titles.map((title) => ({ title, summary: `About ${title}.`, region: "Testing", island: "Software", needs: [] })) }), { stopReason: "toolUse" });
   return { ...message, usage: { ...message.usage, cost: { ...message.usage.cost, total: cost } } };
 };
 
@@ -83,6 +83,8 @@ describe("material library", () => {
       ["Test oracles", ["Pages 10 to 17"]],
     ]);
     expect(read.materials[0]!.cost).toBeCloseTo(0.03);
+    expect(seen[0]).toContain("No islands yet.");
+    expect(seen[1]).toContain("Islands and their regions so far:\n- Software: Testing");
     expect(seen[1]).toContain("Ideas already found:\n- Unit tests");
     await library.close();
     expect(store.saved().library).toEqual(read);
@@ -179,12 +181,18 @@ describe("material library", () => {
     await libraryWhere(library, (l) => statusOf("a.pdf")(l) === "read");
 
     expect(library.noteKnowledge({ idea: "standard  error", state: "knows", evidence: "Said SE halves when n quadruples." })).toEqual({ title: "Standard error", added: false });
-    expect(library.noteKnowledge({ idea: "p values", state: "not-yet", evidence: "Read p as the chance the null is true.", topic: "Testing" })).toEqual({ title: "p values", added: true });
+    expect(library.noteKnowledge({ idea: "p values", state: "not-yet", evidence: "Read p as the chance the null is true.", region: "Testing" })).toEqual({ title: "p values", added: true });
+
+    expect(library.noteKnowledge({ idea: "Recursion", state: "partly", evidence: "Traced one call.", region: "Functions", island: "Programming" })).toEqual({ title: "Recursion", added: true });
+    expect(library.noteKnowledge({ idea: "Small talk", state: "knows", evidence: "Chatted." })).toEqual({ title: "Small talk", added: true });
 
     const units = library.library.units;
-    expect(units.map((u) => [u.title, u.topic, u.from.length])).toEqual([
-      ["Standard error", "Testing", 1],
-      ["p values", "Testing", 0],
+    const place = (u: (typeof units)[number]) => library.library.regions.find((r) => r.id === u.region);
+    expect(units.map((u) => [u.title, place(u)?.name, place(u)?.island, u.from.length])).toEqual([
+      ["Standard error", "Testing", "Software", 1],
+      ["p values", "Testing", "Software", 0],
+      ["Recursion", "Functions", "Programming", 0],
+      ["Small talk", "From our conversation", "From our conversation", 0],
     ]);
     expect(library.library.knowledge[units[0]!.id]).toMatchObject({ state: "knows", evidence: "Said SE halves when n quadruples." });
     expect(library.library.knowledge[units[1]!.id]).toMatchObject({ state: "not-yet" });
@@ -202,6 +210,44 @@ describe("material library", () => {
     await library.execute({ type: "remove-material", material: a.id });
     expect(library.library.units.map((u) => u.title)).toEqual(["Said in chat"]);
     expect(Object.keys(library.library.knowledge)).toHaveLength(1);
+    expect(library.library.regions.map((r) => r.name)).toEqual(["From our conversation"]);
+  });
+
+  test("removing material also takes away set-aside ideas only it had", async () => {
+    const { model } = scriptedModel([noted(["Kept aside", "Shown"])]);
+    const library = await openLibrary({ store: memoryLibraryStore(), reader: () => reader(model), newId: ids(), extract: fakeExtract({ "a.pdf": sections("Part 1") }) });
+    const a = await library.add(file("a.pdf"));
+    await libraryWhere(library, (l) => statusOf("a.pdf")(l) === "read");
+    expect(library.editMap([{ op: "set-aside", idea: "Kept aside" }])).toEqual({ ok: true });
+
+    await library.execute({ type: "remove-material", material: a.id });
+    expect(library.library.aside).toEqual([]);
+    expect(library.library.regions).toEqual([]);
+  });
+
+  test("map edits apply all or nothing and are saved", async () => {
+    const { model } = scriptedModel([noted(["Unit tests", "Mutation testing"])]);
+    const store = memoryLibraryStore();
+    const library = await openLibrary({ store, reader: () => reader(model), newId: ids(), extract: fakeExtract({ "a.pdf": sections("Part 1") }) });
+    await library.add(file("a.pdf"));
+    await libraryWhere(library, (l) => statusOf("a.pdf")(l) === "read");
+
+    expect(library.editMap([{ op: "rename", idea: "Unit tests", to: "Tests" }, { op: "delete", idea: "Nowhere" }])).toEqual({ ok: false, problem: expect.stringContaining('No idea called "Nowhere"') });
+    expect(library.library.units.map((u) => u.title)).toEqual(["Unit tests", "Mutation testing"]);
+
+    expect(library.editMap([{ op: "rename", idea: "Unit tests", to: "Tests" }, { op: "set-aside", idea: "Mutation testing" }])).toEqual({ ok: true });
+    await library.close();
+    expect(store.saved().library.units.map((u) => u.title)).toEqual(["Tests"]);
+    expect(store.saved().library.aside.map((u) => u.title)).toEqual(["Mutation testing"]);
+  });
+
+  test("a library saved before regions opens with one region per topic", async () => {
+    const old = { library: { materials: [], units: [{ id: "a", title: "A", summary: "", topic: "Testing", needs: [], from: [] }], knowledge: {}, lessons: [], facts: [], teaching: [] }, next: {} };
+    const library = await openLibrary({ store: memoryLibraryStore(old as never), reader: () => undefined, newId: ids() });
+    expect(library.library.regions).toEqual([{ id: "id1", name: "Testing", island: "Testing" } as never]);
+    expect(library.library.units[0]!.region).toBe(library.library.regions[0]!.id);
+    expect(library.library.aside).toEqual([]);
+    await library.close();
   });
 
   test("a lesson starts on an idea by title, with its own conversation, and survives a restart as stopped", async () => {
