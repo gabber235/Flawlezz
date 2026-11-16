@@ -72,7 +72,7 @@ fn main() {
         opened
     });
     let (events, received) = mpsc::channel();
-    let listening = voice::listen(open, audio, rate, move |event| {
+    let listening = voice::listen(open, audio, rate, None, move |event| {
         let _ = events.send((started.elapsed(), event));
     });
     let mut last = String::new();

@@ -8,6 +8,7 @@ mod apple;
 mod listen;
 mod microphone;
 mod fluid;
+mod turns;
 
 pub use listen::{Audio, Event, Opener, RATE, Recognizer, listen};
 pub use fluid::Loaded;
@@ -268,7 +269,8 @@ fn start(app: &AppHandle) {
     };
     let reporter = app.clone();
     let open = opener(id, &voice.data_dir, "", voice.loaded.clone());
-    let listening = listen(open, audio, rate, move |event| emit(&reporter, event));
+    let turns = voice.data_dir.join("voice").join("turns");
+    let listening = listen(open, audio, rate, Some(turns), move |event| emit(&reporter, event));
     *turn = Some(Turn { stop, listening });
 }
 

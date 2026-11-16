@@ -31,12 +31,11 @@ transcribe-rs = { version = "0.3.12", features = ["onnx"] }
 # transcribe-rs builds against this release; later ort release candidates changed the session API.
 ort = "=2.0.0-rc.12"
 ureq = "3"
+# Writes the last turns' audio as WAV, so a recognizer glitch can be replayed with the hear example.
+hound = "3"
 
 [target.'cfg(any(target_os = "ios", target_os = "android"))'.dependencies]
 tauri-plugin-barcode-scanner = "2.5.3"
-
-[dev-dependencies]
-hound = "3"
 
 [profile.release]
 codegen-units = 1

@@ -45,4 +45,6 @@ event "voice-stopped":  { problem?: string }                // listening ended; 
 
 Defaults: on macOS the chosen recognizer starts as `apple`; elsewhere `fluid`. Fluid Speech Pro (a Parakeet v3 fine tune, int8 ONNX, multilingual including Dutch) downloads into the app data folder on request; a choice saved as `parakeet` reads as `fluid`. Its live text settles words two decodes agree on at sentence ends and cuts the audio where the model heard the next word start. More recognizers (Windows' built in speech, cloud speech to text) fit behind the same list later.
 
+The shell keeps the audio of the last 5 turns (at the microphone's rate, before resampling) in the app data folder under `voice/turns`, so a recognizer problem can be replayed with `cargo run --example hear -- fluid <file.wav>`.
+
 Outside Tauri (the screen in a plain browser during development) voice is not available; the screen offers a scripted stand in so the flow can be seen and recorded.
