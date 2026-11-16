@@ -195,9 +195,8 @@ decided:
     why: I forgot to lock in, pressed the voice button, and my words were gone.
   - id: queue-while-busy
     what: >-
-      Words stopped while the tutor still replies queue instead of disappearing. Inferred from the
-      lost words, not asked: the engine cannot send while the tutor replies, so the queue is the
-      only way to keep them.
+      Words stopped while the tutor still replies queue instead of disappearing, per the goal that
+      spoken words queue when something could take them (an open card, or the tutor busy).
   - id: hints-card-and-words
     what: >-
       Both highlight the words and do the card listening. The card listening should not show when
@@ -266,10 +265,12 @@ slices:
     status: done
   - id: review-round-2
     what: >-
-      A lock phrase is checked again on the newest words after the draft wait ("my final answer" can
-      go on "is 300"); hears after the engine ended a turn are ignored until a new turn; stopping
-      waits at most 3 s for the draft, like a said lock.
-    tests: [engine/src/engine.test.ts "a lock phrase they go on talking from is not a lock", "what the recognizer still sends after a lock"]
+      A said lock is final, as if Lock in was tapped ("disable the card ... as if you clicked on
+      the button"): words after the phrase are not taken, and the lock uses the draft for the words
+      up to it. A bare "final answer" locks only as its own sentence, so "my final answer is 300"
+      does not lock early. Hears after the engine ended a turn are ignored until a new turn;
+      stopping waits at most 3 s for the draft, like a said lock.
+    tests: [engine/src/heard-answer.test.ts "locks" and "does not lock", engine/src/engine.test.ts "a lock phrase they go on talking from is not a lock", "a lock they say shows at once, and words after it are not part of the turn", "what the recognizer still sends after a lock"]
     status: done
 
 next: The developer downloads Fluid Speech Pro again (Neural Engine build, 652 MB) in voice settings and tries talking under the usual load; check the start up warm up in the running app.

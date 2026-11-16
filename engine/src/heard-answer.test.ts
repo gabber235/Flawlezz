@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { saysLock, withoutLock } from "./heard-answer.ts";
 
 describe("saysLock", () => {
-  test.each(["it's two, lock it in", "two. That's my answer.", "two. Go.", "twee, zet hem maar vast", "ok, lock that", "final answer!", "a queue. Lock in.", "a queue. Look it in."])("locks: %s", (words) => {
+  test.each(["it's two, lock it in", "two. That's my answer.", "two. Go.", "twee, zet hem maar vast", "ok, lock that", "final answer!", "a queue. Lock in.", "a queue. Look it in.", "two. Final answer."])("locks: %s", (words) => {
     expect(saysLock(words)).toBe(true);
   });
 
@@ -16,6 +16,7 @@ describe("saysLock", () => {
     "should I submit it",
     "should I lock it in?",
     "not my final answer",
+    "200, but my final answer",
     "nee, nog niet vastzetten",
     "I'll go",
     "let me take a look in",

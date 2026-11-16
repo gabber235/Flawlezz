@@ -471,6 +471,8 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
             },
           }),
         });
+        // A said lock is final, as if Lock in was tapped: what follows it is not part of the turn.
+        if (hearing.locking) return { ok: true };
         followOpenAsk(session, hearing);
         hearing.answer?.hear(command.words);
         hearing.sums.hear(command.words);
@@ -633,9 +635,9 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
   }
 
   /**
-   * "Lock it in": locks what the card holds once the draft caught up with the words, the heard
-   * draft or else what was typed, and ends the turn. With nothing to lock, or while the tutor
-   * replies, listening goes on.
+   * "Lock it in": final once said, like tapping Lock in. Locks what the card holds once the draft
+   * caught up with the words up to the phrase, the heard draft or else what was typed, and ends
+   * the turn. With nothing to lock, or while the tutor replies, listening goes on.
    */
   async function lockByVoice(session: Session, hearing: Hearing, answer: EagerAnswer): Promise<void> {
     if (hearing.locking) return;
@@ -645,12 +647,7 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     await within(answer.settled(), draftWait);
     hearing.locking = false;
     if (session.hearing !== hearing || hearing.answer !== answer) return;
-    // Words go on arriving meanwhile: "my final answer" can turn out to be "my final answer is 300".
     const heard = hearing.sums.listening;
-    if (!saysLock(heard.words)) {
-      publishListening(session);
-      return;
-    }
     const { ask, draft } = answer.answer;
     const text = draft ?? session.log.state.answerDrafts?.[ask]?.text;
     if (!text?.trim() || !lockAnswer(session, ask, text, withQueued(session.log.state.queued, withoutLock(heard.words), heard.sums)).ok) {

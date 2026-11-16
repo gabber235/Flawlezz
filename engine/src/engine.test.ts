@@ -978,7 +978,7 @@ describe("voice on an open question card", () => {
     const { engine } = await asked({ answers: [answerReply("200", "200"), answerReply("300", "300")], fauxOptions: { tokensPerSecond: 40 } });
 
     await engine.execute({ type: "hear", conversationId: main, words: "200, but my final answer" });
-    expect(live(engine)?.locking).toBe(true);
+    expect(live(engine)?.locking).toBeUndefined();
     await engine.execute({ type: "hear", conversationId: main, words: "200, but my final answer is 300" });
     await until(() => live(engine)?.locking === undefined && live(engine)?.draft === "300");
 
