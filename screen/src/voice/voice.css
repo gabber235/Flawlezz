@@ -108,6 +108,12 @@
   transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.3, 1);
 }
 
+/* The turn ended with a lock they said: the words stay, dimmed, while the card locks. */
+.voice-words[data-done] {
+  opacity: 0.5;
+  transition: opacity 0.3s;
+}
+
 .voice-words-text[data-empty] {
   color: var(--soft);
 }

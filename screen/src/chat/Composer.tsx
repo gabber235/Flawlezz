@@ -62,6 +62,11 @@ export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, li
     else if (heardOnce.current && turn.phase === "listening") turn.finish(false);
   }, [talking, listening, turn]);
 
+  // Once they said to lock it in, the turn is over on screen: no more recording shown, even
+  // though the microphone only closes when the engine has locked the card.
+  const locking = listening?.answer?.locking === true;
+  const recording = turn.phase === "listening" && !locking;
+
   // Escape drops what was said, wherever focus is.
   useEffect(() => {
     if (!talking) return;
@@ -86,8 +91,8 @@ export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, li
               <path d="M3 3l8 8M11 3l-8 8" />
             </svg>
           </button>
-          <LiveWords words={turn.words} mark={listening?.answer?.from} />
-          <MicButton live={turn.phase === "listening"} busy={turn.phase !== "listening"} disabled={turn.phase !== "listening"} onClick={() => turn.finish(true)} />
+          <LiveWords words={turn.words} mark={listening?.answer?.from} done={locking} />
+          <MicButton live={recording} busy={!recording} disabled={!recording} onClick={() => turn.finish(true)} />
         </div>
       </div>
     );

@@ -61,7 +61,8 @@ export function AskCard({ children, kind, answer, onAnswer, heard, saved, onDraf
   }, [draft]);
   const [locking, setLocking] = useState(false);
   const field = useId();
-  const open = !answer && onAnswer !== undefined && !locking;
+  // A lock they said closes the card like a press on Lock in, while the engine makes it.
+  const open = !answer && onAnswer !== undefined && !locking && !heard?.locking;
   const verdictSize = answer?.verdict === "spot-on" ? "medium" : "small";
   const verdictArrived = useJuiceOnArrival(answer?.verdict !== undefined, verdictSize);
 
@@ -87,7 +88,7 @@ export function AskCard({ children, kind, answer, onAnswer, heard, saved, onDraf
         </div>
       ) : (
         <form className="ask-form" onSubmit={submit}>
-          {hearing && open && (
+          {hearing && !answer && onAnswer !== undefined && (open || heard.locking) && (
             <p className="ask-listening" role="status" data-locking={heard.locking || undefined}>
               <span className="ask-listening-dot" aria-hidden />
               {heard.locking ? "Locking in" : "Listening for your answer"}

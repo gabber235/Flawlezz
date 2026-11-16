@@ -41,7 +41,7 @@ export function MicButton({ live, busy, disabled, onClick }: { live: boolean; bu
  * The words heard so far, in a window of three lines. When a new line starts, the text glides
  * up from where it was instead of jumping, so the learner sees it keeping up with them.
  */
-export function LiveWords({ words, mark }: { words: string; mark?: string | undefined }) {
+export function LiveWords({ words, mark, done }: { words: string; mark?: string | undefined; done?: boolean }) {
   const text = useRef<HTMLParagraphElement>(null);
   const height = useRef(0);
   useLayoutEffect(() => {
@@ -59,7 +59,7 @@ export function LiveWords({ words, mark }: { words: string; mark?: string | unde
   }, [words]);
 
   return (
-    <div className="voice-words" aria-live="polite">
+    <div className="voice-words" aria-live="polite" data-done={done || undefined}>
       <p ref={text} className="voice-words-text" data-empty={words === "" || undefined}>
         {words ? <Marked words={words} mark={mark} /> : "Listening… tap the microphone again to send"}
       </p>

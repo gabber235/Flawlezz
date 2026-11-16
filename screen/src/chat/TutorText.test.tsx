@@ -128,6 +128,8 @@ describe("TutorText", () => {
     const locking = card({ ask: "q1", draft: "2", locking: true });
     expect(locking).toContain("Locking in");
     expect(locking).not.toContain("Listening for your answer");
+    expect(locking).toContain("disabled");
+    expect(locking).not.toContain("or say “lock it in”");
 
     for (const quiet of [card(), card({ ask: "q2", draft: "7" })]) {
       expect(quiet).not.toContain("Listening for your answer");
