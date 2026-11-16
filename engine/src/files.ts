@@ -1,6 +1,7 @@
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import process from "node:process";
+import { logProblem } from "./log.ts";
 
 /** Writes through a temporary file and a rename, so a crash never leaves half a file. Creates the folder. */
 export async function writeFileAtomic(
@@ -22,7 +23,7 @@ export async function readJson(path: string): Promise<unknown> {
 	try {
 		return await file.json();
 	} catch (error) {
-		console.error(`${path} is unreadable; starting fresh:`, error);
+		logProblem(`${path} is unreadable; starting fresh:`, error);
 		return undefined;
 	}
 }

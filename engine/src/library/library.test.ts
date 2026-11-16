@@ -13,6 +13,7 @@ import type { TutorModel } from "../model.ts";
 import type { Extracted, IncomingFile, Section } from "./extract.ts";
 import { openLibrary, type Reader } from "./library.ts";
 import { memoryLibraryStore } from "./store.ts";
+import { defined } from "../test-support.ts";
 
 type Reply = AssistantMessage | Error | Promise<AssistantMessage>;
 
@@ -23,7 +24,7 @@ function scriptedModel(replies: Reply[]) {
 		context: Context,
 		signal: AbortSignal,
 	): AsyncGenerator<AssistantMessageEvent> {
-		const content = context.messages[0]!.content;
+		const { content } = defined(context.messages[0]);
 		seen.push(
 			typeof content === "string"
 				? content
@@ -79,14 +80,15 @@ const noted = (titles: string[], cost = 0.01): AssistantMessage => {
 	};
 };
 
+const partName = /This part: ([^.]+)/;
 const sections = (...wheres: string[]): Section[] =>
 	wheres.map((where) => ({ where, text: `Text of ${where}.` }));
 const fakeExtract =
 	(byName: Record<string, Section[]>) =>
-	async (file: IncomingFile): Promise<Extracted> => ({
+	async (incoming: IncomingFile): Promise<Extracted> => ({
 		kind: "pdf",
-		extent: `${byName[file.name]!.length} parts`,
-		sections: byName[file.name]!,
+		extent: `${defined(byName[incoming.name]).length} parts`,
+		sections: defined(byName[incoming.name]),
 	});
 const file = (name: string): IncomingFile => ({
 	name,
@@ -101,7 +103,7 @@ function ids() {
 
 /** Resolves with the first library, current or later, that satisfies `matches`. */
 function libraryWhere(
-	library: { subscribe(listener: (l: Library) => void): () => void },
+	library: { subscribe: (listener: (l: Library) => void) => () => void },
 	matches: (l: Library) => boolean,
 ): Promise<Library> {
 	return new Promise((resolve) => {
@@ -177,7 +179,7 @@ describe("material library", () => {
 			["Unit tests", ["Pages 1 to 9", "Pages 10 to 17"]],
 			["Test oracles", ["Pages 10 to 17"]],
 		]);
-		expect(read.materials[0]!.cost).toBeCloseTo(0.03);
+		expect(defined(read.materials[0]).cost).toBeCloseTo(0.03);
 		expect(seen[0]).toContain("No islands yet.");
 		expect(seen[1]).toContain(
 			"Islands and their regions so far:\n- Software: Testing",
@@ -209,7 +211,9 @@ describe("material library", () => {
 		let release!: (message: AssistantMessage) => void;
 		const first = scriptedModel([
 			noted(["A"]),
-			new Promise<AssistantMessage>((resolve) => (release = resolve)),
+			new Promise<AssistantMessage>((resolve) => {
+				release = resolve;
+			}),
 		]);
 		const before = await openLibrary({
 			store,
@@ -259,7 +263,7 @@ describe("material library", () => {
 			library,
 			(l) => statusOf("a.pdf")(l) === "stopped",
 		);
-		expect(stopped.materials[0]!.reading).toEqual({
+		expect(defined(stopped.materials[0]).reading).toEqual({
 			status: "stopped",
 			problem: "Explained: 402 no credit",
 			done: 1,
@@ -270,7 +274,7 @@ describe("material library", () => {
 			await library.execute({ type: "retry-reading", material: material.id }),
 		).toEqual({ ok: true });
 		await libraryWhere(library, (l) => statusOf("a.pdf")(l) === "read");
-		expect(seen.map((s) => s.match(/This part: ([^.]+)/)![1])).toEqual([
+		expect(seen.map((s) => defined(s.match(partName))[1])).toEqual([
 			"Part 1",
 			"Part 2",
 			"Part 2",
@@ -299,7 +303,7 @@ describe("material library", () => {
 			library,
 			(l) => statusOf("board.png")(l) === "stopped",
 		);
-		expect(stopped.materials[0]!.reading).toMatchObject({
+		expect(defined(stopped.materials[0]).reading).toMatchObject({
 			problem:
 				"The connected model can't see pictures. Pick one that can, then try again.",
 		});
@@ -320,7 +324,7 @@ describe("material library", () => {
 		await library.add(file("b.pdf"));
 		expect(statusOf("b.pdf")(library.library)).toBe("waiting");
 		await libraryWhere(library, (l) => statusOf("b.pdf")(l) === "read");
-		expect(seen.map((s) => s.match(/This part: ([^.]+)/)![1])).toEqual([
+		expect(seen.map((s) => defined(s.match(partName))[1])).toEqual([
 			"A part",
 			"B part",
 		]);
@@ -330,7 +334,9 @@ describe("material library", () => {
 		const { model } = scriptedModel([
 			noted(["Shared", "Only B"]),
 			noted(["Shared", "Only A"]),
-			new Promise<AssistantMessage>(() => {}),
+			new Promise<AssistantMessage>(() => {
+				// Never answers: the removal cuts this read off.
+			}),
 		]);
 		const store = memoryLibraryStore();
 		const library = await openLibrary({
@@ -415,7 +421,7 @@ describe("material library", () => {
 			}),
 		).toEqual({ title: "Small talk", added: true });
 
-		const units = library.library.units;
+		const { units } = library.library;
 		const place = (u: (typeof units)[number]) =>
 			library.library.regions.find((r) => r.id === u.region);
 		expect(
@@ -431,11 +437,11 @@ describe("material library", () => {
 			["Recursion", "Functions", "Programming", 0],
 			["Small talk", "From our conversation", "From our conversation", 0],
 		]);
-		expect(library.library.knowledge[units[0]!.id]).toMatchObject({
+		expect(library.library.knowledge[defined(units[0]).id]).toMatchObject({
 			state: "knows",
 			evidence: "Said SE halves when n quadruples.",
 		});
-		expect(library.library.knowledge[units[1]!.id]).toMatchObject({
+		expect(library.library.knowledge[defined(units[1]).id]).toMatchObject({
 			state: "not-yet",
 		});
 		await library.close();
@@ -557,8 +563,8 @@ describe("material library", () => {
 		expect(library.library.regions).toEqual([
 			{ id: "id1", name: "Testing", island: "Testing" } as never,
 		]);
-		expect(library.library.units[0]!.region).toBe(
-			library.library.regions[0]!.id,
+		expect(defined(library.library.units[0]).region).toBe(
+			defined(library.library.regions[0]).id,
 		);
 		await library.close();
 	});
@@ -581,9 +587,9 @@ describe("material library", () => {
 			why: "It is what standard error measures.",
 			minutes: 25,
 		});
-		const idea = library.library.units.find(
-			(u) => u.title === "Sampling distribution",
-		)!;
+		const idea = defined(
+			library.library.units.find((u) => u.title === "Sampling distribution"),
+		);
 		expect(lesson).toMatchObject({
 			title: "Where averages land",
 			idea: idea.id,
@@ -628,7 +634,7 @@ describe("material library", () => {
 		});
 		await library.add(file("a.pdf"));
 		await libraryWhere(library, (l) => statusOf("a.pdf")(l) === "read");
-		const b = library.library.units.find((u) => u.title === "B")!;
+		const b = defined(library.library.units.find((u) => u.title === "B"));
 
 		expect(await library.sourceText(b.id, 1000)).toBe(
 			'From "a.pdf", Pages 3 to 4:\nText of Pages 3 to 4.',

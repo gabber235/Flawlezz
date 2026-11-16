@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { explainFailure, type AiState } from "./ai-setup.ts";
-import { setupWhere, testAi } from "./test-support.ts";
+import { defined, setupWhere, testAi } from "./test-support.ts";
 
+const uuid = /^[0-9a-f-]{36}$/;
 const signedIn = (provider: string) => (setup: AiState) =>
 	setup.ai.connected.some((p) => p.id === provider);
 const asking = (kind: string) => (setup: AiState) =>
@@ -128,7 +129,7 @@ describe("AI setup", () => {
 		).toEqual({ ok: true });
 		expect((await connected).ai).toMatchObject({ model: { id: "tutor" } });
 		expect(checked).toEqual(["tutor"]);
-		expect(JSON.parse(keychain.entries.get("openrouter")!)).toEqual({
+		expect(JSON.parse(defined(keychain.entries.get("openrouter")))).toEqual({
 			type: "api_key",
 			key: "sk-or-good",
 		});
@@ -181,7 +182,9 @@ describe("AI setup", () => {
 		const connected = setupWhere(ai, signedIn("openrouter"));
 		browser.finish("sk-or-from-browser");
 		await connected;
-		expect(JSON.parse(keychain.entries.get("openrouter")!)).toMatchObject({
+		expect(
+			JSON.parse(defined(keychain.entries.get("openrouter"))),
+		).toMatchObject({
 			type: "oauth",
 			access: "sk-or-from-browser",
 		});
@@ -191,6 +194,7 @@ describe("AI setup", () => {
 		const { ai, deviceIds, settings } = await testAi();
 		for (let attempt = 0; attempt < 2; attempt++) {
 			const asked = setupWhere(ai, asking("code"));
+			// biome-ignore lint/performance/noAwaitInLoops: each sign in starts after the one before was cancelled.
 			await ai.execute({
 				type: "sign-in",
 				provider: "openrouter",
@@ -201,7 +205,7 @@ describe("AI setup", () => {
 			await ai.execute({ type: "cancel-sign-in" });
 			await cancelled;
 		}
-		expect(deviceIds[0]).toMatch(/^[0-9a-f-]{36}$/);
+		expect(deviceIds[0]).toMatch(uuid);
 		expect(deviceIds[1]).toBe(deviceIds[0]);
 		expect(settings.current().deviceId).toBe(deviceIds[0]);
 	});
@@ -228,9 +232,10 @@ describe("AI setup", () => {
 		const connected = setupWhere(ai, signedIn("bedrock"));
 		await ai.execute({ type: "answer-sign-in", text: "AKIA-test" });
 		await connected;
-		expect(JSON.parse(keychain.entries.get("bedrock")!)).toEqual({
+		expect(JSON.parse(defined(keychain.entries.get("bedrock")))).toEqual({
 			type: "api_key",
 			key: "AKIA-test",
+			// biome-ignore lint/style/useNamingConvention: an environment variable, named as AWS names it.
 			env: { AWS_REGION: "eu" },
 		});
 	});

@@ -30,127 +30,8 @@ const change = <Op extends string, Fields extends Record<string, TSchema>>(
 	fields: Fields,
 ) => Type.Object({ op: Type.Literal(op), ...fields }, { description });
 
-/** One change to the map. Ideas, regions and islands are named the way the map shows them. */
-export const MapChangeSchema = Type.Union([
-	change(
-		"delete",
-		"Take an idea away for good, with what you noted about it. It can come back only by being read or noted again.",
-		{ idea: title("The idea, on the map or set aside.") },
-	),
-	change(
-		"set-aside",
-		"Take an idea off the map but keep it, with what you noted. Reading never brings it back.",
-		{ idea: title("The idea.") },
-	),
-	change("bring-back", "Put an idea that was set aside back on the map.", {
-		idea: title("The idea that was set aside."),
-	}),
-	change("rename", "Give an idea a new title.", {
-		idea: title("The idea."),
-		to: title("Its new title."),
-	}),
-	change("describe", "Rewrite an idea's summary.", {
-		idea: title("The idea."),
-		summary: Type.String({
-			minLength: 1,
-			maxLength: 600,
-			description: "One or two sentences.",
-		}),
-	}),
-	change(
-		"merge",
-		"Fold an idea into another: its sources, links, lessons and what you noted move over.",
-		{ idea: title("The idea that goes."), into: title("The idea that stays.") },
-	),
-	change("link", "Note that an idea builds on another.", {
-		idea: title("The idea."),
-		needs: title("The idea it builds on."),
-	}),
-	change("unlink", "Note that an idea does not build on another after all.", {
-		idea: title("The idea."),
-		needs: title("The idea it no longer builds on."),
-	}),
-	change(
-		"forget",
-		"Drop what you noted about the learner on an idea, so it shows as not probed.",
-		{ idea: title("The idea.") },
-	),
-	change(
-		"move",
-		"Put an idea in another region. A new region lands on the idea's island unless you name one.",
-		{
-			idea: title("The idea."),
-			region: name("The region, existing or new."),
-			island: Type.Optional(
-				name(
-					"The island of the region: needed for a new region elsewhere, or when two islands have a region of that name.",
-				),
-			),
-		},
-	),
-	change("rename-region", "Give a region a new name.", {
-		region: regionName("The region."),
-		to: name("Its new name."),
-	}),
-	change(
-		"move-region",
-		"Move a region, with its ideas, to another island, existing or new.",
-		{ region: regionName("The region."), island: name("The island.") },
-	),
-	change("merge-region", "Move every idea of a region into another region.", {
-		region: regionName("The region that goes."),
-		into: regionName("The region that stays."),
-	}),
-	change(
-		"rename-island",
-		"Give an island a new name. An island's name that is already used joins the two islands.",
-		{ island: name("The island."), to: name("Its new name.") },
-	),
-]);
-
-export type MapChange = Static<typeof MapChangeSchema>;
-
-export type MapEdit =
-	| { readonly ok: true; readonly library: Library }
-	| { readonly ok: false; readonly problem: string };
-
 /** A change that cannot apply, in words the tutor can act on. */
 class Refused extends Error {}
-
-/**
- * Applies `changes` in order, all or nothing: when one cannot apply, the map stays as it was
- * and the problem says which and why. Regions left without ideas go after each change. The
- * changes may not make ideas build on each other in a circle.
- */
-export function editMap(
-	library: Library,
-	changes: readonly MapChange[],
-	newId: () => string,
-): MapEdit {
-	try {
-		const edited = changes.reduce(
-			(current, next) => withoutEmptyRegions(apply(current, next, newId)),
-			library,
-		);
-		// Reads can leave circles; only a new one is refused.
-		const before = inCircles(library.units);
-		const after = inCircles(edited.units);
-		const circle = edited.units.filter(
-			(unit) => after.has(unit.id) && !before.has(unit.id),
-		);
-		if (circle.length > 0) {
-			refuse(
-				`This would make ${circle.map((unit) => unit.title).join(", ")} build on each other in a circle.`,
-			);
-		}
-		return { ok: true, library: edited };
-	} catch (error) {
-		if (error instanceof Refused) {
-			return { ok: false, problem: error.message };
-		}
-		throw error;
-	}
-}
 
 type Edit<Op extends MapChange["op"]> = Extract<MapChange, { op: Op }>;
 
@@ -193,8 +74,12 @@ function moveIdea(
 	newId: () => string,
 ): Library {
 	const unit = idea(library, edit.idea);
-	// Every idea sits in a region that exists.
-	const home = library.regions.find((r) => r.id === unit.region)!.island;
+	const home = library.regions.find((r) => r.id === unit.region)?.island;
+	if (home === undefined) {
+		throw new Error(
+			`"${unit.title}" sits in no region, but every idea sits in a region that exists`,
+		);
+	}
 	const placed = placeIn(
 		library.regions,
 		{ region: edit.region, island: edit.island },
@@ -348,10 +233,11 @@ function idea(library: Library, wanted: string): Unit {
 function region(library: Library, wanted: string): Region {
 	const key = keyOf(wanted);
 	const named = library.regions.filter((r) => keyOf(r.name) === key);
-	if (named.length === 1) {
-		return named[0]!;
+	const [first, second] = named;
+	if (first && !second) {
+		return first;
 	}
-	if (named.length > 1) {
+	if (second) {
 		refuse(
 			`More than one island has a region called "${wanted}": write ${named.map((r) => `"${r.island}: ${r.name}"`).join(" or ")}.`,
 		);
@@ -382,8 +268,7 @@ function inCircles(units: readonly Unit[]): ReadonlySet<UnitId> {
 	const reaches = (from: UnitId, to: UnitId): boolean => {
 		const seen = new Set<UnitId>();
 		const stack = [...(byId.get(from)?.needs ?? [])];
-		while (stack.length > 0) {
-			const id = stack.pop()!;
+		for (let id = stack.pop(); id !== undefined; id = stack.pop()) {
 			if (id === to) {
 				return true;
 			}
@@ -433,13 +318,14 @@ function updateRegion(
 /** The library without the idea `id`: gone, with every link to it and what was noted. Lessons keep their own title. */
 function dropIdea(library: Library, id: UnitId): Library {
 	const { [id]: _dropped, ...knowledge } = library.knowledge;
-	const units = library.units.flatMap((unit) =>
-		unit.id === id
-			? []
-			: unit.needs.includes(id)
-				? [{ ...unit, needs: unit.needs.filter((need) => need !== id) }]
-				: [unit],
-	);
+	const units = library.units.flatMap((unit) => {
+		if (unit.id === id) {
+			return [];
+		}
+		return unit.needs.includes(id)
+			? [{ ...unit, needs: unit.needs.filter((need) => need !== id) }]
+			: [unit];
+	});
 	return { ...library, knowledge, units };
 }
 
@@ -448,6 +334,20 @@ const strength: Record<Knowledge["state"], number> = {
 	partly: 1,
 	knows: 2,
 };
+
+/** What is known of two merged ideas: the stronger of `a` and `b`, `b` when equal and newer. */
+function strongerKnowledge(
+	a: Knowledge | undefined,
+	b: Knowledge | undefined,
+): Knowledge | undefined {
+	if (!(a && b)) {
+		return a ?? b;
+	}
+	const bWins =
+		strength[b.state] > strength[a.state] ||
+		(strength[b.state] === strength[a.state] && b.at > a.at);
+	return bWins ? b : a;
+}
 
 /** `gone` folded into `kept`: sources and needs join, links and lessons point at `kept`, and the stronger knowledge (the newer when equal) stays. */
 function mergeIdea(library: Library, gone: Unit, kept: Unit): Library {
@@ -486,21 +386,15 @@ function mergeIdea(library: Library, gone: Unit, kept: Unit): Library {
 			: [unit];
 	});
 
-	const a = library.knowledge[kept.id];
-	const b = library.knowledge[gone.id];
-	const best = a
-		? b
-			? strength[b.state] > strength[a.state] ||
-				(strength[b.state] === strength[a.state] && b.at > a.at)
-				? b
-				: a
-			: a
-		: b;
+	const best = strongerKnowledge(
+		library.knowledge[kept.id],
+		library.knowledge[gone.id],
+	);
 	const { [gone.id]: _gone, [kept.id]: _kept, ...others } = library.knowledge;
 	const knowledge = best ? { ...others, [kept.id]: best } : others;
 
 	const lessons = library.lessons.map((lesson): Lesson => {
-		const idea = swap(lesson.idea);
+		const swapped = swap(lesson.idea);
 		const status =
 			lesson.status.kind === "finished"
 				? {
@@ -508,7 +402,126 @@ function mergeIdea(library: Library, gone: Unit, kept: Unit): Library {
 						learned: [...new Set(lesson.status.learned.map(swap))],
 					}
 				: lesson.status;
-		return { ...lesson, idea, status };
+		return { ...lesson, idea: swapped, status };
 	});
 	return { ...library, knowledge, lessons, units };
+}
+
+/** One change to the map. Ideas, regions and islands are named the way the map shows them. */
+export const MapChangeSchema = Type.Union([
+	change(
+		"delete",
+		"Take an idea away for good, with what you noted about it. It can come back only by being read or noted again.",
+		{ idea: title("The idea, on the map or set aside.") },
+	),
+	change(
+		"set-aside",
+		"Take an idea off the map but keep it, with what you noted. Reading never brings it back.",
+		{ idea: title("The idea.") },
+	),
+	change("bring-back", "Put an idea that was set aside back on the map.", {
+		idea: title("The idea that was set aside."),
+	}),
+	change("rename", "Give an idea a new title.", {
+		idea: title("The idea."),
+		to: title("Its new title."),
+	}),
+	change("describe", "Rewrite an idea's summary.", {
+		idea: title("The idea."),
+		summary: Type.String({
+			minLength: 1,
+			maxLength: 600,
+			description: "One or two sentences.",
+		}),
+	}),
+	change(
+		"merge",
+		"Fold an idea into another: its sources, links, lessons and what you noted move over.",
+		{ idea: title("The idea that goes."), into: title("The idea that stays.") },
+	),
+	change("link", "Note that an idea builds on another.", {
+		idea: title("The idea."),
+		needs: title("The idea it builds on."),
+	}),
+	change("unlink", "Note that an idea does not build on another after all.", {
+		idea: title("The idea."),
+		needs: title("The idea it no longer builds on."),
+	}),
+	change(
+		"forget",
+		"Drop what you noted about the learner on an idea, so it shows as not probed.",
+		{ idea: title("The idea.") },
+	),
+	change(
+		"move",
+		"Put an idea in another region. A new region lands on the idea's island unless you name one.",
+		{
+			idea: title("The idea."),
+			region: name("The region, existing or new."),
+			island: Type.Optional(
+				name(
+					"The island of the region: needed for a new region elsewhere, or when two islands have a region of that name.",
+				),
+			),
+		},
+	),
+	change("rename-region", "Give a region a new name.", {
+		region: regionName("The region."),
+		to: name("Its new name."),
+	}),
+	change(
+		"move-region",
+		"Move a region, with its ideas, to another island, existing or new.",
+		{ region: regionName("The region."), island: name("The island.") },
+	),
+	change("merge-region", "Move every idea of a region into another region.", {
+		region: regionName("The region that goes."),
+		into: regionName("The region that stays."),
+	}),
+	change(
+		"rename-island",
+		"Give an island a new name. An island's name that is already used joins the two islands.",
+		{ island: name("The island."), to: name("Its new name.") },
+	),
+]);
+
+export type MapChange = Static<typeof MapChangeSchema>;
+
+export type MapEdit =
+	| { readonly ok: true; readonly library: Library }
+	| { readonly ok: false; readonly problem: string };
+
+/**
+ * Applies `changes` in order, all or nothing: when one cannot apply, the map stays as it was
+ * and the problem says which and why. Regions left without ideas go after each change. The
+ * changes may not make ideas build on each other in a circle.
+ */
+export function editMap(
+	library: Library,
+	changes: readonly MapChange[],
+	newId: () => string,
+): MapEdit {
+	try {
+		const edited = changes.reduce(
+			(current, next) => withoutEmptyRegions(apply(current, next, newId)),
+			library,
+		);
+		// Reads can leave circles; only a new one is refused.
+		const before = inCircles(library.units);
+		const after = inCircles(edited.units);
+		const circle = edited.units.filter(
+			(unit) => after.has(unit.id) && !before.has(unit.id),
+		);
+		if (circle.length > 0) {
+			refuse(
+				`This would make ${circle.map((unit) => unit.title).join(", ")} build on each other in a circle.`,
+			);
+		}
+		return { ok: true, library: edited };
+	} catch (error) {
+		if (error instanceof Refused) {
+			return { ok: false, problem: error.message };
+		}
+		throw error;
+	}
 }

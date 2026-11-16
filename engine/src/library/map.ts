@@ -110,20 +110,28 @@ export function mergeIdeas(
 	newId: () => string,
 ): MapPart {
 	const units = [...map.units];
-	let regions = map.regions;
+	let { regions } = map;
 	const byKey = new Map(units.map((unit, index) => [keyOf(unit.title), index]));
+	/** The idea at `index`; every index here comes from `byKey`, so the idea is there. */
+	const unitAt = (index: number): Unit => {
+		const unit = units[index];
+		if (unit === undefined) {
+			throw new Error(`the map has no idea at ${index}`);
+		}
+		return unit;
+	};
 
 	const places = ideas.map((idea) => {
 		const found = byKey.get(keyOf(idea.title));
 		if (found !== undefined) {
-			const unit = units[found]!;
+			const unit = unitAt(found);
 			const seen = unit.from.some(
 				(s) => s.material === source.material && s.where === source.where,
 			);
 			if (!seen) {
 				units[found] = { ...unit, from: [...unit.from, source] };
 			}
-			return found;
+			return { idea, index: found };
 		}
 		const placed = placeIn(
 			regions,
@@ -131,7 +139,7 @@ export function mergeIdeas(
 			idea.island,
 			newId,
 		);
-		regions = placed.regions;
+		({ regions } = placed);
 		units.push({
 			id: unitId(newId()),
 			title: idea.title.trim(),
@@ -141,12 +149,11 @@ export function mergeIdeas(
 			from: [source],
 		});
 		byKey.set(keyOf(idea.title), units.length - 1);
-		return units.length - 1;
+		return { idea, index: units.length - 1 };
 	});
 
-	ideas.forEach((idea, position) => {
-		const index = places[position]!;
-		const unit = units[index]!;
+	for (const { idea, index } of places) {
+		const unit = unitAt(index);
 		const needs = new Set<UnitId>(unit.needs);
 		for (const title of idea.needs) {
 			const need = byKey.get(keyOf(title));
@@ -158,7 +165,7 @@ export function mergeIdeas(
 		if (needs.size !== unit.needs.length) {
 			units[index] = { ...unit, needs: [...needs] };
 		}
-	});
+	}
 	return { units, regions };
 }
 
@@ -167,7 +174,10 @@ export function mergeIdeas(
  * per idea: each topic becomes a region on an island of the same name, for the learner to
  * regroup.
  */
-export function upgradeMap(saved: Library, newId: () => string): MapPart {
+export function upgradeMap(
+	saved: Pick<Library, "units"> & Partial<Pick<Library, "regions">>,
+	newId: () => string,
+): MapPart {
 	if (saved.regions) {
 		return { units: saved.units, regions: saved.regions };
 	}
@@ -181,7 +191,7 @@ export function upgradeMap(saved: Library, newId: () => string): MapPart {
 			name,
 			newId,
 		);
-		regions = placed.regions;
+		({ regions } = placed);
 		return { ...unit, region: placed.region.id };
 	});
 	return { units, regions };

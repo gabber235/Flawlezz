@@ -40,6 +40,45 @@ const NoteIdeas = Type.Object({
 });
 const checkIdea = Compile(IdeaSchema);
 
+const noteIdeas: Tool = {
+	name: "note_ideas",
+	description: "Record the teachable ideas found in this part of the material.",
+	parameters: NoteIdeas,
+};
+
+/** From the first opening brace to the last closing one: a JSON object a model wrote among words. */
+const jsonObject = /\{[\s\S]*\}/;
+
+/** The ideas from the tool call, or from JSON in the text for models that skip tools. Invalid ideas are left out. */
+function ideasIn(reply: AssistantMessage): Idea[] {
+	const call = reply.content.find(
+		(part) => part.type === "toolCall" && part.name === noteIdeas.name,
+	);
+	let input: unknown = call?.type === "toolCall" ? call.arguments : undefined;
+	if (input === undefined) {
+		const text = reply.content
+			.map((part) => (part.type === "text" ? part.text : ""))
+			.join("");
+		const json = text.match(jsonObject)?.[0];
+		try {
+			input = json ? JSON.parse(json) : undefined;
+		} catch {
+			input = undefined;
+		}
+	}
+	const ideas =
+		input &&
+		typeof input === "object" &&
+		"ideas" in input &&
+		Array.isArray(input.ideas)
+			? (input.ideas as unknown[])
+			: undefined;
+	if (!ideas) {
+		throw new ReadFailure("the model did not note any ideas");
+	}
+	return ideas.filter((idea): idea is Idea => checkIdea.Check(idea));
+}
+
 export type Idea = Static<typeof IdeaSchema>;
 
 export interface ReadResult {
@@ -52,12 +91,6 @@ export interface ReadResult {
 export class ReadFailure extends Error {
 	override readonly name = "ReadFailure";
 }
-
-const noteIdeas: Tool = {
-	name: "note_ideas",
-	description: "Record the teachable ideas found in this part of the material.",
-	parameters: NoteIdeas,
-};
 
 export const readerPrompt = `You read study material for a personal tutor, one part at a time, and note the ideas in it so the tutor can map what a learner needs to understand.
 
@@ -122,34 +155,4 @@ export async function readSection(
 		throw new ReadFailure("the model stopped before it finished");
 	}
 	return { ideas: ideasIn(reply), cost: reply.usage.cost.total };
-}
-
-/** The ideas from the tool call, or from JSON in the text for models that skip tools. Invalid ideas are left out. */
-function ideasIn(reply: AssistantMessage): Idea[] {
-	const call = reply.content.find(
-		(part) => part.type === "toolCall" && part.name === noteIdeas.name,
-	);
-	let input: unknown = call?.type === "toolCall" ? call.arguments : undefined;
-	if (input === undefined) {
-		const text = reply.content
-			.map((part) => (part.type === "text" ? part.text : ""))
-			.join("");
-		const json = text.match(/\{[\s\S]*\}/)?.[0];
-		try {
-			input = json ? JSON.parse(json) : undefined;
-		} catch {
-			input = undefined;
-		}
-	}
-	const ideas =
-		input &&
-		typeof input === "object" &&
-		"ideas" in input &&
-		Array.isArray(input.ideas)
-			? (input.ideas as unknown[])
-			: undefined;
-	if (!ideas) {
-		throw new ReadFailure("the model did not note any ideas");
-	}
-	return ideas.filter((idea): idea is Idea => checkIdea.Check(idea));
 }

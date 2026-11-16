@@ -1,35 +1,12 @@
 import type { MaterialKind } from "@flawlezz/protocol";
 import { extractText, getDocumentProxy } from "unpdf";
 
-/** A file as the learner dropped it in. */
-export interface IncomingFile {
-	readonly name: string;
-	/** The type the screen reported; may be empty, then the name's extension decides. */
-	readonly mediaType: string;
-	readonly bytes: Uint8Array;
-}
-
-/** One stretch of material read in one go, and where it sits in the original. */
-export interface Section {
-	/** In the learner's words: "Pages 4 to 9", "Kinds of tests", "The picture". */
-	readonly where: string;
-	readonly text?: string;
-	readonly image?: { readonly data: string; readonly mimeType: string };
-}
-
-export interface Extracted {
-	readonly kind: MaterialKind;
-	readonly extent: string;
-	readonly sections: readonly Section[];
-}
-
-/** Material the app cannot take, explained in words for the learner. */
-export class MaterialProblem extends Error {
-	override readonly name = "MaterialProblem";
-}
-
 /** About 6,000 tokens: enough context per read, small enough to show progress often. */
 const sectionBudget = 24_000;
+const fileExtension = /\.([a-z0-9]+)$/;
+const beforeHeading = /\n(?=#{1,3} )/;
+const headingText = /^#{1,3} +(.+)/;
+const paragraphBreak = /\n\n+/;
 
 const imageTypes: Readonly<Record<string, string>> = {
 	png: "image/png",
@@ -48,40 +25,6 @@ const textExtensions = new Set([
 	"rst",
 	"org",
 ]);
-
-/** Turns a dropped file into sections to read. Throws a `MaterialProblem` for files it cannot read. */
-export async function extract(file: IncomingFile): Promise<Extracted> {
-	const extension = file.name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? "";
-	const type = file.mediaType.toLowerCase().split(";")[0]!.trim();
-	if (type === "application/pdf" || extension === "pdf") {
-		return extractPdf(file.bytes);
-	}
-	const imageType =
-		type.startsWith("image/") && Object.values(imageTypes).includes(type)
-			? type
-			: imageTypes[extension];
-	if (imageType) {
-		return {
-			kind: "image",
-			extent: "a picture",
-			sections: [
-				{
-					where: "The picture",
-					image: {
-						data: Buffer.from(file.bytes).toString("base64"),
-						mimeType: imageType,
-					},
-				},
-			],
-		};
-	}
-	if (type.startsWith("text/") || textExtensions.has(extension)) {
-		return extractNotes(new TextDecoder().decode(file.bytes));
-	}
-	throw new MaterialProblem(
-		`Flawlezz can't read "${file.name}" yet. PDFs, text and Markdown notes, and pictures work.`,
-	);
-}
 
 async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
 	let pages: string[];
@@ -144,8 +87,8 @@ function extractNotes(raw: string): Extracted {
 		throw new MaterialProblem("That file is empty.");
 	}
 	const pieces: { heading?: string | undefined; text: string }[] = [];
-	for (const block of text.split(/\n(?=#{1,3} )/)) {
-		const heading = block.match(/^#{1,3} +(.+)/)?.[1]?.trim();
+	for (const block of text.split(beforeHeading)) {
+		const heading = block.match(headingText)?.[1]?.trim();
 		// A piece bigger than a section is cut at paragraphs; the heading names its first part.
 		for (const [index, part] of cut(block, sectionBudget).entries()) {
 			pieces.push({ heading: index === 0 ? heading : undefined, text: part });
@@ -182,7 +125,7 @@ function cut(text: string, budget: number): string[] {
 	}
 	const parts: string[] = [];
 	let current = "";
-	for (const paragraph of text.split(/\n\n+/)) {
+	for (const paragraph of text.split(paragraphBreak)) {
 		for (let start = 0; start < paragraph.length; start += budget) {
 			const chunk = paragraph.slice(start, start + budget);
 			if (current && current.length + chunk.length + 2 > budget) {
@@ -196,4 +139,67 @@ function cut(text: string, budget: number): string[] {
 		parts.push(current);
 	}
 	return parts;
+}
+
+/** A file as the learner dropped it in. */
+export interface IncomingFile {
+	readonly name: string;
+	/** The type the screen reported; may be empty, then the name's extension decides. */
+	readonly mediaType: string;
+	readonly bytes: Uint8Array;
+}
+
+/** One stretch of material read in one go, and where it sits in the original. */
+export interface Section {
+	/** In the learner's words: "Pages 4 to 9", "Kinds of tests", "The picture". */
+	readonly where: string;
+	readonly text?: string;
+	readonly image?: { readonly data: string; readonly mimeType: string };
+}
+
+export interface Extracted {
+	readonly kind: MaterialKind;
+	readonly extent: string;
+	readonly sections: readonly Section[];
+}
+
+/** Material the app cannot take, explained in words for the learner. */
+export class MaterialProblem extends Error {
+	override readonly name = "MaterialProblem";
+}
+
+/** Turns a dropped file into sections to read. Throws a `MaterialProblem` for files it cannot read. */
+// biome-ignore lint/suspicious/useAwait: a file it cannot read throws a MaterialProblem; async delivers it as the rejection callers handle.
+export async function extract(file: IncomingFile): Promise<Extracted> {
+	const extension = file.name.toLowerCase().match(fileExtension)?.[1] ?? "";
+	const [mediaType = ""] = file.mediaType.toLowerCase().split(";");
+	const type = mediaType.trim();
+	if (type === "application/pdf" || extension === "pdf") {
+		return extractPdf(file.bytes);
+	}
+	const imageType =
+		type.startsWith("image/") && Object.values(imageTypes).includes(type)
+			? type
+			: imageTypes[extension];
+	if (imageType) {
+		return {
+			kind: "image",
+			extent: "a picture",
+			sections: [
+				{
+					where: "The picture",
+					image: {
+						data: Buffer.from(file.bytes).toString("base64"),
+						mimeType: imageType,
+					},
+				},
+			],
+		};
+	}
+	if (type.startsWith("text/") || textExtensions.has(extension)) {
+		return extractNotes(new TextDecoder().decode(file.bytes));
+	}
+	throw new MaterialProblem(
+		`Flawlezz can't read "${file.name}" yet. PDFs, text and Markdown notes, and pictures work.`,
+	);
 }

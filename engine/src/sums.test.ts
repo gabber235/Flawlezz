@@ -12,6 +12,12 @@ import {
 	localExpression,
 	type WrittenSum,
 } from "./sums.ts";
+import { defined } from "./test-support.ts";
+
+/** A model's stream that gives `events` and ends. */
+async function* streamed<T>(...events: T[]): AsyncGenerator<T> {
+	yield* events;
+}
 
 const local = (words: string) => {
 	const expr = localExpression(words);
@@ -68,7 +74,7 @@ function heldModel() {
 	const waiting: ((sums: WrittenSum[]) => void)[] = [];
 	const model: TutorModel = (context: Context) =>
 		(async function* () {
-			prompts.push(String(context.messages[0]!.content));
+			prompts.push(String(defined(context.messages[0]).content));
 			const sums = await new Promise<WrittenSum[]>((resolve) =>
 				waiting.push(resolve),
 			);
@@ -83,7 +89,7 @@ function heldModel() {
 	return {
 		model,
 		prompts,
-		reply: (sums: WrittenSum[]) => waiting.shift()!(sums),
+		reply: (sums: WrittenSum[]) => defined(waiting.shift())(sums),
 	};
 }
 
@@ -122,7 +128,10 @@ describe("eager sums", () => {
 
 	test("the local sum shows at once and the model's reply for the same sum keeps its id", async () => {
 		const { model, prompts, reply } = heldModel();
-		const sums = eagerSums({ models: () => [model], onChange: () => {} });
+		const sums = eagerSums({
+			models: () => [model],
+			onChange: () => undefined,
+		});
 
 		sums.hear("twelve hundred minus eight");
 		expect(sums.listening.sums).toEqual([
@@ -149,16 +158,14 @@ describe("eager sums", () => {
 
 	test("a failing model hands over to the next, and a stopped turn changes nothing more", async () => {
 		const failing: TutorModel = () =>
-			(async function* () {
-				yield {
-					type: "error" as const,
-					reason: "error" as const,
-					error: fauxAssistantMessage("", {
-						stopReason: "error",
-						errorMessage: "down",
-					}),
-				};
-			})();
+			streamed({
+				type: "error" as const,
+				reason: "error" as const,
+				error: fauxAssistantMessage("", {
+					stopReason: "error",
+					errorMessage: "down",
+				}),
+			});
 		const { model, reply } = heldModel();
 		const seen: Listening[] = [];
 		const sums = eagerSums({
@@ -182,15 +189,19 @@ describe("eager sums", () => {
 
 	test("a model that answers in words with a JSON object still counts", async () => {
 		const model: TutorModel = () =>
-			(async function* () {
-				const message = fauxAssistantMessage(
+			streamed({
+				type: "done" as const,
+				reason: "stop" as const,
+				message: fauxAssistantMessage(
 					fauxText(
 						'Here: {"sums":[{"id":"s1","expr":"3 * 4","label":"area"}]}',
 					),
-				);
-				yield { type: "done" as const, reason: "stop" as const, message };
-			})();
-		const sums = eagerSums({ models: () => [model], onChange: () => {} });
+				),
+			});
+		const sums = eagerSums({
+			models: () => [model],
+			onChange: () => undefined,
+		});
 		sums.hear("three metres by four");
 		await settle();
 		await settle();

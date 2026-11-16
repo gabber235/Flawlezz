@@ -4,11 +4,23 @@ import type {
 	CredentialStore,
 } from "@earendil-works/pi-ai";
 
+function isCredential(value: unknown): value is Credential {
+	if (!value || typeof value !== "object") {
+		return false;
+	}
+	const { type } = value as { type?: unknown };
+	return type === "api_key" || type === "oauth";
+}
+
 /** The slice of `Bun.secrets` the store uses: the system keychain on the Mac. */
 export interface Keychain {
-	get(entry: { service: string; name: string }): Promise<string | null>;
-	set(entry: { service: string; name: string; value: string }): Promise<void>;
-	delete(entry: { service: string; name: string }): Promise<boolean>;
+	get: (entry: { service: string; name: string }) => Promise<string | null>;
+	set: (entry: {
+		service: string;
+		name: string;
+		value: string;
+	}) => Promise<void>;
+	delete: (entry: { service: string; name: string }) => Promise<boolean>;
 }
 
 export interface KeychainCredentialsOptions {
@@ -36,7 +48,9 @@ export function keychainCredentials({
 		task: () => Promise<T>,
 	): Promise<T> {
 		const run = (queues.get(providerId) ?? Promise.resolve())
-			.catch(() => {})
+			.catch(() => {
+				// An earlier write's failure went to its own caller; this one runs regardless.
+			})
 			.then(task);
 		queues.set(providerId, run);
 		return run;
@@ -60,6 +74,7 @@ export function keychainCredentials({
 		async list() {
 			const found: CredentialInfo[] = [];
 			for (const providerId of providerIds) {
+				// biome-ignore lint/performance/noAwaitInLoops: the keychain is asked one entry at a time, so the Mac shows at most one access prompt at once.
 				const credential = await read(providerId);
 				if (credential) {
 					found.push({ providerId, type: credential.type });
@@ -86,12 +101,4 @@ export function keychainCredentials({
 				await keychain.delete({ service, name: providerId });
 			}),
 	};
-}
-
-function isCredential(value: unknown): value is Credential {
-	if (!value || typeof value !== "object") {
-		return false;
-	}
-	const type = (value as { type?: unknown }).type;
-	return type === "api_key" || type === "oauth";
 }

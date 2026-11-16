@@ -22,10 +22,11 @@ import { fileSettings } from "./settings.ts";
 import { backgroundModelDefaults, tutorModelDefaults } from "./tutor-models.ts";
 import { startWebSearch } from "./web-search.ts";
 import process from "node:process";
+import { logProblem } from "./log.ts";
 
 const token = process.env.FLAWLEZZ_ENGINE_TOKEN;
 if (!token) {
-	console.error(
+	logProblem(
 		"FLAWLEZZ_ENGINE_TOKEN is not set; the engine only runs when started by the app.",
 	);
 	process.exit(2);
@@ -79,7 +80,7 @@ const code = await startCodeSetup({
 	builtHere: process.env.FLAWLEZZ_SANDBOX,
 });
 if (!code.runner.availability.available) {
-	console.error(`workspaces are off: ${code.runner.availability.reason}`);
+	logProblem(`workspaces are off: ${code.runner.availability.reason}`);
 }
 
 const server = startServer({
@@ -94,6 +95,7 @@ const server = startServer({
 	allowedOrigins,
 	port: 0,
 });
+// biome-ignore lint/suspicious/noConsole: stdout carries the events the Mac shell acts on; this is the ready event.
 console.log(JSON.stringify({ event: "ready", port: server.port }));
 
 for await (const _ of Bun.stdin.stream()) {

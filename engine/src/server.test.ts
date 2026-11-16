@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { fauxAssistantMessage } from "@earendil-works/pi-ai/providers/faux";
 import type { ConversationEvent, SetupEvent } from "@flawlezz/protocol";
 import { startServer, type RunningServer } from "./server.ts";
-import { testEngine } from "./test-support.ts";
+import { defined, testEngine } from "./test-support.ts";
 
 const token = "test-token";
 const origin = "tauri://localhost";
@@ -31,12 +31,13 @@ async function readEventsUntil(
 	response: Response,
 	until: StreamEvent["type"],
 ): Promise<StreamEvent[]> {
-	const reader = response
-		.body!.pipeThrough(new TextDecoderStream())
+	const reader = defined(response.body)
+		.pipeThrough(new TextDecoderStream())
 		.getReader();
 	const events: StreamEvent[] = [];
 	let buffer = "";
 	while (!events.some((event) => event.type === until)) {
+		// biome-ignore lint/performance/noAwaitInLoops: a stream gives its chunks one after another.
 		const { value, done } = await reader.read();
 		if (done) {
 			break;
@@ -131,7 +132,7 @@ describe("server", () => {
 			).status,
 		).toBe(200);
 		await readEventsUntil(stream, "message-completed");
-		expect(contexts[0]!.systemPrompt).toContain("on their phone");
+		expect(defined(contexts[0]).systemPrompt).toContain("on their phone");
 	});
 
 	test("event streams take the token in the address, because EventSource cannot send headers", async () => {
@@ -293,7 +294,7 @@ describe("server", () => {
 		)) as unknown as {
 			library: { materials: { id: string; name: string }[] };
 		}[];
-		expect(event!.library.materials).toEqual([
+		expect(defined(event).library.materials).toEqual([
 			expect.objectContaining({ id: material, name: "Notes über tests.txt" }),
 		]);
 

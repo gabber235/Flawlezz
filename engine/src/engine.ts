@@ -48,7 +48,8 @@ import type {
 	ToolCall,
 	TutorModel,
 } from "./model.ts";
-import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
+import type { Page } from "./page.ts";
+import { openSources, quotes, type OpenSources } from "./sources.ts";
 import { eagerSums, type EagerSums } from "./sums.ts";
 import { asks, openAsk } from "./asks.ts";
 import {

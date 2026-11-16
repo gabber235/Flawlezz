@@ -1,19 +1,24 @@
 import { describe, expect, test } from "bun:test";
 import { openSources, pageOf, quotes } from "./sources.ts";
+import { defined } from "./test-support.ts";
+
+const dutchWikipediaSearch = /nl\.wikipedia\.org\/w\/api\.php.*list=search/;
+const wikipediaExtract = /prop=extracts/;
+const arxivPaper = /id_list=2101\.00001/;
+const statsSite = /stats\.example/;
 
 /** Answers each address by the first matching pattern, and records what was asked. */
 function fakeFetch(routes: [RegExp, string][]) {
 	const asked: { url: string; agent: string | null }[] = [];
-	const fetcher = (async (
-		input: string | URL | Request,
-		init?: RequestInit,
-	) => {
+	const fetcher = ((input: string | URL | Request, init?: RequestInit) => {
 		const url = String(input);
 		asked.push({ url, agent: new Headers(init?.headers).get("user-agent") });
 		const body = routes.find(([pattern]) => pattern.test(url))?.[1];
-		return body === undefined
-			? new Response("no", { status: 404 })
-			: new Response(body);
+		return Promise.resolve(
+			body === undefined
+				? new Response("no", { status: 404 })
+				: new Response(body),
+		);
 	}) as typeof fetch;
 	return { fetcher, asked };
 }
@@ -43,13 +48,14 @@ describe("openSources", () => {
 	test("searches Wikipedia in the asked language, naming the app and not the person", async () => {
 		const { fetcher, asked } = fakeFetch([
 			[
-				/nl\.wikipedia\.org\/w\/api\.php.*list=search/,
+				dutchWikipediaSearch,
 				JSON.stringify({
 					query: {
 						search: [
 							{
 								title: "Standaardfout",
 								snippet:
+									// biome-ignore lint/security/noSecrets: HTML from a search result, not a secret.
 									'De <span class="searchmatch">standaardfout</span> &amp; meer',
 							},
 						],
@@ -69,13 +75,13 @@ describe("openSources", () => {
 				snippet: "De standaardfout & meer",
 			},
 		]);
-		expect(asked[0]!.agent).toBe("Flawlezz/0.1 (personal tutor app)");
+		expect(defined(asked[0]).agent).toBe("Flawlezz/0.1 (personal tutor app)");
 	});
 
 	test("reads a Wikipedia article as plain text, and an arXiv abstract", async () => {
 		const { fetcher } = fakeFetch([
 			[
-				/prop=extracts/,
+				wikipediaExtract,
 				JSON.stringify({
 					query: {
 						pages: {
@@ -88,7 +94,7 @@ describe("openSources", () => {
 				}),
 			],
 			[
-				/id_list=2101\.00001/,
+				arxivPaper,
 				"<feed><entry><id>http://arxiv.org/abs/2101.00001v2</id><title>On Means</title><summary> We study means. </summary></entry></feed>",
 			],
 		]);
@@ -112,7 +118,7 @@ describe("openSources", () => {
 
 	test("reads other public pages as web pages, and never a private address", async () => {
 		const article = `<html><head><title>Standard error explained</title></head><body><nav>Home | Menu</nav><article><h1>Standard error</h1><p>${"The standard error shrinks as the sample grows. ".repeat(12)}</p></article><footer>Cookies</footer></body></html>`;
-		const { fetcher, asked } = fakeFetch([[/stats\.example/, article]]);
+		const { fetcher, asked } = fakeFetch([[statsSite, article]]);
 		const lookup = async (host: string) =>
 			host === "stats.example" ? ["93.184.216.34"] : ["192.168.1.10"];
 		const html = (async (input: string | URL | Request, init?: RequestInit) => {

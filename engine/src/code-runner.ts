@@ -8,95 +8,6 @@
 
 import type { CodeLanguage } from "@flawlezz/protocol";
 
-/** What to run: an image (the language), the files, and the command. Limits are the sandbox's defaults unless given. */
-export interface RunRequest {
-	readonly image: string;
-	readonly files: Readonly<Record<string, string>>;
-	readonly command: readonly string[];
-	readonly limits?: {
-		readonly cpus?: number;
-		readonly memoryMb?: number;
-		readonly seconds?: number;
-		readonly network?: boolean;
-	};
-}
-
-/** What came out. `exit` is absent when the run was stopped at its time limit. */
-export interface RunOutcome {
-	readonly exit: number | null;
-	readonly stdout: string;
-	readonly stderr: string;
-	readonly truncated: boolean;
-	readonly timedOut: boolean;
-	readonly millis: number;
-}
-
-export type RunResult =
-	| { readonly ok: true; readonly outcome: RunOutcome }
-	| { readonly ok: false; readonly error: string };
-
-export type Availability =
-	| { readonly available: true }
-	| { readonly available: false; readonly reason: string };
-
-export interface CodeRunner {
-	readonly availability: Availability;
-	/** Runs one request; runs wait for each other, so one VM is up at a time. Never throws. */
-	run(request: RunRequest): Promise<RunResult>;
-}
-
-/** For a build or computer without a sandbox: never available. */
-export const noCodeRunner: CodeRunner = {
-	availability: { available: false, reason: "this build has no code runner" },
-	run: async () => ({ ok: false, error: "this build has no code runner" }),
-};
-
-export interface CodeRunnerOptions {
-	/** The flawlezz-sandbox program; undefined when this build ships none. */
-	readonly binary: string | undefined;
-	/** Where pulled images are kept. */
-	readonly store: string;
-}
-
-export async function startCodeRunner({
-	binary,
-	store,
-}: CodeRunnerOptions): Promise<CodeRunner> {
-	if (!binary) {
-		return noCodeRunner;
-	}
-	const availability = await probe(binary);
-	let queue: Promise<unknown> = Promise.resolve();
-	return {
-		availability,
-		run(request) {
-			if (!availability.available) {
-				return Promise.resolve({ ok: false, error: availability.reason });
-			}
-			const result = queue.then(() => runOnce(binary, store, request));
-			queue = result;
-			return result;
-		},
-	};
-}
-
-/** The language images the store keeps, with their unpacked size; empty when the sandbox cannot say. */
-export async function storedImages(
-	binary: string,
-	store: string,
-): Promise<CodeLanguage[]> {
-	const answer = await call(binary, ["images", "--store", store]);
-	if ("error" in answer || !Array.isArray(answer.value)) {
-		return [];
-	}
-	return (answer.value as unknown[]).flatMap((entry) => {
-		const { image, bytes } = (entry ?? {}) as Record<string, unknown>;
-		return typeof image === "string" && typeof bytes === "number"
-			? [{ image, bytes }]
-			: [];
-	});
-}
-
 async function probe(binary: string): Promise<Availability> {
 	const answer = await call(binary, ["probe"]);
 	if ("error" in answer) {
@@ -162,4 +73,93 @@ async function call(
 		// Falls through to the same answer as a non object.
 	}
 	return { error: "the sandbox gave an unreadable answer" };
+}
+
+/** What to run: an image (the language), the files, and the command. Limits are the sandbox's defaults unless given. */
+export interface RunRequest {
+	readonly image: string;
+	readonly files: Readonly<Record<string, string>>;
+	readonly command: readonly string[];
+	readonly limits?: {
+		readonly cpus?: number;
+		readonly memoryMb?: number;
+		readonly seconds?: number;
+		readonly network?: boolean;
+	};
+}
+
+/** What came out. `exit` is absent when the run was stopped at its time limit. */
+export interface RunOutcome {
+	readonly exit: number | null;
+	readonly stdout: string;
+	readonly stderr: string;
+	readonly truncated: boolean;
+	readonly timedOut: boolean;
+	readonly millis: number;
+}
+
+export type RunResult =
+	| { readonly ok: true; readonly outcome: RunOutcome }
+	| { readonly ok: false; readonly error: string };
+
+export type Availability =
+	| { readonly available: true }
+	| { readonly available: false; readonly reason: string };
+
+export interface CodeRunner {
+	readonly availability: Availability;
+	/** Runs one request; runs wait for each other, so one VM is up at a time. Never throws. */
+	run: (request: RunRequest) => Promise<RunResult>;
+}
+
+/** For a build or computer without a sandbox: never available. */
+export const noCodeRunner: CodeRunner = {
+	availability: { available: false, reason: "this build has no code runner" },
+	run: async () => ({ ok: false, error: "this build has no code runner" }),
+};
+
+export interface CodeRunnerOptions {
+	/** The flawlezz-sandbox program; undefined when this build ships none. */
+	readonly binary: string | undefined;
+	/** Where pulled images are kept. */
+	readonly store: string;
+}
+
+export async function startCodeRunner({
+	binary,
+	store,
+}: CodeRunnerOptions): Promise<CodeRunner> {
+	if (!binary) {
+		return noCodeRunner;
+	}
+	const availability = await probe(binary);
+	let queue: Promise<unknown> = Promise.resolve();
+	return {
+		availability,
+		run(request) {
+			if (!availability.available) {
+				return Promise.resolve({ ok: false, error: availability.reason });
+			}
+			const result = queue.then(() => runOnce(binary, store, request));
+			queue = result;
+			return result;
+		},
+	};
+}
+
+/** The language images the store keeps, with their unpacked size; empty when the sandbox cannot say. */
+export async function storedImages(
+	binary: string,
+	store: string,
+): Promise<CodeLanguage[]> {
+	const answer = await call(binary, ["images", "--store", store]);
+	if ("error" in answer || !Array.isArray(answer.value)) {
+		return [];
+	}
+	return (answer.value as unknown[]).flatMap((entry) => {
+		const { image, bytes } = (entry ?? {}) as Record<string, unknown>;
+		return typeof image === "string" && typeof bytes === "number"
+			? [{ image, bytes }]
+			: [];
+	});
 }

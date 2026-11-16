@@ -18,6 +18,7 @@ import {
 	type CodeSetupOptions,
 	type RunnerFile,
 } from "./code-setup.ts";
+import { defined } from "./test-support.ts";
 
 const folder = mkdtempSync(join(tmpdir(), "flawlezz-code-setup-"));
 afterAll(() => rmSync(folder, { recursive: true, force: true }));
@@ -62,16 +63,13 @@ function fakeFetch({
 	held?: string;
 } = {}) {
 	const asked: string[] = [];
-	const fetcher = (async (
-		input: string | URL | Request,
-		init?: RequestInit,
-	) => {
+	const fetcher = ((input: string | URL | Request, init?: RequestInit) => {
 		const url = String(input);
 		asked.push(url);
 		const name = url.slice(url.lastIndexOf("/") + 1);
 		const bytes = served[name];
 		if (!bytes) {
-			return new Response("missing", { status: 404 });
+			return Promise.resolve(new Response("missing", { status: 404 }));
 		}
 		const chunks = Array.from(
 			{ length: Math.ceil(bytes.length / 1000) },
@@ -98,9 +96,11 @@ function fakeFetch({
 				controller.enqueue(chunk);
 			},
 		});
-		return new Response(body, {
-			headers: { "content-length": String(bytes.length) },
-		});
+		return Promise.resolve(
+			new Response(body, {
+				headers: { "content-length": String(bytes.length) },
+			}),
+		);
 	}) as typeof fetch;
 	return { fetcher, asked };
 }
@@ -137,7 +137,7 @@ function watch(service: CodeService) {
 		until: (matches: (setup: CodeSetup) => boolean) =>
 			new Promise<CodeSetup>((resolve) =>
 				seen.some(matches)
-					? resolve(seen.find(matches)!)
+					? resolve(defined(seen.find(matches)))
 					: waiting.push({ matches, resolve }),
 			),
 	};

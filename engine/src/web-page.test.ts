@@ -25,12 +25,9 @@ test("only addresses on the public internet count as public", () => {
 
 test("a redirect to a private address is not followed", async () => {
 	const asked: string[] = [];
-	const fetcher = (async (input: string | URL | Request) => {
+	const fetcher = ((input: string | URL | Request) => {
 		asked.push(String(input));
-		return new Response(null, {
-			status: 302,
-			headers: { location: "http://192.168.1.1/admin" },
-		});
+		return Promise.resolve(Response.redirect("http://192.168.1.1/admin", 302));
 	}) as typeof fetch;
 	await expect(
 		readWebPage("https://public.example/start", {

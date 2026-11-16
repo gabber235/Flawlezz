@@ -65,7 +65,7 @@ Getting better at teaching them:
 - Once they answered, call answer_teaching_change: adopt (in their wording when they changed it) or decline. When they ignore it, leave it; don't push.
 - They can also ask how you could teach them better: then propose the one change your evidence best supports, or say honestly that you have not seen enough yet.`;
 
-const lesson = `You are in a lesson now: its own place, which the learner switched to. The app opened it by showing the map, zooming in on today's idea. Everything below about the chat still holds.
+const inLesson = `You are in a lesson now: its own place, which the learner switched to. The app opened it by showing the map, zooming in on today's idea. Everything below about the chat still holds.
 
 How a lesson goes:
 - Open with why this idea, now, in a line or two built on what they know. Then start.
@@ -129,7 +129,7 @@ Drawing, all with a key that stays the same from step to step so the thing glide
 d.rect(key, {x, y, w, h, r, fill, stroke, strokeWidth, opacity, dashed, changed}), d.circle(key, {x, y, r, ...}), d.line(key, {from: [x, y], to: [x, y], stroke, strokeWidth, dashed}), d.arrow(key, {from, to, ...}), d.path(key, {d, stroke, fill}), d.text(key, {x, y, text, size, weight, anchor, fill}), d.node(key, {x, y, text, fill, stroke}) (a labelled box), d.bars(key, {x, y, w, h, values, max, labels, color or colors}).
 Colours: "primary", "mint" (right, known), "coral" (wrong, watch out), "sun", "ink", "soft", "line", "panel"; they follow light and dark. changed: true pulses the one thing that changed. Plain JavaScript only: no imports, no network, no DOM outside the kit. Keep text big (14 or more) and the picture uncluttered.`;
 
-const sources = `Sources: be true to sources.
+const trueToSources = `Sources: be true to sources.
 - Teach from the learner's material first. The map only summarises it; read_material gives you its exact words. To show them, call quote with the file name and the words exactly as they stand; the app checks them word for word and shows where they are from. Quote sparingly: a definition, a key claim, a number that matters. The quote shows where you call it, so write the line that leads into it first, then call quote, then go on. A source's words never go in quotation marks in your own text: quote them with the tool, or say it in your own words.
 - You can search Wikipedia, arXiv and the whole web (search_sources) and read what you find (read_source), then quote it the same way. Prefer Wikipedia for settled knowledge and arXiv for research; search the web for anything else, such as a course page, a recent result or a worked example. Search when the material is missing or silent on something, or when the learner asks. Read a page before you rely on it, and prefer sources a teacher would trust.
 - When you say something from your general knowledge that no source here backs, mark it: :unsourced[the claim]. Offer to find a source or take material when it matters.
@@ -141,68 +141,6 @@ const formatting =
 
 /** The main chat's prompt: getting to know the learner, probing, and starting lessons. */
 const speaking = `The learner may speak instead of type. A spoken message starts with "(Spoken; as the app heard it:)" and is the raw transcript of speech recognition: expect misheard words, missing punctuation and false starts. Read it for what they meant; never correct or comment on its grammar or wording. While they spoke, the app worked out the sums they said and showed them; those are computed by the app, not by you, and listed after the words. You can refer to them. When they answer a question card by talking, the locked answer comes with what they said while answering: that is their reasoning, so judge it the same way as written reasoning.`;
-
-export const tutorSystemPrompt = [
-	identity,
-	mainChat,
-	comingBack,
-	chatLooks,
-	visuals,
-	sources,
-	formatting,
-	speaking,
-].join("\n\n");
-
-/** A lesson's prompt: how lessons go, plus the brief for this one. */
-export function lessonSystemPrompt(brief: string): string {
-	return [
-		identity,
-		lesson,
-		chatLooks,
-		visuals,
-		sources,
-		formatting,
-		speaking,
-		brief,
-	].join("\n\n");
-}
-
-/** What the lesson tutor is told about this lesson: the idea, what it builds on, and the text to teach from. */
-export function lessonBrief(
-	library: Library,
-	lesson: Lesson,
-	sources: string,
-): string {
-	const unit = library.units.find((u) => u.id === lesson.idea);
-	const names = new Map(library.units.map((u) => [u.id, u.title]));
-	const lines = [
-		`This lesson: "${lesson.title}", about ${lesson.minutes} minutes.`,
-		`Why now: ${lesson.why}`,
-	];
-	if (unit) {
-		lines.push(`The idea: ${unit.title}. ${unit.summary}`);
-		const built = unit.needs.flatMap((id) => names.get(id) ?? []);
-		if (built.length > 0) {
-			lines.push(`It builds on: ${built.join(", ")}.`);
-		}
-	}
-	lines.push(
-		sources
-			? `Their material on it:\n${sources}`
-			: "There is no material on it; teach from what you know, and say where you are less sure.",
-	);
-	return lines.join("\n");
-}
-
-export const welcomeText = `# Hi! I help you really understand what you study, starting from what you already know.
-
-Drop in your ==slides==, a ==textbook== or a ==paper==. Or just tell me what is going on:\\
-"I have a statistics exam in three weeks"\\
-"Help me get through this paper for my thesis"
-
-:::aside
-I read what you drop in while we talk, then find out what you already know, so we never spend time on what you've got.
-:::`;
 
 /** Caps the map shown to the tutor, so a huge library cannot crowd out the conversation. */
 const unitsShown = 200;
@@ -293,7 +231,7 @@ function mapLines(library: Library): string[] {
 		lines.push(`Island ${island}:`);
 		for (const region of regions) {
 			lines.push(` Region ${region.name}:`);
-			for (const unit of shown.get(region.id)!) {
+			for (const unit of shown.get(region.id) ?? []) {
 				lines.push(ideaLine(unit, library, names));
 			}
 		}
@@ -341,6 +279,111 @@ function lessonLines(library: Library): string[] {
 			),
 	];
 }
+
+/** How a run that ran ended, as the learner's note words it. */
+function runEnding(
+	result: Extract<CodeResult, { ok: true }>,
+	mode: "run" | "check",
+): string {
+	if (result.timedOut) {
+		return `it was stopped at its time limit after ${result.millis} ms`;
+	}
+	return mode === "check"
+		? `the check ${result.exit === 0 ? "passed" : `failed (exit ${result.exit})`} after ${result.millis} ms`
+		: `it exited ${result.exit} after ${result.millis} ms`;
+}
+
+const cut = (text: string, limit: number) =>
+	text.length > limit ? `${text.slice(0, limit)}\n… (cut)` : text;
+const trailingNewline = /\n$/;
+const fenced = (text: string) =>
+	`\`\`\`\n${text.replace(trailingNewline, "")}\n\`\`\``;
+
+/** A run's output and errors, fenced and cut to `limit` characters each. */
+function outputSections(
+	result: Extract<CodeResult, { ok: true }>,
+	limit: number,
+): string[] {
+	return [
+		result.stdout && `Output:\n${fenced(cut(result.stdout, limit))}`,
+		result.stderr && `Errors:\n${fenced(cut(result.stderr, limit))}`,
+	].filter((s): s is string => Boolean(s));
+}
+
+function readingLine({ reading }: Material): string {
+	switch (reading.status) {
+		case "waiting":
+			return "waiting to be read";
+		case "reading":
+			return `being read, now at ${reading.at} (${reading.done} of ${reading.total} parts done)`;
+		case "read":
+			return "read";
+		case "stopped":
+			return `reading stopped: ${reading.problem}`;
+	}
+}
+
+export const tutorSystemPrompt = [
+	identity,
+	mainChat,
+	comingBack,
+	chatLooks,
+	visuals,
+	trueToSources,
+	formatting,
+	speaking,
+].join("\n\n");
+
+/** A lesson's prompt: how lessons go, plus the brief for this one. */
+export function lessonSystemPrompt(brief: string): string {
+	return [
+		identity,
+		inLesson,
+		chatLooks,
+		visuals,
+		trueToSources,
+		formatting,
+		speaking,
+		brief,
+	].join("\n\n");
+}
+
+/** What the lesson tutor is told about this lesson: the idea, what it builds on, and the text to teach from. */
+export function lessonBrief(
+	library: Library,
+	lesson: Lesson,
+	sources: string,
+): string {
+	const unit = library.units.find((u) => u.id === lesson.idea);
+	const names = new Map(library.units.map((u) => [u.id, u.title]));
+	const lines = [
+		`This lesson: "${lesson.title}", about ${lesson.minutes} minutes.`,
+		`Why now: ${lesson.why}`,
+	];
+	if (unit) {
+		lines.push(`The idea: ${unit.title}. ${unit.summary}`);
+		const built = unit.needs.flatMap((id) => names.get(id) ?? []);
+		if (built.length > 0) {
+			lines.push(`It builds on: ${built.join(", ")}.`);
+		}
+	}
+	lines.push(
+		sources
+			? `Their material on it:\n${sources}`
+			: "There is no material on it; teach from what you know, and say where you are less sure.",
+	);
+	return lines.join("\n");
+}
+
+export const welcomeText = `# Hi! I help you really understand what you study, starting from what you already know.
+
+Drop in your ==slides==, a ==textbook== or a ==paper==. Or just tell me what is going on:\\
+"I have a statistics exam in three weeks"\\
+"Help me get through this paper for my thesis"
+
+:::aside
+I read what you drop in while we talk, then find out what you already know, so we never spend time on what you've got.
+:::`;
 
 /** What the tutor knows: facts about the learner, each piece of material and where its reading stands, the map so far, and the lessons. */
 export function libraryContext(library: Library): string {
@@ -406,11 +449,7 @@ export function codeRunNote(
 	if (!result.ok) {
 		return `(${what}, but it could not run: ${result.error}\n${code})`;
 	}
-	const ending = result.timedOut
-		? `it was stopped at its time limit after ${result.millis} ms`
-		: mode === "check"
-			? `the check ${result.exit === 0 ? "passed" : `failed (exit ${result.exit})`} after ${result.millis} ms`
-			: `it exited ${result.exit} after ${result.millis} ms`;
+	const ending = runEnding(result, mode);
 	return (
 		[`(${what}: ${ending}.`, code, ...outputSections(result, 3000)].join("\n") +
 		")"
@@ -473,21 +512,6 @@ export function ownRunText(result: CodeResult): string {
 	return [ending, ...outputSections(result, 8000)].join("\n");
 }
 
-const cut = (text: string, limit: number) =>
-	text.length > limit ? `${text.slice(0, limit)}\n… (cut)` : text;
-const fenced = (text: string) => `\`\`\`\n${text.replace(/\n$/, "")}\n\`\`\``;
-
-/** A run's output and errors, fenced and cut to `limit` characters each. */
-function outputSections(
-	result: Extract<CodeResult, { ok: true }>,
-	limit: number,
-): string[] {
-	return [
-		result.stdout && `Output:\n${fenced(cut(result.stdout, limit))}`,
-		result.stderr && `Errors:\n${fenced(cut(result.stderr, limit))}`,
-	].filter((s): s is string => Boolean(s));
-}
-
 export function comingBackNote(
 	last:
 		| {
@@ -509,19 +533,6 @@ export function comingBackNote(
 	return said.length > 0
 		? `(I opened the app again.${when} The end of our last chat:\n${said.join("\n")})`
 		: `(I opened the app again.${when})`;
-}
-
-function readingLine({ reading }: Material): string {
-	switch (reading.status) {
-		case "waiting":
-			return "waiting to be read";
-		case "reading":
-			return `being read, now at ${reading.at} (${reading.done} of ${reading.total} parts done)`;
-		case "read":
-			return "read";
-		case "stopped":
-			return `reading stopped: ${reading.problem}`;
-	}
 }
 
 /** What the learner has set up that changes what the tutor can do, for the system prompt. */

@@ -64,12 +64,14 @@ function screenFile(pathname: string): Bun.BunFile {
 	return Bun.file(path.startsWith(dist) ? path : join(dist, "index.html"));
 }
 
+const scenePath = /^\/stage\/([\w-]+)$/;
+
 Bun.serve({
 	hostname: "127.0.0.1",
 	port,
 	async fetch(request) {
 		const url = new URL(request.url);
-		const sceneName = url.pathname.match(/^\/stage\/([\w-]+)$/)?.[1];
+		const sceneName = url.pathname.match(scenePath)?.[1];
 		if (sceneName !== undefined && request.method === "POST") {
 			const scene = scenes[sceneName];
 			if (!scene) {
@@ -89,4 +91,5 @@ Bun.serve({
 	},
 });
 
+// biome-ignore lint/suspicious/noConsole: the stage is a developer tool run in a terminal; this line says where it serves.
 console.log(`stage on ${origin}, serving ${dist}`);

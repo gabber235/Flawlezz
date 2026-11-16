@@ -20,6 +20,7 @@ const manifest = (await manifestFile.exists())
 	? await manifestFile.text()
 	: "[]";
 if (manifest === "[]") {
+	// biome-ignore lint/suspicious/noConsole: a build script reports to the developer's terminal.
 	console.warn(
 		"no runner manifest; run sandbox-build first, or this engine offers no code runner download",
 	);
@@ -35,8 +36,10 @@ const identity = identities.match(
 )?.[1];
 if (identity) {
 	await $`codesign --force --sign ${identity} --identifier app.flawlezz.engine ${out}`.quiet();
+	// biome-ignore lint/suspicious/noConsole: a build script reports to the developer's terminal.
 	console.log("signed the engine with the Apple Development certificate");
 } else {
+	// biome-ignore lint/suspicious/noConsole: a build script reports to the developer's terminal.
 	console.warn(
 		"no Apple Development certificate found; the engine stays ad-hoc signed and macOS may ask for keychain access after each build",
 	);

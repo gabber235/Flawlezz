@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { extract, MaterialProblem } from "./extract.ts";
 import { tinyPdf } from "./tiny-pdf.ts";
+import { defined } from "../test-support.ts";
 
 const file = (name: string, content: string | Uint8Array, mediaType = "") => ({
 	name,
@@ -20,11 +21,11 @@ describe("extract", () => {
 		expect(extracted.kind).toBe("pdf");
 		expect(extracted.extent).toBe("3 pages");
 		expect(extracted.sections).toHaveLength(1);
-		expect(extracted.sections[0]!.where).toBe("Pages 1 to 3");
-		expect(extracted.sections[0]!.text).toContain(
+		expect(defined(extracted.sections[0]).where).toBe("Pages 1 to 3");
+		expect(defined(extracted.sections[0]).text).toContain(
 			"[Page 1]\nTesting finds bugs.",
 		);
-		expect(extracted.sections[0]!.text).toContain(
+		expect(defined(extracted.sections[0]).text).toContain(
 			"[Page 3]\nProofs show their absence.",
 		);
 	});
@@ -41,12 +42,12 @@ describe("extract", () => {
 	});
 
 	test("a PDF without text is explained, not read as empty", async () => {
-		expect(extract(file("scan.pdf", tinyPdf(["", ""])))).rejects.toThrow(
+		await expect(extract(file("scan.pdf", tinyPdf(["", ""])))).rejects.toThrow(
 			MaterialProblem,
 		);
-		expect(extract(file("broken.pdf", "%PDF-1.4 nonsense"))).rejects.toThrow(
-			"could not be opened",
-		);
+		await expect(
+			extract(file("broken.pdf", "%PDF-1.4 nonsense")),
+		).rejects.toThrow("could not be opened");
 	});
 
 	test("splits notes at headings and names sections after them", async () => {
@@ -91,7 +92,7 @@ describe("extract", () => {
 	});
 
 	test("other files are refused with what does work", async () => {
-		expect(
+		await expect(
 			extract(file("song.mp3", new Uint8Array([0]), "audio/mpeg")),
 		).rejects.toThrow(
 			'Flawlezz can\'t read "song.mp3" yet. PDFs, text and Markdown notes, and pictures work.',

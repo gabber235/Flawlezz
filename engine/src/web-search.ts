@@ -14,33 +14,8 @@ import {
 import { refuse } from "./refusal.ts";
 import type { Keychain } from "./credentials.ts";
 import type { SettingsStore } from "./settings.ts";
-import { SourceProblem, type SearchHit } from "./sources.ts";
-
-export type SearchCommand = Extract<
-	Command,
-	{ type: "choose-search" | "set-search-key" | "forget-search-key" }
->;
-export type SearchListener = (setup: SearchSetup) => void;
-
-export interface WebSearch {
-	readonly setup: SearchSetup;
-	/** Calls `listener` with the current setup, then after every change. Returns the unsubscribe function. */
-	subscribe(listener: SearchListener): () => void;
-	execute(command: SearchCommand): Promise<CommandResult>;
-	/** Searches with the engine in use. Throws a `SourceProblem` the tutor can read. */
-	search(query: string): Promise<readonly SearchHit[]>;
-	/** Tells which AI providers are connected now; OpenRouter can search while it is one of them. */
-	aiChanged(connected: readonly string[]): void;
-}
-
-export interface WebSearchOptions {
-	readonly keychain: Keychain;
-	readonly settings: SettingsStore;
-	/** A connected provider's key, for OpenRouter's search. */
-	readonly apiKey: (provider: string) => Promise<string | undefined>;
-	readonly fetch?: typeof fetch;
-	readonly service?: string;
-}
+import { SourceProblem } from "./page.ts";
+import type { SearchHit } from "./sources.ts";
 
 /** A key the engine refused: wrong, revoked, or out of credit. */
 class KeyRejected extends SourceProblem {}
@@ -48,7 +23,8 @@ class KeyRejected extends SourceProblem {}
 const results = 6;
 const timeout = () => AbortSignal.timeout(15_000);
 
-async function answer(response: Response, engine: string): Promise<Response> {
+/** The response when it holds results; throws the problem the tutor can read when it does not. */
+function answer(response: Response, engine: string): Response {
 	if (response.status === 401 || response.status === 403) {
 		throw new KeyRejected(`${engine} refused the key (${response.status})`);
 	}
@@ -71,11 +47,11 @@ interface Engine {
 	readonly needs: SearchEngineOption["needs"];
 	readonly note: string;
 	readonly keyUrl?: string;
-	search(
+	search: (
 		query: string,
 		key: string,
 		fetcher: typeof fetch,
-	): Promise<SearchHit[]>;
+	) => Promise<SearchHit[]>;
 }
 
 const engines: Readonly<Record<SearchEngineId, Engine>> = {
@@ -86,7 +62,7 @@ const engines: Readonly<Record<SearchEngineId, Engine>> = {
 		keyUrl: "https://api-dashboard.search.brave.com/app/keys",
 		async search(query, key, fetcher) {
 			const url = `https://api.search.brave.com/res/v1/web/search?count=${results}&q=${encodeURIComponent(query)}`;
-			const response = await answer(
+			const response = answer(
 				await fetcher(url, {
 					headers: { accept: "application/json", "x-subscription-token": key },
 					signal: timeout(),
@@ -111,13 +87,14 @@ const engines: Readonly<Record<SearchEngineId, Engine>> = {
 		note: "Made for AI. 1,000 searches a month free.",
 		keyUrl: "https://app.tavily.com/home",
 		async search(query, key, fetcher) {
-			const response = await answer(
+			const response = answer(
 				await fetcher("https://api.tavily.com/search", {
 					method: "POST",
 					headers: {
 						authorization: `Bearer ${key}`,
 						"content-type": "application/json",
 					},
+					// biome-ignore lint/style/useNamingConvention: Tavily's request field.
 					body: JSON.stringify({ query, max_results: results }),
 					signal: timeout(),
 				}),
@@ -139,7 +116,7 @@ const engines: Readonly<Record<SearchEngineId, Engine>> = {
 		note: "Finds pages by meaning. Free credit, then about $7 per 1,000.",
 		keyUrl: "https://dashboard.exa.ai/api-keys",
 		async search(query, key, fetcher) {
-			const response = await answer(
+			const response = answer(
 				await fetcher("https://api.exa.ai/search", {
 					method: "POST",
 					headers: { "x-api-key": key, "content-type": "application/json" },
@@ -180,11 +157,13 @@ const engines: Readonly<Record<SearchEngineId, Engine>> = {
 					"openai/gpt-5-nano",
 					"google/gemini-2.5-flash",
 				],
+				// biome-ignore lint/style/useNamingConvention: OpenRouter's request field.
 				max_tokens: 16,
 				messages: [{ role: "user", content: query }],
+				// biome-ignore lint/style/useNamingConvention: OpenRouter's plugin field.
 				plugins: [{ id: "web", engine: "exa", max_results: results }],
 			};
-			const response = await answer(
+			const response = answer(
 				await fetcher("https://openrouter.ai/api/v1/chat/completions", {
 					method: "POST",
 					headers: {
@@ -201,6 +180,7 @@ const engines: Readonly<Record<SearchEngineId, Engine>> = {
 					message?: {
 						annotations?: {
 							type: string;
+							// biome-ignore lint/style/useNamingConvention: OpenRouter's response field.
 							url_citation?: { url: string; title?: string; content?: string };
 						}[];
 					};
@@ -226,7 +206,7 @@ const engines: Readonly<Record<SearchEngineId, Engine>> = {
 		needs: "nothing",
 		note: "Free, nothing to set up. Can stop working if DuckDuckGo blocks it.",
 		async search(query, _key, fetcher) {
-			const response = await answer(
+			const response = answer(
 				await fetcher("https://html.duckduckgo.com/html/", {
 					method: "POST",
 					headers: {
@@ -250,28 +230,7 @@ const engines: Readonly<Record<SearchEngineId, Engine>> = {
 	},
 };
 
-/** The results on DuckDuckGo's plain HTML page, without ads. */
-export function duckDuckGoHits(html: string): SearchHit[] {
-	const titles = [
-		...html.matchAll(
-			/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g,
-		),
-	];
-	const snippets = [
-		...html.matchAll(
-			/<a[^>]*class="result__snippet"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g,
-		),
-	];
-	return titles.flatMap(([, href, title]) => {
-		const url = resultUrl(plain(href!));
-		if (!url) {
-			return [];
-		}
-		const snippet =
-			snippets.find(([, other]) => resultUrl(plain(other!)) === url)?.[2] ?? "";
-		return [{ title: plain(title!), url, snippet: plain(snippet) }];
-	});
-}
+const webAddress = /^https?:\/\//;
 
 /** DuckDuckGo sometimes links through its own redirect; ads go through its ad click address. */
 function resultUrl(href: string): string | undefined {
@@ -284,7 +243,7 @@ function resultUrl(href: string): string | undefined {
 	}
 	if (url.hostname.endsWith("duckduckgo.com")) {
 		const target = url.searchParams.get("uddg");
-		return target && /^https?:\/\//.test(target) ? target : undefined;
+		return target && webAddress.test(target) ? target : undefined;
 	}
 	return url.protocol === "https:" || url.protocol === "http:"
 		? url.href
@@ -306,6 +265,56 @@ function plain(html: string): string {
 
 const keyed = searchEngineIds.filter((id) => engines[id].needs === "key");
 
+export type SearchCommand = Extract<
+	Command,
+	{ type: "choose-search" | "set-search-key" | "forget-search-key" }
+>;
+export type SearchListener = (setup: SearchSetup) => void;
+
+export interface WebSearch {
+	readonly setup: SearchSetup;
+	/** Calls `listener` with the current setup, then after every change. Returns the unsubscribe function. */
+	subscribe: (listener: SearchListener) => () => void;
+	execute: (command: SearchCommand) => Promise<CommandResult>;
+	/** Searches with the engine in use. Throws a `SourceProblem` the tutor can read. */
+	search: (query: string) => Promise<readonly SearchHit[]>;
+	/** Tells which AI providers are connected now; OpenRouter can search while it is one of them. */
+	aiChanged: (connected: readonly string[]) => void;
+}
+
+export interface WebSearchOptions {
+	readonly keychain: Keychain;
+	readonly settings: SettingsStore;
+	/** A connected provider's key, for OpenRouter's search. */
+	readonly apiKey: (provider: string) => Promise<string | undefined>;
+	readonly fetch?: typeof fetch;
+	readonly service?: string;
+}
+
+/** The results on DuckDuckGo's plain HTML page, without ads. */
+export function duckDuckGoHits(html: string): SearchHit[] {
+	const titles = [
+		...html.matchAll(
+			/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g,
+		),
+	];
+	const snippets = [
+		...html.matchAll(
+			/<a[^>]*class="result__snippet"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g,
+		),
+	];
+	return titles.flatMap(([, href = "", title = ""]) => {
+		const url = resultUrl(plain(href));
+		if (!url) {
+			return [];
+		}
+		const snippet =
+			snippets.find(([, other = ""]) => resultUrl(plain(other)) === url)?.[2] ??
+			"";
+		return [{ title: plain(title), url, snippet: plain(snippet) }];
+	});
+}
+
 /** Keeps the choice in settings and each key in the keychain, never in memory longer than a search. */
 export async function startWebSearch({
 	keychain,
@@ -318,6 +327,7 @@ export async function startWebSearch({
 	const listeners = new Set<SearchListener>();
 	const saved = new Set<SearchEngineId>();
 	for (const id of keyed) {
+		// biome-ignore lint/performance/noAwaitInLoops: the keychain is asked one entry at a time, so the Mac shows at most one access prompt at once.
 		if (await keychain.get(entry(id)).catch(() => null)) {
 			saved.add(id);
 		}
@@ -327,12 +337,13 @@ export async function startWebSearch({
 	let checking: SearchEngineId | undefined;
 	let problem: string | undefined;
 
-	const ready = (id: SearchEngineId) =>
-		engines[id].needs === "key"
-			? saved.has(id)
-			: engines[id].needs === "openrouter"
-				? onOpenRouter
-				: true;
+	const ready = (id: SearchEngineId) => {
+		const { needs } = engines[id];
+		if (needs === "key") {
+			return saved.has(id);
+		}
+		return needs === "openrouter" ? onOpenRouter : true;
+	};
 	// A choice that stopped being ready (its key forgotten, OpenRouter disconnected) falls back to auto rather than failing every search.
 	const using = (): SearchEngineId =>
 		chosen !== "auto" && ready(chosen)
@@ -493,6 +504,7 @@ export async function startWebSearch({
 			let first: unknown;
 			for (const id of order) {
 				try {
+					// biome-ignore lint/performance/noAwaitInLoops: a fallback: the next engine is asked only when this one fails.
 					return await engines[id].search(query, await keyFor(id), fetcher);
 				} catch (error) {
 					first ??= error;

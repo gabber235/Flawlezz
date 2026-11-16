@@ -12,17 +12,6 @@ import type { MaterialLibrary } from "../library/library.ts";
 
 type Reply = ReturnType<typeof fauxAssistantMessage>;
 
-export interface Scene {
-	/** Whether a model provider is signed in, so the app opens on studying rather than connecting. */
-	readonly connected: boolean;
-	/** The main tutor's replies, in order. */
-	readonly responses?: readonly Reply[];
-	/** The lesson tutor's replies, in order. */
-	readonly lessonResponses?: readonly Reply[];
-	/** What the learner already knows before the scene starts. */
-	readonly prepare?: (library: MaterialLibrary) => void;
-}
-
 const done = fauxAssistantMessage("");
 
 const dice = `Kit.scene({
@@ -35,6 +24,17 @@ const dice = `Kit.scene({
     d.text("mean", { x: 320, y: 296, text: "they cluster near 3.5", anchor: "middle", size: 16, weight: 600 });
   },
 });`;
+
+export interface Scene {
+	/** Whether a model provider is signed in, so the app opens on studying rather than connecting. */
+	readonly connected: boolean;
+	/** The main tutor's replies, in order. */
+	readonly responses?: readonly Reply[];
+	/** The lesson tutor's replies, in order. */
+	readonly lessonResponses?: readonly Reply[];
+	/** What the learner already knows before the scene starts. */
+	readonly prepare?: (library: MaterialLibrary) => void;
+}
 
 export const scenes: Readonly<Record<string, Scene>> = {
 	/** Nothing signed in yet: the first thing a new learner sees. */
@@ -56,6 +56,7 @@ export const scenes: Readonly<Record<string, Scene>> = {
 					"",
 					"For $n$ samples with spread $\\sigma$:",
 					"",
+					// biome-ignore lint/security/noSecrets: a LaTeX formula, not a secret.
 					"$$\\mathrm{SE} = \\frac{\\sigma}{\\sqrt{n}}$$",
 					"",
 					"What happens to it when you take four times as many samples?",

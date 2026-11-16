@@ -4,6 +4,24 @@ import type { Conversation } from "@flawlezz/protocol";
 import { readJson, writeFileAtomic } from "./files.ts";
 import type { Message } from "./model.ts";
 
+const chatKeyPattern = /^chat-\d{15}$/;
+
+const safeKey = /^[\w-]{1,120}$/;
+const check = (key: string) => {
+	if (!safeKey.test(key)) {
+		throw new Error(`unsafe conversation key ${JSON.stringify(key)}`);
+	}
+	return key;
+};
+
+/** Keys in code unit order, the order chat keys are written to sort in. */
+const byKey = (a: string, b: string) => {
+	if (a === b) {
+		return 0;
+	}
+	return a < b ? -1 : 1;
+};
+
 /** One conversation as saved: what screens show and what the model saw. */
 export interface SavedConversation {
 	readonly conversation: Conversation;
@@ -15,24 +33,16 @@ export interface SavedConversation {
  * chat (one per opening of the app) and the conversation id for lessons.
  */
 export interface ConversationStore {
-	load(key: string): Promise<SavedConversation | undefined>;
-	save(key: string, saved: SavedConversation): Promise<void>;
+	load: (key: string) => Promise<SavedConversation | undefined>;
+	save: (key: string, saved: SavedConversation) => Promise<void>;
 	/** The newest main chat saved before this one, if any. */
-	lastChat(before: string): Promise<SavedConversation | undefined>;
+	lastChat: (before: string) => Promise<SavedConversation | undefined>;
 	/** The keys of every main chat saved, oldest first. */
-	chatKeys(): Promise<readonly string[]>;
+	chatKeys: () => Promise<readonly string[]>;
 }
 
 /** Whether `key` names a main chat. */
-export const isChatKey = (key: string) => /^chat-\d{15}$/.test(key);
-
-const safeKey = /^[\w-]{1,120}$/;
-const check = (key: string) => {
-	if (!safeKey.test(key)) {
-		throw new Error(`unsafe conversation key ${JSON.stringify(key)}`);
-	}
-	return key;
-};
+export const isChatKey = (key: string) => chatKeyPattern.test(key);
 
 /** Main chat keys sort by time: the number has a fixed width. */
 export const chatKey = (startedAt: number) =>
@@ -69,9 +79,6 @@ export function folderConversationStore(dir: string): ConversationStore {
 	};
 }
 
-/** Keys in code unit order, the order chat keys are written to sort in. */
-const byKey = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-
 export function memoryConversationStore(): ConversationStore & {
 	readonly saved: Map<string, SavedConversation>;
 } {
@@ -79,15 +86,16 @@ export function memoryConversationStore(): ConversationStore & {
 	return {
 		saved,
 		load: async (key) => saved.get(key),
-		save: async (key, value) => {
+		save: (key, value) => {
 			saved.set(key, structuredClone(value));
+			return Promise.resolve();
 		},
-		lastChat: async (before) => {
+		lastChat: (before) => {
 			const last = [...saved.keys()]
 				.filter((key) => isChatKey(key) && key < before)
 				.sort(byKey)
 				.at(-1);
-			return last ? saved.get(last) : undefined;
+			return Promise.resolve(last ? saved.get(last) : undefined);
 		},
 		chatKeys: async () => [...saved.keys()].filter(isChatKey).sort(byKey),
 	};

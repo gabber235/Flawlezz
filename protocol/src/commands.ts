@@ -421,7 +421,7 @@ export function parseCommand(
 	if (checker.Check(input)) {
 		return { ok: true, command: input as Command };
 	}
-	const first = checker.Errors(input)[0];
+	const [first] = checker.Errors(input);
 	return {
 		ok: false,
 		error: {

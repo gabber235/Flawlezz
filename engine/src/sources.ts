@@ -3,7 +3,74 @@
  * the whole web through the search engine the learner set up. Pages read are kept so a quote
  * from them can be checked word for word.
  */
+import { SourceProblem, type Page } from "./page.ts";
 import { readWebPage, type Lookup } from "./web-page.ts";
+
+/** Wikipedia asks automated clients to name themselves; this names the app, not the person using it. */
+const userAgent = "Flawlezz/0.1 (personal tutor app)";
+const pageChars = 20_000;
+const languageCode = /^[a-z]{2,3}$/;
+const wikipediaHost = /^([a-z]{2,3})\.(?:m\.)?wikipedia\.org$/;
+const arxivPath = /^\/(?:abs|pdf)\/([\w./-]+?)(?:v\d+)?(?:\.pdf)?$/;
+
+/** The paper id of an arXiv abstract or PDF address, without its version. */
+function arxivId(address: URL): string | undefined {
+	if (!address.host.endsWith("arxiv.org")) {
+		return undefined;
+	}
+	return address.pathname.match(arxivPath)?.[1];
+}
+
+/** The entries of an arXiv Atom feed: id, title, summary. Enough of a reader for this one, well known format. */
+function entries(
+	xml: string,
+): { id: string; title: string; summary: string }[] {
+	return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(
+		([, body = ""]) => {
+			const field = (name: string) =>
+				plain(
+					body.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`))?.[1] ??
+						"",
+				);
+			return {
+				id: field("id"),
+				title: field("title"),
+				summary: field("summary"),
+			};
+		},
+	);
+}
+
+/** Text without markup, entities decoded and spaces collapsed. */
+function plain(html: string): string {
+	return html
+		.replace(/<[^>]+>/g, "")
+		.replace(/&quot;/g, '"')
+		.replace(/&#0?39;/g, "'")
+		.replace(/&lt;/g, "<")
+		.replace(/&gt;/g, ">")
+		.replace(/&amp;/g, "&")
+		.replace(/\s+/g, " ")
+		.trim();
+}
+
+/** Text compared the way quotes are: differences a PDF or a model introduce without changing words are ignored. */
+const quoteKey = (value: string) =>
+	value
+		.replace(/\u00ad/g, "")
+		.replace(/(\w)-\s*\n\s*(\w)/g, "$1$2")
+		.replace(/[\u2018\u2019\u201b]/g, "'")
+		.replace(/[\u201c\u201d\u201f]/g, '"')
+		.replace(/[\u2010-\u2015]/g, "-")
+		.replace(/\s+/g, " ")
+		.trim()
+		.toLowerCase();
+
+/** Where `quote` starts in `text`, compared as `quoteKey` does, or -1. Too short a quote never matches. */
+function quoteIndex(text: string, quote: string): number {
+	const wanted = quoteKey(quote).replace(/^["']|["']$/g, "");
+	return wanted.length >= 8 ? quoteKey(text).indexOf(wanted) : -1;
+}
 
 export type OpenSource = "wikipedia" | "arxiv" | "web";
 
@@ -13,35 +80,22 @@ export interface SearchHit {
 	readonly snippet: string;
 }
 
-export interface Page {
-	readonly url: string;
-	readonly site: string;
-	readonly title: string;
-	readonly text: string;
-}
-
 export interface OpenSources {
-	search(
+	search: (
 		where: OpenSource,
 		query: string,
 		language?: string,
-	): Promise<readonly SearchHit[]>;
+	) => Promise<readonly SearchHit[]>;
 	/** Reads a Wikipedia article, an arXiv abstract, or any public web page, by its address. */
-	read(url: string): Promise<Page>;
+	read: (url: string) => Promise<Page>;
 }
 
 export interface OpenSourcesOptions {
 	readonly fetch?: typeof fetch;
 	/** Searches the whole web. Without it, only Wikipedia and arXiv can be searched. */
-	readonly web?: { search(query: string): Promise<readonly SearchHit[]> };
+	readonly web?: { search: (query: string) => Promise<readonly SearchHit[]> };
 	readonly lookup?: Lookup;
 }
-
-/** Wikipedia asks automated clients to name themselves; this names the app, not the person using it. */
-const userAgent = "Flawlezz/0.1 (personal tutor app)";
-const pageChars = 20_000;
-
-export class SourceProblem extends Error {}
 
 export function openSources({
 	fetch: fetcher = fetch,
@@ -64,7 +118,7 @@ export function openSources({
 		return response;
 	};
 	async function searchWikipedia(query: string, language: string) {
-		const lang = /^[a-z]{2,3}$/.test(language) ? language : "en";
+		const lang = languageCode.test(language) ? language : "en";
 		const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=6&srsearch=${encodeURIComponent(query)}`;
 		const data = (await (await get(url)).json()) as {
 			query?: { search?: { title: string; snippet: string }[] };
@@ -97,7 +151,7 @@ export function openSources({
 				>;
 			};
 		};
-		const page = Object.values(data.query?.pages ?? {})[0];
+		const [page] = Object.values(data.query?.pages ?? {});
 		if (!page || page.missing !== undefined || !page.extract) {
 			throw new SourceProblem(`Wikipedia has no article "${title}"`);
 		}
@@ -129,23 +183,25 @@ export function openSources({
 	}
 
 	return {
-		async search(where, query, language = "en") {
+		search(where, query, language = "en") {
 			if (where === "web") {
-				if (!web) {
-					throw new SourceProblem("Searching the whole web is not set up.");
-				}
-				return web.search(query);
+				return web
+					? web.search(query)
+					: Promise.reject(
+							new SourceProblem("Searching the whole web is not set up."),
+						);
 			}
 			return where === "wikipedia"
 				? searchWikipedia(query, language)
 				: searchArxiv(query);
 		},
+		// biome-ignore lint/suspicious/useAwait: `new URL` throws on a malformed address; async makes that the rejection callers handle.
 		async read(url) {
 			const address = new URL(url);
-			const wiki = address.host.match(/^([a-z]{2,3})\.(?:m\.)?wikipedia\.org$/);
-			if (wiki && address.pathname.startsWith("/wiki/")) {
+			const [, language] = address.host.match(wikipediaHost) ?? [];
+			if (language !== undefined && address.pathname.startsWith("/wiki/")) {
 				return readWikipedia(
-					wiki[1]!,
+					language,
 					decodeURIComponent(address.pathname.slice("/wiki/".length)),
 				);
 			}
@@ -159,65 +215,6 @@ export function openSources({
 			});
 		},
 	};
-}
-
-/** The paper id of an arXiv abstract or PDF address, without its version. */
-function arxivId(address: URL): string | undefined {
-	if (!address.host.endsWith("arxiv.org")) {
-		return undefined;
-	}
-	return address.pathname.match(
-		/^\/(?:abs|pdf)\/([\w./-]+?)(?:v\d+)?(?:\.pdf)?$/,
-	)?.[1];
-}
-
-/** The entries of an arXiv Atom feed: id, title, summary. Enough of a reader for this one, well known format. */
-function entries(
-	xml: string,
-): { id: string; title: string; summary: string }[] {
-	return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, body]) => {
-		const field = (name: string) =>
-			plain(
-				body!.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`))?.[1] ??
-					"",
-			);
-		return {
-			id: field("id"),
-			title: field("title"),
-			summary: field("summary"),
-		};
-	});
-}
-
-/** Text without markup, entities decoded and spaces collapsed. */
-function plain(html: string): string {
-	return html
-		.replace(/<[^>]+>/g, "")
-		.replace(/&quot;/g, '"')
-		.replace(/&#0?39;/g, "'")
-		.replace(/&lt;/g, "<")
-		.replace(/&gt;/g, ">")
-		.replace(/&amp;/g, "&")
-		.replace(/\s+/g, " ")
-		.trim();
-}
-
-/** Text compared the way quotes are: differences a PDF or a model introduce without changing words are ignored. */
-const quoteKey = (value: string) =>
-	value
-		.replace(/\u00ad/g, "")
-		.replace(/(\w)-\s*\n\s*(\w)/g, "$1$2")
-		.replace(/[\u2018\u2019\u201b]/g, "'")
-		.replace(/[\u201c\u201d\u201f]/g, '"')
-		.replace(/[\u2010-\u2015]/g, "-")
-		.replace(/\s+/g, " ")
-		.trim()
-		.toLowerCase();
-
-/** Where `quote` starts in `text`, compared as `quoteKey` does, or -1. Too short a quote never matches. */
-function quoteIndex(text: string, quote: string): number {
-	const wanted = quoteKey(quote).replace(/^["']|["']$/g, "");
-	return wanted.length >= 8 ? quoteKey(text).indexOf(wanted) : -1;
 }
 
 /**

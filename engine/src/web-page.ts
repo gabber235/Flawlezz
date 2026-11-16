@@ -5,49 +5,18 @@
  */
 import { lookup as dnsLookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import { SourceProblem, type Page } from "./sources.ts";
-
-export type Lookup = (host: string) => Promise<readonly string[]>;
+import { SourceProblem, type Page } from "./page.ts";
 
 const systemLookup: Lookup = async (host) =>
 	(await dnsLookup(host, { all: true })).map((a) => a.address);
 const maxRedirects = 5;
 const maxBytes = 3 * 1024 * 1024;
 const pageChars = 20_000;
-
-/** Whether an IP address is on the public internet, as opposed to loopback, private, link local and the like. */
-export function isPublicAddress(address: string): boolean {
-	const version = isIP(address);
-	if (version === 4) {
-		const [a, b] = address.split(".").map(Number) as [number, number];
-		return !(
-			a === 0 ||
-			a === 10 ||
-			a === 127 ||
-			(a === 100 && b >= 64 && b <= 127) ||
-			(a === 169 && b === 254) ||
-			(a === 172 && b >= 16 && b <= 31) ||
-			(a === 192 && b === 168) ||
-			(a === 198 && (b === 18 || b === 19)) ||
-			a >= 224
-		);
-	}
-	if (version === 6) {
-		const lower = address.toLowerCase();
-		const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-		if (mapped) {
-			return isPublicAddress(mapped[1]!);
-		}
-		return !(
-			lower === "::" ||
-			lower === "::1" ||
-			/^f[cd]/.test(lower) ||
-			/^fe[89ab]/.test(lower) ||
-			lower.startsWith("ff")
-		);
-	}
-	return false;
-}
+const mappedIpv4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/;
+const uniqueLocal = /^f[cd]/;
+const linkLocal = /^fe[89ab]/;
+const wwwPrefix = /^www\./;
+const titleSeparator = /\s+[|\u2013\u2014-]\s+/;
 
 /** Refuses addresses that are not plain web pages on public hosts. */
 async function checkAddress(url: URL, lookup: Lookup): Promise<void> {
@@ -76,8 +45,10 @@ async function checkAddress(url: URL, lookup: Lookup): Promise<void> {
 function parseAddress(address: string): URL {
 	try {
 		return new URL(address);
-	} catch {
-		throw new SourceProblem(`"${address}" is not a web address.`);
+	} catch (error) {
+		throw new SourceProblem(`"${address}" is not a web address.`, {
+			cause: error,
+		});
 	}
 }
 
@@ -116,52 +87,10 @@ async function pageFrom(response: Response, url: URL): Promise<Page> {
 	}
 	return {
 		url: url.href,
-		site: url.hostname.replace(/^www\./, ""),
+		site: url.hostname.replace(wwwPrefix, ""),
 		title: withoutSiteName(title) || url.host,
 		text: text.slice(0, pageChars),
 	};
-}
-
-/** Reads `address`, following redirects to public addresses only. Throws a `SourceProblem` the tutor can read. */
-export async function readWebPage(
-	address: string,
-	{
-		fetch: fetcher = fetch,
-		lookup = systemLookup,
-	}: { fetch?: typeof fetch; lookup?: Lookup } = {},
-): Promise<Page> {
-	let url = parseAddress(address);
-	for (let hop = 0; ; hop++) {
-		await checkAddress(url, lookup);
-		const response = await fetcher(url, {
-			redirect: "manual",
-			headers: {
-				accept: "text/html, text/plain;q=0.9",
-				"user-agent":
-					"Mozilla/5.0 (compatible; Flawlezz/0.1; personal tutor app)",
-			},
-			signal: AbortSignal.timeout(15_000),
-		});
-		const next = redirectLocation(response);
-		if (next === undefined) {
-			return pageFrom(response, url);
-		}
-		if (hop >= maxRedirects) {
-			throw new SourceProblem("The page redirects too often.");
-		}
-		url = new URL(next, url);
-	}
-}
-
-/** A page title without the site name pages add at the end ("Sample size – Some Blog"): the card names the site already. */
-export function withoutSiteName(title: string): string {
-	const parts = title.split(/\s+[|\u2013\u2014-]\s+/);
-	const last = parts.at(-1) ?? "";
-	return parts.length > 1 &&
-		last.length <= 40 &&
-		title.length - last.length >= 12
-		? parts.slice(0, -1).join(" - ")
-		: title;
 }
 
 /** The body as text, cut at `maxBytes` so a huge page cannot fill memory. */
@@ -173,6 +102,7 @@ async function limitedText(response: Response): Promise<string> {
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	while (size < maxBytes) {
+		// biome-ignore lint/performance/noAwaitInLoops: a stream gives its chunks one after another.
 		const { done, value } = await reader.read();
 		if (done) {
 			break;
@@ -180,13 +110,16 @@ async function limitedText(response: Response): Promise<string> {
 		chunks.push(value);
 		size += value.byteLength;
 	}
-	await reader.cancel().catch(() => {});
+	await reader.cancel().catch(() => {
+		// The text read so far is kept; a body that will not cancel changes nothing about it.
+	});
 	return new TextDecoder().decode(Buffer.concat(chunks).subarray(0, maxBytes));
 }
 
 /** Elements whose text is never the page's content. */
 const skipped =
 	"script, style, noscript, template, svg, canvas, iframe, nav, header, footer, aside, form, button, select, dialog";
+
 /** Elements that start a new line. */
 const blocks = new Set([
 	"p",
@@ -213,6 +146,126 @@ const blocks = new Set([
 	"figcaption",
 	"hr",
 ]);
+
+const named: Readonly<Record<string, string>> = {
+	amp: "&",
+	lt: "<",
+	gt: ">",
+	quot: '"',
+	apos: "'",
+	nbsp: " ",
+	mdash: "—",
+	ndash: "–",
+	hellip: "…",
+	lsquo: "‘",
+	rsquo: "’",
+	ldquo: "“",
+	rdquo: "”",
+	times: "×",
+	minus: "−",
+	middot: "·",
+	deg: "°",
+	plusmn: "±",
+	sigma: "σ",
+	mu: "μ",
+};
+
+function decodeEntities(text: string): string {
+	return text.replace(
+		/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,
+		(whole, code: string) => {
+			if (code[0] === "#") {
+				const point =
+					code[1] === "x" || code[1] === "X"
+						? Number.parseInt(code.slice(2), 16)
+						: Number.parseInt(code.slice(1), 10);
+				return Number.isFinite(point) && point > 0 && point <= 0x10_ff_ff
+					? String.fromCodePoint(point)
+					: whole;
+			}
+			return named[code.toLowerCase()] ?? whole;
+		},
+	);
+}
+
+export type Lookup = (host: string) => Promise<readonly string[]>;
+
+/** Whether an IP address is on the public internet, as opposed to loopback, private, link local and the like. */
+export function isPublicAddress(address: string): boolean {
+	const version = isIP(address);
+	if (version === 4) {
+		const [a, b] = address.split(".").map(Number) as [number, number];
+		return !(
+			a === 0 ||
+			a === 10 ||
+			a === 127 ||
+			(a === 100 && b >= 64 && b <= 127) ||
+			(a === 169 && b === 254) ||
+			(a === 172 && b >= 16 && b <= 31) ||
+			(a === 192 && b === 168) ||
+			(a === 198 && (b === 18 || b === 19)) ||
+			a >= 224
+		);
+	}
+	if (version === 6) {
+		const lower = address.toLowerCase();
+		const [, ipv4] = lower.match(mappedIpv4) ?? [];
+		if (ipv4 !== undefined) {
+			return isPublicAddress(ipv4);
+		}
+		return !(
+			lower === "::" ||
+			lower === "::1" ||
+			uniqueLocal.test(lower) ||
+			linkLocal.test(lower) ||
+			lower.startsWith("ff")
+		);
+	}
+	return false;
+}
+
+/** Reads `address`, following redirects to public addresses only. Throws a `SourceProblem` the tutor can read. */
+export async function readWebPage(
+	address: string,
+	{
+		fetch: fetcher = fetch,
+		lookup = systemLookup,
+	}: { fetch?: typeof fetch; lookup?: Lookup } = {},
+): Promise<Page> {
+	let url = parseAddress(address);
+	for (let hop = 0; ; hop++) {
+		// biome-ignore lint/performance/noAwaitInLoops: each hop follows the redirect the one before it answered with.
+		await checkAddress(url, lookup);
+		const response = await fetcher(url, {
+			redirect: "manual",
+			headers: {
+				accept: "text/html, text/plain;q=0.9",
+				"user-agent":
+					"Mozilla/5.0 (compatible; Flawlezz/0.1; personal tutor app)",
+			},
+			signal: AbortSignal.timeout(15_000),
+		});
+		const next = redirectLocation(response);
+		if (next === undefined) {
+			return pageFrom(response, url);
+		}
+		if (hop >= maxRedirects) {
+			throw new SourceProblem("The page redirects too often.");
+		}
+		url = new URL(next, url);
+	}
+}
+
+/** A page title without the site name pages add at the end ("Sample size – Some Blog"): the card names the site already. */
+export function withoutSiteName(title: string): string {
+	const parts = title.split(titleSeparator);
+	const last = parts.at(-1) ?? "";
+	return parts.length > 1 &&
+		last.length <= 40 &&
+		title.length - last.length >= 12
+		? parts.slice(0, -1).join(" - ")
+		: title;
+}
 
 /**
  * The readable text of an HTML page: the article or main part when it has one, else the body,
@@ -306,45 +359,4 @@ export async function pageText(
 		title: decodeEntities(title).replace(/\s+/g, " ").trim(),
 		text: mainText.length >= 500 ? mainText : tidy(all),
 	};
-}
-
-const named: Readonly<Record<string, string>> = {
-	amp: "&",
-	lt: "<",
-	gt: ">",
-	quot: '"',
-	apos: "'",
-	nbsp: " ",
-	mdash: "—",
-	ndash: "–",
-	hellip: "…",
-	lsquo: "‘",
-	rsquo: "’",
-	ldquo: "“",
-	rdquo: "”",
-	times: "×",
-	minus: "−",
-	middot: "·",
-	deg: "°",
-	plusmn: "±",
-	sigma: "σ",
-	mu: "μ",
-};
-
-function decodeEntities(text: string): string {
-	return text.replace(
-		/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,
-		(whole, code: string) => {
-			if (code[0] === "#") {
-				const point =
-					code[1] === "x" || code[1] === "X"
-						? Number.parseInt(code.slice(2), 16)
-						: Number.parseInt(code.slice(1), 10);
-				return Number.isFinite(point) && point > 0 && point <= 0x10_ff_ff
-					? String.fromCodePoint(point)
-					: whole;
-			}
-			return named[code.toLowerCase()] ?? whole;
-		},
-	);
 }
