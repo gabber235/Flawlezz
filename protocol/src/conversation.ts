@@ -14,15 +14,23 @@ export interface Conversation {
   readonly running?: Running;
   /** What the learner put in the question cards they have not locked yet, by ask name; typed or said. */
   readonly answerDrafts?: Readonly<Record<string, AnswerDraft>>;
+  /**
+   * Spoken words waiting to be sent: kept when the learner stopped talking while a question card
+   * was open, or while the tutor was still replying. Locking the card takes them along as the
+   * learner's reasoning; otherwise the learner sends or drops them.
+   */
+  readonly queued?: QueuedWords;
 }
 
 /** A question card's answer before it is locked. */
 export interface AnswerDraft {
   readonly text: string;
-  /** What they said out loud while answering, as heard; it goes along when the answer locks. */
-  readonly said?: string;
-  /** The sums worked out from what they said. */
-  readonly sums?: readonly HeardSum[];
+}
+
+/** Spoken words not sent yet, as heard, with the sums worked out from them. */
+export interface QueuedWords {
+  readonly words: string;
+  readonly sums: readonly HeardSum[];
 }
 
 /** The learner pressed Run or Check and the sandbox is at it; the first run of a language also downloads it. */
@@ -315,6 +323,8 @@ export type ConversationEvent =
   | { readonly type: "message-added"; readonly message: Message }
   | { readonly type: "text-appended"; readonly messageId: MessageId; readonly text: string }
   | { readonly type: "message-completed"; readonly messageId: MessageId }
+  /** The queued spoken words changed; missing when they were sent, taken along or dropped. */
+  | { readonly type: "words-queued"; readonly queued?: QueuedWords }
   /** A question card's draft changed; missing when it was cleared. */
   | { readonly type: "answer-drafted"; readonly ask: string; readonly draft?: AnswerDraft }
   /** A spoken message's words, tidied for its bubble. */
@@ -357,6 +367,10 @@ export function applyEvent(conversation: Conversation, event: ConversationEvent)
       return updateMessage(conversation, event.messageId, (message) => ({ ...message, parts: appendText(message.parts, event.text) }));
     case "message-completed":
       return updateMessage(conversation, event.messageId, (message) => ({ ...message, status: "complete" }));
+    case "words-queued": {
+      const { queued: _, ...rest } = conversation;
+      return event.queued ? { ...rest, queued: event.queued } : rest;
+    }
     case "answer-drafted": {
       const { [event.ask]: _, ...rest } = conversation.answerDrafts ?? {};
       const drafts = event.draft ? { ...rest, [event.ask]: event.draft } : rest;

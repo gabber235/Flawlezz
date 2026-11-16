@@ -119,6 +119,14 @@ decided:
     what: Escape while talking puts the card back to what it held before.
   - id: keep-map-commit
     what: Keep the map commit 4ffdfed from another session on this branch.
+  - id: queue-when-something-forwards
+    what: >-
+      When I stop talking and there is something the words could go to, like the lock-in, the
+      words wait as a queued message I can send, lock in, add to, or discard. When there is
+      nothing, it should just send the message.
+    why: I forgot to lock in, pressed the voice button, and my words were gone.
+  - id: queue-while-busy
+    what: Words stopped while the tutor still replies queue instead of disappearing (inferred from the lost words; confirm with the owner).
   - id: hints-card-and-words
     what: >-
       Both highlight the words and do the card listening. The card listening should not show when
@@ -144,5 +152,8 @@ slices:
   - id: review-fixes
     tests: [engine/src/engine.test.ts "voice on an open question card", engine/src/heard-answer.test.ts, engine/src/asks.test.ts, engine/src/ai-setup.test.ts "background model"]
     status: done
+  - id: queued-words
+    tests: [engine/src/engine.test.ts queue cases, screen/src/chat/Composer.test.tsx, protocol/src/conversation.test.ts queued words]
+    status: done
 
-next: Second review round on the changed paths, then try it in the running app with the owner.
+next: Build queued-words, then try it in the running app with the owner.

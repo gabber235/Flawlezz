@@ -55,6 +55,8 @@ const schemas = {
   hear: Type.Object({ type: Type.Literal("hear"), conversationId: ConversationIdField, words: Type.String({ maxLength: 20_000 }) }, strict),
   "stop-hearing": Type.Object({ type: Type.Literal("stop-hearing"), conversationId: ConversationIdField, send: Type.Boolean() }, strict),
   "draft-answer": Type.Object({ type: Type.Literal("draft-answer"), conversationId: ConversationIdField, ask: Type.String({ minLength: 1, maxLength: 100 }), text: Type.String({ maxLength: 20_000 }) }, strict),
+  "send-queued": Type.Object({ type: Type.Literal("send-queued"), conversationId: ConversationIdField }, strict),
+  "drop-queued": Type.Object({ type: Type.Literal("drop-queued"), conversationId: ConversationIdField }, strict),
   "reset-background-model": Type.Object({ type: Type.Literal("reset-background-model") }, strict),
   "turn-on-code": Type.Object({ type: Type.Literal("turn-on-code") }, strict),
   "turn-off-code": Type.Object({ type: Type.Literal("turn-off-code") }, strict),
@@ -128,6 +130,10 @@ export type Command =
   | { readonly type: "stop-hearing"; readonly conversationId: ConversationId; readonly send: boolean }
   /** What the learner typed in a question card they have not locked yet. */
   | { readonly type: "draft-answer"; readonly conversationId: ConversationId; readonly ask: string; readonly text: string }
+  /** Sends the queued spoken words as the learner's message. */
+  | { readonly type: "send-queued"; readonly conversationId: ConversationId }
+  /** Drops the queued spoken words. */
+  | { readonly type: "drop-queued"; readonly conversationId: ConversationId }
   /** Background work goes back to the app's own choice of model. */
   | { readonly type: "reset-background-model" }
   /** Picks how the tutor searches the web, or `auto`. */
@@ -156,7 +162,7 @@ export type Command =
   /** Goes back into a stopped lesson. */
   | { readonly type: "resume-lesson"; readonly lesson: LessonId };
 
-export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material" | "unknown-ask" | "already-answered" | "unknown-lesson" | "lesson-not-open" | "lesson-not-stopped" | "unknown-fact" | "unknown-teaching" | "search-not-ready" | "key-rejected" | "unknown-visual" | "no-code-runner";
+export type CommandErrorCode = "invalid-command" | "unknown-conversation" | "busy" | "not-connected" | "nothing-to-answer" | "unknown-provider" | "unknown-model" | "unknown-material" | "unreadable-material" | "unknown-ask" | "already-answered" | "unknown-lesson" | "lesson-not-open" | "lesson-not-stopped" | "unknown-fact" | "unknown-teaching" | "search-not-ready" | "key-rejected" | "unknown-visual" | "no-code-runner" | "nothing-queued";
 
 export interface CommandError {
   readonly code: CommandErrorCode;

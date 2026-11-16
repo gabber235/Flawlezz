@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import type { Listening } from "@flawlezz/protocol";
-import { LiveSums, LiveWords, MicButton } from "../voice/Listening.tsx";
+import type { Listening, QueuedWords } from "@flawlezz/protocol";
+import { LiveSums, LiveWords, MicButton, SumChips } from "../voice/Listening.tsx";
 import { voiceShell } from "../voice/shell.ts";
 import { useVoiceTurn, type VoiceCommands } from "../voice/use-voice.ts";
 
@@ -16,12 +16,16 @@ interface ComposerProps {
   readonly voice: VoiceCommands;
   /** What the engine made of the words so far, while the learner talks. */
   readonly listening?: Listening;
+  /** Spoken words waiting to be sent, locked in with a card, or dropped. */
+  readonly queued?: QueuedWords;
+  readonly onSendQueued?: () => void;
+  readonly onDropQueued?: () => void;
 }
 
 /** The kinds of file the engine can read; the picker offers only these. */
 const readable = ".pdf,.txt,.md,.markdown,.csv,.tex,image/png,image/jpeg,image/gif,image/webp";
 
-export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, listening }: ComposerProps) {
+export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, listening, queued, onSendQueued, onDropQueued }: ComposerProps) {
   const turn = useVoiceTurn(voice);
   const talking = turn.phase !== "idle";
   const picker = useRef<HTMLInputElement>(null);
@@ -91,6 +95,26 @@ export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, li
 
   return (
     <div className="composer-stack">
+      {queued && (
+        <div className="voice-queued" role="group" aria-label="Spoken words, ready to send">
+          <p className="voice-queued-kick">Ready to send</p>
+          <p className="voice-queued-words">{queued.words}</p>
+          {queued.sums.length > 0 && <SumChips sums={queued.sums} />}
+          <div className="voice-queued-actions">
+            <button type="button" className="press-button" disabled={replying || disabled} onClick={onSendQueued}>
+              Send
+            </button>
+            {voiceShell && (
+              <button type="button" className="text-button" disabled={disabled} onClick={turn.start}>
+                Talk more
+              </button>
+            )}
+            <button type="button" className="text-button" onClick={onDropQueued}>
+              Discard
+            </button>
+          </div>
+        </div>
+      )}
       {turn.problem && (
         <p className="voice-problem" role="alert">
           {turn.problem}

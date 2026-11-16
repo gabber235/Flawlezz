@@ -14,7 +14,7 @@ import {
   type ConversationEvent,
   type ConversationId,
   type DropReason,
-  type AnswerDraft,
+  type QueuedWords,
   type HeardSum,
   type Listening,
   type Lesson,
@@ -425,14 +425,25 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         return { ok: true };
       }
       case "answer":
-        return lockAnswer(session, command.ask, command.dontKnow ? undefined : command.text, session.log.state.answerDrafts?.[command.ask]);
+        return lockAnswer(session, command.ask, command.dontKnow ? undefined : command.text, session.log.state.queued);
+      case "send-queued": {
+        const queued = session.log.state.queued;
+        if (!queued) return { ok: false, error: { code: "nothing-queued", message: "no spoken words are waiting" } };
+        if (session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
+        const model = ai.tutorModel();
+        if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
+        session.log.publish({ type: "words-queued" });
+        sendSpoken(session, model, queued);
+        return { ok: true };
+      }
+      case "drop-queued":
+        if (session.log.state.queued) session.log.publish({ type: "words-queued" });
+        return { ok: true };
       case "draft-answer": {
         const asked = asks(session.log.state).find((a) => a.id === command.ask);
         if (!asked) return { ok: false, error: { code: "unknown-ask", message: `the tutor asked nothing called "${command.ask}"` } };
         if (asked.answered) return { ok: false, error: { code: "already-answered", message: "that question is already answered" } };
-        const kept = session.log.state.answerDrafts?.[command.ask];
-        const draft = { ...kept, text: command.text };
-        session.log.publish({ type: "answer-drafted", ask: command.ask, ...(draft.text || draft.said ? { draft } : {}) });
+        session.log.publish({ type: "answer-drafted", ask: command.ask, ...(command.text ? { draft: { text: command.text } } : {}) });
         return { ok: true };
       }
       case "hear": {
@@ -448,37 +459,27 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       case "stop-hearing": {
         const hearing = session.hearing;
         if (command.send && hearing?.sums.listening.words.trim()) {
-          // Refused like `say`, and the words stay, so they can still be sent once the reply ends.
-          if (session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
           const model = ai.tutorModel();
           if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
-          // Keeping the card's draft needs the draft for the last words said.
+          // The card's draft needs the draft for the last words said.
           await hearing.answer?.settled();
-          // A lock may have ended the turn meanwhile, or a reply started; the words stay for a later send then.
+          // A lock may have ended the turn meanwhile.
           if (session.hearing !== hearing) return { ok: true };
-          if (session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
           const heard = hearing.sums.listening;
           const answer = hearing.answer?.answer;
           stopHearing(session);
-          const words = heard.words.trim();
-          if (answer?.draft && answer.from !== undefined) {
-            // An answer heard on the open card answers the card: it waits there for the learner to lock it.
-            const draft = { text: answer.draft, ...joinSaid(session.log.state.answerDrafts?.[answer.ask], words, heard.sums) };
-            session.log.publish({ type: "answer-drafted", ask: answer.ask, draft });
-            return { ok: true };
+          // An answer heard on the open card fills the card's draft.
+          if (answer?.draft && answer.from !== undefined) session.log.publish({ type: "answer-drafted", ask: answer.ask, draft: { text: answer.draft } });
+          const spoken = withQueued(session.log.state.queued, heard.words.trim(), heard.sums);
+          // The words wait when something else could take them (an open card) or the tutor still replies; else they go.
+          if (openAsk(session.log.state) || session.turn) session.log.publish({ type: "words-queued", queued: spoken });
+          else {
+            if (session.log.state.queued) session.log.publish({ type: "words-queued" });
+            sendSpoken(session, model, spoken);
           }
-          const parts: Part[] = heard.sums.length > 0 ? [{ kind: "text", text: words }, { kind: "sums", sums: heard.sums }] : [{ kind: "text", text: words }];
-          const id = messageId(newId());
-          session.log.publish({ type: "message-added", message: { id, role: "learner", status: "complete", parts } });
-          session.transcript.push({ role: "user", content: spokenNote(words, heard.sums), timestamp: now() });
-          startTurn(session, model);
-          // The bubble gets tidied words when they are ready; the tutor already has the words as heard.
-          void tidyWords(ai.backgroundModels(), words).then((tidied) => {
-            if (tidied && tidied !== words) session.log.publish({ type: "text-tidied", messageId: id, text: tidied });
-          });
           return { ok: true };
         }
-        // Dropped, or sent with nothing heard: there is no message to make, and the card keeps the draft it had.
+        // Dropped, or sent with nothing heard: there is no message to make; the card's draft and the queue stay as they were.
         stopHearing(session);
         return { ok: true };
       }
@@ -572,6 +573,18 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     return { ok: true };
   }
 
+  /** Sends spoken words as the learner's message: the tutor reads them as heard, the bubble later shows them tidied. */
+  function sendSpoken(session: Session, model: TutorModel, { words, sums }: QueuedWords): void {
+    const parts: Part[] = sums.length > 0 ? [{ kind: "text", text: words }, { kind: "sums", sums }] : [{ kind: "text", text: words }];
+    const id = messageId(newId());
+    session.log.publish({ type: "message-added", message: { id, role: "learner", status: "complete", parts } });
+    session.transcript.push({ role: "user", content: spokenNote(words, sums), timestamp: now() });
+    startTurn(session, model);
+    void tidyWords(ai.backgroundModels(), words).then((tidied) => {
+      if (tidied && tidied !== words) session.log.publish({ type: "text-tidied", messageId: id, text: tidied });
+    });
+  }
+
   /** Shows what is heard now, when it changed. */
   function publishListening(session: Session): void {
     const hearing = session.hearing;
@@ -600,19 +613,18 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     hearing.locking = false;
     if (session.hearing !== hearing || hearing.answer !== answer) return;
     const { ask, draft } = answer.answer;
-    const kept = session.log.state.answerDrafts?.[ask];
-    const text = draft ?? kept?.text;
+    const text = draft ?? session.log.state.answerDrafts?.[ask]?.text;
     if (!text?.trim() || session.turn || !ai.tutorModel()) return;
     const heard = hearing.sums.listening;
     stopHearing(session);
-    lockAnswer(session, ask, text, joinSaid(kept, heard.words.trim(), heard.sums));
+    lockAnswer(session, ask, text, withQueued(session.log.state.queued, heard.words.trim(), heard.sums));
   }
 
   /**
    * Locks the learner's answer to `ask`: once, only for a question that was asked. No text is
    * "I don't know". What they said out loud while answering goes along for the tutor.
    */
-  function lockAnswer(session: Session, ask: string, given: string | undefined, spoken: Pick<AnswerDraft, "said" | "sums"> | undefined): CommandResult {
+  function lockAnswer(session: Session, ask: string, given: string | undefined, spoken: QueuedWords | undefined): CommandResult {
     if (session.turn) return { ok: false, error: { code: "busy", message: "the tutor is still replying" } };
     const asked = asks(session.log.state).find((a) => a.id === ask);
     if (!asked) return { ok: false, error: { code: "unknown-ask", message: `the tutor asked nothing called "${ask}"` } };
@@ -623,7 +635,8 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     const model = ai.tutorModel();
     if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
     if (session.log.state.answerDrafts?.[ask]) session.log.publish({ type: "answer-drafted", ask });
-    const said = spoken?.said;
+    if (session.log.state.queued) session.log.publish({ type: "words-queued" });
+    const said = spoken?.words;
     const sums = spoken?.sums ?? [];
     const part: Part = { kind: "answer", ask, text, ...(given === undefined ? { dontKnow: true as const } : {}), ...(said ? { said } : {}) };
     const parts: Part[] = said && sums.length > 0 ? [part, { kind: "sums", sums }] : [part];
@@ -715,9 +728,9 @@ interface Hearing {
   locking?: boolean;
 }
 
-/** What was said on a card so far, with the newest words added. */
-function joinSaid(kept: AnswerDraft | undefined, words: string, sums: readonly HeardSum[]): { said: string; sums: readonly HeardSum[] } {
-  return { said: kept?.said ? `${kept.said} ${words}` : words, sums: [...(kept?.sums ?? []), ...sums] };
+/** The queued words with the newest ones added. */
+function withQueued(queued: QueuedWords | undefined, words: string, sums: readonly HeardSum[]): QueuedWords {
+  return { words: queued ? `${queued.words} ${words}` : words, sums: [...(queued?.sums ?? []), ...sums] };
 }
 
 /** A spoken message as the tutor sees it: the words as heard, and the sums the app showed with them. */

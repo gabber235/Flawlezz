@@ -177,6 +177,9 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
             onFiles={(files) => void addFiles(files)}
             voice={voice}
             listening={voice.listening}
+            {...(conversation.queued ? { queued: conversation.queued } : {})}
+            onSendQueued={() => void client.send({ type: "send-queued", conversationId }).then(report)}
+            onDropQueued={() => void client.send({ type: "drop-queued", conversationId })}
           />
         </div>
       )}
@@ -376,6 +379,7 @@ function sendFailureText(failure: SendFailure): string {
     case "invalid-command":
     case "unknown-conversation":
     case "nothing-to-answer":
+    case "nothing-queued":
     case "unknown-provider":
     case "unknown-model":
     case "unknown-material":

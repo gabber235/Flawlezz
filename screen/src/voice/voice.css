@@ -272,3 +272,49 @@
   background: var(--primary);
   transition: width 0.3s ease-out;
 }
+
+/* Spoken words waiting to be sent, above the message box. */
+.voice-queued {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1.5px dashed var(--primary);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+  animation: voice-queued-in 0.35s var(--spring) both;
+}
+
+.voice-queued-kick {
+  margin: 0;
+  color: var(--primary);
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.voice-queued-words {
+  margin: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.voice-queued-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+@keyframes voice-queued-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-queued {
+    animation: none;
+  }
+}

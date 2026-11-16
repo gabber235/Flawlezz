@@ -35,6 +35,16 @@ describe("applyEvent", () => {
     expect(conversation.messages[0]!.parts).toEqual([{ kind: "text", text: "um so it's uh 81", tidied: "So it's 81." }, { kind: "sums", sums: [] }]);
   });
 
+  test("queued words and card drafts come and go", () => {
+    const queued = { words: "maybe two", sums: [] };
+    const filled = replay([
+      { type: "words-queued", queued },
+      { type: "answer-drafted", ask: "q1", draft: { text: "2" } },
+    ]);
+    expect(filled).toMatchObject({ queued, answerDrafts: { q1: { text: "2" } } });
+    expect(replay([{ type: "words-queued" }, { type: "answer-drafted", ask: "q1" }], filled)).toEqual({ id: main, messages: [] });
+  });
+
   test("a dropped reply disappears entirely, so a failed or stopped partial is never kept", () => {
     const conversation = replay([
       { type: "message-added", message: { id: tutorId, role: "tutor", status: "streaming", parts: [] } },
