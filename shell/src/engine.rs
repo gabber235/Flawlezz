@@ -34,13 +34,21 @@ impl Engine {
     pub fn start(app: &AppHandle) -> Engine {
         let (report, startup) = watch::channel(None);
         let token = random_token();
-        let spawned = app.path().app_data_dir().map_err(|error| error.to_string()).and_then(|data_dir| {
-            app.shell()
-                .sidecar("flawlezz-engine")
-                .map(|command| command.env("FLAWLEZZ_ENGINE_TOKEN", &token).env("FLAWLEZZ_DATA_DIR", data_dir))
-                .and_then(|command| command.spawn())
-                .map_err(|error| error.to_string())
-        });
+        let spawned = app
+            .path()
+            .app_data_dir()
+            .map_err(|error| error.to_string())
+            .and_then(|data_dir| {
+                app.shell()
+                    .sidecar("flawlezz-engine")
+                    .map(|command| {
+                        command
+                            .env("FLAWLEZZ_ENGINE_TOKEN", &token)
+                            .env("FLAWLEZZ_DATA_DIR", data_dir)
+                    })
+                    .and_then(|command| command.spawn())
+                    .map_err(|error| error.to_string())
+            });
 
         let child = match spawned {
             Ok((events, child)) => {
@@ -52,7 +60,10 @@ impl Engine {
                 None
             }
         };
-        Engine { startup, child: Mutex::new(child) }
+        Engine {
+            startup,
+            child: Mutex::new(child),
+        }
     }
 
     /// Where the engine listens and its token, once it is up.
@@ -60,7 +71,10 @@ impl Engine {
         let startup = self.startup.borrow();
         let address = startup.as_ref()?.as_ref().ok()?;
         let port = address.url.rsplit(':').next()?.parse().ok()?;
-        Some((std::net::SocketAddr::from(([127, 0, 0, 1], port)), address.token.clone()))
+        Some((
+            std::net::SocketAddr::from(([127, 0, 0, 1], port)),
+            address.token.clone(),
+        ))
     }
 
     /// Stops the engine now instead of waiting for it to notice its stdin closed.
@@ -71,7 +85,11 @@ impl Engine {
     }
 }
 
-async fn watch_output(mut events: tauri::async_runtime::Receiver<CommandEvent>, token: String, report: watch::Sender<Startup>) {
+async fn watch_output(
+    mut events: tauri::async_runtime::Receiver<CommandEvent>,
+    token: String,
+    report: watch::Sender<Startup>,
+) {
     let mut pending = String::new();
     while let Some(event) = events.recv().await {
         match event {
@@ -80,7 +98,10 @@ async fn watch_output(mut events: tauri::async_runtime::Receiver<CommandEvent>, 
                 while let Some(end) = pending.find('\n') {
                     let line: String = pending.drain(..=end).collect();
                     if let Some(port) = parse_ready(&line) {
-                        let address = EngineAddress { url: format!("http://127.0.0.1:{port}"), token: token.clone() };
+                        let address = EngineAddress {
+                            url: format!("http://127.0.0.1:{port}"),
+                            token: token.clone(),
+                        };
                         let _ = report.send(Some(Ok(address)));
                     }
                 }
@@ -119,7 +140,10 @@ fn random_token() -> String {
 #[tauri::command]
 pub async fn engine_address(engine: State<'_, Engine>) -> Result<EngineAddress, String> {
     let mut startup = engine.startup.clone();
-    let settled = startup.wait_for(Option::is_some).await.map_err(|_| "the engine never reported".to_string())?;
+    let settled = startup
+        .wait_for(Option::is_some)
+        .await
+        .map_err(|_| "the engine never reported".to_string())?;
     settled.clone().expect("waited for Some")
 }
 
@@ -129,7 +153,10 @@ mod tests {
 
     #[test]
     fn reads_the_ready_line() {
-        assert_eq!(parse_ready("{\"event\":\"ready\",\"port\":51234}\n"), Some(51234));
+        assert_eq!(
+            parse_ready("{\"event\":\"ready\",\"port\":51234}\n"),
+            Some(51234)
+        );
     }
 
     #[test]

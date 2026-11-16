@@ -1,15 +1,15 @@
 {
-  "name": "@flawlezz/engine",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "build": "bun build.ts"
-  },
-  "dependencies": {
-    "@earendil-works/pi-ai": "1.5.2",
-    "@flawlezz/protocol": "workspace:*",
-    "mathjs": "15.2.0",
-    "typebox": "1.4.6",
-    "unpdf": "2.1.0"
-  }
+	"name": "@flawlezz/engine",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "bun build.ts"
+	},
+	"dependencies": {
+		"@earendil-works/pi-ai": "1.5.2",
+		"@flawlezz/protocol": "workspace:*",
+		"mathjs": "15.2.0",
+		"typebox": "1.4.6",
+		"unpdf": "2.1.0"
+	}
 }

@@ -37,15 +37,36 @@ pub struct Job {
 impl Job {
     /// The command's environment: the image's own (its `PATH` finds the compilers), with a home
     /// and user that make sense for a throwaway run.
-    pub fn new(files: Vec<RunFile>, command: Vec<String>, image_env: &[String], limits: Limits) -> Job {
-        let ours = [format!("HOME={WORK_DIR}"), "USER=learner".to_owned(), "LANG=C.UTF-8".to_owned()];
+    pub fn new(
+        files: Vec<RunFile>,
+        command: Vec<String>,
+        image_env: &[String],
+        limits: Limits,
+    ) -> Job {
+        let ours = [
+            format!("HOME={WORK_DIR}"),
+            "USER=learner".to_owned(),
+            "LANG=C.UTF-8".to_owned(),
+        ];
         let overridden = |entry: &String| ours.iter().any(|own| key(own) == key(entry));
-        let mut env: Vec<String> = image_env.iter().filter(|entry| entry.contains('=') && !overridden(entry)).cloned().collect();
+        let mut env: Vec<String> = image_env
+            .iter()
+            .filter(|entry| entry.contains('=') && !overridden(entry))
+            .cloned()
+            .collect();
         if !env.iter().any(|entry| key(entry) == "PATH") {
-            env.push("PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin".to_owned());
+            env.push(
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin".to_owned(),
+            );
         }
         env.extend(ours);
-        Job { files, command, env, seconds: limits.seconds, resolv_conf: None }
+        Job {
+            files,
+            command,
+            env,
+            seconds: limits.seconds,
+            resolv_conf: None,
+        }
     }
 }
 
@@ -59,15 +80,33 @@ mod tests {
 
     #[test]
     fn the_image_environment_is_kept_with_a_home_for_the_run() {
-        let image = ["PATH=/usr/local/cargo/bin:/usr/bin".to_owned(), "RUSTUP_HOME=/usr/local/rustup".to_owned(), "HOME=/root".to_owned(), "broken".to_owned()];
+        let image = [
+            "PATH=/usr/local/cargo/bin:/usr/bin".to_owned(),
+            "RUSTUP_HOME=/usr/local/rustup".to_owned(),
+            "HOME=/root".to_owned(),
+            "broken".to_owned(),
+        ];
         let job = Job::new(vec![], vec!["cargo".into()], &image, Limits::DEFAULT);
-        assert_eq!(job.env, ["PATH=/usr/local/cargo/bin:/usr/bin", "RUSTUP_HOME=/usr/local/rustup", "HOME=/work", "USER=learner", "LANG=C.UTF-8"]);
+        assert_eq!(
+            job.env,
+            [
+                "PATH=/usr/local/cargo/bin:/usr/bin",
+                "RUSTUP_HOME=/usr/local/rustup",
+                "HOME=/work",
+                "USER=learner",
+                "LANG=C.UTF-8"
+            ]
+        );
         assert_eq!(job.seconds, Limits::DEFAULT.seconds);
     }
 
     #[test]
     fn an_image_without_a_path_gets_the_usual_one() {
         let job = Job::new(vec![], vec!["sh".into()], &[], Limits::DEFAULT);
-        assert!(job.env.iter().any(|e| e.starts_with("PATH=/usr/local/sbin")));
+        assert!(
+            job.env
+                .iter()
+                .any(|e| e.starts_with("PATH=/usr/local/sbin"))
+        );
     }
 }

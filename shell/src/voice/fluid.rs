@@ -62,7 +62,9 @@ pub fn folder(data_dir: &Path) -> PathBuf {
 /// Whether every model file is in place and complete.
 pub fn ready(data_dir: &Path) -> bool {
     let folder = folder(data_dir);
-    FILES.iter().all(|(name, size)| fs::metadata(folder.join(name)).is_ok_and(|file| file.len() == *size))
+    FILES
+        .iter()
+        .all(|(name, size)| fs::metadata(folder.join(name)).is_ok_and(|file| file.len() == *size))
 }
 
 /// Removes the old ONNX model, which nothing reads any more, to give its 800 MB back.
@@ -71,7 +73,10 @@ fn forget_old(data_dir: &Path) {
     if old.exists()
         && let Err(error) = fs::remove_dir_all(&old)
     {
-        eprintln!("could not remove the old Fluid Speech Pro model at {}: {error}", old.display());
+        eprintln!(
+            "could not remove the old Fluid Speech Pro model at {}: {error}",
+            old.display()
+        );
     }
 }
 
@@ -88,21 +93,31 @@ pub fn download(data_dir: &Path, mut progress: impl FnMut(u64, u64)) -> Result<(
             done += size;
             continue;
         }
-        let failed = |error: String| format!("Downloading Fluid Speech Pro failed: {error}. Check the internet connection and try again.");
+        let failed = |error: String| {
+            format!(
+                "Downloading Fluid Speech Pro failed: {error}. Check the internet connection and try again."
+            )
+        };
         let parent = path.parent().expect("model files sit in the model folder");
-        fs::create_dir_all(parent).map_err(|error| format!("Could not make a folder for Fluid Speech Pro: {error}"))?;
+        fs::create_dir_all(parent)
+            .map_err(|error| format!("Could not make a folder for Fluid Speech Pro: {error}"))?;
         let partial = folder.join(format!("{name}.part"));
-        let mut response = ureq::get(&format!("{REPOSITORY}/{name}")).call().map_err(|error| failed(error.to_string()))?;
+        let mut response = ureq::get(&format!("{REPOSITORY}/{name}"))
+            .call()
+            .map_err(|error| failed(error.to_string()))?;
         let mut body = response.body_mut().as_reader();
         let mut file = File::create(&partial).map_err(|error| failed(error.to_string()))?;
         let mut buffer = vec![0; 256 * 1024];
         let mut written = 0;
         loop {
-            let read = body.read(&mut buffer).map_err(|error| failed(error.to_string()))?;
+            let read = body
+                .read(&mut buffer)
+                .map_err(|error| failed(error.to_string()))?;
             if read == 0 {
                 break;
             }
-            file.write_all(&buffer[..read]).map_err(|error| failed(error.to_string()))?;
+            file.write_all(&buffer[..read])
+                .map_err(|error| failed(error.to_string()))?;
             written += read as u64;
             if last_report.elapsed() >= Duration::from_millis(100) {
                 progress(done + written, total);
@@ -161,7 +176,12 @@ mod engine {
         fn flawlezz_fluid_load(folder: *const c_char, problem: *mut *mut c_char) -> *mut c_void;
         fn flawlezz_fluid_unload(model: *mut c_void);
         fn flawlezz_fluid_open(model: *mut c_void, problem: *mut *mut c_char) -> *mut c_void;
-        fn flawlezz_fluid_append(session: *mut c_void, samples: *const f32, count: isize, problem: *mut *mut c_char) -> bool;
+        fn flawlezz_fluid_append(
+            session: *mut c_void,
+            samples: *const f32,
+            count: isize,
+            problem: *mut *mut c_char,
+        ) -> bool;
         fn flawlezz_fluid_preview(session: *mut c_void, problem: *mut *mut c_char) -> *mut c_char;
         fn flawlezz_fluid_finish(session: *mut c_void, problem: *mut *mut c_char) -> *mut c_char;
         fn flawlezz_fluid_close(session: *mut c_void);
@@ -180,7 +200,9 @@ mod engine {
             return None;
         }
         // SAFETY: Swift returned a NUL terminated string from strdup, freed once here.
-        let owned = unsafe { CStr::from_ptr(text) }.to_string_lossy().into_owned();
+        let owned = unsafe { CStr::from_ptr(text) }
+            .to_string_lossy()
+            .into_owned();
         unsafe { flawlezz_fluid_free(text) };
         Some(owned)
     }
@@ -197,10 +219,16 @@ mod engine {
 
     impl Model {
         fn load(folder: &Path) -> Result<Model, String> {
-            let repair = |why: String| format!("Fluid Speech Pro could not load its model ({why}). Download it again to repair it.");
-            let folder = CString::new(folder.to_string_lossy().into_owned()).map_err(|_| repair("the folder name is not valid".into()))?;
+            let repair = |why: String| {
+                format!(
+                    "Fluid Speech Pro could not load its model ({why}). Download it again to repair it."
+                )
+            };
+            let folder = CString::new(folder.to_string_lossy().into_owned())
+                .map_err(|_| repair("the folder name is not valid".into()))?;
             // SAFETY: `folder` outlives the call; the problem pointer is ours to fill.
-            let handle = call(|problem| unsafe { flawlezz_fluid_load(folder.as_ptr(), problem) }).map_err(|why| repair(why.unwrap_or_default()))?;
+            let handle = call(|problem| unsafe { flawlezz_fluid_load(folder.as_ptr(), problem) })
+                .map_err(|why| repair(why.unwrap_or_default()))?;
             if handle.is_null() {
                 return Err(repair("no reason given".into()));
             }
@@ -218,12 +246,17 @@ mod engine {
 
     /// The kept model, loading it first when needed.
     fn model(data_dir: &Path, loaded: &Loaded) -> Result<Arc<Model>, String> {
-        let mut kept = loaded.lock().map_err(|_| "Fluid Speech Pro is unavailable.".to_string())?;
+        let mut kept = loaded
+            .lock()
+            .map_err(|_| "Fluid Speech Pro is unavailable.".to_string())?;
         if let Some(model) = kept.as_ref() {
             return Ok(model.clone());
         }
         if !ready(data_dir) {
-            return Err("Fluid Speech Pro is not downloaded yet. Download it in the voice settings first.".into());
+            return Err(
+                "Fluid Speech Pro is not downloaded yet. Download it in the voice settings first."
+                    .into(),
+            );
         }
         let model = Arc::new(Model::load(&folder(data_dir))?);
         *kept = Some(model.clone());
@@ -256,18 +289,28 @@ mod engine {
     unsafe impl Send for Fluid {}
 
     fn stopped(problem: Option<String>) -> String {
-        format!("Fluid Speech Pro stopped: {}", problem.unwrap_or_else(|| "no reason given".into()))
+        format!(
+            "Fluid Speech Pro stopped: {}",
+            problem.unwrap_or_else(|| "no reason given".into())
+        )
     }
 
     impl Fluid {
         pub fn open(data_dir: &Path, loaded: Loaded) -> Result<Fluid, String> {
             let model = model(data_dir, &loaded)?;
             // SAFETY: the model handle stays alive while `model` is held.
-            let session = call(|problem| unsafe { flawlezz_fluid_open(model.handle, problem) }).map_err(stopped)?;
+            let session = call(|problem| unsafe { flawlezz_fluid_open(model.handle, problem) })
+                .map_err(stopped)?;
             if session.is_null() {
                 return Err(stopped(None));
             }
-            Ok(Fluid { _model: model, session, heard: 0, unpreviewed: false, last_preview: None })
+            Ok(Fluid {
+                _model: model,
+                session,
+                heard: 0,
+                unpreviewed: false,
+                last_preview: None,
+            })
         }
     }
 
@@ -275,21 +318,32 @@ mod engine {
         fn hear(&mut self, samples: &[f32]) -> Result<Option<String>, String> {
             if !samples.is_empty() {
                 // SAFETY: the session is live until drop; Swift copies the samples before returning.
-                let appended = call(|problem| unsafe { flawlezz_fluid_append(self.session, samples.as_ptr(), samples.len() as isize, problem) }).map_err(stopped)?;
+                let appended = call(|problem| unsafe {
+                    flawlezz_fluid_append(
+                        self.session,
+                        samples.as_ptr(),
+                        samples.len() as isize,
+                        problem,
+                    )
+                })
+                .map_err(stopped)?;
                 if !appended {
                     return Err(stopped(None));
                 }
                 self.heard += samples.len();
                 self.unpreviewed = true;
             }
-            let due = self.last_preview.is_none_or(|last| last.elapsed() >= PREVIEW_EVERY);
+            let due = self
+                .last_preview
+                .is_none_or(|last| last.elapsed() >= PREVIEW_EVERY);
             if !self.unpreviewed || !due || self.heard < SHORTEST {
                 return Ok(None);
             }
             self.last_preview = Some(Instant::now());
             self.unpreviewed = false;
             // SAFETY: the session is live until drop.
-            call(|problem| take(unsafe { flawlezz_fluid_preview(self.session, problem) })).map_err(stopped)
+            call(|problem| take(unsafe { flawlezz_fluid_preview(self.session, problem) }))
+                .map_err(stopped)
         }
 
         fn finish(&mut self) -> Result<Option<String>, String> {
@@ -297,7 +351,8 @@ mod engine {
                 return Ok(None);
             }
             // SAFETY: the session is live until drop.
-            call(|problem| take(unsafe { flawlezz_fluid_finish(self.session, problem) })).map_err(stopped)
+            call(|problem| take(unsafe { flawlezz_fluid_finish(self.session, problem) }))
+                .map_err(stopped)
         }
     }
 

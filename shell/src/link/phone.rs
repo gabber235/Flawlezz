@@ -15,7 +15,13 @@ use tokio::sync::{Notify, watch};
 /// How long one try to reach the Mac may take before it counts as away.
 const DIAL_TIMEOUT: Duration = Duration::from_secs(12);
 /// Waits between tries while the Mac is away; the last one repeats.
-const RETRY: [Duration; 5] = [Duration::from_millis(500), Duration::from_secs(1), Duration::from_secs(2), Duration::from_secs(5), Duration::from_secs(10)];
+const RETRY: [Duration; 5] = [
+    Duration::from_millis(500),
+    Duration::from_secs(1),
+    Duration::from_secs(2),
+    Duration::from_secs(5),
+    Duration::from_secs(10),
+];
 
 /// Where the link stands, as the screen shows it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -29,7 +35,12 @@ pub enum LinkState {
     Connecting { mac: String },
     /// The engine answers at `url` with `token`. `slow` when the only route is the relay.
     #[serde(rename_all = "camelCase")]
-    Connected { mac: String, url: String, token: String, slow: bool },
+    Connected {
+        mac: String,
+        url: String,
+        token: String,
+        slow: bool,
+    },
     /// The Mac does not answer: asleep, off, or out of reach. Tries again by itself.
     #[serde(rename_all = "camelCase")]
     Away { mac: String },
@@ -57,7 +68,10 @@ struct Saved {
 
 impl Default for Saved {
     fn default() -> Saved {
-        Saved { key: store::new_key(), mac: None }
+        Saved {
+            key: store::new_key(),
+            mac: None,
+        }
     }
 }
 
@@ -91,15 +105,30 @@ pub struct PhoneLink {
 }
 
 impl PhoneLink {
-    pub async fn start(dir: &Path, name: String, reach: Reach, changed: StateChanged) -> Result<PhoneLink, String> {
+    pub async fn start(
+        dir: &Path,
+        name: String,
+        reach: Reach,
+        changed: StateChanged,
+    ) -> Result<PhoneLink, String> {
         let store = Store::new(dir, "link-phone.json");
         let saved: Saved = store.load();
         store.save(&saved)?;
         let endpoint = super::bind(saved.key.clone(), reach, false).await?;
-        let listener = TcpListener::bind(("127.0.0.1", 0)).await.map_err(|error| format!("could not open the local port: {error}"))?;
-        let port = listener.local_addr().map_err(|error| error.to_string())?.port();
+        let listener = TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .map_err(|error| format!("could not open the local port: {error}"))?;
+        let port = listener
+            .local_addr()
+            .map_err(|error| error.to_string())?
+            .port();
         // A phone with a saved Mac is never unpaired, not even for the moment before the first dial.
-        let first = saved.mac.as_ref().map_or(LinkState::Unpaired, |mac| LinkState::Connecting { mac: mac.name.clone() });
+        let first = saved
+            .mac
+            .as_ref()
+            .map_or(LinkState::Unpaired, |mac| LinkState::Connecting {
+                mac: mac.name.clone(),
+            });
         let goal = saved.mac.map_or(Goal::None, Goal::Mac);
         let shared = Arc::new(Shared {
             endpoint,
@@ -130,7 +159,12 @@ impl PhoneLink {
         self.shared.set(LinkState::Pairing);
         let mut states = self.shared.state.subscribe();
         self.shared.goal.send_replace(Goal::Pair(offer));
-        let settled = states.wait_for(|state| matches!(state, LinkState::Connected { .. } | LinkState::Refused { .. }));
+        let settled = states.wait_for(|state| {
+            matches!(
+                state,
+                LinkState::Connected { .. } | LinkState::Refused { .. }
+            )
+        });
         let state = tokio::time::timeout(DIAL_TIMEOUT + Duration::from_secs(3), settled)
             .await
             .map_err(|_| "The Mac did not answer. Check that Flawlezz is open on it.".to_string())?
@@ -141,7 +175,10 @@ impl PhoneLink {
 
     /// Forgets the Mac; the phone has to pair again.
     pub fn forget(&self) -> Result<(), String> {
-        self.shared.store.save(&Saved { key: self.shared.key.clone(), mac: None })?;
+        self.shared.store.save(&Saved {
+            key: self.shared.key.clone(),
+            mac: None,
+        })?;
         self.shared.goal.send_replace(Goal::None);
         Ok(())
     }
@@ -167,8 +204,12 @@ async fn serve_locally(shared: Arc<Shared>, listener: TcpListener) {
     while let Ok((mut tcp, _)) = listener.accept().await {
         let connection = shared.connection.borrow().clone();
         tokio::spawn(async move {
-            let Some(connection) = connection else { return drop(tcp.shutdown().await) };
-            let Ok((mut send, recv)) = connection.open_bi().await else { return };
+            let Some(connection) = connection else {
+                return drop(tcp.shutdown().await);
+            };
+            let Ok((mut send, recv)) = connection.open_bi().await else {
+                return;
+            };
             if send.write_all(&[PIPE]).await.is_ok() {
                 super::pipe(send, recv, tcp).await;
             }
@@ -189,7 +230,9 @@ async fn keep_connected(shared: Arc<Shared>) {
     // After a failed code the phone goes back to its earlier Mac, if any.
     let fall_back = |goals: &mut watch::Receiver<Goal>| {
         let saved: Saved = shared.store.load();
-        shared.goal.send_replace(saved.mac.map_or(Goal::None, Goal::Mac));
+        shared
+            .goal
+            .send_replace(saved.mac.map_or(Goal::None, Goal::Mac));
         goals.borrow_and_update();
     };
     loop {
@@ -201,8 +244,14 @@ async fn keep_connected(shared: Arc<Shared>) {
                 continue;
             }
             Goal::Mac(mac) => {
-                shared.set(LinkState::Connecting { mac: mac.name.clone() });
-                (EndpointAddr::from_parts(mac.id, []), None, Some(mac.name.clone()))
+                shared.set(LinkState::Connecting {
+                    mac: mac.name.clone(),
+                });
+                (
+                    EndpointAddr::from_parts(mac.id, []),
+                    None,
+                    Some(mac.name.clone()),
+                )
             }
             Goal::Pair(offer) => {
                 shared.set(LinkState::Pairing);
@@ -214,8 +263,14 @@ async fn keep_connected(shared: Arc<Shared>) {
             Ok((connection, token, mac_name)) => {
                 attempt = 0;
                 if let Goal::Pair(offer) = &goal {
-                    let mac = PairedMac { id: offer.mac, name: mac_name.clone() };
-                    if let Err(error) = shared.store.save(&Saved { key: shared.key.clone(), mac: Some(mac.clone()) }) {
+                    let mac = PairedMac {
+                        id: offer.mac,
+                        name: mac_name.clone(),
+                    };
+                    if let Err(error) = shared.store.save(&Saved {
+                        key: shared.key.clone(),
+                        mac: Some(mac.clone()),
+                    }) {
                         eprintln!("link: {error}");
                     }
                     shared.goal.send_replace(Goal::Mac(mac));
@@ -224,7 +279,12 @@ async fn keep_connected(shared: Arc<Shared>) {
                 let url = format!("http://127.0.0.1:{}", shared.port);
                 shared.connection.send_replace(Some(connection.clone()));
                 let mut slow = relayed(&connection);
-                shared.set(LinkState::Connected { mac: mac_name.clone(), url: url.clone(), token: token.clone(), slow });
+                shared.set(LinkState::Connected {
+                    mac: mac_name.clone(),
+                    url: url.clone(),
+                    token: token.clone(),
+                    slow,
+                });
                 loop {
                     tokio::select! {
                         _ = connection.closed() => break,
@@ -260,7 +320,9 @@ async fn keep_connected(shared: Arc<Shared>) {
                     let _ = goals.changed().await;
                     continue;
                 }
-                shared.set(LinkState::Away { mac: known.unwrap_or_default() });
+                shared.set(LinkState::Away {
+                    mac: known.unwrap_or_default(),
+                });
                 let wait = RETRY[attempt.min(RETRY.len() - 1)];
                 attempt += 1;
                 tokio::select! {
@@ -274,20 +336,42 @@ async fn keep_connected(shared: Arc<Shared>) {
 }
 
 /// One try: connect, say hello, and read the Mac's answer.
-async fn dial(shared: &Shared, target: EndpointAddr, secret: Option<String>) -> Result<(Connection, String, String), Failed> {
-    let hello = Hello { name: shared.name.clone(), secret };
+async fn dial(
+    shared: &Shared,
+    target: EndpointAddr,
+    secret: Option<String>,
+) -> Result<(Connection, String, String), Failed> {
+    let hello = Hello {
+        name: shared.name.clone(),
+        secret,
+    };
     let attempt = async {
-        let connection = shared.endpoint.connect(target, super::ALPN).await.map_err(|_| Failed::Away)?;
-        let (_send, mut recv) = open_control(&connection, &hello).await.map_err(|_| Failed::Away)?;
-        match read_line::<Answer>(&mut recv).await.map_err(|_| Failed::Away)? {
+        let connection = shared
+            .endpoint
+            .connect(target, super::ALPN)
+            .await
+            .map_err(|_| Failed::Away)?;
+        let (_send, mut recv) = open_control(&connection, &hello)
+            .await
+            .map_err(|_| Failed::Away)?;
+        match read_line::<Answer>(&mut recv)
+            .await
+            .map_err(|_| Failed::Away)?
+        {
             Answer::Welcome { token, mac } => Ok((connection, token, mac)),
             Answer::Refused { reason } => Err(Failed::Refused(reason)),
         }
     };
-    tokio::time::timeout(DIAL_TIMEOUT, attempt).await.unwrap_or(Err(Failed::Away))
+    tokio::time::timeout(DIAL_TIMEOUT, attempt)
+        .await
+        .unwrap_or(Err(Failed::Away))
 }
 
 /// The connection only has the relay to go through.
 fn relayed(connection: &Connection) -> bool {
-    connection.paths().iter().find(|path| path.is_selected()).is_some_and(|path| path.is_relay())
+    connection
+        .paths()
+        .iter()
+        .find(|path| path.is_selected())
+        .is_some_and(|path| path.is_relay())
 }

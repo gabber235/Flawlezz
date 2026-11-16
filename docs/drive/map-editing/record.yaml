@@ -14,7 +14,11 @@ pieces:
         taught: covers delete, set aside, bring back, rename, describe, merge, link, unlink, forget, move, and region and island renames, moves and merges
         state: picked
         why: the user accepted the shape
-        evidence: [engine/src/library/edit.test.ts, "engine/src/engine.test.ts: when the learner asks, the main tutor edits the map"]
+        evidence:
+          [
+            engine/src/library/edit.test.ts,
+            "engine/src/engine.test.ts: when the learner asks, the main tutor edits the map",
+          ]
   - id: regions-and-islands
     status: done
     tries:
@@ -43,7 +47,11 @@ pieces:
         taught: the morph (a view transition) draws above the whole page, so it is clipped to the map and the rest of the page is left out of it; a cross fade dimmed the map and showed ghost text, so the new look is solid from the start
         state: picked
         why: the user picked "A. Tiles"
-        evidence: ["screen/src/map/frame.test.ts", "scratchpad v8-tiles.png, v9-opened.png, v11-morph.png"]
+        evidence:
+          [
+            "screen/src/map/frame.test.ts",
+            "scratchpad v8-tiles.png, v9-opened.png, v11-morph.png",
+          ]
       - id: as-built-a-plus-c
         what: A plus C as first built, an SVG map with every idea labelled
         taught: noisy and hard to read (cut labels, all caps, boxes in boxes, see-through lines over text, no "you are here")
@@ -62,7 +70,11 @@ pieces:
         taught: on the real library the busiest region has 9 arcs, 5 on one idea; half ellipses that widen with distance nest instead of bunching, and lit arcs draw on top
         state: picked
         why: the user picked it ("Yes, build this")
-        evidence: ["screen/src/map/world.test.ts", "real library renders at each level (scratchpad v5-tap.png, v6-mid.png, v6-whole.png)"]
+        evidence:
+          [
+            "screen/src/map/world.test.ts",
+            "real library renders at each level (scratchpad v5-tap.png, v6-mid.png, v6-whole.png)",
+          ]
       - id: level-zoom
         what: "A: zoom shows one level at a time (islands, then regions with counts, then ideas); links between regions bundle into roads"
         taught: one level at a time stayed (cards, tiles, islands); the roads went with the SVG map
@@ -111,7 +123,13 @@ open: []
 
 slices:
   - id: model-and-tool
-    tests: [engine/src/library/edit.test.ts, engine/src/library/map.test.ts, engine/src/library/library.test.ts, engine/src/engine.test.ts]
+    tests:
+      [
+        engine/src/library/edit.test.ts,
+        engine/src/library/map.test.ts,
+        engine/src/library/library.test.ts,
+        engine/src/engine.test.ts,
+      ]
     status: done
   - id: map-levels
     tests: [screen/src/map/world.test.ts, screen/src/map/frame.test.ts]

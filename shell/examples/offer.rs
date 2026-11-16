@@ -11,10 +11,23 @@ use std::sync::Arc;
 #[tokio::main]
 async fn main() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let [port, token, dir] = args.as_slice() else { return Err("usage: offer <engine port> <engine token> <state dir>".into()) };
-    let engine: SocketAddr = ([127, 0, 0, 1], port.parse::<u16>().map_err(|e| e.to_string())?).into();
+    let [port, token, dir] = args.as_slice() else {
+        return Err("usage: offer <engine port> <engine token> <state dir>".into());
+    };
+    let engine: SocketAddr = (
+        [127, 0, 0, 1],
+        port.parse::<u16>().map_err(|e| e.to_string())?,
+    )
+        .into();
     let token = token.clone();
-    let mac = MacLink::start(&PathBuf::from(dir), "Dev Mac".into(), Reach::Everywhere, Arc::new(move || Some((engine, token.clone()))), Arc::new(|phones| println!("phones {phones:?}"))).await?;
+    let mac = MacLink::start(
+        &PathBuf::from(dir),
+        "Dev Mac".into(),
+        Reach::Everywhere,
+        Arc::new(move || Some((engine, token.clone()))),
+        Arc::new(|phones| println!("phones {phones:?}")),
+    )
+    .await?;
     println!("{}", mac.offer().await.to_uri());
     tokio::signal::ctrl_c().await.map_err(|e| e.to_string())
 }

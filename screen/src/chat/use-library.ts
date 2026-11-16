@@ -4,7 +4,7 @@ import type { EngineClient } from "../engine/client.ts";
 
 /** Follows the learner's library for as long as the component is mounted. Empty until the engine sent it. */
 export function useLibrary(client: EngineClient): Library {
-  const [library, setLibrary] = useState<Library>(emptyLibrary);
-  useEffect(() => client.watchLibrary(setLibrary, () => {}), [client]);
-  return library;
+	const [library, setLibrary] = useState<Library>(emptyLibrary);
+	useEffect(() => client.watchLibrary(setLibrary, () => {}), [client]);
+	return library;
 }

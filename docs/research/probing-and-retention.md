@@ -12,11 +12,11 @@ Summary of a literature scan (abstracts and excerpts, not full texts).
 
 ## Forgetting
 
-| Model | Tracks | Fit for sparse, concept-level evidence |
-|---|---|---|
-| Half-life regression (Settles and Meeder 2016) | one half-life per item from right/wrong counts and time since review | good, few parameters |
-| FSRS | stability, difficulty, retrievability | weak, needs many reviews |
-| BKT with forgetting | mastery probability plus forget parameter | weak, unstable parameters |
+| Model                                          | Tracks                                                               | Fit for sparse, concept-level evidence |
+| ---------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------- |
+| Half-life regression (Settles and Meeder 2016) | one half-life per item from right/wrong counts and time since review | good, few parameters                   |
+| FSRS                                           | stability, difficulty, retrievability                                | weak, needs many reviews               |
+| BKT with forgetting                            | mastery probability plus forget parameter                            | weak, unstable parameters              |
 
 - Start with one half-life per concept. Predicted recall = 2^(-elapsed / half-life). Re-check at session start when it falls below about 0.8 to 0.9. A successful re-check grows the half-life, a failure shrinks it. Skip concepts reviewed in the previous session; keep a minimum gap.
 - Dunlosky et al. 2013: practice testing and distributed practice are high utility; rereading, highlighting, summarizing are low.

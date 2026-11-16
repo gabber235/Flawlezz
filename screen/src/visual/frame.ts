@@ -1,21 +1,59 @@
 /** The colours a visual draws with, read from the app's theme so it matches light and dark. */
-export type VisualTheme = Readonly<Record<"bg" | "panel" | "ink" | "soft" | "line" | "primary" | "mint" | "coral" | "sun" | "grey", string>>;
+export type VisualTheme = Readonly<
+	Record<
+		| "bg"
+		| "panel"
+		| "ink"
+		| "soft"
+		| "line"
+		| "primary"
+		| "mint"
+		| "coral"
+		| "sun"
+		| "grey",
+		string
+	>
+>;
 
-export function currentTheme(element: Element = document.documentElement): VisualTheme {
-  const style = getComputedStyle(element);
-  const read = (name: string) => style.getPropertyValue(`--${name}`).trim();
-  return { bg: read("bg"), panel: read("panel"), ink: read("ink"), soft: read("soft"), line: read("line"), primary: read("primary"), mint: read("mint"), coral: read("coral"), sun: read("sun"), grey: read("grey") };
+export function currentTheme(
+	element: Element = document.documentElement,
+): VisualTheme {
+	const style = getComputedStyle(element);
+	const read = (name: string) => style.getPropertyValue(`--${name}`).trim();
+	return {
+		bg: read("bg"),
+		panel: read("panel"),
+		ink: read("ink"),
+		soft: read("soft"),
+		line: read("line"),
+		primary: read("primary"),
+		mint: read("mint"),
+		coral: read("coral"),
+		sun: read("sun"),
+		grey: read("grey"),
+	};
 }
 
 /** A scene script can't end the script element it is placed in. */
-const scriptSafe = (code: string) => code.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");
+const scriptSafe = (code: string) =>
+	code.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");
 
 /**
  * The whole document for one visual's sandboxed frame: no network, no access to the app, only
  * the kit and the tutor's scene. Errors are shown in the frame and reported to the app.
  */
-export function visualDocument({ code, kit, theme, font }: { code: string; kit: string; theme: VisualTheme; font?: string }): string {
-  return `<!doctype html>
+export function visualDocument({
+	code,
+	kit,
+	theme,
+	font,
+}: {
+	code: string;
+	kit: string;
+	theme: VisualTheme;
+	font?: string;
+}): string {
+	return `<!doctype html>
 <html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:">
 <style>

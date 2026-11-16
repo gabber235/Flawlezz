@@ -1,18 +1,18 @@
 {
-  "name": "flawlezz",
-  "private": true,
-  "type": "module",
-  "workspaces": [
-    "protocol",
-    "engine",
-    "screen"
-  ],
-  "scripts": {
-    "typecheck": "tsc -p ."
-  },
-  "devDependencies": {
-    "@biomejs/biome": "2.6.8",
-    "@types/bun": "1.4.4",
-    "typescript": "7.0.2"
-  }
+	"name": "flawlezz",
+	"private": true,
+	"type": "module",
+	"workspaces": [
+		"protocol",
+		"engine",
+		"screen"
+	],
+	"scripts": {
+		"typecheck": "tsc -p ."
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.8",
+		"@types/bun": "1.4.4",
+		"typescript": "7.0.2"
+	}
 }

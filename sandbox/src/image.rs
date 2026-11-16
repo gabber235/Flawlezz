@@ -53,15 +53,27 @@ impl ImageRef {
             return Err(bad());
         }
         let (registry, repository) = match name.split_once('/') {
-            Some((first, rest)) if first.contains('.') || first.contains(':') || first == "localhost" => (first.to_owned(), rest.to_owned()),
+            Some((first, rest))
+                if first.contains('.') || first.contains(':') || first == "localhost" =>
+            {
+                (first.to_owned(), rest.to_owned())
+            }
             Some(_) => (DOCKER_HUB.to_owned(), name.to_owned()),
             None => (DOCKER_HUB.to_owned(), format!("library/{name}")),
         };
         if repository.is_empty() || !repository.split('/').all(is_path_component) {
             return Err(bad());
         }
-        let registry = if registry == DOCKER_HUB { DOCKER_HUB_API.to_owned() } else { registry };
-        Ok(ImageRef { registry, repository, version })
+        let registry = if registry == DOCKER_HUB {
+            DOCKER_HUB_API.to_owned()
+        } else {
+            registry
+        };
+        Ok(ImageRef {
+            registry,
+            repository,
+            version,
+        })
     }
 }
 
@@ -75,15 +87,28 @@ impl fmt::Display for ImageRef {
 }
 
 fn is_digest(digest: &str) -> bool {
-    digest.strip_prefix("sha256:").is_some_and(|hex| hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_hexdigit()))
+    digest
+        .strip_prefix("sha256:")
+        .is_some_and(|hex| hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_hexdigit()))
 }
 
 fn is_tag(tag: &str) -> bool {
-    (1..=128).contains(&tag.len()) && tag.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)) && !tag.starts_with(['.', '-'])
+    (1..=128).contains(&tag.len())
+        && tag
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+        && !tag.starts_with(['.', '-'])
 }
 
 fn is_path_component(part: &str) -> bool {
-    !part.is_empty() && part.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"._-".contains(&b)) && part.bytes().next().is_some_and(|b| b.is_ascii_alphanumeric())
+    !part.is_empty()
+        && part
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"._-".contains(&b))
+        && part
+            .bytes()
+            .next()
+            .is_some_and(|b| b.is_ascii_alphanumeric())
 }
 
 /// The CPU this sandbox's VMs run, as OCI names it.
@@ -120,11 +145,18 @@ impl Index {
     pub fn linux_manifest(&self, architecture: &str) -> Option<&str> {
         self.manifests
             .iter()
-            .filter(|entry| entry.platform.as_ref().is_some_and(|p| p.os == "linux" && p.architecture == architecture))
-            .min_by_key(|entry| match entry.platform.as_ref().and_then(|p| p.variant.as_deref()) {
-                None | Some("v8") => 0,
-                Some(_) => 1,
+            .filter(|entry| {
+                entry
+                    .platform
+                    .as_ref()
+                    .is_some_and(|p| p.os == "linux" && p.architecture == architecture)
             })
+            .min_by_key(
+                |entry| match entry.platform.as_ref().and_then(|p| p.variant.as_deref()) {
+                    None | Some("v8") => 0,
+                    Some(_) => 1,
+                },
+            )
             .map(|entry| entry.digest.as_str())
     }
 }
@@ -134,31 +166,65 @@ mod tests {
     use super::*;
 
     fn tag(registry: &str, repository: &str, tag: &str) -> ImageRef {
-        ImageRef { registry: registry.into(), repository: repository.into(), version: Version::Tag(tag.into()) }
+        ImageRef {
+            registry: registry.into(),
+            repository: repository.into(),
+            version: Version::Tag(tag.into()),
+        }
     }
 
     #[test]
     fn docker_hub_short_names_expand_like_docker() {
-        assert_eq!(ImageRef::parse("python:3.13-slim"), Ok(tag("registry-1.docker.io", "library/python", "3.13-slim")));
-        assert_eq!(ImageRef::parse("gcc"), Ok(tag("registry-1.docker.io", "library/gcc", "latest")));
-        assert_eq!(ImageRef::parse("rustlang/rust:nightly"), Ok(tag("registry-1.docker.io", "rustlang/rust", "nightly")));
-        assert_eq!(ImageRef::parse("docker.io/library/node:22"), Ok(tag("registry-1.docker.io", "library/node", "22")));
+        assert_eq!(
+            ImageRef::parse("python:3.13-slim"),
+            Ok(tag("registry-1.docker.io", "library/python", "3.13-slim"))
+        );
+        assert_eq!(
+            ImageRef::parse("gcc"),
+            Ok(tag("registry-1.docker.io", "library/gcc", "latest"))
+        );
+        assert_eq!(
+            ImageRef::parse("rustlang/rust:nightly"),
+            Ok(tag("registry-1.docker.io", "rustlang/rust", "nightly"))
+        );
+        assert_eq!(
+            ImageRef::parse("docker.io/library/node:22"),
+            Ok(tag("registry-1.docker.io", "library/node", "22"))
+        );
     }
 
     #[test]
     fn other_registries_ports_and_digests() {
-        assert_eq!(ImageRef::parse("ghcr.io/owner/tool:1.2"), Ok(tag("ghcr.io", "owner/tool", "1.2")));
-        assert_eq!(ImageRef::parse("localhost:5000/thing"), Ok(tag("localhost:5000", "thing", "latest")));
+        assert_eq!(
+            ImageRef::parse("ghcr.io/owner/tool:1.2"),
+            Ok(tag("ghcr.io", "owner/tool", "1.2"))
+        );
+        assert_eq!(
+            ImageRef::parse("localhost:5000/thing"),
+            Ok(tag("localhost:5000", "thing", "latest"))
+        );
         let digest = format!("sha256:{}", "a".repeat(64));
         assert_eq!(
             ImageRef::parse(&format!("ghcr.io/owner/tool@{digest}")),
-            Ok(ImageRef { registry: "ghcr.io".into(), repository: "owner/tool".into(), version: Version::Digest(digest) })
+            Ok(ImageRef {
+                registry: "ghcr.io".into(),
+                repository: "owner/tool".into(),
+                version: Version::Digest(digest)
+            })
         );
     }
 
     #[test]
     fn malformed_references_are_refused() {
-        for reference in ["", "Python", "python:", "python@sha256:abc", "a//b", "python:bad tag", "-x"] {
+        for reference in [
+            "",
+            "Python",
+            "python:",
+            "python@sha256:abc",
+            "a//b",
+            "python:bad tag",
+            "-x",
+        ] {
             assert!(ImageRef::parse(reference).is_err(), "{reference:?}");
         }
     }

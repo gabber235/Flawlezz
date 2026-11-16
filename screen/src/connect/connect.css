@@ -1,349 +1,349 @@
 .connect {
-  min-height: 100%;
-  display: grid;
-  place-items: center;
-  padding: 56px 20px 32px;
-  overflow-y: auto;
+	min-height: 100%;
+	display: grid;
+	place-items: center;
+	padding: 56px 20px 32px;
+	overflow-y: auto;
 }
 
 .connect-card {
-  width: 100%;
-  max-width: 460px;
-  animation: connect-in 0.5s var(--spring) both;
+	width: 100%;
+	max-width: 460px;
+	animation: connect-in 0.5s var(--spring) both;
 }
 
 @keyframes connect-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.98);
-  }
+	from {
+		opacity: 0;
+		transform: translateY(14px) scale(0.98);
+	}
 }
 
 .connect-title {
-  margin: 0 0 6px;
-  font-family: var(--font-round);
-  font-weight: 600;
-  font-size: 30px;
-  line-height: 1.15;
+	margin: 0 0 6px;
+	font-family: var(--font-round);
+	font-weight: 600;
+	font-size: 30px;
+	line-height: 1.15;
 }
 
 .connect-lead {
-  margin: 0 0 22px;
-  color: var(--soft);
+	margin: 0 0 22px;
+	color: var(--soft);
 }
 
 .connect-step {
-  background: var(--panel);
-  border: 1.5px solid var(--line);
-  border-radius: 20px;
-  box-shadow: 0 4px 0 var(--line);
-  padding: 18px 20px 20px;
+	background: var(--panel);
+	border: 1.5px solid var(--line);
+	border-radius: 20px;
+	box-shadow: 0 4px 0 var(--line);
+	padding: 18px 20px 20px;
 }
 
 .connect-step-name {
-  margin: 0 0 12px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--soft);
+	margin: 0 0 12px;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.07em;
+	color: var(--soft);
 }
 
 .connect-body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  animation: connect-swap 0.3s ease both;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+	animation: connect-swap 0.3s ease both;
 }
 
 @keyframes connect-swap {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
 }
 
 .connect-main {
-  font-size: 17px;
-  padding: 12px 22px;
+	font-size: 17px;
+	padding: 12px 22px;
 }
 
 .connect-hint {
-  margin: 0;
-  font-size: 13.5px;
-  color: var(--soft);
+	margin: 0;
+	font-size: 13.5px;
+	color: var(--soft);
 }
 
 .connect-hint .text-button {
-  font-size: inherit;
-  padding: 0;
+	font-size: inherit;
+	padding: 0;
 }
 
 .connect-waiting {
-  align-items: center;
-  text-align: center;
-  color: var(--primary);
-  padding: 6px 0 2px;
+	align-items: center;
+	text-align: center;
+	color: var(--primary);
+	padding: 6px 0 2px;
 }
 
 .connect-waiting .typing i {
-  width: 9px;
-  height: 9px;
+	width: 9px;
+	height: 9px;
 }
 
 .connect-status {
-  margin: 4px 0 0;
-  font-family: var(--font-round);
-  font-weight: 600;
-  font-size: 18px;
-  color: var(--ink);
+	margin: 4px 0 0;
+	font-family: var(--font-round);
+	font-weight: 600;
+	font-size: 18px;
+	color: var(--ink);
 }
 
 .connect-actions {
-  display: flex;
-  gap: 18px;
-  margin-top: 4px;
+	display: flex;
+	gap: 18px;
+	margin-top: 4px;
 }
 
 .connect-cancel {
-  color: var(--soft);
+	color: var(--soft);
 }
 
 .connect-label {
-  font-weight: 600;
-  font-size: 14px;
+	font-weight: 600;
+	font-size: 14px;
 }
 
 .connect-row {
-  display: flex;
-  gap: 8px;
-  width: 100%;
-  align-items: flex-start;
+	display: flex;
+	gap: 8px;
+	width: 100%;
+	align-items: flex-start;
 }
 
 .connect-row .field {
-  flex: 1;
-  min-width: 0;
+	flex: 1;
+	min-width: 0;
 }
 
 .connect-fallback {
-  width: 100%;
-  margin-top: 10px;
-  text-align: left;
-  color: var(--soft);
-  font-size: 13.5px;
+	width: 100%;
+	margin-top: 10px;
+	text-align: left;
+	color: var(--soft);
+	font-size: 13.5px;
 }
 
 .connect-fallback summary {
-  cursor: pointer;
-  width: fit-content;
-  margin: 0 auto 8px;
+	cursor: pointer;
+	width: fit-content;
+	margin: 0 auto 8px;
 }
 
 .connect-problem {
-  margin: 0 0 4px;
-  padding: 8px 12px;
-  border-radius: var(--radius-small);
-  background: color-mix(in srgb, var(--danger) 12%, transparent);
-  color: var(--danger);
-  font-size: 14px;
+	margin: 0 0 4px;
+	padding: 8px 12px;
+	border-radius: var(--radius-small);
+	background: color-mix(in srgb, var(--danger) 12%, transparent);
+	color: var(--danger);
+	font-size: 14px;
 }
 
 .connect-step > .connect-problem {
-  margin: 12px 0 0;
+	margin: 12px 0 0;
 }
 
 .connect-privacy {
-  margin: 16px 4px 0;
-  font-size: 12.5px;
-  color: var(--soft);
+	margin: 16px 4px 0;
+	font-size: 12.5px;
+	color: var(--soft);
 }
 
 .connect-problem-below {
-  margin: 12px 0 0;
+	margin: 12px 0 0;
 }
 
 .connect-divider {
-  width: 100%;
-  height: 1.5px;
-  background: var(--line);
-  margin: 10px 0 6px;
+	width: 100%;
+	height: 1.5px;
+	background: var(--line);
+	margin: 10px 0 6px;
 }
 
 .connect-others {
-  width: 100%;
+	width: 100%;
 }
 
 .provider-list,
 .model-picker {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
 }
 
 .provider-items,
 .model-items {
-  list-style: none;
-  margin: 0;
-  padding: 2px;
-  max-height: 320px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+	list-style: none;
+	margin: 0;
+	padding: 2px;
+	max-height: 320px;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
 }
 
 .provider-name,
 .model-item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
-  border: 0;
-  border-radius: var(--radius-small);
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 9px 12px;
+	border: 0;
+	border-radius: var(--radius-small);
+	background: transparent;
+	text-align: left;
+	cursor: pointer;
 }
 
 .provider-name:hover,
 .model-item:hover,
 .provider-item[data-open] .provider-name {
-  background: color-mix(in srgb, var(--primary) 9%, transparent);
+	background: color-mix(in srgb, var(--primary) 9%, transparent);
 }
 
 .model-group {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 10px 12px 4px;
-  background: var(--panel);
-  color: var(--soft);
-  font: 600 12.5px var(--font-round);
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: 10px 12px 4px;
+	background: var(--panel);
+	color: var(--soft);
+	font: 600 12.5px var(--font-round);
 }
 
 .model-item[aria-selected="true"] {
-  background: color-mix(in srgb, var(--primary) 16%, transparent);
-  font-weight: 600;
+	background: color-mix(in srgb, var(--primary) 16%, transparent);
+	font-weight: 600;
 }
 
 .provider-tag {
-  font-size: 12px;
-  color: var(--mint);
-  white-space: nowrap;
+	font-size: 12px;
+	color: var(--mint);
+	white-space: nowrap;
 }
 
 .model-id {
-  font-size: 12px;
-  color: var(--soft);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 50%;
+	font-size: 12px;
+	color: var(--soft);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 50%;
 }
 
 .provider-methods {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 6px 12px 12px;
-  animation: connect-swap 0.25s ease both;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 6px 12px 12px;
+	animation: connect-swap 0.25s ease both;
 }
 
 .provider-methods .press-button {
-  font-size: 14px;
-  padding: 7px 14px;
+	font-size: 14px;
+	padding: 7px 14px;
 }
 
 .provider-none {
-  padding: 8px 12px;
+	padding: 8px 12px;
 }
 
 .choice-list {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
 }
 
 .choice {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 10px 14px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-small);
-  background: var(--panel);
-  text-align: left;
-  cursor: pointer;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	padding: 10px 14px;
+	border: 1.5px solid var(--line);
+	border-radius: var(--radius-small);
+	background: var(--panel);
+	text-align: left;
+	cursor: pointer;
 }
 
 .choice:hover {
-  border-color: color-mix(in srgb, var(--primary) 50%, var(--line));
+	border-color: color-mix(in srgb, var(--primary) 50%, var(--line));
 }
 
 .choice-detail {
-  font-size: 13px;
-  color: var(--soft);
+	font-size: 13px;
+	color: var(--soft);
 }
 
 .device-code {
-  font-family: ui-monospace, "SF Mono", monospace;
-  font-size: 28px;
-  letter-spacing: 0.12em;
-  padding: 10px 18px;
-  border: 1.5px dashed color-mix(in srgb, var(--primary) 45%, var(--line));
-  border-radius: var(--radius-small);
-  background: color-mix(in srgb, var(--primary) 7%, transparent);
-  color: var(--ink);
-  cursor: copy;
+	font-family: ui-monospace, "SF Mono", monospace;
+	font-size: 28px;
+	letter-spacing: 0.12em;
+	padding: 10px 18px;
+	border: 1.5px dashed color-mix(in srgb, var(--primary) 45%, var(--line));
+	border-radius: var(--radius-small);
+	background: color-mix(in srgb, var(--primary) 7%, transparent);
+	color: var(--ink);
+	cursor: copy;
 }
 
 /* More things: one quiet line under the main step that opens into the extras. */
 .connect-more {
-  margin: 14px 4px 0;
-  font-size: 14px;
+	margin: 14px 4px 0;
+	font-size: 14px;
 }
 
 .connect-more > summary {
-  width: fit-content;
-  color: var(--soft);
-  cursor: pointer;
-  list-style: none;
-  transition: color 0.15s;
+	width: fit-content;
+	color: var(--soft);
+	cursor: pointer;
+	list-style: none;
+	transition: color 0.15s;
 }
 
 .connect-more > summary::-webkit-details-marker {
-  display: none;
+	display: none;
 }
 
 .connect-more > summary::after {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin: 0 0 2px 8px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform 0.25s var(--spring);
+	content: "";
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin: 0 0 2px 8px;
+	border-right: 1.5px solid currentColor;
+	border-bottom: 1.5px solid currentColor;
+	transform: rotate(45deg);
+	transition: transform 0.25s var(--spring);
 }
 
 .connect-more[open] > summary::after {
-  transform: rotate(-135deg) translate(-2px, -2px);
+	transform: rotate(-135deg) translate(-2px, -2px);
 }
 
 .connect-more > summary:hover {
-  color: var(--ink);
+	color: var(--ink);
 }
 
 .connect-more[open] {
-  padding: 12px 14px;
-  border: 1.5px solid var(--line);
-  border-radius: 16px;
-  background: var(--panel);
+	padding: 12px 14px;
+	border: 1.5px solid var(--line);
+	border-radius: 16px;
+	background: var(--panel);
 }

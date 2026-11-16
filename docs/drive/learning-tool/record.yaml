@@ -28,7 +28,12 @@ pieces:
       - id: four-concepts
         what: learner model + living map + bounded lessons + teacher moves, see first check-in page
         state: working
-        evidence: [experiments/starlink/tutor.md, experiments/starlink/lessons/, experiments/starlink/history/]
+        evidence:
+          [
+            experiments/starlink/tutor.md,
+            experiments/starlink/lessons/,
+            experiments/starlink/history/,
+          ]
   - id: lesson-flow
     status: direction-picked
     open: what does one lesson feel like, start to end?
@@ -43,7 +48,12 @@ pieces:
         what: transcript lines -> model port (writes mathjs expressions with names and units) -> mathjs computes -> pad; spoken results checked against computed ones
         taught: concept works on 12 scripted Starlink cases (12/12 after three prompt fixes). Failures were all prompt rules, not the idea - stopping before the answer step, units on counts, misplaced "to", and the model multiplying by 8 itself (the bits/bytes trap). Claude CLI adapter is far too slow for live use (median 16 s, 12 runs in parallel).
         state: working
-        evidence: [spikes/scratchpad/run.ts, spikes/scratchpad/cases.ts, spikes/scratchpad/results-claude-cli_haiku.json]
+        evidence:
+          [
+            spikes/scratchpad/run.ts,
+            spikes/scratchpad/cases.ts,
+            spikes/scratchpad/results-claude-cli_haiku.json,
+          ]
       - id: fast-model-latency
         parent: text-pipeline
         what: same cases through OpenRouter fast models, measure latency
@@ -82,7 +92,12 @@ pieces:
       - id: visual-kit-engine
         what: engine plus composable brushes; the agent writes a scene (state, step, draw), the kit owns controls, captions, rules, motion and theming
         state: working
-        evidence: [spikes/visual-kit/kit.js, spikes/visual-kit/README.md, experiments/starlink/visuals/]
+        evidence:
+          [
+            spikes/visual-kit/kit.js,
+            spikes/visual-kit/README.md,
+            experiments/starlink/visuals/,
+          ]
   - id: devices-and-sources
     status: figuring-out
     open: real application on Mac and phone, with the Mac holding engine, files, memory and key; files, web, browser tab capture.
@@ -95,7 +110,11 @@ pieces:
           - "white band around the visual on the Mac; the visual panel covers part of the chat."
           - "tauri ios build refuses a simulator older than the SDK; the trial bypassed it by hand."
         not_tested: "real phone over the network (needs pairing, auth, TLS), iPhone screen size, signing and notarization for other people, content security policy."
-        evidence: [branch feat/tauri-app-prototype commit c4ae953, scratchpad tauri-trial folder]
+        evidence:
+          [
+            branch feat/tauri-app-prototype commit c4ae953,
+            scratchpad tauri-trial folder,
+          ]
   - id: teacher-behaviour
     status: direction-picked
     open: which teaching techniques matter most (adaptive scaffolding, ...)?
@@ -182,7 +201,6 @@ research:
   precedent: no listen-and-compute tool found; adjacent lesson is false triggers, so the scratch pad never speaks or interrupts, it only shows.
   math: extract then compute is the consensus; the LLM returns an expression with units, a deterministic library evaluates it, the expression is shown back.
 
-
 trial_1:
   thread: "Starlink lesson 1 (t3 thread mcp:launch:57343c76...)"
   rules: experiments/starlink/tutor.md (v1)
@@ -204,7 +222,6 @@ trial_1:
     - "after ~10 exchanges about Starlink the learner said 'I still don't really grasp how BBR or CUBIC work fundamentally'; tutor regressed to congestion window basics."
     - "learner's think-aloud on window size (thread position 95) shows the struggle signal the scratch pad should read."
   next_ask: "run more mock trial sessions with refined instructions to find the best possible approach."
-
 
 trial_2:
   thread: "Starlink trial 2 (t3 thread mcp:launch:e0329273...)"
@@ -326,7 +343,8 @@ build_slices:
   - id: devices-and-voice
     what: phone and tablet, then the offline scratch pad that can steer visuals.
 
-research_docs: [docs/research/interactive-visuals.md, docs/research/probing-and-retention.md]
+research_docs:
+  [docs/research/interactive-visuals.md, docs/research/probing-and-retention.md]
 
 open:
   - id: more-goals

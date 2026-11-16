@@ -44,7 +44,13 @@ pub enum Event {
 /// Listens until `audio` closes or fails. Dropping `audio` on a recognizer failure tells the source to stop.
 ///
 /// With `turns`, the turn's audio is saved there once it ends, so a recognizer glitch can be replayed.
-pub fn listen(open: Opener, audio: Receiver<Audio>, rate: u32, turns: Option<PathBuf>, report: impl Fn(Event) + Send + Sync + 'static) -> JoinHandle<()> {
+pub fn listen(
+    open: Opener,
+    audio: Receiver<Audio>,
+    rate: u32,
+    turns: Option<PathBuf>,
+    report: impl Fn(Event) + Send + Sync + 'static,
+) -> JoinHandle<()> {
     thread::spawn(move || {
         let report = std::sync::Arc::new(report);
         let (to_recognizer, from_pump) = mpsc::channel::<Vec<f32>>();
@@ -76,7 +82,9 @@ pub fn listen(open: Opener, audio: Receiver<Audio>, rate: u32, turns: Option<Pat
         }
         drop(audio);
         drop(to_recognizer);
-        let outcome = recognizing.join().unwrap_or_else(|_| Err("The speech recognizer crashed.".into()));
+        let outcome = recognizing
+            .join()
+            .unwrap_or_else(|_| Err("The speech recognizer crashed.".into()));
         report(Event::Stopped(problem.or(outcome.err())));
         // After the screen heard the ending, so saving never delays it.
         if let Some(dir) = turns {
@@ -85,7 +93,11 @@ pub fn listen(open: Opener, audio: Receiver<Audio>, rate: u32, turns: Option<Pat
     })
 }
 
-fn recognize(open: Opener, audio: Receiver<Vec<f32>>, report: &dyn Fn(Event)) -> Result<(), String> {
+fn recognize(
+    open: Opener,
+    audio: Receiver<Vec<f32>>,
+    report: &dyn Fn(Event),
+) -> Result<(), String> {
     let mut recognizer = open()?;
     let mut last = String::new();
     let mut tell = |text: Option<String>| {
@@ -119,7 +131,13 @@ pub struct Resampler {
 
 impl Resampler {
     pub fn new(from: u32, to: u32) -> Resampler {
-        Resampler { step: f64::from(from) / f64::from(to), position: 0.0, sum: 0.0, count: 0, previous: 0.0 }
+        Resampler {
+            step: f64::from(from) / f64::from(to),
+            position: 0.0,
+            sum: 0.0,
+            count: 0,
+            previous: 0.0,
+        }
     }
 
     pub fn push(&mut self, input: &[f32]) -> Vec<f32> {
@@ -163,7 +181,11 @@ struct Level {
 
 impl Level {
     fn new(rate: u32) -> Level {
-        Level { window: (rate / LEVELS_PER_SECOND).max(1) as usize, sum: 0.0, count: 0 }
+        Level {
+            window: (rate / LEVELS_PER_SECOND).max(1) as usize,
+            sum: 0.0,
+            count: 0,
+        }
     }
 
     /// Returns the level of the window that just completed, if one did.
@@ -196,7 +218,10 @@ mod tests {
             for _ in 0..100 {
                 total += resampler.push(&vec![0.5; from as usize / 100]).len();
             }
-            assert!((total as i64 - RATE as i64).abs() <= 2, "{from} Hz gave {total} samples");
+            assert!(
+                (total as i64 - RATE as i64).abs() <= 2,
+                "{from} Hz gave {total} samples"
+            );
         }
     }
 
@@ -222,7 +247,11 @@ mod tests {
     impl Recognizer for Echo {
         fn hear(&mut self, samples: &[f32]) -> Result<Option<String>, String> {
             self.heard += samples.len();
-            Ok(Some(if self.heard < RATE as usize { "one".into() } else { "one two".into() }))
+            Ok(Some(if self.heard < RATE as usize {
+                "one".into()
+            } else {
+                "one two".into()
+            }))
         }
         fn finish(&mut self) -> Result<Option<String>, String> {
             Ok(Some("one two".into()))
@@ -237,9 +266,16 @@ mod tests {
         drop(send);
         let events = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         let sink = events.clone();
-        listen(open, receive, RATE, None, move |event| sink.lock().unwrap().push(event)).join().unwrap();
+        listen(open, receive, RATE, None, move |event| {
+            sink.lock().unwrap().push(event)
+        })
+        .join()
+        .unwrap();
         let events = events.lock().unwrap().clone();
-        events.into_iter().filter(|event| !matches!(event, Event::Level(_))).collect()
+        events
+            .into_iter()
+            .filter(|event| !matches!(event, Event::Level(_)))
+            .collect()
     }
 
     #[test]
@@ -247,15 +283,39 @@ mod tests {
         let audio = (0..20).map(|_| Audio::Samples(vec![0.0; 1600])).collect();
         let events = run(Box::new(|| Ok(Box::new(Echo { heard: 0 }))), audio);
         assert_eq!(events.last(), Some(&Event::Stopped(None)));
-        let heard: Vec<_> = events.iter().filter_map(|event| if let Event::Heard(text) = event { Some(text.as_str()) } else { None }).collect();
-        assert!(heard == ["one", "one two"] || heard == ["one two"], "{heard:?}");
+        let heard: Vec<_> = events
+            .iter()
+            .filter_map(|event| {
+                if let Event::Heard(text) = event {
+                    Some(text.as_str())
+                } else {
+                    None
+                }
+            })
+            .collect();
+        assert!(
+            heard == ["one", "one two"] || heard == ["one two"],
+            "{heard:?}"
+        );
     }
 
     #[test]
     fn a_failed_source_or_recognizer_stops_with_its_problem() {
-        let events = run(Box::new(|| Ok(Box::new(Echo { heard: 0 }))), vec![Audio::Failed("The microphone went away.".into())]);
-        assert_eq!(events.last(), Some(&Event::Stopped(Some("The microphone went away.".into()))));
-        let events = run(Box::new(|| Err("The model is missing.".into())), vec![Audio::Samples(vec![0.0; 160])]);
-        assert_eq!(events, [Event::Stopped(Some("The model is missing.".into()))]);
+        let events = run(
+            Box::new(|| Ok(Box::new(Echo { heard: 0 }))),
+            vec![Audio::Failed("The microphone went away.".into())],
+        );
+        assert_eq!(
+            events.last(),
+            Some(&Event::Stopped(Some("The microphone went away.".into())))
+        );
+        let events = run(
+            Box::new(|| Err("The model is missing.".into())),
+            vec![Audio::Samples(vec![0.0; 160])],
+        );
+        assert_eq!(
+            events,
+            [Event::Stopped(Some("The model is missing.".into()))]
+        );
     }
 }

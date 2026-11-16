@@ -1,20 +1,14 @@
 {
-  "$schema": "../gen/schemas/desktop-schema.json",
-  "identifier": "default",
-  "description": "On the Mac: ask the shell where the engine is, open web links in the browser (sign in), come to the front when sign in finishes, and zoom to the chosen text size.",
-  "windows": [
-    "main"
-  ],
-  "permissions": [
-    "core:default",
-    "core:window:allow-set-focus",
-    "core:webview:allow-set-webview-zoom",
-    "opener:allow-open-url",
-    "opener:allow-default-urls"
-  ],
-  "platforms": [
-    "macOS",
-    "windows",
-    "linux"
-  ]
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "default",
+	"description": "On the Mac: ask the shell where the engine is, open web links in the browser (sign in), come to the front when sign in finishes, and zoom to the chosen text size.",
+	"windows": ["main"],
+	"permissions": [
+		"core:default",
+		"core:window:allow-set-focus",
+		"core:webview:allow-set-webview-zoom",
+		"opener:allow-open-url",
+		"opener:allow-default-urls"
+	],
+	"platforms": ["macOS", "windows", "linux"]
 }

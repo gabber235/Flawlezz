@@ -9,9 +9,9 @@
 //! An image is unpacked into a temporary folder and renamed into place, so a half pulled image
 //! is never used. A reference pulled once keeps working offline.
 
-use crate::image::{host_architecture, ImageRef, Index, Version};
-use crate::layers::{apply_layer, LayerError};
-use crate::registry::{Registry, RegistryError, INDEX_TYPES};
+use crate::image::{ImageRef, Index, Version, host_architecture};
+use crate::layers::{LayerError, apply_layer};
+use crate::registry::{INDEX_TYPES, Registry, RegistryError};
 use flate2::read::GzDecoder;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -56,7 +56,10 @@ pub enum StoreError {
     Registry(RegistryError),
     BadRef(String),
     /// The image has no Linux build for this computer's CPU.
-    NoBuild { image: String, architecture: &'static str },
+    NoBuild {
+        image: String,
+        architecture: &'static str,
+    },
     /// A download did not match its digest.
     Corrupt(String),
     Layer(LayerError),
@@ -68,8 +71,13 @@ impl std::fmt::Display for StoreError {
         match self {
             StoreError::Registry(error) => write!(f, "{error}"),
             StoreError::BadRef(reference) => write!(f, "{reference:?} is not an image reference"),
-            StoreError::NoBuild { image, architecture } => write!(f, "{image} has no Linux build for {architecture}"),
-            StoreError::Corrupt(digest) => write!(f, "the download of {digest} did not match its digest"),
+            StoreError::NoBuild {
+                image,
+                architecture,
+            } => write!(f, "{image} has no Linux build for {architecture}"),
+            StoreError::Corrupt(digest) => {
+                write!(f, "the download of {digest} did not match its digest")
+            }
             StoreError::Layer(error) => write!(f, "{error}"),
             StoreError::Io(error) => write!(f, "{error}"),
         }
@@ -132,7 +140,8 @@ impl Store {
 
     /// The image for `reference`: from the store when it was pulled before, otherwise pulled now.
     pub fn image(&self, reference: &str, registry: &dyn Registry) -> Result<Image, StoreError> {
-        let image = ImageRef::parse(reference).map_err(|_| StoreError::BadRef(reference.to_owned()))?;
+        let image =
+            ImageRef::parse(reference).map_err(|_| StoreError::BadRef(reference.to_owned()))?;
         if let Some(digest) = self.resolved(&image)
             && let Some(found) = self.unpacked(&digest)
         {
@@ -149,9 +158,16 @@ impl Store {
         };
         let (media_type, body) = registry.manifest(image, &reference)?;
         let (digest, body) = if INDEX_TYPES.contains(&media_type.as_str()) || is_index(&body) {
-            let index: Index = serde_json::from_slice(&body).map_err(|e| StoreError::Registry(RegistryError::Protocol(e.to_string())))?;
+            let index: Index = serde_json::from_slice(&body)
+                .map_err(|e| StoreError::Registry(RegistryError::Protocol(e.to_string())))?;
             let architecture = host_architecture();
-            let chosen = index.linux_manifest(architecture).ok_or_else(|| StoreError::NoBuild { image: image.to_string(), architecture })?.to_owned();
+            let chosen = index
+                .linux_manifest(architecture)
+                .ok_or_else(|| StoreError::NoBuild {
+                    image: image.to_string(),
+                    architecture,
+                })?
+                .to_owned();
             let (_, manifest) = registry.manifest(image, &chosen)?;
             verify_bytes(&chosen, &manifest)?;
             (chosen, manifest)
@@ -173,22 +189,50 @@ impl Store {
         Ok(found)
     }
 
-    fn unpack(&self, image: &ImageRef, digest: &str, manifest: &[u8], registry: &dyn Registry) -> Result<Image, StoreError> {
-        let manifest: Manifest = serde_json::from_slice(manifest).map_err(|e| StoreError::Registry(RegistryError::Protocol(e.to_string())))?;
+    fn unpack(
+        &self,
+        image: &ImageRef,
+        digest: &str,
+        manifest: &[u8],
+        registry: &dyn Registry,
+    ) -> Result<Image, StoreError> {
+        let manifest: Manifest = serde_json::from_slice(manifest)
+            .map_err(|e| StoreError::Registry(RegistryError::Protocol(e.to_string())))?;
         let images = self.dir.join("images");
         fs::create_dir_all(&images)?;
-        let partial = tempfile::Builder::new().prefix(".pulling-").tempdir_in(&images)?;
+        let partial = tempfile::Builder::new()
+            .prefix(".pulling-")
+            .tempdir_in(&images)?;
         let root = partial.path().join("root");
         fs::create_dir(&root)?;
 
         let mut config = Vec::new();
-        Verified::new(registry.blob(image, &manifest.config.digest)?, &manifest.config.digest).read_to_end(&mut config)?;
-        let fields = serde_json::from_slice::<ConfigBlob>(&config).ok().and_then(|blob| blob.config);
-        let config = ImageConfig { env: fields.as_ref().and_then(|f| f.env.clone()).unwrap_or_default(), working_dir: fields.and_then(|f| f.working_dir).filter(|d| !d.is_empty()) };
+        Verified::new(
+            registry.blob(image, &manifest.config.digest)?,
+            &manifest.config.digest,
+        )
+        .read_to_end(&mut config)?;
+        let fields = serde_json::from_slice::<ConfigBlob>(&config)
+            .ok()
+            .and_then(|blob| blob.config);
+        let config = ImageConfig {
+            env: fields
+                .as_ref()
+                .and_then(|f| f.env.clone())
+                .unwrap_or_default(),
+            working_dir: fields.and_then(|f| f.working_dir).filter(|d| !d.is_empty()),
+        };
 
         for layer in &manifest.layers {
-            let mut verified = BufReader::new(Verified::new(registry.blob(image, &layer.digest)?, &layer.digest));
-            let gzip = layer.media_type.as_deref().is_some_and(|t| t.ends_with("gzip")) || verified.fill_buf()?.starts_with(&[0x1f, 0x8b]);
+            let mut verified = BufReader::new(Verified::new(
+                registry.blob(image, &layer.digest)?,
+                &layer.digest,
+            ));
+            let gzip = layer
+                .media_type
+                .as_deref()
+                .is_some_and(|t| t.ends_with("gzip"))
+                || verified.fill_buf()?.starts_with(&[0x1f, 0x8b]);
             if gzip {
                 let mut decoder = GzDecoder::new(verified);
                 apply_layer(&root, &mut decoder)?;
@@ -199,8 +243,14 @@ impl Store {
                 io::copy(&mut verified, &mut io::sink())?;
             }
         }
-        let file = ImageFile { config, bytes: Some(tree_bytes(&root)?) };
-        fs::write(partial.path().join("image.json"), serde_json::to_vec_pretty(&file).expect("an image file always serializes"))?;
+        let file = ImageFile {
+            config,
+            bytes: Some(tree_bytes(&root)?),
+        };
+        fs::write(
+            partial.path().join("image.json"),
+            serde_json::to_vec_pretty(&file).expect("an image file always serializes"),
+        )?;
 
         let target = self.image_dir(digest);
         match fs::rename(partial.keep(), &target) {
@@ -209,13 +259,18 @@ impl Store {
             Err(_) if target.join("image.json").exists() => {}
             Err(error) => return Err(error.into()),
         }
-        self.unpacked(digest).ok_or_else(|| StoreError::Io(io::Error::other("the unpacked image vanished")))
+        self.unpacked(digest)
+            .ok_or_else(|| StoreError::Io(io::Error::other("the unpacked image vanished")))
     }
 
     fn unpacked(&self, digest: &str) -> Option<Image> {
         let dir = self.image_dir(digest);
-        let file: ImageFile = serde_json::from_slice(&fs::read(dir.join("image.json")).ok()?).ok()?;
-        Some(Image { root: dir.join("root"), config: file.config })
+        let file: ImageFile =
+            serde_json::from_slice(&fs::read(dir.join("image.json")).ok()?).ok()?;
+        Some(Image {
+            root: dir.join("root"),
+            config: file.config,
+        })
     }
 
     /// Every reference pulled so far whose image is still unpacked, with that image's size.
@@ -230,16 +285,28 @@ impl Store {
             let entry = entry?;
             let text = fs::read_to_string(entry.path())?;
             let mut lines = text.lines();
-            let Some(digest) = lines.next().map(str::trim) else { continue };
+            let Some(digest) = lines.next().map(str::trim) else {
+                continue;
+            };
             let dir = self.image_dir(digest);
-            let Ok(json) = fs::read(dir.join("image.json")) else { continue };
-            let Ok(file) = serde_json::from_slice::<ImageFile>(&json) else { continue };
+            let Ok(json) = fs::read(dir.join("image.json")) else {
+                continue;
+            };
+            let Ok(file) = serde_json::from_slice::<ImageFile>(&json) else {
+                continue;
+            };
             let bytes = match file.bytes {
                 Some(bytes) => bytes,
                 None => tree_bytes(&dir.join("root"))?,
             };
-            let name = lines.next().map(str::to_owned).unwrap_or_else(|| entry.file_name().to_string_lossy().into_owned());
-            images.push(StoredImage { image: short_name(&name).to_owned(), bytes });
+            let name = lines
+                .next()
+                .map(str::to_owned)
+                .unwrap_or_else(|| entry.file_name().to_string_lossy().into_owned());
+            images.push(StoredImage {
+                image: short_name(&name).to_owned(),
+                bytes,
+            });
         }
         images.sort_by(|a, b| a.image.cmp(&b.image));
         Ok(images)
@@ -250,12 +317,24 @@ impl Store {
     }
 
     fn ref_file(&self, image: &ImageRef) -> PathBuf {
-        let name: String = image.to_string().chars().map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' }).collect();
+        let name: String = image
+            .to_string()
+            .chars()
+            .map(|c| {
+                if c.is_ascii_alphanumeric() || c == '.' || c == '-' {
+                    c
+                } else {
+                    '_'
+                }
+            })
+            .collect();
         self.dir.join("refs").join(name)
     }
 
     fn resolved(&self, image: &ImageRef) -> Option<String> {
-        fs::read_to_string(self.ref_file(image)).ok().and_then(|s| s.lines().next().map(|digest| digest.trim().to_owned()))
+        fs::read_to_string(self.ref_file(image))
+            .ok()
+            .and_then(|s| s.lines().next().map(|digest| digest.trim().to_owned()))
     }
 
     fn remember(&self, image: &ImageRef, digest: &str) -> io::Result<()> {
@@ -272,7 +351,10 @@ impl Store {
 
 /// How a learner would write the reference: Docker Hub's official images without their registry.
 fn short_name(reference: &str) -> &str {
-    reference.strip_prefix("registry-1.docker.io/library/").or_else(|| reference.strip_prefix("registry-1.docker.io/")).unwrap_or(reference)
+    reference
+        .strip_prefix("registry-1.docker.io/library/")
+        .or_else(|| reference.strip_prefix("registry-1.docker.io/"))
+        .unwrap_or(reference)
 }
 
 /// The bytes of every file under `dir`, counting a link as itself rather than what it points to.
@@ -302,7 +384,11 @@ fn sha256_of(bytes: &[u8]) -> String {
 }
 
 fn verify_bytes(digest: &str, bytes: &[u8]) -> Result<(), StoreError> {
-    if sha256_of(bytes) == digest { Ok(()) } else { Err(StoreError::Corrupt(digest.to_owned())) }
+    if sha256_of(bytes) == digest {
+        Ok(())
+    } else {
+        Err(StoreError::Corrupt(digest.to_owned()))
+    }
 }
 
 /// A download that fails at its end when its bytes do not match the digest it was asked for.
@@ -315,7 +401,12 @@ struct Verified {
 
 impl Verified {
     fn new(inner: Box<dyn Read>, digest: &str) -> Verified {
-        Verified { inner, hasher: Sha256::new(), digest: digest.to_owned(), done: false }
+        Verified {
+            inner,
+            hasher: Sha256::new(),
+            digest: digest.to_owned(),
+            done: false,
+        }
     }
 }
 
@@ -328,7 +419,10 @@ impl Read for Verified {
             self.done = true;
             let actual = format!("sha256:{:x}", self.hasher.clone().finalize());
             if actual != self.digest {
-                return Err(io::Error::new(io::ErrorKind::InvalidData, format!("the download of {} did not match its digest", self.digest)));
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!("the download of {} did not match its digest", self.digest),
+                ));
             }
         }
         Ok(read)
@@ -361,16 +455,34 @@ mod tests {
     }
 
     impl Registry for Fake {
-        fn manifest(&self, _: &ImageRef, reference: &str) -> Result<(String, Vec<u8>), RegistryError> {
+        fn manifest(
+            &self,
+            _: &ImageRef,
+            reference: &str,
+        ) -> Result<(String, Vec<u8>), RegistryError> {
             if self.offline.get() {
                 return Err(RegistryError::Unreachable("offline".into()));
             }
             self.fetches.set(self.fetches.get() + 1);
-            self.tags.get(reference).cloned().or_else(|| self.blobs.get(reference).map(|b| ("application/vnd.oci.image.manifest.v1+json".into(), b.clone()))).ok_or(RegistryError::NotFound(reference.into()))
+            self.tags
+                .get(reference)
+                .cloned()
+                .or_else(|| {
+                    self.blobs.get(reference).map(|b| {
+                        (
+                            "application/vnd.oci.image.manifest.v1+json".into(),
+                            b.clone(),
+                        )
+                    })
+                })
+                .ok_or(RegistryError::NotFound(reference.into()))
         }
         fn blob(&self, _: &ImageRef, digest: &str) -> Result<Box<dyn Read>, RegistryError> {
             self.fetches.set(self.fetches.get() + 1);
-            self.blobs.get(digest).map(|b| Box::new(io::Cursor::new(b.clone())) as Box<dyn Read>).ok_or(RegistryError::NotFound(digest.into()))
+            self.blobs
+                .get(digest)
+                .map(|b| Box::new(io::Cursor::new(b.clone())) as Box<dyn Read>)
+                .ok_or(RegistryError::NotFound(digest.into()))
         }
     }
 
@@ -379,7 +491,9 @@ mod tests {
         let mut header = tar::Header::new_gnu();
         header.set_size(contents.len() as u64);
         header.set_mode(0o644);
-        builder.append_data(&mut header, path, contents.as_bytes()).unwrap();
+        builder
+            .append_data(&mut header, path, contents.as_bytes())
+            .unwrap();
         let mut gz = GzEncoder::new(Vec::new(), flate2::Compression::fast());
         gz.write_all(&builder.into_inner().unwrap()).unwrap();
         gz.finish().unwrap()
@@ -388,7 +502,9 @@ mod tests {
     /// A registry with `python:3` as an index whose build for this CPU has two layers.
     fn python() -> (Fake, String) {
         let mut fake = Fake::default();
-        let config = fake.add(br#"{"config":{"Env":["PATH=/usr/local/bin:/usr/bin"],"WorkingDir":"/app"}}"#.to_vec());
+        let config = fake.add(
+            br#"{"config":{"Env":["PATH=/usr/local/bin:/usr/bin"],"WorkingDir":"/app"}}"#.to_vec(),
+        );
         let one = fake.add(gzip_layer("usr/bin/python3", "py"));
         let two = fake.add(gzip_layer("etc/motd", "hi"));
         let manifest = serde_json::json!({ "config": { "digest": config }, "layers": [ { "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip", "digest": one }, { "digest": two } ] });
@@ -396,7 +512,10 @@ mod tests {
         let index = serde_json::json!({ "manifests": [
             { "digest": "sha256:other", "platform": { "architecture": "s390x", "os": "linux" } },
             { "digest": manifest, "platform": { "architecture": host_architecture(), "os": "linux" } } ] });
-        fake.tags.insert("3".into(), (INDEX_TYPES[0].into(), serde_json::to_vec(&index).unwrap()));
+        fake.tags.insert(
+            "3".into(),
+            (INDEX_TYPES[0].into(), serde_json::to_vec(&index).unwrap()),
+        );
         (fake, manifest)
     }
 
@@ -407,10 +526,26 @@ mod tests {
         let (fake, manifest) = python();
 
         let image = store.image("python:3", &fake).unwrap();
-        assert_eq!(fs::read_to_string(image.root.join("usr/bin/python3")).unwrap(), "py");
-        assert_eq!(fs::read_to_string(image.root.join("etc/motd")).unwrap(), "hi");
-        assert_eq!(image.config, ImageConfig { env: vec!["PATH=/usr/local/bin:/usr/bin".into()], working_dir: Some("/app".into()) });
-        assert!(image.root.starts_with(dir.path().join("images").join(manifest.replace(':', "-"))));
+        assert_eq!(
+            fs::read_to_string(image.root.join("usr/bin/python3")).unwrap(),
+            "py"
+        );
+        assert_eq!(
+            fs::read_to_string(image.root.join("etc/motd")).unwrap(),
+            "hi"
+        );
+        assert_eq!(
+            image.config,
+            ImageConfig {
+                env: vec!["PATH=/usr/local/bin:/usr/bin".into()],
+                working_dir: Some("/app".into())
+            }
+        );
+        assert!(
+            image
+                .root
+                .starts_with(dir.path().join("images").join(manifest.replace(':', "-")))
+        );
 
         fake.offline.set(true);
         let fetches = fake.fetches.get();
@@ -428,7 +563,13 @@ mod tests {
         let (fake, _) = python();
         store.image("python:3", &fake).unwrap();
         // The layers hold "py" and "hi".
-        assert_eq!(store.images().unwrap(), vec![StoredImage { image: "python:3".into(), bytes: 4 }]);
+        assert_eq!(
+            store.images().unwrap(),
+            vec![StoredImage {
+                image: "python:3".into(),
+                bytes: 4
+            }]
+        );
     }
 
     #[test]
@@ -438,8 +579,17 @@ mod tests {
         let (fake, manifest) = python();
         store.image("python:3", &fake).unwrap();
         let image_dir = dir.path().join("images").join(manifest.replace(':', "-"));
-        fs::write(image_dir.join("image.json"), r#"{"env":[],"workingDir":null}"#).unwrap();
-        let ref_file = fs::read_dir(dir.path().join("refs")).unwrap().next().unwrap().unwrap().path();
+        fs::write(
+            image_dir.join("image.json"),
+            r#"{"env":[],"workingDir":null}"#,
+        )
+        .unwrap();
+        let ref_file = fs::read_dir(dir.path().join("refs"))
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
         fs::write(&ref_file, &manifest).unwrap();
 
         fake.offline.set(true);
@@ -452,8 +602,14 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let store = Store::new(dir.path());
         let (mut fake, _) = python();
-        let layer = fake.blobs.keys().find(|digest| fake.blobs[*digest].starts_with(&[0x1f, 0x8b])).unwrap().clone();
-        fake.blobs.insert(layer, gzip_layer("usr/bin/python3", "tampered"));
+        let layer = fake
+            .blobs
+            .keys()
+            .find(|digest| fake.blobs[*digest].starts_with(&[0x1f, 0x8b]))
+            .unwrap()
+            .clone();
+        fake.blobs
+            .insert(layer, gzip_layer("usr/bin/python3", "tampered"));
 
         assert!(store.image("python:3", &fake).is_err());
         assert_eq!(fs::read_dir(dir.path().join("images")).unwrap().count(), 0);
@@ -465,7 +621,13 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut fake = Fake::default();
         let index = serde_json::json!({ "manifests": [ { "digest": "sha256:x", "platform": { "architecture": "s390x", "os": "linux" } } ] });
-        fake.tags.insert("latest".into(), (INDEX_TYPES[0].into(), serde_json::to_vec(&index).unwrap()));
-        assert!(matches!(Store::new(dir.path()).image("ibm-only", &fake), Err(StoreError::NoBuild { .. })));
+        fake.tags.insert(
+            "latest".into(),
+            (INDEX_TYPES[0].into(), serde_json::to_vec(&index).unwrap()),
+        );
+        assert!(matches!(
+            Store::new(dir.path()).image("ibm-only", &fake),
+            Err(StoreError::NoBuild { .. })
+        ));
     }
 }

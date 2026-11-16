@@ -42,18 +42,30 @@ fn main() -> ExitCode {
 }
 
 fn store_dir(args: &[String]) -> Result<PathBuf, String> {
-    args.windows(2).find(|pair| pair[0] == "--store").map(|pair| PathBuf::from(&pair[1])).ok_or_else(|| "--store <dir> is required".to_owned())
+    args.windows(2)
+        .find(|pair| pair[0] == "--store")
+        .map(|pair| PathBuf::from(&pair[1]))
+        .ok_or_else(|| "--store <dir> is required".to_owned())
 }
 
 fn pull(args: &[String]) -> Result<serde_json::Value, String> {
-    let reference = args.first().filter(|a| !a.starts_with("--")).ok_or("pull needs an image")?;
+    let reference = args
+        .first()
+        .filter(|a| !a.starts_with("--"))
+        .ok_or("pull needs an image")?;
     let store = Store::new(store_dir(args)?);
-    let image = store.image(reference, &HttpRegistry::default()).map_err(|e| e.to_string())?;
-    Ok(serde_json::json!({ "root": image.root, "env": image.config.env, "workingDir": image.config.working_dir }))
+    let image = store
+        .image(reference, &HttpRegistry::default())
+        .map_err(|e| e.to_string())?;
+    Ok(
+        serde_json::json!({ "root": image.root, "env": image.config.env, "workingDir": image.config.working_dir }),
+    )
 }
 
 fn images(args: &[String]) -> Result<serde_json::Value, String> {
-    let images = Store::new(store_dir(args)?).images().map_err(|e| e.to_string())?;
+    let images = Store::new(store_dir(args)?)
+        .images()
+        .map_err(|e| e.to_string())?;
     Ok(serde_json::to_value(images).expect("a list of images always serializes"))
 }
 
@@ -74,14 +86,23 @@ fn unavailable() -> Option<String> {
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 fn platform_unavailable() -> Option<String> {
-    let output = std::process::Command::new("/usr/sbin/sysctl").args(["-n", "kern.hv_support"]).output().ok()?;
-    (String::from_utf8_lossy(&output.stdout).trim() != "1").then(|| "this Mac does not allow virtual machines".to_owned())
+    let output = std::process::Command::new("/usr/sbin/sysctl")
+        .args(["-n", "kern.hv_support"])
+        .output()
+        .ok()?;
+    (String::from_utf8_lossy(&output.stdout).trim() != "1")
+        .then(|| "this Mac does not allow virtual machines".to_owned())
 }
 
 #[cfg(target_os = "linux")]
 fn platform_unavailable() -> Option<String> {
-    let kvm = std::fs::OpenOptions::new().read(true).write(true).open("/dev/kvm");
-    kvm.is_err().then(|| "running code needs KVM: /dev/kvm is missing or this user may not use it".to_owned())
+    let kvm = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open("/dev/kvm");
+    kvm.is_err().then(|| {
+        "running code needs KVM: /dev/kvm is missing or this user may not use it".to_owned()
+    })
 }
 
 #[cfg(all(target_os = "macos", not(target_arch = "aarch64")))]
@@ -97,14 +118,23 @@ fn platform_unavailable() -> Option<String> {
 fn guest_path() -> Result<PathBuf, String> {
     let path = match std::env::var_os("FLAWLEZZ_SANDBOX_GUEST") {
         Some(path) => PathBuf::from(path),
-        None => std::env::current_exe().map_err(|e| e.to_string())?.with_file_name("flawlezz-sandbox-guest"),
+        None => std::env::current_exe()
+            .map_err(|e| e.to_string())?
+            .with_file_name("flawlezz-sandbox-guest"),
     };
-    if path.is_file() { Ok(path) } else { Err(format!("the guest program is missing at {}", path.display())) }
+    if path.is_file() {
+        Ok(path)
+    } else {
+        Err(format!(
+            "the guest program is missing at {}",
+            path.display()
+        ))
+    }
 }
 
 #[cfg(vm_host)]
 fn run(args: &[String]) -> Result<serde_json::Value, String> {
-    use sandbox::host::{read_outcome, vm_root, write_job, VmPlan, PLAN_FILE};
+    use sandbox::host::{PLAN_FILE, VmPlan, read_outcome, vm_root, write_job};
     use sandbox::job::Job;
     use sandbox::request::RunRequest;
     use std::time::{Duration, Instant};
@@ -112,23 +142,40 @@ fn run(args: &[String]) -> Result<serde_json::Value, String> {
     if let Some(reason) = unavailable() {
         return Err(reason);
     }
-    let request: RunRequest = serde_json::from_reader(std::io::stdin()).map_err(|e| format!("reading the run request: {e}"))?;
+    let request: RunRequest = serde_json::from_reader(std::io::stdin())
+        .map_err(|e| format!("reading the run request: {e}"))?;
     let run = request.check().map_err(|e| e.to_string())?;
     let store = Store::new(store_dir(args)?);
-    let image = store.image(&run.image, &HttpRegistry::default()).map_err(|e| e.to_string())?;
+    let image = store
+        .image(&run.image, &HttpRegistry::default())
+        .map_err(|e| e.to_string())?;
     let guest = std::fs::read(guest_path()?).map_err(|e| e.to_string())?;
     let root = vm_root(store.dir(), &guest).map_err(|e| e.to_string())?;
 
     let runs = store.dir().join("runs");
     std::fs::create_dir_all(&runs).map_err(|e| e.to_string())?;
-    let folder = tempfile::Builder::new().prefix("run-").tempdir_in(&runs).map_err(|e| e.to_string())?;
+    let folder = tempfile::Builder::new()
+        .prefix("run-")
+        .tempdir_in(&runs)
+        .map_err(|e| e.to_string())?;
     let mut job = Job::new(run.files, run.command, &image.config.env, run.limits);
     if run.limits.network {
         job.resolv_conf = std::fs::read_to_string("/etc/resolv.conf").ok();
     }
     write_job(folder.path(), &job).map_err(|e| e.to_string())?;
-    let plan = VmPlan { root, image: image.root, run: folder.path().to_path_buf(), cpus: run.limits.cpus, memory_mb: run.limits.memory_mb, network: run.limits.network };
-    std::fs::write(folder.path().join(PLAN_FILE), serde_json::to_vec(&plan).expect("a plan always serializes")).map_err(|e| e.to_string())?;
+    let plan = VmPlan {
+        root,
+        image: image.root,
+        run: folder.path().to_path_buf(),
+        cpus: run.limits.cpus,
+        memory_mb: run.limits.memory_mb,
+        network: run.limits.network,
+    };
+    std::fs::write(
+        folder.path().join(PLAN_FILE),
+        serde_json::to_vec(&plan).expect("a plan always serializes"),
+    )
+    .map_err(|e| e.to_string())?;
 
     let mut child = std::process::Command::new(std::env::current_exe().map_err(|e| e.to_string())?)
         .arg("vm")
@@ -156,7 +203,11 @@ fn run(args: &[String]) -> Result<serde_json::Value, String> {
         if let Some(mut pipe) = child.stderr.take() {
             let _ = std::io::Read::read_to_string(&mut pipe, &mut stderr);
         }
-        if stderr.trim().is_empty() { error } else { format!("{error}: {}", stderr.trim()) }
+        if stderr.trim().is_empty() {
+            error
+        } else {
+            format!("{error}: {}", stderr.trim())
+        }
     })?;
     Ok(serde_json::to_value(outcome).expect("an outcome always serializes"))
 }
@@ -169,11 +220,13 @@ fn run(_args: &[String]) -> Result<serde_json::Value, String> {
 /// The internal `vm` command: boots one VM for a prepared run folder and becomes it.
 #[cfg(vm_host)]
 fn boot(args: &[String]) -> Result<serde_json::Value, String> {
-    use sandbox::host::{VmPlan, CONSOLE_FILE, PLAN_FILE};
+    use sandbox::host::{CONSOLE_FILE, PLAN_FILE, VmPlan};
     use sandbox::job::{GUEST_PATH, IMAGE_TAG, RUN_TAG};
 
     let folder = PathBuf::from(args.first().ok_or("vm needs a run folder")?);
-    let plan: VmPlan = serde_json::from_slice(&std::fs::read(folder.join(PLAN_FILE)).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    let plan: VmPlan =
+        serde_json::from_slice(&std::fs::read(folder.join(PLAN_FILE)).map_err(|e| e.to_string())?)
+            .map_err(|e| e.to_string())?;
     let console = folder.join(CONSOLE_FILE);
     let config = vm::VmConfig {
         root: &plan.root,

@@ -1,18 +1,13 @@
 {
-  "$schema": "../gen/schemas/mobile-schema.json",
-  "identifier": "mobile",
-  "description": "On the phone: pair with the Mac by scanning its code, and open web links.",
-  "platforms": [
-    "iOS",
-    "android"
-  ],
-  "windows": [
-    "main"
-  ],
-  "permissions": [
-    "core:default",
-    "opener:allow-open-url",
-    "opener:allow-default-urls",
-    "barcode-scanner:default"
-  ]
+	"$schema": "../gen/schemas/mobile-schema.json",
+	"identifier": "mobile",
+	"description": "On the phone: pair with the Mac by scanning its code, and open web links.",
+	"platforms": ["iOS", "android"],
+	"windows": ["main"],
+	"permissions": [
+		"core:default",
+		"opener:allow-open-url",
+		"opener:allow-default-urls",
+		"barcode-scanner:default"
+	]
 }

@@ -1,4 +1,14 @@
-import { messageText, onMap, type CodeResult, type Conversation, type Lesson, type Library, type Material, type Device, type SearchSetup } from "@flawlezz/protocol";
+import {
+	messageText,
+	onMap,
+	type CodeResult,
+	type Conversation,
+	type Lesson,
+	type Library,
+	type Material,
+	type Device,
+	type SearchSetup,
+} from "@flawlezz/protocol";
 
 /**
  * The words the tutor starts from. Prompts are assembled from sections the main chat and
@@ -130,25 +140,54 @@ const formatting = `Formatting: Markdown (**bold**, lists, tables, \`code\`); no
 /** The main chat's prompt: getting to know the learner, probing, and starting lessons. */
 const speaking = `The learner may speak instead of type. A spoken message starts with "(Spoken; as the app heard it:)" and is the raw transcript of speech recognition: expect misheard words, missing punctuation and false starts. Read it for what they meant; never correct or comment on its grammar or wording. While they spoke, the app worked out the sums they said and showed them; those are computed by the app, not by you, and listed after the words. You can refer to them. When they answer a question card by talking, the locked answer comes with what they said while answering: that is their reasoning, so judge it the same way as written reasoning.`;
 
-export const tutorSystemPrompt = [identity, mainChat, comingBack, chatLooks, visuals, sources, formatting, speaking].join("\n\n");
+export const tutorSystemPrompt = [
+	identity,
+	mainChat,
+	comingBack,
+	chatLooks,
+	visuals,
+	sources,
+	formatting,
+	speaking,
+].join("\n\n");
 
 /** A lesson's prompt: how lessons go, plus the brief for this one. */
 export function lessonSystemPrompt(brief: string): string {
-  return [identity, lesson, chatLooks, visuals, sources, formatting, speaking, brief].join("\n\n");
+	return [
+		identity,
+		lesson,
+		chatLooks,
+		visuals,
+		sources,
+		formatting,
+		speaking,
+		brief,
+	].join("\n\n");
 }
 
 /** What the lesson tutor is told about this lesson: the idea, what it builds on, and the text to teach from. */
-export function lessonBrief(library: Library, lesson: Lesson, sources: string): string {
-  const unit = library.units.find((u) => u.id === lesson.idea);
-  const names = new Map(library.units.map((u) => [u.id, u.title]));
-  const lines = [`This lesson: "${lesson.title}", about ${lesson.minutes} minutes.`, `Why now: ${lesson.why}`];
-  if (unit) {
-    lines.push(`The idea: ${unit.title}. ${unit.summary}`);
-    const built = unit.needs.flatMap((id) => names.get(id) ?? []);
-    if (built.length > 0) lines.push(`It builds on: ${built.join(", ")}.`);
-  }
-  lines.push(sources ? `Their material on it:\n${sources}` : "There is no material on it; teach from what you know, and say where you are less sure.");
-  return lines.join("\n");
+export function lessonBrief(
+	library: Library,
+	lesson: Lesson,
+	sources: string,
+): string {
+	const unit = library.units.find((u) => u.id === lesson.idea);
+	const names = new Map(library.units.map((u) => [u.id, u.title]));
+	const lines = [
+		`This lesson: "${lesson.title}", about ${lesson.minutes} minutes.`,
+		`Why now: ${lesson.why}`,
+	];
+	if (unit) {
+		lines.push(`The idea: ${unit.title}. ${unit.summary}`);
+		const built = unit.needs.flatMap((id) => names.get(id) ?? []);
+		if (built.length > 0) lines.push(`It builds on: ${built.join(", ")}.`);
+	}
+	lines.push(
+		sources
+			? `Their material on it:\n${sources}`
+			: "There is no material on it; teach from what you know, and say where you are less sure.",
+	);
+	return lines.join("\n");
 }
 
 export const welcomeText = `# Hi! I help you really understand what you study, starting from what you already know.
@@ -166,159 +205,253 @@ const unitsShown = 200;
 
 /** What the tutor knows: facts about the learner, each piece of material and where its reading stands, the map so far, and the lessons. */
 export function libraryContext(library: Library): string {
-  const lines = [""];
-  if (library.facts.length > 0) {
-    lines.push("", "What you remember about the learner:");
-    for (const fact of library.facts) lines.push(`- ${fact.text}`);
-  }
-  const adopted = library.teaching.filter((t) => t.status.kind === "adopted");
-  if (adopted.length > 0) {
-    lines.push("", "How you teach this learner (changes they agreed to; follow them in every chat and lesson):");
-    for (const change of adopted) lines.push(`- ${change.rule}`);
-  }
-  const refused = library.teaching.filter((t) => t.status.kind === "declined" || t.status.kind === "undone");
-  if (refused.length > 0) {
-    lines.push("", "Teaching changes they turned down or took back (never propose these again):");
-    for (const change of refused) lines.push(`- ${change.rule}`);
-  }
-  const waiting = library.teaching.find((t) => t.status.kind === "proposed");
-  if (waiting) lines.push("", `Waiting for their answer: you proposed "${waiting.rule}".`);
-  if (library.materials.length > 0) {
-    lines.push("", "The learner's material:");
-    for (const material of library.materials) lines.push(`- "${material.name}", ${material.extent}: ${readingLine(material)}`);
-  }
-  const mapped = onMap(library.units);
-  if (mapped.length > 0) {
-    // What an idea builds on names only ideas on the map.
-    const names = new Map(mapped.map((unit) => [unit.id, unit.title]));
-    const shown = Map.groupBy(mapped.slice(0, unitsShown), (unit) => unit.region);
-    const islands = Map.groupBy(
-      library.regions.filter((region) => shown.has(region.id)),
-      (region) => region.island,
-    );
-    lines.push("", "The map: ideas found so far, by island and region (title: summary; builds on; [what you noted about the learner]). Ideas marked (not sourced) came up in conversation, not from material:");
-    for (const [island, regions] of islands) {
-      lines.push(`Island ${island}:`);
-      for (const region of regions) {
-        lines.push(` Region ${region.name}:`);
-        for (const unit of shown.get(region.id)!) {
-          const known = library.knowledge[unit.id];
-          const built = unit.needs.flatMap((id) => names.get(id) ?? []);
-          const needs = built.length > 0 ? ` (builds on ${built.join(", ")})` : "";
-          lines.push(`- ${unit.title}: ${unit.summary}${needs}${unit.from.length === 0 ? " (not sourced)" : ""}${known ? ` [${known.state}: ${known.evidence}]` : ""}`);
-        }
-      }
-    }
-    if (mapped.length > unitsShown) lines.push(`(${mapped.length - unitsShown} more ideas not shown)`);
-  }
-  const aside = library.units.filter((unit) => unit.aside);
-  if (aside.length > 0) lines.push("", `Set aside by the learner (off the map; bring one back only when they ask): ${aside.map((unit) => unit.title).join(", ")}`);
-  if (library.lessons.length > 0) {
-    lines.push("", "Lessons so far:");
-    for (const lesson of library.lessons.slice(-12)) {
-      const status = lesson.status.kind === "finished" ? `finished: ${lesson.status.summary}${lesson.status.noticed ? ` You noticed: ${lesson.status.noticed}` : ""}` : lesson.status.kind === "stopped" ? "paused halfway, can be continued" : "open now";
-      lines.push(`- "${lesson.title}" (${lesson.minutes} min): ${status}`);
-    }
-  }
-  return lines.length > 1 ? lines.join("\n") : "";
+	const lines = [""];
+	if (library.facts.length > 0) {
+		lines.push("", "What you remember about the learner:");
+		for (const fact of library.facts) lines.push(`- ${fact.text}`);
+	}
+	const adopted = library.teaching.filter((t) => t.status.kind === "adopted");
+	if (adopted.length > 0) {
+		lines.push(
+			"",
+			"How you teach this learner (changes they agreed to; follow them in every chat and lesson):",
+		);
+		for (const change of adopted) lines.push(`- ${change.rule}`);
+	}
+	const refused = library.teaching.filter(
+		(t) => t.status.kind === "declined" || t.status.kind === "undone",
+	);
+	if (refused.length > 0) {
+		lines.push(
+			"",
+			"Teaching changes they turned down or took back (never propose these again):",
+		);
+		for (const change of refused) lines.push(`- ${change.rule}`);
+	}
+	const waiting = library.teaching.find((t) => t.status.kind === "proposed");
+	if (waiting)
+		lines.push("", `Waiting for their answer: you proposed "${waiting.rule}".`);
+	if (library.materials.length > 0) {
+		lines.push("", "The learner's material:");
+		for (const material of library.materials)
+			lines.push(
+				`- "${material.name}", ${material.extent}: ${readingLine(material)}`,
+			);
+	}
+	const mapped = onMap(library.units);
+	if (mapped.length > 0) {
+		// What an idea builds on names only ideas on the map.
+		const names = new Map(mapped.map((unit) => [unit.id, unit.title]));
+		const shown = Map.groupBy(
+			mapped.slice(0, unitsShown),
+			(unit) => unit.region,
+		);
+		const islands = Map.groupBy(
+			library.regions.filter((region) => shown.has(region.id)),
+			(region) => region.island,
+		);
+		lines.push(
+			"",
+			"The map: ideas found so far, by island and region (title: summary; builds on; [what you noted about the learner]). Ideas marked (not sourced) came up in conversation, not from material:",
+		);
+		for (const [island, regions] of islands) {
+			lines.push(`Island ${island}:`);
+			for (const region of regions) {
+				lines.push(` Region ${region.name}:`);
+				for (const unit of shown.get(region.id)!) {
+					const known = library.knowledge[unit.id];
+					const built = unit.needs.flatMap((id) => names.get(id) ?? []);
+					const needs =
+						built.length > 0 ? ` (builds on ${built.join(", ")})` : "";
+					lines.push(
+						`- ${unit.title}: ${unit.summary}${needs}${unit.from.length === 0 ? " (not sourced)" : ""}${known ? ` [${known.state}: ${known.evidence}]` : ""}`,
+					);
+				}
+			}
+		}
+		if (mapped.length > unitsShown)
+			lines.push(`(${mapped.length - unitsShown} more ideas not shown)`);
+	}
+	const aside = library.units.filter((unit) => unit.aside);
+	if (aside.length > 0)
+		lines.push(
+			"",
+			`Set aside by the learner (off the map; bring one back only when they ask): ${aside.map((unit) => unit.title).join(", ")}`,
+		);
+	if (library.lessons.length > 0) {
+		lines.push("", "Lessons so far:");
+		for (const lesson of library.lessons.slice(-12)) {
+			const status =
+				lesson.status.kind === "finished"
+					? `finished: ${lesson.status.summary}${lesson.status.noticed ? ` You noticed: ${lesson.status.noticed}` : ""}`
+					: lesson.status.kind === "stopped"
+						? "paused halfway, can be continued"
+						: "open now";
+			lines.push(`- "${lesson.title}" (${lesson.minutes} min): ${status}`);
+		}
+	}
+	return lines.length > 1 ? lines.join("\n") : "";
 }
 
 /** Today's date, so the tutor can pace toward dates the learner gave. */
 /** On the phone the tutor arranges for a small screen; on the Mac nothing needs saying. */
 export function deviceLine(device: Device): string {
-  return device === "phone"
-    ? "\n\nThe learner is on their phone now: a small screen, often held in one hand. Keep each step short, put things one under another, use simpler visuals with fewer parts, and avoid wide tables and long formulas on one line. A visual shows under the chat there, not beside it."
-    : "";
+	return device === "phone"
+		? "\n\nThe learner is on their phone now: a small screen, often held in one hand. Keep each step short, put things one under another, use simpler visuals with fewer parts, and avoid wide tables and long formulas on one line. A visual shows under the chat there, not beside it."
+		: "";
 }
 
 export function todayLine(now: number): string {
-  return `\n\nToday is ${new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`;
+	return `\n\nToday is ${new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`;
 }
 
 /** How long ago, in the learner's words: "a few minutes", "3 hours", "2 days". */
 export function since(then: number, now: number): string {
-  const minutes = Math.max(0, Math.round((now - then) / 60_000));
-  if (minutes < 15) return "a few minutes";
-  if (minutes < 90) return `${minutes} minutes`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 36) return `${hours} hours`;
-  const days = Math.round(hours / 24);
-  if (days < 14) return `${days} days`;
-  return `${Math.round(days / 7)} weeks`;
+	const minutes = Math.max(0, Math.round((now - then) / 60_000));
+	if (minutes < 15) return "a few minutes";
+	if (minutes < 90) return `${minutes} minutes`;
+	const hours = Math.round(minutes / 60);
+	if (hours < 36) return `${hours} hours`;
+	const days = Math.round(hours / 24);
+	if (days < 14) return `${days} days`;
+	return `${Math.round(days / 7)} weeks`;
 }
 
 /** The note a fresh chat starts with when the learner comes back: how long it has been, and how the last chat ended. */
 /** What the tutor reads of a workspace run: the learner's files and what came out, cut to a size worth reading. */
-export function codeRunNote(workspace: string, mode: "run" | "check", files: Readonly<Record<string, string>>, result: CodeResult): string {
-  const code = Object.entries(files).map(([path, contents]) => `${path}:\n${fenced(cut(contents, 6000))}`).join("\n");
-  const what = mode === "check" ? `I pressed Check in "${workspace}"` : `I ran my code in "${workspace}"`;
-  if (!result.ok) return `(${what}, but it could not run: ${result.error}\n${code})`;
-  const ending = result.timedOut
-    ? `it was stopped at its time limit after ${result.millis} ms`
-    : mode === "check"
-      ? `the check ${result.exit === 0 ? "passed" : `failed (exit ${result.exit})`} after ${result.millis} ms`
-      : `it exited ${result.exit} after ${result.millis} ms`;
-  return [`(${what}: ${ending}.`, code, ...outputSections(result, 3000)].join("\n") + ")";
+export function codeRunNote(
+	workspace: string,
+	mode: "run" | "check",
+	files: Readonly<Record<string, string>>,
+	result: CodeResult,
+): string {
+	const code = Object.entries(files)
+		.map(([path, contents]) => `${path}:\n${fenced(cut(contents, 6000))}`)
+		.join("\n");
+	const what =
+		mode === "check"
+			? `I pressed Check in "${workspace}"`
+			: `I ran my code in "${workspace}"`;
+	if (!result.ok)
+		return `(${what}, but it could not run: ${result.error}\n${code})`;
+	const ending = result.timedOut
+		? `it was stopped at its time limit after ${result.millis} ms`
+		: mode === "check"
+			? `the check ${result.exit === 0 ? "passed" : `failed (exit ${result.exit})`} after ${result.millis} ms`
+			: `it exited ${result.exit} after ${result.millis} ms`;
+	return (
+		[`(${what}: ${ending}.`, code, ...outputSections(result, 3000)].join("\n") +
+		")"
+	);
 }
 
 /** How every note about a send from pad `pad` starts. */
-export const padNotePrefix = (pad: string) => `(I sent my working from the pad "${pad}"`;
+export const padNotePrefix = (pad: string) =>
+	`(I sent my working from the pad "${pad}"`;
 
 /**
  * What the tutor reads when the learner sends a pad: what changed since their last send from it.
  * New typed lines come numbered, in LaTeX; new handwriting comes as a picture next to this note.
  */
-export function padNote(pad: string, lines: readonly string[], handwriting: "none" | "pictured" | "unseen", changed: { readonly lines: boolean; readonly drawing: boolean }): string {
-  const said: string[] = [];
-  if (changed.drawing) said.push({ none: "I wiped my handwriting off", pictured: "my handwriting is in the picture", unseen: "I changed my handwriting, but your model cannot see pictures, so ask me to type what matters" }[handwriting]);
-  else if (handwriting !== "none") said.push("my handwriting is as before");
-  if (changed.lines) said.push(lines.length > 0 ? "I typed these lines, in LaTeX:" : "I removed my typed lines");
-  else if (lines.length > 0) said.push("my typed lines are as before");
-  const typed = changed.lines ? lines.map((line, i) => `${i + 1}. ${line}`) : [];
-  return [`${padNotePrefix(pad)}: ${said.join("; ")}`, ...typed].join("\n") + (typed.length > 0 ? ")" : ".)");
+export function padNote(
+	pad: string,
+	lines: readonly string[],
+	handwriting: "none" | "pictured" | "unseen",
+	changed: { readonly lines: boolean; readonly drawing: boolean },
+): string {
+	const said: string[] = [];
+	if (changed.drawing)
+		said.push(
+			{
+				none: "I wiped my handwriting off",
+				pictured: "my handwriting is in the picture",
+				unseen:
+					"I changed my handwriting, but your model cannot see pictures, so ask me to type what matters",
+			}[handwriting],
+		);
+	else if (handwriting !== "none") said.push("my handwriting is as before");
+	if (changed.lines)
+		said.push(
+			lines.length > 0
+				? "I typed these lines, in LaTeX:"
+				: "I removed my typed lines",
+		);
+	else if (lines.length > 0) said.push("my typed lines are as before");
+	const typed = changed.lines
+		? lines.map((line, i) => `${i + 1}. ${line}`)
+		: [];
+	return (
+		[`${padNotePrefix(pad)}: ${said.join("; ")}`, ...typed].join("\n") +
+		(typed.length > 0 ? ")" : ".)")
+	);
 }
 
 /** What the tutor reads back from its own run. */
 export function ownRunText(result: CodeResult): string {
-  if (!result.ok) return `It could not run: ${result.error}`;
-  const ending = result.timedOut ? `It was stopped at its time limit after ${result.millis} ms.` : `It exited ${result.exit} after ${result.millis} ms.`;
-  return [ending, ...outputSections(result, 8000)].join("\n");
+	if (!result.ok) return `It could not run: ${result.error}`;
+	const ending = result.timedOut
+		? `It was stopped at its time limit after ${result.millis} ms.`
+		: `It exited ${result.exit} after ${result.millis} ms.`;
+	return [ending, ...outputSections(result, 8000)].join("\n");
 }
 
-const cut = (text: string, limit: number) => (text.length > limit ? `${text.slice(0, limit)}\n… (cut)` : text);
+const cut = (text: string, limit: number) =>
+	text.length > limit ? `${text.slice(0, limit)}\n… (cut)` : text;
 const fenced = (text: string) => "```\n" + text.replace(/\n$/, "") + "\n```";
 
 /** A run's output and errors, fenced and cut to `limit` characters each. */
-function outputSections(result: Extract<CodeResult, { ok: true }>, limit: number): string[] {
-  return [result.stdout && `Output:\n${fenced(cut(result.stdout, limit))}`, result.stderr && `Errors:\n${fenced(cut(result.stderr, limit))}`].filter((s): s is string => Boolean(s));
+function outputSections(
+	result: Extract<CodeResult, { ok: true }>,
+	limit: number,
+): string[] {
+	return [
+		result.stdout && `Output:\n${fenced(cut(result.stdout, limit))}`,
+		result.stderr && `Errors:\n${fenced(cut(result.stderr, limit))}`,
+	].filter((s): s is string => Boolean(s));
 }
 
-export function comingBackNote(last: { readonly conversation: Conversation; readonly transcript: readonly { readonly timestamp: number }[] } | undefined, now: number): string {
-  const said = (last?.conversation.messages ?? [])
-    .filter((m) => m.status === "complete" && messageText(m).trim() !== "")
-    .slice(-8)
-    .map((m) => `${m.role === "learner" ? "Me" : "You"}: ${messageText(m).trim().slice(0, 400)}`);
-  const at = last?.transcript.at(-1)?.timestamp;
-  const when = at ? ` We last talked ${since(at, now)} ago.` : "";
-  return said.length > 0 ? `(I opened the app again.${when} The end of our last chat:\n${said.join("\n")})` : `(I opened the app again.${when})`;
+export function comingBackNote(
+	last:
+		| {
+				readonly conversation: Conversation;
+				readonly transcript: readonly { readonly timestamp: number }[];
+		  }
+		| undefined,
+	now: number,
+): string {
+	const said = (last?.conversation.messages ?? [])
+		.filter((m) => m.status === "complete" && messageText(m).trim() !== "")
+		.slice(-8)
+		.map(
+			(m) =>
+				`${m.role === "learner" ? "Me" : "You"}: ${messageText(m).trim().slice(0, 400)}`,
+		);
+	const at = last?.transcript.at(-1)?.timestamp;
+	const when = at ? ` We last talked ${since(at, now)} ago.` : "";
+	return said.length > 0
+		? `(I opened the app again.${when} The end of our last chat:\n${said.join("\n")})`
+		: `(I opened the app again.${when})`;
 }
 
 function readingLine({ reading }: Material): string {
-  switch (reading.status) {
-    case "waiting":
-      return "waiting to be read";
-    case "reading":
-      return `being read, now at ${reading.at} (${reading.done} of ${reading.total} parts done)`;
-    case "read":
-      return "read";
-    case "stopped":
-      return `reading stopped: ${reading.problem}`;
-  }
+	switch (reading.status) {
+		case "waiting":
+			return "waiting to be read";
+		case "reading":
+			return `being read, now at ${reading.at} (${reading.done} of ${reading.total} parts done)`;
+		case "read":
+			return "read";
+		case "stopped":
+			return `reading stopped: ${reading.problem}`;
+	}
 }
 
 /** What the learner has set up that changes what the tutor can do, for the system prompt. */
 export function setupLine(search: SearchSetup): string {
-  const using = search.engines.find((e) => e.id === search.using);
-  const shaky = search.using === "duckduckgo" ? " It is free but can be blocked for a while; a key from Brave Search or Tavily (both have a free tier), added in the menu top right, makes searching steady." : "";
-  return `\n\nSet up: web search goes through ${using?.name ?? search.using}.${shaky}`;
+	const using = search.engines.find((e) => e.id === search.using);
+	const shaky =
+		search.using === "duckduckgo"
+			? " It is free but can be blocked for a while; a key from Brave Search or Tavily (both have a free tier), added in the menu top right, makes searching steady."
+			: "";
+	return `\n\nSet up: web search goes through ${using?.name ?? search.using}.${shaky}`;
 }

@@ -12,7 +12,11 @@ type Report = extern "C" fn(*mut c_void, *const c_char, i32);
 unsafe extern "C" {
     fn flawlezz_apple_speech_available() -> bool;
     fn flawlezz_microphone_allowed() -> bool;
-    fn flawlezz_apple_speech_start(locale: *const c_char, context: *mut c_void, report: Report) -> *mut c_void;
+    fn flawlezz_apple_speech_start(
+        locale: *const c_char,
+        context: *mut c_void,
+        report: Report,
+    ) -> *mut c_void;
     fn flawlezz_apple_speech_feed(handle: *mut c_void, samples: *const f32, count: isize);
     fn flawlezz_apple_speech_finish(handle: *mut c_void);
 }
@@ -40,8 +44,17 @@ extern "C" fn report(context: *mut c_void, text: *const c_char, kind: i32) {
     }
     // SAFETY: `context` is the Sender boxed in `AppleSpeech::start`, alive until after finish
     // returns; `text` is a NUL terminated string Swift keeps alive for this call.
-    let (sender, text) = unsafe { (&*(context as *const Sender<Said>), CStr::from_ptr(text).to_string_lossy().into_owned()) };
-    let _ = sender.send(if kind == 0 { Said::Text(text) } else { Said::Problem(text) });
+    let (sender, text) = unsafe {
+        (
+            &*(context as *const Sender<Said>),
+            CStr::from_ptr(text).to_string_lossy().into_owned(),
+        )
+    };
+    let _ = sender.send(if kind == 0 {
+        Said::Text(text)
+    } else {
+        Said::Problem(text)
+    });
 }
 
 pub struct AppleSpeech {
@@ -59,18 +72,32 @@ impl AppleSpeech {
     pub fn start(locale: &str) -> Result<AppleSpeech, String> {
         let (sender, said) = mpsc::channel();
         let context = Box::into_raw(Box::new(sender));
-        let locale = CString::new(locale).map_err(|_| "The language name is not valid.".to_string())?;
+        let locale =
+            CString::new(locale).map_err(|_| "The language name is not valid.".to_string())?;
         // SAFETY: `locale` outlives the call; `context` stays valid until Drop frees it.
-        let handle = unsafe { flawlezz_apple_speech_start(locale.as_ptr(), context.cast(), report) };
-        let speech = AppleSpeech { handle, context, said };
+        let handle =
+            unsafe { flawlezz_apple_speech_start(locale.as_ptr(), context.cast(), report) };
+        let speech = AppleSpeech {
+            handle,
+            context,
+            said,
+        };
         if handle.is_null() {
-            return Err(speech.problem().unwrap_or_else(|| "Apple speech could not start.".into()));
+            return Err(speech
+                .problem()
+                .unwrap_or_else(|| "Apple speech could not start.".into()));
         }
         Ok(speech)
     }
 
     fn problem(&self) -> Option<String> {
-        self.said.try_iter().find_map(|said| if let Said::Problem(text) = said { Some(text) } else { None })
+        self.said.try_iter().find_map(|said| {
+            if let Said::Problem(text) = said {
+                Some(text)
+            } else {
+                None
+            }
+        })
     }
 
     /// The newest text since the last call, or the first problem.
@@ -98,7 +125,9 @@ impl Recognizer for AppleSpeech {
     fn hear(&mut self, samples: &[f32]) -> Result<Option<String>, String> {
         if !samples.is_empty() {
             // SAFETY: the handle is live until `end`; Swift copies the samples before returning.
-            unsafe { flawlezz_apple_speech_feed(self.handle, samples.as_ptr(), samples.len() as isize) };
+            unsafe {
+                flawlezz_apple_speech_feed(self.handle, samples.as_ptr(), samples.len() as isize)
+            };
         }
         self.latest()
     }

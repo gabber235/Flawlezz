@@ -25,8 +25,15 @@ pub fn keep(dir: &Path, rate: u32, samples: &[f32]) {
 
 fn save(dir: &Path, rate: u32, samples: &[f32]) -> Result<(), hound::Error> {
     fs::create_dir_all(dir)?;
-    let millis = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |since| since.as_millis());
-    let spec = hound::WavSpec { channels: 1, sample_rate: rate, bits_per_sample: 16, sample_format: hound::SampleFormat::Int };
+    let millis = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |since| since.as_millis());
+    let spec = hound::WavSpec {
+        channels: 1,
+        sample_rate: rate,
+        bits_per_sample: 16,
+        sample_format: hound::SampleFormat::Int,
+    };
     let mut writer = hound::WavWriter::create(dir.join(format!("turn-{millis}.wav")), spec)?;
     for &sample in samples {
         writer.write_sample((sample.clamp(-1.0, 1.0) * f32::from(i16::MAX)) as i16)?;
@@ -37,10 +44,16 @@ fn save(dir: &Path, rate: u32, samples: &[f32]) -> Result<(), hound::Error> {
 /// Removes the oldest turns so at most `kept` remain. Names carry the time in milliseconds,
 /// which all have the same number of digits for centuries, so sorting by name sorts by time.
 fn prune(dir: &Path, kept: usize) {
-    let Ok(entries) = fs::read_dir(dir) else { return };
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
     let mut turns: Vec<PathBuf> = entries
         .filter_map(|entry| entry.ok().map(|entry| entry.path()))
-        .filter(|path| path.file_name().and_then(|name| name.to_str()).is_some_and(|name| name.starts_with("turn-") && name.ends_with(".wav")))
+        .filter(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with("turn-") && name.ends_with(".wav"))
+        })
         .collect();
     turns.sort();
     for old in &turns[..turns.len().saturating_sub(kept)] {
@@ -62,13 +75,29 @@ mod tests {
         }
         fs::write(dir.join("notes.txt"), "").unwrap();
         prune(&dir, 5);
-        let mut left: Vec<String> = fs::read_dir(&dir).unwrap().map(|entry| entry.unwrap().file_name().into_string().unwrap()).collect();
+        let mut left: Vec<String> = fs::read_dir(&dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+            .collect();
         left.sort();
-        let newest: Vec<String> = (1_700_000_000_004u64..=1_700_000_000_008).map(|millis| format!("turn-{millis}.wav")).collect();
+        let newest: Vec<String> = (1_700_000_000_004u64..=1_700_000_000_008)
+            .map(|millis| format!("turn-{millis}.wav"))
+            .collect();
         assert_eq!(left, [vec!["notes.txt".into()], newest].concat());
 
         keep(&dir, 48_000, &[0.0, 0.5, -0.5]);
-        let saved = fs::read_dir(&dir).unwrap().filter(|entry| entry.as_ref().unwrap().file_name().to_str().unwrap().starts_with("turn-")).count();
+        let saved = fs::read_dir(&dir)
+            .unwrap()
+            .filter(|entry| {
+                entry
+                    .as_ref()
+                    .unwrap()
+                    .file_name()
+                    .to_str()
+                    .unwrap()
+                    .starts_with("turn-")
+            })
+            .count();
         assert_eq!(saved, 5);
         let _ = fs::remove_dir_all(&dir);
     }

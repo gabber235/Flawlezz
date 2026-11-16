@@ -28,7 +28,14 @@ fn build_fluid_speech() {
     let status = Command::new(&swift)
         .env_remove("DEVELOPER_DIR")
         .env_remove("SDKROOT")
-        .args(["build", "-c", "release", "--package-path", package, "--scratch-path"])
+        .args([
+            "build",
+            "-c",
+            "release",
+            "--package-path",
+            package,
+            "--scratch-path",
+        ])
         .arg(&scratch)
         .status()
         .expect("swift build could run");
@@ -69,7 +76,14 @@ fn build_apple_speech() {
     let status = Command::new(&swiftc)
         .env_remove("DEVELOPER_DIR")
         .env_remove("SDKROOT")
-        .args(["-parse-as-library", "-swift-version", "5", "-O", "-static", "-emit-library"])
+        .args([
+            "-parse-as-library",
+            "-swift-version",
+            "5",
+            "-O",
+            "-static",
+            "-emit-library",
+        ])
         .args(["-module-name", "FlawlezzSpeech", "-sdk", &sdk])
         .arg("-target")
         .arg(format!("{arch}-apple-macosx{minimum}"))
@@ -82,13 +96,26 @@ fn build_apple_speech() {
 
     // The Swift objects name their runtime libraries and frameworks themselves (autolinking);
     // the linker only needs to know where to find them.
-    let toolchain_swift = Path::new(&swiftc).parent().and_then(Path::parent).expect("swiftc sits in a toolchain").join("lib/swift/macosx");
+    let toolchain_swift = Path::new(&swiftc)
+        .parent()
+        .and_then(Path::parent)
+        .expect("swiftc sits in a toolchain")
+        .join("lib/swift/macosx");
     println!("cargo:rustc-link-search=native={out_dir}");
     println!("cargo:rustc-link-lib=static=flawlezz_speech");
     println!("cargo:rustc-link-search=framework={sdk}/System/Library/Frameworks");
     println!("cargo:rustc-link-search=native={sdk}/usr/lib/swift");
-    println!("cargo:rustc-link-search=native={}", toolchain_swift.display());
-    for framework in ["Speech", "AVFoundation", "AVFAudio", "CoreMedia", "Foundation"] {
+    println!(
+        "cargo:rustc-link-search=native={}",
+        toolchain_swift.display()
+    );
+    for framework in [
+        "Speech",
+        "AVFoundation",
+        "AVFAudio",
+        "CoreMedia",
+        "Foundation",
+    ] {
         println!("cargo:rustc-link-lib=framework={framework}");
     }
     println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/swift");
@@ -102,6 +129,13 @@ fn xcrun(args: &[&str]) -> String {
         .args(args)
         .output()
         .expect("xcrun could run");
-    assert!(output.status.success(), "xcrun {args:?} failed: {}", String::from_utf8_lossy(&output.stderr));
-    String::from_utf8(output.stdout).expect("xcrun prints UTF-8").trim().to_string()
+    assert!(
+        output.status.success(),
+        "xcrun {args:?} failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout)
+        .expect("xcrun prints UTF-8")
+        .trim()
+        .to_string()
 }

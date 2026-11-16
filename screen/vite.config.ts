@@ -2,7 +2,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [react()],
-  clearScreen: false,
-  build: { target: "safari16", outDir: "dist" },
+	plugins: [react()],
+	clearScreen: false,
+	build: { target: "safari16", outDir: "dist" },
 });

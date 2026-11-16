@@ -9,16 +9,29 @@ const colors = ["var(--mint)", "var(--sun)", "var(--primary)", "var(--coral)"];
  * Decoration only, hidden from assistive tech; the meaning is always in words beside it.
  */
 export function Burst({ size }: { size: "medium" | "big" }) {
-  const count = counts[size];
-  const reach = size === "big" ? 90 : 46;
-  return (
-    <span className="burst" data-size={size} aria-hidden>
-      {Array.from({ length: count }, (_, index) => {
-        // Spread evenly, nudged so it never looks like a clock face.
-        const angle = (index / count) * 360 + (index % 2 ? 9 : -6);
-        const distance = reach * (index % 3 === 0 ? 1 : index % 3 === 1 ? 0.78 : 0.6);
-        return <i key={index} style={{ "--angle": `${angle}deg`, "--distance": `${distance}px`, "--color": colors[index % colors.length], "--delay": `${(index % 4) * 18}ms` } as CSSProperties} />;
-      })}
-    </span>
-  );
+	const count = counts[size];
+	const reach = size === "big" ? 90 : 46;
+	return (
+		<span className="burst" data-size={size} aria-hidden>
+			{Array.from({ length: count }, (_, index) => {
+				// Spread evenly, nudged so it never looks like a clock face.
+				const angle = (index / count) * 360 + (index % 2 ? 9 : -6);
+				const distance =
+					reach * (index % 3 === 0 ? 1 : index % 3 === 1 ? 0.78 : 0.6);
+				return (
+					<i
+						key={index}
+						style={
+							{
+								"--angle": `${angle}deg`,
+								"--distance": `${distance}px`,
+								"--color": colors[index % colors.length],
+								"--delay": `${(index % 4) * 18}ms`,
+							} as CSSProperties
+						}
+					/>
+				);
+			})}
+		</span>
+	);
 }
