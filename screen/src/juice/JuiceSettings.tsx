@@ -7,35 +7,6 @@ import {
 import { radioKeys } from "../settings/radio.ts";
 import "./juice.css";
 
-/** How celebrations feel: their size and whether they make a sound. Kept per device. */
-export function JuiceSettings() {
-	const settings = useJuiceSettings();
-	return (
-		<>
-			<Choice<Settings["juice"]>
-				label="Size"
-				note="Full: confetti and a bounce. Quiet: a small tick."
-				value={settings.juice}
-				options={[
-					["full", "Full"],
-					["quiet", "Quiet"],
-				]}
-				onChange={(value) => juice.change({ juice: value })}
-			/>
-			<Choice<boolean>
-				label="Sound"
-				note="A short sound with each celebration."
-				value={settings.sound}
-				options={[
-					[true, "On"],
-					[false, "Off"],
-				]}
-				onChange={(value) => juice.change({ sound: value })}
-			/>
-		</>
-	);
-}
-
 function Choice<T extends string | boolean>({
 	label,
 	note,
@@ -65,6 +36,7 @@ function Choice<T extends string | boolean>({
 				onKeyDown={radioKeys}
 			>
 				{options.map(([option, name]) => (
+					// biome-ignore lint/a11y/useSemanticElements: a choice drawn as a button, with radioKeys for the arrow keys; a native radio input would change how WebKit focuses and picks it
 					<button
 						key={String(option)}
 						type="button"
@@ -78,5 +50,34 @@ function Choice<T extends string | boolean>({
 				))}
 			</div>
 		</div>
+	);
+}
+
+/** How celebrations feel: their size and whether they make a sound. Kept per device. */
+export function JuiceSettings() {
+	const settings = useJuiceSettings();
+	return (
+		<>
+			<Choice<Settings["juice"]>
+				label="Size"
+				note="Full: confetti and a bounce. Quiet: a small tick."
+				value={settings.juice}
+				options={[
+					["full", "Full"],
+					["quiet", "Quiet"],
+				]}
+				onChange={(value) => juice.change({ juice: value })}
+			/>
+			<Choice<boolean>
+				label="Sound"
+				note="A short sound with each celebration."
+				value={settings.sound}
+				options={[
+					[true, "On"],
+					[false, "Off"],
+				]}
+				onChange={(value) => juice.change({ sound: value })}
+			/>
+		</>
 	);
 }

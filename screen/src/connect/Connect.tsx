@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+	useEffect,
+	useId,
+	useMemo,
+	useRef,
+	useState,
+	type SubmitEvent,
+} from "react";
 import type {
 	AiConnection,
 	Command,
@@ -8,13 +15,16 @@ import type {
 	SignInMethod,
 } from "@flawlezz/protocol";
 import { TypingDots } from "../controls.tsx";
-import type { EngineClient } from "../engine/client.ts";
+import type { EngineClient, SendFailure } from "../engine/client.ts";
 import { openInBrowser } from "../platform.ts";
 import { connectStage, type SignInStep } from "./connect-stage.ts";
 import { SearchSettings } from "./SearchSettings.tsx";
 import { VoiceSettings } from "../voice/VoiceSettings.tsx";
 import { PhoneSettings } from "../phone/PhoneSettings.tsx";
 import "./connect.css";
+
+/** What separates the words of a search. */
+const whitespace = /\s+/;
 
 interface ConnectProps {
 	readonly client: EngineClient;
@@ -28,46 +38,6 @@ const featured = "openrouter";
 
 type Send = (command: Command) => Promise<boolean>;
 
-/** The first thing a new learner sees: connect the AI model the tutor runs on. */
-export function Connect({ client, providers, ai, search }: ConnectProps) {
-	return (
-		<div className="connect" data-tauri-drag-region={true}>
-			<main className="connect-card">
-				<h1 className="connect-title">Let's get you a tutor</h1>
-				<p className="connect-lead">
-					Flawlezz runs on an AI model you connect. It takes a minute, and
-					nothing runs on our servers.
-				</p>
-
-				<section className="connect-step" aria-labelledby="connect-ai">
-					<h2 id="connect-ai" className="connect-step-name">
-						The AI model
-					</h2>
-					<ProviderSignIn
-						client={client}
-						providers={providers}
-						ai={ai}
-						start="featured"
-					/>
-				</section>
-
-				{/* Extras stay folded: the AI model is the one thing to do here. */}
-				<details className="connect-more">
-					<summary>More things you can connect</summary>
-					<SearchSettings client={client} search={search} />
-					<VoiceSettings />
-					<PhoneSettings />
-				</details>
-
-				<p className="connect-privacy">
-					What you share with your tutor, like messages and files, goes to the
-					AI provider you connect.
-				</p>
-			</main>
-		</div>
-	);
-}
-
 interface ProviderSignInProps {
 	readonly client: EngineClient;
 	/** The providers that can be added; ones already connected are left out by the caller. */
@@ -75,84 +45,6 @@ interface ProviderSignInProps {
 	readonly ai: AiConnection;
 	/** `featured`: OpenRouter first, as one click, for a first connection. `list`: the searchable list straight away. */
 	readonly start: "featured" | "list";
-}
-
-/** Picking a provider and signing in to it, step by step, on whichever screen started it. */
-export function ProviderSignIn({
-	client,
-	providers,
-	ai,
-	start,
-}: ProviderSignInProps) {
-	const view = connectStage(ai);
-	const [failure, setFailure] = useState<string>();
-	const startedHere = useRef(false);
-	const openedUrl = useRef<string>(undefined);
-
-	const send: Send = async (command) => {
-		const result = await client.send(command);
-		setFailure(
-			result.ok
-				? undefined
-				: result.error.code === "unreachable"
-					? "Couldn't reach the engine. Try again."
-					: result.error.message,
-		);
-		return result.ok;
-	};
-
-	function signIn(provider: string, method: SignInMethod) {
-		startedHere.current = true;
-		send({ type: "sign-in", provider, method });
-	}
-
-	// Opens the provider's page once, on the screen that asked for it.
-	const url =
-		view.stage === "signing-in" && view.step.kind === "browser"
-			? view.step.url
-			: undefined;
-	useEffect(() => {
-		if (!(url && startedHere.current) || openedUrl.current === url) {
-			return;
-		}
-		openedUrl.current = url;
-		openInBrowser(url);
-	}, [url]);
-
-	const name = (id: string) => providers.find((p) => p.id === id)?.name ?? id;
-
-	return (
-		<>
-			{view.stage === "signing-in" ? (
-				<SigningIn
-					key={view.provider + view.method}
-					providerName={name(view.provider)}
-					step={view.step}
-					send={send}
-				/>
-			) : start === "featured" ? (
-				<Choose
-					providers={providers}
-					problem={view.problem}
-					onSignIn={signIn}
-				/>
-			) : (
-				<div className="connect-body">
-					{view.problem && (
-						<p className="connect-problem" role="alert">
-							{view.problem}
-						</p>
-					)}
-					<ProviderList providers={providers} onSignIn={signIn} />
-				</div>
-			)}
-			{failure && (
-				<p className="connect-problem connect-problem-below" role="alert">
-					{failure}
-				</p>
-			)}
-		</>
-	);
 }
 
 function Choose({
@@ -169,11 +61,11 @@ function Choose({
 
 	return (
 		<div className="connect-body">
-			{problem && (
+			{problem ? (
 				<p className="connect-problem" role="alert">
 					{problem}
 				</p>
-			)}
+			) : null}
 			{hasFeatured && (
 				<>
 					<button
@@ -225,7 +117,7 @@ function ProviderList({
 	const [query, setQuery] = useState("");
 	const [open, setOpen] = useState<string>();
 	const shown = useMemo(() => {
-		const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+		const words = query.toLowerCase().split(whitespace).filter(Boolean);
 		return providers.filter((p) =>
 			words.every((w) =>
 				`${p.name} ${p.id} ${p.signIn.map((o) => o.label).join(" ")}`
@@ -350,7 +242,7 @@ function SigningIn({
 						</button>
 						{cancel}
 					</div>
-					{step.canPaste && <PasteFallback send={send} />}
+					{step.canPaste ? <PasteFallback send={send} /> : null}
 				</div>
 			);
 		case "device":
@@ -406,6 +298,7 @@ function Question({
 }) {
 	const [value, setValue] = useState("");
 	const [sending, setSending] = useState(false);
+	const answerId = useId();
 
 	// Free text may be left blank ("blank for github.com"); keys and choices may not.
 	const required = ask.kind !== "text";
@@ -433,9 +326,9 @@ function Question({
 							onClick={() => answer(option.id)}
 						>
 							<span>{option.label}</span>
-							{option.description && (
+							{option.description ? (
 								<span className="choice-detail">{option.description}</span>
-							)}
+							) : null}
 						</button>
 					))}
 				</div>
@@ -444,18 +337,18 @@ function Question({
 		);
 	}
 
-	const submit = (event: FormEvent) => {
+	const submit = (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		answer(value);
 	};
 	return (
 		<form className="connect-body" onSubmit={submit}>
-			<label className="connect-label" htmlFor="connect-answer">
+			<label className="connect-label" htmlFor={answerId}>
 				{ask.kind === "secret" ? `Your ${providerName} key` : ask.message}
 			</label>
 			<div className="connect-row">
 				<input
-					id="connect-answer"
+					id={answerId}
 					className="field"
 					type={ask.kind === "secret" ? "password" : "text"}
 					value={value}
@@ -486,7 +379,7 @@ function Question({
 
 function PasteFallback({ send }: { send: Send }) {
 	const [code, setCode] = useState("");
-	async function paste(event: FormEvent) {
+	async function paste(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (
 			code.trim() &&
@@ -515,5 +408,126 @@ function PasteFallback({ send }: { send: Send }) {
 				</button>
 			</form>
 		</details>
+	);
+}
+
+/** What to tell the learner when a command did not reach the engine or failed there. */
+function failureText(error: SendFailure): string {
+	return error.code === "unreachable"
+		? "Couldn't reach the engine. Try again."
+		: error.message;
+}
+
+/** The first thing a new learner sees: connect the AI model the tutor runs on. */
+export function Connect({ client, providers, ai, search }: ConnectProps) {
+	const headingId = useId();
+	return (
+		<div className="connect" data-tauri-drag-region={true}>
+			<main className="connect-card">
+				<h1 className="connect-title">Let's get you a tutor</h1>
+				<p className="connect-lead">
+					Flawlezz runs on an AI model you connect. It takes a minute, and
+					nothing runs on our servers.
+				</p>
+
+				<section className="connect-step" aria-labelledby={headingId}>
+					<h2 id={headingId} className="connect-step-name">
+						The AI model
+					</h2>
+					<ProviderSignIn
+						client={client}
+						providers={providers}
+						ai={ai}
+						start="featured"
+					/>
+				</section>
+
+				{/* Extras stay folded: the AI model is the one thing to do here. */}
+				<details className="connect-more">
+					<summary>More things you can connect</summary>
+					<SearchSettings client={client} search={search} />
+					<VoiceSettings />
+					<PhoneSettings />
+				</details>
+
+				<p className="connect-privacy">
+					What you share with your tutor, like messages and files, goes to the
+					AI provider you connect.
+				</p>
+			</main>
+		</div>
+	);
+}
+
+/** Picking a provider and signing in to it, step by step, on whichever screen started it. */
+export function ProviderSignIn({
+	client,
+	providers,
+	ai,
+	start,
+}: ProviderSignInProps) {
+	const view = connectStage(ai);
+	const [failure, setFailure] = useState<string>();
+	const startedHere = useRef(false);
+	const openedUrl = useRef<string>(undefined);
+
+	const send: Send = async (command) => {
+		const result = await client.send(command);
+		setFailure(result.ok ? undefined : failureText(result.error));
+		return result.ok;
+	};
+
+	function signIn(provider: string, method: SignInMethod) {
+		startedHere.current = true;
+		send({ type: "sign-in", provider, method });
+	}
+
+	// Opens the provider's page once, on the screen that asked for it.
+	const url =
+		view.stage === "signing-in" && view.step.kind === "browser"
+			? view.step.url
+			: undefined;
+	useEffect(() => {
+		if (!(url && startedHere.current) || openedUrl.current === url) {
+			return;
+		}
+		openedUrl.current = url;
+		openInBrowser(url);
+	}, [url]);
+
+	const name = (id: string) => providers.find((p) => p.id === id)?.name ?? id;
+
+	const problem = view.stage === "signing-in" ? undefined : view.problem;
+	const picker =
+		start === "featured" ? (
+			<Choose providers={providers} problem={problem} onSignIn={signIn} />
+		) : (
+			<div className="connect-body">
+				{problem ? (
+					<p className="connect-problem" role="alert">
+						{problem}
+					</p>
+				) : null}
+				<ProviderList providers={providers} onSignIn={signIn} />
+			</div>
+		);
+	return (
+		<>
+			{view.stage === "signing-in" ? (
+				<SigningIn
+					key={view.provider + view.method}
+					providerName={name(view.provider)}
+					step={view.step}
+					send={send}
+				/>
+			) : (
+				picker
+			)}
+			{failure ? (
+				<p className="connect-problem connect-problem-below" role="alert">
+					{failure}
+				</p>
+			) : null}
+		</>
 	);
 }

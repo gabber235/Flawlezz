@@ -30,114 +30,6 @@ interface WorkspaceViewProps {
 /** After this long a run is probably downloading its language for the first time, so the wait gets explained. */
 const slowMs = 2500;
 
-/** The Workspace: the learner's files in an editor, the tutor's check beside them read only, Run and Check, and what came out. */
-export function WorkspaceView({
-	workspace,
-	draftKey,
-	runs,
-	running,
-	onRun,
-	replying,
-	readOnly = false,
-}: WorkspaceViewProps) {
-	const [files, setFiles] = useState(() =>
-		startingFiles(workspace, runs, draftKey),
-	);
-	const paths = Object.keys(workspace.files);
-	const checkPaths = Object.keys(workspace.check?.files ?? {});
-	const [open, setOpen] = useState(paths[0]!);
-	const latest = runs.at(-1);
-	const slow = useSlow(running !== undefined);
-	const celebrate = useCelebrate(latest);
-
-	const edit = (path: string, contents: string) => {
-		setFiles((current) => {
-			const next = { ...current, [path]: contents };
-			saveDraft(draftKey, next);
-			return next;
-		});
-	};
-	const canRun = !readOnly && onRun !== undefined && running === undefined;
-	const run = (mode: "run" | "check") => {
-		if (canRun && (mode === "run" || !replying)) {
-			onRun(mode, files);
-		}
-	};
-
-	const openCheck = checkPaths.includes(open);
-	return (
-		<div className="workspace">
-			<div className="workspace-tabs" role="tablist" aria-label="Files">
-				<span className="workspace-language">{workspace.language}</span>
-				{[...paths, ...checkPaths].map((path) => (
-					<button
-						key={path}
-						type="button"
-						role="tab"
-						className="workspace-tab"
-						aria-selected={open === path}
-						data-check={checkPaths.includes(path) || undefined}
-						onClick={() => setOpen(path)}
-					>
-						{path}
-						{checkPaths.includes(path) && (
-							<span className="workspace-tab-note">check</span>
-						)}
-					</button>
-				))}
-			</div>
-			<div className="workspace-editor">
-				<CodeEditor
-					key={open}
-					filename={open}
-					label={openCheck ? `${open}, the tutor's check, read only` : open}
-					value={openCheck ? workspace.check!.files[open]! : files[open]!}
-					readOnly={readOnly || openCheck}
-					onChange={(contents) => edit(open, contents)}
-					onRun={() => run("run")}
-				/>
-			</div>
-			{!readOnly && (
-				<div className="workspace-actions">
-					<button
-						type="button"
-						className="press-button press-quiet workspace-run"
-						disabled={!canRun}
-						onClick={() => run("run")}
-						title="Run (Cmd Enter)"
-					>
-						<svg viewBox="0 0 12 12" aria-hidden={true}>
-							<path d="M3 2l7 4-7 4z" />
-						</svg>
-						Run
-					</button>
-					{workspace.check && (
-						<button
-							type="button"
-							className="press-button workspace-check"
-							disabled={!canRun || replying}
-							onClick={() => run("check")}
-						>
-							Check
-						</button>
-					)}
-				</div>
-			)}
-			<div className="workspace-result" aria-live="polite">
-				<RunState
-					running={running}
-					slow={slow}
-					language={workspace.language}
-					latest={latest}
-					celebrate={celebrate}
-					readOnly={readOnly}
-					checks={workspace.check !== undefined}
-				/>
-			</div>
-		</div>
-	);
-}
-
 /** What came out: the run going on, the latest result, or what to do first. */
 function RunState({
 	running,
@@ -165,35 +57,37 @@ function RunState({
 					<i />
 				</span>
 				{running.mode === "check" ? "Checking" : "Running"}
-				{slow && (
+				{slow ? (
 					<small>
 						The first run of {language} downloads it, which can take a minute.
 					</small>
-				)}
+				) : null}
 			</p>
 		);
 	}
 	if (latest) {
 		return <Result key={latest.id} run={latest} celebrate={celebrate} />;
 	}
-	return (
-		<p className="workspace-empty">
-			{readOnly
-				? "Not run."
-				: checks
-					? "Run it to try, Check when it's ready."
-					: "Run it to see what it does."}
-		</p>
-	);
+	return <p className="workspace-empty">{emptyText(readOnly, checks)}</p>;
+}
+
+/** What to do first, before anything has run. */
+function emptyText(readOnly: boolean, checks: boolean): string {
+	if (readOnly) {
+		return "Not run.";
+	}
+	return checks
+		? "Run it to try, Check when it's ready."
+		: "Run it to see what it does.";
 }
 
 function Result({ run, celebrate }: { run: Run; celebrate: boolean }) {
 	const { tone, headline } = outcome(run.part);
-	const result = run.part.result;
+	const { result } = run.part;
 	return (
 		<div className="workspace-outcome" data-tone={tone}>
 			<p className="workspace-headline">
-				{celebrate && <Burst size="medium" />}
+				{celebrate ? <Burst size="medium" /> : null}
 				{tone === "pass" && (
 					<svg viewBox="0 0 16 16" aria-hidden={true}>
 						<path d="M3.5 8.5l3 3 6-7" />
@@ -201,15 +95,15 @@ function Result({ run, celebrate }: { run: Run; celebrate: boolean }) {
 				)}
 				{headline}
 			</p>
-			{result.ok && (result.stdout || result.stderr) && (
+			{result.ok && (result.stdout !== "" || result.stderr !== "") && (
 				<pre className="workspace-output">
 					{result.stdout}
-					{result.stderr && (
+					{result.stderr !== "" && (
 						<span className="workspace-stderr">{result.stderr}</span>
 					)}
-					{result.truncated && (
+					{result.truncated ? (
 						<span className="workspace-cut">… cut off here</span>
-					)}
+					) : null}
 				</pre>
 			)}
 		</div>
@@ -271,3 +165,112 @@ const isFiles = (saved: unknown): saved is Record<string, string> =>
 	saved !== null &&
 	typeof saved === "object" &&
 	Object.values(saved).every((v) => typeof v === "string");
+
+/** The Workspace: the learner's files in an editor, the tutor's check beside them read only, Run and Check, and what came out. */
+export function WorkspaceView({
+	workspace,
+	draftKey,
+	runs,
+	running,
+	onRun,
+	replying,
+	readOnly = false,
+}: WorkspaceViewProps) {
+	const [files, setFiles] = useState(() =>
+		startingFiles(workspace, runs, draftKey),
+	);
+	const paths = Object.keys(workspace.files);
+	const checkPaths = Object.keys(workspace.check?.files ?? {});
+	// A workspace comes with at least one file; without one there is nothing to open.
+	const [open, setOpen] = useState(paths[0] ?? "");
+	const latest = runs.at(-1);
+	const slow = useSlow(running !== undefined);
+	const celebrate = useCelebrate(latest);
+
+	const edit = (path: string, contents: string) => {
+		setFiles((current) => {
+			const next = { ...current, [path]: contents };
+			saveDraft(draftKey, next);
+			return next;
+		});
+	};
+	const canRun = !readOnly && onRun !== undefined && running === undefined;
+	const run = (mode: "run" | "check") => {
+		if (canRun && (mode === "run" || !replying)) {
+			onRun(mode, files);
+		}
+	};
+
+	const openCheck = checkPaths.includes(open);
+	return (
+		<div className="workspace">
+			<div className="workspace-tabs" role="tablist" aria-label="Files">
+				<span className="workspace-language">{workspace.language}</span>
+				{[...paths, ...checkPaths].map((path) => (
+					<button
+						key={path}
+						type="button"
+						role="tab"
+						className="workspace-tab"
+						aria-selected={open === path}
+						data-check={checkPaths.includes(path) || undefined}
+						onClick={() => setOpen(path)}
+					>
+						{path}
+						{checkPaths.includes(path) && (
+							<span className="workspace-tab-note">check</span>
+						)}
+					</button>
+				))}
+			</div>
+			<div className="workspace-editor">
+				<CodeEditor
+					key={open}
+					filename={open}
+					label={openCheck ? `${open}, the tutor's check, read only` : open}
+					value={(openCheck ? workspace.check?.files[open] : files[open]) ?? ""}
+					readOnly={readOnly || openCheck}
+					onChange={(contents) => edit(open, contents)}
+					onRun={() => run("run")}
+				/>
+			</div>
+			{!readOnly && (
+				<div className="workspace-actions">
+					<button
+						type="button"
+						className="press-button press-quiet workspace-run"
+						disabled={!canRun}
+						onClick={() => run("run")}
+						title="Run (Cmd Enter)"
+					>
+						<svg viewBox="0 0 12 12" aria-hidden={true}>
+							<path d="M3 2l7 4-7 4z" />
+						</svg>
+						Run
+					</button>
+					{workspace.check !== undefined && (
+						<button
+							type="button"
+							className="press-button workspace-check"
+							disabled={!canRun || replying}
+							onClick={() => run("check")}
+						>
+							Check
+						</button>
+					)}
+				</div>
+			)}
+			<div className="workspace-result" aria-live="polite">
+				<RunState
+					running={running}
+					slow={slow}
+					language={workspace.language}
+					latest={latest}
+					celebrate={celebrate}
+					readOnly={readOnly}
+					checks={workspace.check !== undefined}
+				/>
+			</div>
+		</div>
+	);
+}

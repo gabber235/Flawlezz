@@ -1,39 +1,3 @@
-/** The colours a visual draws with, read from the app's theme so it matches light and dark. */
-export type VisualTheme = Readonly<
-	Record<
-		| "bg"
-		| "panel"
-		| "ink"
-		| "soft"
-		| "line"
-		| "primary"
-		| "mint"
-		| "coral"
-		| "sun"
-		| "grey",
-		string
-	>
->;
-
-export function currentTheme(
-	element: Element = document.documentElement,
-): VisualTheme {
-	const style = getComputedStyle(element);
-	const read = (name: string) => style.getPropertyValue(`--${name}`).trim();
-	return {
-		bg: read("bg"),
-		panel: read("panel"),
-		ink: read("ink"),
-		soft: read("soft"),
-		line: read("line"),
-		primary: read("primary"),
-		mint: read("mint"),
-		coral: read("coral"),
-		sun: read("sun"),
-		grey: read("grey"),
-	};
-}
-
 /** A scene script can't end the script element it is placed in. */
 const scriptSafe = (code: string) =>
 	code.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");
@@ -81,6 +45,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid ${theme.primary};
 </style></head>
 <body><div id="kit-root"></div>
 <script>window.KIT_THEME = ${JSON.stringify(theme)};
+
 const report = (message) => {
   parent.postMessage({ kit: "error", message: String(message).slice(0, 500) }, "*");
   const root = document.getElementById("kit-root");
@@ -98,4 +63,40 @@ addEventListener("unhandledrejection", (event) => report(event.reason));
 ${scriptSafe(code)}
 } catch (error) { report(error && error.message || error); }</script>
 </body></html>`;
+}
+
+/** The colours a visual draws with, read from the app's theme so it matches light and dark. */
+export type VisualTheme = Readonly<
+	Record<
+		| "bg"
+		| "panel"
+		| "ink"
+		| "soft"
+		| "line"
+		| "primary"
+		| "mint"
+		| "coral"
+		| "sun"
+		| "grey",
+		string
+	>
+>;
+
+export function currentTheme(
+	element: Element = document.documentElement,
+): VisualTheme {
+	const style = getComputedStyle(element);
+	const read = (name: string) => style.getPropertyValue(`--${name}`).trim();
+	return {
+		bg: read("bg"),
+		panel: read("panel"),
+		ink: read("ink"),
+		soft: read("soft"),
+		line: read("line"),
+		primary: read("primary"),
+		mint: read("mint"),
+		coral: read("coral"),
+		sun: read("sun"),
+		grey: read("grey"),
+	};
 }

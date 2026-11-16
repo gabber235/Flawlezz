@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { HeardSum } from "@flawlezz/protocol";
 import { followSums, latestOnly, newestSum } from "./sums.ts";
+import { noop } from "../noop.ts";
 
 const sum = (id: string, expression: string, value: string): HeardSum => ({
 	id,
@@ -68,10 +69,12 @@ describe("followSums", () => {
 describe("latestOnly", () => {
 	test("sends one at a time and skips texts superseded meanwhile", async () => {
 		const sent: string[] = [];
-		let release = () => {};
+		let release: () => void = noop;
 		const sender = latestOnly(async (text: string) => {
 			sent.push(text);
-			await new Promise<void>((resolve) => (release = resolve));
+			await new Promise<void>((resolve) => {
+				release = resolve;
+			});
 		});
 		sender.push("so");
 		sender.push("so twelve");
@@ -88,11 +91,11 @@ describe("latestOnly", () => {
 
 	test("a failed send does not stop later ones", async () => {
 		const sent: string[] = [];
-		const sender = latestOnly(async (text: string) => {
+		const sender = latestOnly((text: string) => {
 			sent.push(text);
-			if (text === "a") {
-				throw new Error("refused");
-			}
+			return text === "a"
+				? Promise.reject(new Error("refused"))
+				: Promise.resolve();
 		});
 		sender.push("a");
 		await sender.flush();

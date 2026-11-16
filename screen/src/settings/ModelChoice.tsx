@@ -40,7 +40,7 @@ export function ModelChoice({
 						</p>
 					)}
 				</div>
-				{current && (
+				{current !== undefined && (
 					<button
 						type="button"
 						className="press-button press-quiet"
@@ -51,7 +51,7 @@ export function ModelChoice({
 					</button>
 				)}
 			</div>
-			{picking && (
+			{picking ? (
 				<div className="settings-model-picker">
 					{role === "background" && !automatic && (
 						<button
@@ -68,13 +68,18 @@ export function ModelChoice({
 					<ModelPicker
 						providers={ai.connected}
 						current={current}
-						onPick={(provider, model) => {
-							client.send({ type: "choose-model", provider, model, role });
+						onPick={(picked, model) => {
+							client.send({
+								type: "choose-model",
+								provider: picked,
+								model,
+								role,
+							});
 							setPicking(false);
 						}}
 					/>
 				</div>
-			)}
+			) : null}
 		</div>
 	);
 }

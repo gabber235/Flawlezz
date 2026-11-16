@@ -11,9 +11,13 @@ import { listenForPresses } from "./juice/juice.ts";
 import { startTextSize } from "./text-size/text-size.ts";
 
 listenForPresses(document);
-startTextSize(window);
+startTextSize(globalThis);
 
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root");
+if (!root) {
+	throw new Error("the page has no #root element to show the app in");
+}
+createRoot(root).render(
 	<StrictMode>
 		<App />
 	</StrictMode>,

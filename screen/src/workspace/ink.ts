@@ -6,19 +6,7 @@ import {
 	type InkStroke,
 } from "@flawlezz/protocol";
 
-/** A stroke as the protocol keeps it: x, y and pressure triples on a page `pageWidth` units wide, in a pen. */
-export type Stroke = InkStroke;
-export type Pen = InkPen;
-
-export const pageWidth = 1000;
-
-/** The gap between the page's rules, in page units. */
-export const ruleGap = 64;
-
-/** How far, in page units, the eraser reaches from the pointer. */
-export const eraserReach = 14;
-
-const looks: Record<Pen, StrokeOptions> = {
+const looks: Record<Pen, StrokeOptions & { readonly size: number }> = {
 	ink: {
 		size: 5,
 		thinning: 0.55,
@@ -42,56 +30,41 @@ const looks: Record<Pen, StrokeOptions> = {
 	},
 };
 
-/** How wide a pen's line is, in page units. */
-export const penSize = (pen: Pen) => looks[pen].size!;
-
 type Point = readonly [x: number, y: number];
 
+/** Flat x, y, pressure numbers as triples; an unfinished triple at the end is left out. */
 function triples(points: readonly number[]): [number, number, number][] {
 	const out: [number, number, number][] = [];
-	for (let i = 0; i + 2 < points.length; i += 3) {
-		out.push([points[i]!, points[i + 1]!, points[i + 2]!]);
+	let x = 0;
+	let y = 0;
+	for (const [i, n] of points.entries()) {
+		if (i % 3 === 0) {
+			x = n;
+		} else if (i % 3 === 1) {
+			y = n;
+		} else {
+			out.push([x, y, n]);
+		}
 	}
 	return out;
 }
 
 function positions(points: readonly number[]): Point[] {
-	const out: Point[] = [];
-	for (let i = 0; i + 2 < points.length; i += 3) {
-		out.push([points[i]!, points[i + 1]!]);
+	return triples(points).map(([x, y]) => [x, y]);
+}
+
+/** Each point of a closed loop with the one after it, the last with the first. */
+function around<T>(loop: readonly T[]): [T, T][] {
+	const out = segments(loop);
+	const first = loop.at(0);
+	const last = loop.at(-1);
+	if (first !== undefined && last !== undefined) {
+		out.push([last, first]);
 	}
 	return out;
 }
 
-/** The outline of a stroke as an SVG path, in page units; a single tap draws a dot. `done` is false while it is being drawn. */
-export function strokePath(
-	points: readonly number[],
-	pen: Pen,
-	done = true,
-): string {
-	const outline = getStroke(triples(points), { ...looks[pen], last: done });
-	if (outline.length < 2) {
-		return "";
-	}
-	const [first] = outline;
-	let path = `M${round(first![0])} ${round(first![1])}Q`;
-	for (let i = 0; i < outline.length; i++) {
-		const [x0, y0] = outline[i]!;
-		const [x1, y1] = outline[(i + 1) % outline.length]!;
-		path += `${round(x0)} ${round(y0)} ${round((x0 + x1) / 2)} ${round((y0 + y1) / 2)} `;
-	}
-	return `${path}Z`;
-}
-
 const round = (n: number) => Math.round(n * 10) / 10;
-
-/** Markers first, so the see through marker lies under the ink, as on paper. */
-export function paintOrder(strokes: readonly Stroke[]): Stroke[] {
-	return [
-		...strokes.filter((s) => s.pen === "marker"),
-		...strokes.filter((s) => s.pen !== "marker"),
-	];
-}
 
 function segmentDistance(
 	[px, py]: Point,
@@ -108,6 +81,133 @@ function segmentDistance(
 	return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
+/** Points along a path, `gap` units apart. */
+function resample(at: readonly Point[], gap: number): Point[] {
+	const [start, ...rest] = at;
+	if (!start) {
+		return [];
+	}
+	const out: Point[] = [start];
+	let [px, py] = start;
+	let left = gap;
+	for (const [x, y] of rest) {
+		let step = Math.hypot(x - px, y - py);
+		while (step >= left) {
+			const t = left / step;
+			px += (x - px) * t;
+			py += (y - py) * t;
+			out.push([px, py]);
+			step -= left;
+			left = gap;
+		}
+		left -= step;
+		[px, py] = [x, y];
+	}
+	return out;
+}
+
+function pathLength(at: readonly Point[]): number {
+	return segments(at).reduce(
+		(length, [a, b]) => length + Math.hypot(b[0] - a[0], b[1] - a[1]),
+		0,
+	);
+}
+
+/** How many times a path doubles back on itself; gentle curves do not count, so a circle has none. */
+function reversals(at: readonly Point[]): number {
+	let count = 0;
+	let heading: Point | undefined;
+	for (const [a, b] of segments(at)) {
+		const dx = b[0] - a[0];
+		const dy = b[1] - a[1];
+		const length = Math.hypot(dx, dy);
+		if (length === 0) {
+			continue;
+		}
+		const step: Point = [dx / length, dy / length];
+		if (!heading) {
+			heading = step;
+		} else if (step[0] * heading[0] + step[1] * heading[1] < -0.3) {
+			count++;
+			heading = step;
+		} else {
+			const hx = heading[0] + step[0];
+			const hy = heading[1] + step[1];
+			const h = Math.hypot(hx, hy);
+			heading = [hx / h, hy / h];
+		}
+	}
+	return count;
+}
+
+/** How close to level or upright a straight line must be, in degrees, to snap to it. */
+const levelSnap = 5;
+
+function inside([x, y]: Point, polygon: readonly Point[]): boolean {
+	let hit = false;
+	for (const [[xj, yj], [xi, yi]] of around(polygon)) {
+		if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
+			hit = !hit;
+		}
+	}
+	return hit;
+}
+
+/** The longest side of the picture the tutor gets, in pixels. */
+const pictureSide = 1400;
+
+/** The colours the tutor's picture uses: it is always dark ink on white paper. */
+const paperColors: Record<Pen, string> = {
+	ink: "#1f1d33",
+	accent: "#4b4be0",
+	marker: "rgba(255, 197, 61, 0.55)",
+};
+
+/** A stroke as the protocol keeps it: x, y and pressure triples on a page `pageWidth` units wide, in a pen. */
+export type Stroke = InkStroke;
+
+export type Pen = InkPen;
+
+export const pageWidth = 1000;
+
+/** The gap between the page's rules, in page units. */
+export const ruleGap = 64;
+
+/** How far, in page units, the eraser reaches from the pointer. */
+export const eraserReach = 14;
+
+/** How wide a pen's line is, in page units. */
+export const penSize = (pen: Pen) => looks[pen].size;
+
+/** The outline of a stroke as an SVG path, in page units; a single tap draws a dot. `done` is false while it is being drawn. */
+export function strokePath(
+	points: readonly number[],
+	pen: Pen,
+	done = true,
+): string {
+	const outline = getStroke(triples(points), { ...looks[pen], last: done });
+	const ring = outline.flatMap(([x, y]): Point[] =>
+		x === undefined || y === undefined ? [] : [[x, y]],
+	);
+	const [first] = ring;
+	if (!first || ring.length < 2) {
+		return "";
+	}
+	let path = `M${round(first[0])} ${round(first[1])}Q`;
+	for (const [[x0, y0], [x1, y1]] of around(ring)) {
+		path += `${round(x0)} ${round(y0)} ${round((x0 + x1) / 2)} ${round((y0 + y1) / 2)} `;
+	}
+	return `${path}Z`;
+}
+
+/** Markers first, so the see through marker lies under the ink, as on paper. */
+export function paintOrder(strokes: readonly Stroke[]): Stroke[] {
+	return [
+		...strokes.filter((s) => s.pen === "marker"),
+		...strokes.filter((s) => s.pen !== "marker"),
+	];
+}
+
 /** Whether the stroke passes within `reach` of (x, y), counting the width of its pen. */
 export function touches(
 	stroke: Stroke,
@@ -117,15 +217,11 @@ export function touches(
 ): boolean {
 	const at = positions(stroke.points);
 	const near = reach + penSize(stroke.pen) / 2;
-	if (at.length === 1) {
-		return Math.hypot(at[0]![0] - x, at[0]![1] - y) <= near;
+	const [only, ...rest] = at;
+	if (only && rest.length === 0) {
+		return Math.hypot(only[0] - x, only[1] - y) <= near;
 	}
-	for (let i = 1; i < at.length; i++) {
-		if (segmentDistance([x, y], at[i - 1]!, at[i]!) <= near) {
-			return true;
-		}
-	}
-	return false;
+	return segments(at).some(([a, b]) => segmentDistance([x, y], a, b) <= near);
 }
 
 /** The strokes left after the eraser passed through (x, y): any stroke it touches goes as a whole. */
@@ -197,73 +293,9 @@ export function thinned(
 	const points: number[] = [];
 	for (let i = 0; i < most; i++) {
 		const at = Math.round(i * step) * 3;
-		points.push(
-			stroke.points[at]!,
-			stroke.points[at + 1]!,
-			stroke.points[at + 2]!,
-		);
+		points.push(...stroke.points.slice(at, at + 3));
 	}
 	return { pen: stroke.pen, points };
-}
-
-/** Points along a path, `gap` units apart. */
-function resample(at: readonly Point[], gap: number): Point[] {
-	if (at.length === 0) {
-		return [];
-	}
-	const out: Point[] = [at[0]!];
-	let [px, py] = at[0]!;
-	let left = gap;
-	for (let i = 1; i < at.length; i++) {
-		const [x, y] = at[i]!;
-		let step = Math.hypot(x - px, y - py);
-		while (step >= left) {
-			const t = left / step;
-			px += (x - px) * t;
-			py += (y - py) * t;
-			out.push([px, py]);
-			step -= left;
-			left = gap;
-		}
-		left -= step;
-		[px, py] = [x, y];
-	}
-	return out;
-}
-
-function pathLength(at: readonly Point[]): number {
-	let length = 0;
-	for (let i = 1; i < at.length; i++) {
-		length += Math.hypot(at[i]![0] - at[i - 1]![0], at[i]![1] - at[i - 1]![1]);
-	}
-	return length;
-}
-
-/** How many times a path doubles back on itself; gentle curves do not count, so a circle has none. */
-function reversals(at: readonly Point[]): number {
-	let count = 0;
-	let heading: Point | undefined;
-	for (let i = 1; i < at.length; i++) {
-		const dx = at[i]![0] - at[i - 1]![0];
-		const dy = at[i]![1] - at[i - 1]![1];
-		const length = Math.hypot(dx, dy);
-		if (length === 0) {
-			continue;
-		}
-		const step: Point = [dx / length, dy / length];
-		if (!heading) {
-			heading = step;
-		} else if (step[0] * heading[0] + step[1] * heading[1] < -0.3) {
-			count++;
-			heading = step;
-		} else {
-			const hx = heading[0] + step[0];
-			const hy = heading[1] + step[1];
-			const h = Math.hypot(hx, hy);
-			heading = [hx / h, hy / h];
-		}
-	}
-	return count;
 }
 
 /**
@@ -279,26 +311,29 @@ export function scribbledOut(
 	if (path.length < 8 || reversals(path) < 3) {
 		return undefined;
 	}
-	const box = bounds([{ pen: "ink", points }])!;
+	const box = bounds([{ pen: "ink", points }]);
+	if (!box) {
+		return undefined;
+	}
 	if (pathLength(path) < 3.5 * Math.hypot(box.width, box.height)) {
 		return undefined;
 	}
 	const crossed = strokes.filter((stroke) => {
-		const b = bounds([stroke])!;
+		const b = bounds([stroke]);
+		if (!b) {
+			return false;
+		}
 		const cx = b.x + b.width / 2;
 		const cy = b.y + b.height / 2;
-		const inside =
+		const centred =
 			cx >= box.x - 20 &&
 			cx <= box.x + box.width + 20 &&
 			cy >= box.y - 20 &&
 			cy <= box.y + box.height + 20;
-		return inside && path.some(([x, y]) => touches(stroke, x, y, 6));
+		return centred && path.some(([x, y]) => touches(stroke, x, y, 6));
 	});
 	return crossed.length > 0 ? crossed : undefined;
 }
-
-/** How close to level or upright a straight line must be, in degrees, to snap to it. */
-const levelSnap = 5;
 
 /**
  * The stroke as a straight line, when it is close to one: from where it started to (toX, toY),
@@ -311,10 +346,11 @@ export function straightened(
 	check = true,
 ): number[] | undefined {
 	const at = positions(points);
-	if (at.length < 2) {
+	const [start] = at;
+	if (!start || at.length < 2) {
 		return undefined;
 	}
-	const [sx, sy] = at[0]!;
+	const [sx, sy] = start;
 	const chord = Math.hypot(toX - sx, toY - sy);
 	if (check) {
 		if (chord < 24) {
@@ -352,27 +388,12 @@ export function straightened(
 	return out;
 }
 
-function inside([x, y]: Point, polygon: readonly Point[]): boolean {
-	let hit = false;
-	for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-		const [xi, yi] = polygon[i]!;
-		const [xj, yj] = polygon[j]!;
-		if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
-			hit = !hit;
-		}
-	}
-	return hit;
-}
-
 /** The positions of the strokes a lasso loop (flat x, y pairs) closes around: at least half of each stroke inside. */
 export function lassoed(
 	strokes: readonly Stroke[],
 	loop: readonly number[],
 ): number[] {
-	const polygon: Point[] = [];
-	for (let i = 0; i + 1 < loop.length; i += 2) {
-		polygon.push([loop[i]!, loop[i + 1]!]);
-	}
+	const polygon = pairs(loop);
 	if (polygon.length < 3) {
 		return [];
 	}
@@ -389,9 +410,11 @@ export function moved(stroke: Stroke, dx: number, dy: number): Stroke {
 	return {
 		pen: stroke.pen,
 		points: compact(
-			stroke.points.map((n, i) =>
-				i % 3 === 0 ? n + dx : i % 3 === 1 ? n + dy : n,
-			),
+			triples(stroke.points).flatMap(([x, y, pressure]) => [
+				x + dx,
+				y + dy,
+				pressure,
+			]),
 		),
 	};
 }
@@ -403,27 +426,23 @@ export function moved(stroke: Stroke, dx: number, dy: number): Stroke {
 export const speedPressure = (speed: number) =>
 	Math.max(0.25, Math.min(0.7, 0.7 - speed * 0.12));
 
-/** The colours the tutor's picture uses: it is always dark ink on white paper. */
-const paperColors: Record<Pen, string> = {
-	ink: "#1f1d33",
-	accent: "#4b4be0",
-	marker: "rgba(255, 197, 61, 0.55)",
-};
-
-/** The longest side of the picture the tutor gets, in pixels. */
-const pictureSide = 1400;
-
 /**
  * The handwriting as the tutor sees it: dark ink on white, cropped to the ink, as base64 PNG.
  * Runs in a browser only.
  */
 export async function drawingPng(drawing: Drawing): Promise<string> {
-	const box = bounds(drawing.strokes, 30)!;
+	const box = bounds(drawing.strokes, 30);
+	if (!box) {
+		throw new Error("a drawing without ink has no picture");
+	}
 	const scale = Math.min(2, pictureSide / Math.max(box.width, box.height));
 	const canvas = document.createElement("canvas");
 	canvas.width = Math.ceil(box.width * scale);
 	canvas.height = Math.ceil(box.height * scale);
-	const context = canvas.getContext("2d")!;
+	const context = canvas.getContext("2d");
+	if (!context) {
+		throw new Error("the drawing could not get a canvas to draw on");
+	}
 	context.fillStyle = "#ffffff";
 	context.fillRect(0, 0, canvas.width, canvas.height);
 	context.setTransform(scale, 0, 0, scale, -box.x * scale, -box.y * scale);
@@ -446,4 +465,31 @@ export async function drawingPng(drawing: Drawing): Promise<string> {
 		binary += String.fromCharCode(...bytes.subarray(i, i + 0x80_00));
 	}
 	return btoa(binary);
+}
+
+/** Flat x, y numbers as points; an unpaired x at the end is left out. */
+export function pairs(values: readonly number[]): Point[] {
+	const out: Point[] = [];
+	let x = 0;
+	for (const [i, n] of values.entries()) {
+		if (i % 2 === 0) {
+			x = n;
+		} else {
+			out.push([x, n]);
+		}
+	}
+	return out;
+}
+
+/** Each point of a path with the one after it. */
+export function segments<T>(path: readonly T[]): [T, T][] {
+	const out: [T, T][] = [];
+	let previous: T | undefined;
+	for (const point of path) {
+		if (previous !== undefined) {
+			out.push([previous, point]);
+		}
+		previous = point;
+	}
+	return out;
 }

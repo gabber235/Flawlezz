@@ -22,47 +22,6 @@ interface VisualPaneProps {
 	readonly pad: Omit<ComponentProps<typeof PadView>, "pad">;
 }
 
-/** A visual beside the chat (under it on a phone): the tutor's scene, or the learner's map. */
-export function VisualPane({
-	visual,
-	library,
-	onClose,
-	onProblem,
-	workspace,
-	pad,
-}: VisualPaneProps) {
-	return (
-		<aside
-			className="visual-pane"
-			data-kind={visualKind(visual)}
-			aria-label={visual.title}
-		>
-			<header className="visual-pane-bar">
-				<span className="visual-pane-title">{visual.title}</span>
-				<button
-					className="visual-pane-close"
-					type="button"
-					onClick={onClose}
-					aria-label="Put the visual away"
-				>
-					<svg viewBox="0 0 12 12" aria-hidden={true}>
-						<path d="M2 2l8 8M10 2l-8 8" />
-					</svg>
-				</button>
-			</header>
-			{visual.map ? (
-				<MapView focus={visual.map.focus} library={library} />
-			) : visual.workspace ? (
-				<WorkspaceView workspace={visual.workspace} {...workspace} />
-			) : visual.pad ? (
-				<PadView pad={visual.pad} {...pad} />
-			) : (
-				<SceneFrame visual={visual} onProblem={onProblem} />
-			)}
-		</aside>
-	);
-}
-
 /**
  * The tutor's scene runs in a sandboxed frame with no network and no way into the app; only
  * error reports come back out.
@@ -115,16 +74,89 @@ function SceneFrame({
 	);
 }
 
+/** The small picture on a visual's card, by its kind. */
+const cardGlyphs: Record<VisualKind, React.JSX.Element> = {
+	map: (
+		<svg aria-hidden="true" viewBox="0 0 20 20">
+			<circle cx="4" cy="14" r="2.5" />
+			<circle cx="10" cy="6" r="2.5" />
+			<circle cx="16" cy="12" r="2.5" />
+		</svg>
+	),
+	pad: (
+		<svg aria-hidden="true" viewBox="0 0 20 20" className="visual-card-code">
+			<path d="M3 6h3l3 9 3-12h5M11 9l5 5M16 9l-5 5" />
+		</svg>
+	),
+	workspace: (
+		<svg aria-hidden="true" viewBox="0 0 20 20" className="visual-card-code">
+			<path d="M7 5L2 10l5 5M13 5l5 5-5 5" />
+		</svg>
+	),
+	scene: (
+		<svg aria-hidden="true" viewBox="0 0 20 20">
+			<rect x="2" y="11" width="4" height="7" rx="1" />
+			<rect x="8" y="6" width="4" height="12" rx="1" />
+			<rect x="14" y="2" width="4" height="16" rx="1" />
+		</svg>
+	),
+};
+
+/** A visual beside the chat (under it on a phone): the tutor's scene, or the learner's map. */
+export function VisualPane({
+	visual,
+	library,
+	onClose,
+	onProblem,
+	workspace,
+	pad,
+}: VisualPaneProps) {
+	const body = () => {
+		if (visual.map) {
+			return <MapView focus={visual.map.focus} library={library} />;
+		}
+		if (visual.workspace) {
+			return <WorkspaceView workspace={visual.workspace} {...workspace} />;
+		}
+		if (visual.pad) {
+			return <PadView pad={visual.pad} {...pad} />;
+		}
+		return <SceneFrame visual={visual} onProblem={onProblem} />;
+	};
+	return (
+		<aside
+			className="visual-pane"
+			data-kind={visualKind(visual)}
+			aria-label={visual.title}
+		>
+			<header className="visual-pane-bar">
+				<span className="visual-pane-title">{visual.title}</span>
+				<button
+					className="visual-pane-close"
+					type="button"
+					onClick={onClose}
+					aria-label="Put the visual away"
+				>
+					<svg viewBox="0 0 12 12" aria-hidden={true}>
+						<path d="M2 2l8 8M10 2l-8 8" />
+					</svg>
+				</button>
+			</header>
+			{body()}
+		</aside>
+	);
+}
+
 export type VisualKind = "scene" | "map" | "workspace" | "pad";
 
 export function visualKind(visual: VisualPart): VisualKind {
-	return visual.map
-		? "map"
-		: visual.workspace
-			? "workspace"
-			: visual.pad
-				? "pad"
-				: "scene";
+	if (visual.map) {
+		return "map";
+	}
+	if (visual.workspace) {
+		return "workspace";
+	}
+	return visual.pad ? "pad" : "scene";
 }
 
 export function VisualCard({
@@ -147,35 +179,7 @@ export function VisualCard({
 			disabled={showing}
 		>
 			<span className="visual-card-glyph" aria-hidden={true}>
-				{kind === "map" ? (
-					<svg aria-hidden="true" viewBox="0 0 20 20">
-						<circle cx="4" cy="14" r="2.5" />
-						<circle cx="10" cy="6" r="2.5" />
-						<circle cx="16" cy="12" r="2.5" />
-					</svg>
-				) : kind === "pad" ? (
-					<svg
-						aria-hidden="true"
-						viewBox="0 0 20 20"
-						className="visual-card-code"
-					>
-						<path d="M3 6h3l3 9 3-12h5M11 9l5 5M16 9l-5 5" />
-					</svg>
-				) : kind === "workspace" ? (
-					<svg
-						aria-hidden="true"
-						viewBox="0 0 20 20"
-						className="visual-card-code"
-					>
-						<path d="M7 5L2 10l5 5M13 5l5 5-5 5" />
-					</svg>
-				) : (
-					<svg aria-hidden="true" viewBox="0 0 20 20">
-						<rect x="2" y="11" width="4" height="7" rx="1" />
-						<rect x="8" y="6" width="4" height="12" rx="1" />
-						<rect x="14" y="2" width="4" height="16" rx="1" />
-					</svg>
-				)}
+				{cardGlyphs[kind]}
 			</span>
 			<span className="visual-card-title">{title}</span>
 			<span className="visual-card-state">

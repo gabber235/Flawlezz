@@ -5,7 +5,7 @@
 	// biome-ignore lint/suspicious/noRedundantUseStrict: the frame loads the kit as a classic script, not a module, so this line is what makes it strict
 	"use strict";
 	const Ns = "http://www.w3.org/2000/svg";
-	const theme = window.KIT_THEME || {};
+	const theme = globalThis.KIT_THEME || {};
 	const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const palette = {
 		primary: theme.primary,
@@ -50,6 +50,7 @@
 			? String(n)
 			: Number(n)
 					.toFixed(digits)
+					// biome-ignore lint/performance/useTopLevelRegex: the kit runs as a classic script, so a regex outside this closure would be a global the tutor's scene could collide with
 					.replace(/\.?0+$/, "");
 	const ease = (t) => 1 - (1 - t) ** 3;
 
@@ -324,6 +325,7 @@
 			if (!reduced) {
 				node.animate(
 					[
+						// biome-ignore lint/security/noSecrets: an animation keyframe, not a secret
 						{ opacity: 0, transform: "translateY(6px)" },
 						{ opacity: 1, transform: "none" },
 					],
@@ -382,8 +384,10 @@
 				if (p.changed && kind !== "node" && !reduced) {
 					entry.node.animate(
 						[
+							// biome-ignore lint/security/noSecrets: an animation keyframe, not a secret
 							{ filter: "brightness(1)" },
 							{ filter: "brightness(1.6)" },
+							// biome-ignore lint/security/noSecrets: an animation keyframe, not a secret
 							{ filter: "brightness(1)" },
 						],
 						{ duration: 480 },
@@ -452,7 +456,7 @@
 			? structuredClone(value)
 			: JSON.parse(JSON.stringify(value));
 
-	window.Kit = {
+	globalThis.Kit = {
 		fmt,
 		color: palette,
 		/**
@@ -518,7 +522,9 @@
 			const ctx = (i) => ({
 				i,
 				p: p(),
+				// biome-ignore lint/style/useNamingConvention: W and H are the scene API the tutor writes against (ctx.W, ctx.H)
 				W,
+				// biome-ignore lint/style/useNamingConvention: W and H are the scene API the tutor writes against (ctx.W, ctx.H)
 				H,
 				narrow: root.clientWidth < 480,
 				prev: frames[i - 1]?.state ?? null,
@@ -541,16 +547,19 @@
 					showBar();
 				}
 			};
+			/** Pause while playing; at the end with nothing more, play again from the start. */
+			const playLabel = (more) => {
+				if (playing) {
+					return "Pause";
+				}
+				return index > 0 && !more ? "Replay" : "Play";
+			};
 			/** The step bar: what can be pressed now, and which step this is. */
 			const showBar = () => {
 				back.disabled = index === 0;
 				const more = index < frames.length - 1 || canExtend();
 				next.disabled = !more;
-				play.textContent = playing
-					? "Pause"
-					: index > 0 && !more
-						? "Replay"
-						: "Play";
+				play.textContent = playLabel(more);
 				counter.textContent = index === 0 ? "Start" : `Step ${index}`;
 			};
 			let ended = false;

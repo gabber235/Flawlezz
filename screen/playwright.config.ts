@@ -24,11 +24,13 @@ export default defineConfig({
 	webServer: {
 		command: "bun run build && bun ../engine/src/stage/main.ts dist",
 		url: `http://127.0.0.1:${port}`,
+		// biome-ignore lint/style/useNamingConvention: environment variable names are upper case by convention
 		env: { FEARLEZZ_PORT: String(port) },
 		reuseExistingServer: false,
 		timeout: 120_000,
 	},
 	use: {
+		// biome-ignore lint/style/useNamingConvention: Playwright names this option baseURL
 		baseURL: `http://127.0.0.1:${port}`,
 		locale: "en-GB",
 		timezoneId: "Europe/Amsterdam",

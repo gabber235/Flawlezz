@@ -1,13 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { device } from "../phone/link.ts";
-
-/**
- * How big the app reads on this device. Sizes across the screen are written in pixels, so the
- * whole window zooms (text and layout together, like a browser's zoom) instead of the text alone.
- */
-export const textSizes = [1, 1.15, 1.3, 1.5, 1.75] as const;
-export type TextSize = (typeof textSizes)[number];
+import { noop } from "../noop.ts";
 
 interface TextSizeDeps {
 	/** Zooms the window; may fail, and the size is still kept. */
@@ -27,13 +21,35 @@ function readSize(storage: TextSizeDeps["storage"]): TextSize {
 	}
 }
 
+function storageOrNothing(): Storage | undefined {
+	try {
+		return localStorage;
+	} catch {
+		return undefined;
+	}
+}
+
+async function zoomWindow(size: TextSize) {
+	const { getCurrentWebview } = await import("@tauri-apps/api/webview");
+	await getCurrentWebview().setZoom(size);
+}
+
+/**
+ * How big the app reads on this device. Sizes across the screen are written in pixels, so the
+ * whole window zooms (text and layout together, like a browser's zoom) instead of the text alone.
+ */
+export const textSizes = [1, 1.15, 1.3, 1.5, 1.75] as const;
+
+export type TextSize = (typeof textSizes)[number];
+
 export type TextSizeStore = ReturnType<typeof createTextSize>;
 
 export function createTextSize(deps: TextSizeDeps) {
 	let size = readSize(deps.storage);
 	const listeners = new Set<() => void>();
 	const apply = () => {
-		deps.apply(size).catch(() => {});
+		// A zoom that fails leaves the size kept all the same; see `apply`.
+		deps.apply(size).catch(noop);
 	};
 
 	const set = (next: TextSize) => {
@@ -59,7 +75,7 @@ export function createTextSize(deps: TextSizeDeps) {
 					textSizes.length - 1,
 					Math.max(0, textSizes.indexOf(size) + by),
 				)
-			]!,
+			] ?? size,
 		);
 
 	return {
@@ -93,19 +109,6 @@ export function createTextSize(deps: TextSizeDeps) {
 	};
 }
 
-function storageOrNothing(): Storage | undefined {
-	try {
-		return localStorage;
-	} catch {
-		return undefined;
-	}
-}
-
-async function zoomWindow(size: TextSize) {
-	const { getCurrentWebview } = await import("@tauri-apps/api/webview");
-	await getCurrentWebview().setZoom(size);
-}
-
 /** The Mac app's text size. A browser has its own zoom, and the phone follows the phone's text size. */
 export const textSize: TextSizeStore | undefined =
 	isTauri() && device === "mac"
@@ -113,7 +116,7 @@ export const textSize: TextSizeStore | undefined =
 		: undefined;
 
 /** Zooms to the kept size and listens for the zoom keys. */
-export function startTextSize(root: Window) {
+export function startTextSize(root: Pick<Window, "addEventListener">) {
 	if (!textSize) {
 		return;
 	}
@@ -125,10 +128,9 @@ export function startTextSize(root: Window) {
 	});
 }
 
-const one = () => () => {};
 export function useTextSize(): TextSize {
 	return useSyncExternalStore(
-		textSize?.subscribe ?? one,
+		textSize?.subscribe ?? (() => noop),
 		textSize?.size ?? (() => 1),
 	);
 }

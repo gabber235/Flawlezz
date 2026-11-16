@@ -9,6 +9,7 @@ import {
 } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
 import { forgetSeen, remembered, remembering } from "./remember.ts";
+import { noop } from "../noop.ts";
 
 const main = conversationId("main");
 
@@ -37,18 +38,19 @@ function liveClient() {
 	let setup: ((setup: Setup) => void) | undefined;
 	let library: ((library: Library) => void) | undefined;
 	const client: EngineClient = {
-		watchConversation: (_id, onEvent) => (
-			conversations.push(onEvent), () => {}
-		),
+		watchConversation: (_id, onEvent) => {
+			conversations.push(onEvent);
+			return noop;
+		},
 		watchSetup: (onSetup) => {
 			setup = onSetup;
-			return () => {};
+			return noop;
 		},
 		watchLibrary: (onLibrary) => {
 			library = onLibrary;
-			return () => {};
+			return noop;
 		},
-		watchChats: () => () => {},
+		watchChats: () => noop,
 		send: async () => ({ ok: true }),
 		addMaterial: async () => ({ ok: true, material: "m" as never }),
 	};
@@ -59,9 +61,28 @@ function liveClient() {
 				f(event);
 			}
 		},
-		setup: (s: Setup) => setup!(s),
-		library: (l: Library) => library!(l),
+		setup: (s: Setup) => {
+			if (!setup) {
+				throw new Error("nothing watches the setup yet");
+			}
+			setup(s);
+		},
+		library: (l: Library) => {
+			if (!library) {
+				throw new Error("nothing watches the library yet");
+			}
+			library(l);
+		},
 	};
+}
+
+/** What the phone remembers, or a failure when it remembers nothing. */
+function recalled(storage: Storage): EngineClient {
+	const client = remembered(storage);
+	if (!client) {
+		throw new Error("the phone remembers nothing");
+	}
+	return client;
 }
 
 const someSetup = { ai: { connected: [] } } as unknown as Setup;
@@ -85,19 +106,9 @@ describe("remembering on the phone", () => {
 		const storage = memoryStorage();
 		const live = liveClient();
 		const client = remembering(live.client, storage);
-		client.watchSetup(
-			() => {},
-			() => {},
-		);
-		client.watchLibrary(
-			() => {},
-			() => {},
-		);
-		client.watchConversation(
-			main,
-			() => {},
-			() => {},
-		);
+		client.watchSetup(noop, noop);
+		client.watchLibrary(noop, noop);
+		client.watchConversation(main, noop, noop);
 		live.setup(someSetup);
 		live.library(someLibrary);
 		live.conversation({
@@ -114,21 +125,11 @@ describe("remembering on the phone", () => {
 			},
 		});
 
-		const offline = remembered(storage)!;
+		const offline = recalled(storage);
 		const seen: unknown[] = [];
-		offline.watchSetup(
-			(setup) => seen.push(setup),
-			() => {},
-		);
-		offline.watchLibrary(
-			(library) => seen.push(library),
-			() => {},
-		);
-		offline.watchConversation(
-			main,
-			(event) => seen.push(event),
-			() => {},
-		);
+		offline.watchSetup((setup) => seen.push(setup), noop);
+		offline.watchLibrary((library) => seen.push(library), noop);
+		offline.watchConversation(main, (event) => seen.push(event), noop);
 
 		expect(seen[0]).toEqual(someSetup);
 		expect(seen[1]).toEqual(someLibrary);
@@ -153,15 +154,8 @@ describe("remembering on the phone", () => {
 		const storage = memoryStorage();
 		const live = liveClient();
 		const client = remembering(live.client, storage);
-		client.watchSetup(
-			() => {},
-			() => {},
-		);
-		client.watchConversation(
-			main,
-			() => {},
-			() => {},
-		);
+		client.watchSetup(noop, noop);
+		client.watchConversation(main, noop, noop);
 		live.setup(someSetup);
 		live.conversation({
 			type: "snapshot",
@@ -183,10 +177,10 @@ describe("remembering on the phone", () => {
 		});
 
 		const events: ConversationEvent[] = [];
-		remembered(storage)!.watchConversation(
+		recalled(storage).watchConversation(
 			main,
 			(event) => events.push(event),
-			() => {},
+			noop,
 		);
 		expect(
 			(events[0] as Extract<ConversationEvent, { type: "snapshot" }>)
@@ -198,10 +192,7 @@ describe("remembering on the phone", () => {
 		const storage = memoryStorage();
 		storage.setItem("other", "stays");
 		const live = liveClient();
-		remembering(live.client, storage).watchSetup(
-			() => {},
-			() => {},
-		);
+		remembering(live.client, storage).watchSetup(noop, noop);
 		live.setup(someSetup);
 
 		forgetSeen(storage);

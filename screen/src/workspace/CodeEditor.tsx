@@ -113,10 +113,14 @@ export function CodeEditor({
 	const first = useRef({ filename, value, readOnly, label });
 
 	useEffect(() => {
+		const parent = host.current;
+		if (!parent) {
+			return;
+		}
 		const initial = first.current;
 		const language = new Compartment();
 		const editor = new EditorView({
-			parent: host.current!,
+			parent,
 			state: EditorState.create({
 				doc: initial.value,
 				extensions: [
@@ -129,7 +133,13 @@ export function CodeEditor({
 					syntaxHighlighting(highlight),
 					syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
 					keymap.of([
-						{ key: "Mod-Enter", run: () => (latest.current.onRun?.(), true) },
+						{
+							key: "Mod-Enter",
+							run: () => {
+								latest.current.onRun?.();
+								return true;
+							},
+						},
 						indentWithTab,
 						...defaultKeymap,
 						...historyKeymap,

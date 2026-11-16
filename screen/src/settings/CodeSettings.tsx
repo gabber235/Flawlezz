@@ -2,7 +2,32 @@ import type { CodeSetup } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
 import { device } from "../phone/link.ts";
 import { Switch } from "./Switch.tsx";
-import { ConfirmButton } from "./Confirm.tsx";
+import { ConfirmButton } from "./ConfirmButton.tsx";
+
+/** What separates an image's name from its tag or digest. */
+const tagMark = /[:@]/;
+
+/** The version a tag starts with, as in `3.13` of `3.13-slim`. */
+const leadingVersion = /^\d+(\.\d+)*/;
+
+const sizeUnit = / (MB|GB)$/;
+
+/** `python:3.13-slim` reads as python 3.13; a registry path keeps only its last part. */
+function languageName(image: string): string {
+	const last = image.split("/").at(-1) ?? image;
+	const [name = image, tag] = last.split(tagMark);
+	const version = tag?.match(leadingVersion)?.[0];
+	return version ? `${name} ${version}` : name;
+}
+
+function megabytes(bytes: number, unit = true): string {
+	const mb = bytes / 1_000_000;
+	const text =
+		mb >= 1000
+			? `${(mb / 1000).toFixed(1)} GB`
+			: `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
+	return unit ? text : text.replace(sizeUnit, "");
+}
 
 /** Running code: turn it on (a download), watch it get ready, see and clear the languages it keeps. */
 export function CodeSettings({
@@ -159,20 +184,4 @@ export function codeStatus(code: CodeSetup): string {
 				? "On"
 				: `On, ${code.languages.length} ${code.languages.length === 1 ? "language" : "languages"}`;
 	}
-}
-
-/** `python:3.13-slim` reads as python 3.13; a registry path keeps only its last part. */
-function languageName(image: string): string {
-	const [name = image, tag] = image.split("/").at(-1)!.split(/[:@]/);
-	const version = tag?.match(/^\d+(\.\d+)*/)?.[0];
-	return version ? `${name} ${version}` : name;
-}
-
-function megabytes(bytes: number, unit = true): string {
-	const mb = bytes / 1_000_000;
-	const text =
-		mb >= 1000
-			? `${(mb / 1000).toFixed(1)} GB`
-			: `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
-	return unit ? text : text.replace(/ (MB|GB)$/, "");
 }

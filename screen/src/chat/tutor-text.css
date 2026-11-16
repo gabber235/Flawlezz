@@ -275,6 +275,7 @@
 
 /* A half written formula shows its source quietly until the closing sign arrives. */
 .tutor-text .katex-error {
+	/* biome-ignore lint/complexity/noImportantStyles: KaTeX writes the error colour as an inline style, which only !important overrides */
 	color: var(--soft) !important;
 }
 
@@ -308,17 +309,6 @@
 		padding 0.4s var(--spring),
 		font-size 0.4s var(--spring),
 		color 0.4s;
-}
-
-.tutor-message[data-past] .ask[data-locked] .ask-locked {
-	margin-top: 8px;
-	padding: 4px 10px;
-	animation: none;
-	color: var(--ink);
-}
-
-.tutor-message[data-past] .ask[data-locked] .ask-answer {
-	font-weight: 500;
 }
 
 .tutor-text .ask > .kick:first-child {
@@ -422,6 +412,17 @@ textarea.ask-field {
 
 .ask-answer {
 	font-weight: 600;
+}
+
+.tutor-message[data-past] .ask[data-locked] .ask-locked {
+	margin-top: 8px;
+	padding: 4px 10px;
+	animation: none;
+	color: var(--ink);
+}
+
+.tutor-message[data-past] .ask[data-locked] .ask-answer {
+	font-weight: 500;
 }
 
 .ask-unsure {

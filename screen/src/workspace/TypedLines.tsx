@@ -1,11 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { MathfieldElement } from "mathlive";
 
-export interface Line {
-	readonly key: number;
-	readonly latex: string;
-}
-
 interface TypedLinesProps {
 	readonly lines: readonly Line[];
 	readonly onChange: (lines: readonly Line[]) => void;
@@ -16,6 +11,11 @@ interface TypedLinesProps {
 
 // MathLive is large and only runs in a browser, so it loads when a pad first opens.
 const MathLine = lazy(() => import("./MathLine.tsx"));
+
+export interface Line {
+	readonly key: number;
+	readonly latex: string;
+}
 
 /** Numbered formula lines: Enter starts the next one, Backspace on an empty one removes it, arrows move between them. */
 export function TypedLines({
@@ -51,14 +51,13 @@ export function TypedLines({
 		setFocus({ key: added.key, at: "start" });
 	};
 	const remove = (index: number) => {
-		if (lines.length === 1) {
+		// The line before takes the focus, or the next one when the first goes; a last line stays.
+		const neighbour = lines[index === 0 ? 1 : index - 1];
+		if (!neighbour) {
 			return;
 		}
 		onChange(lines.filter((_, i) => i !== index));
-		setFocus({
-			key: index === 0 ? lines[1]!.key : lines[index - 1]!.key,
-			at: "end",
-		});
+		setFocus({ key: neighbour.key, at: "end" });
 	};
 	const leave = (index: number, direction: "up" | "down") => {
 		const target = lines[direction === "up" ? index - 1 : index + 1];

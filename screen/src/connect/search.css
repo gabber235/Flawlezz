@@ -85,10 +85,6 @@
 	cursor: default;
 }
 
-.search-engine[data-disabled] .search-engine-name {
-	color: var(--soft);
-}
-
 .search-engine-text {
 	display: flex;
 	flex-direction: column;
@@ -98,6 +94,10 @@
 .search-engine-name {
 	font-size: 14px;
 	font-weight: 600;
+}
+
+.search-engine[data-disabled] .search-engine-name {
+	color: var(--soft);
 }
 
 /* The radio dot fills with a small spring when chosen. */

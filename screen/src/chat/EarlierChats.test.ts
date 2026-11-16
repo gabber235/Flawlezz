@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/useFilenamingConvention: the test is named after EarlierChats.tsx, the component it tests
 import { describe, expect, test } from "bun:test";
 import { chatDay } from "./EarlierChats.tsx";
 

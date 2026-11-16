@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createJuice, talkWaitMs, type JuiceSound } from "./juice.ts";
+import { noop } from "../noop.ts";
 
 function setup(saved?: string) {
 	let now = 0;
@@ -10,7 +11,7 @@ function setup(saved?: string) {
 	const juice = createJuice({
 		now: () => now,
 		play: (sound) => played.push(sound),
-		buzz: () => {},
+		buzz: noop,
 		storage: {
 			getItem: (key) => store.get(key) ?? null,
 			setItem: (key, value) => {
@@ -18,7 +19,10 @@ function setup(saved?: string) {
 			},
 		},
 	});
-	return { juice, played, store, wait: (ms: number) => (now += ms) };
+	const wait = (ms: number) => {
+		now += ms;
+	};
+	return { juice, played, store, wait };
 }
 
 describe("juice", () => {

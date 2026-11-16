@@ -14,10 +14,13 @@ import {
 	type Stroke,
 } from "./ink.ts";
 
+/** An SVG path that starts, curves and closes. */
+const closedOutline = /^M[\d. ]+Q[\d. ]+Z$/;
+
 /** A stroke through the given x, y points, at even pressure. */
-const through = (...at: number[][]): number[] =>
-	at.flatMap(([x, y]) => [x!, y!, 0.5]);
-const ink = (...at: number[][]): Stroke => ({
+const through = (...at: (readonly [number, number])[]): number[] =>
+	at.flatMap(([x, y]) => [x, y, 0.5]);
+const ink = (...at: (readonly [number, number])[]): Stroke => ({
 	pen: "ink",
 	points: through(...at),
 });
@@ -33,13 +36,13 @@ function zigzag(
 	bottom: number,
 	passes: number,
 ): number[] {
-	const at: number[][] = [];
+	const at: [number, number][] = [];
 	for (let i = 0; i <= passes; i++) {
 		const x = i % 2 === 0 ? left : right;
 		const y = top + ((bottom - top) * i) / passes;
 		const [px, py] = at.at(-1) ?? [x, y];
 		for (let s = 1; s <= 8; s++) {
-			at.push([px! + ((x - px!) * s) / 8, py! + ((y - py!) * s) / 8]);
+			at.push([px + ((x - px) * s) / 8, py + ((y - py) * s) / 8]);
 		}
 	}
 	return through(...at);
@@ -48,7 +51,7 @@ function zigzag(
 /** A circle drawn in small steps. */
 const circle = (cx: number, cy: number, r: number) =>
 	through(
-		...Array.from({ length: 60 }, (_, i) => [
+		...Array.from({ length: 60 }, (_, i): [number, number] => [
 			cx + r * Math.cos((i / 59) * 2 * Math.PI),
 			cy + r * Math.sin((i / 59) * 2 * Math.PI),
 		]),
@@ -56,7 +59,7 @@ const circle = (cx: number, cy: number, r: number) =>
 
 describe("ink", () => {
 	test("a stroke becomes a closed outline, and a tap still leaves a mark", () => {
-		expect(strokePath(line.points, "ink")).toMatch(/^M[\d. ]+Q[\d. ]+Z$/);
+		expect(strokePath(line.points, "ink")).toMatch(closedOutline);
 		expect(strokePath([100, 100, 0.5], "ink")).not.toBe("");
 	});
 
@@ -81,7 +84,9 @@ describe("ink", () => {
 	});
 
 	test("a stroke too long for a send keeps evenly spaced points and its ends, and stays one stroke", () => {
-		const long = ink(...Array.from({ length: 9 }, (_, i) => [i, 0]));
+		const long = ink(
+			...Array.from({ length: 9 }, (_, i): [number, number] => [i, 0]),
+		);
 		expect(thinned(long, 5).points.filter((_, i) => i % 3 === 0)).toEqual([
 			0, 2, 4, 6, 8,
 		]);
@@ -138,17 +143,17 @@ describe("scribbling out", () => {
 describe("straightening", () => {
 	test("a wobbly line becomes straight, from its start to the pen", () => {
 		const wobbly = through([100, 100], [150, 104], [200, 112], [250, 130]);
-		const straight = straightened(wobbly, 250, 130)!;
-		expect(straight.slice(0, 2)).toEqual([100, 100]);
-		expect(straight.slice(-3, -1)).toEqual([250, 130]);
+		const straight = straightened(wobbly, 250, 130);
+		expect(straight?.slice(0, 2)).toEqual([100, 100]);
+		expect(straight?.slice(-3, -1)).toEqual([250, 130]);
 	});
 
 	test("a nearly level line snaps level, and a nearly upright one upright", () => {
 		expect(
-			straightened(through([100, 100], [300, 108]), 300, 108)!.slice(-3, -1),
+			straightened(through([100, 100], [300, 108]), 300, 108)?.slice(-3, -1),
 		).toEqual([300, 100]);
 		expect(
-			straightened(through([100, 100], [106, 300]), 106, 300)!.slice(-3, -1),
+			straightened(through([100, 100], [106, 300]), 106, 300)?.slice(-3, -1),
 		).toEqual([100, 300]);
 	});
 

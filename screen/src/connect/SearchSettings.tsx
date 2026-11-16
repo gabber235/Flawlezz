@@ -6,9 +6,86 @@ import type {
 } from "@flawlezz/protocol";
 import type { EngineClient } from "../engine/client.ts";
 import { openInBrowser } from "../platform.ts";
-import { ConfirmButton } from "../settings/Confirm.tsx";
+import { ConfirmButton } from "../settings/ConfirmButton.tsx";
 import { radioKeys } from "../settings/radio.ts";
 import "./search.css";
+
+/** The part of a sign up page's host name that only says it is the web app or dashboard. */
+const appSubdomain = /^(www|app|dashboard|api-dashboard)\./;
+
+/** A key, pasted and tried with one search; the engine says whether it worked. */
+function KeyField({
+	client,
+	engine,
+	search,
+	onDone,
+}: {
+	client: EngineClient;
+	engine: SearchEngineOption;
+	search: SearchSetup;
+	onDone: () => void;
+}) {
+	const [key, setKey] = useState("");
+	const checking = search.checking === engine.id;
+	const [tried, setTried] = useState(false);
+	const { keyUrl } = engine;
+	// The row closes once the key is kept.
+	useEffect(() => {
+		if (engine.ready) {
+			onDone();
+		}
+	}, [engine.ready, onDone]);
+
+	return (
+		<form
+			className="search-key"
+			onSubmit={(event) => {
+				event.preventDefault();
+				if (!key.trim() || checking) {
+					return;
+				}
+				setTried(true);
+				client.send({ type: "set-search-key", engine: engine.id, key });
+			}}
+		>
+			<div className="search-key-row">
+				<input
+					className="field"
+					type="password"
+					value={key}
+					onChange={(event) => setKey(event.target.value)}
+					placeholder={`${engine.name} key`}
+					aria-label={`${engine.name} key`}
+					// biome-ignore lint/a11y/noAutofocus: The key form opens on the learner's request, and the key field is where they type next.
+					autoFocus={true}
+					disabled={checking}
+				/>
+				<button
+					className="press-button search-key-save"
+					type="submit"
+					disabled={!key.trim() || checking}
+				>
+					{checking ? "Trying" : "Save"}
+				</button>
+			</div>
+			{tried && search.problem && !checking ? (
+				<p className="search-problem" role="alert">
+					{search.problem}
+				</p>
+			) : (
+				keyUrl && (
+					<button
+						className="text-button search-get"
+						type="button"
+						onClick={() => openInBrowser(keyUrl)}
+					>
+						Get a key on {new URL(keyUrl).hostname.replace(appSubdomain, "")}
+					</button>
+				)
+			)}
+		</form>
+	);
+}
 
 /** `summary`: one line that opens into the choices, for small menus. `page`: the choices, open, under a heading of the settings page. */
 export type SettingsLayout = "summary" | "page";
@@ -57,15 +134,15 @@ export function SearchSettings({
 					)}
 				</p>
 			)}
-			{open && (
+			{open ? (
 				<>
-					<ul
+					<div
 						className="search-engines"
 						role="radiogroup"
 						aria-label="Web search"
 						onKeyDown={radioKeys}
 					>
-						<li>
+						<div>
 							<EngineRow
 								name="Auto"
 								note={`The best one that is ready. Now: ${using?.name}.`}
@@ -74,11 +151,11 @@ export function SearchSettings({
 									client.send({ type: "choose-search", engine: "auto" })
 								}
 							/>
-						</li>
+						</div>
 						{(layout === "page" ? ready : search.engines).map((engine) => (
-							<li key={engine.id}>{engineItem(engine)}</li>
+							<div key={engine.id}>{engineItem(engine)}</div>
 						))}
-					</ul>
+					</div>
 					{layout === "page" && more.length > 0 && (
 						<>
 							<p className="settings-group-title search-more">More engines</p>
@@ -90,7 +167,7 @@ export function SearchSettings({
 						</>
 					)}
 				</>
-			)}
+			) : null}
 		</div>
 	);
 
@@ -190,6 +267,7 @@ export function EngineRow({
 			data-chosen={chosen || undefined}
 			data-disabled={!onChoose || undefined}
 		>
+			{/* biome-ignore lint/a11y/useSemanticElements: a choice drawn as a button, with radioKeys for the arrow keys; a native radio input would change how WebKit focuses and picks it */}
 			<button
 				className="search-engine-pick"
 				type="button"
@@ -207,82 +285,5 @@ export function EngineRow({
 			</button>
 			{action}
 		</div>
-	);
-}
-
-/** A key, pasted and tried with one search; the engine says whether it worked. */
-function KeyField({
-	client,
-	engine,
-	search,
-	onDone,
-}: {
-	client: EngineClient;
-	engine: SearchEngineOption;
-	search: SearchSetup;
-	onDone: () => void;
-}) {
-	const [key, setKey] = useState("");
-	const checking = search.checking === engine.id;
-	const [tried, setTried] = useState(false);
-	// The row closes once the key is kept.
-	useEffect(() => {
-		if (engine.ready) {
-			onDone();
-		}
-	}, [engine.ready, onDone]);
-
-	return (
-		<form
-			className="search-key"
-			onSubmit={(event) => {
-				event.preventDefault();
-				if (!key.trim() || checking) {
-					return;
-				}
-				setTried(true);
-				client.send({ type: "set-search-key", engine: engine.id, key });
-			}}
-		>
-			<div className="search-key-row">
-				<input
-					className="field"
-					type="password"
-					value={key}
-					onChange={(event) => setKey(event.target.value)}
-					placeholder={`${engine.name} key`}
-					aria-label={`${engine.name} key`}
-					// biome-ignore lint/a11y/noAutofocus: The key form opens on the learner's request, and the key field is where they type next.
-					autoFocus={true}
-					disabled={checking}
-				/>
-				<button
-					className="press-button search-key-save"
-					type="submit"
-					disabled={!key.trim() || checking}
-				>
-					{checking ? "Trying" : "Save"}
-				</button>
-			</div>
-			{tried && search.problem && !checking ? (
-				<p className="search-problem" role="alert">
-					{search.problem}
-				</p>
-			) : (
-				engine.keyUrl && (
-					<button
-						className="text-button search-get"
-						type="button"
-						onClick={() => openInBrowser(engine.keyUrl!)}
-					>
-						Get a key on{" "}
-						{new URL(engine.keyUrl).hostname.replace(
-							/^(www|app|dashboard|api-dashboard)\./,
-							"",
-						)}
-					</button>
-				)
-			)}
-		</form>
 	);
 }

@@ -10,7 +10,7 @@ export function useStage(times: readonly number[]): number {
 	const schedule = times.join(",");
 	useEffect(() => {
 		const steps = schedule === "" ? [] : schedule.split(",").map(Number);
-		const reduced = window.matchMedia?.(
+		const reduced = globalThis.matchMedia?.(
 			"(prefers-reduced-motion: reduce)",
 		).matches;
 		if (reduced) {
