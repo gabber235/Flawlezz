@@ -32,7 +32,12 @@ pieces:
           the tests found two wrong assumptions of mine (a lesson opens on its own, a returning learner gets a tutor turn first);
           phone screens need the iroh link, and the code workspace needs a faked runner, so both wait
         state: picked
-        evidence: [screen/look/study.look.ts, engine/src/stage/scenes.ts, screen/playwright.config.ts]
+        evidence:
+          [
+            screen/look/study.look.ts,
+            engine/src/stage/scenes.ts,
+            screen/playwright.config.ts,
+          ]
   - id: app-film
     status: figuring-out
     open: later round
@@ -74,6 +79,10 @@ decided:
     why: the alternative was a foundation PR merged first so old code never blocks
   - id: fearlezz-gaps
     what: send all four gaps to the Fearlezz thread; workarounds stay until a release has them
+  - id: fearlezz-v030
+    what: on v0.3.0; its gaps fix is not in it, the Fearlezz thread asks the developer first
+  - id: map-crash
+    what: fix it properly, investigate why this is the case and fix the root cause. No patches
 
 open: []
 
@@ -89,11 +98,11 @@ slices:
     tests: [bun-test, biome-lint, 16 stills same as before]
     status: done
   - id: screen-hook-and-complexity-gates
-    tests: [bun-test, biome-lint, 16 stills same as before]
-    status: building
+    tests: [bun-test, biome-lint, 20 stills same as before]
+    status: done
   - id: rust-gates
     tests: [clippy, clippy-sandbox]
     status: todo
     note: waits for Fearlezz to write lint levels into nested Cargo projects
 
-next: "finish the screen gates, run the whole Fearlezz loop to the merge stage, then show the result"
+next: "run the playwright check through Fearlezz against main, then check in; the settings gate waits on nested Cargo support in Fearlezz"
