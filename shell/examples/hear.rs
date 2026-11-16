@@ -1,8 +1,8 @@
 //! Feeds a WAV file through a recognizer the way the microphone would, at real time pace, and
 //! prints every text change with its time. Proves a recognizer works without a microphone.
 //!
-//! cargo run --example hear -- <apple|parakeet> <file.wav> [locale]
-//! cargo run --example hear -- download parakeet
+//! cargo run --example hear -- <apple|fluid> <file.wav> [locale]
+//! cargo run --example hear -- download fluid
 //!
 //! Model files live in FLAWLEZZ_DATA_DIR (the app's data folder when pointed there).
 
@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let data_dir = PathBuf::from(std::env::var("FLAWLEZZ_DATA_DIR").expect("set FLAWLEZZ_DATA_DIR to the folder for model files"));
-    let id = |name: &str| serde_json::from_value::<RecognizerId>(serde_json::Value::String(name.into())).expect("apple or parakeet");
+    let id = |name: &str| serde_json::from_value::<RecognizerId>(serde_json::Value::String(name.into())).expect("apple or fluid");
 
     if args[0] == "download" {
         let started = Instant::now();

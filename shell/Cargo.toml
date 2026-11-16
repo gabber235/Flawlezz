@@ -43,7 +43,7 @@ codegen-units = 1
 lto = true
 strip = true
 
-# Parakeet's decoding loop runs in Rust; unoptimized it is several times slower than real time,
+# The Parakeet decoder's loop runs in Rust; unoptimized it is several times slower than real time,
 # which would make voice unusable in development builds.
 [profile.dev.package.transcribe-rs]
 opt-level = 3

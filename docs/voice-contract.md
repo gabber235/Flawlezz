@@ -18,14 +18,14 @@ On the phone the same screen code runs, with the phone's recognizer, and sends t
 All names are snake_case on the Rust side; the screen calls them through `@tauri-apps/api`.
 
 ```ts
-type RecognizerId = "apple" | "parakeet";
+type RecognizerId = "apple" | "fluid";
 
 interface Recognizer {
   id: RecognizerId;
-  name: string;            // "Apple speech", "Parakeet"
+  name: string;            // "Apple speech", "Fluid Speech Pro"
   note: string;            // one line on trade offs, for the learner
   available: boolean;      // runs on this platform at all (Apple: macOS only)
-  ready: boolean;          // can listen now (Parakeet: model downloaded)
+  ready: boolean;          // can listen now (Fluid: model downloaded)
   downloadMb?: number;     // size to download before it is ready
   chosen: boolean;         // the learner's pick; exactly one available recognizer is chosen
   languages: string;       // "English and Dutch", for the learner
@@ -43,6 +43,6 @@ event "voice-download": { id, doneMb: number, totalMb: number }
 event "voice-stopped":  { problem?: string }                // listening ended; problem in words for the learner when it failed
 ```
 
-Defaults: on macOS the chosen recognizer starts as `apple`; elsewhere `parakeet`. Parakeet v3 (int8 ONNX, multilingual including Dutch) downloads into the app data folder on request. More recognizers (Windows' built in speech, cloud speech to text) fit behind the same list later.
+Defaults: on macOS the chosen recognizer starts as `apple`; elsewhere `fluid`. Fluid Speech Pro (a Parakeet v3 fine tune, int8 ONNX, multilingual including Dutch) downloads into the app data folder on request; a choice saved as `parakeet` reads as `fluid`. Its live text settles words two decodes agree on at sentence ends and cuts the audio where the model heard the next word start. More recognizers (Windows' built in speech, cloud speech to text) fit behind the same list later.
 
 Outside Tauri (the screen in a plain browser during development) voice is not available; the screen offers a scripted stand in so the flow can be seen and recorded.

@@ -62,16 +62,62 @@ pieces:
   - id: recognizer-accuracy
     status: figuring-out
     open: >-
-      Is the garbage text from the models or from our live pipeline (shell/src/voice/parakeet.rs:27
-      re-decodes the last 12 s every 0.5 s and glues at quiet moments; both recognizers share the
-      resampler at shell/src/voice/listen.rs:101)?
+      Answered: both, and they stack. Parakeet v3 itself mishears ("rams up", "Look at it" for
+      "Lock it in"); our re-decode and glue (shell/src/voice/parakeet.rs:27) adds its own junk
+      ("thirty of the", "F four", ten "um"s in a row, doubled words, a dropped "At first").
+      Latency is fine with Parakeet: every live path has its final text within 0.6 s of the end.
+      Picked (the developer's call): Fluid Speech Pro plus a pipeline that settles text instead of
+      gluing it. Still open: Fluid's live delay on a quiet machine (measured only under heavy load).
     tries:
       - id: fluid-speech-pro
         what: >-
           Swap Parakeet v3 for Fluid Speech Pro (Parakeet v3 fine tune, Nov 2026, CC BY 4.0, 25
           languages with Dutch, ONNX and Core ML builds, about 650 MB). Open ASR average WER 6.06 vs 7.04.
-        taught: not tried yet; about 14% fewer errors on paper, batch only like Parakeet
-        state: trying
+        taught: >-
+          Most accurate on all three of the developer's clips (whole clip, int8 ONNX on CPU): clip 1
+          4.7% vs Parakeet 7.0%, clip 2 0% vs 9.1% (consensus reference). Fixes both Parakeet
+          mishearings. Decodes at 0.13 to 0.23 of real time on CPU; tested by its makers only up to
+          30 s, and whole clip Parakeet silently dropped 25 words of the 59 s clip.
+        state: working
+        evidence: [scratchpad speech-test/out/results_consensus.txt (session only)]
+      - id: apple-live
+        what: Apple SpeechAnalyzer through our live path.
+        taught: >-
+          Best live path on clips 2 and 3 (0%, 1.4%), but opened clip 1 with "He served her since"
+          and writes "per 2nd", "At 1st".
+        state: working
+      - id: whisper-turbo
+        what: Whisper large v3 turbo through mlx-whisper, whole clip.
+        taught: about 8 times faster (0.02 of real time on the GPU) but rewrites words ("application", "Mbps") and drops fillers and restarts.
+        state: dropped
+        why: rewrites what was said
+      - id: agreed-settling
+        what: >-
+          Live pipeline that settles pieces two decodes agree on, at sentence ends (commas, then any
+          word, past 10 s), cutting the audio where the model heard the next word start
+          (shell/src/voice/fluid.rs). Works on the model's tokens: transcribe-rs's word grouping
+          drops the space before digits ("sends500").
+        taught: >-
+          Glue junk gone on all three clips. Parakeet through it still writes ten "um"s and "Look at
+          it", so those were the model. Fluid through it: clip 2 exact, clip 1 only "the dish is only
+          seen" (also what all models hear), clip 3 clean. Final text 1 to 2 s after the end under a
+          load average of 15 to 20, once 10 s at about 80.
+        state: working
+      - id: fluid-requantized
+        what: Fluid's fp32 build quantized to dynamic int8 like the Parakeet build (Fluid's own int8 is weight only MatMulNBits, about 3 times slower on CPU).
+        taught: as fast as Parakeet, but lost accuracy ("Look at it in", "application", "has")
+        state: dropped
+        why: accuracy is the point
+      - id: fluid-coreml-ep
+        what: transcribe-rs's ort-coreml feature, to run Fluid on the GPU or Neural Engine.
+        taught: ONNX Runtime's CoreML provider fails to initialize on models with external weight files ("model_path must not be empty")
+        state: dropped
+        why: does not load
+      - id: clip-scripts
+        what: Score against the scripts the developer read.
+        taught: all five systems hear "is only seen about 130 up" and "it goes up with", so scoring uses a consensus reference until the developer checks the audio
+        state: dropped
+        why: the scripts differ from what was said
         evidence: [https://huggingface.co/FluidVoice-Labs/fluid-speech-pro]
       - id: real-streaming-model
         what: Nemotron Unified ASR 0.6B (streaming, 25 languages with Dutch, 0.56 to 2.08 s latency bundles).
@@ -156,4 +202,4 @@ slices:
     tests: [engine/src/engine.test.ts queue cases, screen/src/chat/Composer.test.tsx, protocol/src/conversation.test.ts queued words]
     status: done
 
-next: Build queued-words, then try it in the running app with the owner.
+next: The developer tries queued words and Fluid Speech Pro in the running app (download it in voice settings); measure its live delay on a quiet machine.
