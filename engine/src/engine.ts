@@ -1083,11 +1083,6 @@ export function createEngine({
 	 * `running` until its result lands as a message. The tutor reads along with a run; a check
 	 * also asks it to reply.
 	 */
-	/**
-	 * Starts a run of the learner's files in a workspace and answers at once: the run shows as
-	 * `running` until its result lands as a message. The tutor reads along with a run; a check
-	 * also asks it to reply.
-	 */
 	function runCode(
 		session: Session,
 		command: CommandOf<"run-code">,

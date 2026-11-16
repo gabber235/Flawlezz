@@ -28,9 +28,11 @@ pieces:
       - id: stage-and-playwright
         what: the stage (engine/src/stage) serves the built screen and starts a real engine per scene with the faux provider; Playwright in WebKit plays the learner, light and dark
         taught: >-
-          8 scenes, 16 stills, identical across two runs and identical before and after the lint fixes;
-          the tests found two wrong assumptions of mine (a lesson opens on its own, a returning learner gets a tutor turn first);
-          phone screens need the iroh link, and the code workspace needs a faked runner, so both wait
+          9 scenes and 11 look tests, 22 stills, identical across runs and before and after every lint fix;
+          the tests found two wrong assumptions (a lesson opens on its own, a returning learner gets a tutor turn first)
+          and a real crash (the map morph left a dead animation in WebKit, fixed at its cause in map.css);
+          the stage builds its engine with testEngine and the scripted code runner, so the workspace has a picture too;
+          phone screens need the iroh link, so they wait
         state: picked
         evidence:
           [
@@ -83,6 +85,9 @@ decided:
     what: on v0.3.0; its gaps fix is not in it, the Fearlezz thread asks the developer first
   - id: map-crash
     what: fix it properly, investigate why this is the case and fix the root cause. No patches
+  - id: biome-flags
+    what: fix them now
+    why: flags only count on touched lines, but the branch touches nearly every line through the reformat
 
 open: []
 
@@ -100,9 +105,22 @@ slices:
   - id: screen-hook-and-complexity-gates
     tests: [bun-test, biome-lint, 20 stills same as before]
     status: done
+  - id: biome-flags
+    tests: [bun-test, biome-lint, 20 stills same as before]
+    status: done
+  - id: review-round-1
+    tests:
+      [
+        bun-test,
+        tsc,
+        22 stills,
+        a broken run test that fails without its handler,
+      ]
+    status: done
+    note: the stage reuses testEngine; scene names typed; runCode and TutorTool docs fixed; docs say what is not tested
   - id: rust-gates
     tests: [clippy, clippy-sandbox]
     status: todo
     note: waits for Fearlezz to write lint levels into nested Cargo projects
 
-next: "run the playwright check through Fearlezz against main, then check in; the settings gate waits on nested Cargo support in Fearlezz"
+next: "ask the open review questions (lint levels for noSecrets and file names, landing with the settings gate red, hooks calling the Homebrew fearlezz), then the final Fearlezz stage"

@@ -8,18 +8,15 @@
  *   bun engine/src/stage/main.ts [screen dist folder]
  */
 import { join, normalize } from "node:path";
-import { createEngine } from "../engine.ts";
-import { type RunningServer, startServer } from "../server.ts";
-import {
-	offlineSources,
-	testAi,
-	testLibrary,
-	testSearch,
-} from "../test-support.ts";
-import { type Scene, scenes } from "./scenes.ts";
 import process from "node:process";
+import { type RunningServer, startServer } from "../server.ts";
+import { scriptedRunner, testEngine } from "../test-support.ts";
+import { type Scene, scenes } from "./scenes.ts";
 
-/** Every scene happens at the same moment, so times on screen never differ between runs. */
+/**
+ * Every scene happens at the same moment, so times on screen never differ between runs. The
+ * stage answers each scene with it, and the look tests fix the browser's clock to it.
+ */
 const sceneTime = Date.UTC(2026, 10, 16, 9, 30);
 
 const port = Number(process.env.FEARLEZZ_PORT ?? 5180);
@@ -28,29 +25,23 @@ const dist = normalize(
 );
 const origin = `http://127.0.0.1:${port}`;
 
+const byName = new Map<string, Scene>(Object.entries(scenes));
+
+/** The engine of the scene being played; the stage holds one at a time. */
 let engine: { server: RunningServer; token: string } | undefined;
 
 async function startScene(
 	scene: Scene,
 ): Promise<{ server: RunningServer; token: string }> {
-	const test = await testAi({
-		connected: scene.connected,
-		responses: [...(scene.responses ?? [])],
-		lessonResponses: [...(scene.lessonResponses ?? [])],
+	const { code, ...options } = scene;
+	const test = await testEngine({
+		...options,
+		now: () => sceneTime,
+		...(code ? { code: scriptedRunner().runner } : {}),
 	});
-	const library = await testLibrary(test.ai);
-	scene.prepare?.(library);
-	let next = 0;
 	const token = crypto.randomUUID();
 	const server = startServer({
-		engine: createEngine({
-			ai: test.ai,
-			library,
-			newId: () => `m${++next}`,
-			now: () => sceneTime,
-			search: await testSearch(test.ai),
-			sources: offlineSources,
-		}),
+		engine: test.engine,
 		token,
 		allowedOrigins: [origin],
 		port: 0,
@@ -73,7 +64,7 @@ Bun.serve({
 		const url = new URL(request.url);
 		const sceneName = url.pathname.match(scenePath)?.[1];
 		if (sceneName !== undefined && request.method === "POST") {
-			const scene = scenes[sceneName];
+			const scene = byName.get(sceneName);
 			if (!scene) {
 				return new Response(`no scene ${sceneName}`, { status: 404 });
 			}
@@ -82,6 +73,7 @@ Bun.serve({
 			return Response.json({
 				url: `http://127.0.0.1:${engine.server.port}`,
 				token: engine.token,
+				time: sceneTime,
 			});
 		}
 		const file = screenFile(url.pathname === "/" ? "index.html" : url.pathname);

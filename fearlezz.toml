@@ -61,7 +61,8 @@ stage = "working"
 tests = { count = 'test result: \w+\. (\d+) passed; (\d+) failed' }
 test_files = ["sandbox/tests/**"]
 
-# Rules for other frameworks: Solid's (className is right in React) and Qwik's.
+# Rules for other frameworks: Solid's (className is right in React) and Qwik's. Remove these
+# once Fearlezz stops turning on rules for frameworks a project does not use.
 [lints.biome]
 "suspicious/noReactSpecificProps" = "off"
 "correctness/useQwikValidLexicalScope" = "off"

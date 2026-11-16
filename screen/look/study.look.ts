@@ -153,3 +153,12 @@ test("the learner zooms and drags the map", async ({ page }) => {
 	await restPointer(page);
 	await expect(page).toHaveScreenshot("map-whole.png");
 });
+
+test("the tutor opens a code workspace beside the chat", async ({ page }) => {
+	await openScene(page, "workspace");
+	await say(page, "Can I practise in code?");
+	await expect(page.getByText("Run it whenever you like")).toBeVisible();
+	await expect(page.getByText("Average of a list").first()).toBeVisible();
+	await expect(page.getByText("def mean(xs):")).toBeVisible();
+	await expect(page).toHaveScreenshot("workspace.png");
+});
