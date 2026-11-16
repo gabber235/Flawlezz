@@ -19,14 +19,14 @@ Before the build, a throwaway trial (branches `build-learning-tool` and `feat/ta
 
 ![The iPad app showing a lesson with a visual playing](images/tauri-trial-ipad.jpg)
 
-| Question | Result |
-|---|---|
-| TypeScript engine inside a double-click Mac app | Worked, as a Tauri sidecar built with `bun build --compile` |
-| Engine stops with the app | Worked after normal quit, SIGTERM and SIGKILL (engine exits when its stdin closes) |
-| Real tutor turn in the Mac window | Worked, reply streamed in |
-| Paste-your-key screen | Worked. It saved a plain file; the real app should use the Keychain |
-| Same screens on the iPad simulator, talking to the engine | Worked with real taps and typing, reply streamed in |
-| Visual in a sandboxed iframe | Stepping and play worked on both |
+| Question                                                  | Result                                                                             |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| TypeScript engine inside a double-click Mac app           | Worked, as a Tauri sidecar built with `bun build --compile`                        |
+| Engine stops with the app                                 | Worked after normal quit, SIGTERM and SIGKILL (engine exits when its stdin closes) |
+| Real tutor turn in the Mac window                         | Worked, reply streamed in                                                          |
+| Paste-your-key screen                                     | Worked. It saved a plain file; the real app should use the Keychain                |
+| Same screens on the iPad simulator, talking to the engine | Worked with real taps and typing, reply streamed in                                |
+| Visual in a sandboxed iframe                              | Stepping and play worked on both                                                   |
 
 **Numbers:** 69 MB app (68 MB of it the engine, 4.5 MB the shell). About 2 seconds from double click to usable. 179 MB idle for engine plus shell, not counting Apple's web engine. 361 MB after lessons.
 

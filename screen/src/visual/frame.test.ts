@@ -1,17 +1,38 @@
 import { describe, expect, test } from "bun:test";
 import { visualDocument, type VisualTheme } from "./frame.ts";
 
-const theme: VisualTheme = { bg: "#000", panel: "#111", ink: "#fff", soft: "#888", line: "#333", primary: "#55f", mint: "#2b9", coral: "#f75", sun: "#fc3", grey: "#ccc" };
+const theme: VisualTheme = {
+	bg: "#000",
+	panel: "#111",
+	ink: "#fff",
+	soft: "#888",
+	line: "#333",
+	primary: "#55f",
+	mint: "#2b9",
+	coral: "#f75",
+	sun: "#fc3",
+	grey: "#ccc",
+};
 
 describe("visualDocument", () => {
-  test("allows no network, only inline scripts and styles", () => {
-    const doc = visualDocument({ code: "Kit.scene({})", kit: "window.Kit = {}", theme });
-    expect(doc).toContain(`content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:"`);
-  });
+	test("allows no network, only inline scripts and styles", () => {
+		const doc = visualDocument({
+			code: "Kit.scene({})",
+			kit: "window.Kit = {}",
+			theme,
+		});
+		expect(doc).toContain(
+			`content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:"`,
+		);
+	});
 
-  test("a scene cannot close its script element early", () => {
-    const doc = visualDocument({ code: 'const s = "</script><script>alert(1)</script>";', kit: "", theme });
-    expect(doc).not.toContain("</script><script>alert(1)");
-    expect(doc).toContain('"<\\/script><script>alert(1)<\\/script>"');
-  });
+	test("a scene cannot close its script element early", () => {
+		const doc = visualDocument({
+			code: 'const s = "</script><script>alert(1)</script>";',
+			kit: "",
+			theme,
+		});
+		expect(doc).not.toContain("</script><script>alert(1)");
+		expect(doc).toContain('"<\\/script><script>alert(1)<\\/script>"');
+	});
 });

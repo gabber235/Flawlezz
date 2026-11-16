@@ -6,9 +6,9 @@
 use super::listen::Audio;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{ErrorKind, FromSample, SampleFormat, SizedSample, Stream, StreamConfig};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
@@ -31,12 +31,18 @@ pub fn open(stop: Arc<AtomicBool>) -> Result<(Receiver<Audio>, u32), String> {
             }
         }
     });
-    result.recv().unwrap_or_else(|_| Err("The microphone could not be opened.".into()))
+    result
+        .recv()
+        .unwrap_or_else(|_| Err("The microphone could not be opened.".into()))
 }
 
 fn start(send: Sender<Audio>, unread: Arc<AtomicBool>) -> Result<(Stream, u32), String> {
-    let device = cpal::default_host().default_input_device().ok_or("No microphone was found. Connect one and try again.")?;
-    let supported = device.default_input_config().map_err(|error| problem(&error))?;
+    let device = cpal::default_host()
+        .default_input_device()
+        .ok_or("No microphone was found. Connect one and try again.")?;
+    let supported = device
+        .default_input_config()
+        .map_err(|error| problem(&error))?;
     let config = supported.config();
     let stream = match supported.sample_format() {
         SampleFormat::F32 => build::<f32>(&device, &config, send, unread),
@@ -46,14 +52,23 @@ fn start(send: Sender<Audio>, unread: Arc<AtomicBool>) -> Result<(Stream, u32), 
         SampleFormat::I8 => build::<i8>(&device, &config, send, unread),
         SampleFormat::U8 => build::<u8>(&device, &config, send, unread),
         SampleFormat::F64 => build::<f64>(&device, &config, send, unread),
-        other => return Err(format!("The microphone gives audio in a format Flawlezz cannot read ({other}).")),
+        other => {
+            return Err(format!(
+                "The microphone gives audio in a format Flawlezz cannot read ({other})."
+            ));
+        }
     }
     .map_err(|error| problem(&error))?;
     stream.play().map_err(|error| problem(&error))?;
     Ok((stream, config.sample_rate))
 }
 
-fn build<T>(device: &cpal::Device, config: &StreamConfig, send: Sender<Audio>, unread: Arc<AtomicBool>) -> Result<Stream, cpal::Error>
+fn build<T>(
+    device: &cpal::Device,
+    config: &StreamConfig,
+    send: Sender<Audio>,
+    unread: Arc<AtomicBool>,
+) -> Result<Stream, cpal::Error>
 where
     T: SizedSample,
     f32: FromSample<T>,
@@ -63,13 +78,25 @@ where
     device.build_input_stream::<T, _, _>(
         *config,
         move |data: &[T], _| {
-            let mono = data.chunks(channels).map(|frame| frame.iter().map(|sample| sample.to_sample::<f32>()).sum::<f32>() / frame.len() as f32).collect();
+            let mono = data
+                .chunks(channels)
+                .map(|frame| {
+                    frame
+                        .iter()
+                        .map(|sample| sample.to_sample::<f32>())
+                        .sum::<f32>()
+                        / frame.len() as f32
+                })
+                .collect();
             if send.send(Audio::Samples(mono)).is_err() {
                 unread.store(true, Ordering::Relaxed);
             }
         },
         move |error| {
-            if !matches!(error.kind(), ErrorKind::Xrun | ErrorKind::DeviceChanged | ErrorKind::RealtimeDenied) {
+            if !matches!(
+                error.kind(),
+                ErrorKind::Xrun | ErrorKind::DeviceChanged | ErrorKind::RealtimeDenied
+            ) {
                 let _ = failures.send(Audio::Failed(problem(&error)));
             }
         },
@@ -81,8 +108,12 @@ where
 fn problem(error: &cpal::Error) -> String {
     match error.kind() {
         ErrorKind::PermissionDenied => not_allowed(),
-        ErrorKind::DeviceBusy => "Another app is using the microphone. Close it and try again.".into(),
-        ErrorKind::DeviceNotAvailable | ErrorKind::StreamInvalidated => "The microphone was disconnected.".into(),
+        ErrorKind::DeviceBusy => {
+            "Another app is using the microphone. Close it and try again.".into()
+        }
+        ErrorKind::DeviceNotAvailable | ErrorKind::StreamInvalidated => {
+            "The microphone was disconnected.".into()
+        }
         _ => format!("The microphone stopped working ({error})."),
     }
 }

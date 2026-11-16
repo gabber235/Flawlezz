@@ -1,4 +1,11 @@
-import { createContext, memo, useContext, useMemo, type ComponentProps, type ReactNode } from "react";
+import {
+	createContext,
+	memo,
+	useContext,
+	useMemo,
+	type ComponentProps,
+	type ReactNode,
+} from "react";
 import { AskCard } from "./AskCard.tsx";
 import type { AnswerDraft, HeardAnswer, Verdict } from "@flawlezz/protocol";
 import Markdown, { type Components } from "react-markdown";
@@ -7,7 +14,13 @@ import remarkBreaks from "remark-breaks";
 import remarkDirective from "remark-directive";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
-import type { Paragraph, PhrasingContent, Root, RootContent, Text } from "mdast";
+import type {
+	Paragraph,
+	PhrasingContent,
+	Root,
+	RootContent,
+	Text,
+} from "mdast";
 import { findAndReplace } from "mdast-util-find-and-replace";
 import { visit, SKIP } from "unist-util-visit";
 import "katex/dist/katex.min.css";
@@ -19,38 +32,51 @@ import "./tutor-text.css";
  * prompt teaches the same names (engine/src/tutor-voice.ts); keep the two in step.
  */
 const inlineStyles: Readonly<Record<string, string>> = {
-  soft: "soft",
-  pill: "pill",
-  kick: "kick",
-  coral: "tone-coral",
-  mint: "tone-mint",
-  sun: "tone-sun",
-  primary: "tone-primary",
-  unsourced: "unsourced",
+	soft: "soft",
+	pill: "pill",
+	kick: "kick",
+	coral: "tone-coral",
+	mint: "tone-mint",
+	sun: "tone-sun",
+	primary: "tone-primary",
+	unsourced: "unsourced",
 };
 /** Blocks that stand on their own instead of inside the talk bubble. */
-const blockStyles: Readonly<Record<string, string>> = { card: "card", key: "card", aside: "aside", more: "more", ask: "ask" };
+const blockStyles: Readonly<Record<string, string>> = {
+	card: "card",
+	key: "card",
+	aside: "aside",
+	more: "more",
+	ask: "ask",
+};
 
 /** A locked answer to an ask block, by the block's name. */
 export interface LockedAnswer {
-  readonly text: string;
-  readonly dontKnow?: boolean;
-  /** The tutor's verdict, when the answer earned one. */
-  readonly verdict?: Verdict | undefined;
+	readonly text: string;
+	readonly dontKnow?: boolean;
+	/** The tutor's verdict, when the answer earned one. */
+	readonly verdict?: Verdict | undefined;
 }
 
 interface TutorTextProps {
-  readonly text: string;
-  /** Sends a button's words as the learner's reply. Without it, buttons show but cannot be pressed. */
-  readonly onSay?: ((text: string) => void) | undefined;
-  /** Locks in an answer to an ask block. Without it, open questions show but cannot be answered. */
-  readonly onAnswer?: ((ask: string, answer: LockedAnswer) => Promise<boolean>) | undefined;
-  /** Answers already locked in, by ask name. */
-  readonly answers?: ReadonlyMap<string, LockedAnswer>;
+	readonly text: string;
+	/** Sends a button's words as the learner's reply. Without it, buttons show but cannot be pressed. */
+	readonly onSay?: ((text: string) => void) | undefined;
+	/** Locks in an answer to an ask block. Without it, open questions show but cannot be answered. */
+	readonly onAnswer?:
+		| ((ask: string, answer: LockedAnswer) => Promise<boolean>)
+		| undefined;
+	/** Answers already locked in, by ask name. */
+	readonly answers?: ReadonlyMap<string, LockedAnswer>;
 }
 
-const SayContext = createContext<((text: string) => void) | undefined>(undefined);
-const AnswerContext = createContext<{ onAnswer?: TutorTextProps["onAnswer"]; answers?: TutorTextProps["answers"] }>({});
+const SayContext = createContext<((text: string) => void) | undefined>(
+	undefined,
+);
+const AnswerContext = createContext<{
+	onAnswer?: TutorTextProps["onAnswer"];
+	answers?: TutorTextProps["answers"];
+}>({});
 
 /**
  * A tutor reply, composed rather than one bubble: a `# lead` line and `:::aside` notes sit on the
@@ -60,179 +86,307 @@ const AnswerContext = createContext<{ onAnswer?: TutorTextProps["onAnswer"]; ans
  * Raw HTML shows as text, images as their description, and links open in the browser.
  * Anything half written, as while a reply streams in, renders as far as it can.
  */
-export const TutorText = memo(function TutorText({ text, onSay, onAnswer, answers }: TutorTextProps) {
-  const answering = useMemo(() => ({ onAnswer, answers }), [onAnswer, answers]);
-  return (
-    <SayContext.Provider value={onSay}>
-      <AnswerContext.Provider value={answering}>
-        <div className="tutor-text">
-          <Markdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} components={components}>
-            {text}
-          </Markdown>
-        </div>
-      </AnswerContext.Provider>
-    </SayContext.Provider>
-  );
+export const TutorText = memo(function TutorText({
+	text,
+	onSay,
+	onAnswer,
+	answers,
+}: TutorTextProps) {
+	const answering = useMemo(() => ({ onAnswer, answers }), [onAnswer, answers]);
+	return (
+		<SayContext.Provider value={onSay}>
+			<AnswerContext.Provider value={answering}>
+				<div className="tutor-text">
+					<Markdown
+						remarkPlugins={remarkPlugins}
+						rehypePlugins={rehypePlugins}
+						components={components}
+					>
+						{text}
+					</Markdown>
+				</div>
+			</AnswerContext.Provider>
+		</SayContext.Provider>
+	);
 });
 
 function remarkTutorStyles() {
-  return (tree: Root) => {
-    styleDirectives(tree);
-    blockLoneFormulas(tree);
-    findAndReplace(tree, [
-      /==([^=\n](?:[^\n]*?[^=\n])?)==/g,
-      (_: string, term: string) => ({ type: "mark", children: [{ type: "text", value: term }], data: { hName: "mark", hProperties: { className: ["term"] } } }) as unknown as PhrasingContent,
-    ]);
-    placeBlocks(tree);
-  };
+	return (tree: Root) => {
+		styleDirectives(tree);
+		blockLoneFormulas(tree);
+		findAndReplace(tree, [
+			/==([^=\n](?:[^\n]*?[^=\n])?)==/g,
+			(_: string, term: string) =>
+				({
+					type: "mark",
+					children: [{ type: "text", value: term }],
+					data: { hName: "mark", hProperties: { className: ["term"] } },
+				}) as unknown as PhrasingContent,
+		]);
+		placeBlocks(tree);
+	};
 }
 
 /** Groups each run of talk into one bubble; leads, cards and asides stay on their own. */
 function placeBlocks(tree: Root) {
-  const placed: RootContent[] = [];
-  let bubble: { children: RootContent[] } | undefined;
-  for (const node of tree.children) {
-    // `---` ends a bubble, so the next talk starts a new one.
-    if (node.type === "thematicBreak") {
-      bubble = undefined;
-      continue;
-    }
-    const standsAlone = node.type === "heading" || (node.type === "containerDirective" && node.name in blockStyles);
-    if (standsAlone) {
-      bubble = undefined;
-      placed.push(node);
-      continue;
-    }
-    if (!bubble) {
-      bubble = { children: [] };
-      placed.push({ type: "say", children: bubble.children, data: { hName: "div", hProperties: { className: ["say"] } } } as unknown as RootContent);
-    }
-    bubble.children.push(node);
-  }
-  tree.children = placed;
+	const placed: RootContent[] = [];
+	let bubble: { children: RootContent[] } | undefined;
+	for (const node of tree.children) {
+		// `---` ends a bubble, so the next talk starts a new one.
+		if (node.type === "thematicBreak") {
+			bubble = undefined;
+			continue;
+		}
+		const standsAlone =
+			node.type === "heading" ||
+			(node.type === "containerDirective" && node.name in blockStyles);
+		if (standsAlone) {
+			bubble = undefined;
+			placed.push(node);
+			continue;
+		}
+		if (!bubble) {
+			bubble = { children: [] };
+			placed.push({
+				type: "say",
+				children: bubble.children,
+				data: { hName: "div", hProperties: { className: ["say"] } },
+			} as unknown as RootContent);
+		}
+		bubble.children.push(node);
+	}
+	tree.children = placed;
 }
 
 /** A paragraph holding only a formula, as models often write `$$x$$` on one line, shows it as a block. */
 function blockLoneFormulas(tree: Root) {
-  visit(tree, "paragraph", (node) => {
-    const [only] = node.children;
-    if (node.children.length !== 1 || only?.type !== "inlineMath") return;
-    // rehype-katex renders display mode for this class; remark-math set "math-inline".
-    only.data = { ...only.data, hProperties: { ...only.data?.hProperties, className: ["language-math", "math-display"] } };
-  });
+	visit(tree, "paragraph", (node) => {
+		const [only] = node.children;
+		if (node.children.length !== 1 || only?.type !== "inlineMath") return;
+		// rehype-katex renders display mode for this class; remark-math set "math-inline".
+		only.data = {
+			...only.data,
+			hProperties: {
+				...only.data?.hProperties,
+				className: ["language-math", "math-display"],
+			},
+		};
+	});
 }
 
 /** Gives known directives their element and class. Unknown ones turn back into their words. */
 function styleDirectives(tree: Root) {
-  visit(tree, (node, index, parent) => {
-    if (node.type !== "textDirective" && node.type !== "leafDirective" && node.type !== "containerDirective") return;
-    if (node.type === "textDirective" && node.name === "button") {
-      node.data = { hName: "button", hProperties: { className: ["press-button", "tutor-button"], type: "button" } };
-      return;
-    }
-    const style = (node.type === "containerDirective" ? blockStyles : inlineStyles)[node.name];
-    if (style && node.type === "textDirective") {
-      // A claim from the tutor's general knowledge says so in words too, not only in its look.
-      const title = node.name === "unsourced" ? { title: "From general knowledge, not from your material or a source" } : {};
-      node.data = { hName: "span", hProperties: { className: [style], ...title } };
-      // A kick shows on its own line already; the line break written after it would leave a gap.
-      if (node.name === "kick" && index !== undefined && parent?.children[index + 1]?.type === "break") parent.children.splice(index + 1, 1);
-      return;
-    }
-    if (style && node.type === "containerDirective") {
-      const folds = node.name === "more";
-      // An ask carries its name and answer type to the card that draws its answer box.
-      const ask = node.name === "ask" ? { dataAsk: node.attributes?.id ?? "", dataAnswer: node.attributes?.answer ?? "text" } : {};
-      node.data = { hName: folds ? "details" : "div", hProperties: { className: [style], ...ask } };
-      // The label, `:::card[Up next]`, is a card's kick line and a fold's question.
-      const [label] = node.children;
-      const labelled = label?.type === "paragraph" && label.data !== undefined && "directiveLabel" in label.data;
-      if (labelled) label.data = { ...label.data, hName: folds ? "summary" : "p", hProperties: folds ? {} : { className: ["kick"] } };
-      else if (folds) node.children.unshift({ type: "paragraph", children: [{ type: "text", value: "More" }], data: { hName: "summary" } });
-      return;
-    }
-    if (!parent || index === undefined) return;
-    const words = node.children as RootContent[];
-    // Text such as "note:this" parses as a directive with no label; give its colon back.
-    const replacement: RootContent[] =
-      node.type === "textDirective" ? (words.length > 0 ? words : [{ type: "text", value: `:${node.name}` } satisfies Text]) : node.type === "leafDirective" ? [{ type: "paragraph", children: words as PhrasingContent[] } satisfies Paragraph] : words;
-    parent.children.splice(index, 1, ...(replacement as never[]));
-    return [SKIP, index];
-  });
+	visit(tree, (node, index, parent) => {
+		if (
+			node.type !== "textDirective" &&
+			node.type !== "leafDirective" &&
+			node.type !== "containerDirective"
+		)
+			return;
+		if (node.type === "textDirective" && node.name === "button") {
+			node.data = {
+				hName: "button",
+				hProperties: {
+					className: ["press-button", "tutor-button"],
+					type: "button",
+				},
+			};
+			return;
+		}
+		const style = (
+			node.type === "containerDirective" ? blockStyles : inlineStyles
+		)[node.name];
+		if (style && node.type === "textDirective") {
+			// A claim from the tutor's general knowledge says so in words too, not only in its look.
+			const title =
+				node.name === "unsourced"
+					? {
+							title:
+								"From general knowledge, not from your material or a source",
+						}
+					: {};
+			node.data = {
+				hName: "span",
+				hProperties: { className: [style], ...title },
+			};
+			// A kick shows on its own line already; the line break written after it would leave a gap.
+			if (
+				node.name === "kick" &&
+				index !== undefined &&
+				parent?.children[index + 1]?.type === "break"
+			)
+				parent.children.splice(index + 1, 1);
+			return;
+		}
+		if (style && node.type === "containerDirective") {
+			const folds = node.name === "more";
+			// An ask carries its name and answer type to the card that draws its answer box.
+			const ask =
+				node.name === "ask"
+					? {
+							dataAsk: node.attributes?.id ?? "",
+							dataAnswer: node.attributes?.answer ?? "text",
+						}
+					: {};
+			node.data = {
+				hName: folds ? "details" : "div",
+				hProperties: { className: [style], ...ask },
+			};
+			// The label, `:::card[Up next]`, is a card's kick line and a fold's question.
+			const [label] = node.children;
+			const labelled =
+				label?.type === "paragraph" &&
+				label.data !== undefined &&
+				"directiveLabel" in label.data;
+			if (labelled)
+				label.data = {
+					...label.data,
+					hName: folds ? "summary" : "p",
+					hProperties: folds ? {} : { className: ["kick"] },
+				};
+			else if (folds)
+				node.children.unshift({
+					type: "paragraph",
+					children: [{ type: "text", value: "More" }],
+					data: { hName: "summary" },
+				});
+			return;
+		}
+		if (!parent || index === undefined) return;
+		const words = node.children as RootContent[];
+		// Text such as "note:this" parses as a directive with no label; give its colon back.
+		const replacement: RootContent[] =
+			node.type === "textDirective"
+				? words.length > 0
+					? words
+					: [{ type: "text", value: `:${node.name}` } satisfies Text]
+				: node.type === "leafDirective"
+					? [
+							{
+								type: "paragraph",
+								children: words as PhrasingContent[],
+							} satisfies Paragraph,
+						]
+					: words;
+		parent.children.splice(index, 1, ...(replacement as never[]));
+		return [SKIP, index];
+	});
 }
 
 // A line break the tutor writes shows as one: it writes cards and lists of steps line by line.
-const remarkPlugins = [remarkGfm, remarkBreaks, remarkMath, remarkDirective, remarkTutorStyles];
-const rehypePlugins = [[rehypeKatex, { throwOnError: false, strict: "ignore" }]] as ComponentProps<typeof Markdown>["rehypePlugins"];
+const remarkPlugins = [
+	remarkGfm,
+	remarkBreaks,
+	remarkMath,
+	remarkDirective,
+	remarkTutorStyles,
+];
+const rehypePlugins = [
+	[rehypeKatex, { throwOnError: false, strict: "ignore" }],
+] as ComponentProps<typeof Markdown>["rehypePlugins"];
 
 /** Headings would shout in a chat; they become the lead line instead. */
-const Lead = ({ children }: { children?: ReactNode }) => <p className="lead">{children}</p>;
+const Lead = ({ children }: { children?: ReactNode }) => (
+	<p className="lead">{children}</p>
+);
 
 /** A reply the tutor offers: pressing it says its words. */
-function TutorButton({ children, className }: { children?: ReactNode; className?: string | undefined }) {
-  const say = useContext(SayContext);
-  const words = (node: ReactNode): string => (typeof node === "string" || typeof node === "number" ? String(node) : Array.isArray(node) ? node.map(words).join("") : "");
-  return (
-    <button className={className} type="button" disabled={!say} onClick={() => say?.(words(children))}>
-      {children}
-    </button>
-  );
+function TutorButton({
+	children,
+	className,
+}: {
+	children?: ReactNode;
+	className?: string | undefined;
+}) {
+	const say = useContext(SayContext);
+	const words = (node: ReactNode): string =>
+		typeof node === "string" || typeof node === "number"
+			? String(node)
+			: Array.isArray(node)
+				? node.map(words).join("")
+				: "";
+	return (
+		<button
+			className={className}
+			type="button"
+			disabled={!say}
+			onClick={() => say?.(words(children))}
+		>
+			{children}
+		</button>
+	);
 }
 
 /** The cards' drafts: saved ones by ask name, the live one while the learner talks, and how to save typing. */
 export interface CardDrafts {
-  readonly heard?: HeardAnswer | undefined;
-  readonly saved?: Readonly<Record<string, AnswerDraft>> | undefined;
-  readonly onDraft?: ((ask: string, text: string) => void) | undefined;
+	readonly heard?: HeardAnswer | undefined;
+	readonly saved?: Readonly<Record<string, AnswerDraft>> | undefined;
+	readonly onDraft?: ((ask: string, text: string) => void) | undefined;
 }
 
 /** A context of its own, so drafts and live words reach only the cards, not every message. */
 export const CardDraftsContext = createContext<CardDrafts>({});
 
 /** Connects an ask block to the chat's answers. */
-function AskSlot({ name, kind, children }: { name: string; kind: string; children?: ReactNode }) {
-  const { onAnswer, answers } = useContext(AnswerContext);
-  const { heard, saved, onDraft } = useContext(CardDraftsContext);
-  const draft = saved?.[name]?.text;
-  return (
-    <AskCard
-      kind={kind === "number" || kind === "long" ? kind : "text"}
-      answer={answers?.get(name)}
-      onAnswer={name && onAnswer ? (answer) => onAnswer(name, answer) : undefined}
-      {...(heard?.ask === name ? { heard } : {})}
-      {...(draft !== undefined ? { saved: draft } : {})}
-      {...(name && onDraft ? { onDraft: (text: string) => onDraft(name, text) } : {})}
-    >
-      {children}
-    </AskCard>
-  );
+function AskSlot({
+	name,
+	kind,
+	children,
+}: {
+	name: string;
+	kind: string;
+	children?: ReactNode;
+}) {
+	const { onAnswer, answers } = useContext(AnswerContext);
+	const { heard, saved, onDraft } = useContext(CardDraftsContext);
+	const draft = saved?.[name]?.text;
+	return (
+		<AskCard
+			kind={kind === "number" || kind === "long" ? kind : "text"}
+			answer={answers?.get(name)}
+			onAnswer={
+				name && onAnswer ? (answer) => onAnswer(name, answer) : undefined
+			}
+			{...(heard?.ask === name ? { heard } : {})}
+			{...(draft !== undefined ? { saved: draft } : {})}
+			{...(name && onDraft
+				? { onDraft: (text: string) => onDraft(name, text) }
+				: {})}
+		>
+			{children}
+		</AskCard>
+	);
 }
 
 const components: Components = {
-  h1: Lead,
-  h2: Lead,
-  h3: Lead,
-  h4: Lead,
-  h5: Lead,
-  h6: Lead,
-  button: TutorButton,
-  div: ({ node, className, children }) => {
-    if (className !== "ask") return <div className={className}>{children}</div>;
-    const name = String(node?.properties?.dataAsk ?? "");
-    const kind = String(node?.properties?.dataAnswer ?? "text");
-    return <AskSlot name={name} kind={kind}>{children}</AskSlot>;
-  },
-  a: ({ href, children }) => (
-    <a
-      href={href}
-      onClick={(event) => {
-        event.preventDefault();
-        if (href) void openInBrowser(href);
-      }}
-    >
-      {children}
-    </a>
-  ),
-  // Loading pictures from anywhere the model names would leak what the learner reads.
-  img: ({ alt }) => (alt ? <span className="soft">{alt}</span> : null),
+	h1: Lead,
+	h2: Lead,
+	h3: Lead,
+	h4: Lead,
+	h5: Lead,
+	h6: Lead,
+	button: TutorButton,
+	div: ({ node, className, children }) => {
+		if (className !== "ask") return <div className={className}>{children}</div>;
+		const name = String(node?.properties?.dataAsk ?? "");
+		const kind = String(node?.properties?.dataAnswer ?? "text");
+		return (
+			<AskSlot name={name} kind={kind}>
+				{children}
+			</AskSlot>
+		);
+	},
+	a: ({ href, children }) => (
+		<a
+			href={href}
+			onClick={(event) => {
+				event.preventDefault();
+				if (href) void openInBrowser(href);
+			}}
+		>
+			{children}
+		</a>
+	),
+	// Loading pictures from anywhere the model names would leak what the learner reads.
+	img: ({ alt }) => (alt ? <span className="soft">{alt}</span> : null),
 };

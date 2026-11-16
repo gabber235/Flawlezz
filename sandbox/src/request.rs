@@ -60,7 +60,12 @@ pub struct Limits {
 }
 
 impl Limits {
-    pub const DEFAULT: Limits = Limits { cpus: 1, memory_mb: 512, seconds: 20, network: false };
+    pub const DEFAULT: Limits = Limits {
+        cpus: 1,
+        memory_mb: 512,
+        seconds: 20,
+        network: false,
+    };
     const CPUS: (u8, u8) = (1, 4);
     const MEMORY_MB: (u32, u32) = (128, 4096);
     const SECONDS: (u32, u32) = (1, 300);
@@ -92,7 +97,11 @@ pub enum RequestError {
     BadPath(String),
     TooManyFiles,
     TooLarge,
-    OutOfBounds { limit: &'static str, min: u32, max: u32 },
+    OutOfBounds {
+        limit: &'static str,
+        min: u32,
+        max: u32,
+    },
 }
 
 impl fmt::Display for RequestError {
@@ -102,8 +111,14 @@ impl fmt::Display for RequestError {
             RequestError::NoImage => write!(f, "no image is named"),
             RequestError::BadPath(path) => write!(f, "{path:?} is not a plain relative file path"),
             RequestError::TooManyFiles => write!(f, "more than {MAX_FILES} files"),
-            RequestError::TooLarge => write!(f, "the files are larger than {} KB together", MAX_FILE_BYTES / 1024),
-            RequestError::OutOfBounds { limit, min, max } => write!(f, "{limit} must be between {min} and {max}"),
+            RequestError::TooLarge => write!(
+                f,
+                "the files are larger than {} KB together",
+                MAX_FILE_BYTES / 1024
+            ),
+            RequestError::OutOfBounds { limit, min, max } => {
+                write!(f, "{limit} must be between {min} and {max}")
+            }
         }
     }
 }
@@ -119,7 +134,11 @@ impl RunRequest {
         if self.image.trim().is_empty() {
             return Err(RequestError::NoImage);
         }
-        if self.command.first().is_none_or(|program| program.is_empty()) {
+        if self
+            .command
+            .first()
+            .is_none_or(|program| program.is_empty())
+        {
             return Err(RequestError::NoCommand);
         }
         if self.files.len() > MAX_FILES {
@@ -131,32 +150,68 @@ impl RunRequest {
         let files = self
             .files
             .into_iter()
-            .map(|(path, contents)| if is_plain_relative(&path) { Ok(RunFile { path, contents }) } else { Err(RequestError::BadPath(path)) })
+            .map(|(path, contents)| {
+                if is_plain_relative(&path) {
+                    Ok(RunFile { path, contents })
+                } else {
+                    Err(RequestError::BadPath(path))
+                }
+            })
             .collect::<Result<_, _>>()?;
-        Ok(Run { image: self.image.trim().to_owned(), files, command: self.command, limits: self.limits.check()? })
+        Ok(Run {
+            image: self.image.trim().to_owned(),
+            files,
+            command: self.command,
+            limits: self.limits.check()?,
+        })
     }
 }
 
 impl RequestedLimits {
     fn check(self) -> Result<Limits, RequestError> {
         let d = Limits::DEFAULT;
-        let cpus = within("cpus", self.cpus.unwrap_or(d.cpus).into(), Limits::CPUS.0.into(), Limits::CPUS.1.into())?;
+        let cpus = within(
+            "cpus",
+            self.cpus.unwrap_or(d.cpus).into(),
+            Limits::CPUS.0.into(),
+            Limits::CPUS.1.into(),
+        )?;
         Ok(Limits {
             cpus: cpus as u8,
-            memory_mb: within("memoryMb", self.memory_mb.unwrap_or(d.memory_mb), Limits::MEMORY_MB.0, Limits::MEMORY_MB.1)?,
-            seconds: within("seconds", self.seconds.unwrap_or(d.seconds), Limits::SECONDS.0, Limits::SECONDS.1)?,
+            memory_mb: within(
+                "memoryMb",
+                self.memory_mb.unwrap_or(d.memory_mb),
+                Limits::MEMORY_MB.0,
+                Limits::MEMORY_MB.1,
+            )?,
+            seconds: within(
+                "seconds",
+                self.seconds.unwrap_or(d.seconds),
+                Limits::SECONDS.0,
+                Limits::SECONDS.1,
+            )?,
             network: self.network.unwrap_or(d.network),
         })
     }
 }
 
 fn within(limit: &'static str, value: u32, min: u32, max: u32) -> Result<u32, RequestError> {
-    if (min..=max).contains(&value) { Ok(value) } else { Err(RequestError::OutOfBounds { limit, min, max }) }
+    if (min..=max).contains(&value) {
+        Ok(value)
+    } else {
+        Err(RequestError::OutOfBounds { limit, min, max })
+    }
 }
 
 /// A path made only of normal parts, so it cannot leave the working directory.
 fn is_plain_relative(path: &str) -> bool {
-    !path.is_empty() && !path.starts_with('/') && !path.contains('\\') && !path.contains('\0') && path.split('/').all(|part| !part.is_empty() && part != "." && part != "..")
+    !path.is_empty()
+        && !path.starts_with('/')
+        && !path.contains('\\')
+        && !path.contains('\0')
+        && path
+            .split('/')
+            .all(|part| !part.is_empty() && part != "." && part != "..")
 }
 
 #[cfg(test)]
@@ -172,35 +227,90 @@ mod tests {
         let run = request(r#"{"image":"python:3.13-slim","files":{"main.py":"print(1)","tests/test_main.py":"x"},"command":["python3","main.py"]}"#).unwrap();
         assert_eq!(run.limits, Limits::DEFAULT);
         assert!(!run.limits.network);
-        assert_eq!(run.files.iter().map(|f| f.path.as_str()).collect::<Vec<_>>(), ["main.py", "tests/test_main.py"]);
+        assert_eq!(
+            run.files
+                .iter()
+                .map(|f| f.path.as_str())
+                .collect::<Vec<_>>(),
+            ["main.py", "tests/test_main.py"]
+        );
     }
 
     #[test]
     fn a_file_path_cannot_leave_the_working_directory() {
-        for path in ["../etc/passwd", "/etc/passwd", "a/../../b", "a//b", "./a", "", "a\\b"] {
+        for path in [
+            "../etc/passwd",
+            "/etc/passwd",
+            "a/../../b",
+            "a//b",
+            "./a",
+            "",
+            "a\\b",
+        ] {
             let json = serde_json::json!({ "image": "python", "files": { path: "x" }, "command": ["true"] }).to_string();
-            assert_eq!(request(&json), Err(RequestError::BadPath(path.to_owned())), "{path:?}");
+            assert_eq!(
+                request(&json),
+                Err(RequestError::BadPath(path.to_owned())),
+                "{path:?}"
+            );
         }
     }
 
     #[test]
     fn limits_stay_within_bounds() {
-        assert!(matches!(request(r#"{"image":"python","command":["true"],"limits":{"cpus":9}}"#), Err(RequestError::OutOfBounds { limit: "cpus", .. })));
-        assert!(matches!(request(r#"{"image":"python","command":["true"],"limits":{"seconds":0}}"#), Err(RequestError::OutOfBounds { limit: "seconds", .. })));
-        assert!(matches!(request(r#"{"image":"python","command":["true"],"limits":{"memoryMb":64}}"#), Err(RequestError::OutOfBounds { limit: "memoryMb", .. })));
+        assert!(matches!(
+            request(r#"{"image":"python","command":["true"],"limits":{"cpus":9}}"#),
+            Err(RequestError::OutOfBounds { limit: "cpus", .. })
+        ));
+        assert!(matches!(
+            request(r#"{"image":"python","command":["true"],"limits":{"seconds":0}}"#),
+            Err(RequestError::OutOfBounds {
+                limit: "seconds",
+                ..
+            })
+        ));
+        assert!(matches!(
+            request(r#"{"image":"python","command":["true"],"limits":{"memoryMb":64}}"#),
+            Err(RequestError::OutOfBounds {
+                limit: "memoryMb",
+                ..
+            })
+        ));
         let run = request(r#"{"image":"python","command":["true"],"limits":{"cpus":2,"memoryMb":1024,"seconds":60,"network":true}}"#).unwrap();
-        assert_eq!(run.limits, Limits { cpus: 2, memory_mb: 1024, seconds: 60, network: true });
+        assert_eq!(
+            run.limits,
+            Limits {
+                cpus: 2,
+                memory_mb: 1024,
+                seconds: 60,
+                network: true
+            }
+        );
     }
 
     #[test]
     fn a_run_needs_an_image_and_a_command() {
-        assert_eq!(request(r#"{"image":" ","command":["true"]}"#), Err(RequestError::NoImage));
-        assert_eq!(request(r#"{"image":"python","command":[]}"#), Err(RequestError::NoCommand));
-        assert_eq!(request(r#"{"image":"python","command":[""]}"#), Err(RequestError::NoCommand));
+        assert_eq!(
+            request(r#"{"image":" ","command":["true"]}"#),
+            Err(RequestError::NoImage)
+        );
+        assert_eq!(
+            request(r#"{"image":"python","command":[]}"#),
+            Err(RequestError::NoCommand)
+        );
+        assert_eq!(
+            request(r#"{"image":"python","command":[""]}"#),
+            Err(RequestError::NoCommand)
+        );
     }
 
     #[test]
     fn unknown_fields_are_refused() {
-        assert!(serde_json::from_str::<RunRequest>(r#"{"image":"python","command":["true"],"privileged":true}"#).is_err());
+        assert!(
+            serde_json::from_str::<RunRequest>(
+                r#"{"image":"python","command":["true"],"privileged":true}"#
+            )
+            .is_err()
+        );
     }
 }

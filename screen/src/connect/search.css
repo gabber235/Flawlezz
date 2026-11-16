@@ -1,174 +1,174 @@
 /* Web search in the header menu: one quiet line until opened, then the engines as a short list. */
 .search-settings {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1.5px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+	margin-top: 14px;
+	padding-top: 12px;
+	border-top: 1.5px solid var(--line);
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
 }
 
 .search-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
 }
 
 .search-title {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--soft);
+	margin: 0;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--soft);
 }
 
 /* On the connect page it sits inside "More things", which draws its own frame. */
 .connect-more .search-settings {
-  margin-top: 8px;
-  padding-top: 0;
-  border-top: 0;
+	margin-top: 8px;
+	padding-top: 0;
+	border-top: 0;
 }
 
 .search-change {
-  padding: 0 2px;
-  font-size: 13px;
+	padding: 0 2px;
+	font-size: 13px;
 }
 
 .search-using {
-  margin: 0;
-  font-size: 14px;
+	margin: 0;
+	font-size: 14px;
 }
 
 .search-soft {
-  color: var(--soft);
-  font-size: 13px;
+	color: var(--soft);
+	font-size: 13px;
 }
 
 .search-engines {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  animation: bubble-in 0.25s var(--spring) both;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	animation: bubble-in 0.25s var(--spring) both;
 }
 
 .search-engine {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 10px;
-  transition: background 0.15s;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	border-radius: 10px;
+	transition: background 0.15s;
 }
 
 .search-engine:hover:not([data-disabled]) {
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
+	background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
 .search-engine-pick {
-  flex: 1;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 7px 8px;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+	flex: 1;
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 7px 8px;
+	border: 0;
+	background: none;
+	color: var(--ink);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
 }
 
 .search-engine-pick:disabled {
-  cursor: default;
+	cursor: default;
 }
 
 .search-engine[data-disabled] .search-engine-name {
-  color: var(--soft);
+	color: var(--soft);
 }
 
 .search-engine-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
 }
 
 .search-engine-name {
-  font-size: 14px;
-  font-weight: 600;
+	font-size: 14px;
+	font-weight: 600;
 }
 
 /* The radio dot fills with a small spring when chosen. */
 .search-dot {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
-  border: 2px solid var(--line);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  transition: border-color 0.2s;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin-top: 2px;
+	border: 2px solid var(--line);
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	transition: border-color 0.2s;
 }
 
 .search-dot::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--primary);
-  transform: scale(0);
-  transition: transform 0.3s var(--spring);
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--primary);
+	transform: scale(0);
+	transition: transform 0.3s var(--spring);
 }
 
 .search-engine[data-chosen] .search-dot {
-  border-color: var(--primary);
+	border-color: var(--primary);
 }
 
 .search-engine[data-chosen] .search-dot::after {
-  transform: scale(1);
+	transform: scale(1);
 }
 
 .search-action {
-  flex: none;
-  margin-right: 6px;
-  font-size: 13px;
+	flex: none;
+	margin-right: 6px;
+	font-size: 13px;
 }
 
 .search-key {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 2px 8px 10px 34px;
-  animation: bubble-in 0.25s var(--spring) both;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 2px 8px 10px 34px;
+	animation: bubble-in 0.25s var(--spring) both;
 }
 
 .search-key-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+	display: flex;
+	gap: 8px;
+	align-items: center;
 }
 
 .search-key-row .field {
-  padding: 7px 10px;
-  font-size: 14px;
+	padding: 7px 10px;
+	font-size: 14px;
 }
 
 .search-key-save {
-  padding: 7px 14px;
-  font-size: 14px;
-  border-radius: 12px;
+	padding: 7px 14px;
+	font-size: 14px;
+	border-radius: 12px;
 }
 
 .search-get {
-  align-self: flex-start;
-  font-size: 13px;
+	align-self: flex-start;
+	font-size: 13px;
 }
 
 .search-problem {
-  margin: 0;
-  font-size: 13px;
-  color: var(--coral);
+	margin: 0;
+	font-size: 13px;
+	color: var(--coral);
 }

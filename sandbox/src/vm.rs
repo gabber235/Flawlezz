@@ -10,9 +10,20 @@ unsafe extern "C" {
     fn krun_set_log_level(level: u32) -> i32;
     fn krun_create_ctx() -> i32;
     fn krun_set_vm_config(ctx: u32, vcpus: u8, ram_mib: u32) -> i32;
-    fn krun_add_virtiofs3(ctx: u32, tag: *const c_char, path: *const c_char, shm_size: u64, read_only: bool) -> i32;
+    fn krun_add_virtiofs3(
+        ctx: u32,
+        tag: *const c_char,
+        path: *const c_char,
+        shm_size: u64,
+        read_only: bool,
+    ) -> i32;
     fn krun_set_workdir(ctx: u32, path: *const c_char) -> i32;
-    fn krun_set_exec(ctx: u32, path: *const c_char, argv: *const *const c_char, envp: *const *const c_char) -> i32;
+    fn krun_set_exec(
+        ctx: u32,
+        path: *const c_char,
+        argv: *const *const c_char,
+        envp: *const *const c_char,
+    ) -> i32;
     fn krun_disable_implicit_vsock(ctx: u32) -> i32;
     fn krun_set_console_output(ctx: u32, path: *const c_char) -> i32;
     fn krun_start_enter(ctx: u32) -> i32;
@@ -38,27 +49,59 @@ pub struct VmConfig<'a> {
 pub fn enter(config: &VmConfig) -> String {
     let c = |text: &str| CString::new(text).expect("paths and tags hold no NUL");
     let path = |p: &Path| c(&p.to_string_lossy());
-    let check = |step: &str, result: i32| if result < 0 { Err(format!("{step} failed ({result})")) } else { Ok(()) };
+    let check = |step: &str, result: i32| {
+        if result < 0 {
+            Err(format!("{step} failed ({result})"))
+        } else {
+            Ok(())
+        }
+    };
     let started: Result<(), String> = (|| unsafe {
         krun_set_log_level(0);
         let ctx = krun_create_ctx();
         check("creating the VM", ctx)?;
         let ctx = ctx as u32;
-        check("sizing the VM", krun_set_vm_config(ctx, config.cpus, config.memory_mb))?;
-        check("sharing the root", krun_add_virtiofs3(ctx, c(ROOT_TAG).as_ptr(), path(config.root).as_ptr(), 0, true))?;
+        check(
+            "sizing the VM",
+            krun_set_vm_config(ctx, config.cpus, config.memory_mb),
+        )?;
+        check(
+            "sharing the root",
+            krun_add_virtiofs3(
+                ctx,
+                c(ROOT_TAG).as_ptr(),
+                path(config.root).as_ptr(),
+                0,
+                true,
+            ),
+        )?;
         for (tag, folder, read_only) in &config.shares {
-            check("sharing a folder", krun_add_virtiofs3(ctx, c(tag).as_ptr(), path(folder).as_ptr(), 0, *read_only))?;
+            check(
+                "sharing a folder",
+                krun_add_virtiofs3(ctx, c(tag).as_ptr(), path(folder).as_ptr(), 0, *read_only),
+            )?;
         }
         if !config.network {
             check("turning the network off", krun_disable_implicit_vsock(ctx))?;
         }
-        check("setting the console", krun_set_console_output(ctx, path(config.console).as_ptr()))?;
-        check("setting the working directory", krun_set_workdir(ctx, c("/").as_ptr()))?;
+        check(
+            "setting the console",
+            krun_set_console_output(ctx, path(config.console).as_ptr()),
+        )?;
+        check(
+            "setting the working directory",
+            krun_set_workdir(ctx, c("/").as_ptr()),
+        )?;
         let exec = c(config.exec);
         let argv: [*const c_char; 1] = [ptr::null()];
         let envp: [*const c_char; 1] = [ptr::null()];
-        check("setting the program", krun_set_exec(ctx, exec.as_ptr(), argv.as_ptr(), envp.as_ptr()))?;
+        check(
+            "setting the program",
+            krun_set_exec(ctx, exec.as_ptr(), argv.as_ptr(), envp.as_ptr()),
+        )?;
         check("starting the VM", krun_start_enter(ctx))
     })();
-    started.err().unwrap_or_else(|| "the VM returned without running".to_owned())
+    started
+        .err()
+        .unwrap_or_else(|| "the VM returned without running".to_owned())
 }

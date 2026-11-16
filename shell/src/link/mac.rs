@@ -53,7 +53,10 @@ struct Saved {
 
 impl Default for Saved {
     fn default() -> Saved {
-        Saved { key: store::new_key(), phones: Vec::new() }
+        Saved {
+            key: store::new_key(),
+            phones: Vec::new(),
+        }
     }
 }
 
@@ -82,13 +85,32 @@ pub struct MacLink {
 
 impl MacLink {
     /// Opens the endpoint with this Mac's saved key (made on first use) and starts letting phones in.
-    pub async fn start(dir: &Path, name: String, reach: Reach, engine: EngineSource, changed: PhonesChanged) -> Result<MacLink, String> {
+    pub async fn start(
+        dir: &Path,
+        name: String,
+        reach: Reach,
+        engine: EngineSource,
+        changed: PhonesChanged,
+    ) -> Result<MacLink, String> {
         let store = Store::new(dir, "link-mac.json");
         let saved: Saved = store.load();
         store.save(&saved)?;
         let endpoint = super::bind(saved.key.clone(), reach, true).await?;
-        let state = State { phones: saved.phones, offer: None, connected: HashSet::new() };
-        let shared = Arc::new(Shared { endpoint, key: saved.key, reach, name, store, engine, changed, state: Mutex::new(state) });
+        let state = State {
+            phones: saved.phones,
+            offer: None,
+            connected: HashSet::new(),
+        };
+        let shared = Arc::new(Shared {
+            endpoint,
+            key: saved.key,
+            reach,
+            name,
+            store,
+            engine,
+            changed,
+            state: Mutex::new(state),
+        });
         tokio::spawn(accept(shared.clone()));
         Ok(MacLink { shared })
     }
@@ -101,11 +123,24 @@ impl MacLink {
         let address = shared.endpoint.addr();
         let mut addrs: Vec<SocketAddr> = address.ip_addrs().copied().collect();
         if shared.reach == Reach::ThisComputer {
-            addrs.extend(shared.endpoint.bound_sockets().into_iter().map(|socket| SocketAddr::new([127, 0, 0, 1].into(), socket.port())));
+            addrs.extend(
+                shared
+                    .endpoint
+                    .bound_sockets()
+                    .into_iter()
+                    .map(|socket| SocketAddr::new([127, 0, 0, 1].into(), socket.port())),
+            );
         }
         let secret = super::random_hex(16);
-        shared.state.lock().expect("link state").offer = Some((secret.clone(), Instant::now() + OFFER_LIFETIME));
-        Offer { mac: shared.key.public(), name: shared.name.clone(), secret, addrs, relay: address.relay_urls().next().cloned() }
+        shared.state.lock().expect("link state").offer =
+            Some((secret.clone(), Instant::now() + OFFER_LIFETIME));
+        Offer {
+            mac: shared.key.public(),
+            name: shared.name.clone(),
+            secret,
+            addrs,
+            relay: address.relay_urls().next().cloned(),
+        }
     }
 
     pub fn phones(&self) -> Vec<PhoneInfo> {
@@ -135,12 +170,20 @@ impl Shared {
         state
             .phones
             .iter()
-            .map(|phone| PhoneInfo { id: phone.id.to_string(), name: phone.name.clone(), paired_at: phone.paired_at, connected: state.connected.contains(&phone.id) })
+            .map(|phone| PhoneInfo {
+                id: phone.id.to_string(),
+                name: phone.name.clone(),
+                paired_at: phone.paired_at,
+                connected: state.connected.contains(&phone.id),
+            })
             .collect()
     }
 
     fn save(&self, state: &State) -> Result<(), String> {
-        self.store.save(&Saved { key: self.key.clone(), phones: state.phones.clone() })
+        self.store.save(&Saved {
+            key: self.key.clone(),
+            phones: state.phones.clone(),
+        })
     }
 
     fn announce(&self) {
@@ -148,7 +191,12 @@ impl Shared {
     }
 
     fn paired(&self, id: &EndpointId) -> bool {
-        self.state.lock().expect("link state").phones.iter().any(|phone| &phone.id == id)
+        self.state
+            .lock()
+            .expect("link state")
+            .phones
+            .iter()
+            .any(|phone| &phone.id == id)
     }
 
     /// Lets the phone in when it is paired, or pairs it when it brings the current code.
@@ -159,7 +207,9 @@ impl Shared {
             return Ok(());
         }
         let offered = match (&state.offer, &hello.secret) {
-            (Some((secret, until)), Some(given)) => Instant::now() < *until && same_secret(secret, given),
+            (Some((secret, until)), Some(given)) => {
+                Instant::now() < *until && same_secret(secret, given)
+            }
             _ => false,
         };
         if !offered {
@@ -169,15 +219,26 @@ impl Shared {
             });
         }
         state.offer = None;
-        let paired_at = SystemTime::now().duration_since(UNIX_EPOCH).map(|since| since.as_secs()).unwrap_or(0);
-        state.phones.push(PairedPhone { id, name: hello.name.clone(), paired_at });
+        let paired_at = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|since| since.as_secs())
+            .unwrap_or(0);
+        state.phones.push(PairedPhone {
+            id,
+            name: hello.name.clone(),
+            paired_at,
+        });
         self.save(&state)
     }
 
     fn set_connected(&self, id: EndpointId, connected: bool) {
         {
             let mut state = self.state.lock().expect("link state");
-            if connected { state.connected.insert(id) } else { state.connected.remove(&id) };
+            if connected {
+                state.connected.insert(id)
+            } else {
+                state.connected.remove(&id)
+            };
         }
         self.announce();
     }
@@ -210,23 +271,37 @@ async fn accept(shared: Arc<Shared>) {
 /// One phone's connection: the hello first, then pipes until it closes or the phone is forgotten.
 async fn serve(shared: Arc<Shared>, connection: Connection) {
     let id = connection.remote_id();
-    let Ok((mut send, recv)) = connection.accept_bi().await else { return };
+    let Ok((mut send, recv)) = connection.accept_bi().await else {
+        return;
+    };
     let mut recv = tokio::io::BufReader::new(recv);
     let mut tag = [0u8; 1];
     if recv.read_exact(&mut tag).await.is_err() || tag[0] != CONTROL {
         return connection.close(1u32.into(), b"control first");
     }
-    let Ok(hello) = read_line::<Hello>(&mut recv).await else { return connection.close(1u32.into(), b"bad hello") };
+    let Ok(hello) = read_line::<Hello>(&mut recv).await else {
+        return connection.close(1u32.into(), b"bad hello");
+    };
     let answer = match shared.admit(id, &hello) {
         Err(reason) => Err(reason),
         Ok(()) => match shared.engine().await {
             Some(engine) => Ok(engine),
-            None => Err("Flawlezz on the Mac could not start its tutor. Open it on the Mac to see why.".into()),
+            None => Err(
+                "Flawlezz on the Mac could not start its tutor. Open it on the Mac to see why."
+                    .into(),
+            ),
         },
     };
     let engine = match answer {
         Ok((engine, token)) => {
-            let _ = write_line(&mut send, &Answer::Welcome { token, mac: shared.name.clone() }).await;
+            let _ = write_line(
+                &mut send,
+                &Answer::Welcome {
+                    token,
+                    mac: shared.name.clone(),
+                },
+            )
+            .await;
             engine
         }
         Err(reason) => {

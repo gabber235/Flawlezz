@@ -6,28 +6,28 @@ An AI tutor that teaches like an experienced teacher. It is an installed applica
 
 ## Where to look
 
-| Read this | For |
-|---|---|
-| [docs/product.md](docs/product.md) | What we are making, every requirement, and the questions design must answer |
-| [docs/teaching.md](docs/teaching.md) | How the tutor must teach, what the five trial lessons taught us |
-| [docs/visuals.md](docs/visuals.md) | How interactive visuals must work, and the visual kit |
-| [docs/application.md](docs/application.md) | How the application is put together, and what is not tested |
-| [docs/drive/app-build.md](docs/drive/app-build.md) | How the application was built: decisions in the owner's words, what was dropped, what is open |
-| [docs/drive/workspace-code.md](docs/drive/workspace-code.md) | How the Workspace runs code in nearly any language |
-| [docs/voice-contract.md](docs/voice-contract.md) | The interface between the shell's speech recognizers and the screen |
-| [docs/research/](docs/research/) | Research on visuals, probing and forgetting |
-| [docs/drive/app-design/record.yaml](docs/drive/app-design/record.yaml) | Archive: the design log the build followed |
-| [docs/drive/learning-tool/record.yaml](docs/drive/learning-tool/record.yaml) | Archive: the full discovery log with feedback in the first learner's words |
+| Read this                                                                    | For                                                                                           |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [docs/product.md](docs/product.md)                                           | What we are making, every requirement, and the questions design must answer                   |
+| [docs/teaching.md](docs/teaching.md)                                         | How the tutor must teach, what the five trial lessons taught us                               |
+| [docs/visuals.md](docs/visuals.md)                                           | How interactive visuals must work, and the visual kit                                         |
+| [docs/application.md](docs/application.md)                                   | How the application is put together, and what is not tested                                   |
+| [docs/drive/app-build.md](docs/drive/app-build.md)                           | How the application was built: decisions in the owner's words, what was dropped, what is open |
+| [docs/drive/workspace-code.md](docs/drive/workspace-code.md)                 | How the Workspace runs code in nearly any language                                            |
+| [docs/voice-contract.md](docs/voice-contract.md)                             | The interface between the shell's speech recognizers and the screen                           |
+| [docs/research/](docs/research/)                                             | Research on visuals, probing and forgetting                                                   |
+| [docs/drive/app-design/record.yaml](docs/drive/app-design/record.yaml)       | Archive: the design log the build followed                                                    |
+| [docs/drive/learning-tool/record.yaml](docs/drive/learning-tool/record.yaml) | Archive: the full discovery log with feedback in the first learner's words                    |
 
 ## The code
 
-| Folder | What it is |
-|---|---|
-| `engine/` | TypeScript on Bun, a sidecar of the Mac app: owns all state, the tutor loop (pi-ai), material, memory and credentials (the Mac keychain) |
-| `screen/` | One React interface for the Mac and the phone; it only shows the engine's conversation stream |
-| `shell/` | Rust and Tauri 2: starts the engine, hears speech, links the phone to the Mac over iroh |
-| `protocol/` | The types and checked commands the engine and the screen share |
-| `sandbox/` | `flawlezz-sandbox`: runs code in a libkrun micro VM, one per run |
+| Folder      | What it is                                                                                                                               |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine/`   | TypeScript on Bun, a sidecar of the Mac app: owns all state, the tutor loop (pi-ai), material, memory and credentials (the Mac keychain) |
+| `screen/`   | One React interface for the Mac and the phone; it only shows the engine's conversation stream                                            |
+| `shell/`    | Rust and Tauri 2: starts the engine, hears speech, links the phone to the Mac over iroh                                                  |
+| `protocol/` | The types and checked commands the engine and the screen share                                                                           |
+| `sandbox/`  | `flawlezz-sandbox`: runs code in a libkrun micro VM, one per run                                                                         |
 
 ## Reference material, not code to build on
 

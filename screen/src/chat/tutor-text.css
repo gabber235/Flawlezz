@@ -4,124 +4,124 @@
  */
 
 .tutor-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  line-height: 1.55;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+	line-height: 1.55;
 }
 
 .tutor-text > .say {
-  max-width: min(100%, 620px);
-  padding: 12px 16px;
-  border-radius: 20px;
-  background: var(--tutor-bubble);
+	max-width: min(100%, 620px);
+	padding: 12px 16px;
+	border-radius: 20px;
+	background: var(--tutor-bubble);
 }
 
 .tutor-text > .lead {
-  margin: 6px 2px 0;
-  font-size: 1.45em;
+	margin: 6px 2px 0;
+	font-size: 1.45em;
 }
 
 .tutor-text > .card {
-  align-self: stretch;
-  margin: 2px 0 4px;
-  padding: 16px 18px;
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  box-shadow: 0 var(--press) 0 var(--line);
+	align-self: stretch;
+	margin: 2px 0 4px;
+	padding: 16px 18px;
+	border: 2px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--panel);
+	box-shadow: 0 var(--press) 0 var(--line);
 }
 
 .tutor-text .card > .kick:first-child {
-  margin-bottom: 2px;
+	margin-bottom: 2px;
 }
 
 .tutor-text > .aside {
-  margin: -2px 4px 0;
-  font-size: 0.9em;
-  color: var(--soft);
+	margin: -2px 4px 0;
+	font-size: 0.9em;
+	color: var(--soft);
 }
 
 .tutor-text > .more {
-  margin: -2px 4px 0;
-  color: var(--soft);
-  font-size: 0.92em;
+	margin: -2px 4px 0;
+	color: var(--soft);
+	font-size: 0.92em;
 }
 
 .tutor-text > .more > summary {
-  width: fit-content;
-  cursor: pointer;
-  list-style: none;
-  border-radius: 8px;
+	width: fit-content;
+	cursor: pointer;
+	list-style: none;
+	border-radius: 8px;
 }
 
 .tutor-text > .more > summary::-webkit-details-marker {
-  display: none;
+	display: none;
 }
 
 .tutor-text > .more > summary::before {
-  content: "";
-  display: inline-block;
-  width: 0;
-  height: 0;
-  margin: 0 8px 1px 0;
-  border-left: 5px solid currentColor;
-  border-top: 4px solid transparent;
-  border-bottom: 4px solid transparent;
-  transition: transform 0.2s var(--spring);
+	content: "";
+	display: inline-block;
+	width: 0;
+	height: 0;
+	margin: 0 8px 1px 0;
+	border-left: 5px solid currentColor;
+	border-top: 4px solid transparent;
+	border-bottom: 4px solid transparent;
+	transition: transform 0.2s var(--spring);
 }
 
 .tutor-text > .more[open] > summary::before {
-  transform: rotate(90deg);
+	transform: rotate(90deg);
 }
 
 .tutor-text > .more[open] {
-  color: var(--ink);
+	color: var(--ink);
 }
 
 .tutor-text > .more > :not(summary) {
-  margin-top: 8px;
-  padding-left: 14px;
-  border-left: 2px solid var(--line);
+	margin-top: 8px;
+	padding-left: 14px;
+	border-left: 2px solid var(--line);
 }
 
 .tutor-text > :first-child {
-  margin-top: 0;
+	margin-top: 0;
 }
 
 .tutor-text .say > :first-child,
 .tutor-text .card > :first-child {
-  margin-top: 0;
+	margin-top: 0;
 }
 
 .tutor-text .say > :last-child,
 .tutor-text .card > :last-child,
 .tutor-text .aside > :last-child,
 .tutor-text .more > :last-child {
-  margin-bottom: 0;
+	margin-bottom: 0;
 }
 
 .tutor-button {
-  margin-top: 4px;
+	margin-top: 4px;
 }
 
 /* The past: once the conversation moves on, offers go, quiet notes fade back and cards settle. */
 .tutor-message[data-past] .tutor-button {
-  display: none;
+	display: none;
 }
 
 .tutor-text > .aside {
-  transition: opacity 0.6s ease;
+	transition: opacity 0.6s ease;
 }
 
 .tutor-message[data-past] .tutor-text > .aside {
-  opacity: 0.5;
+	opacity: 0.5;
 }
 
 .tutor-message[data-past] .tutor-text > .card {
-  box-shadow: none;
-  border-width: 1px;
+	box-shadow: none;
+	border-width: 1px;
 }
 
 .tutor-text p,
@@ -130,423 +130,432 @@
 .tutor-text table,
 .tutor-text pre,
 .tutor-text blockquote {
-  margin: 0 0 10px;
+	margin: 0 0 10px;
 }
 
 .tutor-text ul,
 .tutor-text ol {
-  padding-left: 22px;
+	padding-left: 22px;
 }
 
 .tutor-text li + li {
-  margin-top: 4px;
+	margin-top: 4px;
 }
 
 .tutor-text li::marker {
-  color: var(--primary);
-  font-weight: 600;
+	color: var(--primary);
+	font-weight: 600;
 }
 
 .tutor-text strong {
-  font-weight: 650;
+	font-weight: 650;
 }
 
 .tutor-text .lead {
-  font-family: var(--font-round);
-  font-weight: 600;
-  line-height: 1.25;
+	font-family: var(--font-round);
+	font-weight: 600;
+	line-height: 1.25;
 }
 
 .tutor-text mark.term {
-  padding: 0 4px;
-  border-radius: 6px;
-  color: inherit;
-  font-weight: 600;
-  background: color-mix(in srgb, var(--mint) 28%, transparent);
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+	padding: 0 4px;
+	border-radius: 6px;
+	color: inherit;
+	font-weight: 600;
+	background: color-mix(in srgb, var(--mint) 28%, transparent);
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
 }
 
 .tutor-text .soft {
-  color: var(--soft);
-  font-size: 0.92em;
+	color: var(--soft);
+	font-size: 0.92em;
 }
 
 .tutor-text .tone-coral {
-  color: color-mix(in srgb, var(--coral) 80%, var(--ink));
-  font-weight: 600;
+	color: color-mix(in srgb, var(--coral) 80%, var(--ink));
+	font-weight: 600;
 }
 
 .tutor-text .tone-mint {
-  color: color-mix(in srgb, var(--mint) 80%, var(--ink));
-  font-weight: 600;
+	color: color-mix(in srgb, var(--mint) 80%, var(--ink));
+	font-weight: 600;
 }
 
 .tutor-text .tone-sun {
-  color: color-mix(in srgb, var(--sun) 55%, var(--ink));
-  font-weight: 600;
+	color: color-mix(in srgb, var(--sun) 55%, var(--ink));
+	font-weight: 600;
 }
 
 .tutor-text .tone-primary {
-  color: var(--primary);
-  font-weight: 600;
+	color: var(--primary);
+	font-weight: 600;
 }
 
 .tutor-text .pill {
-  display: inline-block;
-  padding: 1px 10px;
-  border-radius: 999px;
-  font-size: 0.85em;
-  font-weight: 600;
-  color: inherit;
-  background: color-mix(in srgb, var(--mint) 28%, transparent);
+	display: inline-block;
+	padding: 1px 10px;
+	border-radius: 999px;
+	font-size: 0.85em;
+	font-weight: 600;
+	color: inherit;
+	background: color-mix(in srgb, var(--mint) 28%, transparent);
 }
 
 .tutor-text code {
-  padding: 1px 5px;
-  border-radius: 6px;
-  font-size: 0.9em;
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
+	padding: 1px 5px;
+	border-radius: 6px;
+	font-size: 0.9em;
+	background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 .tutor-text pre {
-  padding: 10px 12px;
-  border-radius: var(--radius-small);
-  overflow-x: auto;
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+	padding: 10px 12px;
+	border-radius: var(--radius-small);
+	overflow-x: auto;
+	background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 .tutor-text pre code {
-  padding: 0;
-  background: none;
+	padding: 0;
+	background: none;
 }
 
 .tutor-text blockquote {
-  padding-left: 12px;
-  color: var(--soft);
-  border-left: 3px solid var(--grey);
+	padding-left: 12px;
+	color: var(--soft);
+	border-left: 3px solid var(--grey);
 }
 
 .tutor-text a {
-  color: var(--primary);
-  text-underline-offset: 2px;
-  cursor: pointer;
+	color: var(--primary);
+	text-underline-offset: 2px;
+	cursor: pointer;
 }
 
 .tutor-text table {
-  border-collapse: collapse;
-  font-size: 0.92em;
-  display: block;
-  overflow-x: auto;
+	border-collapse: collapse;
+	font-size: 0.92em;
+	display: block;
+	overflow-x: auto;
 }
 
 .tutor-text th,
 .tutor-text td {
-  padding: 5px 10px;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
+	padding: 5px 10px;
+	text-align: left;
+	border-bottom: 1px solid var(--line);
 }
 
 .tutor-text th {
-  font-weight: 600;
+	font-weight: 600;
 }
 
 .tutor-text hr {
-  margin: 12px 0;
-  border: 0;
-  border-top: 1px solid var(--line);
+	margin: 12px 0;
+	border: 0;
+	border-top: 1px solid var(--line);
 }
 
 .tutor-text .katex {
-  font-size: 1.08em;
+	font-size: 1.08em;
 }
 
 /* An inline formula reads as one word: broken over two lines, "x ± 1.96" and "SE" lose each other. */
 .tutor-text :not(.katex-display) > .katex {
-  white-space: nowrap;
+	white-space: nowrap;
 }
 
 .tutor-text .katex-display {
-  margin: 8px 0 12px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 2px 0;
+	margin: 8px 0 12px;
+	overflow-x: auto;
+	overflow-y: hidden;
+	padding: 2px 0;
 }
 
 /* A half written formula shows its source quietly until the closing sign arrives. */
 .tutor-text .katex-error {
-  color: var(--soft) !important;
+	color: var(--soft) !important;
 }
 
 /* A question the tutor asked: it stands out until answered, then settles with the answer locked in. */
 .tutor-text > .ask {
-  align-self: stretch;
-  padding: 16px 18px;
-  border: 2px solid color-mix(in srgb, var(--primary) 45%, var(--line));
-  border-radius: var(--radius);
-  background: var(--panel);
-  box-shadow: 0 var(--press) 0 color-mix(in srgb, var(--primary) 30%, var(--line));
-  transition: border-color 0.3s, box-shadow 0.3s;
+	align-self: stretch;
+	padding: 16px 18px;
+	border: 2px solid color-mix(in srgb, var(--primary) 45%, var(--line));
+	border-radius: var(--radius);
+	background: var(--panel);
+	box-shadow: 0 var(--press) 0
+		color-mix(in srgb, var(--primary) 30%, var(--line));
+	transition:
+		border-color 0.3s,
+		box-shadow 0.3s;
 }
 
 .tutor-text > .ask[data-locked] {
-  border-color: var(--line);
-  box-shadow: 0 2px 0 var(--line);
+	border-color: var(--line);
+	box-shadow: 0 2px 0 var(--line);
 }
 
 /* Once the conversation moves on, an answered question steps back: flat, quieter, smaller. */
 .tutor-message[data-past] .tutor-text > .ask[data-locked] {
-  padding: 10px 14px;
-  border-width: 1px;
-  box-shadow: none;
-  font-size: 0.92em;
-  color: var(--soft);
-  transition: padding 0.4s var(--spring), font-size 0.4s var(--spring), color 0.4s;
+	padding: 10px 14px;
+	border-width: 1px;
+	box-shadow: none;
+	font-size: 0.92em;
+	color: var(--soft);
+	transition:
+		padding 0.4s var(--spring),
+		font-size 0.4s var(--spring),
+		color 0.4s;
 }
 
 .tutor-message[data-past] .ask[data-locked] .ask-locked {
-  margin-top: 8px;
-  padding: 4px 10px;
-  animation: none;
-  color: var(--ink);
+	margin-top: 8px;
+	padding: 4px 10px;
+	animation: none;
+	color: var(--ink);
 }
 
 .tutor-message[data-past] .ask[data-locked] .ask-answer {
-  font-weight: 500;
+	font-weight: 500;
 }
 
 .tutor-text .ask > .kick:first-child {
-  margin-bottom: 4px;
+	margin-bottom: 4px;
 }
 
 .ask-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-top: 12px;
 }
 
 .ask-field {
-  width: 100%;
-  font-size: 1.05em;
+	width: 100%;
+	font-size: 1.05em;
 }
 
 .ask-actions {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+	display: flex;
+	align-items: center;
+	gap: 14px;
 }
 
 /* While the learner talks: the card says it listens, and what it heard glows in the box. */
 .ask-listening {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--primary) 14%, transparent);
-  color: var(--primary);
-  font-size: 0.85em;
-  font-weight: 600;
-  animation: ask-listening-in 0.35s var(--spring) both;
+	align-self: flex-start;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--primary) 14%, transparent);
+	color: var(--primary);
+	font-size: 0.85em;
+	font-weight: 600;
+	animation: ask-listening-in 0.35s var(--spring) both;
 }
 
 .ask-listening-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-  animation: ask-listening-pulse 1.2s ease-in-out infinite;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: currentColor;
+	animation: ask-listening-pulse 1.2s ease-in-out infinite;
 }
 
 .ask-listening[data-locking] .ask-listening-dot {
-  animation-duration: 0.5s;
+	animation-duration: 0.5s;
 }
 
 textarea.ask-field {
-  resize: none;
-  overflow: hidden;
+	resize: none;
+	overflow: hidden;
 }
 
 .ask-field[data-heard] {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
-  transition: border-color 0.3s, box-shadow 0.3s;
+	border-color: var(--primary);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+	transition:
+		border-color 0.3s,
+		box-shadow 0.3s;
 }
 
 .ask-say {
-  color: var(--soft);
-  font-size: 0.9em;
+	color: var(--soft);
+	font-size: 0.9em;
 }
 
 @keyframes ask-listening-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px) scale(0.96);
-  }
+	from {
+		opacity: 0;
+		transform: translateY(4px) scale(0.96);
+	}
 }
 
 @keyframes ask-listening-pulse {
-  50% {
-    opacity: 0.35;
-  }
+	50% {
+		opacity: 0.35;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ask-listening,
-  .ask-listening-dot {
-    animation: none;
-  }
+	.ask-listening,
+	.ask-listening-dot {
+		animation: none;
+	}
 }
 
 .ask-locked {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 12px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--primary) 10%, transparent);
-  animation: lock-in 0.45s var(--spring) both;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-top: 12px;
+	padding: 8px 12px;
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--primary) 10%, transparent);
+	animation: lock-in 0.45s var(--spring) both;
 }
 
 .ask-answer {
-  font-weight: 600;
+	font-weight: 600;
 }
 
 .ask-unsure {
-  color: var(--soft);
+	color: var(--soft);
 }
 
 /* A small padlock, drawn: a shackle above a body. */
 .ask-lock {
-  position: relative;
-  flex: none;
-  width: 12px;
-  height: 10px;
-  margin-top: 5px;
-  border-radius: 3px;
-  background: var(--primary);
+	position: relative;
+	flex: none;
+	width: 12px;
+	height: 10px;
+	margin-top: 5px;
+	border-radius: 3px;
+	background: var(--primary);
 }
 
 .ask-lock::before {
-  content: "";
-  position: absolute;
-  left: 2px;
-  top: -6px;
-  width: 8px;
-  height: 8px;
-  border: 2px solid var(--primary);
-  border-bottom: 0;
-  border-radius: 5px 5px 0 0;
-  box-sizing: border-box;
+	content: "";
+	position: absolute;
+	left: 2px;
+	top: -6px;
+	width: 8px;
+	height: 8px;
+	border: 2px solid var(--primary);
+	border-bottom: 0;
+	border-radius: 5px 5px 0 0;
+	box-sizing: border-box;
 }
 
 @keyframes lock-in {
-  0% {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.02);
-  }
+	0% {
+		opacity: 0;
+		transform: scale(0.92);
+	}
+	60% {
+		opacity: 1;
+		transform: scale(1.02);
+	}
 }
 
 /* The tutor's verdict on a locked answer: a pill at the end of the answer line. */
 .ask-locked[data-verdict] {
-  transition: background-color 0.4s ease;
+	transition: background-color 0.4s ease;
 }
 
 .ask-locked[data-verdict="spot-on"] {
-  background: color-mix(in srgb, var(--mint) 14%, transparent);
+	background: color-mix(in srgb, var(--mint) 14%, transparent);
 }
 
 .ask-verdict {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-  padding: 2px 10px 2px 7px;
-  border-radius: 999px;
-  font-family: var(--font-round);
-  font-weight: 600;
-  font-size: 13px;
-  white-space: nowrap;
-  color: var(--verdict);
-  background: color-mix(in srgb, var(--verdict) 16%, var(--panel));
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-left: auto;
+	padding: 2px 10px 2px 7px;
+	border-radius: 999px;
+	font-family: var(--font-round);
+	font-weight: 600;
+	font-size: 13px;
+	white-space: nowrap;
+	color: var(--verdict);
+	background: color-mix(in srgb, var(--verdict) 16%, var(--panel));
 }
 
 .ask-verdict[data-verdict="spot-on"] {
-  --verdict: color-mix(in srgb, var(--mint) 80%, var(--ink));
+	--verdict: color-mix(in srgb, var(--mint) 80%, var(--ink));
 }
 
 .ask-verdict[data-verdict="close"] {
-  --verdict: color-mix(in srgb, var(--sun) 55%, var(--ink));
+	--verdict: color-mix(in srgb, var(--sun) 55%, var(--ink));
 }
 
 .ask-verdict svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+	width: 14px;
+	height: 14px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
 .ask-verdict[data-arrived] {
-  animation: verdict-pop 0.55s var(--spring) both;
+	animation: verdict-pop 0.55s var(--spring) both;
 }
 
 .ask-verdict[data-arrived] path {
-  stroke-dasharray: 16;
-  animation: verdict-draw 0.35s ease-out 0.15s both;
+	stroke-dasharray: 16;
+	animation: verdict-draw 0.35s ease-out 0.15s both;
 }
 
 @keyframes verdict-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.4) rotate(-8deg);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
+	0% {
+		opacity: 0;
+		transform: scale(0.4) rotate(-8deg);
+	}
+	100% {
+		opacity: 1;
+		transform: none;
+	}
 }
 
 @keyframes verdict-draw {
-  from {
-    stroke-dashoffset: 16;
-  }
+	from {
+		stroke-dashoffset: 16;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ask-verdict[data-arrived],
-  .ask-verdict[data-arrived] path {
-    animation: none;
-  }
+	.ask-verdict[data-arrived],
+	.ask-verdict[data-arrived] path {
+		animation: none;
+	}
 }
 
 /* A claim from the tutor's general knowledge: a dotted underline and a small mark, quiet but honest. */
 .tutor-text .unsourced {
-  text-decoration: underline dotted color-mix(in srgb, var(--soft) 70%, transparent);
-  text-underline-offset: 4px;
-  cursor: help;
+	text-decoration: underline dotted
+		color-mix(in srgb, var(--soft) 70%, transparent);
+	text-underline-offset: 4px;
+	cursor: help;
 }
 
 .tutor-text .unsourced::after {
-  content: "not sourced";
-  margin-left: 6px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--soft) 14%, transparent);
-  color: var(--soft);
-  font-size: 0.7em;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  vertical-align: 0.15em;
+	content: "not sourced";
+	margin-left: 6px;
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--soft) 14%, transparent);
+	color: var(--soft);
+	font-size: 0.7em;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	vertical-align: 0.15em;
 }

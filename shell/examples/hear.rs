@@ -14,8 +14,14 @@ use std::time::{Duration, Instant};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let data_dir = PathBuf::from(std::env::var("FLAWLEZZ_DATA_DIR").expect("set FLAWLEZZ_DATA_DIR to the folder for model files"));
-    let id = |name: &str| serde_json::from_value::<RecognizerId>(serde_json::Value::String(name.into())).expect("apple or fluid");
+    let data_dir = PathBuf::from(
+        std::env::var("FLAWLEZZ_DATA_DIR")
+            .expect("set FLAWLEZZ_DATA_DIR to the folder for model files"),
+    );
+    let id = |name: &str| {
+        serde_json::from_value::<RecognizerId>(serde_json::Value::String(name.into()))
+            .expect("apple or fluid")
+    };
 
     if args[0] == "download" {
         let started = Instant::now();
@@ -39,12 +45,21 @@ fn main() {
         hound::SampleFormat::Float => reader.samples::<f32>().map(Result::unwrap).collect(),
         hound::SampleFormat::Int => {
             let scale = (1_i64 << (spec.bits_per_sample - 1)) as f32;
-            reader.samples::<i32>().map(|sample| sample.unwrap() as f32 / scale).collect()
+            reader
+                .samples::<i32>()
+                .map(|sample| sample.unwrap() as f32 / scale)
+                .collect()
         }
     };
-    let mono: Vec<f32> = samples.chunks(channels).map(|frame| frame.iter().sum::<f32>() / channels as f32).collect();
+    let mono: Vec<f32> = samples
+        .chunks(channels)
+        .map(|frame| frame.iter().sum::<f32>() / channels as f32)
+        .collect();
     let seconds = mono.len() as f64 / f64::from(spec.sample_rate);
-    println!("{recognizer:?}: {:.1} s of audio at {} Hz", seconds, spec.sample_rate);
+    println!(
+        "{recognizer:?}: {:.1} s of audio at {} Hz",
+        seconds, spec.sample_rate
+    );
 
     let (send, audio) = mpsc::channel();
     let rate = spec.sample_rate;
@@ -68,7 +83,10 @@ fn main() {
     let open: voice::Opener = Box::new(move || {
         let opening = Instant::now();
         let opened = open();
-        println!("recognizer ready in {:.2} s", opening.elapsed().as_secs_f64());
+        println!(
+            "recognizer ready in {:.2} s",
+            opening.elapsed().as_secs_f64()
+        );
         opened
     });
     let (events, received) = mpsc::channel();
@@ -85,13 +103,23 @@ fn main() {
             }
             Event::Level(_) => levels += 1,
             Event::Stopped(problem) => {
-                let audio_end = feeder.join().expect("feeder").duration_since(started).as_secs_f64();
-                println!("stopped {:.2} s after the audio ended; problem: {problem:?}", at.as_secs_f64() - audio_end);
+                let audio_end = feeder
+                    .join()
+                    .expect("feeder")
+                    .duration_since(started)
+                    .as_secs_f64();
+                println!(
+                    "stopped {:.2} s after the audio ended; problem: {problem:?}",
+                    at.as_secs_f64() - audio_end
+                );
                 break;
             }
         }
     }
     listening.join().expect("listening");
-    println!("levels: {levels} ({:.1} per second)", f64::from(levels) / seconds);
+    println!(
+        "levels: {levels} ({:.1} per second)",
+        f64::from(levels) / seconds
+    );
     println!("final: {last}");
 }

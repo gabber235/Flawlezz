@@ -15,14 +15,33 @@ use std::time::Instant;
 #[tokio::main]
 async fn main() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let [port, token, dir] = args.as_slice() else { return Err("usage: link <engine port> <engine token> <state dir>".into()) };
-    let engine: SocketAddr = ([127, 0, 0, 1], port.parse::<u16>().map_err(|e| e.to_string())?).into();
+    let [port, token, dir] = args.as_slice() else {
+        return Err("usage: link <engine port> <engine token> <state dir>".into());
+    };
+    let engine: SocketAddr = (
+        [127, 0, 0, 1],
+        port.parse::<u16>().map_err(|e| e.to_string())?,
+    )
+        .into();
     let token = token.clone();
     let dir = PathBuf::from(dir);
 
-    let mac = MacLink::start(&dir.join("mac"), "Test Mac".into(), Reach::Everywhere, Arc::new(move || Some((engine, token.clone()))), Arc::new(|phones| println!("mac: phones {phones:?}"))).await?;
+    let mac = MacLink::start(
+        &dir.join("mac"),
+        "Test Mac".into(),
+        Reach::Everywhere,
+        Arc::new(move || Some((engine, token.clone()))),
+        Arc::new(|phones| println!("mac: phones {phones:?}")),
+    )
+    .await?;
     let started = Instant::now();
-    let phone = PhoneLink::start(&dir.join("phone"), "Test phone".into(), Reach::Everywhere, Arc::new(move |state| println!("phone after {:?}: {state:?}", started.elapsed()))).await?;
+    let phone = PhoneLink::start(
+        &dir.join("phone"),
+        "Test phone".into(),
+        Reach::Everywhere,
+        Arc::new(move |state| println!("phone after {:?}: {state:?}", started.elapsed())),
+    )
+    .await?;
 
     if dir.join("paired").exists() {
         println!("reconnecting by key");

@@ -18,7 +18,10 @@ pub struct Link<T>(watch::Receiver<Startup<T>>);
 impl<T: Clone> Link<T> {
     async fn get(&self) -> Result<T, String> {
         let mut startup = self.0.clone();
-        let settled = startup.wait_for(Option::is_some).await.map_err(|_| "the phone link never started".to_string())?;
+        let settled = startup
+            .wait_for(Option::is_some)
+            .await
+            .map_err(|_| "the phone link never started".to_string())?;
         settled.clone().expect("waited for Some")
     }
 
@@ -50,11 +53,21 @@ pub mod mac {
 
     pub fn start(app: &AppHandle) {
         Link::<MacLink>::spawn(app, |app| async move {
-            let dir = app.path().app_data_dir().map_err(|error| error.to_string())?;
+            let dir = app
+                .path()
+                .app_data_dir()
+                .map_err(|error| error.to_string())?;
             let engine_app = app.clone();
             let engine = Arc::new(move || engine_app.state::<Engine>().current());
             let changed = Arc::new(move |phones: Vec<PhoneInfo>| drop(app.emit("phones", phones)));
-            MacLink::start(&dir, crate::link::device_name(), Reach::Everywhere, engine, changed).await
+            MacLink::start(
+                &dir,
+                crate::link::device_name(),
+                Reach::Everywhere,
+                engine,
+                changed,
+            )
+            .await
         });
     }
 
@@ -77,7 +90,11 @@ pub mod mac {
             .dark_color(qrcode::render::svg::Color("currentColor"))
             .light_color(qrcode::render::svg::Color("transparent"))
             .build();
-        Ok(PhoneOffer { code, svg, expires_in_seconds: OFFER_LIFETIME.as_secs() })
+        Ok(PhoneOffer {
+            code,
+            svg,
+            expires_in_seconds: OFFER_LIFETIME.as_secs(),
+        })
     }
 
     #[tauri::command]
@@ -97,7 +114,10 @@ pub mod phone {
 
     pub fn start(app: &AppHandle) {
         Link::<PhoneLink>::spawn(app, |app| async move {
-            let dir = app.path().app_data_dir().map_err(|error| error.to_string())?;
+            let dir = app
+                .path()
+                .app_data_dir()
+                .map_err(|error| error.to_string())?;
             let changed = Arc::new(move |state: LinkState| drop(app.emit("link-state", state)));
             PhoneLink::start(&dir, phone_name(), Reach::Everywhere, changed).await
         });
@@ -105,7 +125,11 @@ pub mod phone {
 
     /// iOS only tells apps a generic name; the Mac lists the phone by it.
     fn phone_name() -> String {
-        if cfg!(target_os = "ios") { "iPhone".into() } else { crate::link::device_name() }
+        if cfg!(target_os = "ios") {
+            "iPhone".into()
+        } else {
+            crate::link::device_name()
+        }
     }
 
     #[tauri::command]
@@ -114,7 +138,10 @@ pub mod phone {
     }
 
     #[tauri::command]
-    pub async fn link_pair(link: State<'_, Link<PhoneLink>>, code: String) -> Result<LinkState, String> {
+    pub async fn link_pair(
+        link: State<'_, Link<PhoneLink>>,
+        code: String,
+    ) -> Result<LinkState, String> {
         link.get().await?.pair(&code).await
     }
 

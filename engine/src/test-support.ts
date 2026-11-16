@@ -1,11 +1,28 @@
 import type { CodeRunner } from "./code-runner.ts";
 import type { CodeService } from "./code-setup.ts";
-import { createModels, envApiKeyAuth, type ApiKeyAuth, type AssistantMessage, type OAuthAuth } from "@earendil-works/pi-ai";
+import {
+	createModels,
+	envApiKeyAuth,
+	type ApiKeyAuth,
+	type AssistantMessage,
+	type OAuthAuth,
+} from "@earendil-works/pi-ai";
 import type { Message } from "@earendil-works/pi-ai";
 import { getCurrentTools } from "@earendil-works/pi-ai/utils/transcript";
-import { fauxAssistantMessage, fauxProvider, fauxToolCall, type RegisterFauxProviderOptions } from "@earendil-works/pi-ai/providers/faux";
+import {
+	fauxAssistantMessage,
+	fauxProvider,
+	fauxToolCall,
+	type RegisterFauxProviderOptions,
+} from "@earendil-works/pi-ai/providers/faux";
 import type { ConversationEvent, ConversationId } from "@flawlezz/protocol";
-import { ConnectProblem, noAmbientAuth, startAiSetup, type AiSetup, type AiState } from "./ai-setup.ts";
+import {
+	ConnectProblem,
+	noAmbientAuth,
+	startAiSetup,
+	type AiSetup,
+	type AiState,
+} from "./ai-setup.ts";
 import { keychainCredentials, type Keychain } from "./credentials.ts";
 import { createEngine, type Engine } from "./engine.ts";
 import { openLibrary, type MaterialLibrary } from "./library/library.ts";
@@ -15,67 +32,76 @@ import type { OpenSources } from "./sources.ts";
 import { startWebSearch, type WebSearch } from "./web-search.ts";
 
 /** A keychain kept in a map, so tests never touch the real one. */
-export function memoryKeychain(): Keychain & { readonly entries: Map<string, string> } {
-  const entries = new Map<string, string>();
-  return {
-    entries,
-    get: async ({ name }) => entries.get(name) ?? null,
-    set: async ({ name, value }) => void entries.set(name, value),
-    delete: async ({ name }) => entries.delete(name),
-  };
+export function memoryKeychain(): Keychain & {
+	readonly entries: Map<string, string>;
+} {
+	const entries = new Map<string, string>();
+	return {
+		entries,
+		get: async ({ name }) => entries.get(name) ?? null,
+		set: async ({ name, value }) => void entries.set(name, value),
+		delete: async ({ name }) => entries.delete(name),
+	};
 }
 
 /** A context reduced to what tests assert on. */
 export interface SeenContext {
-  readonly systemPrompt?: string | undefined;
-  /** `images` counts the pictures in a message, when it has any. */
-  readonly messages: readonly { readonly role: string; readonly text: string; readonly images?: number }[];
+	readonly systemPrompt?: string | undefined;
+	/** `images` counts the pictures in a message, when it has any. */
+	readonly messages: readonly {
+		readonly role: string;
+		readonly text: string;
+		readonly images?: number;
+	}[];
 }
 
 export interface TestAiOptions {
-  /** The tutor's replies, in order. */
-  readonly responses?: readonly AssistantMessage[];
-  /** The lesson tutor's replies, in order; lessons run beside the main chat, so they have their own script. */
-  readonly lessonResponses?: readonly AssistantMessage[];
-  /** The sums model's replies while the learner talks, in order; it runs beside the tutor, so it has its own script. */
-  readonly sums?: readonly AssistantMessage[];
-  /** The answer model's replies while the learner talks with a question card open, in order. */
-  readonly answers?: readonly AssistantMessage[];
-  /** The background model's tidied words for spoken messages, in order. */
-  readonly tidies?: readonly AssistantMessage[];
-  /** Ideas the model notes for each section it reads, in order. Defaults to none. */
-  readonly reads?: readonly (readonly string[])[];
-  readonly fauxOptions?: Omit<RegisterFauxProviderOptions, "provider" | "models">;
-  /** Already connected to the faux OpenRouter when the engine starts: a key in the keychain and the choice in settings. */
-  readonly connected?: boolean;
-  /** Fast models per provider for background work, like the app's own `backgroundModelDefaults`. Defaults to none. */
-  readonly backgroundDefaults?: Readonly<Record<string, readonly string[]>>;
-  /** What settings hold for the connection when `connected`, for reading shapes older versions saved. */
-  readonly savedAi?: unknown;
-  /** Makes the credential check fail, as a provider does for a wrong key. */
-  readonly rejectKeys?: boolean;
+	/** The tutor's replies, in order. */
+	readonly responses?: readonly AssistantMessage[];
+	/** The lesson tutor's replies, in order; lessons run beside the main chat, so they have their own script. */
+	readonly lessonResponses?: readonly AssistantMessage[];
+	/** The sums model's replies while the learner talks, in order; it runs beside the tutor, so it has its own script. */
+	readonly sums?: readonly AssistantMessage[];
+	/** The answer model's replies while the learner talks with a question card open, in order. */
+	readonly answers?: readonly AssistantMessage[];
+	/** The background model's tidied words for spoken messages, in order. */
+	readonly tidies?: readonly AssistantMessage[];
+	/** Ideas the model notes for each section it reads, in order. Defaults to none. */
+	readonly reads?: readonly (readonly string[])[];
+	readonly fauxOptions?: Omit<
+		RegisterFauxProviderOptions,
+		"provider" | "models"
+	>;
+	/** Already connected to the faux OpenRouter when the engine starts: a key in the keychain and the choice in settings. */
+	readonly connected?: boolean;
+	/** Fast models per provider for background work, like the app's own `backgroundModelDefaults`. Defaults to none. */
+	readonly backgroundDefaults?: Readonly<Record<string, readonly string[]>>;
+	/** What settings hold for the connection when `connected`, for reading shapes older versions saved. */
+	readonly savedAi?: unknown;
+	/** Makes the credential check fail, as a provider does for a wrong key. */
+	readonly rejectKeys?: boolean;
 }
 
 export interface TestAi {
-  readonly ai: AiSetup;
-  readonly keychain: ReturnType<typeof memoryKeychain>;
-  readonly settings: ReturnType<typeof memorySettings>;
-  /** Models the credential check ran against, in order. */
-  readonly checked: string[];
-  /** What the model was shown on each call. */
-  readonly contexts: SeenContext[];
-  /** The tools the tutor was offered on each call, by name, alongside `contexts`. */
-  readonly toolNames: string[][];
-  /** The prompt the sums model got on each call. */
-  readonly sumsPrompts: string[];
-  /** What the answer model was asked, in order. */
-  readonly answerPrompts: string[];
-  /** The spoken words the background model was asked to tidy, in order. */
-  readonly tidyPrompts: string[];
-  /** Plays the provider's page: the learner approves in the browser and it redirects back. */
-  readonly browser: { finish(key: string): void };
-  /** The installation id each account sign in was given. */
-  readonly deviceIds: (string | undefined)[];
+	readonly ai: AiSetup;
+	readonly keychain: ReturnType<typeof memoryKeychain>;
+	readonly settings: ReturnType<typeof memorySettings>;
+	/** Models the credential check ran against, in order. */
+	readonly checked: string[];
+	/** What the model was shown on each call. */
+	readonly contexts: SeenContext[];
+	/** The tools the tutor was offered on each call, by name, alongside `contexts`. */
+	readonly toolNames: string[][];
+	/** The prompt the sums model got on each call. */
+	readonly sumsPrompts: string[];
+	/** What the answer model was asked, in order. */
+	readonly answerPrompts: string[];
+	/** The spoken words the background model was asked to tidy, in order. */
+	readonly tidyPrompts: string[];
+	/** Plays the provider's page: the learner approves in the browser and it redirects back. */
+	readonly browser: { finish(key: string): void };
+	/** The installation id each account sign in was given. */
+	readonly deviceIds: (string | undefined)[];
 }
 
 /**
@@ -83,183 +109,384 @@ export interface TestAi {
  * both sign in methods and a default model, and "bedrock", which asks a region and then a
  * key, and has no default. Replies come from `responses`.
  */
-export async function testAi({ responses = [], lessonResponses = [], sums = [], answers = [], tidies = [], reads = [], fauxOptions = {}, connected = false, backgroundDefaults = {}, savedAi = { providers: ["openrouter"], model: { provider: "openrouter", id: "tutor" } }, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
-  const contexts: SeenContext[] = [];
-  const toolNames: string[][] = [];
-  const sumsPrompts: string[] = [];
-  const sumsReplies = [...sums];
-  const answerPrompts: string[] = [];
-  const answerReplies = [...answers];
-  const tidyPrompts: string[] = [];
-  const tidyReplies = [...tidies];
-  const deviceIds: (string | undefined)[] = [];
-  const faux = fauxProvider({ ...fauxOptions, provider: "openrouter", models: [{ id: "tutor", name: "Faux: Test Tutor" }, { id: "other", name: "Other Model", input: ["text"] }] });
-  // Reading and the tutor share the model; each call is routed to its own script.
-  const replies = [...responses];
-  const lessonReplies = [...lessonResponses];
-  const noted = [...reads];
-  const route = (context: { messages: readonly Message[] }): AssistantMessage => {
-    if (getCurrentTools([...context.messages]).some((tool) => tool.name === "note_ideas")) {
-      const titles = noted.shift() ?? [];
-      return fauxAssistantMessage(fauxToolCall("note_ideas", { ideas: titles.map((title) => ({ title, summary: `About ${title}.`, region: "Testing", island: "Software", needs: [] })) }), { stopReason: "toolUse" });
-    }
-    if (getCurrentTools([...context.messages]).some((tool) => tool.name === "show_sums")) {
-      sumsPrompts.push(textOf(context.messages.at(-1)?.content));
-      return sumsReplies.shift() ?? fauxAssistantMessage("", { stopReason: "error", errorMessage: "No more faux sums queued" });
-    }
-    if (getCurrentTools([...context.messages]).some((tool) => tool.name === "show_answer")) {
-      answerPrompts.push(textOf(context.messages.at(-1)?.content));
-      return answerReplies.shift() ?? fauxAssistantMessage("", { stopReason: "error", errorMessage: "No more faux answers queued" });
-    }
-    if (getCurrentTools([...context.messages]).some((tool) => tool.name === "show_tidied")) {
-      tidyPrompts.push(textOf(context.messages.at(-1)?.content));
-      return tidyReplies.shift() ?? fauxAssistantMessage("", { stopReason: "error", errorMessage: "No more faux tidies queued" });
-    }
-    // pi-ai hands providers the system prompt as the first message.
-    const seen = context.messages.map((m) => ({ role: m.role, text: textOf(m.content), ...imagesOf(m.content) }));
-    const systemPrompt = seen.find((m) => m.role === "system")?.text;
-    contexts.push({ systemPrompt, messages: seen.filter((m) => m.role !== "system") });
-    toolNames.push(getCurrentTools([...context.messages]).map((tool) => tool.name));
-    const script = systemPrompt?.includes("You are in a lesson now") ? lessonReplies : replies;
-    return script.shift() ?? fauxAssistantMessage("", { stopReason: "error", errorMessage: "No more faux responses queued" });
-  };
-  faux.setResponses(Array.from({ length: 200 }, () => route));
-  const bedrock = fauxProvider({ provider: "bedrock", models: [{ id: "claude", name: "Claude on Bedrock" }] });
+export async function testAi({
+	responses = [],
+	lessonResponses = [],
+	sums = [],
+	answers = [],
+	tidies = [],
+	reads = [],
+	fauxOptions = {},
+	connected = false,
+	backgroundDefaults = {},
+	savedAi = {
+		providers: ["openrouter"],
+		model: { provider: "openrouter", id: "tutor" },
+	},
+	rejectKeys = false,
+}: TestAiOptions = {}): Promise<TestAi> {
+	const contexts: SeenContext[] = [];
+	const toolNames: string[][] = [];
+	const sumsPrompts: string[] = [];
+	const sumsReplies = [...sums];
+	const answerPrompts: string[] = [];
+	const answerReplies = [...answers];
+	const tidyPrompts: string[] = [];
+	const tidyReplies = [...tidies];
+	const deviceIds: (string | undefined)[] = [];
+	const faux = fauxProvider({
+		...fauxOptions,
+		provider: "openrouter",
+		models: [
+			{ id: "tutor", name: "Faux: Test Tutor" },
+			{ id: "other", name: "Other Model", input: ["text"] },
+		],
+	});
+	// Reading and the tutor share the model; each call is routed to its own script.
+	const replies = [...responses];
+	const lessonReplies = [...lessonResponses];
+	const noted = [...reads];
+	const route = (context: {
+		messages: readonly Message[];
+	}): AssistantMessage => {
+		if (
+			getCurrentTools([...context.messages]).some(
+				(tool) => tool.name === "note_ideas",
+			)
+		) {
+			const titles = noted.shift() ?? [];
+			return fauxAssistantMessage(
+				fauxToolCall("note_ideas", {
+					ideas: titles.map((title) => ({
+						title,
+						summary: `About ${title}.`,
+						region: "Testing",
+						island: "Software",
+						needs: [],
+					})),
+				}),
+				{ stopReason: "toolUse" },
+			);
+		}
+		if (
+			getCurrentTools([...context.messages]).some(
+				(tool) => tool.name === "show_sums",
+			)
+		) {
+			sumsPrompts.push(textOf(context.messages.at(-1)?.content));
+			return (
+				sumsReplies.shift() ??
+				fauxAssistantMessage("", {
+					stopReason: "error",
+					errorMessage: "No more faux sums queued",
+				})
+			);
+		}
+		if (
+			getCurrentTools([...context.messages]).some(
+				(tool) => tool.name === "show_answer",
+			)
+		) {
+			answerPrompts.push(textOf(context.messages.at(-1)?.content));
+			return (
+				answerReplies.shift() ??
+				fauxAssistantMessage("", {
+					stopReason: "error",
+					errorMessage: "No more faux answers queued",
+				})
+			);
+		}
+		if (
+			getCurrentTools([...context.messages]).some(
+				(tool) => tool.name === "show_tidied",
+			)
+		) {
+			tidyPrompts.push(textOf(context.messages.at(-1)?.content));
+			return (
+				tidyReplies.shift() ??
+				fauxAssistantMessage("", {
+					stopReason: "error",
+					errorMessage: "No more faux tidies queued",
+				})
+			);
+		}
+		// pi-ai hands providers the system prompt as the first message.
+		const seen = context.messages.map((m) => ({
+			role: m.role,
+			text: textOf(m.content),
+			...imagesOf(m.content),
+		}));
+		const systemPrompt = seen.find((m) => m.role === "system")?.text;
+		contexts.push({
+			systemPrompt,
+			messages: seen.filter((m) => m.role !== "system"),
+		});
+		toolNames.push(
+			getCurrentTools([...context.messages]).map((tool) => tool.name),
+		);
+		const script = systemPrompt?.includes("You are in a lesson now")
+			? lessonReplies
+			: replies;
+		return (
+			script.shift() ??
+			fauxAssistantMessage("", {
+				stopReason: "error",
+				errorMessage: "No more faux responses queued",
+			})
+		);
+	};
+	faux.setResponses(Array.from({ length: 200 }, () => route));
+	const bedrock = fauxProvider({
+		provider: "bedrock",
+		models: [{ id: "claude", name: "Claude on Bedrock" }],
+	});
 
-  let finishInBrowser: (key: string) => void = () => {
-    throw new Error("no browser sign in is running");
-  };
-  const oauth: OAuthAuth = {
-    name: "Test OAuth",
-    loginLabel: "Sign in with OpenRouter",
-    async login(interaction, options) {
-      deviceIds.push(options?.getDeviceId?.());
-      interaction.notify({ type: "auth_url", url: "https://openrouter.test/auth" });
-      const callback = new AbortController();
-      const fromBrowser = new Promise<string>((resolve) => (finishInBrowser = resolve));
-      const pasted = interaction.prompt({ type: "manual_code", message: "Paste the code", signal: callback.signal });
-      // Like pi-ai's own flows: once the browser comes back, the paste question is withdrawn.
-      const key = await Promise.race([fromBrowser, pasted]).finally(() => callback.abort());
-      return { type: "oauth", access: key, refresh: "", expires: Number.MAX_SAFE_INTEGER };
-    },
-    refresh: async (credential) => credential,
-    toAuth: async (credential) => ({ apiKey: credential.access }),
-  };
-  const regionThenKey: ApiKeyAuth = {
-    name: "AWS credentials",
-    async login(interaction) {
-      const region = await interaction.prompt({ type: "select", message: "Region", options: [{ id: "eu", label: "Europe" }, { id: "us", label: "United States" }] });
-      const key = await interaction.prompt({ type: "secret", message: "Access key" });
-      return { type: "api_key", key, env: { AWS_REGION: region } };
-    },
-    resolve: async ({ credential }) => (credential?.key ? { auth: { apiKey: credential.key } } : undefined),
-  };
+	let finishInBrowser: (key: string) => void = () => {
+		throw new Error("no browser sign in is running");
+	};
+	const oauth: OAuthAuth = {
+		name: "Test OAuth",
+		loginLabel: "Sign in with OpenRouter",
+		async login(interaction, options) {
+			deviceIds.push(options?.getDeviceId?.());
+			interaction.notify({
+				type: "auth_url",
+				url: "https://openrouter.test/auth",
+			});
+			const callback = new AbortController();
+			const fromBrowser = new Promise<string>(
+				(resolve) => (finishInBrowser = resolve),
+			);
+			const pasted = interaction.prompt({
+				type: "manual_code",
+				message: "Paste the code",
+				signal: callback.signal,
+			});
+			// Like pi-ai's own flows: once the browser comes back, the paste question is withdrawn.
+			const key = await Promise.race([fromBrowser, pasted]).finally(() =>
+				callback.abort(),
+			);
+			return {
+				type: "oauth",
+				access: key,
+				refresh: "",
+				expires: Number.MAX_SAFE_INTEGER,
+			};
+		},
+		refresh: async (credential) => credential,
+		toAuth: async (credential) => ({ apiKey: credential.access }),
+	};
+	const regionThenKey: ApiKeyAuth = {
+		name: "AWS credentials",
+		async login(interaction) {
+			const region = await interaction.prompt({
+				type: "select",
+				message: "Region",
+				options: [
+					{ id: "eu", label: "Europe" },
+					{ id: "us", label: "United States" },
+				],
+			});
+			const key = await interaction.prompt({
+				type: "secret",
+				message: "Access key",
+			});
+			return { type: "api_key", key, env: { AWS_REGION: region } };
+		},
+		resolve: async ({ credential }) =>
+			credential?.key ? { auth: { apiKey: credential.key } } : undefined,
+	};
 
-  const keychain = memoryKeychain();
-  const settings = memorySettings();
-  if (connected) {
-    await keychain.set({ service: "app.flawlezz", name: "openrouter", value: JSON.stringify({ type: "api_key", key: "sk-stored" }) });
-    await settings.write({ ai: savedAi as Settings["ai"] });
-  }
-  const models = createModels({ credentials: keychainCredentials({ keychain, providerIds: ["openrouter", "bedrock"] }), authContext: noAmbientAuth });
-  models.setProvider({ ...faux.provider, name: "OpenRouter", auth: { apiKey: envApiKeyAuth("OpenRouter API key", ["OPENROUTER_API_KEY"]), oauth } });
-  models.setProvider({ ...bedrock.provider, name: "Amazon Bedrock", auth: { apiKey: regionThenKey } });
+	const keychain = memoryKeychain();
+	const settings = memorySettings();
+	if (connected) {
+		await keychain.set({
+			service: "app.flawlezz",
+			name: "openrouter",
+			value: JSON.stringify({ type: "api_key", key: "sk-stored" }),
+		});
+		await settings.write({ ai: savedAi as Settings["ai"] });
+	}
+	const models = createModels({
+		credentials: keychainCredentials({
+			keychain,
+			providerIds: ["openrouter", "bedrock"],
+		}),
+		authContext: noAmbientAuth,
+	});
+	models.setProvider({
+		...faux.provider,
+		name: "OpenRouter",
+		auth: {
+			apiKey: envApiKeyAuth("OpenRouter API key", ["OPENROUTER_API_KEY"]),
+			oauth,
+		},
+	});
+	models.setProvider({
+		...bedrock.provider,
+		name: "Amazon Bedrock",
+		auth: { apiKey: regionThenKey },
+	});
 
-  const checked: string[] = [];
-  const ai = await startAiSetup({
-    models,
-    settings,
-    defaults: { openrouter: "tutor" },
-    backgroundDefaults,
-    async check(model) {
-      checked.push(model.id);
-      if (rejectKeys) throw new ConnectProblem("OpenRouter did not accept that key.");
-    },
-  });
-  return { ai, keychain, settings, checked, contexts, toolNames, sumsPrompts, answerPrompts, tidyPrompts, deviceIds, browser: { finish: (key) => finishInBrowser(key) } };
+	const checked: string[] = [];
+	const ai = await startAiSetup({
+		models,
+		settings,
+		defaults: { openrouter: "tutor" },
+		backgroundDefaults,
+		async check(model) {
+			checked.push(model.id);
+			if (rejectKeys)
+				throw new ConnectProblem("OpenRouter did not accept that key.");
+		},
+	});
+	return {
+		ai,
+		keychain,
+		settings,
+		checked,
+		contexts,
+		toolNames,
+		sumsPrompts,
+		answerPrompts,
+		tidyPrompts,
+		deviceIds,
+		browser: { finish: (key) => finishInBrowser(key) },
+	};
 }
 
 /** A library in memory that reads with `ai`'s model, with ids L1, L2, ... */
 export function testLibrary(ai: AiSetup): Promise<MaterialLibrary> {
-  let next = 0;
-  return openLibrary({ store: memoryLibraryStore(), reader: () => ai.reader(), newId: () => `L${++next}` });
+	let next = 0;
+	return openLibrary({
+		store: memoryLibraryStore(),
+		reader: () => ai.reader(),
+		newId: () => `L${++next}`,
+	});
 }
 
 /** A network that is never reachable, so tests never touch the real one. */
 const offlineFetch = (async () => {
-  throw new Error("offline");
+	throw new Error("offline");
 }) as unknown as typeof fetch;
 
 /** Web search with nothing set up, on a network that is never reachable. */
-export const testSearch = (ai: AiSetup) => startWebSearch({ keychain: memoryKeychain(), settings: memorySettings(), apiKey: (provider) => ai.apiKey(provider), fetch: offlineFetch });
+export const testSearch = (ai: AiSetup) =>
+	startWebSearch({
+		keychain: memoryKeychain(),
+		settings: memorySettings(),
+		apiKey: (provider) => ai.apiKey(provider),
+		fetch: offlineFetch,
+	});
 
 /** Open sources that are never reachable, so tests never touch the network. */
 export const offlineSources: OpenSources = {
-  search: async () => {
-    throw new Error("offline");
-  },
-  read: async () => {
-    throw new Error("offline");
-  },
+	search: async () => {
+		throw new Error("offline");
+	},
+	read: async () => {
+		throw new Error("offline");
+	},
 };
 
 /** An engine connected to the faux OpenRouter, with message ids m1, m2, ... */
-export async function testEngine({ now, sources = offlineSources, code, ...options }: Omit<TestAiOptions, "connected"> & { readonly now?: () => number; readonly sources?: OpenSources; readonly code?: CodeRunner } = {}): Promise<TestAi & { engine: Engine; library: MaterialLibrary; search: WebSearch }> {
-  const test = await testAi({ ...options, connected: true });
-  const library = await testLibrary(test.ai);
-  let next = 0;
-  const search = await testSearch(test.ai);
-  return { ...test, library, search, engine: createEngine({ ai: test.ai, library, newId: () => `m${++next}`, now, search, sources, ...(code ? { code: readyCode(code) } : {}) }) };
+export async function testEngine({
+	now,
+	sources = offlineSources,
+	code,
+	...options
+}: Omit<TestAiOptions, "connected"> & {
+	readonly now?: () => number;
+	readonly sources?: OpenSources;
+	readonly code?: CodeRunner;
+} = {}): Promise<
+	TestAi & { engine: Engine; library: MaterialLibrary; search: WebSearch }
+> {
+	const test = await testAi({ ...options, connected: true });
+	const library = await testLibrary(test.ai);
+	let next = 0;
+	const search = await testSearch(test.ai);
+	return {
+		...test,
+		library,
+		search,
+		engine: createEngine({
+			ai: test.ai,
+			library,
+			newId: () => `m${++next}`,
+			now,
+			search,
+			sources,
+			...(code ? { code: readyCode(code) } : {}),
+		}),
+	};
 }
 
 /** A code service that is ready with `runner` and ignores settings commands. */
 function readyCode(runner: CodeRunner): CodeService {
-  const setup = { status: "ready", languages: [] } as const;
-  return {
-    setup,
-    subscribe(listener) {
-      listener(setup);
-      return () => {};
-    },
-    execute: async () => ({ ok: true }),
-    runner,
-  };
+	const setup = { status: "ready", languages: [] } as const;
+	return {
+		setup,
+		subscribe(listener) {
+			listener(setup);
+			return () => {};
+		},
+		execute: async () => ({ ok: true }),
+		runner,
+	};
 }
 
 function imagesOf(content: unknown): { images?: number } {
-  const images = Array.isArray(content) ? content.filter((part) => part && typeof part === "object" && part.type === "image").length : 0;
-  return images > 0 ? { images } : {};
+	const images = Array.isArray(content)
+		? content.filter(
+				(part) => part && typeof part === "object" && part.type === "image",
+			).length
+		: 0;
+	return images > 0 ? { images } : {};
 }
 
 function textOf(content: unknown): string {
-  if (typeof content === "string") return content;
-  if (!Array.isArray(content)) return "";
-  return content.map((part) => (part && typeof part === "object" && "text" in part ? String(part.text) : "")).join("");
+	if (typeof content === "string") return content;
+	if (!Array.isArray(content)) return "";
+	return content
+		.map((part) =>
+			part && typeof part === "object" && "text" in part
+				? String(part.text)
+				: "",
+		)
+		.join("");
 }
 
 /** Resolves with the first setup, current or later, that satisfies `matches`. */
-export function setupWhere(ai: AiSetup, matches: (setup: AiState) => boolean): Promise<AiState> {
-  return new Promise((resolve) => {
-    let stop: (() => void) | undefined;
-    let done = false;
-    stop = ai.subscribe((setup) => {
-      if (done || !matches(setup)) return;
-      done = true;
-      stop?.();
-      resolve(setup);
-    });
-    if (done) stop();
-  });
+export function setupWhere(
+	ai: AiSetup,
+	matches: (setup: AiState) => boolean,
+): Promise<AiState> {
+	return new Promise((resolve) => {
+		let stop: (() => void) | undefined;
+		let done = false;
+		stop = ai.subscribe((setup) => {
+			if (done || !matches(setup)) return;
+			done = true;
+			stop?.();
+			resolve(setup);
+		});
+		if (done) stop();
+	});
 }
 
 /** Resolves with the next event of `type` in a conversation, skipping the snapshot. */
-export function nextEvent<T extends ConversationEvent["type"]>(engine: Engine, id: ConversationId, type: T): Promise<Extract<ConversationEvent, { type: T }>> {
-  return new Promise((resolve, reject) => {
-    const stop = engine.subscribe(id, (event) => {
-      if (event.type !== type) return;
-      stop?.();
-      resolve(event as Extract<ConversationEvent, { type: T }>);
-    });
-    if (!stop) reject(new Error(`no conversation ${id}`));
-  });
+export function nextEvent<T extends ConversationEvent["type"]>(
+	engine: Engine,
+	id: ConversationId,
+	type: T,
+): Promise<Extract<ConversationEvent, { type: T }>> {
+	return new Promise((resolve, reject) => {
+		const stop = engine.subscribe(id, (event) => {
+			if (event.type !== type) return;
+			stop?.();
+			resolve(event as Extract<ConversationEvent, { type: T }>);
+		});
+		if (!stop) reject(new Error(`no conversation ${id}`));
+	});
 }

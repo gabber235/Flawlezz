@@ -53,13 +53,13 @@ The test: what would an actual teacher do? The tutor helps you find it, without 
 
 ## Memory
 
-| Level | Meaning |
-|---|---|
-| unknown | Never seen |
-| shaky | Failed or weak |
-| assumed | Never asked, inferred from later answers |
-| learned | Taught in this lesson, answered right afterwards |
-| solid | Shown at T2 or I before being taught, or again in a later lesson |
+| Level   | Meaning                                                          |
+| ------- | ---------------------------------------------------------------- |
+| unknown | Never seen                                                       |
+| shaky   | Failed or weak                                                   |
+| assumed | Never asked, inferred from later answers                         |
+| learned | Taught in this lesson, answered right afterwards                 |
+| solid   | Shown at T2 or I before being taught, or again in a later lesson |
 
 - Predicted recall is `2^(-days since last check / half_life_days)`.
 - Learned starts at a half life of 1 day, solid at 2. Success doubles it. Failure halves it and sets the level to shaky.
@@ -74,13 +74,13 @@ When sources disagree, say so and show who says what. Numbers that matter, such 
 
 ## What the trials did and did not show
 
-| Trial | Rules | Main lesson |
-|---|---|---|
-| 1 | v1 | Probing was too open and turned into teaching. No boundaries, no sense of progress |
-| 2 | v2 | Multiple choice fails. Too easy. Units must be a graph. Length was very good |
-| 3 | v3 | Questions replaced teaching, causing real frustration. Question phrasing was "truly amazing" |
-| 4 | v4 | "By far the best." Quick probing, perfect size. Too many bullets, not enough visuals |
-| 5 | v5 | Pleasant, perfect length. Earned skips motivate. Invented details look like facts |
+| Trial | Rules | Main lesson                                                                                  |
+| ----- | ----- | -------------------------------------------------------------------------------------------- |
+| 1     | v1    | Probing was too open and turned into teaching. No boundaries, no sense of progress           |
+| 2     | v2    | Multiple choice fails. Too easy. Units must be a graph. Length was very good                 |
+| 3     | v3    | Questions replaced teaching, causing real frustration. Question phrasing was "truly amazing" |
+| 4     | v4    | "By far the best." Quick probing, perfect size. Too many bullets, not enough visuals         |
+| 5     | v5    | Pleasant, perfect length. Earned skips motivate. Invented details look like facts            |
 
 **Limits of this evidence:**
 

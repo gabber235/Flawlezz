@@ -49,8 +49,15 @@ pub async fn bind(secret: SecretKey, reach: Reach, accepts: bool) -> Result<Endp
         Reach::ThisComputer => Endpoint::builder(presets::Minimal).relay_mode(RelayMode::Disabled),
     }
     .secret_key(secret);
-    let builder = if accepts { builder.alpns(vec![ALPN.to_vec()]) } else { builder };
-    let endpoint = builder.bind().await.map_err(|error| format!("could not open the phone link: {error}"))?;
+    let builder = if accepts {
+        builder.alpns(vec![ALPN.to_vec()])
+    } else {
+        builder
+    };
+    let endpoint = builder
+        .bind()
+        .await
+        .map_err(|error| format!("could not open the phone link: {error}"))?;
     if reach == Reach::Everywhere {
         // Finds the Mac on the same network even without internet. Failing to start it only
         // loses that route.
@@ -82,7 +89,14 @@ impl Offer {
 
     pub fn to_uri(&self) -> String {
         let addrs: Vec<String> = self.addrs.iter().map(ToString::to_string).collect();
-        let mut uri = format!("{}id={}&secret={}&name={}&addrs={}", Self::PREFIX, self.mac, self.secret, encode(&self.name), addrs.join(","));
+        let mut uri = format!(
+            "{}id={}&secret={}&name={}&addrs={}",
+            Self::PREFIX,
+            self.mac,
+            self.secret,
+            encode(&self.name),
+            addrs.join(",")
+        );
         if let Some(relay) = &self.relay {
             uri.push_str(&format!("&relay={}", encode(relay.as_str())));
         }
@@ -91,27 +105,45 @@ impl Offer {
 
     /// Reads a pairing code, as scanned or pasted.
     pub fn parse(uri: &str) -> Result<Offer, String> {
-        let query = uri.trim().strip_prefix(Self::PREFIX).ok_or("That is not a Flawlezz pairing code.")?;
-        let (mut mac, mut secret, mut name, mut addrs, mut relay) = (None, None, String::new(), Vec::new(), None);
+        let query = uri
+            .trim()
+            .strip_prefix(Self::PREFIX)
+            .ok_or("That is not a Flawlezz pairing code.")?;
+        let (mut mac, mut secret, mut name, mut addrs, mut relay) =
+            (None, None, String::new(), Vec::new(), None);
         for part in query.split('&') {
             let (key, value) = part.split_once('=').unwrap_or((part, ""));
             match key {
                 "id" => mac = EndpointId::from_str(value).ok(),
                 "secret" => secret = Some(value.to_string()),
                 "name" => name = decode(value),
-                "addrs" => addrs = value.split(',').filter_map(|addr| addr.parse().ok()).collect(),
+                "addrs" => {
+                    addrs = value
+                        .split(',')
+                        .filter_map(|addr| addr.parse().ok())
+                        .collect()
+                }
                 "relay" => relay = decode(value).parse().ok(),
                 _ => {}
             }
         }
         let broken = "That pairing code is incomplete. Show a fresh one on the Mac.";
-        Ok(Offer { mac: mac.ok_or(broken)?, secret: secret.filter(|s| !s.is_empty()).ok_or(broken)?, name, addrs, relay })
+        Ok(Offer {
+            mac: mac.ok_or(broken)?,
+            secret: secret.filter(|s| !s.is_empty()).ok_or(broken)?,
+            name,
+            addrs,
+            relay,
+        })
     }
 
     /// Where to dial the first time: every address the code knows.
     fn target(&self) -> EndpointAddr {
         let addrs = self.addrs.iter().copied().map(TransportAddr::Ip);
-        EndpointAddr::from_parts(self.mac, addrs.chain(self.relay.clone().map(TransportAddr::Relay)))
+        EndpointAddr::from_parts(
+            self.mac,
+            addrs.chain(self.relay.clone().map(TransportAddr::Relay)),
+        )
     }
 }
 
@@ -140,19 +172,29 @@ async fn write_line<T: Serialize>(send: &mut SendStream, message: &T) -> std::io
     send.write_all(&line).await.map_err(std::io::Error::other)
 }
 
-async fn read_line<T: for<'de> Deserialize<'de>>(recv: &mut BufReader<RecvStream>) -> std::io::Result<T> {
+async fn read_line<T: for<'de> Deserialize<'de>>(
+    recv: &mut BufReader<RecvStream>,
+) -> std::io::Result<T> {
     let mut line = String::new();
     let read = recv.take(MAX_LINE as u64).read_line(&mut line).await?;
     if read == 0 || !line.ends_with('\n') {
-        return Err(std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "the control line ended early"));
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::UnexpectedEof,
+            "the control line ended early",
+        ));
     }
     serde_json::from_str(&line).map_err(std::io::Error::other)
 }
 
 /// Opens the control stream on a fresh connection and says hello.
-async fn open_control(connection: &Connection, hello: &Hello) -> std::io::Result<(SendStream, BufReader<RecvStream>)> {
+async fn open_control(
+    connection: &Connection,
+    hello: &Hello,
+) -> std::io::Result<(SendStream, BufReader<RecvStream>)> {
     let (mut send, recv) = connection.open_bi().await.map_err(std::io::Error::other)?;
-    send.write_all(&[CONTROL]).await.map_err(std::io::Error::other)?;
+    send.write_all(&[CONTROL])
+        .await
+        .map_err(std::io::Error::other)?;
     write_line(&mut send, hello).await?;
     Ok((send, BufReader::new(recv)))
 }
@@ -181,12 +223,22 @@ fn random_hex(bytes: usize) -> String {
 
 /// Compares secrets without stopping at the first difference.
 fn same_secret(a: &str, b: &str) -> bool {
-    a.len() == b.len() && a.bytes().zip(b.bytes()).fold(0u8, |diff, (x, y)| diff | (x ^ y)) == 0
+    a.len() == b.len()
+        && a.bytes()
+            .zip(b.bytes())
+            .fold(0u8, |diff, (x, y)| diff | (x ^ y))
+            == 0
 }
 
 fn encode(text: &str) -> String {
     text.bytes()
-        .map(|byte| if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) { (byte as char).to_string() } else { format!("%{byte:02X}") })
+        .map(|byte| {
+            if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+                (byte as char).to_string()
+            } else {
+                format!("%{byte:02X}")
+            }
+        })
         .collect()
 }
 
@@ -195,7 +247,10 @@ fn decode(text: &str) -> String {
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
     while i < bytes.len() {
-        let hex = (bytes[i] == b'%').then(|| text.get(i + 1..i + 3)).flatten().and_then(|h| u8::from_str_radix(h, 16).ok());
+        let hex = (bytes[i] == b'%')
+            .then(|| text.get(i + 1..i + 3))
+            .flatten()
+            .and_then(|h| u8::from_str_radix(h, 16).ok());
         match hex {
             Some(byte) => {
                 out.push(byte);
@@ -213,13 +268,19 @@ fn decode(text: &str) -> String {
 /// The name this computer goes by, for the other side to show.
 pub fn device_name() -> String {
     #[cfg(target_os = "macos")]
-    if let Ok(output) = std::process::Command::new("/usr/sbin/scutil").args(["--get", "ComputerName"]).output() {
+    if let Ok(output) = std::process::Command::new("/usr/sbin/scutil")
+        .args(["--get", "ComputerName"])
+        .output()
+    {
         let name = String::from_utf8_lossy(&output.stdout).trim().to_string();
         if output.status.success() && !name.is_empty() {
             return name;
         }
     }
-    std::env::var("HOSTNAME").ok().filter(|name| !name.is_empty()).unwrap_or_else(|| "this computer".into())
+    std::env::var("HOSTNAME")
+        .ok()
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| "this computer".into())
 }
 
 #[cfg(test)]

@@ -1,331 +1,336 @@
 /* The Workspace: files on top, the editor taking the room, actions, then what came out. */
 .workspace {
-  --code-surface: #1f1d33;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  flex: 1;
-  min-height: 0;
+	--code-surface: #1f1d33;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	flex: 1;
+	min-height: 0;
 }
 
 .workspace-tabs {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	overflow-x: auto;
+	scrollbar-width: none;
 }
 
 .workspace-language {
-  margin-right: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--soft);
+	margin-right: 4px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--soft);
 }
 
 .workspace-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-  color: var(--ink);
-  font: 500 13px var(--font-mono, ui-monospace, monospace);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s, transform 0.25s var(--spring);
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 12px;
+	border: 0;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ink) 6%, transparent);
+	color: var(--ink);
+	font: 500 13px var(--font-mono, ui-monospace, monospace);
+	white-space: nowrap;
+	cursor: pointer;
+	transition:
+		background 0.2s,
+		color 0.2s,
+		transform 0.25s var(--spring);
 }
 
 .workspace-tab:hover {
-  background: color-mix(in srgb, var(--ink) 11%, transparent);
+	background: color-mix(in srgb, var(--ink) 11%, transparent);
 }
 
 .workspace-tab[aria-selected="true"] {
-  background: var(--ink);
-  color: var(--bg);
+	background: var(--ink);
+	color: var(--bg);
 }
 
 .workspace-tab-note {
-  font: 600 11px var(--font-read);
-  color: var(--soft);
+	font: 600 11px var(--font-read);
+	color: var(--soft);
 }
 
 .workspace-tab[aria-selected="true"] .workspace-tab-note {
-  color: color-mix(in srgb, var(--bg) 70%, transparent);
+	color: color-mix(in srgb, var(--bg) 70%, transparent);
 }
 
 .workspace-editor {
-  flex: 1;
-  min-height: 160px;
-  overflow: hidden;
-  border-radius: var(--radius-small);
-  background: var(--code-surface);
-  font-size: 14px;
+	flex: 1;
+	min-height: 160px;
+	overflow: hidden;
+	border-radius: var(--radius-small);
+	background: var(--code-surface);
+	font-size: 14px;
 }
 
 .code-editor {
-  height: 100%;
+	height: 100%;
 }
 
 .code-editor[data-read-only] {
-  opacity: 0.92;
+	opacity: 0.92;
 }
 
 .workspace-actions {
-  display: flex;
-  gap: 10px;
+	display: flex;
+	gap: 10px;
 }
 
 .workspace-run svg {
-  width: 11px;
-  height: 11px;
-  margin-right: 6px;
-  fill: currentColor;
+	width: 11px;
+	height: 11px;
+	margin-right: 6px;
+	fill: currentColor;
 }
 
 .workspace-result {
-  min-height: 52px;
-  max-height: 40%;
-  overflow: auto;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-small);
-  padding: 10px 12px;
+	min-height: 52px;
+	max-height: 40%;
+	overflow: auto;
+	border: 1.5px solid var(--line);
+	border-radius: var(--radius-small);
+	padding: 10px 12px;
 }
 
 .workspace-empty,
 .workspace-running {
-  margin: 0;
-  color: var(--soft);
-  font-size: 14px;
+	margin: 0;
+	color: var(--soft);
+	font-size: 14px;
 }
 
 .workspace-running {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	color: var(--ink);
 }
 
 .workspace-running small {
-  flex-basis: 100%;
-  color: var(--soft);
-  font-size: 13px;
-  animation: workspace-fade 0.4s ease both;
+	flex-basis: 100%;
+	color: var(--soft);
+	font-size: 13px;
+	animation: workspace-fade 0.4s ease both;
 }
 
 .workspace-outcome {
-  animation: workspace-fade 0.3s ease both;
+	animation: workspace-fade 0.3s ease both;
 }
 
 .workspace-outcome[data-tone="pass"] {
-  --tone: color-mix(in srgb, var(--mint) 80%, var(--ink));
+	--tone: color-mix(in srgb, var(--mint) 80%, var(--ink));
 }
 
 .workspace-outcome[data-tone="ok"] {
-  --tone: var(--ink);
+	--tone: var(--ink);
 }
 
 .workspace-outcome[data-tone="fail"],
 .workspace-outcome[data-tone="error"] {
-  --tone: color-mix(in srgb, var(--coral) 85%, var(--ink));
+	--tone: color-mix(in srgb, var(--coral) 85%, var(--ink));
 }
 
 .workspace-headline {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 6px;
-  font-family: var(--font-round);
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--tone);
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 6px;
+	font-family: var(--font-round);
+	font-weight: 600;
+	font-size: 15px;
+	color: var(--tone);
 }
 
 .workspace-outcome[data-tone="pass"] .workspace-headline {
-  animation: verdict-pop 0.55s var(--spring) both;
+	animation: verdict-pop 0.55s var(--spring) both;
 }
 
 .workspace-headline svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+	width: 16px;
+	height: 16px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
 .workspace-output {
-  margin: 0;
-  font: 13px/1.55 var(--font-mono, ui-monospace, monospace);
-  white-space: pre-wrap;
-  word-break: break-word;
+	margin: 0;
+	font: 13px / 1.55 var(--font-mono, ui-monospace, monospace);
+	white-space: pre-wrap;
+	word-break: break-word;
 }
 
 .workspace-stderr {
-  color: color-mix(in srgb, var(--coral) 85%, var(--ink));
+	color: color-mix(in srgb, var(--coral) 85%, var(--ink));
 }
 
 .workspace-cut {
-  display: block;
-  color: var(--soft);
-  font-style: italic;
+	display: block;
+	color: var(--soft);
+	font-style: italic;
 }
 
 @keyframes workspace-fade {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
 }
 
 /* A phone zooms into text under 16px while typing; the editor stays at 16px there. */
 @media (pointer: coarse) {
-  .workspace-editor {
-    font-size: 16px;
-  }
+	.workspace-editor {
+		font-size: 16px;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .workspace-outcome,
-  .workspace-running small,
-  .workspace-outcome[data-tone="pass"] .workspace-headline {
-    animation: none;
-  }
+	.workspace-outcome,
+	.workspace-running small,
+	.workspace-outcome[data-tone="pass"] .workspace-headline {
+		animation: none;
+	}
 }
 
 /* A run in the chat: a small chip on the learner's side. */
 .code-run-chip {
-  align-self: flex-end;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-family: var(--font-round);
-  font-weight: 600;
-  font-size: 13px;
-  color: var(--tone);
-  background: color-mix(in srgb, var(--tone) 12%, var(--panel));
+	align-self: flex-end;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 12px;
+	border-radius: 999px;
+	font-family: var(--font-round);
+	font-weight: 600;
+	font-size: 13px;
+	color: var(--tone);
+	background: color-mix(in srgb, var(--tone) 12%, var(--panel));
 }
 
 .code-run-chip[data-tone="pass"] {
-  --tone: color-mix(in srgb, var(--mint) 80%, var(--ink));
+	--tone: color-mix(in srgb, var(--mint) 80%, var(--ink));
 }
 
 .code-run-chip[data-tone="ok"] {
-  --tone: var(--soft);
+	--tone: var(--soft);
 }
 
 .code-run-chip[data-tone="fail"],
 .code-run-chip[data-tone="error"] {
-  --tone: color-mix(in srgb, var(--coral) 85%, var(--ink));
+	--tone: color-mix(in srgb, var(--coral) 85%, var(--ink));
 }
 
 /* Code the tutor ran for itself: a quiet chip on the tutor's side that opens to the code. */
 .tutor-code {
-  align-self: flex-start;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 100%;
+	align-self: flex-start;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	max-width: 100%;
 }
 
 .tutor-code[data-open] {
-  align-self: stretch;
+	align-self: stretch;
 }
 
 .tutor-code-chip {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px 6px 10px;
-  border: 1.5px solid var(--line);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--ink);
-  font: 600 13px var(--font-round);
-  cursor: pointer;
-  transition: background 0.2s, transform 0.25s var(--spring);
+	align-self: flex-start;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px 6px 10px;
+	border: 1.5px solid var(--line);
+	border-radius: 999px;
+	background: var(--panel);
+	color: var(--ink);
+	font: 600 13px var(--font-round);
+	cursor: pointer;
+	transition:
+		background 0.2s,
+		transform 0.25s var(--spring);
 }
 
 .tutor-code-chip:hover {
-  background: color-mix(in srgb, var(--ink) 4%, var(--panel));
+	background: color-mix(in srgb, var(--ink) 4%, var(--panel));
 }
 
 .tutor-code-chip svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: var(--primary);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+	width: 14px;
+	height: 14px;
+	fill: none;
+	stroke: var(--primary);
+	stroke-width: 2.2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
 .tutor-code-status {
-  font-weight: 500;
-  color: var(--soft);
+	font-weight: 500;
+	color: var(--soft);
 }
 
 .tutor-code-status[data-failed] {
-  color: color-mix(in srgb, var(--coral) 85%, var(--ink));
+	color: color-mix(in srgb, var(--coral) 85%, var(--ink));
 }
 
 .tutor-code-chip .tutor-code-caret {
-  width: 10px;
-  height: 10px;
-  stroke: var(--soft);
-  transition: transform 0.3s var(--spring);
+	width: 10px;
+	height: 10px;
+	stroke: var(--soft);
+	transition: transform 0.3s var(--spring);
 }
 
 .tutor-code[data-open] .tutor-code-caret {
-  transform: rotate(180deg);
+	transform: rotate(180deg);
 }
 
 .tutor-code-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  animation: workspace-fade 0.3s ease both;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	animation: workspace-fade 0.3s ease both;
 }
 
 .tutor-code-path {
-  display: block;
-  margin-bottom: 4px;
-  font: 12px var(--font-mono, ui-monospace, monospace);
-  color: var(--soft);
+	display: block;
+	margin-bottom: 4px;
+	font: 12px var(--font-mono, ui-monospace, monospace);
+	color: var(--soft);
 }
 
 .tutor-code-editor {
-  max-height: 320px;
-  overflow: auto;
-  border-radius: var(--radius-small);
-  background: var(--code-surface, #1f1d33);
-  font-size: 13px;
+	max-height: 320px;
+	overflow: auto;
+	border-radius: var(--radius-small);
+	background: var(--code-surface, #1f1d33);
+	font-size: 13px;
 }
 
 .tutor-code-output {
-  padding: 10px 12px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-small);
-  max-height: 240px;
-  overflow: auto;
+	padding: 10px 12px;
+	border: 1.5px solid var(--line);
+	border-radius: var(--radius-small);
+	max-height: 240px;
+	overflow: auto;
 }
 
 .tutor-code-error {
-  margin: 0;
-  color: color-mix(in srgb, var(--coral) 85%, var(--ink));
-  font-size: 14px;
+	margin: 0;
+	color: color-mix(in srgb, var(--coral) 85%, var(--ink));
+	font-size: 14px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tutor-code-body {
-    animation: none;
-  }
+	.tutor-code-body {
+		animation: none;
+	}
 }

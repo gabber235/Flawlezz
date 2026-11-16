@@ -1,4 +1,10 @@
-import type { LinkState, MacPhones, PairedPhone, PhoneLink, PhoneOffer } from "./link.ts";
+import type {
+	LinkState,
+	MacPhones,
+	PairedPhone,
+	PhoneLink,
+	PhoneOffer,
+} from "./link.ts";
 
 /**
  * Stand ins for the phone link, for developing and recording in a browser. Only `link.ts`
@@ -7,74 +13,125 @@ import type { LinkState, MacPhones, PairedPhone, PhoneLink, PhoneOffer } from ".
  * `window.flawlezzLink("away")` and the like set its state by hand.
  */
 export function demoLink(): PhoneLink {
-  const params = new URLSearchParams(location.search);
-  const listeners = new Set<(state: LinkState) => void>();
-  // `&start=away` begins as a paired phone whose Mac is asleep.
-  let state: LinkState = params.get("start") === "away" ? { state: "away", mac: "MacBook Pro" } : { state: "unpaired" };
-  const set = (next: LinkState) => {
-    state = next;
-    listeners.forEach((listener) => listener(next));
-  };
-  const connected = (): LinkState => ({ state: "connected", mac: "MacBook Pro", url: params.get("engine") ?? "", token: params.get("token") ?? "", slow: false });
-  (window as unknown as { flawlezzLink: (name: string) => void }).flawlezzLink = (name) =>
-    set(name === "away" ? { state: "away", mac: "MacBook Pro" } : name === "slow" ? { ...(connected() as Extract<LinkState, { state: "connected" }>), slow: true } : name === "unpaired" ? { state: "unpaired" } : connected());
+	const params = new URLSearchParams(location.search);
+	const listeners = new Set<(state: LinkState) => void>();
+	// `&start=away` begins as a paired phone whose Mac is asleep.
+	let state: LinkState =
+		params.get("start") === "away"
+			? { state: "away", mac: "MacBook Pro" }
+			: { state: "unpaired" };
+	const set = (next: LinkState) => {
+		state = next;
+		listeners.forEach((listener) => listener(next));
+	};
+	const connected = (): LinkState => ({
+		state: "connected",
+		mac: "MacBook Pro",
+		url: params.get("engine") ?? "",
+		token: params.get("token") ?? "",
+		slow: false,
+	});
+	(window as unknown as { flawlezzLink: (name: string) => void }).flawlezzLink =
+		(name) =>
+			set(
+				name === "away"
+					? { state: "away", mac: "MacBook Pro" }
+					: name === "slow"
+						? {
+								...(connected() as Extract<LinkState, { state: "connected" }>),
+								slow: true,
+							}
+						: name === "unpaired"
+							? { state: "unpaired" }
+							: connected(),
+			);
 
-  return {
-    state: async () => state,
-    async pair(code) {
-      set({ state: "pairing" });
-      await new Promise((resolve) => setTimeout(resolve, 1400));
-      set(code.startsWith("flawlezz://pair?") ? connected() : { state: "refused", reason: "That is not a Flawlezz pairing code." });
-      return state;
-    },
-    forget: async () => set({ state: "unpaired" }),
-    retry: async () => {},
-    listen(onState) {
-      listeners.add(onState);
-      return () => listeners.delete(onState);
-    },
-  };
+	return {
+		state: async () => state,
+		async pair(code) {
+			set({ state: "pairing" });
+			await new Promise((resolve) => setTimeout(resolve, 1400));
+			set(
+				code.startsWith("flawlezz://pair?")
+					? connected()
+					: {
+							state: "refused",
+							reason: "That is not a Flawlezz pairing code.",
+						},
+			);
+			return state;
+		},
+		forget: async () => set({ state: "unpaired" }),
+		retry: async () => {},
+		listen(onState) {
+			listeners.add(onState);
+			return () => listeners.delete(onState);
+		},
+	};
 }
 
 /** The Mac's side: a code that "pairs" a phone a few seconds after it is shown. */
 export function demoPhones(): MacPhones {
-  const listeners = new Set<(phones: PairedPhone[]) => void>();
-  let phones: PairedPhone[] = [];
-  let pairing: ReturnType<typeof setTimeout> | undefined;
-  const set = (next: PairedPhone[]) => {
-    phones = next;
-    listeners.forEach((listener) => listener(next));
-  };
+	const listeners = new Set<(phones: PairedPhone[]) => void>();
+	let phones: PairedPhone[] = [];
+	let pairing: ReturnType<typeof setTimeout> | undefined;
+	const set = (next: PairedPhone[]) => {
+		phones = next;
+		listeners.forEach((listener) => listener(next));
+	};
 
-  return {
-    async offer(): Promise<PhoneOffer> {
-      clearTimeout(pairing);
-      pairing = setTimeout(() => set([...phones, { id: `demo-${phones.length}`, name: "iPhone", pairedAt: Date.now() / 1000, connected: true }]), 6000);
-      return { code: "flawlezz://pair?id=demo&secret=demo&name=MacBook%20Pro&addrs=", svg: demoQr(), expiresInSeconds: 600 };
-    },
-    phones: async () => phones,
-    forget: async (id) => set(phones.filter((phone) => phone.id !== id)),
-    listen(onPhones) {
-      listeners.add(onPhones);
-      return () => listeners.delete(onPhones);
-    },
-  };
+	return {
+		async offer(): Promise<PhoneOffer> {
+			clearTimeout(pairing);
+			pairing = setTimeout(
+				() =>
+					set([
+						...phones,
+						{
+							id: `demo-${phones.length}`,
+							name: "iPhone",
+							pairedAt: Date.now() / 1000,
+							connected: true,
+						},
+					]),
+				6000,
+			);
+			return {
+				code: "flawlezz://pair?id=demo&secret=demo&name=MacBook%20Pro&addrs=",
+				svg: demoQr(),
+				expiresInSeconds: 600,
+			};
+		},
+		phones: async () => phones,
+		forget: async (id) => set(phones.filter((phone) => phone.id !== id)),
+		listen(onPhones) {
+			listeners.add(onPhones);
+			return () => listeners.delete(onPhones);
+		},
+	};
 }
 
 /** Something that looks like a QR code: three finder squares and a seeded scatter. */
 function demoQr(): string {
-  const size = 29;
-  const cells: string[] = [];
-  let seed = 7;
-  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const finder = (x: number, y: number) => x < 7 && y < 7;
-  for (let y = 0; y < size; y++)
-    for (let x = 0; x < size; x++) {
-      const corner = finder(x, y) || finder(size - 1 - x, y) || finder(x, size - 1 - y);
-      const lx = x < 7 ? x : size - 1 - x;
-      const ly = y < 7 ? y : size - 1 - y;
-      const dark = corner ? lx === 0 || lx === 6 || ly === 0 || ly === 6 || (lx >= 2 && lx <= 4 && ly >= 2 && ly <= 4) : random() > 0.52;
-      if (dark) cells.push(`M${x} ${y}h1v1h-1z`);
-    }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><path fill="currentColor" d="${cells.join("")}"/></svg>`;
+	const size = 29;
+	const cells: string[] = [];
+	let seed = 7;
+	const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+	const finder = (x: number, y: number) => x < 7 && y < 7;
+	for (let y = 0; y < size; y++)
+		for (let x = 0; x < size; x++) {
+			const corner =
+				finder(x, y) || finder(size - 1 - x, y) || finder(x, size - 1 - y);
+			const lx = x < 7 ? x : size - 1 - x;
+			const ly = y < 7 ? y : size - 1 - y;
+			const dark = corner
+				? lx === 0 ||
+					lx === 6 ||
+					ly === 0 ||
+					ly === 6 ||
+					(lx >= 2 && lx <= 4 && ly >= 2 && ly <= 4)
+				: random() > 0.52;
+			if (dark) cells.push(`M${x} ${y}h1v1h-1z`);
+		}
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><path fill="currentColor" d="${cells.join("")}"/></svg>`;
 }

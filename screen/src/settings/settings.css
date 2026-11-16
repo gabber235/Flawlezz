@@ -1,707 +1,709 @@
 /* Settings: a place of its own over the chat. The list of sections on the left, each with its
    colour and state; the open section beside it. On a phone the list comes first. */
 .settings {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-  animation: settings-in 0.42s var(--spring) both;
+	position: fixed;
+	inset: 0;
+	z-index: 40;
+	display: flex;
+	flex-direction: column;
+	background: var(--bg);
+	animation: settings-in 0.42s var(--spring) both;
 }
 
 @keyframes settings-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.985);
-  }
+	from {
+		opacity: 0;
+		transform: translateY(18px) scale(0.985);
+	}
 }
 
 /* Each section's colour: its mark in the list and on its heading. */
 [data-section="tutor"] {
-  --section: var(--primary);
+	--section: var(--primary);
 }
 [data-section="search"] {
-  --section: color-mix(in srgb, var(--sun) 80%, var(--coral));
+	--section: color-mix(in srgb, var(--sun) 80%, var(--coral));
 }
 [data-section="voice"] {
-  --section: var(--coral);
+	--section: var(--coral);
 }
 [data-section="code"] {
-  --section: color-mix(in srgb, var(--mint) 85%, var(--ink));
+	--section: color-mix(in srgb, var(--mint) 85%, var(--ink));
 }
 [data-section="phone"] {
-  --section: var(--primary-deep);
+	--section: var(--primary-deep);
 }
 [data-section="text"] {
-  --section: var(--mint);
+	--section: var(--mint);
 }
 [data-section="celebrations"] {
-  --section: color-mix(in srgb, var(--coral) 55%, var(--sun));
+	--section: color-mix(in srgb, var(--coral) 55%, var(--sun));
 }
 [data-section="about"] {
-  --section: color-mix(in srgb, var(--primary) 55%, var(--coral));
+	--section: color-mix(in srgb, var(--primary) 55%, var(--coral));
 }
 
 .settings-bar {
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
-  align-items: center;
-  /* As wide as the list and the section together, so the X sits at the content's edge. */
-  width: min(968px, 100% - 48px);
-  height: 56px;
-  margin-inline: auto;
-  padding-top: env(safe-area-inset-top);
-  box-sizing: content-box;
+	display: grid;
+	grid-template-columns: 44px 1fr 44px;
+	align-items: center;
+	/* As wide as the list and the section together, so the X sits at the content's edge. */
+	width: min(968px, 100% - 48px);
+	height: 56px;
+	margin-inline: auto;
+	padding-top: env(safe-area-inset-top);
+	box-sizing: content-box;
 }
 
 .settings-title {
-  margin: 0;
-  text-align: center;
-  font-family: var(--font-round);
-  font-weight: 600;
-  font-size: 17px;
+	margin: 0;
+	text-align: center;
+	font-family: var(--font-round);
+	font-weight: 600;
+	font-size: 17px;
 }
 
 /* On a phone the bar names the open section; the page's own heading steps aside. */
 .settings-title-section {
-  display: none;
+	display: none;
 }
 
 .settings-back,
 .settings-close {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1.5px solid var(--line);
-  border-radius: 50%;
-  background: var(--panel);
-  color: var(--ink);
-  cursor: pointer;
-  transition: transform 0.25s var(--spring), background 0.15s;
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	border: 1.5px solid var(--line);
+	border-radius: 50%;
+	background: var(--panel);
+	color: var(--ink);
+	cursor: pointer;
+	transition:
+		transform 0.25s var(--spring),
+		background 0.15s;
 }
 
 .settings-close {
-  grid-column: 3;
-  justify-self: end;
+	grid-column: 3;
+	justify-self: end;
 }
-
-
 
 .settings-back:active,
 .settings-close:active {
-  transform: scale(0.92);
+	transform: scale(0.92);
 }
 
 .settings-back svg,
 .settings-close svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+	width: 12px;
+	height: 12px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
 /* The back button only matters where the list and the section take turns. */
 .settings-back {
-  visibility: hidden;
+	visibility: hidden;
 }
 
 .settings-body {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(220px, 260px) minmax(0, 680px);
-  justify-content: center;
-  gap: 28px;
-  padding: 8px 24px 24px;
-  overflow: hidden;
+	flex: 1;
+	min-height: 0;
+	display: grid;
+	grid-template-columns: minmax(220px, 260px) minmax(0, 680px);
+	justify-content: center;
+	gap: 28px;
+	padding: 8px 24px 24px;
+	overflow: hidden;
 }
 
 .settings-rail {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  overflow-y: auto;
-  padding: 4px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	overflow-y: auto;
+	padding: 4px;
 }
 
 .settings-tab {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 9px 12px 9px 9px;
-  border: 0;
-  border-radius: 14px;
-  background: transparent;
-  color: var(--ink);
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s, transform 0.25s var(--spring);
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	padding: 9px 12px 9px 9px;
+	border: 0;
+	border-radius: 14px;
+	background: transparent;
+	color: var(--ink);
+	text-align: left;
+	font: inherit;
+	cursor: pointer;
+	transition:
+		background 0.2s,
+		box-shadow 0.2s,
+		transform 0.25s var(--spring);
 }
 
-
-
 .settings-tab[aria-current="page"] {
-  background: var(--panel);
-  box-shadow: 0 0 0 1.5px var(--line), 0 3px 0 var(--line);
+	background: var(--panel);
+	box-shadow:
+		0 0 0 1.5px var(--line),
+		0 3px 0 var(--line);
 }
 
 /* Hover only where there is a pointer; a tap on a phone would otherwise leave a row lit. */
 @media (hover: hover) {
-  .settings-back:hover,
-  .settings-close:hover {
-    background: color-mix(in srgb, var(--ink) 5%, var(--panel));
-  }
+	.settings-back:hover,
+	.settings-close:hover {
+		background: color-mix(in srgb, var(--ink) 5%, var(--panel));
+	}
 
-  .settings-tab:hover {
-    background: color-mix(in srgb, var(--ink) 4%, transparent);
-  }
+	.settings-tab:hover {
+		background: color-mix(in srgb, var(--ink) 4%, transparent);
+	}
 }
 
 .settings-tab:active {
-  transform: scale(0.98);
+	transform: scale(0.98);
 }
 
 .settings-tab:focus-visible,
 .settings-back:focus-visible,
 .settings-close:focus-visible {
-  outline: 2.5px solid var(--primary);
-  outline-offset: 2px;
+	outline: 2.5px solid var(--primary);
+	outline-offset: 2px;
 }
 
 .settings-glyph {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--section) 15%, var(--panel));
-  color: var(--section);
-  transition: transform 0.35s var(--spring);
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 11px;
+	background: color-mix(in srgb, var(--section) 15%, var(--panel));
+	color: var(--section);
+	transition: transform 0.35s var(--spring);
 }
 
 .settings-tab[aria-current="page"] .settings-glyph {
-  transform: scale(1.06);
+	transform: scale(1.06);
 }
 
 .settings-glyph svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.9;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
 .settings-tab-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
 }
 
 .settings-tab-name {
-  font-weight: 600;
-  font-size: 15px;
+	font-weight: 600;
+	font-size: 15px;
 }
 
 .settings-tab-status {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12.5px;
-  color: var(--soft);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 12.5px;
+	color: var(--soft);
 }
 
 .settings-tab-chevron {
-  display: none;
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: var(--soft);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+	display: none;
+	width: 12px;
+	height: 12px;
+	fill: none;
+	stroke: var(--soft);
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
 .settings-pane {
-  min-width: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 4px 4px 32px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  animation: settings-pane-in 0.32s ease both;
+	min-width: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 4px 4px 32px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	animation: settings-pane-in 0.32s ease both;
 }
 
 @keyframes settings-list-in {
-  from {
-    opacity: 0;
-    transform: translateX(-10px);
-  }
+	from {
+		opacity: 0;
+		transform: translateX(-10px);
+	}
 }
 
 @keyframes settings-pane-in {
-  from {
-    opacity: 0;
-    transform: translateX(10px);
-  }
+	from {
+		opacity: 0;
+		transform: translateX(10px);
+	}
 }
 
 .settings-pane-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  margin-bottom: 6px;
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	margin-bottom: 6px;
 }
 
 .settings-glyph-big {
-  width: 48px;
-  height: 48px;
-  border-radius: 15px;
-  animation: settings-glyph-in 0.5s var(--spring) both;
+	width: 48px;
+	height: 48px;
+	border-radius: 15px;
+	animation: settings-glyph-in 0.5s var(--spring) both;
 }
 
 /* A small turn as a section opens, so the mark greets it and then rests straight. */
 @keyframes settings-glyph-in {
-  from {
-    transform: rotate(-14deg) scale(0.8);
-  }
+	from {
+		transform: rotate(-14deg) scale(0.8);
+	}
 }
 
 .settings-heading:focus {
-  outline: none;
+	outline: none;
 }
 
 .settings-glyph-big svg {
-  width: 24px;
-  height: 24px;
+	width: 24px;
+	height: 24px;
 }
 
 .settings-heading {
-  margin: 2px 0 2px;
-  font-family: var(--font-round);
-  font-weight: 600;
-  font-size: 26px;
-  line-height: 1.15;
+	margin: 2px 0 2px;
+	font-family: var(--font-round);
+	font-weight: 600;
+	font-size: 26px;
+	line-height: 1.15;
 }
 
 .settings-intro {
-  margin: 0;
-  max-width: 56ch;
-  color: var(--soft);
-  font-size: 14.5px;
-  line-height: 1.5;
+	margin: 0;
+	max-width: 56ch;
+	color: var(--soft);
+	font-size: 14.5px;
+	line-height: 1.5;
 }
 
 /* A group of related settings: one panel, rows divided inside it. */
 .settings-group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px 18px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 16px 18px;
+	border: 1.5px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--panel);
 }
 
 .settings-group-title {
-  margin: 0;
-  font-family: var(--font-round);
-  font-weight: 600;
-  font-size: 15px;
+	margin: 0;
+	font-family: var(--font-round);
+	font-weight: 600;
+	font-size: 15px;
 }
 
 .settings-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+	display: flex;
+	align-items: center;
+	gap: 16px;
 }
 
 .settings-row-text {
-  flex: 1;
-  min-width: 0;
+	flex: 1;
+	min-width: 0;
 }
 
 .settings-row-title {
-  margin: 0;
-  font-weight: 600;
-  font-size: 15px;
+	margin: 0;
+	font-weight: 600;
+	font-size: 15px;
 }
 
 .settings-row-note,
 .settings-lead {
-  margin: 2px 0 0;
-  color: var(--soft);
-  font-size: 13.5px;
-  line-height: 1.45;
+	margin: 2px 0 0;
+	color: var(--soft);
+	font-size: 13.5px;
+	line-height: 1.45;
 }
 
 .settings-lead {
-  color: var(--ink);
-  font-size: 14.5px;
+	color: var(--ink);
+	font-size: 14.5px;
 }
 
 .settings-fine {
-  margin-top: -2px;
+	margin-top: -2px;
 }
 
 .settings-problem {
-  margin: 0;
-  color: var(--danger);
-  font-size: 13.5px;
+	margin: 0;
+	color: var(--danger);
+	font-size: 13.5px;
 }
 
 .settings-danger {
-  color: var(--danger);
+	color: var(--danger);
 }
 
 .settings-progress-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
 }
 
 .settings-progress {
-  flex: 1;
-  height: 10px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 7%, var(--panel));
+	flex: 1;
+	height: 10px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ink) 7%, var(--panel));
 }
 
 .settings-progress-fill {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--section, var(--primary));
-  transform-origin: left;
-  transition: transform 0.3s ease;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--section, var(--primary));
+	transform-origin: left;
+	transition: transform 0.3s ease;
 }
 
 .settings-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
 .settings-chips li {
-  display: inline-flex;
-  gap: 6px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 5%, var(--panel));
-  font-size: 13px;
+	display: inline-flex;
+	gap: 6px;
+	padding: 4px 11px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ink) 5%, var(--panel));
+	font-size: 13px;
 }
 
 .settings-chip-name {
-  font-weight: 600;
-  text-transform: capitalize;
+	font-weight: 600;
+	text-transform: capitalize;
 }
 
 .settings-chip-size {
-  color: var(--soft);
+	color: var(--soft);
 }
 
 .settings-list {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
 .settings-list li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 0;
-  font-size: 14.5px;
-  line-height: 1.4;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 9px 0;
+	font-size: 14.5px;
+	line-height: 1.4;
 }
 
 .settings-list li + li {
-  border-top: 1.5px solid var(--line);
+	border-top: 1.5px solid var(--line);
 }
 
 .settings-list li > span:first-child {
-  flex: 1;
+	flex: 1;
 }
 
 /* Inside the page the shared settings drop the outer spacing they have in small menus. */
 .settings-group .search-settings {
-  margin: 0;
-  padding: 0;
-  border: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
 }
 
 /* Rows inside one group read as a list: a line between each. */
 .settings-group > .settings-row + .settings-row {
-  padding-top: 12px;
-  border-top: 1.5px solid var(--line);
+	padding-top: 12px;
+	border-top: 1.5px solid var(--line);
 }
 
 .settings-model-name {
-  margin: 1px 0;
-  font-family: var(--font-round);
-  font-weight: 600;
-  font-size: 21px;
-  line-height: 1.2;
+	margin: 1px 0;
+	font-family: var(--font-round);
+	font-weight: 600;
+	font-size: 21px;
+	line-height: 1.2;
 }
 
 .settings-model-picker {
-  padding-top: 12px;
-  border-top: 1.5px solid var(--line);
-  animation: settings-pane-in 0.28s ease both;
+	padding-top: 12px;
+	border-top: 1.5px solid var(--line);
+	animation: settings-pane-in 0.28s ease both;
 }
 
 /* Model ids are for people who know them; they show on hover. */
 .settings .model-id {
-  display: none;
+	display: none;
 }
 
 .settings-confirm {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px 14px;
-  animation: settings-pane-in 0.2s ease both;
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 4px 14px;
+	animation: settings-pane-in 0.2s ease both;
 }
 
 .settings-confirm-question {
-  font-size: 13.5px;
-  color: var(--ink);
+	font-size: 13.5px;
+	color: var(--ink);
 }
 
 .search-more {
-  margin-top: 10px;
+	margin-top: 10px;
 }
 
 /* On the page, engine names match every other row title. */
 .settings .search-engine-name {
-  font-size: 15px;
+	font-size: 15px;
 }
 
 .search-offer {
-  padding: 7px 8px;
+	padding: 7px 8px;
 }
 
 /* Narrow screens: the list, then one section on its own with a way back. */
 @media (max-width: 720px) {
-  .settings-bar {
-    width: calc(100% - 32px);
-  }
+	.settings-bar {
+		width: calc(100% - 32px);
+	}
 
-  .settings[data-section-open] .settings-title-all {
-    display: none;
-  }
+	.settings[data-section-open] .settings-title-all {
+		display: none;
+	}
 
-  .settings[data-section-open] .settings-title-section {
-    display: inline;
-  }
+	.settings[data-section-open] .settings-title-section {
+		display: inline;
+	}
 
-  .settings-pane-head .settings-glyph-big,
-  .settings-heading {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
+	.settings-pane-head .settings-glyph-big,
+	.settings-heading {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
 
-  /* The list comes back from the left, the way the section left it. */
-  .settings-rail {
-    animation: settings-list-in 0.32s ease both;
-  }
+	/* The list comes back from the left, the way the section left it. */
+	.settings-rail {
+		animation: settings-list-in 0.32s ease both;
+	}
 
-  .settings-body {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 4px 16px 16px;
-    padding-bottom: max(16px, env(safe-area-inset-bottom));
-  }
+	.settings-body {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 4px 16px 16px;
+		padding-bottom: max(16px, env(safe-area-inset-bottom));
+	}
 
-  .settings:not([data-section-open]) .settings-pane,
-  .settings[data-section-open] .settings-rail {
-    display: none;
-  }
+	.settings:not([data-section-open]) .settings-pane,
+	.settings[data-section-open] .settings-rail {
+		display: none;
+	}
 
-  .settings[data-section-open] .settings-back {
-    visibility: visible;
-  }
+	.settings[data-section-open] .settings-back {
+		visibility: visible;
+	}
 
-  .settings-tab {
-    padding: 12px 12px 12px 10px;
-    background: var(--panel);
-    box-shadow: 0 0 0 1.5px var(--line);
-  }
+	.settings-tab {
+		padding: 12px 12px 12px 10px;
+		background: var(--panel);
+		box-shadow: 0 0 0 1.5px var(--line);
+	}
 
-  .settings-tab[aria-current="page"]:not([data-current]) {
-    box-shadow: 0 0 0 1.5px var(--line);
-  }
+	.settings-tab[aria-current="page"]:not([data-current]) {
+		box-shadow: 0 0 0 1.5px var(--line);
+	}
 
-  .settings-tab[aria-current="page"]:not([data-current]) .settings-glyph {
-    transform: none;
-  }
+	.settings-tab[aria-current="page"]:not([data-current]) .settings-glyph {
+		transform: none;
+	}
 
-  .settings-rail {
-    gap: 8px;
-  }
+	.settings-rail {
+		gap: 8px;
+	}
 
-  .settings-tab-chevron {
-    display: block;
-  }
+	.settings-tab-chevron {
+		display: block;
+	}
 
-  .settings-row {
-    flex-wrap: wrap;
-  }
+	.settings-row {
+		flex-wrap: wrap;
+	}
 
-  /* A question in a row takes its own line, so the text it is about keeps its width. */
-  .settings-list li:has(.settings-confirm) {
-    flex-wrap: wrap;
-  }
+	/* A question in a row takes its own line, so the text it is about keeps its width. */
+	.settings-list li:has(.settings-confirm) {
+		flex-wrap: wrap;
+	}
 
-  .settings-list li .settings-confirm {
-    flex-basis: 100%;
-  }
+	.settings-list li .settings-confirm {
+		flex-basis: 100%;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .settings,
-  .settings-pane,
-  .settings-rail,
-  .settings-glyph-big,
-  .settings-model-picker,
-  .settings-confirm {
-    animation: none;
-  }
+	.settings,
+	.settings-pane,
+	.settings-rail,
+	.settings-glyph-big,
+	.settings-model-picker,
+	.settings-confirm {
+		animation: none;
+	}
 
-  .settings-glyph,
-  .settings-tab,
-  .settings-progress-fill {
-    transition: none;
-  }
+	.settings-glyph,
+	.settings-tab,
+	.settings-progress-fill {
+		transition: none;
+	}
 }
 
 .settings:focus {
-  outline: none;
+	outline: none;
 }
 
 /* A switch: the track fills with the section's colour and the knob slides across when on. */
 .settings-switch {
-  flex: none;
-  position: relative;
-  width: 50px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 16%, var(--panel));
-  cursor: pointer;
-  transition: background 0.2s;
+	flex: none;
+	position: relative;
+	width: 50px;
+	height: 30px;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ink) 16%, var(--panel));
+	cursor: pointer;
+	transition: background 0.2s;
 }
 
 .settings-switch[aria-checked="true"] {
-  background: var(--section, var(--primary));
+	background: var(--section, var(--primary));
 }
 
 .settings-switch-knob {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--panel);
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 25%, transparent);
-  transition: transform 0.3s var(--spring);
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: var(--panel);
+	box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 25%, transparent);
+	transition: transform 0.3s var(--spring);
 }
 
 .settings-switch[aria-checked="true"] .settings-switch-knob {
-  transform: translateX(20px);
+	transform: translateX(20px);
 }
 
 .settings-switch:focus-visible {
-  outline: 2.5px solid var(--primary);
-  outline-offset: 2px;
+	outline: 2.5px solid var(--primary);
+	outline-offset: 2px;
 }
 
 .settings-safety {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
 .settings-safety li {
-  display: flex;
-  gap: 10px;
-  font-size: 14px;
-  line-height: 1.45;
+	display: flex;
+	gap: 10px;
+	font-size: 14px;
+	line-height: 1.45;
 }
 
 .settings-safety li::before {
-  content: "";
-  flex: none;
-  width: 7px;
-  height: 7px;
-  margin-top: 7px;
-  border-radius: 50%;
-  background: var(--section, var(--primary));
+	content: "";
+	flex: none;
+	width: 7px;
+	height: 7px;
+	margin-top: 7px;
+	border-radius: 50%;
+	background: var(--section, var(--primary));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .settings-switch,
-  .settings-switch-knob {
-    transition: none;
-  }
+	.settings-switch,
+	.settings-switch-knob {
+		transition: none;
+	}
 }
 
 /* AI accounts: one row each, and the sign in for another below them. */
 .settings-provider-text {
-  display: flex;
-  flex-direction: column;
+	display: flex;
+	flex-direction: column;
 }
 
-
 .settings-add {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 12px;
-  border-top: 1.5px solid var(--line);
-  animation: settings-pane-in 0.28s ease both;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding-top: 12px;
+	border-top: 1.5px solid var(--line);
+	animation: settings-pane-in 0.28s ease both;
 }
 
 .settings-add-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
 }
 
 .settings-add .connect-body {
-  align-items: stretch;
+	align-items: stretch;
 }
 
 .settings-add-button {
-  align-self: flex-start;
+	align-self: flex-start;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .settings-add {
-    animation: none;
-  }
+	.settings-add {
+		animation: none;
+	}
 }

@@ -1,7 +1,7 @@
 //! The host side of a run: the VM's own root, the run folder, and reading back what the guest
 //! wrote. Booting the VM itself is the sandbox program's `vm` command (see `vm.rs`).
 
-use crate::job::{Job, GUEST_PATH, IMAGE_MOUNT, OUTCOME_FILE, RUN_MOUNT};
+use crate::job::{GUEST_PATH, IMAGE_MOUNT, Job, OUTCOME_FILE, RUN_MOUNT};
 use crate::request::Outcome;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -10,7 +10,16 @@ use std::path::{Path, PathBuf};
 
 /// Folders the VM's root must already have: libkrun's init mounts the kernel's file systems
 /// there, and the guest mounts its shares and layer. The root is shared read only.
-const ROOT_DIRS: [&str; 8] = ["dev", "proc", "sys", "tmp", "run", "layer", IMAGE_MOUNT, RUN_MOUNT];
+const ROOT_DIRS: [&str; 8] = [
+    "dev",
+    "proc",
+    "sys",
+    "tmp",
+    "run",
+    "layer",
+    IMAGE_MOUNT,
+    RUN_MOUNT,
+];
 
 /// Makes (or refreshes) the VM's root in the store: the folders above and the guest program.
 pub fn vm_root(store: &Path, guest: &[u8]) -> io::Result<PathBuf> {
@@ -46,16 +55,22 @@ pub const CONSOLE_FILE: &str = "console.log";
 
 /// Writes the job into a fresh run folder.
 pub fn write_job(run: &Path, job: &Job) -> io::Result<()> {
-    fs::write(run.join(crate::job::JOB_FILE), serde_json::to_vec(job).expect("a job always serializes"))
+    fs::write(
+        run.join(crate::job::JOB_FILE),
+        serde_json::to_vec(job).expect("a job always serializes"),
+    )
 }
 
 /// What the guest wrote: the outcome, or why it could not run the command.
 pub fn read_outcome(run: &Path) -> Result<Outcome, String> {
-    let bytes = fs::read(run.join(OUTCOME_FILE)).map_err(|_| "the VM stopped before the run finished".to_owned())?;
+    let bytes = fs::read(run.join(OUTCOME_FILE))
+        .map_err(|_| "the VM stopped before the run finished".to_owned())?;
     if let Ok(outcome) = serde_json::from_slice::<Outcome>(&bytes) {
         return Ok(outcome);
     }
-    let error = serde_json::from_slice::<serde_json::Value>(&bytes).ok().and_then(|v| v.get("error")?.as_str().map(str::to_owned));
+    let error = serde_json::from_slice::<serde_json::Value>(&bytes)
+        .ok()
+        .and_then(|v| v.get("error")?.as_str().map(str::to_owned));
     Err(error.unwrap_or_else(|| "the VM wrote an unreadable result".to_owned()))
 }
 
@@ -89,11 +104,32 @@ mod tests {
     #[test]
     fn a_guest_failure_comes_back_as_its_reason() {
         let run = tempfile::tempdir().unwrap();
-        assert_eq!(read_outcome(run.path()), Err("the VM stopped before the run finished".to_owned()));
-        fs::write(run.path().join(OUTCOME_FILE), r#"{"error":"mounting /image: No such device"}"#).unwrap();
-        assert_eq!(read_outcome(run.path()), Err("mounting /image: No such device".to_owned()));
-        let outcome = Outcome { exit: Some(0), stdout: "ok\n".into(), stderr: String::new(), truncated: false, timed_out: false, millis: 12 };
-        fs::write(run.path().join(OUTCOME_FILE), serde_json::to_vec(&outcome).unwrap()).unwrap();
+        assert_eq!(
+            read_outcome(run.path()),
+            Err("the VM stopped before the run finished".to_owned())
+        );
+        fs::write(
+            run.path().join(OUTCOME_FILE),
+            r#"{"error":"mounting /image: No such device"}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            read_outcome(run.path()),
+            Err("mounting /image: No such device".to_owned())
+        );
+        let outcome = Outcome {
+            exit: Some(0),
+            stdout: "ok\n".into(),
+            stderr: String::new(),
+            truncated: false,
+            timed_out: false,
+            millis: 12,
+        };
+        fs::write(
+            run.path().join(OUTCOME_FILE),
+            serde_json::to_vec(&outcome).unwrap(),
+        )
+        .unwrap();
         assert_eq!(read_outcome(run.path()), Ok(outcome));
     }
 }

@@ -6,7 +6,10 @@
 import { join } from "node:path";
 import { homedir } from "node:os";
 import { registerBunOAuthFlows } from "@earendil-works/pi-ai/bun-oauth";
-import { builtinModels, builtinProviders } from "@earendil-works/pi-ai/providers/all";
+import {
+	builtinModels,
+	builtinProviders,
+} from "@earendil-works/pi-ai/providers/all";
 import { noAmbientAuth, startAiSetup } from "./ai-setup.ts";
 import { keychainCredentials } from "./credentials.ts";
 import { runnerFiles, startCodeSetup, type RunnerEntry } from "./code-setup.ts";
@@ -21,37 +24,78 @@ import { startWebSearch } from "./web-search.ts";
 
 const token = process.env.FLAWLEZZ_ENGINE_TOKEN;
 if (!token) {
-  console.error("FLAWLEZZ_ENGINE_TOKEN is not set; the engine only runs when started by the app.");
-  process.exit(2);
+	console.error(
+		"FLAWLEZZ_ENGINE_TOKEN is not set; the engine only runs when started by the app.",
+	);
+	process.exit(2);
 }
 
-const allowedOrigins = (process.env.FLAWLEZZ_ALLOWED_ORIGINS ?? "tauri://localhost,http://tauri.localhost,http://localhost:5174").split(",");
+const allowedOrigins = (
+	process.env.FLAWLEZZ_ALLOWED_ORIGINS ??
+	"tauri://localhost,http://tauri.localhost,http://localhost:5174"
+).split(",");
 
 // pi-ai loads sign in flows with dynamic imports a compiled binary cannot resolve; this embeds them.
 registerBunOAuthFlows();
 // The shell passes the app's data folder; running the engine by hand uses the same place.
-const dataDir = process.env.FLAWLEZZ_DATA_DIR ?? join(homedir(), "Library", "Application Support", "app.flawlezz");
+const dataDir =
+	process.env.FLAWLEZZ_DATA_DIR ??
+	join(homedir(), "Library", "Application Support", "app.flawlezz");
 const providerIds = builtinProviders().map((p) => p.id);
-const models = builtinModels({ credentials: keychainCredentials({ keychain: Bun.secrets, providerIds }), authContext: noAmbientAuth });
+const models = builtinModels({
+	credentials: keychainCredentials({ keychain: Bun.secrets, providerIds }),
+	authContext: noAmbientAuth,
+});
 const settings = fileSettings(join(dataDir, "settings.json"));
-const ai = await startAiSetup({ models, settings, defaults: tutorModelDefaults, backgroundDefaults: backgroundModelDefaults });
+const ai = await startAiSetup({
+	models,
+	settings,
+	defaults: tutorModelDefaults,
+	backgroundDefaults: backgroundModelDefaults,
+});
 
-const library = await openLibrary({ store: folderLibraryStore(join(dataDir, "library")), reader: () => ai.reader() });
+const library = await openLibrary({
+	store: folderLibraryStore(join(dataDir, "library")),
+	reader: () => ai.reader(),
+});
 
-const search = await startWebSearch({ keychain: Bun.secrets, settings, apiKey: (provider) => ai.apiKey(provider) });
+const search = await startWebSearch({
+	keychain: Bun.secrets,
+	settings,
+	apiKey: (provider) => ai.apiKey(provider),
+});
 
 // The runner files this build was made with; build.ts fills it in from sandbox-build's manifest.
 declare const FLAWLEZZ_RUNNER_MANIFEST: readonly RunnerEntry[];
-const shipped = typeof FLAWLEZZ_RUNNER_MANIFEST === "undefined" ? [] : FLAWLEZZ_RUNNER_MANIFEST;
+const shipped =
+	typeof FLAWLEZZ_RUNNER_MANIFEST === "undefined"
+		? []
+		: FLAWLEZZ_RUNNER_MANIFEST;
 // The devenv points at its own sandbox build; everyone else downloads the runner from settings.
-const code = await startCodeSetup({ dataDir, files: runnerFiles(shipped), builtHere: process.env.FLAWLEZZ_SANDBOX });
-if (!code.runner.availability.available) console.error(`workspaces are off: ${code.runner.availability.reason}`);
+const code = await startCodeSetup({
+	dataDir,
+	files: runnerFiles(shipped),
+	builtHere: process.env.FLAWLEZZ_SANDBOX,
+});
+if (!code.runner.availability.available)
+	console.error(`workspaces are off: ${code.runner.availability.reason}`);
 
-const server = startServer({ engine: createEngine({ ai, library, search, code, conversations: folderConversationStore(join(dataDir, "conversations")) }), token, allowedOrigins, port: 0 });
+const server = startServer({
+	engine: createEngine({
+		ai,
+		library,
+		search,
+		code,
+		conversations: folderConversationStore(join(dataDir, "conversations")),
+	}),
+	token,
+	allowedOrigins,
+	port: 0,
+});
 console.log(JSON.stringify({ event: "ready", port: server.port }));
 
 for await (const _ of Bun.stdin.stream()) {
-  // Input is ignored; the stream only tells us when the shell goes away.
+	// Input is ignored; the stream only tells us when the shell goes away.
 }
 server.stop();
 await library.close();
