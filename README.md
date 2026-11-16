@@ -40,6 +40,8 @@ The application is written from scratch. Never copy prototype code into it.
 ## Working in this repository
 
 - `main` holds the current state. Work happens in a worktree, one change at a time.
-- Tools go in `devenv.nix`. Run `dev` for the Mac app with live reload, `check` for every test (types, engine, screen, shell, and the sandbox with real VM runs), and `sandbox-build` once to build the code runner the engine uses.
+- Tools go in `devenv.nix`. Run `dev` for the Mac app with live reload, and `sandbox-build` once to build the code runner the engine uses.
+- [Fearlezz](https://github.com/fearlezz-dev/fearlezz) proves every change with the checks in `fearlezz.toml`: types, Biome, the engine, screen and protocol tests, rustfmt, clippy and tests for the shell and the sandbox (with real VM runs), a secret scan, and pictures of the screen. `fearlezz run` proves the work in progress and reuses what did not change; `check` runs every check fresh, as CI does. Its skill in `.claude/skills/fearlezz` explains the loop.
+- Pictures of the screen: `screen/look` plays a learner through the built screen in WebKit against the stage (`engine/src/stage`), a real engine whose tutor follows a script, so nothing reaches a model. A new screen or state gets a scene in `engine/src/stage/scenes.ts` and a test beside the others. Fearlezz compares every picture with the same test on the base commit, so no pictures are kept in the repository.
 - The engine keeps its data in `~/Library/Application Support/app.flawlezz`; `FLAWLEZZ_DATA_DIR` points it elsewhere.
 - The OpenRouter key in `secretspec.toml` is only for the spikes; the application signs in through its own connect page.

@@ -23,9 +23,16 @@ pieces:
         state: working
         evidence: [biome.json, tsconfig.json, clippy.toml]
   - id: screen-looks
-    status: figuring-out
-    open: Playwright in WebKit against vite and a stage engine (the real engine with the faux provider from engine/src/test-support.ts); the screen already takes ?engine=&token= (screen/src/engine/client.ts:44)
-    tries: []
+    status: building
+    tries:
+      - id: stage-and-playwright
+        what: the stage (engine/src/stage) serves the built screen and starts a real engine per scene with the faux provider; Playwright in WebKit plays the learner, light and dark
+        taught: >-
+          8 scenes, 16 stills, identical across two runs and identical before and after the lint fixes;
+          the tests found two wrong assumptions of mine (a lesson opens on its own, a returning learner gets a tutor turn first);
+          phone screens need the iroh link, and the code workspace needs a faked runner, so both wait
+        state: picked
+        evidence: [screen/look/study.look.ts, engine/src/stage/scenes.ts, screen/playwright.config.ts]
   - id: app-film
     status: figuring-out
     open: later round
@@ -70,6 +77,23 @@ decided:
 
 open: []
 
-slices: []
+slices:
+  - id: setup
+    status: done
+  - id: reformat
+    status: done
+  - id: engine-gates
+    tests: [bun-test, biome-lint]
+    status: done
+  - id: screen-safe-gates
+    tests: [bun-test, biome-lint, 16 stills same as before]
+    status: done
+  - id: screen-hook-and-complexity-gates
+    tests: [bun-test, biome-lint, 16 stills same as before]
+    status: building
+  - id: rust-gates
+    tests: [clippy, clippy-sandbox]
+    status: todo
+    note: waits for Fearlezz to write lint levels into nested Cargo projects
 
-next: "commit the setup, reformat in its own commit, then the screen looks harness so the gate fixes in React hooks are checked against pictures"
+next: "finish the screen gates, run the whole Fearlezz loop to the merge stage, then show the result"
