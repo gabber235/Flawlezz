@@ -246,4 +246,9 @@ slices:
     tests: [engine/src/engine.test.ts lock cases, engine/src/heard-answer.test.ts withoutLock, protocol/src/conversation.test.ts said tidied, screen/src/chat/TutorText.test.tsx locking, screen/src/voice/Listening.test.tsx SaidBubble, shell/src/voice/turns.rs keeps_the_newest_turns]
     status: done
 
-next: The developer tries queued words and Fluid Speech Pro in the running app (download it in voice settings); measure its live delay on a quiet machine; replay a kept turn when the recognizer repeats words.
+  - id: fluid-neural-engine
+    what: Fluid Speech Pro through FluidAudio on the Neural Engine, built in as a Swift static library; ONNX path removed; background warm up at start; previews every 400 ms.
+    tests: [shell/src/voice/fluid.rs removes_the_old_model, hear example replays (turn 2 final 0.11 s at load 222, clip 2 exact)]
+    status: done
+
+next: The developer downloads Fluid Speech Pro again (Neural Engine build, 652 MB) in voice settings and tries talking under the usual load; check the start up warm up in the running app.
