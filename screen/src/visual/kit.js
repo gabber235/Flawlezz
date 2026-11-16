@@ -2,6 +2,7 @@
 // The kit owns what every teaching visual must get right (stepping, captions, controls,
 // smooth keyed motion, theme, reduced motion); the scene owns what the picture shows.
 (() => {
+	// biome-ignore lint/suspicious/noRedundantUseStrict: the frame loads the kit as a classic script, not a module, so this line is what makes it strict
 	"use strict";
 	const NS = "http://www.w3.org/2000/svg";
 	const theme = window.KIT_THEME || {};
@@ -21,9 +22,9 @@
 	const paint = (value) => (value in palette ? palette[value] : value);
 	const glide = reduced ? 0 : 520;
 
-	const el = (tag, attrs = {}, parent) => {
+	const el = (tag, attrs, parent) => {
 		const node = document.createElementNS(NS, tag);
-		for (const [key, value] of Object.entries(attrs))
+		for (const [key, value] of Object.entries(attrs ?? {}))
 			node.setAttribute(key, value);
 		if (parent) parent.appendChild(node);
 		return node;
@@ -338,9 +339,8 @@
 				button.type = "button";
 				button.onclick = () => {
 					spec.value = option;
-					buttons.forEach((b, i) =>
-						b.setAttribute("aria-pressed", String(spec.options[i] === option)),
-					);
+					for (const [i, b] of buttons.entries())
+						b.setAttribute("aria-pressed", String(spec.options[i] === option));
 					onChange();
 				};
 				button.setAttribute("aria-pressed", String(option === spec.value));
@@ -499,17 +499,27 @@
 					forward();
 				};
 				play.onclick = () => {
-					if (playing) return (stop(), draw());
+					if (playing) {
+						stop();
+						draw();
+						return;
+					}
 					if (index > 0 && index === frames.length - 1 && ended) index = 0;
 					playing = setInterval(() => {
-						if (!forward()) stop(), draw();
+						if (!forward()) {
+							stop();
+							draw();
+						}
 					}, config.stepMs ?? 1400);
 					draw();
 				};
 				addEventListener("keydown", (event) => {
 					if (event.key === "ArrowRight") next.click();
 					if (event.key === "ArrowLeft") back.click();
-					if (event.key === " ") event.preventDefault(), play.click();
+					if (event.key === " ") {
+						event.preventDefault();
+						play.click();
+					}
 				});
 			}
 			const controls =

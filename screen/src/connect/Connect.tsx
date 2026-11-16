@@ -103,7 +103,7 @@ export function ProviderSignIn({
 
 	function signIn(provider: string, method: SignInMethod) {
 		startedHere.current = true;
-		void send({ type: "sign-in", provider, method });
+		send({ type: "sign-in", provider, method });
 	}
 
 	// Opens the provider's page once, on the screen that asked for it.
@@ -114,7 +114,7 @@ export function ProviderSignIn({
 	useEffect(() => {
 		if (!url || !startedHere.current || openedUrl.current === url) return;
 		openedUrl.current = url;
-		void openInBrowser(url);
+		openInBrowser(url);
 	}, [url]);
 
 	const name = (id: string) => providers.find((p) => p.id === id)?.name ?? id;
@@ -175,6 +175,7 @@ function Choose({
 			{hasFeatured && (
 				<>
 					<button
+						type="button"
 						className="press-button connect-main"
 						onClick={() => onSignIn(featured, "account")}
 					>
@@ -185,6 +186,7 @@ function Choose({
 						your browser; sign in or make an account, then come back here.
 					</p>
 					<button
+						type="button"
 						className="text-button"
 						onClick={() => onSignIn(featured, "key")}
 					>
@@ -200,6 +202,7 @@ function Choose({
 				/>
 			) : (
 				<button
+					type="button"
 					className="press-button press-quiet connect-others"
 					onClick={() => setOthers(true)}
 				>
@@ -238,6 +241,7 @@ function ProviderList({
 				onChange={(event) => setQuery(event.target.value)}
 				placeholder="Search providers"
 				aria-label="Search providers"
+				// biome-ignore lint/a11y/noAutofocus: The provider list opens on the learner's request, and the search box is where they start typing.
 				autoFocus
 			/>
 			<ul className="provider-items">
@@ -248,6 +252,7 @@ function ProviderList({
 						data-open={open === provider.id || undefined}
 					>
 						<button
+							type="button"
 							className="provider-name"
 							aria-expanded={open === provider.id}
 							onClick={() =>
@@ -263,6 +268,7 @@ function ProviderList({
 							<div className="provider-methods">
 								{provider.signIn.map((option) => (
 									<button
+										type="button"
 										key={option.method}
 										className={
 											option.method === "account"
@@ -299,8 +305,9 @@ function SigningIn({
 }) {
 	const cancel = (
 		<button
+			type="button"
 			className="text-button connect-cancel"
-			onClick={() => void send({ type: "cancel-sign-in" })}
+			onClick={() => send({ type: "cancel-sign-in" })}
 		>
 			Cancel
 		</button>
@@ -333,8 +340,9 @@ function SigningIn({
 					</p>
 					<div className="connect-actions">
 						<button
+							type="button"
 							className="text-button"
-							onClick={() => void openInBrowser(step.url)}
+							onClick={() => openInBrowser(step.url)}
 						>
 							Open the page again
 						</button>
@@ -348,9 +356,10 @@ function SigningIn({
 				<div className="connect-body connect-waiting">
 					<p className="connect-status">Enter this code on {providerName}</p>
 					<button
+						type="button"
 						className="device-code"
 						title="Copy"
-						onClick={() => void navigator.clipboard?.writeText(step.code)}
+						onClick={() => navigator.clipboard?.writeText(step.code)}
 					>
 						{step.code}
 					</button>
@@ -359,8 +368,9 @@ function SigningIn({
 					</p>
 					<div className="connect-actions">
 						<button
+							type="button"
 							className="press-button"
-							onClick={() => void openInBrowser(step.url)}
+							onClick={() => openInBrowser(step.url)}
 						>
 							Open the page
 						</button>
@@ -412,10 +422,11 @@ function Question({
 				<div className="choice-list">
 					{ask.options.map((option) => (
 						<button
+							type="button"
 							key={option.id}
 							className="choice"
 							disabled={sending}
-							onClick={() => void answer(option.id)}
+							onClick={() => answer(option.id)}
 						>
 							<span>{option.label}</span>
 							{option.description && (
@@ -431,7 +442,7 @@ function Question({
 
 	const submit = (event: FormEvent) => {
 		event.preventDefault();
-		void answer(value);
+		answer(value);
 	};
 	return (
 		<form className="connect-body" onSubmit={submit}>
@@ -450,6 +461,7 @@ function Question({
 					}
 					autoComplete="off"
 					spellCheck={false}
+					// biome-ignore lint/a11y/noAutofocus: The question appears after the learner chose a sign in step, and its field is where they answer.
 					autoFocus
 				/>
 				<button

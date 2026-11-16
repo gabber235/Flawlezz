@@ -51,8 +51,9 @@ const talking = 7600;
 
 export function demoVoice(): VoiceShell {
 	const listeners = new Set<(event: VoiceEvent) => void>();
-	const emit = (event: VoiceEvent) =>
-		listeners.forEach((listener) => listener(event));
+	const emit = (event: VoiceEvent) => {
+		for (const listener of listeners) listener(event);
+	};
 	let timers: ReturnType<typeof setTimeout>[] = [];
 	let levels: ReturnType<typeof setInterval> | undefined;
 	let recognizers: Recognizer[] = [
@@ -94,11 +95,9 @@ export function demoVoice(): VoiceShell {
 
 	return {
 		recognizers: async () => recognizers,
-		choose: async (id) =>
-			void (recognizers = recognizers.map((r) => ({
-				...r,
-				chosen: r.id === id,
-			}))),
+		choose: async (id) => {
+			recognizers = recognizers.map((r) => ({ ...r, chosen: r.id === id }));
+		},
 		download: (id) =>
 			new Promise((resolve) => {
 				const totalMb = recognizers.find((r) => r.id === id)?.downloadMb ?? 100;
@@ -138,7 +137,9 @@ export function demoVoice(): VoiceShell {
 		},
 		listen(onEvent) {
 			listeners.add(onEvent);
-			return () => void listeners.delete(onEvent);
+			return () => {
+				listeners.delete(onEvent);
+			};
 		},
 		standIn: {
 			listening(words) {

@@ -137,7 +137,7 @@ function note(
 function playSound({ size, step }: JuiceSound) {
 	try {
 		audio ??= new AudioContext();
-		if (audio.state === "suspended") void audio.resume();
+		if (audio.state === "suspended") audio.resume();
 		const at = audio.currentTime + 0.01;
 		if (step !== undefined) {
 			note(
@@ -159,16 +159,17 @@ function playSound({ size, step }: JuiceSound) {
 				note(audio, 987.77, at + 0.09, 0.45, 0.08, "triangle");
 				return;
 			case "big":
-				[523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) =>
+				for (const [index, frequency] of [
+					523.25, 659.25, 783.99, 1046.5,
+				].entries())
 					note(
-						audio!,
+						audio,
 						frequency,
 						at + index * 0.08,
 						0.9 - index * 0.1,
 						0.08,
 						"triangle",
-					),
-				);
+					);
 				note(audio, 2093, at + 0.32, 0.6, 0.025);
 				return;
 		}

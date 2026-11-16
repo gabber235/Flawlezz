@@ -130,7 +130,12 @@ export function ConversationPane({
 
 	// Stable while nothing they depend on changes, so finished messages skip re-rendering as a reply streams in.
 	const sayFromButton = useMemo(
-		() => (replying || readOnly ? undefined : (text: string) => void say(text)),
+		() =>
+			replying || readOnly
+				? undefined
+				: (text: string) => {
+						say(text);
+					},
 		[replying, readOnly, say],
 	);
 	const answers = useStableAnswers(conversation.messages);
@@ -172,8 +177,9 @@ export function ConversationPane({
 		() => ({
 			open: (lesson: LessonId) => onOpenLesson?.(lesson),
 			// Once resumed, the lesson opening takes the learner there.
-			resume: async (lesson: LessonId) =>
-				void report(await client.send({ type: "resume-lesson", lesson })),
+			resume: async (lesson: LessonId) => {
+				report(await client.send({ type: "resume-lesson", lesson }));
+			},
 		}),
 		[client, onOpenLesson, report],
 	);
@@ -189,7 +195,7 @@ export function ConversationPane({
 	const visual = useShownVisual(conversation.messages);
 	const reportVisual = useCallback(
 		(name: string, problem: string) =>
-			void client.send({
+			client.send({
 				type: "report-visual",
 				conversationId,
 				name,
@@ -235,12 +241,11 @@ export function ConversationPane({
 	);
 
 	const dragging = useFileDrop(
-		(files) => void addFiles(files),
+		(files) => addFiles(files),
 		connection === "connected" && !readOnly,
 	);
 	const retry = useCallback(
-		(material: MaterialId) =>
-			void client.send({ type: "retry-reading", material }),
+		(material: MaterialId) => client.send({ type: "retry-reading", material }),
 		[client],
 	);
 
@@ -315,8 +320,8 @@ export function ConversationPane({
 							replying={replying}
 							disabled={connection !== "connected"}
 							onSay={say}
-							onStop={() => void client.send({ type: "stop", conversationId })}
-							onFiles={(files) => void addFiles(files)}
+							onStop={() => client.send({ type: "stop", conversationId })}
+							onFiles={(files) => addFiles(files)}
 							voice={voice}
 							listening={voice.listening}
 							{...(conversation.queued ? { queued: conversation.queued } : {})}

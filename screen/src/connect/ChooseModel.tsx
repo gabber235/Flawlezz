@@ -24,7 +24,7 @@ export function ChooseModel({
 					<ModelPicker
 						providers={ai.connected}
 						onPick={(provider, model) =>
-							void client.send({ type: "choose-model", provider, model })
+							client.send({ type: "choose-model", provider, model })
 						}
 					/>
 				</section>
@@ -32,9 +32,10 @@ export function ChooseModel({
 					<p className="connect-privacy">
 						Wrong provider?{" "}
 						<button
+							type="button"
 							className="text-button"
 							onClick={() =>
-								void client.send({
+								client.send({
 									type: "disconnect",
 									provider: ai.connected[0]!.id,
 								})

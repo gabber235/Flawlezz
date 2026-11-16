@@ -7,10 +7,14 @@ function setup(saved?: string) {
 		saved ? [["flawlezz.text-size", saved]] : [],
 	);
 	const size = createTextSize({
-		apply: async (to) => void zooms.push(to),
+		apply: async (to) => {
+			zooms.push(to);
+		},
 		storage: {
 			getItem: (key) => store.get(key) ?? null,
-			setItem: (key, value) => void store.set(key, value),
+			setItem: (key, value) => {
+				store.set(key, value);
+			},
 		},
 	});
 	return { size, zooms, store };

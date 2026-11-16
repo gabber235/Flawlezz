@@ -150,7 +150,7 @@ export function CodeEditor({
 		});
 		view.current = editor;
 		let gone = false;
-		void LanguageDescription.matchFilename(languages, filename)
+		LanguageDescription.matchFilename(languages, filename)
 			?.load()
 			.then((support) => {
 				if (!gone) editor.dispatch({ effects: language.reconfigure(support) });

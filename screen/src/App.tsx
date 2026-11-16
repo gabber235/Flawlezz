@@ -79,7 +79,7 @@ function Home({ client }: { client: EngineClient }) {
 	const wasInBrowser = useRef(false);
 	useEffect(() => {
 		if (!signingInWithBrowser && wasInBrowser.current && connectedCount > 0)
-			void bringToFront();
+			bringToFront();
 		wasInBrowser.current = signingInWithBrowser;
 	}, [connectedCount, signingInWithBrowser]);
 

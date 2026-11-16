@@ -49,6 +49,7 @@ export function PadSentCard({
 				part.lines.map((line, i) => (
 					<span
 						key={i}
+						// biome-ignore lint/security/noDangerouslySetInnerHtml: KaTeX's own output for the learner's typed line, which KaTeX escapes; the typeset math is only available as markup.
 						dangerouslySetInnerHTML={{
 							__html: katex.renderToString(line, {
 								throwOnError: false,

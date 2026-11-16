@@ -71,7 +71,7 @@ export function SearchSettings({
 								note={`The best one that is ready. Now: ${using?.name}.`}
 								chosen={search.chosen === "auto"}
 								onChoose={() =>
-									void client.send({ type: "choose-search", engine: "auto" })
+									client.send({ type: "choose-search", engine: "auto" })
 								}
 							/>
 						</li>
@@ -105,7 +105,7 @@ export function SearchSettings({
 					label="Forget key"
 					question={`Forget the ${engine.name} key?`}
 					onConfirm={() =>
-						void client.send({ type: "forget-search-key", engine: engine.id })
+						client.send({ type: "forget-search-key", engine: engine.id })
 					}
 				/>
 			) : (
@@ -138,7 +138,7 @@ export function SearchSettings({
 						onChoose={
 							engine.ready
 								? () =>
-										void client.send({
+										client.send({
 											type: "choose-search",
 											engine: engine.id,
 										})
@@ -227,7 +227,7 @@ function KeyField({
 				event.preventDefault();
 				if (!key.trim() || checking) return;
 				setTried(true);
-				void client.send({ type: "set-search-key", engine: engine.id, key });
+				client.send({ type: "set-search-key", engine: engine.id, key });
 			}}
 		>
 			<div className="search-key-row">
@@ -238,6 +238,7 @@ function KeyField({
 					onChange={(event) => setKey(event.target.value)}
 					placeholder={`${engine.name} key`}
 					aria-label={`${engine.name} key`}
+					// biome-ignore lint/a11y/noAutofocus: The key form opens on the learner's request, and the key field is where they type next.
 					autoFocus
 					disabled={checking}
 				/>
@@ -258,7 +259,7 @@ function KeyField({
 					<button
 						className="text-button search-get"
 						type="button"
-						onClick={() => void openInBrowser(engine.keyUrl!)}
+						onClick={() => openInBrowser(engine.keyUrl!)}
 					>
 						Get a key on{" "}
 						{new URL(engine.keyUrl).hostname.replace(

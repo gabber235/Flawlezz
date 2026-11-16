@@ -13,7 +13,9 @@ function setup(saved?: string) {
 		buzz: () => {},
 		storage: {
 			getItem: (key) => store.get(key) ?? null,
-			setItem: (key, value) => void store.set(key, value),
+			setItem: (key, value) => {
+				store.set(key, value);
+			},
 		},
 	});
 	return { juice, played, store, wait: (ms: number) => (now += ms) };

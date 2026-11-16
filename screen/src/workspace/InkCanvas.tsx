@@ -102,11 +102,10 @@ interface Colors {
 const paths = new WeakMap<Stroke, Path2D>();
 function pathOf(stroke: Stroke): Path2D {
 	let path = paths.get(stroke);
-	if (!path)
-		paths.set(
-			stroke,
-			(path = new Path2D(strokePath(stroke.points, stroke.pen))),
-		);
+	if (!path) {
+		path = new Path2D(strokePath(stroke.points, stroke.pen));
+		paths.set(stroke, path);
+	}
 	return path;
 }
 
@@ -881,9 +880,14 @@ export function InkCanvas({
 			data-read-only={readOnly || undefined}
 			onKeyDown={keys}
 		>
-			{[base, top].map((ref, i) => (
+			{(
+				[
+					["page", base],
+					["live", top],
+				] as const
+			).map(([name, ref], i) => (
 				<canvas
-					key={i}
+					key={name}
 					ref={ref}
 					className={i === 0 ? "ink-page" : "ink-live"}
 					{...(i === 1

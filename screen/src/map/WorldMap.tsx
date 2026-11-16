@@ -480,7 +480,7 @@ function RegionCard({
 				<span className="map-strip">
 					{states.map((state, index) => (
 						<i
-							key={index}
+							key={place.ideas[index]!.id}
 							data-state={state}
 							data-focus={place.ideas[index]!.id === focus || undefined}
 						/>

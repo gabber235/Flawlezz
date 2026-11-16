@@ -191,7 +191,7 @@ export function PadView({
 	};
 
 	const keys = (event: React.KeyboardEvent) => {
-		if (event.key === "Enter" && event.metaKey) void send();
+		if (event.key === "Enter" && event.metaKey) send();
 		else if (
 			mode === "write" &&
 			event.key.toLowerCase() === "z" &&
@@ -354,7 +354,7 @@ export function PadView({
 						type="button"
 						className="press-button pad-send"
 						disabled={!canSend}
-						onClick={() => void send()}
+						onClick={() => send()}
 						title="Send (Cmd Enter)"
 					>
 						Send

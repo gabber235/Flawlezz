@@ -72,8 +72,8 @@ export function SettingsPage({
 			intro: "The model that teaches you, from any AI account you connect.",
 			body: (
 				<>
-					<ModelChoice client={client} ai={ai} role="tutor" />
-					<ModelChoice client={client} ai={ai} role="background" />
+					<ModelChoice client={client} ai={ai} modelRole="tutor" />
+					<ModelChoice client={client} ai={ai} modelRole="background" />
 					<TutorProviders client={client} offered={setup.providers} ai={ai} />
 				</>
 			),
@@ -183,7 +183,7 @@ export function SettingsPage({
 											aria={`Forget: ${fact.text}`}
 											question="Forget this?"
 											onConfirm={() =>
-												void client.send({ type: "forget-fact", fact: fact.id })
+												client.send({ type: "forget-fact", fact: fact.id })
 											}
 										/>
 									</li>
@@ -207,7 +207,7 @@ export function SettingsPage({
 											aria={`Take back: ${change.rule}`}
 											question="Take this back?"
 											onConfirm={() =>
-												void client.send({
+												client.send({
 													type: "undo-teaching",
 													change: change.id,
 												})
@@ -325,11 +325,10 @@ export function SettingsPage({
 							data-section={s.id}
 							aria-current={wideShown.id === s.id ? "page" : undefined}
 							data-current={shown?.id === s.id || undefined}
-							ref={(node) =>
-								void (node
-									? tabs.current.set(s.id, node)
-									: tabs.current.delete(s.id))
-							}
+							ref={(node) => {
+								if (node) tabs.current.set(s.id, node);
+								else tabs.current.delete(s.id);
+							}}
 							onClick={() => openSection(s.id)}
 						>
 							<span className="settings-glyph" aria-hidden>
@@ -394,46 +393,46 @@ function aboutStatus(facts: number, rules: number): string {
 /** A small mark per section, in its own colour, so the list reads at a glance. */
 const glyphs: Record<SectionId, ReactNode> = {
 	tutor: (
-		<svg viewBox="0 0 20 20">
+		<svg aria-hidden="true" viewBox="0 0 20 20">
 			<path d="M10 2.5l1.9 4.6 4.6 1.9-4.6 1.9L10 15.5l-1.9-4.6L3.5 9l4.6-1.9z" />
 		</svg>
 	),
 	search: (
-		<svg viewBox="0 0 20 20">
+		<svg aria-hidden="true" viewBox="0 0 20 20">
 			<circle cx="8.5" cy="8.5" r="5" />
 			<path d="M12.5 12.5l4.5 4.5" />
 		</svg>
 	),
 	voice: (
-		<svg viewBox="0 0 20 20">
+		<svg aria-hidden="true" viewBox="0 0 20 20">
 			<rect x="7" y="2.5" width="6" height="10" rx="3" />
 			<path d="M4 9.5a6 6 0 0012 0M10 15.5v2.5" />
 		</svg>
 	),
 	code: (
-		<svg viewBox="0 0 20 20">
+		<svg aria-hidden="true" viewBox="0 0 20 20">
 			<path d="M7 5L2 10l5 5M13 5l5 5-5 5" />
 		</svg>
 	),
 	phone: (
-		<svg viewBox="0 0 20 20">
+		<svg aria-hidden="true" viewBox="0 0 20 20">
 			<rect x="5.5" y="2" width="9" height="16" rx="2.5" />
 			<path d="M8.5 15h3" />
 		</svg>
 	),
 	text: (
-		<svg viewBox="0 0 20 20">
+		<svg aria-hidden="true" viewBox="0 0 20 20">
 			<path d="M2.5 16l4-11 4 11M4 12h5M12 16l2.75-7.5L17.5 16M13 13.5h3.5" />
 		</svg>
 	),
 	celebrations: (
-		<svg viewBox="0 0 20 20">
+		<svg aria-hidden="true" viewBox="0 0 20 20">
 			<path d="M3 17l4.5-11 6.5 6.5z" />
 			<path d="M12 3.5v1.5M15.5 5l-1 1M16.5 8.5H15" />
 		</svg>
 	),
 	about: (
-		<svg viewBox="0 0 20 20">
+		<svg aria-hidden="true" viewBox="0 0 20 20">
 			<circle cx="10" cy="7" r="3.5" />
 			<path d="M3.5 17.5c1-3.3 3.5-5 6.5-5s5.5 1.7 6.5 5" />
 		</svg>
