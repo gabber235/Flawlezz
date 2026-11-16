@@ -5,7 +5,10 @@ const layout = (...texts: string[]) => {
 	const { texts: out, pinned } = layoutChat(
 		texts.map((text, index) => ({ id: `t${index + 1}`, text, turn: 0 })),
 	);
-	return { texts: texts.map((_, index) => out.get(`t${index + 1}`)), pinned };
+	return {
+		texts: texts.map((_, index) => out.get(`t${index + 1}`)),
+		pinned: pinned.map((block) => block.text),
+	};
 };
 
 const next = (body: string, flags = "") =>

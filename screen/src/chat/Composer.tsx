@@ -58,6 +58,7 @@ export function Composer({
 	const input = useRef<HTMLTextAreaElement>(null);
 	const canSend = draft.trim() !== "" && !replying && !disabled && !sending;
 
+	// After every render the box fits its text, which only the draft changes; fitting again changes nothing.
 	useLayoutEffect(() => {
 		const element = input.current;
 		if (!element) return;
@@ -66,7 +67,7 @@ export function Composer({
 		// It scrolls only once it reaches its cap. Below that, scrollHeight is rounded to whole pixels
 		// and can fall a fraction short of the text when the window is zoomed, which would add scrollbars.
 		element.style.overflowY = element.scrollHeight > 180 ? "auto" : "hidden";
-	}, [draft]);
+	});
 
 	async function submit(event?: FormEvent) {
 		event?.preventDefault();

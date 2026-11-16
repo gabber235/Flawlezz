@@ -20,6 +20,7 @@ export function Burst({ size }: { size: "medium" | "big" }) {
 					reach * (index % 3 === 0 ? 1 : index % 3 === 1 ? 0.78 : 0.6);
 				return (
 					<i
+						// biome-ignore lint/suspicious/noArrayIndexKey: The sparks are generated, fixed in number for the size, and never reordered; a spark is its place in the ring.
 						key={index}
 						style={
 							{

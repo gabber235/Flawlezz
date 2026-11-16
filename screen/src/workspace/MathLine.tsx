@@ -39,6 +39,8 @@ export default function MathLine({
 }: MathLineProps) {
 	const host = useRef<HTMLDivElement>(null);
 	const field = useRef<MathfieldElement>(null);
+	// The field is made once, from the props the line first had; value and readOnly are kept in step below.
+	const first = useRef({ value, fieldRef });
 	const latest = useRef({ onChange, onEnter, onRemove, onLeave });
 	latest.current = { onChange, onEnter, onRemove, onLeave };
 
@@ -49,7 +51,7 @@ export default function MathLine({
 		host.current!.append(element);
 		element.menuItems = [];
 		element.smartFence = true;
-		element.value = value;
+		element.value = first.current.value;
 		element.addEventListener("input", () =>
 			latest.current.onChange(element.value),
 		);
@@ -76,13 +78,12 @@ export default function MathLine({
 			event.preventDefault();
 		});
 		field.current = element;
-		fieldRef(element);
+		const giveField = first.current.fieldRef;
+		giveField(element);
 		return () => {
-			fieldRef(null);
+			giveField(null);
 			element.remove();
 		};
-		// The field lives as long as the line; value and readOnly are kept in step below.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	useEffect(() => {

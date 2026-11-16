@@ -100,21 +100,7 @@ export function AskCard({
 		<div className="ask" data-locked={answer ? true : undefined}>
 			{children}
 			{answer ? (
-				<div
-					className="ask-locked"
-					aria-label="Your locked answer"
-					data-verdict={answer.verdict}
-				>
-					<span className="ask-lock" aria-hidden />
-					{answer.dontKnow ? (
-						<span className="ask-unsure">Not sure yet, and that's fine</span>
-					) : (
-						<span className="ask-answer">{answer.text}</span>
-					)}
-					{answer.verdict && (
-						<VerdictMark verdict={answer.verdict} arrived={verdictArrived} />
-					)}
-				</div>
+				<LockedAnswerView answer={answer} verdictArrived={verdictArrived} />
 			) : (
 				<form className="ask-form" onSubmit={submit}>
 					{hearing &&
@@ -196,6 +182,33 @@ export function AskCard({
 						)}
 					</div>
 				</form>
+			)}
+		</div>
+	);
+}
+
+/** The answer once locked in, with the tutor's verdict when it has one. */
+function LockedAnswerView({
+	answer,
+	verdictArrived,
+}: {
+	answer: LockedAnswer;
+	verdictArrived: boolean;
+}) {
+	return (
+		<div
+			className="ask-locked"
+			aria-label="Your locked answer"
+			data-verdict={answer.verdict}
+		>
+			<span className="ask-lock" aria-hidden />
+			{answer.dontKnow ? (
+				<span className="ask-unsure">Not sure yet, and that's fine</span>
+			) : (
+				<span className="ask-answer">{answer.text}</span>
+			)}
+			{answer.verdict && (
+				<VerdictMark verdict={answer.verdict} arrived={verdictArrived} />
 			)}
 		</div>
 	);

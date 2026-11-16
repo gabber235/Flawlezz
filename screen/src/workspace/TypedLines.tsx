@@ -28,7 +28,8 @@ export function TypedLines({
 	const [focus, setFocus] = useState<{ key: number; at: "start" | "end" }>();
 
 	useEffect(() => {
-		if (!focus) return;
+		// Waits until the line is there; a new line often arrives a render after the focus move.
+		if (!focus || !lines.some((line) => line.key === focus.key)) return;
 		// Just after: the move often starts inside MathLive's own key handling, which keeps focus where it was.
 		const timer = setTimeout(() => {
 			const field = fields.current.get(focus.key);

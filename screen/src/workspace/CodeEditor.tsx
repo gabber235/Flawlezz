@@ -109,13 +109,16 @@ export function CodeEditor({
 	const view = useRef<EditorView>(undefined);
 	const latest = useRef({ onChange, onRun });
 	latest.current = { onChange, onRun };
+	// One editor per file, made from the props it first had; the parent keys it by file name.
+	const first = useRef({ filename, value, readOnly, label });
 
 	useEffect(() => {
+		const initial = first.current;
 		const language = new Compartment();
 		const editor = new EditorView({
 			parent: host.current!,
 			state: EditorState.create({
-				doc: value,
+				doc: initial.value,
 				extensions: [
 					lineNumbers(),
 					history(),
@@ -131,10 +134,10 @@ export function CodeEditor({
 						...defaultKeymap,
 						...historyKeymap,
 					]),
-					EditorState.readOnly.of(readOnly),
-					EditorView.editable.of(!readOnly),
+					EditorState.readOnly.of(initial.readOnly),
+					EditorView.editable.of(!initial.readOnly),
 					EditorView.contentAttributes.of({
-						"aria-label": label,
+						"aria-label": initial.label,
 						autocapitalize: "off",
 						autocorrect: "off",
 						spellcheck: "false",
@@ -150,7 +153,7 @@ export function CodeEditor({
 		});
 		view.current = editor;
 		let gone = false;
-		LanguageDescription.matchFilename(languages, filename)
+		LanguageDescription.matchFilename(languages, initial.filename)
 			?.load()
 			.then((support) => {
 				if (!gone) editor.dispatch({ effects: language.reconfigure(support) });
@@ -159,8 +162,6 @@ export function CodeEditor({
 			gone = true;
 			editor.destroy();
 		};
-		// One editor per file; the parent keys it by file name.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	// Text from outside (the tutor showed new starting files, a draft came back) replaces what is there.

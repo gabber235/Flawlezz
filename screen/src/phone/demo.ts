@@ -120,21 +120,31 @@ function demoQr(): string {
 		seed = (seed * 16807) % 2147483647;
 		return seed / 2147483647;
 	};
-	const finder = (x: number, y: number) => x < 7 && y < 7;
 	for (let y = 0; y < size; y++)
 		for (let x = 0; x < size; x++) {
-			const corner =
-				finder(x, y) || finder(size - 1 - x, y) || finder(x, size - 1 - y);
-			const lx = x < 7 ? x : size - 1 - x;
-			const ly = y < 7 ? y : size - 1 - y;
-			const dark = corner
-				? lx === 0 ||
-					lx === 6 ||
-					ly === 0 ||
-					ly === 6 ||
-					(lx >= 2 && lx <= 4 && ly >= 2 && ly <= 4)
+			const dark = inFinder(x, y, size)
+				? finderDark(x, y, size)
 				: random() > 0.52;
 			if (dark) cells.push(`M${x} ${y}h1v1h-1z`);
 		}
 	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><path fill="currentColor" d="${cells.join("")}"/></svg>`;
+}
+
+/** Whether a cell lies in one of the three 7 by 7 finder squares, at every corner but the bottom right. */
+function inFinder(x: number, y: number, size: number): boolean {
+	const top = (x: number, y: number) => x < 7 && y < 7;
+	return top(x, y) || top(size - 1 - x, y) || top(x, size - 1 - y);
+}
+
+/** A finder square is dark on its outer ring and in its 3 by 3 centre. */
+function finderDark(x: number, y: number, size: number): boolean {
+	const lx = x < 7 ? x : size - 1 - x;
+	const ly = y < 7 ? y : size - 1 - y;
+	return (
+		lx === 0 ||
+		lx === 6 ||
+		ly === 0 ||
+		ly === 6 ||
+		(lx >= 2 && lx <= 4 && ly >= 2 && ly <= 4)
+	);
 }

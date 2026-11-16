@@ -235,7 +235,6 @@ export function SettingsPage({
 	const tabs = useRef(new Map<SectionId, HTMLButtonElement>());
 	// Where focus goes once the section or the list has rendered: the section's heading, or the row it was opened from.
 	const focusNext = useRef<"heading" | SectionId>(undefined);
-	const narrow = () => window.matchMedia(narrowQuery).matches;
 
 	const openSection = (id: SectionId) => {
 		if (narrow()) focusNext.current = "heading";
@@ -248,12 +247,13 @@ export function SettingsPage({
 	const backRef = useRef(back);
 	backRef.current = back;
 
+	// After every render, so focus lands once the section or the list it asked for is there.
 	useEffect(() => {
 		const target = focusNext.current;
 		focusNext.current = undefined;
 		if (target === "heading") heading.current?.focus({ preventScroll: true });
 		else if (target) tabs.current.get(target)?.focus({ preventScroll: true });
-	}, [openId]);
+	});
 
 	// A modal takes focus while open and hands it back to what opened it.
 	useEffect(() => {
@@ -381,6 +381,7 @@ export function SettingsPage({
 
 /** Where the list and the section take turns; matches the breakpoint in settings.css. */
 const narrowQuery = "(max-width: 720px)";
+const narrow = () => window.matchMedia(narrowQuery).matches;
 
 function aboutStatus(facts: number, rules: number): string {
 	const parts = [

@@ -6,21 +6,22 @@ import { useEffect, useState } from "react";
  */
 export function useStage(times: readonly number[]): number {
 	const [stage, setStage] = useState(0);
-	const key = times.join(",");
+	// The steps by value, so a new but equal list does not restart them.
+	const schedule = times.join(",");
 	useEffect(() => {
+		const steps = schedule === "" ? [] : schedule.split(",").map(Number);
 		const reduced = window.matchMedia?.(
 			"(prefers-reduced-motion: reduce)",
 		).matches;
 		if (reduced) {
-			setStage(times.length);
+			setStage(steps.length);
 			return;
 		}
 		setStage(0);
-		const timers = times.map((time, index) =>
+		const timers = steps.map((time, index) =>
 			setTimeout(() => setStage(index + 1), time),
 		);
 		return () => timers.forEach(clearTimeout);
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [key]);
+	}, [schedule]);
 	return stage;
 }

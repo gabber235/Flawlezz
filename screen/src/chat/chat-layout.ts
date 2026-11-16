@@ -15,7 +15,13 @@ export interface ChatLayout {
 	/** Each message's text as it should render now, by message id. */
 	readonly texts: ReadonlyMap<string, string>;
 	/** Pinned blocks, newest version, in the order they were first written. */
-	readonly pinned: readonly string[];
+	readonly pinned: readonly PinnedBlock[];
+}
+
+/** A block the tutor pinned to the top, by the name it gave it. */
+export interface PinnedBlock {
+	readonly name: string;
+	readonly text: string;
 }
 
 /** One appearance of a named block: `:::card[Label]{#name flags}`. */
@@ -36,6 +42,14 @@ interface Flags {
 	readonly remove: boolean;
 }
 
+/** Replace [start, end) of a message's text with `text`. */
+interface Edit {
+	readonly message: number;
+	readonly start: number;
+	readonly end: number;
+	readonly text: string;
+}
+
 const parser = unified().use(remarkParse).use(remarkDirective);
 
 /**
@@ -49,6 +63,28 @@ const parser = unified().use(remarkParse).use(remarkDirective);
  * written. A pure function of the messages, so every screen lays the chat out the same way.
  */
 export function layoutChat(messages: readonly TutorTextIn[]): ChatLayout {
+	const edits = messages.map(() => [] as Edit[]);
+	const pinned: PinnedBlock[] = [];
+	for (const [name, occurrences] of namedBlocks(messages)) {
+		const newest = occurrences.findLast((o) => !o.empty);
+		if (!newest) continue;
+		const flags = stateAfter(occurrences);
+		if (flags.pin && !flags.remove) pinned.push({ name, text: newest.source });
+		for (const edit of blockEdits(occurrences, newest, flags, messages))
+			edits[edit.message]!.push(edit);
+	}
+
+	const texts = new Map<string, string>();
+	messages.forEach(({ id, text }, message) => {
+		texts.set(id, applyEdits(text, edits[message]!));
+	});
+	return { texts, pinned };
+}
+
+/** Every appearance of each named block, by name, in the order the names first appear. */
+function namedBlocks(
+	messages: readonly TutorTextIn[],
+): Map<string, Occurrence[]> {
 	const byName = new Map<string, Occurrence[]>();
 	messages.forEach(({ text }, message) => {
 		for (const node of (parser.parse(text) as Root).children) {
@@ -66,67 +102,52 @@ export function layoutChat(messages: readonly TutorTextIn[]): ChatLayout {
 			byName.set(id, occurrences);
 		}
 	});
+	return byName;
+}
 
-	// Edits per message: replace [start, end) with text. Applied from the end so offsets hold.
-	const edits = messages.map(
-		() => [] as { start: number; end: number; text: string }[],
-	);
-	const pinned: string[] = [];
-	for (const occurrences of byName.values()) {
-		const [first] = occurrences;
-		const newest = occurrences.findLast((o) => !o.empty);
-		if (!first || !newest) continue;
-		const flags = stateAfter(occurrences);
-
-		let inPlace = newest.source;
-		if (flags.remove) inPlace = "";
-		else if (flags.pin) {
-			pinned.push(newest.source);
-			inPlace = "";
-		} else if (flags.fold)
-			inPlace = foldUnder(newest.label ?? "Earlier", newest.source);
-		// A block rewritten after the learner spoke comes forward to its newest spot.
-		const forward =
-			!flags.pin &&
-			!flags.remove &&
-			!newest.empty &&
-			messages[first.message]!.turn < messages[newest.message]!.turn;
-		if (forward) {
-			for (const occurrence of occurrences)
-				edits[occurrence.message]!.push({
-					start: occurrence.start,
-					end: occurrence.end,
-					text: occurrence === newest ? inPlace : "",
-				});
-			continue;
-		}
-		edits[first.message]!.push({
-			start: first.start,
-			end: first.end,
-			text: inPlace,
-		});
-
-		for (const later of occurrences.slice(1)) {
-			const note =
-				!later.empty && !flags.pin && !flags.remove
-					? `:soft[Updated above: ${later.label ?? newest.label ?? "an earlier note"}]`
-					: "";
-			edits[later.message]!.push({
-				start: later.start,
-				end: later.end,
-				text: note,
-			});
-		}
-	}
-
-	const texts = new Map<string, string>();
-	messages.forEach(({ id, text }, message) => {
-		let out = text;
-		for (const edit of edits[message]!.sort((a, b) => b.start - a.start))
-			out = out.slice(0, edit.start) + edit.text + out.slice(edit.end);
-		texts.set(id, out);
+/** How each appearance of one block is rewritten: the newest version in one spot, the others quiet or gone. */
+function blockEdits(
+	occurrences: readonly Occurrence[],
+	newest: Occurrence,
+	flags: { pin: boolean; fold: boolean; remove: boolean },
+	messages: readonly TutorTextIn[],
+): Edit[] {
+	const first = occurrences[0]!;
+	const gone = flags.pin || flags.remove;
+	const inPlace = gone
+		? ""
+		: flags.fold
+			? foldUnder(newest.label ?? "Earlier", newest.source)
+			: newest.source;
+	const at = (occurrence: Occurrence, text: string): Edit => ({
+		message: occurrence.message,
+		start: occurrence.start,
+		end: occurrence.end,
+		text,
 	});
-	return { texts, pinned };
+	// A block rewritten after the learner spoke comes forward to its newest spot.
+	const forward =
+		!gone && messages[first.message]!.turn < messages[newest.message]!.turn;
+	if (forward)
+		return occurrences.map((occurrence) =>
+			at(occurrence, occurrence === newest ? inPlace : ""),
+		);
+	return occurrences.map((occurrence, index) => {
+		if (index === 0) return at(occurrence, inPlace);
+		const note =
+			!occurrence.empty && !gone
+				? `:soft[Updated above: ${occurrence.label ?? newest.label ?? "an earlier note"}]`
+				: "";
+		return at(occurrence, note);
+	});
+}
+
+/** Applies a message's edits from the end, so the offsets of the others hold. */
+function applyEdits(text: string, edits: Edit[]): string {
+	let out = text;
+	for (const edit of edits.sort((a, b) => b.start - a.start))
+		out = out.slice(0, edit.start) + edit.text + out.slice(edit.end);
+	return out;
 }
 
 type ContainerDirective = Extract<RootContent, { type: "containerDirective" }>;

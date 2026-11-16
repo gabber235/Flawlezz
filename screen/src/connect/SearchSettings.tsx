@@ -94,13 +94,11 @@ export function SearchSettings({
 		</div>
 	);
 
-	function engineItem(engine: SearchEngineOption) {
-		const note =
-			engine.ready || engine.needs !== "openrouter"
-				? engine.note
-				: "Works when OpenRouter is connected.";
-		const action =
-			engine.needs !== "key" ? undefined : engine.ready ? (
+	/** For an engine that needs a key: forget it once kept, or add one. */
+	function keyAction(engine: SearchEngineOption) {
+		if (engine.needs !== "key") return undefined;
+		if (engine.ready)
+			return (
 				<ConfirmButton
 					label="Forget key"
 					question={`Forget the ${engine.name} key?`}
@@ -108,17 +106,26 @@ export function SearchSettings({
 						client.send({ type: "forget-search-key", engine: engine.id })
 					}
 				/>
-			) : (
-				adding !== engine.id && (
-					<button
-						className="text-button search-action"
-						type="button"
-						onClick={() => setAdding(engine.id)}
-					>
-						Add key
-					</button>
-				)
 			);
+		return (
+			adding !== engine.id && (
+				<button
+					className="text-button search-action"
+					type="button"
+					onClick={() => setAdding(engine.id)}
+				>
+					Add key
+				</button>
+			)
+		);
+	}
+
+	function engineItem(engine: SearchEngineOption) {
+		const note =
+			engine.ready || engine.needs !== "openrouter"
+				? engine.note
+				: "Works when OpenRouter is connected.";
+		const action = keyAction(engine);
 		return (
 			<>
 				{layout === "page" && !engine.ready ? (

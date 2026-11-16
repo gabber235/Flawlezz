@@ -37,8 +37,10 @@ export function ModelPicker({ providers, current, onPick }: ModelPickerProps) {
 	}, [providers, query]);
 	const titled = providers.length > 1;
 	const list = useRef<HTMLUListElement>(null);
+	const chosenKey = current ? `${current.provider}/${current.id}` : undefined;
 
 	useEffect(() => {
+		if (chosenKey === undefined) return;
 		// Scrolls only the list, never the page around it.
 		const box = list.current;
 		const chosen = box?.querySelector<HTMLElement>('[aria-selected="true"]');
@@ -47,7 +49,7 @@ export function ModelPicker({ providers, current, onPick }: ModelPickerProps) {
 				chosen.offsetTop -
 				box.offsetTop -
 				(box.clientHeight - chosen.offsetHeight) / 2;
-	}, [current?.provider, current?.id]);
+	}, [chosenKey]);
 
 	return (
 		<div className="model-picker">

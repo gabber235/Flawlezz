@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+	useEffect,
+	useEffectEvent,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import { flushSync } from "react-dom";
 import {
 	regionId,
@@ -105,67 +111,28 @@ export function WorldMap({
 			setOwn(undefined);
 			setPicked(undefined);
 		};
-		const map = element.current;
-		if (
-			!map ||
-			!document.startViewTransition ||
-			window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-		)
-			return apply();
-		// The morph draws above the whole page; clipped to the map, so it never covers the rest.
-		const page = document.documentElement;
-		const rect = map.getBoundingClientRect();
-		page.style.setProperty(
-			"--map-morph-clip",
-			`inset(${rect.top}px ${window.innerWidth - rect.right}px ${window.innerHeight - rect.bottom}px ${rect.left}px)`,
-		);
-		page.dataset.mapMorphing = "";
-		map.dataset.morphing = "";
-		document
-			.startViewTransition(() => flushSync(apply))
-			.finished.finally(() => {
-				delete map.dataset.morphing;
-				delete page.dataset.mapMorphing;
-				page.style.removeProperty("--map-morph-clip");
-			});
+		morph(element.current, apply);
 	};
-	const firstLook = useRef(true);
-	useLayoutEffect(() => {
-		if (firstLook.current) {
-			firstLook.current = false;
-			return;
-		}
+	// Only a new look moves the camera; the layout it is in now is read, not followed.
+	const turnToLook = useEffectEvent(() => {
 		const next = look === "all" ? "tiles" : "cards";
 		if (next !== layout) switchTo(next);
 		else {
 			setOwn(undefined);
 			setInto(undefined);
 		}
-		// Only a new look moves the camera; the layout it is in now is read, not followed.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+	});
+	const lookedAt = useRef(lookKey);
+	useLayoutEffect(() => {
+		if (lookedAt.current === lookKey) return;
+		lookedAt.current = lookKey;
+		turnToLook();
 	}, [lookKey]);
 
-	const target = (() => {
-		if (!placed || !size) return undefined;
-		if (layout === "tiles") return overview(placed.bounds, size);
-		const openedIdeas =
-			into &&
-			model.islands
-				.flatMap((island) => island.regions)
-				.find((place) => place.region.id === into)
-				?.ideas.map((unit) => unit.id);
-		const opened =
-			openedIdeas && viewOf(placed.at, placed.bounds, openedIdeas, minimum);
-		const camera =
-			opened ??
-			(look === "all"
-				? placed.bounds
-				: viewOf(placed.at, placed.bounds, look, minimum));
-		const aroundBox =
-			opened ??
-			(around ? viewOf(placed.at, placed.bounds, around, minimum) : undefined);
-		return frame(camera, size, placed.bounds, aroundBox);
-	})();
+	const target =
+		placed &&
+		size &&
+		cameraTarget({ model, placed, size, layout, into, look, around, minimum });
 	const glided = useCamera(target, glide, `${lookKey} ${into ?? ""}`, layout);
 	const view = own ?? glided;
 
@@ -220,20 +187,7 @@ export function WorldMap({
 		else setOwn(undefined);
 	};
 
-	// The view fills the drawing area the way an SVG viewBox meets it: all of it shows, centred.
-	const scale =
-		size && view ? Math.min(size.w / view.w, size.h / view.h) : readableScale;
-	const shift =
-		size && view
-			? {
-					x: size.left + (size.w - view.w * scale) / 2 - view.x * scale,
-					y: size.top + (size.h - view.h * scale) / 2 - view.y * scale,
-				}
-			: { x: 0, y: 0 };
-	const far = islandsOnly(
-		layout,
-		size && view ? scaleOf(view, size) : readableScale,
-	);
+	const { scale, shift, far } = fitView(view, size, layout);
 	const stateFor = (id: UnitId) => stateOf(id, knowledge, lit, before);
 
 	return (
@@ -277,35 +231,134 @@ export function WorldMap({
 					))}
 				</div>
 			</div>
-			{explore && (
-				<div className="map-zoom" role="group" aria-label="Zoom the map">
-					<button type="button" onClick={() => zoom(1.4)} aria-label="Zoom in">
-						<svg viewBox="0 0 12 12" aria-hidden>
-							<path d="M6 2v8M2 6h8" />
-						</svg>
-					</button>
-					<button
-						type="button"
-						onClick={() => zoom(1 / 1.4)}
-						aria-label="Zoom out"
-					>
-						<svg viewBox="0 0 12 12" aria-hidden>
-							<path d="M2 6h8" />
-						</svg>
-					</button>
-					<button
-						type="button"
-						onClick={() => zoom(0)}
-						aria-label="Show the whole map"
-					>
-						<svg viewBox="0 0 12 12" aria-hidden>
-							<path d="M1.5 4.5v-3h3M7.5 1.5h3v3M10.5 7.5v3h-3M4.5 10.5h-3v-3" />
-						</svg>
-					</button>
-				</div>
-			)}
+			{explore && <ZoomButtons zoom={zoom} />}
 		</>
 	);
+}
+
+/**
+ * How the view meets the drawing area: the way an SVG viewBox does, all of it showing,
+ * centred; and whether it is so far out that only the islands show.
+ */
+function fitView(
+	view: Box | undefined,
+	size: (Size & { readonly left: number; readonly top: number }) | undefined,
+	layout: Layout,
+) {
+	if (!size || !view)
+		return {
+			scale: readableScale,
+			shift: { x: 0, y: 0 },
+			far: islandsOnly(layout, readableScale),
+		};
+	const scale = Math.min(size.w / view.w, size.h / view.h);
+	return {
+		scale,
+		shift: {
+			x: size.left + (size.w - view.w * scale) / 2 - view.x * scale,
+			y: size.top + (size.h - view.h * scale) / 2 - view.y * scale,
+		},
+		far: islandsOnly(layout, scaleOf(view, size)),
+	};
+}
+
+/** Zoom in, zoom out, and the whole map; a factor of 0 asks for the whole map. */
+function ZoomButtons({ zoom }: { zoom: (factor: number) => void }) {
+	return (
+		<div className="map-zoom" role="group" aria-label="Zoom the map">
+			<button type="button" onClick={() => zoom(1.4)} aria-label="Zoom in">
+				<svg viewBox="0 0 12 12" aria-hidden>
+					<path d="M6 2v8M2 6h8" />
+				</svg>
+			</button>
+			<button type="button" onClick={() => zoom(1 / 1.4)} aria-label="Zoom out">
+				<svg viewBox="0 0 12 12" aria-hidden>
+					<path d="M2 6h8" />
+				</svg>
+			</button>
+			<button
+				type="button"
+				onClick={() => zoom(0)}
+				aria-label="Show the whole map"
+			>
+				<svg viewBox="0 0 12 12" aria-hidden>
+					<path d="M1.5 4.5v-3h3M7.5 1.5h3v3M10.5 7.5v3h-3M4.5 10.5h-3v-3" />
+				</svg>
+			</button>
+		</div>
+	);
+}
+
+/**
+ * Runs `apply`, which turns the map to another layout, as a view transition, so each card
+ * morphs into its tile or back; at once without the map, view transitions, or motion.
+ */
+function morph(map: HTMLDivElement | null, apply: () => void) {
+	if (
+		!map ||
+		!document.startViewTransition ||
+		window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+	)
+		return apply();
+	// The morph draws above the whole page; clipped to the map, so it never covers the rest.
+	const page = document.documentElement;
+	const rect = map.getBoundingClientRect();
+	page.style.setProperty(
+		"--map-morph-clip",
+		`inset(${rect.top}px ${window.innerWidth - rect.right}px ${window.innerHeight - rect.bottom}px ${rect.left}px)`,
+	);
+	page.dataset.mapMorphing = "";
+	map.dataset.morphing = "";
+	document
+		.startViewTransition(() => flushSync(apply))
+		.finished.finally(() => {
+			delete map.dataset.morphing;
+			delete page.dataset.mapMorphing;
+			page.style.removeProperty("--map-morph-clip");
+		});
+}
+
+/**
+ * Where the camera looks: all of the map as tiles; otherwise the region the learner opened,
+ * or the look, kept readable around `around`.
+ */
+function cameraTarget({
+	model,
+	placed,
+	size,
+	layout,
+	into,
+	look,
+	around,
+	minimum,
+}: {
+	model: MapModel;
+	placed: Placed;
+	size: Size;
+	layout: Layout;
+	into: RegionId | undefined;
+	look: readonly UnitId[] | "all";
+	around: readonly UnitId[] | undefined;
+	minimum: number | undefined;
+}): Box {
+	if (layout === "tiles") return overview(placed.bounds, size);
+	const openedIdeas =
+		into &&
+		model.islands
+			.flatMap((island) => island.regions)
+			.find((place) => place.region.id === into)
+			?.ideas.map((unit) => unit.id);
+	const opened =
+		openedIdeas && viewOf(placed.at, placed.bounds, openedIdeas, minimum);
+	const camera =
+		opened ??
+		(look === "all"
+			? placed.bounds
+			: viewOf(placed.at, placed.bounds, look, minimum));
+	const aroundBox =
+		opened ??
+		(around ? viewOf(placed.at, placed.bounds, around, minimum) : undefined);
+	return frame(camera, size, placed.bounds, aroundBox);
 }
 
 type DotState = "knows" | "partly" | "not-yet" | "unknown" | "lit";
@@ -518,32 +571,41 @@ function usePlaced(
 			const origin = element.getBoundingClientRect();
 			// The map is drawn zoomed; its own width undoes the zoom.
 			const scale = origin.width / element.offsetWidth || 1;
-			const boxes = <K,>(selector: string, key: (element: HTMLElement) => K) =>
+			const boxes = <K extends string>(
+				ids: readonly K[],
+				selector: (id: string) => string,
+			) =>
 				new Map(
-					[...element.querySelectorAll<HTMLElement>(selector)].flatMap(
-						(found) => {
-							const rect = found.getBoundingClientRect();
-							// Hidden in this layout.
-							if (rect.width === 0) return [];
-							return [
-								[
-									key(found),
-									{
-										x: (rect.left - origin.left) / scale,
-										y: (rect.top - origin.top) / scale,
-										w: rect.width / scale,
-										h: rect.height / scale,
-									},
-								] as const,
-							];
-						},
-					),
+					ids.flatMap((id) => {
+						const found = element.querySelector(selector(CSS.escape(id)));
+						const rect = found?.getBoundingClientRect();
+						// Hidden in this layout.
+						if (!rect || rect.width === 0) return [];
+						return [
+							[
+								id,
+								{
+									x: (rect.left - origin.left) / scale,
+									y: (rect.top - origin.top) / scale,
+									w: rect.width / scale,
+									h: rect.height / scale,
+								},
+							] as const,
+						];
+					}),
 				);
+			const regions = model.islands.flatMap((island) => island.regions);
+			// Tiles hide the ideas' rows.
+			const ideas =
+				layout === "cards"
+					? regions.flatMap((place) => place.ideas.map((unit) => unit.id))
+					: [];
 			setPlaced({
 				bounds: { x: 0, y: 0, w: element.offsetWidth, h: element.offsetHeight },
-				at: boxes(".map-idea[data-unit]", (idea) => unitId(idea.dataset.unit!)),
-				regions: boxes(".map-region[data-region]", (region) =>
-					regionId(region.dataset.region!),
+				at: boxes(ideas, (id) => `.map-idea[data-unit="${id}"]`),
+				regions: boxes(
+					regions.map((place) => place.region.id),
+					(id) => `.map-region[data-region="${id}"]`,
 				),
 			});
 		};
@@ -570,19 +632,27 @@ function useCamera(
 	const current = useRef(target);
 	const lastCamera = useRef(cameraKey);
 	const lastLayout = useRef(layout);
-	const key = target ? `${target.x} ${target.y} ${target.w} ${target.h}` : "";
+	// The target by value, so a new but equal box does not restart the glide.
+	const [steady, setSteady] = useState(target);
+	if (!sameBox(steady, target)) setSteady(target);
+	/** Whether the camera moved since the last target, in the same layout: only then does the view glide. */
+	const cameraMoved = useEffectEvent(() => {
+		const moved = lastCamera.current !== cameraKey;
+		const relaid = lastLayout.current !== layout;
+		lastCamera.current = cameraKey;
+		lastLayout.current = layout;
+		return moved && !relaid;
+	});
 	// Before paint, so the map never shows a frame at the old view after it was placed.
 	useLayoutEffect(() => {
+		const target = steady;
 		if (!target) return;
 		const from = current.current;
 		const reduced = window.matchMedia?.(
 			"(prefers-reduced-motion: reduce)",
 		).matches;
-		const moved = lastCamera.current !== cameraKey;
-		const relaid = lastLayout.current !== layout;
-		lastCamera.current = cameraKey;
-		lastLayout.current = layout;
-		if (!from || glide <= 0 || reduced || !moved || relaid) {
+		const moved = cameraMoved();
+		if (!from || glide <= 0 || reduced || !moved) {
 			current.current = target;
 			setView(target);
 			return;
@@ -602,11 +672,18 @@ function useCamera(
 			if (t < 1) frame = requestAnimationFrame(step);
 		});
 		return () => cancelAnimationFrame(frame);
-		// The key stands for the target's numbers, so a new but equal box does not restart the glide.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [key, glide]);
+	}, [steady, glide]);
 	return view;
 }
+
+const sameBox = (a: Box | undefined, b: Box | undefined) =>
+	a === b ||
+	(a !== undefined &&
+		b !== undefined &&
+		a.x === b.x &&
+		a.y === b.y &&
+		a.w === b.w &&
+		a.h === b.h);
 
 /** The drawing area inside the map's padding, and where it starts, followed as it resizes. */
 function useDrawingSize(
