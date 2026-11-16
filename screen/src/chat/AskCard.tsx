@@ -1,5 +1,5 @@
-import { useId, useState, type FormEvent, type ReactNode } from "react";
-import type { Verdict } from "@flawlezz/protocol";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import type { HeardAnswer, Verdict } from "@flawlezz/protocol";
 import { Burst } from "../juice/Burst.tsx";
 import { juice, useJuiceOnArrival } from "../juice/juice.ts";
 import type { LockedAnswer } from "./TutorText.tsx";
@@ -14,7 +14,16 @@ interface AskCardProps {
   readonly answer?: LockedAnswer;
   /** Locks an answer in. Absent while the tutor is replying or for older questions. */
   readonly onAnswer?: (answer: LockedAnswer) => Promise<boolean>;
+  /** While the learner talks with this card open: what their words make of the answer. */
+  readonly heard?: HeardAnswer;
+  /** The draft the engine keeps for this card, typed or said. */
+  readonly saved?: string;
+  /** Saves what the learner types, so it outlasts a restart and shows on their other device. */
+  readonly onDraft?: (text: string) => void;
 }
+
+/** Typing is saved once the learner pauses this long, in milliseconds. */
+const draftPause = 400;
 
 /**
  * A question the tutor asked. The app owns the frame: the answer box, the lock that keeps an
@@ -22,11 +31,38 @@ interface AskCardProps {
  * The tutor's verdict, when the answer earned one, lands on the locked answer; the rest of
  * what it makes of the answer comes in its reply.
  */
-export function AskCard({ children, kind, answer, onAnswer }: AskCardProps) {
-  const [draft, setDraft] = useState("");
+export function AskCard({ children, kind, answer, onAnswer, heard, saved, onDraft }: AskCardProps) {
+  // The engine owns the draft. The box follows it, except for an echo of typing it already shows.
+  const [typed, setTyped] = useState(saved ?? "");
+  const sent = useRef<string>(undefined);
+  useEffect(() => {
+    if (saved !== sent.current) setTyped(saved ?? "");
+  }, [saved]);
+  const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(pause.current), []);
+  const type = (text: string) => {
+    setTyped(text);
+    clearTimeout(pause.current);
+    pause.current = setTimeout(() => {
+      sent.current = text;
+      onDraft?.(text);
+    }, draftPause);
+  };
+  // While they talk the box shows what is heard; dropping the words shows the saved draft again.
+  const draft = heard?.draft ?? typed;
+  const hearing = heard !== undefined;
+  // A written answer grows with its text, so a long one said out loud stays readable.
+  const box = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    element.style.height = "auto";
+    element.style.height = `${element.scrollHeight + element.offsetHeight - element.clientHeight}px`;
+  }, [draft]);
   const [locking, setLocking] = useState(false);
   const field = useId();
-  const open = !answer && onAnswer !== undefined && !locking;
+  // A lock they said closes the card like a press on Lock in, while the engine makes it.
+  const open = !answer && onAnswer !== undefined && !locking && !heard?.locking;
   const verdictSize = answer?.verdict === "spot-on" ? "medium" : "small";
   const verdictArrived = useJuiceOnArrival(answer?.verdict !== undefined, verdictSize);
 
@@ -52,21 +88,47 @@ export function AskCard({ children, kind, answer, onAnswer }: AskCardProps) {
         </div>
       ) : (
         <form className="ask-form" onSubmit={submit}>
+          {hearing && !answer && onAnswer !== undefined && (open || heard.locking) && (
+            <p className="ask-listening" role="status" data-locking={heard.locking || undefined}>
+              <span className="ask-listening-dot" aria-hidden />
+              {heard.locking ? "Locking in" : "Listening for your answer"}
+            </p>
+          )}
           <label className="sr-only" htmlFor={field}>
             Your answer
           </label>
-          {kind === "long" ? (
-            <textarea id={field} className="field ask-field" rows={3} value={draft} disabled={!open} onChange={(event) => setDraft(event.target.value)} placeholder="Your answer, in your own words" />
+          {kind !== "number" ? (
+            <textarea
+              ref={box}
+              id={field}
+              className="field ask-field"
+              data-heard={(heard?.draft !== undefined && open) || undefined}
+              rows={kind === "long" ? 3 : 1}
+              onKeyDown={(event) => {
+                // A short answer locks on Enter, as it did in a one line box.
+                if (kind === "text" && event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  event.currentTarget.form?.requestSubmit();
+                }
+              }}
+              value={draft}
+              disabled={!open}
+              readOnly={hearing}
+              onChange={(event) => type(event.target.value)}
+              placeholder={kind === "long" ? "Your answer, in your own words" : "Your answer"}
+            />
           ) : (
             <input
               id={field}
               className="field ask-field"
+              data-heard={(heard?.draft !== undefined && open) || undefined}
               value={draft}
               disabled={!open}
-              inputMode={kind === "number" ? "decimal" : "text"}
+              readOnly={hearing}
+              inputMode="decimal"
               autoComplete="off"
-              onChange={(event) => setDraft(event.target.value)}
-              placeholder={kind === "number" ? "A number" : "Your answer"}
+              onChange={(event) => type(event.target.value)}
+              placeholder="A number"
             />
           )}
           <div className="ask-actions">
@@ -76,6 +138,7 @@ export function AskCard({ children, kind, answer, onAnswer }: AskCardProps) {
             <button className="text-button" type="button" disabled={!open} onClick={() => void lock({ text: "", dontKnow: true })}>
               I don't know
             </button>
+            {hearing && open && <span className="ask-say">or say “lock it in”</span>}
           </div>
         </form>
       )}

@@ -4,6 +4,7 @@
 //! 16 kHz and measures the level; the recognizer thread takes everything that arrived since its
 //! last pass in one go, so a recognizer slower than real time skips ahead instead of lagging.
 
+use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver};
 use std::thread::{self, JoinHandle};
 
@@ -41,7 +42,9 @@ pub enum Event {
 }
 
 /// Listens until `audio` closes or fails. Dropping `audio` on a recognizer failure tells the source to stop.
-pub fn listen(open: Opener, audio: Receiver<Audio>, rate: u32, report: impl Fn(Event) + Send + Sync + 'static) -> JoinHandle<()> {
+///
+/// With `turns`, the turn's audio is saved there once it ends, so a recognizer glitch can be replayed.
+pub fn listen(open: Opener, audio: Receiver<Audio>, rate: u32, turns: Option<PathBuf>, report: impl Fn(Event) + Send + Sync + 'static) -> JoinHandle<()> {
     thread::spawn(move || {
         let report = std::sync::Arc::new(report);
         let (to_recognizer, from_pump) = mpsc::channel::<Vec<f32>>();
@@ -51,6 +54,7 @@ pub fn listen(open: Opener, audio: Receiver<Audio>, rate: u32, report: impl Fn(E
         let mut resampler = Resampler::new(rate, RATE);
         let mut level = Level::new(rate);
         let mut problem = None;
+        let mut heard = Vec::new();
         for chunk in audio.iter() {
             match chunk {
                 Audio::Samples(samples) => {
@@ -59,6 +63,9 @@ pub fn listen(open: Opener, audio: Receiver<Audio>, rate: u32, report: impl Fn(E
                     }
                     if to_recognizer.send(resampler.push(&samples)).is_err() {
                         break;
+                    }
+                    if turns.is_some() {
+                        heard.extend(samples);
                     }
                 }
                 Audio::Failed(why) => {
@@ -71,6 +78,10 @@ pub fn listen(open: Opener, audio: Receiver<Audio>, rate: u32, report: impl Fn(E
         drop(to_recognizer);
         let outcome = recognizing.join().unwrap_or_else(|_| Err("The speech recognizer crashed.".into()));
         report(Event::Stopped(problem.or(outcome.err())));
+        // After the screen heard the ending, so saving never delays it.
+        if let Some(dir) = turns {
+            super::turns::keep(&dir, rate, &heard);
+        }
     })
 }
 
@@ -226,7 +237,7 @@ mod tests {
         drop(send);
         let events = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         let sink = events.clone();
-        listen(open, receive, RATE, move |event| sink.lock().unwrap().push(event)).join().unwrap();
+        listen(open, receive, RATE, None, move |event| sink.lock().unwrap().push(event)).join().unwrap();
         let events = events.lock().unwrap().clone();
         events.into_iter().filter(|event| !matches!(event, Event::Level(_))).collect()
     }

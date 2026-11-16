@@ -7,10 +7,11 @@
 mod apple;
 mod listen;
 mod microphone;
-mod parakeet;
+mod fluid;
+mod turns;
 
 pub use listen::{Audio, Event, Opener, RATE, Recognizer, listen};
-pub use parakeet::Loaded;
+pub use fluid::Loaded;
 
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -24,11 +25,13 @@ use tauri::{AppHandle, Emitter, Manager, State};
 #[serde(rename_all = "lowercase")]
 pub enum RecognizerId {
     Apple,
-    Parakeet,
+    /// Saved as "parakeet" before Fluid Speech Pro replaced Parakeet v3.
+    #[serde(alias = "parakeet")]
+    Fluid,
 }
 
 impl RecognizerId {
-    const ALL: [RecognizerId; 2] = [RecognizerId::Apple, RecognizerId::Parakeet];
+    const ALL: [RecognizerId; 2] = [RecognizerId::Apple, RecognizerId::Fluid];
 
     /// Whether it runs on this computer at all.
     pub fn available(self) -> bool {
@@ -37,7 +40,10 @@ impl RecognizerId {
             RecognizerId::Apple => apple::available(),
             #[cfg(not(target_os = "macos"))]
             RecognizerId::Apple => false,
-            RecognizerId::Parakeet => true,
+            #[cfg(target_os = "macos")]
+            RecognizerId::Fluid => fluid::available(),
+            #[cfg(not(target_os = "macos"))]
+            RecognizerId::Fluid => false,
         }
     }
 
@@ -45,7 +51,7 @@ impl RecognizerId {
     pub fn ready(self, data_dir: &Path) -> bool {
         match self {
             RecognizerId::Apple => self.available(),
-            RecognizerId::Parakeet => parakeet::ready(data_dir),
+            RecognizerId::Fluid => fluid::ready(data_dir),
         }
     }
 }
@@ -66,7 +72,7 @@ pub struct RecognizerInfo {
 }
 
 /// Makes a recognizer for one turn. `locale` steers Apple speech (empty: the Mac's language);
-/// Parakeet recognizes the language by itself.
+/// Fluid Speech Pro recognizes the language by itself.
 #[cfg_attr(not(target_os = "macos"), allow(unused_variables))]
 pub fn opener(id: RecognizerId, data_dir: &Path, locale: &str, loaded: Loaded) -> Opener {
     let data_dir = data_dir.to_path_buf();
@@ -78,7 +84,10 @@ pub fn opener(id: RecognizerId, data_dir: &Path, locale: &str, loaded: Loaded) -
         }
         #[cfg(not(target_os = "macos"))]
         RecognizerId::Apple => Box::new(|| Err("Apple speech only runs on a Mac.".into())),
-        RecognizerId::Parakeet => Box::new(move || Ok(Box::new(parakeet::Parakeet::open(&data_dir, loaded)?) as Box<dyn Recognizer>)),
+        #[cfg(target_os = "macos")]
+        RecognizerId::Fluid => Box::new(move || Ok(Box::new(fluid::Fluid::open(&data_dir, loaded)?) as Box<dyn Recognizer>)),
+        #[cfg(not(target_os = "macos"))]
+        RecognizerId::Fluid => Box::new(|| Err("Fluid Speech Pro only runs on a Mac.".into())),
     }
 }
 
@@ -86,7 +95,7 @@ pub fn opener(id: RecognizerId, data_dir: &Path, locale: &str, loaded: Loaded) -
 pub fn download(id: RecognizerId, data_dir: &Path, mut progress: impl FnMut(f64, f64)) -> Result<(), String> {
     match id {
         RecognizerId::Apple => Ok(()),
-        RecognizerId::Parakeet => parakeet::download(data_dir, |done, total| progress(megabytes(done), megabytes(total))),
+        RecognizerId::Fluid => fluid::download(data_dir, |done, total| progress(megabytes(done), megabytes(total))),
     }
 }
 
@@ -101,7 +110,7 @@ struct Settings {
 }
 
 fn default_choice() -> RecognizerId {
-    if RecognizerId::Apple.available() { RecognizerId::Apple } else { RecognizerId::Parakeet }
+    if RecognizerId::Apple.available() { RecognizerId::Apple } else { RecognizerId::Fluid }
 }
 
 /// The remembered choice, or the default when none is saved or the saved one cannot run here.
@@ -134,7 +143,18 @@ pub struct Voice {
 impl Voice {
     pub fn new(app: &AppHandle) -> Voice {
         let data_dir = app.path().app_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("flawlezz"));
-        Voice { data_dir, turn: Mutex::new(None), downloading: AtomicBool::new(false), loaded: Loaded::default() }
+        let voice = Voice { data_dir, turn: Mutex::new(None), downloading: AtomicBool::new(false), loaded: Loaded::default() };
+        voice.warm_up();
+        voice
+    }
+
+    /// Starts loading Fluid Speech Pro when it is the choice and downloaded, so its first load
+    /// (about a minute while the Neural Engine compiles it) does not hold up the first turn.
+    fn warm_up(&self) {
+        #[cfg(target_os = "macos")]
+        if load_choice(&self.data_dir) == RecognizerId::Fluid && fluid::ready(&self.data_dir) {
+            fluid::warm(&self.data_dir, self.loaded.clone());
+        }
     }
 }
 
@@ -188,13 +208,13 @@ pub fn voice_recognizers(voice: State<'_, Voice>) -> Vec<RecognizerInfo> {
                     chosen: chosen == id,
                     languages: "English, Dutch and many more",
                 },
-                RecognizerId::Parakeet => RecognizerInfo {
+                RecognizerId::Fluid => RecognizerInfo {
                     id,
-                    name: "Parakeet",
-                    note: "Runs on this computer after a one time download. Quick and accurate, and hears which language you speak.",
+                    name: "Fluid Speech Pro",
+                    note: "Runs on this computer after a one time download. The most accurate here, and hears which language you speak.",
                     available,
                     ready: id.ready(&voice.data_dir),
-                    download_mb: Some(parakeet::download_bytes().div_ceil(1_000_000)),
+                    download_mb: Some(fluid::download_bytes().div_ceil(1_000_000)),
                     chosen: chosen == id,
                     languages: "English, Dutch and 23 more European languages",
                 },
@@ -210,7 +230,9 @@ pub fn voice_choose(voice: State<'_, Voice>, id: RecognizerId) -> Result<(), Str
     }
     fs::create_dir_all(&voice.data_dir).map_err(|error| format!("Could not save the choice: {error}"))?;
     let settings = serde_json::to_vec(&Settings { recognizer: id }).expect("settings serialize");
-    fs::write(settings_path(&voice.data_dir), settings).map_err(|error| format!("Could not save the choice: {error}"))
+    fs::write(settings_path(&voice.data_dir), settings).map_err(|error| format!("Could not save the choice: {error}"))?;
+    voice.warm_up();
+    Ok(())
 }
 
 #[tauri::command]
@@ -229,6 +251,9 @@ pub async fn voice_download(app: AppHandle, id: RecognizerId) -> Result<(), Stri
     .await
     .unwrap_or_else(|_| Err("The download stopped unexpectedly.".into()));
     voice.downloading.store(false, Ordering::SeqCst);
+    if outcome.is_ok() {
+        voice.warm_up();
+    }
     outcome
 }
 
@@ -251,8 +276,8 @@ fn start(app: &AppHandle) {
     let id = load_choice(&voice.data_dir);
     if !id.ready(&voice.data_dir) {
         return fail(match id {
-            RecognizerId::Apple => "Apple speech needs macOS 26 or later. Choose Parakeet instead.".into(),
-            RecognizerId::Parakeet => "Parakeet is not downloaded yet. Download it in the voice settings first.".into(),
+            RecognizerId::Apple => "Apple speech needs macOS 26 or later. Choose Fluid Speech Pro instead.".into(),
+            RecognizerId::Fluid => "Fluid Speech Pro is not downloaded yet. Download it in the voice settings first.".into(),
         });
     }
     #[cfg(target_os = "macos")]
@@ -266,7 +291,8 @@ fn start(app: &AppHandle) {
     };
     let reporter = app.clone();
     let open = opener(id, &voice.data_dir, "", voice.loaded.clone());
-    let listening = listen(open, audio, rate, move |event| emit(&reporter, event));
+    let turns = voice.data_dir.join("voice").join("turns");
+    let listening = listen(open, audio, rate, Some(turns), move |event| emit(&reporter, event));
     *turn = Some(Turn { stop, listening });
 }
 
@@ -287,8 +313,8 @@ mod tests {
     #[test]
     fn recognizers_read_as_the_contract_says() {
         let info = RecognizerInfo {
-            id: RecognizerId::Parakeet,
-            name: "Parakeet",
+            id: RecognizerId::Fluid,
+            name: "Fluid Speech Pro",
             note: "",
             available: true,
             ready: false,
@@ -297,10 +323,10 @@ mod tests {
             languages: "",
         };
         let json = serde_json::to_value(&info).unwrap();
-        assert_eq!(json["id"], "parakeet");
+        assert_eq!(json["id"], "fluid");
         assert_eq!(json["downloadMb"], 671);
-        let download = serde_json::to_value(Download { id: RecognizerId::Parakeet, done_mb: 1.5, total_mb: 671.0 }).unwrap();
-        assert_eq!(download, serde_json::json!({ "id": "parakeet", "doneMb": 1.5, "totalMb": 671.0 }));
+        let download = serde_json::to_value(Download { id: RecognizerId::Fluid, done_mb: 1.5, total_mb: 671.0 }).unwrap();
+        assert_eq!(download, serde_json::json!({ "id": "fluid", "doneMb": 1.5, "totalMb": 671.0 }));
         assert_eq!(serde_json::to_value(Stopped { problem: None }).unwrap(), serde_json::json!({}));
     }
 
@@ -310,7 +336,7 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         assert_eq!(load_choice(&dir), default_choice());
         fs::write(settings_path(&dir), r#"{"recognizer":"parakeet"}"#).unwrap();
-        assert_eq!(load_choice(&dir), RecognizerId::Parakeet);
+        assert_eq!(load_choice(&dir), RecognizerId::Fluid, "a choice saved before the rename");
         fs::write(settings_path(&dir), "not json").unwrap();
         assert_eq!(load_choice(&dir), default_choice());
         let _ = fs::remove_dir_all(&dir);

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import type { Listening } from "@flawlezz/protocol";
-import { LiveSums, LiveWords, MicButton } from "../voice/Listening.tsx";
+import type { Listening, QueuedWords } from "@flawlezz/protocol";
+import { LiveSums, LiveWords, MicButton, SumChips } from "../voice/Listening.tsx";
 import { voiceShell } from "../voice/shell.ts";
 import { useVoiceTurn, type VoiceCommands } from "../voice/use-voice.ts";
 
@@ -16,12 +16,16 @@ interface ComposerProps {
   readonly voice: VoiceCommands;
   /** What the engine made of the words so far, while the learner talks. */
   readonly listening?: Listening;
+  /** Spoken words waiting to be sent, locked in with a card, or dropped. */
+  readonly queued?: QueuedWords;
+  readonly onSendQueued?: () => void;
+  readonly onDropQueued?: () => void;
 }
 
 /** The kinds of file the engine can read; the picker offers only these. */
 const readable = ".pdf,.txt,.md,.markdown,.csv,.tex,image/png,image/jpeg,image/gif,image/webp";
 
-export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, listening }: ComposerProps) {
+export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, listening, queued, onSendQueued, onDropQueued }: ComposerProps) {
   const turn = useVoiceTurn(voice);
   const talking = turn.phase !== "idle";
   const picker = useRef<HTMLInputElement>(null);
@@ -50,6 +54,19 @@ export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, li
     input.current?.focus();
   }
 
+  // The engine ends the turn itself when "lock it in" locked the card; the microphone stops with it.
+  const heardOnce = useRef(false);
+  useEffect(() => {
+    if (!talking) heardOnce.current = false;
+    else if (listening) heardOnce.current = true;
+    else if (heardOnce.current && turn.phase === "listening") turn.finish(false);
+  }, [talking, listening, turn]);
+
+  // Once they said to lock it in, the turn is over on screen: no more recording shown, even
+  // though the microphone only closes when the engine has locked the card.
+  const locking = listening?.answer?.locking === true;
+  const recording = turn.phase === "listening" && !locking;
+
   // Escape drops what was said, wherever focus is.
   useEffect(() => {
     if (!talking) return;
@@ -74,8 +91,8 @@ export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, li
               <path d="M3 3l8 8M11 3l-8 8" />
             </svg>
           </button>
-          <LiveWords words={turn.words} />
-          <MicButton live={turn.phase === "listening"} busy={turn.phase !== "listening"} disabled={turn.phase !== "listening"} onClick={() => turn.finish(true)} />
+          <LiveWords words={turn.words} mark={listening?.answer?.from} done={locking} />
+          <MicButton live={recording} busy={!recording} disabled={!recording} onClick={() => turn.finish(true)} />
         </div>
       </div>
     );
@@ -83,6 +100,26 @@ export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, li
 
   return (
     <div className="composer-stack">
+      {queued && (
+        <div className="voice-queued" role="group" aria-label="Spoken words, ready to send">
+          <p className="voice-queued-kick">Ready to send</p>
+          <p className="voice-queued-words">{queued.words}</p>
+          {queued.sums.length > 0 && <SumChips sums={queued.sums} />}
+          <div className="voice-queued-actions">
+            <button type="button" className="press-button" disabled={replying || disabled} onClick={onSendQueued}>
+              Send
+            </button>
+            {voiceShell && (
+              <button type="button" className="text-button" disabled={disabled} onClick={turn.start}>
+                Talk more
+              </button>
+            )}
+            <button type="button" className="text-button" onClick={onDropQueued}>
+              Discard
+            </button>
+          </div>
+        </div>
+      )}
       {turn.problem && (
         <p className="voice-problem" role="alert">
           {turn.problem}

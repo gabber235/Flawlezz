@@ -128,7 +128,7 @@ const sources = `Sources: be true to sources.
 const formatting = `Formatting: Markdown (**bold**, lists, tables, \`code\`); no headings except the one lead line. Math in LaTeX: $x^2$ inline, $$\\frac{a}{b}$$ on its own line.`;
 
 /** The main chat's prompt: getting to know the learner, probing, and starting lessons. */
-const speaking = `The learner may speak instead of type. A spoken message starts with "(Spoken; as the app heard it:)" and is the raw transcript of speech recognition: expect misheard words, missing punctuation and false starts. Read it for what they meant; never correct or comment on its grammar or wording. While they spoke, the app worked out the sums they said and showed them; those are computed by the app, not by you, and listed after the words. You can refer to them.`;
+const speaking = `The learner may speak instead of type. A spoken message starts with "(Spoken; as the app heard it:)" and is the raw transcript of speech recognition: expect misheard words, missing punctuation and false starts. Read it for what they meant; never correct or comment on its grammar or wording. While they spoke, the app worked out the sums they said and showed them; those are computed by the app, not by you, and listed after the words. You can refer to them. When they answer a question card by talking, the locked answer comes with what they said while answering: that is their reasoning, so judge it the same way as written reasoning.`;
 
 export const tutorSystemPrompt = [identity, mainChat, comingBack, chatLooks, visuals, sources, formatting, speaking].join("\n\n");
 

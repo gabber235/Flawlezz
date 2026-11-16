@@ -6,7 +6,7 @@ goal: >-
 
 pieces:
   - id: fill-the-card
-    status: building
+    status: done
     tries:
       - id: one-listener
         what: >-
@@ -20,17 +20,18 @@ pieces:
           locks on the 14 cases, so locking needs no model. Sums scores are inside the noise.
         state: dropped
         why: drafts late; the lock is better found locally
-        evidence: [spike/answer-listener-eval branch, spikes/answer-listener/README.md, results-answer-v2.json, results-answer-v2b.json]
+        evidence: [14 scripted cases over 93 steps, Claude Haiku, two runs each; the spike was deleted once its numbers were recorded here]
       - id: separate-answer-call
         what: >-
-          Today's sums call unchanged, plus a small answer call (draft and highlight span) for the
-          open card; the lock is a local phrase check on the transcript, not the model.
+          Today's sums call, plus a small answer call (draft and highlight span) for the open card
+          that also reads the worked out sums, so a result needs no repeating; the lock is a local
+          phrase check on the transcript, not the model.
         taught: draft final correct 14/14 and 13/14; span always an exact substring; 2 to 3 steps drafted while only thinking aloud
         state: picked
         why: picked by the owner; the card fills while the learner talks, and the phrase check never locked falsely
-        evidence: [spikes/answer-listener/prompts.ts answerSystemPrompt, rescore.ts lockPhrase]
+        evidence: [engine/src/heard-answer.ts answerSystemPrompt and the lock phrase]
   - id: listening-hints
-    status: building
+    status: done
     tries:
       - id: card-listens
         what: A listening pill on the open card; the field fills and glows.
@@ -45,7 +46,7 @@ pieces:
         state: picked
         why: picked by the owner, together with card-listens
   - id: cleanup
-    status: building
+    status: done
     tries:
       - id: screen-only
         what: A cheap call when the turn ends cleans the words for the learner's bubble; the tutor keeps the raw words.
@@ -62,16 +63,82 @@ pieces:
   - id: recognizer-accuracy
     status: figuring-out
     open: >-
-      Is the garbage text from the models or from our live pipeline (shell/src/voice/parakeet.rs:27
-      re-decodes the last 12 s every 0.5 s and glues at quiet moments; both recognizers share the
-      resampler at shell/src/voice/listen.rs:101)?
+      Answered: both, and they stack. Parakeet v3 itself mishears ("rams up", "Look at it" for
+      "Lock it in"); our re-decode and glue (shell/src/voice/parakeet.rs:27) adds its own junk
+      ("thirty of the", "F four", ten "um"s in a row, doubled words, a dropped "At first").
+      Latency is fine with Parakeet: every live path has its final text within 0.6 s of the end.
+      Picked (the developer's call): Fluid Speech Pro plus a pipeline that settles text instead of
+      gluing it. Still open: Fluid's live delay on a quiet machine (measured only under heavy load).
     tries:
       - id: fluid-speech-pro
         what: >-
           Swap Parakeet v3 for Fluid Speech Pro (Parakeet v3 fine tune, Nov 2026, CC BY 4.0, 25
           languages with Dutch, ONNX and Core ML builds, about 650 MB). Open ASR average WER 6.06 vs 7.04.
-        taught: not tried yet; about 14% fewer errors on paper, batch only like Parakeet
-        state: trying
+        taught: >-
+          Most accurate on all three of the developer's clips (whole clip, int8 ONNX on CPU): clip 1
+          4.7% vs Parakeet 7.0%, clip 2 0% vs 9.1% (consensus reference). Fixes both Parakeet
+          mishearings. Decodes at 0.13 to 0.23 of real time on CPU; tested by its makers only up to
+          30 s, and whole clip Parakeet silently dropped 25 words of the 59 s clip.
+        state: working
+        evidence: [scratchpad speech-test/out/results_consensus.txt (session only)]
+      - id: apple-live
+        what: Apple SpeechAnalyzer through our live path.
+        taught: >-
+          Best live path on clips 2 and 3 (0%, 1.4%), but opened clip 1 with "He served her since"
+          and writes "per 2nd", "At 1st".
+        state: working
+      - id: whisper-turbo
+        what: Whisper large v3 turbo through mlx-whisper, whole clip.
+        taught: about 8 times faster (0.02 of real time on the GPU) but rewrites words ("application", "Mbps") and drops fillers and restarts.
+        state: dropped
+        why: rewrites what was said
+      - id: agreed-settling
+        what: >-
+          Live pipeline that settles pieces two decodes agree on, at sentence ends (commas, then any
+          word, past 10 s), cutting the audio where the model heard the next word start
+          (shell/src/voice/fluid.rs). Works on the model's tokens: transcribe-rs's word grouping
+          drops the space before digits ("sends500").
+        taught: >-
+          Glue junk gone on all three clips. Parakeet through it still writes ten "um"s and "Look at
+          it", so those were the model. Fluid through it: clip 2 exact, clip 1 only "the dish is only
+          seen" (also what all models hear), clip 3 clean. Final text 1 to 2 s after the end under a
+          load average of 15 to 20, once 10 s at about 80.
+        state: working
+      - id: fluid-requantized
+        what: Fluid's fp32 build quantized to dynamic int8 like the Parakeet build (Fluid's own int8 is weight only MatMulNBits, about 3 times slower on CPU).
+        taught: as fast as Parakeet, but lost accuracy ("Look at it in", "application", "has")
+        state: dropped
+        why: accuracy is the point
+      - id: fluid-coreml-ep
+        what: transcribe-rs's ort-coreml feature, to run Fluid on the GPU or Neural Engine.
+        taught: ONNX Runtime's CoreML provider fails to initialize on models with external weight files ("model_path must not be empty")
+        state: dropped
+        why: does not load
+      - id: heavy-load-replay
+        what: The developer's two kept turns replayed at a load average of 140 to 216 (the machine is always this busy).
+        taught: >-
+          Fluid on the CPU gave its final text 27 s and 87 s late, with up to 40 s between updates;
+          Apple speech 0.1 s late. Local CPU recognition cannot keep up; the repeated "you" did not
+          come back on replay, so it comes from a starved recognizer.
+        state: working
+      - id: fluid-neural-engine
+        what: Fluid Speech Pro as CoreML on the Neural Engine through FluidAudio (the altic-dev fork has it), measured on the kept turns under the real load.
+        taught: >-
+          Keeps up at a load average of 400 to 450: final text 0.12 to 0.26 s after the end, live text
+          equal to batch, clip 2 exact. First load about 50 s (ANE compile), and macOS can drop that
+          cache. Encoder on the ANE, preprocessor and decoder on the CPU (about one core live with a
+          preview per chunk). ParakeetIncrementalSession gives previews on demand.
+        state: working
+      - id: cloud-realtime
+        what: Cloud live recognizers (Soniox, ElevenLabs Scribe v2, Mistral Voxtral Realtime; about $7 to $22 a month at 2 h a day) or realtime speech models (gpt-realtime, Gemini Live; about $0.40 to $1.20 an hour of audio).
+        taught: researched only; none is on OpenRouter, so each needs its own key, and audio leaves the machine
+        state: dropped
+        why: the developer chose Fluid on the Neural Engine
+      - id: clip-scripts
+        what: Score against the scripts the developer read.
+        taught: all five systems hear "is only seen about 130 up" and "it goes up with", so scoring uses a consensus reference until the developer checks the audio
+        state: dropped
+        why: the scripts differ from what was said
         evidence: [https://huggingface.co/FluidVoice-Labs/fluid-speech-pro]
       - id: real-streaming-model
         what: Nemotron Unified ASR 0.6B (streaming, 25 languages with Dutch, 0.56 to 2.08 s latency bundles).
@@ -102,16 +169,55 @@ decided:
     what: Separate answer call next to the unchanged sums call; a phrase check locks.
   - id: background-model-picker
     what: One background model picker for sums, card filling and cleanup, defaulting to today's cheap model per provider.
+  - id: stop-without-lock-keeps-draft
+    what: >-
+      Tapping stop without "lock it in" while a card is open and an answer was heard: the draft
+      stays in the card and nothing is sent until Lock in. No answer heard: sent as a message.
+      Superseded for the words by queue-when-something-forwards: with a card open they queue.
   - id: voice-lock-like-button
     what: Saying "lock it in" is the same as tapping Lock in; the card locks, the mic stops and the tutor replies.
   - id: commit-slices
     what: Commit each finished slice on the voice-acts branch.
+  - id: one-draft-owner
+    what: >-
+      The card's draft is part of the conversation with one owner: typing and talking write one
+      saved draft; saying "lock it in" locks what the card holds, typed or heard.
+    why: two copies (engine memory and the card) locked stale drafts and overwrote edits (code health review)
+  - id: escape-restores-card
+    what: Escape while talking puts the card back to what it held before.
+  - id: keep-map-commit
+    what: Keep the map commit 4ffdfed from another session on this branch.
+  - id: queue-when-something-forwards
+    what: >-
+      When I stop talking and there is something the words could go to, like the lock-in, the
+      words wait as a queued message I can send, lock in, add to, or discard. When there is
+      nothing, it should just send the message.
+    why: I forgot to lock in, pressed the voice button, and my words were gone.
+  - id: queue-while-busy
+    what: >-
+      Words stopped while the tutor still replies queue instead of disappearing, per the goal that
+      spoken words queue when something could take them (an open card, or the tutor busy).
   - id: hints-card-and-words
     what: >-
       Both highlight the words and do the card listening. The card listening should not show when
       you're not actively using voice; once dictation is active, it should change the card to show it.
   - id: cleanup-screen-only
     what: Cleaned up words show on the screen only; the tutor keeps the raw words.
+  - id: said-bubble
+    what: >-
+      What I said with a locked answer is its own bubble, but shown differently: we don't care for
+      the full transcript and can hide parts of it, and gray it out much more so it feels in the
+      background. It should look like it comes from the user, because it does.
+    why: pressing Lock in myself made it unclear whether my thought got sent with it.
+  - id: load-stays-high
+    what: You can't assume that my load on my machine gets lower; twenty second waits make it unusable.
+  - id: try-neural-engine
+    what: Fluid on the Neural Engine, over a cloud recognizer or a realtime speech model.
+  - id: fluid-built-in
+    what: Fluid on the Neural Engine built into the app (like Apple speech), not a helper process; the CPU version goes away.
+  - id: keep-turn-audio
+    what: Keep the last 5 voice turns as audio in the app data folder, to replay recognizer glitches.
+    why: a run of "you you you" came from the recognizer and could not be replayed.
 
 open: []
 
@@ -120,13 +226,51 @@ slices:
     tests: [engine/src/ai-setup.test.ts "background model", protocol/src/commands.test.ts choose-model role]
     status: done
   - id: answer-draft
-    tests: [engine answer listener cases, lock phrase cases]
-    status: todo
+    tests: [engine/src/engine.test.ts "voice on an open question card"]
+    status: done
   - id: card-and-words-hints
-    tests: [screen AskCard listening and highlight cases]
-    status: todo
+    tests: [screen/src/chat/TutorText.test.tsx open card listens, screen/src/voice/Listening.test.tsx LiveWords marks]
+    status: done
   - id: cleanup
-    tests: [engine cleaned text for the bubble, raw words in the transcript]
-    status: todo
+    tests: [engine/src/engine.test.ts "tidied words", protocol/src/conversation.test.ts tidied form]
+    status: done
+  - id: review-fixes
+    tests: [engine/src/engine.test.ts "voice on an open question card", engine/src/heard-answer.test.ts, engine/src/asks.test.ts, engine/src/ai-setup.test.ts "background model"]
+    status: done
+  - id: queued-words
+    tests: [engine/src/engine.test.ts queue cases, screen/src/chat/Composer.test.tsx, protocol/src/conversation.test.ts queued words]
+    status: done
 
-next: Build answer-draft (engine), then card-and-words-hints (screen). The speech clip test waits on the owner's recordings.
+  - id: lock-feedback
+    what: >-
+      A said lock shows "Locking in" at once and waits at most 3 s for the draft (it waited for
+      the helper to read every new word, so it never ended while talking); Lock in while talking
+      takes the live words along; lock phrases leave the said words; the answer field grows; the
+      talk box keeps the newest line in view; the said bubble; the last 5 turns' audio is kept.
+    tests: [engine/src/engine.test.ts lock cases, engine/src/heard-answer.test.ts withoutLock, protocol/src/conversation.test.ts said tidied, screen/src/chat/TutorText.test.tsx locking, screen/src/voice/Listening.test.tsx SaidBubble, shell/src/voice/turns.rs keeps_the_newest_turns]
+    status: done
+
+  - id: fluid-neural-engine
+    what: Fluid Speech Pro through FluidAudio on the Neural Engine, built in as a Swift static library; ONNX path removed; background warm up at start; previews every 400 ms.
+    tests: [shell/src/voice/fluid.rs removes_the_old_model, hear example replays (turn 2 final 0.11 s at load 222, clip 2 exact)]
+    status: done
+
+  - id: sums-in-draft
+    what: The card's draft reads the worked out sums and asks again when one arrives (e9e2cd5).
+    tests: [engine/src/engine.test.ts "a sum worked out from the words goes into the draft"]
+    status: done
+  - id: lock-closes-card-and-talk-box
+    what: A said lock closes the card like Lock in and stops the recording look (1814370); the talk box grows to six lines, then scrolls and follows (a6e9875).
+    tests: [screen/src/chat/TutorText.test.tsx locking, screen/src/voice/Listening.test.tsx]
+    status: done
+  - id: review-round-2
+    what: >-
+      A said lock is final, as if Lock in was tapped ("disable the card ... as if you clicked on
+      the button"): words after the phrase are not taken, and the lock uses the draft for the words
+      up to it. A bare "final answer" locks only as its own sentence, so "my final answer is 300"
+      does not lock early. Hears after the engine ended a turn are ignored until a new turn;
+      stopping waits at most 3 s for the draft, like a said lock.
+    tests: [engine/src/heard-answer.test.ts "locks" and "does not lock", engine/src/engine.test.ts "a lock phrase they go on talking from is not a lock", "a lock they say shows at once, and words after it are not part of the turn", "what the recognizer still sends after a lock"]
+    status: done
+
+next: The developer downloads Fluid Speech Pro again (Neural Engine build, 652 MB) in voice settings and tries talking under the usual load; check the start up warm up in the running app.

@@ -29,7 +29,7 @@ export function demoVoice(): VoiceShell {
   let levels: ReturnType<typeof setInterval> | undefined;
   let recognizers: Recognizer[] = [
     { id: "apple", name: "Apple speech", note: "Built into the Mac, nothing to download.", available: true, ready: true, chosen: true, languages: "English and Dutch" },
-    { id: "parakeet", name: "Parakeet", note: "Runs on this computer, works offline.", available: true, ready: false, downloadMb: 640, chosen: false, languages: "English, Dutch and 23 more" },
+    { id: "fluid", name: "Fluid Speech Pro", note: "Runs on this computer, works offline.", available: true, ready: false, downloadMb: 653, chosen: false, languages: "English, Dutch and 23 more" },
     { id: "windows", name: "Windows speech", note: "Only on Windows.", available: false, ready: false, chosen: false, languages: "English" },
   ];
 

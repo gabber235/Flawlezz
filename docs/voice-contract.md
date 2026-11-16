@@ -8,7 +8,8 @@ How the shell, the screen and the engine share voice. Decided with the owner: vo
 2. The shell captures the microphone (cpal), runs the recognizer, and emits the whole text heard so far in this turn each time it changes.
 3. The screen forwards it to the engine: `{ type: "hear", conversationId, words }` (protocol/src/commands.ts).
 4. The engine keeps `conversation.listening = { words, sums }` and publishes `{ type: "listening", listening }` events (protocol/src/conversation.ts). It works out sums eagerly: the background model (the learner's pick in settings, else a fast model on the tutor's provider, else the tutor's model) turns the words into expressions, mathjs computes them, one model call in flight, the newest words next.
-5. The learner taps stop: the screen tells the shell to stop and sends `{ type: "stop-hearing", conversationId, send: true }`. The engine adds the learner message (a text part with the raw words, then a `sums` part when there are sums), clears `listening`, and the tutor replies. `send: false` drops the words.
+4a. A question card's draft lives in the conversation (`answerDrafts`, by ask name): typing in the card saves it with `draft-answer`. While the learner talks with a card open (the newest complete unanswered ask block, followed as new cards arrive), the engine shows a live draft in `listening.answer` (protocol/src/conversation.ts `HeardAnswer`): the background model writes it and the words it came from, starting from the saved draft. The engine itself hears "lock it in" (a complete phrase that ends what was said, not negated or asked): it locks what the card holds, the live draft or else the saved one, ends the turn, and the screen stops the microphone when `listening` goes away.
+5. The learner taps stop: the screen tells the shell to stop and sends `{ type: "stop-hearing", conversationId, send: true }`. An answer heard on the open card this turn becomes the card's saved draft. When something else could take the words (a question card is open) or the tutor is still replying, the words wait in `conversation.queued` (with their sums, added to any words already waiting): locking the card takes them along to the tutor as the answer's `said`, `send-queued` sends them as a message, `drop-queued` drops them, and talking again adds to them. Otherwise the engine adds the learner message at once (a text part with the raw words, then a `sums` part when there are sums), clears `listening`, and the tutor replies; the bubble later shows the words tidied by the background model (a `text-tidied` event sets `tidied` on its text part) while the tutor keeps the words as heard. `send: false` drops this turn's words and leaves the card's draft and the queue as they were.
 
 On the phone the same screen code runs, with the phone's recognizer, and sends the same commands to the Mac.
 
@@ -17,14 +18,14 @@ On the phone the same screen code runs, with the phone's recognizer, and sends t
 All names are snake_case on the Rust side; the screen calls them through `@tauri-apps/api`.
 
 ```ts
-type RecognizerId = "apple" | "parakeet";
+type RecognizerId = "apple" | "fluid";
 
 interface Recognizer {
   id: RecognizerId;
-  name: string;            // "Apple speech", "Parakeet"
+  name: string;            // "Apple speech", "Fluid Speech Pro"
   note: string;            // one line on trade offs, for the learner
   available: boolean;      // runs on this platform at all (Apple: macOS only)
-  ready: boolean;          // can listen now (Parakeet: model downloaded)
+  ready: boolean;          // can listen now (Fluid: model downloaded)
   downloadMb?: number;     // size to download before it is ready
   chosen: boolean;         // the learner's pick; exactly one available recognizer is chosen
   languages: string;       // "English and Dutch", for the learner
@@ -42,6 +43,8 @@ event "voice-download": { id, doneMb: number, totalMb: number }
 event "voice-stopped":  { problem?: string }                // listening ended; problem in words for the learner when it failed
 ```
 
-Defaults: on macOS the chosen recognizer starts as `apple`; elsewhere `parakeet`. Parakeet v3 (int8 ONNX, multilingual including Dutch) downloads into the app data folder on request. More recognizers (Windows' built in speech, cloud speech to text) fit behind the same list later.
+Defaults: on macOS the chosen recognizer starts as `apple`. Fluid Speech Pro (a Parakeet v3 fine tune, multilingual including Dutch) runs as Core ML on the Neural Engine through FluidAudio, so it keeps up while builds fill the CPU; it is Mac only. It downloads into the app data folder on request (about 650 MB) and a choice saved as `parakeet` reads as `fluid`. Its first load on a Mac takes about 50 s while the Neural Engine compiles it, so the shell loads it in the background at start when it is the choice, and keeps it loaded between turns. Live text comes from FluidAudio's incremental session, which keeps finished 15 s windows and recognizes only the unfinished tail again, at most every 400 ms. More recognizers (Windows' built in speech, cloud speech to text) fit behind the same list later.
+
+The shell keeps the audio of the last 5 turns (at the microphone's rate, before resampling) in the app data folder under `voice/turns`, so a recognizer problem can be replayed with `cargo run --example hear -- fluid <file.wav>`.
 
 Outside Tauri (the screen in a plain browser during development) voice is not available; the screen offers a scripted stand in so the flow can be seen and recorded.

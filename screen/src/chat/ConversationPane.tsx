@@ -9,14 +9,14 @@ import { layoutChat } from "./chat-layout.ts";
 import { MaterialChip, ReadingCard } from "./Material.tsx";
 import { SourceCard } from "./SourceCard.tsx";
 import { useConversation } from "./use-conversation.ts";
-import { TutorText, type LockedAnswer } from "./TutorText.tsx";
+import { CardDraftsContext, TutorText, type CardDrafts, type LockedAnswer } from "./TutorText.tsx";
 import { VisualCard, VisualPane, visualKind } from "../visual/VisualPane.tsx";
 import { newestShowing, outcome, runsOf, sendsOf, sentBefore } from "../workspace/workspace.ts";
 import { PadSentCard } from "../workspace/PadSentCard.tsx";
 import type { PadSending } from "../workspace/PadView.tsx";
 import { TutorCodeCard } from "../workspace/TutorCodeCard.tsx";
 import "../workspace/workspace.css";
-import { SumChips } from "../voice/Listening.tsx";
+import { SaidBubble, SumChips } from "../voice/Listening.tsx";
 import { useVoiceCommands } from "../voice/use-voice.ts";
 import { device } from "../phone/link.ts";
 import { juice } from "../juice/juice.ts";
@@ -76,6 +76,12 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
         ? undefined
         : async (ask: string, given: LockedAnswer) => report(await client.send({ type: "answer", conversationId, ask, text: given.text, ...(given.dontKnow ? { dontKnow: true } : {}) })),
     [replying, readOnly, client, conversationId, report],
+  );
+  const heard = voice.listening?.answer;
+  const saved = conversation.answerDrafts;
+  const drafts = useMemo<CardDrafts>(
+    () => ({ heard, saved, onDraft: readOnly ? undefined : (ask, text) => void client.send({ type: "draft-answer", conversationId, ask, text }) }),
+    [heard, saved, readOnly, client, conversationId],
   );
   const lessonActions = useMemo(
     () => ({
@@ -139,23 +145,25 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
           </div>
         )}
         <div className="chat-column">
-          {conversation.messages.map((message, index) => (
-            <MessageView
-              key={message.id}
-              message={message}
-              text={layout.texts.get(message.id)}
-              past={message.role === "tutor" && index < lastLearner}
-              // A teaching proposal stays answerable while the tutor's question about it follows below.
-              onSay={message.id === latestTutor || message.parts[0]?.kind === "teaching" ? sayFromButton : undefined}
-              onAnswer={answer}
-              answers={answers}
-              library={library}
-              onRetry={retry}
-              lessonActions={lessonActions}
-              visual={visual}
-              padBefore={sentBefore(conversation.messages, index)}
-            />
-          ))}
+          <CardDraftsContext.Provider value={drafts}>
+            {conversation.messages.map((message, index) => (
+              <MessageView
+                key={message.id}
+                message={message}
+                text={layout.texts.get(message.id)}
+                past={message.role === "tutor" && index < lastLearner}
+                // A teaching proposal stays answerable while the tutor's question about it follows below.
+                onSay={message.id === latestTutor || message.parts[0]?.kind === "teaching" ? sayFromButton : undefined}
+                onAnswer={answer}
+                answers={answers}
+                library={library}
+                onRetry={retry}
+                lessonActions={lessonActions}
+                visual={visual}
+                padBefore={sentBefore(conversation.messages, index)}
+              />
+            ))}
+          </CardDraftsContext.Provider>
           {notice && <p className="chat-notice">{notice}</p>}
         </div>
       </div>
@@ -169,6 +177,9 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
             onFiles={(files) => void addFiles(files)}
             voice={voice}
             listening={voice.listening}
+            {...(conversation.queued ? { queued: conversation.queued } : {})}
+            onSendQueued={() => void client.send({ type: "send-queued", conversationId }).then(report)}
+            onDropQueued={() => void client.send({ type: "drop-queued", conversationId })}
           />
         </div>
       )}
@@ -291,16 +302,18 @@ function MessageView({ message, text = messageText(message), past = false, onSay
       </div>
     );
   }
-  // A locked answer shows inside its question's card, not as a message of its own.
-  if (first?.kind === "answer") return null;
+  // A locked answer shows inside its question's card; what they said with it is a quiet bubble.
+  if (first?.kind === "answer") return first.said ? <SaidBubble words={first.tidied ?? first.said} /> : null;
   if (first?.kind === "material") return <MaterialChip name={first.name} material={library.materials.find((m) => m.id === first.material)} />;
   if (first?.kind === "reading") return <ReadingCard id={first.material} library={library} onRetry={onRetry} />;
   if (first?.kind === "teaching") return <TeachingCard id={first.change} library={library} onSay={onSay} />;
   if (first?.kind === "lesson") return <LessonCard id={first.lesson} library={library} onOpen={lessonActions.open} onResume={lessonActions.resume} />;
   if (message.role === "learner") {
+    // Spoken words show tidied once they are ready; the words as heard stay for the tutor.
+    const tidied = message.parts.find((part) => part.kind === "text")?.tidied;
     const bubble = (
-      <div className="bubble bubble-learner" data-status={message.status}>
-        {text}
+      <div className="bubble bubble-learner" data-status={message.status} data-tidied={tidied !== undefined || undefined}>
+        {tidied ?? text}
       </div>
     );
     const spoken = message.parts.find((part) => part.kind === "sums");
@@ -366,6 +379,7 @@ function sendFailureText(failure: SendFailure): string {
     case "invalid-command":
     case "unknown-conversation":
     case "nothing-to-answer":
+    case "nothing-queued":
     case "unknown-provider":
     case "unknown-model":
     case "unknown-material":

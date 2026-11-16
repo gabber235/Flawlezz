@@ -49,13 +49,14 @@ export const tutorModelDefaults: Readonly<Record<string, string>> = {
 };
 
 /**
- * The model that works out sums while the learner talks, per provider, best first: cheap, fast
+ * Models for background work while the learner talks (sums, card drafts, tidied words), per
+ * provider, best first: cheap, fast
  * and good at writing expressions from spoken maths (measured in the voice sums evaluation:
  * DeepSeek V4.1 Flash and Gemini 3.1 Flash Lite were best, Haiku 5.5 close). A failing or slow
  * one hands over to the next; after the last comes the tutor's own model. Providers missing
  * here use the tutor's model. A test checks every entry exists in pi-ai's catalog.
  */
-export const sumsModelDefaults: Readonly<Record<string, readonly string[]>> = {
+export const backgroundModelDefaults: Readonly<Record<string, readonly string[]>> = {
   "amazon-bedrock": ["global.anthropic.claude-haiku-5-5"],
   anthropic: ["claude-haiku-5-5"],
   azure: ["gpt-5.4-mini"],

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { TutorText, type LockedAnswer } from "./TutorText.tsx";
+import { CardDraftsContext, TutorText, type LockedAnswer } from "./TutorText.tsx";
 
 const html = (text: string, active = false) => renderToStaticMarkup(<TutorText text={text} onSay={active ? () => {} : undefined} />).replaceAll(">\n<", "><");
 
@@ -104,6 +104,38 @@ describe("TutorText", () => {
 
   test("headings become a lead line, not a page title", () => {
     expect(html("# Big idea\nDetails.")).toContain('<p class="lead">Big idea</p>');
+  });
+
+  test("while the learner talks, the open card shows it listens and fills in what it heard", () => {
+    const ask = ":::ask[Your guess]{#q1 answer=number}\nBy what factor?\n:::";
+    const card = (heard?: { ask: string; draft?: string; locking?: true }) =>
+      renderToStaticMarkup(
+        <CardDraftsContext.Provider value={{ heard, saved: { q1: { text: "9" } } }}>
+          <TutorText text={ask} onAnswer={async () => true} />
+        </CardDraftsContext.Provider>,
+      );
+
+    const listening = card({ ask: "q1" });
+    expect(listening).toContain("Listening for your answer");
+    expect(listening).toContain('value="9"');
+    expect(listening).toContain("or say “lock it in”");
+    expect(listening).not.toContain("data-heard");
+
+    const filled = card({ ask: "q1", draft: "2" });
+    expect(filled).toContain('value="2"');
+    expect(filled).toContain('data-heard="true"');
+
+    const locking = card({ ask: "q1", draft: "2", locking: true });
+    expect(locking).toContain("Locking in");
+    expect(locking).not.toContain("Listening for your answer");
+    expect(locking).toContain("disabled");
+    expect(locking).not.toContain("or say “lock it in”");
+
+    for (const quiet of [card(), card({ ask: "q2", draft: "7" })]) {
+      expect(quiet).not.toContain("Listening for your answer");
+      expect(quiet).not.toContain("lock it in");
+      expect(quiet).toContain('value="9"');
+    }
   });
 
   test("an ask block draws an answer box with a lock and I don't know", () => {
