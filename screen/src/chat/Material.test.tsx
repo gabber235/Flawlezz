@@ -4,15 +4,14 @@ import { emptyLibrary, materialId, regionId, unitId, type Library, type Material
 import { ReadingCard } from "./Material.tsx";
 
 const id = materialId("m1");
-const libraryWith = (reading: Reading, titles: string[] = [], topics: string[] = []): Library => ({
+const libraryWith = (reading: Reading, titles: string[] = [], regions: string[] = []): Library => ({
   materials: [{ id, name: "Week 3.pdf", kind: "pdf", extent: "6 pages", reading, cost: 0.012 } satisfies Material],
   knowledge: {},
   lessons: [],
   facts: [],
   teaching: [],
-  units: titles.map((title, index) => ({ id: unitId(`u${index}`), title, summary: `About ${title}.`, region: regionId(topics[index] ?? "Statistics"), needs: [], from: [{ material: id, where: "Pages 1 to 6" }] })),
-  regions: [...new Set(["Statistics", ...topics])].map((name) => ({ id: regionId(name), name, island: "Maths" })),
-  aside: [],
+  units: titles.map((title, index) => ({ id: unitId(`u${index}`), title, summary: `About ${title}.`, region: regionId(regions[index] ?? "Statistics"), needs: [], from: [{ material: id, where: "Pages 1 to 6" }] })),
+  regions: [...new Set(["Statistics", ...regions])].map((name) => ({ id: regionId(name), name, island: "Maths" })),
 });
 const card = (library: Library) => renderToStaticMarkup(<ReadingCard id={id} library={library} onRetry={() => {}} />);
 

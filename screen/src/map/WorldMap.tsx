@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { regionId, unitId, type Library, type RegionId, type UnitId } from "@flawlezz/protocol";
 import { nearest, viewOf, type Box, type IslandPlace, type MapModel, type RegionPlace } from "./world.ts";
-import { frame, layoutAfter, levelAt, overview, panBy, readableScale, scaleOf, zoomAt, type Layout, type Size } from "./frame.ts";
+import { frame, islandsOnly, layoutAfter, overview, panBy, readableScale, scaleOf, zoomAt, type Layout, type Size } from "./frame.ts";
 import "./map.css";
 
 interface WorldMapProps {
@@ -135,7 +135,7 @@ export function WorldMap({ model, knowledge, look, minimum, glide = 0, explore, 
   // The view fills the drawing area the way an SVG viewBox meets it: all of it shows, centred.
   const scale = size && view ? Math.min(size.w / view.w, size.h / view.h) : readableScale;
   const shift = size && view ? { x: size.left + (size.w - view.w * scale) / 2 - view.x * scale, y: size.top + (size.h - view.h * scale) / 2 - view.y * scale } : { x: 0, y: 0 };
-  const level = levelAt(layout, size && view ? scaleOf(view, size) : readableScale);
+  const far = islandsOnly(layout, size && view ? scaleOf(view, size) : readableScale);
   const stateFor = (id: UnitId) => stateOf(id, knowledge, lit, before);
 
   return (
@@ -145,7 +145,7 @@ export function WorldMap({ model, knowledge, look, minimum, glide = 0, explore, 
         className="world-map"
         data-explore={explore || undefined}
         data-layout={layout}
-        data-level={level}
+        data-islands={far || undefined}
         role="img"
         aria-label={explore ? `${label}. Drag, or use the arrow keys, to look around; plus and minus zoom. Tap an idea to see what it builds on.` : label}
         tabIndex={explore ? 0 : undefined}
@@ -156,8 +156,8 @@ export function WorldMap({ model, knowledge, look, minimum, glide = 0, explore, 
           aria-hidden
           style={{ transform: `translate(${shift.x}px, ${shift.y}px) scale(${scale})`, visibility: view ? undefined : "hidden", "--inverse": 1 / scale } as React.CSSProperties}
         >
-          {model.islands.map((island) => (
-            <Island key={island.name} island={island} stateFor={stateFor} focus={focus} story={story} picked={picked} />
+          {model.islands.map((island, index) => (
+            <Island key={island.name} island={island} morph={`island-${index}`} stateFor={stateFor} focus={focus} story={story} picked={picked} />
           ))}
         </div>
       </div>
@@ -202,19 +202,20 @@ interface Marks {
   readonly picked?: UnitId;
 }
 
-/** A name for an element to morph by between layouts: letters, digits, and dashes only. */
-const morphName = (kind: string, id: string) => ({ "--morph": `${kind}-${id.replace(/[^a-zA-Z0-9-]/g, "_")}` }) as React.CSSProperties;
-
-/** One island: its name, its regions, and from afar its name and how much of it is known. */
-function Island({ island, ...marks }: { island: IslandPlace } & Marks) {
+/**
+ * One island: its name, its regions, and from afar its name and how much of it is known.
+ * `morph` names it, by its place on the map, for morphing between layouts; its regions take
+ * names from it.
+ */
+function Island({ island, morph, ...marks }: { island: IslandPlace; morph: string } & Marks) {
   const ideas = island.regions.flatMap((region) => region.ideas);
   const known = ideas.filter((unit) => isKnown(marks.stateFor(unit.id))).length;
   return (
-    <section className="map-island" data-main={island.main || undefined} style={morphName("island", island.name)}>
+    <section className="map-island" data-main={island.main || undefined} style={{ "--morph": morph } as React.CSSProperties}>
       <h3 className="map-island-name">{island.name}</h3>
       <div className="map-regions">
-        {island.regions.map((region) => (
-          <RegionCard key={region.region.id} place={region} {...marks} />
+        {island.regions.map((region, index) => (
+          <RegionCard key={region.region.id} place={region} morph={`${morph}-${index}`} {...marks} />
         ))}
       </div>
       <div className="map-island-far">
@@ -237,7 +238,7 @@ function Progress({ known, total }: { known: number; total: number }) {
 const bow = (rows: number) => Math.min(96, 6 + rows * 12);
 
 /** A region: as a card, its name, how much of it is known, and its ideas as a list with arcs; as a tile, its name and a row of dots. */
-function RegionCard({ place, stateFor, focus, story, picked }: { place: RegionPlace } & Marks) {
+function RegionCard({ place, morph, stateFor, focus, story, picked }: { place: RegionPlace; morph: string } & Marks) {
   const states = place.ideas.map((unit) => stateFor(unit.id));
   const known = states.filter(isKnown).length;
   const gutter = Math.max(0, ...place.arcs.map((arc) => bow(arc.to - arc.from) - 3));
@@ -247,7 +248,7 @@ function RegionCard({ place, stateFor, focus, story, picked }: { place: RegionPl
     return (story?.has(a) && story.has(b)) || a === picked || b === picked;
   };
   return (
-    <article className="map-region" data-region={place.region.id} data-here={here || undefined} style={{ ...morphName("region", place.region.id), "--gutter": `${gutter}px` } as React.CSSProperties}>
+    <article className="map-region" data-region={place.region.id} data-here={here || undefined} style={{ "--morph": morph, "--gutter": `${gutter}px` } as React.CSSProperties}>
       <header className="map-region-head">
         <h4>{place.region.name}</h4>
         <Progress known={known} total={place.ideas.length} />

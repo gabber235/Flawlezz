@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { conversationId, emptyLibrary, lessonId, materialId, regionId, unitId, type Library, type Region, type Unit } from "@flawlezz/protocol";
+import { conversationId, emptyLibrary, onMap, lessonId, materialId, regionId, unitId, type Library, type Region, type Unit } from "@flawlezz/protocol";
 import { editMap, type MapChange } from "./edit.ts";
 
 const ids = () => {
@@ -38,8 +38,9 @@ function edited(changes: MapChange[], from = library): Library {
   if (!result.ok) throw new Error(result.problem);
   return result.library;
 }
-const titles = (l: Library) => l.units.map((u) => u.title);
-const byTitle = (l: Library, title: string) => [...l.units, ...l.aside].find((u) => u.title === title)!;
+const titles = (l: Library) => onMap(l.units).map((u) => u.title);
+const asideTitles = (l: Library) => l.units.filter((u) => u.aside).map((u) => u.title);
+const byTitle = (l: Library, title: string) => l.units.find((u) => u.title === title)!;
 const regionName = (l: Library, title: string) => l.regions.find((r) => r.id === byTitle(l, title).region)!.name;
 const islandOf = (l: Library, title: string) => l.regions.find((r) => r.id === byTitle(l, title).region)!.island;
 
@@ -54,19 +55,20 @@ describe("editMap", () => {
   test("set aside takes an idea off the map but keeps it, its links and its knowledge; bring back restores it", () => {
     const aside = edited([{ op: "set-aside", idea: "Head-drop" }]);
     expect(titles(aside)).toEqual(["AQM", "BBR", "Standard error"]);
-    expect(aside.aside.map((u) => u.title)).toEqual(["Head-drop"]);
+    expect(asideTitles(aside)).toEqual(["Head-drop"]);
     expect(byTitle(aside, "BBR").needs).toEqual([unitId("Head-drop")]);
     expect(aside.knowledge[unitId("Head-drop")]?.state).toBe("knows");
 
     const back = edited([{ op: "bring-back", idea: "head-drop" }], aside);
-    expect(titles(back)).toEqual(["AQM", "BBR", "Standard error", "Head-drop"]);
-    expect(back.aside).toEqual([]);
+    expect(titles(back)).toEqual(["AQM", "Head-drop", "BBR", "Standard error"]);
+    expect(asideTitles(back)).toEqual([]);
+    expect(byTitle(back, "Head-drop")).not.toHaveProperty("aside");
   });
 
   test("an idea set aside can still be deleted for good", () => {
     const aside = edited([{ op: "set-aside", idea: "Head-drop" }]);
     const after = edited([{ op: "delete", idea: "Head-drop" }], aside);
-    expect(after.aside).toEqual([]);
+    expect(after.units.map((u) => u.title)).not.toContain("Head-drop");
     expect(byTitle(after, "BBR").needs).toEqual([]);
   });
 
@@ -140,9 +142,9 @@ describe("editMap", () => {
       [[{ op: "bring-back", idea: "AQM" }], 'No idea called "AQM" is set aside'],
       [[{ op: "rename", idea: "AQM", to: "head-drop" }], 'There is already an idea called "Head-drop"'],
       [[{ op: "merge", idea: "AQM", into: "AQM" }], "into itself"],
-      [[{ op: "link", idea: "AQM", needs: "BBR" }], "BBR already builds on AQM"],
+      [[{ op: "link", idea: "AQM", needs: "BBR" }], "This would make AQM, Head-drop, BBR build on each other in a circle"],
       [[{ op: "link", idea: "AQM", needs: "AQM" }], "itself"],
-      [[{ op: "rename-region", region: "Starlink queues", to: "tcp over starlink" }], 'There is already a region called "TCP over Starlink"'],
+      [[{ op: "rename-region", region: "Starlink queues", to: "tcp over starlink" }], 'Networking already has a region called "TCP over Starlink"'],
       [[{ op: "move-region", region: "Nowhere", island: "X" }], 'No region called "Nowhere"'],
       [[{ op: "rename-island", island: "Nowhere", to: "X" }], 'No island called "Nowhere"'],
     ];
@@ -151,6 +153,51 @@ describe("editMap", () => {
       expect(result.ok).toBe(false);
       if (!result.ok) expect(result.problem).toContain(problem);
     }
+  });
+
+  test("no change makes a new circle: not merging, and not through an idea set aside", () => {
+    const merging = editMap({ ...library, units: [...library.units, unit("Pacing", "tcp", ["BBR"])] }, [{ op: "merge", idea: "AQM", into: "Pacing" }], ids());
+    expect(merging.ok).toBe(false);
+
+    // Head-drop is set aside between AQM and BBR; linking AQM on BBR and bringing it back would close the circle.
+    const aside = edited([{ op: "set-aside", idea: "Head-drop" }]);
+    const through = editMap(aside, [{ op: "link", idea: "AQM", needs: "BBR" }, { op: "bring-back", idea: "Head-drop" }], ids());
+    expect(through.ok).toBe(false);
+    expect(editMap(aside, [{ op: "link", idea: "AQM", needs: "BBR" }], ids()).ok).toBe(false);
+  });
+
+  test("a circle reading left does not block other changes", () => {
+    const circled = { ...library, units: library.units.map((u) => (u.title === "AQM" ? { ...u, needs: [unitId("BBR")] } : u)) };
+    expect(titles(edited([{ op: "rename", idea: "Standard error", to: "SE" }], circled))).toContain("SE");
+  });
+
+  test("two islands may each have a region of the same name, named as Island: Region where it matters", () => {
+    const twice = edited([{ op: "move", idea: "Standard error", region: "Basics" }, { op: "move", idea: "AQM", region: "Basics", island: "Networking" }]);
+    expect(twice.regions.filter((r) => r.name === "Basics").map((r) => r.island).sort()).toEqual(["Networking", "Statistics"]);
+
+    const ambiguous = editMap(twice, [{ op: "rename-region", region: "Basics", to: "Foundations" }], ids());
+    expect(ambiguous.ok).toBe(false);
+    if (!ambiguous.ok) expect(ambiguous.problem).toContain('"Statistics: Basics" or "Networking: Basics"');
+    const renamed = edited([{ op: "rename-region", region: "Statistics: Basics", to: "Foundations" }], twice);
+    expect(regionName(renamed, "Standard error")).toBe("Foundations");
+    expect(regionName(renamed, "AQM")).toBe("Basics");
+  });
+
+  test("renaming an island to one that exists joins the two, unless both have a region of the same name", () => {
+    const joined = edited([{ op: "rename-island", island: "Statistics", to: "networking" }]);
+    expect([...new Set(joined.regions.map((r) => r.island))]).toEqual(["Networking"]);
+
+    const clash = edited([{ op: "move", idea: "Standard error", region: "Basics" }, { op: "move", idea: "AQM", region: "Basics", island: "Networking" }]);
+    const result = editMap(clash, [{ op: "rename-island", island: "Statistics", to: "Networking" }], ids());
+    expect(result.ok).toBe(false);
+  });
+
+  test("a region emptied earlier in the same batch is gone for the changes after it", () => {
+    const after = edited([
+      { op: "merge-region", region: "TCP over Starlink", into: "Starlink queues" },
+      { op: "rename-region", region: "Inferential statistics", to: "TCP over Starlink" },
+    ]);
+    expect(regionName(after, "Standard error")).toBe("TCP over Starlink");
   });
 
   test("leaves the input untouched", () => {

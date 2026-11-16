@@ -8,7 +8,7 @@ const ids = () => {
 };
 const at = (where: string): UnitSource => ({ material: materialId("book"), where });
 const idea = (title: string, needs: string[] = [], region = "Testing", island = "Software") => ({ title, summary: `About ${title}.`, region, island, needs });
-const empty: MapPart = { units: [], regions: [], aside: [] };
+const empty: MapPart = { units: [], regions: [] };
 const regionOf = (map: MapPart, unit: Unit) => map.regions.find((r) => r.id === unit.region)!;
 
 describe("mergeIdeas", () => {
@@ -34,7 +34,7 @@ describe("mergeIdeas", () => {
   test("regions and islands merge regardless of case, and unknown or self needs are dropped", () => {
     const newId = ids();
     const first = mergeIdeas(empty, [idea("A", ["A", "Nowhere"], "Software testing", "Computing")], at("Page 1"), newId);
-    const map = mergeIdeas(first, [idea("B", [], "software Testing", "Elsewhere"), idea("C", [], "Compilers", "computing")], at("Page 2"), newId);
+    const map = mergeIdeas(first, [idea("B", [], "software Testing", "COMPUTING"), idea("C", [], "Compilers", "computing")], at("Page 2"), newId);
     expect(map.units.map((u) => [u.title, regionOf(map, u).name, regionOf(map, u).island, u.needs])).toEqual([
       ["A", "Software testing", "Computing", []],
       ["B", "Software testing", "Computing", []],
@@ -43,13 +43,25 @@ describe("mergeIdeas", () => {
     expect(map.regions).toHaveLength(2);
   });
 
+  test("a region of the same name on another island is a region of its own", () => {
+    const newId = ids();
+    const first = mergeIdeas(empty, [idea("Means", [], "Basics", "Statistics")], at("Page 1"), newId);
+    const map = mergeIdeas(first, [idea("Packets", [], "Basics", "Networking")], at("Page 2"), newId);
+    expect(map.units.map((u) => [u.title, regionOf(map, u).name, regionOf(map, u).island])).toEqual([
+      ["Means", "Basics", "Statistics"],
+      ["Packets", "Basics", "Networking"],
+    ]);
+  });
+
   test("an idea the learner set aside stays aside when read again, and gains the source there", () => {
     const newId = ids();
     const first = mergeIdeas(empty, [idea("Unit tests")], at("Page 1"), newId);
-    const asideMap: MapPart = { ...first, units: [], aside: first.units };
+    const asideMap: MapPart = { ...first, units: first.units.map((u) => ({ ...u, aside: true as const })) };
     const map = mergeIdeas(asideMap, [idea("Unit tests"), idea("Mutation testing", ["Unit tests"])], at("Page 2"), newId);
-    expect(map.units.map((u) => [u.title, u.needs])).toEqual([["Mutation testing", [unitId("u2")]]]);
-    expect(map.aside.map((u) => [u.title, u.from.map((s) => s.where)])).toEqual([["Unit tests", ["Page 1", "Page 2"]]]);
+    expect(map.units.map((u) => [u.title, u.aside ?? false, u.from.map((s) => s.where), u.needs])).toEqual([
+      ["Unit tests", true, ["Page 1", "Page 2"], []],
+      ["Mutation testing", false, ["Page 2"], [unitId("u2")]],
+    ]);
   });
 
   test("leaves the input untouched", () => {
@@ -84,11 +96,10 @@ describe("upgradeMap", () => {
       ["B", regionId("u1"), false],
       ["C", regionId("u2"), false],
     ]);
-    expect(map.aside).toEqual([]);
   });
 
   test("a library that has regions is left as it is", () => {
-    const map: MapPart = { units: [], regions: [{ id: regionId("r"), name: "R", island: "I" }], aside: [] };
+    const map: MapPart = { units: [], regions: [{ id: regionId("r"), name: "R", island: "I" }] };
     expect(upgradeMap({ ...map } as Library, ids())).toEqual(map);
   });
 });

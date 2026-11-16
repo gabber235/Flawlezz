@@ -17,9 +17,6 @@ const closestScale = readableScale * 2.5;
 
 export const scaleOf = (view: Box, size: Size) => size.w / view.w;
 
-/** What the map shows at a zoom: each idea, each region as one place, or each island as one place. */
-export type Level = "ideas" | "regions" | "islands";
-
 /** How the map is laid out: a card per region listing its ideas, or one small tile per region. */
 export type Layout = "cards" | "tiles";
 
@@ -28,14 +25,8 @@ const cardsWidest = readableScale * 0.8;
 /** Tiles zoom in this far; further in, the map turns to cards again. */
 const tilesClosest = readableScale * 1.25;
 
-/**
- * The level for a layout at `scale`: cards show ideas; tiles show regions while their names
- * read, and islands beyond that. One level at a time keeps a big map calm.
- */
-export function levelAt(layout: Layout, scale: number): Level {
-  if (layout === "cards") return "ideas";
-  return scale >= readableScale * 0.6 ? "regions" : "islands";
-}
+/** Whether tiles at `scale` are too small for their names to read, so each island shows only its name. */
+export const islandsOnly = (layout: Layout, scale: number) => layout === "tiles" && scale < readableScale * 0.6;
 
 /** How far a layout zooms: cards between readable names and close, tiles out to the whole world. */
 function limits(layout: Layout, size: Size, world: Box) {

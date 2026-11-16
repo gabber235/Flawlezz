@@ -1,4 +1,4 @@
-import type { Library, Region, RegionId, Unit, UnitId } from "@flawlezz/protocol";
+import { onMap, type Library, type Region, type RegionId, type Unit, type UnitId } from "@flawlezz/protocol";
 
 /** A rectangle in map units: the map's own CSS pixels before any zoom. */
 export interface Box {
@@ -49,8 +49,9 @@ export interface MapModel {
  */
 export function mapModel(library: Library, focus?: UnitId): MapModel {
   const regions = new Map(library.regions.map((region) => [region.id, region]));
-  const byRegion = Map.groupBy(library.units, (unit) => unit.region);
-  const units = new Map(library.units.map((unit) => [unit.id, unit]));
+  const ideas = onMap(library.units);
+  const byRegion = Map.groupBy(ideas, (unit) => unit.region);
+  const units = new Map(ideas.map((unit) => [unit.id, unit]));
   const byIsland = Map.groupBy(
     library.regions.filter((region) => byRegion.has(region.id)),
     (region) => region.island,
@@ -74,6 +75,8 @@ function placeRegion(region: Region, members: readonly Unit[], units: ReadonlyMa
   const index = new Map(ideas.map((unit, position) => [unit.id, position]));
   const arcs = withoutImplied(ideas, (unit) => unit.needs.filter((need) => inside.has(need) && need !== unit.id))
     .map(([from, to]) => ({ from: index.get(from)!, to: index.get(to)! }))
+    // A link that closes a circle would run back up the list; the order already broke it there.
+    .filter((arc) => arc.from < arc.to)
     .sort((a, b) => a.to - b.to || a.from - b.from);
   const outside = new Map(
     ideas.flatMap((unit) => {

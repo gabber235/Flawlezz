@@ -65,9 +65,9 @@ pieces:
         evidence: ["screen/src/map/world.test.ts", "real library renders at each level (scratchpad v5-tap.png, v6-mid.png, v6-whole.png)"]
       - id: level-zoom
         what: "A: zoom shows one level at a time (islands, then regions with counts, then ideas); links between regions bundle into roads"
-        taught: picked together with C
-        state: picked
-        why: the user picked A plus C
+        taught: one level at a time stayed (cards, tiles, islands); the roads went with the SVG map
+        state: dropped
+        why: replaced by list-with-arcs and tiles after the user rejected the first build
         evidence: []
       - id: one-island-open
         what: "B: one island open, only the current region shows ideas, others asleep"
@@ -77,17 +77,17 @@ pieces:
         evidence: []
       - id: links-on-demand
         what: "C: ideas in neat rows per region, no links unless they tell a story (plan path, tapped idea)"
-        taught: picked together with A; on the real library, roads between all regions were a tangle too, so roads follow the same rule as links
-        state: picked
-        why: the user picked A plus C
+        taught: on the real library, roads between all regions were a tangle too; hiding links lost the relationships, so arcs inside a region now always show and a story or a tap lights them
+        state: dropped
+        why: replaced by list-with-arcs after the user rejected the first build
         evidence: ["real library render at each level (scratchpad screenshots)"]
       - id: wrap-columns
         parent: level-zoom
         what: regions and ideas that build on nothing wrap into several columns
-        taught: without it the real library laid out 2556 wide by 15147 tall, because most regions do not build on each other
-        state: picked
-        why: keeps islands and regions wider than tall
-        evidence: ["screen/src/map/world.test.ts: many ideas or regions that build on nothing wrap"]
+        taught: without it the real library laid out 2556 wide by 15147 tall, because most regions do not build on each other; cards and tiles now wrap with CSS instead
+        state: dropped
+        why: the SVG layout it fixed is gone
+        evidence: []
 
 decided:
   - id: tool-shape
@@ -97,7 +97,8 @@ decided:
   - id: three-levels
     what: islands are domains (networking, history); what are islands today become regions; ideas stay
   - id: map-look
-    what: "A plus C: zoom shows one level at a time, links hidden unless they tell a story"
+    what: "region cards listing ideas with arcs for what builds on what (a story or a tap lights them); zoomed out, even tiles of name and dots"
+    why: the user rejected the first A plus C build as noisy, then picked list with arcs and tiles
   - id: region-name
     what: the middle level is called Region
   - id: build-directly

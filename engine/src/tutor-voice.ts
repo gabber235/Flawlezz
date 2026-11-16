@@ -1,4 +1,4 @@
-import { messageText, type CodeResult, type Conversation, type Lesson, type Library, type Material, type Device, type SearchSetup } from "@flawlezz/protocol";
+import { messageText, onMap, type CodeResult, type Conversation, type Lesson, type Library, type Material, type Device, type SearchSetup } from "@flawlezz/protocol";
 
 /**
  * The words the tutor starts from. Prompts are assembled from sections the main chat and
@@ -187,9 +187,11 @@ export function libraryContext(library: Library): string {
     lines.push("", "The learner's material:");
     for (const material of library.materials) lines.push(`- "${material.name}", ${material.extent}: ${readingLine(material)}`);
   }
-  if (library.units.length > 0) {
-    const names = new Map(library.units.map((unit) => [unit.id, unit.title]));
-    const shown = Map.groupBy(library.units.slice(0, unitsShown), (unit) => unit.region);
+  const mapped = onMap(library.units);
+  if (mapped.length > 0) {
+    // What an idea builds on names only ideas on the map.
+    const names = new Map(mapped.map((unit) => [unit.id, unit.title]));
+    const shown = Map.groupBy(mapped.slice(0, unitsShown), (unit) => unit.region);
     const islands = Map.groupBy(
       library.regions.filter((region) => shown.has(region.id)),
       (region) => region.island,
@@ -207,9 +209,10 @@ export function libraryContext(library: Library): string {
         }
       }
     }
-    if (library.units.length > unitsShown) lines.push(`(${library.units.length - unitsShown} more ideas not shown)`);
+    if (mapped.length > unitsShown) lines.push(`(${mapped.length - unitsShown} more ideas not shown)`);
   }
-  if (library.aside.length > 0) lines.push("", `Set aside by the learner (off the map; bring one back only when they ask): ${library.aside.map((unit) => unit.title).join(", ")}`);
+  const aside = library.units.filter((unit) => unit.aside);
+  if (aside.length > 0) lines.push("", `Set aside by the learner (off the map; bring one back only when they ask): ${aside.map((unit) => unit.title).join(", ")}`);
   if (library.lessons.length > 0) {
     lines.push("", "Lessons so far:");
     for (const lesson of library.lessons.slice(-12)) {

@@ -221,7 +221,7 @@ describe("material library", () => {
     expect(library.editMap([{ op: "set-aside", idea: "Kept aside" }])).toEqual({ ok: true });
 
     await library.execute({ type: "remove-material", material: a.id });
-    expect(library.library.aside).toEqual([]);
+    expect(library.library.units).toEqual([]);
     expect(library.library.regions).toEqual([]);
   });
 
@@ -237,8 +237,10 @@ describe("material library", () => {
 
     expect(library.editMap([{ op: "rename", idea: "Unit tests", to: "Tests" }, { op: "set-aside", idea: "Mutation testing" }])).toEqual({ ok: true });
     await library.close();
-    expect(store.saved().library.units.map((u) => u.title)).toEqual(["Tests"]);
-    expect(store.saved().library.aside.map((u) => u.title)).toEqual(["Mutation testing"]);
+    expect(store.saved().library.units.map((u) => [u.title, u.aside ?? false])).toEqual([
+      ["Tests", false],
+      ["Mutation testing", true],
+    ]);
   });
 
   test("a library saved before regions opens with one region per topic", async () => {
@@ -246,7 +248,6 @@ describe("material library", () => {
     const library = await openLibrary({ store: memoryLibraryStore(old as never), reader: () => undefined, newId: ids() });
     expect(library.library.regions).toEqual([{ id: "id1", name: "Testing", island: "Testing" } as never]);
     expect(library.library.units[0]!.region).toBe(library.library.regions[0]!.id);
-    expect(library.library.aside).toEqual([]);
     await library.close();
   });
 

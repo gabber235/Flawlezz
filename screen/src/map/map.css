@@ -400,7 +400,7 @@
   text-align: center;
 }
 
-.world-map[data-level="islands"] .map-island-far {
+.world-map[data-islands] .map-island-far {
   display: flex;
 }
 

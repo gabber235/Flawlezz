@@ -206,8 +206,10 @@ describe("engine", () => {
     const results = contexts.flatMap((c) => c.messages.filter((m) => m.role === "toolResult").map((m) => m.text));
     expect(results[0]).toContain('Nothing changed: No idea called "Nowhere"');
     expect(results.at(-1)).toBe("Done: the map changed.");
-    expect(engine.library.units.map((u) => u.title)).toEqual(["Sampling"]);
-    expect(engine.library.aside.map((u) => u.title)).toEqual(["Standard error"]);
+    expect(engine.library.units.map((u) => [u.title, u.aside ?? false])).toEqual([
+      ["Standard error", true],
+      ["Sampling", false],
+    ]);
     expect(engine.library.regions.map((r) => r.island)).toEqual(["Maths"]);
 
     completed = nextEvent(engine, main, "message-completed");

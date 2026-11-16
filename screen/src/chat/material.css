@@ -204,7 +204,7 @@
   background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
-.reading-topics {
+.reading-regions {
   display: flex;
   flex-direction: column;
   gap: 10px;

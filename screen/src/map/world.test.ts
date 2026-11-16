@@ -57,6 +57,17 @@ describe("mapModel", () => {
     const model = mapModel(library([unit("a", "T", ["b"]), unit("b", "T", ["a"]), unit("c", "Testing", ["d"]), unit("d", "Estimation", ["c"])]));
     expect(model.islands.flatMap((island) => island.regions.flatMap((r) => r.ideas)).length).toBe(4);
   });
+
+  test("every arc runs down the list, even in a circle", () => {
+    const region = mapModel(library([unit("a", "T", ["c"]), unit("b", "T", ["a"]), unit("c", "T", ["b"])])).islands[0]!.regions[0]!;
+    expect(region.arcs.length).toBeGreaterThan(0);
+    expect(region.arcs.every((arc) => arc.from < arc.to)).toBe(true);
+  });
+
+  test("ideas set aside are off the map", () => {
+    const model = mapModel(library([unit("a", "T"), { ...unit("b", "T", ["a"]), aside: true }]));
+    expect(titles(model.islands[0]!.regions[0]!)).toEqual(["a"]);
+  });
 });
 
 describe("nearest", () => {

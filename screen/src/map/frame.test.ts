@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { frame, layoutAfter, levelAt, panBy, readableScale, scaleOf, zoomAt } from "./frame.ts";
+import { frame, islandsOnly, layoutAfter, panBy, readableScale, scaleOf, zoomAt } from "./frame.ts";
 
 const world = { x: 0, y: 0, w: 2000, h: 1000 };
 const size = { w: 1000, h: 500 };
@@ -40,10 +40,10 @@ describe("map frame", () => {
     expect(view).toEqual({ x: 1000, y: 0, w: 1000, h: 500 });
   });
 
-  test("cards show ideas; tiles show regions while their names read, then islands", () => {
-    expect(levelAt("cards", readableScale)).toBe("ideas");
-    expect(levelAt("tiles", readableScale * 0.7)).toBe("regions");
-    expect(levelAt("tiles", readableScale * 0.12)).toBe("islands");
+  test("tiles show regions while their names read, then only islands", () => {
+    expect(islandsOnly("cards", readableScale * 0.12)).toBe(false);
+    expect(islandsOnly("tiles", readableScale * 0.7)).toBe(false);
+    expect(islandsOnly("tiles", readableScale * 0.12)).toBe(true);
   });
 
   test("zooming out of cards past readable names turns to tiles, and zooming into tiles turns back", () => {

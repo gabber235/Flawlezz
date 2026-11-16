@@ -7,15 +7,13 @@ import type { ConversationId, FactId, LessonId, MaterialId, RegionId, TeachingId
  */
 export interface Library {
   readonly materials: readonly Material[];
-  /** The map: every idea found so far, across all material. Disjoint subjects are fine. */
+  /**
+   * Every idea found so far, across all material. Disjoint subjects are fine. Those the learner
+   * set aside are here too, marked, but off the map: see `onMap`.
+   */
   readonly units: readonly Unit[];
   /** The regions ideas sit in, each on an island. Every region holds at least one idea, on the map or set aside. */
   readonly regions: readonly Region[];
-  /**
-   * Ideas the learner set aside: off the map and out of the tutor's way, with what the tutor
-   * noted kept. Reading never brings them back; only the learner asking does.
-   */
-  readonly aside: readonly Unit[];
   /** What the tutor found out about the learner, per idea. Ideas not yet probed are absent. */
   readonly knowledge: Readonly<Record<UnitId, Knowledge>>;
   /** Every lesson, oldest first. */
@@ -133,11 +131,19 @@ export interface Unit {
   readonly summary: string;
   /** The region it sits in. */
   readonly region: RegionId;
-  /** Ideas this one builds on. An id with no idea on the map points at one set aside. */
+  /** Ideas this one builds on, on the map or set aside. */
   readonly needs: readonly UnitId[];
   /** Where it was read: the material and the spot, such as "Pages 4 to 9". Empty for ideas from the conversation, which are not sourced. */
   readonly from: readonly UnitSource[];
+  /**
+   * Set aside by the learner: off the map and out of the tutor's way, with what the tutor noted
+   * kept. Reading never brings it back; only the learner asking does.
+   */
+  readonly aside?: true;
 }
+
+/** The ideas on the map: all but those the learner set aside. */
+export const onMap = (units: readonly Unit[]): readonly Unit[] => units.filter((unit) => !unit.aside);
 
 /**
  * A part of an island where related ideas sit: "Starlink queue management" on the island
@@ -160,4 +166,4 @@ export interface LibraryEvent {
   readonly library: Library;
 }
 
-export const emptyLibrary: Library = { materials: [], units: [], regions: [], aside: [], knowledge: {}, lessons: [], facts: [], teaching: [] };
+export const emptyLibrary: Library = { materials: [], units: [], regions: [], knowledge: {}, lessons: [], facts: [], teaching: [] };

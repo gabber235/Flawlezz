@@ -2,7 +2,7 @@ import { conversationId, factId, lessonId, materialId, teachingId, unitId, type 
 import type { TutorModel } from "../model.ts";
 import { extract as defaultExtract, type IncomingFile } from "./extract.ts";
 import { editMap, type MapChange } from "./edit.ts";
-import { findUnit, mergeIdeas, regionFor, upgradeMap, withoutEmptyRegions } from "./map.ts";
+import { findUnit, mergeIdeas, placeIn, upgradeMap, withoutEmptyRegions } from "./map.ts";
 import { ReadFailure, readSection } from "./reader.ts";
 import type { LibraryStore, SavedLibrary } from "./store.ts";
 import { pageOf, quotes } from "../sources.ts";
@@ -140,7 +140,7 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
       setReading(id, { status: "reading", at: section.where, done: index, total });
       if (section.image && !sees) return setReading(id, { status: "stopped", problem: "The connected model can't see pictures. Pick one that can, then try again.", done: index, total });
       try {
-        const known = { titles: [...library.units, ...library.aside].map((unit) => unit.title), regions: library.regions };
+        const known = { titles: library.units.map((unit) => unit.title), regions: library.regions };
         const { ideas, cost } = await readSection(model, section, known, signal);
         if (signal.aborted) return;
         next.set(id, index + 1);
@@ -170,10 +170,11 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
    * a source when it is in neither. A new idea lands in `region`, on `island` when the region is new.
    */
   function ensureUnit(title: string, summary: string, place: { readonly region?: string; readonly island?: string } = {}): { readonly unit: Unit; readonly added: boolean } {
-    const existing = findUnit(library.units, title) ?? findUnit(library.aside, title);
+    const existing = findUnit(library.units, title);
     if (existing) return { unit: existing, added: false };
     const name = place.region?.trim() || "From our conversation";
-    const { regions, region } = regionFor(library.regions, name, place.island?.trim() || name, newId);
+    // A new region named without an island gets an island of its own name.
+    const { regions, region } = placeIn(library.regions, { region: name, island: place.island }, name, newId);
     const unit: Unit = { id: unitId(newId()), title: title.trim(), summary: summary.trim(), region: region.id, needs: [], from: [] };
     change((current) => ({ ...current, regions, units: [...current.units, unit] }));
     return { unit, added: true };
@@ -321,21 +322,17 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
  * others lose it as a source. Ideas from the conversation stay, and so do regions with ideas left.
  */
 function removeMaterial(library: Library, id: MaterialId): Library {
-  const keep = (units: readonly Unit[]) =>
-    units.flatMap((unit) => {
-      if (!unit.from.some((source) => source.material === id)) return [unit];
-      const from = unit.from.filter((source) => source.material !== id);
-      return from.length === 0 ? [] : [{ ...unit, from }];
-    });
-  const units = keep(library.units);
-  const aside = keep(library.aside);
-  const ids = new Set([...units, ...aside].map((unit) => unit.id));
+  const units = library.units.flatMap((unit) => {
+    if (!unit.from.some((source) => source.material === id)) return [unit];
+    const from = unit.from.filter((source) => source.material !== id);
+    return from.length === 0 ? [] : [{ ...unit, from }];
+  });
+  const ids = new Set(units.map((unit) => unit.id));
   const unlink = (unit: Unit) => (unit.needs.every((need) => ids.has(need)) ? unit : { ...unit, needs: unit.needs.filter((need) => ids.has(need)) });
   return withoutEmptyRegions({
     ...library,
     knowledge: Object.fromEntries(Object.entries(library.knowledge).filter(([unit]) => ids.has(unit as never))),
     materials: library.materials.filter((m) => m.id !== id),
     units: units.map(unlink),
-    aside: aside.map(unlink),
   });
 }

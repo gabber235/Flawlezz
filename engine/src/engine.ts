@@ -3,6 +3,7 @@ import {
   mainConversation,
   messageText,
   messageId,
+  onMap,
   lastPadSend,
   padChange,
   type ChatSummary,
@@ -256,8 +257,9 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         return `Shown beside the chat as "${title}". The learner can step through it and use its controls.`;
       }),
       showMapTool(({ ideas, title }) => {
-        const found = ideas.flatMap((idea) => findUnit(library.library.units, idea) ?? []);
-        const missing = ideas.filter((idea) => !findUnit(library.library.units, idea));
+        const mapped = onMap(library.library.units);
+        const found = ideas.flatMap((idea) => findUnit(mapped, idea) ?? []);
+        const missing = ideas.filter((idea) => !findUnit(mapped, idea));
         if (found.length === 0) return `None of these are on the map: ${missing.join(", ")}.`;
         interject(session, { kind: "visual", name: "map", title, map: { focus: [...new Set(found.map((unit) => unit.id))] } });
         return `The map is shown as "${title}".${missing.length > 0 ? ` Not on the map, so not shown: ${missing.join(", ")}.` : ""}`;
