@@ -26,26 +26,34 @@ export function connectStage(
 	ai: Pick<AiConnection, "signIn" | "problem">,
 ): ConnectStage {
 	const { signIn } = ai;
-	if (!signIn)
+	if (!signIn) {
 		return ai.problem
 			? { stage: "choose", problem: ai.problem }
 			: { stage: "choose" };
+	}
 	const at = (step: SignInStep): ConnectStage => ({
 		stage: "signing-in",
 		provider: signIn.provider,
 		method: signIn.method,
 		step,
 	});
-	if (signIn.phase === "checking") return at({ kind: "checking" });
-	if (signIn.deviceCode) return at({ kind: "device", ...signIn.deviceCode });
+	if (signIn.phase === "checking") {
+		return at({ kind: "checking" });
+	}
+	if (signIn.deviceCode) {
+		return at({ kind: "device", ...signIn.deviceCode });
+	}
 	// A code question next to a browser page is the fallback for a browser on another device.
-	if (signIn.browserUrl && (!signIn.ask || signIn.ask.kind === "code"))
+	if (signIn.browserUrl && (!signIn.ask || signIn.ask.kind === "code")) {
 		return at({
 			kind: "browser",
 			url: signIn.browserUrl,
 			canPaste: signIn.ask?.kind === "code",
 		});
-	if (signIn.ask) return at({ kind: "ask", ask: signIn.ask });
+	}
+	if (signIn.ask) {
+		return at({ kind: "ask", ask: signIn.ask });
+	}
 	return at(
 		signIn.note
 			? { kind: "starting", note: signIn.note }

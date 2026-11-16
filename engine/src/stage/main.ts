@@ -17,6 +17,7 @@ import {
 	testSearch,
 } from "../test-support.ts";
 import { type Scene, scenes } from "./scenes.ts";
+import process from "node:process";
 
 /** Every scene happens at the same moment, so times on screen never differ between runs. */
 const sceneTime = Date.UTC(2026, 10, 16, 9, 30);
@@ -71,7 +72,9 @@ Bun.serve({
 		const sceneName = url.pathname.match(/^\/stage\/([\w-]+)$/)?.[1];
 		if (sceneName !== undefined && request.method === "POST") {
 			const scene = scenes[sceneName];
-			if (!scene) return new Response(`no scene ${sceneName}`, { status: 404 });
+			if (!scene) {
+				return new Response(`no scene ${sceneName}`, { status: 404 });
+			}
 			engine?.server.stop();
 			engine = await startScene(scene);
 			return Response.json({

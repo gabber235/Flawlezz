@@ -291,8 +291,12 @@ export function lastPadSend(
 ): PadSentPart | undefined {
 	for (let i = messages.length - 1; i >= 0; i--) {
 		for (const part of messages[i]!.parts) {
-			if (part.kind === "pad-sent" && part.pad === pad) return part;
-			if (part.kind === "visual" && part.name === pad) return undefined;
+			if (part.kind === "pad-sent" && part.pad === pad) {
+				return part;
+			}
+			if (part.kind === "visual" && part.name === pad) {
+				return undefined;
+			}
 		}
 	}
 	return undefined;
@@ -514,8 +518,9 @@ function updateMessage(
 	id: MessageId,
 	update: (message: Message) => Message,
 ): Conversation {
-	if (!conversation.messages.some((message) => message.id === id))
+	if (!conversation.messages.some((message) => message.id === id)) {
 		return conversation;
+	}
 	return {
 		...conversation,
 		messages: conversation.messages.map((message) =>
@@ -526,8 +531,9 @@ function updateMessage(
 
 function appendText(parts: readonly Part[], text: string): readonly Part[] {
 	const last = parts.at(-1);
-	if (last?.kind === "text")
+	if (last?.kind === "text") {
 		return [...parts.slice(0, -1), { kind: "text", text: last.text + text }];
+	}
 	return [...parts, { kind: "text", text }];
 }
 

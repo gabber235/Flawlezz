@@ -68,7 +68,9 @@ const tauriVoice: VoiceShell = {
 		}
 		return () => {
 			done = true;
-			for (const stop of unlisten) stop();
+			for (const stop of unlisten) {
+				stop();
+			}
 		};
 	},
 };

@@ -264,7 +264,7 @@ export function ConversationPane({
 		<div className="conversation" data-visual={visual.shown ? true : undefined}>
 			<div className="conversation-main">
 				{dragging && (
-					<div className="drop-zone" aria-hidden>
+					<div className="drop-zone" aria-hidden={true}>
 						<p className="drop-zone-text">
 							Drop to add to your material
 							<small>
@@ -412,7 +412,9 @@ function useShownVisual(messages: readonly Message[]): ShownVisual {
 			.some(
 				(m) => m.parts[0]?.kind === "visual-closed" && m.parts[0].name === name,
 			);
-		if (!closedAfter) setShownId(visual.id);
+		if (!closedAfter) {
+			setShownId(visual.id);
+		}
 	});
 	const closeVisual = useEffectEvent((closed: Message) => {
 		const name =
@@ -433,17 +435,23 @@ function useShownVisual(messages: readonly Message[]): ShownVisual {
 			closing?.kind !== "visual" ||
 			!closing.workspace ||
 			closing.name !== name
-		)
+		) {
 			close();
-		else setTimeout(close, workspaceLingerMs);
+		} else {
+			setTimeout(close, workspaceLingerMs);
+		}
 	});
 	useEffect(() => {
-		if (!latest || latest.id === seen.current.visual) return;
+		if (!latest || latest.id === seen.current.visual) {
+			return;
+		}
 		seen.current.visual = latest.id;
 		showNewVisual(latest);
 	}, [latest]);
 	useEffect(() => {
-		if (!latestClosed || latestClosed.id === seen.current.closed) return;
+		if (!latestClosed || latestClosed.id === seen.current.closed) {
+			return;
+		}
 		seen.current.closed = latestClosed.id;
 		closeVisual(latestClosed);
 	}, [latestClosed]);
@@ -489,9 +497,12 @@ function MessageView(props: MessageViewProps) {
 	const { message, text = messageText(message) } = props;
 	const [first] = message.parts;
 	const card = first && partCard(first, props);
-	if (card !== undefined) return card;
-	if (message.role === "learner")
+	if (card !== undefined) {
+		return card;
+	}
+	if (message.role === "learner") {
 		return <LearnerMessage message={message} text={text} />;
+	}
 	return (
 		<TutorMessage
 			message={message}
@@ -621,7 +632,9 @@ function TutorMessage({
 }) {
 	const waiting = message.status === "streaming" && text === "";
 	// A message whose blocks all moved elsewhere (updated above, pinned) leaves no empty gap.
-	if (!waiting && text.trim() === "") return null;
+	if (!waiting && text.trim() === "") {
+		return null;
+	}
 	return (
 		<div
 			className="tutor-message"
@@ -745,31 +758,45 @@ function useFileDrop(
 	const latest = useRef(onFiles);
 	latest.current = onFiles;
 	useEffect(() => {
-		if (!enabled) return;
+		if (!enabled) {
+			return;
+		}
 		let depth = 0;
 		const hasFiles = (event: DragEvent) =>
 			event.dataTransfer?.types.includes("Files") ?? false;
 		const enter = (event: DragEvent) => {
-			if (!hasFiles(event)) return;
+			if (!hasFiles(event)) {
+				return;
+			}
 			event.preventDefault();
 			depth++;
 			setDragging(true);
 		};
 		const over = (event: DragEvent) => {
-			if (hasFiles(event)) event.preventDefault();
+			if (hasFiles(event)) {
+				event.preventDefault();
+			}
 		};
 		const leave = (event: DragEvent) => {
-			if (!hasFiles(event)) return;
+			if (!hasFiles(event)) {
+				return;
+			}
 			depth = Math.max(0, depth - 1);
-			if (depth === 0) setDragging(false);
+			if (depth === 0) {
+				setDragging(false);
+			}
 		};
 		const drop = (event: DragEvent) => {
-			if (!hasFiles(event)) return;
+			if (!hasFiles(event)) {
+				return;
+			}
 			event.preventDefault();
 			depth = 0;
 			setDragging(false);
 			const files = [...(event.dataTransfer?.files ?? [])];
-			if (files.length > 0) latest.current(files);
+			if (files.length > 0) {
+				latest.current(files);
+			}
 		};
 		window.addEventListener("dragenter", enter);
 		window.addEventListener("dragover", over);
@@ -794,19 +821,25 @@ function useStickToBottom(content: unknown) {
 	const followed = useRef<unknown>(undefined);
 	useEffect(() => {
 		const element = ref.current;
-		if (!element) return;
+		if (!element) {
+			return;
+		}
 		const onScroll = () => {
 			pinned.current =
 				element.scrollHeight - element.scrollTop - element.clientHeight < 48;
 		};
 		// Content also grows without new messages: fonts and formulas render, cards animate in, a fold opens.
 		const follow = new ResizeObserver(() => {
-			if (pinned.current) element.scrollTop = element.scrollHeight;
+			if (pinned.current) {
+				element.scrollTop = element.scrollHeight;
+			}
 		});
 		const watch = () => {
 			follow.disconnect();
 			follow.observe(element);
-			for (const child of element.children) follow.observe(child);
+			for (const child of element.children) {
+				follow.observe(child);
+			}
 		};
 		const children = new MutationObserver(watch);
 		watch();
@@ -819,10 +852,14 @@ function useStickToBottom(content: unknown) {
 		};
 	}, []);
 	useLayoutEffect(() => {
-		if (followed.current === content) return;
+		if (followed.current === content) {
+			return;
+		}
 		followed.current = content;
 		const element = ref.current;
-		if (element && pinned.current) element.scrollTop = element.scrollHeight;
+		if (element && pinned.current) {
+			element.scrollTop = element.scrollHeight;
+		}
 	}, [content]);
 	return ref;
 }

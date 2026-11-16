@@ -28,8 +28,9 @@ export const isChatKey = (key: string) => /^chat-\d{15}$/.test(key);
 
 const safeKey = /^[\w-]{1,120}$/;
 const check = (key: string) => {
-	if (!safeKey.test(key))
+	if (!safeKey.test(key)) {
 		throw new Error(`unsafe conversation key ${JSON.stringify(key)}`);
+	}
 	return key;
 };
 

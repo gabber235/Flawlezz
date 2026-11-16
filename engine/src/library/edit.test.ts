@@ -75,7 +75,9 @@ const library: Library = {
 
 function edited(changes: MapChange[], from = library): Library {
 	const result = editMap(from, changes, ids());
-	if (!result.ok) throw new Error(result.problem);
+	if (!result.ok) {
+		throw new Error(result.problem);
+	}
 	return result.library;
 }
 const titles = (l: Library) => onMap(l.units).map((u) => u.title);
@@ -273,7 +275,9 @@ describe("editMap", () => {
 		for (const [changes, problem] of problems) {
 			const result = editMap(library, changes, ids());
 			expect(result.ok).toBe(false);
-			if (!result.ok) expect(result.problem).toContain(problem);
+			if (!result.ok) {
+				expect(result.problem).toContain(problem);
+			}
 		}
 	});
 
@@ -333,10 +337,11 @@ describe("editMap", () => {
 			ids(),
 		);
 		expect(ambiguous.ok).toBe(false);
-		if (!ambiguous.ok)
+		if (!ambiguous.ok) {
 			expect(ambiguous.problem).toContain(
 				'"Statistics: Basics" or "Networking: Basics"',
 			);
+		}
 		const renamed = edited(
 			[
 				{

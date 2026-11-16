@@ -142,8 +142,12 @@ function inOrder<T, Id>(
 	const depths = new Map<Id, number>();
 	const depthOf = (id: Id, visiting: Set<Id>): number => {
 		const known = depths.get(id);
-		if (known !== undefined) return known;
-		if (visiting.has(id)) return 0;
+		if (known !== undefined) {
+			return known;
+		}
+		if (visiting.has(id)) {
+			return 0;
+		}
 		visiting.add(id);
 		const depth = Math.max(
 			0,
@@ -177,8 +181,12 @@ function withoutImplied(
 		const stack = needsOf(byId.get(to)!).filter((need) => need !== from);
 		while (stack.length > 0) {
 			const id = stack.pop()!;
-			if (id === from) return true;
-			if (seen.has(id)) continue;
+			if (id === from) {
+				return true;
+			}
+			if (seen.has(id)) {
+				continue;
+			}
 			seen.add(id);
 			stack.push(...needsOf(byId.get(id)!));
 		}
@@ -222,7 +230,9 @@ export function nearest<K>(
 		const distance = inside
 			? -1
 			: Math.hypot(box.x + box.w / 2 - point.x, box.y + box.h / 2 - point.y);
-		if (!best || distance < best.distance) best = { key, distance };
+		if (!best || distance < best.distance) {
+			best = { key, distance };
+		}
 	}
 	return best?.key;
 }
@@ -238,7 +248,9 @@ export function viewOf(
 	minimum = 660,
 ): Box {
 	const boxes = ids.flatMap((id) => at.get(id) ?? []);
-	if (boxes.length === 0) return bounds;
+	if (boxes.length === 0) {
+		return bounds;
+	}
 	const box = grow(around(boxes), 120);
 	const w = Math.max(box.w, minimum);
 	const h = Math.max(box.h, minimum * 0.55);

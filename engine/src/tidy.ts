@@ -44,7 +44,9 @@ export async function tidyWords(
 			controller.signal,
 		).catch(() => undefined);
 		clearTimeout(timer);
-		if (checkTidyArgs.Check(args) && args.text.trim()) return args.text.trim();
+		if (checkTidyArgs.Check(args) && args.text.trim()) {
+			return args.text.trim();
+		}
 	}
 	return undefined;
 }

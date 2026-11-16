@@ -27,8 +27,9 @@ export function useVoiceCommands(
 	const hear = useCallback(
 		async (words: string) => {
 			const result = await client.send({ type: "hear", conversationId, words });
-			if (!result.ok && voiceShell?.standIn)
+			if (!result.ok && voiceShell?.standIn) {
 				setStandIn(voiceShell.standIn.listening(words));
+			}
 		},
 		[client, conversationId],
 	);
@@ -40,7 +41,7 @@ export function useVoiceCommands(
 				conversationId,
 				send,
 			});
-			if (!result.ok && voiceShell?.standIn)
+			if (!result.ok && voiceShell?.standIn) {
 				return send
 					? report(
 							await client.send({
@@ -50,6 +51,7 @@ export function useVoiceCommands(
 							}),
 						)
 					: true;
+			}
 			return report(result);
 		},
 		[client, conversationId, report],
@@ -95,7 +97,9 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
 	const finish = useCallback(
 		async (send: boolean, failed?: string, shellStopped = false) => {
 			const current = turn.current;
-			if (!current || current.finishing) return;
+			if (!current || current.finishing) {
+				return;
+			}
 			current.finishing = true;
 			if (!send) {
 				// Dropped words need nothing more from the shell, so the turn ends on screen at once; a
@@ -106,12 +110,16 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
 				setProblem(failed);
 				await current.sender.flush();
 				await latest.current.stopHearing(false, current.words);
-				if (!shellStopped) await voiceShell?.stop().catch(() => undefined);
+				if (!shellStopped) {
+					await voiceShell?.stop().catch(() => undefined);
+				}
 				turn.current = undefined;
 				return;
 			}
 			setPhase("stopping");
-			if (!shellStopped) await voiceShell?.stop().catch(() => undefined);
+			if (!shellStopped) {
+				await voiceShell?.stop().catch(() => undefined);
+			}
 			current.closed = true;
 			await current.sender.flush();
 			await latest.current.stopHearing(
@@ -130,7 +138,9 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
 		() =>
 			voiceShell?.listen((event) => {
 				const current = turn.current;
-				if (!current || current.closed) return;
+				if (!current || current.closed) {
+					return;
+				}
 				if (event.type === "heard") {
 					current.words = event.text;
 					setWords(event.text);
@@ -151,7 +161,9 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
 	);
 
 	const start = useCallback(async () => {
-		if (!voiceShell || turn.current) return;
+		if (!voiceShell || turn.current) {
+			return;
+		}
 		setProblem(undefined);
 		turn.current = {
 			words: "",

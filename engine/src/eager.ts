@@ -59,11 +59,14 @@ export function eager<Reply>({
 					() => undefined,
 				);
 				clearTimeout(timer);
-				if (reply === undefined && !stopped)
+				if (reply === undefined && !stopped) {
 					preferred = Math.min(i + 1, candidates.length - 1);
+				}
 			}
 			asking = undefined;
-			if (stopped) return;
+			if (stopped) {
+				return;
+			}
 			answered = asked;
 			onReply(asked, reply);
 		}
@@ -73,18 +76,26 @@ export function eager<Reply>({
 		running = run().finally(() => {
 			running = undefined;
 			// Words heard while the last reply was being taken are asked about now.
-			if (!stopped && words.trim() && words !== answered) start();
+			if (!stopped && words.trim() && words !== answered) {
+				start();
+			}
 		});
 	};
 
 	return {
 		hear(heard) {
-			if (stopped) return;
+			if (stopped) {
+				return;
+			}
 			words = heard;
-			if (!running) start();
+			if (!running) {
+				start();
+			}
 		},
 		async settled() {
-			while (running) await running;
+			while (running) {
+				await running;
+			}
 		},
 		stop() {
 			stopped = true;
@@ -113,15 +124,23 @@ export async function toolArguments(
 		},
 		signal,
 	)) {
-		if (event.type === "done") reply = event.message;
-		if (event.type === "error") return undefined;
+		if (event.type === "done") {
+			reply = event.message;
+		}
+		if (event.type === "error") {
+			return undefined;
+		}
 	}
-	if (!reply) return undefined;
+	if (!reply) {
+		return undefined;
+	}
 	const call = reply.content.find(
 		(part): part is ToolCall =>
 			part.type === "toolCall" && part.name === tool.name,
 	);
-	if (call) return call.arguments;
+	if (call) {
+		return call.arguments;
+	}
 	const text = reply.content
 		.map((part) => (part.type === "text" ? part.text : ""))
 		.join("");

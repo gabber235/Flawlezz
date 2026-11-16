@@ -156,10 +156,14 @@ export async function startAiSetup({
 	};
 	const publish = () => {
 		const ai = view();
-		for (const listener of listeners) listener({ providers: offered, ai });
+		for (const listener of listeners) {
+			listener({ providers: offered, ai });
+		}
 	};
 	const updateSignIn = (change: (signIn: SignIn) => SignIn) => {
-		if (!signing.signIn) return;
+		if (!signing.signIn) {
+			return;
+		}
 		signing = { signIn: change(signing.signIn) };
 		publish();
 	};
@@ -180,12 +184,15 @@ export async function startAiSetup({
 
 	const initial = await settings.read();
 	const deviceId = initial.deviceId ?? crypto.randomUUID();
-	if (!initial.deviceId) await settings.write({ ...initial, deviceId });
+	if (!initial.deviceId) {
+		await settings.write({ ...initial, deviceId });
+	}
 	const saved = savedAi(initial.ai);
 	for (const id of saved.providers) {
 		const provider = providers.find((p) => p.id === id);
-		if (provider && (await models.checkAuth(provider.id)))
+		if (provider && (await models.checkAuth(provider.id))) {
 			connected.push(provider);
+		}
 	}
 	const available = (ref: ModelRef | undefined) =>
 		ref && connected.some((p) => p.id === ref.provider)
@@ -231,7 +238,9 @@ export async function startAiSetup({
 		flow = undefined;
 		connected = [...connected, provider];
 		// A new provider does not move the tutor off the model it has; it gives one only to a tutor without.
-		if (!model && first) model = { provider: provider.id, id: first.id };
+		if (!model && first) {
+			model = { provider: provider.id, id: first.id };
+		}
 		signing = {};
 		await save();
 		publish();
@@ -284,18 +293,21 @@ export async function startAiSetup({
 			);
 			const settle = () => {
 				current.answer = undefined;
-				for (const signal of signals)
+				for (const signal of signals) {
 					signal.removeEventListener("abort", withdraw);
+				}
 				updateSignIn(({ ask: _, ...s }) => s);
 			};
 			const withdraw = () => {
 				settle();
 				reject(new Error("the question was withdrawn"));
 			};
-			if (signals.some((s) => s.aborted))
+			if (signals.some((s) => s.aborted)) {
 				return reject(new Error("the question was withdrawn"));
-			for (const signal of signals)
+			}
+			for (const signal of signals) {
 				signal.addEventListener("abort", withdraw, { once: true });
+			}
 			current.answer = (text) => {
 				settle();
 				resolve(text.trim());
@@ -305,12 +317,16 @@ export async function startAiSetup({
 	}
 
 	function finish(current: Flow, error: unknown): void {
-		if (flow !== current) return;
+		if (flow !== current) {
+			return;
+		}
 		flow = undefined;
-		if (current.controller.signal.aborted) signing = {};
-		else {
-			if (!(error instanceof ConnectProblem))
+		if (current.controller.signal.aborted) {
+			signing = {};
+		} else {
+			if (!(error instanceof ConnectProblem)) {
 				console.error("sign in failed:", error);
+			}
 			signing = {
 				problem:
 					error instanceof ConnectProblem
@@ -330,7 +346,9 @@ export async function startAiSetup({
 	/** For background work, best first: the learner's pick, the tutor's provider's fast models, then the tutor's model. */
 	const backgroundModels = (): Model<Api>[] => {
 		const tutor = chosenModel();
-		if (!tutor) return [];
+		if (!tutor) {
+			return [];
+		}
 		const fast = (backgroundDefaults[tutor.provider] ?? []).flatMap(
 			(id) => models.getModel(tutor.provider, id) ?? [],
 		);
@@ -348,17 +366,22 @@ export async function startAiSetup({
 	type Of<T extends SetupCommand["type"]> = Extract<SetupCommand, { type: T }>;
 
 	function startSignIn(command: Of<"sign-in">): CommandResult {
-		if (flow) return refuse("busy", "a sign in is already running");
+		if (flow) {
+			return refuse("busy", "a sign in is already running");
+		}
 		const provider = providers.find((p) => p.id === command.provider);
-		if (!provider)
+		if (!provider) {
 			return refuse("unknown-provider", `cannot connect "${command.provider}"`);
-		if (connected.includes(provider))
+		}
+		if (connected.includes(provider)) {
 			return refuse("busy", `${provider.name} is already connected`);
-		if (!signInOptions(provider).some((o) => o.method === command.method))
+		}
+		if (!signInOptions(provider).some((o) => o.method === command.method)) {
 			return refuse(
 				"invalid-command",
 				`${provider.name} has no ${command.method} sign in`,
 			);
+		}
 		const current: Flow = { controller: new AbortController() };
 		flow = current;
 		signIn(provider, command.method, current).catch((error) =>
@@ -368,18 +391,25 @@ export async function startAiSetup({
 	}
 
 	function answerSignIn(command: Of<"answer-sign-in">): CommandResult {
-		if (!flow?.answer)
+		if (!flow?.answer) {
 			return refuse("nothing-to-answer", "the sign in is not asking anything");
+		}
 		flow.answer(command.text);
 		return { ok: true };
 	}
 
 	async function disconnect(command: Of<"disconnect">): Promise<CommandResult> {
 		const provider = connected.find((p) => p.id === command.provider);
-		if (!provider) return { ok: true };
+		if (!provider) {
+			return { ok: true };
+		}
 		connected = connected.filter((p) => p !== provider);
-		if (model?.provider === provider.id) model = fallbackModel();
-		if (background?.provider === provider.id) background = undefined;
+		if (model?.provider === provider.id) {
+			model = fallbackModel();
+		}
+		if (background?.provider === provider.id) {
+			background = undefined;
+		}
 		await save();
 		publish();
 		await models
@@ -394,17 +424,21 @@ export async function startAiSetup({
 		command: Of<"choose-model">,
 	): Promise<CommandResult> {
 		const provider = connected.find((p) => p.id === command.provider);
-		if (!provider)
+		if (!provider) {
 			return refuse("not-connected", `connect ${command.provider} first`);
+		}
 		const chosen = models.getModel(provider.id, command.model);
-		if (!chosen)
+		if (!chosen) {
 			return refuse(
 				"unknown-model",
 				`${provider.name} has no model "${command.model}"`,
 			);
-		if (command.role === "background")
+		}
+		if (command.role === "background") {
 			background = { provider: provider.id, id: chosen.id };
-		else model = { provider: provider.id, id: chosen.id };
+		} else {
+			model = { provider: provider.id, id: chosen.id };
+		}
 		await save();
 		publish();
 		return { ok: true };
@@ -450,7 +484,9 @@ export async function startAiSetup({
 		},
 		reader() {
 			const model = chosenModel();
-			if (!model) return undefined;
+			if (!model) {
+				return undefined;
+			}
 			const provider =
 				models.getProvider(model.provider)?.name ?? model.provider;
 			return {
@@ -460,7 +496,9 @@ export async function startAiSetup({
 			};
 		},
 		async apiKey(provider) {
-			if (!connected.some((p) => p.id === provider)) return undefined;
+			if (!connected.some((p) => p.id === provider)) {
+				return undefined;
+			}
 			return (await models.getAuth(provider))?.auth.apiKey || undefined;
 		},
 	};
@@ -468,15 +506,18 @@ export async function startAiSetup({
 
 /** The saved connection, read from today's shape or the one-provider shape saved before. */
 function savedAi(saved: unknown): SavedAi {
-	if (!saved || typeof saved !== "object") return { providers: [] };
+	if (!saved || typeof saved !== "object") {
+		return { providers: [] };
+	}
 	const old = saved as { provider?: unknown; model?: unknown };
-	if (typeof old.provider === "string")
+	if (typeof old.provider === "string") {
 		return {
 			providers: [old.provider],
 			...(typeof old.model === "string"
 				? { model: { provider: old.provider, id: old.model } }
 				: {}),
 		};
+	}
 	const current = saved as Partial<SavedAi>;
 	return {
 		providers: Array.isArray(current.providers)
@@ -490,13 +531,16 @@ function savedAi(saved: unknown): SavedAi {
 function signInOptions(provider: Provider): SignInOption[] {
 	const options: SignInOption[] = [];
 	const { oauth, apiKey } = provider.auth;
-	if (oauth)
+	if (oauth) {
 		options.push({
 			method: "account",
 			label: oauth.loginLabel ?? `Sign in with ${provider.name}`,
 			...(oauth.isSubscription ? { subscription: true as const } : {}),
 		});
-	if (apiKey?.login) options.push({ method: "key", label: apiKey.name });
+	}
+	if (apiKey?.login) {
+		options.push({ method: "key", label: apiKey.name });
+	}
 	return options;
 }
 
@@ -522,9 +566,12 @@ export function requestCheck(models: Models): CredentialCheck {
 			},
 			{ signal, maxTokens: 256 },
 		);
-		if (signal.aborted) throw signal.reason;
-		if (reply.stopReason === "error" || reply.stopReason === "aborted")
+		if (signal.aborted) {
+			throw signal.reason;
+		}
+		if (reply.stopReason === "error" || reply.stopReason === "aborted") {
 			throw explainFailure(provider, reply.errorMessage ?? "");
+		}
 	};
 }
 

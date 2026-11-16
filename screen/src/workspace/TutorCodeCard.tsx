@@ -6,13 +6,13 @@ import { CodeEditor } from "./CodeEditor.tsx";
 export function TutorCodeCard({ part }: { part: TutorCodePart }) {
 	const [open, setOpen] = useState(false);
 	const { result } = part;
-	const status = !result.ok
-		? "couldn't run"
-		: result.timedOut
+	const status = result.ok
+		? result.timedOut
 			? "too long"
 			: result.exit === 0
 				? `${Math.max(0.1, result.millis / 1000).toFixed(1)} s`
-				: `exit ${result.exit}`;
+				: `exit ${result.exit}`
+		: "couldn't run";
 	const failed = !result.ok || result.timedOut || result.exit !== 0;
 	return (
 		<div className="tutor-code" data-open={open || undefined}>
@@ -22,14 +22,18 @@ export function TutorCodeCard({ part }: { part: TutorCodePart }) {
 				aria-expanded={open}
 				onClick={() => setOpen((was) => !was)}
 			>
-				<svg viewBox="0 0 20 20" aria-hidden>
+				<svg viewBox="0 0 20 20" aria-hidden={true}>
 					<path d="M7 5L2 10l5 5M13 5l5 5-5 5" />
 				</svg>
 				Worked it out in {part.language}
 				<span className="tutor-code-status" data-failed={failed || undefined}>
 					{status}
 				</span>
-				<svg className="tutor-code-caret" viewBox="0 0 12 12" aria-hidden>
+				<svg
+					className="tutor-code-caret"
+					viewBox="0 0 12 12"
+					aria-hidden={true}
+				>
 					<path d="M3 4.5l3 3 3-3" />
 				</svg>
 			</button>
@@ -42,7 +46,7 @@ export function TutorCodeCard({ part }: { part: TutorCodePart }) {
 								<CodeEditor
 									filename={path}
 									value={contents}
-									readOnly
+									readOnly={true}
 									label={`${path}, code the tutor ran`}
 								/>
 							</div>

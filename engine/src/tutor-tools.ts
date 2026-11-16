@@ -366,8 +366,9 @@ export function noteKnowledgeTool(
 			parameters: NoteKnowledge,
 		},
 		async run(args) {
-			if (!checkNoteKnowledge.Check(args))
+			if (!checkNoteKnowledge.Check(args)) {
 				return invalid(checkNoteKnowledge.Errors(args));
+			}
 			const { title, added } = library.noteKnowledge(args);
 			return added
 				? `Added "${title}" to the map and noted it.`
@@ -388,7 +389,9 @@ export function editMapTool(
 			parameters: EditMap,
 		},
 		async run(args) {
-			if (!checkEditMap.Check(args)) return invalid(checkEditMap.Errors(args));
+			if (!checkEditMap.Check(args)) {
+				return invalid(checkEditMap.Errors(args));
+			}
 			const result = library.editMap(args.changes);
 			return result.ok
 				? "Done: the map changed."
@@ -409,8 +412,9 @@ export function rememberTool(
 			parameters: Remember,
 		},
 		async run(args) {
-			if (!checkRemember.Check(args))
+			if (!checkRemember.Check(args)) {
 				return invalid(checkRemember.Errors(args));
+			}
 			library.remember(args.fact);
 			return "Kept.";
 		},
@@ -638,13 +642,15 @@ export function sourceTools(
 				parameters: SearchSources,
 			},
 			async run(args) {
-				if (!checkSearchSources.Check(args))
+				if (!checkSearchSources.Check(args)) {
 					return invalid(checkSearchSources.Errors(args));
+				}
 				const hits = await sources
 					.search(args.where, args.query, args.language)
 					.catch((error: Error) => error);
-				if (hits instanceof Error)
+				if (hits instanceof Error) {
 					return `The search did not work: ${hits.message}`;
+				}
 				return hits.length === 0
 					? "Nothing found."
 					: hits
@@ -660,12 +666,15 @@ export function sourceTools(
 				parameters: ReadSource,
 			},
 			async run(args) {
-				if (!checkReadSource.Check(args))
+				if (!checkReadSource.Check(args)) {
 					return invalid(checkReadSource.Errors(args));
+				}
 				const page = await sources
 					.read(args.url)
 					.catch((error: Error) => error);
-				if (page instanceof Error) return `Could not read it: ${page.message}`;
+				if (page instanceof Error) {
+					return `Could not read it: ${page.message}`;
+				}
 				pages.set(page.url, page);
 				pages.set(args.url, page);
 				return `${page.title} (${page.url}):\n${page.text}`;
@@ -686,12 +695,16 @@ export function readMaterialTool(
 			parameters: ReadMaterial,
 		},
 		async run(args) {
-			if (!checkReadMaterial.Check(args))
+			if (!checkReadMaterial.Check(args)) {
 				return invalid(checkReadMaterial.Errors(args));
+			}
 			const found = await library.materialSections(args.from);
-			if (!found) return `There is no material called "${args.from}".`;
-			if (!args.where)
+			if (!found) {
+				return `There is no material called "${args.from}".`;
+			}
+			if (!args.where) {
 				return `"${found.name}" has these parts:\n${found.sections.map((s) => `- ${s.where}: ${s.text.slice(0, 160).replace(/\s+/g, " ")}…`).join("\n")}`;
+			}
 			const section = found.sections.find(
 				(s) => s.where.toLowerCase() === args.where!.trim().toLowerCase(),
 			);
@@ -718,10 +731,13 @@ export function quoteTool(
 			parameters: Quote,
 		},
 		async run(args) {
-			if (!checkQuote.Check(args)) return invalid(checkQuote.Errors(args));
+			if (!checkQuote.Check(args)) {
+				return invalid(checkQuote.Errors(args));
+			}
 			const origin = await find(args.from, args.quote);
-			if (!origin)
+			if (!origin) {
 				return `Not shown: that text is not in "${args.from}" word for word. Quote it exactly, or say it in your own words marked :unsourced[...].`;
+			}
 			show({
 				kind: "source",
 				quote: args.quote.trim(),
@@ -739,8 +755,9 @@ export async function runToolCall(
 	call: ToolCall,
 ): Promise<{ readonly text: string; readonly isError: boolean }> {
 	const tool = tools.find((t) => t.tool.name === call.name);
-	if (!tool)
+	if (!tool) {
 		return { text: `There is no tool called ${call.name}.`, isError: true };
+	}
 	try {
 		return { text: await tool.run(call.arguments), isError: false };
 	} catch (error) {

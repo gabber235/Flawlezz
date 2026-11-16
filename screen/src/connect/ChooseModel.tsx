@@ -13,7 +13,7 @@ export function ChooseModel({
 }) {
 	const names = ai.connected.map((p) => p.name).join(" and ");
 	return (
-		<div className="connect" data-tauri-drag-region>
+		<div className="connect" data-tauri-drag-region={true}>
 			<main className="connect-card">
 				<h1 className="connect-title">Pick the tutor's model</h1>
 				<p className="connect-lead">

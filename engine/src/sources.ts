@@ -56,10 +56,11 @@ export function openSources({
 			},
 			signal: AbortSignal.timeout(15_000),
 		});
-		if (!response.ok)
+		if (!response.ok) {
 			throw new SourceProblem(
 				`${new URL(url).host} answered ${response.status}`,
 			);
+		}
 		return response;
 	};
 	async function searchWikipedia(query: string, language: string) {
@@ -97,8 +98,9 @@ export function openSources({
 			};
 		};
 		const page = Object.values(data.query?.pages ?? {})[0];
-		if (!page || page.missing !== undefined || !page.extract)
+		if (!page || page.missing !== undefined || !page.extract) {
 			throw new SourceProblem(`Wikipedia has no article "${title}"`);
+		}
 		return {
 			url: `https://${language}.wikipedia.org/wiki/${encodeURIComponent((page.title ?? title).replaceAll(" ", "_"))}`,
 			site: `${language}.wikipedia.org`,
@@ -115,7 +117,9 @@ export function openSources({
 				)
 			).text(),
 		);
-		if (!entry) throw new SourceProblem(`arXiv has no paper ${id}`);
+		if (!entry) {
+			throw new SourceProblem(`arXiv has no paper ${id}`);
+		}
 		return {
 			url: `https://arxiv.org/abs/${id}`,
 			site: "arxiv.org",
@@ -127,8 +131,9 @@ export function openSources({
 	return {
 		async search(where, query, language = "en") {
 			if (where === "web") {
-				if (!web)
+				if (!web) {
 					throw new SourceProblem("Searching the whole web is not set up.");
+				}
 				return web.search(query);
 			}
 			return where === "wikipedia"
@@ -138,13 +143,16 @@ export function openSources({
 		async read(url) {
 			const address = new URL(url);
 			const wiki = address.host.match(/^([a-z]{2,3})\.(?:m\.)?wikipedia\.org$/);
-			if (wiki && address.pathname.startsWith("/wiki/"))
+			if (wiki && address.pathname.startsWith("/wiki/")) {
 				return readWikipedia(
 					wiki[1]!,
 					decodeURIComponent(address.pathname.slice("/wiki/".length)),
 				);
+			}
 			const paper = arxivId(address);
-			if (paper) return readArxiv(paper);
+			if (paper) {
+				return readArxiv(paper);
+			}
 			return readWebPage(url, {
 				fetch: fetcher,
 				...(lookup ? { lookup } : {}),
@@ -155,9 +163,11 @@ export function openSources({
 
 /** The paper id of an arXiv abstract or PDF address, without its version. */
 function arxivId(address: URL): string | undefined {
-	if (!address.host.endsWith("arxiv.org")) return undefined;
+	if (!address.host.endsWith("arxiv.org")) {
+		return undefined;
+	}
 	return address.pathname.match(
-		/^\/(?:abs|pdf)\/([\w.\/-]+?)(?:v\d+)?(?:\.pdf)?$/,
+		/^\/(?:abs|pdf)\/([\w./-]+?)(?:v\d+)?(?:\.pdf)?$/,
 	)?.[1];
 }
 
@@ -220,7 +230,9 @@ export const quotes = (text: string, quote: string) =>
 /** The page a quote is on, from the [Page N] marks PDF text carries, if there are any before it. */
 export function pageOf(text: string, quote: string): number | undefined {
 	const at = quoteIndex(text, quote);
-	if (at < 0) return undefined;
+	if (at < 0) {
+		return undefined;
+	}
 	const marks = [
 		...quoteKey(text)
 			.slice(0, at)

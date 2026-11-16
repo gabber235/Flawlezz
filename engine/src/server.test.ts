@@ -38,7 +38,9 @@ async function readEventsUntil(
 	let buffer = "";
 	while (!events.some((event) => event.type === until)) {
 		const { value, done } = await reader.read();
-		if (done) break;
+		if (done) {
+			break;
+		}
 		buffer += value;
 		for (
 			let end = buffer.indexOf("\n\n");
@@ -52,7 +54,9 @@ async function readEventsUntil(
 				.map((l) => l.slice(6))
 				.join("\n");
 			buffer = buffer.slice(end + 2);
-			if (data) events.push(JSON.parse(data));
+			if (data) {
+				events.push(JSON.parse(data));
+			}
 		}
 	}
 	await reader.cancel();

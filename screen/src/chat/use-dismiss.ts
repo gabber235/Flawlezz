@@ -7,14 +7,17 @@ export function useDismiss(
 	inside: RefObject<HTMLElement | null>,
 ) {
 	useEffect(() => {
-		if (!open) return;
+		if (!open) {
+			return;
+		}
 		const dismiss = (event: Event) => {
 			if (
 				event instanceof KeyboardEvent
 					? event.key === "Escape"
 					: !inside.current?.contains(event.target as Node)
-			)
+			) {
 				close();
+			}
 		};
 		document.addEventListener("pointerdown", dismiss);
 		document.addEventListener("keydown", dismiss);

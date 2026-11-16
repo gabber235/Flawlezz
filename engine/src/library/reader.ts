@@ -109,13 +109,18 @@ export async function readSection(
 		},
 		signal,
 	)) {
-		if (event.type === "done") reply = event.message;
-		if (event.type === "error")
+		if (event.type === "done") {
+			reply = event.message;
+		}
+		if (event.type === "error") {
 			throw new ReadFailure(event.error.errorMessage ?? "the model stopped", {
 				cause: event.error,
 			});
+		}
 	}
-	if (!reply) throw new ReadFailure("the model stopped before it finished");
+	if (!reply) {
+		throw new ReadFailure("the model stopped before it finished");
+	}
 	return { ideas: ideasIn(reply), cost: reply.usage.cost.total };
 }
 
@@ -143,6 +148,8 @@ function ideasIn(reply: AssistantMessage): Idea[] {
 		Array.isArray(input.ideas)
 			? (input.ideas as unknown[])
 			: undefined;
-	if (!ideas) throw new ReadFailure("the model did not note any ideas");
+	if (!ideas) {
+		throw new ReadFailure("the model did not note any ideas");
+	}
 	return ideas.filter((idea): idea is Idea => checkIdea.Check(idea));
 }

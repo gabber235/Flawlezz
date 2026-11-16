@@ -35,7 +35,9 @@ export function isPublicAddress(address: string): boolean {
 	if (version === 6) {
 		const lower = address.toLowerCase();
 		const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-		if (mapped) return isPublicAddress(mapped[1]!);
+		if (mapped) {
+			return isPublicAddress(mapped[1]!);
+		}
 		return !(
 			lower === "::" ||
 			lower === "::1" ||
@@ -49,12 +51,15 @@ export function isPublicAddress(address: string): boolean {
 
 /** Refuses addresses that are not plain web pages on public hosts. */
 async function checkAddress(url: URL, lookup: Lookup): Promise<void> {
-	if (url.protocol !== "https:" && url.protocol !== "http:")
+	if (url.protocol !== "https:" && url.protocol !== "http:") {
 		throw new SourceProblem("Only web pages (http or https) can be read.");
-	if (url.port && url.port !== "80" && url.port !== "443")
+	}
+	if (url.port && url.port !== "80" && url.port !== "443") {
 		throw new SourceProblem("Only web pages on the usual ports can be read.");
-	if (url.username || url.password)
+	}
+	if (url.username || url.password) {
 		throw new SourceProblem("Addresses with a name and password are not read.");
+	}
 	const host = url.hostname.replace(/^\[|\]$/g, "");
 	const addresses = isIP(host)
 		? [host]
@@ -62,8 +67,9 @@ async function checkAddress(url: URL, lookup: Lookup): Promise<void> {
 				throw new SourceProblem(`${host} could not be found.`);
 			});
 	// Every address must be public: a host that also answers with a private one could be steered at the home network.
-	if (addresses.length === 0 || !addresses.every(isPublicAddress))
+	if (addresses.length === 0 || !addresses.every(isPublicAddress)) {
 		throw new SourceProblem(`${host} is not a public web address.`);
+	}
 }
 
 /** The address as a URL, or the problem the tutor can read. */
@@ -85,25 +91,29 @@ function redirectLocation(response: Response): string | undefined {
 
 /** The page a successful response holds: its title and readable text, or why it cannot be read. */
 async function pageFrom(response: Response, url: URL): Promise<Page> {
-	if (!response.ok)
+	if (!response.ok) {
 		throw new SourceProblem(`${url.host} answered ${response.status}`);
+	}
 	const type = response.headers.get("content-type") ?? "";
-	if (type.includes("pdf"))
+	if (type.includes("pdf")) {
 		throw new SourceProblem(
 			"That is a PDF. PDFs from the web can not be read yet; the learner can drop it into the chat.",
 		);
-	if (!type.includes("html") && !type.includes("text/plain"))
+	}
+	if (!(type.includes("html") || type.includes("text/plain"))) {
 		throw new SourceProblem(
 			`That is not a web page (${type.split(";")[0] || "unknown type"}).`,
 		);
+	}
 	const raw = await limitedText(response);
 	const { title, text } = type.includes("html")
 		? await pageText(raw)
 		: { title: url.pathname.split("/").pop() || url.host, text: raw };
-	if (text.trim().length < 200)
+	if (text.trim().length < 200) {
 		throw new SourceProblem(
 			"The page has almost no readable text; it may need a browser to show it.",
 		);
+	}
 	return {
 		url: url.href,
 		site: url.hostname.replace(/^www\./, ""),
@@ -133,9 +143,12 @@ export async function readWebPage(
 			signal: AbortSignal.timeout(15_000),
 		});
 		const next = redirectLocation(response);
-		if (next === undefined) return pageFrom(response, url);
-		if (hop >= maxRedirects)
+		if (next === undefined) {
+			return pageFrom(response, url);
+		}
+		if (hop >= maxRedirects) {
 			throw new SourceProblem("The page redirects too often.");
+		}
 		url = new URL(next, url);
 	}
 }
@@ -154,12 +167,16 @@ export function withoutSiteName(title: string): string {
 /** The body as text, cut at `maxBytes` so a huge page cannot fill memory. */
 async function limitedText(response: Response): Promise<string> {
 	const reader = response.body?.getReader();
-	if (!reader) return "";
+	if (!reader) {
+		return "";
+	}
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	while (size < maxBytes) {
 		const { done, value } = await reader.read();
-		if (done) break;
+		if (done) {
+			break;
+		}
 		chunks.push(value);
 		size += value.byteLength;
 	}
@@ -212,7 +229,9 @@ export async function pageText(
 	const main: string[] = [];
 	const write = (piece: string) => {
 		all.push(piece);
-		if (mainDepth > 0) main.push(piece);
+		if (mainDepth > 0) {
+			main.push(piece);
+		}
 	};
 	const rewriter = new HTMLRewriter()
 		.on("title", {
@@ -223,12 +242,16 @@ export async function pageText(
 				});
 			},
 			text(chunk) {
-				if (inTitle) title += chunk.text;
+				if (inTitle) {
+					title += chunk.text;
+				}
 			},
 		})
 		.on(skipped, {
 			element(el) {
-				if (!el.canHaveContent || el.selfClosing) return;
+				if (!el.canHaveContent || el.selfClosing) {
+					return;
+				}
 				skipDepth++;
 				el.onEndTag(() => {
 					skipDepth--;
@@ -237,7 +260,9 @@ export async function pageText(
 		})
 		.on("article, main, [role=main]", {
 			element(el) {
-				if (!el.canHaveContent || el.selfClosing) return;
+				if (!el.canHaveContent || el.selfClosing) {
+					return;
+				}
 				mainDepth++;
 				el.onEndTag(() => {
 					mainDepth--;
@@ -246,17 +271,26 @@ export async function pageText(
 		})
 		.on("*", {
 			element(el) {
-				if (!blocks.has(el.tagName)) return;
-				if (skipDepth === 0) write("\n");
-				if (el.canHaveContent && !el.selfClosing)
+				if (!blocks.has(el.tagName)) {
+					return;
+				}
+				if (skipDepth === 0) {
+					write("\n");
+				}
+				if (el.canHaveContent && !el.selfClosing) {
 					el.onEndTag(() => {
-						if (skipDepth === 0) write("\n");
+						if (skipDepth === 0) {
+							write("\n");
+						}
 					});
+				}
 			},
 		})
 		.on("body", {
 			text(chunk) {
-				if (skipDepth === 0 && !inTitle) write(chunk.text);
+				if (skipDepth === 0 && !inTitle) {
+					write(chunk.text);
+				}
 			},
 		});
 	await rewriter.transform(new Response(html)).text();
@@ -304,9 +338,9 @@ function decodeEntities(text: string): string {
 			if (code[0] === "#") {
 				const point =
 					code[1] === "x" || code[1] === "X"
-						? parseInt(code.slice(2), 16)
-						: parseInt(code.slice(1), 10);
-				return Number.isFinite(point) && point > 0 && point <= 0x10ffff
+						? Number.parseInt(code.slice(2), 16)
+						: Number.parseInt(code.slice(1), 10);
+				return Number.isFinite(point) && point > 0 && point <= 0x10_ff_ff
 					? String.fromCodePoint(point)
 					: whole;
 			}

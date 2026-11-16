@@ -22,7 +22,9 @@ export function demoLink(): PhoneLink {
 			: { state: "unpaired" };
 	const set = (next: LinkState) => {
 		state = next;
-		for (const listener of listeners) listener(next);
+		for (const listener of listeners) {
+			listener(next);
+		}
 	};
 	const connected = (): LinkState => ({
 		state: "connected",
@@ -77,7 +79,9 @@ export function demoPhones(): MacPhones {
 	let pairing: ReturnType<typeof setTimeout> | undefined;
 	const set = (next: PairedPhone[]) => {
 		phones = next;
-		for (const listener of listeners) listener(next);
+		for (const listener of listeners) {
+			listener(next);
+		}
 	};
 
 	return {
@@ -117,16 +121,19 @@ function demoQr(): string {
 	const cells: string[] = [];
 	let seed = 7;
 	const random = () => {
-		seed = (seed * 16807) % 2147483647;
-		return seed / 2147483647;
+		seed = (seed * 16_807) % 2_147_483_647;
+		return seed / 2_147_483_647;
 	};
-	for (let y = 0; y < size; y++)
+	for (let y = 0; y < size; y++) {
 		for (let x = 0; x < size; x++) {
 			const dark = inFinder(x, y, size)
 				? finderDark(x, y, size)
 				: random() > 0.52;
-			if (dark) cells.push(`M${x} ${y}h1v1h-1z`);
+			if (dark) {
+				cells.push(`M${x} ${y}h1v1h-1z`);
+			}
 		}
+	}
 	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><path fill="currentColor" d="${cells.join("")}"/></svg>`;
 }
 

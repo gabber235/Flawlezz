@@ -35,15 +35,17 @@ interface ReadingCardProps {
  */
 export function ReadingCard({ id, library, onRetry }: ReadingCardProps) {
 	const material = library.materials.find((m) => m.id === id);
-	if (!material)
+	if (!material) {
 		return <p className="reading-gone">This material was removed.</p>;
+	}
 	const ideas = library.units.filter((unit) =>
 		unit.from.some((source) => source.material === id),
 	);
 	const { reading } = material;
 
-	if (reading.status === "read")
+	if (reading.status === "read") {
 		return <ReadDone material={material} ideas={ideas} library={library} />;
+	}
 
 	const done =
 		reading.status === "reading" || reading.status === "stopped"
@@ -84,7 +86,7 @@ export function ReadingCard({ id, library, onRetry }: ReadingCardProps) {
 							? reading.at
 							: waitingLine(library, id)}
 					</div>
-					<div className="reading-bar" aria-hidden>
+					<div className="reading-bar" aria-hidden={true}>
 						<div
 							className="reading-bar-fill"
 							data-moving={reading.status === "reading" || undefined}
@@ -131,7 +133,7 @@ function waitingLine(library: Library, id: MaterialId): string {
 
 function FileGlyph({ kind }: { kind: Material["kind"] }) {
 	return (
-		<span className="file-glyph" data-kind={kind} aria-hidden>
+		<span className="file-glyph" data-kind={kind} aria-hidden={true}>
 			{kind === "pdf" ? "PDF" : kind === "image" ? "IMG" : "TXT"}
 		</span>
 	);
@@ -161,7 +163,7 @@ function ReadDone({
 	return (
 		<details className="reading-done">
 			<summary>
-				<span className="reading-check" aria-hidden />
+				<span className="reading-check" aria-hidden={true} />
 				<span>
 					Read <strong>{material.name}</strong>: {count(ideas.length, "idea")}
 					{regions.size > 1 ? ` in ${regions.size} regions` : ""}

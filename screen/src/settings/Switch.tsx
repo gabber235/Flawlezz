@@ -20,7 +20,7 @@ export function Switch({
 			disabled={disabled}
 			onClick={() => onChange(!on)}
 		>
-			<span className="settings-switch-knob" aria-hidden />
+			<span className="settings-switch-knob" aria-hidden={true} />
 		</button>
 	);
 }

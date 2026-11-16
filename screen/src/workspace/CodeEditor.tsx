@@ -143,8 +143,9 @@ export function CodeEditor({
 						spellcheck: "false",
 					}),
 					EditorView.updateListener.of((update) => {
-						if (update.docChanged)
+						if (update.docChanged) {
 							latest.current.onChange?.(update.state.doc.toString());
+						}
 					}),
 					language.of([]),
 					theme,
@@ -156,7 +157,9 @@ export function CodeEditor({
 		LanguageDescription.matchFilename(languages, initial.filename)
 			?.load()
 			.then((support) => {
-				if (!gone) editor.dispatch({ effects: language.reconfigure(support) });
+				if (!gone) {
+					editor.dispatch({ effects: language.reconfigure(support) });
+				}
 			});
 		return () => {
 			gone = true;
@@ -167,10 +170,11 @@ export function CodeEditor({
 	// Text from outside (the tutor showed new starting files, a draft came back) replaces what is there.
 	useEffect(() => {
 		const editor = view.current;
-		if (editor && editor.state.doc.toString() !== value)
+		if (editor && editor.state.doc.toString() !== value) {
 			editor.dispatch({
 				changes: { from: 0, to: editor.state.doc.length, insert: value },
 			});
+		}
 	}, [value]);
 
 	return (

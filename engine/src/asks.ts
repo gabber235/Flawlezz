@@ -28,10 +28,14 @@ export function asks(conversation: Conversation): Ask[] {
 		message.role !== "tutor"
 			? []
 			: message.parts.flatMap((part) => {
-					if (part.kind !== "text") return [];
+					if (part.kind !== "text") {
+						return [];
+					}
 					return [...part.text.matchAll(askHeader)].flatMap((header) => {
 						const id = header[2]!.match(/#([\w-]+)/)?.[1];
-						if (!id) return [];
+						if (!id) {
+							return [];
+						}
 						const rest = part.text.slice(header.index + header[0].length + 1);
 						const close = rest.match(new RegExp(`^ *${header[1]} *$`, "m"));
 						const kind = header[2]!.match(/\banswer="?(\w+)"?/)?.[1] ?? "text";

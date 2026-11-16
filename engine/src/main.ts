@@ -21,6 +21,7 @@ import { startServer } from "./server.ts";
 import { fileSettings } from "./settings.ts";
 import { backgroundModelDefaults, tutorModelDefaults } from "./tutor-models.ts";
 import { startWebSearch } from "./web-search.ts";
+import process from "node:process";
 
 const token = process.env.FLAWLEZZ_ENGINE_TOKEN;
 if (!token) {
@@ -77,8 +78,9 @@ const code = await startCodeSetup({
 	files: runnerFiles(shipped),
 	builtHere: process.env.FLAWLEZZ_SANDBOX,
 });
-if (!code.runner.availability.available)
+if (!code.runner.availability.available) {
 	console.error(`workspaces are off: ${code.runner.availability.reason}`);
+}
 
 const server = startServer({
 	engine: createEngine({

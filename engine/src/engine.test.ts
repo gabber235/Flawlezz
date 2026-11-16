@@ -268,7 +268,9 @@ describe("engine", () => {
 		expect(contexts[0]!.systemPrompt).toContain('- "notes.md", 1 part:');
 		await new Promise<void>((resolve) => {
 			const stop = engine.subscribeLibrary((library) => {
-				if (library.units.length === 0) return;
+				if (library.units.length === 0) {
+					return;
+				}
 				queueMicrotask(() => stop());
 				resolve();
 			});
@@ -1514,8 +1516,9 @@ describe("voice", () => {
 					: { available: false, reason: "no VMs here" },
 				async run(request) {
 					asked.push(request);
-					if (control.held)
+					if (control.held) {
 						await new Promise<void>((resolve) => (release = resolve));
+					}
 					return {
 						ok: true,
 						outcome: {
@@ -2761,7 +2764,9 @@ describe("voice on an open question card", () => {
 
 async function until(condition: () => boolean): Promise<void> {
 	for (let waited = 0; !condition(); waited += 5) {
-		if (waited > 2000) throw new Error("timed out waiting");
+		if (waited > 2000) {
+			throw new Error("timed out waiting");
+		}
 		await new Promise((resolve) => setTimeout(resolve, 5));
 	}
 }

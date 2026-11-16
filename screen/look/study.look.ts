@@ -73,16 +73,28 @@ test("settings open over the chat", async ({ page }) => {
 	await expect(page).toHaveScreenshot("settings.png");
 });
 
+/**
+ * Moves the pointer off the controls it just pressed, so a still never catches a hover
+ * highlight halfway through its fade.
+ */
+async function restPointer(page: Page): Promise<void> {
+	await page.mouse.move(2, 2);
+}
+
 /** Draws one continuous stroke through `points` with the mouse, never resting long enough to snap. */
 async function stroke(
 	page: Page,
 	points: readonly (readonly [number, number])[],
 ): Promise<void> {
 	const [first, ...rest] = points;
-	if (!first) return;
+	if (!first) {
+		return;
+	}
 	await page.mouse.move(first[0], first[1]);
 	await page.mouse.down();
-	for (const [x, y] of rest) await page.mouse.move(x, y, { steps: 8 });
+	for (const [x, y] of rest) {
+		await page.mouse.move(x, y, { steps: 8 });
+	}
 	await page.mouse.up();
 }
 
@@ -129,6 +141,7 @@ test("the learner zooms and drags the map", async ({ page }) => {
 	await openScene(page, "map");
 	await expect(page.getByText("the rest you have")).toBeVisible();
 	await page.getByRole("button", { name: "Zoom in" }).click();
+	await restPointer(page);
 	await expect(page).toHaveScreenshot("map-zoomed.png");
 	await stroke(page, [
 		[900, 600],
@@ -136,5 +149,6 @@ test("the learner zooms and drags the map", async ({ page }) => {
 	]);
 	await expect(page).toHaveScreenshot("map-dragged.png");
 	await page.getByRole("button", { name: "Show the whole map" }).click();
+	await restPointer(page);
 	await expect(page).toHaveScreenshot("map-whole.png");
 });

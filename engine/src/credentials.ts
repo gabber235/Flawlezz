@@ -44,7 +44,9 @@ export function keychainCredentials({
 
 	async function read(providerId: string): Promise<Credential | undefined> {
 		const stored = await keychain.get({ service, name: providerId });
-		if (!stored) return undefined;
+		if (!stored) {
+			return undefined;
+		}
 		try {
 			const credential: unknown = JSON.parse(stored);
 			return isCredential(credential) ? credential : undefined;
@@ -59,7 +61,9 @@ export function keychainCredentials({
 			const found: CredentialInfo[] = [];
 			for (const providerId of providerIds) {
 				const credential = await read(providerId);
-				if (credential) found.push({ providerId, type: credential.type });
+				if (credential) {
+					found.push({ providerId, type: credential.type });
+				}
 			}
 			return found;
 		},
@@ -67,7 +71,9 @@ export function keychainCredentials({
 			serialized(providerId, async () => {
 				const current = await read(providerId);
 				const next = await fn(current);
-				if (!next) return current;
+				if (!next) {
+					return current;
+				}
 				await keychain.set({
 					service,
 					name: providerId,
@@ -83,7 +89,9 @@ export function keychainCredentials({
 }
 
 function isCredential(value: unknown): value is Credential {
-	if (!value || typeof value !== "object") return false;
+	if (!value || typeof value !== "object") {
+		return false;
+	}
 	const type = (value as { type?: unknown }).type;
 	return type === "api_key" || type === "oauth";
 }

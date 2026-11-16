@@ -138,13 +138,16 @@ export function editMap(
 		const circle = edited.units.filter(
 			(unit) => after.has(unit.id) && !before.has(unit.id),
 		);
-		if (circle.length > 0)
+		if (circle.length > 0) {
 			refuse(
 				`This would make ${circle.map((unit) => unit.title).join(", ")} build on each other in a circle.`,
 			);
+		}
 		return { ok: true, library: edited };
 	} catch (error) {
-		if (error instanceof Refused) return { ok: false, problem: error.message };
+		if (error instanceof Refused) {
+			return { ok: false, problem: error.message };
+		}
 		throw error;
 	}
 }
@@ -153,7 +156,9 @@ type Edit<Op extends MapChange["op"]> = Extract<MapChange, { op: Op }>;
 
 function bringBack(library: Library, edit: Edit<"bring-back">): Library {
 	const unit = findUnit(library.units, edit.idea);
-	if (!unit?.aside) refuse(`No idea called "${edit.idea}" is set aside.`);
+	if (!unit?.aside) {
+		refuse(`No idea called "${edit.idea}" is set aside.`);
+	}
 	return {
 		...library,
 		units: library.units.map((u) => (u.id === unit.id ? withoutAside(u) : u)),
@@ -163,17 +168,20 @@ function bringBack(library: Library, edit: Edit<"bring-back">): Library {
 function renameIdea(library: Library, edit: Edit<"rename">): Library {
 	const unit = idea(library, edit.idea);
 	const taken = findUnit(library.units, edit.to);
-	if (taken && taken.id !== unit.id)
+	if (taken && taken.id !== unit.id) {
 		refuse(
 			`There is already an idea called "${taken.title}". Merge the two instead.`,
 		);
+	}
 	return updateIdea(library, unit.id, { title: edit.to.trim() });
 }
 
 function linkIdeas(library: Library, edit: Edit<"link">): Library {
 	const unit = idea(library, edit.idea);
 	const needed = idea(library, edit.needs);
-	if (unit.id === needed.id) refuse(`"${unit.title}" cannot build on itself.`);
+	if (unit.id === needed.id) {
+		refuse(`"${unit.title}" cannot build on itself.`);
+	}
 	return unit.needs.includes(needed.id)
 		? library
 		: updateIdea(library, unit.id, { needs: [...unit.needs, needed.id] });
@@ -201,10 +209,11 @@ function moveIdea(
 function renameRegion(library: Library, edit: Edit<"rename-region">): Library {
 	const area = region(library, edit.region);
 	const taken = findRegion(library.regions, edit.to, area.island);
-	if (taken && taken.id !== area.id)
+	if (taken && taken.id !== area.id) {
 		refuse(
 			`${area.island} already has a region called "${taken.name}". Merge the two instead.`,
 		);
+	}
 	return updateRegion(library, area, { name: edit.to.trim() });
 }
 
@@ -212,17 +221,20 @@ function moveRegion(library: Library, edit: Edit<"move-region">): Library {
 	const area = region(library, edit.region);
 	const island = islandNamed(library.regions, edit.island);
 	const taken = findRegion(library.regions, area.name, island);
-	if (taken && taken.id !== area.id)
+	if (taken && taken.id !== area.id) {
 		refuse(
 			`${island} already has a region called "${taken.name}". Merge the two instead.`,
 		);
+	}
 	return updateRegion(library, area, { island });
 }
 
 function mergeRegion(library: Library, edit: Edit<"merge-region">): Library {
 	const gone = region(library, edit.region);
 	const kept = region(library, edit.into);
-	if (gone.id === kept.id) refuse(`"${gone.name}" cannot merge into itself.`);
+	if (gone.id === kept.id) {
+		refuse(`"${gone.name}" cannot merge into itself.`);
+	}
 	return {
 		...library,
 		units: library.units.map((unit) =>
@@ -233,10 +245,11 @@ function mergeRegion(library: Library, edit: Edit<"merge-region">): Library {
 
 function renameIsland(library: Library, edit: Edit<"rename-island">): Library {
 	const key = keyOf(edit.island);
-	if (!library.regions.some((r) => keyOf(r.island) === key))
+	if (!library.regions.some((r) => keyOf(r.island) === key)) {
 		refuse(
 			`No island called "${edit.island}". Islands: ${islands(library.regions)}.`,
 		);
+	}
 	const to = islandNamed(
 		library.regions.filter((r) => keyOf(r.island) !== key),
 		edit.to,
@@ -252,10 +265,11 @@ function renameIsland(library: Library, edit: Edit<"rename-island">): Library {
 				keyOf(other.name) === keyOf(r.name),
 		),
 	);
-	if (twice)
+	if (twice) {
 		refuse(
 			`Both islands have a region called "${twice.name}". Merge or rename one first.`,
 		);
+	}
 	return { ...library, regions };
 }
 
@@ -334,11 +348,14 @@ function idea(library: Library, wanted: string): Unit {
 function region(library: Library, wanted: string): Region {
 	const key = keyOf(wanted);
 	const named = library.regions.filter((r) => keyOf(r.name) === key);
-	if (named.length === 1) return named[0]!;
-	if (named.length > 1)
+	if (named.length === 1) {
+		return named[0]!;
+	}
+	if (named.length > 1) {
 		refuse(
 			`More than one island has a region called "${wanted}": write ${named.map((r) => `"${r.island}: ${r.name}"`).join(" or ")}.`,
 		);
+	}
 	const colon = wanted.indexOf(":");
 	const found =
 		colon > 0
@@ -367,8 +384,12 @@ function inCircles(units: readonly Unit[]): ReadonlySet<UnitId> {
 		const stack = [...(byId.get(from)?.needs ?? [])];
 		while (stack.length > 0) {
 			const id = stack.pop()!;
-			if (id === to) return true;
-			if (seen.has(id)) continue;
+			if (id === to) {
+				return true;
+			}
+			if (seen.has(id)) {
+				continue;
+			}
 			seen.add(id);
 			stack.push(...(byId.get(id)?.needs ?? []));
 		}
@@ -430,7 +451,9 @@ const strength: Record<Knowledge["state"], number> = {
 
 /** `gone` folded into `kept`: sources and needs join, links and lessons point at `kept`, and the stronger knowledge (the newer when equal) stays. */
 function mergeIdea(library: Library, gone: Unit, kept: Unit): Library {
-	if (gone.id === kept.id) refuse(`"${gone.title}" cannot merge into itself.`);
+	if (gone.id === kept.id) {
+		refuse(`"${gone.title}" cannot merge into itself.`);
+	}
 	const from = [
 		...kept.from,
 		...gone.from.filter(
@@ -445,8 +468,12 @@ function mergeIdea(library: Library, gone: Unit, kept: Unit): Library {
 	);
 	const swap = (id: UnitId) => (id === gone.id ? kept.id : id);
 	const units = library.units.flatMap((unit) => {
-		if (unit.id === gone.id) return [];
-		if (unit.id === kept.id) return [{ ...unit, from, needs }];
+		if (unit.id === gone.id) {
+			return [];
+		}
+		if (unit.id === kept.id) {
+			return [{ ...unit, from, needs }];
+		}
 		return unit.needs.includes(gone.id)
 			? [
 					{
@@ -461,14 +488,14 @@ function mergeIdea(library: Library, gone: Unit, kept: Unit): Library {
 
 	const a = library.knowledge[kept.id];
 	const b = library.knowledge[gone.id];
-	const best = !a
+	const best = a
 		? b
-		: !b
-			? a
-			: strength[b.state] > strength[a.state] ||
-					(strength[b.state] === strength[a.state] && b.at > a.at)
+			? strength[b.state] > strength[a.state] ||
+				(strength[b.state] === strength[a.state] && b.at > a.at)
 				? b
-				: a;
+				: a
+			: a
+		: b;
 	const { [gone.id]: _gone, [kept.id]: _kept, ...others } = library.knowledge;
 	const knowledge = best ? { ...others, [kept.id]: best } : others;
 

@@ -22,7 +22,9 @@ export function PhoneApp({
 		link.state().then((first) => current && setState((seen) => seen ?? first));
 		// Coming back to the app is the moment to try an away Mac again.
 		const visible = () => {
-			if (document.visibilityState === "visible") link.retry();
+			if (document.visibilityState === "visible") {
+				link.retry();
+			}
 		};
 		document.addEventListener("visibilitychange", visible);
 		return () => {
@@ -44,7 +46,9 @@ export function PhoneApp({
 		[url, token],
 	);
 	const lastClient = useRef<EngineClient>(undefined);
-	if (fresh) lastClient.current = fresh;
+	if (fresh) {
+		lastClient.current = fresh;
+	}
 	// Started while the Mac is away: what the phone saw last time, read only.
 	const paired = state !== undefined && state.state !== "unpaired";
 	const offline = useMemo(
@@ -53,18 +57,23 @@ export function PhoneApp({
 	);
 	// An unpaired phone keeps nothing from the Mac.
 	useEffect(() => {
-		if (state?.state === "unpaired") forgetSeen(localStorage);
+		if (state?.state === "unpaired") {
+			forgetSeen(localStorage);
+		}
 	}, [state?.state]);
 	const client = fresh ?? lastClient.current ?? offline;
 
-	if (!state) return <div className="startup" />;
+	if (!state) {
+		return <div className="startup" />;
+	}
 	if (
 		!client ||
 		state.state === "unpaired" ||
 		state.state === "pairing" ||
 		(state.state === "refused" && !state.mac)
-	)
+	) {
 		return <PairPage link={link} state={state} />;
+	}
 	return (
 		<div className="phone-shell">
 			<LinkBanner
@@ -92,7 +101,9 @@ function LinkBanner({
 	const [lasting, setLasting] = useState(false);
 	useEffect(() => {
 		setLasting(false);
-		if (state.state !== "connecting") return;
+		if (state.state !== "connecting") {
+			return;
+		}
 		const wait = setTimeout(() => setLasting(true), 1500);
 		return () => clearTimeout(wait);
 	}, [state.state]);
@@ -157,18 +168,20 @@ function PairPage({ link, state }: { link: PhoneLink; state: LinkState }) {
 		setProblem(undefined);
 		const ended = await link.pair(text.trim()).catch((error: unknown) => {
 			setProblem(linkProblem(error));
-			return undefined;
 		});
-		if (ended?.state === "refused") setProblem(ended.reason);
+		if (ended?.state === "refused") {
+			setProblem(ended.reason);
+		}
 	}
 
 	async function scan() {
 		setProblem(undefined);
 		const scanned = await link.scan!().catch((error: unknown) => {
 			setProblem(linkProblem(error));
-			return undefined;
 		});
-		if (scanned) await pair(scanned);
+		if (scanned) {
+			await pair(scanned);
+		}
 	}
 
 	const shown = problem ?? refused;
@@ -192,7 +205,7 @@ function PairPage({ link, state }: { link: PhoneLink; state: LinkState }) {
 			{shown && !pairing && <p className="pair-problem">{shown}</p>}
 			{pairing ? (
 				<p className="pair-waiting" role="status">
-					<span className="typing" aria-hidden>
+					<span className="typing" aria-hidden={true}>
 						<i />
 						<i />
 						<i />

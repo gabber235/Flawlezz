@@ -61,7 +61,9 @@ export function createJuice(deps: JuiceDeps) {
 	const sized = (size: JuiceSize): JuiceSize =>
 		settings.juice === "quiet" ? "small" : size;
 	const play = (sound: JuiceSound) => {
-		if (settings.sound) deps.play(sound);
+		if (settings.sound) {
+			deps.play(sound);
+		}
 	};
 
 	return {
@@ -78,7 +80,9 @@ export function createJuice(deps: JuiceDeps) {
 			} catch {
 				// Kept for this session only.
 			}
-			for (const listener of listeners) listener();
+			for (const listener of listeners) {
+				listener();
+			}
 		},
 		/** The size a moment shows at, after the full or quiet setting. */
 		size: sized,
@@ -89,21 +93,30 @@ export function createJuice(deps: JuiceDeps) {
 				...(step === undefined ? {} : { step }),
 			};
 			deps.buzz(sound.size);
-			if (!talking) return play(sound);
+			if (!talking) {
+				return play(sound);
+			}
 			// While talking only the biggest waiting sound is kept; a run collapses into one.
 			if (
 				!waiting ||
 				sizes.indexOf(sound.size) >= sizes.indexOf(waiting.sound.size)
-			)
+			) {
 				waiting = { sound, at: deps.now() };
+			}
 		},
 		talking(now: boolean) {
-			if (talking === now) return;
+			if (talking === now) {
+				return;
+			}
 			talking = now;
-			if (now) return;
+			if (now) {
+				return;
+			}
 			const held = waiting;
 			waiting = undefined;
-			if (held && deps.now() - held.at <= talkWaitMs) play(held.sound);
+			if (held && deps.now() - held.at <= talkWaitMs) {
+				play(held.sound);
+			}
 		},
 	};
 }
@@ -137,7 +150,9 @@ function note(
 function playSound({ size, step }: JuiceSound) {
 	try {
 		audio ??= new AudioContext();
-		if (audio.state === "suspended") audio.resume();
+		if (audio.state === "suspended") {
+			audio.resume();
+		}
 		const at = audio.currentTime + 0.01;
 		if (step !== undefined) {
 			note(
@@ -161,7 +176,7 @@ function playSound({ size, step }: JuiceSound) {
 			case "big":
 				for (const [index, frequency] of [
 					523.25, 659.25, 783.99, 1046.5,
-				].entries())
+				].entries()) {
 					note(
 						audio,
 						frequency,
@@ -170,6 +185,7 @@ function playSound({ size, step }: JuiceSound) {
 						0.08,
 						"triangle",
 					);
+				}
 				note(audio, 2093, at + 0.32, 0.6, 0.025);
 				return;
 		}
@@ -217,7 +233,9 @@ export function useArrived(value: boolean): boolean {
 export function useJuiceOnArrival(when: boolean, size: JuiceSize) {
 	const arrived = useArrived(when);
 	useEffect(() => {
-		if (arrived) juice.fire(size);
+		if (arrived) {
+			juice.fire(size);
+		}
 	}, [arrived, size]);
 	return arrived;
 }
@@ -226,7 +244,9 @@ export function useJuiceOnArrival(when: boolean, size: JuiceSize) {
 export function useJuiceRun(count: number, size: JuiceSize) {
 	const fired = useRef(count);
 	useEffect(() => {
-		if (count > fired.current) juice.fire(size, count - 1);
+		if (count > fired.current) {
+			juice.fire(size, count - 1);
+		}
 		fired.current = count;
 	}, [count, size]);
 }
@@ -237,7 +257,8 @@ export function listenForPresses(root: Document) {
 		if (
 			event.target instanceof Element &&
 			event.target.closest(".press-button")
-		)
+		) {
 			juice.fire("small");
+		}
 	});
 }

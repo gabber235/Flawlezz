@@ -94,10 +94,11 @@ const tauriLink: PhoneLink = {
 		const allowed =
 			(await scanner.checkPermissions()) === "granted" ||
 			(await scanner.requestPermissions()) === "granted";
-		if (!allowed)
+		if (!allowed) {
 			throw new Error(
 				"Flawlezz may not use the camera. Allow it in Settings, or paste the code instead.",
 			);
+		}
 		const scanned = await scanner
 			.scan({ formats: [scanner.Format.QRCode], windowed: false })
 			.catch(() => undefined);
@@ -116,23 +117,23 @@ const demo = import.meta.env?.DEV && params.get("link") === "demo";
 
 /** The phone's link: the shell's on a phone, a stand in with `?device=phone&link=demo` during development. */
 export const phoneLink: PhoneLink | undefined =
-	device !== "phone"
-		? undefined
-		: isTauri()
+	device === "phone"
+		? isTauri()
 			? tauriLink
 			: demo
 				? demoLink()
-				: undefined;
+				: undefined
+		: undefined;
 
 /** The Mac's phones: the shell's in the Mac app, a stand in with `?link=demo` during development. */
 export const macPhones: MacPhones | undefined =
-	device !== "mac"
-		? undefined
-		: isTauri()
+	device === "mac"
+		? isTauri()
 			? tauriPhones
 			: demo
 				? demoPhones()
-				: undefined;
+				: undefined
+		: undefined;
 
 /** A failed shell call in words for the learner. */
 export const linkProblem = (error: unknown) =>

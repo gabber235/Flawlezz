@@ -49,16 +49,20 @@ const results = 6;
 const timeout = () => AbortSignal.timeout(15_000);
 
 async function answer(response: Response, engine: string): Promise<Response> {
-	if (response.status === 401 || response.status === 403)
+	if (response.status === 401 || response.status === 403) {
 		throw new KeyRejected(`${engine} refused the key (${response.status})`);
-	if (response.status === 402)
+	}
+	if (response.status === 402) {
 		throw new SourceProblem(`${engine} is out of credit (402)`);
-	if (response.status === 429)
+	}
+	if (response.status === 429) {
 		throw new SourceProblem(
 			`${engine} is busy or at its limit right now (429)`,
 		);
-	if (!response.ok)
+	}
+	if (!response.ok) {
 		throw new SourceProblem(`${engine} answered ${response.status}`);
+	}
 	return response;
 }
 
@@ -236,10 +240,11 @@ const engines: Readonly<Record<SearchEngineId, Engine>> = {
 				"DuckDuckGo",
 			);
 			const hits = duckDuckGoHits(await response.text());
-			if (hits.length === 0)
+			if (hits.length === 0) {
 				throw new SourceProblem(
 					"DuckDuckGo gave no results page; it may be blocking searches from here for a while",
 				);
+			}
 			return hits.slice(0, results);
 		},
 	},
@@ -259,7 +264,9 @@ export function duckDuckGoHits(html: string): SearchHit[] {
 	];
 	return titles.flatMap(([, href, title]) => {
 		const url = resultUrl(plain(href!));
-		if (!url) return [];
+		if (!url) {
+			return [];
+		}
 		const snippet =
 			snippets.find(([, other]) => resultUrl(plain(other!)) === url)?.[2] ?? "";
 		return [{ title: plain(title!), url, snippet: plain(snippet) }];
@@ -310,8 +317,11 @@ export async function startWebSearch({
 	const entry = (id: SearchEngineId) => ({ service, name: `search-${id}` });
 	const listeners = new Set<SearchListener>();
 	const saved = new Set<SearchEngineId>();
-	for (const id of keyed)
-		if (await keychain.get(entry(id)).catch(() => null)) saved.add(id);
+	for (const id of keyed) {
+		if (await keychain.get(entry(id)).catch(() => null)) {
+			saved.add(id);
+		}
+	}
 	let chosen = (await settings.read()).search?.chosen ?? "auto";
 	let onOpenRouter = false;
 	let checking: SearchEngineId | undefined;
@@ -347,7 +357,9 @@ export async function startWebSearch({
 	});
 	const publish = () => {
 		const setup = state();
-		for (const listener of listeners) listener(setup);
+		for (const listener of listeners) {
+			listener(setup);
+		}
 	};
 	const choose = async (next: "auto" | SearchEngineId) => {
 		chosen = next;
@@ -361,16 +373,18 @@ export async function startWebSearch({
 		switch (engines[id].needs) {
 			case "key": {
 				const key = await keychain.get(entry(id));
-				if (!key)
+				if (!key) {
 					throw new SourceProblem(`${engines[id].name} has no key saved`);
+				}
 				return key;
 			}
 			case "openrouter": {
 				const key = await apiKey("openrouter");
-				if (!key)
+				if (!key) {
 					throw new SourceProblem(
 						"OpenRouter search needs OpenRouter connected with a key",
 					);
+				}
 				return key;
 			}
 			case "nothing":
@@ -381,11 +395,12 @@ export async function startWebSearch({
 	async function chooseSearch(
 		command: Extract<SearchCommand, { type: "choose-search" }>,
 	): Promise<CommandResult> {
-		if (command.engine !== "auto" && !ready(command.engine))
+		if (command.engine !== "auto" && !ready(command.engine)) {
 			return refuse(
 				"search-not-ready",
 				`${engines[command.engine].name} needs ${engines[command.engine].needs === "key" ? "a key" : "the tutor on OpenRouter"} first`,
 			);
+		}
 		problem = undefined;
 		await choose(command.engine);
 		publish();
@@ -394,8 +409,9 @@ export async function startWebSearch({
 
 	/** Why a key failed its check, in words for the learner. */
 	function keyProblem(name: string, error: unknown): string {
-		if (error instanceof KeyRejected)
+		if (error instanceof KeyRejected) {
 			return `${name} did not accept that key. Copy it again from its site.`;
+		}
 		return `Could not check the key: ${error instanceof Error ? error.message : String(error)}. Try again in a moment.`;
 	}
 
@@ -403,9 +419,12 @@ export async function startWebSearch({
 		command: Extract<SearchCommand, { type: "set-search-key" }>,
 	): Promise<CommandResult> {
 		const engine = engines[command.engine];
-		if (engine.needs !== "key")
+		if (engine.needs !== "key") {
 			return refuse("invalid-command", `${engine.name} takes no key`);
-		if (checking) return refuse("busy", "a key is being checked");
+		}
+		if (checking) {
+			return refuse("busy", "a key is being checked");
+		}
 		checking = command.engine;
 		problem = undefined;
 		publish();
@@ -431,7 +450,9 @@ export async function startWebSearch({
 	): Promise<CommandResult> {
 		await keychain.delete(entry(command.engine));
 		saved.delete(command.engine);
-		if (chosen === command.engine) await choose("auto");
+		if (chosen === command.engine) {
+			await choose("auto");
+		}
 		publish();
 		return { ok: true };
 	}
@@ -457,7 +478,9 @@ export async function startWebSearch({
 			return () => listeners.delete(listener);
 		},
 		aiChanged(connected) {
-			if (onOpenRouter === connected.includes("openrouter")) return;
+			if (onOpenRouter === connected.includes("openrouter")) {
+				return;
+			}
 			onOpenRouter = connected.includes("openrouter");
 			publish();
 		},

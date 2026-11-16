@@ -55,7 +55,9 @@ function liveClient() {
 	return {
 		client,
 		conversation: (event: ConversationEvent) => {
-			for (const f of conversations) f(event);
+			for (const f of conversations) {
+				f(event);
+			}
 		},
 		setup: (s: Setup) => setup!(s),
 		library: (l: Library) => library!(l),

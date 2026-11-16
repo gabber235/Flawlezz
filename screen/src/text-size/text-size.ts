@@ -37,7 +37,9 @@ export function createTextSize(deps: TextSizeDeps) {
 	};
 
 	const set = (next: TextSize) => {
-		if (next === size) return;
+		if (next === size) {
+			return;
+		}
 		size = next;
 		try {
 			deps.storage?.setItem(sizeKey, String(size));
@@ -45,7 +47,9 @@ export function createTextSize(deps: TextSizeDeps) {
 			// Kept for this session only.
 		}
 		apply();
-		for (const listener of listeners) listener();
+		for (const listener of listeners) {
+			listener();
+		}
 	};
 	/** One step bigger or smaller, stopping at either end. */
 	const step = (by: 1 | -1) =>
@@ -72,11 +76,18 @@ export function createTextSize(deps: TextSizeDeps) {
 		key(
 			event: Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey">,
 		): boolean {
-			if (!(event.metaKey || event.ctrlKey) || event.altKey) return false;
-			if (event.key === "=" || event.key === "+") step(1);
-			else if (event.key === "-" || event.key === "_") step(-1);
-			else if (event.key === "0") set(1);
-			else return false;
+			if (!(event.metaKey || event.ctrlKey) || event.altKey) {
+				return false;
+			}
+			if (event.key === "=" || event.key === "+") {
+				step(1);
+			} else if (event.key === "-" || event.key === "_") {
+				step(-1);
+			} else if (event.key === "0") {
+				set(1);
+			} else {
+				return false;
+			}
 			return true;
 		},
 	};
@@ -103,10 +114,14 @@ export const textSize: TextSizeStore | undefined =
 
 /** Zooms to the kept size and listens for the zoom keys. */
 export function startTextSize(root: Window) {
-	if (!textSize) return;
+	if (!textSize) {
+		return;
+	}
 	textSize.start();
 	root.addEventListener("keydown", (event) => {
-		if (textSize.key(event)) event.preventDefault();
+		if (textSize.key(event)) {
+			event.preventDefault();
+		}
 	});
 }
 

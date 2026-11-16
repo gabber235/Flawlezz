@@ -90,7 +90,9 @@ describe("latestOnly", () => {
 		const sent: string[] = [];
 		const sender = latestOnly(async (text: string) => {
 			sent.push(text);
-			if (text === "a") throw new Error("refused");
+			if (text === "a") {
+				throw new Error("refused");
+			}
 		});
 		sender.push("a");
 		await sender.flush();

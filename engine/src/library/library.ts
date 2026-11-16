@@ -197,7 +197,9 @@ export async function openLibrary({
 
 	const change = (update: (current: Library) => Library) => {
 		library = update(library);
-		for (const listener of listeners) listener(library);
+		for (const listener of listeners) {
+			listener(library);
+		}
 		const snapshot: SavedLibrary = { library, next: Object.fromEntries(next) };
 		saving = saving
 			.then(() => store.save(snapshot))
@@ -215,12 +217,16 @@ export async function openLibrary({
 		updateMaterial(id, (m) => ({ ...m, reading }));
 
 	function pump(): void {
-		if (running || closed) return;
+		if (running || closed) {
+			return;
+		}
 		const material = library.materials.find(
 			(m) => m.reading.status === "waiting",
 		);
 		const current = reader();
-		if (!material || !current) return;
+		if (!(material && current)) {
+			return;
+		}
 		const controller = new AbortController();
 		const done = read(material.id, current, controller.signal).finally(() => {
 			running = undefined;
@@ -239,7 +245,9 @@ export async function openLibrary({
 	): Promise<boolean> {
 		const section = sections[index]!;
 		const total = sections.length;
-		if (signal.aborted) return false;
+		if (signal.aborted) {
+			return false;
+		}
 		setReading(id, {
 			status: "reading",
 			at: section.where,
@@ -262,7 +270,9 @@ export async function openLibrary({
 				regions: library.regions,
 			};
 			const { ideas, cost } = await readSection(model, section, known, signal);
-			if (signal.aborted) return false;
+			if (signal.aborted) {
+				return false;
+			}
 			next.set(id, index + 1);
 			change((current) => ({
 				...current,
@@ -278,13 +288,14 @@ export async function openLibrary({
 			}));
 			return true;
 		} catch (error) {
-			if (!signal.aborted)
+			if (!signal.aborted) {
 				setReading(id, {
 					status: "stopped",
 					problem: readingProblem(error, explain),
 					done: index,
 					total,
 				});
+			}
 			return false;
 		}
 	}
@@ -304,8 +315,11 @@ export async function openLibrary({
 			});
 			return;
 		}
-		for (let index = next.get(id) ?? 0; index < sections.length; index++)
-			if (!(await readStep(id, reader, sections, index, signal))) return;
+		for (let index = next.get(id) ?? 0; index < sections.length; index++) {
+			if (!(await readStep(id, reader, sections, index, signal))) {
+				return;
+			}
+		}
 		setReading(id, { status: "read" });
 	}
 
@@ -331,7 +345,9 @@ export async function openLibrary({
 		} = {},
 	): { readonly unit: Unit; readonly added: boolean } {
 		const existing = findUnit(library.units, title);
-		if (existing) return { unit: existing, added: false };
+		if (existing) {
+			return { unit: existing, added: false };
+		}
 		const name = place.region?.trim() || "From our conversation";
 		// A new region named without an island gets an island of its own name.
 		const { regions, region } = placeIn(
@@ -359,7 +375,9 @@ export async function openLibrary({
 	/** Stops the running read, if it is `id` or any when `id` is undefined, and waits for it to end. */
 	async function stopReading(id?: MaterialId): Promise<void> {
 		const current = running;
-		if (!current || (id !== undefined && current.id !== id)) return;
+		if (!current || (id !== undefined && current.id !== id)) {
+			return;
+		}
 		current.controller.abort();
 		await current.done.catch(() => {});
 	}
@@ -396,7 +414,7 @@ export async function openLibrary({
 		},
 		async execute(command) {
 			const material = library.materials.find((m) => m.id === command.material);
-			if (!material)
+			if (!material) {
 				return {
 					ok: false,
 					error: {
@@ -404,10 +422,12 @@ export async function openLibrary({
 						message: `no material "${command.material}"`,
 					},
 				};
+			}
 			switch (command.type) {
 				case "retry-reading":
-					if (material.reading.status === "stopped")
+					if (material.reading.status === "stopped") {
 						setReading(material.id, { status: "waiting" });
+					}
 					pump();
 					return { ok: true };
 				case "remove-material":
@@ -435,7 +455,9 @@ export async function openLibrary({
 		},
 		editMap(changes) {
 			const result = editMap(library, changes, newId);
-			if (!result.ok) return result;
+			if (!result.ok) {
+				return result;
+			}
 			change(() => result.library);
 			return { ok: true };
 		},
@@ -470,8 +492,9 @@ export async function openLibrary({
 			const fact = text.trim();
 			if (
 				library.facts.some((f) => f.text.toLowerCase() === fact.toLowerCase())
-			)
+			) {
 				return;
+			}
 			change((current) => ({
 				...current,
 				facts: [
@@ -481,7 +504,9 @@ export async function openLibrary({
 			}));
 		},
 		forget(id) {
-			if (!library.facts.some((f) => f.id === id)) return false;
+			if (!library.facts.some((f) => f.id === id)) {
+				return false;
+			}
 			change((current) => ({
 				...current,
 				facts: current.facts.filter((f) => f.id !== id),
@@ -510,28 +535,34 @@ export async function openLibrary({
 			return proposal;
 		},
 		answerTeaching(id, answer) {
-			if (library.teaching.find((t) => t.id === id)?.status.kind !== "proposed")
+			if (
+				library.teaching.find((t) => t.id === id)?.status.kind !== "proposed"
+			) {
 				return false;
+			}
 			const at = Date.now();
 			change((current) => ({
 				...current,
 				teaching: current.teaching.map((t) =>
-					t.id !== id
-						? t
-						: answer.adopt
+					t.id === id
+						? answer.adopt
 							? {
 									...t,
 									rule: answer.rule?.trim() || t.rule,
 									status: { kind: "adopted", at },
 								}
-							: { ...t, status: { kind: "declined", at } },
+							: { ...t, status: { kind: "declined", at } }
+						: t,
 				),
 			}));
 			return true;
 		},
 		undoTeaching(id) {
-			if (library.teaching.find((t) => t.id === id)?.status.kind !== "adopted")
+			if (
+				library.teaching.find((t) => t.id === id)?.status.kind !== "adopted"
+			) {
 				return false;
+			}
 			change((current) => ({
 				...current,
 				teaching: current.teaching.map((t) =>
@@ -544,7 +575,9 @@ export async function openLibrary({
 		},
 		async materialSections(materialName) {
 			const material = byName(materialName);
-			if (!material) return undefined;
+			if (!material) {
+				return;
+			}
 			const sections = (await store.sections(material.id)) ?? [];
 			return {
 				name: material.name,
@@ -556,11 +589,15 @@ export async function openLibrary({
 		},
 		async findQuote(materialName, quote) {
 			const material = byName(materialName);
-			if (!material) return undefined;
+			if (!material) {
+				return;
+			}
 			const section = (await store.sections(material.id))?.find(
 				(s) => s.text !== undefined && quotes(s.text, quote),
 			);
-			if (!section?.text) return undefined;
+			if (!section?.text) {
+				return;
+			}
 			const page = pageOf(section.text, quote);
 			return {
 				material: material.id,
@@ -570,7 +607,9 @@ export async function openLibrary({
 		},
 		async sourceText(id, budget) {
 			const unit = library.units.find((u) => u.id === id);
-			if (!unit) return "";
+			if (!unit) {
+				return "";
+			}
 			const parts: string[] = [];
 			let left = budget;
 			for (const source of unit.from) {
@@ -580,7 +619,9 @@ export async function openLibrary({
 				const section = (await store.sections(source.material))?.find(
 					(s) => s.where === source.where,
 				);
-				if (!material || !section?.text || left <= 0) continue;
+				if (!(material && section?.text) || left <= 0) {
+					continue;
+				}
 				const text = section.text.slice(0, left);
 				left -= text.length;
 				parts.push(`From "${material.name}", ${source.where}:\n${text}`);
@@ -588,9 +629,13 @@ export async function openLibrary({
 			return parts.join("\n\n");
 		},
 		modelChanged() {
-			if (reader()) return pump();
+			if (reader()) {
+				return pump();
+			}
 			const current = running;
-			if (!current) return;
+			if (!current) {
+				return;
+			}
 			stopReading()
 				.then(() => setReading(current.id, { status: "waiting" }))
 				.catch((error) => console.error("could not pause the reading:", error));
@@ -609,7 +654,9 @@ export async function openLibrary({
  */
 function removeMaterial(library: Library, id: MaterialId): Library {
 	const units = library.units.flatMap((unit) => {
-		if (!unit.from.some((source) => source.material === id)) return [unit];
+		if (!unit.from.some((source) => source.material === id)) {
+			return [unit];
+		}
 		const from = unit.from.filter((source) => source.material !== id);
 		return from.length === 0 ? [] : [{ ...unit, from }];
 	});
@@ -632,7 +679,9 @@ function removeMaterial(library: Library, id: MaterialId): Library {
 
 /** What the learner reads when a section could not be read; an unexpected failure is logged. */
 function readingProblem(error: unknown, explain: Reader["explain"]): string {
-	if (error instanceof ReadFailure) return explain(error.message);
+	if (error instanceof ReadFailure) {
+		return explain(error.message);
+	}
 	console.error("reading failed:", error);
 	return "Reading stopped unexpectedly. Try again.";
 }

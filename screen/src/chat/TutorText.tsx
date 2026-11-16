@@ -116,7 +116,7 @@ function remarkTutorStyles() {
 		styleDirectives(tree);
 		blockLoneFormulas(tree);
 		findAndReplace(tree, [
-			/==([^=\n](?:[^\n]*?[^=\n])?)==/g,
+			/[=]=([^=\n](?:[^\n]*?[^=\n])?)==/g,
 			(_: string, term: string) =>
 				({
 					type: "mark",
@@ -163,7 +163,9 @@ function placeBlocks(tree: Root) {
 function blockLoneFormulas(tree: Root) {
 	visit(tree, "paragraph", (node) => {
 		const [only] = node.children;
-		if (node.children.length !== 1 || only?.type !== "inlineMath") return;
+		if (node.children.length !== 1 || only?.type !== "inlineMath") {
+			return;
+		}
 		// rehype-katex renders display mode for this class; remark-math set "math-inline".
 		only.data = {
 			...only.data,
@@ -184,13 +186,21 @@ type Directive = TextDirective | LeafDirective | ContainerDirective;
 function styleDirectives(tree: Root) {
 	visit(tree, (node, index, parent) => {
 		if (node.type === "textDirective") {
-			if (node.name === "button") return styleButton(node);
+			if (node.name === "button") {
+				return styleButton(node);
+			}
 			const style = inlineStyles[node.name];
-			if (style) return styleInline(node, style, index, parent);
+			if (style) {
+				return styleInline(node, style, index, parent);
+			}
 		} else if (node.type === "containerDirective") {
 			const style = blockStyles[node.name];
-			if (style) return styleBlock(node, style);
-		} else if (node.type !== "leafDirective") return;
+			if (style) {
+				return styleBlock(node, style);
+			}
+		} else if (node.type !== "leafDirective") {
+			return;
+		}
 		return unwrapDirective(node, index, parent);
 	});
 }
@@ -227,8 +237,9 @@ function styleInline(
 		node.name === "kick" &&
 		index !== undefined &&
 		parent?.children[index + 1]?.type === "break"
-	)
+	) {
 		parent.children.splice(index + 1, 1);
+	}
 }
 
 function styleBlock(node: ContainerDirective, style: string) {
@@ -251,18 +262,19 @@ function styleBlock(node: ContainerDirective, style: string) {
 		label?.type === "paragraph" &&
 		label.data !== undefined &&
 		"directiveLabel" in label.data;
-	if (labelled)
+	if (labelled) {
 		label.data = {
 			...label.data,
 			hName: folds ? "summary" : "p",
 			hProperties: folds ? {} : { className: ["kick"] },
 		};
-	else if (folds)
+	} else if (folds) {
 		node.children.unshift({
 			type: "paragraph",
 			children: [{ type: "text", value: "More" }],
 			data: { hName: "summary" },
 		});
+	}
 }
 
 /** An unknown directive turns back into its words. */
@@ -271,7 +283,9 @@ function unwrapDirective(
 	index: number | undefined,
 	parent: Parents | undefined,
 ): ActionTuple | undefined {
-	if (!parent || index === undefined) return;
+	if (!parent || index === undefined) {
+		return;
+	}
 	const words = node.children as RootContent[];
 	// Text such as "note:this" parses as a directive with no label; give its colon back.
 	const replacement: RootContent[] =
@@ -385,7 +399,9 @@ const components: Components = {
 	h6: Lead,
 	button: TutorButton,
 	div: ({ node, className, children }) => {
-		if (className !== "ask") return <div className={className}>{children}</div>;
+		if (className !== "ask") {
+			return <div className={className}>{children}</div>;
+		}
 		const name = String(node?.properties?.dataAsk ?? "");
 		const kind = String(node?.properties?.dataAnswer ?? "text");
 		return (
@@ -399,7 +415,9 @@ const components: Components = {
 			href={href}
 			onClick={(event) => {
 				event.preventDefault();
-				if (href) openInBrowser(href);
+				if (href) {
+					openInBrowser(href);
+				}
 			}}
 		>
 			{children}

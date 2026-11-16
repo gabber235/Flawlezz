@@ -59,7 +59,9 @@ export function WorkspaceView({
 	};
 	const canRun = !readOnly && onRun !== undefined && running === undefined;
 	const run = (mode: "run" | "check") => {
-		if (canRun && (mode === "run" || !replying)) onRun(mode, files);
+		if (canRun && (mode === "run" || !replying)) {
+			onRun(mode, files);
+		}
 	};
 
 	const openCheck = checkPaths.includes(open);
@@ -104,7 +106,7 @@ export function WorkspaceView({
 						onClick={() => run("run")}
 						title="Run (Cmd Enter)"
 					>
-						<svg viewBox="0 0 12 12" aria-hidden>
+						<svg viewBox="0 0 12 12" aria-hidden={true}>
 							<path d="M3 2l7 4-7 4z" />
 						</svg>
 						Run
@@ -154,10 +156,10 @@ function RunState({
 	readOnly: boolean;
 	checks: boolean;
 }) {
-	if (running)
+	if (running) {
 		return (
 			<p className="workspace-running">
-				<span className="typing" aria-hidden>
+				<span className="typing" aria-hidden={true}>
 					<i />
 					<i />
 					<i />
@@ -170,8 +172,10 @@ function RunState({
 				)}
 			</p>
 		);
-	if (latest)
+	}
+	if (latest) {
 		return <Result key={latest.id} run={latest} celebrate={celebrate} />;
+	}
 	return (
 		<p className="workspace-empty">
 			{readOnly
@@ -191,7 +195,7 @@ function Result({ run, celebrate }: { run: Run; celebrate: boolean }) {
 			<p className="workspace-headline">
 				{celebrate && <Burst size="medium" />}
 				{tone === "pass" && (
-					<svg viewBox="0 0 16 16" aria-hidden>
+					<svg viewBox="0 0 16 16" aria-hidden={true}>
 						<path d="M3.5 8.5l3 3 6-7" />
 					</svg>
 				)}
@@ -217,7 +221,9 @@ function useSlow(active: boolean): boolean {
 	const [slow, setSlow] = useState(false);
 	useEffect(() => {
 		setSlow(false);
-		if (!active) return;
+		if (!active) {
+			return;
+		}
 		const timer = setTimeout(() => setSlow(true), slowMs);
 		return () => clearTimeout(timer);
 	}, [active]);
@@ -229,7 +235,9 @@ function useCelebrate(latest: Run | undefined): boolean {
 	const seen = useRef(latest?.id);
 	const [celebrating, setCelebrating] = useState<Run["id"]>();
 	useEffect(() => {
-		if (!latest || latest.id === seen.current) return;
+		if (!latest || latest.id === seen.current) {
+			return;
+		}
 		seen.current = latest.id;
 		if (outcome(latest.part).tone === "pass") {
 			setCelebrating(latest.id);

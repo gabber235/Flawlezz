@@ -4,7 +4,7 @@
 (() => {
 	// biome-ignore lint/suspicious/noRedundantUseStrict: the frame loads the kit as a classic script, not a module, so this line is what makes it strict
 	"use strict";
-	const NS = "http://www.w3.org/2000/svg";
+	const Ns = "http://www.w3.org/2000/svg";
 	const theme = window.KIT_THEME || {};
 	const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const palette = {
@@ -23,17 +23,26 @@
 	const glide = reduced ? 0 : 520;
 
 	const el = (tag, attrs, parent) => {
-		const node = document.createElementNS(NS, tag);
-		for (const [key, value] of Object.entries(attrs ?? {}))
+		const node = document.createElementNS(Ns, tag);
+		for (const [key, value] of Object.entries(attrs ?? {})) {
 			node.setAttribute(key, value);
-		if (parent) parent.appendChild(node);
+		}
+		if (parent) {
+			parent.appendChild(node);
+		}
 		return node;
 	};
 	const html = (tag, className, parent, text) => {
 		const node = document.createElement(tag);
-		if (className) node.className = className;
-		if (text !== undefined) node.textContent = text;
-		if (parent) parent.appendChild(node);
+		if (className) {
+			node.className = className;
+		}
+		if (text !== undefined) {
+			node.textContent = text;
+		}
+		if (parent) {
+			parent.appendChild(node);
+		}
 		return node;
 	};
 	const fmt = (n, digits = 2) =>
@@ -42,7 +51,7 @@
 			: Number(n)
 					.toFixed(digits)
 					.replace(/\.?0+$/, "");
-	const ease = (t) => 1 - Math.pow(1 - t, 3);
+	const ease = (t) => 1 - (1 - t) ** 3;
 
 	/**
 	 * A drawing pass: each call names an element by key. The same key next frame is the same
@@ -51,8 +60,9 @@
 	function makeDrawer() {
 		const specs = new Map();
 		const add = (key, kind, props) => {
-			if (specs.has(key))
+			if (specs.has(key)) {
 				throw new Error(`Two elements share the key "${key}"`);
+			}
 			specs.set(key, { kind, props });
 		};
 		return {
@@ -83,7 +93,7 @@
 							r: 3,
 							fill: color ?? "primary",
 						});
-						if (p.labels)
+						if (p.labels) {
 							add(`${key}:label:${index}`, "text", {
 								x: p.x + index * (width + gap) + width / 2,
 								y: p.y + p.h + 16,
@@ -92,6 +102,7 @@
 								anchor: "middle",
 								fill: "soft",
 							});
+						}
 					});
 				},
 			},
@@ -120,8 +131,11 @@
 
 	function applyStyle(node, kind, p, dim) {
 		node.style.opacity = String((p.opacity ?? 1) * (dim ? 0.22 : 1));
-		if (kind === "text") styleText(node, p);
-		else styleShape(node, kind, p);
+		if (kind === "text") {
+			styleText(node, p);
+		} else {
+			styleShape(node, kind, p);
+		}
 	}
 
 	function styleText(node, p) {
@@ -140,30 +154,38 @@
 		node.setAttribute("stroke-width", look.strokeWidth);
 		node.setAttribute("stroke-linecap", "round");
 		node.setAttribute("stroke-linejoin", "round");
-		if (p.dashed) node.setAttribute("stroke-dasharray", "6 6");
-		else node.removeAttribute("stroke-dasharray");
-		if (kind === "line" && p.arrow)
+		if (p.dashed) {
+			node.setAttribute("stroke-dasharray", "6 6");
+		} else {
+			node.removeAttribute("stroke-dasharray");
+		}
+		if (kind === "line" && p.arrow) {
 			node.setAttribute(
 				"marker-end",
 				`url(#arrow-${markerFor(p.stroke ?? "ink")})`,
 			);
-		if (kind === "path") node.setAttribute("d", p.d ?? "");
+		}
+		if (kind === "path") {
+			node.setAttribute("d", p.d ?? "");
+		}
 	}
 
 	/** Lines and paths are strokes by default; other shapes are filled. A line is never filled. */
 	function shapeLook(kind, p) {
-		if (kind === "line")
+		if (kind === "line") {
 			return {
 				fill: "none",
 				stroke: paint(p.stroke ?? "ink"),
 				strokeWidth: p.strokeWidth ?? 2.5,
 			};
-		if (kind === "path")
+		}
+		if (kind === "path") {
 			return {
 				fill: paint(p.fill ?? "none"),
 				stroke: paint(p.stroke ?? "ink"),
 				strokeWidth: p.strokeWidth ?? 2.5,
 			};
+		}
 		return {
 			fill: paint(p.fill ?? "primary"),
 			stroke: paint(p.stroke ?? "none"),
@@ -175,7 +197,9 @@
 	const markers = new Map();
 	function markerFor(color) {
 		const value = paint(color);
-		if (markers.has(value)) return markers.get(value);
+		if (markers.has(value)) {
+			return markers.get(value);
+		}
 		const id = String(markers.size);
 		const marker = el(
 			"marker",
@@ -245,7 +269,7 @@
 			},
 			group,
 		);
-		if (p.changed && !reduced)
+		if (p.changed && !reduced) {
 			box.animate(
 				[
 					{ transform: "scale(1)" },
@@ -254,6 +278,7 @@
 				],
 				{ duration: 420, easing: "ease-out" },
 			);
+		}
 		el(
 			"text",
 			{
@@ -272,9 +297,11 @@
 	/** The numbers of `kind` `e` of the way from `from` to `to`; everything else as in `to`. */
 	function between(kind, from, to, e) {
 		const mixed = { ...to };
-		for (const name of numeric[kind])
-			if (typeof from[name] === "number" && typeof to[name] === "number")
+		for (const name of numeric[kind]) {
+			if (typeof from[name] === "number" && typeof to[name] === "number") {
 				mixed[name] = from[name] + (to[name] - from[name]) * e;
+			}
+		}
 		return mixed;
 	}
 
@@ -286,13 +313,15 @@
 		/** The element drawn for `key`, made anew (rising in) when it is new or changed kind. */
 		function entryFor(key, kind, p) {
 			const kept = live.get(key);
-			if (kept && kept.kind === kind) return kept;
+			if (kept && kept.kind === kind) {
+				return kept;
+			}
 			kept?.node.remove();
 			const node = el(kind === "node" ? "g" : kind, {}, svg);
 			const entry = { kind, node, now: { ...p } };
 			live.set(key, entry);
 			place(node, kind, p);
-			if (!reduced)
+			if (!reduced) {
 				node.animate(
 					[
 						{ opacity: 0, transform: "translateY(6px)" },
@@ -300,20 +329,25 @@
 					],
 					{ duration: 380, easing: "ease-out" },
 				);
+			}
 			return entry;
 		}
 
 		/** Fades out and removes what the new frame no longer draws. */
 		function removeGone(specs) {
 			for (const [key, entry] of live) {
-				if (specs.has(key)) continue;
+				if (specs.has(key)) {
+					continue;
+				}
 				live.delete(key);
-				if (reduced) entry.node.remove();
-				else
+				if (reduced) {
+					entry.node.remove();
+				} else {
 					entry.node.animate(
 						[{ opacity: entry.node.style.opacity || 1 }, { opacity: 0 }],
 						{ duration: 220 },
 					).onfinish = () => entry.node.remove();
+				}
 			}
 		}
 
@@ -323,9 +357,12 @@
 			const frame = (now) => {
 				const t = glide === 0 ? 1 : Math.min(1, (now - start) / glide);
 				const e = ease(t);
-				for (const { entry, kind, from, to } of tweens)
+				for (const { entry, kind, from, to } of tweens) {
 					place(entry.node, kind, between(kind, from, to, e));
-				if (t < 1) raf = requestAnimationFrame(frame);
+				}
+				if (t < 1) {
+					raf = requestAnimationFrame(frame);
+				}
 			};
 			raf = requestAnimationFrame(frame);
 		}
@@ -338,9 +375,11 @@
 				const dim =
 					focus && !focus.some((f) => key === f || key.startsWith(`${f}:`));
 				const entry = entryFor(key, kind, p);
-				if (kind === "node") buildNode(entry.node, p);
+				if (kind === "node") {
+					buildNode(entry.node, p);
+				}
 				applyStyle(entry.node, kind, p, dim);
-				if (p.changed && kind !== "node" && !reduced)
+				if (p.changed && kind !== "node" && !reduced) {
 					entry.node.animate(
 						[
 							{ filter: "brightness(1)" },
@@ -349,6 +388,7 @@
 						],
 						{ duration: 480 },
 					);
+				}
 				const from = entry.now;
 				entry.now = { ...p };
 				tweens.push({ entry, kind, from, to: p });
@@ -375,8 +415,9 @@
 				button.type = "button";
 				button.onclick = () => {
 					spec.value = option;
-					for (const [i, b] of buttons.entries())
+					for (const [i, b] of buttons.entries()) {
 						b.setAttribute("aria-pressed", String(spec.options[i] === option));
+					}
 					onChange();
 				};
 				button.setAttribute("aria-pressed", String(option === spec.value));
@@ -458,11 +499,15 @@
 				focus: config.start?.focus,
 			});
 			const extend = () => {
-				if (!steps || frames.length > maxSteps) return false;
-				const last = frames[frames.length - 1];
+				if (!steps || frames.length > maxSteps) {
+					return false;
+				}
+				const last = frames.at(-1);
 				const state = clone(last.state);
 				const result = config.step(state, p(), frames.length);
-				if (!result) return false;
+				if (!result) {
+					return false;
+				}
 				frames.push({
 					state,
 					caption: result.caption ?? "",
@@ -492,7 +537,9 @@
 				render(drawer.specs, frame.focus);
 				caption.textContent = frame.caption;
 				caption.hidden = !frame.caption;
-				if (bar) showBar();
+				if (bar) {
+					showBar();
+				}
 			};
 			/** The step bar: what can be pressed now, and which step this is. */
 			const showBar = () => {
@@ -509,8 +556,12 @@
 			let ended = false;
 			const canExtend = () => !ended && frames.length <= maxSteps;
 			const forward = () => {
-				if (index === frames.length - 1 && !extend()) ended = true;
-				if (index < frames.length - 1) index++;
+				if (index === frames.length - 1 && !extend()) {
+					ended = true;
+				}
+				if (index < frames.length - 1) {
+					index++;
+				}
 				draw();
 				return index < frames.length - 1 || canExtend();
 			};
@@ -519,14 +570,20 @@
 				playing = 0;
 			};
 
-			let bar, back, next, play, counter;
+			let bar;
+			let back;
+			let next;
+			let play;
+			let counter;
 			if (steps) {
 				bar = html("div", "kit-bar", root);
 				back = html("button", "kit-button", bar, "Back");
 				play = html("button", "kit-button kit-play", bar, "Play");
 				next = html("button", "kit-button kit-next", bar, "Next");
 				counter = html("span", "kit-counter", bar, "Start");
-				for (const b of [back, play, next]) b.type = "button";
+				for (const b of [back, play, next]) {
+					b.type = "button";
+				}
 				back.onclick = () => {
 					stop();
 					index = Math.max(0, index - 1);
@@ -542,7 +599,9 @@
 						draw();
 						return;
 					}
-					if (index > 0 && index === frames.length - 1 && ended) index = 0;
+					if (index > 0 && index === frames.length - 1 && ended) {
+						index = 0;
+					}
 					playing = setInterval(() => {
 						if (!forward()) {
 							stop();
@@ -552,8 +611,12 @@
 					draw();
 				};
 				addEventListener("keydown", (event) => {
-					if (event.key === "ArrowRight") next.click();
-					if (event.key === "ArrowLeft") back.click();
+					if (event.key === "ArrowRight") {
+						next.click();
+					}
+					if (event.key === "ArrowLeft") {
+						back.click();
+					}
 					if (event.key === " ") {
 						event.preventDefault();
 						play.click();
@@ -570,8 +633,12 @@
 					if (steps) {
 						frames = frames.slice(0, index + 1);
 						ended = false;
-					} else frames = [startFrame()];
-					if (!steps && config.init) frames[0].state = config.init(p());
+					} else {
+						frames = [startFrame()];
+					}
+					if (!steps && config.init) {
+						frames[0].state = config.init(p());
+					}
 					draw();
 				});
 			}

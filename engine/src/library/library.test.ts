@@ -34,7 +34,9 @@ function scriptedModel(replies: Reply[]) {
 						.join(" "),
 		);
 		const reply = replies.shift();
-		if (!reply) throw new Error("no reply scripted");
+		if (!reply) {
+			throw new Error("no reply scripted");
+		}
 		const message = await Promise.race([
 			reply,
 			new Promise<never>((_, reject) =>
@@ -106,12 +108,16 @@ function libraryWhere(
 		let done = false;
 		let stop: (() => void) | undefined;
 		stop = library.subscribe((current) => {
-			if (done || !matches(current)) return;
+			if (done || !matches(current)) {
+				return;
+			}
 			done = true;
 			stop?.();
 			resolve(current);
 		});
-		if (done) stop();
+		if (done) {
+			stop();
+		}
 	});
 }
 const statusOf = (name: string) => (l: Library) =>
@@ -145,7 +151,9 @@ describe("material library", () => {
 				reading?.status === "reading"
 					? `${reading.at} ${reading.done}/${reading.total}`
 					: undefined;
-			if (step && progress.at(-1) !== step) progress.push(step);
+			if (step && progress.at(-1) !== step) {
+				progress.push(step);
+			}
 		});
 
 		const material = await library.add(file("intro.pdf"));

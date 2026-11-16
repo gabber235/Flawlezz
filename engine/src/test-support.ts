@@ -338,8 +338,9 @@ export async function testAi({
 		backgroundDefaults,
 		async check(model) {
 			checked.push(model.id);
-			if (rejectKeys)
+			if (rejectKeys) {
 				throw new ConnectProblem("OpenRouter did not accept that key.");
+			}
 		},
 	});
 	return {
@@ -448,8 +449,12 @@ function imagesOf(content: unknown): { images?: number } {
 }
 
 function textOf(content: unknown): string {
-	if (typeof content === "string") return content;
-	if (!Array.isArray(content)) return "";
+	if (typeof content === "string") {
+		return content;
+	}
+	if (!Array.isArray(content)) {
+		return "";
+	}
 	return content
 		.map((part) =>
 			part && typeof part === "object" && "text" in part
@@ -468,12 +473,16 @@ export function setupWhere(
 		let stop: (() => void) | undefined;
 		let done = false;
 		stop = ai.subscribe((setup) => {
-			if (done || !matches(setup)) return;
+			if (done || !matches(setup)) {
+				return;
+			}
 			done = true;
 			stop?.();
 			resolve(setup);
 		});
-		if (done) stop();
+		if (done) {
+			stop();
+		}
 	});
 }
 
@@ -485,10 +494,14 @@ export function nextEvent<T extends ConversationEvent["type"]>(
 ): Promise<Extract<ConversationEvent, { type: T }>> {
 	return new Promise((resolve, reject) => {
 		const stop = engine.subscribe(id, (event) => {
-			if (event.type !== type) return;
+			if (event.type !== type) {
+				return;
+			}
 			stop?.();
 			resolve(event as Extract<ConversationEvent, { type: T }>);
 		});
-		if (!stop) reject(new Error(`no conversation ${id}`));
+		if (!stop) {
+			reject(new Error(`no conversation ${id}`));
+		}
 	});
 }

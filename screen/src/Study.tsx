@@ -42,8 +42,11 @@ export function Study({ client, setup }: StudyProps) {
 			return;
 		}
 		// A stopped lesson leaves; a resumed one may take the learner in again.
-		for (const lesson of library.lessons)
-			if (lesson.status.kind === "stopped") taken.current.delete(lesson.id);
+		for (const lesson of library.lessons) {
+			if (lesson.status.kind === "stopped") {
+				taken.current.delete(lesson.id);
+			}
+		}
 		setPlace((current) =>
 			current.kind === "lesson" &&
 			library.lessons.find((l) => l.id === current.lesson)?.status.kind ===
@@ -57,7 +60,7 @@ export function Study({ client, setup }: StudyProps) {
 		place.kind === "lesson"
 			? library.lessons.find((l) => l.id === place.lesson)
 			: undefined;
-	if (lesson)
+	if (lesson) {
 		return (
 			<LessonPlace
 				key={lesson.id}
@@ -68,7 +71,8 @@ export function Study({ client, setup }: StudyProps) {
 				seesImages={setup.ai.model?.seesImages}
 			/>
 		);
-	if (place.kind === "earlier")
+	}
+	if (place.kind === "earlier") {
 		return (
 			<EarlierChat
 				key={place.chat.conversation}
@@ -78,6 +82,7 @@ export function Study({ client, setup }: StudyProps) {
 				onBack={() => setPlace({ kind: "chat" })}
 			/>
 		);
+	}
 	return (
 		<Chat
 			client={client}

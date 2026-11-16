@@ -16,7 +16,7 @@ export function ConfirmButton({
 	aria?: string;
 }) {
 	const [asking, setAsking] = useState(false);
-	if (!asking)
+	if (!asking) {
 		return (
 			<button
 				type="button"
@@ -27,6 +27,7 @@ export function ConfirmButton({
 				{label}
 			</button>
 		);
+	}
 	return (
 		<span className="settings-confirm" role="group" aria-label={question}>
 			<span className="settings-confirm-question">{question}</span>
@@ -35,7 +36,7 @@ export function ConfirmButton({
 				className="text-button"
 				onClick={() => setAsking(false)}
 				// biome-ignore lint/a11y/noAutofocus: The confirmation replaces the button the learner just pressed, so focus follows to its safe choice.
-				autoFocus
+				autoFocus={true}
 			>
 				Cancel
 			</button>

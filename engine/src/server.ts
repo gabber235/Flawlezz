@@ -72,7 +72,9 @@ export function startServer({
 	// Commands change state, so they need the header.
 	const authorized = (request: Request) => {
 		const header = request.headers.get("authorization");
-		if (header?.startsWith("Bearer ")) return matches(header.slice(7));
+		if (header?.startsWith("Bearer ")) {
+			return matches(header.slice(7));
+		}
 		const fromAddress = new URL(request.url).searchParams.get("token");
 		return (
 			request.method === "GET" && fromAddress !== null && matches(fromAddress)
@@ -81,7 +83,9 @@ export function startServer({
 
 	const corsHeaders = (request: Request): Record<string, string> => {
 		const origin = request.headers.get("origin");
-		if (!origin || !allowedOrigins.includes(origin)) return {};
+		if (!(origin && allowedOrigins.includes(origin))) {
+			return {};
+		}
 		return {
 			"access-control-allow-origin": origin,
 			"access-control-allow-methods": "GET, POST",
@@ -114,8 +118,9 @@ export function startServer({
 		url: URL,
 	): Promise<Response> | Response | undefined {
 		const events = url.pathname.match(/^\/conversations\/([^/]+)\/events$/);
-		if (events)
+		if (events) {
 			return streamConversation(request, decodeURIComponent(events[1]!));
+		}
 		const subscribe = Object.hasOwn(eventStreams, url.pathname)
 			? eventStreams[url.pathname]
 			: undefined;
@@ -126,8 +131,12 @@ export function startServer({
 		request: Request,
 		url: URL,
 	): Promise<Response> | undefined {
-		if (url.pathname === "/commands") return runCommand(request);
-		if (url.pathname === "/materials") return addMaterial(request, url);
+		if (url.pathname === "/commands") {
+			return runCommand(request);
+		}
+		if (url.pathname === "/materials") {
+			return addMaterial(request, url);
+		}
 		return undefined;
 	}
 
@@ -135,8 +144,12 @@ export function startServer({
 		request: Request,
 		url: URL,
 	): Promise<Response> | Response | undefined {
-		if (request.method === "GET") return routeGet(request, url);
-		if (request.method === "POST") return routePost(request, url);
+		if (request.method === "GET") {
+			return routeGet(request, url);
+		}
+		if (request.method === "POST") {
+			return routePost(request, url);
+		}
 		return undefined;
 	}
 
@@ -147,15 +160,17 @@ export function startServer({
 		// Event streams stay open for a whole session; keepalives keep them under this limit.
 		idleTimeout: 60,
 		async fetch(request) {
-			if (request.method === "OPTIONS")
+			if (request.method === "OPTIONS") {
 				return new Response(null, {
 					status: 204,
 					headers: corsHeaders(request),
 				});
-			if (!authorized(request))
+			}
+			if (!authorized(request)) {
 				return json(request, 401, {
 					error: { code: "unauthorized", message: "missing or wrong token" },
 				});
+			}
 
 			const url = new URL(request.url);
 			return (
@@ -175,18 +190,20 @@ export function startServer({
 		id: string,
 	): Promise<Response> {
 		// Checked before the stream exists: its start() subscribes and arms the keepalive right away.
-		if (engine.conversation(conversationId(id)))
+		if (engine.conversation(conversationId(id))) {
 			return stream(
 				request,
 				(send) => engine.subscribe(conversationId(id), send)!,
 			);
+		}
 		// An earlier chat never changes: one snapshot, then only keepalives.
 		const past = await engine.pastChat(conversationId(id));
-		if (past)
+		if (past) {
 			return stream(
 				request,
 				(send) => (send({ type: "snapshot", conversation: past }), () => {}),
 			);
+		}
 		return json(request, 404, {
 			error: {
 				code: "unknown-conversation",
@@ -240,7 +257,9 @@ export function startServer({
 			});
 		}
 		const parsed = parseCommand(input);
-		if (!parsed.ok) return json(request, 400, { error: parsed.error });
+		if (!parsed.ok) {
+			return json(request, 400, { error: parsed.error });
+		}
 		const result = await engine.execute(
 			parsed.command,
 			deviceFrom(request.headers.get("x-flawlezz-device")),
@@ -271,10 +290,16 @@ export function startServer({
 				error: { code: "unreadable-material", message },
 			});
 		const length = Number(request.headers.get("content-length") ?? 0);
-		if (length > maxMaterialBytes) return refuse(413, tooBig);
+		if (length > maxMaterialBytes) {
+			return refuse(413, tooBig);
+		}
 		const bytes = new Uint8Array(await request.arrayBuffer());
-		if (bytes.length > maxMaterialBytes) return refuse(413, tooBig);
-		if (bytes.length === 0) return refuse(400, "That file is empty.");
+		if (bytes.length > maxMaterialBytes) {
+			return refuse(413, tooBig);
+		}
+		if (bytes.length === 0) {
+			return refuse(400, "That file is empty.");
+		}
 		return bytes;
 	}
 
@@ -285,15 +310,18 @@ export function startServer({
 	async function addMaterial(request: Request, url: URL): Promise<Response> {
 		const conversation = url.searchParams.get("conversation");
 		const name = droppedName(request);
-		if (!conversation || !name)
+		if (!(conversation && name)) {
 			return json(request, 400, {
 				error: {
 					code: "invalid-command",
 					message: "needs ?conversation= and an x-file-name header",
 				},
 			});
+		}
 		const bytes = await droppedBytes(request);
-		if (bytes instanceof Response) return bytes;
+		if (bytes instanceof Response) {
+			return bytes;
+		}
 		const result = await engine.addMaterial(conversationId(conversation), {
 			name,
 			mediaType: request.headers.get("content-type") ?? "",

@@ -174,7 +174,9 @@ function paintPage(
 	live: Action | undefined,
 ) {
 	const { view: v, camera: c, strokes: all, selection: chosen } = scene;
-	if (v.width === 0) return;
+	if (v.width === 0) {
+		return;
+	}
 	const { context, u } = prepare(canvas, scene);
 	const visibleTop = c.y;
 	const visibleBottom = c.y + v.height / u;
@@ -183,8 +185,9 @@ function paintPage(
 		let y = Math.ceil(visibleTop / ruleGap) * ruleGap || ruleGap;
 		y < visibleBottom;
 		y += ruleGap
-	)
+	) {
 		context.fillRect(0, y, pageWidth, 1 / u);
+	}
 	const shift = live?.kind === "move" ? live.by : undefined;
 	const picked = new Set(chosen);
 	for (const stroke of paintOrder(all)) {
@@ -194,7 +197,9 @@ function paintPage(
 			context.translate(shift[0], shift[1]);
 			paintStroke(context, scene.colors, stroke);
 			context.restore();
-		} else paintStroke(context, scene.colors, stroke);
+		} else {
+			paintStroke(context, scene.colors, stroke);
+		}
 	}
 	paintScrollbar(context, scene, u);
 }
@@ -206,7 +211,9 @@ function paintScrollbar(
 	u: number,
 ) {
 	const seen = v.height / u;
-	if (height <= seen + 1) return;
+	if (height <= seen + 1) {
+		return;
+	}
 	const ratio = window.devicePixelRatio || 1;
 	context.setTransform(ratio, 0, 0, ratio, 0, 0);
 	const length = Math.max(24, (v.height * seen) / height);
@@ -227,16 +234,18 @@ function paintAction(
 	time: number,
 	u: number,
 ) {
-	if (live?.kind === "draw" && live.points.length > 0)
+	if (live?.kind === "draw" && live.points.length > 0) {
 		paintStroke(
 			context,
 			colors,
 			{ pen: live.pen, points: live.points },
 			new Path2D(strokePath([...live.points, ...live.ahead], live.pen, false)),
 		);
-	else if (live?.kind === "lasso" && live.loop.length > 2)
+	} else if (live?.kind === "lasso" && live.loop.length > 2) {
 		paintLasso(context, colors, live.loop, u);
-	else if (live?.kind === "erase") paintTrail(context, colors, live, time);
+	} else if (live?.kind === "erase") {
+		paintTrail(context, colors, live, time);
+	}
 }
 
 function paintLasso(
@@ -247,8 +256,9 @@ function paintLasso(
 ) {
 	context.beginPath();
 	context.moveTo(loop[0]!, loop[1]!);
-	for (let i = 2; i + 1 < loop.length; i += 2)
+	for (let i = 2; i + 1 < loop.length; i += 2) {
 		context.lineTo(loop[i]!, loop[i + 1]!);
+	}
 	context.closePath();
 	context.fillStyle = colors.accent;
 	context.globalAlpha = 0.06;
@@ -269,7 +279,9 @@ function paintTrail(
 	time: number,
 ) {
 	live.trail = live.trail.filter((p) => time - p.at < trailTime);
-	if (live.trail.length <= 1) return;
+	if (live.trail.length <= 1) {
+		return;
+	}
 	context.lineCap = "round";
 	context.lineJoin = "round";
 	context.strokeStyle = colors.soft;
@@ -341,9 +353,13 @@ function selectionBoxOf(
 	{ selection: chosen, strokes: all }: Pick<Scene, "selection" | "strokes">,
 	live: Action | undefined,
 ): Box | undefined {
-	if (chosen.length === 0) return undefined;
+	if (chosen.length === 0) {
+		return undefined;
+	}
 	const b = bounds(chosen.map((i) => all[i]!).filter(Boolean), 10);
-	if (!b) return undefined;
+	if (!b) {
+		return undefined;
+	}
 	const shift = live?.kind === "move" ? live.by : [0, 0];
 	return { ...b, x: b.x + shift[0]!, y: b.y + shift[1]! };
 }
@@ -365,11 +381,12 @@ function strokeDone(
 		live.pen !== "marker" && !live.straight
 			? scribbledOut(all, stroke.points)
 			: undefined;
-	if (crossed)
+	if (crossed) {
 		return {
 			strokes: all.filter((s) => !crossed.includes(s)),
 			gone: [...crossed, stroke],
 		};
+	}
 	return { strokes: [...all, thinned(stroke)], gone: [] };
 }
 
@@ -520,17 +537,21 @@ export function InkCanvas({
 
 	const drawBase = (scene: Scene = now.current) => {
 		const canvas = base.current;
-		if (canvas) paintPage(canvas, scene, action.current);
+		if (canvas) {
+			paintPage(canvas, scene, action.current);
+		}
 	};
 
 	/** What moves: the stroke being drawn, the lasso, the eraser's trail, fading ink, the hover dot. */
 	const drawTop = (scene: Scene = now.current) => {
 		const canvas = top.current;
-		if (!canvas || scene.view.width === 0) return;
+		if (!canvas || scene.view.width === 0) {
+			return;
+		}
 		const { context, u } = prepare(canvas, scene);
 		const time = performance.now();
 		fades.current = fades.current.filter((f) => time - f.at < fadeTime);
-		for (const fade of fades.current)
+		for (const fade of fades.current) {
 			paintStroke(
 				context,
 				scene.colors,
@@ -538,15 +559,21 @@ export function InkCanvas({
 				pathOf(fade.stroke),
 				1 - (time - fade.at) / fadeTime,
 			);
+		}
 		const live = action.current;
 		paintAction(context, scene.colors, live, time, u);
 		const chosenBox = selectionBoxOf(scene, live);
-		if (chosenBox) paintSelection(context, scene.colors, chosenBox, u);
+		if (chosenBox) {
+			paintSelection(context, scene.colors, chosenBox, u);
+		}
 		const dot = hover.current;
-		if (dot && !live && !scene.readOnly) paintHover(context, scene, dot, u);
+		if (dot && !live && !scene.readOnly) {
+			paintHover(context, scene, dot, u);
+		}
 		const trailing = live?.kind === "erase" && live.trail.length > 0;
-		if (fades.current.length > 0 || trailing)
+		if (fades.current.length > 0 || trailing) {
 			frame.current = requestAnimationFrame(() => drawTop());
+		}
 	};
 
 	/** Paints both canvases on the next frame: `scene`, or what is latest by then. */
@@ -613,7 +640,9 @@ export function InkCanvas({
 		});
 
 	const fadeOut = (gone: readonly Stroke[]) => {
-		if (quiet()) return;
+		if (quiet()) {
+			return;
+		}
 		const at = performance.now();
 		fades.current.push(...gone.map((stroke) => ({ stroke, at })));
 	};
@@ -622,10 +651,14 @@ export function InkCanvas({
 		clearTimeout(hold.current);
 		hold.current = setTimeout(() => {
 			const live = action.current;
-			if (live?.kind !== "draw" || live.straight) return;
+			if (live?.kind !== "draw" || live.straight) {
+				return;
+			}
 			const [x, y] = live.anchor;
 			const line = straightened(live.points, x, y);
-			if (!line) return;
+			if (!line) {
+				return;
+			}
 			live.points = line;
 			live.ahead = [];
 			live.straight = true;
@@ -648,8 +681,12 @@ export function InkCanvas({
 			setBusy(true);
 			return;
 		}
-		if (now.current.selection.length > 0) setSelection([]);
-		if (now.current.readOnly || !startTool(event, x, y)) return;
+		if (now.current.selection.length > 0) {
+			setSelection([]);
+		}
+		if (now.current.readOnly || !startTool(event, x, y)) {
+			return;
+		}
 		setBusy(true);
 		redrawTop();
 	};
@@ -674,7 +711,9 @@ export function InkCanvas({
 			action.current = { kind: "lasso", id, loop: [x, y] };
 			return true;
 		}
-		if (!now.current.canAdd) return false;
+		if (!now.current.canAdd) {
+			return false;
+		}
 		const pen: Pen = t === "marker" ? "marker" : c;
 		action.current = {
 			kind: "draw",
@@ -702,7 +741,9 @@ export function InkCanvas({
 		} else {
 			const [px, py] = [live.points.at(-3)!, live.points.at(-2)!];
 			const step = Math.hypot(x - px, y - py);
-			if (step < 0.5) return;
+			if (step < 0.5) {
+				return;
+			}
 			const pressure = pen
 				? each.pressure || 0.5
 				: live.points.at(-1)! * 0.6 +
@@ -717,7 +758,9 @@ export function InkCanvas({
 			4
 		) {
 			live.anchor = [x, y];
-			if (!live.straight) armHold();
+			if (!live.straight) {
+				armHold();
+			}
 		}
 	};
 
@@ -727,7 +770,9 @@ export function InkCanvas({
 		native: PointerEvent,
 		pen: boolean,
 	) => {
-		for (const each of events) drawTo(live, each, pen);
+		for (const each of events) {
+			drawTo(live, each, pen);
+		}
 		live.ahead = live.straight
 			? []
 			: (native.getPredictedEvents?.() ?? []).flatMap((p) => [
@@ -751,15 +796,20 @@ export function InkCanvas({
 
 	const follow = (event: React.PointerEvent) => {
 		const live = action.current;
-		if (!live || live.id !== event.pointerId) return;
+		if (!live || live.id !== event.pointerId) {
+			return;
+		}
 		const native = event.nativeEvent;
 		const events = positionsOf(native);
-		if (live.kind === "draw")
+		if (live.kind === "draw") {
 			followDraw(live, events, native, event.pointerType === "pen");
-		else if (live.kind === "erase") followErase(live, events);
-		else if (live.kind === "lasso")
-			for (const each of events) live.loop.push(...pageAt(each));
-		else {
+		} else if (live.kind === "erase") {
+			followErase(live, events);
+		} else if (live.kind === "lasso") {
+			for (const each of events) {
+				live.loop.push(...pageAt(each));
+			}
+		} else {
 			const [x, y] = pageAt(native);
 			live.by = [x - live.from[0], y - live.from[1]];
 			drawBase();
@@ -775,7 +825,9 @@ export function InkCanvas({
 			fadeOut(done.gone);
 			change(done.strokes);
 		} else if (live.kind === "erase") {
-			if (live.left.length !== all.length) change(live.left);
+			if (live.left.length !== all.length) {
+				change(live.left);
+			}
 		} else if (live.kind === "lasso") {
 			setSelection(lassoed(all, live.loop));
 		} else if (live.by[0] !== 0 || live.by[1] !== 0) {
@@ -790,10 +842,16 @@ export function InkCanvas({
 
 	const finish = (event: React.PointerEvent, cancelled = false) => {
 		const live = action.current;
-		if (!live || live.id !== event.pointerId) return;
+		if (!live || live.id !== event.pointerId) {
+			return;
+		}
 		dropAction();
-		if (event.pointerType === "pen") penLifted.current = performance.now();
-		if (!cancelled) keep(live);
+		if (event.pointerType === "pen") {
+			penLifted.current = performance.now();
+		}
+		if (!cancelled) {
+			keep(live);
+		}
 		redraw();
 	};
 
@@ -807,7 +865,7 @@ export function InkCanvas({
 	const fingerDown = (event: React.PointerEvent) => {
 		const at = screenAt(event);
 		const live = action.current;
-		if (!fingers.current)
+		if (!fingers.current) {
 			fingers.current = {
 				at: new Map(),
 				started: event.timeStamp,
@@ -815,9 +873,12 @@ export function InkCanvas({
 				travel: 0,
 				gesture: false,
 			};
+		}
 		const hand = fingers.current;
 		if (isPalm()) {
-			if (hand.at.size === 0) fingers.current = undefined;
+			if (hand.at.size === 0) {
+				fingers.current = undefined;
+			}
 			return;
 		}
 		hand.at.set(event.pointerId, at);
@@ -837,7 +898,9 @@ export function InkCanvas({
 	const fingerMove = (event: React.PointerEvent) => {
 		const hand = fingers.current;
 		const before = hand?.at.get(event.pointerId);
-		if (!hand || !before) return;
+		if (!(hand && before)) {
+			return;
+		}
 		if (!hand.gesture) {
 			follow(event);
 			return;
@@ -872,28 +935,43 @@ export function InkCanvas({
 
 	const fingerUp = (event: React.PointerEvent, cancelled: boolean) => {
 		const hand = fingers.current;
-		if (!hand || !hand.at.has(event.pointerId)) return;
+		if (!hand?.at.has(event.pointerId)) {
+			return;
+		}
 		hand.at.delete(event.pointerId);
-		if (!hand.gesture) finish(event, cancelled);
-		if (hand.at.size > 0) return;
+		if (!hand.gesture) {
+			finish(event, cancelled);
+		}
+		if (hand.at.size > 0) {
+			return;
+		}
 		fingers.current = undefined;
 		const tap =
 			hand.gesture &&
 			!cancelled &&
 			event.timeStamp - hand.started < 300 &&
 			hand.travel < 12;
-		if (tap && hand.most === 2) now.current.onUndo();
-		else if (tap && hand.most === 3) now.current.onRedo();
+		if (tap && hand.most === 2) {
+			now.current.onUndo();
+		} else if (tap && hand.most === 3) {
+			now.current.onRedo();
+		}
 	};
 
 	const down = (event: React.PointerEvent<HTMLCanvasElement>) => {
-		if (event.target !== top.current) return;
+		if (event.target !== top.current) {
+			return;
+		}
 		if (event.pointerType === "touch") {
 			fingerDown(event);
 			return;
 		}
-		if (event.button !== 0 || action.current) return;
-		if (event.pointerType === "pen") penSeen.current = true;
+		if (event.button !== 0 || action.current) {
+			return;
+		}
+		if (event.pointerType === "pen") {
+			penSeen.current = true;
+		}
 		try {
 			// Keeps the stroke going when the pen slips past the edge; a pointer that already lifted cannot be captured.
 			event.currentTarget.setPointerCapture(event.pointerId);
@@ -921,15 +999,20 @@ export function InkCanvas({
 		event: React.PointerEvent<HTMLCanvasElement>,
 		cancelled: boolean,
 	) => {
-		if (event.pointerType === "touch") fingerUp(event, cancelled);
-		else finish(event, cancelled);
+		if (event.pointerType === "touch") {
+			fingerUp(event, cancelled);
+		} else {
+			finish(event, cancelled);
+		}
 	};
 	const up = (event: React.PointerEvent<HTMLCanvasElement>) =>
 		end(event, false);
 	const cancel = (event: React.PointerEvent<HTMLCanvasElement>) =>
 		end(event, true);
 	const leave = () => {
-		if (!hover.current) return;
+		if (!hover.current) {
+			return;
+		}
 		hover.current = undefined;
 		redrawTop();
 	};
@@ -941,7 +1024,7 @@ export function InkCanvas({
 		const wheel = (event: WheelEvent) => {
 			event.preventDefault();
 			const rect = element.getBoundingClientRect();
-			if (event.ctrlKey)
+			if (event.ctrlKey) {
 				moveCameraBy((c) =>
 					zoomAround(
 						c,
@@ -951,24 +1034,28 @@ export function InkCanvas({
 						event.clientY - rect.top,
 					),
 				);
-			else
+			} else {
 				moveCameraBy((c) =>
 					panBy(c, now.current.view, -event.deltaX, -event.deltaY),
 				);
+			}
 		};
 		// Safari reports a trackpad pinch as gesture events; a touch pinch arrives as pointers instead.
 		let pinchFrom = 1;
 		const gesture = (event: Event) => {
 			event.preventDefault();
-			if (fingers.current) return;
+			if (fingers.current) {
+				return;
+			}
 			const pinch = event as Event & {
 				scale: number;
 				clientX: number;
 				clientY: number;
 			};
 			const rect = element.getBoundingClientRect();
-			if (event.type === "gesturestart") pinchFrom = now.current.camera.zoom;
-			else
+			if (event.type === "gesturestart") {
+				pinchFrom = now.current.camera.zoom;
+			} else {
 				moveCameraBy((c) =>
 					zoomAround(
 						c,
@@ -978,14 +1065,17 @@ export function InkCanvas({
 						pinch.clientY - rect.top,
 					),
 				);
+			}
 		};
 		element.addEventListener("wheel", wheel, { passive: false });
-		for (const type of ["gesturestart", "gesturechange"])
+		for (const type of ["gesturestart", "gesturechange"]) {
 			element.addEventListener(type, gesture);
+		}
 		return () => {
 			element.removeEventListener("wheel", wheel);
-			for (const type of ["gesturestart", "gesturechange"])
+			for (const type of ["gesturestart", "gesturechange"]) {
 				element.removeEventListener(type, gesture);
+			}
 		};
 	}, []);
 
@@ -997,16 +1087,20 @@ export function InkCanvas({
 	};
 
 	const keys = (event: React.KeyboardEvent) => {
-		if (selection.length === 0) return;
+		if (selection.length === 0) {
+			return;
+		}
 		if (event.key === "Backspace" || event.key === "Delete") {
 			event.preventDefault();
 			removeChosen();
-		} else if (event.key === "Escape") setSelection([]);
+		} else if (event.key === "Escape") {
+			setSelection([]);
+		}
 	};
 
 	const ratio =
 		typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
-	const chosenBox = !busy ? selectionBox() : undefined;
+	const chosenBox = busy ? undefined : selectionBox();
 	const u = unit(camera, view);
 	return (
 		<div

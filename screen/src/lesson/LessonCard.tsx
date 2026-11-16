@@ -14,7 +14,9 @@ interface LessonCardProps {
  */
 export function LessonCard({ id, library, onOpen, onResume }: LessonCardProps) {
 	const lesson = library.lessons.find((l) => l.id === id);
-	if (!lesson) return null;
+	if (!lesson) {
+		return null;
+	}
 	const { status } = lesson;
 
 	if (status.kind === "finished") {
@@ -24,7 +26,7 @@ export function LessonCard({ id, library, onOpen, onResume }: LessonCardProps) {
 		return (
 			<details className="reading-done lesson-done">
 				<summary>
-					<span className="reading-check" aria-hidden />
+					<span className="reading-check" aria-hidden={true} />
 					<span>
 						Finished <strong>{lesson.title}</strong>
 					</span>

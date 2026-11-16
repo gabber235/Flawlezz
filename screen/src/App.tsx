@@ -19,13 +19,14 @@ type Startup =
 
 export function App() {
 	if (device === "phone") {
-		if (phoneLink)
+		if (phoneLink) {
 			return (
 				<PhoneApp
 					link={phoneLink}
 					home={(client) => <Home client={client} />}
 				/>
 			);
+		}
 		return (
 			<div className="startup">
 				<p className="startup-message">This page has no link to a Mac.</p>
@@ -56,10 +57,10 @@ function MacApp() {
 
 	switch (startup.state) {
 		case "starting":
-			return <div className="startup" data-tauri-drag-region />;
+			return <div className="startup" data-tauri-drag-region={true} />;
 		case "failed":
 			return (
-				<div className="startup" data-tauri-drag-region>
+				<div className="startup" data-tauri-drag-region={true}>
 					<p className="startup-message">Flawlezz couldn't start its engine.</p>
 					<p className="startup-detail">{startup.message}</p>
 				</div>
@@ -78,14 +79,17 @@ function Home({ client }: { client: EngineClient }) {
 	// After signing in through the browser, the app comes back to the front by itself.
 	const wasInBrowser = useRef(false);
 	useEffect(() => {
-		if (!signingInWithBrowser && wasInBrowser.current && connectedCount > 0)
+		if (!signingInWithBrowser && wasInBrowser.current && connectedCount > 0) {
 			bringToFront();
+		}
 		wasInBrowser.current = signingInWithBrowser;
 	}, [connectedCount, signingInWithBrowser]);
 
-	if (!setup) return <div className="startup" data-tauri-drag-region />;
+	if (!setup) {
+		return <div className="startup" data-tauri-drag-region={true} />;
+	}
 	// The phone never picks a model: the tutor runs on the Mac and is set up there.
-	if (device === "phone" && !setup.ai.model)
+	if (device === "phone" && !setup.ai.model) {
 		return (
 			<div className="startup">
 				<p className="startup-message">Set up the tutor on your Mac first.</p>
@@ -95,7 +99,8 @@ function Home({ client }: { client: EngineClient }) {
 				</p>
 			</div>
 		);
-	if (setup.ai.connected.length === 0)
+	}
+	if (setup.ai.connected.length === 0) {
 		return (
 			<Connect
 				client={client}
@@ -104,6 +109,9 @@ function Home({ client }: { client: EngineClient }) {
 				search={setup.search}
 			/>
 		);
-	if (!setup.ai.model) return <ChooseModel client={client} ai={setup.ai} />;
+	}
+	if (!setup.ai.model) {
+		return <ChooseModel client={client} ai={setup.ai} />;
+	}
 	return <Study client={client} setup={setup} />;
 }
