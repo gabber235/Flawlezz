@@ -122,34 +122,64 @@ export function WorkspaceView({
 				</div>
 			)}
 			<div className="workspace-result" aria-live="polite">
-				{running ? (
-					<p className="workspace-running">
-						<span className="typing" aria-hidden>
-							<i />
-							<i />
-							<i />
-						</span>
-						{running.mode === "check" ? "Checking" : "Running"}
-						{slow && (
-							<small>
-								The first run of {workspace.language} downloads it, which can
-								take a minute.
-							</small>
-						)}
-					</p>
-				) : latest ? (
-					<Result key={latest.id} run={latest} celebrate={celebrate} />
-				) : (
-					<p className="workspace-empty">
-						{readOnly
-							? "Not run."
-							: workspace.check
-								? "Run it to try, Check when it's ready."
-								: "Run it to see what it does."}
-					</p>
-				)}
+				<RunState
+					running={running}
+					slow={slow}
+					language={workspace.language}
+					latest={latest}
+					celebrate={celebrate}
+					readOnly={readOnly}
+					checks={workspace.check !== undefined}
+				/>
 			</div>
 		</div>
+	);
+}
+
+/** What came out: the run going on, the latest result, or what to do first. */
+function RunState({
+	running,
+	slow,
+	language,
+	latest,
+	celebrate,
+	readOnly,
+	checks,
+}: {
+	running: Running | undefined;
+	slow: boolean;
+	language: string;
+	latest: Run | undefined;
+	celebrate: boolean;
+	readOnly: boolean;
+	checks: boolean;
+}) {
+	if (running)
+		return (
+			<p className="workspace-running">
+				<span className="typing" aria-hidden>
+					<i />
+					<i />
+					<i />
+				</span>
+				{running.mode === "check" ? "Checking" : "Running"}
+				{slow && (
+					<small>
+						The first run of {language} downloads it, which can take a minute.
+					</small>
+				)}
+			</p>
+		);
+	if (latest)
+		return <Result key={latest.id} run={latest} celebrate={celebrate} />;
+	return (
+		<p className="workspace-empty">
+			{readOnly
+				? "Not run."
+				: checks
+					? "Run it to try, Check when it's ready."
+					: "Run it to see what it does."}
+		</p>
 	);
 }
 

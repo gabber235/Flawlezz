@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { openScene, say } from "./stage.ts";
 
 test("a new learner is asked to connect a model first", async ({ page }) => {
@@ -71,4 +71,56 @@ test("settings open over the chat", async ({ page }) => {
 		page.getByRole("button", { name: "Close settings" }),
 	).toBeVisible();
 	await expect(page).toHaveScreenshot("settings.png");
+});
+
+/** Draws one continuous stroke through `points` with the mouse, never resting long enough to snap. */
+async function stroke(
+	page: Page,
+	points: readonly (readonly [number, number])[],
+): Promise<void> {
+	const [first, ...rest] = points;
+	if (!first) return;
+	await page.mouse.move(first[0], first[1]);
+	await page.mouse.down();
+	for (const [x, y] of rest) await page.mouse.move(x, y, { steps: 8 });
+	await page.mouse.up();
+}
+
+test("on the pad the learner writes, marks, erases a stroke and undoes", async ({
+	page,
+}) => {
+	await openScene(page, "pad");
+	await say(page, "Give me one to solve.");
+	await expect(page.getByText("Opening the pad")).toBeHidden({
+		timeout: 15_000,
+	});
+	await page.getByRole("tab", { name: "Write" }).click();
+	const tools = page.getByRole("toolbar", { name: "Writing tools" });
+	await expect(tools).toBeVisible();
+
+	const wave = [
+		[700, 300],
+		[760, 260],
+		[820, 320],
+		[880, 260],
+		[940, 320],
+		[1000, 280],
+	] as const;
+	await stroke(page, wave);
+	await tools.getByRole("button", { name: "Marker" }).click();
+	await stroke(page, [
+		[700, 420],
+		[1000, 420],
+	]);
+	await expect(page).toHaveScreenshot("pad-ink.png");
+
+	await tools.getByRole("button", { name: "Eraser" }).click();
+	await stroke(page, [
+		[850, 230],
+		[850, 350],
+	]);
+	await expect(page).toHaveScreenshot("pad-erased.png");
+
+	await page.getByRole("button", { name: "Undo" }).click();
+	await expect(page).toHaveScreenshot("pad-undone.png");
 });

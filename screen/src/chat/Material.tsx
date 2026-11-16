@@ -42,47 +42,8 @@ export function ReadingCard({ id, library, onRetry }: ReadingCardProps) {
 	);
 	const { reading } = material;
 
-	if (reading.status === "read") {
-		const regionNames = new Map(
-			library.regions.map((region) => [region.id, region.name]),
-		);
-		const regions = Map.groupBy(
-			ideas,
-			(unit) => regionNames.get(unit.region) ?? "",
-		);
-		return (
-			<details className="reading-done">
-				<summary>
-					<span className="reading-check" aria-hidden />
-					<span>
-						Read <strong>{material.name}</strong>: {count(ideas.length, "idea")}
-						{regions.size > 1 ? ` in ${regions.size} regions` : ""}
-					</span>
-					{material.cost > 0 && (
-						<span className="reading-cost">{money(material.cost)}</span>
-					)}
-				</summary>
-				<div className="reading-regions">
-					{[...regions].map(([region, units]) => (
-						<div key={region} className="reading-region">
-							<span className="reading-ideas-label">{region}</span>
-							<div className="reading-chips">
-								{units.map((unit) => (
-									<span
-										key={unit.id}
-										className="reading-chip"
-										title={unit.summary}
-									>
-										{unit.title}
-									</span>
-								))}
-							</div>
-						</div>
-					))}
-				</div>
-			</details>
-		);
-	}
+	if (reading.status === "read")
+		return <ReadDone material={material} ideas={ideas} library={library} />;
 
 	const done =
 		reading.status === "reading" || reading.status === "stopped"
@@ -179,3 +140,54 @@ function FileGlyph({ kind }: { kind: Material["kind"] }) {
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const money = (dollars: number) =>
 	dollars < 0.01 ? "under $0.01" : `$${dollars.toFixed(2)}`;
+
+/** A material once read: one quiet line that opens to the ideas found, by region. */
+function ReadDone({
+	material,
+	ideas,
+	library,
+}: {
+	material: Material;
+	ideas: readonly Unit[];
+	library: Library;
+}) {
+	const regionNames = new Map(
+		library.regions.map((region) => [region.id, region.name]),
+	);
+	const regions = Map.groupBy(
+		ideas,
+		(unit) => regionNames.get(unit.region) ?? "",
+	);
+	return (
+		<details className="reading-done">
+			<summary>
+				<span className="reading-check" aria-hidden />
+				<span>
+					Read <strong>{material.name}</strong>: {count(ideas.length, "idea")}
+					{regions.size > 1 ? ` in ${regions.size} regions` : ""}
+				</span>
+				{material.cost > 0 && (
+					<span className="reading-cost">{money(material.cost)}</span>
+				)}
+			</summary>
+			<div className="reading-regions">
+				{[...regions].map(([region, units]) => (
+					<div key={region} className="reading-region">
+						<span className="reading-ideas-label">{region}</span>
+						<div className="reading-chips">
+							{units.map((unit) => (
+								<span
+									key={unit.id}
+									className="reading-chip"
+									title={unit.summary}
+								>
+									{unit.title}
+								</span>
+							))}
+						</div>
+					</div>
+				))}
+			</div>
+		</details>
+	);
+}

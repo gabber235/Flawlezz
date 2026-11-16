@@ -119,30 +119,25 @@
 	}
 
 	function applyStyle(node, kind, p, dim) {
-		const opacity = (p.opacity ?? 1) * (dim ? 0.22 : 1);
-		node.style.opacity = String(opacity);
-		if (kind === "text") {
-			node.setAttribute("fill", paint(p.fill ?? "ink"));
-			node.setAttribute("font-size", p.size ?? 14);
-			node.setAttribute("font-weight", p.weight ?? 500);
-			node.setAttribute("text-anchor", p.anchor ?? "start");
-			node.setAttribute("dominant-baseline", "middle");
-			node.textContent = p.text ?? "";
-			return;
-		}
-		const fill =
-			kind === "line"
-				? "none"
-				: paint(p.fill ?? (kind === "path" ? "none" : "primary"));
-		node.setAttribute("fill", fill);
-		node.setAttribute(
-			"stroke",
-			paint(p.stroke ?? (kind === "line" || kind === "path" ? "ink" : "none")),
-		);
-		node.setAttribute(
-			"stroke-width",
-			p.strokeWidth ?? (kind === "line" || kind === "path" ? 2.5 : 0),
-		);
+		node.style.opacity = String((p.opacity ?? 1) * (dim ? 0.22 : 1));
+		if (kind === "text") styleText(node, p);
+		else styleShape(node, kind, p);
+	}
+
+	function styleText(node, p) {
+		node.setAttribute("fill", paint(p.fill ?? "ink"));
+		node.setAttribute("font-size", p.size ?? 14);
+		node.setAttribute("font-weight", p.weight ?? 500);
+		node.setAttribute("text-anchor", p.anchor ?? "start");
+		node.setAttribute("dominant-baseline", "middle");
+		node.textContent = p.text ?? "";
+	}
+
+	function styleShape(node, kind, p) {
+		const look = shapeLook(kind, p);
+		node.setAttribute("fill", look.fill);
+		node.setAttribute("stroke", look.stroke);
+		node.setAttribute("stroke-width", look.strokeWidth);
 		node.setAttribute("stroke-linecap", "round");
 		node.setAttribute("stroke-linejoin", "round");
 		if (p.dashed) node.setAttribute("stroke-dasharray", "6 6");
@@ -153,6 +148,27 @@
 				`url(#arrow-${markerFor(p.stroke ?? "ink")})`,
 			);
 		if (kind === "path") node.setAttribute("d", p.d ?? "");
+	}
+
+	/** Lines and paths are strokes by default; other shapes are filled. A line is never filled. */
+	function shapeLook(kind, p) {
+		if (kind === "line")
+			return {
+				fill: "none",
+				stroke: paint(p.stroke ?? "ink"),
+				strokeWidth: p.strokeWidth ?? 2.5,
+			};
+		if (kind === "path")
+			return {
+				fill: paint(p.fill ?? "none"),
+				stroke: paint(p.stroke ?? "ink"),
+				strokeWidth: p.strokeWidth ?? 2.5,
+			};
+		return {
+			fill: paint(p.fill ?? "primary"),
+			stroke: paint(p.stroke ?? "none"),
+			strokeWidth: p.strokeWidth ?? 0,
+		};
 	}
 
 	let defs;
@@ -253,10 +269,67 @@
 		).textContent = label;
 	}
 
+	/** The numbers of `kind` `e` of the way from `from` to `to`; everything else as in `to`. */
+	function between(kind, from, to, e) {
+		const mixed = { ...to };
+		for (const name of numeric[kind])
+			if (typeof from[name] === "number" && typeof to[name] === "number")
+				mixed[name] = from[name] + (to[name] - from[name]) * e;
+		return mixed;
+	}
+
 	/** Keeps the drawn elements by key and moves them from one frame to the next. */
 	function makeStage(svg) {
 		const live = new Map();
 		let raf = 0;
+
+		/** The element drawn for `key`, made anew (rising in) when it is new or changed kind. */
+		function entryFor(key, kind, p) {
+			const kept = live.get(key);
+			if (kept && kept.kind === kind) return kept;
+			kept?.node.remove();
+			const node = el(kind === "node" ? "g" : kind, {}, svg);
+			const entry = { kind, node, now: { ...p } };
+			live.set(key, entry);
+			place(node, kind, p);
+			if (!reduced)
+				node.animate(
+					[
+						{ opacity: 0, transform: "translateY(6px)" },
+						{ opacity: 1, transform: "none" },
+					],
+					{ duration: 380, easing: "ease-out" },
+				);
+			return entry;
+		}
+
+		/** Fades out and removes what the new frame no longer draws. */
+		function removeGone(specs) {
+			for (const [key, entry] of live) {
+				if (specs.has(key)) continue;
+				live.delete(key);
+				if (reduced) entry.node.remove();
+				else
+					entry.node.animate(
+						[{ opacity: entry.node.style.opacity || 1 }, { opacity: 0 }],
+						{ duration: 220 },
+					).onfinish = () => entry.node.remove();
+			}
+		}
+
+		/** Moves every element from its old numbers to its new ones over the glide. */
+		function glideAll(tweens) {
+			const start = performance.now();
+			const frame = (now) => {
+				const t = glide === 0 ? 1 : Math.min(1, (now - start) / glide);
+				const e = ease(t);
+				for (const { entry, kind, from, to } of tweens)
+					place(entry.node, kind, between(kind, from, to, e));
+				if (t < 1) raf = requestAnimationFrame(frame);
+			};
+			raf = requestAnimationFrame(frame);
+		}
+
 		return function render(specs, focus) {
 			cancelAnimationFrame(raf);
 			const tweens = [];
@@ -264,22 +337,7 @@
 				const p = normalise(kind, props);
 				const dim =
 					focus && !focus.some((f) => key === f || key.startsWith(`${f}:`));
-				let entry = live.get(key);
-				if (!entry || entry.kind !== kind) {
-					entry?.node.remove();
-					const node = el(kind === "node" ? "g" : kind, {}, svg);
-					entry = { kind, node, now: { ...p } };
-					live.set(key, entry);
-					place(node, kind, p);
-					if (!reduced)
-						node.animate(
-							[
-								{ opacity: 0, transform: "translateY(6px)" },
-								{ opacity: 1, transform: "none" },
-							],
-							{ duration: 380, easing: "ease-out" },
-						);
-				}
+				const entry = entryFor(key, kind, p);
 				if (kind === "node") buildNode(entry.node, p);
 				applyStyle(entry.node, kind, p, dim);
 				if (p.changed && kind !== "node" && !reduced)
@@ -295,30 +353,8 @@
 				entry.now = { ...p };
 				tweens.push({ entry, kind, from, to: p });
 			}
-			for (const [key, entry] of live) {
-				if (specs.has(key)) continue;
-				live.delete(key);
-				if (reduced) entry.node.remove();
-				else
-					entry.node.animate(
-						[{ opacity: entry.node.style.opacity || 1 }, { opacity: 0 }],
-						{ duration: 220 },
-					).onfinish = () => entry.node.remove();
-			}
-			const start = performance.now();
-			const frame = (now) => {
-				const t = glide === 0 ? 1 : Math.min(1, (now - start) / glide);
-				const e = ease(t);
-				for (const { entry, kind, from, to } of tweens) {
-					const mixed = { ...to };
-					for (const name of numeric[kind])
-						if (typeof from[name] === "number" && typeof to[name] === "number")
-							mixed[name] = from[name] + (to[name] - from[name]) * e;
-					place(entry.node, kind, mixed);
-				}
-				if (t < 1) raf = requestAnimationFrame(frame);
-			};
-			raf = requestAnimationFrame(frame);
+			removeGone(specs);
+			glideAll(tweens);
 		};
 	}
 
@@ -456,17 +492,19 @@
 				render(drawer.specs, frame.focus);
 				caption.textContent = frame.caption;
 				caption.hidden = !frame.caption;
-				if (bar) {
-					back.disabled = index === 0;
-					const more = index < frames.length - 1 || canExtend();
-					next.disabled = !more;
-					play.textContent = playing
-						? "Pause"
-						: index > 0 && !more
-							? "Replay"
-							: "Play";
-					counter.textContent = index === 0 ? "Start" : `Step ${index}`;
-				}
+				if (bar) showBar();
+			};
+			/** The step bar: what can be pressed now, and which step this is. */
+			const showBar = () => {
+				back.disabled = index === 0;
+				const more = index < frames.length - 1 || canExtend();
+				next.disabled = !more;
+				play.textContent = playing
+					? "Pause"
+					: index > 0 && !more
+						? "Replay"
+						: "Play";
+				counter.textContent = index === 0 ? "Start" : `Step ${index}`;
 			};
 			let ended = false;
 			const canExtend = () => !ended && frames.length <= maxSteps;

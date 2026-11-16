@@ -16,6 +16,10 @@ export function PadSentCard({
 	readonly before?: PadSentPart;
 }) {
 	const strokes = part.drawing?.strokes ?? [];
+	// Strokes and lines carry no ids. A sent pad never changes, so a stroke is known by when it was
+	// drawn, and a line by its LaTeX and which repeat of it it is.
+	const drawnAt = new Map(strokes.map((stroke, order) => [stroke, order]));
+	const lines = keyedByRepeat(part.lines);
 	const change = padChange(before, part);
 	const box = change.drawing ? bounds(strokes, 12) : undefined;
 	const wiped = [
@@ -36,9 +40,9 @@ export function PadSentCard({
 					role="img"
 					aria-label="Handwriting"
 				>
-					{paintOrder(strokes).map((stroke, i) => (
+					{paintOrder(strokes).map((stroke) => (
 						<path
-							key={i}
+							key={drawnAt.get(stroke)}
 							data-pen={stroke.pen}
 							d={strokePath(stroke.points, stroke.pen)}
 						/>
@@ -46,9 +50,9 @@ export function PadSentCard({
 				</svg>
 			)}
 			{change.lines &&
-				part.lines.map((line, i) => (
+				lines.map(({ key, line }) => (
 					<span
-						key={i}
+						key={key}
 						// biome-ignore lint/security/noDangerouslySetInnerHtml: KaTeX's own output for the learner's typed line, which KaTeX escapes; the typeset math is only available as markup.
 						dangerouslySetInnerHTML={{
 							__html: katex.renderToString(line, {
@@ -65,4 +69,14 @@ export function PadSentCard({
 			))}
 		</div>
 	);
+}
+
+/** Each line with a key from its text and how many times that text came before. */
+function keyedByRepeat(lines: readonly string[]) {
+	const seen = new Map<string, number>();
+	return lines.map((line) => {
+		const repeat = seen.get(line) ?? 0;
+		seen.set(line, repeat + 1);
+		return { key: `${repeat} ${line}`, line };
+	});
 }

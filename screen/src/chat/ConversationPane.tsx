@@ -1,6 +1,7 @@
 import {
 	useCallback,
 	useEffect,
+	useEffectEvent,
 	useLayoutEffect,
 	useMemo,
 	useRef,
@@ -281,8 +282,12 @@ export function ConversationPane({
 				>
 					{layout.pinned.length > 0 && (
 						<div className="chat-pinned" aria-label="Pinned by the tutor">
-							{layout.pinned.map((text, index) => (
-								<TutorText key={index} text={text} onSay={sayFromButton} />
+							{layout.pinned.map((block) => (
+								<TutorText
+									key={block.name}
+									text={block.text}
+									onSay={sayFromButton}
+								/>
 							))}
 						</div>
 					)}
@@ -399,25 +404,20 @@ function useShownVisual(messages: readonly Message[]): ShownVisual {
 	);
 	const seen = useRef<{ visual?: MessageId; closed?: MessageId }>({});
 
-	useEffect(() => {
-		if (!latest || latest.id === seen.current.visual) return;
-		seen.current.visual = latest.id;
-		const name = (latest.parts[0] as VisualPart).name;
+	// Only a new visual moves the spot; other messages arriving do not.
+	const showNewVisual = useEffectEvent((visual: Message) => {
+		const name = (visual.parts[0] as VisualPart).name;
 		const closedAfter = messages
-			.slice(messages.indexOf(latest))
+			.slice(messages.indexOf(visual))
 			.some(
 				(m) => m.parts[0]?.kind === "visual-closed" && m.parts[0].name === name,
 			);
-		if (!closedAfter) setShownId(latest.id);
-		// Only a new visual moves the spot; other messages arriving do not.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [latest?.id]);
-	useEffect(() => {
-		if (!latestClosed || latestClosed.id === seen.current.closed) return;
-		seen.current.closed = latestClosed.id;
+		if (!closedAfter) setShownId(visual.id);
+	});
+	const closeVisual = useEffectEvent((closed: Message) => {
 		const name =
-			latestClosed.parts[0]?.kind === "visual-closed"
-				? latestClosed.parts[0].name
+			closed.parts[0]?.kind === "visual-closed"
+				? closed.parts[0].name
 				: undefined;
 		const close = () =>
 			setShownId((current) => {
@@ -436,8 +436,17 @@ function useShownVisual(messages: readonly Message[]): ShownVisual {
 		)
 			close();
 		else setTimeout(close, workspaceLingerMs);
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [latestClosed?.id]);
+	});
+	useEffect(() => {
+		if (!latest || latest.id === seen.current.visual) return;
+		seen.current.visual = latest.id;
+		showNewVisual(latest);
+	}, [latest]);
+	useEffect(() => {
+		if (!latestClosed || latestClosed.id === seen.current.closed) return;
+		seen.current.closed = latestClosed.id;
+		closeVisual(latestClosed);
+	}, [latestClosed]);
 
 	const message = messages.find((m) => m.id === shownId);
 	const part = message?.parts[0];
@@ -476,94 +485,140 @@ interface MessageViewProps {
 	readonly padBefore?: PadSentPart | undefined;
 }
 
-function MessageView({
+function MessageView(props: MessageViewProps) {
+	const { message, text = messageText(message) } = props;
+	const [first] = message.parts;
+	const card = first && partCard(first, props);
+	if (card !== undefined) return card;
+	if (message.role === "learner")
+		return <LearnerMessage message={message} text={text} />;
+	return (
+		<TutorMessage
+			message={message}
+			text={text}
+			past={props.past ?? false}
+			onSay={props.onSay}
+			onAnswer={props.onAnswer}
+			answers={props.answers}
+		/>
+	);
+}
+
+/**
+ * A message whose first part is a card of its own, or changes other cards and shows nothing
+ * (null); undefined for a message shown as its text.
+ */
+function partCard(
+	first: Message["parts"][number],
+	{
+		message,
+		onSay,
+		library,
+		onRetry,
+		lessonActions,
+		visual,
+		padBefore,
+	}: MessageViewProps,
+): React.ReactNode | undefined {
+	switch (first.kind) {
+		// A closed visual and a verdict change other cards; they show nothing of their own.
+		case "visual-closed":
+		case "verdict":
+			return null;
+		// A locked answer shows inside its question's card; what they said with it is a quiet bubble.
+		case "answer":
+			return first.said ? (
+				<SaidBubble words={first.tidied ?? first.said} />
+			) : null;
+		case "source":
+			return <SourceCard source={first} />;
+		case "visual":
+			return (
+				<VisualCard
+					title={first.title}
+					kind={visualKind(first)}
+					showing={visual.shown?.id === message.id}
+					onShow={() => visual.show(message.id)}
+				/>
+			);
+		case "tutor-code":
+			return <TutorCodeCard part={first} />;
+		case "pad-sent":
+			return (
+				<PadSentCard
+					part={first}
+					{...(padBefore ? { before: padBefore } : {})}
+				/>
+			);
+		case "code-run": {
+			const { tone, chip } = outcome(first);
+			return (
+				<div className="code-run-chip" data-tone={tone}>
+					{chip}
+				</div>
+			);
+		}
+		case "material":
+			return (
+				<MaterialChip
+					name={first.name}
+					material={library.materials.find((m) => m.id === first.material)}
+				/>
+			);
+		case "reading":
+			return (
+				<ReadingCard id={first.material} library={library} onRetry={onRetry} />
+			);
+		case "teaching":
+			return <TeachingCard id={first.change} library={library} onSay={onSay} />;
+		case "lesson":
+			return (
+				<LessonCard
+					id={first.lesson}
+					library={library}
+					onOpen={lessonActions.open}
+					onResume={lessonActions.resume}
+				/>
+			);
+		default:
+			return undefined;
+	}
+}
+
+function LearnerMessage({ message, text }: { message: Message; text: string }) {
+	// Spoken words show tidied once they are ready; the words as heard stay for the tutor.
+	const tidied = message.parts.find((part) => part.kind === "text")?.tidied;
+	const bubble = (
+		<div
+			className="bubble bubble-learner"
+			data-status={message.status}
+			data-tidied={tidied !== undefined || undefined}
+		>
+			{tidied ?? text}
+		</div>
+	);
+	const spoken = message.parts.find((part) => part.kind === "sums");
+	return spoken ? (
+		<div className="learner-said">
+			{bubble}
+			<SumChips sums={spoken.sums} />
+		</div>
+	) : (
+		bubble
+	);
+}
+
+function TutorMessage({
 	message,
-	text = messageText(message),
-	past = false,
+	text,
+	past,
 	onSay,
 	onAnswer,
 	answers,
-	library,
-	onRetry,
-	lessonActions,
-	visual,
-	padBefore,
-}: MessageViewProps) {
-	const [first] = message.parts;
-	// A closed visual and a verdict change other cards; they show nothing of their own.
-	if (first?.kind === "visual-closed" || first?.kind === "verdict") return null;
-	if (first?.kind === "source") return <SourceCard source={first} />;
-	if (first?.kind === "visual")
-		return (
-			<VisualCard
-				title={first.title}
-				kind={visualKind(first)}
-				showing={visual.shown?.id === message.id}
-				onShow={() => visual.show(message.id)}
-			/>
-		);
-	if (first?.kind === "tutor-code") return <TutorCodeCard part={first} />;
-	if (first?.kind === "pad-sent")
-		return (
-			<PadSentCard part={first} {...(padBefore ? { before: padBefore } : {})} />
-		);
-	if (first?.kind === "code-run") {
-		const { tone, chip } = outcome(first);
-		return (
-			<div className="code-run-chip" data-tone={tone}>
-				{chip}
-			</div>
-		);
-	}
-	// A locked answer shows inside its question's card; what they said with it is a quiet bubble.
-	if (first?.kind === "answer")
-		return first.said ? (
-			<SaidBubble words={first.tidied ?? first.said} />
-		) : null;
-	if (first?.kind === "material")
-		return (
-			<MaterialChip
-				name={first.name}
-				material={library.materials.find((m) => m.id === first.material)}
-			/>
-		);
-	if (first?.kind === "reading")
-		return (
-			<ReadingCard id={first.material} library={library} onRetry={onRetry} />
-		);
-	if (first?.kind === "teaching")
-		return <TeachingCard id={first.change} library={library} onSay={onSay} />;
-	if (first?.kind === "lesson")
-		return (
-			<LessonCard
-				id={first.lesson}
-				library={library}
-				onOpen={lessonActions.open}
-				onResume={lessonActions.resume}
-			/>
-		);
-	if (message.role === "learner") {
-		// Spoken words show tidied once they are ready; the words as heard stay for the tutor.
-		const tidied = message.parts.find((part) => part.kind === "text")?.tidied;
-		const bubble = (
-			<div
-				className="bubble bubble-learner"
-				data-status={message.status}
-				data-tidied={tidied !== undefined || undefined}
-			>
-				{tidied ?? text}
-			</div>
-		);
-		const spoken = message.parts.find((part) => part.kind === "sums");
-		return spoken ? (
-			<div className="learner-said">
-				{bubble}
-				<SumChips sums={spoken.sums} />
-			</div>
-		) : (
-			bubble
-		);
-	}
+}: Pick<MessageViewProps, "message" | "onSay" | "onAnswer" | "answers"> & {
+	text: string;
+	past: boolean;
+}) {
 	const waiting = message.status === "streaming" && text === "";
 	// A message whose blocks all moved elsewhere (updated above, pinned) leaves no empty gap.
 	if (!waiting && text.trim() === "") return null;
@@ -732,9 +787,11 @@ function useFileDrop(
 }
 
 /** Keeps the log scrolled to the newest message, unless the learner scrolled up to read. */
-function useStickToBottom(dependency: unknown) {
+function useStickToBottom(content: unknown) {
 	const ref = useRef<HTMLDivElement>(null);
 	const pinned = useRef(true);
+	// The content the log last followed; only new content scrolls it before paint.
+	const followed = useRef<unknown>(undefined);
 	useEffect(() => {
 		const element = ref.current;
 		if (!element) return;
@@ -762,8 +819,10 @@ function useStickToBottom(dependency: unknown) {
 		};
 	}, []);
 	useLayoutEffect(() => {
+		if (followed.current === content) return;
+		followed.current = content;
 		const element = ref.current;
 		if (element && pinned.current) element.scrollTop = element.scrollHeight;
-	}, [dependency]);
+	}, [content]);
 	return ref;
 }

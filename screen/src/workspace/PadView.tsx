@@ -165,15 +165,10 @@ export function PadView({
 		setProblem(undefined);
 		try {
 			// A send is the whole pad. Only new handwriting needs a picture, and only a tutor that sees pictures can use one.
-			const handwriting =
-				strokes.length > 0
-					? {
-							drawing: { strokes },
-							...(change.drawing && canWrite
-								? { png: await drawingPng({ strokes }) }
-								: {}),
-						}
-					: undefined;
+			const handwriting = await handwritingOf(
+				strokes,
+				change.drawing && canWrite,
+			);
 			if (
 				await onSend({
 					lines: written,
@@ -206,24 +201,12 @@ export function PadView({
 	return (
 		<div className="pad" data-mode={mode} onKeyDown={keys}>
 			{writable && (
-				<div className="pad-modes" role="tablist" aria-label="How to write">
-					{(["type", "write"] as const).map((each) => (
-						<button
-							key={each}
-							type="button"
-							role="tab"
-							className="pad-mode"
-							aria-selected={mode === each}
-							onClick={() => setMode(each)}
-						>
-							{each === "type" ? "Type" : "Write"}
-							{mode !== each &&
-								(each === "type" ? written.length > 0 : strokes.length > 0) && (
-									<span className="pad-mode-dot" aria-label="has work" />
-								)}
-						</button>
-					))}
-				</div>
+				<ModeTabs
+					mode={mode}
+					onMode={setMode}
+					typed={written.length > 0}
+					drawn={strokes.length > 0}
+				/>
 			)}
 			{mode === "type" ? (
 				<TypedLines
@@ -248,106 +231,32 @@ export function PadView({
 						onRedo={stepForward}
 					/>
 					{!readOnly && (
-						<div
-							className="pad-tools"
-							role="toolbar"
-							aria-label="Writing tools"
-						>
-							{tools.map(({ tool: each, name, Glyph }) => (
-								<button
-									key={each}
-									type="button"
-									className="pad-tool"
-									aria-pressed={tool === each}
-									aria-label={name}
-									title={name}
-									onClick={() => setTool(each)}
-								>
-									<Glyph />
-								</button>
-							))}
-							{tool === "pen" && (
-								<span
-									className="pad-colors"
-									role="radiogroup"
-									aria-label="Pen colour"
-								>
-									{(["ink", "accent"] as const).map((each) => (
-										<button
-											key={each}
-											type="button"
-											role="radio"
-											className="pad-color"
-											data-color={each}
-											aria-checked={color === each}
-											aria-label={each === "ink" ? "Ink" : "Accent"}
-											title={each === "ink" ? "Ink" : "Accent"}
-											onClick={() => setColor(each)}
-										/>
-									))}
-								</span>
-							)}
-							<span className="pad-tools-gap" />
-							<button
-								type="button"
-								className="pad-tool"
-								disabled={history.back.length === 0}
-								onClick={stepBack}
-								aria-label="Undo"
-								title="Undo (Cmd Z, or tap with two fingers)"
-							>
-								<UndoGlyph />
-							</button>
-							<button
-								type="button"
-								className="pad-tool"
-								disabled={history.forward.length === 0}
-								onClick={stepForward}
-								aria-label="Redo"
-								title="Redo (Cmd Shift Z, or tap with three fingers)"
-							>
-								<RedoGlyph />
-							</button>
-							<button
-								type="button"
-								className="pad-tool"
-								disabled={strokes.length === 0}
-								onClick={() => changeStrokes([])}
-								aria-label="Clear the page"
-								title="Clear the page"
-							>
-								<ClearGlyph />
-							</button>
-						</div>
+						<PadTools
+							tool={tool}
+							onTool={setTool}
+							color={color}
+							onColor={setColor}
+							canUndo={history.back.length > 0}
+							canRedo={history.forward.length > 0}
+							canClear={strokes.length > 0}
+							onUndo={stepBack}
+							onRedo={stepForward}
+							onClear={() => changeStrokes([])}
+						/>
 					)}
 				</>
 			)}
 			<div className="pad-foot">
 				<p className="pad-status" aria-live="polite">
-					{readOnly ? (
-						sends.length > 0 ? (
-							"Sent to the tutor."
-						) : (
-							"Not sent."
-						)
-					) : sent ? (
-						<>
-							<svg viewBox="0 0 16 16" aria-hidden>
-								<path d="M3.5 8.5l3 3 6-7" />
-							</svg>
-							Sent. The tutor answers in the chat.
-						</>
-					) : problem ? (
-						problem
-					) : mode === "type" ? (
-						"One step per line. Enter starts the next."
-					) : !canWrite ? (
-						"This tutor's model can't see handwriting. It is told when the page changes, so type what matters."
-					) : full ? (
-						"The page is full. Send it, or erase some ink."
-					) : (
-						"Scribble over ink to cross it out. Rest the pen to draw straight."
-					)}
+					<PadStatus
+						readOnly={readOnly}
+						everSent={sends.length > 0}
+						sent={sent}
+						problem={problem}
+						mode={mode}
+						canWrite={canWrite}
+						full={full}
+					/>
 				</p>
 				{!readOnly && (
 					<button
@@ -363,6 +272,178 @@ export function PadView({
 			</div>
 		</div>
 	);
+}
+
+/** Only the handwriting needs a picture, made when `picture` asks for one; none without strokes. */
+async function handwritingOf(
+	strokes: readonly Stroke[],
+	picture: boolean,
+): Promise<PadSending["handwriting"]> {
+	if (strokes.length === 0) return undefined;
+	return {
+		drawing: { strokes },
+		...(picture ? { png: await drawingPng({ strokes }) } : {}),
+	};
+}
+
+/** Type or Write, with a dot on the other one when it holds work. */
+function ModeTabs({
+	mode,
+	onMode,
+	typed,
+	drawn,
+}: {
+	mode: "type" | "write";
+	onMode: (mode: "type" | "write") => void;
+	typed: boolean;
+	drawn: boolean;
+}) {
+	return (
+		<div className="pad-modes" role="tablist" aria-label="How to write">
+			{(["type", "write"] as const).map((each) => (
+				<button
+					key={each}
+					type="button"
+					role="tab"
+					className="pad-mode"
+					aria-selected={mode === each}
+					onClick={() => onMode(each)}
+				>
+					{each === "type" ? "Type" : "Write"}
+					{mode !== each && (each === "type" ? typed : drawn) && (
+						<span className="pad-mode-dot" aria-label="has work" />
+					)}
+				</button>
+			))}
+		</div>
+	);
+}
+
+/** The writing tools: pen, marker, eraser and lasso, the pen's colour, undo, redo and clear. */
+function PadTools({
+	tool,
+	onTool,
+	color,
+	onColor,
+	canUndo,
+	canRedo,
+	canClear,
+	onUndo,
+	onRedo,
+	onClear,
+}: {
+	tool: InkTool;
+	onTool: (tool: InkTool) => void;
+	color: "ink" | "accent";
+	onColor: (color: "ink" | "accent") => void;
+	canUndo: boolean;
+	canRedo: boolean;
+	canClear: boolean;
+	onUndo: () => void;
+	onRedo: () => void;
+	onClear: () => void;
+}) {
+	return (
+		<div className="pad-tools" role="toolbar" aria-label="Writing tools">
+			{tools.map(({ tool: each, name, Glyph }) => (
+				<button
+					key={each}
+					type="button"
+					className="pad-tool"
+					aria-pressed={tool === each}
+					aria-label={name}
+					title={name}
+					onClick={() => onTool(each)}
+				>
+					<Glyph />
+				</button>
+			))}
+			{tool === "pen" && (
+				<span className="pad-colors" role="radiogroup" aria-label="Pen colour">
+					{(["ink", "accent"] as const).map((each) => (
+						<button
+							key={each}
+							type="button"
+							role="radio"
+							className="pad-color"
+							data-color={each}
+							aria-checked={color === each}
+							aria-label={each === "ink" ? "Ink" : "Accent"}
+							title={each === "ink" ? "Ink" : "Accent"}
+							onClick={() => onColor(each)}
+						/>
+					))}
+				</span>
+			)}
+			<span className="pad-tools-gap" />
+			<button
+				type="button"
+				className="pad-tool"
+				disabled={!canUndo}
+				onClick={onUndo}
+				aria-label="Undo"
+				title="Undo (Cmd Z, or tap with two fingers)"
+			>
+				<UndoGlyph />
+			</button>
+			<button
+				type="button"
+				className="pad-tool"
+				disabled={!canRedo}
+				onClick={onRedo}
+				aria-label="Redo"
+				title="Redo (Cmd Shift Z, or tap with three fingers)"
+			>
+				<RedoGlyph />
+			</button>
+			<button
+				type="button"
+				className="pad-tool"
+				disabled={!canClear}
+				onClick={onClear}
+				aria-label="Clear the page"
+				title="Clear the page"
+			>
+				<ClearGlyph />
+			</button>
+		</div>
+	);
+}
+
+/** The line under the pad: whether it was sent, what went wrong, or a hint for the mode. */
+function PadStatus({
+	readOnly,
+	everSent,
+	sent,
+	problem,
+	mode,
+	canWrite,
+	full,
+}: {
+	readOnly: boolean;
+	everSent: boolean;
+	sent: boolean;
+	problem: string | undefined;
+	mode: "type" | "write";
+	canWrite: boolean;
+	full: boolean;
+}) {
+	if (readOnly) return everSent ? "Sent to the tutor." : "Not sent.";
+	if (sent)
+		return (
+			<>
+				<svg viewBox="0 0 16 16" aria-hidden>
+					<path d="M3.5 8.5l3 3 6-7" />
+				</svg>
+				Sent. The tutor answers in the chat.
+			</>
+		);
+	if (problem) return problem;
+	if (mode === "type") return "One step per line. Enter starts the next.";
+	if (!canWrite)
+		return "This tutor's model can't see handwriting. It is told when the page changes, so type what matters.";
+	if (full) return "The page is full. Send it, or erase some ink.";
+	return "Scribble over ink to cross it out. Rest the pen to draw straight.";
 }
 
 const tools: readonly {

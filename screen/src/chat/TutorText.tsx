@@ -16,13 +16,14 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import type {
 	Paragraph,
+	Parents,
 	PhrasingContent,
 	Root,
 	RootContent,
 	Text,
 } from "mdast";
 import { findAndReplace } from "mdast-util-find-and-replace";
-import { visit, SKIP } from "unist-util-visit";
+import { visit, SKIP, type ActionTuple } from "unist-util-visit";
 import "katex/dist/katex.min.css";
 import { openInBrowser } from "../platform.ts";
 import "./tutor-text.css";
@@ -174,103 +175,120 @@ function blockLoneFormulas(tree: Root) {
 	});
 }
 
+type TextDirective = Extract<RootContent, { type: "textDirective" }>;
+type LeafDirective = Extract<RootContent, { type: "leafDirective" }>;
+type ContainerDirective = Extract<RootContent, { type: "containerDirective" }>;
+type Directive = TextDirective | LeafDirective | ContainerDirective;
+
 /** Gives known directives their element and class. Unknown ones turn back into their words. */
 function styleDirectives(tree: Root) {
 	visit(tree, (node, index, parent) => {
-		if (
-			node.type !== "textDirective" &&
-			node.type !== "leafDirective" &&
-			node.type !== "containerDirective"
-		)
-			return;
-		if (node.type === "textDirective" && node.name === "button") {
-			node.data = {
-				hName: "button",
-				hProperties: {
-					className: ["press-button", "tutor-button"],
-					type: "button",
-				},
-			};
-			return;
-		}
-		const style = (
-			node.type === "containerDirective" ? blockStyles : inlineStyles
-		)[node.name];
-		if (style && node.type === "textDirective") {
-			// A claim from the tutor's general knowledge says so in words too, not only in its look.
-			const title =
-				node.name === "unsourced"
-					? {
-							title:
-								"From general knowledge, not from your material or a source",
-						}
-					: {};
-			node.data = {
-				hName: "span",
-				hProperties: { className: [style], ...title },
-			};
-			// A kick shows on its own line already; the line break written after it would leave a gap.
-			if (
-				node.name === "kick" &&
-				index !== undefined &&
-				parent?.children[index + 1]?.type === "break"
-			)
-				parent.children.splice(index + 1, 1);
-			return;
-		}
-		if (style && node.type === "containerDirective") {
-			const folds = node.name === "more";
-			// An ask carries its name and answer type to the card that draws its answer box.
-			const ask =
-				node.name === "ask"
-					? {
-							dataAsk: node.attributes?.id ?? "",
-							dataAnswer: node.attributes?.answer ?? "text",
-						}
-					: {};
-			node.data = {
-				hName: folds ? "details" : "div",
-				hProperties: { className: [style], ...ask },
-			};
-			// The label, `:::card[Up next]`, is a card's kick line and a fold's question.
-			const [label] = node.children;
-			const labelled =
-				label?.type === "paragraph" &&
-				label.data !== undefined &&
-				"directiveLabel" in label.data;
-			if (labelled)
-				label.data = {
-					...label.data,
-					hName: folds ? "summary" : "p",
-					hProperties: folds ? {} : { className: ["kick"] },
-				};
-			else if (folds)
-				node.children.unshift({
-					type: "paragraph",
-					children: [{ type: "text", value: "More" }],
-					data: { hName: "summary" },
-				});
-			return;
-		}
-		if (!parent || index === undefined) return;
-		const words = node.children as RootContent[];
-		// Text such as "note:this" parses as a directive with no label; give its colon back.
-		const replacement: RootContent[] =
-			node.type === "textDirective"
-				? words.length > 0
-					? words
-					: [{ type: "text", value: `:${node.name}` } satisfies Text]
-				: node.type === "leafDirective"
-					? [
-							{
-								type: "paragraph",
-								children: words as PhrasingContent[],
-							} satisfies Paragraph,
-						]
-					: words;
-		parent.children.splice(index, 1, ...(replacement as never[]));
-		return [SKIP, index];
+		if (node.type === "textDirective") {
+			if (node.name === "button") return styleButton(node);
+			const style = inlineStyles[node.name];
+			if (style) return styleInline(node, style, index, parent);
+		} else if (node.type === "containerDirective") {
+			const style = blockStyles[node.name];
+			if (style) return styleBlock(node, style);
+		} else if (node.type !== "leafDirective") return;
+		return unwrapDirective(node, index, parent);
 	});
+}
+
+function styleButton(node: TextDirective) {
+	node.data = {
+		hName: "button",
+		hProperties: {
+			className: ["press-button", "tutor-button"],
+			type: "button",
+		},
+	};
+}
+
+function styleInline(
+	node: TextDirective,
+	style: string,
+	index: number | undefined,
+	parent: Parents | undefined,
+) {
+	// A claim from the tutor's general knowledge says so in words too, not only in its look.
+	const title =
+		node.name === "unsourced"
+			? {
+					title: "From general knowledge, not from your material or a source",
+				}
+			: {};
+	node.data = {
+		hName: "span",
+		hProperties: { className: [style], ...title },
+	};
+	// A kick shows on its own line already; the line break written after it would leave a gap.
+	if (
+		node.name === "kick" &&
+		index !== undefined &&
+		parent?.children[index + 1]?.type === "break"
+	)
+		parent.children.splice(index + 1, 1);
+}
+
+function styleBlock(node: ContainerDirective, style: string) {
+	const folds = node.name === "more";
+	// An ask carries its name and answer type to the card that draws its answer box.
+	const ask =
+		node.name === "ask"
+			? {
+					dataAsk: node.attributes?.id ?? "",
+					dataAnswer: node.attributes?.answer ?? "text",
+				}
+			: {};
+	node.data = {
+		hName: folds ? "details" : "div",
+		hProperties: { className: [style], ...ask },
+	};
+	// The label, `:::card[Up next]`, is a card's kick line and a fold's question.
+	const [label] = node.children;
+	const labelled =
+		label?.type === "paragraph" &&
+		label.data !== undefined &&
+		"directiveLabel" in label.data;
+	if (labelled)
+		label.data = {
+			...label.data,
+			hName: folds ? "summary" : "p",
+			hProperties: folds ? {} : { className: ["kick"] },
+		};
+	else if (folds)
+		node.children.unshift({
+			type: "paragraph",
+			children: [{ type: "text", value: "More" }],
+			data: { hName: "summary" },
+		});
+}
+
+/** An unknown directive turns back into its words. */
+function unwrapDirective(
+	node: Directive,
+	index: number | undefined,
+	parent: Parents | undefined,
+): ActionTuple | undefined {
+	if (!parent || index === undefined) return;
+	const words = node.children as RootContent[];
+	// Text such as "note:this" parses as a directive with no label; give its colon back.
+	const replacement: RootContent[] =
+		node.type === "textDirective"
+			? words.length > 0
+				? words
+				: [{ type: "text", value: `:${node.name}` } satisfies Text]
+			: node.type === "leafDirective"
+				? [
+						{
+							type: "paragraph",
+							children: words as PhrasingContent[],
+						} satisfies Paragraph,
+					]
+				: words;
+	parent.children.splice(index, 1, ...(replacement as never[]));
+	return [SKIP, index];
 }
 
 // A line break the tutor writes shows as one: it writes cards and lists of steps line by line.
