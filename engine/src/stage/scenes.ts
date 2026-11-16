@@ -112,4 +112,59 @@ export const scenes: Readonly<Record<string, Scene>> = {
 			});
 		},
 	},
+
+	/** The tutor opens the writing pad with a starting line. */
+	pad: {
+		connected: true,
+		responses: [
+			fauxAssistantMessage(
+				[
+					fauxText("Try this one on the pad."),
+					fauxToolCall("show_pad", {
+						name: "roots",
+						title: "Solve for x",
+						lines: ["x^2-5x+6=0"],
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Write each step on its own line."),
+		],
+	},
+
+	/**
+	 * A returning learner: with knowledge noted, the tutor opens on its own and slides in the map
+	 * of what they know, across two regions.
+	 */
+	map: {
+		connected: true,
+		responses: [
+			fauxAssistantMessage(
+				fauxToolCall("show_map", {
+					ideas: ["Standard error", "Sampling distribution"],
+					title: "Where you stand",
+				}),
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				"Welcome back. The averages are the gap; the rest you have.",
+			),
+		],
+		prepare(library) {
+			const known = [
+				["Mean", "knows", "Descriptive statistics"],
+				["Variance", "knows", "Descriptive statistics"],
+				["Standard error", "partly", "Estimation"],
+				["Sampling distribution", "not-yet", "Estimation"],
+				["Confidence interval", "not-yet", "Estimation"],
+			] as const;
+			for (const [idea, state, region] of known)
+				library.noteKnowledge({
+					idea,
+					state,
+					evidence: `Noted while talking about ${idea.toLowerCase()}.`,
+					region,
+				});
+		},
+	},
 };

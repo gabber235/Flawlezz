@@ -41,3 +41,34 @@ test("when the tutor starts a lesson, the learner is taken into it", async ({
 	await expect(page.getByRole("banner")).toContainText("Where averages land");
 	await expect(page).toHaveScreenshot("lesson.png");
 });
+
+test("the tutor opens the writing pad with a starting line", async ({
+	page,
+}) => {
+	await openScene(page, "pad");
+	await say(page, "Give me one to solve.");
+	await expect(page.getByText("Write each step on its own line")).toBeVisible();
+	await expect(page.getByText("Solve for x").first()).toBeVisible();
+	await expect(page.getByText("Opening the pad")).toBeHidden({
+		timeout: 15_000,
+	});
+	await expect(page).toHaveScreenshot("pad.png");
+});
+
+test("a returning learner is shown the map of what they know", async ({
+	page,
+}) => {
+	await openScene(page, "map");
+	await expect(page.getByText("the rest you have")).toBeVisible();
+	await expect(page.getByText("Where you stand").first()).toBeVisible();
+	await expect(page).toHaveScreenshot("map.png");
+});
+
+test("settings open over the chat", async ({ page }) => {
+	await openScene(page, "welcome");
+	await page.getByRole("button", { name: "Settings" }).click();
+	await expect(
+		page.getByRole("button", { name: "Close settings" }),
+	).toBeVisible();
+	await expect(page).toHaveScreenshot("settings.png");
+});
