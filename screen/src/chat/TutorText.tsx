@@ -381,7 +381,7 @@ const components: Components = {
 			href={href}
 			onClick={(event) => {
 				event.preventDefault();
-				if (href) void openInBrowser(href);
+				if (href) openInBrowser(href);
 			}}
 		>
 			{children}

@@ -19,12 +19,11 @@ export function PhoneApp({
 	useEffect(() => {
 		let current = true;
 		const stop = link.listen(setState);
-		void link
-			.state()
-			.then((first) => current && setState((seen) => seen ?? first));
+		link.state().then((first) => current && setState((seen) => seen ?? first));
 		// Coming back to the app is the moment to try an away Mac again.
-		const visible = () =>
-			document.visibilityState === "visible" && void link.retry();
+		const visible = () => {
+			if (document.visibilityState === "visible") link.retry();
+		};
 		document.addEventListener("visibilitychange", visible);
 		return () => {
 			current = false;
@@ -70,8 +69,8 @@ export function PhoneApp({
 		<div className="phone-shell">
 			<LinkBanner
 				state={state}
-				onRetry={() => void link.retry()}
-				onPairAgain={() => void link.forget()}
+				onRetry={() => link.retry()}
+				onPairAgain={() => link.forget()}
 			/>
 			{home(client)}
 		</div>
@@ -206,7 +205,7 @@ function PairPage({ link, state }: { link: PhoneLink; state: LinkState }) {
 						<button
 							className="press-button"
 							type="button"
-							onClick={() => void scan()}
+							onClick={() => scan()}
 						>
 							Scan the code
 						</button>
@@ -230,7 +229,7 @@ function PairPage({ link, state }: { link: PhoneLink; state: LinkState }) {
 							className="press-button press-quiet"
 							type="button"
 							disabled={!code.trim()}
-							onClick={() => void pair(code)}
+							onClick={() => pair(code)}
 						>
 							Pair
 						</button>

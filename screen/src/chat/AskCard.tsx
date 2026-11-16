@@ -93,7 +93,7 @@ export function AskCard({
 	}
 	const submit = (event: FormEvent) => {
 		event.preventDefault();
-		if (draft.trim()) void lock({ text: draft.trim() });
+		if (draft.trim()) lock({ text: draft.trim() });
 	};
 
 	return (
@@ -187,7 +187,7 @@ export function AskCard({
 							className="text-button"
 							type="button"
 							disabled={!open}
-							onClick={() => void lock({ text: "", dontKnow: true })}
+							onClick={() => lock({ text: "", dontKnow: true })}
 						>
 							I don't know
 						</button>

@@ -79,7 +79,7 @@ function Phones({ link, layout }: { link: MacPhones; layout: SettingsLayout }) {
 					<button
 						className="text-button search-change"
 						type="button"
-						onClick={() => void pair()}
+						onClick={() => pair()}
 					>
 						{phones.length > 0 ? "Pair another" : "Pair a phone"}
 					</button>
@@ -92,7 +92,7 @@ function Phones({ link, layout }: { link: MacPhones; layout: SettingsLayout }) {
 			{paired && !offer && (
 				<p className="phone-paired" role="status">
 					<span className="phone-paired-check" aria-hidden>
-						<svg viewBox="0 0 16 16" width="14" height="14">
+						<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
 							<path
 								d="M3.5 8.4 6.6 11.3 12.5 4.9"
 								fill="none"
@@ -133,7 +133,7 @@ function Phones({ link, layout }: { link: MacPhones; layout: SettingsLayout }) {
 								label="Unpair"
 								question="Unpair this phone?"
 								onConfirm={() =>
-									void link
+									link
 										.forget(phone.id)
 										.catch((error: unknown) => setProblem(linkProblem(error)))
 								}
@@ -175,6 +175,7 @@ function PairingCode({
 				className="phone-qr"
 				role="img"
 				aria-label="Pairing code to scan with your phone"
+				// biome-ignore lint/security/noDangerouslySetInnerHtml: The QR code is an SVG drawn by the Mac's own shell, not learner or tutor input, and has no other way into the page as markup.
 				dangerouslySetInnerHTML={{ __html: offer.svg }}
 			/>
 			<div className="phone-offer-text">
@@ -189,7 +190,7 @@ function PairingCode({
 					className="text-button phone-copy"
 					type="button"
 					onClick={() =>
-						void navigator.clipboard.writeText(offer.code).then(
+						navigator.clipboard.writeText(offer.code).then(
 							() => setCopied(true),
 							() => setCopied(false),
 						)

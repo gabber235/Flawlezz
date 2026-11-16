@@ -34,6 +34,7 @@ export function ConfirmButton({
 				type="button"
 				className="text-button"
 				onClick={() => setAsking(false)}
+				// biome-ignore lint/a11y/noAutofocus: The confirmation replaces the button the learner just pressed, so focus follows to its safe choice.
 				autoFocus
 			>
 				Cancel

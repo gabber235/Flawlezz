@@ -41,7 +41,7 @@ export function LessonPlace({
 						className="lesson-stop"
 						type="button"
 						onClick={() =>
-							void client.send({ type: "stop-lesson", lesson: lesson.id })
+							client.send({ type: "stop-lesson", lesson: lesson.id })
 						}
 					>
 						Stop

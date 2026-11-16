@@ -137,13 +137,18 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
 					current.sender.push(event.text);
 				} else if (event.type === "stopped" && !current.finishing) {
 					// The shell ended the turn itself: a failure drops the words, a natural end sends them.
-					void finish(!event.problem, event.problem, true);
+					finish(!event.problem, event.problem, true);
 				}
 			}),
 		[finish],
 	);
 	// Leaving the conversation mid turn drops it rather than leaving the microphone on.
-	useEffect(() => () => void finish(false), [finish]);
+	useEffect(
+		() => () => {
+			finish(false);
+		},
+		[finish],
+	);
 
 	const start = useCallback(async () => {
 		if (!voiceShell || turn.current) return;
@@ -172,8 +177,12 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
 			phase,
 			words,
 			...(problem ? { problem } : {}),
-			start: () => void start(),
-			finish: (send: boolean) => void finish(send),
+			start: () => {
+				start();
+			},
+			finish: (send: boolean) => {
+				finish(send);
+			},
 		}),
 		[phase, words, problem, start, finish],
 	);

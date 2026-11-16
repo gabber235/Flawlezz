@@ -22,7 +22,7 @@ export function demoLink(): PhoneLink {
 			: { state: "unpaired" };
 	const set = (next: LinkState) => {
 		state = next;
-		listeners.forEach((listener) => listener(next));
+		for (const listener of listeners) listener(next);
 	};
 	const connected = (): LinkState => ({
 		state: "connected",
@@ -77,7 +77,7 @@ export function demoPhones(): MacPhones {
 	let pairing: ReturnType<typeof setTimeout> | undefined;
 	const set = (next: PairedPhone[]) => {
 		phones = next;
-		listeners.forEach((listener) => listener(next));
+		for (const listener of listeners) listener(next);
 	};
 
 	return {
@@ -116,7 +116,10 @@ function demoQr(): string {
 	const size = 29;
 	const cells: string[] = [];
 	let seed = 7;
-	const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+	const random = () => {
+		seed = (seed * 16807) % 2147483647;
+		return seed / 2147483647;
+	};
 	const finder = (x: number, y: number) => x < 7 && y < 7;
 	for (let y = 0; y < size; y++)
 		for (let x = 0; x < size; x++) {

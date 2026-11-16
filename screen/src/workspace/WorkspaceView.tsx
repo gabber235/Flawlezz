@@ -59,7 +59,7 @@ export function WorkspaceView({
 	};
 	const canRun = !readOnly && onRun !== undefined && running === undefined;
 	const run = (mode: "run" | "check") => {
-		if (canRun && (mode === "run" || !replying)) void onRun(mode, files);
+		if (canRun && (mode === "run" || !replying)) onRun(mode, files);
 	};
 
 	const openCheck = checkPaths.includes(open);

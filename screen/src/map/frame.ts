@@ -99,17 +99,18 @@ export function frame(
 	around: Box = target,
 ): Box {
 	if (Math.min(size.w / target.w, size.h / target.h) >= readableScale)
-		return fit(target, size);
+		return fitBox(target, size);
 	const { cx, cy } = centre(around);
 	return viewAt(cx, cy, readableScale, size, world);
 }
 
 /** The tiles' view of the whole world, however small that makes it. */
 export const overview = (world: Box, size: Size) =>
-	fit(world, size, tilesClosest);
+	fitBox(world, size, tilesClosest);
 
 /** All of `target`, centred, at the size's aspect, never closer than `closest`. */
-function fit(target: Box, size: Size, closest = closestScale): Box {
+// Not `fit`: Biome reads that name as a focused test.
+function fitBox(target: Box, size: Size, closest = closestScale): Box {
 	const fits = Math.min(size.w / target.w, size.h / target.h, closest);
 	const { cx, cy } = centre(target);
 	return {

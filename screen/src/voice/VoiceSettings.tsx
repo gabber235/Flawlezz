@@ -50,7 +50,7 @@ function RecognizerChoice({
 	);
 
 	useEffect(() => {
-		void refresh();
+		refresh();
 		return shell.listen((event) => {
 			if (event.type === "download")
 				setDownloads((current) =>
@@ -148,7 +148,7 @@ function RecognizerChoice({
 									chosen={recognizer.chosen}
 									onChoose={
 										recognizer.available && recognizer.ready
-											? () => void choose(recognizer.id)
+											? () => choose(recognizer.id)
 											: undefined
 									}
 									action={
@@ -157,7 +157,7 @@ function RecognizerChoice({
 											<button
 												className="text-button search-action"
 												type="button"
-												onClick={() => void download(recognizer.id)}
+												onClick={() => download(recognizer.id)}
 											>
 												Download {formatSize(recognizer.downloadMb!)}
 											</button>

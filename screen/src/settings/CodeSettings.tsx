@@ -15,7 +15,7 @@ export function CodeSettings({
 	const where = device === "phone" ? "your Mac" : "this Mac";
 	const send = (
 		type: "turn-on-code" | "turn-off-code" | "clear-code-languages",
-	) => void client.send({ type });
+	) => client.send({ type });
 
 	if (code.status === "unavailable") {
 		return (

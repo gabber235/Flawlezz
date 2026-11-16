@@ -44,7 +44,7 @@ export function TutorProviders({
 						provider={provider}
 						usedByTutor={ai.model?.provider === provider.id}
 						onDisconnect={() =>
-							void client.send({ type: "disconnect", provider: provider.id })
+							client.send({ type: "disconnect", provider: provider.id })
 						}
 					/>
 				))}

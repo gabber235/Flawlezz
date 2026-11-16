@@ -32,7 +32,9 @@ export type TextSizeStore = ReturnType<typeof createTextSize>;
 export function createTextSize(deps: TextSizeDeps) {
 	let size = readSize(deps.storage);
 	const listeners = new Set<() => void>();
-	const apply = () => void deps.apply(size).catch(() => {});
+	const apply = () => {
+		deps.apply(size).catch(() => {});
+	};
 
 	const set = (next: TextSize) => {
 		if (next === size) return;

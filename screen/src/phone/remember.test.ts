@@ -22,8 +22,12 @@ function memoryStorage(): Storage {
 		clear: () => items.clear(),
 		getItem: (key) => items.get(key) ?? null,
 		key: (index) => [...items.keys()][index] ?? null,
-		removeItem: (key) => void items.delete(key),
-		setItem: (key, value) => void items.set(key, value),
+		removeItem: (key) => {
+			items.delete(key);
+		},
+		setItem: (key, value) => {
+			items.set(key, value);
+		},
 	};
 }
 
@@ -36,16 +40,23 @@ function liveClient() {
 		watchConversation: (_id, onEvent) => (
 			conversations.push(onEvent), () => {}
 		),
-		watchSetup: (onSetup) => ((setup = onSetup), () => {}),
-		watchLibrary: (onLibrary) => ((library = onLibrary), () => {}),
+		watchSetup: (onSetup) => {
+			setup = onSetup;
+			return () => {};
+		},
+		watchLibrary: (onLibrary) => {
+			library = onLibrary;
+			return () => {};
+		},
 		watchChats: () => () => {},
 		send: async () => ({ ok: true }),
 		addMaterial: async () => ({ ok: true, material: "m" as never }),
 	};
 	return {
 		client,
-		conversation: (event: ConversationEvent) =>
-			conversations.forEach((f) => f(event)),
+		conversation: (event: ConversationEvent) => {
+			for (const f of conversations) f(event);
+		},
 		setup: (s: Setup) => setup!(s),
 		library: (l: Library) => library!(l),
 	};

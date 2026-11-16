@@ -12,11 +12,11 @@ const lead: Readonly<Record<ModelRole, string>> = {
 export function ModelChoice({
 	client,
 	ai,
-	role,
+	modelRole: role,
 }: {
 	client: EngineClient;
 	ai: AiConnection;
-	role: ModelRole;
+	modelRole: ModelRole;
 }) {
 	const current = role === "tutor" ? ai.model : ai.background;
 	const automatic = role === "background" && ai.background?.automatic === true;
@@ -69,7 +69,7 @@ export function ModelChoice({
 						providers={ai.connected}
 						current={current}
 						onPick={(provider, model) => {
-							void client.send({ type: "choose-model", provider, model, role });
+							client.send({ type: "choose-model", provider, model, role });
 							setPicking(false);
 						}}
 					/>

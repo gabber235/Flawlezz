@@ -145,21 +145,29 @@ export function VisualCard({
 		>
 			<span className="visual-card-glyph" aria-hidden>
 				{kind === "map" ? (
-					<svg viewBox="0 0 20 20">
+					<svg aria-hidden="true" viewBox="0 0 20 20">
 						<circle cx="4" cy="14" r="2.5" />
 						<circle cx="10" cy="6" r="2.5" />
 						<circle cx="16" cy="12" r="2.5" />
 					</svg>
 				) : kind === "pad" ? (
-					<svg viewBox="0 0 20 20" className="visual-card-code">
+					<svg
+						aria-hidden="true"
+						viewBox="0 0 20 20"
+						className="visual-card-code"
+					>
 						<path d="M3 6h3l3 9 3-12h5M11 9l5 5M16 9l-5 5" />
 					</svg>
 				) : kind === "workspace" ? (
-					<svg viewBox="0 0 20 20" className="visual-card-code">
+					<svg
+						aria-hidden="true"
+						viewBox="0 0 20 20"
+						className="visual-card-code"
+					>
 						<path d="M7 5L2 10l5 5M13 5l5 5-5 5" />
 					</svg>
 				) : (
-					<svg viewBox="0 0 20 20">
+					<svg aria-hidden="true" viewBox="0 0 20 20">
 						<rect x="2" y="11" width="4" height="7" rx="1" />
 						<rect x="8" y="6" width="4" height="12" rx="1" />
 						<rect x="14" y="2" width="4" height="16" rx="1" />

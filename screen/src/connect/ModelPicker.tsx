@@ -57,6 +57,7 @@ export function ModelPicker({ providers, current, onPick }: ModelPickerProps) {
 				onChange={(event) => setQuery(event.target.value)}
 				placeholder={`Search ${total} models`}
 				aria-label="Search models"
+				// biome-ignore lint/a11y/noAutofocus: The picker opens on the learner's request, and the search box is where they start typing.
 				autoFocus={current === undefined}
 			/>
 			<ul ref={list} className="model-items" role="listbox" aria-label="Models">
@@ -71,6 +72,7 @@ export function ModelPicker({ providers, current, onPick }: ModelPickerProps) {
 							{models.map((model) => (
 								<li key={`${provider.id}/${model.id}`} role="presentation">
 									<button
+										type="button"
 										role="option"
 										aria-selected={
 											current?.provider === provider.id &&

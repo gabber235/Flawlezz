@@ -78,7 +78,9 @@ export interface MacPhones {
 /** Turns a Tauri event subscription into a plain unsubscribe function. */
 function follow<T>(event: string, handler: (payload: T) => void): () => void {
 	const unlisten = listen<T>(event, (message) => handler(message.payload));
-	return () => void unlisten.then((stop) => stop());
+	return () => {
+		unlisten.then((stop) => stop());
+	};
 }
 
 const tauriLink: PhoneLink = {

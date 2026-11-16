@@ -108,7 +108,7 @@ export function Composer({
 			!event.shiftKey &&
 			!event.nativeEvent.isComposing
 		)
-			void submit(event);
+			submit(event);
 	}
 
 	if (talking) {
@@ -227,6 +227,7 @@ export function Composer({
 					aria-label="Message to the tutor"
 					onChange={(event) => setDraft(event.target.value)}
 					onKeyDown={onKeyDown}
+					// biome-ignore lint/a11y/noAutofocus: The composer is the one thing to type into; it takes focus when the chat opens so the learner can start typing at once.
 					autoFocus
 				/>
 				{voiceShell && (

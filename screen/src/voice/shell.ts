@@ -62,7 +62,7 @@ const tauriVoice: VoiceShell = {
 		let done = false;
 		const unlisten: UnlistenFn[] = [];
 		for (const [name, type] of Object.entries(tauriEvents)) {
-			void listen<object>(name, (event) =>
+			listen<object>(name, (event) =>
 				onEvent({ ...event.payload, type } as VoiceEvent),
 			).then((stop) => (done ? stop() : unlisten.push(stop)));
 		}

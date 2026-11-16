@@ -24,7 +24,7 @@ export function SourceCard({ source }: { source: SourcePart }) {
 					<button
 						className="source-link"
 						type="button"
-						onClick={() => void openInBrowser(origin.url)}
+						onClick={() => openInBrowser(origin.url)}
 					>
 						<strong>{origin.title}</strong>, {origin.site}
 					</button>
