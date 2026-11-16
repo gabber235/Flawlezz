@@ -54,6 +54,8 @@ const schemas = {
   "forget-search-key": Type.Object({ type: Type.Literal("forget-search-key"), engine: SearchEngineField }, strict),
   hear: Type.Object({ type: Type.Literal("hear"), conversationId: ConversationIdField, words: Type.String({ maxLength: 20_000 }) }, strict),
   "stop-hearing": Type.Object({ type: Type.Literal("stop-hearing"), conversationId: ConversationIdField, send: Type.Boolean() }, strict),
+  "draft-answer": Type.Object({ type: Type.Literal("draft-answer"), conversationId: ConversationIdField, ask: Type.String({ minLength: 1, maxLength: 100 }), text: Type.String({ maxLength: 20_000 }) }, strict),
+  "reset-background-model": Type.Object({ type: Type.Literal("reset-background-model") }, strict),
   "turn-on-code": Type.Object({ type: Type.Literal("turn-on-code") }, strict),
   "turn-off-code": Type.Object({ type: Type.Literal("turn-off-code") }, strict),
   "clear-code-languages": Type.Object({ type: Type.Literal("clear-code-languages") }, strict),
@@ -124,6 +126,10 @@ export type Command =
   | { readonly type: "hear"; readonly conversationId: ConversationId; readonly words: string }
   /** The learner stopped talking: `send` makes the words their message (with its sums), otherwise they are dropped. */
   | { readonly type: "stop-hearing"; readonly conversationId: ConversationId; readonly send: boolean }
+  /** What the learner typed in a question card they have not locked yet. */
+  | { readonly type: "draft-answer"; readonly conversationId: ConversationId; readonly ask: string; readonly text: string }
+  /** Background work goes back to the app's own choice of model. */
+  | { readonly type: "reset-background-model" }
   /** Picks how the tutor searches the web, or `auto`. */
   | { readonly type: "choose-search"; readonly engine: "auto" | SearchEngineId }
   /** Saves a search engine's key after one search with it works, and picks that engine. */

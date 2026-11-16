@@ -9,7 +9,7 @@ import { layoutChat } from "./chat-layout.ts";
 import { MaterialChip, ReadingCard } from "./Material.tsx";
 import { SourceCard } from "./SourceCard.tsx";
 import { useConversation } from "./use-conversation.ts";
-import { HeardAnswerContext, TutorText, type LockedAnswer } from "./TutorText.tsx";
+import { CardDraftsContext, TutorText, type CardDrafts, type LockedAnswer } from "./TutorText.tsx";
 import { VisualCard, VisualPane, visualKind } from "../visual/VisualPane.tsx";
 import { newestShowing, outcome, runsOf, sendsOf, sentBefore } from "../workspace/workspace.ts";
 import { PadSentCard } from "../workspace/PadSentCard.tsx";
@@ -77,6 +77,12 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
         : async (ask: string, given: LockedAnswer) => report(await client.send({ type: "answer", conversationId, ask, text: given.text, ...(given.dontKnow ? { dontKnow: true } : {}) })),
     [replying, readOnly, client, conversationId, report],
   );
+  const heard = voice.listening?.answer;
+  const saved = conversation.answerDrafts;
+  const drafts = useMemo<CardDrafts>(
+    () => ({ heard, saved, onDraft: readOnly ? undefined : (ask, text) => void client.send({ type: "draft-answer", conversationId, ask, text }) }),
+    [heard, saved, readOnly, client, conversationId],
+  );
   const lessonActions = useMemo(
     () => ({
       open: (lesson: LessonId) => onOpenLesson?.(lesson),
@@ -139,7 +145,7 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
           </div>
         )}
         <div className="chat-column">
-          <HeardAnswerContext.Provider value={voice.listening?.answer}>
+          <CardDraftsContext.Provider value={drafts}>
             {conversation.messages.map((message, index) => (
               <MessageView
                 key={message.id}
@@ -157,7 +163,7 @@ export function ConversationPane({ client, conversationId, library, onOpenLesson
                 padBefore={sentBefore(conversation.messages, index)}
               />
             ))}
-          </HeardAnswerContext.Provider>
+          </CardDraftsContext.Provider>
           {notice && <p className="chat-notice">{notice}</p>}
         </div>
       </div>

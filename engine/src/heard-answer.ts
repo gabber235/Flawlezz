@@ -1,5 +1,6 @@
 import type { Tool } from "@earendil-works/pi-ai";
-import type { Conversation, HeardAnswer } from "@flawlezz/protocol";
+import type { HeardAnswer } from "@flawlezz/protocol";
+import type { Ask } from "./asks.ts";
 import Type from "typebox";
 import { Compile } from "typebox/compile";
 import { eager, toolArguments } from "./eager.ts";
@@ -8,45 +9,25 @@ import { digitize } from "./sums.ts";
 
 /**
  * Filling in the open question card while the learner talks. A background model keeps the
- * draft answer; the app itself hears "lock it in", because a model jumps on half a phrase the
- * recognizer has not finished (measured in the answer listener spike).
+ * live draft; the app itself hears "lock it in", because a model jumps on half a phrase the
+ * recognizer has not finished (measured in the answer listener spike; numbers in docs/drive/voice-acts/record.yaml).
  */
-
-/** A question the tutor asked with an ask block that the learner has not answered yet. */
-export interface OpenAsk {
-  readonly id: string;
-  /** text (a short answer), number, or long (a few sentences). */
-  readonly kind: string;
-  readonly question: string;
-}
-
-const askBlock = /^ *(:{3,})ask\b[^\n{]*\{([^}\n]*)\}[^\n]*\n([\s\S]*?)\n *\1 *$/gm;
-
-/** The newest question still waiting for its answer: the one the learner looks at. */
-export function openAsk(conversation: Conversation): OpenAsk | undefined {
-  const answered = new Set(conversation.messages.flatMap((m) => m.parts.flatMap((p) => (p.kind === "answer" ? [p.ask] : []))));
-  for (const message of [...conversation.messages].reverse()) {
-    if (message.role !== "tutor" || message.status !== "complete") continue;
-    for (const part of message.parts) {
-      if (part.kind !== "text") continue;
-      for (const [, , attributes, body] of part.text.matchAll(askBlock)) {
-        const id = attributes!.match(/#([\w-]+)/)?.[1];
-        if (id && !answered.has(id)) return { id, kind: attributes!.match(/\banswer=(\w+)/)?.[1] ?? "text", question: body!.trim() };
-      }
-    }
-  }
-  return undefined;
-}
 
 /**
- * The learner telling the app to lock the answer in, said in full: a phrase the recognizer cut
- * off ("that's 240, lock") is not one yet, and neither is "go" inside a sentence.
+ * The learner telling the app to lock the answer in: a lock phrase that ends what they said so
+ * far, in full. A phrase the recognizer cut off ("that's 240, lock"), one inside a sentence that
+ * goes on, one they negate ("don't lock it") and one they ask about ("should I submit it") is
+ * not one.
  */
-const lockPhrase =
-  /\b(lock (it|that)( in)?|that'?s my (final )?answer|final answer|submit( it)?|zet (hem|het) (maar )?vast|vastzetten|dat is mijn antwoord|indienen)\b|(^|[,.!?]\s*)(go|klaar)[.!]?\s*$/i;
+const lockPhrase = /\b(lock (it|that)( in)?|that'?s my (final )?answer|final answer|submit( it)?|zet (hem|het) (maar )?vast|vastzetten|dat is mijn antwoord|indienen)[.!]?\s*$|(^|[,.!;]\s*)(go|klaar)[.!]?\s*$/i;
+const negated = /\b(don'?t|do not|not|never|no|niet|nog niet|geen)\b/i;
+const asking = /^\s*(should|shall|can|could|do|does|is|are|will|would|may|moet|kan|zal|mag)\b/i;
 
 export function saysLock(words: string): boolean {
-  return lockPhrase.test(words);
+  if (!lockPhrase.test(words)) return false;
+  // The last clause is the one that says it; it must neither negate nor ask.
+  const clause = words.split(/[,.!?;]\s*(?=\S)/).at(-1) ?? words;
+  return !negated.test(clause) && !asking.test(clause);
 }
 
 const AnswerArgs = Type.Object({
@@ -69,7 +50,7 @@ Call show_answer with the draft and where it came from, as they should be right 
 - Words that tell the app to lock or submit the answer ("lock it in", "that's my answer", "go") are not part of the draft.
 - from: the stretch of the transcript the draft comes from, copied exactly, character for character, as one piece. For a correction, the corrected words. "" when draft is "".`;
 
-export function answerPrompt(words: string, ask: OpenAsk, draft: string | undefined): string {
+export function answerPrompt(words: string, ask: Ask, draft: string | undefined): string {
   return `Transcript (most recent speech, may end mid sentence):\n"${words}"\n\nOpen question card (answer kind ${ask.kind}):\n"${ask.question}"\n\nCurrent draft: ${draft ? `"${draft}"` : "(empty)"}`;
 }
 
@@ -82,7 +63,7 @@ export interface EagerAnswer {
 }
 
 /** One spoken turn's draft for `ask`: the lock is heard at once, the draft follows the model. */
-export function eagerAnswer({ ask, draft, models, onChange, timeout }: { ask: OpenAsk; draft?: string | undefined; models: () => readonly TutorModel[]; onChange: () => void; timeout?: number }): EagerAnswer {
+export function eagerAnswer({ ask, draft, models, onChange, timeout }: { ask: Ask; draft?: string | undefined; models: () => readonly TutorModel[]; onChange: () => void; timeout?: number }): EagerAnswer {
   let answer: HeardAnswer = { ask: ask.id, ...(draft ? { draft } : {}) };
   const asking = eager<{ draft: string; from: string }>({
     models,
@@ -91,8 +72,9 @@ export function eagerAnswer({ ask, draft, models, onChange, timeout }: { ask: Op
     onReply(words, reply) {
       if (!reply) return;
       const draft = ask.kind === "number" ? digitize(reply.draft.trim()) : reply.draft.trim();
-      const { draft: _, from: __, ...rest } = answer;
-      answer = draft ? { ...rest, draft, ...(reply.from && words.includes(reply.from) ? { from: reply.from } : {}) } : rest;
+      // Once an answer was heard this turn it stays heard, even when a later reply leaves out where it came from.
+      const from = reply.from && words.includes(reply.from) ? reply.from : answer.from;
+      answer = draft ? { ask: ask.id, draft, ...(from !== undefined ? { from } : {}) } : { ask: ask.id };
       onChange();
     },
   });
@@ -100,11 +82,7 @@ export function eagerAnswer({ ask, draft, models, onChange, timeout }: { ask: Op
     get answer() {
       return answer;
     },
-    hear(words) {
-      const { lock: _, ...rest } = answer;
-      answer = saysLock(words) ? { ...rest, lock: true } : rest;
-      asking.hear(words);
-    },
+    hear: (words) => asking.hear(words),
     settled: () => asking.settled(),
     stop: () => asking.stop(),
   };

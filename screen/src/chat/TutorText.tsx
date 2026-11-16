@@ -1,6 +1,6 @@
 import { createContext, memo, useContext, useMemo, type ComponentProps, type ReactNode } from "react";
 import { AskCard } from "./AskCard.tsx";
-import type { HeardAnswer, Verdict } from "@flawlezz/protocol";
+import type { AnswerDraft, HeardAnswer, Verdict } from "@flawlezz/protocol";
 import Markdown, { type Components } from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkBreaks from "remark-breaks";
@@ -179,22 +179,29 @@ function TutorButton({ children, className }: { children?: ReactNode; className?
   );
 }
 
-/**
- * What the learner's words make of the open card while they talk; missing when they are not
- * talking. A context of its own, so the words reach only the cards, not every message.
- */
-export const HeardAnswerContext = createContext<HeardAnswer | undefined>(undefined);
+/** The cards' drafts: saved ones by ask name, the live one while the learner talks, and how to save typing. */
+export interface CardDrafts {
+  readonly heard?: HeardAnswer | undefined;
+  readonly saved?: Readonly<Record<string, AnswerDraft>> | undefined;
+  readonly onDraft?: ((ask: string, text: string) => void) | undefined;
+}
+
+/** A context of its own, so drafts and live words reach only the cards, not every message. */
+export const CardDraftsContext = createContext<CardDrafts>({});
 
 /** Connects an ask block to the chat's answers. */
 function AskSlot({ name, kind, children }: { name: string; kind: string; children?: ReactNode }) {
   const { onAnswer, answers } = useContext(AnswerContext);
-  const heard = useContext(HeardAnswerContext);
+  const { heard, saved, onDraft } = useContext(CardDraftsContext);
+  const draft = saved?.[name]?.text;
   return (
     <AskCard
       kind={kind === "number" || kind === "long" ? kind : "text"}
       answer={answers?.get(name)}
       onAnswer={name && onAnswer ? (answer) => onAnswer(name, answer) : undefined}
       {...(heard?.ask === name ? { heard } : {})}
+      {...(draft !== undefined ? { saved: draft } : {})}
+      {...(name && onDraft ? { onDraft: (text: string) => onDraft(name, text) } : {})}
     >
       {children}
     </AskCard>

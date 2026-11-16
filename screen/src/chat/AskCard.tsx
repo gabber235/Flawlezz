@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { HeardAnswer, Verdict } from "@flawlezz/protocol";
 import { Burst } from "../juice/Burst.tsx";
 import { juice, useJuiceOnArrival } from "../juice/juice.ts";
@@ -16,7 +16,14 @@ interface AskCardProps {
   readonly onAnswer?: (answer: LockedAnswer) => Promise<boolean>;
   /** While the learner talks with this card open: what their words make of the answer. */
   readonly heard?: HeardAnswer;
+  /** The draft the engine keeps for this card, typed or said. */
+  readonly saved?: string;
+  /** Saves what the learner types, so it outlasts a restart and shows on their other device. */
+  readonly onDraft?: (text: string) => void;
 }
+
+/** Typing is saved once the learner pauses this long, in milliseconds. */
+const draftPause = 400;
 
 /**
  * A question the tutor asked. The app owns the frame: the answer box, the lock that keeps an
@@ -24,12 +31,26 @@ interface AskCardProps {
  * The tutor's verdict, when the answer earned one, lands on the locked answer; the rest of
  * what it makes of the answer comes in its reply.
  */
-export function AskCard({ children, kind, answer, onAnswer, heard }: AskCardProps) {
-  const [draft, setDraft] = useState(heard?.draft ?? "");
-  // What is heard fills the box as it changes; once they stop talking the box keeps it to edit or lock.
+export function AskCard({ children, kind, answer, onAnswer, heard, saved, onDraft }: AskCardProps) {
+  // The engine owns the draft. The box follows it, except for an echo of typing it already shows.
+  const [typed, setTyped] = useState(saved ?? "");
+  const sent = useRef<string>(undefined);
   useEffect(() => {
-    if (heard?.draft !== undefined) setDraft(heard.draft);
-  }, [heard?.draft]);
+    if (saved !== sent.current) setTyped(saved ?? "");
+  }, [saved]);
+  const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(pause.current), []);
+  const type = (text: string) => {
+    setTyped(text);
+    clearTimeout(pause.current);
+    pause.current = setTimeout(() => {
+      sent.current = text;
+      onDraft?.(text);
+    }, draftPause);
+  };
+  // While they talk the box shows what is heard; dropping the words shows the saved draft again.
+  const draft = heard?.draft ?? typed;
+  const hearing = heard !== undefined;
   const [locking, setLocking] = useState(false);
   const field = useId();
   const open = !answer && onAnswer !== undefined && !locking;
@@ -58,7 +79,7 @@ export function AskCard({ children, kind, answer, onAnswer, heard }: AskCardProp
         </div>
       ) : (
         <form className="ask-form" onSubmit={submit}>
-          {heard && open && (
+          {hearing && open && (
             <p className="ask-listening" role="status">
               <span className="ask-listening-dot" aria-hidden />
               Listening for your answer
@@ -68,7 +89,17 @@ export function AskCard({ children, kind, answer, onAnswer, heard }: AskCardProp
             Your answer
           </label>
           {kind === "long" ? (
-            <textarea id={field} className="field ask-field" data-heard={(heard?.draft !== undefined && open) || undefined} rows={3} value={draft} disabled={!open} onChange={(event) => setDraft(event.target.value)} placeholder="Your answer, in your own words" />
+            <textarea
+              id={field}
+              className="field ask-field"
+              data-heard={(heard?.draft !== undefined && open) || undefined}
+              rows={3}
+              value={draft}
+              disabled={!open}
+              readOnly={hearing}
+              onChange={(event) => type(event.target.value)}
+              placeholder="Your answer, in your own words"
+            />
           ) : (
             <input
               id={field}
@@ -76,9 +107,10 @@ export function AskCard({ children, kind, answer, onAnswer, heard }: AskCardProp
               data-heard={(heard?.draft !== undefined && open) || undefined}
               value={draft}
               disabled={!open}
+              readOnly={hearing}
               inputMode={kind === "number" ? "decimal" : "text"}
               autoComplete="off"
-              onChange={(event) => setDraft(event.target.value)}
+              onChange={(event) => type(event.target.value)}
               placeholder={kind === "number" ? "A number" : "Your answer"}
             />
           )}
@@ -89,7 +121,7 @@ export function AskCard({ children, kind, answer, onAnswer, heard }: AskCardProp
             <button className="text-button" type="button" disabled={!open} onClick={() => void lock({ text: "", dontKnow: true })}>
               I don't know
             </button>
-            {heard && open && <span className="ask-say">or say “lock it in”</span>}
+            {hearing && open && <span className="ask-say">or say “lock it in”</span>}
           </div>
         </form>
       )}

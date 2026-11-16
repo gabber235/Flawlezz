@@ -50,11 +50,13 @@ export function Composer({ replying, disabled, onSay, onStop, onFiles, voice, li
     input.current?.focus();
   }
 
-  // Saying "lock it in" ends the turn, as the stop button does, so the card's answer locks.
-  const lock = talking && listening?.answer?.lock === true;
+  // The engine ends the turn itself when "lock it in" locked the card; the microphone stops with it.
+  const heardOnce = useRef(false);
   useEffect(() => {
-    if (lock) turn.finish(true);
-  }, [lock, turn]);
+    if (!talking) heardOnce.current = false;
+    else if (listening) heardOnce.current = true;
+    else if (heardOnce.current && turn.phase === "listening") turn.finish(false);
+  }, [talking, listening, turn]);
 
   // Escape drops what was said, wherever focus is.
   useEffect(() => {

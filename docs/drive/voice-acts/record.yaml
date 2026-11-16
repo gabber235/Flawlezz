@@ -20,7 +20,7 @@ pieces:
           locks on the 14 cases, so locking needs no model. Sums scores are inside the noise.
         state: dropped
         why: drafts late; the lock is better found locally
-        evidence: [spike/answer-listener-eval branch, spikes/answer-listener/README.md, results-answer-v2.json, results-answer-v2b.json]
+        evidence: [14 scripted cases over 93 steps, Claude Haiku, two runs each; the spike was deleted once its numbers were recorded here]
       - id: separate-answer-call
         what: >-
           Today's sums call unchanged, plus a small answer call (draft and highlight span) for the
@@ -28,7 +28,7 @@ pieces:
         taught: draft final correct 14/14 and 13/14; span always an exact substring; 2 to 3 steps drafted while only thinking aloud
         state: picked
         why: picked by the owner; the card fills while the learner talks, and the phrase check never locked falsely
-        evidence: [spikes/answer-listener/prompts.ts answerSystemPrompt, rescore.ts lockPhrase]
+        evidence: [engine/src/heard-answer.ts answerSystemPrompt and the lock phrase]
   - id: listening-hints
     status: done
     tries:
@@ -110,6 +110,15 @@ decided:
     what: Saying "lock it in" is the same as tapping Lock in; the card locks, the mic stops and the tutor replies.
   - id: commit-slices
     what: Commit each finished slice on the voice-acts branch.
+  - id: one-draft-owner
+    what: >-
+      The card's draft is part of the conversation with one owner: typing and talking write one
+      saved draft; saying "lock it in" locks what the card holds, typed or heard.
+    why: two copies (engine memory and the card) locked stale drafts and overwrote edits (code health review)
+  - id: escape-restores-card
+    what: Escape while talking puts the card back to what it held before.
+  - id: keep-map-commit
+    what: Keep the map commit 4ffdfed from another session on this branch.
   - id: hints-card-and-words
     what: >-
       Both highlight the words and do the card listening. The card listening should not show when
@@ -132,5 +141,8 @@ slices:
   - id: cleanup
     tests: [engine/src/engine.test.ts "tidied words", protocol/src/conversation.test.ts tidied form]
     status: done
+  - id: review-fixes
+    tests: [engine/src/engine.test.ts "voice on an open question card", engine/src/heard-answer.test.ts, engine/src/asks.test.ts, engine/src/ai-setup.test.ts "background model"]
+    status: done
 
-next: Code health review of the branch, then try everything in the running app with the owner. The speech clip test waits on the owner's recordings.
+next: Second review round on the changed paths, then try it in the running app with the owner.

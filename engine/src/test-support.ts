@@ -48,8 +48,8 @@ export interface TestAiOptions {
   readonly fauxOptions?: Omit<RegisterFauxProviderOptions, "provider" | "models">;
   /** Already connected to the faux OpenRouter when the engine starts: a key in the keychain and the choice in settings. */
   readonly connected?: boolean;
-  /** Fast models per provider for background work, like the app's own `sumsModelDefaults`. Defaults to none. */
-  readonly sumsDefaults?: Readonly<Record<string, readonly string[]>>;
+  /** Fast models per provider for background work, like the app's own `backgroundModelDefaults`. Defaults to none. */
+  readonly backgroundDefaults?: Readonly<Record<string, readonly string[]>>;
   /** What settings hold for the connection when `connected`, for reading shapes older versions saved. */
   readonly savedAi?: unknown;
   /** Makes the credential check fail, as a provider does for a wrong key. */
@@ -83,7 +83,7 @@ export interface TestAi {
  * both sign in methods and a default model, and "bedrock", which asks a region and then a
  * key, and has no default. Replies come from `responses`.
  */
-export async function testAi({ responses = [], lessonResponses = [], sums = [], answers = [], tidies = [], reads = [], fauxOptions = {}, connected = false, sumsDefaults = {}, savedAi = { providers: ["openrouter"], model: { provider: "openrouter", id: "tutor" } }, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
+export async function testAi({ responses = [], lessonResponses = [], sums = [], answers = [], tidies = [], reads = [], fauxOptions = {}, connected = false, backgroundDefaults = {}, savedAi = { providers: ["openrouter"], model: { provider: "openrouter", id: "tutor" } }, rejectKeys = false }: TestAiOptions = {}): Promise<TestAi> {
   const contexts: SeenContext[] = [];
   const toolNames: string[][] = [];
   const sumsPrompts: string[] = [];
@@ -170,7 +170,7 @@ export async function testAi({ responses = [], lessonResponses = [], sums = [], 
     models,
     settings,
     defaults: { openrouter: "tutor" },
-    sumsDefaults,
+    backgroundDefaults,
     async check(model) {
       checked.push(model.id);
       if (rejectKeys) throw new ConnectProblem("OpenRouter did not accept that key.");

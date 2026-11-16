@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { HeardAnswerContext, TutorText, type LockedAnswer } from "./TutorText.tsx";
+import { CardDraftsContext, TutorText, type LockedAnswer } from "./TutorText.tsx";
 
 const html = (text: string, active = false) => renderToStaticMarkup(<TutorText text={text} onSay={active ? () => {} : undefined} />).replaceAll(">\n<", "><");
 
@@ -110,13 +110,14 @@ describe("TutorText", () => {
     const ask = ":::ask[Your guess]{#q1 answer=number}\nBy what factor?\n:::";
     const card = (heard?: { ask: string; draft?: string }) =>
       renderToStaticMarkup(
-        <HeardAnswerContext.Provider value={heard}>
+        <CardDraftsContext.Provider value={{ heard, saved: { q1: { text: "9" } } }}>
           <TutorText text={ask} onAnswer={async () => true} />
-        </HeardAnswerContext.Provider>,
+        </CardDraftsContext.Provider>,
       );
 
     const listening = card({ ask: "q1" });
     expect(listening).toContain("Listening for your answer");
+    expect(listening).toContain('value="9"');
     expect(listening).toContain("or say “lock it in”");
     expect(listening).not.toContain("data-heard");
 
@@ -127,7 +128,7 @@ describe("TutorText", () => {
     for (const quiet of [card(), card({ ask: "q2", draft: "7" })]) {
       expect(quiet).not.toContain("Listening for your answer");
       expect(quiet).not.toContain("lock it in");
-      expect(quiet).toContain('value=""');
+      expect(quiet).toContain('value="9"');
     }
   });
 

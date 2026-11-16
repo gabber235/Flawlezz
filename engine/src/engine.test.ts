@@ -894,16 +894,18 @@ describe("voice on an open question card", () => {
     await completed;
     return test;
   }
-  const answer = (engine: Engine) => engine.conversation(main)?.listening?.answer;
+  const live = (engine: Engine) => engine.conversation(main)?.listening?.answer;
+  const kept = (engine: Engine) => engine.conversation(main)?.answerDrafts?.q1;
+  const lastParts = (engine: Engine) => engine.conversation(main)?.messages.at(-2)?.parts;
 
-  test("talking fills the open card's draft, with the words it came from", async () => {
+  test("talking fills the open card's live draft, with the words it came from", async () => {
     const { engine, answerPrompts } = await asked({ answers: [answerReply("2", "it halves, so two")] });
 
     await engine.execute({ type: "hear", conversationId: main, words: "um I think it halves, so two" });
-    expect(answer(engine)).toMatchObject({ ask: "q1" });
-    await until(() => answer(engine)?.draft === "2");
+    expect(live(engine)).toMatchObject({ ask: "q1" });
+    await until(() => live(engine)?.draft === "2");
 
-    expect(answer(engine)).toEqual({ ask: "q1", draft: "2", from: "it halves, so two" });
+    expect(live(engine)).toEqual({ ask: "q1", draft: "2", from: "it halves, so two" });
     expect(answerPrompts[0]).toContain("By what factor does the SE shrink when n quadruples?");
     expect(answerPrompts[0]).toContain("number");
     await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
@@ -912,88 +914,127 @@ describe("voice on an open question card", () => {
   test("a number said in words becomes digits", async () => {
     const { engine } = await asked({ answers: [answerReply("two", "two")] });
     await engine.execute({ type: "hear", conversationId: main, words: "two" });
-    await until(() => answer(engine)?.draft !== undefined);
-    expect(answer(engine)?.draft).toBe("2");
+    await until(() => live(engine)?.draft !== undefined);
+    expect(live(engine)?.draft).toBe("2");
     await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
   });
 
   test("without an open card nothing is drafted", async () => {
     const { engine, answerPrompts } = await testEngine();
     await engine.execute({ type: "hear", conversationId: main, words: "twenty seven times three" });
-    expect(answer(engine)).toBeUndefined();
+    expect(live(engine)).toBeUndefined();
     expect(answerPrompts).toEqual([]);
     await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
   });
 
-  test.each([
-    ["lock it in", "it's two, lock it in", true],
-    ["that's my answer", "two. That's my answer.", true],
-    ["go on its own", "two. Go.", true],
-    ["Dutch", "twee, zet hem maar vast", true],
-    ["a phrase cut off", "it's two, lock", false],
-    ["going somewhere else", "I'm not ready to go yet", false],
-    ["a lock that is something else", "the lock-in time of the beam", false],
-  ])("saying lock shows at once: %s", async (_name, words, lock) => {
-    const { engine } = await asked({ answers: [answerReply("2", "two")] });
-    await engine.execute({ type: "hear", conversationId: main, words });
-    expect(answer(engine)?.lock ?? false).toBe(lock);
+  test("a card that arrives while the learner talks is filled from then on", async () => {
+    const { engine } = await testEngine({ responses: [fauxAssistantMessage(`Let's see.\n\n${ask}`)], answers: [answerReply("2", "two")], fauxOptions: { tokensPerSecond: 40 } });
+    const completed = nextEvent(engine, main, "message-completed");
+    await engine.execute({ type: "say", conversationId: main, text: "Quiz me." });
+    await engine.execute({ type: "hear", conversationId: main, words: "hmm" });
+    expect(live(engine)).toBeUndefined();
+    await completed;
+
+    await engine.execute({ type: "hear", conversationId: main, words: "hmm, two" });
+    await until(() => live(engine)?.draft === "2");
+    expect(live(engine)?.ask).toBe("q1");
     await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
   });
 
-  test("stopping after a lock locks the newest draft, the words go along, and the tutor replies", async () => {
+  test("saying lock it in locks the newest draft by itself, the words go along, and the tutor replies", async () => {
     const { engine, contexts } = await asked({ answers: [answerReply("2", "it's two")], responses: [fauxAssistantMessage("Why two?")] });
-    await engine.execute({ type: "hear", conversationId: main, words: "it's two, lock it in" });
     const replied = nextEvent(engine, main, "message-completed");
 
-    // Sent before the draft arrived: the lock waits for it.
-    expect(await engine.execute({ type: "stop-hearing", conversationId: main, send: true })).toEqual({ ok: true });
+    await engine.execute({ type: "hear", conversationId: main, words: "it's two, lock it in" });
     await replied;
 
     const conversation = engine.conversation(main)!;
     expect(conversation.listening).toBeUndefined();
-    expect(conversation.messages.at(-2)?.parts).toEqual([{ kind: "answer", ask: "q1", text: "2", said: "it's two, lock it in" }]);
+    expect(lastParts(engine)).toEqual([{ kind: "answer", ask: "q1", text: "2", said: "it's two, lock it in" }]);
     expect(contexts.at(-1)!.messages.at(-1)).toEqual({ role: "user", text: "(My locked answer to q1: 2)\n(Spoken; as the app heard it:) it's two, lock it in" });
   });
 
-  test("stopping without a lock keeps the draft for the card and sends nothing; locking it later carries the words", async () => {
+  test("lock it in locks what the learner typed when nothing was heard", async () => {
+    const { engine } = await asked({ answers: [answerReply("")], responses: [fauxAssistantMessage("Why 250?")] });
+    expect(await engine.execute({ type: "draft-answer", conversationId: main, ask: "q1", text: "250" })).toEqual({ ok: true });
+    const replied = nextEvent(engine, main, "message-completed");
+
+    await engine.execute({ type: "hear", conversationId: main, words: "lock it in" });
+    await replied;
+
+    expect(lastParts(engine)).toEqual([{ kind: "answer", ask: "q1", text: "250", said: "lock it in" }]);
+    expect(kept(engine)).toBeUndefined();
+  });
+
+  test("lock it in with nothing on the card keeps listening", async () => {
+    const { engine } = await asked({ answers: [answerReply("")] });
+    await engine.execute({ type: "hear", conversationId: main, words: "lock it in" });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(engine.conversation(main)?.listening?.words).toBe("lock it in");
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
+  });
+
+  test("stopping after an answer was heard keeps it as the card's draft and sends nothing; Lock in later carries the words", async () => {
     const { engine, contexts } = await asked({ answers: [answerReply("2", "maybe two")], responses: [fauxAssistantMessage("Why two?")] });
     await engine.execute({ type: "hear", conversationId: main, words: "hmm, maybe two" });
-    await until(() => answer(engine)?.draft === "2");
+    await until(() => live(engine)?.draft === "2");
 
     expect(await engine.execute({ type: "stop-hearing", conversationId: main, send: true })).toEqual({ ok: true });
     expect(engine.conversation(main)?.listening).toBeUndefined();
+    expect(kept(engine)).toEqual({ text: "2", said: "hmm, maybe two", sums: [] });
     expect(engine.conversation(main)?.messages.map((m) => m.role)).toEqual(["tutor", "learner", "tutor"]);
 
     const replied = nextEvent(engine, main, "message-completed");
-    await engine.execute({ type: "answer", conversationId: main, ask: "q1", text: "2" });
+    await engine.execute({ type: "answer", conversationId: main, ask: "q1", text: "2.5" });
     await replied;
-    expect(engine.conversation(main)?.messages.at(-2)?.parts).toEqual([{ kind: "answer", ask: "q1", text: "2", said: "hmm, maybe two" }]);
-    expect(contexts.at(-1)!.messages.at(-1)).toEqual({ role: "user", text: "(My locked answer to q1: 2)\n(Spoken; as the app heard it:) hmm, maybe two" });
+    expect(lastParts(engine)).toEqual([{ kind: "answer", ask: "q1", text: "2.5", said: "hmm, maybe two" }]);
+    expect(contexts.at(-1)!.messages.at(-1)).toEqual({ role: "user", text: "(My locked answer to q1: 2.5)\n(Spoken; as the app heard it:) hmm, maybe two" });
   });
 
-  test("talking again on a card picks up its kept draft, so lock it in alone locks it", async () => {
-    const { engine } = await asked({ answers: [answerReply("2", "maybe two"), answerReply("2", "")], responses: [fauxAssistantMessage("Why two?")] });
+  test("typing keeps the words said before, and the card's draft starts the next spoken turn", async () => {
+    const { engine, answerPrompts } = await asked({ answers: [answerReply("2", "two"), answerReply("2.5", "")] });
+    await engine.execute({ type: "hear", conversationId: main, words: "two" });
+    await until(() => live(engine)?.draft === "2");
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: true });
+
+    await engine.execute({ type: "draft-answer", conversationId: main, ask: "q1", text: "2.5" });
+    expect(kept(engine)).toEqual({ text: "2.5", said: "two", sums: [] });
+
+    await engine.execute({ type: "hear", conversationId: main, words: "hmm" });
+    expect(live(engine)).toEqual({ ask: "q1", draft: "2.5" });
+    await until(() => answerPrompts.length === 2);
+    expect(answerPrompts[1]).toContain('Current draft: "2.5"');
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
+  });
+
+  test("dropping the words leaves the card's draft as it was", async () => {
+    const { engine } = await asked({ answers: [answerReply("2", "maybe two")] });
+    await engine.execute({ type: "draft-answer", conversationId: main, ask: "q1", text: "5" });
     await engine.execute({ type: "hear", conversationId: main, words: "maybe two" });
-    await until(() => answer(engine)?.draft === "2");
-    await engine.execute({ type: "stop-hearing", conversationId: main, send: true });
+    await until(() => live(engine)?.draft === "2");
 
-    await engine.execute({ type: "hear", conversationId: main, words: "lock it in" });
-    expect(answer(engine)).toMatchObject({ ask: "q1", draft: "2", lock: true });
-    const replied = nextEvent(engine, main, "message-completed");
-    await engine.execute({ type: "stop-hearing", conversationId: main, send: true });
-    await replied;
-    expect(engine.conversation(main)?.messages.at(-2)?.parts).toEqual([{ kind: "answer", ask: "q1", text: "2", said: "maybe two lock it in" }]);
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
+    expect(kept(engine)).toEqual({ text: "5" });
   });
 
-  test("stopping when no answer was heard sends the words as a message, as before", async () => {
-    const { engine } = await asked({ answers: [answerReply("")], responses: [fauxAssistantMessage("The standard error.")] });
+  test("words with no answer in them are a message, even while the card holds a draft", async () => {
+    const { engine } = await asked({ answers: [answerReply("5")], responses: [fauxAssistantMessage("The standard error.")] });
+    await engine.execute({ type: "draft-answer", conversationId: main, ask: "q1", text: "5" });
     await engine.execute({ type: "hear", conversationId: main, words: "what does SE mean?" });
     const replied = nextEvent(engine, main, "message-completed");
 
     await engine.execute({ type: "stop-hearing", conversationId: main, send: true });
     await replied;
 
-    expect(engine.conversation(main)?.messages.at(-2)?.parts).toEqual([{ kind: "text", text: "what does SE mean?" }]);
+    expect(lastParts(engine)).toEqual([{ kind: "text", text: "what does SE mean?" }]);
+    expect(kept(engine)).toEqual({ text: "5" });
+  });
+
+  test("a draft is only for a question that was asked and is still open", async () => {
+    const { engine } = await asked();
+    expect(await engine.execute({ type: "draft-answer", conversationId: main, ask: "q9", text: "1" })).toMatchObject({ ok: false, error: { code: "unknown-ask" } });
+    await engine.execute({ type: "draft-answer", conversationId: main, ask: "q1", text: "" });
+    expect(engine.conversation(main)?.answerDrafts).toBeUndefined();
   });
 });
 

@@ -15,7 +15,7 @@ export const noAmbientAuth: AuthContext = { env: async () => undefined, fileExis
 /** Tries a fresh credential against `model`. Throws a `ConnectProblem` when it does not work. */
 export type CredentialCheck = (model: Model<Api>, signal: AbortSignal) => Promise<void>;
 
-export type SetupCommand = Extract<Command, { type: "sign-in" | "answer-sign-in" | "cancel-sign-in" | "disconnect" | "choose-model" }>;
+export type SetupCommand = Extract<Command, { type: "sign-in" | "answer-sign-in" | "cancel-sign-in" | "disconnect" | "choose-model" | "reset-background-model" }>;
 /** The setup as far as the AI connection goes; the engine adds the rest. */
 export type AiState = Omit<Setup, "search" | "code">;
 export type AiStateListener = (state: AiState) => void;
@@ -42,8 +42,8 @@ export interface AiSetupOptions {
   readonly settings: SettingsStore;
   /** The tutor's model per provider id, used right after signing in. Providers without one ask the learner. */
   readonly defaults: Readonly<Record<string, string>>;
-  /** Cheap fast models for sums per provider id, best first. Providers without any use the tutor's model. */
-  readonly sumsDefaults?: Readonly<Record<string, readonly string[]>>;
+  /** Fast models for background work per provider id, best first. Providers without any use the tutor's model. */
+  readonly backgroundDefaults?: Readonly<Record<string, readonly string[]>>;
   /** Defaults to one tiny request through the provider, see `requestCheck`. */
   readonly check?: CredentialCheck;
 }
@@ -62,7 +62,7 @@ interface Flow {
  * providers are connected and the model live in settings. Runs sign in for any provider pi-ai
  * knows, relaying its questions to screens and their answers back.
  */
-export async function startAiSetup({ models, settings, defaults, sumsDefaults = {}, check = requestCheck(models) }: AiSetupOptions): Promise<AiSetup> {
+export async function startAiSetup({ models, settings, defaults, backgroundDefaults = {}, check = requestCheck(models) }: AiSetupOptions): Promise<AiSetup> {
   const providers = models.getProviders().filter((p) => p.getModels().length > 0 && signInOptions(p).length > 0);
   const offered: ProviderOption[] = providers
     .map((p) => ({ id: p.id, name: p.name, signIn: signInOptions(p) }))
@@ -79,11 +79,11 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
   const shown = (chosen: Model<Api>): ChosenModel => ({ provider: chosen.provider, id: chosen.id, name: shortName(chosen.name), seesImages: chosen.input.includes("image") });
   const view = (): AiConnection => {
     const chosen = chosenModel();
-    const fast = backgroundModel();
+    const fast = backgroundModels()[0];
     return {
       connected: connected.map((p): ConnectedProvider => ({ id: p.id, name: p.name, models: modelsOf(p) })),
       ...(chosen ? { model: shown(chosen) } : {}),
-      ...(fast ? { background: shown(fast) } : {}),
+      ...(fast ? { background: { ...shown(fast), ...(pickedBackground() ? {} : { automatic: true as const }) } } : {}),
       ...(signing.signIn ? { signIn: signing.signIn } : {}),
       ...(signing.problem ? { problem: signing.problem } : {}),
     };
@@ -201,12 +201,14 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
   }
 
   const chosenModel = () => (model ? models.getModel(model.provider, model.id) : undefined);
-  /** The learner's pick, else the tutor's provider's first fast model, else the tutor's model. */
-  const backgroundModel = () => {
+  const pickedBackground = () => (background ? models.getModel(background.provider, background.id) : undefined);
+  /** For background work, best first: the learner's pick, the tutor's provider's fast models, then the tutor's model. */
+  const backgroundModels = (): Model<Api>[] => {
     const tutor = chosenModel();
-    if (!tutor) return undefined;
-    const picked = background && models.getModel(background.provider, background.id);
-    return picked ?? (sumsDefaults[tutor.provider] ?? []).flatMap((id) => models.getModel(tutor.provider, id) ?? [])[0] ?? tutor;
+    if (!tutor) return [];
+    const fast = (backgroundDefaults[tutor.provider] ?? []).flatMap((id) => models.getModel(tutor.provider, id) ?? []);
+    const all = [pickedBackground(), ...fast, tutor].filter((model) => model !== undefined);
+    return all.filter((model, index) => all.findIndex((other) => other.provider === model.provider && other.id === model.id) === index);
   };
 
   return {
@@ -251,6 +253,12 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
           await models.logout(provider.id).catch((error) => console.error("could not forget the credential:", error));
           return { ok: true };
         }
+        case "reset-background-model": {
+          background = undefined;
+          await save();
+          publish();
+          return { ok: true };
+        }
         case "choose-model": {
           const provider = connected.find((p) => p.id === command.provider);
           if (!provider) return { ok: false, error: { code: "not-connected", message: `connect ${command.provider} first` } };
@@ -269,10 +277,7 @@ export async function startAiSetup({ models, settings, defaults, sumsDefaults = 
       return model ? piTutorModel(models, model) : undefined;
     },
     backgroundModels() {
-      const tutor = chosenModel();
-      const fast = backgroundModel();
-      if (!tutor || !fast) return [];
-      return (fast === tutor ? [tutor] : [fast, tutor]).map((model) => piTutorModel(models, model));
+      return backgroundModels().map((model) => piTutorModel(models, model));
     },
     reader() {
       const model = chosenModel();

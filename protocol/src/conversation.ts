@@ -12,6 +12,17 @@ export interface Conversation {
   readonly listening?: Listening;
   /** A workspace run in progress. Never saved. */
   readonly running?: Running;
+  /** What the learner put in the question cards they have not locked yet, by ask name; typed or said. */
+  readonly answerDrafts?: Readonly<Record<string, AnswerDraft>>;
+}
+
+/** A question card's answer before it is locked. */
+export interface AnswerDraft {
+  readonly text: string;
+  /** What they said out loud while answering, as heard; it goes along when the answer locks. */
+  readonly said?: string;
+  /** The sums worked out from what they said. */
+  readonly sums?: readonly HeardSum[];
 }
 
 /** The learner pressed Run or Check and the sandbox is at it; the first run of a language also downloads it. */
@@ -43,16 +54,17 @@ export interface Listening {
   readonly answer?: HeardAnswer;
 }
 
-/** What the words so far make of the open question card's answer. */
+/**
+ * What the words so far make of the open question card's answer. Stopping keeps it as the
+ * card's draft when an answer was heard; dropping the words leaves the draft as it was.
+ */
 export interface HeardAnswer {
   /** The ask block's name, from `{#name}`. */
   readonly ask: string;
-  /** The answer as the learner means it; missing until they gave one. */
+  /** The answer as the learner means it; missing until they gave one or the card had one. */
   readonly draft?: string;
-  /** The stretch of `words` the draft comes from, exactly as heard, so a screen can mark it. */
+  /** The stretch of `words` this turn's draft comes from, exactly as heard; missing until an answer was heard. */
   readonly from?: string;
-  /** They said to lock it in; the turn should end so the answer locks. */
-  readonly lock?: true;
 }
 
 export type Role = "learner" | "tutor";
@@ -303,6 +315,8 @@ export type ConversationEvent =
   | { readonly type: "message-added"; readonly message: Message }
   | { readonly type: "text-appended"; readonly messageId: MessageId; readonly text: string }
   | { readonly type: "message-completed"; readonly messageId: MessageId }
+  /** A question card's draft changed; missing when it was cleared. */
+  | { readonly type: "answer-drafted"; readonly ask: string; readonly draft?: AnswerDraft }
   /** A spoken message's words, tidied for its bubble. */
   | { readonly type: "text-tidied"; readonly messageId: MessageId; readonly text: string }
   | { readonly type: "message-dropped"; readonly messageId: MessageId; readonly reason: DropReason; readonly detail?: string }
@@ -343,6 +357,12 @@ export function applyEvent(conversation: Conversation, event: ConversationEvent)
       return updateMessage(conversation, event.messageId, (message) => ({ ...message, parts: appendText(message.parts, event.text) }));
     case "message-completed":
       return updateMessage(conversation, event.messageId, (message) => ({ ...message, status: "complete" }));
+    case "answer-drafted": {
+      const { [event.ask]: _, ...rest } = conversation.answerDrafts ?? {};
+      const drafts = event.draft ? { ...rest, [event.ask]: event.draft } : rest;
+      const { answerDrafts: __, ...without } = conversation;
+      return Object.keys(drafts).length > 0 ? { ...without, answerDrafts: drafts } : without;
+    }
     case "text-tidied": {
       const tidied = event.text;
       return updateMessage(conversation, event.messageId, (message) => {
