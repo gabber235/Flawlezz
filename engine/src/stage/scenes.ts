@@ -1,0 +1,115 @@
+/**
+ * Scenes for the stage: what the scripted tutor says, and the state the engine starts in. The
+ * screen's look tests (screen/look) pick a scene, then play the learner through the real
+ * screen; every reply comes from the pi-ai faux provider, so a run never reaches a model.
+ */
+import {
+	fauxAssistantMessage,
+	fauxText,
+	fauxToolCall,
+} from "@earendil-works/pi-ai/providers/faux";
+import type { MaterialLibrary } from "../library/library.ts";
+
+type Reply = ReturnType<typeof fauxAssistantMessage>;
+
+export interface Scene {
+	/** Whether a model provider is signed in, so the app opens on studying rather than connecting. */
+	readonly connected: boolean;
+	/** The main tutor's replies, in order. */
+	readonly responses?: readonly Reply[];
+	/** The lesson tutor's replies, in order. */
+	readonly lessonResponses?: readonly Reply[];
+	/** What the learner already knows before the scene starts. */
+	readonly prepare?: (library: MaterialLibrary) => void;
+}
+
+const done = fauxAssistantMessage("");
+
+const dice = `Kit.scene({
+  title: "Averages of 10 dice",
+  size: [640, 320],
+  init: () => ({ means: [3.4, 3.6, 3.5] }),
+  start: { caption: "Each bar is the average of 10 dice." },
+  draw(d, s) {
+    d.bars("bars", { x: 40, y: 40, w: 560, h: 220, values: s.means, labels: ["first", "second", "third"], color: "primary" });
+    d.text("mean", { x: 320, y: 296, text: "they cluster near 3.5", anchor: "middle", size: 16, weight: 600 });
+  },
+});`;
+
+export const scenes: Readonly<Record<string, Scene>> = {
+	/** Nothing signed in yet: the first thing a new learner sees. */
+	connect: { connected: false },
+
+	/** Signed in, before the first message. */
+	welcome: { connected: true },
+
+	/** A reply that uses what tutor text can hold: bold, a list, inline and display math. */
+	reply: {
+		connected: true,
+		responses: [
+			fauxAssistantMessage(
+				[
+					"The **standard error** is how far an average usually lands from the truth.",
+					"",
+					"- It shrinks as you take more samples.",
+					"- It is the spread of the averages, not of the data.",
+					"",
+					"For $n$ samples with spread $\\sigma$:",
+					"",
+					"$$\\mathrm{SE} = \\frac{\\sigma}{\\sqrt{n}}$$",
+					"",
+					"What happens to it when you take four times as many samples?",
+				].join("\n"),
+			),
+		],
+	},
+
+	/** A reply with an interactive visual in the middle of its words. */
+	visual: {
+		connected: true,
+		responses: [
+			fauxAssistantMessage(
+				[
+					fauxText("Look at where the averages land."),
+					fauxToolCall("show_visual", {
+						name: "dice",
+						title: "Averages of dice",
+						code: dice,
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Step through it, then tell me what you see."),
+		],
+	},
+
+	/** The tutor opens a lesson on a gap; its card shows below the reply. */
+	lesson: {
+		connected: true,
+		responses: [
+			fauxAssistantMessage(
+				fauxToolCall("start_lesson", {
+					idea: "Sampling distribution",
+					title: "Where averages land",
+					why: "You know the SE; this is what it is the spread of.",
+					minutes: 20,
+				}),
+				{ stopReason: "toolUse" },
+			),
+			done,
+		],
+		lessonResponses: [
+			fauxAssistantMessage(
+				"Before we start: if you rolled 10 dice and took the average, what number would you expect?",
+			),
+		],
+		prepare(library) {
+			library.noteKnowledge({
+				idea: "Sampling distribution",
+				state: "not-yet",
+				evidence: "Unsure where averages cluster.",
+				region: "Estimation",
+			});
+		},
+	},
+};

@@ -35,6 +35,8 @@
 		"protocol/src",
 		"engine/src",
 		"screen/src",
-		"screen/vite.config.ts"
+		"screen/vite.config.ts",
+		"screen/playwright.config.ts",
+		"screen/look"
 	]
 }

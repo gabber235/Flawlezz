@@ -4,7 +4,7 @@
 # Every check runs inside `devenv shell` (the devenv piece), so it gets the toolchain and the
 # devenv scripts (`sandbox-build`, `shell-deps`) without anything installed by hand.
 
-use = ["devenv", "typescript", "rust", "safety", "agents"]
+use = ["devenv", "typescript", "rust", "safety", "agents", "playwright"]
 
 # Prose and reference material need no proof: an edit to them alone reruns no check.
 # experiments/ and spikes/ are reference, not code the application builds on (README.md).
@@ -64,3 +64,9 @@ test_files = ["sandbox/tests/**"]
 [lints.biome]
 "suspicious/noReactSpecificProps" = "off"
 "correctness/useQwikValidLexicalScope" = "off"
+
+# Pictures of the screen: Playwright plays a learner through the built screen in WebKit (Apple's
+# web engine, as in the Mac and iPhone apps) against the stage, a real engine with a scripted
+# tutor (engine/src/stage). Each toHaveScreenshot is a still Fearlezz compares with the base.
+[check.playwright]
+run = "playwright install webkit && playwright test -c screen/playwright.config.ts --update-snapshots=all"
