@@ -38,29 +38,29 @@ export function MicButton({ live, busy, disabled, onClick }: { live: boolean; bu
 }
 
 /**
- * The words heard so far, in a window of three lines. When a new line starts, the text glides
- * up from where it was instead of jumping, so the learner sees it keeping up with them.
+ * The words heard so far. The box grows to six lines, then scrolls and keeps the newest words
+ * in view, unless the learner scrolled up to read back; scrolling down again follows anew.
  */
 export function LiveWords({ words, mark, done }: { words: string; mark?: string | undefined; done?: boolean }) {
-  const text = useRef<HTMLParagraphElement>(null);
-  const height = useRef(0);
+  const box = useRef<HTMLDivElement>(null);
+  const following = useRef(true);
+  const [more, setMore] = useState(false);
   useLayoutEffect(() => {
-    const element = text.current;
+    const element = box.current;
     if (!element) return;
-    const grown = element.offsetHeight - height.current;
-    height.current = element.offsetHeight;
-    // Only growth glides, and quickly: words arrive twice a second and the newest line must stay in view.
-    if (grown <= 0 || height.current === grown) return;
-    element.style.transition = "none";
-    element.style.transform = `translateY(${grown}px)`;
-    void element.offsetHeight;
-    element.style.transition = "";
-    element.style.transform = "";
+    if (following.current) element.scrollTop = element.scrollHeight;
+    setMore(element.scrollTop > 0);
   }, [words]);
+  const scrolled = () => {
+    const element = box.current;
+    if (!element) return;
+    following.current = element.scrollHeight - element.scrollTop - element.clientHeight < 8;
+    setMore(element.scrollTop > 0);
+  };
 
   return (
-    <div className="voice-words" aria-live="polite" data-done={done || undefined}>
-      <p ref={text} className="voice-words-text" data-empty={words === "" || undefined}>
+    <div ref={box} className="voice-words" aria-live="polite" data-done={done || undefined} data-more={more || undefined} onScroll={scrolled}>
+      <p className="voice-words-text" data-empty={words === "" || undefined}>
         {words ? <Marked words={words} mark={mark} /> : "Listening… tap the microphone again to send"}
       </p>
     </div>

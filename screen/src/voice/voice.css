@@ -87,25 +87,25 @@
   stroke-linecap: round;
 }
 
-/* Three lines of what was heard; older lines slide up under a soft fade. */
+/* What was heard grows to six lines, then scrolls; older lines above get a soft fade. */
 .voice-words {
   flex: 1;
   min-width: 0;
-  height: calc(3 * 1.45em + 16px);
+  max-height: calc(6 * 1.45em + 16px);
   padding: 8px 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  overflow: hidden;
-  mask-image: linear-gradient(to bottom, transparent 0, #000 1.6em);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   animation: voice-open 0.4s var(--spring) both;
+}
+
+.voice-words[data-more] {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 1.6em);
 }
 
 .voice-words-text {
   margin: 0;
   line-height: 1.45;
   overflow-wrap: anywhere;
-  transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.3, 1);
 }
 
 /* The turn ended with a lock they said: the words stay, dimmed, while the card locks. */
