@@ -96,7 +96,7 @@ export function SearchSettings({ client, search, layout = "summary" }: { client:
 }
 
 /** One choice in a quiet settings list: a radio row with a note, and an optional action beside it. */
-export function EngineRow({ name, note, chosen, onChoose, action }: { name: string; note: string; chosen: boolean; onChoose?: () => void; action?: ReactNode }) {
+export function EngineRow({ name, note, chosen, onChoose, action }: { name: string; note: string; chosen: boolean; onChoose?: (() => void) | undefined; action?: ReactNode }) {
   return (
     <div className="search-engine" data-chosen={chosen || undefined} data-disabled={!onChoose || undefined}>
       <button className="search-engine-pick" type="button" role="radio" aria-checked={chosen} disabled={!onChoose} tabIndex={chosen ? 0 : -1} onClick={onChoose}>

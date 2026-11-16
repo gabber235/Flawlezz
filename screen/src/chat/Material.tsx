@@ -5,7 +5,7 @@ import "./material.css";
 const ideasNamed = 5;
 
 /** The file the learner added, on their side of the chat. */
-export function MaterialChip({ name, material }: { name: string; material?: Material }) {
+export function MaterialChip({ name, material }: { name: string; material?: Material | undefined }) {
   return (
     <div className="material-chip">
       <FileGlyph kind={material?.kind ?? "text"} />

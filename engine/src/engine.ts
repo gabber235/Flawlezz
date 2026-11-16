@@ -55,7 +55,7 @@ export interface EngineOptions {
   /** Keeps conversations across restarts. Defaults to memory only. */
   readonly conversations?: ConversationStore;
   /** The time, in milliseconds since the epoch. */
-  readonly now?: () => number;
+  readonly now?: (() => number) | undefined;
   /** How the tutor searches the whole web, as the learner set it up. */
   readonly search: WebSearch;
   /** Wikipedia, arXiv and the web. Defaults to the real ones, searching the web through `search`. */
@@ -75,15 +75,15 @@ interface Session {
   readonly transcript: Message[];
   /** The main chat, or the lesson this conversation belongs to, with the prompt it was opened with. */
   readonly place: { readonly kind: "main" } | { readonly kind: "lesson"; readonly lesson: LessonId; readonly prompt: string };
-  turn?: AbortController;
+  turn?: AbortController | undefined;
   /** The tutor message the running turn writes into; a card shown mid turn ends it and the turn carries on in a new one below. */
-  reply?: { readonly id: MessageId; wrote: boolean; readonly after: boolean };
+  reply?: { readonly id: MessageId; wrote: boolean; readonly after: boolean } | undefined;
   /** Visuals reported broken; each gets one turn to be fixed, so a scene that keeps failing cannot loop. */
   readonly brokenVisuals: Set<string>;
   /** Pages the tutor read here, by address, so its quotes from them can be checked. */
   readonly pages: Map<string, Page>;
   /** The learner is talking: what is heard, the sums worked out from it, and the open card's live draft. */
-  hearing?: Hearing;
+  hearing?: Hearing | undefined;
   /**
    * The engine ended the spoken turn itself (a lock). The recognizer may still send what it heard
    * until the screen catches up, so hears are ignored until a new turn starts (the screen opens

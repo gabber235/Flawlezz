@@ -1,0 +1,75 @@
+# docs/drive/proof/record.yaml: the working state of better testing and verification for Flawlezz.
+goal: integrate Fearlezz as the harness, and really improve testing and verification in general
+
+pieces:
+  - id: proof-loop
+    status: building
+    tries:
+      - id: devenv-input-and-checks
+        what: Fearlezz v0.2.0 as a devenv input; the devenv `check` script becomes `fearlezz run --ci`; Rust checks per crate (shell, sandbox), bun test counted through JUnit
+        taught: 7 of 11 checks pass on the first run (tsc, bun-test 393 tests, gitleaks, clippy and tests for both crates), 549 s cold; a clean env devenv shell needs no secret
+        state: working
+        evidence: [fearlezz.toml, devenv.nix]
+  - id: lint-format
+    status: figuring-out
+    open: how the one reformat lands so that only lines a change touches keep counting; how Rust lint levels reach two nested Cargo projects
+    tries:
+      - id: fearlezz-defaults
+        what: the typescript, rust and agents pieces as they come, synced with `fearlezz setup sync`
+        taught: >-
+          Biome walked into .devenv until excluded; two gate rules belong to Solid and Qwik (775 of 1021 gates);
+          stricter tsconfig gave 49 type errors, all fixed by widening optional props;
+          the settings check gates because lint levels are written only into a root Cargo.toml
+        state: working
+        evidence: [biome.json, tsconfig.json, clippy.toml]
+  - id: screen-looks
+    status: figuring-out
+    open: Playwright in WebKit against vite and a stage engine (the real engine with the faux provider from engine/src/test-support.ts); the screen already takes ?engine=&token= (screen/src/engine/client.ts:44)
+    tries: []
+  - id: app-film
+    status: figuring-out
+    open: later round
+    tries: []
+  - id: tutor-evals
+    status: figuring-out
+    open: later round
+    tries: []
+  - id: ci
+    status: figuring-out
+    open: later round; the sandbox VM cannot run on hosted runners
+    tries: []
+
+findings:
+  - about 400 unit tests (engine 209, screen 134, protocol 11, shell 18, sandbox 28), run by hand through the devenv `check` script
+  - the tutor model is always the pi-ai faux provider in tests (engine/src/test-support.ts:78)
+  - screen tests are pure functions or renderToStaticMarkup; no DOM, no clicks, no pictures of any screen
+  - no linter or formatter, no CI, no hooks
+  - the sandbox VM tests pass silently as skipped unless FLAWLEZZ_SANDBOX_GUEST is set (sandbox/tests/vm.rs:20); devenv now sets it
+  - the installed fearlezz is 0.1.0 from Homebrew, which the agent hooks call outside devenv
+
+fearlezz-gaps:
+  - Biome lints .devenv (nix store symlinks) unless the project excludes it, though the devenv piece is in use
+  - suspicious/noReactSpecificProps (Solid) and correctness/useQwikValidLexicalScope (Qwik) are gates in every TypeScript project
+  - lint levels sync only into a root Cargo.toml; nested Cargo projects get none, and the settings check gates
+  - the typescript piece assumes Vitest; Bun's runner needs an own check
+
+decided:
+  - id: first-round
+    what: first round is 1 proof loop, 2 lint and format, 3 screen looks
+  - id: fearlezz-version
+    what: update to v0.3.0 when it is released; the Fearlezz thread was asked to send word
+  - id: formatting
+    what: reformat, and use what fearlezz provides
+    why: no formatter ever ran; Rust differs from rustfmt in about 270 places, TypeScript has lines up to 665 characters
+
+  - id: landing
+    what: one PR, fix all gates
+    why: the alternative was a foundation PR merged first so old code never blocks
+  - id: fearlezz-gaps
+    what: send all four gaps to the Fearlezz thread; workarounds stay until a release has them
+
+open: []
+
+slices: []
+
+next: "commit the setup, reformat in its own commit, then the screen looks harness so the gate fixes in React hooks are checked against pictures"

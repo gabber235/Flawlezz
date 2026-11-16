@@ -10,7 +10,7 @@ export type SignInStep =
 
 /** What a sign in shows: the providers to choose from, or the step a sign in is at. */
 export type ConnectStage =
-  | { readonly stage: "choose"; readonly problem?: string }
+  | { readonly stage: "choose"; readonly problem?: string | undefined }
   | { readonly stage: "signing-in"; readonly provider: string; readonly method: SignInMethod; readonly step: SignInStep };
 
 export function connectStage(ai: Pick<AiConnection, "signIn" | "problem">): ConnectStage {

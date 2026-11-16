@@ -1,6 +1,6 @@
 //! Real runs in real VMs: what a learner's program can and cannot do.
 //!
-//! Needs the guest program (`FLAWLEZZ_SANDBOX_GUEST`, set by the devenv `check` script after
+//! Needs the guest program (`FLAWLEZZ_SANDBOX_GUEST`, set by devenv; built by
 //! `sandbox-build`) and a computer that can run VMs. Without the guest these tests say so and
 //! pass, so a plain `cargo test` stays usable anywhere.
 

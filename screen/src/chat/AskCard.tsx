@@ -11,9 +11,9 @@ interface AskCardProps {
   readonly children?: ReactNode;
   readonly kind: AnswerKind;
   /** The locked answer, once given. */
-  readonly answer?: LockedAnswer;
+  readonly answer?: LockedAnswer | undefined;
   /** Locks an answer in. Absent while the tutor is replying or for older questions. */
-  readonly onAnswer?: (answer: LockedAnswer) => Promise<boolean>;
+  readonly onAnswer?: ((answer: LockedAnswer) => Promise<boolean>) | undefined;
   /** While the learner talks with this card open: what their words make of the answer. */
   readonly heard?: HeardAnswer;
   /** The draft the engine keeps for this card, typed or said. */

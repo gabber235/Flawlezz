@@ -12,7 +12,7 @@ export interface SavedAi {
 /** Choices the learner made that are not secret. Secrets live in the keychain. */
 export interface Settings {
   /** Older settings saved `{ provider, model }` for one provider; ai-setup reads both. */
-  readonly ai?: SavedAi;
+  readonly ai?: SavedAi | undefined;
   /** A random UUID for this installation, which some sign ins (ChatGPT) send to the provider. */
   readonly deviceId?: string;
   /** How the tutor searches the web; missing means auto. */

@@ -52,7 +52,7 @@ export interface CodeSetupOptions {
   /** Why this computer cannot run VMs, or undefined when it can. */
   readonly platform?: () => string | undefined;
   /** A sandbox built on this computer (the devenv's); used as is, with nothing to download. */
-  readonly builtHere?: string;
+  readonly builtHere?: string | undefined;
   /** The least time between two progress updates. */
   readonly progressMillis?: number;
 }

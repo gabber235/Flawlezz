@@ -23,7 +23,7 @@ export interface EagerOptions<Reply> {
   /** Takes a reply for `words`; undefined when every model failed on them. */
   readonly onReply: (words: string, reply: Reply | undefined) => void;
   /** How long a model may take before the next one is tried, in milliseconds. */
-  readonly timeout?: number;
+  readonly timeout?: number | undefined;
 }
 
 export function eager<Reply>({ models, ask, onReply, timeout = 4000 }: EagerOptions<Reply>): Eager {

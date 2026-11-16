@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ pkgs, config, inputs, ... }:
 
 let
   libkrun = pkgs.callPackage ./nix/libkrun { };
@@ -9,6 +9,11 @@ in
 
   packages = [
     pkgs.secretspec
+    # Fearlezz proves each change with the checks in fearlezz.toml; gitleaks is its secret scan
+    # and ffmpeg compares the stills a check takes with those of the base commit.
+    inputs.fearlezz.packages.${pkgs.stdenv.system}.default
+    pkgs.gitleaks
+    pkgs.ffmpeg
     pkgs.cargo-tauri
     # The iPhone build: xcodegen generates the Xcode project, libimobiledevice (idevicesyslog)
     # reads a real device's log, and CocoaPods installs the Podfile's pods. `tauri ios init`
@@ -42,20 +47,20 @@ in
 
   # The engine runs Workspace code through the sandbox built by sandbox-build.
   env.FLAWLEZZ_SANDBOX = "${config.devenv.root}/sandbox/target/release/flawlezz-sandbox";
+  # The sandbox's VM tests boot this guest; without it they cannot run.
+  env.FLAWLEZZ_SANDBOX_GUEST = "${config.devenv.root}/sandbox/target/release/flawlezz-sandbox-guest";
 
   scripts = {
-    # Runs every automated check: types, engine and screen tests, shell tests, and the sandbox with real VM runs.
-    check.exec = ''
+    # Proves the commit with every check in fearlezz.toml, fresh, the way CI does. While working,
+    # `fearlezz run` proves a piece of work and reuses what did not change.
+    check.exec = "fearlezz run --ci";
+    # What the shell needs before it compiles: it bundles the engine binary and the built screen,
+    # and the engine embeds the runner's manifest, so the runner is built first.
+    shell-deps.exec = ''
       set -e
-      bun install --frozen-lockfile
-      bun run typecheck
-      bun test
-      # The shell bundles the engine binary, and the engine embeds the runner's manifest, so a
-      # fresh checkout builds the runner, then the engine, before the shell compiles.
       sandbox-build
-      bun run --cwd engine build
-      cargo test --manifest-path shell/Cargo.toml
-      (cd sandbox && FLAWLEZZ_SANDBOX_GUEST="$PWD/target/release/flawlezz-sandbox-guest" cargo test)
+      bun run --cwd "$DEVENV_ROOT/engine" build
+      bun run --cwd "$DEVENV_ROOT/screen" build
     '';
     # Builds the runner in sandbox/target/release: the sandbox program (signed for the Mac's
     # hypervisor), its guest, and the libkrun libraries it finds beside itself. Writes

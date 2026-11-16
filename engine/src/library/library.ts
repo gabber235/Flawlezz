@@ -42,7 +42,7 @@ export interface MaterialLibrary {
   /** Proposes a change to the tutor's teaching. A proposal still waiting for an answer is dropped for it. */
   proposeTeaching(change: { readonly rule: string; readonly why: string }): TeachingChange;
   /** Settles the waiting proposal `id`: adopted (in the learner's wording when they changed it) or declined. False when it is not waiting. */
-  answerTeaching(id: TeachingId, answer: { readonly adopt: true; readonly rule?: string } | { readonly adopt: false }): boolean;
+  answerTeaching(id: TeachingId, answer: { readonly adopt: true; readonly rule?: string | undefined } | { readonly adopt: false }): boolean;
   /** Takes back an adopted change. False when `id` is not adopted. */
   undoTeaching(id: TeachingId): boolean;
   /** The named material's parts and their text, for the tutor to read; undefined when no material has that name. */
@@ -169,7 +169,7 @@ export async function openLibrary({ store, reader, newId = () => crypto.randomUU
    * The idea with this title, on the map or set aside (where it stays), added to the map without
    * a source when it is in neither. A new idea lands in `region`, on `island` when the region is new.
    */
-  function ensureUnit(title: string, summary: string, place: { readonly region?: string; readonly island?: string } = {}): { readonly unit: Unit; readonly added: boolean } {
+  function ensureUnit(title: string, summary: string, place: { readonly region?: string | undefined; readonly island?: string | undefined } = {}): { readonly unit: Unit; readonly added: boolean } {
     const existing = findUnit(library.units, title);
     if (existing) return { unit: existing, added: false };
     const name = place.region?.trim() || "From our conversation";

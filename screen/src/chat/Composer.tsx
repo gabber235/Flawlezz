@@ -15,7 +15,7 @@ interface ComposerProps {
   /** Talking instead of typing, for this conversation; the microphone shows only when the page has voice. */
   readonly voice: VoiceCommands;
   /** What the engine made of the words so far, while the learner talks. */
-  readonly listening?: Listening;
+  readonly listening?: Listening | undefined;
   /** Spoken words waiting to be sent, locked in with a card, or dropped. */
   readonly queued?: QueuedWords;
   readonly onSendQueued?: () => void;

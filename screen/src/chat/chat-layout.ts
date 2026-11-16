@@ -24,7 +24,7 @@ interface Occurrence {
   readonly start: number;
   readonly end: number;
   readonly source: string;
-  readonly label?: string;
+  readonly label?: string | undefined;
   readonly empty: boolean;
   readonly flags: Flags;
 }

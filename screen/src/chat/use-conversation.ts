@@ -6,7 +6,7 @@ export interface ConversationView {
   readonly conversation: Conversation;
   readonly connection: Connection;
   /** Why the last reply failed, until the next message appears. */
-  readonly failure?: string;
+  readonly failure?: string | undefined;
 }
 
 /** Folds an event into the view; also remembers the last failure so the screen can explain it. */
