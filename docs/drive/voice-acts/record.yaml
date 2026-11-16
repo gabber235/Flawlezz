@@ -113,6 +113,22 @@ pieces:
         taught: ONNX Runtime's CoreML provider fails to initialize on models with external weight files ("model_path must not be empty")
         state: dropped
         why: does not load
+      - id: heavy-load-replay
+        what: The developer's two kept turns replayed at a load average of 140 to 216 (the machine is always this busy).
+        taught: >-
+          Fluid on the CPU gave its final text 27 s and 87 s late, with up to 40 s between updates;
+          Apple speech 0.1 s late. Local CPU recognition cannot keep up; the repeated "you" did not
+          come back on replay, so it comes from a starved recognizer.
+        state: working
+      - id: fluid-neural-engine
+        what: Fluid Speech Pro (or Parakeet v3) as CoreML on the Neural Engine through FluidAudio, measured on the kept turns under the real load.
+        taught: not measured yet
+        state: trying
+      - id: cloud-realtime
+        what: Cloud live recognizers (Soniox, ElevenLabs Scribe v2, Mistral Voxtral Realtime; about $7 to $22 a month at 2 h a day) or realtime speech models (gpt-realtime, Gemini Live; about $0.40 to $1.20 an hour of audio).
+        taught: researched only; none is on OpenRouter, so each needs its own key, and audio leaves the machine
+        state: dropped
+        why: the developer chose Fluid on the Neural Engine
       - id: clip-scripts
         what: Score against the scripts the developer read.
         taught: all five systems hear "is only seen about 130 up" and "it goes up with", so scoring uses a consensus reference until the developer checks the audio
@@ -185,6 +201,10 @@ decided:
       the full transcript and can hide parts of it, and gray it out much more so it feels in the
       background. It should look like it comes from the user, because it does.
     why: pressing Lock in myself made it unclear whether my thought got sent with it.
+  - id: load-stays-high
+    what: You can't assume that my load on my machine gets lower; twenty second waits make it unusable.
+  - id: try-neural-engine
+    what: Fluid on the Neural Engine, over a cloud recognizer or a realtime speech model.
   - id: keep-turn-audio
     what: Keep the last 5 voice turns as audio in the app data folder, to replay recognizer glitches.
     why: a run of "you you you" came from the recognizer and could not be replayed.
