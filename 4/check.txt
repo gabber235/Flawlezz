@@ -1,0 +1,123 @@
+bun install v1.4.4 (38afee6c8)
+
+Checked 311 installs across 359 packages (no changes) [185.00ms]
+$ tsc -p .
+bun test v1.4.4 (38afee6c8)
+
+engine/src/settings.test.ts:
+/var/folders/_w/74gt5w0j0zq115vvbq2jb2xc0000gn/T/flawlezz-settings-GtToxh/nested/settings.json is unreadable; starting fresh: SyntaxError: JSON Parse error: Expected '}'
+
+
+engine/src/library/extract.test.ts:
+Warning: Indexing all PDF objects
+
+ 456 pass
+ 0 fail
+ 1050 expect() calls
+Ran 456 tests across 37 files. [14.75s]
+    Finished `release` profile [optimized] target(s) in 0.46s
+    Finished `release` profile [optimized] target(s) in 0.27s
+target/release/flawlezz-sandbox: replacing existing signature
+$ bun build.ts
+ [769ms]  bundle  2430 modules
+ [343ms] compile  ../shell/binaries/flawlezz-engine-aarch64-apple-darwin
+signed the engine with the Apple Development certificate
+   Compiling flawlezz v0.1.0 (/Users/thijs/Bestanden/Flawlezz/shell)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.41s
+     Running unittests src/lib.rs (shell/target/debug/deps/flawlezz_lib-bdb4feeb0650952a)
+
+running 19 tests
+test engine::tests::reads_the_ready_line ... ok
+test engine::tests::tokens_are_long_and_fresh ... ok
+test engine::tests::ignores_other_output ... ok
+test voice::fluid::tests::is_not_ready_without_files ... ok
+test link::tests::a_pairing_code_survives_its_uri ... ok
+test voice::listen::tests::level_reports_fifteen_times_a_second ... ok
+test voice::fluid::tests::removes_the_old_model ... ok
+test voice::listen::tests::a_failed_source_or_recognizer_stops_with_its_problem ... ok
+test voice::listen::tests::resampling_keeps_a_steady_signal ... ok
+test voice::tests::recognizers_read_as_the_contract_says ... ok
+test voice::listen::tests::resampling_keeps_duration ... ok
+test voice::listen::tests::reports_each_change_once_then_stops ... ok
+test voice::turns::tests::keeps_the_newest_turns ... ok
+test voice::tests::remembers_the_choice ... ok
+test link::tests::a_wrong_code_leaves_the_phone_unpaired ... ok
+test link::tests::a_paired_phone_reaches_the_engine_through_the_mac ... ok
+test link::tests::a_pairing_code_works_once ... ok
+test link::tests::a_forgotten_phone_is_dropped_and_kept_out ... ok
+test link::tests::after_a_mac_restart_the_phone_comes_back_by_itself ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.53s
+
+     Running unittests src/main.rs (shell/target/debug/deps/flawlezz-d9936928be169244)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests flawlezz_lib
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.57s
+     Running unittests src/lib.rs (target/debug/deps/sandbox-97ca8a107c2c5094)
+
+running 22 tests
+test job::tests::the_image_environment_is_kept_with_a_home_for_the_run ... ok
+test image::tests::docker_hub_short_names_expand_like_docker ... ok
+test image::tests::malformed_references_are_refused ... ok
+test image::tests::other_registries_ports_and_digests ... ok
+test job::tests::an_image_without_a_path_gets_the_usual_one ... ok
+test image::tests::the_index_gives_the_linux_build_for_this_cpu_and_skips_attestations ... ok
+test host::tests::a_guest_failure_comes_back_as_its_reason ... ok
+test layers::tests::layers_stack_and_whiteouts_delete_from_below ... ok
+test request::tests::a_file_path_cannot_leave_the_working_directory ... ok
+test request::tests::a_plain_request_gets_the_default_limits ... ok
+test request::tests::a_run_needs_an_image_and_a_command ... ok
+test request::tests::limits_stay_within_bounds ... ok
+test request::tests::unknown_fields_are_refused ... ok
+test store::tests::an_image_without_a_build_for_this_cpu_says_so ... ok
+test layers::tests::an_opaque_directory_keeps_only_its_own_layer ... ok
+test host::tests::the_vm_root_holds_the_guest_and_the_mount_points_and_follows_a_new_guest ... ok
+test store::tests::the_store_lists_each_pulled_reference_with_its_unpacked_size ... ok
+test layers::tests::nothing_escapes_the_root ... ok
+test layers::tests::links_are_kept_and_setuid_bits_dropped ... ok
+test store::tests::an_image_is_pulled_for_this_cpu_unpacked_once_and_works_offline_after ... ok
+test store::tests::an_image_unpacked_before_sizes_were_kept_is_measured_and_still_runs ... ok
+test store::tests::a_download_that_does_not_match_its_digest_is_refused_and_leaves_nothing ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running unittests src/main.rs (target/debug/deps/flawlezz_sandbox-4000bd7d9f352b4c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/flawlezz-sandbox-guest.rs (target/debug/deps/flawlezz_sandbox_guest-2a23cc87a90222e4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vm.rs (target/debug/deps/vm-e3b4f31cfd25a5fc)
+
+running 6 tests
+test a_program_missing_from_the_image_says_so ... ok
+test the_host_the_shares_and_the_network_are_out_of_reach ... ok
+test a_program_runs_as_the_learner_in_its_folder_and_its_output_and_exit_come_back ... ok
+test output_past_the_limit_is_cut_and_marked ... ok
+test a_program_that_runs_too_long_is_stopped_at_its_limit ... ok
+test nothing_a_run_writes_is_left_for_the_next_run ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.27s
+
+   Doc-tests sandbox
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
