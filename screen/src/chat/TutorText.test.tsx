@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/useFilenamingConvention: the test is named after TutorText.tsx, the component it tests
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -5,10 +6,11 @@ import {
 	TutorText,
 	type LockedAnswer,
 } from "./TutorText.tsx";
+import { noop } from "../noop.ts";
 
 const html = (text: string, active = false) =>
 	renderToStaticMarkup(
-		<TutorText text={text} onSay={active ? () => {} : undefined} />,
+		<TutorText text={text} onSay={active ? noop : undefined} />,
 	).replaceAll(">\n<", "><");
 
 describe("TutorText", () => {
@@ -31,6 +33,7 @@ describe("TutorText", () => {
 
 	test("renders LaTeX inline and as a block", () => {
 		expect(html("Energy is $E = mc^2$.")).toContain('class="katex"');
+		// biome-ignore lint/security/noSecrets: expected markup in a test, not a secret
 		expect(html("$$\n\\frac{a}{b}\n$$")).toContain('class="katex-display"');
 		// Models often write a block formula on one line.
 		expect(html("So:\n\n$$\\frac{a}{b}$$\n\nThen.")).toContain(
@@ -64,18 +67,21 @@ describe("TutorText", () => {
 			"# Welcome back.\n\nFirst line.\n\nSecond line.\n\n:::aside\nOnly a few minutes? Ask for a quick refresher.\n:::",
 		);
 		expect(out).toBe(
+			// biome-ignore lint/security/noSecrets: expected markup in a test, not a secret
 			'<div class="tutor-text"><p class="lead">Welcome back.</p><div class="say"><p>First line.</p><p>Second line.</p></div><div class="aside"><p>Only a few minutes? Ask for a quick refresher.</p></div></div>',
 		);
 	});
 
 	test("a line of dashes starts a new bubble", () => {
 		expect(html("Context.\n\n---\n\n:kick[1 of 3]\nThe question?")).toBe(
+			// biome-ignore lint/security/noSecrets: expected markup in a test, not a secret
 			'<div class="tutor-text"><div class="say"><p>Context.</p></div><div class="say"><p><span class="kick">1 of 3</span>The question?</p></div></div>',
 		);
 	});
 
 	test("lines the tutor writes one under the other stay on their own lines", () => {
 		const out = html(
+			// biome-ignore lint/security/noSecrets: expected markup in a test, not a secret
 			":::card[Exam]\n**Statistics exam** :pill[5 December]\nCovers: week 3\n:::",
 		);
 		expect(out).toContain(
@@ -89,6 +95,7 @@ describe("TutorText", () => {
 			true,
 		);
 		expect(out).toContain(
+			// biome-ignore lint/security/noSecrets: expected markup in a test, not a secret
 			'<div class="card"><p class="kick">Up next</p><p><strong>p values</strong></p><p><button class="press-button tutor-button" type="button">Continue</button></p></div><div class="say"><p>After.</p></div>',
 		);
 	});
@@ -101,6 +108,7 @@ describe("TutorText", () => {
 		expect(
 			html("Short answer.\n\n:::more[Why does this work?]\nBecause.\n:::"),
 		).toBe(
+			// biome-ignore lint/security/noSecrets: expected markup in a test, not a secret
 			'<div class="tutor-text"><div class="say"><p>Short answer.</p></div><details class="more"><summary>Why does this work?</summary><p>Because.</p></details></div>',
 		);
 		expect(html(":::more\nBecause.\n:::")).toContain("<summary>More</summary>");
@@ -191,6 +199,7 @@ describe("TutorText", () => {
 		expect(open).toContain(
 			'<div class="ask"><p class="kick">1 of 3</p><p>By what factor does the SE shrink?</p><form class="ask-form">',
 		);
+		// biome-ignore lint/security/noSecrets: expected markup in a test, not a secret
 		expect(open).toContain('inputMode="decimal"');
 		expect(open).toContain("Lock in");
 		expect(open).toContain("I don&#x27;t know");
@@ -215,6 +224,7 @@ describe("TutorText", () => {
 
 	test("an ask that cannot be answered now shows its box disabled", () => {
 		expect(
+			// biome-ignore lint/security/noSecrets: expected markup in a test, not a secret
 			renderToStaticMarkup(<TutorText text={":::ask{#q2}\nWhy?\n:::"} />),
 		).toContain('disabled=""');
 	});

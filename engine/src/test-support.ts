@@ -31,6 +31,51 @@ import { memorySettings, type Settings } from "./settings.ts";
 import type { OpenSources } from "./sources.ts";
 import { startWebSearch, type WebSearch } from "./web-search.ts";
 
+/** A network that is never reachable, so tests never touch the real one. */
+const offlineFetch = (() =>
+	Promise.reject(new Error("offline"))) as unknown as typeof fetch;
+
+/** A code service that is ready with `runner` and ignores settings commands. */
+function readyCode(runner: CodeRunner): CodeService {
+	const setup = { status: "ready", languages: [] } as const;
+	return {
+		setup,
+		subscribe(listener) {
+			listener(setup);
+			return () => {
+				// Nothing to stop: this setup never changes.
+			};
+		},
+		execute: async () => ({ ok: true }),
+		runner,
+	};
+}
+
+function imagesOf(content: unknown): { images?: number } {
+	const images = Array.isArray(content)
+		? content.filter(
+				(part) => part && typeof part === "object" && part.type === "image",
+			).length
+		: 0;
+	return images > 0 ? { images } : {};
+}
+
+function textOf(content: unknown): string {
+	if (typeof content === "string") {
+		return content;
+	}
+	if (!Array.isArray(content)) {
+		return "";
+	}
+	return content
+		.map((part) =>
+			part && typeof part === "object" && "text" in part
+				? String(part.text)
+				: "",
+		)
+		.join("");
+}
+
 /** A keychain kept in a map, so tests never touch the real one. */
 export function memoryKeychain(): Keychain & {
 	readonly entries: Map<string, string>;
@@ -39,8 +84,9 @@ export function memoryKeychain(): Keychain & {
 	return {
 		entries,
 		get: async ({ name }) => entries.get(name) ?? null,
-		set: async ({ name, value }) => {
+		set: ({ name, value }) => {
 			entries.set(name, value);
+			return Promise.resolve();
 		},
 		delete: async ({ name }) => entries.delete(name),
 	};
@@ -101,7 +147,7 @@ export interface TestAi {
 	/** The spoken words the background model was asked to tidy, in order. */
 	readonly tidyPrompts: string[];
 	/** Plays the provider's page: the learner approves in the browser and it redirects back. */
-	readonly browser: { finish(key: string): void };
+	readonly browser: { finish: (key: string) => void };
 	/** The installation id each account sign in was given. */
 	readonly deviceIds: (string | undefined)[];
 }
@@ -256,9 +302,9 @@ export async function testAi({
 				url: "https://openrouter.test/auth",
 			});
 			const callback = new AbortController();
-			const fromBrowser = new Promise<string>(
-				(resolve) => (finishInBrowser = resolve),
-			);
+			const fromBrowser = new Promise<string>((resolve) => {
+				finishInBrowser = resolve;
+			});
 			const pasted = interaction.prompt({
 				type: "manual_code",
 				message: "Paste the code",
@@ -293,6 +339,7 @@ export async function testAi({
 				type: "secret",
 				message: "Access key",
 			});
+			// biome-ignore lint/style/useNamingConvention: an environment variable, named as AWS names it.
 			return { type: "api_key", key, env: { AWS_REGION: region } };
 		},
 		resolve: async ({ credential }) =>
@@ -336,11 +383,13 @@ export async function testAi({
 		settings,
 		defaults: { openrouter: "tutor" },
 		backgroundDefaults,
-		async check(model) {
+		check(model) {
 			checked.push(model.id);
-			if (rejectKeys) {
-				throw new ConnectProblem("OpenRouter did not accept that key.");
-			}
+			return rejectKeys
+				? Promise.reject(
+						new ConnectProblem("OpenRouter did not accept that key."),
+					)
+				: Promise.resolve();
 		},
 	});
 	return {
@@ -368,11 +417,6 @@ export function testLibrary(ai: AiSetup): Promise<MaterialLibrary> {
 	});
 }
 
-/** A network that is never reachable, so tests never touch the real one. */
-const offlineFetch = (async () => {
-	throw new Error("offline");
-}) as unknown as typeof fetch;
-
 /** Web search with nothing set up, on a network that is never reachable. */
 export const testSearch = (ai: AiSetup) =>
 	startWebSearch({
@@ -384,12 +428,8 @@ export const testSearch = (ai: AiSetup) =>
 
 /** Open sources that are never reachable, so tests never touch the network. */
 export const offlineSources: OpenSources = {
-	search: async () => {
-		throw new Error("offline");
-	},
-	read: async () => {
-		throw new Error("offline");
-	},
+	search: () => Promise.reject(new Error("offline")),
+	read: () => Promise.reject(new Error("offline")),
 };
 
 /** An engine on the faux OpenRouter (connected unless told otherwise), with message ids m1, m2, ... */
@@ -428,45 +468,6 @@ export async function testEngine({
 			...(code ? { code: readyCode(code) } : {}),
 		}),
 	};
-}
-
-/** A code service that is ready with `runner` and ignores settings commands. */
-function readyCode(runner: CodeRunner): CodeService {
-	const setup = { status: "ready", languages: [] } as const;
-	return {
-		setup,
-		subscribe(listener) {
-			listener(setup);
-			return () => {};
-		},
-		execute: async () => ({ ok: true }),
-		runner,
-	};
-}
-
-function imagesOf(content: unknown): { images?: number } {
-	const images = Array.isArray(content)
-		? content.filter(
-				(part) => part && typeof part === "object" && part.type === "image",
-			).length
-		: 0;
-	return images > 0 ? { images } : {};
-}
-
-function textOf(content: unknown): string {
-	if (typeof content === "string") {
-		return content;
-	}
-	if (!Array.isArray(content)) {
-		return "";
-	}
-	return content
-		.map((part) =>
-			part && typeof part === "object" && "text" in part
-				? String(part.text)
-				: "",
-		)
-		.join("");
 }
 
 /**

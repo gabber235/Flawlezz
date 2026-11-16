@@ -23,7 +23,7 @@ import { TypingDots } from "../controls.tsx";
 import { LessonCard } from "../lesson/LessonCard.tsx";
 import { TeachingCard } from "./TeachingCard.tsx";
 import { Composer } from "./Composer.tsx";
-import { layoutChat } from "./chat-layout.ts";
+import { layoutChat, type TutorTextIn } from "./chat-layout.ts";
 import { MaterialChip, ReadingCard } from "./Material.tsx";
 import { SourceCard } from "./SourceCard.tsx";
 import { useConversation } from "./use-conversation.ts";
@@ -62,326 +62,6 @@ interface ConversationPaneProps {
 	readonly seesImages?: boolean | undefined;
 }
 
-/**
- * One conversation, with everything the learner does in it: the tutor's laid out messages,
- * questions to lock answers into, material to drop in, and the composer. The main chat and
- * every lesson are this pane in a different frame.
- */
-export function ConversationPane({
-	client,
-	conversationId,
-	library,
-	onOpenLesson,
-	readOnly = false,
-	seesImages = false,
-}: ConversationPaneProps) {
-	const { conversation, connection, failure } = useConversation(
-		client,
-		conversationId,
-	);
-	const [sendFailure, setSendFailure] = useState<SendFailure>();
-	const [adding, setAdding] = useState<string>();
-	const replying = conversation.messages.some(
-		(message) => message.status === "streaming",
-	);
-	const log = useStickToBottom(conversation.messages);
-	// Only the newest tutor message offers buttons; tutor messages before the learner's last word are past and fade.
-	const latestTutor = conversation.messages.findLast(
-		(message) =>
-			message.role === "tutor" &&
-			message.parts.some((part) => part.kind === "text"),
-	)?.id;
-	const lastLearner = conversation.messages.findLastIndex(speaks);
-	const layout = useMemo(() => {
-		let turn = 0;
-		return layoutChat(
-			conversation.messages.flatMap((m) =>
-				speaks(m)
-					? (turn++, [])
-					: m.role === "learner"
-						? []
-						: [{ id: m.id, text: messageText(m), turn }],
-			),
-		);
-	}, [conversation.messages]);
-	const report = useCallback(
-		(result: { ok: true } | { ok: false; error: SendFailure }) => {
-			setSendFailure(result.ok ? undefined : result.error);
-			return result.ok;
-		},
-		[],
-	);
-	const say = useCallback(
-		async (text: string) =>
-			report(await client.send({ type: "say", conversationId, text })),
-		[client, conversationId, report],
-	);
-	const voice = useVoiceCommands(
-		client,
-		conversationId,
-		conversation.listening,
-		report,
-	);
-	// Juice holds its sounds while the learner talks.
-	const talking = conversation.listening !== undefined;
-	useEffect(() => {
-		juice.talking(talking);
-		return () => juice.talking(false);
-	}, [talking]);
-
-	// Stable while nothing they depend on changes, so finished messages skip re-rendering as a reply streams in.
-	const sayFromButton = useMemo(
-		() =>
-			replying || readOnly
-				? undefined
-				: (text: string) => {
-						say(text);
-					},
-		[replying, readOnly, say],
-	);
-	const answers = useStableAnswers(conversation.messages);
-	const answer = useMemo(
-		() =>
-			replying || readOnly
-				? undefined
-				: async (ask: string, given: LockedAnswer) =>
-						report(
-							await client.send({
-								type: "answer",
-								conversationId,
-								ask,
-								text: given.text,
-								...(given.dontKnow ? { dontKnow: true } : {}),
-							}),
-						),
-		[replying, readOnly, client, conversationId, report],
-	);
-	const heard = voice.listening?.answer;
-	const saved = conversation.answerDrafts;
-	const drafts = useMemo<CardDrafts>(
-		() => ({
-			heard,
-			saved,
-			onDraft: readOnly
-				? undefined
-				: (ask, text) =>
-						void client.send({
-							type: "draft-answer",
-							conversationId,
-							ask,
-							text,
-						}),
-		}),
-		[heard, saved, readOnly, client, conversationId],
-	);
-	const lessonActions = useMemo(
-		() => ({
-			open: (lesson: LessonId) => onOpenLesson?.(lesson),
-			// Once resumed, the lesson opening takes the learner there.
-			resume: async (lesson: LessonId) => {
-				report(await client.send({ type: "resume-lesson", lesson }));
-			},
-		}),
-		[client, onOpenLesson, report],
-	);
-
-	/** Adds files one after another, so they show in the order they were dropped. */
-	async function addFiles(files: readonly File[]) {
-		for (const file of files) {
-			setAdding(file.name);
-			report(await client.addMaterial(conversationId, file));
-		}
-		setAdding(undefined);
-	}
-	const visual = useShownVisual(conversation.messages);
-	const reportVisual = useCallback(
-		(name: string, problem: string) =>
-			client.send({
-				type: "report-visual",
-				conversationId,
-				name,
-				problem,
-			}),
-		[client, conversationId],
-	);
-	const runCode = useCallback(
-		async (mode: "run" | "check", files: Readonly<Record<string, string>>) => {
-			const name = visual.shown?.part.name;
-			return (
-				name !== undefined &&
-				report(
-					await client.send({
-						type: "run-code",
-						conversationId,
-						workspace: name,
-						mode,
-						files,
-					}),
-				)
-			);
-		},
-		[client, conversationId, report, visual.shown?.part.name],
-	);
-
-	const sendPad = useCallback(
-		async (sending: PadSending) => {
-			const name = visual.shown?.part.name;
-			return (
-				name !== undefined &&
-				report(
-					await client.send({
-						type: "send-pad",
-						conversationId,
-						pad: name,
-						...sending,
-					}),
-				)
-			);
-		},
-		[client, conversationId, report, visual.shown?.part.name],
-	);
-
-	const dragging = useFileDrop(
-		(files) => addFiles(files),
-		connection === "connected" && !readOnly,
-	);
-	const retry = useCallback(
-		(material: MaterialId) => client.send({ type: "retry-reading", material }),
-		[client],
-	);
-
-	const notice =
-		// On the phone the line above the app already says the Mac is out of reach.
-		connection === "reconnecting" && device === "mac"
-			? "Reconnecting to the engine…"
-			: adding
-				? `Adding ${adding}…`
-				: sendFailure
-					? sendFailureText(sendFailure)
-					: failure;
-
-	return (
-		<div className="conversation" data-visual={visual.shown ? true : undefined}>
-			<div className="conversation-main">
-				{dragging && (
-					<div className="drop-zone" aria-hidden={true}>
-						<p className="drop-zone-text">
-							Drop to add to your material
-							<small>
-								PDFs, notes and pictures. I'll read them while we talk.
-							</small>
-						</p>
-					</div>
-				)}
-				<div
-					className="chat-log"
-					ref={log}
-					role="log"
-					aria-live="polite"
-					aria-busy={replying}
-				>
-					{layout.pinned.length > 0 && (
-						<div className="chat-pinned" aria-label="Pinned by the tutor">
-							{layout.pinned.map((block) => (
-								<TutorText
-									key={block.name}
-									text={block.text}
-									onSay={sayFromButton}
-								/>
-							))}
-						</div>
-					)}
-					<div className="chat-column">
-						<CardDraftsContext.Provider value={drafts}>
-							{conversation.messages.map((message, index) => (
-								<MessageView
-									key={message.id}
-									message={message}
-									text={layout.texts.get(message.id)}
-									past={message.role === "tutor" && index < lastLearner}
-									// A teaching proposal stays answerable while the tutor's question about it follows below.
-									onSay={
-										message.id === latestTutor ||
-										message.parts[0]?.kind === "teaching"
-											? sayFromButton
-											: undefined
-									}
-									onAnswer={answer}
-									answers={answers}
-									library={library}
-									onRetry={retry}
-									lessonActions={lessonActions}
-									visual={visual}
-									padBefore={sentBefore(conversation.messages, index)}
-								/>
-							))}
-						</CardDraftsContext.Provider>
-						{notice && <p className="chat-notice">{notice}</p>}
-					</div>
-				</div>
-				{!readOnly && (
-					<div className="chat-dock">
-						<Composer
-							replying={replying}
-							disabled={connection !== "connected"}
-							onSay={say}
-							onStop={() => client.send({ type: "stop", conversationId })}
-							onFiles={(files) => addFiles(files)}
-							voice={voice}
-							listening={voice.listening}
-							{...(conversation.queued ? { queued: conversation.queued } : {})}
-							onSendQueued={() =>
-								void client
-									.send({ type: "send-queued", conversationId })
-									.then(report)
-							}
-							onDropQueued={() =>
-								void client.send({ type: "drop-queued", conversationId })
-							}
-						/>
-					</div>
-				)}
-			</div>
-			{visual.shown &&
-				(() => {
-					// Commands go to the newest showing of a visual, so an older one is only for looking back.
-					const looking =
-						readOnly || !newestShowing(conversation.messages, visual.shown.id);
-					return (
-						<VisualPane
-							key={visual.shown.id}
-							visual={visual.shown.part}
-							library={library}
-							onClose={visual.close}
-							onProblem={(problem) =>
-								reportVisual(visual.shown!.part.name, problem)
-							}
-							workspace={{
-								draftKey: `flawlezz.workspace.${conversationId}.${visual.shown.id}`,
-								runs: runsOf(conversation.messages, visual.shown.id),
-								running:
-									conversation.running?.workspace === visual.shown.part.name
-										? conversation.running
-										: undefined,
-								onRun: looking ? undefined : runCode,
-								replying,
-								readOnly: looking,
-							}}
-							pad={{
-								draftKey: `flawlezz.pad.${conversationId}.${visual.shown.id}`,
-								sends: sendsOf(conversation.messages, visual.shown.id),
-								onSend: looking ? undefined : sendPad,
-								replying,
-								readOnly: looking,
-								canWrite: seesImages,
-							}}
-						/>
-					);
-				})()}
-		</div>
-	);
-}
-
 const workspaceLingerMs = 1600;
 
 interface ShownVisual {
@@ -406,7 +86,11 @@ function useShownVisual(messages: readonly Message[]): ShownVisual {
 
 	// Only a new visual moves the spot; other messages arriving do not.
 	const showNewVisual = useEffectEvent((visual: Message) => {
-		const name = (visual.parts[0] as VisualPart).name;
+		const [part] = visual.parts;
+		if (part?.kind !== "visual") {
+			return;
+		}
+		const { name } = part;
 		const closedAfter = messages
 			.slice(messages.indexOf(visual))
 			.some(
@@ -705,11 +389,35 @@ function useStableAnswers(
  * not move the conversation on: the tutor's last message keeps its buttons.
  */
 function speaks(message: Message): boolean {
-	const first = message.parts[0];
+	const [first] = message.parts;
 	return (
 		message.role === "learner" &&
 		!(first?.kind === "code-run" && first.mode === "run")
 	);
+}
+
+/** The one line under the chat: reconnecting, a file being added, or what went wrong. */
+function noticeOf({
+	reconnecting,
+	adding,
+	sendFailure,
+	failure,
+}: {
+	reconnecting: boolean;
+	adding: string | undefined;
+	sendFailure: SendFailure | undefined;
+	failure: string | undefined;
+}): string | undefined {
+	if (reconnecting) {
+		return "Reconnecting to the engine…";
+	}
+	if (adding) {
+		return `Adding ${adding}…`;
+	}
+	if (sendFailure) {
+		return sendFailureText(sendFailure);
+	}
+	return failure;
 }
 
 function sendFailureText(failure: SendFailure): string {
@@ -798,15 +506,15 @@ function useFileDrop(
 				latest.current(files);
 			}
 		};
-		window.addEventListener("dragenter", enter);
-		window.addEventListener("dragover", over);
-		window.addEventListener("dragleave", leave);
-		window.addEventListener("drop", drop);
+		globalThis.addEventListener("dragenter", enter);
+		globalThis.addEventListener("dragover", over);
+		globalThis.addEventListener("dragleave", leave);
+		globalThis.addEventListener("drop", drop);
 		return () => {
-			window.removeEventListener("dragenter", enter);
-			window.removeEventListener("dragover", over);
-			window.removeEventListener("dragleave", leave);
-			window.removeEventListener("drop", drop);
+			globalThis.removeEventListener("dragenter", enter);
+			globalThis.removeEventListener("dragover", over);
+			globalThis.removeEventListener("dragleave", leave);
+			globalThis.removeEventListener("drop", drop);
 			setDragging(false);
 		};
 	}, [enabled]);
@@ -816,7 +524,7 @@ function useFileDrop(
 /** Keeps the log scrolled to the newest message, unless the learner scrolled up to read. */
 function useStickToBottom(content: unknown) {
 	const ref = useRef<HTMLDivElement>(null);
-	const pinned = useRef(true);
+	const pinned = useRef<boolean>(true);
 	// The content the log last followed; only new content scrolls it before paint.
 	const followed = useRef<unknown>(undefined);
 	useEffect(() => {
@@ -862,4 +570,329 @@ function useStickToBottom(content: unknown) {
 		}
 	}, [content]);
 	return ref;
+}
+
+/**
+ * One conversation, with everything the learner does in it: the tutor's laid out messages,
+ * questions to lock answers into, material to drop in, and the composer. The main chat and
+ * every lesson are this pane in a different frame.
+ */
+export function ConversationPane({
+	client,
+	conversationId,
+	library,
+	onOpenLesson,
+	readOnly = false,
+	seesImages = false,
+}: ConversationPaneProps) {
+	const { conversation, connection, failure } = useConversation(
+		client,
+		conversationId,
+	);
+	const [sendFailure, setSendFailure] = useState<SendFailure>();
+	const [adding, setAdding] = useState<string>();
+	const replying = conversation.messages.some(
+		(message) => message.status === "streaming",
+	);
+	const log = useStickToBottom(conversation.messages);
+	// Only the newest tutor message offers buttons; tutor messages before the learner's last word are past and fade.
+	const latestTutor = conversation.messages.findLast(
+		(message) =>
+			message.role === "tutor" &&
+			message.parts.some((part) => part.kind === "text"),
+	)?.id;
+	const lastLearner = conversation.messages.findLastIndex(speaks);
+	const layout = useMemo(() => {
+		let turn = 0;
+		const tutorTexts: TutorTextIn[] = [];
+		for (const m of conversation.messages) {
+			if (speaks(m)) {
+				turn++;
+			} else if (m.role !== "learner") {
+				tutorTexts.push({ id: m.id, text: messageText(m), turn });
+			}
+		}
+		return layoutChat(tutorTexts);
+	}, [conversation.messages]);
+	const report = useCallback(
+		(result: { ok: true } | { ok: false; error: SendFailure }) => {
+			setSendFailure(result.ok ? undefined : result.error);
+			return result.ok;
+		},
+		[],
+	);
+	const say = useCallback(
+		async (text: string) =>
+			report(await client.send({ type: "say", conversationId, text })),
+		[client, conversationId, report],
+	);
+	const voice = useVoiceCommands(
+		client,
+		conversationId,
+		conversation.listening,
+		report,
+	);
+	// Juice holds its sounds while the learner talks.
+	const talking = conversation.listening !== undefined;
+	useEffect(() => {
+		juice.talking(talking);
+		return () => juice.talking(false);
+	}, [talking]);
+
+	// Stable while nothing they depend on changes, so finished messages skip re-rendering as a reply streams in.
+	const sayFromButton = useMemo(
+		() =>
+			replying || readOnly
+				? undefined
+				: (text: string) => {
+						say(text);
+					},
+		[replying, readOnly, say],
+	);
+	const answers = useStableAnswers(conversation.messages);
+	const answer = useMemo(
+		() =>
+			replying || readOnly
+				? undefined
+				: async (ask: string, given: LockedAnswer) =>
+						report(
+							await client.send({
+								type: "answer",
+								conversationId,
+								ask,
+								text: given.text,
+								...(given.dontKnow ? { dontKnow: true } : {}),
+							}),
+						),
+		[replying, readOnly, client, conversationId, report],
+	);
+	const heard = voice.listening?.answer;
+	const saved = conversation.answerDrafts;
+	const drafts = useMemo<CardDrafts>(
+		() => ({
+			heard,
+			saved,
+			onDraft: readOnly
+				? undefined
+				: (ask, text) => {
+						client.send({
+							type: "draft-answer",
+							conversationId,
+							ask,
+							text,
+						});
+					},
+		}),
+		[heard, saved, readOnly, client, conversationId],
+	);
+	const lessonActions = useMemo(
+		() => ({
+			open: (lesson: LessonId) => onOpenLesson?.(lesson),
+			// Once resumed, the lesson opening takes the learner there.
+			resume: async (lesson: LessonId) => {
+				report(await client.send({ type: "resume-lesson", lesson }));
+			},
+		}),
+		[client, onOpenLesson, report],
+	);
+
+	/** Adds files one after another, so they show in the order they were dropped. */
+	async function addFiles(files: readonly File[]) {
+		for (const file of files) {
+			setAdding(file.name);
+			// biome-ignore lint/performance/noAwaitInLoops: one after another, so the files show in the order they were dropped
+			report(await client.addMaterial(conversationId, file));
+		}
+		setAdding(undefined);
+	}
+	const visual = useShownVisual(conversation.messages);
+	const reportVisual = useCallback(
+		(name: string, problem: string) =>
+			client.send({
+				type: "report-visual",
+				conversationId,
+				name,
+				problem,
+			}),
+		[client, conversationId],
+	);
+	const runCode = useCallback(
+		async (mode: "run" | "check", files: Readonly<Record<string, string>>) => {
+			const name = visual.shown?.part.name;
+			return (
+				name !== undefined &&
+				report(
+					await client.send({
+						type: "run-code",
+						conversationId,
+						workspace: name,
+						mode,
+						files,
+					}),
+				)
+			);
+		},
+		[client, conversationId, report, visual.shown?.part.name],
+	);
+
+	const sendPad = useCallback(
+		async (sending: PadSending) => {
+			const name = visual.shown?.part.name;
+			return (
+				name !== undefined &&
+				report(
+					await client.send({
+						type: "send-pad",
+						conversationId,
+						pad: name,
+						...sending,
+					}),
+				)
+			);
+		},
+		[client, conversationId, report, visual.shown?.part.name],
+	);
+
+	const dragging = useFileDrop(
+		(files) => addFiles(files),
+		connection === "connected" && !readOnly,
+	);
+	const retry = useCallback(
+		(material: MaterialId) => client.send({ type: "retry-reading", material }),
+		[client],
+	);
+
+	const notice = noticeOf({
+		// On the phone the line above the app already says the Mac is out of reach.
+		reconnecting: connection === "reconnecting" && device === "mac",
+		adding,
+		sendFailure,
+		failure,
+	});
+	const { shown } = visual;
+
+	return (
+		<div className="conversation" data-visual={visual.shown ? true : undefined}>
+			<div className="conversation-main">
+				{dragging && (
+					<div className="drop-zone" aria-hidden={true}>
+						<p className="drop-zone-text">
+							Drop to add to your material
+							<small>
+								PDFs, notes and pictures. I'll read them while we talk.
+							</small>
+						</p>
+					</div>
+				)}
+				<div
+					className="chat-log"
+					ref={log}
+					role="log"
+					aria-live="polite"
+					aria-busy={replying}
+				>
+					{layout.pinned.length > 0 && (
+						// biome-ignore lint/a11y/useSemanticElements: a card of tutor notes, not a set of form controls, which a fieldset is for
+						<div
+							className="chat-pinned"
+							role="group"
+							aria-label="Pinned by the tutor"
+						>
+							{layout.pinned.map((block) => (
+								<TutorText
+									key={block.name}
+									text={block.text}
+									onSay={sayFromButton}
+								/>
+							))}
+						</div>
+					)}
+					<div className="chat-column">
+						<CardDraftsContext.Provider value={drafts}>
+							{conversation.messages.map((message, index) => (
+								<MessageView
+									key={message.id}
+									message={message}
+									text={layout.texts.get(message.id)}
+									past={message.role === "tutor" && index < lastLearner}
+									// A teaching proposal stays answerable while the tutor's question about it follows below.
+									onSay={
+										message.id === latestTutor ||
+										message.parts[0]?.kind === "teaching"
+											? sayFromButton
+											: undefined
+									}
+									onAnswer={answer}
+									answers={answers}
+									library={library}
+									onRetry={retry}
+									lessonActions={lessonActions}
+									visual={visual}
+									padBefore={sentBefore(conversation.messages, index)}
+								/>
+							))}
+						</CardDraftsContext.Provider>
+						{notice ? <p className="chat-notice">{notice}</p> : null}
+					</div>
+				</div>
+				{!readOnly && (
+					<div className="chat-dock">
+						<Composer
+							replying={replying}
+							disabled={connection !== "connected"}
+							onSay={say}
+							onStop={() => client.send({ type: "stop", conversationId })}
+							onFiles={(files) => addFiles(files)}
+							voice={voice}
+							listening={voice.listening}
+							{...(conversation.queued ? { queued: conversation.queued } : {})}
+							onSendQueued={async () => {
+								report(
+									await client.send({ type: "send-queued", conversationId }),
+								);
+							}}
+							onDropQueued={() => {
+								client.send({ type: "drop-queued", conversationId });
+							}}
+						/>
+					</div>
+				)}
+			</div>
+			{shown
+				? (() => {
+						// Commands go to the newest showing of a visual, so an older one is only for looking back.
+						const looking =
+							readOnly || !newestShowing(conversation.messages, shown.id);
+						return (
+							<VisualPane
+								key={shown.id}
+								visual={shown.part}
+								library={library}
+								onClose={visual.close}
+								onProblem={(problem) => reportVisual(shown.part.name, problem)}
+								workspace={{
+									draftKey: `flawlezz.workspace.${conversationId}.${shown.id}`,
+									runs: runsOf(conversation.messages, shown.id),
+									running:
+										conversation.running?.workspace === shown.part.name
+											? conversation.running
+											: undefined,
+									onRun: looking ? undefined : runCode,
+									replying,
+									readOnly: looking,
+								}}
+								pad={{
+									draftKey: `flawlezz.pad.${conversationId}.${shown.id}`,
+									sends: sendsOf(conversation.messages, shown.id),
+									onSend: looking ? undefined : sendPad,
+									replying,
+									readOnly: looking,
+									canWrite: seesImages,
+								}}
+							/>
+						);
+					})()
+				: null}
+		</div>
+	);
 }

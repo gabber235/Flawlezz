@@ -72,7 +72,7 @@ describe("applyEvent", () => {
 			{ type: "text-tidied", messageId: learnerId, text: "So it's 81." },
 		]);
 
-		expect(conversation.messages[0]!.parts).toEqual([
+		expect(conversation.messages[0]?.parts).toEqual([
 			{ kind: "text", text: "um so it's uh 81", tidied: "So it's 81." },
 			{ kind: "sums", sums: [] },
 		]);
@@ -94,7 +94,7 @@ describe("applyEvent", () => {
 			{ type: "text-tidied", messageId: learnerId, text: "It's two." },
 		]);
 
-		expect(conversation.messages[0]!.parts).toEqual([
+		expect(conversation.messages[0]?.parts).toEqual([
 			{
 				kind: "answer",
 				ask: "q1",

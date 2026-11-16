@@ -1,16 +1,21 @@
+// biome-ignore-all lint/style/useFilenamingConvention: the test is named after Composer.tsx, the component it tests
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Composer } from "./Composer.tsx";
+import { noop } from "../noop.ts";
 
-const voice = { hear: async () => {}, stopHearing: async () => true };
+const voice = {
+	hear: () => Promise.resolve(),
+	stopHearing: async () => true,
+};
 const composer = (queued?: { words: string; sums: [] }) =>
 	renderToStaticMarkup(
 		<Composer
 			replying={false}
 			disabled={false}
 			onSay={async () => true}
-			onStop={() => {}}
-			onFiles={() => {}}
+			onStop={noop}
+			onFiles={noop}
 			voice={voice}
 			{...(queued ? { queued } : {})}
 		/>,

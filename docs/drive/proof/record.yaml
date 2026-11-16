@@ -121,6 +121,19 @@ slices:
       ]
     status: done
     note: the stage reuses testEngine; scene names typed; runCode and TutorTool docs fixed; docs say what is not tested
+  - id: rebase-on-voice
+    tests:
+      [
+        bun-test 457,
+        tsc,
+        biome 0 errors and warnings,
+        22 stills same as before the lint pass,
+        shell clippy and tests,
+      ]
+    status: done
+    note: >-
+      rebased onto the voice work (#4); where the branch's lint refactors collided with the new voice code, main's code
+      was kept and brought up to the checks again; the lesson look raced the tutor's opening turn and now waits for it
   - id: rust-gates
     tests: [clippy, clippy-sandbox]
     status: todo

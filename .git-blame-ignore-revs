@@ -1,3 +1,3 @@
 # Mechanical reformats; git blame skips them (git config blame.ignoreRevsFile .git-blame-ignore-revs).
 # style: format with Biome and rustfmt defaults
-375f9c64cc869bbf4543f36302f1bfb33c92c981
+67eee7df20f910e4cbbf99d995473ff9eefa4af8

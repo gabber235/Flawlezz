@@ -1,8 +1,63 @@
+// biome-ignore-all lint/style/useFilenamingConvention: component modules are named in PascalCase after what they show; this one holds the parts of listening: the mic, the live words and the sums
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { HeardSum } from "@flawlezz/protocol";
 import { followSums, newestSum, type ShownSum } from "./sums.ts";
 import { voiceShell } from "./shell.ts";
 import "./voice.css";
+
+function SumChip({
+	sum,
+	version = 0,
+	newest,
+	leaving,
+	onGone,
+}: {
+	sum: HeardSum;
+	version?: number;
+	newest?: boolean;
+	leaving?: boolean;
+	onGone?: () => void;
+}) {
+	return (
+		<span
+			className="sum-chip"
+			data-newest={newest || undefined}
+			data-leaving={leaving || undefined}
+			onAnimationEnd={(event) => {
+				if (event.animationName === "sum-leave") {
+					onGone?.();
+				}
+			}}
+		>
+			{sum.label ? <span className="sum-label">{sum.label}</span> : null}
+			{/* Keyed by version so a correction plays its change once. */}
+			<span
+				key={version}
+				className="sum-body"
+				data-corrected={version > 0 || undefined}
+			>
+				<span className="sum-expression">{sum.expression}</span>
+				<span className="sum-equals">=</span>
+				<strong className="sum-value">{sum.value}</strong>
+			</span>
+		</span>
+	);
+}
+
+/** The words with the stretch an answer came from marked, where it was said last. */
+function Marked({ words, mark }: { words: string; mark?: string | undefined }) {
+	const at = mark ? words.lastIndexOf(mark) : -1;
+	if (!mark || at < 0) {
+		return words;
+	}
+	return (
+		<>
+			{words.slice(0, at)}
+			<mark className="voice-mark">{mark}</mark>
+			{words.slice(at + mark.length)}
+		</>
+	);
+}
 
 /**
  * The microphone: starts a spoken turn, and while live sends it. When live its halo follows
@@ -46,7 +101,7 @@ export function MicButton({
 			aria-label={live ? "Send what you said" : "Talk"}
 			title={live ? "Send what you said" : "Talk instead of typing"}
 		>
-			<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+			<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden={true}>
 				<rect x="6" y="1.8" width="6" height="9.4" rx="3" fill="currentColor" />
 				<path
 					d="M3.6 8.6a5.4 5.4 0 0 0 10.8 0M9 14v2.4"
@@ -74,8 +129,10 @@ export function LiveWords({
 	done?: boolean;
 }) {
 	const box = useRef<HTMLDivElement>(null);
-	const following = useRef(true);
+	const following = useRef<boolean>(true);
 	const [more, setMore] = useState(false);
+	// After every render the newest words stay in view while following, which only new words
+	// change; scrolling to the bottom again, or setting the same `more`, changes nothing.
 	useLayoutEffect(() => {
 		const element = box.current;
 		if (!element) {
@@ -85,7 +142,7 @@ export function LiveWords({
 			element.scrollTop = element.scrollHeight;
 		}
 		setMore(element.scrollTop > 0);
-	}, [words]);
+	});
 	const scrolled = () => {
 		const element = box.current;
 		if (!element) {
@@ -124,19 +181,26 @@ export function SaidBubble({ words }: { words: string }) {
 	const text = useRef<HTMLParagraphElement>(null);
 	const [open, setOpen] = useState(false);
 	const [long, setLong] = useState(false);
+	// After every render a closed bubble measures whether its words overflow two lines, which only
+	// new words or closing it change; measuring again sets the same value and renders nothing.
 	useLayoutEffect(() => {
 		const element = text.current;
 		if (element && !open) {
 			setLong(element.scrollHeight > element.clientHeight + 1);
 		}
-	}, [words, open]);
+	});
 
 	return (
-		<div className="voice-said" aria-label="What you said with your answer">
+		// biome-ignore lint/a11y/useSemanticElements: what the learner said, shown as a quiet bubble, not a set of form controls, which a fieldset is for
+		<div
+			className="voice-said"
+			role="group"
+			aria-label="What you said with your answer"
+		>
 			<p ref={text} className="voice-said-text" data-open={open || undefined}>
 				{words}
 			</p>
-			{(long || open) && (
+			{long || open ? (
 				<button
 					type="button"
 					className="voice-said-more"
@@ -145,7 +209,7 @@ export function SaidBubble({ words }: { words: string }) {
 				>
 					{open ? "Show less" : "Show all"}
 				</button>
-			)}
+			) : null}
 		</div>
 	);
 }
@@ -164,7 +228,8 @@ export function LiveSums({ sums }: { sums: readonly HeardSum[] }) {
 	const newest = newestSum(shown);
 
 	return (
-		<div className="voice-sums" aria-label="Sums">
+		// biome-ignore lint/a11y/useSemanticElements: the sums heard so far, not a set of form controls, which a fieldset is for
+		<div className="voice-sums" role="group" aria-label="Sums">
 			{shown.map((item) => (
 				<SumChip
 					key={item.sum.id}
@@ -191,59 +256,5 @@ export function SumChips({ sums }: { sums: readonly HeardSum[] }) {
 				<SumChip key={sum.id} sum={sum} />
 			))}
 		</div>
-	);
-}
-
-function SumChip({
-	sum,
-	version = 0,
-	newest,
-	leaving,
-	onGone,
-}: {
-	sum: HeardSum;
-	version?: number;
-	newest?: boolean;
-	leaving?: boolean;
-	onGone?: () => void;
-}) {
-	return (
-		<span
-			className="sum-chip"
-			data-newest={newest || undefined}
-			data-leaving={leaving || undefined}
-			onAnimationEnd={(event) => {
-				if (event.animationName === "sum-leave") {
-					onGone?.();
-				}
-			}}
-		>
-			{sum.label && <span className="sum-label">{sum.label}</span>}
-			{/* Keyed by version so a correction plays its change once. */}
-			<span
-				key={version}
-				className="sum-body"
-				data-corrected={version > 0 || undefined}
-			>
-				<span className="sum-expression">{sum.expression}</span>
-				<span className="sum-equals">=</span>
-				<strong className="sum-value">{sum.value}</strong>
-			</span>
-		</span>
-	);
-}
-
-/** The words with the stretch an answer came from marked, where it was said last. */
-function Marked({ words, mark }: { words: string; mark?: string | undefined }) {
-	const at = mark ? words.lastIndexOf(mark) : -1;
-	if (!mark || at < 0) {
-		return words;
-	}
-	return (
-		<>
-			{words.slice(0, at)}
-			<mark className="voice-mark">{mark}</mark>
-			{words.slice(at + mark.length)}
-		</>
 	);
 }

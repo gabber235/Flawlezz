@@ -21,6 +21,7 @@ describe("tutorModelDefaults", () => {
 	});
 });
 
+// biome-ignore lint/security/noSecrets: a test name, not a secret.
 describe("backgroundModelDefaults", () => {
 	const providers = builtinProviders();
 

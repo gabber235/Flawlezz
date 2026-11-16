@@ -1,5 +1,10 @@
 import type { Conversation } from "@flawlezz/protocol";
 
+const askHeader = /^ *(:{3,})ask\b[^\n{]*\{([^}\n]*)\}[^\n]*$/gm;
+
+const askId = /#([\w-]+)/;
+const askKind = /\banswer="?(\w+)"?/;
+
 /**
  * The questions the tutor asked with ask blocks (`:::ask[label]{#name answer=kind}`), and
  * whether the learner answered them. The one reading of ask blocks in the engine; the screen
@@ -15,8 +20,6 @@ export interface Ask {
 	readonly answered: boolean;
 }
 
-const askHeader = /^ *(:{3,})ask\b[^\n{]*\{([^}\n]*)\}[^\n]*$/gm;
-
 /** Every ask block in the conversation, oldest first. */
 export function asks(conversation: Conversation): Ask[] {
 	const answered = new Set(
@@ -25,20 +28,20 @@ export function asks(conversation: Conversation): Ask[] {
 		),
 	);
 	return conversation.messages.flatMap((message) =>
-		message.role !== "tutor"
-			? []
-			: message.parts.flatMap((part) => {
+		message.role === "tutor"
+			? message.parts.flatMap((part) => {
 					if (part.kind !== "text") {
 						return [];
 					}
 					return [...part.text.matchAll(askHeader)].flatMap((header) => {
-						const id = header[2]!.match(/#([\w-]+)/)?.[1];
+						const attributes = header[2] ?? "";
+						const id = attributes.match(askId)?.[1];
 						if (!id) {
 							return [];
 						}
 						const rest = part.text.slice(header.index + header[0].length + 1);
 						const close = rest.match(new RegExp(`^ *${header[1]} *$`, "m"));
-						const kind = header[2]!.match(/\banswer="?(\w+)"?/)?.[1] ?? "text";
+						const kind = attributes.match(askKind)?.[1] ?? "text";
 						return [
 							{
 								id,
@@ -49,7 +52,8 @@ export function asks(conversation: Conversation): Ask[] {
 							},
 						];
 					});
-				}),
+				})
+			: [],
 	);
 }
 

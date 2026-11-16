@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/useFilenamingConvention: the test is named after Listening.tsx, the module it tests
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LiveWords, SaidBubble } from "./Listening.tsx";
