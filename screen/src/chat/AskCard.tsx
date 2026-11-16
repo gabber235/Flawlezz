@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { HeardAnswer, Verdict } from "@flawlezz/protocol";
 import { Burst } from "../juice/Burst.tsx";
 import { juice, useJuiceOnArrival } from "../juice/juice.ts";
@@ -51,6 +51,14 @@ export function AskCard({ children, kind, answer, onAnswer, heard, saved, onDraf
   // While they talk the box shows what is heard; dropping the words shows the saved draft again.
   const draft = heard?.draft ?? typed;
   const hearing = heard !== undefined;
+  // A written answer grows with its text, so a long one said out loud stays readable.
+  const box = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    element.style.height = "auto";
+    element.style.height = `${element.scrollHeight + element.offsetHeight - element.clientHeight}px`;
+  }, [draft]);
   const [locking, setLocking] = useState(false);
   const field = useId();
   const open = !answer && onAnswer !== undefined && !locking;
@@ -80,25 +88,33 @@ export function AskCard({ children, kind, answer, onAnswer, heard, saved, onDraf
       ) : (
         <form className="ask-form" onSubmit={submit}>
           {hearing && open && (
-            <p className="ask-listening" role="status">
+            <p className="ask-listening" role="status" data-locking={heard.locking || undefined}>
               <span className="ask-listening-dot" aria-hidden />
-              Listening for your answer
+              {heard.locking ? "Locking in" : "Listening for your answer"}
             </p>
           )}
           <label className="sr-only" htmlFor={field}>
             Your answer
           </label>
-          {kind === "long" ? (
+          {kind !== "number" ? (
             <textarea
+              ref={box}
               id={field}
               className="field ask-field"
               data-heard={(heard?.draft !== undefined && open) || undefined}
-              rows={3}
+              rows={kind === "long" ? 3 : 1}
+              onKeyDown={(event) => {
+                // A short answer locks on Enter, as it did in a one line box.
+                if (kind === "text" && event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  event.currentTarget.form?.requestSubmit();
+                }
+              }}
               value={draft}
               disabled={!open}
               readOnly={hearing}
               onChange={(event) => type(event.target.value)}
-              placeholder="Your answer, in your own words"
+              placeholder={kind === "long" ? "Your answer, in your own words" : "Your answer"}
             />
           ) : (
             <input
@@ -108,10 +124,10 @@ export function AskCard({ children, kind, answer, onAnswer, heard, saved, onDraf
               value={draft}
               disabled={!open}
               readOnly={hearing}
-              inputMode={kind === "number" ? "decimal" : "text"}
+              inputMode="decimal"
               autoComplete="off"
               onChange={(event) => type(event.target.value)}
-              placeholder={kind === "number" ? "A number" : "Your answer"}
+              placeholder="A number"
             />
           )}
           <div className="ask-actions">

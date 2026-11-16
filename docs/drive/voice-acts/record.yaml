@@ -179,6 +179,15 @@ decided:
       you're not actively using voice; once dictation is active, it should change the card to show it.
   - id: cleanup-screen-only
     what: Cleaned up words show on the screen only; the tutor keeps the raw words.
+  - id: said-bubble
+    what: >-
+      What I said with a locked answer is its own bubble, but shown differently: we don't care for
+      the full transcript and can hide parts of it, and gray it out much more so it feels in the
+      background. It should look like it comes from the user, because it does.
+    why: pressing Lock in myself made it unclear whether my thought got sent with it.
+  - id: keep-turn-audio
+    what: Keep the last 5 voice turns as audio in the app data folder, to replay recognizer glitches.
+    why: a run of "you you you" came from the recognizer and could not be replayed.
 
 open: []
 
@@ -202,4 +211,13 @@ slices:
     tests: [engine/src/engine.test.ts queue cases, screen/src/chat/Composer.test.tsx, protocol/src/conversation.test.ts queued words]
     status: done
 
-next: The developer tries queued words and Fluid Speech Pro in the running app (download it in voice settings); measure its live delay on a quiet machine.
+  - id: lock-feedback
+    what: >-
+      A said lock shows "Locking in" at once and waits at most 3 s for the draft (it waited for
+      the helper to read every new word, so it never ended while talking); Lock in while talking
+      takes the live words along; lock phrases leave the said words; the answer field grows; the
+      talk box keeps the newest line in view; the said bubble; the last 5 turns' audio is kept.
+    tests: [engine/src/engine.test.ts lock cases, engine/src/heard-answer.test.ts withoutLock, protocol/src/conversation.test.ts said tidied, screen/src/chat/TutorText.test.tsx locking, screen/src/voice/Listening.test.tsx SaidBubble, shell/src/voice/turns.rs keeps_the_newest_turns]
+    status: done
+
+next: The developer tries queued words and Fluid Speech Pro in the running app (download it in voice settings); measure its live delay on a quiet machine; replay a kept turn when the recognizer repeats words.

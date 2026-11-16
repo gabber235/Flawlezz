@@ -959,8 +959,32 @@ describe("voice on an open question card", () => {
 
     const conversation = engine.conversation(main)!;
     expect(conversation.listening).toBeUndefined();
-    expect(lastParts(engine)).toEqual([{ kind: "answer", ask: "q1", text: "2", said: "it's two, lock it in" }]);
-    expect(contexts.at(-1)!.messages.at(-1)).toEqual({ role: "user", text: "(My locked answer to q1: 2)\n(Spoken; as the app heard it:) it's two, lock it in" });
+    expect(lastParts(engine)).toEqual([{ kind: "answer", ask: "q1", text: "2", said: "it's two" }]);
+    expect(contexts.at(-1)!.messages.at(-1)).toEqual({ role: "user", text: "(My locked answer to q1: 2)\n(Spoken; as the app heard it:) it's two" });
+  });
+
+  test("a lock they say shows at once, and words after it are not part of the turn", async () => {
+    const { engine } = await asked({ answers: [answerReply("2", "it's two")], responses: [fauxAssistantMessage("Why two?")], fauxOptions: { tokensPerSecond: 40 } });
+    const replied = nextEvent(engine, main, "message-completed");
+
+    await engine.execute({ type: "hear", conversationId: main, words: "it's two, lock it in" });
+    expect(live(engine)?.locking).toBe(true);
+    await engine.execute({ type: "hear", conversationId: main, words: "it's two, lock it in. Lock it in" });
+    await replied;
+
+    expect(lastParts(engine)).toEqual([{ kind: "answer", ask: "q1", text: "2", said: "it's two" }]);
+  });
+
+  test("Lock in while talking takes the words being said along and ends the turn", async () => {
+    const { engine } = await asked({ answers: [answerReply("2", "two")], responses: [fauxAssistantMessage("Why two?")] });
+    await engine.execute({ type: "hear", conversationId: main, words: "I think two, because it halves" });
+    const replied = nextEvent(engine, main, "message-completed");
+
+    expect(await engine.execute({ type: "answer", conversationId: main, ask: "q1", text: "2" })).toEqual({ ok: true });
+    await replied;
+
+    expect(engine.conversation(main)?.listening).toBeUndefined();
+    expect(lastParts(engine)).toEqual([{ kind: "answer", ask: "q1", text: "2", said: "I think two, because it halves" }]);
   });
 
   test("lock it in locks what the learner typed when nothing was heard", async () => {
@@ -971,7 +995,7 @@ describe("voice on an open question card", () => {
     await engine.execute({ type: "hear", conversationId: main, words: "lock it in" });
     await replied;
 
-    expect(lastParts(engine)).toEqual([{ kind: "answer", ask: "q1", text: "250", said: "lock it in" }]);
+    expect(lastParts(engine)).toEqual([{ kind: "answer", ask: "q1", text: "250" }]);
     expect(kept(engine)).toBeUndefined();
   });
 

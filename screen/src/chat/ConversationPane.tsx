@@ -16,7 +16,7 @@ import { PadSentCard } from "../workspace/PadSentCard.tsx";
 import type { PadSending } from "../workspace/PadView.tsx";
 import { TutorCodeCard } from "../workspace/TutorCodeCard.tsx";
 import "../workspace/workspace.css";
-import { SumChips } from "../voice/Listening.tsx";
+import { SaidBubble, SumChips } from "../voice/Listening.tsx";
 import { useVoiceCommands } from "../voice/use-voice.ts";
 import { device } from "../phone/link.ts";
 import { juice } from "../juice/juice.ts";
@@ -302,8 +302,8 @@ function MessageView({ message, text = messageText(message), past = false, onSay
       </div>
     );
   }
-  // A locked answer shows inside its question's card, not as a message of its own.
-  if (first?.kind === "answer") return null;
+  // A locked answer shows inside its question's card; what they said with it is a quiet bubble.
+  if (first?.kind === "answer") return first.said ? <SaidBubble words={first.tidied ?? first.said} /> : null;
   if (first?.kind === "material") return <MaterialChip name={first.name} material={library.materials.find((m) => m.id === first.material)} />;
   if (first?.kind === "reading") return <ReadingCard id={first.material} library={library} onRetry={onRetry} />;
   if (first?.kind === "teaching") return <TeachingCard id={first.change} library={library} onSay={onSay} />;

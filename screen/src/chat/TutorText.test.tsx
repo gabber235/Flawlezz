@@ -108,7 +108,7 @@ describe("TutorText", () => {
 
   test("while the learner talks, the open card shows it listens and fills in what it heard", () => {
     const ask = ":::ask[Your guess]{#q1 answer=number}\nBy what factor?\n:::";
-    const card = (heard?: { ask: string; draft?: string }) =>
+    const card = (heard?: { ask: string; draft?: string; locking?: true }) =>
       renderToStaticMarkup(
         <CardDraftsContext.Provider value={{ heard, saved: { q1: { text: "9" } } }}>
           <TutorText text={ask} onAnswer={async () => true} />
@@ -124,6 +124,10 @@ describe("TutorText", () => {
     const filled = card({ ask: "q1", draft: "2" });
     expect(filled).toContain('value="2"');
     expect(filled).toContain('data-heard="true"');
+
+    const locking = card({ ask: "q1", draft: "2", locking: true });
+    expect(locking).toContain("Locking in");
+    expect(locking).not.toContain("Listening for your answer");
 
     for (const quiet of [card(), card({ ask: "q2", draft: "7" })]) {
       expect(quiet).not.toContain("Listening for your answer");

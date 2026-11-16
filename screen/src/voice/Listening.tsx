@@ -49,7 +49,8 @@ export function LiveWords({ words, mark }: { words: string; mark?: string | unde
     if (!element) return;
     const grown = element.offsetHeight - height.current;
     height.current = element.offsetHeight;
-    if (grown === 0 || height.current === grown) return;
+    // Only growth glides, and quickly: words arrive twice a second and the newest line must stay in view.
+    if (grown <= 0 || height.current === grown) return;
     element.style.transition = "none";
     element.style.transform = `translateY(${grown}px)`;
     void element.offsetHeight;
@@ -62,6 +63,33 @@ export function LiveWords({ words, mark }: { words: string; mark?: string | unde
       <p ref={text} className="voice-words-text" data-empty={words === "" || undefined}>
         {words ? <Marked words={words} mark={mark} /> : "Listening… tap the microphone again to send"}
       </p>
+    </div>
+  );
+}
+
+/**
+ * What the learner said along with an answer they locked: theirs, so on their side, but in the
+ * background, since the answer is what counts. Two lines show; the rest opens on a click.
+ */
+export function SaidBubble({ words }: { words: string }) {
+  const text = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+  useLayoutEffect(() => {
+    const element = text.current;
+    if (element && !open) setLong(element.scrollHeight > element.clientHeight + 1);
+  }, [words, open]);
+
+  return (
+    <div className="voice-said" aria-label="What you said with your answer">
+      <p ref={text} className="voice-said-text" data-open={open || undefined}>
+        {words}
+      </p>
+      {(long || open) && (
+        <button type="button" className="voice-said-more" onClick={() => setOpen(!open)} aria-expanded={open}>
+          {open ? "Show less" : "Show all"}
+        </button>
+      )}
     </div>
   );
 }

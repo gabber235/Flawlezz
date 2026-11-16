@@ -35,6 +35,15 @@ describe("applyEvent", () => {
     expect(conversation.messages[0]!.parts).toEqual([{ kind: "text", text: "um so it's uh 81", tidied: "So it's 81." }, { kind: "sums", sums: [] }]);
   });
 
+  test("what was said with a locked answer gets its tidied form too", () => {
+    const conversation = replay([
+      { type: "message-added", message: { id: learnerId, role: "learner", status: "complete", parts: [{ kind: "answer", ask: "q1", text: "2", said: "um it's uh two" }] } },
+      { type: "text-tidied", messageId: learnerId, text: "It's two." },
+    ]);
+
+    expect(conversation.messages[0]!.parts).toEqual([{ kind: "answer", ask: "q1", text: "2", said: "um it's uh two", tidied: "It's two." }]);
+  });
+
   test("queued words and card drafts come and go", () => {
     const queued = { words: "maybe two", sums: [] };
     const filled = replay([

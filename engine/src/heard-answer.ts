@@ -20,6 +20,7 @@ import { digitize } from "./sums.ts";
  * not one.
  */
 const lockPhrase = /\b(lock (it|that)( in)?|that'?s my (final )?answer|final answer|submit( it)?|zet (hem|het) (maar )?vast|vastzetten|dat is mijn antwoord|indienen)[.!]?\s*$|(^|[,.!;]\s*)(go|klaar)[.!]?\s*$/i;
+const endingLock = new RegExp(lockPhrase.source, "i");
 const negated = /\b(don'?t|do not|not|never|no|niet|nog niet|geen)\b/i;
 const asking = /^\s*(should|shall|can|could|do|does|is|are|will|would|may|moet|kan|zal|mag)\b/i;
 
@@ -28,6 +29,17 @@ export function saysLock(words: string): boolean {
   // The last clause is the one that says it; it must neither negate nor ask.
   const clause = words.split(/[,.!?;]\s*(?=\S)/).at(-1) ?? words;
   return !negated.test(clause) && !asking.test(clause);
+}
+
+/** `words` without the lock phrases that end them ("it stays at 300. Lock it in. Lock it in."). */
+export function withoutLock(words: string): string {
+  let rest = words.trim();
+  while (saysLock(rest)) {
+    const shorter = rest.replace(endingLock, "").trim().replace(/[,;:]$/, "");
+    if (shorter === rest) break;
+    rest = shorter;
+  }
+  return rest;
 }
 
 const AnswerArgs = Type.Object({

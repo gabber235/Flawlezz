@@ -37,7 +37,7 @@ import type { AssistantMessage, Message, ToolCall, TutorModel } from "./model.ts
 import { openSources, quotes, type OpenSources, type Page } from "./sources.ts";
 import { eagerSums, type EagerSums } from "./sums.ts";
 import { asks, openAsk } from "./asks.ts";
-import { eagerAnswer, saysLock, type EagerAnswer } from "./heard-answer.ts";
+import { eagerAnswer, saysLock, withoutLock, type EagerAnswer } from "./heard-answer.ts";
 import { tidyWords } from "./tidy.ts";
 import { noCode, type CodeService } from "./code-setup.ts";
 import type { WebSearch } from "./web-search.ts";
@@ -424,8 +424,14 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
         startTurn(session, model);
         return { ok: true };
       }
-      case "answer":
-        return lockAnswer(session, command.ask, command.dontKnow ? undefined : command.text, session.log.state.queued);
+      case "answer": {
+        // Words they are saying right now go along with the answer, like a lock they say.
+        const live = session.hearing?.sums.listening;
+        const spoken = live?.words.trim() ? withQueued(session.log.state.queued, withoutLock(live.words), live.sums) : session.log.state.queued;
+        const result = lockAnswer(session, command.ask, command.dontKnow ? undefined : command.text, spoken);
+        if (result.ok && live) stopHearing(session);
+        return result;
+      }
       case "send-queued": {
         const queued = session.log.state.queued;
         if (!queued) return { ok: false, error: { code: "nothing-queued", message: "no spoken words are waiting" } };
@@ -449,6 +455,8 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       case "hear": {
         // Works while the tutor replies too: the learner may think aloud before the reply ends.
         const hearing = (session.hearing ??= { sums: eagerSums({ models: () => ai.backgroundModels(), onChange: () => publishListening(session) }) });
+        // Once they said to lock it in, the turn is over; words after that are not part of it.
+        if (hearing.locking) return { ok: true };
         followOpenAsk(session, hearing);
         hearing.answer?.hear(command.words);
         hearing.sums.hear(command.words);
@@ -580,6 +588,11 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     session.log.publish({ type: "message-added", message: { id, role: "learner", status: "complete", parts } });
     session.transcript.push({ role: "user", content: spokenNote(words, sums), timestamp: now() });
     startTurn(session, model);
+    tidy(session, id, words);
+  }
+
+  /** Tidies the spoken words of message `id` for the learner's bubble, in the background. */
+  function tidy(session: Session, id: MessageId, words: string): void {
     void tidyWords(ai.backgroundModels(), words).then((tidied) => {
       if (tidied && tidied !== words) session.log.publish({ type: "text-tidied", messageId: id, text: tidied });
     });
@@ -589,7 +602,8 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
   function publishListening(session: Session): void {
     const hearing = session.hearing;
     if (!hearing) return;
-    const listening: Listening = { ...hearing.sums.listening, ...(hearing.answer ? { answer: hearing.answer.answer } : {}) };
+    const answer = hearing.answer && { ...hearing.answer.answer, ...(hearing.locking ? { locking: true as const } : {}) };
+    const listening: Listening = { ...hearing.sums.listening, ...(answer ? { answer } : {}) };
     if (JSON.stringify(listening) !== JSON.stringify(session.log.state.listening)) session.log.publish({ type: "listening", listening });
   }
 
@@ -609,15 +623,20 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
   async function lockByVoice(session: Session, hearing: Hearing, answer: EagerAnswer): Promise<void> {
     if (hearing.locking) return;
     hearing.locking = true;
-    await answer.settled();
+    const heard = hearing.sums.listening;
+    publishListening(session);
+    // The draft may lag the words by a call or two; a lock that waits longer feels broken.
+    await within(answer.settled(), lockWait);
     hearing.locking = false;
     if (session.hearing !== hearing || hearing.answer !== answer) return;
     const { ask, draft } = answer.answer;
     const text = draft ?? session.log.state.answerDrafts?.[ask]?.text;
-    if (!text?.trim() || session.turn || !ai.tutorModel()) return;
-    const heard = hearing.sums.listening;
+    if (!text?.trim() || !lockAnswer(session, ask, text, withQueued(session.log.state.queued, withoutLock(heard.words), heard.sums)).ok) {
+      // Nothing to lock (or the tutor is still replying): they keep talking.
+      publishListening(session);
+      return;
+    }
     stopHearing(session);
-    lockAnswer(session, ask, text, withQueued(session.log.state.queued, heard.words.trim(), heard.sums));
   }
 
   /**
@@ -636,11 +655,13 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     if (!model) return { ok: false, error: { code: "not-connected", message: "connect an AI model first" } };
     if (session.log.state.answerDrafts?.[ask]) session.log.publish({ type: "answer-drafted", ask });
     if (session.log.state.queued) session.log.publish({ type: "words-queued" });
-    const said = spoken?.words;
+    const said = spoken?.words || undefined;
     const sums = spoken?.sums ?? [];
     const part: Part = { kind: "answer", ask, text, ...(given === undefined ? { dontKnow: true as const } : {}), ...(said ? { said } : {}) };
     const parts: Part[] = said && sums.length > 0 ? [part, { kind: "sums", sums }] : [part];
-    session.log.publish({ type: "message-added", message: { id: messageId(newId()), role: "learner", status: "complete", parts } });
+    const id = messageId(newId());
+    session.log.publish({ type: "message-added", message: { id, role: "learner", status: "complete", parts } });
+    if (said) tidy(session, id, said);
     const locked = `(My locked answer to ${ask}: ${given === undefined ? "I don't know." : text})`;
     session.transcript.push({ role: "user", content: said ? `${locked}\n${spokenNote(said, sums)}` : locked, timestamp: now() });
     startTurn(session, model);
@@ -717,6 +738,16 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
 
 /** Characters of material a lesson is briefed with: plenty for one idea, small next to a model's context. */
 const lessonSourceBudget = 24_000;
+
+/** How long a lock they say waits for the card's draft to catch up with their words, in milliseconds. */
+const lockWait = 3000;
+
+/** Settles when `promise` does or after `ms`, whichever is first. */
+async function within(promise: Promise<void>, ms: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([promise, new Promise<void>((resolve) => (timer = setTimeout(resolve, ms)))]);
+  clearTimeout(timer);
+}
 
 /** A turn stops calling tools after this many rounds, so a looping model cannot run up costs. */
 const maxToolRounds = 6;

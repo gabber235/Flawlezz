@@ -361,6 +361,15 @@
   animation: ask-listening-pulse 1.2s ease-in-out infinite;
 }
 
+.ask-listening[data-locking] .ask-listening-dot {
+  animation-duration: 0.5s;
+}
+
+textarea.ask-field {
+  resize: none;
+  overflow: hidden;
+}
+
 .ask-field[data-heard] {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);

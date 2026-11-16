@@ -73,6 +73,8 @@ export interface HeardAnswer {
   readonly draft?: string;
   /** The stretch of `words` this turn's draft comes from, exactly as heard; missing until an answer was heard. */
   readonly from?: string;
+  /** The learner said to lock it in: the card locks once the draft caught up, in a few seconds at most. */
+  readonly locking?: true;
 }
 
 export type Role = "learner" | "tutor";
@@ -117,6 +119,8 @@ export interface AnswerPart {
   readonly dontKnow?: true;
   /** What they said out loud while answering, as the app heard it, when they answered by talking. */
   readonly said?: string;
+  /** `said` tidied for the learner's bubble; the tutor reads `said`. */
+  readonly tidied?: string;
 }
 
 /**
@@ -378,10 +382,11 @@ export function applyEvent(conversation: Conversation, event: ConversationEvent)
       return Object.keys(drafts).length > 0 ? { ...without, answerDrafts: drafts } : without;
     }
     case "text-tidied": {
+      // The spoken words of a message: its text, or what was said with a locked answer.
       const tidied = event.text;
       return updateMessage(conversation, event.messageId, (message) => {
-        const at = message.parts.findIndex((part) => part.kind === "text");
-        return { ...message, parts: message.parts.map((part, index) => (index === at && part.kind === "text" ? { ...part, tidied } : part)) };
+        const at = message.parts.findIndex((part) => part.kind === "text" || (part.kind === "answer" && part.said !== undefined));
+        return { ...message, parts: message.parts.map((part, index) => (index === at && (part.kind === "text" || part.kind === "answer") ? { ...part, tidied } : part)) };
       });
     }
     case "message-dropped":
