@@ -124,3 +124,17 @@ test("on the pad the learner writes, marks, erases a stroke and undoes", async (
 	await page.getByRole("button", { name: "Undo" }).click();
 	await expect(page).toHaveScreenshot("pad-undone.png");
 });
+
+test("the learner zooms and drags the map", async ({ page }) => {
+	await openScene(page, "map");
+	await expect(page.getByText("the rest you have")).toBeVisible();
+	await page.getByRole("button", { name: "Zoom in" }).click();
+	await expect(page).toHaveScreenshot("map-zoomed.png");
+	await stroke(page, [
+		[900, 600],
+		[760, 520],
+	]);
+	await expect(page).toHaveScreenshot("map-dragged.png");
+	await page.getByRole("button", { name: "Show the whole map" }).click();
+	await expect(page).toHaveScreenshot("map-whole.png");
+});

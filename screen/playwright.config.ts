@@ -8,7 +8,10 @@ const port = Number(process.env.FEARLEZZ_PORT ?? 5180);
 const out = process.env.FEARLEZZ_OUT;
 
 // The Mac and iPhone apps draw with Apple's web engine, so the stills do too.
-const mac = { ...devices["Desktop Safari"], viewport: { width: 1280, height: 800 } };
+const mac = {
+	...devices["Desktop Safari"],
+	viewport: { width: 1280, height: 800 },
+};
 
 export default defineConfig({
 	testDir: "look",
