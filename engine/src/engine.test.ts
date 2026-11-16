@@ -928,6 +928,17 @@ describe("voice on an open question card", () => {
     await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
   });
 
+  test("a sum worked out from the words goes into the draft without being said again", async () => {
+    const sumsReply = fauxAssistantMessage(fauxToolCall("show_sums", { sums: [{ id: "s1", expr: "12 * 9", label: "crates" }] }), { stopReason: "toolUse" });
+    const { engine, answerPrompts } = await asked({ sums: [sumsReply], answers: [answerReply("108", "so that's it"), answerReply("108", "so that's it")] });
+
+    await engine.execute({ type: "hear", conversationId: main, words: "twelve crates of nine, so that's it" });
+    await until(() => live(engine)?.draft === "108" && answerPrompts.at(-1)?.includes("= 108") === true);
+
+    expect(answerPrompts.at(-1)).toContain("Sums the app worked out from it:\n- crates: 12 × 9 = 108");
+    await engine.execute({ type: "stop-hearing", conversationId: main, send: false });
+  });
+
   test("without an open card nothing is drafted", async () => {
     const { engine, answerPrompts } = await testEngine();
     await engine.execute({ type: "hear", conversationId: main, words: "twenty seven times three" });

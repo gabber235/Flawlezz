@@ -1,5 +1,5 @@
 import type { Tool } from "@earendil-works/pi-ai";
-import type { HeardAnswer } from "@flawlezz/protocol";
+import type { HeardAnswer, HeardSum } from "@flawlezz/protocol";
 import type { Ask } from "./asks.ts";
 import Type from "typebox";
 import { Compile } from "typebox/compile";
@@ -56,33 +56,48 @@ The transcript comes from speech recognition: it may contain fillers, stutters, 
 Call show_answer with the draft and where it came from, as they should be right now.
 - draft: the learner's current answer to the question, as they mean it. Update it as soon as they say an answer; do not wait for them to finish. Leave it "" until they give one. Thinking aloud, weighing options without choosing, working steps, and questions back are not an answer.
 - A tentative answer counts once they offer it as theirs ("I'd say about 150", "maybe 150 then").
+- The app works out sums the learner says and lists them with their results. When their answer is, or uses, one of those results ("so that's the answer", "times three of that", "the first one"), put the result in the draft; they should not have to say it again.
 - Self corrections replace: "100, no wait, 150" gives 150. A later answer replaces an earlier one. Reasons given after the answer do not change it.
 - Answer kind number: digits, with the unit when they say one ("six thousand" is "6000", "honderd megabit" is "100 Mb/s"). text: a short phrase in their words. long: their whole answer as one to three clean sentences, only what they said, adding nothing; start as soon as they begin and let it grow.
 - Keep the learner's language.
 - Words that tell the app to lock or submit the answer ("lock it in", "that's my answer", "go") are not part of the draft.
 - from: the stretch of the transcript the draft comes from, copied exactly, character for character, as one piece. For a correction, the corrected words. "" when draft is "".`;
 
-export function answerPrompt(words: string, ask: Ask, draft: string | undefined): string {
-  return `Transcript (most recent speech, may end mid sentence):\n"${words}"\n\nOpen question card (answer kind ${ask.kind}):\n"${ask.question}"\n\nCurrent draft: ${draft ? `"${draft}"` : "(empty)"}`;
+export function answerPrompt(words: string, ask: Ask, draft: string | undefined, sums: readonly HeardSum[] = []): string {
+  const worked = sums.map((sum) => `- ${sum.label ? `${sum.label}: ` : ""}${sum.expression} = ${sum.value}`).join("\n");
+  return `Transcript (most recent speech, may end mid sentence):\n"${words}"\n\n${worked ? `Sums the app worked out from it:\n${worked}\n\n` : ""}Open question card (answer kind ${ask.kind}):\n"${ask.question}"\n\nCurrent draft: ${draft ? `"${draft}"` : "(empty)"}`;
 }
 
 export interface EagerAnswer {
   readonly answer: HeardAnswer;
   hear(words: string): void;
+  /** The worked out sums changed: the draft is made again, so it can use a new result. */
+  sumsChanged(): void;
   /** Resolves once the draft is up to date with the newest words. */
   settled(): Promise<void>;
   stop(): void;
 }
 
-/** One spoken turn's draft for `ask`: the lock is heard at once, the draft follows the model. */
-export function eagerAnswer({ ask, draft, models, onChange, timeout }: { ask: Ask; draft?: string | undefined; models: () => readonly TutorModel[]; onChange: () => void; timeout?: number }): EagerAnswer {
+/**
+ * One spoken turn's draft for `ask`: the lock is heard at once, the draft follows the model.
+ * The model reads the words with the sums worked out from them (`sums`), so a result can go
+ * into the draft without the learner saying it again.
+ */
+export function eagerAnswer({ ask, draft, models, sums = () => [], onChange, timeout }: { ask: Ask; draft?: string | undefined; models: () => readonly TutorModel[]; sums?: () => readonly HeardSum[]; onChange: () => void; timeout?: number }): EagerAnswer {
   let answer: HeardAnswer = { ask: ask.id, ...(draft ? { draft } : {}) };
+  let heard = "";
+  // What the model is asked about: the words and the sums, so new sums alone ask again.
+  const input = (words: string) => JSON.stringify({ words, sums: sums() });
   const asking = eager<{ draft: string; from: string }>({
     models,
     timeout,
-    ask: (model, words, signal) => call(model, answerPrompt(words, ask, answer.draft), signal),
-    onReply(words, reply) {
+    ask: (model, asked, signal) => {
+      const { words, sums } = JSON.parse(asked) as { words: string; sums: HeardSum[] };
+      return call(model, answerPrompt(words, ask, answer.draft, sums), signal);
+    },
+    onReply(asked, reply) {
       if (!reply) return;
+      const { words } = JSON.parse(asked) as { words: string };
       const draft = ask.kind === "number" ? digitize(reply.draft.trim()) : reply.draft.trim();
       // Once an answer was heard this turn it stays heard, even when a later reply leaves out where it came from.
       const from = reply.from && words.includes(reply.from) ? reply.from : answer.from;
@@ -94,7 +109,13 @@ export function eagerAnswer({ ask, draft, models, onChange, timeout }: { ask: As
     get answer() {
       return answer;
     },
-    hear: (words) => asking.hear(words),
+    hear(words) {
+      heard = words;
+      asking.hear(input(words));
+    },
+    sumsChanged() {
+      if (heard.trim()) asking.hear(input(heard));
+    },
     settled: () => asking.settled(),
     stop: () => asking.stop(),
   };

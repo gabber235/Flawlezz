@@ -454,7 +454,15 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
       }
       case "hear": {
         // Works while the tutor replies too: the learner may think aloud before the reply ends.
-        const hearing = (session.hearing ??= { sums: eagerSums({ models: () => ai.backgroundModels(), onChange: () => publishListening(session) }) });
+        const hearing = (session.hearing ??= {
+          sums: eagerSums({
+            models: () => ai.backgroundModels(),
+            onChange: () => {
+              publishListening(session);
+              session.hearing?.answer?.sumsChanged();
+            },
+          }),
+        });
         // Once they said to lock it in, the turn is over; words after that are not part of it.
         if (hearing.locking) return { ok: true };
         followOpenAsk(session, hearing);
@@ -612,7 +620,9 @@ export function createEngine({ ai, library, newId = () => crypto.randomUUID(), c
     const ask = openAsk(session.log.state);
     if (ask?.id === hearing.answer?.answer.ask) return;
     hearing.answer?.stop();
-    hearing.answer = ask && eagerAnswer({ ask, draft: session.log.state.answerDrafts?.[ask.id]?.text, models: () => ai.backgroundModels(), onChange: () => publishListening(session) });
+    hearing.answer =
+      ask &&
+      eagerAnswer({ ask, draft: session.log.state.answerDrafts?.[ask.id]?.text, models: () => ai.backgroundModels(), sums: () => hearing.sums.listening.sums, onChange: () => publishListening(session) });
   }
 
   /**
