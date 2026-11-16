@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { Library, UnitId } from "@flawlezz/protocol";
 import { WorldMap } from "./WorldMap.tsx";
-import { layoutWorld, viewOf } from "./world.ts";
+import { mapModel } from "./world.ts";
 import { useStage } from "./use-stage.ts";
 import { useJuiceRun } from "../juice/juice.ts";
 
@@ -11,9 +11,7 @@ import { useJuiceRun } from "../juice/juice.ts";
  * still to learn is ringed.
  */
 export function MapView({ focus, library }: { focus: readonly UnitId[]; library: Library }) {
-  const world = useMemo(() => layoutWorld(library, focus[0]), [library, focus]);
-  // Closer than the lesson's view: the pane is smaller than the window.
-  const close = useMemo(() => viewOf(world, focus, 520), [world, focus]);
+  const model = useMemo(() => mapModel(library, focus[0]), [library, focus]);
   const known = useMemo(() => focus.filter((id) => library.knowledge[id]?.state === "knows"), [focus, library.knowledge]);
   const ahead = focus.find((id) => library.knowledge[id]?.state !== "knows");
   // 1: gliding in; then one idea lights per step.
@@ -27,7 +25,7 @@ export function MapView({ focus, library }: { focus: readonly UnitId[]; library:
 
   return (
     <div className="map-view">
-      <WorldMap world={world} knowledge={library.knowledge} camera={stage >= 1 ? close : world.bounds} glide={1000} explore around={close} focus={ahead} lit={lit} before={before} story={story} label={`Your map, closed in on: ${titles.join(", ")}`} />
+      <WorldMap model={model} knowledge={library.knowledge} look={stage >= 1 ? focus : "all"} minimum={520} glide={1000} explore around={focus} focus={ahead} lit={lit} before={before} story={story} label={`Your map, closed in on: ${titles.join(", ")}`} />
     </div>
   );
 }

@@ -25,7 +25,7 @@ export type Level = "ideas" | "regions" | "islands";
  * fits its land, islands beyond that. One level at a time keeps a big map calm.
  */
 export function levelAt(scale: number): Level {
-  if (scale >= readableScale * 0.55) return "ideas";
+  if (scale >= readableScale * 0.8) return "ideas";
   if (scale >= readableScale * 0.2) return "regions";
   return "islands";
 }

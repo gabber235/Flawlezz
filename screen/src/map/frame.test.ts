@@ -42,8 +42,8 @@ describe("map frame", () => {
 
   test("zooming out shows ideas while their names read, then regions, then islands", () => {
     expect(levelAt(readableScale)).toBe("ideas");
-    expect(levelAt(readableScale * 0.6)).toBe("ideas");
-    expect(levelAt(readableScale * 0.4)).toBe("regions");
+    expect(levelAt(readableScale * 0.85)).toBe("ideas");
+    expect(levelAt(readableScale * 0.6)).toBe("regions");
     expect(levelAt(readableScale * 0.12)).toBe("islands");
   });
 });

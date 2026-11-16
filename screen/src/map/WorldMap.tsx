@@ -1,127 +1,95 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { unitId, type Library, type UnitId } from "@flawlezz/protocol";
-import { storyLinks, type Box, type Link, type PlacedUnit, type World } from "./world.ts";
+import { viewOf, type Box, type IslandPlace, type MapModel, type RegionPlace } from "./world.ts";
 import { frame, levelAt, panBy, readableScale, scaleOf, zoomAt, type Size } from "./frame.ts";
 import "./map.css";
 
 interface WorldMapProps {
-  readonly world: World;
+  readonly model: MapModel;
   readonly knowledge: Library["knowledge"];
-  /** Where the camera looks; it glides there over `glide` milliseconds. */
-  readonly camera: Box;
+  /** What the camera looks at: these ideas with some room around them, or all of the map. It glides there over `glide` milliseconds. */
+  readonly look: readonly UnitId[] | "all";
+  /** How wide a look at ideas is at least, in map units, so one idea is not a close-up. */
+  readonly minimum?: number;
   readonly glide?: number;
   /**
-   * A map to look around in: it never frames the camera smaller than its labels read, showing
+   * A map to look around in: it never frames the camera smaller than its names read, showing
    * a readable part centred on `around` instead, and the learner drags, scrolls, pinches, or
-   * uses the arrow and plus and minus keys to move and zoom.
+   * uses the arrow and plus and minus keys to move and zoom, and taps an idea to see what it
+   * builds on.
    */
   readonly explore?: boolean;
-  /** What stays in view when the camera cannot show all of itself readably; the camera by default. */
-  readonly around?: Box;
-  /** Today's idea: ringed and gently pulsing. */
+  /** What stays in view when the look cannot show all of itself readably; the look by default. */
+  readonly around?: readonly UnitId[];
+  /** Today's idea: ringed, and its region outlined as where the learner is. */
   readonly focus?: UnitId;
-  /** Ideas that just became the learner's: they light up, with a burst. */
+  /** Ideas that just became the learner's: they light up, with a pop. */
   readonly lit?: ReadonlySet<UnitId>;
   /** Ideas drawn as not known yet, whatever the knowledge says, until they light up. */
   readonly before?: ReadonlySet<UnitId>;
-  /** The ideas this moment is about: the links between them are drawn. Other links show only for an idea the learner taps. */
+  /** The ideas this moment is about: the arcs between them stand out. */
   readonly story?: ReadonlySet<UnitId>;
   readonly label: string;
 }
 
+/** Height of one idea's row in a region's list, in map units; arcs are drawn on it. */
+const row = 32;
+
 /**
- * The learner's world: islands of whole domains, each with regions of ideas, an idea per dot
- * coloured by where they stand. Drawn in map units and framed by the camera, so zooming is
- * one smooth change of view, and it shows one level at a time: ideas close up, each region
- * as one place further out, each island as one place from afar. Links stay hidden unless
- * they tell this moment's story or belong to the idea the learner tapped, so a big map
- * stays calm. Meaning never lives only in colour: every dot has its state in its accessible name.
+ * The learner's world: islands of whole domains, each with a card per region listing its
+ * ideas foundations first, with arcs on the left for what builds on what. The browser lays
+ * the cards out, so names are real text: full, left aligned, never cut. The camera zooms the
+ * whole of it, and further out each card shows only its name and a row of its dots, and from
+ * afar each island only its name, so a big map stays calm. Meaning never lives only in
+ * colour: every dot has its state in its accessible name.
  */
-export function WorldMap({ world, knowledge, camera, glide = 0, explore, around, focus, lit, before, story, label }: WorldMapProps) {
-  const svg = useRef<SVGSVGElement>(null);
-  const size = useDrawingSize(svg);
-  const target = explore && size ? frame(camera, size, world.bounds, around) : camera;
-  const cameraKey = `${camera.x} ${camera.y} ${camera.w} ${camera.h}`;
-  const glided = useCamera(target, glide, cameraKey);
-  // Where the learner moved to; a new camera takes the view back.
+export function WorldMap({ model, knowledge, look, minimum, glide = 0, explore, around, focus, lit, before, story, label }: WorldMapProps) {
+  const element = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const size = useDrawingSize(element);
+  const placed = usePlaced(root, model);
+
+  const lookKey = look === "all" ? "all" : look.join(" ");
+  const camera = placed ? (look === "all" ? placed.bounds : viewOf(placed.at, placed.bounds, look, minimum)) : undefined;
+  const aroundBox = placed && around ? viewOf(placed.at, placed.bounds, around, minimum) : undefined;
+  const target = camera && (explore && size ? frame(camera, size, placed!.bounds, aroundBox) : camera);
+  const glided = useCamera(target, glide, `${lookKey} ${placed ? "placed" : ""}`);
+  // Where the learner moved to; a new look takes the view back.
   const [own, setOwn] = useState<Box>();
-  useEffect(() => setOwn(undefined), [cameraKey]);
+  useEffect(() => setOwn(undefined), [lookKey]);
   const view = own ?? glided;
   const [picked, setPicked] = useState<UnitId>();
-  useLook(svg, explore && size ? { view, size, world: world.bounds, setView: setOwn, pick: (id) => setPicked((old) => (id === old ? undefined : id)) } : undefined);
-  // Zoom around the middle of what shows; a factor of zero reaches the whole world.
-  const zoom = (factor: number) => size && setOwn(zoomAt(view, factor, { x: view.x + view.w / 2, y: view.y + view.h / 2 }, size, world.bounds));
+  useLook(element, explore && size && view && placed ? { view, size, world: placed.bounds, setView: setOwn, pick: (id) => setPicked((old) => (id === old ? undefined : id)) } : undefined);
+  const zoom = (factor: number) => size && view && placed && setOwn(zoomAt(view, factor, { x: view.x + view.w / 2, y: view.y + view.h / 2 }, size, placed.bounds));
 
-  // Map units per CSS pixel, so names keep their size on screen at any zoom.
-  const scale = size ? scaleOf(view, size) : readableScale;
-  const level = levelAt(scale);
-  const px = (pixels: number) => pixels / scale;
-  const shown = useMemo(() => storyLinks(world, { story, picked }), [world, story, picked]);
-  // Roads follow the same rule as links: only between the regions the shown links join.
-  const storyRegions = useMemo(() => new Set(shown.filter((link) => link.across).flatMap((link) => [link.from.unit.region, link.to.unit.region])), [shown]);
-  const known = (units: readonly PlacedUnit[]) => units.filter((placed) => stateOf(placed.unit.id, knowledge, lit, before) === "knows" || lit?.has(placed.unit.id)).length;
+  // The view fills the drawing area the way an SVG viewBox meets it: all of it shows, centred.
+  const scale = size && view ? Math.min(size.w / view.w, size.h / view.h) : readableScale;
+  const shift = size && view ? { x: size.left + (size.w - view.w * scale) / 2 - view.x * scale, y: size.top + (size.h - view.h * scale) / 2 - view.y * scale } : { x: 0, y: 0 };
+  const level = levelAt(size && view ? scaleOf(view, size) : readableScale);
+  const stateFor = (id: UnitId) => stateOf(id, knowledge, lit, before);
 
   return (
     <>
-      <svg
-        ref={svg}
+      <div
+        ref={element}
         className="world-map"
         data-explore={explore || undefined}
         data-level={level}
-        viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
-        preserveAspectRatio="xMidYMid meet"
         role="img"
         aria-label={explore ? `${label}. Drag, or use the arrow keys, to look around; plus and minus zoom. Tap an idea to see what it builds on.` : label}
         tabIndex={explore ? 0 : undefined}
       >
-        {world.islands.map((island) => (
-          <g key={island.name} className="island" data-main={island.main || undefined}>
-            <rect className="island-shore" x={island.box.x} y={island.box.y + 8} width={island.box.w} height={island.box.h} rx={Math.min(64, island.box.h / 2)} />
-            <rect className="island-land" x={island.box.x} y={island.box.y} width={island.box.w} height={island.box.h} rx={Math.min(64, island.box.h / 2)} />
-            <text className="island-name" x={island.box.x + 40} y={island.box.y + 56} style={{ fontSize: Math.max(22, px(15)) }}>
-              {island.name}
-            </text>
-            {island.regions.map((placed) => (
-              <rect key={placed.region.id} className="region-land" x={placed.box.x} y={placed.box.y} width={placed.box.w} height={placed.box.h} rx={Math.min(36, placed.box.h / 2)} />
-            ))}
-          </g>
-        ))}
-
-        <g className="map-layer" data-layer="ideas" aria-hidden={level !== "ideas" || undefined}>
-          {world.islands.flatMap((island) =>
-            island.regions.map((placed) => (
-              <text key={placed.region.id} className="region-name" x={placed.box.x + 26} y={placed.box.y + 32} style={{ fontSize: Math.max(13, px(11)) }}>
-                {placed.region.name.toUpperCase()}
-              </text>
-            )),
-          )}
-          {shown.map((link) => (
-            <path key={`${link.from.unit.id}-${link.to.unit.id}`} className="map-link" data-across={link.across || undefined} data-lit={lit?.has(link.to.unit.id) || undefined} d={curve(link)} />
+        <div
+          ref={root}
+          className="map-world"
+          aria-hidden
+          style={{ transform: `translate(${shift.x}px, ${shift.y}px) scale(${scale})`, visibility: view ? undefined : "hidden", "--inverse": 1 / scale } as React.CSSProperties}
+        >
+          {model.islands.map((island) => (
+            <Island key={island.name} island={island} stateFor={stateFor} focus={focus} story={story} picked={picked} />
           ))}
-          {world.islands.flatMap((island) =>
-            island.regions.flatMap((placed) =>
-              placed.units.map((unit) => <Dot key={unit.unit.id} placed={unit} state={stateOf(unit.unit.id, knowledge, lit, before)} focus={unit.unit.id === focus} picked={unit.unit.id === picked} />),
-            ),
-          )}
-        </g>
-
-        <g className="map-layer" data-layer="regions" aria-hidden={level !== "regions" || undefined}>
-          {world.regionRoads.filter((road) => storyRegions.has(road.from.region.id) && storyRegions.has(road.to.region.id)).map((road) => (
-            <line key={`${road.from.region.id}-${road.to.region.id}`} className="map-road" {...ends(road.from.box, road.to.box)} strokeWidth={px(Math.min(12, 3 + road.links * 1.5))} />
-          ))}
-          {world.islands.flatMap((island) => island.regions.map((placed) => <Place key={placed.region.id} box={placed.box} name={placed.region.name} detail={`${known(placed.units)} of ${count(placed.units.length, "idea")} known`} px={px} />))}
-        </g>
-
-        <g className="map-layer" data-layer="islands" aria-hidden={level !== "islands" || undefined}>
-          {world.islandRoads.map((road) => (
-            <line key={`${road.from.name}-${road.to.name}`} className="map-road" {...ends(road.from.box, road.to.box)} strokeWidth={px(Math.min(14, 4 + road.links))} />
-          ))}
-          {world.islands.map((island) => {
-            const units = island.regions.flatMap((placed) => placed.units);
-            return <Place key={island.name} box={island.box} name={island.name} detail={`${count(island.regions.length, "region")}, ${known(units)} of ${count(units.length, "idea")} known`} px={px} big />;
-          })}
-        </g>
-      </svg>
+        </div>
+      </div>
       {explore && (
         <div className="map-zoom" role="group" aria-label="Zoom the map">
           <button type="button" onClick={() => zoom(1.4)} aria-label="Zoom in">
@@ -154,119 +122,155 @@ function stateOf(id: UnitId, knowledge: Library["knowledge"], lit?: ReadonlySet<
 }
 
 const stateWords: Record<DotState, string> = { knows: "you know it", partly: "you partly know it", "not-yet": "not yet", unknown: "not explored yet", lit: "just learned" };
+const isKnown = (state: DotState) => state === "knows" || state === "lit";
 
-/** A region or an island seen from further out: one place, its name in the middle and how much of it is known. */
-function Place({ box, name, detail, px, big }: { box: Box; name: string; detail: string; px: (pixels: number) => number; big?: boolean }) {
-  const size = px(big ? 22 : 12);
-  const small = px(big ? 15 : 11);
-  // About as many characters per line as the land is wide; a name never spills past its land.
-  const lines = wrap(big ? name : name.toUpperCase(), Math.max(6, Math.floor(box.w / (size * 0.72))), 4);
-  const gap = size * 1.2;
-  const height = lines.length * gap + small * 1.6;
-  // The count shows only when there is room for it under the name.
-  const withDetail = height <= box.h * 0.9;
-  const top = box.y + box.h / 2 - ((withDetail ? height : lines.length * gap) / 2) + size * 0.85;
+interface Marks {
+  readonly stateFor: (id: UnitId) => DotState;
+  readonly focus?: UnitId;
+  readonly story?: ReadonlySet<UnitId>;
+  readonly picked?: UnitId;
+}
+
+/** One island: its name, its region cards, and from afar its name and how much of it is known. */
+function Island({ island, ...marks }: { island: IslandPlace } & Marks) {
+  const ideas = island.regions.flatMap((region) => region.ideas);
+  const known = ideas.filter((unit) => isKnown(marks.stateFor(unit.id))).length;
   return (
-    <g className="map-place" data-big={big || undefined}>
-      <text className="map-place-name" style={{ fontSize: size }}>
-        {lines.map((line, index) => (
-          <tspan key={index} x={box.x + box.w / 2} y={top + index * gap}>
-            {line}
-          </tspan>
+    <section className="map-island" data-main={island.main || undefined}>
+      <h3 className="map-island-name">{island.name}</h3>
+      <div className="map-regions">
+        {island.regions.map((region) => (
+          <RegionCard key={region.region.id} place={region} {...marks} />
         ))}
-      </text>
-      {withDetail && (
-        <text className="map-place-detail" x={box.x + box.w / 2} y={top + (lines.length - 1) * gap + small * 1.6} style={{ fontSize: small }}>
-          {detail}
-        </text>
-      )}
-    </g>
+      </div>
+      <div className="map-far map-island-far">
+        <span className="map-far-name">{island.name}</span>
+        <Progress known={known} total={ideas.length} />
+      </div>
+    </section>
   );
 }
 
-const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+function Progress({ known, total }: { known: number; total: number }) {
+  return (
+    <span className="map-progress" title={`${known} of ${total} known`}>
+      <i style={{ width: `${total === 0 ? 0 : (known / total) * 100}%` }} />
+    </span>
+  );
+}
 
-/** A straight road between the edges of two boxes, along the line between their centres. */
-function ends(a: Box, b: Box): { x1: number; y1: number; x2: number; y2: number } {
-  const from = { x: a.x + a.w / 2, y: a.y + a.h / 2 };
-  const to = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
-  const edge = (box: Box, centre: { x: number; y: number }, dx: number, dy: number) => {
-    // How far along (dx, dy) the centre reaches the box's edge.
-    const t = Math.min(dx === 0 ? Infinity : box.w / 2 / Math.abs(dx), dy === 0 ? Infinity : box.h / 2 / Math.abs(dy));
-    return { x: centre.x + dx * t, y: centre.y + dy * t };
+/** How far an arc bows out to the left: further for ideas further apart, so arcs nest instead of overlapping. */
+const bow = (rows: number) => Math.min(96, 6 + rows * 12);
+
+/** A region's card: its name, how much of it is known, and its ideas as a list with arcs; from further out, its name and a row of dots. */
+function RegionCard({ place, stateFor, focus, story, picked }: { place: RegionPlace } & Marks) {
+  const states = place.ideas.map((unit) => stateFor(unit.id));
+  const known = states.filter(isKnown).length;
+  const gutter = Math.max(0, ...place.arcs.map((arc) => bow(arc.to - arc.from) - 3));
+  const here = place.ideas.some((unit) => unit.id === focus);
+  const isLit = ({ from, to }: { from: number; to: number }) => {
+    const [a, b] = [place.ideas[from]!.id, place.ideas[to]!.id];
+    return (story?.has(a) && story.has(b)) || a === picked || b === picked;
   };
-  const start = edge(a, from, to.x - from.x, to.y - from.y);
-  const end = edge(b, to, from.x - to.x, from.y - to.y);
-  return { x1: start.x, y1: start.y, x2: end.x, y2: end.y };
+  return (
+    <article className="map-region" data-here={here || undefined} style={{ "--gutter": `${gutter}px` } as React.CSSProperties}>
+      <header className="map-region-head">
+        <h4>{place.region.name}</h4>
+        <Progress known={known} total={place.ideas.length} />
+      </header>
+      <div className="map-ideas">
+        <svg className="map-arcs" width={gutter + 8} height={place.ideas.length * row} aria-hidden>
+          {[...place.arcs].sort((a, b) => Number(isLit(a)) - Number(isLit(b))).map((arc) => {
+            const top = arc.from * row + row / 2;
+            const bottom = arc.to * row + row / 2;
+            // From the middle of one dot to the middle of the other; the dots cover the ends.
+            const x = gutter + 7;
+            return <path key={`${arc.from}-${arc.to}`} className="map-arc" data-lit={isLit(arc) || undefined} d={`M ${x} ${top} A ${bow(arc.to - arc.from)} ${(bottom - top) / 2} 0 0 0 ${x} ${bottom}`} />;
+          })}
+        </svg>
+        <ol>
+          {place.ideas.map((unit, index) => {
+            const state = states[index]!;
+            const outside = unit.id === picked ? place.outside.get(unit.id) : undefined;
+            return (
+              <li key={unit.id} className="map-idea" data-unit={unit.id} data-state={state} data-focus={unit.id === focus || undefined} data-picked={unit.id === picked || undefined} title={`${unit.title}: ${stateWords[state]}`}>
+                <span className="map-dot" />
+                <span className="map-idea-name">{unit.title}</span>
+                {outside && (
+                  <span className="map-idea-outside">
+                    Also builds on {outside.map((need, i) => `${i > 0 ? (i === outside.length - 1 ? " and " : ", ") : ""}${need.unit.title} (${need.region.name})`).join("")}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <div className="map-far">
+        <span className="map-far-name">{place.region.name}</span>
+        <span className="map-strip">
+          {states.map((state, index) => (
+            <i key={index} data-state={state} data-focus={place.ideas[index]!.id === focus || undefined} />
+          ))}
+        </span>
+      </div>
+    </article>
+  );
 }
 
-function Dot({ placed, state, focus, picked }: { placed: PlacedUnit; state: DotState; focus: boolean; picked: boolean }) {
-  const lines = wrap(placed.unit.title, 20, 2);
-  return (
-    <g className="map-dot" data-unit={placed.unit.id} data-state={state} data-focus={focus || undefined} data-picked={picked || undefined} transform={`translate(${placed.x} ${placed.y})`}>
-      <title>{`${placed.unit.title}: ${stateWords[state]}`}</title>
-      {focus && <circle className="map-dot-ring" r={24} />}
-      {state === "lit" && (
-        <g className="map-burst" aria-hidden>
-          <circle className="map-burst-ring" r={16} />
-          {Array.from({ length: 8 }, (_, index) => (
-            <circle key={index} className="map-spark" r={3.5} style={{ "--angle": `${index * 45}deg` } as React.CSSProperties} />
-          ))}
-        </g>
-      )}
-      <circle className="map-dot-body" r={14} />
-      <text className="map-dot-label" y={36}>
-        {lines.map((line, index) => (
-          <tspan key={index} x={0} dy={index === 0 ? 0 : 16}>
-            {line}
-          </tspan>
-        ))}
-      </text>
-    </g>
-  );
+interface Placed {
+  /** The whole map, in map units. */
+  readonly bounds: Box;
+  /** Each idea's row, its dot and full name, in map units. */
+  readonly at: ReadonlyMap<UnitId, Box>;
 }
 
 /**
- * A soft S curve from one dot to the next, leaving the dots themselves clear. A link that
- * skips columns arcs over the dots in between, so it never seems to pass through one.
+ * Where the browser put the map and each idea, in map units (unzoomed CSS pixels), measured
+ * before paint and again whenever the map's size changes, such as when a font loads.
  */
-function curve({ from, to }: Link): string {
-  const span = Math.abs(to.x - from.x);
-  const dx = Math.max(40, span / 2);
-  const lift = span > 240 ? Math.min(70, span * 0.16) : 0;
-  return `M ${from.x + 16} ${from.y} C ${from.x + dx} ${from.y - lift}, ${to.x - dx} ${to.y - lift}, ${to.x - 16} ${to.y}`;
-}
-
-/** Breaks a title into at most `max` lines of about `width` characters, ending in an ellipsis when cut. */
-export function wrap(text: string, width: number, max: number): string[] {
-  const lines: string[] = [];
-  let line = "";
-  for (const word of text.split(/\s+/)) {
-    if (line && (line + " " + word).length > width) {
-      lines.push(line);
-      line = word;
-    } else line = line ? `${line} ${word}` : word;
-  }
-  if (line) lines.push(line);
-  if (lines.length <= max) return lines;
-  return [...lines.slice(0, max - 1), `${lines[max - 1]}…`];
+function usePlaced(root: React.RefObject<HTMLDivElement | null>, model: MapModel): Placed | undefined {
+  const [placed, setPlaced] = useState<Placed>();
+  useLayoutEffect(() => {
+    const element = root.current;
+    if (!element) return;
+    const measure = () => {
+      const origin = element.getBoundingClientRect();
+      // The map is drawn zoomed; its own width undoes the zoom.
+      const scale = origin.width / element.offsetWidth || 1;
+      const at = new Map<UnitId, Box>();
+      for (const idea of element.querySelectorAll<HTMLElement>(".map-idea[data-unit]")) {
+        const rect = idea.getBoundingClientRect();
+        const id = idea.dataset.unit!;
+        at.set(unitId(id), { x: (rect.left - origin.left) / scale, y: (rect.top - origin.top) / scale, w: rect.width / scale, h: rect.height / scale });
+      }
+      setPlaced({ bounds: { x: 0, y: 0, w: element.offsetWidth, h: element.offsetHeight }, at });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [root, model]);
+  return placed;
 }
 
 /**
  * The view, gliding to `target` with an ease in and out when the camera (`cameraKey`) moves;
  * instant under reduced motion, and when only the drawing area changed size.
  */
-function useCamera(target: Box, glide: number, cameraKey: string): Box {
+function useCamera(target: Box | undefined, glide: number, cameraKey: string): Box | undefined {
   const [view, setView] = useState(target);
   const current = useRef(target);
   const lastCamera = useRef(cameraKey);
-  const key = `${target.x} ${target.y} ${target.w} ${target.h}`;
-  useEffect(() => {
+  const key = target ? `${target.x} ${target.y} ${target.w} ${target.h}` : "";
+  // Before paint, so the map never shows a frame at the old view after it was placed.
+  useLayoutEffect(() => {
+    if (!target) return;
     const from = current.current;
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const moved = lastCamera.current !== cameraKey;
     lastCamera.current = cameraKey;
-    if (glide <= 0 || reduced || !moved) {
+    if (!from || glide <= 0 || reduced || !moved) {
       current.current = target;
       setView(target);
       return;
@@ -287,24 +291,26 @@ function useCamera(target: Box, glide: number, cameraKey: string): Box {
   return view;
 }
 
-/** The drawing area inside the map's padding, followed as it resizes. */
-function useDrawingSize(svg: React.RefObject<SVGSVGElement | null>): Size | undefined {
-  const [size, setSize] = useState<Size>();
+/** The drawing area inside the map's padding, and where it starts, followed as it resizes. */
+function useDrawingSize(container: React.RefObject<HTMLDivElement | null>): (Size & { readonly left: number; readonly top: number }) | undefined {
+  const [size, setSize] = useState<Size & { left: number; top: number }>();
   // Measured before the first paint, so the first frame is already readable.
   useLayoutEffect(() => {
-    const element = svg.current;
+    const element = container.current;
     if (!element) return;
     const read = () => {
       const style = getComputedStyle(element);
-      const w = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      const h = element.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-      if (w > 0 && h > 0) setSize((old) => (old?.w === w && old.h === h ? old : { w, h }));
+      const left = parseFloat(style.paddingLeft);
+      const top = parseFloat(style.paddingTop);
+      const w = element.clientWidth - left - parseFloat(style.paddingRight);
+      const h = element.clientHeight - top - parseFloat(style.paddingBottom);
+      if (w > 0 && h > 0) setSize((old) => (old?.w === w && old.h === h && old.left === left && old.top === top ? old : { w, h, left, top }));
     };
     read();
     const observer = new ResizeObserver(read);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [svg]);
+  }, [container]);
   return size;
 }
 
@@ -321,12 +327,12 @@ interface Look {
 const tapSlop = 5;
 
 /** Drag, scroll, pinch, and keys move and zoom the view. Absent `look`, the map only shows. */
-function useLook(svg: React.RefObject<SVGSVGElement | null>, look: Look | undefined) {
+function useLook(container: React.RefObject<HTMLDivElement | null>, look: Look | undefined) {
   const latest = useRef(look);
   latest.current = look;
   const on = look !== undefined;
   useEffect(() => {
-    const element = svg.current;
+    const element = container.current;
     if (!on || !element) return;
     // The map point under a place on screen.
     const pointAt = (clientX: number, clientY: number, { view, size }: Look) => {
@@ -415,7 +421,7 @@ function useLook(svg: React.RefObject<SVGSVGElement | null>, look: Look | undefi
       element.removeEventListener("gesturechange", gestureChange);
       element.removeEventListener("keydown", keys);
     };
-  }, [svg, on]);
+  }, [container, on]);
 }
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;

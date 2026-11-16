@@ -25,9 +25,30 @@ pieces:
         why: stores each fact once; renaming an island touches only regions
         evidence: [engine/src/library/map.test.ts]
   - id: map-redesign
-    status: done
-    open: review by the user
+    status: figuring-out
+    open: >-
+      Cards with arcs are built. Zoomed all the way out, short cards (one or two ideas) are too
+      small on screen for a readable name, so card names come out at uneven sizes.
     tries:
+      - id: as-built-a-plus-c
+        what: A plus C as first built, an SVG map with every idea labelled
+        taught: noisy and hard to read (cut labels, all caps, boxes in boxes, see-through lines over text, no "you are here")
+        state: dropped
+        why: the user rejected it as super noisy and not very readable
+        evidence: []
+      - id: plain-list
+        what: region cards with ideas as a plain list, zoomed out a name and a strip of dots
+        taught: calm and readable, and the zoomed out view was liked
+        state: dropped
+        why: a linear list removes the very clear relationship between ideas
+        evidence: ["scratchpad mock2.html"]
+      - id: list-with-arcs
+        parent: plain-list
+        what: the list foundations first, with arcs on the left for what builds on what, implied links left out; a tap lights an idea's arcs and names what it builds on in other regions
+        taught: on the real library the busiest region has 9 arcs, 5 on one idea; half ellipses that widen with distance nest instead of bunching, and lit arcs draw on top
+        state: picked
+        why: the user picked it ("Yes, build this")
+        evidence: ["screen/src/map/world.test.ts", "real library renders at each level (scratchpad v5-tap.png, v6-mid.png, v6-whole.png)"]
       - id: level-zoom
         what: "A: zoom shows one level at a time (islands, then regions with counts, then ideas); links between regions bundle into roads"
         taught: picked together with C
