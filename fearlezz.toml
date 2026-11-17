@@ -4,7 +4,7 @@
 # Every check runs inside `devenv shell` (the devenv piece), so it gets the toolchain and the
 # devenv scripts (`sandbox-build`, `shell-deps`) without anything installed by hand.
 
-use = ["devenv", "typescript", "rust", "safety", "agents", "playwright"]
+use = ["devenv", "typescript", "react", "bun", "rust", "safety", "agents", "playwright"]
 
 # Prose and reference material need no proof: an edit to them alone reruns no check.
 # experiments/ and spikes/ are reference, not code the application builds on (README.md).
@@ -16,20 +16,10 @@ no_proof = ["*.md", "docs/**", "experiments/**", "spikes/**"]
 clone = ["node_modules", "engine/node_modules", "screen/node_modules", "protocol/node_modules"]
 clone_when = ["bun.lock"]
 
-# TypeScript: Biome, the type checker and Bun's test runner. The project's tsconfig.json
-# already sets noEmit and the files to check.
+# TypeScript: Biome, the type checker and Bun's test runner (the bun piece). The project's
+# tsconfig.json already sets noEmit and the files to check.
 [check.tsc]
 run = "tsc -p ."
-
-# Bun runs the engine, screen and protocol tests; the JUnit report counts them.
-[check.vitest]
-off = true
-
-[check.bun-test]
-run = "bun test --reporter=junit --reporter-outfile=\"$FEARLEZZ_OUT/junit.xml\""
-stage = "working"
-tests = "junit"
-test_files = ["**/*.test.ts", "**/*.test.tsx"]
 
 # Biome reads only the application code: it skips what git ignores (biome.json turns on its git
 # ignore file, which keeps it out of .devenv and build output), the reference folders and Tauri's
@@ -37,35 +27,18 @@ test_files = ["**/*.test.ts", "**/*.test.tsx"]
 [settings.biome.files]
 includes = ["**", "!.claude", "!.agents", "!.codex", "!.cursor", "!experiments", "!spikes", "!shell/gen"]
 
-# Rust: the shell and the sandbox are two separate Cargo projects, so each has its own clippy
-# and tests. The shell compiles only once the engine binary and the screen it bundles exist,
-# which `shell-deps` builds (the runner first, since the engine embeds its manifest).
-[check.fmt]
-run = "cargo fmt --manifest-path shell/Cargo.toml --check && cargo fmt --manifest-path sandbox/Cargo.toml --check"
+# Rust: the rust piece runs fmt, clippy and tests in each Cargo project (shell, sandbox). The
+# shell compiles only once the engine binary and the screen it bundles exist, which `shell-deps`
+# builds (the runner first, since the engine embeds its manifest).
+[check."clippy/shell"]
+run = "shell-deps && cargo clippy --all-targets --quiet --message-format=json"
 
-[check.clippy]
-run = "shell-deps && cargo clippy --manifest-path shell/Cargo.toml --all-targets --quiet --message-format=json"
-
-[check.clippy-sandbox]
-run = "cargo clippy --manifest-path sandbox/Cargo.toml --all-targets --quiet --message-format=json"
-stage = "working"
-findings = { read = "cargo", lints = ["clippy", "rustc"] }
-
-[check.tests]
-run = "shell-deps && cargo test --manifest-path shell/Cargo.toml"
+[check."tests/shell"]
+run = "shell-deps && cargo test --quiet"
 
 # The sandbox tests start real micro VMs with the guest `sandbox-build` makes.
-[check.tests-sandbox]
-run = "sandbox-build && cargo test --manifest-path sandbox/Cargo.toml"
-stage = "working"
-tests = { count = 'test result: \w+\. (\d+) passed; (\d+) failed' }
-test_files = ["sandbox/tests/**"]
-
-# Rules for other frameworks: Solid's (className is right in React) and Qwik's. Remove these
-# once Fearlezz stops turning on rules for frameworks a project does not use.
-[lints.biome]
-"suspicious/noReactSpecificProps" = "off"
-"correctness/useQwikValidLexicalScope" = "off"
+[check."tests/sandbox"]
+run = "sandbox-build && cargo test --quiet"
 
 # Pictures of the screen: Playwright plays a learner through the built screen in WebKit (Apple's
 # web engine, as in the Mac and iPhone apps) against the stage, a real engine with a scripted
