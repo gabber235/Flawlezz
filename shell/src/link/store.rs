@@ -49,14 +49,15 @@ impl Store {
 pub mod key {
     use super::SecretKey;
     use serde::{Deserialize, Deserializer, Serializer};
+    use std::fmt::Write as _;
 
     pub fn serialize<S: Serializer>(key: &SecretKey, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_str(
-            &key.to_bytes()
-                .iter()
-                .map(|byte| format!("{byte:02x}"))
-                .collect::<String>(),
-        )
+        let hex = key.to_bytes().iter().fold(String::new(), |mut hex, byte| {
+            // Writing to a String cannot fail.
+            let _infallible = write!(hex, "{byte:02x}");
+            hex
+        });
+        serializer.serialize_str(&hex)
     }
 
     pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<SecretKey, D::Error> {
@@ -68,9 +69,9 @@ pub mod key {
                     .and_then(|h| u8::from_str_radix(h, 16).ok())
             })
             .collect();
-        let bytes: [u8; 32] = bytes
-            .try_into()
-            .map_err(|_| serde::de::Error::custom("a device key is 32 bytes"))?;
+        let bytes: [u8; 32] = bytes.try_into().map_err(|_wrong_length: Vec<u8>| {
+            serde::de::Error::custom("a device key is 32 bytes")
+        })?;
         Ok(SecretKey::from_bytes(&bytes))
     }
 }

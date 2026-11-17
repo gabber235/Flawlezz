@@ -50,9 +50,11 @@ fn prune(dir: &Path, kept: usize) {
     let mut turns: Vec<PathBuf> = entries
         .filter_map(|entry| entry.ok().map(|entry| entry.path()))
         .filter(|path| {
-            path.file_name()
-                .and_then(|name| name.to_str())
-                .is_some_and(|name| name.starts_with("turn-") && name.ends_with(".wav"))
+            path.extension().is_some_and(|extension| extension == "wav")
+                && path
+                    .file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| name.starts_with("turn-"))
         })
         .collect();
     turns.sort();

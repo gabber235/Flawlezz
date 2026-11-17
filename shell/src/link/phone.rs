@@ -36,9 +36,13 @@ pub enum LinkState {
     /// The engine answers at `url` with `token`. `slow` when the only route is the relay.
     #[serde(rename_all = "camelCase")]
     Connected {
+        /// The Mac's name, for the screen to show.
         mac: String,
+        /// The local address that carries every request to the engine on the Mac.
         url: String,
+        /// The engine's token for those requests.
         token: String,
+        /// The only route is the relay, so answers come slower.
         slow: bool,
     },
     /// The Mac does not answer: asleep, off, or out of reach. Tries again by itself.
@@ -105,6 +109,8 @@ pub struct PhoneLink {
 }
 
 impl PhoneLink {
+    /// Opens the endpoint and the local port, then keeps reaching the saved Mac, if any, in
+    /// the background. `changed` hears every new state.
     pub async fn start(
         dir: &Path,
         name: String,
@@ -219,6 +225,7 @@ async fn serve_locally(shared: Arc<Shared>, listener: TcpListener) {
 
 /// Why one try to reach the Mac ended without a connection.
 enum Failed {
+    /// No answer from the Mac. Why does not change what the learner sees, so the cause is dropped.
     Away,
     Refused(String),
 }
@@ -350,13 +357,13 @@ async fn dial(
             .endpoint
             .connect(target, super::ALPN)
             .await
-            .map_err(|_| Failed::Away)?;
+            .map_err(|_unreachable| Failed::Away)?;
         let (_send, mut recv) = open_control(&connection, &hello)
             .await
-            .map_err(|_| Failed::Away)?;
+            .map_err(|_unreachable| Failed::Away)?;
         match read_line::<Answer>(&mut recv)
             .await
-            .map_err(|_| Failed::Away)?
+            .map_err(|_unreachable| Failed::Away)?
         {
             Answer::Welcome { token, mac } => Ok((connection, token, mac)),
             Answer::Refused { reason } => Err(Failed::Refused(reason)),
@@ -372,6 +379,6 @@ fn relayed(connection: &Connection) -> bool {
     connection
         .paths()
         .iter()
-        .find(|path| path.is_selected())
+        .find(iroh::endpoint::Path::is_selected)
         .is_some_and(|path| path.is_relay())
 }

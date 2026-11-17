@@ -4,6 +4,8 @@
 //! `sandbox-build`) and a computer that can run VMs. Without the guest these tests say so and
 //! pass, so a plain `cargo test` stays usable anywhere.
 
+#![cfg(test)]
+
 use serde_json::{Value, json};
 use std::io::Write;
 use std::path::PathBuf;

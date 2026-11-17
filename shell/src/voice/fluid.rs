@@ -14,6 +14,10 @@
 //! The first load on a Mac compiles the model for the Neural Engine, which takes about a minute,
 //! and macOS may drop that compiled copy later. So the model loads in the background when the app
 //! starts and stays loaded between turns.
+#![expect(
+    unsafe_code,
+    reason = "this module is the bridge to the Swift library; every unsafe block states its safety"
+)]
 
 use std::fs::{self, File};
 use std::io::{Read, Write};
@@ -116,7 +120,10 @@ pub fn download(data_dir: &Path, mut progress: impl FnMut(u64, u64)) -> Result<(
             if read == 0 {
                 break;
             }
-            file.write_all(&buffer[..read])
+            let chunk = buffer
+                .get(..read)
+                .ok_or_else(|| failed("a read overran its buffer".into()))?;
+            file.write_all(chunk)
                 .map_err(|error| failed(error.to_string()))?;
             written += read as u64;
             if last_report.elapsed() >= Duration::from_millis(100) {
@@ -225,7 +232,7 @@ mod engine {
                 )
             };
             let folder = CString::new(folder.to_string_lossy().into_owned())
-                .map_err(|_| repair("the folder name is not valid".into()))?;
+                .map_err(|_nul| repair("the folder name is not valid".into()))?;
             // SAFETY: `folder` outlives the call; the problem pointer is ours to fill.
             let handle = call(|problem| unsafe { flawlezz_fluid_load(folder.as_ptr(), problem) })
                 .map_err(|why| repair(why.unwrap_or_default()))?;
@@ -248,7 +255,7 @@ mod engine {
     fn model(data_dir: &Path, loaded: &Loaded) -> Result<Arc<Model>, String> {
         let mut kept = loaded
             .lock()
-            .map_err(|_| "Fluid Speech Pro is unavailable.".to_string())?;
+            .map_err(|_poisoned| "Fluid Speech Pro is unavailable.".to_string())?;
         if let Some(model) = kept.as_ref() {
             return Ok(model.clone());
         }
@@ -317,14 +324,12 @@ mod engine {
     impl Recognizer for Fluid {
         fn hear(&mut self, samples: &[f32]) -> Result<Option<String>, String> {
             if !samples.is_empty() {
+                let count = isize::try_from(samples.len()).map_err(|_too_long| {
+                    "Too many samples at once for Fluid Speech Pro.".to_string()
+                })?;
                 // SAFETY: the session is live until drop; Swift copies the samples before returning.
                 let appended = call(|problem| unsafe {
-                    flawlezz_fluid_append(
-                        self.session,
-                        samples.as_ptr(),
-                        samples.len() as isize,
-                        problem,
-                    )
+                    flawlezz_fluid_append(self.session, samples.as_ptr(), count, problem)
                 })
                 .map_err(stopped)?;
                 if !appended {

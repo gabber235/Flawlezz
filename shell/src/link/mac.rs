@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::net::SocketAddr;
 use std::path::Path;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::io::AsyncReadExt;
 use tokio::net::TcpStream;
@@ -132,8 +132,7 @@ impl MacLink {
             );
         }
         let secret = super::random_hex(16);
-        shared.state.lock().expect("link state").offer =
-            Some((secret.clone(), Instant::now() + OFFER_LIFETIME));
+        shared.state().offer = Some((secret.clone(), Instant::now() + OFFER_LIFETIME));
         Offer {
             mac: shared.key.public(),
             name: shared.name.clone(),
@@ -151,7 +150,7 @@ impl MacLink {
     pub fn forget(&self, id: &str) -> Result<(), String> {
         let shared = &self.shared;
         {
-            let mut state = shared.state.lock().expect("link state");
+            let mut state = shared.state();
             state.phones.retain(|phone| phone.id.to_string() != id);
             shared.save(&state)?;
         }
@@ -165,8 +164,14 @@ impl MacLink {
 }
 
 impl Shared {
+    /// The link's state. A panic while it was held leaves no half update behind that matters
+    /// more than keeping the link up, so a poisoned lock is taken over rather than passed on.
+    fn state(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     fn phones(&self) -> Vec<PhoneInfo> {
-        let state = self.state.lock().expect("link state");
+        let state = self.state();
         state
             .phones
             .iter()
@@ -191,17 +196,12 @@ impl Shared {
     }
 
     fn paired(&self, id: &EndpointId) -> bool {
-        self.state
-            .lock()
-            .expect("link state")
-            .phones
-            .iter()
-            .any(|phone| &phone.id == id)
+        self.state().phones.iter().any(|phone| &phone.id == id)
     }
 
     /// Lets the phone in when it is paired, or pairs it when it brings the current code.
     fn admit(&self, id: EndpointId, hello: &Hello) -> Result<(), String> {
-        let mut state = self.state.lock().expect("link state");
+        let mut state = self.state();
         if let Some(phone) = state.phones.iter_mut().find(|phone| phone.id == id) {
             phone.name = hello.name.clone();
             return Ok(());
@@ -221,8 +221,7 @@ impl Shared {
         state.offer = None;
         let paired_at = SystemTime::now()
             .duration_since(UNIX_EPOCH)
-            .map(|since| since.as_secs())
-            .unwrap_or(0);
+            .map_or(0, |since| since.as_secs());
         state.phones.push(PairedPhone {
             id,
             name: hello.name.clone(),
@@ -233,7 +232,7 @@ impl Shared {
 
     fn set_connected(&self, id: EndpointId, connected: bool) {
         {
-            let mut state = self.state.lock().expect("link state");
+            let mut state = self.state();
             if connected {
                 state.connected.insert(id)
             } else {
@@ -294,14 +293,13 @@ async fn serve(shared: Arc<Shared>, connection: Connection) {
     };
     let engine = match answer {
         Ok((engine, token)) => {
-            let _ = write_line(
-                &mut send,
-                &Answer::Welcome {
-                    token,
-                    mac: shared.name.clone(),
-                },
-            )
-            .await;
+            let welcome = Answer::Welcome {
+                token,
+                mac: shared.name.clone(),
+            };
+            if let Err(error) = write_line(&mut send, &welcome).await {
+                eprintln!("link: the welcome did not reach {id}: {error}");
+            }
             engine
         }
         Err(reason) => {

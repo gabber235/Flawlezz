@@ -46,7 +46,7 @@ impl Engine {
                             .env("FLAWLEZZ_ENGINE_TOKEN", &token)
                             .env("FLAWLEZZ_DATA_DIR", data_dir)
                     })
-                    .and_then(|command| command.spawn())
+                    .and_then(tauri_plugin_shell::process::Command::spawn)
                     .map_err(|error| error.to_string())
             });
 
@@ -143,7 +143,7 @@ pub async fn engine_address(engine: State<'_, Engine>) -> Result<EngineAddress, 
     let settled = startup
         .wait_for(Option::is_some)
         .await
-        .map_err(|_| "the engine never reported".to_string())?;
+        .map_err(|_closed| "the engine never reported".to_string())?;
     settled.clone().expect("waited for Some")
 }
 

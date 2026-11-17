@@ -2,6 +2,10 @@
 //!
 //! Swift reports text from its own threads through a C callback; the callback forwards it into a
 //! channel that `hear` drains, so Rust sees results in order on the recognizer thread.
+#![expect(
+    unsafe_code,
+    reason = "this module is the bridge to the Swift library; every unsafe block states its safety"
+)]
 
 use super::listen::Recognizer;
 use std::ffi::{CStr, CString, c_char, c_void};
@@ -50,11 +54,14 @@ extern "C" fn report(context: *mut c_void, text: *const c_char, kind: i32) {
             CStr::from_ptr(text).to_string_lossy().into_owned(),
         )
     };
-    let _ = sender.send(if kind == 0 {
+    let said = if kind == 0 {
         Said::Text(text)
     } else {
         Said::Problem(text)
-    });
+    };
+    // Sending fails only once the turn has ended and nobody reads the channel; text that
+    // arrives that late is not wanted.
+    drop(sender.send(said));
 }
 
 pub struct AppleSpeech {
@@ -73,7 +80,7 @@ impl AppleSpeech {
         let (sender, said) = mpsc::channel();
         let context = Box::into_raw(Box::new(sender));
         let locale =
-            CString::new(locale).map_err(|_| "The language name is not valid.".to_string())?;
+            CString::new(locale).map_err(|_nul| "The language name is not valid.".to_string())?;
         // SAFETY: `locale` outlives the call; `context` stays valid until Drop frees it.
         let handle =
             unsafe { flawlezz_apple_speech_start(locale.as_ptr(), context.cast(), report) };
@@ -124,10 +131,12 @@ impl AppleSpeech {
 impl Recognizer for AppleSpeech {
     fn hear(&mut self, samples: &[f32]) -> Result<Option<String>, String> {
         if !samples.is_empty() {
+            let count = isize::try_from(samples.len())
+                .map_err(|_too_long| "Too many samples at once for Apple speech.".to_string())?;
             // SAFETY: the handle is live until `end`; Swift copies the samples before returning.
             unsafe {
-                flawlezz_apple_speech_feed(self.handle, samples.as_ptr(), samples.len() as isize)
-            };
+                flawlezz_apple_speech_feed(self.handle, samples.as_ptr(), count);
+            }
         }
         self.latest()
     }

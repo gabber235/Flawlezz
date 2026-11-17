@@ -80,15 +80,15 @@ pub fn opener(id: RecognizerId, data_dir: &Path, locale: &str, loaded: Loaded) -
         #[cfg(target_os = "macos")]
         RecognizerId::Apple => {
             let locale = locale.to_string();
-            Box::new(move || {
-                Ok(Box::new(apple::AppleSpeech::start(&locale)?) as Box<dyn Recognizer>)
+            Box::new(move || -> Result<Box<dyn Recognizer>, String> {
+                Ok(Box::new(apple::AppleSpeech::start(&locale)?))
             })
         }
         #[cfg(not(target_os = "macos"))]
         RecognizerId::Apple => Box::new(|| Err("Apple speech only runs on a Mac.".into())),
         #[cfg(target_os = "macos")]
-        RecognizerId::Fluid => Box::new(move || {
-            Ok(Box::new(fluid::Fluid::open(&data_dir, loaded)?) as Box<dyn Recognizer>)
+        RecognizerId::Fluid => Box::new(move || -> Result<Box<dyn Recognizer>, String> {
+            Ok(Box::new(fluid::Fluid::open(&data_dir, loaded)?))
         }),
         #[cfg(not(target_os = "macos"))]
         RecognizerId::Fluid => Box::new(|| Err("Fluid Speech Pro only runs on a Mac.".into())),
@@ -104,7 +104,7 @@ pub fn download(
     match id {
         RecognizerId::Apple => Ok(()),
         RecognizerId::Fluid => fluid::download(data_dir, |done, total| {
-            progress(megabytes(done), megabytes(total))
+            progress(megabytes(done), megabytes(total));
         }),
     }
 }
@@ -205,11 +205,13 @@ struct Stopped {
 }
 
 fn emit(app: &AppHandle, event: Event) {
-    let _ = match event {
+    let sent = match event {
         Event::Heard(text) => app.emit("voice-heard", Heard { text }),
         Event::Level(level) => app.emit("voice-level", Level { level }),
         Event::Stopped(problem) => app.emit("voice-stopped", Stopped { problem }),
     };
+    // Only the screen listens; when it cannot be told, there is no one left to tell.
+    drop(sent);
 }
 
 #[tauri::command]
@@ -269,14 +271,13 @@ pub async fn voice_download(app: AppHandle, id: RecognizerId) -> Result<(), Stri
     let reporter = app.clone();
     let outcome = tauri::async_runtime::spawn_blocking(move || {
         download(id, &data_dir, |done_mb, total_mb| {
-            let _ = reporter.emit(
-                "voice-download",
-                Download {
-                    id,
-                    done_mb,
-                    total_mb,
-                },
-            );
+            let progress = Download {
+                id,
+                done_mb,
+                total_mb,
+            };
+            // A missed progress report only leaves the screen's bar behind; the next one catches up.
+            drop(reporter.emit("voice-download", progress));
         })
     })
     .await
@@ -295,7 +296,7 @@ pub async fn voice_start(app: AppHandle) -> Result<(), String> {
     let starter = app.clone();
     tauri::async_runtime::spawn_blocking(move || start(&starter))
         .await
-        .map_err(|_| "Listening could not start.".to_string())?;
+        .map_err(|_failed| "Listening could not start.".to_string())?;
     Ok(())
 }
 
@@ -334,7 +335,7 @@ fn start(app: &AppHandle) {
     let open = opener(id, &voice.data_dir, "", voice.loaded.clone());
     let turns = voice.data_dir.join("voice").join("turns");
     let listening = listen(open, audio, rate, Some(turns), move |event| {
-        emit(&reporter, event)
+        emit(&reporter, event);
     });
     *turn = Some(Turn { stop, listening });
 }
@@ -348,8 +349,8 @@ pub async fn voice_stop(voice: State<'_, Voice>) -> Result<(), String> {
     turn.stop.store(true, Ordering::Relaxed);
     tauri::async_runtime::spawn_blocking(move || turn.listening.join())
         .await
-        .map_err(|_| "Listening did not stop cleanly.".to_string())?
-        .map_err(|_| "Listening did not stop cleanly.".to_string())
+        .map_err(|_failed| "Listening did not stop cleanly.".to_string())?
+        .map_err(|_panicked| "Listening did not stop cleanly.".to_string())
 }
 
 #[cfg(test)]

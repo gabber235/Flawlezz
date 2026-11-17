@@ -121,7 +121,7 @@ impl Offer {
                     addrs = value
                         .split(',')
                         .filter_map(|addr| addr.parse().ok())
-                        .collect()
+                        .collect();
                 }
                 "relay" => relay = decode(value).parse().ok(),
                 _ => {}
@@ -246,18 +246,18 @@ fn decode(text: &str) -> String {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
-    while i < bytes.len() {
-        let hex = (bytes[i] == b'%')
+    while let Some(&byte) = bytes.get(i) {
+        let hex = (byte == b'%')
             .then(|| text.get(i + 1..i + 3))
             .flatten()
             .and_then(|h| u8::from_str_radix(h, 16).ok());
         match hex {
-            Some(byte) => {
-                out.push(byte);
+            Some(decoded) => {
+                out.push(decoded);
                 i += 3;
             }
             None => {
-                out.push(bytes[i]);
+                out.push(byte);
                 i += 1;
             }
         }
