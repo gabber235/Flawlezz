@@ -43,5 +43,6 @@ run = "sandbox-build && cargo test --quiet"
 # Pictures of the screen: Playwright plays a learner through the built screen in WebKit (Apple's
 # web engine, as in the Mac and iPhone apps) against the stage, a real engine with a scripted
 # tutor (engine/src/stage). Each toHaveScreenshot is a still Fearlezz compares with the base.
+# Playwright is a dependency of the screen package, so it runs from there.
 [check.playwright]
-run = "playwright install webkit && playwright test -c screen/playwright.config.ts --update-snapshots=all"
+run = "cd screen && bunx playwright install webkit && bunx playwright test --update-snapshots=all"
