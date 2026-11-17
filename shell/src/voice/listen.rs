@@ -55,7 +55,7 @@ pub fn listen(
         let report = std::sync::Arc::new(report);
         let (to_recognizer, from_pump) = mpsc::channel::<Vec<f32>>();
         let recognizer_report = report.clone();
-        let recognizing = thread::spawn(move || recognize(open, from_pump, &*recognizer_report));
+        let recognizing = thread::spawn(move || recognize(open, &from_pump, &*recognizer_report));
 
         let mut resampler = Resampler::new(rate, RATE);
         let mut level = Level::new(rate);
@@ -95,7 +95,7 @@ pub fn listen(
 
 fn recognize(
     open: Opener,
-    audio: Receiver<Vec<f32>>,
+    audio: &Receiver<Vec<f32>>,
     report: &dyn Fn(Event),
 ) -> Result<(), String> {
     let mut recognizer = open()?;
@@ -219,7 +219,7 @@ mod tests {
                 total += resampler.push(&vec![0.5; from as usize / 100]).len();
             }
             assert!(
-                (total as i64 - RATE as i64).abs() <= 2,
+                (i64::try_from(total).unwrap() - i64::from(RATE)).abs() <= 2,
                 "{from} Hz gave {total} samples"
             );
         }
@@ -267,7 +267,7 @@ mod tests {
         let events = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         let sink = events.clone();
         listen(open, receive, RATE, None, move |event| {
-            sink.lock().unwrap().push(event)
+            sink.lock().unwrap().push(event);
         })
         .join()
         .unwrap();

@@ -43,8 +43,10 @@ fn main() -> ExitCode {
 
 fn store_dir(args: &[String]) -> Result<PathBuf, String> {
     args.windows(2)
-        .find(|pair| pair[0] == "--store")
-        .map(|pair| PathBuf::from(&pair[1]))
+        .find_map(|pair| match pair {
+            [flag, dir] if flag == "--store" => Some(PathBuf::from(dir)),
+            _ => None,
+        })
         .ok_or_else(|| "--store <dir> is required".to_owned())
 }
 
@@ -173,7 +175,7 @@ fn run(args: &[String]) -> Result<serde_json::Value, String> {
     };
     std::fs::write(
         folder.path().join(PLAN_FILE),
-        serde_json::to_vec(&plan).expect("a plan always serializes"),
+        serde_json::to_vec(&plan).map_err(|e| e.to_string())?,
     )
     .map_err(|e| e.to_string())?;
 

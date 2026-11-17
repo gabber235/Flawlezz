@@ -55,16 +55,14 @@ pub const CONSOLE_FILE: &str = "console.log";
 
 /// Writes the job into a fresh run folder.
 pub fn write_job(run: &Path, job: &Job) -> io::Result<()> {
-    fs::write(
-        run.join(crate::job::JOB_FILE),
-        serde_json::to_vec(job).expect("a job always serializes"),
-    )
+    fs::write(run.join(crate::job::JOB_FILE), serde_json::to_vec(job)?)
 }
 
 /// What the guest wrote: the outcome, or why it could not run the command.
 pub fn read_outcome(run: &Path) -> Result<Outcome, String> {
-    let bytes = fs::read(run.join(OUTCOME_FILE))
-        .map_err(|_| "the VM stopped before the run finished".to_owned())?;
+    let Ok(bytes) = fs::read(run.join(OUTCOME_FILE)) else {
+        return Err("the VM stopped before the run finished".to_owned());
+    };
     if let Ok(outcome) = serde_json::from_slice::<Outcome>(&bytes) {
         return Ok(outcome);
     }

@@ -57,7 +57,9 @@ pub enum StoreError {
     BadRef(String),
     /// The image has no Linux build for this computer's CPU.
     NoBuild {
+        /// The image reference, written out in full.
         image: String,
+        /// This computer's CPU architecture, as image platforms name it.
         architecture: &'static str,
     },
     /// A download did not match its digest.
@@ -140,8 +142,7 @@ impl Store {
 
     /// The image for `reference`: from the store when it was pulled before, otherwise pulled now.
     pub fn image(&self, reference: &str, registry: &dyn Registry) -> Result<Image, StoreError> {
-        let image =
-            ImageRef::parse(reference).map_err(|_| StoreError::BadRef(reference.to_owned()))?;
+        let image = ImageRef::parse(reference).map_err(|bad| StoreError::BadRef(bad.0))?;
         if let Some(digest) = self.resolved(&image)
             && let Some(found) = self.unpacked(&digest)
         {
@@ -249,7 +250,7 @@ impl Store {
         };
         fs::write(
             partial.path().join("image.json"),
-            serde_json::to_vec_pretty(&file).expect("an image file always serializes"),
+            serde_json::to_vec_pretty(&file).map_err(io::Error::from)?,
         )?;
 
         let target = self.image_dir(digest);
@@ -299,10 +300,10 @@ impl Store {
                 Some(bytes) => bytes,
                 None => tree_bytes(&dir.join("root"))?,
             };
-            let name = lines
-                .next()
-                .map(str::to_owned)
-                .unwrap_or_else(|| entry.file_name().to_string_lossy().into_owned());
+            let name = lines.next().map_or_else(
+                || entry.file_name().to_string_lossy().into_owned(),
+                str::to_owned,
+            );
             images.push(StoredImage {
                 image: short_name(&name).to_owned(),
                 bytes,
@@ -481,7 +482,7 @@ mod tests {
             self.fetches.set(self.fetches.get() + 1);
             self.blobs
                 .get(digest)
-                .map(|b| Box::new(io::Cursor::new(b.clone())) as Box<dyn Read>)
+                .map(|b| -> Box<dyn Read> { Box::new(io::Cursor::new(b.clone())) })
                 .ok_or(RegistryError::NotFound(digest.into()))
         }
     }

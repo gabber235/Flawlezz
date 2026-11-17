@@ -44,6 +44,10 @@ fn start(send: Sender<Audio>, unread: Arc<AtomicBool>) -> Result<(Stream, u32), 
         .default_input_config()
         .map_err(|error| problem(&error))?;
     let config = supported.config();
+    #[expect(
+        clippy::wildcard_enum_match_arm,
+        reason = "every other format, including ones cpal adds later, is one Flawlezz cannot read"
+    )]
     let stream = match supported.sample_format() {
         SampleFormat::F32 => build::<f32>(&device, &config, send, unread),
         SampleFormat::I16 => build::<i16>(&device, &config, send, unread),

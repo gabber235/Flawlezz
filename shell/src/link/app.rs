@@ -21,7 +21,7 @@ impl<T: Clone> Link<T> {
         let settled = startup
             .wait_for(Option::is_some)
             .await
-            .map_err(|_| "the phone link never started".to_string())?;
+            .map_err(|_closed| "the phone link never started".to_string())?;
         settled.clone().expect("waited for Some")
     }
 
@@ -80,6 +80,7 @@ pub mod mac {
         expires_in_seconds: u64,
     }
 
+    /// A fresh pairing code for a phone to scan.
     #[tauri::command]
     pub async fn phone_offer(link: State<'_, Link<MacLink>>) -> Result<PhoneOffer, String> {
         let code = link.get().await?.offer().await.to_uri();
@@ -97,11 +98,13 @@ pub mod mac {
         })
     }
 
+    /// The paired phones.
     #[tauri::command]
     pub async fn phones(link: State<'_, Link<MacLink>>) -> Result<Vec<PhoneInfo>, String> {
         Ok(link.get().await?.phones())
     }
 
+    /// Unpairs a phone.
     #[tauri::command]
     pub async fn phone_forget(link: State<'_, Link<MacLink>>, id: String) -> Result<(), String> {
         link.get().await?.forget(&id)
@@ -132,11 +135,13 @@ pub mod phone {
         }
     }
 
+    /// Where the link stands now; later changes come as `link-state` events.
     #[tauri::command]
     pub async fn link_state(link: State<'_, Link<PhoneLink>>) -> Result<LinkState, String> {
         Ok(link.get().await?.state())
     }
 
+    /// Pairs with the Mac in a scanned code.
     #[tauri::command]
     pub async fn link_pair(
         link: State<'_, Link<PhoneLink>>,
@@ -145,11 +150,13 @@ pub mod phone {
         link.get().await?.pair(&code).await
     }
 
+    /// Unpairs from the Mac.
     #[tauri::command]
     pub async fn link_forget(link: State<'_, Link<PhoneLink>>) -> Result<(), String> {
         link.get().await?.forget()
     }
 
+    /// Tries to reach the Mac now instead of waiting for the next try.
     #[tauri::command]
     pub async fn link_retry(link: State<'_, Link<PhoneLink>>) -> Result<(), String> {
         link.get().await?.retry();

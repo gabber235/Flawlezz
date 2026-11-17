@@ -60,6 +60,7 @@ pub struct Limits {
 }
 
 impl Limits {
+    /// The limits of a run that asks for none.
     pub const DEFAULT: Limits = Limits {
         cpus: 1,
         memory_mb: 512,
@@ -97,9 +98,13 @@ pub enum RequestError {
     BadPath(String),
     TooManyFiles,
     TooLarge,
+    /// A limit outside the range a run may ask for.
     OutOfBounds {
+        /// Which limit, as the request names it.
         limit: &'static str,
+        /// The smallest value allowed.
         min: u32,
+        /// The largest value allowed.
         max: u32,
     },
 }
@@ -134,11 +139,7 @@ impl RunRequest {
         if self.image.trim().is_empty() {
             return Err(RequestError::NoImage);
         }
-        if self
-            .command
-            .first()
-            .is_none_or(|program| program.is_empty())
-        {
+        if self.command.first().is_none_or(String::is_empty) {
             return Err(RequestError::NoCommand);
         }
         if self.files.len() > MAX_FILES {
@@ -306,11 +307,9 @@ mod tests {
 
     #[test]
     fn unknown_fields_are_refused() {
-        assert!(
-            serde_json::from_str::<RunRequest>(
-                r#"{"image":"python","command":["true"],"privileged":true}"#
-            )
-            .is_err()
-        );
+        serde_json::from_str::<RunRequest>(
+            r#"{"image":"python","command":["true"],"privileged":true}"#,
+        )
+        .expect_err("an unknown field is refused");
     }
 }

@@ -4,11 +4,12 @@
 use crate::image::ImageRef;
 use std::io::Read;
 
-/// Media types this sandbox understands: image indexes, single manifests, gzip or plain layers.
+/// Media types this sandbox understands for image indexes: one manifest per platform.
 pub const INDEX_TYPES: [&str; 2] = [
     "application/vnd.oci.image.index.v1+json",
     "application/vnd.docker.distribution.manifest.list.v2+json",
 ];
+/// Media types this sandbox understands for single image manifests.
 pub const MANIFEST_TYPES: [&str; 2] = [
     "application/vnd.oci.image.manifest.v1+json",
     "application/vnd.docker.distribution.manifest.v2+json",

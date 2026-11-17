@@ -1,6 +1,10 @@
 //! Booting one VM with libkrun. `krun_start_enter` takes over the calling process and exits
 //! it with the guest's exit code, so each VM gets a process of its own: the sandbox runs itself
 //! with the internal `vm` command, and the parent keeps the clock.
+#![expect(
+    unsafe_code,
+    reason = "libkrun is a C library; this module is the one place that calls it"
+)]
 
 use std::ffi::{CString, c_char};
 use std::path::Path;

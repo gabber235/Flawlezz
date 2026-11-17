@@ -7,62 +7,46 @@
 //! Model files live in FLAWLEZZ_DATA_DIR (the app's data folder when pointed there).
 
 use flawlezz_lib::voice::{self, Audio, Event, RecognizerId};
+use std::error::Error;
 use std::path::PathBuf;
 use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-fn main() {
+fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let data_dir = PathBuf::from(
         std::env::var("FLAWLEZZ_DATA_DIR")
-            .expect("set FLAWLEZZ_DATA_DIR to the folder for model files"),
+            .map_err(|_unset| "set FLAWLEZZ_DATA_DIR to the folder for model files")?,
     );
     let id = |name: &str| {
         serde_json::from_value::<RecognizerId>(serde_json::Value::String(name.into()))
-            .expect("apple or fluid")
+            .map_err(|error| format!("{name} is not apple or fluid: {error}"))
+    };
+    let [first, second, ..] = args.as_slice() else {
+        return Err("usage: hear <apple|fluid> <file.wav> [locale], or hear download fluid".into());
     };
 
-    if args[0] == "download" {
+    if first == "download" {
         let started = Instant::now();
         let mut shown = -1.0;
-        voice::download(id(&args[1]), &data_dir, |done, total| {
+        voice::download(id(second)?, &data_dir, |done, total| {
             if done - shown >= 50.0 || done == total {
                 println!("{done} of {total} MB");
                 shown = done;
             }
         })
-        .expect("download");
+        .map_err(|problem| format!("download failed: {problem}"))?;
         println!("downloaded in {:.1} s", started.elapsed().as_secs_f64());
-        return;
+        return Ok(());
     }
 
-    let recognizer = id(&args[0]);
-    let mut reader = hound::WavReader::open(&args[1]).expect("a readable WAV file");
-    let spec = reader.spec();
-    let channels = usize::from(spec.channels);
-    let samples: Vec<f32> = match spec.sample_format {
-        hound::SampleFormat::Float => reader.samples::<f32>().map(Result::unwrap).collect(),
-        hound::SampleFormat::Int => {
-            let scale = (1_i64 << (spec.bits_per_sample - 1)) as f32;
-            reader
-                .samples::<i32>()
-                .map(|sample| sample.unwrap() as f32 / scale)
-                .collect()
-        }
-    };
-    let mono: Vec<f32> = samples
-        .chunks(channels)
-        .map(|frame| frame.iter().sum::<f32>() / channels as f32)
-        .collect();
-    let seconds = mono.len() as f64 / f64::from(spec.sample_rate);
-    println!(
-        "{recognizer:?}: {:.1} s of audio at {} Hz",
-        seconds, spec.sample_rate
-    );
+    let recognizer = id(first)?;
+    let (mono, rate) = read_mono(second)?;
+    let seconds = mono.len() as f64 / f64::from(rate);
+    println!("{recognizer:?}: {seconds:.1} s of audio at {rate} Hz");
 
     let (send, audio) = mpsc::channel();
-    let rate = spec.sample_rate;
     let started = Instant::now();
     let feeder = thread::spawn(move || {
         let chunk = rate as usize / 100;
@@ -105,7 +89,7 @@ fn main() {
             Event::Stopped(problem) => {
                 let audio_end = feeder
                     .join()
-                    .expect("feeder")
+                    .map_err(|_panic| "the audio feeder panicked")?
                     .duration_since(started)
                     .as_secs_f64();
                 println!(
@@ -116,10 +100,36 @@ fn main() {
             }
         }
     }
-    listening.join().expect("listening");
+    listening
+        .join()
+        .map_err(|_panic| "the listening thread panicked")?;
     println!(
         "levels: {levels} ({:.1} per second)",
         f64::from(levels) / seconds
     );
     println!("final: {last}");
+    Ok(())
+}
+
+/// Reads a WAV file as mono samples, with its sample rate.
+fn read_mono(path: &str) -> Result<(Vec<f32>, u32), Box<dyn Error>> {
+    let mut reader = hound::WavReader::open(path)
+        .map_err(|error| format!("{path} is no readable WAV file: {error}"))?;
+    let spec = reader.spec();
+    let channels = usize::from(spec.channels);
+    let samples: Vec<f32> = match spec.sample_format {
+        hound::SampleFormat::Float => reader.samples::<f32>().collect::<Result<_, _>>()?,
+        hound::SampleFormat::Int => {
+            let scale = (1_i64 << (spec.bits_per_sample - 1)) as f32;
+            reader
+                .samples::<i32>()
+                .map(|sample| sample.map(|value| value as f32 / scale))
+                .collect::<Result<_, _>>()?
+        }
+    };
+    let mono = samples
+        .chunks(channels)
+        .map(|frame| frame.iter().sum::<f32>() / channels as f32)
+        .collect();
+    Ok((mono, spec.sample_rate))
 }

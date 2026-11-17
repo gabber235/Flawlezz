@@ -1,3 +1,13 @@
+//! The Flawlezz app shell: the Tauri app around the screen, with the engine sidecar, the phone
+//! link and voice on the computer, and the link to the Mac's engine on the phone.
+#![cfg_attr(
+    test,
+    expect(
+        dead_code_pub_in_binary,
+        reason = "the unit test binary has no caller for the app's pub items (main.rs, the hear example and Tauri's command tables call them), and rustc takes this lint only for a whole crate"
+    )
+)]
+
 #[cfg(desktop)]
 mod engine;
 pub mod link;
