@@ -135,8 +135,8 @@ slices:
       rebased onto the voice work (#4); where the branch's lint refactors collided with the new voice code, main's code
       was kept and brought up to the checks again; the lesson look raced the tutor's opening turn and now waits for it
   - id: rust-gates
-    tests: [clippy, clippy-sandbox]
-    status: todo
-    note: waits for Fearlezz to write lint levels into nested Cargo projects
+    tests: [clippy/shell, clippy/sandbox, tests/shell, tests/sandbox]
+    status: done
+    note: Fearlezz v0.4.0 proves each Cargo project; all 13 checks pass and the merge stage says ready to merge
 
-next: "draft PR #3 is up; ask the open review questions (lint levels for noSecrets and file names, hooks calling the Homebrew fearlezz); when Fearlezz ships nested Cargo support, update it, drop the hand written Rust checks, run the merge stage"
+next: "PR #3 is ready for review; ask the open review questions (lint levels for noSecrets and file names, hooks calling the Homebrew fearlezz); when Fearlezz ships nested Cargo support, update it, drop the hand written Rust checks, run the merge stage"
