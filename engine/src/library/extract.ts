@@ -88,7 +88,8 @@ function extractNotes(raw: string): Extracted {
 	}
 	const pieces: { heading?: string | undefined; text: string }[] = [];
 	for (const block of text.split(beforeHeading)) {
-		const heading = block.match(headingText)?.[1]?.trim();
+		// A heading of only spaces names nothing.
+		const heading = block.match(headingText)?.[1]?.trim() || undefined;
 		// A piece bigger than a section is cut at paragraphs; the heading names its first part.
 		for (const [index, part] of cut(block, sectionBudget).entries()) {
 			pieces.push({ heading: index === 0 ? heading : undefined, text: part });
@@ -119,6 +120,20 @@ function extractNotes(raw: string): Extracted {
 	};
 }
 
+const isHighSurrogate = (code: number) => code >= 0xd8_00 && code <= 0xdb_ff;
+
+/** Text in the encoding its byte order mark names, else UTF-8: Windows saves "Unicode" notes as UTF-16. */
+function decodeText(bytes: Uint8Array): string {
+	const [first, second] = bytes;
+	let encoding = "utf-8";
+	if (first === 0xff && second === 0xfe) {
+		encoding = "utf-16le";
+	} else if (first === 0xfe && second === 0xff) {
+		encoding = "utf-16be";
+	}
+	return new TextDecoder(encoding).decode(bytes);
+}
+
 function cut(text: string, budget: number): string[] {
 	if (text.length <= budget) {
 		return [text];
@@ -126,8 +141,14 @@ function cut(text: string, budget: number): string[] {
 	const parts: string[] = [];
 	let current = "";
 	for (const paragraph of text.split(paragraphBreak)) {
-		for (let start = 0; start < paragraph.length; start += budget) {
-			const chunk = paragraph.slice(start, start + budget);
+		for (let start = 0; start < paragraph.length; ) {
+			let end = start + budget;
+			// Cutting between the halves of a surrogate pair would leave two broken characters.
+			if (isHighSurrogate(paragraph.charCodeAt(end - 1))) {
+				end -= 1;
+			}
+			const chunk = paragraph.slice(start, end);
+			start = end;
 			if (current && current.length + chunk.length + 2 > budget) {
 				parts.push(current);
 				current = "";
@@ -197,7 +218,7 @@ export async function extract(file: IncomingFile): Promise<Extracted> {
 		};
 	}
 	if (type.startsWith("text/") || textExtensions.has(extension)) {
-		return extractNotes(new TextDecoder().decode(file.bytes));
+		return extractNotes(decodeText(file.bytes));
 	}
 	throw new MaterialProblem(
 		`Flawlezz can't read "${file.name}" yet. PDFs, text and Markdown notes, and pictures work.`,

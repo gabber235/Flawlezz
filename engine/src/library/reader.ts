@@ -1,7 +1,7 @@
 import type { AssistantMessage, Tool } from "@earendil-works/pi-ai";
+import type { Region } from "@flawlezz/protocol";
 import Type, { type Static } from "typebox";
 import { Compile } from "typebox/compile";
-import type { Region } from "@flawlezz/protocol";
 import type { TutorModel } from "../model.ts";
 import type { Section } from "./extract.ts";
 
@@ -46,8 +46,64 @@ const noteIdeas: Tool = {
 	parameters: NoteIdeas,
 };
 
-/** From the first opening brace to the last closing one: a JSON object a model wrote among words. */
-const jsonObject = /\{[\s\S]*\}/;
+/** A JSON string, whose braces do not count, or a brace. */
+const braceToken = /"(?:[^"\\]|\\.)*"|[{}]/g;
+
+/** Where the `{` at `start` closes, braces inside JSON strings ignored; -1 when it never does. */
+function closing(text: string, start: number): number {
+	let depth = 0;
+	braceToken.lastIndex = start;
+	for (
+		let token = braceToken.exec(text);
+		token;
+		token = braceToken.exec(text)
+	) {
+		if (token[0] === "{") {
+			depth++;
+		} else if (token[0] === "}" && --depth === 0) {
+			return token.index;
+		}
+	}
+	return -1;
+}
+
+/**
+ * Each balanced `{...}` in `text`, in order. Words around the JSON may hold braces of their
+ * own, such as a set {1, 2, 3}, so no single span can be assumed.
+ */
+function* braced(text: string): Generator<string> {
+	for (
+		let start = text.indexOf("{");
+		start !== -1;
+		start = text.indexOf("{", start + 1)
+	) {
+		const end = closing(text, start);
+		if (end !== -1) {
+			yield text.slice(start, end + 1);
+		}
+	}
+}
+
+const hasIdeas = (input: unknown): input is { readonly ideas: unknown[] } =>
+	typeof input === "object" &&
+	input !== null &&
+	"ideas" in input &&
+	Array.isArray(input.ideas);
+
+/** The first JSON object with ideas that a model wrote among words. */
+function ideasJson(text: string): unknown {
+	for (const candidate of braced(text)) {
+		try {
+			const input: unknown = JSON.parse(candidate);
+			if (hasIdeas(input)) {
+				return input;
+			}
+		} catch {
+			// Braces in the words around the JSON are not JSON; try the next.
+		}
+	}
+	return undefined;
+}
 
 /** The ideas from the tool call, or from JSON in the text for models that skip tools. Invalid ideas are left out. */
 function ideasIn(reply: AssistantMessage): Idea[] {
@@ -59,24 +115,12 @@ function ideasIn(reply: AssistantMessage): Idea[] {
 		const text = reply.content
 			.map((part) => (part.type === "text" ? part.text : ""))
 			.join("");
-		const json = text.match(jsonObject)?.[0];
-		try {
-			input = json ? JSON.parse(json) : undefined;
-		} catch {
-			input = undefined;
-		}
+		input = ideasJson(text);
 	}
-	const ideas =
-		input &&
-		typeof input === "object" &&
-		"ideas" in input &&
-		Array.isArray(input.ideas)
-			? (input.ideas as unknown[])
-			: undefined;
-	if (!ideas) {
+	if (!hasIdeas(input)) {
 		throw new ReadFailure("the model did not note any ideas");
 	}
-	return ideas.filter((idea): idea is Idea => checkIdea.Check(idea));
+	return input.ideas.filter((idea): idea is Idea => checkIdea.Check(idea));
 }
 
 export type Idea = Static<typeof IdeaSchema>;

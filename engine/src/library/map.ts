@@ -1,23 +1,28 @@
 import {
-	regionId,
-	unitId,
 	type Library,
 	type Region,
 	type RegionId,
+	regionId,
 	type Unit,
 	type UnitId,
 	type UnitSource,
+	unitId,
 } from "@flawlezz/protocol";
 import type { Idea } from "./reader.ts";
 
 /** The parts of the library that make up the map. */
 export type MapPart = Pick<Library, "units" | "regions">;
 
-/** Titles, regions and islands match when they differ only in case, spacing or punctuation. */
+/**
+ * Titles, regions and islands match when they differ only in case, spacing, punctuation or
+ * Unicode form. Combining marks are part of a word: they carry the vowels of Hindi and the
+ * accents of decomposed text, which PDFs often hold.
+ */
 export const keyOf = (name: string) =>
 	name
+		.normalize("NFKC")
 		.toLowerCase()
-		.replace(/[^\p{L}\p{N}]+/gu, " ")
+		.replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
 		.trim();
 
 /** The idea among `units` with this title, matched the same way reads merge. */

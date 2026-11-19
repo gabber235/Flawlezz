@@ -1,4 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type {
 	AssistantMessage,
 	AssistantMessageEvent,
@@ -8,12 +11,17 @@ import {
 	fauxAssistantMessage,
 	fauxToolCall,
 } from "@earendil-works/pi-ai/providers/faux";
-import type { Library } from "@flawlezz/protocol";
+import { type Library, materialId } from "@flawlezz/protocol";
 import type { TutorModel } from "../model.ts";
-import type { Extracted, IncomingFile, Section } from "./extract.ts";
-import { openLibrary, type Reader } from "./library.ts";
-import { memoryLibraryStore } from "./store.ts";
 import { defined } from "../test-support.ts";
+import {
+	type Extracted,
+	type IncomingFile,
+	MaterialProblem,
+	type Section,
+} from "./extract.ts";
+import { openLibrary, type Reader } from "./library.ts";
+import { folderLibraryStore, memoryLibraryStore } from "./store.ts";
 
 type Reply = AssistantMessage | Error | Promise<AssistantMessage>;
 
@@ -80,6 +88,8 @@ const noted = (titles: string[], cost = 0.01): AssistantMessage => {
 	};
 };
 
+const uuid =
+	/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const partName = /This part: ([^.]+)/;
 const sections = (...wheres: string[]): Section[] =>
 	wheres.map((where) => ({ where, text: `Text of ${where}.` }));
@@ -676,5 +686,121 @@ describe("material library", () => {
 		).toBe("dropped");
 		expect(after.answerTeaching(second.id, { adopt: true })).toBe(false);
 		await after.close();
+	});
+});
+
+describe("material library in a folder", () => {
+	let dir: string;
+	beforeEach(async () => {
+		dir = await mkdtemp(join(tmpdir(), "flawlezz-library-"));
+	});
+	afterEach(async () => {
+		await rm(dir, { recursive: true, force: true });
+	});
+
+	const notes = (name: string, text: string): IncomingFile => ({
+		name,
+		mediaType: "",
+		bytes: new TextEncoder().encode(text),
+	});
+
+	test("material read once survives a restart, with fresh random ids for everything", async () => {
+		const { model } = scriptedModel([
+			noted(["Kansrekening 统计", "Ελληνικά"]),
+			noted(["Bayes 🙂"]),
+		]);
+		const library = await openLibrary({
+			store: folderLibraryStore(dir),
+			reader: () => reader(model),
+		});
+		const long = "Zin. ".repeat(3000);
+		await library.add(
+			notes(
+				"../../Kansrekening.md",
+				`# Deel één\n${long}\n# Deel twee\n${long}`,
+			),
+		);
+		const read = await libraryWhere(
+			library,
+			(l) => statusOf("../../Kansrekening.md")(l) === "read",
+		);
+		library.noteKnowledge({
+			idea: "Bayes 🙂",
+			state: "partly",
+			evidence: "ok",
+		});
+		library.remember("Exam on 3 March");
+		await library.close();
+
+		const allIds = [
+			...read.materials.map((m) => m.id),
+			...read.units.map((u) => u.id),
+			...read.regions.map((r) => r.id),
+		];
+		expect(allIds).toHaveLength(5);
+		expect(new Set(allIds).size).toBe(allIds.length);
+		for (const id of allIds) {
+			expect(id).toMatch(uuid);
+		}
+		expect((await readdir(join(dir, "materials"))).sort()).toEqual(
+			read.materials.map((m) => m.id),
+		);
+
+		const again = await openLibrary({
+			store: folderLibraryStore(dir),
+			reader: () => undefined,
+		});
+		expect(again.library.units).toEqual(read.units);
+		expect(again.library.materials).toEqual(read.materials);
+		expect(again.library.facts.map((f) => f.text)).toEqual(["Exam on 3 March"]);
+		expect(Object.values(again.library.knowledge)).toHaveLength(1);
+		expect(
+			(await again.materialSections("kansrekening"))?.sections.map(
+				(s) => s.where,
+			),
+		).toEqual(["Deel één", "Deel twee"]);
+		await again.close();
+	});
+
+	test.each(["..", "../..", "", ".", "materials", "/"])(
+		"removing material by the id %p deletes nothing",
+		async (id) => {
+			const library = await openLibrary({
+				store: folderLibraryStore(dir),
+				reader: () => undefined,
+				extract: fakeExtract({ "a.pdf": sections("Page 1") }),
+			});
+			const material = await library.add(file("a.pdf"));
+			expect(
+				await library.execute({
+					type: "remove-material",
+					material: materialId(id),
+				}),
+			).toEqual({
+				ok: false,
+				error: { code: "unknown-material", message: `no material "${id}"` },
+			});
+			await library.close();
+			expect(await readdir(dir)).toEqual(
+				expect.arrayContaining(["library.json", "materials"]),
+			);
+			expect(await readdir(join(dir, "materials"))).toEqual([material.id]);
+		},
+	);
+
+	test("a file that cannot be read is refused and leaves nothing behind", async () => {
+		const library = await openLibrary({
+			store: folderLibraryStore(dir),
+			reader: () => undefined,
+		});
+		await expect(library.add(notes("empty.md", " \n "))).rejects.toThrow(
+			MaterialProblem,
+		);
+		await expect(library.add(notes("song.mp3", "x"))).rejects.toThrow(
+			MaterialProblem,
+		);
+		expect(library.library.materials).toEqual([]);
+		await library.close();
+		expect(await readdir(dir)).toEqual([]);
 	});
 });

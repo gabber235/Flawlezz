@@ -1,5 +1,6 @@
 import Type from "typebox";
 import { Compile } from "typebox/compile";
+import { type Drawing, inkLimits } from "./conversation.ts";
 import type {
 	ConversationId,
 	FactId,
@@ -8,12 +9,11 @@ import type {
 	TeachingId,
 } from "./ids.ts";
 import {
-	searchEngineIds,
 	type ModelRole,
 	type SearchEngineId,
 	type SignInMethod,
+	searchEngineIds,
 } from "./setup.ts";
-import { inkLimits, type Drawing } from "./conversation.ts";
 
 const strict = { additionalProperties: false } as const;
 const ConversationIdField = Type.String({ minLength: 1 });
@@ -184,10 +184,10 @@ const schemas = {
 			conversationId: ConversationIdField,
 			workspace: Type.String({ minLength: 1, maxLength: 40 }),
 			mode: Type.Union([Type.Literal("run"), Type.Literal("check")]),
-			files: Type.Record(
-				Type.String({ minLength: 1, maxLength: 200 }),
-				Type.String({ maxLength: 200_000 }),
-			),
+			// A record key schema keeps no length limits, so the file names are checked as property names.
+			files: Type.Record(Type.String(), Type.String({ maxLength: 200_000 }), {
+				propertyNames: Type.String({ minLength: 1, maxLength: 200 }),
+			}),
 		},
 		strict,
 	),
@@ -422,11 +422,14 @@ export function parseCommand(
 		return { ok: true, command: input as Command };
 	}
 	const [first] = checker.Errors(input);
+	// A field the command does not have fails the `false` schema, whose own message names nothing.
+	const message =
+		first?.keyword === "boolean" ? "is not allowed" : first?.message;
 	return {
 		ok: false,
 		error: {
 			code: "invalid-command",
-			message: `${first?.instancePath || type}: ${first?.message ?? "is not valid"}`,
+			message: `${first?.instancePath || type}: ${message ?? "is not valid"}`,
 		},
 	};
 }
