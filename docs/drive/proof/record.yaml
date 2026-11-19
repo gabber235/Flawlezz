@@ -34,6 +34,12 @@ pieces:
           the stage builds its engine with testEngine and the scripted code runner, so the workspace has a picture too;
           phone screens need the iroh link, so they wait
         state: picked
+      - id: phone-and-states
+        what: iPhone projects beside the Mac ones, a stand in for the shell, and scenes for failures, reconnects, empty states, long replies, material, question cards, sources, settings and finishing a lesson
+        taught: >-
+          34 tests and 194 stills; three screen bugs (table words broken into letters, the chat creeping up after a reply, "1 models");
+          the map drew a shade differently each run at fractional positions, fixed by placing it on whole device pixels
+        state: picked
         evidence:
           [
             screen/look/study.look.ts,
@@ -49,9 +55,23 @@ pieces:
     open: later round
     tries: []
   - id: ci
-    status: figuring-out
-    open: later round; the sandbox VM cannot run on hosted runners
-    tries: []
+    status: building
+    tries:
+      - id: namespace-legs
+        what: Fearlezz v0.5.1 legs on Namespace runners; a Mac leg (macOS 27, Xcode 27) runs every check, a Linux leg (amd64, nested KVM) runs the sandbox tests; the gate job combines them
+        taught: >-
+          Namespace Mac runners are VMs without nested virtualization, so the Mac leg names that in FLAWLEZZ_SANDBOX_NO_VM and the VM runs skip there;
+          the Linux leg boots them with KVM on the first try; on macOS 26 with Xcode 26.1 the shell's Swift voice package fails against the Nix libc++ headers;
+          the Namespace nix cache cannot mount /nix on macOS; Fearlezz brings ffmpeg on Linux only, so the Mac leg installs it
+        state: working
+        evidence: [.github/workflows/proof.yml, fearlezz.toml]
+  - id: unit-tests
+    status: building
+    tries:
+      - id: area-sweep
+        what: tests for every untested module in engine, screen, protocol and sandbox, one agent per area, each bug fixed at its cause with a test that fails without the fix
+        taught: about 560 new tests and 27 bugs; Fearlezz shows 33 test files red on the base commit and green here
+        state: working
 
 findings:
   - about 400 unit tests (engine 209, screen 134, protocol 11, shell 18, sandbox 28), run by hand through the devenv `check` script
@@ -91,6 +111,11 @@ decided:
   - id: biome-flags
     what: fix them now
     why: flags only count on touched lines, but the branch touches nearly every line through the reformat
+
+  - id: ci-runner
+    what: CI on Namespace; the sandbox VM tests run on the developer's Mac and on a Linux KVM leg in CI, and the Mac leg skips only them by a named switch
+  - id: map-pixels
+    what: snap the map to whole device pixels instead of marking its pictures flaky
 
 open: []
 
@@ -139,4 +164,4 @@ slices:
     status: done
     note: Fearlezz v0.4.0 proves each Cargo project; all 13 checks pass and the merge stage says ready to merge
 
-next: "PR #3 is ready for review; ask the open review questions (lint levels for noSecrets and file names, hooks calling the Homebrew fearlezz); when Fearlezz ships nested Cargo support, update it, drop the hand written Rust checks, run the merge stage"
+next: "PR #5: an admin merges past the gate's weakenings (the sandbox check reads FLAWLEZZ_SANDBOX_NO_VM; the biome piece adds its vcs settings) and requires the gate job on main. Before that, PR #3 was ready for review; ask the open review questions (lint levels for noSecrets and file names, hooks calling the Homebrew fearlezz); when Fearlezz ships nested Cargo support, update it, drop the hand written Rust checks, run the merge stage"
