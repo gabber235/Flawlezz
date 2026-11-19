@@ -1,5 +1,8 @@
 import { pageWidth } from "./ink.ts";
 
+const boundedZoom = (zoom: number) =>
+	Math.min(maxZoom, Math.max(minZoom, zoom));
+
 /**
  * Where the page is looked at: the page point at the view's top left corner, and how far it is
  * zoomed in. At zoom 1 the page's width fills the view.
@@ -40,7 +43,7 @@ export function clamp(camera: Camera, view: View, pageHeight: number): Camera {
 	if (view.width === 0) {
 		return camera;
 	}
-	const zoom = Math.min(maxZoom, Math.max(minZoom, camera.zoom));
+	const zoom = boundedZoom(camera.zoom);
 	const u = unit({ ...camera, zoom }, view);
 	const x = Math.min(pageWidth - view.width / u, Math.max(0, camera.x));
 	const y = Math.min(
@@ -50,14 +53,19 @@ export function clamp(camera: Camera, view: View, pageHeight: number): Camera {
 	return { x, y, zoom };
 }
 
-/** Zoomed to `zoom`, keeping the page point under (sx, sy) in place, as a pinch does. */
+/**
+ * Zoomed to `zoom`, kept within bounds, keeping the page point under (sx, sy) in place, as a pinch
+ * does. The bound comes first: a position worked out for a zoom that `clamp` then cuts back
+ * would slide the page out from under the fingers.
+ */
 export function zoomAround(
 	camera: Camera,
 	view: View,
-	zoom: number,
+	wanted: number,
 	sx: number,
 	sy: number,
 ): Camera {
+	const zoom = boundedZoom(wanted);
 	const [px, py] = toPage(camera, view, sx, sy);
 	const u = unit({ ...camera, zoom }, view);
 	return { x: px - sx / u, y: py - sy / u, zoom };
