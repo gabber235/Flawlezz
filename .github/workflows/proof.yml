@@ -50,9 +50,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      # The Nix store lives on the runner profile's cache volume, so the devenv shell builds once.
-      # It must be mounted before Nix is installed.
-      - uses: namespacelabs/nscloud-cache-action@v1
+      # On Linux the Nix store lives on the runner profile's cache volume, so the devenv shell
+      # builds once; it must be mounted before Nix is installed. macOS keeps /nix on its own
+      # volume, which the cache cannot mount over (the system root is read only).
+      - if: runner.os == 'Linux'
+        uses: namespacelabs/nscloud-cache-action@v1
         with:
           cache: nix
       # A runner that cannot start VMs says why; the sandbox's VM runs skip with that reason.
