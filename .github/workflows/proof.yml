@@ -57,6 +57,10 @@ jobs:
         uses: namespacelabs/nscloud-cache-action@v1
         with:
           cache: nix
+      # Fearlezz compares the pictures with ffmpeg outside the devenv shell. It brings its own on
+      # Linux only, and asks a Mac runner to have one before it starts.
+      - if: runner.os == 'macOS'
+        run: brew install --quiet ffmpeg
       # A runner that cannot start VMs says why; the sandbox's VM runs skip with that reason.
       - if: matrix.no_vm
         env:
