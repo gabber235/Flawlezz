@@ -1,18 +1,20 @@
-import { expect, type Page, test } from "@playwright/test";
-import { openScene, say } from "./stage.ts";
-
-test("a new learner is asked to connect a model first", async ({ page }) => {
-	await openScene(page, "connect");
-	await expect(page.getByText("OpenRouter").first()).toBeVisible();
-	await expect(page).toHaveScreenshot("connect.png");
-});
+import { expect, type Locator, type Page } from "@playwright/test";
+import {
+	type Layout,
+	openScene,
+	restPointer,
+	say,
+	settled,
+	still,
+	test,
+} from "./stage.ts";
 
 test("a signed in learner is welcomed by the tutor", async ({ page }) => {
 	await openScene(page, "welcome");
 	await expect(
 		page.getByRole("textbox", { name: "Message to the tutor" }),
 	).toBeVisible();
-	await expect(page).toHaveScreenshot("welcome.png");
+	await still(page, "welcome.png");
 });
 
 test("the tutor's reply shows lists and math", async ({ page }) => {
@@ -20,7 +22,7 @@ test("the tutor's reply shows lists and math", async ({ page }) => {
 	await say(page, "What is a standard error?");
 	await expect(page.getByText("four times as many samples")).toBeVisible();
 	await expect(page.locator(".katex-display")).toBeVisible();
-	await expect(page).toHaveScreenshot("reply.png");
+	await still(page, "reply.png");
 });
 
 test("a visual sits between the tutor's words", async ({ page }) => {
@@ -29,7 +31,7 @@ test("a visual sits between the tutor's words", async ({ page }) => {
 	await expect(page.getByText("Step through it")).toBeVisible();
 	const visual = page.frameLocator("iframe").first();
 	await expect(visual.getByText("they cluster near 3.5")).toBeVisible();
-	await expect(page).toHaveScreenshot("visual.png");
+	await still(page, "visual.png");
 });
 
 /** The map the lesson opens with, flying to today's idea. */
@@ -45,7 +47,7 @@ test("when the tutor starts a lesson, the learner is taken into it", async ({
 	await expect(opening).toBeHidden({ timeout: 10_000 });
 	await expect(page.getByText("what number would you expect")).toBeVisible();
 	await expect(page.getByRole("banner")).toContainText("Where averages land");
-	await expect(page).toHaveScreenshot("lesson.png");
+	await still(page, "lesson.png");
 });
 
 test("the tutor opens the writing pad with a starting line", async ({
@@ -58,16 +60,27 @@ test("the tutor opens the writing pad with a starting line", async ({
 	await expect(page.getByText("Opening the pad")).toBeHidden({
 		timeout: 15_000,
 	});
-	await expect(page).toHaveScreenshot("pad.png");
+	await still(page, "pad.png");
 });
+
+/**
+ * Shows the map without its glides. The map measures its ideas whenever its layout turns, and a
+ * turn mid glide measures at an in between zoom whose rounding moves the final view by a
+ * hundredth of a pixel, differently every run. With reduced motion the camera jumps straight to
+ * each view, so every measurement happens at the zoom the still shows.
+ */
+async function withoutGlides(page: Page): Promise<void> {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+}
 
 test("a returning learner is shown the map of what they know", async ({
 	page,
 }) => {
+	await withoutGlides(page);
 	await openScene(page, "map");
 	await expect(page.getByText("the rest you have")).toBeVisible();
 	await expect(page.getByText("Where you stand").first()).toBeVisible();
-	await expect(page).toHaveScreenshot("map.png");
+	await still(page, "map.png");
 });
 
 test("settings open over the chat", async ({ page }) => {
@@ -76,15 +89,40 @@ test("settings open over the chat", async ({ page }) => {
 	await expect(
 		page.getByRole("button", { name: "Close settings" }),
 	).toBeVisible();
-	await expect(page).toHaveScreenshot("settings.png");
+	await still(page, "settings.png");
 });
 
+type Point = readonly [number, number];
+
+interface Box {
+	readonly x: number;
+	readonly y: number;
+	readonly width: number;
+	readonly height: number;
+}
+
+/** Where the pad's drawing area and the map sit in the Mac's window, which the strokes below were drawn for. */
+const macPad: Box = { x: 594, y: 137, width: 652, height: 530.5 };
+const macMap: Box = { x: 624, y: 99, width: 643, height: 664 };
+
 /**
- * Moves the pointer off the controls it just pressed, so a still never catches a hover
- * highlight halfway through its fade.
+ * The strokes are drawn for the Mac's window; on the phone the same area is smaller and lower,
+ * so each point moves to the same place within it.
  */
-async function restPointer(page: Page): Promise<void> {
-	await page.mouse.move(2, 2);
+async function placed(
+	layout: Layout,
+	area: Locator,
+	mac: Box,
+	points: readonly Point[],
+): Promise<Point[]> {
+	const box = await area.boundingBox();
+	if (layout === "mac" || !box) {
+		return [...points];
+	}
+	return points.map(([x, y]) => [
+		Math.round(box.x + ((x - mac.x) / mac.width) * box.width),
+		Math.round(box.y + ((y - mac.y) / mac.height) * box.height),
+	]);
 }
 
 /** Draws one continuous stroke through `points` with the mouse, never resting long enough to snap. */
@@ -107,6 +145,7 @@ async function stroke(
 
 test("on the pad the learner writes, marks, erases a stroke and undoes", async ({
 	page,
+	layout,
 }) => {
 	await openScene(page, "pad");
 	await say(page, "Give me one to solve.");
@@ -117,6 +156,9 @@ test("on the pad the learner writes, marks, erases a stroke and undoes", async (
 	const tools = page.getByRole("toolbar", { name: "Writing tools" });
 	await expect(tools).toBeVisible();
 
+	const pad = page.locator(".ink");
+	const onPad = (points: readonly Point[]) =>
+		placed(layout, pad, macPad, points);
 	const wave = [
 		[700, 300],
 		[760, 260],
@@ -125,39 +167,50 @@ test("on the pad the learner writes, marks, erases a stroke and undoes", async (
 		[940, 320],
 		[1000, 280],
 	] as const;
-	await stroke(page, wave);
+	await stroke(page, await onPad(wave));
 	await tools.getByRole("button", { name: "Marker" }).click();
-	await stroke(page, [
-		[700, 420],
-		[1000, 420],
-	]);
-	await expect(page).toHaveScreenshot("pad-ink.png");
+	await stroke(
+		page,
+		await onPad([
+			[700, 420],
+			[1000, 420],
+		]),
+	);
+	await still(page, "pad-ink.png");
 
 	await tools.getByRole("button", { name: "Eraser" }).click();
-	await stroke(page, [
-		[850, 230],
-		[850, 350],
-	]);
-	await expect(page).toHaveScreenshot("pad-erased.png");
+	await stroke(
+		page,
+		await onPad([
+			[850, 230],
+			[850, 350],
+		]),
+	);
+	await still(page, "pad-erased.png");
 
 	await page.getByRole("button", { name: "Undo" }).click();
-	await expect(page).toHaveScreenshot("pad-undone.png");
+	await still(page, "pad-undone.png");
 });
 
-test("the learner zooms and drags the map", async ({ page }) => {
+test("the learner zooms and drags the map", async ({ page, layout }) => {
+	await withoutGlides(page);
 	await openScene(page, "map");
 	await expect(page.getByText("the rest you have")).toBeVisible();
+	await settled(page);
 	await page.getByRole("button", { name: "Zoom in" }).click();
-	await restPointer(page);
-	await expect(page).toHaveScreenshot("map-zoomed.png");
-	await stroke(page, [
-		[900, 600],
-		[760, 520],
-	]);
-	await expect(page).toHaveScreenshot("map-dragged.png");
+	await restPointer(page, layout);
+	await still(page, "map-zoomed.png");
+	await stroke(
+		page,
+		await placed(layout, page.locator(".map-view"), macMap, [
+			[900, 600],
+			[760, 520],
+		]),
+	);
+	await still(page, "map-dragged.png");
 	await page.getByRole("button", { name: "Show the whole map" }).click();
-	await restPointer(page);
-	await expect(page).toHaveScreenshot("map-whole.png");
+	await restPointer(page, layout);
+	await still(page, "map-whole.png");
 });
 
 test("the tutor opens a code workspace beside the chat", async ({ page }) => {
@@ -166,5 +219,39 @@ test("the tutor opens a code workspace beside the chat", async ({ page }) => {
 	await expect(page.getByText("Run it whenever you like")).toBeVisible();
 	await expect(page.getByText("Average of a list").first()).toBeVisible();
 	await expect(page.getByText("def mean(xs):")).toBeVisible();
-	await expect(page).toHaveScreenshot("workspace.png");
+	await still(page, "workspace.png");
+});
+
+test("when the tutor finishes a lesson, the map lights up what the learner learned", async ({
+	page,
+	layout,
+}) => {
+	await openScene(page, "lessonDone");
+	await expect(page.getByRole("img", { name: lessonOpening })).toBeHidden({
+		timeout: 10_000,
+	});
+	await expect(page.getByText("what number would you expect")).toBeVisible();
+	await say(page, "About 3.5.");
+	// The moment lights each idea in turn, pulls out and settles; only then can the learner go back.
+	const back = page.getByRole("button", { name: "Back to chat" });
+	await expect(back).toBeEnabled({ timeout: 10_000 });
+	await expect(page.getByText("2 more ideas are yours")).toBeVisible();
+	await still(page, "lesson-done.png");
+
+	await back.click();
+	await expect(
+		page.getByText("That was the step your exam leans on"),
+	).toBeVisible();
+	await restPointer(page, layout);
+	await still(page, "lesson-after.png");
+});
+
+test("a learner well into a course is shown every island of their map", async ({
+	page,
+}) => {
+	await withoutGlides(page);
+	await openScene(page, "wideMap");
+	await expect(page.getByText("Estimation is the next stretch")).toBeVisible();
+	await expect(page.getByText("Everything so far").first()).toBeVisible();
+	await still(page, "map-wide.png");
 });

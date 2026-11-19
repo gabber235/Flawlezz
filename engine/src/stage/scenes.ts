@@ -8,7 +8,9 @@ import {
 	fauxText,
 	fauxToolCall,
 } from "@earendil-works/pi-ai/providers/faux";
+import type { Role } from "@flawlezz/protocol";
 import type { MaterialLibrary } from "../library/library.ts";
+import type { Page } from "../page.ts";
 import type { TestAiOptions } from "../test-support.ts";
 
 const done = fauxAssistantMessage("");
@@ -24,13 +26,141 @@ const dice = `Kit.scene({
   },
 });`;
 
+/** A day before the scene (which happens on 16 November 2026), at a time of day in UTC. */
+const daysBefore = (days: number, hour: number, minute = 0) =>
+	Date.UTC(2026, 10, 16 - days, hour, minute);
+
+/** The ideas of a learner well into a course, by island and region; the first word says how well they know each. */
+const wideMap: readonly (readonly [string, string, readonly string[]])[] = [
+	[
+		"Statistics",
+		"Descriptive statistics",
+		[
+			"knows Mean",
+			"knows Median",
+			"knows Variance",
+			"knows Standard deviation",
+			"partly Skewness",
+			"knows Percentiles",
+		],
+	],
+	[
+		"Statistics",
+		"Estimation",
+		[
+			"partly Standard error",
+			"not-yet Sampling distribution",
+			"not-yet Confidence interval",
+			"not-yet Central limit theorem",
+			"partly Bias of an estimator",
+		],
+	],
+	[
+		"Statistics",
+		"Hypothesis testing",
+		[
+			"not-yet Null hypothesis",
+			"not-yet p-value",
+			"not-yet Type I and type II errors",
+			"not-yet Statistical power",
+		],
+	],
+	[
+		"Probability",
+		"Foundations",
+		[
+			"knows Events and outcomes",
+			"knows Conditional probability",
+			"partly Bayes' theorem",
+			"knows Independence",
+		],
+	],
+	[
+		"Probability",
+		"Distributions",
+		[
+			"knows Binomial distribution",
+			"partly Normal distribution",
+			"not-yet Poisson distribution",
+			"partly Expected value",
+		],
+	],
+	[
+		"Programming",
+		"Python basics",
+		[
+			"knows Variables",
+			"knows Loops",
+			"partly Functions",
+			"partly List comprehensions",
+		],
+	],
+	[
+		"Programming",
+		"Working with data",
+		[
+			"not-yet Reading CSV files",
+			"not-yet Plotting a histogram",
+			"not-yet Simulating dice",
+		],
+	],
+];
+
+function noteWideMap(library: MaterialLibrary) {
+	for (const [island, region, ideas] of wideMap) {
+		for (const entry of ideas) {
+			const [state, ...words] = entry.split(" ");
+			const idea = words.join(" ");
+			library.noteKnowledge({
+				idea,
+				state: state as "knows" | "partly" | "not-yet",
+				evidence: `Noted while talking about ${idea.toLowerCase()}.`,
+				region,
+				island,
+			});
+		}
+	}
+}
+
+const standardError: Page = {
+	url: "https://en.wikipedia.org/wiki/Standard_error",
+	site: "Wikipedia",
+	title: "Standard error",
+	text: "The standard error (SE) of a statistic is the standard deviation of its sampling distribution or an estimate of that standard deviation. If the statistic is the sample mean, it is called the standard error of the mean (SEM). The standard error is a key ingredient in producing confidence intervals.",
+};
+
+/** A model failure as OpenRouter reports one: the reply stops part way and says why. */
+const failure = (written: string, why: string) =>
+	fauxAssistantMessage(fauxText(written), {
+		stopReason: "error",
+		errorMessage: why,
+	});
+
+/** A main chat from an earlier opening of the app: when it started, and what was said. */
+export interface EarlierChat {
+	readonly at: number;
+	readonly said: readonly (readonly [Role, string])[];
+}
+
 /** What the tutor says and whether it is signed in, as the engine tests script them. */
 export interface Scene
-	extends Pick<TestAiOptions, "connected" | "responses" | "lessonResponses"> {
+	extends Pick<
+		TestAiOptions,
+		| "connected"
+		| "responses"
+		| "lessonResponses"
+		| "reads"
+		| "sums"
+		| "rejectKeys"
+	> {
 	/** Whether code can run, so the tutor may open a workspace (runs answer from a script). */
 	readonly code?: boolean;
 	/** What the learner already knows before the scene starts. */
 	readonly known?: (library: MaterialLibrary) => void;
+	/** Chats from earlier openings of the app, oldest first. */
+	readonly earlier?: readonly EarlierChat[];
+	/** Pages the tutor can read and quote; every other page is offline. */
+	readonly pages?: readonly Page[];
 }
 
 export const scenes = {
@@ -198,6 +328,351 @@ export const scenes = {
 			),
 			fauxAssistantMessage("Run it whenever you like."),
 		],
+	},
+	/** The tutor starts answering, then the model fails part way. */
+	failing: {
+		connected: true,
+		responses: [
+			failure(
+				"The standard error is how far",
+				"OpenRouter answered 502: the model's provider is overloaded. Try again in a minute.",
+			),
+		],
+	},
+
+	/** The model's provider refuses the request outright. */
+	refusal: {
+		connected: true,
+		responses: [
+			failure(
+				"",
+				"OpenRouter answered 403: the provider flagged this request and refused to answer it.",
+			),
+		],
+	},
+
+	/** A long reply full of things that can break a layout: long words, an address, code, a table and wide math. */
+	long: {
+		connected: true,
+		responses: [
+			fauxAssistantMessage(
+				[
+					"# The long way round",
+					"",
+					// biome-ignore lint/security/noSecrets: long unbroken words, to see that they wrap; not a secret
+					"German glues words together: a *Donaudampfschifffahrtsgesellschaftskapitänswitwe* is one word, and so is `averageOfTheStandardErrorsAcrossEveryBootstrapResample`.",
+					"",
+					"The whole story is at https://en.wikipedia.org/wiki/Standard_error#Derivation_for_the_standard_error_of_the_mean_with_correction_for_finite_population_sampling and it is worth a read.",
+					"",
+					"| Samples | Spread | Standard error | Relative to one sample | Notes |",
+					"| --- | --- | --- | --- | --- |",
+					"| 1 | 2.0 | 2.000 | 100% | the spread itself |",
+					"| 4 | 2.0 | 1.000 | 50% | four times the work, half the error |",
+					"| 16 | 2.0 | 0.500 | 25% | sixteen times the work |",
+					"",
+					"```python",
+					"def standard_error(samples: list[float]) -> float:",
+					"    return statistics.stdev(samples) / math.sqrt(len(samples))  # the spread of the mean, not of the data",
+					"```",
+					"",
+					// biome-ignore lint/security/noSecrets: a LaTeX formula, not a secret.
+					"$$\\mathrm{SE}_{\\bar{x}} = \\frac{s}{\\sqrt{n}} \\sqrt{\\frac{N - n}{N - 1}} \\approx \\frac{1}{\\sqrt{n}} \\sqrt{\\frac{1}{n - 1} \\sum_{i=1}^{n} \\left(x_i - \\bar{x}\\right)^2}$$",
+					"",
+					...Array.from(
+						{ length: 6 },
+						(_, index) =>
+							`${index + 1}. Step ${index + 1}: take ${4 ** index} samples, average them, and see how far that average lands from the truth.`,
+					),
+					"",
+					"Which row surprises you most?",
+				].join("\n"),
+			),
+		],
+	},
+
+	/** Signed in, with chats from earlier openings to look back at. */
+	earlier: {
+		connected: true,
+		earlier: [
+			{
+				at: daysBefore(6, 19, 5),
+				said: [
+					["learner", "I have a statistics exam on 5 December."],
+					[
+						"tutor",
+						"Good to know. Is it written or oral, and how long does it take?",
+					],
+					["learner", "Written, three hours."],
+				],
+			},
+			{
+				at: daysBefore(1, 8, 40),
+				said: [
+					["learner", "What is a standard error, really?"],
+					[
+						"tutor",
+						"It is how far an average usually lands from the truth. It shrinks as you take more samples.",
+					],
+				],
+			},
+			{
+				at: daysBefore(1, 20, 15),
+				said: [
+					[
+						"learner",
+						"Can you help me with the exercises from chapter four about confidence intervals for proportions?",
+					],
+					["tutor", "Of course. Drop the exercise sheet in and we start."],
+				],
+			},
+		],
+	},
+
+	/** The learner adds notes; the tutor reads them in the background and talks meanwhile. */
+	material: {
+		connected: true,
+		reads: [
+			["Standard error", "Sampling distribution", "Central limit theorem"],
+			["Confidence interval", "Margin of error"],
+		],
+		responses: [
+			fauxAssistantMessage(
+				"Thanks, I'm reading it now. What is it for: an exam, or a project?",
+			),
+		],
+	},
+
+	/** Question cards: the tutor asks, the learner locks answers in, and a good one is marked. */
+	asks: {
+		connected: true,
+		responses: [
+			fauxAssistantMessage(
+				[
+					"Let's see where you stand.",
+					"",
+					":::ask[1 of 3]{#q1 answer=number}",
+					"You take four times as many people. By what factor does the standard error change?",
+					":::",
+				].join("\n"),
+			),
+			fauxAssistantMessage(
+				fauxToolCall("mark_answer", { ask: "q1", verdict: "spot-on" }),
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				[
+					":mint[That's exactly how it works.]",
+					"",
+					":::ask[2 of 3]{#q2 answer=long}",
+					"Why does averaging more samples make the average steadier?",
+					":::",
+				].join("\n"),
+			),
+			fauxAssistantMessage(
+				[
+					"That's a fine answer; we will get there.",
+					"",
+					":::card[Up next]{#next}",
+					"You clearly know ==spread== and ==the standard error==. We start one step on: **where averages land**, about 20 minutes.",
+					"",
+					":button[Start lesson]",
+					":::",
+					"",
+					":::aside",
+					"Or keep asking questions first.",
+					":::",
+				].join("\n"),
+			),
+		],
+	},
+
+	/** The tutor reads a page and quotes it word for word, with where it is from. */
+	sources: {
+		connected: true,
+		pages: [standardError],
+		responses: [
+			fauxAssistantMessage(
+				[
+					fauxText("Let me look that up."),
+					fauxToolCall("read_source", { url: standardError.url }),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				fauxToolCall("quote", {
+					from: standardError.url,
+					quote:
+						"The standard error (SE) of a statistic is the standard deviation of its sampling distribution",
+				}),
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				"So it is a spread, but of the averages. :unsourced[Most textbooks write it as s over the square root of n.]",
+			),
+		],
+	},
+
+	/** A learner well into a course: the tutor shows the whole map, three islands of ideas. */
+	wideMap: {
+		connected: true,
+		responses: [
+			fauxAssistantMessage(
+				fauxToolCall("show_map", {
+					ideas: ["Standard error", "Sampling distribution", "p-value"],
+					title: "Everything so far",
+				}),
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				"Here is everything so far. Estimation is the next stretch.",
+			),
+		],
+		known: noteWideMap,
+	},
+
+	/**
+	 * A returning learner with an exam coming: the tutor greets them, pins the exam, proposes the
+	 * next step with a fold of detail, and asks to change how it teaches.
+	 */
+	welcomeBack: {
+		connected: true,
+		responses: [
+			fauxAssistantMessage(
+				[
+					fauxText(
+						[
+							"# Welcome back, three weeks to go",
+							"",
+							":::card[Exam]{#exam pin}",
+							"Statistics, **5 December**, written, three hours.",
+							":::",
+							"",
+							":::card[Up next]{#next}",
+							"Carry on with **where averages land**: about 20 minutes.",
+							"",
+							":button[Carry on]",
+							":::",
+							"",
+							":::aside",
+							"Or a quick refresher on the standard error first.",
+							":::",
+							"",
+							":::more[Why this one?]",
+							"Confidence intervals, the biggest part of your exam, are built on it.",
+							":::",
+						].join("\n"),
+					),
+					fauxToolCall("propose_teaching_change", {
+						rule: "Show a picture before the formula.",
+						why: "In the last two lessons the picture clicked before the formula did.",
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Should I teach you that way from now on?"),
+		],
+		known(library) {
+			library.remember("Statistics exam on 5 December, written, 3 hours");
+			library.noteKnowledge({
+				idea: "Sampling distribution",
+				state: "not-yet",
+				evidence: "Unsure where averages cluster.",
+				region: "Estimation",
+			});
+		},
+	},
+
+	/** A lesson the learner gets through: the tutor finishes it, and the map lights up what is theirs now. */
+	lessonDone: {
+		connected: true,
+		responses: [
+			fauxAssistantMessage(
+				fauxToolCall("start_lesson", {
+					idea: "Sampling distribution",
+					title: "Where averages land",
+					why: "You know the SE; this is what it is the spread of.",
+					minutes: 20,
+				}),
+				{ stopReason: "toolUse" },
+			),
+			done,
+			fauxAssistantMessage(
+				[
+					"Well done. That was the step your exam leans on most.",
+					"",
+					":::card[Up next]{#next}",
+					"**Confidence intervals**, about 25 minutes.",
+					"",
+					":button[Start lesson]",
+					":::",
+				].join("\n"),
+			),
+		],
+		lessonResponses: [
+			fauxAssistantMessage(
+				"Before we start: if you rolled 10 dice and took the average, what number would you expect?",
+			),
+			fauxAssistantMessage(
+				fauxToolCall("finish_lesson", {
+					learned: ["Sampling distribution", "Central limit theorem"],
+					summary:
+						"You can say where averages land and why they bunch up as samples grow.",
+				}),
+				{ stopReason: "toolUse" },
+			),
+			done,
+		],
+		known(library) {
+			library.noteKnowledge({
+				idea: "Sampling distribution",
+				state: "not-yet",
+				evidence: "Unsure where averages cluster.",
+				region: "Estimation",
+			});
+			library.noteKnowledge({
+				idea: "Central limit theorem",
+				state: "not-yet",
+				evidence: "Has not met it yet.",
+				region: "Estimation",
+			});
+		},
+	},
+
+	/** Nothing signed in, and every key the learner pastes is refused. */
+	connectRefused: { connected: false, rejectKeys: true },
+
+	/**
+	 * The learner thinks out loud: the sums model writes down the sums it hears. Every call gets
+	 * the same complete list, so how often it is asked never changes the picture.
+	 */
+	voice: {
+		connected: true,
+		sums: Array.from({ length: 40 }, () =>
+			fauxAssistantMessage(
+				fauxToolCall("show_sums", {
+					sums: [
+						{ id: "s1", label: "each box", expr: "1200 - 875" },
+						{ id: "s2", label: "all three", expr: "s1 * 3" },
+					],
+				}),
+				{ stopReason: "toolUse" },
+			),
+		),
+	},
+
+	/** A learner the tutor knows a little about, for the settings: a fact kept and a teaching change agreed. */
+	settings: {
+		connected: true,
+		code: true,
+		known(library) {
+			library.remember("Statistics exam on 5 December, written, 3 hours");
+			library.remember("Likes a picture before a formula");
+			const change = library.proposeTeaching({
+				rule: "Show a picture before the formula.",
+				why: "In the last two lessons the picture clicked before the formula did.",
+			});
+			library.answerTeaching(change.id, { adopt: true });
+		},
 	},
 } satisfies Readonly<Record<string, Scene>>;
 

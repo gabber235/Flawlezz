@@ -1,5 +1,6 @@
-import { defineConfig, devices } from "@playwright/test";
 import process from "node:process";
+import { defineConfig, devices } from "@playwright/test";
+import type { LookOptions } from "./look/stage.ts";
 
 // The look tests play a learner through the real screen against the stage (a real engine with a
 // scripted tutor, engine/src/stage). Each toHaveScreenshot call is a still Fearlezz compares with
@@ -12,9 +13,18 @@ const out = process.env.FEARLEZZ_OUT;
 const mac = {
 	...devices["Desktop Safari"],
 	viewport: { width: 1280, height: 800 },
-};
+	layout: "mac",
+} as const;
 
-export default defineConfig({
+// The iPhone app fills the whole screen, with no browser bars, so the page gets all of it
+// (an iPhone 17's screen, where the browser descriptor leaves room for Safari's bars).
+const phone = {
+	...devices["iPhone 17"],
+	viewport: { width: 402, height: 874 },
+	layout: "phone",
+} as const;
+
+export default defineConfig<LookOptions>({
 	testDir: "look",
 	testMatch: "**/*.look.ts",
 	// One at a time: the stage holds one engine, and each scene replaces the one before.
@@ -39,6 +49,8 @@ export default defineConfig({
 	projects: [
 		{ name: "mac-light", use: { ...mac, colorScheme: "light" } },
 		{ name: "mac-dark", use: { ...mac, colorScheme: "dark" } },
+		{ name: "phone-light", use: { ...phone, colorScheme: "light" } },
+		{ name: "phone-dark", use: { ...phone, colorScheme: "dark" } },
 	],
 	...(out
 		? {

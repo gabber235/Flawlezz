@@ -1,12 +1,6 @@
-import { expect, type Page } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 import type { SceneName } from "../../engine/src/stage/scenes.ts";
-
-/** What the stage answers for a scene: the engine to open, and the moment the scene happens. */
-interface Staged {
-	readonly url: string;
-	readonly token: string;
-	readonly time: number;
-}
+import { type ShellSetup, standInShell } from "./shell.ts";
 
 function staged(answer: unknown): Staged {
 	if (
@@ -30,17 +24,105 @@ function staged(answer: unknown): Staged {
 	);
 }
 
-/**
- * Opens the screen on a fresh engine set up as `scene` (engine/src/stage/scenes.ts), with the
- * browser's clock fixed to the scene's moment, so nothing on screen depends on when the test ran.
- */
-export async function openScene(page: Page, scene: SceneName): Promise<void> {
+/** Starts a fresh engine set up as `scene` and says where it is, without opening the screen. */
+async function stageScene(page: Page, scene: SceneName): Promise<Staged> {
 	const response = await page.request.post(`/stage/${scene}`);
 	expect(response.ok(), `the stage knows the scene ${scene}`).toBe(true);
-	const { url, token, time } = staged(await response.json());
+	return staged(await response.json());
+}
+
+/**
+ * Gives every event a steady time: each one read is 16 ms after the one before. The pad works out
+ * pen pressure from how fast the pointer moved between events, and the real times depend on how
+ * busy the machine is, so the same stroke would come out thicker or thinner from run to run.
+ * Runs in the page (Playwright serializes it), so it uses nothing from outside its body.
+ */
+function steadyEventTimes(): void {
+	const stamps = new WeakMap<Event, number>();
+	let last = 0;
+	Object.defineProperty(Event.prototype, "timeStamp", {
+		configurable: true,
+		get(this: Event) {
+			let stamp = stamps.get(this);
+			if (stamp === undefined) {
+				last += 16;
+				stamp = last;
+				stamps.set(this, stamp);
+			}
+			return stamp;
+		},
+	});
+}
+
+/** Which of the screen's layouts a project plays: the Mac's window or the iPhone's. */
+export type Layout = "mac" | "phone";
+
+/** The options a project sets for its tests (playwright.config.ts). */
+export interface LookOptions {
+	readonly layout: Layout;
+}
+
+/** What the stage answers for a scene: the engine to open, and the moment the scene happens. */
+export interface Staged {
+	readonly url: string;
+	readonly token: string;
+	readonly time: number;
+}
+
+/** The look tests' `test`, which knows the project's layout. */
+export const test = base.extend<LookOptions>({
+	layout: ["mac", { option: true }],
+});
+
+/** Skips the running test on the other layout, for a picture only `wanted` has, saying why. */
+export function onlyOn(layout: Layout, wanted: Layout, reason: string): void {
+	// biome-ignore lint/suspicious/noSkippedTests: a picture only one layout has is skipped on the other, with the reason in the report
+	test.skip(layout !== wanted, reason);
+}
+
+/** Opens the screen on the engine of a scene already staged, as a second window would. */
+export async function showScene(
+	page: Page,
+	{ url, token, time }: Staged,
+	shell: Partial<Pick<ShellSetup, "link">> = {},
+): Promise<void> {
 	await page.clock.setFixedTime(time);
+	await page.addInitScript(steadyEventTimes);
+	await page.addInitScript(standInShell, {
+		engine: { url, token },
+		voice: true,
+		link: shell.link ?? "connected",
+	});
 	const query = new URLSearchParams({ engine: url, token });
 	await page.goto(`/?${query}`);
+}
+
+/**
+ * Opens the screen on a fresh engine set up as `scene` (engine/src/stage/scenes.ts), inside a
+ * stand in for the app's shell (shell.ts), with the browser's clock fixed to the scene's
+ * moment, so nothing on screen depends on when the test ran. The iPhone's user agent makes the
+ * screen take its phone layout, which reaches the engine over the stand in's link to the Mac.
+ */
+export async function openScene(
+	page: Page,
+	scene: SceneName,
+	shell: Partial<Pick<ShellSetup, "link">> = {},
+): Promise<Staged> {
+	const playing = await stageScene(page, scene);
+	await showScene(page, playing, shell);
+	return playing;
+}
+
+/** Stops the scene's engine, as when it crashes or the Mac sleeps; the screen keeps what it has. */
+export async function stopEngine(page: Page): Promise<void> {
+	const response = await page.request.post("/stage-engine/stop");
+	expect(response.ok(), "the stage stopped its engine").toBe(true);
+}
+
+/** Starts the stopped engine again on the same address, so the screen finds it by itself. */
+export async function restartEngine(page: Page): Promise<void> {
+	const response = await page.request.post("/stage-engine/start");
+	expect(response.ok(), "the stage started its engine again").toBe(true);
 }
 
 /** Types a message to the tutor and sends it, as the learner does. */
@@ -48,4 +130,54 @@ export async function say(page: Page, text: string): Promise<void> {
 	const box = page.getByRole("textbox", { name: "Message to the tutor" });
 	await box.fill(text);
 	await box.press("Enter");
+}
+
+/**
+ * Waits until nothing on screen moves: every finite animation has ended (endless ones, such as the
+ * typing dots, never do) and the page's markup stayed the same for a moment, which also covers
+ * what moves from script, such as the map gliding to a new view. A map control pressed while the
+ * map still glides starts from wherever the glide was, which differs from run to run.
+ */
+export async function settled(page: Page): Promise<void> {
+	await page.waitForFunction(() =>
+		document
+			.getAnimations()
+			.every(
+				(animation) =>
+					animation.playState !== "running" ||
+					animation.effect?.getTiming().iterations === Number.POSITIVE_INFINITY,
+			),
+	);
+	let before = "";
+	await expect
+		.poll(
+			async () => {
+				const now = await page.evaluate(() => document.body.innerHTML);
+				const same = now === before;
+				before = now;
+				return same;
+			},
+			{ intervals: [250], timeout: 15_000 },
+		)
+		.toBe(true);
+}
+
+/**
+ * Takes a still once nothing on screen moves. Panels slide in with springs and the chat follows
+ * them; a screenshot taken during the slow end of a spring can match the frame after it and land
+ * a pixel off from run to run.
+ */
+export async function still(page: Page, name: string): Promise<void> {
+	await settled(page);
+	await expect(page).toHaveScreenshot(name);
+}
+
+/**
+ * Moves the pointer off the controls it just pressed, so a still never catches a hover
+ * highlight halfway through its fade. A touch screen has no pointer to move.
+ */
+export async function restPointer(page: Page, layout: Layout): Promise<void> {
+	if (layout === "mac") {
+		await page.mouse.move(2, 2);
+	}
 }
