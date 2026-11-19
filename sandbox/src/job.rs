@@ -109,4 +109,62 @@ mod tests {
                 .any(|e| e.starts_with("PATH=/usr/local/sbin"))
         );
     }
+
+    #[test]
+    fn the_run_s_own_variables_win_over_the_image_s() {
+        let image = [
+            "LANG=en_US.UTF-8".to_owned(),
+            "USER=root".to_owned(),
+            "HOMEDIR=/keep".to_owned(),
+            "EMPTY=".to_owned(),
+            "A=b=c".to_owned(),
+        ];
+        let job = Job::new(vec![], vec!["sh".into()], &image, Limits::DEFAULT);
+        assert_eq!(
+            job.env,
+            [
+                "HOMEDIR=/keep",
+                "EMPTY=",
+                "A=b=c",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "HOME=/work",
+                "USER=learner",
+                "LANG=C.UTF-8"
+            ]
+        );
+    }
+
+    #[test]
+    fn the_job_takes_the_run_s_seconds() {
+        let limits = Limits {
+            seconds: 300,
+            ..Limits::DEFAULT
+        };
+        assert_eq!(
+            Job::new(vec![], vec!["sh".into()], &[], limits).seconds,
+            300
+        );
+    }
+
+    #[test]
+    fn a_job_names_its_resolver_only_when_it_has_one() {
+        let mut job = Job::new(
+            vec![RunFile {
+                path: "main.py".into(),
+                contents: "print(1)".into(),
+            }],
+            vec!["python3".into(), "main.py".into()],
+            &[],
+            Limits::DEFAULT,
+        );
+        let json = serde_json::to_value(&job).unwrap();
+        assert!(json.get("resolvConf").is_none(), "{json}");
+        assert_eq!(serde_json::from_value::<Job>(json).unwrap(), job);
+
+        job.resolv_conf = Some("nameserver 1.1.1.1\n".into());
+        let json = serde_json::to_value(&job).unwrap();
+        assert_eq!(json["resolvConf"], "nameserver 1.1.1.1\n");
+        assert_eq!(json["files"][0]["path"], "main.py");
+        assert_eq!(serde_json::from_value::<Job>(json).unwrap(), job);
+    }
 }

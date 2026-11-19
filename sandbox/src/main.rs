@@ -241,3 +241,65 @@ fn boot(args: &[String]) -> Result<serde_json::Value, String> {
     };
     Err(vm::enter(&config))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(list: &[&str]) -> Vec<String> {
+        list.iter().map(|&a| a.to_owned()).collect()
+    }
+
+    #[test]
+    fn the_store_is_found_anywhere_after_the_command() {
+        assert_eq!(
+            store_dir(&args(&["python:3", "--store", "/s"])),
+            Ok(PathBuf::from("/s"))
+        );
+        assert_eq!(
+            store_dir(&args(&["--store", "/s"])),
+            Ok(PathBuf::from("/s"))
+        );
+        assert_eq!(
+            store_dir(&args(&["--store", "/first", "--store", "/second"])),
+            Ok(PathBuf::from("/first"))
+        );
+    }
+
+    #[test]
+    fn a_missing_store_is_an_error() {
+        for list in [&[][..], &["--store"], &["python:3"], &["/s", "--store"]] {
+            assert_eq!(
+                store_dir(&args(list)),
+                Err("--store <dir> is required".to_owned()),
+                "{list:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn pull_needs_an_image_before_its_flags() {
+        assert_eq!(
+            pull(&args(&["--store", "/s"])),
+            Err("pull needs an image".to_owned())
+        );
+        assert_eq!(pull(&args(&[])), Err("pull needs an image".to_owned()));
+    }
+
+    #[test]
+    fn pull_refuses_a_bad_reference_before_reaching_any_registry() {
+        let store = tempfile::tempdir().unwrap();
+        let dir = store.path().to_string_lossy().into_owned();
+        assert_eq!(
+            pull(&args(&["Not A Ref", "--store", &dir])),
+            Err(r#""Not A Ref" is not an image reference"#.to_owned())
+        );
+    }
+
+    #[test]
+    fn an_empty_store_lists_no_images() {
+        let store = tempfile::tempdir().unwrap();
+        let dir = store.path().to_string_lossy().into_owned();
+        assert_eq!(images(&args(&["--store", &dir])), Ok(serde_json::json!([])));
+    }
+}

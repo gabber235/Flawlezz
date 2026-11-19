@@ -130,4 +130,87 @@ mod tests {
         .unwrap();
         assert_eq!(read_outcome(run.path()), Ok(outcome));
     }
+
+    #[test]
+    fn an_outcome_that_is_neither_a_result_nor_an_error_is_unreadable() {
+        let run = tempfile::tempdir().unwrap();
+        for written in [
+            "",
+            "not json",
+            "{}",
+            r#"{"error":5}"#,
+            r#"{"exit":0}"#,
+            "null",
+        ] {
+            fs::write(run.path().join(OUTCOME_FILE), written).unwrap();
+            assert_eq!(
+                read_outcome(run.path()),
+                Err("the VM wrote an unreadable result".to_owned()),
+                "{written:?}"
+            );
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_guest_is_executable_and_refreshing_leaves_no_copies_behind() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let store = tempfile::tempdir().unwrap();
+        let root = vm_root(store.path(), b"guest").unwrap();
+        vm_root(store.path(), b"guest").unwrap();
+        vm_root(store.path(), b"newer guest").unwrap();
+        let mode = fs::metadata(root.join("guest"))
+            .unwrap()
+            .permissions()
+            .mode();
+        assert_eq!(mode & 0o777, 0o755);
+        let mut names: Vec<String> = fs::read_dir(&root)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        assert_eq!(
+            names,
+            [
+                "dev",
+                "guest",
+                "image",
+                "layer",
+                "proc",
+                "run",
+                "run-share",
+                "sys",
+                "tmp"
+            ]
+        );
+    }
+
+    #[test]
+    fn the_job_and_the_plan_round_trip_through_their_files() {
+        let run = tempfile::tempdir().unwrap();
+        let job = Job::new(
+            vec![],
+            vec!["true".into()],
+            &[],
+            crate::request::Limits::DEFAULT,
+        );
+        write_job(run.path(), &job).unwrap();
+        let read: Job =
+            serde_json::from_slice(&fs::read(run.path().join(crate::job::JOB_FILE)).unwrap())
+                .unwrap();
+        assert_eq!(read, job);
+
+        let plan = VmPlan {
+            root: "/r".into(),
+            image: "/i".into(),
+            run: run.path().to_path_buf(),
+            cpus: 2,
+            memory_mb: 1024,
+            network: true,
+        };
+        let json = serde_json::to_value(&plan).unwrap();
+        assert_eq!(json["memoryMb"], 1024);
+        let back: VmPlan = serde_json::from_value(json).unwrap();
+        assert_eq!((back.root, back.cpus, back.network), (plan.root, 2, true));
+    }
 }
