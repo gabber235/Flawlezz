@@ -2,17 +2,17 @@ import { describe, expect, test } from "bun:test";
 import {
 	conversationId,
 	emptyLibrary,
-	onMap,
+	type Library,
 	lessonId,
 	materialId,
-	regionId,
-	unitId,
-	type Library,
+	onMap,
 	type Region,
+	regionId,
 	type Unit,
+	unitId,
 } from "@flawlezz/protocol";
-import { editMap, type MapChange } from "./edit.ts";
 import { defined } from "../test-support.ts";
+import { editMap, type MapChange } from "./edit.ts";
 
 const ids = () => {
 	let next = 0;
@@ -401,5 +401,39 @@ describe("editMap", () => {
 			{ op: "set-aside", idea: "BBR" },
 		]);
 		expect(library).toEqual(snapshot);
+	});
+
+	test("names given in another Unicode form or width find the same idea and region", () => {
+		const accented = edited([
+			{ op: "rename", idea: "AQM", to: "Gestion café" },
+		]);
+		const after = edited(
+			[
+				{ op: "describe", idea: "gestion cafe\u0301", summary: "Decomposed." },
+				{ op: "move", idea: "ＢＢＲ", region: "starlink queues" },
+			],
+			accented,
+		);
+		expect(byTitle(after, "Gestion café").summary).toBe("Decomposed.");
+		expect(regionName(after, "BBR")).toBe("Starlink queues");
+		const taken = editMap(
+			accented,
+			[{ op: "rename", idea: "BBR", to: "GESTION CAFE\u0301" }],
+			ids(),
+		);
+		expect(taken).toEqual({
+			ok: false,
+			problem: expect.stringContaining("already an idea called"),
+		});
+	});
+
+	test("Hindi titles that differ only in a vowel sign are different ideas", () => {
+		const hindi = edited([
+			{ op: "rename", idea: "AQM", to: "दिल" },
+			{ op: "rename", idea: "BBR", to: "दाल" },
+			{ op: "describe", idea: "दाल", summary: "Lentils." },
+		]);
+		expect(byTitle(hindi, "दिल").summary).toBe("About AQM.");
+		expect(byTitle(hindi, "दाल").summary).toBe("Lentils.");
 	});
 });

@@ -1,14 +1,23 @@
 import { describe, expect, test } from "bun:test";
 import {
+	type Library,
 	materialId,
 	regionId,
-	unitId,
-	type Library,
 	type Unit,
 	type UnitSource,
+	unitId,
 } from "@flawlezz/protocol";
-import { mergeIdeas, upgradeMap, type MapPart } from "./map.ts";
 import { defined } from "../test-support.ts";
+import {
+	findRegion,
+	findUnit,
+	keyOf,
+	type MapPart,
+	mergeIdeas,
+	placeIn,
+	upgradeMap,
+	withoutEmptyRegions,
+} from "./map.ts";
 
 const ids = () => {
 	let next = 0;
@@ -226,5 +235,128 @@ describe("upgradeMap", () => {
 			regions: [{ id: regionId("r"), name: "R", island: "I" }],
 		};
 		expect(upgradeMap({ ...map } as Library, ids())).toEqual(map);
+	});
+});
+
+describe("keyOf", () => {
+	test("names match across case, spacing, punctuation and Unicode form", () => {
+		for (const [a, b] of [
+			["The Mean", "  the   mean!"],
+			["t-test", "T test"],
+			["café", "cafe\u0301"],
+			["Ｆｕｌｌ ｗｉｄｔｈ", "full width"],
+			["STATISTIEK", "statistiek"],
+			["Ελληνικά", "ΕΛΛΗΝΙΚΆ"],
+		]) {
+			expect(keyOf(defined(a))).toBe(keyOf(defined(b)));
+		}
+	});
+
+	test("words that differ only in their vowel signs or accents stay apart", () => {
+		for (const [a, b] of [
+			["दिल", "दाल"],
+			["résumé", "resume"],
+			["統計", "统计"],
+		]) {
+			expect(keyOf(defined(a))).not.toBe(keyOf(defined(b)));
+		}
+	});
+});
+
+describe("finding on the map", () => {
+	const regions = [
+		{ id: regionId("r1"), name: "Basics", island: "Maths" },
+		{ id: regionId("r2"), name: "basics", island: "Physics" },
+	];
+
+	test("a region is found by name on the island named, else the first by that name", () => {
+		expect(findRegion(regions, "BASICS", "physics")?.id).toBe(regionId("r2"));
+		expect(findRegion(regions, "Basics")?.id).toBe(regionId("r1"));
+		expect(findRegion(regions, "Basics", "   ")?.id).toBe(regionId("r1"));
+		expect(findRegion(regions, "Basics", "History")).toBeUndefined();
+		expect(findRegion([], "Basics")).toBeUndefined();
+	});
+
+	test("an idea is found by title the way reads merge, and a decomposed accent still matches", () => {
+		const units: Unit[] = [
+			{
+				id: unitId("u1"),
+				title: "Théorème central",
+				summary: "",
+				region: regionId("r1"),
+				needs: [],
+				from: [],
+			},
+		];
+		expect(findUnit(units, "the\u0301ore\u0300me CENTRAL")?.id).toBe(
+			unitId("u1"),
+		);
+		expect(findUnit(units, "Theoreme central")).toBeUndefined();
+	});
+
+	test("a new region is trimmed and lands on the island as the map spells it", () => {
+		const placed = placeIn(
+			regions,
+			{ region: "  Optics ", island: " PHYSICS " },
+			"x",
+			() => "r3",
+		);
+		expect(placed.region).toEqual({
+			id: regionId("r3"),
+			name: "Optics",
+			island: "Physics",
+		});
+		expect(placed.regions).toHaveLength(3);
+		const found = placeIn(
+			regions,
+			{ region: "basics" },
+			"Physics",
+			() => "never",
+		);
+		expect(found).toEqual({ regions, region: defined(regions[1]) });
+	});
+
+	test("empty regions go and a map without any stays the same object", () => {
+		const map: MapPart = { units: [], regions };
+		expect(withoutEmptyRegions(map).regions).toEqual([]);
+		expect(withoutEmptyRegions(empty)).toBe(empty);
+	});
+});
+
+describe("mergeIdeas with odd reads", () => {
+	test("the same idea twice in one read is one idea", () => {
+		const map = mergeIdeas(
+			empty,
+			[idea("Mean"), idea(" mean "), idea("MEAN!")],
+			at("Page 1"),
+			ids(),
+		);
+		expect(map.units.map((u) => [u.title, u.from])).toEqual([
+			["Mean", [at("Page 1")]],
+		]);
+	});
+
+	test("an idea never builds on itself, however its title is spelled", () => {
+		const map = mergeIdeas(
+			empty,
+			[idea("A b", ["a-B", "A  B"])],
+			at("Page 1"),
+			ids(),
+		);
+		expect(map.units.map((u) => u.needs)).toEqual([[]]);
+	});
+
+	test("Hindi ideas whose names differ only in vowel signs are two ideas", () => {
+		const map = mergeIdeas(
+			empty,
+			[idea("दिल"), idea("दाल")],
+			at("Page 1"),
+			ids(),
+		);
+		expect(map.units.map((u) => u.title)).toEqual(["दिल", "दाल"]);
+	});
+
+	test("a read with no ideas leaves the map as it was", () => {
+		expect(mergeIdeas(empty, [], at("Page 1"), ids())).toEqual(empty);
 	});
 });
