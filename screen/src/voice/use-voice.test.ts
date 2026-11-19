@@ -79,12 +79,13 @@ function fakeShell() {
 /** Commands that answer at once and write down what reached the engine, in order. */
 function fakeCommands(log: string[]): VoiceCommands {
 	return {
-		hear: async (words) => {
+		hear: (words) => {
 			log.push(`hear "${words}"`);
+			return Promise.resolve();
 		},
-		stopHearing: async (send, words) => {
+		stopHearing: (send, words) => {
 			log.push(`stop-hearing ${send ? "send" : "drop"} "${words}"`);
-			return true;
+			return Promise.resolve(true);
 		},
 	};
 }
@@ -312,14 +313,16 @@ describe("useVoiceCommands", () => {
 	function engine(answers: Record<string, boolean>) {
 		const sent: { type: string }[] = [];
 		const client = {
-			send: async (command: { type: string }) => {
+			send: (command: { type: string }) => {
 				sent.push(command);
-				return answers[command.type] === false
-					? {
-							ok: false as const,
-							error: { code: "unreachable" as const, message: "no" },
-						}
-					: { ok: true as const };
+				return Promise.resolve(
+					answers[command.type] === false
+						? {
+								ok: false as const,
+								error: { code: "unreachable" as const, message: "no" },
+							}
+						: { ok: true as const },
+				);
 			},
 		} as unknown as EngineClient;
 		return { client, sent };

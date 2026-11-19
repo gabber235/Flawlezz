@@ -5,6 +5,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { EngineClient } from "../engine/client.ts";
 import { ConversationPane } from "./ConversationPane.tsx";
 
+const disabledSend =
+	/<button type="submit" class="press-button" disabled="">Send/;
+const disabledAdd = /class="composer-add" disabled=""/;
+
 const pane = (readOnly?: boolean) =>
 	renderToStaticMarkup(
 		<ConversationPane
@@ -20,10 +24,8 @@ describe("ConversationPane", () => {
 		const out = pane();
 		expect(out).toContain('<div class="chat-column"></div>');
 		expect(out).toContain('aria-busy="false"');
-		expect(out).toMatch(
-			/<button type="submit" class="press-button" disabled="">Send/,
-		);
-		expect(out).toMatch(/class="composer-add" disabled=""/);
+		expect(out).toMatch(disabledSend);
+		expect(out).toMatch(disabledAdd);
 		expect(out).not.toContain("chat-notice");
 	});
 

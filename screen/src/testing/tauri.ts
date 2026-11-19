@@ -24,6 +24,7 @@ export function fakeTauri(answer: (command: string, args: unknown) => unknown) {
 	Object.assign(globalThis, {
 		window: globalThis,
 		isTauri: true,
+		// biome-ignore lint/style/useNamingConvention: the global the Tauri API reads, named by Tauri.
 		__TAURI_INTERNALS__: {
 			transformCallback: (callback: (data: unknown) => void) => {
 				const id = nextId++;
@@ -53,6 +54,7 @@ export function fakeTauri(answer: (command: string, args: unknown) => unknown) {
 				return Promise.resolve().then(() => answer(command, args));
 			},
 		},
+		// biome-ignore lint/style/useNamingConvention: the global the Tauri event API reads, named by Tauri.
 		__TAURI_EVENT_PLUGIN_INTERNALS__: {
 			unregisterListener: (_event: string, id: number) => callbacks.delete(id),
 		},
