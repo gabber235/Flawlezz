@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ConversationId, Listening } from "@flawlezz/protocol";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { EngineClient, SendFailure } from "../engine/client.ts";
-import { latestOnly, type LatestOnly } from "./sums.ts";
-import { voiceShell, voiceProblem } from "./shell.ts";
+import { type VoiceShell, voiceProblem, voiceShell } from "./shell.ts";
+import { type LatestOnly, latestOnly } from "./sums.ts";
 
 /** What a spoken turn tells the engine of one conversation. */
 export interface VoiceCommands {
@@ -22,16 +22,17 @@ export function useVoiceCommands(
 	conversationId: ConversationId,
 	heard: Listening | undefined,
 	report: (result: { ok: true } | { ok: false; error: SendFailure }) => boolean,
+	shell: VoiceShell | undefined = voiceShell,
 ): VoiceCommands & { readonly listening?: Listening } {
 	const [standIn, setStandIn] = useState<Listening>();
 	const hear = useCallback(
 		async (words: string) => {
 			const result = await client.send({ type: "hear", conversationId, words });
-			if (!result.ok && voiceShell?.standIn) {
-				setStandIn(voiceShell.standIn.listening(words));
+			if (!result.ok && shell?.standIn) {
+				setStandIn(shell.standIn.listening(words));
 			}
 		},
-		[client, conversationId],
+		[client, conversationId, shell],
 	);
 	const stopHearing = useCallback(
 		async (send: boolean, words: string) => {
@@ -41,7 +42,7 @@ export function useVoiceCommands(
 				conversationId,
 				send,
 			});
-			if (!result.ok && voiceShell?.standIn) {
+			if (!result.ok && shell?.standIn) {
 				return send
 					? report(
 							await client.send({
@@ -54,7 +55,7 @@ export function useVoiceCommands(
 			}
 			return report(result);
 		},
-		[client, conversationId, report],
+		[client, conversationId, report, shell],
 	);
 	const listening = heard ?? standIn;
 	return useMemo(
@@ -80,7 +81,10 @@ export interface VoiceTurn {
  * and ends it by sending or dropping the words. Several panes may hold this at once; only the
  * one that started listening reacts to the shell's events.
  */
-export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
+export function useVoiceTurn(
+	commands: VoiceCommands,
+	shell: VoiceShell | undefined = voiceShell,
+): VoiceTurn {
 	const [phase, setPhase] = useState<VoicePhase>("idle");
 	const [words, setWords] = useState("");
 	const [problem, setProblem] = useState<string>();
@@ -111,14 +115,14 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
 				await current.sender.flush();
 				await latest.current.stopHearing(false, current.words);
 				if (!shellStopped) {
-					await voiceShell?.stop().catch(() => undefined);
+					await shell?.stop().catch(() => undefined);
 				}
 				turn.current = undefined;
 				return;
 			}
 			setPhase("stopping");
 			if (!shellStopped) {
-				await voiceShell?.stop().catch(() => undefined);
+				await shell?.stop().catch(() => undefined);
 			}
 			current.closed = true;
 			await current.sender.flush();
@@ -131,12 +135,12 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
 			setWords("");
 			setProblem(failed);
 		},
-		[],
+		[shell],
 	);
 
 	useEffect(
 		() =>
-			voiceShell?.listen((event) => {
+			shell?.listen((event) => {
 				const { current } = turn;
 				if (!current || current.closed) {
 					return;
@@ -150,7 +154,7 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
 					finish(!event.problem, event.problem, true);
 				}
 			}),
-		[finish],
+		[finish, shell],
 	);
 	// Leaving the conversation mid turn drops it rather than leaving the microphone on.
 	useEffect(
@@ -161,7 +165,7 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
 	);
 
 	const start = useCallback(async () => {
-		if (!voiceShell || turn.current) {
+		if (!shell || turn.current) {
 			return;
 		}
 		setProblem(undefined);
@@ -174,19 +178,25 @@ export function useVoiceTurn(commands: VoiceCommands): VoiceTurn {
 		turn.current = started;
 		setPhase("starting");
 		try {
-			await voiceShell.start();
+			await shell.start();
 			setPhase((now) => (now === "starting" ? "listening" : now));
 			// Tells the engine at once, before any words, so an open question card shows it listens;
-			// unless the turn already ended while the shell was starting.
-			if (turn.current === started) {
+			// unless the turn was ended while the shell was starting. A turn stays current until its
+			// end has reached the engine, so an empty `hear` now would arrive after `stop-hearing` and
+			// open a turn nobody ends.
+			if (turn.current === started && !started.finishing) {
 				started.sender.push("");
 			}
 		} catch (error) {
+			// A newer turn may have begun once this one was dropped; its start is its own.
+			if (turn.current !== started) {
+				return;
+			}
 			turn.current = undefined;
 			setPhase("idle");
 			setProblem(voiceProblem(error));
 		}
-	}, []);
+	}, [shell]);
 
 	return useMemo(
 		() => ({
