@@ -15,6 +15,7 @@ import {
 } from "../voice/Listening.tsx";
 import { voiceShell } from "../voice/shell.ts";
 import { useVoiceTurn, type VoiceCommands } from "../voice/use-voice.ts";
+import { useSendWhenReady } from "./send-when-ready.ts";
 
 interface ComposerProps {
 	readonly replying: boolean;
@@ -57,6 +58,10 @@ export function Composer({
 	const [sending, setSending] = useState(false);
 	const input = useRef<HTMLTextAreaElement>(null);
 	const canSend = draft.trim() !== "" && !replying && !disabled && !sending;
+	// Enter while the screen still reaches the engine counts: the draft goes out once it is there.
+	const whenReady = useSendWhenReady(!disabled, () => {
+		submit();
+	});
 
 	// After every render the box fits its text, which only the draft changes; fitting again changes nothing.
 	useLayoutEffect(() => {
@@ -73,6 +78,10 @@ export function Composer({
 
 	async function submit(event?: SyntheticEvent) {
 		event?.preventDefault();
+		if (disabled && draft.trim() !== "" && !replying && !sending) {
+			whenReady.ask();
+			return;
+		}
 		if (!canSend) {
 			return;
 		}
