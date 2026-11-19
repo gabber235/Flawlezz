@@ -1,4 +1,4 @@
-{ pkgs, config, inputs, ... }:
+{ pkgs, lib, config, inputs, ... }:
 
 let
   libkrun = pkgs.callPackage ./nix/libkrun { };
@@ -14,27 +14,32 @@ in
     inputs.fearlezz.packages.${pkgs.stdenv.system}.default
     pkgs.gitleaks
     pkgs.ffmpeg
-    pkgs.cargo-tauri
-    # The iPhone build: xcodegen generates the Xcode project, libimobiledevice (idevicesyslog)
-    # reads a real device's log, and CocoaPods installs the Podfile's pods. `tauri ios init`
-    # checks for these on PATH and installs any missing one with Homebrew.
-    pkgs.xcodegen
-    pkgs.libimobiledevice
-    pkgs.cocoapods
     # libkrun runs workspace code in a small Linux VM. A Rust build script finds it with
     # pkg-config: `pkg-config libkrun` gives the link flags, and its libdir also holds
     # libkrunfw.5.dylib, which libkrun dlopens by file name at run time. Bundling copies both
     # dylibs from that libdir; the program needs the com.apple.security.hypervisor entitlement.
     pkgs.pkg-config
     libkrun
+  ]
+  # The Mac app and its iPhone build. CI also builds this shell on Linux, where only the sandbox
+  # is proven, so these stay on the Mac: xcodegen generates the Xcode project, libimobiledevice
+  # (idevicesyslog) reads a real device's log, and CocoaPods installs the Podfile's pods.
+  # `tauri ios init` checks for these on PATH and installs any missing one with Homebrew.
+  ++ lib.optionals pkgs.stdenv.isDarwin [
+    pkgs.cargo-tauri
+    pkgs.xcodegen
+    pkgs.libimobiledevice
+    pkgs.cocoapods
   ];
 
   # Builds with the installed Xcode: the Nix SDK has no iPhone parts.
-  apple.sdk = null;
+  apple.sdk = lib.mkIf pkgs.stdenv.isDarwin null;
 
   languages.javascript = {
     enable = true;
     bun.enable = true;
+    # A fresh checkout (a CI runner, a new worktree) gets its packages on entering the shell.
+    bun.install.enable = true;
   };
 
   languages.rust = {

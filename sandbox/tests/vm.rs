@@ -2,7 +2,9 @@
 //!
 //! Needs the guest program (`FLAWLEZZ_SANDBOX_GUEST`, set by devenv; built by
 //! `sandbox-build`) and a computer that can run VMs. Without the guest these tests say so and
-//! pass, so a plain `cargo test` stays usable anywhere.
+//! pass, so a plain `cargo test` stays usable anywhere. A machine that has the guest but cannot
+//! run VMs (a CI runner that is itself a VM without nested virtualization) names why in
+//! `FLAWLEZZ_SANDBOX_NO_VM`, and the tests skip with that reason instead of failing.
 
 #![cfg(test)]
 
@@ -19,6 +21,10 @@ fn sandbox() -> Option<&'static PathBuf> {
     static READY: OnceLock<Option<PathBuf>> = OnceLock::new();
     READY
         .get_or_init(|| {
+            if let Some(reason) = std::env::var_os("FLAWLEZZ_SANDBOX_NO_VM") {
+                eprintln!("skipping VM runs: {}", reason.to_string_lossy());
+                return None;
+            }
             if std::env::var_os("FLAWLEZZ_SANDBOX_GUEST").is_none() {
                 eprintln!(
                     "skipping VM runs: FLAWLEZZ_SANDBOX_GUEST is not set (run `check` in devenv)"
