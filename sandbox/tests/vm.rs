@@ -50,15 +50,23 @@ fn sandbox() -> Option<&'static PathBuf> {
                 probe["available"], true,
                 "the guest is given, so this computer must run VMs: {probe}"
             );
+            // Once, before the tests run side by side, so they do not each ask the registry.
+            let pulled = call(&binary, &["pull", IMAGE, "--store", &store()], None);
+            assert!(pulled.get("error").is_none(), "pulling {IMAGE}: {pulled}");
             Some(binary)
         })
         .as_ref()
 }
 
 /// Outside the repository: an unpacked image holds absolute links (`/bin/sh -> /bin/busybox`)
-/// that lead tools walking the repository, like `bun test`, out into the host.
+/// that lead tools walking the repository, like `bun test`, out into the host. In the user's
+/// cache folder, so it outlives the run and the image is pulled once: Docker Hub limits
+/// anonymous pulls per address, and CI runners share theirs (CI keeps this folder).
 fn store() -> String {
-    std::env::temp_dir()
+    std::env::var_os("HOME")
+        .map_or_else(std::env::temp_dir, |home| {
+            PathBuf::from(home).join(".cache")
+        })
         .join("flawlezz-sandbox-tests")
         .to_string_lossy()
         .into_owned()

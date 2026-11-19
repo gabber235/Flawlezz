@@ -53,10 +53,13 @@ jobs:
       # On Linux the Nix store lives on the runner profile's cache volume, so the devenv shell
       # builds once; it must be mounted before Nix is installed. macOS keeps /nix on its own
       # volume, which the cache cannot mount over (the system root is read only).
+      # The sandbox tests keep their image store there too, so Docker Hub, which limits anonymous
+      # pulls per address, is asked once rather than on every run.
       - if: runner.os == 'Linux'
         uses: namespacelabs/nscloud-cache-action@v1
         with:
           cache: nix
+          path: ~/.cache/flawlezz-sandbox-tests
       # Fearlezz compares the pictures with ffmpeg outside the devenv shell. It brings its own on
       # Linux only, and asks a Mac runner to have one before it starts.
       - if: runner.os == 'macOS'
