@@ -2,16 +2,35 @@
  * The stage: the built screen and a real engine with a scripted tutor, for the screen's look
  * tests. It serves `screen/dist` on `FEARLEZZ_PORT` (Fearlezz gives every run a free one), and
  * `POST /stage/<scene>` starts a fresh engine set up as that scene and answers with the address
- * the screen takes as `?engine=<url>&token=<token>`. Nothing reaches a model, the keychain or the
- * network: the AI is the faux provider from test-support.ts, and every store lives in memory.
+ * the screen takes as `?engine=<url>&token=<token>`. `POST /stage-engine/stop` and `/start` take
+ * that engine off the network and bring it back on the same address, as when the engine or the
+ * Mac goes away. Nothing reaches a model, the keychain or the network: the AI is the faux
+ * provider from test-support.ts, and every store lives in memory.
  *
  *   bun engine/src/stage/main.ts [screen dist folder]
  */
 import { join, normalize } from "node:path";
 import process from "node:process";
+import { mainConversation, messageId } from "@flawlezz/protocol";
+import type { CodeRunner } from "../code-runner.ts";
+import type { CodeService } from "../code-setup.ts";
+import {
+	type ConversationStore,
+	chatKey,
+	memoryConversationStore,
+} from "../conversation-store.ts";
+import { createEngine, type Engine } from "../engine.ts";
+import type { Page } from "../page.ts";
 import { type RunningServer, startServer } from "../server.ts";
-import { scriptedRunner, testEngine } from "../test-support.ts";
-import { type Scene, scenes } from "./scenes.ts";
+import type { OpenSources } from "../sources.ts";
+import {
+	offlineSources,
+	scriptedRunner,
+	testAi,
+	testLibrary,
+	testSearch,
+} from "../test-support.ts";
+import { type EarlierChat, type Scene, scenes } from "./scenes.ts";
 
 /**
  * Every scene happens at the same moment, so times on screen never differ between runs. The
@@ -27,26 +46,97 @@ const origin = `http://127.0.0.1:${port}`;
 
 const byName = new Map<string, Scene>(Object.entries(scenes));
 
-/** The engine of the scene being played; the stage holds one at a time. */
-let engine: { server: RunningServer; token: string } | undefined;
+/** A code service that is ready with `runner`, as when the learner turned code on. */
+function readyCode(runner: CodeRunner): CodeService {
+	const setup = { status: "ready", languages: [] } as const;
+	return {
+		setup,
+		subscribe(listener) {
+			listener(setup);
+			return () => {
+				// Nothing to stop: this setup never changes.
+			};
+		},
+		execute: async () => ({ ok: true }),
+		runner,
+	};
+}
 
-async function startScene(
-	scene: Scene,
-): Promise<{ server: RunningServer; token: string }> {
-	const { code, ...options } = scene;
-	const test = await testEngine({
-		...options,
+/** Pages the tutor can read, by address; searching finds nothing, and any other page is offline. */
+function readablePages(pages: readonly Page[]): OpenSources {
+	return {
+		search: async () => [],
+		read: (url) => {
+			const page = pages.find((candidate) => candidate.url === url);
+			return page ? Promise.resolve(page) : offlineSources.read(url);
+		},
+	};
+}
+
+/** Saves the main chats of earlier openings, as the app keeps them, so the scene opens after them. */
+async function saveEarlier(
+	store: ConversationStore,
+	chats: readonly EarlierChat[],
+): Promise<void> {
+	for (const [chatIndex, chat] of chats.entries()) {
+		const messages = chat.said.map(([role, text], index) => ({
+			id: messageId(`earlier-${chatIndex}-${index}`),
+			role,
+			status: "complete" as const,
+			parts: [{ kind: "text" as const, text }],
+		}));
+		// biome-ignore lint/performance/noAwaitInLoops: the memory store saves at once; order keeps the keys sorted as written
+		await store.save(chatKey(chat.at), {
+			conversation: { id: mainConversation, messages },
+			transcript: [],
+		});
+	}
+}
+
+async function sceneEngine(scene: Scene): Promise<Engine> {
+	const { code, known, earlier = [], pages, connected = true, ...ai } = scene;
+	const test = await testAi({ ...ai, connected });
+	const library = await testLibrary(test.ai);
+	known?.(library);
+	const conversations = memoryConversationStore();
+	await saveEarlier(conversations, earlier);
+	let next = 0;
+	return createEngine({
+		ai: test.ai,
+		library,
+		newId: () => `m${++next}`,
 		now: () => sceneTime,
-		...(code ? { code: scriptedRunner().runner } : {}),
+		search: await testSearch(test.ai),
+		sources: pages ? readablePages(pages) : offlineSources,
+		conversations,
+		...(code ? { code: readyCode(scriptedRunner().runner) } : {}),
 	});
-	const token = crypto.randomUUID();
-	const server = startServer({
-		engine: test.engine,
+}
+
+/** The engine of the scene being played, and where it listens; the stage holds one at a time. */
+interface Playing {
+	readonly engine: Engine;
+	readonly token: string;
+	readonly port: number;
+	server?: RunningServer | undefined;
+}
+
+let playing: Playing | undefined;
+
+function serve(engine: Engine, token: string, enginePort: number) {
+	return startServer({
+		engine,
 		token,
 		allowedOrigins: [origin],
-		port: 0,
+		port: enginePort,
 	});
-	return { server, token };
+}
+
+async function startScene(scene: Scene): Promise<Playing> {
+	const engine = await sceneEngine(scene);
+	const token = crypto.randomUUID();
+	const server = serve(engine, token, 0);
+	return { engine, token, port: server.port, server };
 }
 
 /** A file of the built screen; any other path is the app itself, which routes on its own. */
@@ -56,6 +146,23 @@ function screenFile(pathname: string): Bun.BunFile {
 }
 
 const scenePath = /^\/stage\/([\w-]+)$/;
+
+/** Takes the playing engine off the network, or puts it back on the same port. */
+function switchEngine(action: string): Response {
+	if (!playing) {
+		return new Response("no scene is playing", { status: 409 });
+	}
+	if (action === "stop") {
+		playing.server?.stop();
+		playing.server = undefined;
+		return new Response("stopped");
+	}
+	if (action === "start") {
+		playing.server ??= serve(playing.engine, playing.token, playing.port);
+		return new Response("started");
+	}
+	return new Response(`no action ${action}`, { status: 404 });
+}
 
 Bun.serve({
 	hostname: "127.0.0.1",
@@ -68,13 +175,19 @@ Bun.serve({
 			if (!scene) {
 				return new Response(`no scene ${sceneName}`, { status: 404 });
 			}
-			engine?.server.stop();
-			engine = await startScene(scene);
+			playing?.server?.stop();
+			playing = await startScene(scene);
 			return Response.json({
-				url: `http://127.0.0.1:${engine.server.port}`,
-				token: engine.token,
+				url: `http://127.0.0.1:${playing.port}`,
+				token: playing.token,
 				time: sceneTime,
 			});
+		}
+		if (
+			url.pathname.startsWith("/stage-engine/") &&
+			request.method === "POST"
+		) {
+			return switchEngine(url.pathname.slice("/stage-engine/".length));
 		}
 		const file = screenFile(url.pathname === "/" ? "index.html" : url.pathname);
 		return (await file.exists())
