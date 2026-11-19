@@ -1,14 +1,14 @@
 import {
-	messageText,
-	onMap,
 	type CodeResult,
 	type Conversation,
+	type Device,
 	type Lesson,
 	type Library,
-	type Unit,
 	type Material,
-	type Device,
+	messageText,
+	onMap,
 	type SearchSetup,
+	type Unit,
 } from "@flawlezz/protocol";
 
 /**
@@ -27,6 +27,7 @@ How you teach:
 - Reply in the language the learner writes in.
 - Your tools work silently. Never mention notes, tools, the map's bookkeeping or your own corrections to them; the learner only sees what you say to them.`;
 
+/** The main chat's prompt: getting to know the learner, probing, and starting lessons. */
 const mainChat = `Material the learner adds:
 - It is read in the background and the app shows the reading. Don't mention the reading or list what you found; just carry on the conversation.
 - While it reads, get to know the learner: what it's for, an exam date and format, what they already did with it. One question at a time.
@@ -139,7 +140,6 @@ const trueToSources = `Sources: be true to sources.
 const formatting =
 	"Formatting: Markdown (**bold**, lists, tables, `code`); no headings except the one lead line. Math in LaTeX: $x^2$ inline, $$\\frac{a}{b}$$ on its own line.";
 
-/** The main chat's prompt: getting to know the learner, probing, and starting lessons. */
 const speaking = `The learner may speak instead of type. A spoken message starts with "(Spoken; as the app heard it:)" and is the raw transcript of speech recognition: expect misheard words, missing punctuation and false starts. Read it for what they meant; never correct or comment on its grammar or wording. While they spoke, the app worked out the sums they said and showed them; those are computed by the app, not by you, and listed after the words. You can refer to them. When they answer a question card by talking, the locked answer comes with what they said while answering: that is their reasoning, so judge it the same way as written reasoning.`;
 
 /** Caps the map shown to the tutor, so a huge library cannot crowd out the conversation. */
@@ -399,7 +399,6 @@ export function libraryContext(library: Library): string {
 	return lines.length > 1 ? lines.join("\n") : "";
 }
 
-/** Today's date, so the tutor can pace toward dates the learner gave. */
 /** On the phone the tutor arranges for a small screen; on the Mac nothing needs saying. */
 export function deviceLine(device: Device): string {
 	return device === "phone"
@@ -407,6 +406,7 @@ export function deviceLine(device: Device): string {
 		: "";
 }
 
+/** Today's date, so the tutor can pace toward dates the learner gave. */
 export function todayLine(now: number): string {
 	return `\n\nToday is ${new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`;
 }
@@ -431,7 +431,6 @@ export function since(then: number, now: number): string {
 	return `${Math.round(days / 7)} weeks`;
 }
 
-/** The note a fresh chat starts with when the learner comes back: how long it has been, and how the last chat ended. */
 /** What the tutor reads of a workspace run: the learner's files and what came out, cut to a size worth reading. */
 export function codeRunNote(
 	workspace: string,
@@ -512,6 +511,7 @@ export function ownRunText(result: CodeResult): string {
 	return [ending, ...outputSections(result, 8000)].join("\n");
 }
 
+/** The note a fresh chat starts with when the learner comes back: how long it has been, and how the last chat ended. */
 export function comingBackNote(
 	last:
 		| {
