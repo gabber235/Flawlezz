@@ -4,7 +4,7 @@
 # Every check runs inside `devenv shell` (the devenv piece), so it gets the toolchain and the
 # devenv scripts (`sandbox-build`, `shell-deps`) without anything installed by hand.
 
-use = ["devenv", "typescript", "react", "bun", "rust", "safety", "agents", "playwright"]
+use = ["devenv", "typescript", "biome", "react", "bun", "rust", "safety", "agents", "playwright"]
 
 # Prose and reference material need no proof: an edit to them alone reruns no check.
 # experiments/ and spikes/ are reference, not code the application builds on (README.md).
