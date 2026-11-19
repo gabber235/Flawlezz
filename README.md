@@ -53,9 +53,10 @@ Every change is proven by [Fearlezz](https://github.com/fearlezz-dev/fearlezz) w
 
 - `fearlezz run` proves the work in progress and reuses what did not change. `check` (a devenv script) proves the commit fresh, as CI does.
 - **No real model in any test.** The engine's tests and the pictures talk to a scripted tutor (the pi-ai faux provider), so they are fast and the same every run.
-- **Pictures of the screen.** `screen/look` plays a learner through the built screen in WebKit against the stage (`engine/src/stage`): a real engine whose tutor follows a script from `engine/src/stage/scenes.ts`. A new screen or state gets a scene and a look test beside the others. Fearlezz compares every picture with the same test on the base commit, so no pictures are kept in the repository; a person reviews the changed ones on the pull request.
+- **Pictures of the screen.** `screen/look` plays a learner through the built screen in WebKit against the stage (`engine/src/stage`): a real engine whose tutor follows a script from `engine/src/stage/scenes.ts`. A new screen or state gets a scene and a look test beside the others. Fearlezz compares every picture with the same test on the base commit, so no pictures are kept in the repository.
 - **A bug fix comes with a test** that fails without the fix. Fearlezz runs a `fix:` change's tests on the base commit to show it.
 - **CI** runs the same proof on every pull request and push to `main` (`.github/workflows/proof.yml`), on Namespace runners: a Mac leg runs every check, and a Linux leg boots the sandbox's VMs with KVM, since a Mac runner cannot start a VM of its own. The `gate` job is the one to require.
+- **Review on the proof host.** CI sends each proof to the [Fearlezz proof host](https://fearlezz.seamlezz.com); the job summary links its page. There every changed picture shows before and after: a person marks it as looking right or leaves a note on a region, and an admin accepts a weakening of the proof. After `fearlezz setup login`, local runs show there too, marked unproven, and `fearlezz --notes` brings the open notes back to the agent.
 
 ## Where to look
 
