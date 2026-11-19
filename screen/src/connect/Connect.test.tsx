@@ -10,6 +10,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { EngineClient } from "../engine/client.ts";
 import { Connect, ProviderSignIn } from "./Connect.tsx";
 
+const disabledConnect =
+	/<button[^>]*type="submit"[^>]*disabled=""[^>]*>Connect/;
+const readyNext = /<button class="press-button" type="submit">Next/;
+
 const client = {} as EngineClient;
 const providers: ProviderOption[] = [
 	{
@@ -147,9 +151,7 @@ describe("signing in", () => {
 		const out = signingIn({ ask: { kind: "secret", message: "Your key" } });
 		expect(out).toContain("Your OpenAI key");
 		expect(out).toContain('type="password"');
-		expect(out).toMatch(
-			/<button[^>]*type="submit"[^>]*disabled=""[^>]*>Connect/,
-		);
+		expect(out).toMatch(disabledConnect);
 		expect(out).toContain("keychain");
 	});
 
@@ -158,7 +160,7 @@ describe("signing in", () => {
 			ask: { kind: "text", message: "Your server (blank for github.com)" },
 		});
 		expect(out).toContain("Your server (blank for github.com)");
-		expect(out).toMatch(/<button class="press-button" type="submit">Next/);
+		expect(out).toMatch(readyNext);
 	});
 
 	test("a choice lists each option with its detail", () => {

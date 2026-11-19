@@ -13,11 +13,12 @@ class FakeSource {
 	onopen: (() => void) | null = null;
 	onmessage: ((message: { data: string }) => void) | null = null;
 	onerror: (() => void) | null = null;
-	closed = false;
+	closed: boolean;
 	readonly url: URL;
 
 	constructor(url: URL) {
 		this.url = url;
+		this.closed = false;
 		FakeSource.opened.push(this);
 	}
 	close() {
@@ -52,7 +53,8 @@ const latest = () => {
 
 const realEventSource = globalThis.EventSource;
 const realFetch = globalThis.fetch;
-const client = engineClient({ url: "http://engine.test", token: "t0ken" });
+const engineUrl = "http://engine.test";
+const client = engineClient({ url: engineUrl, token: "t0ken" });
 const main = conversationId("main");
 const snapshot: ConversationEvent = {
 	type: "snapshot",
@@ -309,7 +311,7 @@ describe("sending", () => {
 			material: "mat1" as never,
 		});
 		const [call] = calls;
-		expect(call?.url).toBe("http://engine.test/materials?conversation=a%20b");
+		expect(call?.url).toBe(`${engineUrl}/materials?conversation=a%20b`);
 		expect(call?.init.headers).toMatchObject({
 			"content-type": "application/octet-stream",
 			"x-file-name": encodeURIComponent("Notes week 1/2 é.pdf"),
