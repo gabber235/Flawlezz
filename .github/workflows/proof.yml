@@ -1,7 +1,8 @@
 # Proves every pull request and every push to main with the checks in fearlezz.toml, on Namespace
 # runners: one leg per platform (fearlezz.toml [platform.*]), combined by the gate, which is the
-# check to require on main. The proof writes nothing to GitHub; the job summary says whether the
-# commit is proven and shows the changed pictures for a person to review on the pull request.
+# check to require on main. CI sends the proof to the Fearlezz proof host (the Fearlezz GitHub App
+# is installed on the repository), whose page shows every changed picture before and after, where
+# a person accepts each one or leaves a note, and an admin accepts a weakening.
 name: proof
 
 on:
@@ -15,6 +16,8 @@ permissions:
   contents: read
   # A pull request reuses passes from the proof its base commit's push kept.
   actions: read
+  # The OIDC token CI sends the proof to the proof host with.
+  id-token: write
 
 concurrency:
   group: proof-${{ github.event.pull_request.number || github.ref }}
