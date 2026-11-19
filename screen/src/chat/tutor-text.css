@@ -245,6 +245,8 @@
 	padding: 5px 10px;
 	text-align: left;
 	border-bottom: 1px solid var(--line);
+	/* A wide table scrolls sideways; breaking anywhere (from .tutor-message) would squeeze its words into single letters instead. */
+	overflow-wrap: normal;
 }
 
 .tutor-text th {

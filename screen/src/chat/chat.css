@@ -210,6 +210,8 @@
 .chat-log {
 	overflow-y: auto;
 	overscroll-behavior: contain;
+	/* The log keeps itself at the bottom (useStickToBottom); WebKit's scroll anchoring would pull it back up a few pixels after a reply lands. */
+	overflow-anchor: none;
 	display: flex;
 	flex-direction: column;
 }
