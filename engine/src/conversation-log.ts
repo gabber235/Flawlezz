@@ -1,9 +1,9 @@
 import {
 	applyEvent,
-	emptyConversation,
 	type Conversation,
 	type ConversationEvent,
 	type ConversationId,
+	emptyConversation,
 } from "@flawlezz/protocol";
 
 export type ConversationListener = (event: ConversationEvent) => void;
@@ -30,8 +30,12 @@ export class ConversationLog {
 
 	publish(event: ConversationEvent): void {
 		this.#state = applyEvent(this.#state, event);
-		for (const listener of this.#listeners) {
-			listener(event);
+		// A listener subscribed during the fan out already has this event in its snapshot, so it is
+		// left out; one unsubscribed during it gets nothing more.
+		for (const listener of [...this.#listeners]) {
+			if (this.#listeners.has(listener)) {
+				listener(event);
+			}
 		}
 	}
 

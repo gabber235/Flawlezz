@@ -1,4 +1,4 @@
-import { mkdir, rename, writeFile } from "node:fs/promises";
+import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import process from "node:process";
 import { logProblem } from "./log.ts";
@@ -10,8 +10,14 @@ export async function writeFileAtomic(
 ): Promise<void> {
 	await mkdir(dirname(path), { recursive: true });
 	const temporary = `${path}.${process.pid}.${crypto.randomUUID()}.tmp`;
-	await writeFile(temporary, data);
-	await rename(temporary, path);
+	try {
+		await writeFile(temporary, data);
+		await rename(temporary, path);
+	} catch (error) {
+		// A failed write or rename would otherwise leave the temporary file behind for good.
+		await rm(temporary, { force: true });
+		throw error;
+	}
 }
 
 /** Reads a JSON file; a missing file is `undefined`, an unreadable one is logged and `undefined`. */
