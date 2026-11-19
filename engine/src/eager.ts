@@ -47,8 +47,9 @@ export function eager<Reply>({
 	async function askModels(asked: string): Promise<Reply | undefined> {
 		const candidates = models();
 		let reply: Reply | undefined;
+		// The list can shrink during a turn (a provider signed out); the last model left stands in.
 		for (
-			let i = preferred;
+			let i = Math.max(0, Math.min(preferred, candidates.length - 1));
 			i < candidates.length && !stopped && reply === undefined;
 			i++
 		) {

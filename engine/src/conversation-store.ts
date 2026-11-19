@@ -22,6 +22,21 @@ const byKey = (a: string, b: string) => {
 	return a < b ? -1 : 1;
 };
 
+/** Whether a file holds a saved conversation, deep enough that reading its messages cannot throw. */
+const isSaved = (saved: unknown): saved is SavedConversation => {
+	if (!saved || typeof saved !== "object") {
+		return false;
+	}
+	const { conversation, transcript } = saved as Record<string, unknown>;
+	return (
+		typeof conversation === "object" &&
+		conversation !== null &&
+		"messages" in conversation &&
+		Array.isArray(conversation.messages) &&
+		Array.isArray(transcript)
+	);
+};
+
 /** One conversation as saved: what screens show and what the model saw. */
 export interface SavedConversation {
 	readonly conversation: Conversation;
@@ -53,12 +68,7 @@ export function folderConversationStore(dir: string): ConversationStore {
 	const path = (key: string) => join(dir, `${check(key)}.json`);
 	const read = async (key: string) => {
 		const saved = await readJson(path(key));
-		return saved &&
-			typeof saved === "object" &&
-			"conversation" in saved &&
-			"transcript" in saved
-			? (saved as SavedConversation)
-			: undefined;
+		return isSaved(saved) ? saved : undefined;
 	};
 	const chatKeys = async () => {
 		const names = await readdir(dir).catch(() => [] as string[]);
@@ -70,7 +80,9 @@ export function folderConversationStore(dir: string): ConversationStore {
 	};
 	return {
 		load: read,
-		save: (key, saved) => writeFileAtomic(path(key), JSON.stringify(saved)),
+		save: async (key, saved) => {
+			await writeFileAtomic(path(key), JSON.stringify(saved));
+		},
 		async lastChat(before) {
 			const last = (await chatKeys()).filter((key) => key < before).at(-1);
 			return last ? read(last) : undefined;
