@@ -63,7 +63,7 @@ export function ModelPicker({ providers, current, onPick }: ModelPickerProps) {
 				className="field"
 				value={query}
 				onChange={(event) => setQuery(event.target.value)}
-				placeholder={`Search ${total} models`}
+				placeholder={`Search ${total} model${total === 1 ? "" : "s"}`}
 				aria-label="Search models"
 				// biome-ignore lint/a11y/noAutofocus: The picker opens on the learner's request, and the search box is where they start typing.
 				autoFocus={current === undefined}

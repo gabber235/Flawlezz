@@ -27,7 +27,7 @@ function ProviderRow({
 				<span className="settings-row-note">
 					{usedByTutor
 						? "The tutor's model is here"
-						: `${provider.models.length} models`}
+						: `${provider.models.length} model${provider.models.length === 1 ? "" : "s"}`}
 				</span>
 			</span>
 			<ConfirmButton
