@@ -1,16 +1,20 @@
 import type { Tool, ToolCall } from "@earendil-works/pi-ai";
+import type { SourcePart } from "@flawlezz/protocol";
 import Type, { type Static } from "typebox";
 import { Compile } from "typebox/compile";
-import type { SourcePart } from "@flawlezz/protocol";
 import { MapChangeSchema } from "./library/edit.ts";
 import type { MaterialLibrary } from "./library/library.ts";
+import { logProblem } from "./log.ts";
 import type { Page } from "./page.ts";
 import type { OpenSources } from "./sources.ts";
-import { logProblem } from "./log.ts";
+
+/** Text the library keeps or the learner sees needs more than spaces; `minLength` alone lets "  " through. */
+const filled = "\\S";
 
 const NoteKnowledge = Type.Object({
 	idea: Type.String({
 		minLength: 1,
+		pattern: filled,
 		maxLength: 120,
 		description:
 			"The idea's title on the map. A new title adds the idea to the map.",
@@ -21,6 +25,7 @@ const NoteKnowledge = Type.Object({
 	),
 	evidence: Type.String({
 		minLength: 1,
+		pattern: filled,
 		maxLength: 400,
 		description: "What you saw, in one sentence, so you can build on it later.",
 	}),
@@ -53,16 +58,19 @@ const checkEditMap = Compile(EditMap);
 const StartLesson = Type.Object({
 	idea: Type.String({
 		minLength: 1,
+		pattern: filled,
 		maxLength: 120,
 		description: "The title of the idea on the map that the lesson teaches.",
 	}),
 	title: Type.String({
 		minLength: 1,
+		pattern: filled,
 		maxLength: 80,
 		description: "What the learner sees, short: 'Where sample averages land'.",
 	}),
 	why: Type.String({
 		minLength: 1,
+		pattern: filled,
 		maxLength: 300,
 		description: "Why this idea now, in one sentence built on what they know.",
 	}),
@@ -75,19 +83,24 @@ const StartLesson = Type.Object({
 const checkStartLesson = Compile(StartLesson);
 
 const FinishLesson = Type.Object({
-	learned: Type.Array(Type.String({ minLength: 1, maxLength: 120 }), {
-		minItems: 1,
-		maxItems: 12,
-		description: "Titles of the ideas on the map that are now the learner's.",
-	}),
+	learned: Type.Array(
+		Type.String({ minLength: 1, pattern: filled, maxLength: 120 }),
+		{
+			minItems: 1,
+			maxItems: 12,
+			description: "Titles of the ideas on the map that are now the learner's.",
+		},
+	),
 	summary: Type.String({
 		minLength: 1,
+		pattern: filled,
 		maxLength: 300,
 		description: "What they can do now, in one sentence.",
 	}),
 	noticed: Type.Optional(
 		Type.String({
 			minLength: 1,
+			pattern: filled,
 			maxLength: 300,
 			description:
 				"Only when something stood out: what about your teaching worked or did not for this learner, in one sentence. 'The picture made it click; the formula first lost them.'",
@@ -104,6 +117,7 @@ const ShowVisual = Type.Object({
 	}),
 	title: Type.String({
 		minLength: 1,
+		pattern: filled,
 		maxLength: 80,
 		description: "What the learner sees above it.",
 	}),
@@ -117,13 +131,17 @@ const ShowVisual = Type.Object({
 const checkShowVisual = Compile(ShowVisual);
 
 const ShowMap = Type.Object({
-	ideas: Type.Array(Type.String({ minLength: 1, maxLength: 120 }), {
-		minItems: 1,
-		maxItems: 12,
-		description: "Titles of the ideas on the map to close in on.",
-	}),
+	ideas: Type.Array(
+		Type.String({ minLength: 1, pattern: filled, maxLength: 120 }),
+		{
+			minItems: 1,
+			maxItems: 12,
+			description: "Titles of the ideas on the map to close in on.",
+		},
+	),
 	title: Type.String({
 		minLength: 1,
+		pattern: filled,
 		maxLength: 80,
 		description: "What the learner sees above it: 'You skipped two steps'.",
 	}),
@@ -143,14 +161,16 @@ const MarkAnswer = Type.Object({
 const checkMarkAnswer = Compile(MarkAnswer);
 
 const files = (description: string) =>
-	Type.Record(
-		Type.String({
+	Type.Record(Type.String(), Type.String({ maxLength: 50_000 }), {
+		minProperties: 1,
+		maxProperties: 8,
+		// A pattern on the key schema only picks which values it checks; any other key would pass.
+		propertyNames: {
 			pattern: "^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$",
 			maxLength: 120,
-		}),
-		Type.String({ maxLength: 50_000 }),
-		{ minProperties: 1, maxProperties: 8, description },
-	);
+		},
+		description,
+	});
 const command = (description: string) =>
 	Type.Array(Type.String({ minLength: 1, maxLength: 500 }), {
 		minItems: 1,
@@ -165,6 +185,7 @@ const ShowWorkspace = Type.Object({
 	}),
 	title: Type.String({
 		minLength: 1,
+		pattern: filled,
 		maxLength: 80,
 		description: "What the learner sees above it.",
 	}),
@@ -204,6 +225,7 @@ const ShowPad = Type.Object({
 	}),
 	title: Type.String({
 		minLength: 1,
+		pattern: filled,
 		maxLength: 80,
 		description:
 			"What the learner sees above it: the task, such as Solve for x.",
@@ -250,6 +272,7 @@ const checkCloseVisual = Compile(CloseVisual);
 const Remember = Type.Object({
 	fact: Type.String({
 		minLength: 1,
+		pattern: filled,
 		maxLength: 200,
 		description:
 			"One short fact about the learner, in the third person: 'Statistics exam on 5 December, written, 3 hours'.",
@@ -260,12 +283,14 @@ const checkRemember = Compile(Remember);
 const ProposeTeaching = Type.Object({
 	rule: Type.String({
 		minLength: 1,
+		pattern: filled,
 		maxLength: 200,
 		description:
 			"The change, as a rule for yourself: 'Show a picture before the formula.'",
 	}),
 	why: Type.String({
 		minLength: 1,
+		pattern: filled,
 		maxLength: 300,
 		description:
 			"What you saw that led to it, in one sentence to the learner: 'In the last two lessons the picture clicked before the formula did.'",
@@ -279,6 +304,7 @@ const AnswerTeaching = Type.Object({
 	rule: Type.Optional(
 		Type.String({
 			minLength: 1,
+			pattern: filled,
 			maxLength: 200,
 			description: "Only when they changed it: the rule in its new wording.",
 		}),
@@ -347,8 +373,37 @@ const Quote = Type.Object({
 });
 const checkQuote = Compile(Quote);
 
-const invalid = (errors: Iterable<{ message: string }>) =>
-	`Not done: ${[...errors][0]?.message ?? "invalid arguments"}.`;
+const index = /^\d+$/;
+const identifier = /^[A-Za-z_]\w*$/;
+
+/** An argument's place as the model wrote it, from a JSON pointer: `files["main.py"]`, `learned[1]`. */
+function placeOf(pointer: string): string {
+	return pointer
+		.split("/")
+		.slice(1)
+		.map((key) => key.replaceAll("~1", "/").replaceAll("~0", "~"))
+		.reduce((place, key) => {
+			if (index.test(key)) {
+				return `${place}[${key}]`;
+			}
+			if (identifier.test(key)) {
+				return place ? `${place}.${key}` : key;
+			}
+			return `${place}[${JSON.stringify(key)}]`;
+		}, "");
+}
+
+/** The first problem with the arguments, naming the argument so the model can fix it. */
+function invalid(
+	errors: Iterable<{ readonly instancePath: string; readonly message: string }>,
+): string {
+	const [first] = errors;
+	if (!first) {
+		return "Not done: invalid arguments.";
+	}
+	const place = placeOf(first.instancePath);
+	return `Not done: ${place ? `${place} ` : ""}${first.message}.`;
+}
 
 /** A tool the tutor can call during its turn. Whatever happens, the model gets text back it can act on. */
 export interface TutorTool {
@@ -705,12 +760,12 @@ export function readMaterialTool(
 			if (!found) {
 				return `There is no material called "${args.from}".`;
 			}
-			const { where } = args;
+			const where = args.where?.trim();
 			if (!where) {
 				return `"${found.name}" has these parts:\n${found.sections.map((s) => `- ${s.where}: ${s.text.slice(0, 160).replace(/\s+/g, " ")}…`).join("\n")}`;
 			}
 			const section = found.sections.find(
-				(s) => s.where.toLowerCase() === where.trim().toLowerCase(),
+				(s) => s.where.toLowerCase() === where.toLowerCase(),
 			);
 			return section
 				? `"${found.name}", ${section.where}:\n${section.text.slice(0, 24_000)}`
@@ -742,10 +797,11 @@ export function quoteTool(
 			if (!origin) {
 				return `Not shown: that text is not in "${args.from}" word for word. Quote it exactly, or say it in your own words marked :unsourced[...].`;
 			}
+			const translation = args.translation?.trim();
 			show({
 				kind: "source",
 				quote: args.quote.trim(),
-				...(args.translation ? { translation: args.translation.trim() } : {}),
+				...(translation ? { translation } : {}),
 				origin,
 			});
 			return "Shown.";
