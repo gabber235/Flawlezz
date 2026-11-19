@@ -312,4 +312,157 @@ mod tests {
         )
         .expect_err("an unknown field is refused");
     }
+
+    fn with_files(files: &serde_json::Value) -> Result<Run, RequestError> {
+        request(
+            &serde_json::json!({ "image": "python", "files": files, "command": ["true"] })
+                .to_string(),
+        )
+    }
+
+    #[test]
+    fn plain_names_that_only_look_odd_are_allowed() {
+        for path in [
+            ".env",
+            "...",
+            "a.b/c..d",
+            "src/.hidden/x",
+            "with space.py",
+            "ünï.py",
+        ] {
+            let run = with_files(&serde_json::json!({ path: "x" })).unwrap();
+            assert_eq!(run.files[0].path, path);
+        }
+    }
+
+    #[test]
+    fn every_way_out_or_around_the_working_directory_is_refused() {
+        for path in ["a/./b", "a/..", "a/", "..", ".", "a\0b", "\\server\\share"] {
+            let error = with_files(&serde_json::json!({ path: "x" })).unwrap_err();
+            assert_eq!(error, RequestError::BadPath(path.to_owned()), "{path:?}");
+        }
+    }
+
+    #[test]
+    fn the_file_count_and_size_limits_are_inclusive() {
+        let files = |count: usize| -> serde_json::Value {
+            (0..count)
+                .map(|i| (format!("f{i}"), serde_json::Value::from("x")))
+                .collect::<serde_json::Map<_, _>>()
+                .into()
+        };
+        assert_eq!(
+            with_files(&files(MAX_FILES)).unwrap().files.len(),
+            MAX_FILES
+        );
+        assert_eq!(
+            with_files(&files(MAX_FILES + 1)),
+            Err(RequestError::TooManyFiles)
+        );
+
+        let half = "x".repeat(MAX_FILE_BYTES / 2);
+        let exact = serde_json::json!({ "a": half, "b": half });
+        assert_eq!(with_files(&exact).unwrap().files.len(), 2);
+        let over = serde_json::json!({ "a": half, "b": format!("{half}x") });
+        assert_eq!(with_files(&over), Err(RequestError::TooLarge));
+    }
+
+    #[test]
+    fn the_size_limit_counts_bytes_not_characters() {
+        // "é" is two bytes in UTF-8.
+        let contents = "é".repeat(MAX_FILE_BYTES / 2 + 1);
+        assert_eq!(
+            with_files(&serde_json::json!({ "a": contents })),
+            Err(RequestError::TooLarge)
+        );
+    }
+
+    #[test]
+    fn each_limit_takes_its_ends_and_refuses_one_past_them() {
+        let limits = |limits: serde_json::Value| {
+            request(
+                &serde_json::json!({ "image": "python", "command": ["true"], "limits": limits })
+                    .to_string(),
+            )
+        };
+        for (name, low, high) in [("cpus", 1, 4), ("memoryMb", 128, 4096), ("seconds", 1, 300)] {
+            for ok in [low, high] {
+                limits(serde_json::json!({ name: ok })).unwrap();
+            }
+            for bad in [low - 1, high + 1] {
+                assert_eq!(
+                    limits(serde_json::json!({ name: bad })),
+                    Err(RequestError::OutOfBounds {
+                        limit: name,
+                        min: low,
+                        max: high
+                    }),
+                    "{name} {bad}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_limit_too_big_for_its_type_or_negative_is_refused_when_read() {
+        for limits in [
+            r#"{"cpus":256}"#,
+            r#"{"cpus":-1}"#,
+            r#"{"memoryMb":4294967296}"#,
+            r#"{"seconds":1.5}"#,
+            r#"{"gpu":1}"#,
+        ] {
+            let json = format!(r#"{{"image":"python","command":["true"],"limits":{limits}}}"#);
+            assert!(
+                serde_json::from_str::<RunRequest>(&json).is_err(),
+                "{limits}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_image_is_trimmed_and_the_command_kept_as_given() {
+        let run =
+            request(r#"{"image":"  python:3 \n","command":["sh","-c","echo  hi"," "]}"#).unwrap();
+        assert_eq!(run.image, "python:3");
+        assert_eq!(run.command, ["sh", "-c", "echo  hi", " "]);
+    }
+
+    #[test]
+    fn errors_say_what_is_wrong_in_words() {
+        assert_eq!(RequestError::TooManyFiles.to_string(), "more than 64 files");
+        assert_eq!(
+            RequestError::TooLarge.to_string(),
+            "the files are larger than 2048 KB together"
+        );
+        assert_eq!(
+            RequestError::OutOfBounds {
+                limit: "cpus",
+                min: 1,
+                max: 4
+            }
+            .to_string(),
+            "cpus must be between 1 and 4"
+        );
+        assert_eq!(
+            RequestError::BadPath("../x".into()).to_string(),
+            r#""../x" is not a plain relative file path"#
+        );
+    }
+
+    #[test]
+    fn an_outcome_is_written_in_the_engine_s_field_names() {
+        let outcome = Outcome {
+            exit: None,
+            stdout: "o".into(),
+            stderr: "e".into(),
+            truncated: true,
+            timed_out: true,
+            millis: 7,
+        };
+        assert_eq!(
+            serde_json::to_value(&outcome).unwrap(),
+            serde_json::json!({ "exit": null, "stdout": "o", "stderr": "e", "truncated": true, "timedOut": true, "millis": 7 })
+        );
+    }
 }

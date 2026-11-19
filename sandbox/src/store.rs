@@ -158,6 +158,10 @@ impl Store {
             Version::Digest(digest) => digest.clone(),
         };
         let (media_type, body) = registry.manifest(image, &reference)?;
+        // A pinned digest names what the registry answered first: an index or a manifest.
+        if let Version::Digest(pinned) = &image.version {
+            verify_bytes(pinned, &body)?;
+        }
         let (digest, body) = if INDEX_TYPES.contains(&media_type.as_str()) || is_index(&body) {
             let index: Index = serde_json::from_slice(&body)
                 .map_err(|e| StoreError::Registry(RegistryError::Protocol(e.to_string())))?;
@@ -175,12 +179,6 @@ impl Store {
         } else {
             (sha256_of(&body), body)
         };
-        if let Version::Digest(pinned) = &image.version
-            && !is_index(&body)
-            && pinned != &digest
-        {
-            return Err(StoreError::Corrupt(pinned.clone()));
-        }
 
         let found = match self.unpacked(&digest) {
             Some(found) => found,
@@ -438,6 +436,8 @@ mod tests {
     use std::collections::HashMap;
     use std::io::Write;
 
+    const MANIFEST_TYPE: &str = "application/vnd.oci.image.manifest.v1+json";
+
     /// An offline registry holding blobs and manifests by digest, and tags.
     #[derive(Default)]
     struct Fake {
@@ -615,6 +615,156 @@ mod tests {
         assert!(store.image("python:3", &fake).is_err());
         assert_eq!(fs::read_dir(dir.path().join("images")).unwrap().count(), 0);
         assert!(!dir.path().join("refs").exists());
+    }
+
+    #[test]
+    fn an_image_pinned_by_its_index_digest_is_pulled_and_the_index_is_checked() {
+        let (mut fake, manifest) = python();
+        let index = fake.tags["3"].1.clone();
+        let pinned = fake.add(index.clone());
+
+        let dir = tempfile::tempdir().unwrap();
+        let image = Store::new(dir.path())
+            .image(&format!("python@{pinned}"), &fake)
+            .unwrap();
+        assert!(
+            image
+                .root
+                .starts_with(dir.path().join("images").join(manifest.replace(':', "-")))
+        );
+
+        // Different bytes under the pinned digest: still a valid index, but not the one pinned.
+        let mut tampered = index;
+        tampered.push(b' ');
+        fake.blobs.insert(pinned.clone(), tampered);
+        let dir = tempfile::tempdir().unwrap();
+        match Store::new(dir.path()).image(&format!("python@{pinned}"), &fake) {
+            Err(StoreError::Corrupt(digest)) => assert_eq!(digest, pinned),
+            other => panic!("a tampered index is refused, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_manifest_pinned_by_digest_must_match_it() {
+        let (mut fake, manifest) = python();
+        let dir = tempfile::tempdir().unwrap();
+        Store::new(dir.path())
+            .image(&format!("python@{manifest}"), &fake)
+            .unwrap();
+
+        let mut tampered = fake.blobs[&manifest].clone();
+        tampered.push(b' ');
+        fake.blobs.insert(manifest.clone(), tampered);
+        let dir = tempfile::tempdir().unwrap();
+        assert!(matches!(
+            Store::new(dir.path()).image(&format!("python@{manifest}"), &fake),
+            Err(StoreError::Corrupt(digest)) if digest == manifest
+        ));
+        assert!(!dir.path().join("refs").exists());
+    }
+
+    #[test]
+    fn a_tag_whose_index_moved_is_pulled_again_and_the_old_one_still_listed_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::new(dir.path());
+        let (fake, first) = python();
+        store.image("python:3", &fake).unwrap();
+        let (mut fake, _) = python();
+        let config = fake.add(br#"{"config":{"Env":["A=b"]}}"#.to_vec());
+        let layer = fake.add(gzip_layer("new", "n"));
+        let manifest = fake.add(
+            serde_json::to_vec(&serde_json::json!({ "config": { "digest": config }, "layers": [ { "digest": layer } ] }))
+                .unwrap(),
+        );
+        let index = serde_json::json!({ "manifests": [ { "digest": manifest, "platform": { "architecture": host_architecture(), "os": "linux" } } ] });
+        fake.tags.insert(
+            "3".into(),
+            (INDEX_TYPES[0].into(), serde_json::to_vec(&index).unwrap()),
+        );
+        let image = store
+            .pull(&ImageRef::parse("python:3").unwrap(), &fake)
+            .unwrap();
+        assert_ne!(first, manifest);
+        assert_eq!(image.config.env, ["A=b"]);
+        assert_eq!(fs::read_to_string(image.root.join("new")).unwrap(), "n");
+        // The reference now names the new image; the store lists it once.
+        assert_eq!(store.image("python:3", &fake).unwrap(), image);
+        assert_eq!(store.images().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_plain_tar_layer_and_a_config_without_fields_still_unpack() {
+        let mut fake = Fake::default();
+        let config = fake.add(b"{}".to_vec());
+        let mut builder = tar::Builder::new(Vec::new());
+        let mut header = tar::Header::new_gnu();
+        header.set_size(2);
+        header.set_mode(0o644);
+        builder
+            .append_data(&mut header, "plain", &b"ok"[..])
+            .unwrap();
+        let layer = fake.add(builder.into_inner().unwrap());
+        let manifest = serde_json::json!({ "config": { "digest": config }, "layers": [ { "mediaType": "application/vnd.oci.image.layer.v1.tar", "digest": layer } ] });
+        fake.tags.insert(
+            "latest".into(),
+            (MANIFEST_TYPE.into(), serde_json::to_vec(&manifest).unwrap()),
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let image = Store::new(dir.path()).image("plain", &fake).unwrap();
+        assert_eq!(fs::read_to_string(image.root.join("plain")).unwrap(), "ok");
+        assert_eq!(image.config, ImageConfig::default());
+    }
+
+    #[test]
+    fn a_plain_tar_layer_that_does_not_match_its_digest_is_refused() {
+        let mut fake = Fake::default();
+        let config = fake.add(b"{}".to_vec());
+        let mut builder = tar::Builder::new(Vec::new());
+        let mut header = tar::Header::new_gnu();
+        header.set_size(2);
+        header.set_mode(0o644);
+        builder
+            .append_data(&mut header, "plain", &b"ok"[..])
+            .unwrap();
+        let tar = builder.into_inner().unwrap();
+        let layer = sha256_of(b"something else");
+        fake.blobs.insert(layer.clone(), tar);
+        let manifest = serde_json::json!({ "config": { "digest": config }, "layers": [ { "digest": layer } ] });
+        fake.tags.insert(
+            "latest".into(),
+            (MANIFEST_TYPE.into(), serde_json::to_vec(&manifest).unwrap()),
+        );
+        let dir = tempfile::tempdir().unwrap();
+        Store::new(dir.path())
+            .image("plain", &fake)
+            .expect_err("the layer does not match its digest");
+        assert_eq!(fs::read_dir(dir.path().join("images")).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn an_index_served_under_another_media_type_is_still_read_as_an_index() {
+        let (mut fake, manifest) = python();
+        fake.tags.get_mut("3").unwrap().0 = "application/json".into();
+        let dir = tempfile::tempdir().unwrap();
+        let image = Store::new(dir.path()).image("python:3", &fake).unwrap();
+        assert!(
+            image
+                .root
+                .starts_with(dir.path().join("images").join(manifest.replace(':', "-")))
+        );
+    }
+
+    #[test]
+    fn a_platform_manifest_that_does_not_match_the_index_is_refused() {
+        let (mut fake, manifest) = python();
+        let mut tampered = fake.blobs[&manifest].clone();
+        tampered.push(b' ');
+        fake.blobs.insert(manifest.clone(), tampered);
+        let dir = tempfile::tempdir().unwrap();
+        assert!(matches!(
+            Store::new(dir.path()).image("python:3", &fake),
+            Err(StoreError::Corrupt(digest)) if digest == manifest
+        ));
     }
 
     #[test]
