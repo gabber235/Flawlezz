@@ -25,6 +25,7 @@ import {
 	frame,
 	islandsOnly,
 	layoutAfter,
+	onDevicePixel,
 	overview,
 	panBy,
 	readableScale,
@@ -83,11 +84,18 @@ function fitView(
 		};
 	}
 	const scale = Math.min(size.w / view.w, size.h / view.h);
+	const ratio = globalThis.devicePixelRatio || 1;
 	return {
 		scale,
 		shift: {
-			x: size.left + (size.w - view.w * scale) / 2 - view.x * scale,
-			y: size.top + (size.h - view.h * scale) / 2 - view.y * scale,
+			x: onDevicePixel(
+				size.left + (size.w - view.w * scale) / 2 - view.x * scale,
+				ratio,
+			),
+			y: onDevicePixel(
+				size.top + (size.h - view.h * scale) / 2 - view.y * scale,
+				ratio,
+			),
 		},
 		far: islandsOnly(layout, scaleOf(view, size)),
 	};

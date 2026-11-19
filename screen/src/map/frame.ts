@@ -161,4 +161,13 @@ export function panBy(
 	return viewAt(cx + dx, cy + dy, scaleOf(view, size), size, world);
 }
 
+/**
+ * A position in CSS pixels moved to the nearest device pixel. WebKit draws the map a shade
+ * differently from one paint to the next when it sits between pixels, and its text is crisper
+ * on whole ones.
+ */
+export function onDevicePixel(value: number, ratio: number): number {
+	return Math.round(value * ratio) / ratio;
+}
+
 export { readableScale };
