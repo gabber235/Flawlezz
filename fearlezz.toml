@@ -16,6 +16,18 @@ no_proof = ["*.md", "docs/**", "experiments/**", "spikes/**"]
 clone = ["node_modules", "engine/node_modules", "screen/node_modules", "protocol/node_modules"]
 clone_when = ["bun.lock"]
 
+# CI proves on Namespace runners (.github/workflows/proof.yml), one leg per platform. Every check
+# runs on the Mac; the Linux leg boots the sandbox's VMs with KVM, which no Mac runner can.
+[platform.mac]
+runs-on = "namespace-profile-flawlezz-mac"
+os = "macos"
+default = true
+matrix = { no_vm = "the Namespace Mac runner is a VM without nested virtualization" }
+
+[platform.linux]
+runs-on = "namespace-profile-flawlezz-linux"
+os = "linux"
+
 # TypeScript: Biome, the type checker and Bun's test runner (the bun piece). The project's
 # tsconfig.json already sets noEmit and the files to check.
 [check.tsc]
@@ -36,9 +48,14 @@ run = "shell-deps && cargo clippy --all-targets --quiet --message-format=json"
 [check."tests/shell"]
 run = "shell-deps && cargo test --quiet"
 
-# The sandbox tests start real micro VMs with the guest `sandbox-build` makes.
+# The sandbox tests start real micro VMs with the guest `sandbox-build` makes: with the Mac's
+# hypervisor on a developer's Mac, and with KVM on CI's Linux leg. CI's Mac runner is itself a VM
+# that cannot start another, so its leg names why in FLAWLEZZ_SANDBOX_NO_VM and only the VM
+# runs skip there (sandbox/tests/vm.rs).
 [check."tests/sandbox"]
 run = "sandbox-build && cargo test --quiet"
+on = ["mac", "linux"]
+env = ["FLAWLEZZ_SANDBOX_NO_VM"]
 
 # Pictures of the screen: Playwright plays a learner through the built screen in WebKit (Apple's
 # web engine, as in the Mac and iPhone apps) against the stage, a real engine with a scripted
