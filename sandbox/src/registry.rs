@@ -56,6 +56,7 @@ pub trait Registry {
 }
 
 /// A registry over HTTPS, anonymous: public images only.
+#[derive(Debug)]
 pub struct HttpRegistry {
     agent: ureq::Agent,
     /// Always `https` for real registries; the tests serve plain HTTP on a local port.
