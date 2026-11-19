@@ -90,6 +90,30 @@ test("when the engine goes away the chat says so, and carries on once it is back
 	await still(page, "engine-back.png");
 });
 
+test("a message sent while the engine is away goes out once it is back", async ({
+	page,
+	layout,
+}) => {
+	onlyOn(
+		layout,
+		"mac",
+		"on the phone the link to the Mac decides when the engine is reachable, which the test above pictures",
+	);
+	await openScene(page, "reply");
+	await stopEngine(page);
+	await expect(page.getByText("Reconnecting to the engine")).toBeVisible();
+	await say(page, "What is a standard error?");
+
+	await restartEngine(page);
+	await expect(page.getByText("four times as many samples")).toBeVisible({
+		timeout: 10_000,
+	});
+	await expect(
+		page.getByRole("textbox", { name: "Message to the tutor" }),
+	).toHaveValue("");
+	await still(page, "sent-after-reconnect.png");
+});
+
 test("a phone on a slow link to the Mac says so once", async ({
 	page,
 	layout,
