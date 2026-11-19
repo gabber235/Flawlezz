@@ -102,7 +102,9 @@ test("a message sent while the engine is away goes out once it is back", async (
 	await openScene(page, "reply");
 	// Connected first (adding material waits for the engine), so the engine goes away from a
 	// screen that had it, rather than one still reaching it for the first time.
-	await expect(page.getByRole("button", { name: "Add material" })).toBeEnabled();
+	await expect(
+		page.getByRole("button", { name: "Add material" }),
+	).toBeEnabled();
 	await stopEngine(page);
 	await expect(page.getByText("Reconnecting to the engine")).toBeVisible();
 	await say(page, "What is a standard error?");
