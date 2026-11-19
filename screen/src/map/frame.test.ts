@@ -3,6 +3,7 @@ import {
 	frame,
 	islandsOnly,
 	layoutAfter,
+	onDevicePixel,
 	panBy,
 	readableScale,
 	scaleOf,
@@ -81,5 +82,18 @@ describe("map frame", () => {
 		expect(layoutAfter("tiles", readableScale * 1.2, 0.9, size, world)).toBe(
 			"tiles",
 		);
+	});
+});
+
+describe("the map's position", () => {
+	test("lands on a whole device pixel", () => {
+		expect(onDevicePixel(107.559446, 1)).toBe(108);
+		expect(onDevicePixel(107.559446, 2)).toBe(107.5);
+		expect(onDevicePixel(79.29185, 3)).toBeCloseTo(79.333_333, 5);
+	});
+
+	test("already on a device pixel, it stays put", () => {
+		expect(onDevicePixel(40.5, 2)).toBe(40.5);
+		expect(onDevicePixel(-12, 1)).toBe(-12);
 	});
 });
