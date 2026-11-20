@@ -24,6 +24,20 @@ const phone = {
 	layout: "phone",
 } as const;
 
+// Each still is named viewport/theme/still (desktop/dark/welcome.png), so the proof host shows
+// one screen once, with its viewports and themes as variants of it.
+const stills = out ? `${out}/stills` : "look/.stills";
+const variants = [
+	{ viewport: "desktop", device: mac },
+	{ viewport: "phone", device: phone },
+].flatMap(({ viewport, device }) =>
+	(["light", "dark"] as const).map((theme) => ({
+		name: `${viewport}-${theme}`,
+		use: { ...device, colorScheme: theme },
+		snapshotPathTemplate: `${stills}/${viewport}/${theme}/{arg}{ext}`,
+	})),
+);
+
 export default defineConfig<LookOptions>({
 	testDir: "look",
 	testMatch: "**/*.look.ts",
@@ -46,17 +60,11 @@ export default defineConfig<LookOptions>({
 		locale: "en-GB",
 		timezoneId: "Europe/Amsterdam",
 	},
-	projects: [
-		{ name: "mac-light", use: { ...mac, colorScheme: "light" } },
-		{ name: "mac-dark", use: { ...mac, colorScheme: "dark" } },
-		{ name: "phone-light", use: { ...phone, colorScheme: "light" } },
-		{ name: "phone-dark", use: { ...phone, colorScheme: "dark" } },
-	],
+	projects: variants,
 	...(out
 		? {
-				snapshotPathTemplate: `${out}/stills/{projectName}/{arg}{ext}`,
 				outputDir: `${out}/test-results`,
 				reporter: [["line"], ["junit", { outputFile: `${out}/junit.xml` }]],
 			}
-		: { snapshotPathTemplate: "look/.stills/{projectName}/{arg}{ext}" }),
+		: {}),
 });
