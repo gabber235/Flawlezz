@@ -1,3 +1,4 @@
+import process from "node:process";
 import { test as base, expect, type Page } from "@playwright/test";
 import type { SceneName } from "../../engine/src/stage/scenes.ts";
 import { type ShellSetup, standInShell } from "./shell.ts";
@@ -54,6 +55,23 @@ function steadyEventTimes(): void {
 	});
 }
 
+/**
+ * Where each test's film goes. A film is named viewport/theme/test, like the stills
+ * (playwright.config.ts), so the proof host shows a test's films as variants of one, and a README
+ * can name a film by its test. Fearlezz finds films under its run's films folder.
+ */
+const films = process.env.FEARLEZZ_OUT
+	? `${process.env.FEARLEZZ_OUT}/films`
+	: "look/.films";
+
+/** A test's title as a file name: "the learner zooms the map" becomes the-learner-zooms-the-map. */
+function filmName(title: string): string {
+	return title
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-|-$/g, "");
+}
+
 /** Which of the screen's layouts a project plays: the Mac's window or the iPhone's. */
 export type Layout = "mac" | "phone";
 
@@ -69,9 +87,28 @@ export interface Staged {
 	readonly time: number;
 }
 
-/** The look tests' `test`, which knows the project's layout. */
-export const test = base.extend<LookOptions>({
+/**
+ * The look tests' `test`, which knows the project's layout and keeps the film of every test
+ * under a name of its own (Playwright's own folder names say nothing of viewport and theme).
+ */
+export const test = base.extend<LookOptions & { film: undefined }>({
 	layout: ["mac", { option: true }],
+	film: [
+		async ({ page }, use, info) => {
+			await use(undefined);
+			const video = page.video();
+			if (!video) {
+				return;
+			}
+			// A film is only whole once its page is closed.
+			await page.close();
+			const [viewport, theme] = info.project.name.split("-");
+			await video.saveAs(
+				`${films}/${viewport}/${theme}/${filmName(info.title)}.webm`,
+			);
+		},
+		{ auto: true },
+	],
 });
 
 /** Skips the running test on the other layout, for a picture only `wanted` has, saying why. */
