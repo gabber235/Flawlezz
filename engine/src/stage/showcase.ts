@@ -159,6 +159,15 @@ export const showcase = {
 		tutor,
 		responses: [
 			fauxAssistantMessage(
+				"Three weeks is plenty if we keep a steady pace. Is it mostly calculations, or explaining ideas too?",
+			),
+			fauxAssistantMessage(
+				"Then we'll do both: work a few examples, and make sure you can say why they work. Where do you feel least sure?",
+			),
+			fauxAssistantMessage(
+				"Then let's start where most of it builds: averages. What would you like to understand about them?",
+			),
+			fauxAssistantMessage(
 				[
 					fauxText(
 						[
@@ -226,6 +235,13 @@ export const showcase = {
 		tutor,
 		responses: [
 			fauxAssistantMessage(
+				"Good choice: it's all about splitting a throw into sideways and upward motion. Have you seen that split before?",
+			),
+			fauxAssistantMessage(
+				"Great, that's the hard part done. Gravity only pulls on the upward part; the sideways part just keeps going.",
+			),
+			fauxAssistantMessage("Sure. Let's start with a puzzle about throwing."),
+			fauxAssistantMessage(
 				[
 					fauxText(
 						"Guess first: low, high, or somewhere in between? Then try it.",
@@ -247,6 +263,15 @@ export const showcase = {
 		connected: true,
 		tutor,
 		responses: [
+			fauxAssistantMessage(
+				"That's common, and usually it's one step that goes wrong, not the whole method. Which part trips you up?",
+			),
+			fauxAssistantMessage(
+				"Then we'll go slowly there: one move per line, doing the same thing to both sides each time.",
+			),
+			fauxAssistantMessage(
+				"Then let's practise until it feels easy. Ask for one whenever you're ready.",
+			),
 			fauxAssistantMessage(
 				[
 					fauxText(
@@ -270,6 +295,13 @@ export const showcase = {
 		tutor,
 		code: true,
 		responses: [
+			fauxAssistantMessage(
+				"Nice, it's a good first language. How far along are you so far: loops, functions, lists, or something else?",
+			),
+			fauxAssistantMessage(
+				"Then you're ready for something real: a small function that works on a list.",
+			),
+			fauxAssistantMessage("Nice. Want to write a small function together?"),
 			fauxAssistantMessage(
 				[
 					fauxText("Your turn. Finish the function, run it, then press Check."),
@@ -307,6 +339,13 @@ export const showcase = {
 		tutor,
 		pages: [printingPress],
 		responses: [
+			fauxAssistantMessage(
+				"Good topic: it changed how fast ideas could spread. Is it for an essay or for an exam?",
+			),
+			fauxAssistantMessage(
+				"Then you'll want sources you can quote. I'll look things up as we go and show you exactly where they come from.",
+			),
+			fauxAssistantMessage("Good topic. What would you like to know about it?"),
 			fauxAssistantMessage(
 				[
 					fauxText("Let me look that up."),
@@ -371,12 +410,16 @@ export const showcase = {
 
 	/**
 	 * Economics: a wrong answer gets a question back instead of the correction, the learner finds
-	 * the mistake, and the tutor asks to change how it teaches, which counts only on a yes.
+	 * the mistake, and the steps they clearly know already are skipped, shown on their map.
 	 */
 	showcaseThink: {
 		connected: true,
 		tutor,
 		responses: [
+			// The learner has been here before, so the tutor opens the chat with a greeting.
+			fauxAssistantMessage(
+				"# Welcome back\n\nLast time you got the basics of demand down. Ready to look at prices?",
+			),
 			fauxAssistantMessage(
 				[
 					"Predict first, then we'll check.",
@@ -395,15 +438,32 @@ export const showcase = {
 					fauxText(
 						":mint[That's it.] Revenue is price times cups, so it depends on how many people walk away. Economists call that **elasticity**.",
 					),
-					fauxToolCall("propose_teaching_change", {
-						rule: "Start with a small real example before the rule.",
-						why: "The café made it click faster than the definition did, twice now.",
+					fauxToolCall("show_map", {
+						ideas: ["Demand curve", "Law of demand"],
+						title: "You skipped two steps",
 					}),
 				],
 				{ stopReason: "toolUse" },
 			),
-			fauxAssistantMessage("Should I teach you that way from now on?"),
+			fauxAssistantMessage(
+				"You already know how demand works, so we can skip those two. Next: when does raising a price pay off?",
+			),
 		],
+		known(library) {
+			for (const [idea, state] of [
+				["Demand curve", "knows"],
+				["Law of demand", "knows"],
+				["Price elasticity", "partly"],
+				["Revenue", "not-yet"],
+			] as const) {
+				library.noteKnowledge({
+					idea,
+					state,
+					evidence: `Shown in answers about ${idea.toLowerCase()}.`,
+					region: "Demand",
+				});
+			}
+		},
 	},
 
 	/**
@@ -551,6 +611,7 @@ export const showcase = {
 		connected: true,
 		tutor,
 		responses: [
+			fauxAssistantMessage("Perfect for a quick round. Spanish verbs again?"),
 			fauxAssistantMessage(
 				[
 					"Two minutes of Spanish while you wait?",
