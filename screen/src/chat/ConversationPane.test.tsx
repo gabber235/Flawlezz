@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { conversationId, emptyLibrary } from "@flawlezz/protocol";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { EngineClient } from "../engine/client.ts";
-import { ConversationPane } from "./ConversationPane.tsx";
+import { ConversationPane, keepsFollowing } from "./ConversationPane.tsx";
 
 const disabledSend =
 	/<button type="submit" class="press-button" disabled="">Send/;
@@ -31,5 +31,24 @@ describe("ConversationPane", () => {
 
 	test("an earlier chat is for reading only, without a composer", () => {
 		expect(pane(true)).not.toContain("composer");
+	});
+});
+
+describe("keepsFollowing", () => {
+	test("near the bottom the log follows new messages", () => {
+		expect(keepsFollowing(false, { from: 500, to: 520, gap: 10 })).toBe(true);
+	});
+
+	test("the learner scrolling up to read stops it", () => {
+		expect(keepsFollowing(true, { from: 500, to: 300, gap: 240 })).toBe(false);
+	});
+
+	test("content that grew after the log followed it does not stop it", () => {
+		// The log scrolled down to the bottom, and more content arrived before the event did.
+		expect(keepsFollowing(true, { from: 400, to: 537, gap: 133 })).toBe(true);
+	});
+
+	test("scrolling down short of the bottom keeps a learner who was reading back where they are", () => {
+		expect(keepsFollowing(false, { from: 200, to: 300, gap: 300 })).toBe(false);
 	});
 });
