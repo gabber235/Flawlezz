@@ -1,0 +1,471 @@
+/**
+ * The showcase's scenes (screen/look/showcase.look.ts): what a newcomer sees in the README. Each
+ * shows one thing Flawlezz does, in a subject of its own, with content made to be looked at rather
+ * than to pin down a state. The tutor is named as a learner signed in through OpenRouter sees it.
+ */
+import {
+	fauxAssistantMessage,
+	fauxText,
+	fauxToolCall,
+} from "@earendil-works/pi-ai/providers/faux";
+import type { MaterialLibrary } from "../library/library.ts";
+import type { Page } from "../page.ts";
+import type { Scene } from "./scenes.ts";
+
+const tutor = "Anthropic: Claude Opus 5.5";
+const done = fauxAssistantMessage("");
+
+/** The same reply for every call of a background model, so how often it is asked never matters. */
+const always = <T>(reply: T): T[] => Array.from({ length: 40 }, () => reply);
+
+/**
+ * How the average of n dice spreads, worked out exactly (no random rolls, so every run draws the
+ * same) and drawn as its density at 26 points from 1 to 6. One die is flat; as the learner drags n
+ * up, the bars gather into a bell around 3.5.
+ */
+const averages = `Kit.scene({
+  title: "Where the average of n dice lands",
+  size: [640, 340],
+  params: { n: { label: "Dice per average", min: 1, max: 20, value: 1 } },
+  init: (p) => {
+    let ways = [1];
+    for (let die = 0; die < p.n; die++) {
+      const next = new Array(ways.length + 6).fill(0);
+      ways.forEach((w, sum) => { for (let face = 1; face <= 6; face++) next[sum + face] += w / 6; });
+      ways = next;
+    }
+    // The average of n dice is (n + k) / n for k = 0 to 5n, each about 1 / n apart.
+    const at = (k) => (ways[p.n + k] ?? 0) * p.n;
+    const bars = Array.from({ length: 26 }, (_, i) => {
+      const k = (i / 5) * p.n;
+      const low = Math.floor(k);
+      return at(low) + (at(low + 1) - at(low)) * (k - low);
+    });
+    return { n: p.n, bars };
+  },
+  start: { caption: "Each bar is how often the average lands there." },
+  draw(d, s) {
+    const colors = s.bars.map((_, i) => (Math.abs(i - 12.5) < 3 ? "primary" : "soft"));
+    d.bars("bars", { x: 30, y: 30, w: 580, h: 230, values: s.bars, max: 1.05, colors, gap: 3 });
+    for (let pip = 1; pip <= 6; pip++) {
+      d.text("pip" + pip, { x: 30 + ((pip - 1) * 5 + 0.5) * (580 / 26), y: 282, text: String(pip), anchor: "middle", size: 14, fill: "soft" });
+    }
+    d.text("says", {
+      x: 320, y: 318, anchor: "middle", size: 17, weight: 600,
+      text: s.n === 1 ? "One die: every face as likely as the next" : s.n + " dice: the averages bunch up around 3.5",
+    });
+  },
+});`;
+
+/** A ball thrown at 20 m/s: its arc and where it lands, as the learner turns the launch angle. */
+const throwing = `Kit.scene({
+  title: "How far a throw goes",
+  size: [640, 340],
+  params: { angle: { label: "Launch angle", min: 15, max: 75, step: 5, value: 15, unit: "°" } },
+  init: (p) => {
+    const v = 20, g = 9.81, a = (p.angle * Math.PI) / 180;
+    return { angle: p.angle, range: (v * v * Math.sin(2 * a)) / g };
+  },
+  start: { caption: "The same ball, thrown just as hard every time." },
+  draw(d, s) {
+    const x0 = 40, y0 = 290, scale = 13, v = 20, g = 9.81, a = (s.angle * Math.PI) / 180;
+    const flight = (2 * v * Math.sin(a)) / g;
+    let arc = "";
+    for (let i = 0; i <= 48; i++) {
+      const t = (flight * i) / 48;
+      const x = v * Math.cos(a) * t, y = v * Math.sin(a) * t - (g * t * t) / 2;
+      arc += (i ? "L" : "M") + (x0 + x * scale).toFixed(1) + " " + (y0 - y * scale).toFixed(1) + " ";
+    }
+    d.line("ground", { from: [20, y0], to: [620, y0], stroke: "line", strokeWidth: 3 });
+    d.path("arc", { d: arc, stroke: "primary", strokeWidth: 3, dashed: true });
+    d.circle("start", { x: x0, y: y0, r: 6, fill: "soft" });
+    d.circle("ball", { x: x0 + s.range * scale, y: y0, r: 9, fill: "coral" });
+    d.text("far", { x: x0 + s.range * scale, y: y0 + 26, text: s.range.toFixed(1) + " m", anchor: "middle", size: 15, weight: 600 });
+    d.text("says", {
+      x: 320, y: 26, anchor: "middle", size: 17, weight: 600,
+      text: s.angle === 45 ? "45°: the furthest it goes" : s.angle + "°: it lands " + s.range.toFixed(1) + " m away",
+    });
+  },
+});`;
+
+const printingPress: Page = {
+	url: "https://en.wikipedia.org/wiki/Printing_press",
+	site: "Wikipedia",
+	title: "Printing press",
+	text: "Around 1440, Johannes Gutenberg introduced the printing press to Europe. His newly devised hand mould made possible the precise and rapid creation of metal movable type in large quantities. By 1500, printing presses in operation throughout Western Europe had already produced more than twenty million volumes.",
+};
+
+/** A learner a few weeks into reading a networking paper: two islands, a lesson's worth of gaps. */
+function noteNetworking(library: MaterialLibrary) {
+	const ideas = [
+		["Networks", "Basics", "knows", "Latency"],
+		["Networks", "Basics", "knows", "Bandwidth"],
+		["Networks", "Basics", "knows", "Packet loss"],
+		["Networks", "Routing", "knows", "Shortest path routing"],
+		["Networks", "Routing", "partly", "Routing tables"],
+		["Networks", "Routing", "not-yet", "Handover"],
+		["Starlink", "Orbits", "knows", "Low Earth orbit"],
+		["Starlink", "Orbits", "partly", "Orbital shells"],
+		["Starlink", "Links", "not-yet", "Inter-satellite laser links"],
+		["Starlink", "Links", "not-yet", "Bent pipe"],
+		["Starlink", "Links", "partly", "Ground stations"],
+	] as const;
+	for (const [island, region, state, idea] of ideas) {
+		library.noteKnowledge({
+			idea,
+			state,
+			evidence: `Noted while reading about ${idea.toLowerCase()}.`,
+			region,
+			island,
+		});
+	}
+}
+
+export const showcase = {
+	/**
+	 * The hero: the tutor answers a real question with words, a formula and an explorable the
+	 * learner drags, so the film shows how Flawlezz teaches.
+	 */
+	showcaseHero: {
+		connected: true,
+		tutor,
+		responses: [
+			fauxAssistantMessage(
+				[
+					fauxText(
+						[
+							"Because an average **cancels out** the lucky and unlucky rolls.",
+							"",
+							"One die is just as likely to land on 1 as on 6. Average a few, and the extremes need every die to agree, which is rare. The spread of the average shrinks like",
+							"",
+							// biome-ignore lint/security/noSecrets: a LaTeX formula, not a secret.
+							"$$\\mathrm{SE} = \\frac{\\sigma}{\\sqrt{n}}$$",
+							"",
+							"See it for yourself:",
+						].join("\n"),
+					),
+					fauxToolCall("show_visual", {
+						name: "averages",
+						title: "Where the average lands",
+						code: averages,
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				"Drag the dice up. When does it start to look like a bell?",
+			),
+		],
+	},
+
+	/** Biology: the learner hands over their notes, and the tutor finds out what they know while it reads. */
+	showcaseNotes: {
+		connected: true,
+		tutor,
+		reads: [
+			["Glycolysis", "Krebs cycle", "Electron transport chain"],
+			["ATP yield", "Fermentation"],
+		],
+		responses: [
+			fauxAssistantMessage(
+				[
+					"Got them, I'm reading now. Before we dive in, let's see what you already know.",
+					"",
+					":::ask[1 of 3]{#q1 answer=text}",
+					"Where in the cell does glycolysis happen?",
+					":::",
+				].join("\n"),
+			),
+			fauxAssistantMessage(
+				fauxToolCall("mark_answer", { ask: "q1", verdict: "spot-on" }),
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				[
+					":mint[Right, in the cytoplasm.] We can skip that part.",
+					"",
+					":::ask[2 of 3]{#q2 answer=long}",
+					"Why does the cell need oxygen at the very end of respiration?",
+					":::",
+				].join("\n"),
+			),
+		],
+	},
+
+	/** Physics: an explorable the learner turns to find the angle that throws furthest. */
+	showcaseExplore: {
+		connected: true,
+		tutor,
+		responses: [
+			fauxAssistantMessage(
+				[
+					fauxText(
+						"Guess first: low, high, or somewhere in between? Then try it.",
+					),
+					fauxToolCall("show_visual", {
+						name: "throwing",
+						title: "How far a throw goes",
+						code: throwing,
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Which angle wins, and why do you think that is?"),
+		],
+	},
+
+	/** Maths: the writing pad, where the learner works an equation a line at a time. */
+	showcasePad: {
+		connected: true,
+		tutor,
+		responses: [
+			fauxAssistantMessage(
+				[
+					fauxText(
+						"Let's do one together. Work it on the pad, one step per line.",
+					),
+					fauxToolCall("show_pad", {
+						name: "linear",
+						title: "Solve for x",
+						lines: ["3x + 5 = 20"],
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Take your time; I'll look when you're done."),
+		],
+	},
+
+	/** Programming: a code workspace with a check, which passes once the learner's function works. */
+	showcaseCode: {
+		connected: true,
+		tutor,
+		code: true,
+		responses: [
+			fauxAssistantMessage(
+				[
+					fauxText("Your turn. Finish the function, run it, then press Check."),
+					fauxToolCall("show_workspace", {
+						name: "words",
+						title: "Average word length",
+						language: "Python",
+						image: "python:3.13-slim",
+						files: {
+							"main.py":
+								'def average_length(words):\n    pass\n\nprint(average_length(["cat", "dog", "owl"]))\n',
+						},
+						run: ["python3", "main.py"],
+						check: {
+							files: {
+								"test_words.py":
+									'from main import average_length\nassert average_length(["cat", "dog", "owl"]) == 3\nassert average_length(["a", "abc"]) == 2\n',
+							},
+							command: ["python3", "test_words.py"],
+						},
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Run it whenever you like."),
+			fauxAssistantMessage(
+				"It passes. Next: what should it do with an empty list?",
+			),
+		],
+	},
+
+	/** History: the tutor reads a page, quotes it word for word, and marks what it knows from elsewhere. */
+	showcaseSources: {
+		connected: true,
+		tutor,
+		pages: [printingPress],
+		responses: [
+			fauxAssistantMessage(
+				[
+					fauxText("Let me look that up."),
+					fauxToolCall("read_source", { url: printingPress.url }),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				fauxToolCall("quote", {
+					from: printingPress.url,
+					quote:
+						"His newly devised hand mould made possible the precise and rapid creation of metal movable type in large quantities",
+				}),
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				"So the trick was making type fast, not the press itself. :unsourced[Paper had also become much cheaper by then.] Why would cheap type matter more than a better press?",
+			),
+		],
+	},
+
+	/**
+	 * Chemistry: the learner answers a question card out loud. The words show as they speak, the
+	 * sum they say is worked out, the card fills in, and "lock it in" locks it.
+	 */
+	showcaseVoice: {
+		connected: true,
+		tutor,
+		responses: [
+			fauxAssistantMessage(
+				[
+					"Quick one before we balance the reaction.",
+					"",
+					":::ask[1 of 2]{#q1 answer=number}",
+					"How many moles of water are in 36 grams? Water is 18 grams per mole.",
+					":::",
+				].join("\n"),
+			),
+			fauxAssistantMessage(
+				fauxToolCall("mark_answer", { ask: "q1", verdict: "spot-on" }),
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				":mint[Two moles, exactly.] Now: how many moles of hydrogen gas does that take?",
+			),
+		],
+		sums: always(
+			fauxAssistantMessage(
+				fauxToolCall("show_sums", {
+					sums: [{ id: "s1", label: "moles of water", expr: "36 / 18" }],
+				}),
+				{ stopReason: "toolUse" },
+			),
+		),
+		answers: always(
+			fauxAssistantMessage(
+				fauxToolCall("show_answer", { draft: "2", from: "so that's two" }),
+				{ stopReason: "toolUse" },
+			),
+		),
+	},
+
+	/**
+	 * Economics: a wrong answer gets a question back instead of the correction, the learner finds
+	 * the mistake, and the tutor asks to change how it teaches, which counts only on a yes.
+	 */
+	showcaseThink: {
+		connected: true,
+		tutor,
+		responses: [
+			fauxAssistantMessage(
+				[
+					"Predict first, then we'll check.",
+					"",
+					// biome-ignore lint/security/noSecrets: chat markup for a question card, not a secret.
+					":::ask[Predict]{#q1 answer=text}",
+					"A café doubles the price of its coffee. Does its revenue double too?",
+					":::",
+				].join("\n"),
+			),
+			fauxAssistantMessage(
+				"Let's test that. If a cup costs twice as much, what do you think happens to how many cups people buy?",
+			),
+			fauxAssistantMessage(
+				[
+					fauxText(
+						":mint[That's it.] Revenue is price times cups, so it depends on how many people walk away. Economists call that **elasticity**.",
+					),
+					fauxToolCall("propose_teaching_change", {
+						rule: "Start with a small real example before the rule.",
+						why: "The café made it click faster than the definition did, twice now.",
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Should I teach you that way from now on?"),
+		],
+	},
+
+	/** Networking: a lesson on a paper the learner is reading ends, and the map lights up what is theirs now. */
+	showcaseLesson: {
+		connected: true,
+		tutor,
+		responses: [
+			fauxAssistantMessage(
+				fauxToolCall("start_lesson", {
+					idea: "Inter-satellite laser links",
+					title: "Lasers between satellites",
+					why: "Section 4 of the paper leans on it, and you know orbits already.",
+					minutes: 25,
+				}),
+				{ stopReason: "toolUse" },
+			),
+			done,
+			fauxAssistantMessage(
+				[
+					"Nice work. That was the idea section 4 is built on.",
+					"",
+					":::card[Up next]{#next}",
+					"**Handover**: how a dish switches satellites mid call, about 20 minutes.",
+					"",
+					":button[Start lesson]",
+					":::",
+				].join("\n"),
+			),
+		],
+		lessonResponses: [
+			fauxAssistantMessage(
+				"A satellite over the ocean has no ground station below it. How could your data still reach land?",
+			),
+			fauxAssistantMessage(
+				fauxToolCall("finish_lesson", {
+					learned: ["Inter-satellite laser links", "Bent pipe"],
+					summary:
+						"You can say why lasers between satellites beat bouncing every packet off the ground.",
+				}),
+				{ stopReason: "toolUse" },
+			),
+			done,
+		],
+		known: noteNetworking,
+	},
+
+	/** Languages, on the phone: a quick question card on the go. */
+	showcasePhone: {
+		connected: true,
+		tutor,
+		responses: [
+			fauxAssistantMessage(
+				[
+					"Two minutes of Spanish while you wait?",
+					"",
+					":::ask[1 of 5]{#q1 answer=text}",
+					"How do you say *we eat* in Spanish?",
+					":::",
+				].join("\n"),
+			),
+			fauxAssistantMessage(
+				fauxToolCall("mark_answer", { ask: "q1", verdict: "spot-on" }),
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				[
+					// biome-ignore lint/security/noSecrets: Spanish in chat markup, not a secret.
+					":mint[¡Perfecto!] Same pattern for *we drink*?",
+					"",
+					":::ask[2 of 5]{#q2 answer=text}",
+					"How do you say *we drink*?",
+					":::",
+				].join("\n"),
+			),
+		],
+	},
+
+	/** The models: the tutor on one, quick help on a fast one, from any account the learner connects. */
+	showcaseModels: {
+		connected: true,
+		tutor,
+		code: true,
+		otherModels: [
+			{ id: "sonnet", name: "Anthropic: Claude Sonnet 5.5" },
+			{ id: "haiku", name: "Anthropic: Claude Haiku 5.5" },
+			{ id: "gpt", name: "OpenAI: GPT-5" },
+			{ id: "gemini", name: "Google: Gemini 2.5 Pro" },
+			{ id: "mistral", name: "Mistral: Mistral Large" },
+			{ id: "deepseek", name: "DeepSeek: DeepSeek V3" },
+		],
+		backgroundDefaults: { openrouter: ["haiku"] },
+	},
+} satisfies Readonly<Record<string, Scene>>;

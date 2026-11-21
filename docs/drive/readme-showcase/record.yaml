@@ -60,7 +60,12 @@ pieces:
           Memory that decays is a requirement (docs/product.md), not built, so the README does not
           claim it. Material goes to the chosen model during a turn, so the README says what stays
           on the Mac rather than "nothing leaves".
-        state: trying
+        state: dropped
+        why: >
+          The developer: "The copy sounds too much like AI"; "pictures you can play with" is too
+          limited, "The tools are what give the AI the flexibility to tailor the experience to
+          whatever you are trying to learn"; dictation is missing; "nobody cares how it's built,
+          and the status section is useless"; "we prefer videos over stills always".
 
 decided:
   - id: readme-address
@@ -80,6 +85,23 @@ decided:
       path segment. On #66, not built yet when this was written.
   - id: black-start
     what: The Fearlezz thread is asked to skip blank leading frames when it makes a film's WebP.
+  - id: readme-content
+    what: >
+      The README holds showcases and demonstrations of what Flawlezz can do, led by films (videos
+      over stills always): the tools that let the tutor tailor teaching, and the dictation
+      features. No "how it is built" or status sections. Copy written to sound human.
+  - id: lineup
+    what: >
+      Eight README sections, each led by a film and each in a different subject: hero
+      (statistics), bring anything (biology), the right tool for the idea (physics explorable,
+      maths pad, programming workspace, history sources), think out loud (chemistry, voice answer
+      and lock), a tutor that makes you think (economics: predict first, a wrong answer gets a hint
+      question "which is something great teachers do as well", unsourced marking, teaching changes
+      only on yes), remembers what you know (networking), learn on the go (phone pairing, low
+      detail), your models and keys.
+    why: "The goal is to demonstrate its versatility in terms of capabilities, domains, and other areas."
+  - id: pr-open-now
+    what: The pull request opens now as a draft; the README pictures show once Fearlezz ships.
   - id: phone-chip
     what: The phone header bug (long model name over the title) is fixed in this work, with a look test.
   - id: film-address
