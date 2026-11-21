@@ -69,8 +69,8 @@ Explaining your reasoning out loud is one of the best ways to learn, and it show
 Ask ChatGPT or Claude and they explain everything and hand you the answer. That feels good, but it doesn't stick. Flawlezz is built on classroom experience and research on teaching ([why it works](docs/teaching.md)): it works at the edge of what you know and gives just enough help for you to get there yourself. Get something wrong and you get a question back, so you find the mistake yourself. Get it right and it skips ahead.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/economics-a-wrong-answer-gets-a-question-back-and-the-tutor-asks-before-changing-how-it-teaches.webp">
-  <img alt="Economics: the learner predicts wrongly that doubling a price doubles revenue; the tutor answers with a question instead of the correction, the learner works it out, and the tutor asks before changing how it teaches" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/economics-a-wrong-answer-gets-a-question-back-and-the-tutor-asks-before-changing-how-it-teaches.webp" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/economics-a-wrong-answer-gets-a-question-back-and-what-the-learner-knows-is-skipped.webp">
+  <img alt="Economics: the learner predicts wrongly that doubling a price doubles revenue; the tutor answers with a question, the learner works it out, and the steps they already know are skipped on their map" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/economics-a-wrong-answer-gets-a-question-back-and-what-the-learner-knows-is-skipped.webp" width="100%">
 </picture>
 
 ## It remembers what you know

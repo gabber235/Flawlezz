@@ -46,12 +46,13 @@ Every change is proven by [Fearlezz](https://github.com/fearlezz-dev/fearlezz) w
 
 ## The README's pictures
 
-The pictures and the film in the README come from the showcase look, `screen/look/showcase.look.ts`, with its scenes at the end of `engine/src/stage/scenes.ts`. They are stills and films like any other, so a change to one shows before and after on its pull request.
+The pictures and the film in the README come from the showcase look, `screen/look/showcase.look.ts`, with its scenes in `engine/src/stage/showcase.ts`. They are stills and films like any other, so a change to one shows before and after on its pull request.
 
 - The README embeds them from the Fearlezz proof host: `https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/<picture>` serves the picture of the newest push to `main` whose proof did not fail. A film is named with `.webp` for its extension and served as an animated WebP.
 - Each picture is a `<picture>` with its dark variant as a `(prefers-color-scheme: dark)` source and its light variant as the `<img>`. `fearlezz setup showcase` prints that block for every picture and film of a check.
 - A film is named after its test's title, so renaming a showcase test renames its film: update the README with it.
 - A new showcase picture is a scene and a test in the showcase look, made to be looked at: real looking content, the tutor named as a learner would see it (`tutor` on the scene), and no test states.
+- Each film is staged with the tools in `screen/look/film.ts`, as a video editor would cut a screen recording. A curtain keeps the film blank while the conversation before it plays, so it opens mid conversation; Fearlezz cuts the blank start. A camera zooms the page onto what the film is about. A drawn pointer shows the learner's hand, since Playwright films no cursor. Stage one thing at a time: step back before something arrives, show the control before the hand uses it, keep cause and effect in one frame, and hold long enough to read.
 
 ## Where to look
 
