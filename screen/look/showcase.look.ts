@@ -41,6 +41,10 @@ const cameraMove = 600;
 /** How long the film takes to fade in once the curtain opens, in milliseconds. */
 const curtainFade = 500;
 
+// The showcase plays at a viewer's pace, with pauses to read, so a film takes longer than a look
+// test's usual 30 seconds.
+test.describe.configure({ timeout: 60_000 });
+
 /** Types a message to the tutor at a learner's pace and sends it. */
 async function ask(page: Page, text: string): Promise<void> {
 	const box = page.getByRole("textbox", { name: "Message to the tutor" });
@@ -233,6 +237,107 @@ async function camera(
 		{ boxes, closest, room: cameraRoom, move: cameraMove },
 	);
 	await page.waitForTimeout(cameraMove);
+}
+
+/** How long the drawn pointer takes to glide to where the learner reaches, in milliseconds. */
+const reach = 700;
+/** Steps a drag of the pointer is cut into, so the film shows the picture follow the hand. */
+const dragFrames = 40;
+/** Milliseconds a drag of the pointer takes from grab to release. */
+const dragTime = 2800;
+
+/**
+ * Moves the film's pointer to `x`, `y` on the screen, gliding there over `glide` milliseconds.
+ * Playwright films no cursor, so this draws one: a viewer sees the learner's hand do what the
+ * mouse does. It stays the same size whatever the camera's zoom.
+ */
+async function point(
+	page: Page,
+	x: number,
+	y: number,
+	glide: number,
+): Promise<void> {
+	await page.evaluate(
+		({ x: toX, y: toY, glide: time }) => {
+			let hand = document.getElementById("film-pointer");
+			if (!hand) {
+				hand = document.createElement("div");
+				hand.id = "film-pointer";
+				hand.innerHTML =
+					'<svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 2 L4 19 L8.6 14.8 L11.7 21.4 L14.6 20.1 L11.6 13.6 L18 13.6 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+				Object.assign(hand.style, {
+					position: "fixed",
+					left: "0",
+					top: "0",
+					zIndex: "2147483647",
+					pointerEvents: "none",
+					transformOrigin: "0 0",
+				});
+				document.body.append(hand);
+			}
+			// The pointer lives on the zoomed page, so it is placed in the page's own pixels.
+			const now = new DOMMatrix(
+				getComputedStyle(document.documentElement).transform,
+			);
+			hand.style.transition = time
+				? `transform ${time}ms cubic-bezier(0.4, 0, 0.2, 1)`
+				: "none";
+			hand.style.transform = `translate(${(toX - now.e) / now.a}px, ${(toY - now.f) / now.d}px) scale(${1 / now.a})`;
+		},
+		{ x, y, glide },
+	);
+	await page.waitForTimeout(glide);
+	await page.mouse.move(x, y);
+}
+
+/** Where the open visual's slider is, and where its handle sits for a value. */
+async function sliderTrack(page: Page) {
+	const slider = page
+		.frameLocator(".visual-pane iframe")
+		.locator(".kit-slider");
+	const box = await slider.boundingBox();
+	expect(box, "the visual has a slider").not.toBeNull();
+	const range = await slider.evaluate((input: HTMLInputElement) => ({
+		min: Number(input.min),
+		max: Number(input.max),
+		value: Number(input.value),
+	}));
+	// The handle travels the track inside half a handle's width at each end.
+	const inset = 9;
+	const at = (value: number) => ({
+		x:
+			(box?.x ?? 0) +
+			inset +
+			(((box?.width ?? 0) - 2 * inset) * (value - range.min)) /
+				(range.max - range.min),
+		y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
+	});
+	return { range, at };
+}
+
+/** Reaches for the open visual's slider handle with the pointer, ready to drag it. */
+async function reachSlider(page: Page): Promise<void> {
+	const { range, at } = await sliderTrack(page);
+	const handle = at(range.value);
+	await point(page, handle.x, handle.y, reach);
+}
+
+/** Drags the open visual's slider handle with the pointer to `value`, as a learner's hand would. */
+async function dragSlider(page: Page, value: number): Promise<void> {
+	const { range, at } = await sliderTrack(page);
+	const from = at(range.value);
+	const to = at(value);
+	await point(page, from.x, from.y, 0);
+	await page.mouse.down();
+	for (let frame = 1; frame <= dragFrames; frame++) {
+		// Slow in and slow out, as a hand speeds up and settles.
+		const t = frame / dragFrames;
+		const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+		// biome-ignore lint/performance/noAwaitInLoops: each step of the drag must land before the next, as a hand moves
+		await point(page, from.x + (to.x - from.x) * eased, from.y, 0);
+		await page.waitForTimeout(dragTime / dragFrames);
+	}
+	await page.mouse.up();
 }
 
 /** Ends a film on a still moment, without a hover highlight caught halfway. */
@@ -430,14 +535,24 @@ test("astronomy: the learner says what they don't get, and the tutor shows it an
 	await camera(page, lastSaid(), lastReply(), composer);
 	await openCurtain(page);
 	await page.waitForTimeout(readingPause);
-	await ask(page, "I don't quite get it. Can you show me?");
+	await box.pressSequentially("I don't quite get it. Can you show me?", {
+		delay: typingDelay,
+	});
+	// Anticipation: the camera steps back before it goes, so the visual is seen arriving.
+	await camera(page);
+	await box.press("Enter");
 	await expect(page.getByText("as the sun climbs toward summer")).toBeVisible();
 	const visual = page.frameLocator("iframe").first();
 	await expect(visual.getByText("Sun at 15°")).toBeVisible();
 	await settled(page);
-	await camera(page, await drawing(page));
 	await page.waitForTimeout(readingPause);
-	await drag(page, 9);
+	// The control first, and the hand reaching for it; then the picture it moves joins the frame.
+	const control = visual.locator(".kit-param");
+	await camera(page, control);
+	await reachSlider(page);
+	await camera(page, await drawing(page), control);
+	await page.waitForTimeout(readingPause / 2);
+	await dragSlider(page, 60);
 	await expect(visual.getByText("Sun at 60°")).toBeVisible();
 	await page.waitForTimeout(readingPause);
 	await camera(page, lastReply(), composer);
