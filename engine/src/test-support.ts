@@ -128,6 +128,8 @@ export interface TestAiOptions {
 	readonly savedAi?: unknown;
 	/** Makes the credential check fail, as a provider does for a wrong key. */
 	readonly rejectKeys?: boolean;
+	/** The tutor model's name, as the screen shows it. Defaults to "Faux: Test Tutor". */
+	readonly tutor?: string;
 }
 
 export interface TestAi {
@@ -172,6 +174,7 @@ export async function testAi({
 		model: { provider: "openrouter", id: "tutor" },
 	},
 	rejectKeys = false,
+	tutor = "Faux: Test Tutor",
 }: TestAiOptions = {}): Promise<TestAi> {
 	const contexts: SeenContext[] = [];
 	const toolNames: string[][] = [];
@@ -186,7 +189,7 @@ export async function testAi({
 		...fauxOptions,
 		provider: "openrouter",
 		models: [
-			{ id: "tutor", name: "Faux: Test Tutor" },
+			{ id: "tutor", name: tutor },
 			{ id: "other", name: "Other Model", input: ["text"] },
 		],
 	});
