@@ -51,6 +51,12 @@ pieces:
     status: building
     open: Whether the developer approves the draft README and the move of contributor material to CONTRIBUTING.md.
     tries:
+      - id: versatility-readme
+        what: >
+          README of eight sections, each led by a film in its own subject, written plainly; build,
+          status and architecture left to CONTRIBUTING.md.
+        state: trying
+        evidence: ["screen/look/showcase.look.ts: 38 passed on four variants (6.5m)", "films 5 to 12 s each"]
       - id: newcomer-readme
         what: >
           README.md for newcomers (hero film, how it teaches in four parts with showcase pictures,
@@ -114,4 +120,4 @@ open: []
 
 slices: []
 
-next: Show the README draft; once approved, open the pull request. Its pictures show once Fearlezz ships the showcase address and main runs a push with that release.
+next: Get the developer's review of README draft 2, then run the full look suite and mark the pull request ready.
