@@ -1,25 +1,61 @@
-# Flawlezz
+<h1 align="center">Flawlezz</h1>
 
-An AI tutor that teaches like an experienced teacher. Learners give it material; it finds out what they already know, teaches them in short lessons with interactive visuals, and remembers what they know as time passes.
+<p align="center"><b>An AI tutor that teaches like an experienced teacher.</b><br>
+Give it your material. It finds out what you already know, teaches you in short lessons with pictures you can play with, and remembers what you know.</p>
 
-It is an installed application for the Mac and the phone, never a website.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/the-tutor-answers-with-a-picture-the-learner-can-play-with.webp">
+    <img alt="A learner asks why averages end up bell shaped; the tutor answers with a formula and a chart of dice averages, and the learner drags the number of dice from 1 to 10 until the bars form a bell" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/the-tutor-answers-with-a-picture-the-learner-can-play-with.webp" width="100%">
+  </picture>
+</p>
 
-**Status:** the first version is built: a Mac app with the tutor, lessons, material, web search, voice, a code workspace and a writing pad, and a phone app that reaches the Mac. It has run on the Mac and in the iPhone simulator, not yet on a real phone. What is not tested is listed in [docs/application.md](docs/application.md#not-tested).
+Flawlezz is an installed app for the Mac and the phone, not a website. You bring your own AI key. Your material, the map of what you know and your keys are kept on your Mac; only what a turn needs goes to the AI model you picked.
 
-## Start
+## How it teaches
 
-Everything comes from [devenv](https://devenv.sh): the toolchains, the scripts and Fearlezz.
+### It starts from what you already know
 
-```sh
-devenv shell          # once per checkout; later shells reuse the build
-sandbox-build         # once: builds the code runner the engine uses
-dev                   # the Mac app, with live reload of the screen
-fearlezz run          # proves the work in progress (see Testing)
-```
+Drop in your slides, a textbook chapter or a paper, or just say what is going on ("I have a statistics exam in three weeks"). While it reads, the tutor asks a few sharp questions, so no lesson is spent on what you already have.
 
-The engine keeps its data in `~/Library/Application Support/app.flawlezz`; `FLAWLEZZ_DATA_DIR` points it elsewhere. The application signs in to a model on its own connect page and keeps the credentials in the Mac keychain. The OpenRouter key in `secretspec.toml` is only for the spikes.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/showcase-probe.png">
+  <img alt="The tutor reads the learner's notes and asks a question card; the learner's answer is marked spot on" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/showcase-probe.png" width="100%">
+</picture>
 
-## How it fits together
+### It teaches with pictures you can play with
+
+Ideas come with interactive visuals beside the chat: step through them, drag a slider, see what changes. A writing pad for working things out by hand, a code workspace that runs your code, and voice for thinking out loud are there when a lesson needs them.
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/showcase-hero.png">
+    <img alt="On the Mac: the tutor's answer beside a chart of where the average of 10 dice lands" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/showcase-hero.png" width="75%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/phone/dark/showcase-hero.png">
+    <img alt="The same lesson on the phone" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/phone/light/showcase-hero.png" width="21.5%">
+  </picture>
+</p>
+
+### It remembers what you know
+
+Every idea you meet lands on a map of what you know, grouped into regions, and stays there from one lesson to the next. The tutor uses it to pick the next step and to tell you where you stand.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/showcase-map.png">
+  <img alt="The map of what a learner knows: descriptive statistics mostly known, estimation started, hypothesis testing still open" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/showcase-map.png" width="100%">
+</picture>
+
+### In short lessons, not one endless chat
+
+A lesson is about one idea and takes about half an hour, so there is always a good place to stop. When it ends, the map lights up what is yours now.
+
+## Status
+
+The first version works: the Mac app with the tutor, lessons, material, web search, voice, a code workspace and a writing pad, and a phone app that reaches the Mac. It has run on the Mac and in the iPhone simulator, not yet on a real phone. There is no release to download yet; you can build it from source (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+## How it is built
 
 ```mermaid
 flowchart LR
@@ -31,56 +67,13 @@ flowchart LR
   engine -- "code runs" --> sandbox["sandbox<br/>libkrun micro VM"]
 ```
 
-| Folder      | What it is                                                                                                                |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `engine/`   | TypeScript on Bun, a sidecar of the Mac app. Owns all state: the tutor loop (pi-ai), material, memory and credentials.    |
-| `screen/`   | One React interface for the Mac and the phone. It only shows the engine's conversation stream and sends checked commands. |
-| `protocol/` | The types and checked commands the engine and the screen share.                                                           |
-| `shell/`    | Rust and Tauri 2. Starts the engine, hears speech, links the phone to the Mac over iroh.                                  |
-| `sandbox/`  | `flawlezz-sandbox`: runs the learner's code in a libkrun micro VM, one per run.                                           |
+- **engine**: owns everything the app knows: the tutor, your material, the map of what you know, and your keys.
+- **screen**: one interface for the Mac and the phone; it shows what the engine says and sends what you do.
+- **shell**: the Mac app around them. It starts the engine, hears speech, and links your phone to your Mac.
+- **sandbox**: runs the code you write in a lesson inside a small virtual machine of its own.
 
-## Testing
+How the tutor teaches is written down in [docs/teaching.md](docs/teaching.md), and how its visuals work in [docs/visuals.md](docs/visuals.md).
 
-Every change is proven by [Fearlezz](https://github.com/fearlezz-dev/fearlezz) with the checks in `fearlezz.toml`. Its skill in `.claude/skills/fearlezz` explains the loop.
+## Every picture here is the real app
 
-| Check                               | What it proves                                                                             |
-| ----------------------------------- | ------------------------------------------------------------------------------------------ |
-| `tsc`, `biome-lint`, `biome-format` | Types, lints and formatting of the TypeScript                                              |
-| `bun-test`                          | The engine, screen and protocol tests, and which changed lines no test ran                 |
-| `fmt`, `clippy`, `tests`            | The same for each Rust project (`shell`, `sandbox`); the sandbox tests boot real micro VMs |
-| `playwright`                        | Pictures of the screen on the Mac and the phone, light and dark                            |
-| `gitleaks`, `settings`              | No secrets in the change, and tool settings match `fearlezz.toml`                          |
-
-- `fearlezz run` proves the work in progress and reuses what did not change. `check` (a devenv script) proves the commit fresh, as CI does.
-- **No real model in any test.** The engine's tests and the pictures talk to a scripted tutor (the pi-ai faux provider), so they are fast and the same every run.
-- **Pictures of the screen.** `screen/look` plays a learner through the built screen in WebKit against the stage (`engine/src/stage`): a real engine whose tutor follows a script from `engine/src/stage/scenes.ts`. A new screen or state gets a scene and a look test beside the others. Fearlezz compares every picture with the same test on the base commit, so no pictures are kept in the repository.
-- **A bug fix comes with a test** that fails without the fix. Fearlezz runs a `fix:` change's tests on the base commit to show it.
-- **CI** runs the same proof on every pull request and push to `main` (`.github/workflows/proof.yml`), on Namespace runners: a Mac leg runs every check, and a Linux leg boots the sandbox's VMs with KVM, since a Mac runner cannot start a VM of its own. The `gate` job is the one to require.
-- **Review on the proof host.** CI sends each proof to the [Fearlezz proof host](https://fearlezz.seamlezz.com); the job summary links its page. There every changed picture shows before and after: a person marks it as looking right or leaves a note on a region, and an admin accepts a weakening of the proof. After `fearlezz setup login`, local runs show there too, marked unproven, and `fearlezz --notes` brings the open notes back to the agent.
-
-## Where to look
-
-| Read this                                                    | For                                                                  |
-| ------------------------------------------------------------ | -------------------------------------------------------------------- |
-| [docs/product.md](docs/product.md)                           | What we are making, every requirement, and the open design questions |
-| [docs/teaching.md](docs/teaching.md)                         | How the tutor must teach, and what the five trial lessons taught us  |
-| [docs/visuals.md](docs/visuals.md)                           | How interactive visuals must work, and the visual kit                |
-| [docs/application.md](docs/application.md)                   | How the application is put together, and what is not tested          |
-| [docs/voice-contract.md](docs/voice-contract.md)             | The interface between the shell's speech recognizers and the screen  |
-| [docs/drive/app-build.md](docs/drive/app-build.md)           | How the application was built: decisions in the owner's words        |
-| [docs/drive/workspace-code.md](docs/drive/workspace-code.md) | How the Workspace runs code in nearly any language                   |
-| [docs/research/](docs/research/)                             | Research on visuals, probing and forgetting                          |
-| `docs/drive/*/record.yaml`                                   | Archive: the working logs of each piece of work, with every decision |
-
-## Reference material, not code to build on
-
-- `experiments/starlink/`: the tutor rules (`tutor.md`), the trial lessons, the map and memory files, and the visuals from the trials.
-- `spikes/visual-kit/`: the working visual kit, useful for mocks. `spikes/scratchpad/`: the paused live scratch pad experiment.
-
-The application is written from scratch. Never copy prototype code into it.
-
-## Working in this repository
-
-- `main` holds the current state. Work happens in a worktree, one change at a time, and lands through a pull request once Fearlezz says it is ready to merge.
-- Tools, scripts and services go in `devenv.nix`; secrets in SecretSpec (`secretspec.toml`), never in a file.
-- Prose and reference material (`*.md`, `docs/`, `experiments/`, `spikes/`) need no proof, so an edit to them alone runs no check.
+The pictures and the film above are not mockups. The app's own tests play a learner through the real screen against a scripted tutor and take them, and every push to `main` that passes its checks updates them through the [Fearlezz](https://github.com/fearlezz-dev/fearlezz) proof host. A change that alters one is reviewed before and after on its pull request.
