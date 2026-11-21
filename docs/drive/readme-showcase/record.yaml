@@ -1,0 +1,95 @@
+# docs/drive/readme-showcase/record.yaml: the working state of the README showcase work.
+goal: >
+  A README for a project people discover in public: it shows what Flawlezz is for and how it
+  works, with really nice showcases of the app that stay up to date with the repository on their
+  own.
+
+pieces:
+  - id: picture-source
+    status: done
+    tries:
+      - id: fearlezz-readme-address
+        what: >
+          Fearlezz PR #66 (open, CI green): /readme/<owner>/<repo>/<check>/<picture> on the files
+          origin serves the newest proven push to main's picture. No pictures branch, no commits.
+        taught: >
+          Serves public repositories only; Flawlezz is private, so every picture is a 404 until it
+          goes public. PR #59 is the host page redesign, unrelated. Nothing on Fearlezz main does
+          this yet.
+        state: picked
+        why: The developer asked the Fearlezz thread to serve private repositories too.
+        evidence: ["https://github.com/fearlezz-dev/fearlezz/pull/66", "ee/host/src/readme.rs in that PR"]
+
+  - id: showcase-scenes
+    status: building
+    tries:
+      - id: three-scenes
+        what: >
+          screen/look/showcase.look.ts with scenes showcaseHero (explorable of averages of n dice,
+          dragged 1 to 10), showcaseProbe (notes read, question card marked) and showcaseMap
+          (two regions of a learner weeks in), named with a realistic tutor ("Claude Opus 5.5").
+        taught: >
+          Binning the exact distribution into fifths made a jagged bell; drawing its density at 26
+          points made it smooth. Zoom out and "whole map" collapse the map to bare islands; aiming
+          show_map at ideas in two neighbouring regions fits both in the panel.
+        state: working
+        evidence: ["screen/look/.stills/desktop/light/showcase-hero.png", "screen/look/.stills/desktop/dark/showcase-map.png", "12 passed (1.8m)"]
+
+  - id: film
+    status: building
+    tries:
+      - id: films-everywhere
+        what: Every look test filmed at its screen size, saved as films/<viewport>/<theme>/<test>.webm.
+        taught: "Look run 6.5 to 7.5 min, 140 films, 48 MB. Hero film 13.8 s; as 720 wide 12 fps WebP about 310 KB. It opens on about a second of black while the page loads."
+        state: working
+        evidence: ["scratchpad hero-light.webp"]
+    open: >
+      A moving showcase. GitHub READMEs play no webm from another origin; an animated WebP or GIF
+      plays. Fearlezz lists "Showcase: stitch proofs into README films" on its roadmap only.
+
+  - id: readme-text
+    status: building
+    open: Whether the developer approves the draft README and the move of contributor material to CONTRIBUTING.md.
+    tries:
+      - id: newcomer-readme
+        what: >
+          README.md for newcomers (hero film, how it teaches in four parts with showcase pictures,
+          status, how it is built, why every picture is the real app); CONTRIBUTING.md takes Start,
+          Testing, Where to look and Working in this repository, plus how the README's pictures work.
+        taught: >
+          Memory that decays is a requirement (docs/product.md), not built, so the README does not
+          claim it. Material goes to the chosen model during a turn, so the README says what stays
+          on the Mac rather than "nothing leaves".
+        state: trying
+
+decided:
+  - id: readme-address
+    what: README pictures come from the Fearlezz README address; private repository support is asked of the Fearlezz thread.
+  - id: showcase-look
+    what: A showcase look with rich scenes made for the README, still part of the playwright check.
+    why: The look stills are minimal test states (screen/look/.stills/desktop/light/visual.png shows three flat bars and a "Test Tutor" badge).
+  - id: film-now
+    what: A film in the README now; the Fearlezz thread was asked to serve films as animated WebP.
+  - id: films-everywhere
+    what: The normal look tests record films as well, not only the showcase.
+  - id: showcase-address
+    what: >
+      The Fearlezz thread renamed the address to /showcase/<owner>/<repo>/<check>/<picture> (READMEs,
+      docs sites and websites), serving private repositories, with CORS and CORP headers, and
+      `fearlezz setup showcase` printing light and dark <picture> blocks, pairing by a light or dark
+      path segment. On #66, not built yet when this was written.
+  - id: black-start
+    what: The Fearlezz thread is asked to skip blank leading frames when it makes a film's WebP.
+  - id: phone-chip
+    what: The phone header bug (long model name over the title) is fixed in this work, with a look test.
+  - id: film-address
+    what: >
+      The Fearlezz thread serves a film as animated WebP at
+      /readme/gabber235/Flawlezz/playwright/<film>.webp (720 wide, 12 fps, at most 30 s), made by
+      the CLI on push runs to main; a PR stacked on #66.
+
+open: []
+
+slices: []
+
+next: Show the README draft; once approved, open the pull request. Its pictures show once Fearlezz ships the showcase address and main runs a push with that release.

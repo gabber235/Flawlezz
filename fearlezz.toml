@@ -7,7 +7,7 @@
 use = ["devenv", "typescript", "biome", "react", "bun", "rust", "safety", "agents", "playwright"]
 
 # Prose and reference material need no proof: an edit to them alone reruns no check.
-# experiments/ and spikes/ are reference, not code the application builds on (README.md).
+# experiments/ and spikes/ are reference, not code the application builds on (CONTRIBUTING.md).
 no_proof = ["*.md", "docs/**", "experiments/**", "spikes/**"]
 
 # The node_modules of the main checkout are cloned into a fresh worktree while the lockfile
