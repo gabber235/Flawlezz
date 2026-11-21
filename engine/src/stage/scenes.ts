@@ -16,6 +16,21 @@ import { showcase } from "./showcase.ts";
 
 const done = fauxAssistantMessage("");
 
+/** A picture with a handle: the learner drags the dot along its track, or nudges it with the arrow keys. */
+const handle = `Kit.scene({
+  title: "A dot on a track",
+  size: [640, 200],
+  params: { x: { min: 0, max: 10, step: 1, value: 2, control: false } },
+  drags: { dot: (x) => ({ x: (x - 60) / 52 }) },
+  start: { caption: "Drag the dot." },
+  draw(d, s, ctx) {
+    const x = ctx.p.x;
+    d.line("track", { from: [60, 100], to: [580, 100], stroke: "line", strokeWidth: 4 });
+    d.circle("dot", { x: 60 + x * 52, y: 100, r: 16, fill: "primary" });
+    d.text("value", { x: 320, y: 170, text: "x = " + x, anchor: "middle", size: 18, weight: 600 });
+  },
+});`;
+
 const dice = `Kit.scene({
   title: "Averages of 10 dice",
   size: [640, 320],
@@ -219,6 +234,24 @@ export const scenes = {
 				{ stopReason: "toolUse" },
 			),
 			fauxAssistantMessage("Step through it, then tell me what you see."),
+		],
+	},
+
+	/** A reply with a visual the learner moves by hand. */
+	handle: {
+		connected: true,
+		responses: [
+			fauxAssistantMessage(
+				[
+					fauxToolCall("show_visual", {
+						name: "track",
+						title: "A dot on a track",
+						code: handle,
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Move it and watch the number."),
 		],
 	},
 

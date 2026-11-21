@@ -319,6 +319,8 @@
 			}
 			kept?.node.remove();
 			const node = el(kind === "node" ? "g" : kind, {}, svg);
+			// The key lets a drag or a tap find what it landed on.
+			node.dataset.key = key;
 			const entry = { kind, node, now: { ...p } };
 			live.set(key, entry);
 			place(node, kind, p);
@@ -353,11 +355,12 @@
 			}
 		}
 
-		/** Moves every element from its old numbers to its new ones over the glide. */
-		function glideAll(tweens) {
+		/** Moves every element from its old numbers to its new ones over the glide, or at once. */
+		function glideAll(tweens, instant) {
 			const start = performance.now();
 			const frame = (now) => {
-				const t = glide === 0 ? 1 : Math.min(1, (now - start) / glide);
+				const t =
+					glide === 0 || instant ? 1 : Math.min(1, (now - start) / glide);
 				const e = ease(t);
 				for (const { entry, kind, from, to } of tweens) {
 					place(entry.node, kind, between(kind, from, to, e));
@@ -369,7 +372,8 @@
 			raf = requestAnimationFrame(frame);
 		}
 
-		return function render(specs, focus) {
+		/** Draws a frame; `instant` skips the glide, as when a hand drags something. */
+		return function render(specs, focus, instant = false) {
 			cancelAnimationFrame(raf);
 			const tweens = [];
 			for (const [key, { kind, props }] of specs) {
@@ -398,57 +402,183 @@
 				tweens.push({ entry, kind, from, to: p });
 			}
 			removeGone(specs);
-			glideAll(tweens);
+			glideAll(tweens, instant);
 		};
 	}
 
-	/** Controls for a parameter: options become segmented buttons, a min and max a slider. */
+	/** A parameter's value kept inside its range and on its step; options take any value given. */
+	function settle(spec, value) {
+		if (Array.isArray(spec.options) || typeof value !== "number") {
+			return value;
+		}
+		const min = spec.min ?? 0;
+		const max = spec.max ?? 100;
+		const step = spec.step ?? 1;
+		const stepped = min + Math.round((value - min) / step) * step;
+		// Rounding to the step can leave float dust (0.30000000000000004).
+		const clean = Number(stepped.toFixed(10));
+		return Math.min(max, Math.max(min, clean));
+	}
+
+	/**
+	 * Controls for a parameter: options become segmented buttons, a min and max a slider, and
+	 * `control: false` shows none (the parameter moves only by dragging or tapping the picture).
+	 * Returns `show`, which updates the control after the picture changed the value.
+	 */
 	function makeControl(parent, key, spec, onChange) {
+		if (spec.control === false) {
+			return () => undefined;
+		}
 		const wrap = html("div", "kit-param", parent);
 		html("span", "kit-param-label", wrap, spec.label ?? key);
-		const value = () => spec.value;
+		const label = (v) => `${fmt(v)}${spec.unit ? ` ${spec.unit}` : ""}`;
 		if (Array.isArray(spec.options)) {
 			const group = html("div", "kit-segments", wrap);
 			const buttons = spec.options.map((option) => {
-				const button = html(
-					"button",
-					"kit-segment",
-					group,
-					`${option}${spec.unit ? ` ${spec.unit}` : ""}`,
-				);
+				const button = html("button", "kit-segment", group, label(option));
 				button.type = "button";
 				button.onclick = () => {
 					spec.value = option;
-					for (const [i, b] of buttons.entries()) {
-						b.setAttribute("aria-pressed", String(spec.options[i] === option));
-					}
+					show();
 					onChange();
 				};
-				button.setAttribute("aria-pressed", String(option === spec.value));
 				return button;
 			});
-		} else {
-			const input = html("input", "kit-slider", wrap);
-			Object.assign(input, {
-				type: "range",
-				min: spec.min ?? 0,
-				max: spec.max ?? 100,
-				step: spec.step ?? 1,
-				value: spec.value,
-			});
-			const shown = html(
-				"span",
-				"kit-param-value",
-				wrap,
-				`${fmt(spec.value)}${spec.unit ? ` ${spec.unit}` : ""}`,
-			);
-			input.oninput = () => {
-				spec.value = Number(input.value);
-				shown.textContent = `${fmt(spec.value)}${spec.unit ? ` ${spec.unit}` : ""}`;
-				onChange();
+			const show = () => {
+				for (const [i, b] of buttons.entries()) {
+					b.setAttribute(
+						"aria-pressed",
+						String(spec.options[i] === spec.value),
+					);
+				}
 			};
+			show();
+			return show;
 		}
-		return value;
+		const input = html("input", "kit-slider", wrap);
+		Object.assign(input, {
+			type: "range",
+			min: spec.min ?? 0,
+			max: spec.max ?? 100,
+			step: spec.step ?? 1,
+			value: spec.value,
+		});
+		const shown = html("span", "kit-param-value", wrap, label(spec.value));
+		input.oninput = () => {
+			spec.value = Number(input.value);
+			shown.textContent = label(spec.value);
+			onChange();
+		};
+		return () => {
+			input.value = String(spec.value);
+			shown.textContent = label(spec.value);
+		};
+	}
+
+	/**
+	 * What a pointer or a key may do to the drawing: elements whose key (or its first part, before
+	 * a ":") is in `drags` can be dragged, and those in `taps` pressed. A drag maps the pointer, in
+	 * drawing units, to new parameter values; a tap returns them. Handles can be focused and moved
+	 * with the arrow keys, so the picture works without a mouse too. `apply` takes new values and
+	 * says whether any of them changed.
+	 */
+	function makeHands(svg, config, apply) {
+		const drags = config.drags || {};
+		const taps = config.taps || {};
+		const named = (table, key) => {
+			if (!key) {
+				return;
+			}
+			const name = key in table ? key : key.split(":")[0];
+			return name in table ? name : undefined;
+		};
+		const toDrawing = (event) => {
+			const point = new DOMPoint(event.clientX, event.clientY);
+			const inside = point.matrixTransform(svg.getScreenCTM().inverse());
+			return [inside.x, inside.y];
+		};
+		let held;
+		svg.addEventListener("pointerdown", (event) => {
+			const key = event.target.closest("[data-key]")?.dataset.key;
+			const drag = named(drags, key);
+			if (drag) {
+				event.preventDefault();
+				svg.setPointerCapture(event.pointerId);
+				held = { drag, key };
+				svg.classList.add("kit-dragging");
+				event.target.closest("[data-key]").classList.remove("kit-hint");
+				return;
+			}
+			const tap = named(taps, key);
+			if (tap) {
+				apply(taps[tap](key), false);
+			}
+		});
+		svg.addEventListener("pointermove", (event) => {
+			if (held) {
+				apply(drags[held.drag](...toDrawing(event), held.key), true);
+			}
+		});
+		const letGo = () => {
+			held = undefined;
+			svg.classList.remove("kit-dragging");
+		};
+		svg.addEventListener("pointerup", letGo);
+		svg.addEventListener("pointercancel", letGo);
+		svg.addEventListener("keydown", (event) => {
+			const node = event.target.closest?.("[data-key]");
+			const drag = named(drags, node?.dataset.key);
+			const nudge = {
+				ArrowLeft: [-1, 0],
+				ArrowRight: [1, 0],
+				ArrowUp: [0, -1],
+				ArrowDown: [0, 1],
+			}[event.key];
+			if (!(drag && nudge)) {
+				return;
+			}
+			event.preventDefault();
+			// A key moves the handle from where it is drawn now, just far enough to change a value.
+			const box = node.getBBox();
+			const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
+			for (let far = 4; far <= 400; far += 4) {
+				const values = drags[drag](
+					cx + nudge[0] * far,
+					cy + nudge[1] * far,
+					node.dataset.key,
+				);
+				if (apply(values, false)) {
+					return;
+				}
+			}
+		});
+		/** Marks what can be dragged or tapped, after each frame is drawn. */
+		return function mark(first) {
+			for (const node of svg.querySelectorAll("[data-key]")) {
+				markHandle(
+					node,
+					named(drags, node.dataset.key),
+					named(taps, node.dataset.key),
+					first,
+				);
+			}
+		};
+	}
+
+	/** Gives a drawn element the look, focus and name of what a hand can do with it. */
+	function markHandle(node, drag, tap, first) {
+		node.classList.toggle("kit-handle", Boolean(drag));
+		node.classList.toggle("kit-tap", Boolean(tap && !drag));
+		if (!(drag || tap)) {
+			return;
+		}
+		node.setAttribute("tabindex", "0");
+		node.setAttribute("role", drag ? "slider" : "button");
+		node.setAttribute("aria-label", drag ? `Drag ${drag}` : tap);
+		// Until it is first touched, a handle pulses once in a while to say it moves.
+		if (first && drag && !reduced) {
+			node.classList.add("kit-hint");
+		}
 	}
 
 	const clone = (value) =>
@@ -536,11 +666,14 @@
 						JSON.stringify(fn(frames[i - 1].state)),
 			});
 
-			const draw = () => {
+			let drawn = false;
+			const draw = (instant = false) => {
 				const frame = frames[index];
 				const drawer = makeDrawer();
 				config.draw(drawer.api, frame.state, ctx(index));
-				render(drawer.specs, frame.focus);
+				render(drawer.specs, frame.focus, instant);
+				mark(!drawn);
+				drawn = true;
 				caption.textContent = frame.caption;
 				caption.hidden = !frame.caption;
 				if (bar) {
@@ -632,25 +765,49 @@
 					}
 				});
 			}
-			const controls =
-				Object.keys(params).length > 0
-					? html("div", "kit-params", root)
-					: undefined;
+			/** A parameter changed: it applies from the current step on, and what came before stays. */
+			const changed = (instant = false) => {
+				if (steps) {
+					frames = frames.slice(0, index + 1);
+					ended = false;
+				} else {
+					frames = [startFrame()];
+				}
+				if (!steps && config.init) {
+					frames[0].state = config.init(p());
+				}
+				draw(instant);
+			};
+			const controls = Object.values(params).some(
+				(spec) => spec.control !== false,
+			)
+				? html("div", "kit-params", root)
+				: undefined;
+			const shows = {};
 			for (const [key, spec] of Object.entries(params)) {
-				makeControl(controls, key, spec, () => {
-					// A change applies from the current step on: what came before stays as it was.
-					if (steps) {
-						frames = frames.slice(0, index + 1);
-						ended = false;
-					} else {
-						frames = [startFrame()];
-					}
-					if (!steps && config.init) {
-						frames[0].state = config.init(p());
-					}
-					draw();
-				});
+				shows[key] = makeControl(controls, key, spec, () => changed());
 			}
+			/** New values from the picture (a drag or a tap), kept in range, shown on the controls. */
+			const apply = (values, instant) => {
+				let moved = false;
+				for (const [key, value] of Object.entries(values || {})) {
+					const spec = params[key];
+					if (!spec) {
+						continue;
+					}
+					const next = settle(spec, value);
+					if (next !== spec.value) {
+						spec.value = next;
+						shows[key]();
+						moved = true;
+					}
+				}
+				if (moved) {
+					changed(instant);
+				}
+				return moved;
+			};
+			const mark = makeHands(svg, config, apply);
 			frames = [startFrame()];
 			draw();
 			new ResizeObserver(() => draw()).observe(root);

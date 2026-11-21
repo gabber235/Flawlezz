@@ -40,6 +40,12 @@ html, body { margin: 0; height: 100%; background: transparent; color: ${theme.in
 .kit-segments { display: flex; gap: 6px; }
 .kit-segment[aria-pressed="true"] { background: color-mix(in srgb, ${theme.primary} 18%, ${theme.panel}); border-color: ${theme.primary}; }
 .kit-slider { accent-color: ${theme.primary}; width: 160px; }
+.kit-handle { cursor: grab; touch-action: none; outline: none; }
+.kit-dragging, .kit-dragging .kit-handle { cursor: grabbing; }
+.kit-tap { cursor: pointer; outline: none; }
+.kit-handle:focus-visible, .kit-tap:focus-visible { filter: drop-shadow(0 0 3px ${theme.primary}) drop-shadow(0 0 1px ${theme.primary}); }
+.kit-hint { animation: kit-hint 2.4s ease-in-out 0.8s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes kit-hint { 0%, 70%, 100% { scale: 1; } 80% { scale: 1.18; } 90% { scale: 0.96; } }
 .kit-error { margin: auto; max-width: 30em; text-align: center; color: ${theme.soft}; }
 button:focus-visible, input:focus-visible { outline: 2px solid ${theme.primary}; outline-offset: 2px; }
 </style></head>
