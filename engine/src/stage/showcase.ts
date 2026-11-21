@@ -415,6 +415,10 @@ export const showcase = {
 		connected: true,
 		tutor,
 		responses: [
+			fauxAssistantMessage("Sure. What have you been wondering about?"),
+			fauxAssistantMessage(
+				"About 150 million km. Its light takes a bit over eight minutes to reach you.",
+			),
 			fauxAssistantMessage(
 				"Good one. Before I explain: what's your best guess for why summer is warmer?",
 			),
@@ -423,6 +427,8 @@ export const showcase = {
 					"Good guess, but no: Earth is closest to the sun in January. It's about **angle**. Earth's axis is tilted by about 23°, so for half the year your hemisphere leans toward the sun and the sun climbs higher in the sky.",
 					"",
 					"When the sun is high, its light hits the ground head on. When it's low, the same light is spread over more ground, so each patch warms less. Longer days add to it: more hours of that stronger light.",
+					"",
+					"It's also why the seasons are flipped in the southern hemisphere: while you lean toward the sun, they lean away.",
 				].join("\n"),
 			),
 			fauxAssistantMessage(
