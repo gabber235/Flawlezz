@@ -22,6 +22,21 @@ async function setLink(
 	await page.evaluate((next) => globalThis.lookShell.link(next), state);
 }
 
+test("a long model name ends in an ellipsis instead of covering the title", async ({
+	page,
+}) => {
+	await openScene(page, "longModelName");
+	const chip = page.getByRole("button", { name: /Claude Opus/ });
+	const title = page.locator(".chat-title");
+	await expect(chip).toBeVisible();
+	const chipBox = await chip.boundingBox();
+	const titleBox = await title.boundingBox();
+	expect(chipBox && titleBox && chipBox.x >= titleBox.x + titleBox.width).toBe(
+		true,
+	);
+	await still(page, "long-model-name.png");
+});
+
 test("when the model fails part way through a reply, the learner is told why", async ({
 	page,
 }) => {

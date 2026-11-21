@@ -84,9 +84,11 @@
 	}
 }
 
-/* The bar sits under the Mac window buttons, which the shell overlays on the left. */
+/* The bar sits under the Mac window buttons, which the shell overlays on the left. Its width is
+   what the model chip measures against (cqi), so the chip stops short of the centred title. */
 .chat-bar {
 	position: relative;
+	container-type: inline-size;
 	height: 44px;
 	display: flex;
 	align-items: center;
@@ -150,7 +152,9 @@
 	font-size: 13px;
 	color: var(--soft);
 	cursor: pointer;
-	max-width: 260px;
+	/* Half the bar, less half the title (about 40px with a gap), the gear and the menu's margins
+	   (about 50px): a long model name on a phone ends in an ellipsis instead of covering the title. */
+	max-width: min(260px, calc(50cqi - 90px));
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;

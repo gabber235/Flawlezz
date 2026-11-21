@@ -152,6 +152,7 @@ export interface Scene
 		| "reads"
 		| "sums"
 		| "rejectKeys"
+		| "tutor"
 	> {
 	/** Whether code can run, so the tutor may open a workspace (runs answer from a script). */
 	readonly code?: boolean;
@@ -169,6 +170,12 @@ export const scenes = {
 
 	/** Signed in, before the first message. */
 	welcome: { connected: true },
+
+	/** Signed in with a model whose name is longer than the bar has room for beside the title. */
+	longModelName: {
+		connected: true,
+		tutor: "Anthropic: Claude Opus 5.5 with extended thinking",
+	},
 
 	/** A reply that uses what tutor text can hold: bold, a list, inline and display math. */
 	reply: {
