@@ -1,31 +1,31 @@
-import type { CodeRunner, RunRequest } from "./code-runner.ts";
-import type { CodeService } from "./code-setup.ts";
+import type { Message } from "@earendil-works/pi-ai";
 import {
-	createModels,
-	envApiKeyAuth,
 	type ApiKeyAuth,
 	type AssistantMessage,
+	createModels,
+	envApiKeyAuth,
 	type OAuthAuth,
 } from "@earendil-works/pi-ai";
-import type { Message } from "@earendil-works/pi-ai";
-import { getCurrentTools } from "@earendil-works/pi-ai/utils/transcript";
 import {
 	fauxAssistantMessage,
 	fauxProvider,
 	fauxToolCall,
 	type RegisterFauxProviderOptions,
 } from "@earendil-works/pi-ai/providers/faux";
+import { getCurrentTools } from "@earendil-works/pi-ai/utils/transcript";
 import type { ConversationEvent, ConversationId } from "@flawlezz/protocol";
 import {
+	type AiSetup,
+	type AiState,
 	ConnectProblem,
 	noAmbientAuth,
 	startAiSetup,
-	type AiSetup,
-	type AiState,
 } from "./ai-setup.ts";
-import { keychainCredentials, type Keychain } from "./credentials.ts";
+import type { CodeRunner, RunRequest } from "./code-runner.ts";
+import type { CodeService } from "./code-setup.ts";
+import { type Keychain, keychainCredentials } from "./credentials.ts";
 import { createEngine, type Engine } from "./engine.ts";
-import { openLibrary, type MaterialLibrary } from "./library/library.ts";
+import { type MaterialLibrary, openLibrary } from "./library/library.ts";
 import { memoryLibraryStore } from "./library/store.ts";
 import { memorySettings, type Settings } from "./settings.ts";
 import type { OpenSources } from "./sources.ts";
@@ -103,15 +103,32 @@ export interface SeenContext {
 	}[];
 }
 
+/** Replies to a model that listens: in order, or worked out from the prompt with what was heard. */
+export type Heard =
+	| readonly AssistantMessage[]
+	| ((prompt: string) => AssistantMessage);
+
+/** The next reply of a listening model's script, or the one it works out for `prompt`. */
+function reply(
+	script: AssistantMessage[] | ((prompt: string) => AssistantMessage),
+	prompt: string,
+): AssistantMessage | undefined {
+	return typeof script === "function" ? script(prompt) : script.shift();
+}
+
 export interface TestAiOptions {
 	/** The tutor's replies, in order. */
 	readonly responses?: readonly AssistantMessage[];
 	/** The lesson tutor's replies, in order; lessons run beside the main chat, so they have their own script. */
 	readonly lessonResponses?: readonly AssistantMessage[];
-	/** The sums model's replies while the learner talks, in order; it runs beside the tutor, so it has its own script. */
-	readonly sums?: readonly AssistantMessage[];
-	/** The answer model's replies while the learner talks with a question card open, in order. */
-	readonly answers?: readonly AssistantMessage[];
+	/**
+	 * The sums model's replies while the learner talks, in order; it runs beside the tutor, so it
+	 * has its own script. A function instead answers what it is asked each time, as a model reacts
+	 * to the words heard so far.
+	 */
+	readonly sums?: Heard;
+	/** The answer model's replies while the learner talks with a question card open, in order, or a function as for `sums`. */
+	readonly answers?: Heard;
 	/** The background model's tidied words for spoken messages, in order. */
 	readonly tidies?: readonly AssistantMessage[];
 	/** Ideas the model notes for each section it reads, in order. Defaults to none. */
@@ -131,7 +148,10 @@ export interface TestAiOptions {
 	/** The tutor model's name, as the screen shows it. Defaults to "Faux: Test Tutor". */
 	readonly tutor?: string;
 	/** The faux OpenRouter's other models, beside the tutor. Defaults to one, "Other Model". */
-	readonly otherModels?: readonly { readonly id: string; readonly name: string }[];
+	readonly otherModels?: readonly {
+		readonly id: string;
+		readonly name: string;
+	}[];
 }
 
 export interface TestAi {
@@ -182,9 +202,9 @@ export async function testAi({
 	const contexts: SeenContext[] = [];
 	const toolNames: string[][] = [];
 	const sumsPrompts: string[] = [];
-	const sumsReplies = [...sums];
+	const sumsReplies = typeof sums === "function" ? sums : [...sums];
 	const answerPrompts: string[] = [];
-	const answerReplies = [...answers];
+	const answerReplies = typeof answers === "function" ? answers : [...answers];
 	const tidyPrompts: string[] = [];
 	const tidyReplies = [...tidies];
 	const deviceIds: (string | undefined)[] = [];
@@ -227,9 +247,10 @@ export async function testAi({
 				(tool) => tool.name === "show_sums",
 			)
 		) {
-			sumsPrompts.push(textOf(context.messages.at(-1)?.content));
+			const prompt = textOf(context.messages.at(-1)?.content);
+			sumsPrompts.push(prompt);
 			return (
-				sumsReplies.shift() ??
+				reply(sumsReplies, prompt) ??
 				fauxAssistantMessage("", {
 					stopReason: "error",
 					errorMessage: "No more faux sums queued",
@@ -241,9 +262,10 @@ export async function testAi({
 				(tool) => tool.name === "show_answer",
 			)
 		) {
-			answerPrompts.push(textOf(context.messages.at(-1)?.content));
+			const prompt = textOf(context.messages.at(-1)?.content);
+			answerPrompts.push(prompt);
 			return (
-				answerReplies.shift() ??
+				reply(answerReplies, prompt) ??
 				fauxAssistantMessage("", {
 					stopReason: "error",
 					errorMessage: "No more faux answers queued",

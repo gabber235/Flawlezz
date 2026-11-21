@@ -15,9 +15,6 @@ import type { Scene } from "./scenes.ts";
 const tutor = "Anthropic: Claude Opus 5.5";
 const done = fauxAssistantMessage("");
 
-/** The same reply for every call of a background model, so how often it is asked never matters. */
-const always = <T>(reply: T): T[] => Array.from({ length: 40 }, () => reply);
-
 /**
  * How the average of n dice spreads, worked out exactly (no random rolls, so every run draws the
  * same) and drawn as its density at 26 points from 1 to 6. One die is flat; as the learner drags n
@@ -57,61 +54,106 @@ const averages = `Kit.scene({
   },
 });`;
 
-/** A ball thrown at 20 m/s: its arc and where it lands, as the learner turns the launch angle. */
+/**
+ * A throw the learner aims by hand: they drag the arrow's tip, its direction is the launch angle and
+ * its length the speed. The faint arc is the other angle that lands in the same spot, and a mark
+ * shows the furthest any throw at this speed can go.
+ */
 const throwing = `Kit.scene({
   title: "How far a throw goes",
-  size: [640, 340],
-  params: { angle: { label: "Launch angle", min: 15, max: 75, step: 5, value: 15, unit: "°" } },
-  init: (p) => {
-    const v = 20, g = 9.81, a = (p.angle * Math.PI) / 180;
-    return { angle: p.angle, range: (v * v * Math.sin(2 * a)) / g };
+  size: [640, 360],
+  params: {
+    angle: { min: 15, max: 75, step: 1, value: 20, unit: "°", control: false },
+    speed: { min: 12, max: 24, step: 1, value: 20, unit: "m/s", control: false },
   },
-  start: { caption: "The same ball, thrown just as hard every time." },
-  draw(d, s) {
-    const x0 = 40, y0 = 290, scale = 13, v = 20, g = 9.81, a = (s.angle * Math.PI) / 180;
-    const flight = (2 * v * Math.sin(a)) / g;
-    let arc = "";
-    for (let i = 0; i <= 48; i++) {
-      const t = (flight * i) / 48;
-      const x = v * Math.cos(a) * t, y = v * Math.sin(a) * t - (g * t * t) / 2;
-      arc += (i ? "L" : "M") + (x0 + x * scale).toFixed(1) + " " + (y0 - y * scale).toFixed(1) + " ";
-    }
+  drags: {
+    aim: (x, y) => ({
+      angle: (Math.atan2(320 - y, x - 40) * 180) / Math.PI,
+      speed: Math.hypot(x - 40, 320 - y) / 6,
+    }),
+  },
+  start: { caption: "Drag the arrow's tip: aim it, and pull it longer to throw harder." },
+  draw(d, s, ctx) {
+    const x0 = 40, y0 = 320, scale = 9.5, g = 9.81, v = ctx.p.speed, deg = ctx.p.angle;
+    const f = (n) => n.toFixed(1);
+    const range = (a) => (v * v * Math.sin((2 * a * Math.PI) / 180)) / g;
+    const arc = (a) => {
+      const r = (a * Math.PI) / 180, flight = (2 * v * Math.sin(r)) / g;
+      let path = "";
+      for (let i = 0; i <= 48; i++) {
+        const t = (flight * i) / 48;
+        const x = v * Math.cos(r) * t, y = v * Math.sin(r) * t - (g * t * t) / 2;
+        path += (i ? "L" : "M") + f(x0 + x * scale) + " " + f(y0 - y * scale) + " ";
+      }
+      return path;
+    };
+    const far = range(deg), best = (v * v) / g, twin = 90 - deg;
+    const r = (deg * Math.PI) / 180, tip = [x0 + Math.cos(r) * v * 6, y0 - Math.sin(r) * v * 6];
     d.line("ground", { from: [20, y0], to: [620, y0], stroke: "line", strokeWidth: 3 });
-    d.path("arc", { d: arc, stroke: "primary", strokeWidth: 3, dashed: true });
-    d.circle("start", { x: x0, y: y0, r: 6, fill: "soft" });
-    d.circle("ball", { x: x0 + s.range * scale, y: y0, r: 9, fill: "coral" });
-    d.text("far", { x: x0 + s.range * scale, y: y0 + 26, text: s.range.toFixed(1) + " m", anchor: "middle", size: 15, weight: 600 });
+    d.line("best", { from: [x0 + best * scale, y0 - 14], to: [x0 + best * scale, y0 + 14], stroke: "sun", strokeWidth: 4 });
+    d.text("best-label", { x: x0 + best * scale, y: y0 + 32, text: "furthest: " + f(best) + " m", anchor: "middle", size: 14, fill: "soft" });
+    // The other angle that lands in the same spot, named above where both land; near 45° the two
+    // arcs nearly meet, so it steps aside.
+    if (Math.abs(twin - deg) >= 8) {
+      d.path("twin", { d: arc(twin), stroke: "soft", strokeWidth: 2, dashed: true, opacity: 0.6 });
+      d.text("twin-label", { x: x0 + far * scale, y: y0 - 22, text: twin + "° lands here too", anchor: "middle", size: 14, fill: "soft" });
+    }
+    d.path("arc", { d: arc(deg), stroke: "primary", strokeWidth: 3 });
+    d.circle("ball", { x: x0 + far * scale, y: y0, r: 9, fill: "coral" });
+    d.arrow("arrow", { from: [x0, y0], to: tip, stroke: "ink", strokeWidth: 4 });
+    d.circle("aim", { x: tip[0], y: tip[1], r: 14, fill: "primary", stroke: "panel", strokeWidth: 3 });
     d.text("says", {
-      x: 320, y: 26, anchor: "middle", size: 17, weight: 600,
-      text: s.angle === 45 ? "45°: the furthest it goes" : s.angle + "°: it lands " + s.range.toFixed(1) + " m away",
+      x: 320, y: 28, anchor: "middle", size: 17, weight: 600,
+      text: deg + "° at " + v + " m/s: it lands " + f(far) + " m away" + (deg === 45 ? ", the furthest it can" : ""),
     });
   },
 });`;
 
 /**
- * The same beam of sunlight hitting the ground, as the learner raises the sun: a low sun spreads it
- * over more ground, so each patch gets less of it.
+ * The learner drags the sun across the sky. The beam is just as wide at every height, so a low sun
+ * spreads it over more ground and each square metre gets less; the sky marks where the sun stands
+ * at noon in winter and in summer (at about 52° north), and the meter shows the light per square metre.
  */
 const sunlight = `Kit.scene({
   title: "The same sunlight, at different heights",
-  size: [640, 340],
-  params: { height: { label: "Sun height", min: 15, max: 60, step: 5, value: 15, unit: "°" } },
-  init: (p) => ({ height: p.height, spread: 1 / Math.sin((p.height * Math.PI) / 180) }),
-  start: { caption: "The beam is just as wide every time." },
-  draw(d, s) {
-    const ground = 290, beam = 90, a = (s.height * Math.PI) / 180;
-    const foot = beam * s.spread, left = 320 - foot / 2, right = 320 + foot / 2;
-    const dx = -Math.cos(a) * 700, dy = -Math.sin(a) * 700;
+  size: [640, 360],
+  params: { height: { min: 12, max: 78, step: 1, value: 15, unit: "°", control: false } },
+  drags: { sun: (x, y) => ({ height: (Math.atan2(300 - y, 345 - x) * 180) / Math.PI }) },
+  start: { caption: "Drag the sun across the sky." },
+  draw(d, s, ctx) {
+    const ground = 300, cx = 345, sky = 230, beam = 70, h = ctx.p.height, a = (h * Math.PI) / 180;
     const f = (n) => n.toFixed(1);
+    const at = (deg, r) => [cx - Math.cos((deg * Math.PI) / 180) * r, ground - Math.sin((deg * Math.PI) / 180) * r];
+    const foot = beam / Math.sin(a), left = cx - foot / 2, right = cx + foot / 2;
+    const dx = -Math.cos(a) * sky, dy = -Math.sin(a) * sky;
+    let track = "";
+    for (let deg = 8; deg <= 82; deg += 2) {
+      const [x, y] = at(deg, sky);
+      track += (deg === 8 ? "M" : "L") + f(x) + " " + f(y) + " ";
+    }
+    d.path("track", { d: track, stroke: "line", strokeWidth: 2, dashed: true });
+    for (const [key, deg, text] of [["winter", 15, "winter noon"], ["summer", 62, "summer noon"]]) {
+      // Outside the arc and ending at it, so the sun passing over never hides the words.
+      const [x, y] = at(deg, sky), [tx, ty] = at(deg, sky + 30);
+      d.circle(key, { x, y, r: 4, fill: "soft" });
+      d.text(key + "-label", { x: tx, y: ty, text, anchor: "end", size: 14, fill: "soft" });
+    }
     d.path("beam", {
       d: "M " + f(left) + " " + ground + " L " + f(right) + " " + ground + " L " + f(right + dx) + " " + f(ground + dy) + " L " + f(left + dx) + " " + f(ground + dy) + " Z",
-      fill: "sun", stroke: "sun", strokeWidth: 1, opacity: 0.45,
+      fill: "sun", stroke: "sun", strokeWidth: 1, opacity: 0.4,
     });
-    d.line("ground", { from: [20, ground], to: [620, ground], stroke: "line", strokeWidth: 3 });
+    d.line("ground", { from: [20, ground], to: [540, ground], stroke: "line", strokeWidth: 3 });
     d.line("patch", { from: [left, ground], to: [right, ground], stroke: "coral", strokeWidth: 6 });
+    const [sx, sy] = at(h, sky);
+    d.circle("sun", { x: sx, y: sy, r: 22, fill: "sun", stroke: "panel", strokeWidth: 3 });
+    const share = Math.sin(a), top = 90, tall = 210;
+    d.rect("meter", { x: 572, y: top, w: 36, h: tall, r: 6, fill: "panel", stroke: "line" });
+    d.rect("light", { x: 572, y: top + tall * (1 - share), w: 36, h: tall * share, r: 6, fill: "sun" });
+    d.text("meter-value", { x: 590, y: top - 12, text: Math.round(share * 100) + "%", anchor: "middle", size: 16, weight: 600 });
+    d.text("meter-label", { x: 590, y: ground + 26, text: "light per m²", anchor: "middle", size: 14, fill: "soft" });
     d.text("says", {
-      x: 320, y: 322, anchor: "middle", size: 17, weight: 600,
-      text: "Sun at " + s.height + "°: the light covers " + s.spread.toFixed(1) + "× the ground",
+      x: 300, y: 340, anchor: "middle", size: 17, weight: 600,
+      text: "Sun at " + h + "°: the light covers " + (1 / share).toFixed(1) + "× the ground",
     });
   },
 });`;
@@ -229,7 +271,7 @@ export const showcase = {
 		],
 	},
 
-	/** Physics: an explorable the learner turns to find the angle that throws furthest. */
+	/** Physics: a throw the learner aims by hand, to find the angle that goes furthest. */
 	showcaseExplore: {
 		connected: true,
 		tutor,
@@ -244,7 +286,7 @@ export const showcase = {
 			fauxAssistantMessage(
 				[
 					fauxText(
-						"Guess first: low, high, or somewhere in between? Then try it.",
+						"Guess first: low, high, or somewhere in between? Then aim it yourself.",
 					),
 					fauxToolCall("show_visual", {
 						name: "throwing",
@@ -254,11 +296,13 @@ export const showcase = {
 				],
 				{ stopReason: "toolUse" },
 			),
-			fauxAssistantMessage("Which angle wins, and why do you think that is?"),
+			fauxAssistantMessage(
+				"Which angle wins? And why do two angles land in the same spot?",
+			),
 		],
 	},
 
-	/** Maths: the writing pad, where the learner works an equation a line at a time. */
+	/** Maths: the learner works a quadratic on the writing pad and sends it; the tutor asks for the root they missed. */
 	showcasePad: {
 		connected: true,
 		tutor,
@@ -275,17 +319,23 @@ export const showcase = {
 			fauxAssistantMessage(
 				[
 					fauxText(
-						"Let's do one together. Work it on the pad, one step per line.",
+						"Let's do a quadratic. Work it on the pad, one step per line, and send it when you're done.",
 					),
 					fauxToolCall("show_pad", {
-						name: "linear",
+						name: "quadratic",
 						title: "Solve for x",
-						lines: ["3x + 5 = 20"],
+						lines: ["x^2-5x+6=0"],
 					}),
 				],
 				{ stopReason: "toolUse" },
 			),
-			fauxAssistantMessage("Take your time; I'll look when you're done."),
+			fauxAssistantMessage("Take your time; I'll look when you send it."),
+			fauxAssistantMessage(
+				"The factoring is right, and x = 2 works. But a product is zero when *either* factor is. What else could x be?",
+			),
+			fauxAssistantMessage(
+				"Yes, both. A quadratic usually has two answers, so always look for the second.",
+			),
 		],
 	},
 
@@ -392,20 +442,27 @@ export const showcase = {
 				":mint[Two moles, exactly.] Now: how many moles of hydrogen gas does that take?",
 			),
 		],
-		sums: always(
+		// The stand ins for the models that listen react to the words heard so far: the sum shows
+		// once the learner says it, the answer once they give it.
+		sums: (heard) =>
 			fauxAssistantMessage(
 				fauxToolCall("show_sums", {
-					sums: [{ id: "s1", label: "moles of water", expr: "36 / 18" }],
+					sums: /eighteen/.test(heard)
+						? [{ id: "s1", label: "moles of water", expr: "36 / 18" }]
+						: [],
 				}),
 				{ stopReason: "toolUse" },
 			),
-		),
-		answers: always(
+		answers: (heard) =>
 			fauxAssistantMessage(
-				fauxToolCall("show_answer", { draft: "2", from: "so that's two" }),
+				fauxToolCall(
+					"show_answer",
+					/that's two/.test(heard)
+						? { draft: "2", from: "so that's two" }
+						: { draft: "", from: "" },
+				),
 				{ stopReason: "toolUse" },
 			),
-		),
 	},
 
 	/**
@@ -493,7 +550,9 @@ export const showcase = {
 			),
 			fauxAssistantMessage(
 				[
-					fauxText("Sure. Raise the sun and watch the patch it lights."),
+					fauxText(
+						"Sure. Drag the sun from winter up to summer and watch the patch it lights.",
+					),
 					fauxToolCall("show_visual", {
 						name: "sunlight",
 						title: "The same sunlight",

@@ -12,11 +12,14 @@ import { expect, type Page } from "@playwright/test";
 import {
 	camera,
 	closeCurtain,
+	type DrawingPoint,
+	dragHandle,
 	dragSlider,
 	drawing,
 	dropCurtain,
 	openCurtain,
 	press,
+	reachHandle,
 	reachSlider,
 } from "./film.ts";
 import {
@@ -42,8 +45,6 @@ const readingPause = 1200;
 const proposalPause = 3500;
 /** Milliseconds between keys, as a learner types. */
 const typingDelay = 45;
-/** Milliseconds between the words a recognizer hears, as a learner talks. */
-const speakingPause = 700;
 
 // The showcase plays at a viewer's pace, with pauses to read, so a film takes longer than a look
 // test's usual 30 seconds.
@@ -121,12 +122,69 @@ async function openAndReach(page: Page, message: string): Promise<void> {
 	await page.waitForTimeout(readingPause / 2);
 }
 
+/**
+ * Points on a circle around `centre`, from `from` to `to` degrees above the horizon, every few
+ * degrees: the path a hand takes to swing something in a picture around a point. `leftward` measures
+ * the angle from the left, as the sun rises in the east of a drawing.
+ */
+function swing(
+	[cx, cy]: DrawingPoint,
+	radius: number,
+	from: number,
+	to: number,
+	leftward = false,
+): DrawingPoint[] {
+	const side = leftward ? -1 : 1;
+	const count = Math.max(1, Math.round(Math.abs(to - from) / 3));
+	return Array.from({ length: count }, (_, i) => {
+		const angle = ((from + ((to - from) * (i + 1)) / count) * Math.PI) / 180;
+		return [
+			cx + side * Math.cos(angle) * radius,
+			cy - Math.sin(angle) * radius,
+		];
+	});
+}
+
+/**
+ * Sends `message`, steps back so the visual is seen arriving, then frames the whole visual and
+ * holds while the learner reads what to do with it and sees what moves.
+ */
+async function openVisual(page: Page, message: string): Promise<void> {
+	await type(page, message);
+	await camera(page);
+	await chat(page).box.press("Enter");
+	await expect(
+		page.frameLocator("iframe").first().locator(".kit-handle").first(),
+	).toBeVisible();
+	await settled(page);
+	await page.waitForTimeout(readingPause);
+	await camera(page, await drawing(page));
+	await page.waitForTimeout(readingPause);
+}
+
 /** Says `text` through the stand in shell, as the recognizer hears the learner so far. */
 async function hear(page: Page, text: string): Promise<void> {
 	await page.evaluate(
 		(words) => globalThis.lookShell.emit("voice-heard", { text: words }),
 		text,
 	);
+}
+
+/** Milliseconds between spoken words: about 150 words a minute, a calm speaking pace. */
+const wordPause = 400;
+
+/**
+ * Says `words` after what was `said` already, one word at a time, as the recognizer hears a
+ * learner speak: each word adds to the text so far.
+ */
+async function speak(page: Page, said: string, words: string): Promise<void> {
+	let heard = said;
+	for (const word of words.split(" ")) {
+		heard = heard ? `${heard} ${word}` : word;
+		// biome-ignore lint/performance/noAwaitInLoops: the words arrive as the learner says them
+		await hear(page, heard);
+		await page.waitForTimeout(wordPause);
+	}
 }
 
 /** Ends a film on a still moment, without a hover highlight caught halfway. */
@@ -209,7 +267,7 @@ test("biology: the tutor reads the learner's notes and finds out what they know"
 	await finish(page, layout, "showcase-notes.png");
 });
 
-test("physics: the learner turns the launch angle to find the furthest throw", async ({
+test("physics: the learner aims a throw by hand to find the furthest angle", async ({
 	page,
 	layout,
 }) => {
@@ -221,15 +279,26 @@ test("physics: the learner turns the launch angle to find the furthest throw", a
 		["Okay, I think I follow.", "a puzzle about throwing"],
 	]);
 	await openOnChat(page);
-	await openAndReach(page, "What angle throws a ball the furthest?");
-	await dragSlider(page, 45);
+	await openVisual(page, "What angle throws a ball the furthest?");
+	// The hand takes the arrow's tip and swings it up past the best angle, then settles back on it;
+	// at 60° the faint arc shows that 30° lands in the same spot.
+	await reachHandle(page, "aim");
+	await page.waitForTimeout(readingPause / 2);
+	const launch: DrawingPoint = [40, 320];
+	const tip = 20 * 6;
+	await dragHandle(
+		page,
+		"aim",
+		[...swing(launch, tip, 20, 60), ...swing(launch, tip, 60, 45)],
+		4200,
+	);
 	const visual = page.frameLocator("iframe").first();
-	await expect(visual.getByText("45°: the furthest")).toBeVisible();
-	await page.waitForTimeout(readingPause);
+	await expect(visual.getByText("the furthest it can")).toBeVisible();
+	await page.waitForTimeout(readingPause * 1.5);
 	await finish(page, layout, "showcase-explore.png");
 });
 
-test("maths: the learner works an equation on the pad, a line at a time", async ({
+test("maths: the learner sends a quadratic from the pad, and the tutor asks for the answer they missed", async ({
 	page,
 	layout,
 }) => {
@@ -241,28 +310,43 @@ test("maths: the learner works an equation on the pad, a line at a time", async 
 		["Okay. Can we just do a few?", "practise until it feels easy"],
 	]);
 	await openOnChat(page);
-	await type(page, "Can we practise solving equations?");
+	await type(page, "Can we try a quadratic?");
 	await camera(page);
 	await chat(page).box.press("Enter");
-	await expect(page.getByText("I'll look when you're done")).toBeVisible({
+	await expect(page.getByText("I'll look when you send it")).toBeVisible({
 		timeout: 15_000,
 	});
 	await settled(page);
 	const pad = page.locator(".pad-lines");
+	const send = page.getByRole("button", { name: "Send", exact: true }).last();
 	await page.waitForTimeout(readingPause);
 	await camera(page, pad, page.getByRole("button", { name: "New line" }));
-	const lines = page.locator("math-field");
-	for (const [index, line] of ["3x=15", "x=5"].entries()) {
-		// biome-ignore lint/performance/noAwaitInLoops: the learner writes one line after the other
-		await press(page, page.getByRole("button", { name: "New line" }));
+	// The hand starts the first line; after that the learner presses Enter, as the pad says.
+	await press(page, page.getByRole("button", { name: "New line" }));
+	const lines = page.locator(".pad-lines math-field");
+	const written = ["(x-2)(x-3)=0", "x=2"];
+	for (const [index, line] of written.entries()) {
+		if (index > 0) {
+			// biome-ignore lint/performance/noAwaitInLoops: the learner writes one line after the other
+			await page.keyboard.press("Enter");
+		}
 		await expect(lines).toHaveCount(index + 2);
-		// The new line is typed into; the pointer has just pressed New line beneath it.
-		await lines.last().evaluate((field) => (field as HTMLElement).focus());
+		await expect(lines.nth(index + 1)).toBeFocused();
 		await page.keyboard.type(line, { delay: typingDelay * 3 });
 	}
 	// The math field draws its own caret, which blinks; a learner who looks up leaves the line.
 	await lines.last().evaluate((field) => (field as HTMLElement).blur());
-	await expect(lines).toHaveCount(3);
+	await page.waitForTimeout(readingPause);
+	// Only one of the two answers: the learner sends it, and the tutor asks for the other.
+	await camera(page, pad, send);
+	await press(page, send);
+	await expect(page.getByText("What else could x be")).toBeVisible();
+	await settled(page);
+	await camera(page, chat(page).lastReply(), chat(page).composer);
+	await page.waitForTimeout(readingPause * 1.5);
+	await ask(page, "Oh, x = 3 as well.");
+	await expect(page.getByText("always look for the second")).toBeVisible();
+	await camera(page, chat(page).lastSaid(), chat(page).lastReply());
 	await page.waitForTimeout(readingPause);
 	await finish(page, layout, "showcase-pad.png");
 });
@@ -285,26 +369,33 @@ test("programming: the learner finishes a function, runs it, and the check passe
 	await expect(page.getByText("Run it whenever you like")).toBeVisible();
 	await settled(page);
 	await page.waitForTimeout(readingPause);
-	const editor = page.locator(".workspace-editor");
-	await camera(page, editor);
+	// Close enough to read the code: its lines, not the empty editor below them.
+	const lines = page.locator(".workspace-editor .cm-line");
+	await camera(page, lines.first(), lines.last());
+	await page.waitForTimeout(readingPause / 2);
 	await press(page, page.getByText("pass", { exact: true }), { twice: true });
 	await page.keyboard.type("return sum(len(w) for w in words) / len(words)", {
 		delay: typingDelay,
 	});
-	await camera(page, editor, page.locator(".workspace-actions"));
+	await page.waitForTimeout(readingPause / 2);
+	// The hand goes to Run, and the run's output comes into frame beside it.
+	const actions = page.locator(".workspace-actions");
+	await camera(page, actions);
 	await press(page, page.getByRole("button", { name: "Run" }));
+	const result = page.locator(".workspace-result").first();
 	await expect(page.getByText("3.0").first()).toBeVisible();
+	await camera(page, actions, result);
 	await page.waitForTimeout(readingPause);
 	await press(page, page.getByRole("button", { name: "Check" }));
+	await expect(page.getByText("Check passed").first()).toBeVisible();
+	await camera(page, actions, result);
+	await page.waitForTimeout(readingPause);
+	// Back to the chat, where the tutor has seen the check pass and moved on.
 	await expect(
 		page.getByText("what should it do with an empty list"),
 	).toBeVisible();
-	await camera(
-		page,
-		page.locator(".workspace-actions"),
-		page.locator(".workspace-result").first(),
-	);
-	await page.waitForTimeout(readingPause);
+	await camera(page, chat(page).lastSaid(), chat(page).lastReply());
+	await page.waitForTimeout(readingPause * 1.5);
 	await finish(page, layout, "showcase-code.png");
 });
 
@@ -345,25 +436,23 @@ test("chemistry: the learner answers out loud, the sum is worked out, and locks 
 	await openCurtain(page);
 	await page.waitForTimeout(readingPause);
 	await press(page, page.getByRole("button", { name: "Talk" }).first());
-	const said = [
-		"So thirty six grams",
-		"So thirty six grams divided by eighteen grams per mole",
-		"So thirty six grams divided by eighteen grams per mole, so that's two",
-	];
-	for (const words of said) {
-		// biome-ignore lint/performance/noAwaitInLoops: the words arrive as the learner says them
-		await hear(page, words);
-		await page.waitForTimeout(speakingPause);
-	}
+	// The words arrive one at a time, at the pace of someone thinking out loud.
+	const sum =
+		"So thirty six grams divided by eighteen grams per mole, so that's two";
+	await speak(page, "", sum);
 	await expect(page.locator(".sum-chip").first()).toBeVisible();
 	await camera(page, card, page.locator(".voice-sums"), composer);
 	await page.waitForTimeout(readingPause);
 	await restPointer(page, layout);
 	await still(page, "showcase-voice.png");
-	await hear(page, `${said.at(-1)}. Lock it in.`);
+	// The learner says the words that lock it, with the card in frame, so the lock is seen happen.
+	await camera(page, card, composer);
+	await speak(page, `${sum}.`, "Lock it in.");
+	await expect(card.getByText("Spot on")).toBeVisible();
+	await page.waitForTimeout(readingPause);
 	await expect(page.getByText("Two moles, exactly")).toBeVisible();
 	await camera(page, card, chat(page).lastReply());
-	await page.waitForTimeout(readingPause);
+	await page.waitForTimeout(readingPause * 1.5);
 	await finish(page, layout, "showcase-voice-locked.png");
 });
 
@@ -437,14 +526,13 @@ test("astronomy: the learner says what they don't get, and the tutor shows it an
 	await expect(visual.getByText("Sun at 15°")).toBeVisible();
 	await settled(page);
 	await page.waitForTimeout(readingPause);
-	// The control first, and the hand reaching for it; then the picture it moves joins the frame.
-	const control = visual.locator(".kit-param");
-	await camera(page, control);
-	await reachSlider(page);
-	await camera(page, await drawing(page), control);
+	// The whole picture in frame, then the hand takes the sun and carries it up to summer.
+	await camera(page, await drawing(page));
+	await page.waitForTimeout(readingPause);
+	await reachHandle(page, "sun");
 	await page.waitForTimeout(readingPause / 2);
-	await dragSlider(page, 60);
-	await expect(visual.getByText("Sun at 60°")).toBeVisible();
+	await dragHandle(page, "sun", swing([345, 300], 230, 15, 62, true), 4200);
+	await expect(visual.getByText("Sun at 62°")).toBeVisible();
 	await page.waitForTimeout(readingPause);
 	await camera(page, lastReply(), composer);
 	await ask(page, "That helps. I like it when you show me first.");

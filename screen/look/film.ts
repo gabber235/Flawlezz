@@ -121,7 +121,7 @@ export async function camera(
 			const root = document.documentElement;
 			// The boxes are measured through the current zoom, so undo it first.
 			const now = new DOMMatrix(getComputedStyle(root).transform);
-			const unzoom = (x: number, y: number) => [
+			const unzoom = (x: number, y: number): [number, number] => [
 				(x - now.e) / now.a,
 				(y - now.f) / now.d,
 			];
@@ -353,4 +353,90 @@ export async function press(
 		{ clickCount: twice ? 2 : 1, delay: pressTime },
 	);
 	await squeeze(1);
+}
+
+/** A point in the open visual's drawing units, as the scene's code places things. */
+export type DrawingPoint = [x: number, y: number];
+
+/** Turns points in the open visual's drawing units into points on the screen. */
+async function onScreen(page: Page) {
+	const box = await drawing(page);
+	const [width, height] = await page
+		.frameLocator(".visual-pane iframe")
+		.locator("svg.kit-picture")
+		.evaluate((svg: SVGSVGElement) => [
+			svg.viewBox.baseVal.width,
+			svg.viewBox.baseVal.height,
+		]);
+	return ([x, y]: DrawingPoint) => ({
+		x: box.x + (x * box.width) / width,
+		y: box.y + (y * box.height) / height,
+	});
+}
+
+/** Where the centre of the handle drawn with `key` is, in drawing units. */
+function handleAt(page: Page, key: string): Promise<DrawingPoint> {
+	return page
+		.frameLocator(".visual-pane iframe")
+		.locator(`[data-key="${key}"]`)
+		.evaluate((node: SVGGraphicsElement) => {
+			const box = node.getBBox();
+			return [box.x + box.width / 2, box.y + box.height / 2] as DrawingPoint;
+		});
+}
+
+/** Reaches for the handle drawn with `key` in the open visual, ready to drag it. */
+export async function reachHandle(page: Page, key: string): Promise<void> {
+	const at = await onScreen(page);
+	const { x, y } = at(await handleAt(page, key));
+	await point(page, x, y, reach);
+}
+
+/**
+ * Drags the handle drawn with `key` along `path` (points in drawing units), as a learner's hand
+ * moves something in the picture itself. The hand travels the path at an even pace that eases in
+ * and out, so a path can curve, overshoot and come back.
+ */
+export async function dragHandle(
+	page: Page,
+	key: string,
+	path: DrawingPoint[],
+	time = dragTime,
+): Promise<void> {
+	const at = await onScreen(page);
+	const first = await handleAt(page, key);
+	// Each leg of the path, from where the hand is to the next point.
+	const legs = path.map((to, i) => {
+		const from = path[i - 1] ?? first;
+		return { from, to, length: Math.hypot(to[0] - from[0], to[1] - from[1]) };
+	});
+	const total = legs.reduce((sum, leg) => sum + leg.length, 0);
+	/** The point a share `t` of the way along the whole path. */
+	const along = (t: number): DrawingPoint => {
+		let left = t * total;
+		for (const { from, to, length } of legs) {
+			if (left <= length) {
+				const k = length === 0 ? 1 : left / length;
+				return [
+					from[0] + (to[0] - from[0]) * k,
+					from[1] + (to[1] - from[1]) * k,
+				];
+			}
+			left -= length;
+		}
+		return path.at(-1) ?? first;
+	};
+	const start = at(first);
+	await point(page, start.x, start.y, 0);
+	await page.mouse.down();
+	const frames = Math.round((dragFrames * time) / dragTime);
+	for (let frame = 1; frame <= frames; frame++) {
+		const t = frame / frames;
+		const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+		const { x, y } = at(along(eased));
+		// biome-ignore lint/performance/noAwaitInLoops: each step of the drag must land before the next, as a hand moves
+		await point(page, x, y, 0);
+		await page.waitForTimeout(time / frames);
+	}
+	await page.mouse.up();
 }

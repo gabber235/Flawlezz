@@ -127,8 +127,20 @@ decided:
       /readme/gabber235/Flawlezz/playwright/<film>.webp (720 wide, 12 fps, at most 30 s), made by
       the CLI on push runs to main; a PR stacked on #66.
 
+  - id: visuals-by-hand
+    what: >
+      The astronomy and physics visuals become "interactive in the thing itself", not a slider beside
+      the picture; the hero bell curve keeps its slider. The visual kit gains the tools for it:
+      drags and taps on drawn elements, focusable handles, and control false.
+    why: "We want to make super cool visual interactions and it needs to tools for that."
+  - id: films-show-why
+    what: >
+      Nothing in a film "just happens": the maths pad is sent and the tutor asks for the missing
+      root, the code film reads the code and returns to the chat, the voice film speaks word by
+      word and the lock is seen.
+
 open: []
 
 slices: []
 
-next: Get the developer's review of README draft 4; once Fearlezz ships /showcase/, check the addresses and mark the pull request ready.
+next: Get the developer's review of the redone films (physics, astronomy, maths, programming, chemistry); once Fearlezz ships /showcase/, check the addresses and mark the pull request ready.
