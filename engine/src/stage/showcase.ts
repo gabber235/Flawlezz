@@ -416,7 +416,14 @@ export const showcase = {
 		tutor,
 		responses: [
 			fauxAssistantMessage(
-				"It's about **angle**, not distance. When the sun is high, its light hits the ground head on; when it's low, the same light is spread over more ground, so each patch warms less.",
+				"Good one. Before I explain: what's your best guess for why summer is warmer?",
+			),
+			fauxAssistantMessage(
+				[
+					"Good guess, but no: Earth is closest to the sun in January. It's about **angle**. Earth's axis is tilted by about 23°, so for half the year your hemisphere leans toward the sun and the sun climbs higher in the sky.",
+					"",
+					"When the sun is high, its light hits the ground head on. When it's low, the same light is spread over more ground, so each patch warms less. Longer days add to it: more hours of that stronger light.",
+				].join("\n"),
 			),
 			fauxAssistantMessage(
 				[
@@ -436,6 +443,57 @@ export const showcase = {
 				"Good to know. If pictures keep working for you, I'll suggest starting with one from now on.",
 			),
 		],
+	},
+
+	/**
+	 * Astronomy, days later: the tutor greets the learner and proposes teaching with a picture
+	 * first, from what worked in their last lessons; it counts once they say yes.
+	 */
+	showcaseWorkLater: {
+		connected: true,
+		tutor,
+		responses: [
+			fauxAssistantMessage(
+				[
+					fauxText(
+						[
+							"# Welcome back",
+							"",
+							":::card[Up next]{#next}",
+							"Why the poles get **months of daylight**: about 15 minutes.",
+							"",
+							":button[Start]",
+							":::",
+						].join("\n"),
+					),
+					fauxToolCall("propose_teaching_change", {
+						rule: "Show a picture before the explanation.",
+						why: "In your last two lessons, the picture clicked before the words did.",
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Should I teach you that way from now on?"),
+			fauxAssistantMessage(
+				fauxToolCall("answer_teaching_change", { answer: "adopt" }),
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage("Done. Pictures first from now on."),
+		],
+		known(library) {
+			for (const [idea, state] of [
+				["Axial tilt", "knows"],
+				["Why summer is warmer", "knows"],
+				["Polar day", "not-yet"],
+			] as const) {
+				library.noteKnowledge({
+					idea,
+					state,
+					evidence: `Noted in a lesson on ${idea.toLowerCase()}.`,
+					region: "Earth and sun",
+				});
+			}
+		},
 	},
 
 	/** Networking: a lesson on a paper the learner is reading ends, and the map lights up what is theirs now. */

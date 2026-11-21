@@ -103,6 +103,17 @@ async function closeCurtain(page: Page): Promise<void> {
 	});
 }
 
+/** Fades the film out, as a cut to a later moment. */
+async function dropCurtain(page: Page): Promise<void> {
+	await page.evaluate((fade) => {
+		const curtain = document.getElementById("film-curtain");
+		if (curtain) {
+			curtain.textContent = `body > * { opacity: 0 !important; transition: opacity ${fade}ms ease-in; }`;
+		}
+	}, curtainFade);
+	await page.waitForTimeout(curtainFade);
+}
+
 /** Fades the film in on what the page shows now. */
 async function openCurtain(page: Page): Promise<void> {
 	await page.evaluate((fade) => {
@@ -114,14 +125,63 @@ async function openCurtain(page: Page): Promise<void> {
 	await page.waitForTimeout(curtainFade);
 }
 
+/** A box on the page, as Playwright measures one. */
+interface Box {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
+/**
+ * Where the open visual's picture is drawn on the page: its svg fills the pane, and the drawing
+ * keeps its own proportions in the middle of it.
+ */
+async function drawing(page: Page): Promise<Box> {
+	const pane = page.locator(".visual-pane iframe");
+	const frame = await pane.boundingBox();
+	expect(frame, "the visual's pane is open").not.toBeNull();
+	// The frame is measured through the camera's zoom, the drawing inside it is not.
+	const zoom =
+		(frame?.width ?? 0) /
+		(await pane.evaluate((element: HTMLElement) => element.offsetWidth));
+	const inner = await page
+		.frameLocator(".visual-pane iframe")
+		.locator("svg.kit-picture")
+		.evaluate((svg: SVGSVGElement) => {
+			const box = svg.getBoundingClientRect();
+			const { width, height } = svg.viewBox.baseVal;
+			const scale = Math.min(box.width / width, box.height / height);
+			return {
+				x: box.x + (box.width - width * scale) / 2,
+				y: box.y + (box.height - height * scale) / 2,
+				width: width * scale,
+				height: height * scale,
+			};
+		});
+	return {
+		x: (frame?.x ?? 0) + inner.x * zoom,
+		y: (frame?.y ?? 0) + inner.y * zoom,
+		width: inner.width * zoom,
+		height: inner.height * zoom,
+	};
+}
+
 /**
  * Points the film's camera at `targets`: the page zooms in until they fill the frame (at most
  * `closest`), and with no targets it zooms back out. Only the film sees this; it scales the page
  * the way a video editor would, so the app itself is unchanged and clicks still land.
  */
-async function camera(page: Page, ...targets: Locator[]): Promise<void> {
+async function camera(
+	page: Page,
+	...targets: (Locator | Box)[]
+): Promise<void> {
 	const boxes = (
-		await Promise.all(targets.map((target) => target.boundingBox()))
+		await Promise.all(
+			targets.map((target) =>
+				"boundingBox" in target ? target.boundingBox() : target,
+			),
+		)
 	).filter((box) => box !== null);
 	await page.evaluate(
 		({ boxes: seen, closest: most, room, move }) => {
@@ -360,9 +420,12 @@ test("astronomy: the learner says what they don't get, and the tutor shows it an
 	const lastSaid = () => page.locator(".bubble-learner").last();
 	const lastReply = () => page.locator(".tutor-message").last();
 	// The film opens on a conversation already going: the first question went out before it.
-	await box.fill("Why is summer warmer? The sun isn't much closer.");
+	await box.fill("Why is summer warmer?");
 	await box.press("Enter");
-	await expect(page.getByText("so each patch warms less")).toBeVisible();
+	await expect(page.getByText("what's your best guess")).toBeVisible();
+	await box.fill("Isn't the sun closer in summer?");
+	await box.press("Enter");
+	await expect(page.getByText("Longer days add to it")).toBeVisible();
 	await settled(page);
 	await camera(page, lastSaid(), lastReply(), composer);
 	await openCurtain(page);
@@ -372,7 +435,7 @@ test("astronomy: the learner says what they don't get, and the tutor shows it an
 	const visual = page.frameLocator("iframe").first();
 	await expect(visual.getByText("Sun at 15°")).toBeVisible();
 	await settled(page);
-	await camera(page, page.locator(".visual-pane"));
+	await camera(page, await drawing(page));
 	await page.waitForTimeout(readingPause);
 	await drag(page, 9);
 	await expect(visual.getByText("Sun at 60°")).toBeVisible();
@@ -381,6 +444,19 @@ test("astronomy: the learner says what they don't get, and the tutor shows it an
 	await ask(page, "That helps. I like it when you show me first.");
 	await expect(page.getByText("I'll suggest starting with one")).toBeVisible();
 	await camera(page, lastSaid(), lastReply());
+	await page.waitForTimeout(readingPause);
+	// Days later, in a new chat, the tutor proposes teaching that way.
+	await dropCurtain(page);
+	await openScene(page, "showcaseWorkLater");
+	const proposal = page.locator(".teaching-card");
+	await expect(proposal).toBeVisible();
+	await settled(page);
+	await camera(page, proposal);
+	await openCurtain(page);
+	await page.waitForTimeout(readingPause);
+	await proposal.getByRole("button", { name: "Yes, do that" }).click();
+	await expect(page.getByText("Pictures first from now on")).toBeVisible();
+	await camera(page, page.locator(".teaching-settled").first(), lastReply());
 	await finish(page, layout, "showcase-work.png");
 });
 
