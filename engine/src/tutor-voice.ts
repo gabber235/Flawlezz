@@ -126,6 +126,9 @@ Kit.scene({
   },
 });
 Without step it is a still figure; with params and no step, the learner explores it and it redraws as they change controls.
+Let the learner handle the picture itself whenever a thing in it can move: that teaches more than a slider beside it. drags: { key: (x, y) => ({ param: value }) } makes the element with that key (or every key that starts with "key:") a handle; while the learner drags it, x and y are the pointer in drawing units and the values you return are kept in range and on step. taps: { key: (key) => ({ param: value }) } does the same for a press. Give a parameter control: false when the picture is its only control. Draw a handle big enough to grab (a circle of r 12 or more) and say in the caption what to drag.
+  params: { angle: { min: 15, max: 75, value: 30, unit: "°", control: false } },
+  drags: { aim: (x, y) => ({ angle: Math.atan2(260 - y, x - 60) * 180 / Math.PI }) },
 Drawing, all with a key that stays the same from step to step so the thing glides instead of blinking:
 d.rect(key, {x, y, w, h, r, fill, stroke, strokeWidth, opacity, dashed, changed}), d.circle(key, {x, y, r, ...}), d.line(key, {from: [x, y], to: [x, y], stroke, strokeWidth, dashed}), d.arrow(key, {from, to, ...}), d.path(key, {d, stroke, fill}), d.text(key, {x, y, text, size, weight, anchor, fill}), d.node(key, {x, y, text, fill, stroke}) (a labelled box), d.bars(key, {x, y, w, h, values, max, labels, color or colors}).
 Colours: "primary", "mint" (right, known), "coral" (wrong, watch out), "sun", "ink", "soft", "line", "panel"; they follow light and dark. changed: true pulses the one thing that changed. Plain JavaScript only: no imports, no network, no DOM outside the kit. Keep text big (14 or more) and the picture uncluttered.`;

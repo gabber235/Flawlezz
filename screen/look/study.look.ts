@@ -34,6 +34,36 @@ test("a visual sits between the tutor's words", async ({ page }) => {
 	await still(page, "visual.png");
 });
 
+test("the learner moves a visual by dragging the picture itself", async ({
+	page,
+}) => {
+	await openScene(page, "handle");
+	await say(page, "Show me.");
+	await expect(page.getByText("watch the number")).toBeVisible();
+	const visual = page.frameLocator("iframe").first();
+	const dot = visual.locator('[data-key="dot"]');
+	await expect(visual.getByText("x = 2")).toBeVisible();
+	// The picture is its own control: no slider sits beside it.
+	await expect(visual.locator(".kit-slider")).toHaveCount(0);
+	// On the phone the visual slides in; measure the dot once it has arrived.
+	await settled(page);
+	const from = await dot.boundingBox();
+	const track = await visual.locator('[data-key="track"]').boundingBox();
+	if (!(from && track)) {
+		throw new Error("The dot and its track should be drawn.");
+	}
+	await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(track.x + track.width * 0.8, from.y + from.height / 2, {
+		steps: 8,
+	});
+	await page.mouse.up();
+	await expect(visual.getByText("x = 8")).toBeVisible();
+	await dot.focus();
+	await page.keyboard.press("ArrowLeft");
+	await expect(visual.getByText("x = 7")).toBeVisible();
+});
+
 /** The map the lesson opens with, flying to today's idea. */
 const lessonOpening = /Your map, zooming in/;
 
