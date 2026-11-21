@@ -230,13 +230,58 @@ async function camera(
 					),
 				);
 			}
+			// The camera moves frame by frame: its centre travels straight and its zoom changes at an
+			// even rate, so what it looks at stays steady while the frame grows or shrinks. A CSS
+			// transition would ease the shift and the zoom apart, and the subject would swing away.
+			const from = {
+				zoom: now.a,
+				x: (width / 2 - now.e) / now.a,
+				y: (height / 2 - now.f) / now.a,
+			};
+			const to = {
+				zoom,
+				x: (width / 2 - x) / zoom,
+				y: (height / 2 - y) / zoom,
+			};
+			// A bigger change of zoom takes a little longer, as a camera operator would take it.
+			const frames = Math.round(
+				(move / 16.7) * (1 + Math.abs(Math.log(to.zoom / from.zoom)) / 2),
+			);
 			root.style.transformOrigin = "0 0";
-			root.style.transition = `transform ${move}ms cubic-bezier(0.4, 0, 0.2, 1)`;
-			root.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
+			root.style.transition = "none";
+			const place = (t: number) => {
+				const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+				const z = from.zoom * (to.zoom / from.zoom) ** eased;
+				const cx = from.x + (to.x - from.x) * eased;
+				const cy = from.y + (to.y - from.y) * eased;
+				const tx = Math.min(0, Math.max(width - z * width, width / 2 - z * cx));
+				const ty = Math.min(
+					0,
+					Math.max(height - z * height, height / 2 - z * cy),
+				);
+				root.style.transform = `translate(${tx}px, ${ty}px) scale(${z})`;
+				// The drawn pointer keeps its size while the page zooms around it.
+				const hand = document.getElementById("film-pointer");
+				if (hand) {
+					hand.style.transform = `translate(${hand.dataset.x}px, ${hand.dataset.y}px) scale(${1 / z})`;
+				}
+			};
+			return new Promise<void>((done) => {
+				let frame = 0;
+				const step = () => {
+					frame += 1;
+					place(Math.min(1, frame / frames));
+					if (frame < frames) {
+						requestAnimationFrame(step);
+					} else {
+						done();
+					}
+				};
+				requestAnimationFrame(step);
+			});
 		},
 		{ boxes, closest, room: cameraRoom, move: cameraMove },
 	);
-	await page.waitForTimeout(cameraMove);
 }
 
 /** How long the drawn pointer takes to glide to where the learner reaches, in milliseconds. */
@@ -282,7 +327,9 @@ async function point(
 			hand.style.transition = time
 				? `transform ${time}ms cubic-bezier(0.4, 0, 0.2, 1)`
 				: "none";
-			hand.style.transform = `translate(${(toX - now.e) / now.a}px, ${(toY - now.f) / now.d}px) scale(${1 / now.a})`;
+			hand.dataset.x = String((toX - now.e) / now.a);
+			hand.dataset.y = String((toY - now.f) / now.d);
+			hand.style.transform = `translate(${hand.dataset.x}px, ${hand.dataset.y}px) scale(${1 / now.a})`;
 		},
 		{ x, y, glide },
 	);
@@ -525,7 +572,15 @@ test("astronomy: the learner says what they don't get, and the tutor shows it an
 	const lastSaid = () => page.locator(".bubble-learner").last();
 	const lastReply = () => page.locator(".tutor-message").last();
 	// The film opens on a conversation already going: the first question went out before it.
-	await box.fill("Why is summer warmer?");
+	await box.fill("Can we do some astronomy today?");
+	await box.press("Enter");
+	await expect(
+		page.getByText("What have you been wondering about"),
+	).toBeVisible();
+	await box.fill("How far away is the sun, actually?");
+	await box.press("Enter");
+	await expect(page.getByText("eight minutes to reach you")).toBeVisible();
+	await box.fill("So why is summer warmer?");
 	await box.press("Enter");
 	await expect(page.getByText("what's your best guess")).toBeVisible();
 	await box.fill("Isn't the sun closer in summer?");
