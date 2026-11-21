@@ -26,6 +26,48 @@ const dice = `Kit.scene({
   },
 });`;
 
+/**
+ * The showcase's explorable: how the average of n dice spreads, worked out exactly (no random
+ * rolls, so every run draws the same) and drawn as its density at 26 points from 1 to 6. One die
+ * is flat; as the learner drags n up, the bars gather into a bell around 3.5.
+ */
+const averages = `Kit.scene({
+  title: "Where the average of n dice lands",
+  size: [640, 340],
+  params: { n: { label: "Dice per average", min: 1, max: 20, value: 1 } },
+  init: (p) => {
+    let ways = [1];
+    for (let die = 0; die < p.n; die++) {
+      const next = new Array(ways.length + 6).fill(0);
+      ways.forEach((w, sum) => { for (let face = 1; face <= 6; face++) next[sum + face] += w / 6; });
+      ways = next;
+    }
+    // The average of n dice is (n + k) / n for k = 0 to 5n, each about 1 / n apart.
+    const at = (k) => (ways[p.n + k] ?? 0) * p.n;
+    const bars = Array.from({ length: 26 }, (_, i) => {
+      const k = (i / 5) * p.n;
+      const low = Math.floor(k);
+      return at(low) + (at(low + 1) - at(low)) * (k - low);
+    });
+    return { n: p.n, bars };
+  },
+  start: { caption: "Each bar is how often the average lands there." },
+  draw(d, s) {
+    const colors = s.bars.map((_, i) => (Math.abs(i - 12.5) < 3 ? "primary" : "soft"));
+    d.bars("bars", { x: 30, y: 30, w: 580, h: 230, values: s.bars, max: 1.05, colors, gap: 3 });
+    for (let pip = 1; pip <= 6; pip++) {
+      d.text("pip" + pip, { x: 30 + ((pip - 1) * 5 + 0.5) * (580 / 26), y: 282, text: String(pip), anchor: "middle", size: 14, fill: "soft" });
+    }
+    d.text("says", {
+      x: 320, y: 318, anchor: "middle", size: 17, weight: 600,
+      text: s.n === 1 ? "One die: every face as likely as the next" : s.n + " dice: the averages bunch up around 3.5",
+    });
+  },
+});`;
+
+/** The tutor's name in the showcase, as a learner signed in through OpenRouter sees it. */
+const showcaseTutor = "Anthropic: Claude Opus 5.5";
+
 /** A day before the scene (which happens on 16 November 2026), at a time of day in UTC. */
 const daysBefore = (days: number, hour: number, minute = 0) =>
 	Date.UTC(2026, 10, 16 - days, hour, minute);
@@ -680,6 +722,98 @@ export const scenes = {
 			});
 			library.answerTeaching(change.id, { adopt: true });
 		},
+	},
+	/**
+	 * The showcase (screen/look/showcase.look.ts): what a newcomer sees first in the README. The
+	 * hero: the tutor answers a real question with words, a formula and an explorable the learner
+	 * drags, so the picture and the film show how Flawlezz teaches.
+	 */
+	showcaseHero: {
+		connected: true,
+		tutor: showcaseTutor,
+		responses: [
+			fauxAssistantMessage(
+				[
+					fauxText(
+						[
+							"Because an average **cancels out** the lucky and unlucky rolls.",
+							"",
+							"One die is just as likely to land on 1 as on 6. Average a few, and the extremes need every die to agree, which is rare. The spread of the average shrinks like",
+							"",
+							// biome-ignore lint/security/noSecrets: a LaTeX formula, not a secret.
+							"$$\\mathrm{SE} = \\frac{\\sigma}{\\sqrt{n}}$$",
+							"",
+							"See it for yourself:",
+						].join("\n"),
+					),
+					fauxToolCall("show_visual", {
+						name: "averages",
+						title: "Where the average lands",
+						code: averages,
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				"Drag the dice up. When does it start to look like a bell?",
+			),
+		],
+	},
+
+	/**
+	 * The showcase's probe: the learner hands over their notes, and while the tutor reads them it
+	 * finds out what they already know with a question card, and marks a good answer.
+	 */
+	showcaseProbe: {
+		connected: true,
+		tutor: showcaseTutor,
+		reads: [
+			["Standard error", "Sampling distribution", "Central limit theorem"],
+			["Confidence interval", "Margin of error"],
+		],
+		responses: [
+			fauxAssistantMessage(
+				[
+					"Thanks, I'm reading your notes now. First, let's see what you already know.",
+					"",
+					":::ask[1 of 3]{#q1 answer=number}",
+					"You survey four times as many people. By what factor does the standard error change?",
+					":::",
+				].join("\n"),
+			),
+			fauxAssistantMessage(
+				fauxToolCall("mark_answer", { ask: "q1", verdict: "spot-on" }),
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				[
+					":mint[Exactly: four times the people, half the spread.] So we skip that part.",
+					"",
+					":::ask[2 of 3]{#q2 answer=long}",
+					"Why does averaging more samples make the average steadier?",
+					":::",
+				].join("\n"),
+			),
+		],
+	},
+
+	/** The showcase's map: a learner weeks into a course, every island of what they know at once. */
+	showcaseMap: {
+		connected: true,
+		tutor: showcaseTutor,
+		responses: [
+			fauxAssistantMessage(
+				fauxToolCall("show_map", {
+					ideas: ["Mean", "Standard error"],
+					title: "Everything so far",
+				}),
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				"Here is everything so far. Descriptive statistics is yours; **estimation** is the next stretch, and your exam leans on it most.",
+			),
+		],
+		known: noteWideMap,
 	},
 } satisfies Readonly<Record<string, Scene>>;
 
