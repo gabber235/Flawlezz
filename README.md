@@ -23,7 +23,7 @@ Drop in your notes, slides or a paper. The tutor reads them and asks you a few q
 
 ## Work with it
 
-Say "I don't get this", "show me", or "slower, please", and it does, because it has the tools to. When something keeps working for you, it suggests teaching you that way from then on.
+Say "I don't get this", "show me", or "go faster", and it does, because it has the tools to. When something keeps working for you, it suggests teaching you that way from then on.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/astronomy-the-learner-says-what-they-don-t-get-and-the-tutor-shows-it-another-way.webp">
@@ -66,7 +66,7 @@ Explaining your reasoning out loud is one of the best ways to learn, and it show
 
 ## Taught the way a good teacher would
 
-Ask ChatGPT or Claude and they explain everything and hand you the answer. That feels good, but it doesn't stick. Flawlezz is built on classroom experience and research on teaching ([why it works](docs/teaching.md)): it works at the edge of what you know and gives just enough help for you to get there yourself. Get something wrong and you get a question back, so you find the mistake yourself.
+Ask ChatGPT or Claude and they explain everything and hand you the answer. That feels good, but it doesn't stick. Flawlezz is built on classroom experience and research on teaching ([why it works](docs/teaching.md)): it works at the edge of what you know and gives just enough help for you to get there yourself. Get something wrong and you get a question back, so you find the mistake yourself. Get it right and it skips ahead.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/economics-a-wrong-answer-gets-a-question-back-and-the-tutor-asks-before-changing-how-it-teaches.webp">
