@@ -27,27 +27,27 @@ Say "I don't get this", "show me", or "go faster", and it does, because it has t
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/astronomy-the-learner-says-what-they-don-t-get-and-the-tutor-shows-it-another-way.webp">
-  <img alt="Astronomy: the learner asks why summer is warmer, says they don't get the answer and asks to see it; the tutor shows a beam of sunlight they raise, and when they say they like being shown first, the tutor notes it" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/astronomy-the-learner-says-what-they-don-t-get-and-the-tutor-shows-it-another-way.webp" width="100%">
+  <img alt="Astronomy: the learner asks why summer is warmer, says they don't get the answer and asks to see it; the tutor shows a beam of sunlight and they drag the sun from winter up to summer, and when they say they like being shown first, the tutor notes it" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/astronomy-the-learner-says-what-they-don-t-get-and-the-tutor-shows-it-another-way.webp" width="100%">
 </picture>
 
 ## The right tool for each idea
 
-A slider to play with, a pad to work maths on, real code to run, sources quoted word for word. The tutor picks whatever fits.
+A picture to move by hand, a pad to work maths on, real code to run, sources quoted word for word. The tutor picks whatever fits.
 
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/physics-the-learner-turns-the-launch-angle-to-find-the-furthest-throw.webp">
-    <img alt="Physics: the learner turns the launch angle of a throw and finds that 45 degrees goes furthest" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/physics-the-learner-turns-the-launch-angle-to-find-the-furthest-throw.webp" width="49%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/physics-the-learner-aims-a-throw-by-hand-to-find-the-furthest-angle.webp">
+    <img alt="Physics: the learner drags the tip of a launch arrow up past 60 degrees and back to 45, where the throw goes furthest; a faint arc shows the other angle that lands in the same spot" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/physics-the-learner-aims-a-throw-by-hand-to-find-the-furthest-angle.webp" width="49%">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/maths-the-learner-works-an-equation-on-the-pad-a-line-at-a-time.webp">
-    <img alt="Maths: the learner solves 3x + 5 = 20 on the pad, one line per step" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/maths-the-learner-works-an-equation-on-the-pad-a-line-at-a-time.webp" width="49%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/maths-the-learner-sends-a-quadratic-from-the-pad-and-the-tutor-asks-for-the-answer-they-missed.webp">
+    <img alt="Maths: the learner factors x² − 5x + 6 = 0 on the pad and sends x = 2; the tutor asks what else x could be, and the learner finds 3" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/maths-the-learner-sends-a-quadratic-from-the-pad-and-the-tutor-asks-for-the-answer-they-missed.webp" width="49%">
   </picture>
 </p>
 <p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/programming-the-learner-finishes-a-function-runs-it-and-the-check-passes.webp">
-    <img alt="Programming: the learner finishes a Python function, runs it, and the tutor's check passes" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/programming-the-learner-finishes-a-function-runs-it-and-the-check-passes.webp" width="49%">
+    <img alt="Programming: the learner finishes a Python function, runs it, the tutor's check passes, and the tutor moves on to the next question" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/programming-the-learner-finishes-a-function-runs-it-and-the-check-passes.webp" width="49%">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/history-the-tutor-reads-a-page-and-quotes-it-word-for-word.webp">
