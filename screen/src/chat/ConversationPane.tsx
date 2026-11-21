@@ -1,4 +1,15 @@
 import {
+	type ConversationId,
+	type LessonId,
+	type Library,
+	type MaterialId,
+	type Message,
+	type MessageId,
+	messageText,
+	type PadSentPart,
+	type VisualPart,
+} from "@flawlezz/protocol";
+import {
 	useCallback,
 	useEffect,
 	useEffectEvent,
@@ -7,33 +18,13 @@ import {
 	useRef,
 	useState,
 } from "react";
-import {
-	messageText,
-	type ConversationId,
-	type LessonId,
-	type Library,
-	type MaterialId,
-	type Message,
-	type MessageId,
-	type PadSentPart,
-	type VisualPart,
-} from "@flawlezz/protocol";
-import type { EngineClient, SendFailure } from "../engine/client.ts";
 import { TypingDots } from "../controls.tsx";
+import type { EngineClient, SendFailure } from "../engine/client.ts";
 import { LessonCard } from "../lesson/LessonCard.tsx";
-import { TeachingCard } from "./TeachingCard.tsx";
-import { Composer } from "./Composer.tsx";
-import { layoutChat, type TutorTextIn } from "./chat-layout.ts";
-import { MaterialChip, ReadingCard } from "./Material.tsx";
-import { SourceCard } from "./SourceCard.tsx";
-import { useConversation } from "./use-conversation.ts";
-import {
-	CardDraftsContext,
-	TutorText,
-	type CardDrafts,
-	type LockedAnswer,
-} from "./TutorText.tsx";
 import { VisualCard, VisualPane, visualKind } from "../visual/VisualPane.tsx";
+import { PadSentCard } from "../workspace/PadSentCard.tsx";
+import type { PadSending } from "../workspace/PadView.tsx";
+import { TutorCodeCard } from "../workspace/TutorCodeCard.tsx";
 import {
 	newestShowing,
 	outcome,
@@ -41,14 +32,23 @@ import {
 	sendsOf,
 	sentBefore,
 } from "../workspace/workspace.ts";
-import { PadSentCard } from "../workspace/PadSentCard.tsx";
-import type { PadSending } from "../workspace/PadView.tsx";
-import { TutorCodeCard } from "../workspace/TutorCodeCard.tsx";
+import { Composer } from "./Composer.tsx";
+import { layoutChat, type TutorTextIn } from "./chat-layout.ts";
+import { MaterialChip, ReadingCard } from "./Material.tsx";
+import { SourceCard } from "./SourceCard.tsx";
+import { TeachingCard } from "./TeachingCard.tsx";
+import {
+	type CardDrafts,
+	CardDraftsContext,
+	type LockedAnswer,
+	TutorText,
+} from "./TutorText.tsx";
+import { useConversation } from "./use-conversation.ts";
 import "../workspace/workspace.css";
+import { juice } from "../juice/juice.ts";
+import { device } from "../phone/link.ts";
 import { SaidBubble, SumChips } from "../voice/Listening.tsx";
 import { useVoiceCommands } from "../voice/use-voice.ts";
-import { device } from "../phone/link.ts";
-import { juice } from "../juice/juice.ts";
 
 interface ConversationPaneProps {
 	readonly client: EngineClient;
@@ -521,6 +521,25 @@ function useFileDrop(
 	return dragging;
 }
 
+/** How close to the bottom, in pixels, still counts as reading the newest message. */
+const nearBottom = 48;
+
+/**
+ * Whether the log keeps following new messages after it scrolled from `from` to `to`, leaving
+ * `gap` pixels below what shows. Near the bottom it follows. Only the learner scrolling up stops
+ * it: content that grows again before the scroll event arrives (a visual opening, a formula
+ * rendering) also leaves a gap, but the log never moves up for it.
+ */
+export function keepsFollowing(
+	following: boolean,
+	{ from, to, gap }: { from: number; to: number; gap: number },
+): boolean {
+	if (gap < nearBottom) {
+		return true;
+	}
+	return to < from ? false : following;
+}
+
 /** Keeps the log scrolled to the newest message, unless the learner scrolled up to read. */
 function useStickToBottom(content: unknown) {
 	const ref = useRef<HTMLDivElement>(null);
@@ -532,9 +551,14 @@ function useStickToBottom(content: unknown) {
 		if (!element) {
 			return;
 		}
+		let top = element.scrollTop;
 		const onScroll = () => {
-			pinned.current =
-				element.scrollHeight - element.scrollTop - element.clientHeight < 48;
+			pinned.current = keepsFollowing(pinned.current, {
+				from: top,
+				to: element.scrollTop,
+				gap: element.scrollHeight - element.scrollTop - element.clientHeight,
+			});
+			top = element.scrollTop;
 		};
 		// Content also grows without new messages: fonts and formulas render, cards animate in, a fold opens.
 		const follow = new ResizeObserver(() => {
