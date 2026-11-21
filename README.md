@@ -88,12 +88,12 @@ Scan a code to pair your phone, and pick up wherever you are.
 
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/showcase-pair.png">
-    <img alt="On the computer: settings show a code to scan" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/showcase-pair.png" width="60%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/phone-setup-the-mac-shows-a-code-and-the-phone-scans-it.webp">
+    <img alt="On the computer: the learner opens Settings, then Phone, then Pair a phone, and a code to scan appears" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/phone-setup-the-mac-shows-a-code-and-the-phone-scans-it.webp" width="60%">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/phone/dark/showcase-pair.png">
-    <img alt="On the phone: scan the code to pair" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/phone/light/showcase-pair.png" width="17%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/phone/dark/phone-setup-the-mac-shows-a-code-and-the-phone-scans-it.webp">
+    <img alt="On the phone: scan the code to pair" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/phone/light/phone-setup-the-mac-shows-a-code-and-the-phone-scans-it.webp" width="17%">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/phone/dark/languages-on-the-phone-a-quick-question-on-the-go.webp">
