@@ -55,6 +55,14 @@ pieces:
         what: >
           README of eight sections, each led by a film in its own subject, written plainly; build,
           status and architecture left to CONTRIBUTING.md.
+        taught: >
+          Draft 2 felt Mac only, said which speech recognizers exist instead of what the learner
+          gains, framed teaching against other AI tutors, and used bullets with a bold lead. The
+          developer: "a human doesn't write like that at all, ever". Draft 3 is prose, platform
+          neutral, says speech is transcribed on your computer, and sets Flawlezz against default
+          ChatGPT or Claude, grounded in teaching experience and research (zone of proximal
+          development, scaffolding). Voice steering a visual is an idea in docs/product.md, not
+          built, so the README does not claim it.
         state: trying
         evidence: ["screen/look/showcase.look.ts: 38 passed on four variants (6.5m)", "films 5 to 12 s each"]
       - id: newcomer-readme
@@ -120,4 +128,4 @@ open: []
 
 slices: []
 
-next: Get the developer's review of README draft 2, then run the full look suite and mark the pull request ready.
+next: Get the developer's review of README draft 3; once Fearlezz ships /showcase/, check the addresses and mark the pull request ready.
