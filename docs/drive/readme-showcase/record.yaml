@@ -139,6 +139,12 @@ decided:
       root, the code film reads the code and returns to the chat, the voice film speaks word by
       word and the lock is seen.
 
+  - id: fearlezz-merged
+    what: >
+      Fearlezz #66 (showcase pictures) and #70 (films as animated WebP) are merged to Fearlezz main
+      (48073f1, c6a3c4a). The addresses serve once a Fearlezz release is cut, Flawlezz moves to it,
+      and Flawlezz pushes to its default branch with the Fearlezz app installed; until then 404.
+
 open: []
 
 slices: []
