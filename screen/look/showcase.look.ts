@@ -549,9 +549,13 @@ test("astronomy: the learner says what they don't get, and the tutor shows it an
 	await openCurtain(page);
 	// The card says what would change and why: a viewer needs time to read it all.
 	await page.waitForTimeout(proposalPause);
-	await proposal.getByRole("button", { name: "Yes, do that" }).click();
+	// The learner's yes is seen: the hand goes to the button and presses it.
+	await press(page, proposal.getByRole("button", { name: "Yes, do that" }));
 	await expect(page.getByText("Pictures first from now on")).toBeVisible();
+	// What the press did shows where it happened first, then the camera takes in the reply too.
+	await page.waitForTimeout(readingPause);
 	await camera(page, page.locator(".teaching-settled").first(), lastReply());
+	await page.waitForTimeout(readingPause * 1.5);
 	await finish(page, layout, "showcase-work.png");
 });
 
