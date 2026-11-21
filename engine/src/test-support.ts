@@ -130,6 +130,8 @@ export interface TestAiOptions {
 	readonly rejectKeys?: boolean;
 	/** The tutor model's name, as the screen shows it. Defaults to "Faux: Test Tutor". */
 	readonly tutor?: string;
+	/** The faux OpenRouter's other models, beside the tutor. Defaults to one, "Other Model". */
+	readonly otherModels?: readonly { readonly id: string; readonly name: string }[];
 }
 
 export interface TestAi {
@@ -175,6 +177,7 @@ export async function testAi({
 	},
 	rejectKeys = false,
 	tutor = "Faux: Test Tutor",
+	otherModels = [{ id: "other", name: "Other Model" }],
 }: TestAiOptions = {}): Promise<TestAi> {
 	const contexts: SeenContext[] = [];
 	const toolNames: string[][] = [];
@@ -190,7 +193,7 @@ export async function testAi({
 		provider: "openrouter",
 		models: [
 			{ id: "tutor", name: tutor },
-			{ id: "other", name: "Other Model", input: ["text"] },
+			...otherModels.map((model) => ({ ...model, input: ["text" as const] })),
 		],
 	});
 	// Reading and the tutor share the model; each call is routed to its own script.
