@@ -62,7 +62,10 @@ pieces:
           neutral, says speech is transcribed on your computer, and sets Flawlezz against default
           ChatGPT or Claude, grounded in teaching experience and research (zone of proximal
           development, scaffolding). Voice steering a visual is an idea in docs/product.md, not
-          built, so the README does not claim it.
+          built, so the README does not claim it. Draft 4 cuts the prose to about 370 words
+          ("cut noise where possible so that what is left is impactful"), frames thinking out loud
+          as the encouraged way to learn, and adds "Work with it" with an astronomy film: ask for
+          another way, and the tutor later suggests teaching like that.
         state: trying
         evidence: ["screen/look/showcase.look.ts: 38 passed on four variants (6.5m)", "films 5 to 12 s each"]
       - id: newcomer-readme
@@ -128,4 +131,4 @@ open: []
 
 slices: []
 
-next: Get the developer's review of README draft 3; once Fearlezz ships /showcase/, check the addresses and mark the pull request ready.
+next: Get the developer's review of README draft 4; once Fearlezz ships /showcase/, check the addresses and mark the pull request ready.
