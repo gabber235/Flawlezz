@@ -8,7 +8,7 @@
  * The films are what the README leads with, so the learner here types and drags at a pace a
  * viewer can follow, and the tests wait a moment where a viewer would want to read.
  */
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import {
 	type Layout,
 	onlyOn,
@@ -32,6 +32,14 @@ const readingPause = 1200;
 const typingDelay = 45;
 /** Milliseconds between steps of a slider, so the film shows the picture change as it moves. */
 const dragStep = 350;
+/** How far the camera zooms in at most, so the film stays sharp. */
+const closest = 1.8;
+/** Room the camera leaves around what it shows, in page pixels. */
+const cameraRoom = 24;
+/** How long the camera takes to move, in milliseconds. */
+const cameraMove = 600;
+/** How long the film takes to fade in once the curtain opens, in milliseconds. */
+const curtainFade = 500;
 
 /** Types a message to the tutor at a learner's pace and sends it. */
 async function ask(page: Page, text: string): Promise<void> {
@@ -72,6 +80,99 @@ async function hear(page: Page, text: string): Promise<void> {
 		(words) => globalThis.lookShell.emit("voice-heard", { text: words }),
 		text,
 	);
+}
+
+/**
+ * Keeps the film blank from the first frame until `openCurtain`, so it can open on a conversation
+ * already going instead of the welcome. Fearlezz cuts blank frames from a film's start. Call it
+ * before the scene opens; only the top page hides, not the visuals' frames.
+ */
+async function closeCurtain(page: Page): Promise<void> {
+	await page.addInitScript(() => {
+		if (window !== window.top) {
+			return;
+		}
+		// Added to the head once it is parsed (a style added earlier is dropped with the parse);
+		// until then the page has drawn nothing yet.
+		document.addEventListener("DOMContentLoaded", () => {
+			const curtain = document.createElement("style");
+			curtain.id = "film-curtain";
+			curtain.textContent = "body > * { opacity: 0 !important; }";
+			document.head.append(curtain);
+		});
+	});
+}
+
+/** Fades the film in on what the page shows now. */
+async function openCurtain(page: Page): Promise<void> {
+	await page.evaluate((fade) => {
+		const curtain = document.getElementById("film-curtain");
+		if (curtain) {
+			curtain.textContent = `body > * { opacity: 1; transition: opacity ${fade}ms ease-out; }`;
+		}
+	}, curtainFade);
+	await page.waitForTimeout(curtainFade);
+}
+
+/**
+ * Points the film's camera at `targets`: the page zooms in until they fill the frame (at most
+ * `closest`), and with no targets it zooms back out. Only the film sees this; it scales the page
+ * the way a video editor would, so the app itself is unchanged and clicks still land.
+ */
+async function camera(page: Page, ...targets: Locator[]): Promise<void> {
+	const boxes = (
+		await Promise.all(targets.map((target) => target.boundingBox()))
+	).filter((box) => box !== null);
+	await page.evaluate(
+		({ boxes: seen, closest: most, room, move }) => {
+			const root = document.documentElement;
+			// The boxes are measured through the current zoom, so undo it first.
+			const now = new DOMMatrix(getComputedStyle(root).transform);
+			const unzoom = (x: number, y: number) => [
+				(x - now.e) / now.a,
+				(y - now.f) / now.d,
+			];
+			const width = innerWidth;
+			const height = innerHeight;
+			let zoom = 1;
+			let x = 0;
+			let y = 0;
+			if (seen.length > 0) {
+				const corners = seen.flatMap((b) => [
+					unzoom(b.x, b.y),
+					unzoom(b.x + b.width, b.y + b.height),
+				]);
+				const left = Math.min(...corners.map(([cx]) => cx)) - room;
+				const right = Math.max(...corners.map(([cx]) => cx)) + room;
+				const top = Math.min(...corners.map(([, cy]) => cy)) - room;
+				const bottom = Math.max(...corners.map(([, cy]) => cy)) + room;
+				zoom = Math.max(
+					1,
+					Math.min(most, width / (right - left), height / (bottom - top)),
+				);
+				// Centre what it shows, but never past the edge of the page.
+				x = Math.min(
+					0,
+					Math.max(
+						width - zoom * width,
+						width / 2 - (zoom * (left + right)) / 2,
+					),
+				);
+				y = Math.min(
+					0,
+					Math.max(
+						height - zoom * height,
+						height / 2 - (zoom * (top + bottom)) / 2,
+					),
+				);
+			}
+			root.style.transformOrigin = "0 0";
+			root.style.transition = `transform ${move}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+			root.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
+		},
+		{ boxes, closest, room: cameraRoom, move: cameraMove },
+	);
+	await page.waitForTimeout(cameraMove);
 }
 
 /** Ends a film on a still moment, without a hover highlight caught halfway. */
@@ -252,21 +353,34 @@ test("astronomy: the learner says what they don't get, and the tutor shows it an
 	page,
 	layout,
 }) => {
+	await closeCurtain(page);
 	await openScene(page, "showcaseWork");
-	await ask(page, "Why is summer warmer? The sun isn't much closer.");
+	const composer = page.locator(".composer");
+	const box = page.getByRole("textbox", { name: "Message to the tutor" });
+	const lastSaid = () => page.locator(".bubble-learner").last();
+	const lastReply = () => page.locator(".tutor-message").last();
+	// The film opens on a conversation already going: the first question went out before it.
+	await box.fill("Why is summer warmer? The sun isn't much closer.");
+	await box.press("Enter");
 	await expect(page.getByText("so each patch warms less")).toBeVisible();
 	await settled(page);
+	await camera(page, lastSaid(), lastReply(), composer);
+	await openCurtain(page);
 	await page.waitForTimeout(readingPause);
 	await ask(page, "I don't quite get it. Can you show me?");
 	await expect(page.getByText("as the sun climbs toward summer")).toBeVisible();
 	const visual = page.frameLocator("iframe").first();
 	await expect(visual.getByText("Sun at 15°")).toBeVisible();
 	await settled(page);
+	await camera(page, page.locator(".visual-pane"));
 	await page.waitForTimeout(readingPause);
 	await drag(page, 9);
 	await expect(visual.getByText("Sun at 60°")).toBeVisible();
-	await ask(page, "Oh, that helps. I like it when you show me first.");
+	await page.waitForTimeout(readingPause);
+	await camera(page, lastReply(), composer);
+	await ask(page, "That helps. I like it when you show me first.");
 	await expect(page.getByText("I'll suggest starting with one")).toBeVisible();
+	await camera(page, lastSaid(), lastReply());
 	await finish(page, layout, "showcase-work.png");
 });
 
