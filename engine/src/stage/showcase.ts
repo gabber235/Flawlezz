@@ -88,6 +88,34 @@ const throwing = `Kit.scene({
   },
 });`;
 
+/**
+ * The same beam of sunlight hitting the ground, as the learner raises the sun: a low sun spreads it
+ * over more ground, so each patch gets less of it.
+ */
+const sunlight = `Kit.scene({
+  title: "The same sunlight, at different heights",
+  size: [640, 340],
+  params: { height: { label: "Sun height", min: 15, max: 60, step: 5, value: 15, unit: "°" } },
+  init: (p) => ({ height: p.height, spread: 1 / Math.sin((p.height * Math.PI) / 180) }),
+  start: { caption: "The beam is just as wide every time." },
+  draw(d, s) {
+    const ground = 290, beam = 90, a = (s.height * Math.PI) / 180;
+    const foot = beam * s.spread, left = 320 - foot / 2, right = 320 + foot / 2;
+    const dx = -Math.cos(a) * 700, dy = -Math.sin(a) * 700;
+    const f = (n) => n.toFixed(1);
+    d.path("beam", {
+      d: "M " + f(left) + " " + ground + " L " + f(right) + " " + ground + " L " + f(right + dx) + " " + f(ground + dy) + " L " + f(left + dx) + " " + f(ground + dy) + " Z",
+      fill: "sun", stroke: "sun", strokeWidth: 1, opacity: 0.45,
+    });
+    d.line("ground", { from: [20, ground], to: [620, ground], stroke: "line", strokeWidth: 3 });
+    d.line("patch", { from: [left, ground], to: [right, ground], stroke: "coral", strokeWidth: 6 });
+    d.text("says", {
+      x: 320, y: 322, anchor: "middle", size: 17, weight: 600,
+      text: "Sun at " + s.height + "°: the light covers " + s.spread.toFixed(1) + "× the ground",
+    });
+  },
+});`;
+
 const printingPress: Page = {
 	url: "https://en.wikipedia.org/wiki/Printing_press",
 	site: "Wikipedia",
@@ -375,6 +403,38 @@ export const showcase = {
 				{ stopReason: "toolUse" },
 			),
 			fauxAssistantMessage("Should I teach you that way from now on?"),
+		],
+	},
+
+	/**
+	 * Astronomy: the learner works with the tutor. They say what they don't get and ask to see it,
+	 * the tutor shows it, and when they say this way works for them the tutor takes note, ready to
+	 * suggest teaching like that once it sees it work again.
+	 */
+	showcaseWork: {
+		connected: true,
+		tutor,
+		responses: [
+			fauxAssistantMessage(
+				"It's about **angle**, not distance. When the sun is high, its light hits the ground head on; when it's low, the same light is spread over more ground, so each patch warms less.",
+			),
+			fauxAssistantMessage(
+				[
+					fauxText("Sure. Raise the sun and watch the patch it lights."),
+					fauxToolCall("show_visual", {
+						name: "sunlight",
+						title: "The same sunlight",
+						code: sunlight,
+					}),
+				],
+				{ stopReason: "toolUse" },
+			),
+			fauxAssistantMessage(
+				"What happens to the patch as the sun climbs toward summer?",
+			),
+			fauxAssistantMessage(
+				"Good to know. If pictures keep working for you, I'll suggest starting with one from now on.",
+			),
 		],
 	},
 

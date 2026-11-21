@@ -248,6 +248,28 @@ test("economics: a wrong answer gets a question back, and the tutor asks before 
 	await finish(page, layout, "showcase-think.png");
 });
 
+test("astronomy: the learner says what they don't get, and the tutor shows it another way", async ({
+	page,
+	layout,
+}) => {
+	await openScene(page, "showcaseWork");
+	await ask(page, "Why is summer warmer? The sun isn't much closer.");
+	await expect(page.getByText("so each patch warms less")).toBeVisible();
+	await settled(page);
+	await page.waitForTimeout(readingPause);
+	await ask(page, "I don't quite get it. Can you show me?");
+	await expect(page.getByText("as the sun climbs toward summer")).toBeVisible();
+	const visual = page.frameLocator("iframe").first();
+	await expect(visual.getByText("Sun at 15°")).toBeVisible();
+	await settled(page);
+	await page.waitForTimeout(readingPause);
+	await drag(page, 9);
+	await expect(visual.getByText("Sun at 60°")).toBeVisible();
+	await ask(page, "Oh, that helps. I like it when you show me first.");
+	await expect(page.getByText("I'll suggest starting with one")).toBeVisible();
+	await finish(page, layout, "showcase-work.png");
+});
+
 test("networking: a lesson on a paper ends, and the map lights up what the learner learned", async ({
 	page,
 	layout,

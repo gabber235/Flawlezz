@@ -107,7 +107,10 @@ export const test = base.extend<LookOptions & { film: undefined }>({
 				`${films}/${viewport}/${theme}/${filmName(info.title)}.webm`,
 			);
 		},
-		{ auto: true },
+		// Closing the page waits for the film's encoder to catch up, which takes 15 to 25 seconds
+		// after a long test on an idle machine. It gets its own time so it does not run out the
+		// test's timeout.
+		{ auto: true, timeout: 60_000 },
 	],
 });
 

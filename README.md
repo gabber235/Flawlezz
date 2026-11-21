@@ -10,20 +10,29 @@ Bring your slides, a textbook or a paper. It works out what you already know, te
   </picture>
 </p>
 
-Flawlezz is an app for your computer and your phone. It runs on an AI model you connect yourself, and it works for whatever you're learning: the films below go from cell biology to Spanish verbs.
+Flawlezz runs on your computer and your phone, with the AI model you choose, for whatever you're learning.
 
 ## Start with what you have
 
-Drop in your notes, lecture slides or a paper, or just say what's going on ("I have a statistics exam in three weeks"). The tutor reads in the background and asks you a few questions while it does, so it doesn't spend a lesson on things you already know.
+Drop in your notes, slides or a paper. The tutor reads them and asks you a few questions, so it doesn't teach you what you already know.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/biology-the-tutor-reads-the-learner-s-notes-and-finds-out-what-they-know.webp">
   <img alt="Biology: the learner adds notes on cell respiration; the tutor reads them, asks where glycolysis happens, and marks the answer spot on" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/biology-the-tutor-reads-the-learner-s-notes-and-finds-out-what-they-know.webp" width="100%">
 </picture>
 
+## Work with it
+
+Say "I don't get this", "show me", or "slower, please", and it does, because it has the tools to. When something keeps working for you, it suggests teaching you that way from then on.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/astronomy-the-learner-says-what-they-don-t-get-and-the-tutor-shows-it-another-way.webp">
+  <img alt="Astronomy: the learner asks why summer is warmer, says they don't get the answer and asks to see it; the tutor shows a beam of sunlight they raise, and when they say they like being shown first, the tutor notes it" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/astronomy-the-learner-says-what-they-don-t-get-and-the-tutor-shows-it-another-way.webp" width="100%">
+</picture>
+
 ## The right tool for each idea
 
-A chat alone teaches some things badly, so the tutor has more to work with. It opens whatever suits the idea, right beside the conversation.
+A slider to play with, a pad to work maths on, real code to run, sources quoted word for word. The tutor picks whatever fits.
 
 <p>
   <picture>
@@ -46,35 +55,27 @@ A chat alone teaches some things badly, so the tutor has more to work with. It o
   </picture>
 </p>
 
-Some ideas click when you can play with them, like turning the angle of a throw until you find the one that goes furthest. Others need a pen, so there's a pad where you work an equation one step at a time. When you're learning to code, you write and run real code, and the tutor's check tells you when it works. And when a question needs facts, the tutor looks them up on the web or in your own material and quotes its sources word for word.
-
 ## Think out loud
 
-Sometimes it's easier to just say it. Talk through your reasoning and your words appear as you speak. Any sums you say out loud are worked out for you, so you can focus on what to divide by what instead of the arithmetic. When a question is waiting, your spoken answer fills it in, and saying "lock it in" sends it. Your voice is transcribed on your own computer; the audio never leaves it.
+Explaining your reasoning out loud is one of the best ways to learn, and it shows exactly where your understanding slips. So Flawlezz listens live: it works out the sums you say, fills in your answer as you speak, and gives the tutor your reasoning along with it. Your voice is transcribed on your own computer.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/chemistry-the-learner-answers-out-loud-the-sum-is-worked-out-and-locks-it-in-by-voice.webp">
   <img alt="Chemistry: the learner answers a question about moles out loud; the sum 36 divided by 18 is worked out, the card fills in with 2, and saying lock it in sends it" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/chemistry-the-learner-answers-out-loud-the-sum-is-worked-out-and-locks-it-in-by-voice.webp" width="100%">
 </picture>
 
-## A tutor that makes you think
+## Taught the way a good teacher would
 
-Ask a general chatbot like ChatGPT or Claude to teach you something and it will usually just explain it, often with the answer and a wall of text. That feels helpful, but you don't learn much from it. Flawlezz teaches the way a good teacher does. It was designed from experience in front of a classroom and from research on how people learn ([the reasoning is here](docs/teaching.md)). Teachers call it working in your zone of proximal development: find the edge of what you already know, work just beyond it, and give just enough support (scaffolding) for you to get there yourself, then take that support away as you grow.
+Ask ChatGPT or Claude and they explain everything and hand you the answer. That feels good, but it doesn't stick. Flawlezz is built on classroom experience and research on teaching ([why it works](docs/teaching.md)): it works at the edge of what you know and gives just enough help for you to get there yourself. Get something wrong and you get a question back, so you find the mistake yourself.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/economics-a-wrong-answer-gets-a-question-back-and-the-tutor-asks-before-changing-how-it-teaches.webp">
   <img alt="Economics: the learner predicts wrongly that doubling a price doubles revenue; the tutor answers with a question instead of the correction, the learner works it out, and the tutor asks before changing how it teaches" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/economics-a-wrong-answer-gets-a-question-back-and-the-tutor-asks-before-changing-how-it-teaches.webp" width="100%">
 </picture>
 
-So it won't hand you the answer, not even hidden inside a hint. When you get something wrong, it doesn't correct you straight away. It goes back to where your reasoning took a wrong turn and asks a question that lets you spot it, which is what a great teacher does too. If you're still stuck after a few tries, it shows you, and then asks why it works. Before revealing something it often asks you to predict first, because a wrong guess you then see corrected sticks. "I don't know" is always a fine answer, and it gets an explanation, not an easier question.
-
-You can also trust what it tells you. Quotes from your material or the web are checked word for word by the app, and anything the tutor says from general knowledge that no source backs up is marked as such. Replies stay short, with more detail folded away for when you want it.
-
-And you stay in charge of how it teaches. When it notices that something works better for you, it proposes a change and only uses it once you agree. Everything it remembers about you is in the settings, where you can remove it.
-
 ## It remembers what you know
 
-Every idea you meet goes on a map, grouped into regions, and stays there between lessons. Lessons are short and about one idea, so there's always a good moment to stop. When one ends, the map lights up what you just learned.
+Every idea you learn lands on your map and stays there. Lessons are short, one idea each.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/networking-a-lesson-on-a-paper-ends-and-the-map-lights-up-what-the-learner-learned.webp">
@@ -83,7 +84,7 @@ Every idea you meet goes on a map, grouped into regions, and stays there between
 
 ## Learn on the go
 
-Pair your phone once and pick up where you left off, on the train or in a waiting room. Your computer keeps everything, and the phone reaches it at home and away.
+Scan a code to pair your phone, and pick up wherever you are.
 
 <p>
   <picture>
@@ -100,18 +101,14 @@ Pair your phone once and pick up where you left off, on the train or in a waitin
   </picture>
 </p>
 
-Open Settings on your computer, choose Phone, and scan the code it shows with your phone. That's all the setup there is.
-
 ## Use the model you want
 
-Flawlezz doesn't come with an AI of its own, and nothing runs on our servers. You connect the model that teaches you, whether that's through OpenRouter, a ChatGPT or Claude subscription you already pay for, or a key from one of around thirty providers. Your keys stay on your computer.
+Connect an OpenRouter account, a ChatGPT or Claude subscription, or a key from one of about thirty providers. Nothing runs on our servers.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/dark/models-the-learner-picks-which-model-teaches-them.webp">
   <img alt="Settings: the tutor runs on Claude Opus 5.5, and the list of models from the connected account is open" src="https://fearlezz.seamlezz.net/showcase/gabber235/Flawlezz/playwright/desktop/light/models-the-learner-picks-which-model-teaches-them.webp" width="100%">
 </picture>
-
-Pick the model the tutor thinks with, and a faster, cheaper one for the small jobs that run while you talk. Switch whenever a better one comes out.
 
 ---
 
