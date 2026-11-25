@@ -18,7 +18,11 @@ pieces:
           this yet.
         state: picked
         why: The developer asked the Fearlezz thread to serve private repositories too.
-        evidence: ["https://github.com/fearlezz-dev/fearlezz/pull/66", "ee/host/src/readme.rs in that PR"]
+        evidence:
+          [
+            "https://github.com/fearlezz-dev/fearlezz/pull/66",
+            "ee/host/src/readme.rs in that PR",
+          ]
 
   - id: showcase-scenes
     status: building
@@ -33,7 +37,12 @@ pieces:
           points made it smooth. Zoom out and "whole map" collapse the map to bare islands; aiming
           show_map at ideas in two neighbouring regions fits both in the panel.
         state: working
-        evidence: ["screen/look/.stills/desktop/light/showcase-hero.png", "screen/look/.stills/desktop/dark/showcase-map.png", "12 passed (1.8m)"]
+        evidence:
+          [
+            "screen/look/.stills/desktop/light/showcase-hero.png",
+            "screen/look/.stills/desktop/dark/showcase-map.png",
+            "12 passed (1.8m)",
+          ]
 
   - id: film
     status: building
@@ -67,7 +76,11 @@ pieces:
           as the encouraged way to learn, and adds "Work with it" with an astronomy film: ask for
           another way, and the tutor later suggests teaching like that.
         state: trying
-        evidence: ["screen/look/showcase.look.ts: 38 passed on four variants (6.5m)", "films 5 to 12 s each"]
+        evidence:
+          [
+            "screen/look/showcase.look.ts: 38 passed on four variants (6.5m)",
+            "films 5 to 12 s each",
+          ]
       - id: newcomer-readme
         what: >
           README.md for newcomers (hero film, how it teaches in four parts with showcase pictures,
@@ -149,4 +162,4 @@ open: []
 
 slices: []
 
-next: Get the developer's review of the redone films (physics, astronomy, maths, programming, chemistry); once Fearlezz ships /showcase/, check the addresses and mark the pull request ready.
+next: Merge once CI passes. Fearlezz 0.5.2 serves /showcase/, and every README address matches what fearlezz setup showcase prints; the developer approved the films.
