@@ -34,7 +34,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - id: plan
-        uses: fearlezz-dev/fearlezz@v0.5.2
+        uses: fearlezz-dev/fearlezz@v0.5.3
         with:
           plan: true
 
@@ -78,7 +78,7 @@ jobs:
         env:
           NO_VM: ${{ matrix.no_vm }}
         run: echo "FLAWLEZZ_SANDBOX_NO_VM=$NO_VM" >> "$GITHUB_ENV"
-      - uses: fearlezz-dev/fearlezz@v0.5.2
+      - uses: fearlezz-dev/fearlezz@v0.5.3
         with:
           devenv: true
           leg: ${{ toJSON(matrix) }}
@@ -92,6 +92,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: fearlezz-dev/fearlezz@v0.5.2
+      - uses: fearlezz-dev/fearlezz@v0.5.3
         with:
           gate: true
