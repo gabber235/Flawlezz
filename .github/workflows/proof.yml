@@ -67,6 +67,12 @@ jobs:
       # Linux only, and asks a Mac runner to have one before it starts.
       - if: runner.os == 'macOS'
         run: brew install --quiet ffmpeg
+      # The Mac runner turns its display off after ten idle minutes. WebKit's video capture of a
+      # window then crashes WindowServer (a Metal abort in its capture pass), and no browser starts
+      # for the rest of the look check, which waits on each test until the job times out. Keep the
+      # display on for the job; remove once the Namespace Mac image no longer sleeps its display.
+      - if: runner.os == 'macOS'
+        run: sudo pmset -a displaysleep 0 sleep 0
       # A runner that cannot start VMs says why; the sandbox's VM runs skip with that reason.
       - if: matrix.no_vm
         env:

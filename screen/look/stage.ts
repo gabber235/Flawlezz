@@ -56,25 +56,6 @@ function steadyEventTimes(): void {
 }
 
 /**
- * Plays the screen's sounds into an offline context that never reaches the sound hardware. The
- * Namespace Mac runner's audio is broken from boot (audiomxd spins); a sound there fails in
- * WebKit and takes the window server down, after which no browser starts and the look check
- * hangs until CI kills it. Pictures are silent, so nothing is lost. Remove once that runner
- * image plays audio. Runs in the page, so it uses nothing from outside its body.
- */
-function silentAudio(): void {
-	class Silent extends OfflineAudioContext {
-		constructor() {
-			super(1, 44_100, 44_100);
-		}
-		override resume(): Promise<void> {
-			return Promise.resolve();
-		}
-	}
-	globalThis.AudioContext = Silent as unknown as typeof AudioContext;
-}
-
-/**
  * Where each test's film goes. A film is named viewport/theme/test, like the stills
  * (playwright.config.ts), so the proof host shows a test's films as variants of one, and a README
  * can name a film by its test. Fearlezz finds films under its run's films folder.
@@ -147,7 +128,6 @@ export async function showScene(
 ): Promise<void> {
 	await page.clock.setFixedTime(time);
 	await page.addInitScript(steadyEventTimes);
-	await page.addInitScript(silentAudio);
 	await page.addInitScript(standInShell, {
 		engine: { url, token },
 		voice: true,
