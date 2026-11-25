@@ -357,10 +357,16 @@
 
 		/** Moves every element from its old numbers to its new ones over the glide, or at once. */
 		function glideAll(tweens, instant) {
+			// At once means now: what is drawn must match the values before the next event reads it.
+			if (glide === 0 || instant) {
+				for (const { entry, kind, to } of tweens) {
+					place(entry.node, kind, between(kind, to, to, 1));
+				}
+				return;
+			}
 			const start = performance.now();
 			const frame = (now) => {
-				const t =
-					glide === 0 || instant ? 1 : Math.min(1, (now - start) / glide);
+				const t = Math.min(1, (now - start) / glide);
 				const e = ease(t);
 				for (const { entry, kind, from, to } of tweens) {
 					place(entry.node, kind, between(kind, from, to, e));
