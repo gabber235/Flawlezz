@@ -10,4 +10,4 @@ inputs:
         follows: nixpkgs
   # Fearlezz proves every change with the checks in fearlezz.toml.
   fearlezz:
-    url: github:fearlezz-dev/fearlezz/v0.5.3
+    url: github:fearlezz-dev/fearlezz/v0.6.0
