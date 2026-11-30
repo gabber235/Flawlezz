@@ -27,6 +27,7 @@ import {
 	onDevicePixel,
 	panBy,
 	readableScale,
+	sameArea,
 	scaleOf,
 	zoomAt,
 	type Layout,
@@ -510,30 +511,16 @@ function useDrawingSize(
 			const style = getComputedStyle(element);
 			const left = Number.parseFloat(style.paddingLeft);
 			const top = Number.parseFloat(style.paddingTop);
-			const right = Number.parseFloat(style.paddingRight);
-			const w = element.clientWidth - left - right;
+			const w =
+				element.clientWidth - left - Number.parseFloat(style.paddingRight);
 			const h =
 				element.clientHeight - top - Number.parseFloat(style.paddingBottom);
 			// The zoom buttons follow the map in its grid cell.
-			const buttons = element.nextElementSibling;
-			const clear = buttons?.matches(".map-zoom")
-				? cornerUnder(
-						element.getBoundingClientRect(),
-						{ right, top },
-						buttons.getBoundingClientRect(),
-					)
-				: undefined;
+			const zoom = element.nextElementSibling?.closest(".map-zoom");
+			const clear = zoom ? cornerUnder(element, style, zoom) : undefined;
+			const next = { w, h, left, top, clear };
 			if (w > 0 && h > 0) {
-				setSize((old) =>
-					old?.w === w &&
-					old.h === h &&
-					old.left === left &&
-					old.top === top &&
-					old.clear?.w === clear?.w &&
-					old.clear?.h === clear?.h
-						? old
-						: { w, h, left, top, clear },
-				);
+				setSize((old) => (sameArea(old, next) ? old : next));
 			}
 		};
 		read();

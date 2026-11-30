@@ -102,6 +102,11 @@ describe("cameraTarget", () => {
 		expect(scaleOf(view, mac)).toBeGreaterThanOrEqual(readableScale);
 	});
 
+	test("a look at all of the map as cards, where it reads whole, shows every idea", () => {
+		const view = look({ w: 2400, h: 1200 }, "all");
+		expect(shows(view, a) && shows(view, b) && shows(view, c)).toBe(true);
+	});
+
 	test("tiles show the whole map", () => {
 		expect(look(phone, "all", { layout: "tiles" })).toEqual(
 			overview(bounds, phone),
