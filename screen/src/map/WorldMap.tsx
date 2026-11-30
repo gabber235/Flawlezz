@@ -45,13 +45,14 @@ interface WorldMapProps {
 	readonly minimum?: number;
 	readonly glide?: number;
 	/**
-	 * A map to look around in: it never frames the camera smaller than its names read, showing
-	 * a readable part centred on `around` instead, and the learner drags, scrolls, pinches, or
+	 * A map to look around in: it frames the camera no smaller than its names read, showing a
+	 * part centred on `around` instead (smaller only where `around` would not fit, as on a
+	 * phone), and the learner drags, scrolls, pinches, or
 	 * uses the arrow and plus and minus keys to move and zoom, and taps an idea to see what it
 	 * builds on.
 	 */
 	readonly explore?: boolean;
-	/** What stays in view when the look cannot show all of itself readably; the look by default. */
+	/** What stays in view, all of it, when the look cannot show all of itself readably; the look by default. */
 	readonly around?: readonly UnitId[];
 	/** Today's idea: ringed, and its region outlined as where the learner is. */
 	readonly focus?: UnitId | undefined;
@@ -66,6 +67,9 @@ interface WorldMapProps {
 
 /** Height of one idea's row in a region's list, in map units; arcs are drawn on it. */
 const row = 32;
+
+/** Room the camera keeps around the ideas that matter when it must zoom out to show them all. */
+const aroundRoom = 24;
 
 /**
  * How the view meets the drawing area: the way an SVG viewBox does, all of it showing,
@@ -167,7 +171,7 @@ function morphLayout(map: HTMLDivElement | null, apply: () => void) {
 
 /**
  * Where the camera looks: all of the map as tiles; otherwise the region the learner opened,
- * or the look, kept readable around `around`.
+ * or the look, centred on `around` and showing all of it.
  */
 function cameraTarget({
 	model,
@@ -204,9 +208,11 @@ function cameraTarget({
 		(look === "all"
 			? placed.bounds
 			: viewOf(placed.at, placed.bounds, look, minimum));
+	// What matters, close around it: the camera zooms out until all of it shows, so a wide
+	// room or a minimum width would zoom a small screen out further than the ideas need.
+	const matters = openedIdeas ?? around ?? (look === "all" ? undefined : look);
 	const aroundBox =
-		opened ??
-		(around ? viewOf(placed.at, placed.bounds, around, minimum) : undefined);
+		matters && viewOf(placed.at, placed.bounds, matters, 0, aroundRoom);
 	return frame(camera, size, placed.bounds, aroundBox);
 }
 

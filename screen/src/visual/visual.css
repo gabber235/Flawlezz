@@ -156,7 +156,8 @@
 
 /* Clear of the faded sides. */
 .map-view {
-	--map-zoom-at: 8px 9% 0 0;
+	--map-zoom-top: 8px;
+	--map-zoom-right: 9%;
 }
 
 .map-view .world-map {

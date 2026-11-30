@@ -246,7 +246,7 @@ export function nearest<K>(
 }
 
 /**
- * A view of the ideas `ids` (where `at` says they are) and some room around them, at least
+ * A view of the ideas `ids` (where `at` says they are) and `room` around them, at least
  * `minimum` wide so a single idea is not a close-up. With none of them on the map, all of it.
  */
 export function viewOf(
@@ -254,12 +254,13 @@ export function viewOf(
 	bounds: Box,
 	ids: readonly UnitId[],
 	minimum = 660,
+	room = 120,
 ): Box {
 	const boxes = ids.flatMap((id) => at.get(id) ?? []);
 	if (boxes.length === 0) {
 		return bounds;
 	}
-	const box = grow(around(boxes), 120);
+	const box = grow(around(boxes), room);
 	const w = Math.max(box.w, minimum);
 	const h = Math.max(box.h, minimum * 0.55);
 	return { x: box.x + box.w / 2 - w / 2, y: box.y + box.h / 2 - h / 2, w, h };
