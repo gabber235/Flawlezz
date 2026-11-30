@@ -1,5 +1,10 @@
 import process from "node:process";
-import { test as base, expect, type Page } from "@playwright/test";
+import {
+	test as base,
+	expect,
+	type Locator,
+	type Page,
+} from "@playwright/test";
 import type { SceneName } from "../../engine/src/stage/scenes.ts";
 import { type ShellSetup, standInShell } from "./shell.ts";
 
@@ -88,8 +93,16 @@ export interface Staged {
 }
 
 /**
+ * Marks a test whose film shows something its stills cannot: a flow, a drag, a screen that
+ * changes. Only these tests keep their film; a test that loads and holds on one screen would
+ * film exactly what its still shows, and a person would review the same screen twice.
+ */
+export const filmed = { tag: "@film" } as const;
+
+/**
  * The look tests' `test`, which knows the project's layout and keeps the film of every test
- * under a name of its own (Playwright's own folder names say nothing of viewport and theme).
+ * marked `filmed` under a name of its own (Playwright's own folder names say nothing of
+ * viewport and theme).
  */
 export const test = base.extend<LookOptions & { film: undefined }>({
 	layout: ["mac", { option: true }],
@@ -97,7 +110,11 @@ export const test = base.extend<LookOptions & { film: undefined }>({
 		async ({ page }, use, info) => {
 			await use(undefined);
 			const video = page.video();
-			if (!video) {
+			// A test skipped on this layout has filmed only a blank page before it skipped.
+			if (
+				!(video && info.tags.includes(filmed.tag)) ||
+				info.status === "skipped"
+			) {
 				return;
 			}
 			// A film is only whole once its page is closed.
@@ -205,11 +222,16 @@ export async function settled(page: Page): Promise<void> {
 /**
  * Takes a still once nothing on screen moves. Panels slide in with springs and the chat follows
  * them; a screenshot taken during the slow end of a spring can match the frame after it and land
- * a pixel off from run to run.
+ * a pixel off from run to run. `of` stills only that part of the page, when the rest would repeat
+ * another still.
  */
-export async function still(page: Page, name: string): Promise<void> {
+export async function still(
+	page: Page,
+	name: string,
+	of?: Locator,
+): Promise<void> {
 	await settled(page);
-	await expect(page).toHaveScreenshot(name);
+	await expect(of ?? page).toHaveScreenshot(name);
 }
 
 /**
