@@ -15,19 +15,15 @@ import {
 } from "@flawlezz/protocol";
 import {
 	nearest,
-	viewOf,
-	whatMatters,
 	type Box,
 	type IslandPlace,
 	type MapModel,
 	type RegionPlace,
 } from "./world.ts";
 import {
-	frame,
 	islandsOnly,
 	layoutAfter,
 	onDevicePixel,
-	overview,
 	panBy,
 	readableScale,
 	scaleOf,
@@ -35,6 +31,7 @@ import {
 	type Layout,
 	type Size,
 } from "./frame.ts";
+import { cameraTarget, type Placed } from "./camera.ts";
 import "./map.css";
 
 interface WorldMapProps {
@@ -164,53 +161,6 @@ function morphLayout(map: HTMLDivElement | null, apply: () => void) {
 			delete page.dataset.mapMorphing;
 			page.style.removeProperty("--map-morph-clip");
 		});
-}
-
-/**
- * Where the camera looks: all of the map as tiles; otherwise the region the learner opened,
- * or the look, centred on `around` and showing all of it.
- */
-function cameraTarget({
-	model,
-	placed,
-	size,
-	layout,
-	into,
-	look,
-	around,
-	minimum,
-}: {
-	model: MapModel;
-	placed: Placed;
-	size: Size;
-	layout: Layout;
-	into: RegionId | undefined;
-	look: readonly UnitId[] | "all";
-	around: readonly UnitId[] | undefined;
-	minimum: number | undefined;
-}): Box {
-	if (layout === "tiles") {
-		return overview(placed.bounds, size);
-	}
-	const openedIdeas =
-		into &&
-		model.islands
-			.flatMap((island) => island.regions)
-			.find((place) => place.region.id === into)
-			?.ideas.map((unit) => unit.id);
-	const opened =
-		openedIdeas && viewOf(placed.at, placed.bounds, openedIdeas, minimum);
-	const camera =
-		opened ??
-		(look === "all"
-			? placed.bounds
-			: viewOf(placed.at, placed.bounds, look, minimum));
-	const matters = whatMatters(placed.at, placed.bounds, {
-		opened: openedIdeas,
-		around,
-		look,
-	});
-	return frame(camera, size, placed.bounds, matters);
 }
 
 type DotState = "knows" | "partly" | "not-yet" | "unknown" | "lit";
@@ -400,15 +350,6 @@ function RegionCard({
 			</div>
 		</article>
 	);
-}
-
-interface Placed {
-	/** The whole map, in map units. */
-	readonly bounds: Box;
-	/** Each idea's row, its dot and full name, in map units; only while cards show them. */
-	readonly at: ReadonlyMap<UnitId, Box>;
-	/** Each region's card or tile, in map units. */
-	readonly regions: ReadonlyMap<RegionId, Box>;
 }
 
 /**

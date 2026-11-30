@@ -10,7 +10,6 @@ import {
 	mapModel,
 	nearest,
 	viewOf,
-	whatMatters,
 	type MapModel,
 	type RegionPlace,
 } from "./world.ts";
@@ -196,39 +195,13 @@ describe("viewOf", () => {
 		expect(viewOf(at, bounds, [])).toEqual(bounds);
 		expect(viewOf(at, bounds, [unitId("gone")])).toEqual(bounds);
 	});
-});
 
-describe("whatMatters", () => {
-	const at = new Map([
-		[unitId("a"), { x: 100, y: 100, w: 10, h: 10 }],
-		[unitId("b"), { x: 900, y: 300, w: 10, h: 10 }],
-		[unitId("c"), { x: 1500, y: 600, w: 10, h: 10 }],
-	]);
-	const bounds = { x: 0, y: 0, w: 2000, h: 1000 };
-	const a = [unitId("a")];
-	const b = [unitId("b")];
-	const c = [unitId("c")];
-
-	test("holds the ideas close, with no minimum width that would zoom a small screen out", () => {
-		expect(whatMatters(at, bounds, { look: a })).toEqual({
+	test("a view can hold its ideas close, with less room and no minimum width", () => {
+		expect(viewOf(at, bounds, [unitId("a")], 0, 24)).toEqual({
 			x: 76,
 			y: 76,
 			w: 58,
 			h: 58,
 		});
-	});
-
-	test("the opened region wins over the ideas named to stay in view, and those over the look", () => {
-		const centreX = (box: { x: number; w: number } | undefined) =>
-			box && box.x + box.w / 2;
-		expect(
-			centreX(whatMatters(at, bounds, { opened: a, around: b, look: c })),
-		).toBe(105);
-		expect(centreX(whatMatters(at, bounds, { around: b, look: c }))).toBe(905);
-		expect(centreX(whatMatters(at, bounds, { look: c }))).toBe(1505);
-	});
-
-	test("a look over all of the map names nothing that matters", () => {
-		expect(whatMatters(at, bounds, { look: "all" })).toBeUndefined();
 	});
 });
