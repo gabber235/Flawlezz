@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import type { LookShell } from "./shell.ts";
 import {
+	filmed,
 	onlyOn,
 	openScene,
 	restartEngine,
@@ -34,7 +35,8 @@ test("a long model name ends in an ellipsis instead of covering the title", asyn
 	expect(chipBox && titleBox && chipBox.x >= titleBox.x + titleBox.width).toBe(
 		true,
 	);
-	await still(page, "long-model-name.png");
+	// Only the bar the name sits in: the rest of the screen is the welcome still.
+	await still(page, "long-model-name.png", page.locator(".chat-bar"));
 });
 
 test("when the model fails part way through a reply, the learner is told why", async ({
@@ -57,82 +59,86 @@ test("when the provider refuses a request, the learner is told so", async ({
 	await still(page, "refused-reply.png");
 });
 
-test("a long reply with long words, an address, a table and code stays inside the chat", async ({
-	page,
-}) => {
-	await openScene(page, "long");
-	await say(
-		page,
-		// biome-ignore lint/security/noSecrets: one long unbroken word, to see that it wraps; not a secret
-		"Explain it all, with the formula for averageOfTheStandardErrorsAcrossEveryBootstrapResample",
-	);
-	await expect(page.getByText("Which row surprises you most?")).toBeVisible();
-	await still(page, "long-reply-end.png");
-	await page
-		.getByText("The long way round")
-		.evaluate((lead) => lead.scrollIntoView({ block: "start" }));
-	await still(page, "long-reply-start.png");
-});
+test(
+	"a long reply with long words, an address, a table and code stays inside the chat",
+	filmed,
+	async ({ page }) => {
+		await openScene(page, "long");
+		await say(
+			page,
+			// biome-ignore lint/security/noSecrets: one long unbroken word, to see that it wraps; not a secret
+			"Explain it all, with the formula for averageOfTheStandardErrorsAcrossEveryBootstrapResample",
+		);
+		await expect(page.getByText("Which row surprises you most?")).toBeVisible();
+		await still(page, "long-reply-end.png");
+		await page
+			.getByText("The long way round")
+			.evaluate((lead) => lead.scrollIntoView({ block: "start" }));
+		await still(page, "long-reply-start.png");
+	},
+);
 
-test("when the engine goes away the chat says so, and carries on once it is back", async ({
-	page,
-	layout,
-}) => {
-	await openScene(page, "reply");
-	await say(page, "What is a standard error?");
-	await expect(page.getByText("four times as many samples")).toBeVisible();
+test(
+	"when the engine goes away the chat says so, and carries on once it is back",
+	filmed,
+	async ({ page, layout }) => {
+		await openScene(page, "reply");
+		await say(page, "What is a standard error?");
+		await expect(page.getByText("four times as many samples")).toBeVisible();
 
-	await stopEngine(page);
-	if (layout === "phone") {
-		// On the phone the engine is the Mac's: it goes away when the Mac sleeps, and the link says so.
-		await setLink(page, "away");
-		await expect(page.getByText("is asleep or off")).toBeVisible();
-	} else {
+		await stopEngine(page);
+		if (layout === "phone") {
+			// On the phone the engine is the Mac's: it goes away when the Mac sleeps, and the link says so.
+			await setLink(page, "away");
+			await expect(page.getByText("is asleep or off")).toBeVisible();
+		} else {
+			await expect(page.getByText("Reconnecting to the engine")).toBeVisible();
+		}
+		await still(page, "engine-away.png");
+
+		await restartEngine(page);
+		if (layout === "phone") {
+			await setLink(page, "connected");
+			await expect(page.getByText("is asleep or off")).toBeHidden();
+		} else {
+			await expect(page.getByText("Reconnecting to the engine")).toBeHidden({
+				timeout: 10_000,
+			});
+		}
+		// Back, the chat is the reply still again; the film shows it come back.
+		await expect(page.getByText("four times as many samples")).toBeVisible();
+	},
+);
+
+test(
+	"a message sent while the engine is away goes out once it is back",
+	filmed,
+	async ({ page, layout }) => {
+		onlyOn(
+			layout,
+			"mac",
+			"on the phone the link to the Mac decides when the engine is reachable, which the test above pictures",
+		);
+		await openScene(page, "reply");
+		// Connected first (adding material waits for the engine), so the engine goes away from a
+		// screen that had it, rather than one still reaching it for the first time.
+		await expect(
+			page.getByRole("button", { name: "Add material" }),
+		).toBeEnabled();
+		await stopEngine(page);
 		await expect(page.getByText("Reconnecting to the engine")).toBeVisible();
-	}
-	await still(page, "engine-away.png");
+		await say(page, "What is a standard error?");
 
-	await restartEngine(page);
-	if (layout === "phone") {
-		await setLink(page, "connected");
-		await expect(page.getByText("is asleep or off")).toBeHidden();
-	} else {
-		await expect(page.getByText("Reconnecting to the engine")).toBeHidden({
+		await restartEngine(page);
+		await expect(page.getByText("four times as many samples")).toBeVisible({
 			timeout: 10_000,
 		});
-	}
-	await expect(page.getByText("four times as many samples")).toBeVisible();
-	await still(page, "engine-back.png");
-});
-
-test("a message sent while the engine is away goes out once it is back", async ({
-	page,
-	layout,
-}) => {
-	onlyOn(
-		layout,
-		"mac",
-		"on the phone the link to the Mac decides when the engine is reachable, which the test above pictures",
-	);
-	await openScene(page, "reply");
-	// Connected first (adding material waits for the engine), so the engine goes away from a
-	// screen that had it, rather than one still reaching it for the first time.
-	await expect(
-		page.getByRole("button", { name: "Add material" }),
-	).toBeEnabled();
-	await stopEngine(page);
-	await expect(page.getByText("Reconnecting to the engine")).toBeVisible();
-	await say(page, "What is a standard error?");
-
-	await restartEngine(page);
-	await expect(page.getByText("four times as many samples")).toBeVisible({
-		timeout: 10_000,
-	});
-	await expect(
-		page.getByRole("textbox", { name: "Message to the tutor" }),
-	).toHaveValue("");
-	await still(page, "sent-after-reconnect.png");
-});
+		await expect(
+			page.getByRole("textbox", { name: "Message to the tutor" }),
+		).toHaveValue("");
+		// The chat now is the reply still again; the film shows the message wait and go out.
+	},
+);
 
 test("a phone on a slow link to the Mac says so once", async ({
 	page,
@@ -148,21 +154,25 @@ test("a phone on a slow link to the Mac says so once", async ({
 	await still(page, "slow-link.png");
 });
 
-test("the learner looks back at an earlier chat", async ({ page, layout }) => {
-	await openScene(page, "earlier");
-	await page.getByRole("button", { name: "Earlier" }).click();
-	const list = page.getByRole("dialog", { name: "Earlier chats" });
-	await expect(list.getByText("I have a statistics exam")).toBeVisible();
-	await restPointer(page, layout);
-	await still(page, "earlier-list.png");
+test(
+	"the learner looks back at an earlier chat",
+	filmed,
+	async ({ page, layout }) => {
+		await openScene(page, "earlier");
+		await page.getByRole("button", { name: "Earlier" }).click();
+		const list = page.getByRole("dialog", { name: "Earlier chats" });
+		await expect(list.getByText("I have a statistics exam")).toBeVisible();
+		await restPointer(page, layout);
+		await still(page, "earlier-list.png");
 
-	await list.getByText("What is a standard error, really?").click();
-	await expect(
-		page.getByText("It shrinks as you take more samples."),
-	).toBeVisible();
-	await restPointer(page, layout);
-	await still(page, "earlier-chat.png");
-});
+		await list.getByText("What is a standard error, really?").click();
+		await expect(
+			page.getByText("It shrinks as you take more samples."),
+		).toBeVisible();
+		await restPointer(page, layout);
+		await still(page, "earlier-chat.png");
+	},
+);
 
 const notes = [
 	"# Week 3: estimation",
@@ -174,29 +184,30 @@ const notes = [
 	"A confidence interval is an estimate plus or minus a margin of error, which is a few standard errors wide.",
 ].join("\n");
 
-test("the learner adds notes, and the tutor reads them while they talk", async ({
-	page,
-	layout,
-}) => {
-	await openScene(page, "material");
-	const choosing = page.waitForEvent("filechooser");
-	await page.getByRole("button", { name: "Add material" }).click();
-	await (await choosing).setFiles({
-		name: "estimation-notes.md",
-		mimeType: "text/markdown",
-		buffer: Buffer.from(notes),
-	});
-	await expect(page.getByText("an exam, or a project?")).toBeVisible();
-	const read = page.getByText(readLine);
-	await expect(read).toBeVisible({ timeout: 10_000 });
-	await restPointer(page, layout);
-	await still(page, "material-read.png");
+test(
+	"the learner adds notes, and the tutor reads them while they talk",
+	filmed,
+	async ({ page, layout }) => {
+		await openScene(page, "material");
+		const choosing = page.waitForEvent("filechooser");
+		await page.getByRole("button", { name: "Add material" }).click();
+		await (await choosing).setFiles({
+			name: "estimation-notes.md",
+			mimeType: "text/markdown",
+			buffer: Buffer.from(notes),
+		});
+		await expect(page.getByText("an exam, or a project?")).toBeVisible();
+		const read = page.getByText(readLine);
+		await expect(read).toBeVisible({ timeout: 10_000 });
+		await restPointer(page, layout);
+		await still(page, "material-read.png");
 
-	await read.click();
-	await expect(page.getByText("Central limit theorem")).toBeVisible();
-	await restPointer(page, layout);
-	await still(page, "material-ideas.png");
-});
+		await read.click();
+		await expect(page.getByText("Central limit theorem")).toBeVisible();
+		await restPointer(page, layout);
+		await still(page, "material-ideas.png");
+	},
+);
 
 test("a file the tutor cannot read is turned away with a reason", async ({
 	page,
@@ -216,35 +227,38 @@ test("a file the tutor cannot read is turned away with a reason", async ({
 	await still(page, "material-unreadable.png");
 });
 
-test("the learner answers question cards, and a good answer is marked", async ({
-	page,
-	layout,
-}) => {
-	await openScene(page, "asks");
-	await say(page, "Find out what I know.");
-	const first = page.locator(".ask").first();
-	await expect(first.getByText("By what factor")).toBeVisible();
-	await still(page, "ask-open.png");
+test(
+	"the learner answers question cards, and a good answer is marked",
+	filmed,
+	async ({ page, layout }) => {
+		await openScene(page, "asks");
+		await say(page, "Find out what I know.");
+		const first = page.locator(".ask").first();
+		await expect(first.getByText("By what factor")).toBeVisible();
+		await still(page, "ask-open.png");
 
-	await first.getByLabel("Your answer").fill("0.5");
-	await first.getByRole("button", { name: "Lock in" }).click();
-	await expect(page.getByText("Why does averaging more samples")).toBeVisible();
-	await expect(first.getByText("Spot on")).toBeVisible();
-	await restPointer(page, layout);
-	await still(page, "ask-marked.png");
+		await first.getByLabel("Your answer").fill("0.5");
+		await first.getByRole("button", { name: "Lock in" }).click();
+		await expect(
+			page.getByText("Why does averaging more samples"),
+		).toBeVisible();
+		await expect(first.getByText("Spot on")).toBeVisible();
+		await restPointer(page, layout);
+		await still(page, "ask-marked.png");
 
-	await page
-		.locator(".ask")
-		.nth(1)
-		.getByRole("button", { name: "I don't know" })
-		.click();
-	await expect(page.getByText("we will get there")).toBeVisible();
-	await expect(
-		page.getByRole("button", { name: "Start lesson" }),
-	).toBeVisible();
-	await restPointer(page, layout);
-	await still(page, "ask-unsure.png");
-});
+		await page
+			.locator(".ask")
+			.nth(1)
+			.getByRole("button", { name: "I don't know" })
+			.click();
+		await expect(page.getByText("we will get there")).toBeVisible();
+		await expect(
+			page.getByRole("button", { name: "Start lesson" }),
+		).toBeVisible();
+		await restPointer(page, layout);
+		await still(page, "ask-unsure.png");
+	},
+);
 
 test("the tutor quotes a page it read, with where the words are from", async ({
 	page,

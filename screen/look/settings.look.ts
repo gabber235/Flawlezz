@@ -49,7 +49,10 @@ async function backToSections(page: Page, layout: Layout): Promise<void> {
 	}
 }
 
-/** The sections each layout offers: voice, phones and text size only exist in the Mac app. */
+/**
+ * The sections each layout offers: voice, phones and text size only exist in the Mac app. About
+ * you is stilled by the test that forgets from it, and would look the same here.
+ */
 const sectionsOn: Record<Layout, readonly [string, string][]> = {
 	mac: [
 		["Tutor", "settings-tutor.png"],
@@ -59,14 +62,12 @@ const sectionsOn: Record<Layout, readonly [string, string][]> = {
 		["Phone", "settings-phone.png"],
 		["Text size", "settings-text.png"],
 		["Celebrations", "settings-celebrations.png"],
-		["About you", "settings-about.png"],
 	],
 	phone: [
 		["Tutor", "settings-tutor.png"],
 		["Web search", "settings-search.png"],
 		["Code", "settings-code.png"],
 		["Celebrations", "settings-celebrations.png"],
-		["About you", "settings-about.png"],
 	],
 };
 
@@ -124,9 +125,8 @@ test("a bigger text size zooms the whole Mac window", async ({
 	await openSettings(page);
 	await openSection(page, layout, "Text size");
 	await page.getByRole("radio", { name: "130%" }).click();
+	// The section itself is stilled with every other; what this test shows is the zoom.
 	await expect(page.getByRole("radio", { name: "130%" })).toBeChecked();
-	await restPointer(page, layout);
-	await still(page, "text-size-chosen.png");
 
 	// The app zooms its web view as a browser zooms a page: the page gets fewer, bigger pixels.
 	// Playwright cannot zoom a page, so a second window opens at that zoom, on the same engine.

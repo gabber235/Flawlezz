@@ -1,5 +1,12 @@
 import { expect } from "@playwright/test";
-import { onlyOn, openScene, restPointer, still, test } from "./stage.ts";
+import {
+	filmed,
+	onlyOn,
+	openScene,
+	restPointer,
+	still,
+	test,
+} from "./stage.ts";
 
 const europe = /Europe/;
 
@@ -68,31 +75,34 @@ test("a key the provider refuses is turned away with its reason", async ({
 	await still(page, "connect-refused.png");
 });
 
-test("another provider asks its own questions, then the learner picks a model", async ({
-	page,
-	layout,
-}) => {
-	onlyOn(layout, "mac", "the phone never connects a model itself");
-	await openScene(page, "connect");
-	await page
-		.getByRole("button", {
-			name: "Use ChatGPT, Claude, Gemini or another provider",
-		})
-		.click();
-	await page.getByRole("button", { name: "Amazon Bedrock" }).click();
-	await expect(page.getByRole("button", { name: "Paste a key" })).toBeVisible();
-	await restPointer(page, layout);
-	await still(page, "connect-providers.png");
+test(
+	"another provider asks its own questions, then the learner picks a model",
+	filmed,
+	async ({ page, layout }) => {
+		onlyOn(layout, "mac", "the phone never connects a model itself");
+		await openScene(page, "connect");
+		await page
+			.getByRole("button", {
+				name: "Use ChatGPT, Claude, Gemini or another provider",
+			})
+			.click();
+		await page.getByRole("button", { name: "Amazon Bedrock" }).click();
+		await expect(
+			page.getByRole("button", { name: "Paste a key" }),
+		).toBeVisible();
+		await restPointer(page, layout);
+		await still(page, "connect-providers.png");
 
-	await page.getByRole("button", { name: "Paste a key" }).click();
-	await expect(page.getByRole("button", { name: europe })).toBeVisible();
-	await restPointer(page, layout);
-	await still(page, "connect-region.png");
+		await page.getByRole("button", { name: "Paste a key" }).click();
+		await expect(page.getByRole("button", { name: europe })).toBeVisible();
+		await restPointer(page, layout);
+		await still(page, "connect-region.png");
 
-	await page.getByRole("button", { name: europe }).click();
-	await page.getByLabel("Your Amazon Bedrock key").fill("aws-test-key");
-	await page.getByRole("button", { name: "Connect", exact: true }).click();
-	await expect(page.getByText("Pick the tutor's model")).toBeVisible();
-	await restPointer(page, layout);
-	await still(page, "choose-model.png");
-});
+		await page.getByRole("button", { name: europe }).click();
+		await page.getByLabel("Your Amazon Bedrock key").fill("aws-test-key");
+		await page.getByRole("button", { name: "Connect", exact: true }).click();
+		await expect(page.getByText("Pick the tutor's model")).toBeVisible();
+		await restPointer(page, layout);
+		await still(page, "choose-model.png");
+	},
+);

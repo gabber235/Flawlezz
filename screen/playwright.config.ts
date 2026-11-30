@@ -26,8 +26,9 @@ const phone = {
 
 // Each still is named viewport/theme/still (desktop/dark/welcome.png), so the proof host shows
 // one screen once, with its viewports and themes as variants of it. Every test is also filmed at
-// the size of its screen (Playwright would scale it down to 800 pixels), so a change to how the
-// screen moves shows on its pull request as well as one to how it looks.
+// the size of its screen (Playwright would scale it down to 800 pixels), and a test marked
+// `filmed` (look/stage.ts) keeps its film, so a change to how the screen moves shows on its pull
+// request as well as one to how it looks.
 const stills = out ? `${out}/stills` : "look/.stills";
 const variants = [
 	{ viewport: "desktop", device: mac },

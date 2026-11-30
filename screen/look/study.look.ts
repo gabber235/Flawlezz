@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import {
+	filmed,
 	type Layout,
 	openScene,
 	restPointer,
@@ -34,51 +35,61 @@ test("a visual sits between the tutor's words", async ({ page }) => {
 	await still(page, "visual.png");
 });
 
-test("the learner moves a visual by dragging the picture itself", async ({
-	page,
-}) => {
-	await openScene(page, "handle");
-	await say(page, "Show me.");
-	await expect(page.getByText("watch the number")).toBeVisible();
-	const visual = page.frameLocator("iframe").first();
-	const dot = visual.locator('[data-key="dot"]');
-	await expect(visual.getByText("x = 2")).toBeVisible();
-	// The picture is its own control: no slider sits beside it.
-	await expect(visual.locator(".kit-slider")).toHaveCount(0);
-	// On the phone the visual slides in; measure the dot once it has arrived.
-	await settled(page);
-	const from = await dot.boundingBox();
-	const track = await visual.locator('[data-key="track"]').boundingBox();
-	if (!(from && track)) {
-		throw new Error("The dot and its track should be drawn.");
-	}
-	await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-	await page.mouse.down();
-	await page.mouse.move(track.x + track.width * 0.8, from.y + from.height / 2, {
-		steps: 8,
-	});
-	await page.mouse.up();
-	await expect(visual.getByText("x = 8")).toBeVisible();
-	await dot.focus();
-	await page.keyboard.press("ArrowLeft");
-	await expect(visual.getByText("x = 7")).toBeVisible();
-});
+test(
+	"the learner moves a visual by dragging the picture itself",
+	filmed,
+	async ({ page }) => {
+		await openScene(page, "handle");
+		await say(page, "Show me.");
+		await expect(page.getByText("watch the number")).toBeVisible();
+		const visual = page.frameLocator("iframe").first();
+		const dot = visual.locator('[data-key="dot"]');
+		await expect(visual.getByText("x = 2")).toBeVisible();
+		// The picture is its own control: no slider sits beside it.
+		await expect(visual.locator(".kit-slider")).toHaveCount(0);
+		// On the phone the visual slides in; measure the dot once it has arrived.
+		await settled(page);
+		const from = await dot.boundingBox();
+		const track = await visual.locator('[data-key="track"]').boundingBox();
+		if (!(from && track)) {
+			throw new Error("The dot and its track should be drawn.");
+		}
+		await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(
+			track.x + track.width * 0.8,
+			from.y + from.height / 2,
+			{
+				steps: 8,
+			},
+		);
+		await page.mouse.up();
+		await expect(visual.getByText("x = 8")).toBeVisible();
+		await dot.focus();
+		await page.keyboard.press("ArrowLeft");
+		await expect(visual.getByText("x = 7")).toBeVisible();
+		// Also gives the film time to catch up with the drag before the test ends.
+		await still(page, "visual-moved.png");
+	},
+);
 
 /** The map the lesson opens with, flying to today's idea. */
 const lessonOpening = /Your map, zooming in/;
 
-test("when the tutor starts a lesson, the learner is taken into it", async ({
-	page,
-}) => {
-	await openScene(page, "lesson");
-	// The lesson opens with a short flight over the map (under five seconds); the still is after it.
-	const opening = page.getByRole("img", { name: lessonOpening });
-	await expect(opening).toBeVisible();
-	await expect(opening).toBeHidden({ timeout: 10_000 });
-	await expect(page.getByText("what number would you expect")).toBeVisible();
-	await expect(page.getByRole("banner")).toContainText("Where averages land");
-	await still(page, "lesson.png");
-});
+test(
+	"when the tutor starts a lesson, the learner is taken into it",
+	filmed,
+	async ({ page }) => {
+		await openScene(page, "lesson");
+		// The lesson opens with a short flight over the map (under five seconds); the still is after it.
+		const opening = page.getByRole("img", { name: lessonOpening });
+		await expect(opening).toBeVisible();
+		await expect(opening).toBeHidden({ timeout: 10_000 });
+		await expect(page.getByText("what number would you expect")).toBeVisible();
+		await expect(page.getByRole("banner")).toContainText("Where averages land");
+		await still(page, "lesson.png");
+	},
+);
 
 test("the tutor opens the writing pad with a starting line", async ({
 	page,
@@ -111,15 +122,6 @@ test("a returning learner is shown the map of what they know", async ({
 	await expect(page.getByText("the rest you have")).toBeVisible();
 	await expect(page.getByText("Where you stand").first()).toBeVisible();
 	await still(page, "map.png");
-});
-
-test("settings open over the chat", async ({ page }) => {
-	await openScene(page, "welcome");
-	await page.getByRole("button", { name: "Settings" }).click();
-	await expect(
-		page.getByRole("button", { name: "Close settings" }),
-	).toBeVisible();
-	await still(page, "settings.png");
 });
 
 type Point = readonly [number, number];
@@ -173,75 +175,81 @@ async function stroke(
 	await page.mouse.up();
 }
 
-test("on the pad the learner writes, marks, erases a stroke and undoes", async ({
-	page,
-	layout,
-}) => {
-	await openScene(page, "pad");
-	await say(page, "Give me one to solve.");
-	await expect(page.getByText("Opening the pad")).toBeHidden({
-		timeout: 15_000,
-	});
-	await page.getByRole("tab", { name: "Write" }).click();
-	const tools = page.getByRole("toolbar", { name: "Writing tools" });
-	await expect(tools).toBeVisible();
+test(
+	"on the pad the learner writes, marks, erases a stroke and undoes",
+	filmed,
+	async ({ page, layout }) => {
+		await openScene(page, "pad");
+		await say(page, "Give me one to solve.");
+		await expect(page.getByText("Opening the pad")).toBeHidden({
+			timeout: 15_000,
+		});
+		await page.getByRole("tab", { name: "Write" }).click();
+		const tools = page.getByRole("toolbar", { name: "Writing tools" });
+		await expect(tools).toBeVisible();
 
-	const pad = page.locator(".ink");
-	const onPad = (points: readonly Point[]) =>
-		placed(layout, pad, macPad, points);
-	const wave = [
-		[700, 300],
-		[760, 260],
-		[820, 320],
-		[880, 260],
-		[940, 320],
-		[1000, 280],
-	] as const;
-	await stroke(page, await onPad(wave));
-	await tools.getByRole("button", { name: "Marker" }).click();
-	await stroke(
-		page,
-		await onPad([
-			[700, 420],
-			[1000, 420],
-		]),
-	);
-	await still(page, "pad-ink.png");
+		const pad = page.locator(".ink");
+		const onPad = (points: readonly Point[]) =>
+			placed(layout, pad, macPad, points);
+		const wave = [
+			[700, 300],
+			[760, 260],
+			[820, 320],
+			[880, 260],
+			[940, 320],
+			[1000, 280],
+		] as const;
+		await stroke(page, await onPad(wave));
+		await tools.getByRole("button", { name: "Marker" }).click();
+		await stroke(
+			page,
+			await onPad([
+				[700, 420],
+				[1000, 420],
+			]),
+		);
+		await still(page, "pad-ink.png");
 
-	await tools.getByRole("button", { name: "Eraser" }).click();
-	await stroke(
-		page,
-		await onPad([
-			[850, 230],
-			[850, 350],
-		]),
-	);
-	await still(page, "pad-erased.png");
+		await tools.getByRole("button", { name: "Eraser" }).click();
+		await stroke(
+			page,
+			await onPad([
+				[850, 230],
+				[850, 350],
+			]),
+		);
+		await still(page, "pad-erased.png");
 
-	await page.getByRole("button", { name: "Undo" }).click();
-	await still(page, "pad-undone.png");
-});
+		// Undo brings the stroke back, so the pad is the pad-ink still again; the film shows it.
+		await page.getByRole("button", { name: "Undo" }).click();
+		await expect(page.getByRole("button", { name: "Redo" })).toBeEnabled();
+	},
+);
 
-test("the learner zooms and drags the map", async ({ page, layout }) => {
-	await withoutGlides(page);
-	await openScene(page, "map");
-	await expect(page.getByText("the rest you have")).toBeVisible();
-	await settled(page);
-	await page.getByRole("button", { name: "Zoom in" }).click();
-	await restPointer(page, layout);
-	await still(page, "map-zoomed.png");
-	await stroke(
-		page,
-		await placed(layout, page.locator(".map-view"), macMap, [
-			[900, 600],
-			[760, 520],
-		]),
-	);
-	await still(page, "map-dragged.png");
-	await page.getByRole("button", { name: "Show the whole map" }).click();
-	await restPointer(page, layout);
-	await still(page, "map-whole.png");
-});
+test(
+	"the learner zooms and drags the map",
+	filmed,
+	async ({ page, layout }) => {
+		await withoutGlides(page);
+		await openScene(page, "map");
+		await expect(page.getByText("the rest you have")).toBeVisible();
+		await settled(page);
+		await page.getByRole("button", { name: "Zoom in" }).click();
+		await restPointer(page, layout);
+		await still(page, "map-zoomed.png");
+		await stroke(
+			page,
+			await placed(layout, page.locator(".map-view"), macMap, [
+				[900, 600],
+				[760, 520],
+			]),
+		);
+		await still(page, "map-dragged.png");
+		await page.getByRole("button", { name: "Show the whole map" }).click();
+		await restPointer(page, layout);
+		await still(page, "map-whole.png");
+	},
+);
 
 test("the tutor opens a code workspace beside the chat", async ({ page }) => {
 	await openScene(page, "workspace");
@@ -252,29 +260,30 @@ test("the tutor opens a code workspace beside the chat", async ({ page }) => {
 	await still(page, "workspace.png");
 });
 
-test("when the tutor finishes a lesson, the map lights up what the learner learned", async ({
-	page,
-	layout,
-}) => {
-	await openScene(page, "lessonDone");
-	await expect(page.getByRole("img", { name: lessonOpening })).toBeHidden({
-		timeout: 10_000,
-	});
-	await expect(page.getByText("what number would you expect")).toBeVisible();
-	await say(page, "About 3.5.");
-	// The moment lights each idea in turn, pulls out and settles; only then can the learner go back.
-	const back = page.getByRole("button", { name: "Back to chat" });
-	await expect(back).toBeEnabled({ timeout: 10_000 });
-	await expect(page.getByText("2 more ideas are yours")).toBeVisible();
-	await still(page, "lesson-done.png");
+test(
+	"when the tutor finishes a lesson, the map lights up what the learner learned",
+	filmed,
+	async ({ page, layout }) => {
+		await openScene(page, "lessonDone");
+		await expect(page.getByRole("img", { name: lessonOpening })).toBeHidden({
+			timeout: 10_000,
+		});
+		await expect(page.getByText("what number would you expect")).toBeVisible();
+		await say(page, "About 3.5.");
+		// The moment lights each idea in turn, pulls out and settles; only then can the learner go back.
+		const back = page.getByRole("button", { name: "Back to chat" });
+		await expect(back).toBeEnabled({ timeout: 10_000 });
+		await expect(page.getByText("2 more ideas are yours")).toBeVisible();
+		await still(page, "lesson-done.png");
 
-	await back.click();
-	await expect(
-		page.getByText("That was the step your exam leans on"),
-	).toBeVisible();
-	await restPointer(page, layout);
-	await still(page, "lesson-after.png");
-});
+		await back.click();
+		await expect(
+			page.getByText("That was the step your exam leans on"),
+		).toBeVisible();
+		await restPointer(page, layout);
+		await still(page, "lesson-after.png");
+	},
+);
 
 test("a learner well into a course is shown every island of their map", async ({
 	page,
