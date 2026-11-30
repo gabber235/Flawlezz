@@ -285,7 +285,7 @@ test(
 	},
 );
 
-test("a learner well into a course is shown every island of their map", async ({
+test("a learner well into a course is shown every idea the tutor picks on a wide map", async ({
 	page,
 }) => {
 	await withoutGlides(page);

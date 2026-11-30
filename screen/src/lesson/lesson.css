@@ -201,7 +201,8 @@
 
 /* Zoom buttons below the lesson bar. */
 .lesson-moment {
-	--map-zoom-at: 56px 20px 0 0;
+	--map-zoom-top: 56px;
+	--map-zoom-right: 20px;
 }
 
 /* The panel's measured height plus a gap, so the bottom row of ideas clears it. */

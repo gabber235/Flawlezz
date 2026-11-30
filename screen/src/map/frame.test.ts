@@ -25,6 +25,15 @@ describe("map frame", () => {
 		expect(view).toEqual({ x: 1000, y: 250, w: 1000, h: 500 });
 	});
 
+	test("on a drawing area too small to read what matters, the view zooms out until all of it shows", () => {
+		const phone = { w: 300, h: 400 };
+		const matters = { x: 800, y: 300, w: 600, h: 200 };
+		const view = frame(world, phone, world, matters);
+		expect(scaleOf(view, phone)).toBe(0.5);
+		expect(view.x).toBeLessThanOrEqual(matters.x);
+		expect(view.x + view.w).toBeGreaterThanOrEqual(matters.x + matters.w);
+	});
+
 	test("a readable view never runs past the world's edge", () => {
 		const view = frame(world, size, world, { x: 1900, y: 900, w: 100, h: 100 });
 		expect(view).toEqual({ x: 1000, y: 500, w: 1000, h: 500 });

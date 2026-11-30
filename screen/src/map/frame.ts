@@ -111,7 +111,10 @@ export function layoutAfter(
 
 /**
  * What the camera shows for `target` on a drawing area of `size`: all of the target when that
- * still reads, else a readable part of it centred on `around` (the ideas that matter right now).
+ * still reads, else a part of it centred on `around` (the ideas that matter right now). That
+ * part is readable when `around` fits at readable size; on a drawing area too small for that,
+ * such as a phone's, it zooms out until all of `around` shows, since ideas the tutor points at
+ * must all be seen even where their names read small.
  */
 export function frame(
 	target: Box,
@@ -123,7 +126,8 @@ export function frame(
 		return fitBox(target, size);
 	}
 	const { cx, cy } = centre(around);
-	return viewAt(cx, cy, readableScale, size, world);
+	const scale = Math.min(size.w / around.w, size.h / around.h, readableScale);
+	return viewAt(cx, cy, scale, size, world);
 }
 
 /** The tiles' view of the whole world, however small that makes it. */
