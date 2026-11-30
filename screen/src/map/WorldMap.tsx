@@ -21,6 +21,7 @@ import {
 	type RegionPlace,
 } from "./world.ts";
 import {
+	cornerUnder,
 	islandsOnly,
 	layoutAfter,
 	onDevicePixel,
@@ -494,7 +495,7 @@ const sameBox = (a: Box | undefined, b: Box | undefined) =>
 		a.w === b.w &&
 		a.h === b.h);
 
-/** The drawing area inside the map's padding, and where it starts, followed as it resizes. */
+/** The drawing area inside the map's padding, where it starts, and what covers it, followed as it resizes. */
 function useDrawingSize(
 	container: React.RefObject<HTMLDivElement | null>,
 ): (Size & { readonly left: number; readonly top: number }) | undefined {
@@ -509,15 +510,29 @@ function useDrawingSize(
 			const style = getComputedStyle(element);
 			const left = Number.parseFloat(style.paddingLeft);
 			const top = Number.parseFloat(style.paddingTop);
-			const w =
-				element.clientWidth - left - Number.parseFloat(style.paddingRight);
+			const right = Number.parseFloat(style.paddingRight);
+			const w = element.clientWidth - left - right;
 			const h =
 				element.clientHeight - top - Number.parseFloat(style.paddingBottom);
+			// The zoom buttons follow the map in its grid cell.
+			const buttons = element.nextElementSibling;
+			const clear = buttons?.matches(".map-zoom")
+				? cornerUnder(
+						element.getBoundingClientRect(),
+						{ right, top },
+						buttons.getBoundingClientRect(),
+					)
+				: undefined;
 			if (w > 0 && h > 0) {
 				setSize((old) =>
-					old?.w === w && old.h === h && old.left === left && old.top === top
+					old?.w === w &&
+					old.h === h &&
+					old.left === left &&
+					old.top === top &&
+					old.clear?.w === clear?.w &&
+					old.clear?.h === clear?.h
 						? old
-						: { w, h, left, top },
+						: { w, h, left, top, clear },
 				);
 			}
 		};

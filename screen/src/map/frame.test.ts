@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+	cornerUnder,
 	frame,
 	islandsOnly,
 	layoutAfter,
@@ -32,6 +33,35 @@ describe("map frame", () => {
 		expect(scaleOf(view, phone)).toBe(0.5);
 		expect(view.x).toBeLessThanOrEqual(matters.x);
 		expect(view.x + view.w).toBeGreaterThanOrEqual(matters.x + matters.w);
+	});
+
+	test("what matters stays centred while it is clear of the zoom buttons' corner", () => {
+		const buttons = { ...size, clear: { w: 60, h: 150 } };
+		const matters = { x: 1400, y: 400, w: 200, h: 200 };
+		expect(frame(world, buttons, world, matters)).toEqual(
+			frame(world, size, world, matters),
+		);
+	});
+
+	test("what matters that would sit under the zoom buttons moves left of them, as big as before", () => {
+		const buttons = { ...size, clear: { w: 200, h: 250 } };
+		const matters = { x: 1100, y: 300, w: 800, h: 100 };
+		const view = frame(world, buttons, world, matters);
+		const scale = scaleOf(view, buttons);
+		expect(scale).toBe(readableScale);
+		expect((matters.x + matters.w - view.x) * scale).toBeLessThanOrEqual(
+			buttons.w - buttons.clear.w,
+		);
+		expect((matters.x - view.x) * scale).toBeGreaterThanOrEqual(0);
+	});
+
+	test("the corner the zoom buttons cover reaches from their left and bottom edges, with a gap", () => {
+		const area = { left: 0, top: 100, right: 400, bottom: 900 };
+		const buttons = { left: 340, top: 112, right: 388, bottom: 220 };
+		expect(cornerUnder(area, { right: 0, top: 0 }, buttons)).toEqual({
+			w: 68,
+			h: 128,
+		});
 	});
 
 	test("a readable view never runs past the world's edge", () => {

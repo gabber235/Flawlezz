@@ -10,17 +10,10 @@
 }
 
 /*
- * A map to look around in: grab and drag it. Its zoom buttons sit over its right edge, so its
- * drawing area ends where they begin: the camera frames what it shows clear of them. The map
- * still draws under them, where a learner drags it.
+ * A map to look around in: grab and drag it. Its zoom buttons sit over its top right corner;
+ * the camera measures them and keeps what matters out from under them.
  */
 .world-map[data-explore] {
-	box-sizing: border-box;
-	padding-right: calc(
-		var(--map-zoom-right, 12px) +
-		var(--map-zoom-width) +
-		8px
-	);
 	cursor: grab;
 	touch-action: none;
 	user-select: none;
@@ -35,11 +28,7 @@
 	outline-offset: -3px;
 }
 
-/* Zoom buttons, laid over the map in its corner, a column --map-zoom-width wide. */
-:root {
-	--map-zoom-width: 42px;
-}
-
+/* Zoom buttons, laid over the map in its corner. */
 .map-zoom {
 	grid-area: 1 / 1;
 	align-self: start;
@@ -49,7 +38,7 @@
 	flex-direction: column;
 	gap: 2px;
 	box-sizing: border-box;
-	inline-size: var(--map-zoom-width);
+	inline-size: 42px;
 	min-inline-size: 0;
 	margin: var(--map-zoom-top, 12px) var(--map-zoom-right, 12px) 0 0;
 	padding: 3px;
