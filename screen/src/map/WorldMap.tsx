@@ -16,6 +16,7 @@ import {
 import {
 	nearest,
 	viewOf,
+	whatMatters,
 	type Box,
 	type IslandPlace,
 	type MapModel,
@@ -47,9 +48,8 @@ interface WorldMapProps {
 	/**
 	 * A map to look around in: it frames the camera no smaller than its names read, showing a
 	 * part centred on `around` instead (smaller only where `around` would not fit, as on a
-	 * phone), and the learner drags, scrolls, pinches, or
-	 * uses the arrow and plus and minus keys to move and zoom, and taps an idea to see what it
-	 * builds on.
+	 * phone), and the learner drags, scrolls, pinches, or uses the arrow and plus and minus
+	 * keys to move and zoom, and taps an idea to see what it builds on.
 	 */
 	readonly explore?: boolean;
 	/** What stays in view, all of it, when the look cannot show all of itself readably; the look by default. */
@@ -67,9 +67,6 @@ interface WorldMapProps {
 
 /** Height of one idea's row in a region's list, in map units; arcs are drawn on it. */
 const row = 32;
-
-/** Room the camera keeps around the ideas that matter when it must zoom out to show them all. */
-const aroundRoom = 24;
 
 /**
  * How the view meets the drawing area: the way an SVG viewBox does, all of it showing,
@@ -208,12 +205,12 @@ function cameraTarget({
 		(look === "all"
 			? placed.bounds
 			: viewOf(placed.at, placed.bounds, look, minimum));
-	// What matters, close around it: the camera zooms out until all of it shows, so a wide
-	// room or a minimum width would zoom a small screen out further than the ideas need.
-	const matters = openedIdeas ?? around ?? (look === "all" ? undefined : look);
-	const aroundBox =
-		matters && viewOf(placed.at, placed.bounds, matters, 0, aroundRoom);
-	return frame(camera, size, placed.bounds, aroundBox);
+	const matters = whatMatters(placed.at, placed.bounds, {
+		opened: openedIdeas,
+		around,
+		look,
+	});
+	return frame(camera, size, placed.bounds, matters);
 }
 
 type DotState = "knows" | "partly" | "not-yet" | "unknown" | "lit";
