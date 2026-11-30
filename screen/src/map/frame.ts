@@ -87,6 +87,11 @@ interface Edges {
 	readonly bottom: number;
 }
 
+/** Something drawn on screen, such as an element. */
+interface OnScreen {
+	readonly getBoundingClientRect: () => Edges;
+}
+
 /** What `frame` shows on the whole drawing area, ignoring anything laid over it. */
 function frameOn(target: Box, size: Size, world: Box, around: Box): Box {
 	if (Math.min(size.w / target.w, size.h / target.h) >= readableScale) {
@@ -171,16 +176,32 @@ export function frame(
 
 /**
  * The corner at the top right of a map's drawing area that `over` covers, with a gap: the
- * map element is `area`, its drawing area inside `padding`.
+ * map element is `map`, its drawing area inside the padding its `style` gives.
  */
-export const cornerUnder = (
-	area: Edges,
-	padding: { readonly right: number; readonly top: number },
-	over: Edges,
-): Size => ({
-	w: area.right - padding.right - over.left + overGap,
-	h: over.bottom - area.top - padding.top + overGap,
-});
+export function cornerUnder(
+	map: OnScreen,
+	style: { readonly paddingRight: string; readonly paddingTop: string },
+	over: OnScreen,
+): Size {
+	const area = map.getBoundingClientRect();
+	const covering = over.getBoundingClientRect();
+	return {
+		w:
+			area.right -
+			Number.parseFloat(style.paddingRight) -
+			covering.left +
+			overGap,
+		h:
+			covering.bottom -
+			area.top -
+			Number.parseFloat(style.paddingTop) +
+			overGap,
+	};
+}
+
+/** Whether two drawing areas are the same, down to where they start and what covers them. */
+export const sameArea = (a: Size | undefined, b: Size) =>
+	JSON.stringify(a) === JSON.stringify(b);
 
 /** The tiles' view of the whole world, however small that makes it. */
 export const overview = (world: Box, size: Size) =>

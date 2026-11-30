@@ -7,6 +7,7 @@ import {
 	onDevicePixel,
 	panBy,
 	readableScale,
+	sameArea,
 	scaleOf,
 	zoomAt,
 } from "./frame.ts";
@@ -56,12 +57,27 @@ describe("map frame", () => {
 	});
 
 	test("the corner the zoom buttons cover reaches from their left and bottom edges, with a gap", () => {
-		const area = { left: 0, top: 100, right: 400, bottom: 900 };
-		const buttons = { left: 340, top: 112, right: 388, bottom: 220 };
-		expect(cornerUnder(area, { right: 0, top: 0 }, buttons)).toEqual({
-			w: 68,
-			h: 128,
+		const on = (left: number, top: number, right: number, bottom: number) => ({
+			getBoundingClientRect: () => ({ left, top, right, bottom }),
 		});
+		const map = on(0, 100, 400, 900);
+		const buttons = on(340, 112, 388, 220);
+		const style = { paddingRight: "0px", paddingTop: "0px" };
+		expect(cornerUnder(map, style, buttons)).toEqual({ w: 68, h: 128 });
+		expect(
+			cornerUnder(map, { paddingRight: "20px", paddingTop: "10px" }, buttons),
+		).toEqual({ w: 48, h: 118 });
+	});
+
+	test("a drawing area is the same only when its size and what covers it are", () => {
+		const area = { w: 300, h: 400, clear: { w: 60, h: 120 } };
+		expect(sameArea(area, { w: 300, h: 400, clear: { w: 60, h: 120 } })).toBe(
+			true,
+		);
+		expect(sameArea(area, { w: 300, h: 400, clear: { w: 60, h: 90 } })).toBe(
+			false,
+		);
+		expect(sameArea(undefined, area)).toBe(false);
 	});
 
 	test("a readable view never runs past the world's edge", () => {
