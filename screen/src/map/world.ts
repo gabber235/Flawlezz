@@ -265,29 +265,3 @@ export function viewOf(
 	const h = Math.max(box.h, minimum * 0.55);
 	return { x: box.x + box.w / 2 - w / 2, y: box.y + box.h / 2 - h / 2, w, h };
 }
-
-/** Room kept around the ideas that matter when the camera must zoom out to show them all. */
-const closeRoom = 24;
-
-/**
- * What the camera must show all of: the ideas of the region the learner opened, else those
- * named to stay in view, else those looked at (a look over all of the map names none). Close
- * around them: a wide room or a minimum width would zoom a small screen out further than the
- * ideas need.
- */
-export function whatMatters(
-	at: ReadonlyMap<UnitId, Box>,
-	bounds: Box,
-	{
-		opened,
-		around: named,
-		look,
-	}: {
-		opened?: readonly UnitId[] | undefined;
-		around?: readonly UnitId[] | undefined;
-		look: readonly UnitId[] | "all";
-	},
-): Box | undefined {
-	const ids = opened ?? named ?? (look === "all" ? undefined : look);
-	return ids && viewOf(at, bounds, ids, 0, closeRoom);
-}
