@@ -76,10 +76,42 @@ function fitBox(target: Box, size: Size, closest = closestScale): Box {
 	};
 }
 
+/** Room kept between something laid over the map and what the camera frames clear of it, in CSS pixels. */
+const overGap = 8;
+
+/** Edges of a rectangle on screen, in CSS pixels, as a DOMRect gives them. */
+interface Edges {
+	readonly left: number;
+	readonly top: number;
+	readonly right: number;
+	readonly bottom: number;
+}
+
+/** What `frame` shows on the whole drawing area, ignoring anything laid over it. */
+function frameOn(target: Box, size: Size, world: Box, around: Box): Box {
+	if (Math.min(size.w / target.w, size.h / target.h) >= readableScale) {
+		return fitBox(target, size);
+	}
+	const { cx, cy } = centre(around);
+	const scale = Math.min(size.w / around.w, size.h / around.h, readableScale);
+	return viewAt(cx, cy, scale, size, world);
+}
+
+/** Whether `box`, seen through `view`, reaches into the corner `clear` at the drawing area's top right. */
+function covered(box: Box, view: Box, size: Size, clear: Size): boolean {
+	const scale = size.w / view.w;
+	return (
+		(box.x + box.w - view.x) * scale > size.w - clear.w &&
+		(box.y - view.y) * scale < clear.h
+	);
+}
+
 /** The map's drawing area on screen, in CSS pixels. */
 export interface Size {
 	readonly w: number;
 	readonly h: number;
+	/** The corner at the top right that something laid over the map covers, such as its zoom buttons. */
+	readonly clear?: Size | undefined;
 }
 
 export const scaleOf = (view: Box, size: Size) => size.w / view.w;
@@ -115,6 +147,10 @@ export function layoutAfter(
  * part is readable when `around` fits at readable size; on a drawing area too small for that,
  * such as a phone's, it zooms out until all of `around` shows, since ideas the tutor points at
  * must all be seen even where their names read small.
+ *
+ * It frames on the whole drawing area, so what matters sits centred. Only when that would put
+ * `around` under the covered corner (`size.clear`) does it frame on the part left of that
+ * corner instead, at the scale that part allows; the map still draws under the corner.
  */
 export function frame(
 	target: Box,
@@ -122,13 +158,29 @@ export function frame(
 	world: Box,
 	around: Box = target,
 ): Box {
-	if (Math.min(size.w / target.w, size.h / target.h) >= readableScale) {
-		return fitBox(target, size);
+	const whole = frameOn(target, size, world, around);
+	const { clear } = size;
+	if (!(clear && clear.w < size.w && covered(around, whole, size, clear))) {
+		return whole;
 	}
-	const { cx, cy } = centre(around);
-	const scale = Math.min(size.w / around.w, size.h / around.h, readableScale);
-	return viewAt(cx, cy, scale, size, world);
+	const left = { w: size.w - clear.w, h: size.h };
+	const view = frameOn(target, left, world, around);
+	// The same scale, reaching on under the corner.
+	return { ...view, w: (view.w * size.w) / left.w };
 }
+
+/**
+ * The corner at the top right of a map's drawing area that `over` covers, with a gap: the
+ * map element is `area`, its drawing area inside `padding`.
+ */
+export const cornerUnder = (
+	area: Edges,
+	padding: { readonly right: number; readonly top: number },
+	over: Edges,
+): Size => ({
+	w: area.right - padding.right - over.left + overGap,
+	h: over.bottom - area.top - padding.top + overGap,
+});
 
 /** The tiles' view of the whole world, however small that makes it. */
 export const overview = (world: Box, size: Size) =>
