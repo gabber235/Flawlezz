@@ -113,6 +113,21 @@
 	overflow-wrap: anywhere;
 }
 
+/*
+ * While listening, the words and the two buttons share the message box's row (chat.css), as its
+ * text and add button do, so a single line of words sits level with the buttons' middles.
+ */
+.composer[data-listening] .voice-words {
+	max-height: calc(6 * 1.45em + var(--composer-row) - 1.45em);
+	margin-bottom: var(--press);
+	padding: calc((var(--composer-row) - 1.45em) / 2) 0;
+}
+
+.composer[data-listening] .voice-cancel,
+.composer[data-listening] .voice-mic {
+	margin-bottom: calc(var(--press) + (var(--composer-row) - 36px) / 2);
+}
+
 /* The turn ended with a lock they said: the words stay, dimmed, while the card locks. */
 .voice-words[data-done] {
 	opacity: 0.5;
