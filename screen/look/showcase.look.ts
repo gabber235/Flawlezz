@@ -13,6 +13,7 @@
 import { expect, type Page } from "@playwright/test";
 import {
 	camera,
+	cameraOnBody,
 	closeCurtain,
 	type DrawingPoint,
 	dragHandle,
@@ -596,6 +597,99 @@ test(
 		// recorder still writes what the curtain hides, in bursts, so the flight would show up late,
 		// under the camera's zoom.
 		await openScene(page, "showcaseLesson");
+		await expect(page.getByRole("img", { name: lessonOpening })).toBeHidden({
+			timeout: 10_000,
+		});
+		const question = page.getByText("no ground station below it");
+		await expect(question).toBeVisible();
+		await settled(page);
+		const { composer } = chat(page);
+		await page.waitForTimeout(readingPause);
+		await camera(page, question, composer);
+		await page.waitForTimeout(readingPause);
+		await ask(
+			page,
+			"It could pass it to the next satellite until one is over land",
+		);
+		await camera(page);
+		const back = page.getByRole("button", { name: "Back to chat" });
+		await expect(back).toBeEnabled({ timeout: 10_000 });
+		await expect(page.getByText("2 more ideas are yours")).toBeVisible();
+		await page.waitForTimeout(readingPause);
+		await finish(page, layout);
+	},
+);
+
+test(
+	"spike e1: the lesson film without the camera",
+	filmed,
+	async ({ page, layout }) => {
+		macOnly(layout);
+		// The film opens on the map's flight to today's idea, as a lesson starts. No curtain: WebKit's
+		// recorder still writes what the curtain hides, in bursts, so the flight would show up late,
+		// under the camera's zoom.
+		await openScene(page, "showcaseLesson");
+		await expect(page.getByRole("img", { name: lessonOpening })).toBeHidden({
+			timeout: 10_000,
+		});
+		const question = page.getByText("no ground station below it");
+		await expect(question).toBeVisible();
+		await settled(page);
+		await page.waitForTimeout(readingPause);
+		await page.waitForTimeout(readingPause);
+		await ask(
+			page,
+			"It could pass it to the next satellite until one is over land",
+		);
+		const back = page.getByRole("button", { name: "Back to chat" });
+		await expect(back).toBeEnabled({ timeout: 10_000 });
+		await expect(page.getByText("2 more ideas are yours")).toBeVisible();
+		await page.waitForTimeout(readingPause);
+		await finish(page, layout);
+	},
+);
+
+test(
+	"spike e2: the lesson film with the camera on body",
+	filmed,
+	async ({ page, layout }) => {
+		macOnly(layout);
+		// The film opens on the map's flight to today's idea, as a lesson starts. No curtain: WebKit's
+		// recorder still writes what the curtain hides, in bursts, so the flight would show up late,
+		// under the camera's zoom.
+		await openScene(page, "showcaseLesson");
+		await expect(page.getByRole("img", { name: lessonOpening })).toBeHidden({
+			timeout: 10_000,
+		});
+		const question = page.getByText("no ground station below it");
+		await expect(question).toBeVisible();
+		await settled(page);
+		const { composer } = chat(page);
+		await page.waitForTimeout(readingPause);
+		await cameraOnBody(page, question, composer);
+		await page.waitForTimeout(readingPause);
+		await ask(
+			page,
+			"It could pass it to the next satellite until one is over land",
+		);
+		await cameraOnBody(page);
+		const back = page.getByRole("button", { name: "Back to chat" });
+		await expect(back).toBeEnabled({ timeout: 10_000 });
+		await expect(page.getByText("2 more ideas are yours")).toBeVisible();
+		await page.waitForTimeout(readingPause);
+		await finish(page, layout);
+	},
+);
+
+test(
+	"spike e3: the lesson film when the opening leaves on transitionend",
+	filmed,
+	async ({ page, layout }) => {
+		macOnly(layout);
+		// The film opens on the map's flight to today's idea, as a lesson starts. No curtain: WebKit's
+		// recorder still writes what the curtain hides, in bursts, so the flight would show up late,
+		// under the camera's zoom.
+		await openScene(page, "showcaseLesson", {}, { "leave-on-end": "1" });
 		await expect(page.getByRole("img", { name: lessonOpening })).toBeHidden({
 			timeout: 10_000,
 		});

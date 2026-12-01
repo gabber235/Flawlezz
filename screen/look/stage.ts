@@ -149,6 +149,7 @@ export async function showScene(
 	page: Page,
 	{ url, token, time }: Staged,
 	shell: Partial<Pick<ShellSetup, "link">> = {},
+	extra: Record<string, string> = {},
 ): Promise<void> {
 	await page.clock.setFixedTime(time);
 	await page.addInitScript(steadyEventTimes);
@@ -157,7 +158,7 @@ export async function showScene(
 		voice: true,
 		link: shell.link ?? "connected",
 	});
-	const query = new URLSearchParams({ engine: url, token });
+	const query = new URLSearchParams({ engine: url, token, ...extra });
 	await page.goto(`/?${query}`);
 }
 
@@ -171,9 +172,10 @@ export async function openScene(
 	page: Page,
 	scene: SceneName,
 	shell: Partial<Pick<ShellSetup, "link">> = {},
+	extra: Record<string, string> = {},
 ): Promise<Staged> {
 	const playing = await stageScene(page, scene);
-	await showScene(page, playing, shell);
+	await showScene(page, playing, shell, extra);
 	return playing;
 }
 

@@ -44,11 +44,13 @@ function LessonOpening({
 	const story = useMemo(() => new Set(neighbours), [neighbours]);
 	// 0: the world; 1: gliding in; 2: the caption; 3: leaving; 4: gone.
 	const stage = useStage([500, 1500, 4200, 4700]);
+	// Spike: with ?leave-on-end the opening unmounts when its leaving transition really ends.
+	const leaveOnEnd = new URLSearchParams(location.search).has("leave-on-end");
 	useEffect(() => {
-		if (stage >= 4) {
+		if (stage >= 4 && !leaveOnEnd) {
 			onDone();
 		}
-	}, [stage, onDone]);
+	}, [stage, onDone, leaveOnEnd]);
 	useEffect(() => {
 		const skip = () => onDone();
 		globalThis.addEventListener("keydown", skip);
@@ -61,6 +63,16 @@ function LessonOpening({
 			className="lesson-overlay"
 			data-leaving={stage >= 3 || undefined}
 			onClick={onDone}
+			onTransitionEnd={(event) => {
+				if (
+					leaveOnEnd &&
+					stage >= 3 &&
+					event.target === event.currentTarget &&
+					event.propertyName === "opacity"
+				) {
+					onDone();
+				}
+			}}
 		>
 			<WorldMap
 				model={model}

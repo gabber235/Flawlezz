@@ -213,6 +213,115 @@ export async function camera(
 	);
 }
 
+/** Spike: the same camera, but it zooms document.body instead of the root element. */
+export async function cameraOnBody(
+	page: Page,
+	...targets: (Locator | Box)[]
+): Promise<void> {
+	const boxes = (
+		await Promise.all(
+			targets.map((target) =>
+				"boundingBox" in target ? target.boundingBox() : target,
+			),
+		)
+	).filter((box) => box !== null);
+	await page.evaluate(
+		({ boxes: seen, closest: most, room, move }) => {
+			const root = document.body;
+			// The boxes are measured through the current zoom, so undo it first.
+			const now = new DOMMatrix(getComputedStyle(root).transform);
+			const unzoom = (x: number, y: number): [number, number] => [
+				(x - now.e) / now.a,
+				(y - now.f) / now.d,
+			];
+			const width = innerWidth;
+			const height = innerHeight;
+			let zoom = 1;
+			let x = 0;
+			let y = 0;
+			if (seen.length > 0) {
+				const corners = seen.flatMap((b) => [
+					unzoom(b.x, b.y),
+					unzoom(b.x + b.width, b.y + b.height),
+				]);
+				const left = Math.min(...corners.map(([cx]) => cx)) - room;
+				const right = Math.max(...corners.map(([cx]) => cx)) + room;
+				const top = Math.min(...corners.map(([, cy]) => cy)) - room;
+				const bottom = Math.max(...corners.map(([, cy]) => cy)) + room;
+				zoom = Math.max(
+					1,
+					Math.min(most, width / (right - left), height / (bottom - top)),
+				);
+				// Centre what it shows, but never past the edge of the page.
+				x = Math.min(
+					0,
+					Math.max(
+						width - zoom * width,
+						width / 2 - (zoom * (left + right)) / 2,
+					),
+				);
+				y = Math.min(
+					0,
+					Math.max(
+						height - zoom * height,
+						height / 2 - (zoom * (top + bottom)) / 2,
+					),
+				);
+			}
+			// The camera moves frame by frame: its centre travels straight and its zoom changes at an
+			// even rate, so what it looks at stays steady while the frame grows or shrinks. A CSS
+			// transition would ease the shift and the zoom apart, and the subject would swing away.
+			const from = {
+				zoom: now.a,
+				x: (width / 2 - now.e) / now.a,
+				y: (height / 2 - now.f) / now.a,
+			};
+			const to = {
+				zoom,
+				x: (width / 2 - x) / zoom,
+				y: (height / 2 - y) / zoom,
+			};
+			// A bigger change of zoom takes a little longer, as a camera operator would take it.
+			const frames = Math.round(
+				(move / 16.7) * (1 + Math.abs(Math.log(to.zoom / from.zoom)) / 2),
+			);
+			root.style.transformOrigin = "0 0";
+			root.style.transition = "none";
+			const place = (t: number) => {
+				const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+				const z = from.zoom * (to.zoom / from.zoom) ** eased;
+				const cx = from.x + (to.x - from.x) * eased;
+				const cy = from.y + (to.y - from.y) * eased;
+				const tx = Math.min(0, Math.max(width - z * width, width / 2 - z * cx));
+				const ty = Math.min(
+					0,
+					Math.max(height - z * height, height / 2 - z * cy),
+				);
+				root.style.transform = `translate(${tx}px, ${ty}px) scale(${z})`;
+				// The drawn pointer keeps its size while the page zooms around it.
+				const hand = document.getElementById("film-pointer");
+				if (hand) {
+					hand.style.transform = `translate(${hand.dataset.x}px, ${hand.dataset.y}px) scale(${1 / z})`;
+				}
+			};
+			return new Promise<void>((done) => {
+				let frame = 0;
+				const step = () => {
+					frame += 1;
+					place(Math.min(1, frame / frames));
+					if (frame < frames) {
+						requestAnimationFrame(step);
+					} else {
+						done();
+					}
+				};
+				requestAnimationFrame(step);
+			});
+		},
+		{ boxes, closest, room: cameraRoom, move: cameraMove },
+	);
+}
+
 /** How long the drawn pointer takes to glide to where the learner reaches, in milliseconds. */
 const reach = 700;
 /** Steps a drag of the pointer is cut into, so the film shows the picture follow the hand. */
