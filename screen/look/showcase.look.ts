@@ -592,8 +592,9 @@ test(
 	filmed,
 	async ({ page, layout }) => {
 		macOnly(layout);
-		// The film opens on the lesson's question: the map's opening flight is behind the curtain.
-		await closeCurtain(page);
+		// The film opens on the map's flight to today's idea, as a lesson starts. No curtain: WebKit's
+		// recorder still writes what the curtain hides, in bursts, so the flight would show up late,
+		// under the camera's zoom.
 		await openScene(page, "showcaseLesson");
 		await expect(page.getByRole("img", { name: lessonOpening })).toBeHidden({
 			timeout: 10_000,
@@ -602,8 +603,8 @@ test(
 		await expect(question).toBeVisible();
 		await settled(page);
 		const { composer } = chat(page);
+		await page.waitForTimeout(readingPause);
 		await camera(page, question, composer);
-		await openCurtain(page);
 		await page.waitForTimeout(readingPause);
 		await ask(
 			page,
