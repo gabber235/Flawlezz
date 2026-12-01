@@ -592,25 +592,21 @@ test(
 	filmed,
 	async ({ page, layout }) => {
 		macOnly(layout);
-		// The film opens on the map's flight to today's idea, as a lesson starts. No curtain: WebKit's
-		// recorder still writes what the curtain hides, in bursts, so the flight would show up late,
-		// under the camera's zoom.
+		// The film opens on the map's flight to today's idea, as a lesson starts, and keeps the whole
+		// window in view. Neither a curtain nor the camera: on WebKit's recorder, a zoom soon after
+		// the opening's layer is gone brings back its last picture, zoomed, and the curtain hides
+		// nothing from the recorder, so the flight would show up late.
 		await openScene(page, "showcaseLesson");
 		await expect(page.getByRole("img", { name: lessonOpening })).toBeHidden({
 			timeout: 10_000,
 		});
-		const question = page.getByText("no ground station below it");
-		await expect(question).toBeVisible();
+		await expect(page.getByText("no ground station below it")).toBeVisible();
 		await settled(page);
-		const { composer } = chat(page);
-		await page.waitForTimeout(readingPause);
-		await camera(page, question, composer);
 		await page.waitForTimeout(readingPause);
 		await ask(
 			page,
 			"It could pass it to the next satellite until one is over land",
 		);
-		await camera(page);
 		const back = page.getByRole("button", { name: "Back to chat" });
 		await expect(back).toBeEnabled({ timeout: 10_000 });
 		await expect(page.getByText("2 more ideas are yours")).toBeVisible();
