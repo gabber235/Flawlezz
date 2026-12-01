@@ -592,14 +592,18 @@ test(
 	filmed,
 	async ({ page, layout }) => {
 		macOnly(layout);
+		// The film opens on the lesson's question: the map's opening flight is behind the curtain.
+		await closeCurtain(page);
 		await openScene(page, "showcaseLesson");
 		await expect(page.getByRole("img", { name: lessonOpening })).toBeHidden({
 			timeout: 10_000,
 		});
 		const question = page.getByText("no ground station below it");
 		await expect(question).toBeVisible();
+		await settled(page);
 		const { composer } = chat(page);
 		await camera(page, question, composer);
+		await openCurtain(page);
 		await page.waitForTimeout(readingPause);
 		await ask(
 			page,
@@ -716,7 +720,13 @@ test(
 			name: "Pairing code to scan with your phone",
 		});
 		await expect(code).toBeVisible();
-		await camera(page, page.locator(".phone-offer"));
+		// The section's heading and what it says, with the code under them, all of it in frame.
+		const phone = page.locator('.settings-pane[data-section="phone"]');
+		await camera(
+			page,
+			phone.locator(".settings-pane-head"),
+			phone.locator(".phone-offer"),
+		);
 		await page.waitForTimeout(readingPause * 2);
 		await finish(page, layout);
 	},

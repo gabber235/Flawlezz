@@ -69,6 +69,9 @@ const films = process.env.FEARLEZZ_OUT
 	? `${process.env.FEARLEZZ_OUT}/films`
 	: "look/.films";
 
+/** How long a film holds on where its test ended, in milliseconds. */
+const filmHold = 1000;
+
 /** A test's title as a file name: "the learner zooms the map" becomes the-learner-zooms-the-map. */
 function filmName(title: string): string {
 	return title
@@ -117,6 +120,10 @@ export const test = base.extend<LookOptions & { film: undefined }>({
 			) {
 				return;
 			}
+			// The recorder writes a frame only after the screen changed, and closing the page drops the
+			// frames it has not written yet: a test that ends as its last change lands would leave that
+			// change out of its film. The film holds on where it ended, so a viewer sees it.
+			await page.waitForTimeout(filmHold);
 			// A film is only whole once its page is closed.
 			await page.close();
 			const [viewport, theme] = info.project.name.split("-");
