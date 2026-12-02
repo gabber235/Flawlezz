@@ -9,6 +9,7 @@ import {
 	still,
 	test,
 } from "./stage.ts";
+import { moving } from "./timeline.ts";
 
 test("a signed in learner is welcomed by the tutor", async ({ page }) => {
 	await openScene(page, "welcome");
@@ -55,6 +56,9 @@ test(
 			throw new Error("The dot and its track should be drawn.");
 		}
 		await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+		// A quick drag in the visual's sandboxed frame, which the film's timeline cannot hear: its
+		// steps land between frames differently each run, so only where it ends is compared.
+		const dragged = moving(page, "the learner drags the dot");
 		await page.mouse.down();
 		await page.mouse.move(
 			track.x + track.width * 0.8,
@@ -65,6 +69,7 @@ test(
 		);
 		await page.mouse.up();
 		await expect(visual.getByText("x = 8")).toBeVisible();
+		dragged();
 		await dot.focus();
 		await page.keyboard.press("ArrowLeft");
 		await expect(visual.getByText("x = 7")).toBeVisible();

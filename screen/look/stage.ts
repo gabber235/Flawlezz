@@ -1,3 +1,5 @@
+import { appendFile, mkdir, rename } from "node:fs/promises";
+import { dirname } from "node:path";
 import process from "node:process";
 import {
 	test as base,
@@ -7,6 +9,7 @@ import {
 } from "@playwright/test";
 import type { SceneName } from "../../engine/src/stage/scenes.ts";
 import { type ShellSetup, standInShell } from "./shell.ts";
+import { filming, startTimeline, steady, timelineLines } from "./timeline.ts";
 
 function staged(answer: unknown): Staged {
 	if (
@@ -61,13 +64,13 @@ function steadyEventTimes(): void {
 }
 
 /**
- * Where each test's film goes. A film is named viewport/theme/test, like the stills
+ * Where the films and what happened in them go: Fearlezz's folder for the run, or one beside the
+ * tests outside a Fearlezz run. A film is named films/viewport/theme/test, like the stills
  * (playwright.config.ts), so the proof host shows a test's films as variants of one, and a README
- * can name a film by its test. Fearlezz finds films under its run's films folder.
+ * can name a film by its test. Fearlezz finds films under the run's films folder, and reads what
+ * happened in each (timeline.ts) from its proof.jsonl.
  */
-const films = process.env.FEARLEZZ_OUT
-	? `${process.env.FEARLEZZ_OUT}/films`
-	: "look/.films";
+const out = process.env.FEARLEZZ_OUT ?? "look/.out";
 
 /** How long a film holds on where its test ended, in milliseconds. */
 const filmHold = 1000;
@@ -103,35 +106,54 @@ export interface Staged {
 export const filmed = { tag: "@film" } as const;
 
 /**
- * The look tests' `test`, which knows the project's layout and keeps the film of every test
- * marked `filmed` under a name of its own (Playwright's own folder names say nothing of
- * viewport and theme).
+ * The look tests' `test`, which knows the project's layout and films every test marked `filmed`
+ * under a name of its own (Playwright's own folder names say nothing of viewport and theme),
+ * with what happened in it (timeline.ts).
+ *
+ * It films with the page's screencast rather than Playwright's `video` option: the screencast
+ * hands over each frame as it records it, and the first one's wall clock moment is the film's
+ * first frame, which places every mark in the film exactly. Tests that keep no film record none.
  */
 export const test = base.extend<LookOptions & { film: undefined }>({
 	layout: ["mac", { option: true }],
 	film: [
 		async ({ page }, use, info) => {
-			await use(undefined);
-			const video = page.video();
-			// A test skipped on this layout has filmed only a blank page before it skipped.
-			if (
-				!(video && info.tags.includes(filmed.tag)) ||
-				info.status === "skipped"
-			) {
+			if (!info.tags.includes(filmed.tag)) {
+				await use(undefined);
 				return;
 			}
-			// The recorder writes a frame only after the screen changed, and closing the page drops the
-			// frames it has not written yet: a test that ends as its last change lands would leave that
-			// change out of its film. The film holds on where it ended, so a viewer sees it.
+			let start: number | undefined;
+			const recording = info.outputPath("film.webm");
+			await startTimeline(page);
+			const size = page.viewportSize();
+			await page.screencast.start({
+				path: recording,
+				...(size ? { size } : {}),
+				onFrame: ({ timestamp }) => {
+					start ??= timestamp;
+				},
+			});
+			await use(undefined);
+			// The recorder writes a frame only after the screen changed, and stopping drops the frames it
+			// has not written yet: a test that ends as its last change lands would leave that change out
+			// of its film. The film holds on where it ended, so a viewer sees it.
 			await page.waitForTimeout(filmHold);
-			// A film is only whole once its page is closed.
-			await page.close();
+			await page.screencast.stop();
+			// A test skipped on this layout has filmed only a blank page before it skipped.
+			if (info.status === "skipped" || start === undefined) {
+				return;
+			}
 			const [viewport, theme] = info.project.name.split("-");
-			await video.saveAs(
-				`${films}/${viewport}/${theme}/${filmName(info.title)}.webm`,
+			const film = `films/${viewport}/${theme}/${filmName(info.title)}.webm`;
+			await mkdir(dirname(`${out}/${film}`), { recursive: true });
+			await rename(recording, `${out}/${film}`);
+			const lines = timelineLines(page, film, start);
+			await appendFile(
+				`${out}/proof.jsonl`,
+				lines.map((line) => `${JSON.stringify(line)}\n`).join(""),
 			);
 		},
-		// Closing the page waits for the film's encoder to catch up, which takes 15 to 25 seconds
+		// Stopping the screencast waits for the film's encoder to catch up, which takes 15 to 25 seconds
 		// after a long test on an idle machine. It gets its own time so it does not run out the
 		// test's timeout.
 		{ auto: true, timeout: 60_000 },
@@ -159,6 +181,12 @@ export async function showScene(
 	});
 	const query = new URLSearchParams({ engine: url, token });
 	await page.goto(`/?${query}`);
+	// A film opens on a stretch Fearlezz does not time, the scene loading and fading in, which
+	// takes a little longer or shorter each run; the test goes on once it holds still, so that
+	// stretch ends before the learner first acts (timeline.ts).
+	if (filming(page)) {
+		await settled(page);
+	}
 }
 
 /**
@@ -224,6 +252,7 @@ export async function settled(page: Page): Promise<void> {
 			{ intervals: [250], timeout: 15_000 },
 		)
 		.toBe(true);
+	steady(page);
 }
 
 /**

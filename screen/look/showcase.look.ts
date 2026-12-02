@@ -33,6 +33,7 @@ import {
 	settled,
 	test,
 } from "./stage.ts";
+import { mark } from "./timeline.ts";
 
 /** The line under the chat once the tutor has read the learner's notes. */
 const readNotes = /^Read cell-respiration\.md/;
@@ -166,6 +167,8 @@ async function openVisual(page: Page, message: string): Promise<void> {
 
 /** Says `text` through the stand in shell, as the recognizer hears the learner so far. */
 async function hear(page: Page, text: string): Promise<void> {
+	// The words come through the shell, not the keyboard, so the film marks each one here.
+	mark(page, "the learner says a word", { hidden: true });
 	await page.evaluate(
 		(words) => globalThis.lookShell.emit("voice-heard", { text: words }),
 		text,
@@ -226,6 +229,7 @@ test(
 		]);
 		await openOnChat(page);
 		await openAndReach(page, "Why do averages always end up bell shaped?");
+		mark(page, "the learner rolls more dice");
 		await dragSlider(page, 10);
 		const visual = page.frameLocator("iframe").first();
 		await expect(visual.getByText("10 dice")).toBeVisible();
@@ -247,6 +251,7 @@ test(
 		await camera(page, chat(page).lastReply(), composer);
 		await openCurtain(page);
 		await page.waitForTimeout(readingPause);
+		mark(page, "the learner adds their notes");
 		const choosing = page.waitForEvent("filechooser");
 		await press(page, page.getByRole("button", { name: "Add material" }));
 		await (await choosing).setFiles({
@@ -269,6 +274,7 @@ test(
 		await expect(page.getByText(readNotes)).toBeVisible({ timeout: 10_000 });
 		await camera(page, page.getByText(readNotes), card);
 		await page.waitForTimeout(readingPause);
+		mark(page, "the learner answers the card");
 		await answerCard(page, 0, "In the cytoplasm");
 		await expect(page.getByText("need oxygen at the very end")).toBeVisible();
 		await expect(card.getByText("Spot on")).toBeVisible();
@@ -294,6 +300,7 @@ test(
 		await openVisual(page, "What angle throws a ball the furthest?");
 		// The hand takes the arrow's tip and swings it up past the best angle, then settles back on it;
 		// at 60° the faint arc shows that 30° lands in the same spot.
+		mark(page, "the learner aims the throw");
 		await reachHandle(page, "aim");
 		await page.waitForTimeout(readingPause / 2);
 		const launch: DrawingPoint = [40, 320];
@@ -336,6 +343,7 @@ test(
 		await page.waitForTimeout(readingPause);
 		await camera(page, pad, page.getByRole("button", { name: "New line" }));
 		// The hand starts the first line; after that the learner presses Enter, as the pad says.
+		mark(page, "the learner writes on the pad");
 		await press(page, page.getByRole("button", { name: "New line" }));
 		const lines = page.locator(".pad-lines math-field");
 		const written = ["(x-2)(x-3)=0", "x=2"];
@@ -352,6 +360,7 @@ test(
 		await lines.last().evaluate((field) => (field as HTMLElement).blur());
 		await page.waitForTimeout(readingPause);
 		// Only one of the two answers: the learner sends it, and the tutor asks for the other.
+		mark(page, "the learner sends the pad");
 		await camera(page, pad, send);
 		await press(page, send);
 		await expect(page.getByText("What else could x be")).toBeVisible();
@@ -389,6 +398,7 @@ test(
 		const lines = page.locator(".workspace-editor .cm-line");
 		await camera(page, lines.first(), lines.last());
 		await page.waitForTimeout(readingPause / 2);
+		mark(page, "the learner writes the function");
 		await press(page, page.getByText("pass", { exact: true }), { twice: true });
 		await page.keyboard.type("return sum(len(w) for w in words) / len(words)", {
 			delay: typingDelay,
@@ -397,11 +407,13 @@ test(
 		// The hand goes to Run, and the run's output comes into frame beside it.
 		const actions = page.locator(".workspace-actions");
 		await camera(page, lines.first(), actions);
+		mark(page, "the learner runs it");
 		await press(page, page.getByRole("button", { name: "Run" }));
 		const result = page.locator(".workspace-result").first();
 		await expect(page.getByText("3.0").first()).toBeVisible();
 		await camera(page, lines.first(), actions, result);
 		await page.waitForTimeout(readingPause);
+		mark(page, "the learner checks it");
 		await press(page, page.getByRole("button", { name: "Check" }));
 		await expect(page.getByText("Check passed").first()).toBeVisible();
 		await camera(page, lines.first(), actions, result);
@@ -429,6 +441,7 @@ test(
 			["Great, that helps.", "What would you like to know"],
 		]);
 		await openOnChat(page);
+		mark(page, "the learner asks why printing spread");
 		await ask(page, "Why did printing spread so fast after Gutenberg?");
 		await expect(page.getByText("Why would cheap type matter")).toBeVisible();
 		const quote = page.locator(".source-card").first();
@@ -456,6 +469,7 @@ test(
 		await camera(page, card, composer);
 		await openCurtain(page);
 		await page.waitForTimeout(readingPause);
+		mark(page, "the learner answers out loud");
 		await press(page, page.getByRole("button", { name: "Talk" }).first());
 		// The words arrive one at a time, at the pace of someone thinking out loud.
 		const sum =
@@ -466,6 +480,7 @@ test(
 		await page.waitForTimeout(readingPause);
 		// The learner says the words that lock it, with the card in frame, so the lock is seen happen.
 		await camera(page, card, composer);
+		mark(page, "the learner locks it in by voice");
 		await speak(page, `${sum}.`, "Lock it in.");
 		await expect(card.getByText("Spot on")).toBeVisible();
 		await page.waitForTimeout(readingPause);
@@ -491,10 +506,12 @@ test(
 		await camera(page, card, composer);
 		await openCurtain(page);
 		await page.waitForTimeout(readingPause);
+		mark(page, "the learner answers the card");
 		await answerCard(page, 0, "Yes");
 		await expect(page.getByText("what do you think happens")).toBeVisible();
 		await camera(page, card, chat(page).lastReply(), composer);
 		await page.waitForTimeout(readingPause * 2);
+		mark(page, "the learner explains");
 		await type(page, "Fewer people buy it, so revenue might not double");
 		await camera(page);
 		await chat(page).box.press("Enter");
@@ -538,6 +555,7 @@ test(
 		await camera(page, lastSaid(), lastReply(), composer);
 		await openCurtain(page);
 		await page.waitForTimeout(readingPause);
+		mark(page, "the learner says what they don't get");
 		await box.pressSequentially("I don't quite get it. Can you show me?", {
 			delay: typingDelay,
 		});
@@ -554,6 +572,7 @@ test(
 		// The whole picture in frame, then the hand takes the sun and carries it up to summer.
 		await camera(page, await drawing(page));
 		await page.waitForTimeout(readingPause);
+		mark(page, "the learner carries the sun to summer");
 		await reachHandle(page, "sun");
 		await page.waitForTimeout(readingPause / 2);
 		await dragHandle(page, "sun", swing([345, 300], 230, 15, 62, true), 4200);
@@ -577,6 +596,7 @@ test(
 		// The card says what would change and why: a viewer needs time to read it all.
 		await page.waitForTimeout(proposalPause);
 		// The learner's yes is seen: the hand goes to the button and presses it.
+		mark(page, "the learner says yes to the change");
 		await press(page, proposal.getByRole("button", { name: "Yes, do that" }));
 		await expect(page.getByText("Pictures first from now on")).toBeVisible();
 		// What the press did shows where it happened first, then the camera takes in the reply too.
@@ -603,6 +623,7 @@ test(
 		await expect(page.getByText("no ground station below it")).toBeVisible();
 		await settled(page);
 		await page.waitForTimeout(readingPause);
+		mark(page, "the learner answers");
 		await ask(
 			page,
 			"It could pass it to the next satellite until one is over land",
@@ -630,6 +651,7 @@ test(
 		await camera(page, card, chat(page).composer);
 		await openCurtain(page);
 		await page.waitForTimeout(readingPause);
+		mark(page, "the learner answers the card");
 		await answerCard(page, 0, "comemos");
 		await expect(page.getByText("Same pattern")).toBeVisible();
 		await page.waitForTimeout(readingPause);
@@ -653,6 +675,7 @@ test(
 		);
 		await openCurtain(page);
 		await page.waitForTimeout(readingPause);
+		mark(page, "the learner opens the settings");
 		await press(page, page.getByRole("button", { name: "Settings" }));
 		await camera(page);
 		const settings = page.getByRole("dialog", { name: "Settings" });
@@ -665,6 +688,7 @@ test(
 		await expect(settings.getByText("Gemini 2.5 Pro")).toBeVisible();
 		await camera(page, list);
 		await page.waitForTimeout(readingPause);
+		mark(page, "the learner picks a model");
 		await press(page, settings.getByText("Gemini 2.5 Pro"));
 		const thinks = settings.getByText("The tutor thinks with");
 		await expect(thinks).toBeVisible();
@@ -703,6 +727,7 @@ test(
 		);
 		await openCurtain(page);
 		await page.waitForTimeout(readingPause);
+		mark(page, "the learner opens the settings");
 		await press(page, page.getByRole("button", { name: "Settings" }));
 		await camera(page);
 		await press(
@@ -712,6 +737,7 @@ test(
 				.getByRole("button", { name: phoneSection }),
 		);
 		await page.waitForTimeout(readingPause);
+		mark(page, "the learner pairs a phone");
 		await press(page, page.getByRole("button", { name: "Pair a phone" }));
 		const code = page.getByRole("img", {
 			name: "Pairing code to scan with your phone",

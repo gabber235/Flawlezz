@@ -25,10 +25,9 @@ const phone = {
 } as const;
 
 // Each still is named viewport/theme/still (desktop/dark/welcome.png), so the proof host shows
-// one screen once, with its viewports and themes as variants of it. Every test is also filmed at
-// the size of its screen (Playwright would scale it down to 800 pixels), and a test marked
-// `filmed` (look/stage.ts) keeps its film, so a change to how the screen moves shows on its pull
-// request as well as one to how it looks.
+// one screen once, with its viewports and themes as variants of it. A test marked `filmed`
+// (look/stage.ts) is also filmed at the size of its screen, with what happened in it, so a change
+// to how the screen moves shows on its pull request as well as one to how it looks.
 const stills = out ? `${out}/stills` : "look/.stills";
 const variants = [
 	{ viewport: "desktop", device: mac },
@@ -36,11 +35,7 @@ const variants = [
 ].flatMap(({ viewport, device }) =>
 	(["light", "dark"] as const).map((theme) => ({
 		name: `${viewport}-${theme}`,
-		use: {
-			...device,
-			colorScheme: theme,
-			video: { mode: "on" as const, size: device.viewport },
-		},
+		use: { ...device, colorScheme: theme },
 		snapshotPathTemplate: `${stills}/${viewport}/${theme}/{arg}{ext}`,
 	})),
 );
