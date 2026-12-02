@@ -4,23 +4,11 @@ let
   libkrun = pkgs.callPackage ./nix/libkrun { };
 in
 {
+  # The look tests' browser on Linux (see the module).
+  imports = [ ./nix/playwright.nix ];
+
   # Secrets come from 1Password through SecretSpec (see secretspec.toml).
   env.SECRETSPEC_PROVIDER = "onepassword://Seamlezz";
-
-  # The look tests play the screen in WebKit (fearlezz.toml, check playwright), on Linux. Playwright
-  # downloads a browser built for Ubuntu, which NixOS cannot run, so on Linux it takes nixpkgs' own,
-  # without the browsers it does not use. Playwright runs only the browser build of its own version:
-  # the screen's @playwright/test stays on the version of nixpkgs' playwright-driver.
-  env.PLAYWRIGHT_BROWSERS_PATH = lib.mkIf pkgs.stdenv.isLinux "${pkgs.playwright-driver.browsers.override {
-    withChromium = false;
-    withChromiumHeadlessShell = false;
-    withFirefox = false;
-  }}";
-  env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = lib.mkIf pkgs.stdenv.isLinux "true";
-  # That WebKit draws through EGL, which needs a graphics driver: NixOS has one in /run/opengl-driver,
-  # the Ubuntu runner none the Nix build finds, so WebKit closes every page it opens. Nixpkgs' mesa
-  # gives it one on every Linux.
-  env.__EGL_VENDOR_LIBRARY_DIRS = lib.mkIf pkgs.stdenv.isLinux "${pkgs.mesa}/share/glvnd/egl_vendor.d";
 
   packages = [
     pkgs.secretspec
