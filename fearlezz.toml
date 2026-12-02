@@ -36,10 +36,10 @@ os = "linux"
 run = "tsc -p ."
 
 # Biome reads only the application code: it skips what git ignores (biome.json turns on its git
-# ignore file, which keeps it out of .devenv and build output), the reference folders and Tauri's
-# generated files.
+# ignore file, which keeps it out of .devenv and build output), the reference folders, Tauri's
+# generated files and the changelog release-please writes in its own style on every release.
 [settings.biome.files]
-includes = ["**", "!.claude", "!.agents", "!.codex", "!.cursor", "!experiments", "!spikes", "!shell/gen"]
+includes = ["**", "!.claude", "!.agents", "!.codex", "!.cursor", "!experiments", "!spikes", "!shell/gen", "!CHANGELOG.md"]
 
 # Rust: the rust piece runs fmt, clippy and tests in each Cargo project (shell, sandbox). The
 # shell compiles only once the engine binary and the screen it bundles exist, which `shell-deps`

@@ -13,7 +13,8 @@
 			"!.cursor",
 			"!experiments",
 			"!spikes",
-			"!shell/gen"
+			"!shell/gen",
+			"!CHANGELOG.md"
 		]
 	},
 	"linter": {
