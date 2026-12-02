@@ -7,6 +7,17 @@ in
   # Secrets come from 1Password through SecretSpec (see secretspec.toml).
   env.SECRETSPEC_PROVIDER = "onepassword://Seamlezz";
 
+  # The look tests play the screen in WebKit (fearlezz.toml, check playwright), on Linux. Playwright
+  # downloads a browser built for Ubuntu, which NixOS cannot run, so on Linux it takes nixpkgs' own,
+  # without the browsers it does not use. Playwright runs only the browser build of its own version:
+  # the screen's @playwright/test stays on the version of nixpkgs' playwright-driver.
+  env.PLAYWRIGHT_BROWSERS_PATH = lib.mkIf pkgs.stdenv.isLinux "${pkgs.playwright-driver.browsers.override {
+    withChromium = false;
+    withChromiumHeadlessShell = false;
+    withFirefox = false;
+  }}";
+  env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = lib.mkIf pkgs.stdenv.isLinux "true";
+
   packages = [
     pkgs.secretspec
     # The release pipeline reads its signing identity from 1Password through SecretSpec.
