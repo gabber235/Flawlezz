@@ -17,6 +17,10 @@ in
     withFirefox = false;
   }}";
   env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = lib.mkIf pkgs.stdenv.isLinux "true";
+  # That WebKit draws through EGL, which needs a graphics driver: NixOS has one in /run/opengl-driver,
+  # the Ubuntu runner none the Nix build finds, so WebKit closes every page it opens. Nixpkgs' mesa
+  # gives it one on every Linux.
+  env.__EGL_VENDOR_LIBRARY_DIRS = lib.mkIf pkgs.stdenv.isLinux "${pkgs.mesa}/share/glvnd/egl_vendor.d";
 
   packages = [
     pkgs.secretspec
