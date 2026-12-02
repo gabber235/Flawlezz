@@ -59,6 +59,7 @@ describe("map frame", () => {
 	test("the corner the zoom buttons cover reaches from their left and bottom edges, with a gap", () => {
 		const on = (left: number, top: number, right: number, bottom: number) => ({
 			getBoundingClientRect: () => ({ left, top, right, bottom }),
+			offsetWidth: right - left,
 		});
 		const map = on(0, 100, 400, 900);
 		const buttons = on(340, 112, 388, 220);
@@ -67,6 +68,32 @@ describe("map frame", () => {
 		expect(
 			cornerUnder(map, { paddingRight: "20px", paddingTop: "10px" }, buttons),
 		).toEqual({ w: 48, h: 118 });
+	});
+
+	test("the corner the zoom buttons cover is the same while the pane around the map still grows into place", () => {
+		// The pane draws everything at 0.98 of its size, shrunk toward the screen's top left.
+		const scaled = (
+			left: number,
+			top: number,
+			right: number,
+			bottom: number,
+		) => ({
+			getBoundingClientRect: () => ({
+				left: left * 0.98,
+				top: top * 0.98,
+				right: right * 0.98,
+				bottom: bottom * 0.98,
+			}),
+			offsetWidth: right - left,
+		});
+		const style = { paddingRight: "20px", paddingTop: "10px" };
+		const corner = cornerUnder(
+			scaled(0, 100, 400, 900),
+			style,
+			scaled(340, 112, 388, 220),
+		);
+		expect(corner.w).toBeCloseTo(48, 9);
+		expect(corner.h).toBeCloseTo(118, 9);
 	});
 
 	test("a drawing area is the same only when its size and what covers it are", () => {
