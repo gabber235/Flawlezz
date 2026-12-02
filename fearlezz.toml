@@ -18,17 +18,19 @@ no_proof = ["*.md", "docs/**", "experiments/**", "spikes/**"]
 clone = ["node_modules", "engine/node_modules", "screen/node_modules", "protocol/node_modules"]
 clone_when = ["bun.lock"]
 
-# CI proves on Namespace runners (.github/workflows/proof.yml), one leg per platform. Every check
-# runs on the Mac; the Linux leg boots the sandbox's VMs with KVM, which no Mac runner can.
+# CI proves on Namespace runners (.github/workflows/proof.yml), one leg per platform. A Mac runner
+# costs many times a Linux one, so every check runs on Linux unless it builds code only a Mac
+# builds (the shell, the sandbox's Mac side, the app the release ships), which names the Mac in
+# `on`. The Linux leg also boots the sandbox's VMs with KVM, which no Mac runner can.
 [platform.mac]
 runs-on = "namespace-profile-flawlezz-mac"
 os = "macos"
-default = true
 matrix = { no_vm = "the Namespace Mac runner is a VM without nested virtualization" }
 
 [platform.linux]
 runs-on = "namespace-profile-flawlezz-linux"
 os = "linux"
+default = true
 
 # TypeScript: Biome, the type checker and Bun's test runner (the bun piece). The project's
 # tsconfig.json already sets noEmit and the files to check.
@@ -46,9 +48,15 @@ includes = ["**", "!.claude", "!.agents", "!.codex", "!.cursor", "!experiments",
 # builds (the runner first, since the engine embeds its manifest).
 [check."clippy/shell"]
 run = "shell-deps && cargo clippy --all-targets --quiet --message-format=json"
+on = ["mac"]
 
 [check."tests/shell"]
 run = "shell-deps && cargo test --quiet"
+on = ["mac"]
+
+# The sandbox's Mac side (the hypervisor) compiles only on a Mac; its tests run on both legs.
+[check."clippy/sandbox"]
+on = ["mac"]
 
 # The sandbox tests start real micro VMs with the guest `sandbox-build` makes: with the Mac's
 # hypervisor on a developer's Mac, and with KVM on CI's Linux leg. CI's Mac runner is itself a VM
@@ -62,14 +70,20 @@ env = ["FLAWLEZZ_SANDBOX_NO_VM"]
 # Pictures of the screen: Playwright plays a learner through the built screen in WebKit (Apple's
 # web engine, as in the Mac and iPhone apps) against the stage, a real engine with a scripted
 # tutor (engine/src/stage). Each toHaveScreenshot is a still Fearlezz compares with the base.
-# Playwright is a dependency of the screen package, so it runs from there.
+# Playwright is a dependency of the screen package, so it runs from there. It runs on Linux, with
+# nixpkgs' WebKit (devenv.nix): Linux draws fonts a little differently from the Mac, but a picture
+# is only ever compared with the base's, taken on the same runner.
 [check.playwright]
-run = "cd screen && bunx playwright install webkit && bunx playwright test --update-snapshots=all"
+run = "cd screen && bunx playwright test --update-snapshots=all"
 
 # The app, zipped, and the runner files it downloads, on the GitHub release of v{version}.
 # release-please bumps the version in the shell's Cargo.toml; its dry run builds the zip, so a
 # release pull request proves the app packages. CI signs with the identity from secretspec.toml
 # before `fearlezz run --release` (.github/workflows/release.yml).
+# Its dry run (the check release/github) builds and zips the Mac app, which only a Mac can.
+[check."release/github"]
+on = ["mac"]
+
 [release.github]
 version = "shell/Cargo.toml"
 files = ["dist/*"]

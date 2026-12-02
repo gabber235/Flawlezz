@@ -4,6 +4,9 @@ let
   libkrun = pkgs.callPackage ./nix/libkrun { };
 in
 {
+  # The look tests' browser on Linux (see the module).
+  imports = [ ./nix/playwright.nix ];
+
   # Secrets come from 1Password through SecretSpec (see secretspec.toml).
   env.SECRETSPEC_PROVIDER = "onepassword://Seamlezz";
 
