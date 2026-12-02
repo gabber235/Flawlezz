@@ -26,7 +26,14 @@ if (manifest === "[]") {
 	);
 }
 
-await $`bun build src/main.ts --compile --define ${`FLAWLEZZ_RUNNER_MANIFEST=${manifest.trim()}`} --outfile ${out}`;
+// The app's version lives in the shell's Cargo.toml (release-please bumps it), and the release
+// pipeline puts that version's runner files on its GitHub release.
+const cargo = Bun.TOML.parse(await Bun.file("../shell/Cargo.toml").text()) as {
+	package: { version: string };
+};
+const runnerBase = `https://github.com/gabber235/Flawlezz/releases/download/v${cargo.package.version}/`;
+
+await $`bun build src/main.ts --compile --define ${`FLAWLEZZ_RUNNER_MANIFEST=${manifest.trim()}`} --define ${`FLAWLEZZ_RUNNER_BASE=${JSON.stringify(runnerBase)}`} --outfile ${out}`;
 
 const identities = await $`security find-identity -v -p codesigning`
 	.nothrow()

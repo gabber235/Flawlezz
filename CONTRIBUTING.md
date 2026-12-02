@@ -44,6 +44,13 @@ Every change is proven by [Fearlezz](https://github.com/fearlezz-dev/fearlezz) w
 - **CI** runs the same proof on every pull request and push to `main` (`.github/workflows/proof.yml`), on Namespace runners: a Mac leg runs every check, and a Linux leg boots the sandbox's VMs with KVM, since a Mac runner cannot start a VM of its own. The `gate` job is the one to require.
 - **Review on the proof host.** CI sends each proof to the [Fearlezz proof host](https://fearlezz.seamlezz.com); the job summary links its page. There every changed picture shows before and after: a person marks it as looking right or leaves a note on a region, and an admin accepts a weakening of the proof. After `fearlezz setup login`, local runs show there too, marked unproven, and `fearlezz --notes` brings the open notes back to the agent.
 
+## Commits and releases
+
+- **Commit and pull request titles are [Conventional Commits](https://www.conventionalcommits.org)**: `feat: the tutor reads PDFs`, `fix: the map keeps its zoom`. The `commits` check holds them to it, since the versions and release notes come from these titles.
+- **release-please** (`.github/workflows/release.yml`) keeps a release pull request open with the next version and its changelog. Merging it tags `v<version>`; a Mac job then builds and signs the app (the `package-app` devenv script) and `fearlezz run --release` puts `Flawlezz-<version>.zip` and the runner files on that GitHub release.
+- **The version** lives in `shell/Cargo.toml`; Tauri and the engine read it from there. The engine downloads its code runner from the GitHub release of its own version.
+- **Signing** uses the Apple Development identity from the `release` profile of `secretspec.toml`, the same one a developer's local builds use, so keychain access carries over between builds and releases.
+
 ## The README's pictures
 
 The pictures and the film in the README come from the showcase look, `screen/look/showcase.look.ts`, with its scenes in `engine/src/stage/showcase.ts`. They are stills and films like any other, so a change to one shows before and after on its pull request.

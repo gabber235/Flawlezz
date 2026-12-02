@@ -4,7 +4,9 @@
 # Every check runs inside `devenv shell` (the devenv piece), so it gets the toolchain and the
 # devenv scripts (`sandbox-build`, `shell-deps`) without anything installed by hand.
 
-use = ["devenv", "typescript", "biome", "react", "bun", "rust", "safety", "agents", "playwright"]
+# `commits` holds commit and pull request titles to Conventional Commits, which release-please
+# makes versions and release notes from; `github` puts each release on its GitHub release.
+use = ["devenv", "typescript", "biome", "react", "bun", "rust", "safety", "agents", "playwright", "commits", "github"]
 
 # Prose and reference material need no proof: an edit to them alone reruns no check.
 # experiments/ and spikes/ are reference, not code the application builds on (CONTRIBUTING.md).
@@ -63,3 +65,12 @@ env = ["FLAWLEZZ_SANDBOX_NO_VM"]
 # Playwright is a dependency of the screen package, so it runs from there.
 [check.playwright]
 run = "cd screen && bunx playwright install webkit && bunx playwright test --update-snapshots=all"
+
+# The app, zipped, and the runner files it downloads, on the GitHub release of v{version}.
+# release-please bumps the version in the shell's Cargo.toml; its dry run builds the zip, so a
+# release pull request proves the app packages. CI signs with the identity from secretspec.toml
+# before `fearlezz run --release` (.github/workflows/release.yml).
+[release.github]
+version = "shell/Cargo.toml"
+files = ["dist/*"]
+dry = "package-app"

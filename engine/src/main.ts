@@ -3,26 +3,27 @@
  * reads one ready line (`{"event":"ready","port":N}`) from stdout, and keeps stdin open.
  * When stdin closes, because the shell quit or crashed, the engine exits.
  */
-import { join } from "node:path";
+
 import { homedir } from "node:os";
+import { join } from "node:path";
+import process from "node:process";
 import { registerBunOAuthFlows } from "@earendil-works/pi-ai/bun-oauth";
 import {
 	builtinModels,
 	builtinProviders,
 } from "@earendil-works/pi-ai/providers/all";
 import { noAmbientAuth, startAiSetup } from "./ai-setup.ts";
-import { keychainCredentials } from "./credentials.ts";
-import { runnerFiles, startCodeSetup, type RunnerEntry } from "./code-setup.ts";
+import { type RunnerEntry, runnerFiles, startCodeSetup } from "./code-setup.ts";
 import { folderConversationStore } from "./conversation-store.ts";
+import { keychainCredentials } from "./credentials.ts";
 import { createEngine } from "./engine.ts";
 import { openLibrary } from "./library/library.ts";
 import { folderLibraryStore } from "./library/store.ts";
+import { logProblem } from "./log.ts";
 import { startServer } from "./server.ts";
 import { fileSettings } from "./settings.ts";
 import { backgroundModelDefaults, tutorModelDefaults } from "./tutor-models.ts";
 import { startWebSearch } from "./web-search.ts";
-import process from "node:process";
-import { logProblem } from "./log.ts";
 
 const token = process.env.FLAWLEZZ_ENGINE_TOKEN;
 if (!token) {
@@ -73,10 +74,14 @@ const shipped =
 	typeof FLAWLEZZ_RUNNER_MANIFEST === "undefined"
 		? []
 		: FLAWLEZZ_RUNNER_MANIFEST;
+// The GitHub release of this build's version, which carries those files; build.ts fills it in.
+declare const FLAWLEZZ_RUNNER_BASE: string;
+const runnerBase =
+	typeof FLAWLEZZ_RUNNER_BASE === "undefined" ? "" : FLAWLEZZ_RUNNER_BASE;
 // The devenv points at its own sandbox build; everyone else downloads the runner from settings.
 const code = await startCodeSetup({
 	dataDir,
-	files: runnerFiles(shipped),
+	files: runnerFiles(shipped, runnerBase),
 	builtHere: process.env.FLAWLEZZ_SANDBOX,
 });
 if (!code.runner.availability.available) {
