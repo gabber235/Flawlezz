@@ -11,3 +11,7 @@ inputs:
   # Fearlezz proves every change with the checks in fearlezz.toml.
   fearlezz:
     url: github:fearlezz-dev/fearlezz/v0.6.1
+nixpkgs:
+  # The 1Password CLI (`op`, devenv.nix) that the release pipeline signs with is the only unfree package.
+  permitted_unfree_packages:
+    - 1password-cli

@@ -14,12 +14,7 @@
  * A downloaded runner is off when it is not installed, so turning it off removes it. A sandbox
  * built here has nothing to remove; turning it off is remembered by the marker instead.
  */
-import type {
-	CodeLanguage,
-	CodeSetup,
-	Command,
-	CommandResult,
-} from "@flawlezz/protocol";
+
 import {
 	chmod,
 	mkdir,
@@ -30,14 +25,20 @@ import {
 	writeFile,
 } from "node:fs/promises";
 import { join } from "node:path";
+import process from "node:process";
+import type {
+	CodeLanguage,
+	CodeSetup,
+	Command,
+	CommandResult,
+} from "@flawlezz/protocol";
 import {
-	startCodeRunner,
-	storedImages,
 	type Availability,
 	type CodeRunner,
+	startCodeRunner,
+	storedImages,
 } from "./code-runner.ts";
 import { refuse } from "./refusal.ts";
-import process from "node:process";
 
 const program = "flawlezz-sandbox";
 const marker = "installed.json";
@@ -102,12 +103,13 @@ export interface CodeSetupOptions {
 	readonly progressMillis?: number;
 }
 
-/** Where release downloads live. Empty until a release host exists, which keeps the download refused in words. */
-export const runnerReleaseBase = "";
-
+/**
+ * The runner files at `base`, the folder URL a release keeps them in. An empty base, a build
+ * that names no release, keeps the download refused in words.
+ */
 export function runnerFiles(
 	entries: readonly RunnerEntry[],
-	base = runnerReleaseBase,
+	base: string,
 ): RunnerFile[] {
 	return entries.map((entry) => ({
 		...entry,

@@ -9,6 +9,10 @@ in
 
   packages = [
     pkgs.secretspec
+    # The release pipeline reads its signing identity from 1Password through SecretSpec.
+    pkgs._1password-cli
+    # package-app reads the version and the runner manifest with it.
+    pkgs.jq
     # Fearlezz proves each change with the checks in fearlezz.toml; gitleaks is its secret scan
     # and ffmpeg compares the stills a check takes with those of the base commit.
     inputs.fearlezz.packages.${pkgs.stdenv.system}.default
@@ -109,5 +113,62 @@ in
     '';
     # Starts the Mac app with live reload of the screen.
     dev.exec = "cd shell && cargo tauri dev";
+    # Builds what a GitHub release carries (fearlezz.toml [release.github]): the signed app zipped
+    # as dist/Flawlezz-<version>.zip, and the runner files the app downloads from that release
+    # (engine/build.ts points it there). The version is the shell's Cargo.toml, which
+    # release-please bumps.
+    package-app.exec = ''
+      set -euo pipefail
+      cd "$DEVENV_ROOT"
+      # With the release identity given (CI, from secretspec.toml), sign with it from a keychain
+      # of its own; otherwise this machine's Apple Development identity signs.
+      if [ -n "''${FLAWLEZZ_SIGNING_P12:-}" ]; then
+        keychain="$(mktemp -d)/release.keychain-db"
+        password="$(openssl rand -hex 16)"
+        security create-keychain -p "$password" "$keychain"
+        security set-keychain-settings "$keychain"
+        security unlock-keychain -p "$password" "$keychain"
+        # security import tells the format from the file's extension.
+        p12="$(mktemp -d)/release.p12"
+        printf '%s' "$FLAWLEZZ_SIGNING_P12" | base64 --decode > "$p12"
+        security import "$p12" -k "$keychain" -P "$FLAWLEZZ_SIGNING_PASSWORD" -T /usr/bin/codesign
+        rm -f "$p12"
+        # Apple's intermediate that issues Apple Development certificates, so codesign trusts it.
+        curl -fsSL https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer -o "$keychain.wwdr.cer"
+        security import "$keychain.wwdr.cer" -k "$keychain" || true
+        security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+        security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+        trap 'security delete-keychain "$keychain"' EXIT
+      fi
+      identity="$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development: [^"]*\)".*/\1/p' | head -1)"
+      if [ -z "$identity" ]; then
+        # A release must carry the identity: an ad-hoc signature changes with every build, so
+        # macOS would ask for the engine's keychain items again after each update.
+        if [ -n "''${FLAWLEZZ_SIGNING_P12:-}" ]; then
+          echo "The release identity from secretspec.toml is not a valid Apple Development identity." >&2
+          exit 1
+        fi
+        # The release pull request's dry run has no identity; it proves the app packages.
+        echo "No Apple Development identity found; signing ad hoc." >&2
+        identity=-
+      fi
+      # The engine signs itself with the identity (engine/build.ts); Tauri copies it into the
+      # bundle as is, and the bundle is sealed around it without --deep so it keeps that signature.
+      shell-deps
+      (cd shell && cargo tauri build --bundles app --no-sign --ci)
+      app="shell/target/release/bundle/macos/Flawlezz.app"
+      codesign --force --sign "$identity" "$app"
+      codesign --verify --strict "$app"
+      version="$(cargo metadata --manifest-path shell/Cargo.toml --no-deps --format-version 1 | jq -r '.packages[0].version')"
+      rm -rf dist
+      mkdir -p dist
+      # ditto keeps the bundle's signature and symlinks, which plain zip can break.
+      ditto -c -k --keepParent "$app" "dist/Flawlezz-$version.zip"
+      # The runner files under the names the engine's manifest gives them.
+      jq -r '.[].name' sandbox/target/release/runner-manifest.json | while read -r file; do
+        cp "sandbox/target/release/$file" dist/
+      done
+      echo "dist/Flawlezz-$version.zip"
+    '';
   };
 }
