@@ -5,6 +5,7 @@
  * cursor. None of it changes the app: the camera scales the page as a whole, and clicks still land.
  */
 import { expect, type Locator, type Page } from "@playwright/test";
+import { curtainDown, curtainUp, mark, moving } from "./timeline.ts";
 
 /** How far the camera zooms in at most, so the film stays sharp. */
 const closest = 1.8;
@@ -12,6 +13,10 @@ const closest = 1.8;
 const cameraRoom = 24;
 /** How long the camera takes to move, in milliseconds. */
 const cameraMove = 600;
+/** Milliseconds between two measures of what the camera frames, to see that it holds still. */
+const cameraSteadyGap = 50;
+/** How often the camera measures again at most before it frames what it has (3 seconds). */
+const cameraSteadyTries = 60;
 /** How long the film takes to fade in once the curtain opens, in milliseconds. */
 const curtainFade = 500;
 
@@ -21,6 +26,7 @@ const curtainFade = 500;
  * before the scene opens; only the top page hides, not the visuals' frames.
  */
 export async function closeCurtain(page: Page): Promise<void> {
+	curtainDown(page, "behind the curtain");
 	await page.addInitScript(() => {
 		if (window !== window.top) {
 			return;
@@ -38,6 +44,7 @@ export async function closeCurtain(page: Page): Promise<void> {
 
 /** Fades the film out, as a cut to a later moment. */
 export async function dropCurtain(page: Page): Promise<void> {
+	curtainDown(page, "a cut to later");
 	await page.evaluate((fade) => {
 		const curtain = document.getElementById("film-curtain");
 		if (curtain) {
@@ -56,6 +63,7 @@ export async function openCurtain(page: Page): Promise<void> {
 		}
 	}, curtainFade);
 	await page.waitForTimeout(curtainFade);
+	curtainUp(page);
 }
 
 /** A box on the page, as Playwright measures one. */
@@ -109,13 +117,28 @@ export async function camera(
 	page: Page,
 	...targets: (Locator | Box)[]
 ): Promise<void> {
-	const boxes = (
-		await Promise.all(
-			targets.map((target) =>
-				"boundingBox" in target ? target.boundingBox() : target,
-			),
-		)
-	).filter((box) => box !== null);
+	const measure = async () =>
+		(
+			await Promise.all(
+				targets.map((target) =>
+					"boundingBox" in target ? target.boundingBox() : target,
+				),
+			)
+		).filter((box) => box !== null);
+	// What it frames is measured once it holds still: measured while the chat still scrolls or a
+	// card still slides in, the camera would land a few pixels apart from run to run.
+	let boxes = await measure();
+	for (let tries = 0; tries < cameraSteadyTries; tries++) {
+		// biome-ignore lint/performance/noAwaitInLoops: each measure waits a moment after the last
+		await page.waitForTimeout(cameraSteadyGap);
+		const again = await measure();
+		if (JSON.stringify(again) === JSON.stringify(boxes)) {
+			break;
+		}
+		boxes = again;
+	}
+	// The camera is drawn frame by frame, so the browser sees no animation: it says so itself.
+	const moved = moving(page, "the camera moves");
 	await page.evaluate(
 		({ boxes: seen, closest: most, room, move }) => {
 			const root = document.documentElement;
@@ -211,6 +234,7 @@ export async function camera(
 		},
 		{ boxes, closest, room: cameraRoom, move: cameraMove },
 	);
+	moved();
 }
 
 /** How long the drawn pointer takes to glide to where the learner reaches, in milliseconds. */
@@ -231,6 +255,9 @@ export async function point(
 	y: number,
 	glide: number,
 ): Promise<void> {
+	if (glide > 0) {
+		mark(page, "the hand reaches", { hidden: true });
+	}
 	await page.evaluate(
 		({ x: toX, y: toY, glide: time }) => {
 			let hand = document.getElementById("film-pointer");
@@ -307,6 +334,8 @@ export async function dragSlider(page: Page, value: number): Promise<void> {
 	const from = at(range.value);
 	const to = at(value);
 	await point(page, from.x, from.y, 0);
+	// The visual is a sandboxed frame the timeline cannot hear, so the drag is marked here.
+	mark(page, "the hand drags the slider", { hidden: true });
 	await page.mouse.down();
 	for (let frame = 1; frame <= dragFrames; frame++) {
 		// Slow in and slow out, as a hand speeds up and settles.
@@ -346,6 +375,8 @@ export async function press(
 				hand.style.scale = String(by);
 			}
 		}, scale);
+	// The hand squeezes before the click lands, so its press is marked here, ahead of the click.
+	mark(page, "the hand presses", { hidden: true });
 	await squeeze(0.85);
 	await page.mouse.click(
 		(box?.x ?? 0) + (box?.width ?? 0) / 2,
@@ -428,6 +459,8 @@ export async function dragHandle(
 	};
 	const start = at(first);
 	await point(page, start.x, start.y, 0);
+	// The visual is a sandboxed frame the timeline cannot hear, so the drag is marked here.
+	mark(page, "the hand drags the picture", { hidden: true });
 	await page.mouse.down();
 	const frames = Math.round((dragFrames * time) / dragTime);
 	for (let frame = 1; frame <= frames; frame++) {

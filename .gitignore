@@ -11,5 +11,5 @@ shell/gen/apple/build/
 shell/gen/apple/Externals/
 shell/gen/apple/assets/
 screen/look/.stills/
-screen/look/.films/
+screen/look/.out/
 screen/test-results/
