@@ -92,6 +92,11 @@ interface OnScreen {
 	readonly getBoundingClientRect: () => Edges;
 }
 
+/** An element drawn on screen, with its width before any transform. */
+interface Laid extends OnScreen {
+	readonly offsetWidth: number;
+}
+
 /** What `frame` shows on the whole drawing area, ignoring anything laid over it. */
 function frameOn(target: Box, size: Size, world: Box, around: Box): Box {
 	if (Math.min(size.w / target.w, size.h / target.h) >= readableScale) {
@@ -176,24 +181,26 @@ export function frame(
 
 /**
  * The corner at the top right of a map's drawing area that `over` covers, with a gap: the
- * map element is `map`, its drawing area inside the padding its `style` gives.
+ * map element is `map`, its drawing area inside the padding its `style` gives. The corner is in
+ * the map's own CSS pixels, as its padding and drawing area are: while something around the map
+ * scales it, such as the pane it sits in growing into place, the screen's distances are
+ * scaled back, so the corner is the same as once the map stands still.
  */
 export function cornerUnder(
-	map: OnScreen,
+	map: Laid,
 	style: { readonly paddingRight: string; readonly paddingTop: string },
 	over: OnScreen,
 ): Size {
 	const area = map.getBoundingClientRect();
 	const covering = over.getBoundingClientRect();
+	const scale = (area.right - area.left) / map.offsetWidth || 1;
 	return {
 		w:
-			area.right -
-			Number.parseFloat(style.paddingRight) -
-			covering.left +
+			(area.right - covering.left) / scale -
+			Number.parseFloat(style.paddingRight) +
 			overGap,
 		h:
-			covering.bottom -
-			area.top -
+			(covering.bottom - area.top) / scale -
 			Number.parseFloat(style.paddingTop) +
 			overGap,
 	};
