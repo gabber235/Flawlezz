@@ -704,6 +704,35 @@ export const scenes = {
 		),
 	},
 
+	/** A question card the learner says they don't know: the card marks it, and "lock it in" locks it. */
+	voiceUnsure: {
+		connected: true,
+		responses: [
+			fauxAssistantMessage(
+				[
+					"Let's see where you stand.",
+					"",
+					":::ask[1 of 3]{#q1 answer=number}",
+					"You take four times as many people. By what factor does the standard error change?",
+					":::",
+				].join("\n"),
+			),
+			fauxAssistantMessage(
+				"No problem, let's work it out together. Picture the averages of many small groups first.",
+			),
+		],
+		answers: (heard) =>
+			fauxAssistantMessage(
+				fauxToolCall(
+					"show_answer",
+					/don't know/.test(heard)
+						? { draft: "", from: "", dontKnow: true }
+						: { draft: "", from: "" },
+				),
+				{ stopReason: "toolUse" },
+			),
+	},
+
 	/** A learner the tutor knows a little about, for the settings: a fact kept and a teaching change agreed. */
 	settings: {
 		connected: true,
