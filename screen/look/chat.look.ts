@@ -313,6 +313,35 @@ test("a said I don't know shows on the card and locks when the learner says so",
 	await still(page, "ask-said-unsure.png");
 });
 
+test("a said I don't know stays on the card when the learner taps stop", async ({
+	page,
+	layout,
+}) => {
+	onlyOn(layout, "mac", "the phone has no voice yet");
+	await openScene(page, "voiceUnsure");
+	await say(page, "Find out what I know.");
+	const card = page.locator(".ask").first();
+	await expect(card.getByText("By what factor")).toBeVisible();
+	await page.getByRole("button", { name: "Talk" }).click();
+	await page.evaluate(
+		(words) => globalThis.lookShell.emit("voice-heard", { text: words }),
+		"Hmm, I can't remember it, to be honest. So I don't know.",
+	);
+	const marked = card.locator('.ask-dont-know[data-heard="true"]');
+	await expect(marked).toBeVisible();
+
+	await page.getByRole("button", { name: "Send what you said" }).click();
+	await expect(card.getByText("Listening for your answer")).toBeHidden();
+	await expect(marked).toBeVisible();
+	await expect(card.getByRole("button", { name: "Lock in" })).toBeEnabled();
+	await restPointer(page, layout);
+	await still(page, "ask-kept-unsure.png");
+
+	await card.getByRole("button", { name: "Lock in" }).click();
+	await expect(card.getByText("Not sure yet, and that's fine")).toBeVisible();
+	await expect(page.getByText("work it out together")).toBeVisible();
+});
+
 test("the learner thinks out loud and the sums they say are written down", async ({
 	page,
 	layout,

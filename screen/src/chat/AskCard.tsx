@@ -1,5 +1,4 @@
 import {
-	useEffect,
 	useId,
 	useLayoutEffect,
 	useRef,
@@ -8,9 +7,10 @@ import {
 	type RefObject,
 	type SubmitEvent,
 } from "react";
-import type { HeardAnswer, Verdict } from "@flawlezz/protocol";
+import type { AnswerDraft, HeardAnswer, Verdict } from "@flawlezz/protocol";
 import { Burst } from "../juice/Burst.tsx";
 import { juice, useJuiceOnArrival } from "../juice/juice.ts";
+import { lockedBy, shownDraft, useTypedDraft } from "./card-draft.ts";
 import type { LockedAnswer } from "./TutorText.tsx";
 
 interface AskCardProps {
@@ -23,14 +23,11 @@ interface AskCardProps {
 	readonly onAnswer?: ((answer: LockedAnswer) => Promise<boolean>) | undefined;
 	/** While the learner talks with this card open: what their words make of the answer. */
 	readonly heard?: HeardAnswer;
-	/** The draft the engine keeps for this card, typed or said. */
-	readonly saved?: string;
+	/** The draft the engine keeps for this card: typed or said, or a said "I don't know". */
+	readonly saved?: AnswerDraft | undefined;
 	/** Saves what the learner types, so it outlasts a restart and shows on their other device. */
 	readonly onDraft?: (text: string) => void;
 }
-
-/** Typing is saved once the learner pauses this long, in milliseconds. */
-const draftPause = 400;
 
 /** The answer once locked in, with the tutor's verdict when it has one. */
 function LockedAnswerView({
@@ -173,14 +170,6 @@ function AnswerField({
 	);
 }
 
-/**
- * What the answer box shows: while they talk what is heard, and dropping the words shows the
- * saved draft again. A said "I don't know" empties it; the button the lock will press is marked.
- */
-function shownDraft(heard: HeardAnswer | undefined, typed: string): string {
-	return heard?.dontKnow ? "" : (heard?.draft ?? typed);
-}
-
 export type AnswerKind = "text" | "number" | "long";
 
 /**
@@ -198,26 +187,10 @@ export function AskCard({
 	saved,
 	onDraft,
 }: AskCardProps) {
-	// The engine owns the draft. The box follows it, except for an echo of typing it already shows.
-	const [typed, setTyped] = useState(saved ?? "");
-	const sent = useRef<string>(undefined);
-	useEffect(() => {
-		if (saved !== sent.current) {
-			setTyped(saved ?? "");
-		}
-	}, [saved]);
-	const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
-	useEffect(() => () => clearTimeout(pause.current), []);
-	const type = (text: string) => {
-		setTyped(text);
-		clearTimeout(pause.current);
-		pause.current = setTimeout(() => {
-			sent.current = text;
-			onDraft?.(text);
-		}, draftPause);
-	};
-	const heardDontKnow = heard?.dontKnow === true;
-	const draft = shownDraft(heard, typed);
+	const { typed, unsure, type } = useTypedDraft(saved, onDraft);
+	const shown = shownDraft(heard, typed, unsure);
+	const draft = shown.text;
+	const locks = lockedBy(shown);
 	const hearing = heard !== undefined;
 	// A written answer grows with its text, so a long one said out loud stays readable. After every
 	// render the box fits its text, which only the draft changes; fitting again changes nothing.
@@ -252,8 +225,8 @@ export function AskCard({
 	}
 	const submit = (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		if (draft.trim()) {
-			lock({ text: draft.trim() });
+		if (locks) {
+			lock(locks);
 		}
 	};
 
@@ -284,7 +257,7 @@ export function AskCard({
 						<button
 							className="press-button"
 							type="submit"
-							disabled={!(open && draft.trim())}
+							disabled={!(open && locks)}
 						>
 							Lock in
 						</button>
@@ -292,7 +265,7 @@ export function AskCard({
 							className="text-button ask-dont-know"
 							type="button"
 							disabled={!open}
-							data-heard={(heardDontKnow && open) || undefined}
+							data-heard={(shown.dontKnow && open) || undefined}
 							onClick={() => lock({ text: "", dontKnow: true })}
 						>
 							I don't know

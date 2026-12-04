@@ -60,10 +60,14 @@ export interface Conversation {
 	readonly queued?: QueuedWords;
 }
 
-/** A question card's answer before it is locked. */
-export interface AnswerDraft {
-	readonly text: string;
-}
+/**
+ * A question card's answer before it is locked: the text typed or said, or that the learner
+ * said they don't know (kept when they stopped talking, so Lock in or the button locks it).
+ * Typing replaces it. Drafts saved before "I don't know" was kept have only `text`.
+ */
+export type AnswerDraft =
+	| { readonly text: string; readonly dontKnow?: never }
+	| { readonly dontKnow: true; readonly text?: never };
 
 /** Spoken words not sent yet, as heard, with the sums worked out from them. */
 export interface QueuedWords {
