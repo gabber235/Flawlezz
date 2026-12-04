@@ -107,6 +107,10 @@ export function standInShell({ engine, voice, link }: ShellSetup): void {
 				currentWindow: { label: "main" },
 				currentWebview: { windowLabel: "main", label: "main" },
 			},
+			// The shell serves the visual frame's host page on its own `visual` scheme; here the
+			// stage serves the same page beside the screen.
+			convertFileSrc: (_path: string, protocol: string) =>
+				protocol === "visual" ? "/visual-frame.html" : "",
 			transformCallback(callback: (message: unknown) => void) {
 				const id = nextId++;
 				callbacks.set(id, callback);

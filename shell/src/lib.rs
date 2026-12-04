@@ -14,24 +14,34 @@ pub mod link;
 #[cfg(desktop)]
 pub mod voice;
 
-/// Builds and runs the Flawlezz app. On a computer it starts the engine and lets phones pair;
-/// on a phone it reaches the engine on the paired Mac.
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() {
-    #[cfg(desktop)]
-    desktop();
-    #[cfg(mobile)]
-    mobile();
+/// The host page of a visual's sandboxed frame. The app's policy forbids inline scripts and a
+/// srcdoc frame would inherit it, so the frame loads this page from the `visual` scheme, where
+/// only the page's own policy applies (screen/public/visual-frame.html says what it allows).
+const VISUAL_FRAME: &str = include_str!("../../screen/public/visual-frame.html");
+
+/// Serves the visual frame's host page on the `visual` scheme, for any path.
+fn visual_frame() -> tauri::http::Response<Vec<u8>> {
+    use tauri::http::header::{CONTENT_TYPE, HeaderValue};
+
+    let mut response = tauri::http::Response::new(VISUAL_FRAME.as_bytes().to_vec());
+    response.headers_mut().insert(
+        CONTENT_TYPE,
+        HeaderValue::from_static("text/html; charset=utf-8"),
+    );
+    response
 }
 
+/// Builds and runs the Flawlezz app on a computer: it starts the engine and lets phones pair.
+/// Answers with why the app could not be built.
 #[cfg(desktop)]
-fn desktop() {
+pub fn run() -> tauri::Result<()> {
     use engine::Engine;
-    use tauri::{Manager, RunEvent};
+    use tauri::{Manager as _, RunEvent};
 
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_opener::init())
+        .register_uri_scheme_protocol("visual", |_ctx, _request| visual_frame())
         .setup(|app| {
             app.manage(Engine::start(app.handle()));
             app.manage(voice::Voice::new(app.handle()));
@@ -49,20 +59,23 @@ fn desktop() {
             link::app::mac::phones,
             link::app::mac::phone_forget
         ])
-        .build(tauri::generate_context!())
-        .expect("the app could be built")
-        .run(|app, event| {
-            if let RunEvent::Exit = event {
-                app.state::<Engine>().stop();
-            }
-        });
+        .build(tauri::generate_context!())?;
+    app.run(|app, event| {
+        if let RunEvent::Exit = event {
+            app.state::<Engine>().stop();
+        }
+    });
+    Ok(())
 }
 
+/// Builds and runs the Flawlezz app on a phone: it reaches the engine on the paired Mac.
 #[cfg(mobile)]
-fn mobile() {
+#[tauri::mobile_entry_point]
+pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_barcode_scanner::init())
+        .register_uri_scheme_protocol("visual", |_ctx, _request| visual_frame())
         .setup(|app| {
             link::app::phone::start(app.handle());
             Ok(())

@@ -1,12 +1,18 @@
-import { useEffect, useMemo, useRef } from "react";
 import type { Library, SceneVisual, VisualPart } from "@flawlezz/protocol";
-import { WorkspaceView } from "../workspace/WorkspaceView.tsx";
-import { PadView } from "../workspace/PadView.tsx";
-import type { ComponentProps } from "react";
-import { MapView } from "../map/MapView.tsx";
-import kit from "./kit.js?raw";
 import font from "@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?inline";
-import { currentTheme, visualDocument } from "./frame.ts";
+import { convertFileSrc, isTauri } from "@tauri-apps/api/core";
+import type { ComponentProps } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { MapView } from "../map/MapView.tsx";
+import { PadView } from "../workspace/PadView.tsx";
+import { WorkspaceView } from "../workspace/WorkspaceView.tsx";
+import {
+	answerFrame,
+	currentTheme,
+	frameHost,
+	visualDocument,
+} from "./frame.ts";
+import kit from "./kit.js?raw";
 import "./visual.css";
 
 interface VisualPaneProps {
@@ -23,8 +29,9 @@ interface VisualPaneProps {
 }
 
 /**
- * The tutor's scene runs in a sandboxed frame with no network and no way into the app; only
- * error reports come back out.
+ * The tutor's scene runs in a sandboxed frame with no network and no way into the app. The frame
+ * loads its host page, says it is ready, and gets the scene's document; only that and error
+ * reports come back out.
  */
 function SceneFrame({
 	visual,
@@ -39,28 +46,10 @@ function SceneFrame({
 			visualDocument({ code: visual.code, kit, theme: currentTheme(), font }),
 		[visual.code],
 	);
-	const latest = useRef(onProblem);
-	latest.current = onProblem;
+	const scene = useRef({ document, onProblem });
+	scene.current = { document, onProblem };
 
-	useEffect(() => {
-		const listen = (event: MessageEvent) => {
-			if (event.source !== frame.current?.contentWindow) {
-				return;
-			}
-			const data: unknown = event.data;
-			if (
-				data &&
-				typeof data === "object" &&
-				"kit" in data &&
-				data.kit === "error" &&
-				"message" in data
-			) {
-				latest.current(String(data.message));
-			}
-		};
-		window.addEventListener("message", listen);
-		return () => window.removeEventListener("message", listen);
-	}, []);
+	useEffect(() => answerFrame(globalThis, frame, scene), []);
 
 	return (
 		<iframe
@@ -69,7 +58,7 @@ function SceneFrame({
 			className="visual-frame"
 			title={visual.title}
 			sandbox="allow-scripts"
-			srcDoc={document}
+			src={frameHost(isTauri() ? convertFileSrc : undefined)}
 		/>
 	);
 }
