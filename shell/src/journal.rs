@@ -86,8 +86,8 @@ fn timestamp(since: Duration) -> String {
     )
 }
 
-/// The Gregorian date of a day count since 1970-01-01 (Howard Hinnant's algorithm, for days on
-/// or after the epoch, so every step stays unsigned).
+/// The Gregorian date of a day count since 1970-01-01 (the well known days to civil algorithm,
+/// for days on or after the epoch, so every step stays unsigned).
 const fn civil_from_days(days: u64) -> (u64, u64, u64) {
     let z = days + 719_468;
     let era = z / 146_097;

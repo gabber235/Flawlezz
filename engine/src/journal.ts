@@ -1,4 +1,4 @@
-import { appendFile, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type {
 	Command,
@@ -31,7 +31,12 @@ async function tidy(dir: string, today: string, time: number): Promise<void> {
 			// biome-ignore lint/performance/noAwaitInLoops: one file at a time keeps a large backlog from opening every file at once.
 			await rm(path, { force: true });
 		} else if (date < today && gzipped === undefined) {
-			await writeFile(`${path}.gz`, Bun.gzipSync(await Bun.file(path).bytes()));
+			// Added as another gzip member, never written over: the shell writes on its own clock,
+			// so a line for a day already gzipped can land in a new plain file after the gzip.
+			await appendFile(
+				`${path}.gz`,
+				Bun.gzipSync(await Bun.file(path).bytes()),
+			);
 			await rm(path, { force: true });
 		}
 	}
@@ -72,12 +77,13 @@ export interface Journal {
 }
 
 export type JournalEntry =
-	| {
+	| ({
+			/** Recorded when the command ends; it started `ms` before `t`. */
 			readonly kind: "command";
 			readonly device: Device;
 			readonly command: Command;
-			readonly result: CommandResult;
-	  }
+			readonly ms: number;
+	  } & ({ readonly result: CommandResult } | { readonly error: unknown }))
 	| {
 			readonly kind: "event";
 			readonly conversation: ConversationId;

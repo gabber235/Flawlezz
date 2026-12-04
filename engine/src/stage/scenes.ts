@@ -153,6 +153,9 @@ const failure = (written: string, why: string) =>
 	});
 
 /** A main chat from an earlier opening of the app: when it started, and what was said. */
+/** The words that make the voiceUnsure scene's answer model hear an I don't know. */
+const saysDontKnow = /don't know/;
+
 export interface EarlierChat {
 	readonly at: number;
 	readonly said: readonly (readonly [Role, string])[];
@@ -725,7 +728,7 @@ export const scenes = {
 			fauxAssistantMessage(
 				fauxToolCall(
 					"show_answer",
-					/don't know/.test(heard)
+					saysDontKnow.test(heard)
 						? { draft: "", from: "", dontKnow: true }
 						: { draft: "", from: "" },
 				),

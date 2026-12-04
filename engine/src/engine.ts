@@ -338,7 +338,7 @@ const lessonSourceBudget = 24_000;
 /** How long ending a spoken turn waits for the card's draft to catch up with the words, in milliseconds. */
 const draftWait = 3000;
 
-/** Settles when `promise` does or after `ms`, whichever is first. */
+/** Settles when `promise` does or after `ms`, whichever is first: true when `promise` settled in time. */
 async function within(promise: Promise<void>, ms: number): Promise<boolean> {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const done = await Promise.race([
@@ -359,16 +359,6 @@ interface Hearing {
 	readonly sums: EagerSums;
 	answer?: EagerAnswer | undefined;
 	locking?: boolean;
-}
-
-/**
- * Resolves once `answer` is up to date with the newest words and the sums worked out from them.
- * The draft can use a sum ("so you fill that in"), and new sums ask for the draft again, so the
- * sums settle first: a draft that settled before them can miss the result it points at.
- */
-async function caughtUp(hearing: Hearing, answer: EagerAnswer): Promise<void> {
-	await hearing.sums.settled();
-	await answer.settled();
 }
 
 /** The queued words with the newest ones added. */
@@ -1396,7 +1386,7 @@ export function createEngine({
 		}
 		// The card's draft needs the draft for the last words said, though not at any cost.
 		if (hearing.answer) {
-			await within(caughtUp(hearing, hearing.answer), draftWait);
+			await within(hearing.answer.settled(), draftWait);
 		}
 		// A lock may have ended the turn meanwhile.
 		if (session.hearing !== hearing) {
@@ -1685,7 +1675,7 @@ export function createEngine({
 				ask,
 				draft: session.log.state.answerDrafts?.[ask.id]?.text,
 				models: () => ai.backgroundModels(),
-				sums: () => hearing.sums.listening.sums,
+				sums: hearing.sums,
 				onChange: () => publishListening(session),
 			});
 	}
@@ -1706,7 +1696,7 @@ export function createEngine({
 		hearing.locking = true;
 		publishListening(session);
 		// The draft may lag the words by a call or two; a lock that waits longer feels broken.
-		const caught = await within(caughtUp(hearing, answer), draftWait);
+		const caught = await within(answer.settled(), draftWait);
 		if (!caught) {
 			journal.record({
 				kind: "decision",
@@ -1894,9 +1884,16 @@ export function createEngine({
 	): Promise<CommandResult> {
 		if ("conversationId" in command) {
 			// Only conversation commands are journaled: others can carry keys and passwords.
-			const result = await converse(command, device);
-			journal.record({ kind: "command", device, command, result });
-			return result;
+			const started = performance.now();
+			const ms = () => Math.round(performance.now() - started);
+			try {
+				const result = await converse(command, device);
+				journal.record({ kind: "command", device, command, ms: ms(), result });
+				return result;
+			} catch (error) {
+				journal.record({ kind: "command", device, command, ms: ms(), error });
+				throw error;
+			}
 		}
 		switch (command.type) {
 			case "retry-reading":

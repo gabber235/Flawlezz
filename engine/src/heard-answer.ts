@@ -5,7 +5,7 @@ import Type, { type Static } from "typebox";
 import { Compile } from "typebox/compile";
 import { eager, toolArguments } from "./eager.ts";
 import type { TutorModel } from "./model.ts";
-import { digitize } from "./sums.ts";
+import { digitize, type EagerSums } from "./sums.ts";
 
 /**
  * Filling in the open question card while the learner talks. A background model keeps the
@@ -128,35 +128,39 @@ export interface EagerAnswer {
 	readonly hear: (words: string) => void;
 	/** The worked out sums changed: the draft is made again, so it can use a new result. */
 	readonly sumsChanged: () => void;
-	/** Resolves once the draft is up to date with the newest words. */
+	/**
+	 * Resolves once the draft is up to date with the newest words and the sums worked out from
+	 * them: the sums settle first, since new sums ask for the draft again (`sumsChanged`).
+	 */
 	readonly settled: () => Promise<void>;
 	readonly stop: () => void;
 }
 
 /**
  * One spoken turn's draft for `ask`: the lock is heard at once, the draft follows the model.
- * The model reads the words with the sums worked out from them (`sums`), so a result can go
- * into the draft without the learner saying it again.
+ * The model reads the words with the sums worked out from them (`sums`, the turn's), so a result
+ * can go into the draft without the learner saying it again.
  */
 export function eagerAnswer({
 	ask,
 	draft,
 	models,
-	sums = () => [],
+	sums,
 	onChange,
 	timeout,
 }: {
 	ask: Ask;
 	draft?: string | undefined;
 	models: () => readonly TutorModel[];
-	sums?: () => readonly HeardSum[];
+	sums: Pick<EagerSums, "listening" | "settled">;
 	onChange: () => void;
 	timeout?: number;
 }): EagerAnswer {
 	let answer: HeardAnswer = { ask: ask.id, ...(draft ? { draft } : {}) };
 	let heard = "";
 	// What the model is asked about: the words and the sums, so new sums alone ask again.
-	const input = (words: string) => JSON.stringify({ words, sums: sums() });
+	const input = (words: string) =>
+		JSON.stringify({ words, sums: sums.listening.sums });
 	const asking = eager<AnswerReply>({
 		models,
 		timeout,
@@ -206,7 +210,10 @@ export function eagerAnswer({
 				asking.hear(input(heard));
 			}
 		},
-		settled: () => asking.settled(),
+		async settled() {
+			await sums.settled();
+			await asking.settled();
+		},
 		stop: () => asking.stop(),
 	};
 }

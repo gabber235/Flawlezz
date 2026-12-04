@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
 import type { AssistantMessageEvent } from "@earendil-works/pi-ai";
 import {
 	fauxAssistantMessage,
@@ -84,6 +85,26 @@ describe("folder journal", () => {
 			"shell-2026-12-04.jsonl",
 		]);
 		expect(await gunzipped("2026-12-03.jsonl.gz")).toBe('{"kind":"problem"}\n');
+	});
+
+	test("a late line for a day already gzipped is added to it, never written over it", async () => {
+		await writeFile(
+			join(dir, "shell-2026-12-03.jsonl.gz"),
+			Bun.gzipSync('{"n":1}\n'),
+		);
+		await writeFile(join(dir, "shell-2026-12-03.jsonl"), '{"n":2}\n');
+
+		const journal = await folderJournal(dir, () =>
+			at("2026-12-04T00:00:01.000Z"),
+		);
+		await journal.flushed();
+
+		expect(await readdir(dir)).toEqual(["shell-2026-12-03.jsonl.gz"]);
+		expect(
+			gunzipSync(
+				await Bun.file(join(dir, "shell-2026-12-03.jsonl.gz")).bytes(),
+			).toString(),
+		).toBe('{"n":1}\n{"n":2}\n');
 	});
 
 	test("a new day starts a new file and gzips the day before", async () => {
