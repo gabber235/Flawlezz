@@ -36,6 +36,26 @@ test("a visual sits between the tutor's words", async ({ page }) => {
 	await still(page, "visual.png");
 });
 
+test("a visual is drawn even when the app is slow to settle", async ({
+	page,
+}) => {
+	// React runs its scheduled work (and a passive effect with it) through setImmediate when the
+	// page has one. A busy app runs that work late; delaying it here lets the visual's frame load
+	// and say it is ready first, every run, as it did now and then in CI. The frame must still
+	// get its scene.
+	await page.addInitScript(() => {
+		if (globalThis.window === globalThis.top) {
+			Object.assign(globalThis, {
+				setImmediate: (run: () => void) => setTimeout(run, 500),
+			});
+		}
+	});
+	await openScene(page, "visual");
+	await say(page, "Show me where averages land.");
+	const visual = page.frameLocator("iframe").first();
+	await expect(visual.getByText("they cluster near 3.5")).toBeVisible();
+});
+
 test(
 	"the learner moves a visual by dragging the picture itself",
 	filmed,

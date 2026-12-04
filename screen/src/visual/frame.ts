@@ -22,7 +22,8 @@ export const frameHost = (
  * Answers a visual's frame (`frame`, the iframe) from `host` (the app's window) until the
  * returned function stops it: hands the frame the scene's current document once its host page
  * says it is ready, and passes a problem the scene reports to its current `onProblem`. Only
- * messages from the frame's own window count.
+ * messages from the frame's own window count. The frame says it is ready only once, so start
+ * answering no later than the frame enters the page (a layout effect, not a passive one).
  */
 export function answerFrame(
 	host: Pick<EventTarget, "addEventListener" | "removeEventListener">,
