@@ -2464,6 +2464,95 @@ describe("voice on an open question card", () => {
 		);
 	});
 
+	test("a said I don't know stays on the card when the learner taps stop, and locks from there", async () => {
+		const dontKnow = fauxAssistantMessage(
+			fauxToolCall("show_answer", { draft: "", from: "", dontKnow: true }),
+			{ stopReason: "toolUse" },
+		);
+		const { engine, contexts } = await asked({
+			answers: [dontKnow],
+			responses: [fauxAssistantMessage("Let's work it out together.")],
+		});
+		await engine.execute({
+			type: "draft-answer",
+			conversationId: main,
+			ask: "q1",
+			text: "5",
+		});
+		await engine.execute({
+			type: "hear",
+			conversationId: main,
+			words: "no idea, I don't know",
+		});
+		await until(() => live(engine)?.dontKnow === true);
+
+		await engine.execute({
+			type: "stop-hearing",
+			conversationId: main,
+			send: true,
+		});
+		expect(kept(engine)).toEqual({ dontKnow: true });
+
+		const replied = nextEvent(engine, main, "message-completed");
+		expect(
+			await engine.execute({
+				type: "answer",
+				conversationId: main,
+				ask: "q1",
+				text: "",
+				dontKnow: true,
+			}),
+		).toEqual({ ok: true });
+		await replied;
+		expect(kept(engine)).toBeUndefined();
+		expect(lastParts(engine)?.[0]).toMatchObject({
+			kind: "answer",
+			ask: "q1",
+			text: "",
+			dontKnow: true,
+		});
+		expect(defined(contexts.at(-1)).messages.at(-1)?.text).toContain(
+			"(My locked answer to q1: I don't know.)",
+		);
+	});
+
+	test("a kept I don't know locks when the learner later says lock it in", async () => {
+		const dontKnow = fauxAssistantMessage(
+			fauxToolCall("show_answer", { draft: "", from: "", dontKnow: true }),
+			{ stopReason: "toolUse" },
+		);
+		const { engine } = await asked({
+			answers: [dontKnow, answerReply(""), answerReply("")],
+			responses: [fauxAssistantMessage("Let's work it out together.")],
+		});
+		await engine.execute({
+			type: "hear",
+			conversationId: main,
+			words: "I don't know",
+		});
+		await until(() => live(engine)?.dontKnow === true);
+		await engine.execute({
+			type: "stop-hearing",
+			conversationId: main,
+			send: true,
+		});
+		expect(kept(engine)).toEqual({ dontKnow: true });
+
+		const replied = nextEvent(engine, main, "message-completed");
+		await engine.execute({
+			type: "hear",
+			conversationId: main,
+			words: "lock it in",
+		});
+		await replied;
+		expect(lastParts(engine)?.[0]).toMatchObject({
+			kind: "answer",
+			ask: "q1",
+			text: "",
+			dontKnow: true,
+		});
+	});
+
 	test("without an open card nothing is drafted", async () => {
 		const { engine, answerPrompts } = await testEngine();
 		await engine.execute({

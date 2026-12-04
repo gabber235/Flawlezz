@@ -8,7 +8,7 @@ import {
 	type RefObject,
 	type SubmitEvent,
 } from "react";
-import type { HeardAnswer, Verdict } from "@flawlezz/protocol";
+import type { AnswerDraft, HeardAnswer, Verdict } from "@flawlezz/protocol";
 import { Burst } from "../juice/Burst.tsx";
 import { juice, useJuiceOnArrival } from "../juice/juice.ts";
 import type { LockedAnswer } from "./TutorText.tsx";
@@ -23,8 +23,8 @@ interface AskCardProps {
 	readonly onAnswer?: ((answer: LockedAnswer) => Promise<boolean>) | undefined;
 	/** While the learner talks with this card open: what their words make of the answer. */
 	readonly heard?: HeardAnswer;
-	/** The draft the engine keeps for this card, typed or said. */
-	readonly saved?: string;
+	/** The draft the engine keeps for this card: typed or said, or a said "I don't know". */
+	readonly saved?: AnswerDraft | undefined;
 	/** Saves what the learner types, so it outlasts a restart and shows on their other device. */
 	readonly onDraft?: (text: string) => void;
 }
@@ -174,11 +174,55 @@ function AnswerField({
 }
 
 /**
- * What the answer box shows: while they talk what is heard, and dropping the words shows the
- * saved draft again. A said "I don't know" empties it; the button the lock will press is marked.
+ * What the card holds: while they talk what is heard, else (and when nothing is heard yet) what
+ * was typed or kept. A said "I don't know", heard now or kept when they stopped, empties the box
+ * and marks the button; Lock in then locks it. Typing replaces it.
  */
-function shownDraft(heard: HeardAnswer | undefined, typed: string): string {
-	return heard?.dontKnow ? "" : (heard?.draft ?? typed);
+function shownDraft(
+	heard: HeardAnswer | undefined,
+	typed: string,
+	unsure: boolean,
+): { readonly text: string; readonly dontKnow: boolean } {
+	if (heard?.dontKnow) {
+		return { text: "", dontKnow: true };
+	}
+	if (heard?.draft !== undefined) {
+		return { text: heard.draft, dontKnow: false };
+	}
+	return { text: typed, dontKnow: unsure };
+}
+
+/**
+ * The card's own copy of its saved draft, which typing changes at once and saves after a pause.
+ * The engine owns the draft: the copy follows it, except for an echo of typing it already shows.
+ */
+function useTypedDraft(
+	saved: AnswerDraft | undefined,
+	onDraft: ((text: string) => void) | undefined,
+) {
+	const savedText = saved?.text;
+	const savedUnsure = saved?.dontKnow === true;
+	const [typed, setTyped] = useState(savedText ?? "");
+	const [unsure, setUnsure] = useState(savedUnsure);
+	const sent = useRef<string>(undefined);
+	useEffect(() => {
+		if (savedUnsure || savedText !== sent.current) {
+			setTyped(savedText ?? "");
+			setUnsure(savedUnsure);
+		}
+	}, [savedText, savedUnsure]);
+	const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
+	useEffect(() => () => clearTimeout(pause.current), []);
+	const type = (text: string) => {
+		setTyped(text);
+		setUnsure(false);
+		clearTimeout(pause.current);
+		pause.current = setTimeout(() => {
+			sent.current = text;
+			onDraft?.(text);
+		}, draftPause);
+	};
+	return { typed, unsure, type };
 }
 
 export type AnswerKind = "text" | "number" | "long";
@@ -198,26 +242,9 @@ export function AskCard({
 	saved,
 	onDraft,
 }: AskCardProps) {
-	// The engine owns the draft. The box follows it, except for an echo of typing it already shows.
-	const [typed, setTyped] = useState(saved ?? "");
-	const sent = useRef<string>(undefined);
-	useEffect(() => {
-		if (saved !== sent.current) {
-			setTyped(saved ?? "");
-		}
-	}, [saved]);
-	const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
-	useEffect(() => () => clearTimeout(pause.current), []);
-	const type = (text: string) => {
-		setTyped(text);
-		clearTimeout(pause.current);
-		pause.current = setTimeout(() => {
-			sent.current = text;
-			onDraft?.(text);
-		}, draftPause);
-	};
-	const heardDontKnow = heard?.dontKnow === true;
-	const draft = shownDraft(heard, typed);
+	const { typed, unsure, type } = useTypedDraft(saved, onDraft);
+	const shown = shownDraft(heard, typed, unsure);
+	const draft = shown.text;
 	const hearing = heard !== undefined;
 	// A written answer grows with its text, so a long one said out loud stays readable. After every
 	// render the box fits its text, which only the draft changes; fitting again changes nothing.
@@ -252,7 +279,9 @@ export function AskCard({
 	}
 	const submit = (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		if (draft.trim()) {
+		if (shown.dontKnow) {
+			lock({ text: "", dontKnow: true });
+		} else if (draft.trim()) {
 			lock({ text: draft.trim() });
 		}
 	};
@@ -284,7 +313,7 @@ export function AskCard({
 						<button
 							className="press-button"
 							type="submit"
-							disabled={!(open && draft.trim())}
+							disabled={!(open && (shown.dontKnow || draft.trim()))}
 						>
 							Lock in
 						</button>
@@ -292,7 +321,7 @@ export function AskCard({
 							className="text-button ask-dont-know"
 							type="button"
 							disabled={!open}
-							data-heard={(heardDontKnow && open) || undefined}
+							data-heard={(shown.dontKnow && open) || undefined}
 							onClick={() => lock({ text: "", dontKnow: true })}
 						>
 							I don't know

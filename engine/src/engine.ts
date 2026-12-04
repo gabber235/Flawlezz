@@ -6,6 +6,7 @@ import {
 	onMap,
 	lastPadSend,
 	padChange,
+	type AnswerDraft,
 	type ChatSummary,
 	type Command,
 	type Device,
@@ -15,6 +16,7 @@ import {
 	type ConversationId,
 	type DropReason,
 	type QueuedWords,
+	type HeardAnswer,
 	type HeardSum,
 	type Listening,
 	type Lesson,
@@ -334,6 +336,27 @@ function cameBackNote(restored: boolean, away: string): string {
 
 /** Characters of material a lesson is briefed with: plenty for one idea, small next to a model's context. */
 const lessonSourceBudget = 24_000;
+
+/** What a spoken turn leaves as the card's draft: a heard answer, a said "I don't know", or nothing. */
+function heardDraft(answer: HeardAnswer): AnswerDraft | undefined {
+	if (answer.dontKnow) {
+		return { dontKnow: true };
+	}
+	return answer.draft && answer.from !== undefined
+		? { text: answer.draft }
+		: undefined;
+}
+
+/** What a card holds while the learner talks: what was heard, else its saved draft, a kept "I don't know" too. */
+function cardHolds(
+	answer: HeardAnswer,
+	saved: AnswerDraft | undefined,
+): { readonly dontKnow: boolean; readonly text: string | undefined } {
+	if (answer.dontKnow || answer.draft !== undefined) {
+		return { dontKnow: answer.dontKnow === true, text: answer.draft };
+	}
+	return { dontKnow: saved?.dontKnow === true, text: saved?.text };
+}
 
 /** How long ending a spoken turn waits for the card's draft to catch up with the words, in milliseconds. */
 const draftWait = 3000;
@@ -1395,13 +1418,10 @@ export function createEngine({
 		const heard = hearing.sums.listening;
 		const answer = hearing.answer?.answer;
 		stopHearing(session);
-		// An answer heard on the open card fills the card's draft.
-		if (answer?.draft && answer.from !== undefined) {
-			session.log.publish({
-				type: "answer-drafted",
-				ask: answer.ask,
-				draft: { text: answer.draft },
-			});
+		// An answer heard on the open card fills the card's draft, and so does a said "I don't know".
+		const draft = answer && heardDraft(answer);
+		if (answer && draft) {
+			session.log.publish({ type: "answer-drafted", ask: answer.ask, draft });
 		}
 		queueOrSend(
 			session,
@@ -1709,8 +1729,9 @@ export function createEngine({
 			return;
 		}
 		const heard = hearing.sums.listening;
-		const { ask, draft, dontKnow } = answer.answer;
-		const text = draft ?? session.log.state.answerDrafts?.[ask]?.text;
+		const { ask } = answer.answer;
+		const saved = session.log.state.answerDrafts?.[ask];
+		const { dontKnow, text } = cardHolds(answer.answer, saved);
 		// A heard "I don't know" locks like the button; otherwise what the card holds.
 		const given = dontKnow ? undefined : text?.trim();
 		if (
@@ -1737,7 +1758,7 @@ export function createEngine({
 					heard: heard.words,
 					sums: heard.sums,
 					answer: answer.answer,
-					saved: session.log.state.answerDrafts?.[ask]?.text,
+					saved,
 					replying: session.turn !== undefined,
 				},
 			});

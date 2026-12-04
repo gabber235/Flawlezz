@@ -332,7 +332,7 @@ function AskSlot({
 }) {
 	const { onAnswer, answers } = useContext(AnswerContext);
 	const { heard, saved, onDraft } = useContext(CardDraftsContext);
-	const draft = saved?.[name]?.text;
+	const draft = saved?.[name];
 	return (
 		<AskCard
 			kind={kind === "number" || kind === "long" ? kind : "text"}

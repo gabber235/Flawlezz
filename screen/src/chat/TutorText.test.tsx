@@ -13,6 +13,9 @@ const html = (text: string, active = false) =>
 		<TutorText text={text} onSay={active ? noop : undefined} />,
 	).replaceAll(">\n<", "><");
 
+/** The card's Lock in button, pressable. */
+const openLockIn = /<button class="press-button" type="submit">Lock in/;
+
 /** The card's I don't know button, marked as what the learner said. */
 const markedDontKnow = /<button[^>]*data-heard="true"[^>]*>I don&#x27;t know/;
 
@@ -200,6 +203,28 @@ describe("TutorText", () => {
 			expect(quiet).not.toContain("lock it in");
 			expect(quiet).toContain('value="9"');
 		}
+	});
+
+	test("an I don't know kept when the learner stopped talking stays marked, and Lock in can lock it", () => {
+		const ask = ":::ask[Your guess]{#q1 answer=number}\nBy what factor?\n:::";
+		const kept = renderToStaticMarkup(
+			<CardDraftsContext.Provider value={{ saved: { q1: { dontKnow: true } } }}>
+				<TutorText text={ask} onAnswer={async () => true} />
+			</CardDraftsContext.Provider>,
+		);
+		expect(kept).toContain('value=""');
+		expect(kept).toMatch(markedDontKnow);
+		expect(kept).not.toContain("Listening for your answer");
+		expect(kept).toMatch(openLockIn);
+
+		// A typed draft from before leaves the button unmarked.
+		const typed = renderToStaticMarkup(
+			<CardDraftsContext.Provider value={{ saved: { q1: { text: "4" } } }}>
+				<TutorText text={ask} onAnswer={async () => true} />
+			</CardDraftsContext.Provider>,
+		);
+		expect(typed).toContain('value="4"');
+		expect(typed).not.toMatch(markedDontKnow);
 	});
 
 	test("an ask block draws an answer box with a lock and I don't know", () => {
