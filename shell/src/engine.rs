@@ -58,7 +58,8 @@ impl Engine {
             Err(error) => {
                 let message = format!("could not start the engine: {error}");
                 crate::journal::problem(&message);
-                let _ = report.send(Some(Err(message)));
+                // Sending fails only once every receiver is gone, and the Engine below keeps one.
+                drop(report.send(Some(Err(message))));
                 None
             }
         };
