@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0](https://github.com/gabber235/Flawlezz/compare/v0.2.0...v0.3.0) (2026-12-04)
+
+
+### Features
+
+* voice fills the card from its sums, converts units, hears "I don't know", and keeps a journal ([#19](https://github.com/gabber235/Flawlezz/issues/19)) ([4df085b](https://github.com/gabber235/Flawlezz/commit/4df085b0e0f5417ead37f1c5b4e92550be8db7e5))
+
+
+### Bug fixes
+
+* a said "I don't know" stays on the card when the learner taps stop ([#22](https://github.com/gabber235/Flawlezz/issues/22)) ([1c22054](https://github.com/gabber235/Flawlezz/commit/1c220545cc1346e776599f00afebfeabd1ad07a4))
+* a tutor visual's frame always gets its scene ([#23](https://github.com/gabber235/Flawlezz/issues/23)) ([aee86dc](https://github.com/gabber235/Flawlezz/commit/aee86dc010d253ad26df385f62b75cd75ca20f43))
+* Claude Code no longer asks before every git push and curl ([#20](https://github.com/gabber235/Flawlezz/issues/20)) ([3e2928d](https://github.com/gabber235/Flawlezz/commit/3e2928dcbc03953d1d57d1c5e8e4db53ad03ffe2))
+* the map measures its zoom buttons' corner in its own pixels ([#17](https://github.com/gabber235/Flawlezz/issues/17)) ([e9ea80a](https://github.com/gabber235/Flawlezz/commit/e9ea80ac2c0e7abc368c69f3ac3abf0c4ac0c048))
+* the tutor's visuals draw in the installed app again ([#21](https://github.com/gabber235/Flawlezz/issues/21)) ([ca668ee](https://github.com/gabber235/Flawlezz/commit/ca668ee9c03a6244b999bf519610998746daf87b))
+
 ## [0.2.0](https://github.com/gabber235/Flawlezz/compare/v0.1.0...v0.2.0) (2026-12-02)
 
 
