@@ -13,6 +13,9 @@ const html = (text: string, active = false) =>
 		<TutorText text={text} onSay={active ? noop : undefined} />,
 	).replaceAll(">\n<", "><");
 
+/** The card's I don't know button, marked as what the learner said. */
+const markedDontKnow = /<button[^>]*data-heard="true"[^>]*>I don&#x27;t know/;
+
 describe("TutorText", () => {
 	test("renders plain markdown", () => {
 		const out = html("Hi **there**, *friend*.\n\n- one\n- two");
@@ -158,7 +161,12 @@ describe("TutorText", () => {
 
 	test("while the learner talks, the open card shows it listens and fills in what it heard", () => {
 		const ask = ":::ask[Your guess]{#q1 answer=number}\nBy what factor?\n:::";
-		const card = (heard?: { ask: string; draft?: string; locking?: true }) =>
+		const card = (heard?: {
+			ask: string;
+			draft?: string;
+			dontKnow?: true;
+			locking?: true;
+		}) =>
 			renderToStaticMarkup(
 				<CardDraftsContext.Provider
 					value={{ heard, saved: { q1: { text: "9" } } }}
@@ -176,6 +184,10 @@ describe("TutorText", () => {
 		const filled = card({ ask: "q1", draft: "2" });
 		expect(filled).toContain('value="2"');
 		expect(filled).toContain('data-heard="true"');
+
+		const unsure = card({ ask: "q1", dontKnow: true });
+		expect(unsure).toContain('value=""');
+		expect(unsure).toMatch(markedDontKnow);
 
 		const locking = card({ ask: "q1", draft: "2", locking: true });
 		expect(locking).toContain("Locking in");

@@ -26,6 +26,7 @@ import type { Reader } from "./library/library.ts";
 import { refuse } from "./refusal.ts";
 import { piTutorModel, type TutorModel } from "./model.ts";
 import { logProblem } from "./log.ts";
+import { type Journal, journaledModel, noJournal } from "./journal.ts";
 
 const makerPrefix = /^[^:]{1,40}:\s+/;
 const refusedKey =
@@ -160,6 +161,8 @@ export interface AiSetupOptions {
 	readonly backgroundDefaults?: Readonly<Record<string, readonly string[]>>;
 	/** Defaults to one tiny request through the provider, see `requestCheck`. */
 	readonly check?: CredentialCheck;
+	/** Where every call to a model is recorded. Defaults to nowhere. */
+	readonly journal?: Journal;
 }
 
 /**
@@ -174,7 +177,14 @@ export async function startAiSetup({
 	defaults,
 	backgroundDefaults = {},
 	check = requestCheck(models),
+	journal = noJournal,
 }: AiSetupOptions): Promise<AiSetup> {
+	const modelFor = (chosen: Model<Api>) =>
+		journaledModel(
+			piTutorModel(models, chosen),
+			`${chosen.provider}/${chosen.id}`,
+			journal,
+		);
 	const providers = models
 		.getProviders()
 		.filter((p) => p.getModels().length > 0 && signInOptions(p).length > 0);
@@ -541,10 +551,10 @@ export async function startAiSetup({
 		execute,
 		tutorModel() {
 			const chosen = chosenModel();
-			return chosen ? piTutorModel(models, chosen) : undefined;
+			return chosen ? modelFor(chosen) : undefined;
 		},
 		backgroundModels() {
-			return backgroundModels().map((each) => piTutorModel(models, each));
+			return backgroundModels().map(modelFor);
 		},
 		reader() {
 			const chosen = chosenModel();
@@ -554,7 +564,7 @@ export async function startAiSetup({
 			const provider =
 				models.getProvider(chosen.provider)?.name ?? chosen.provider;
 			return {
-				model: piTutorModel(models, chosen),
+				model: modelFor(chosen),
 				sees: chosen.input.includes("image"),
 				explain: (message) => explainFailure(provider, message).message,
 			};

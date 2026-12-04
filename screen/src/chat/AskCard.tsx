@@ -173,6 +173,14 @@ function AnswerField({
 	);
 }
 
+/**
+ * What the answer box shows: while they talk what is heard, and dropping the words shows the
+ * saved draft again. A said "I don't know" empties it; the button the lock will press is marked.
+ */
+function shownDraft(heard: HeardAnswer | undefined, typed: string): string {
+	return heard?.dontKnow ? "" : (heard?.draft ?? typed);
+}
+
 export type AnswerKind = "text" | "number" | "long";
 
 /**
@@ -208,8 +216,8 @@ export function AskCard({
 			onDraft?.(text);
 		}, draftPause);
 	};
-	// While they talk the box shows what is heard; dropping the words shows the saved draft again.
-	const draft = heard?.draft ?? typed;
+	const heardDontKnow = heard?.dontKnow === true;
+	const draft = shownDraft(heard, typed);
 	const hearing = heard !== undefined;
 	// A written answer grows with its text, so a long one said out loud stays readable. After every
 	// render the box fits its text, which only the draft changes; fitting again changes nothing.
@@ -281,9 +289,10 @@ export function AskCard({
 							Lock in
 						</button>
 						<button
-							className="text-button"
+							className="text-button ask-dont-know"
 							type="button"
 							disabled={!open}
+							data-heard={(heardDontKnow && open) || undefined}
 							onClick={() => lock({ text: "", dontKnow: true })}
 						>
 							I don't know

@@ -8,6 +8,7 @@ import type { Listening } from "@flawlezz/protocol";
 import type { Context, TutorModel } from "./model.ts";
 import {
 	computeSums,
+	digitize,
 	eagerSums,
 	localExpression,
 	type WrittenSum,
@@ -65,6 +66,35 @@ describe("computeSums", () => {
 			{ id: "s3", expression: "€12.5 × 3", value: "€ 37.50" },
 			{ id: "s4", expression: "12 km ÷ 1 h", value: "12 km / h" },
 		]);
+	});
+});
+
+describe("unit conversions", () => {
+	test("a result is shown in the unit the learner asks for", () => {
+		expect(
+			computeSums([
+				{ id: "s1", expr: "64 kB / (10 Gb/s) + 200 ms", label: "total time" },
+				{ id: "s2", expr: "64 kB / s1 to Mb/s", label: "throughput" },
+			]).at(-1),
+		).toEqual({
+			id: "s2",
+			expression: "64 kB ÷ 200.051 ms in Mb/s",
+			value: "2.55934 Mb / s",
+			label: "throughput",
+		});
+	});
+});
+
+describe("digitize", () => {
+	test.each([
+		["three hundred and sixty", "360"],
+		["twelve point five", "12.5"],
+		["2.62 Mb/s", "2.62 Mb/s"],
+		["three hundred kB/s", "300 kB/s"],
+		["about 64 kB", "about 64 kB"],
+		["six thousand", "6000"],
+	])("%s gives %s", (text, digits) => {
+		expect(digitize(text)).toBe(digits);
 	});
 });
 

@@ -99,6 +99,7 @@ function prepare(expr: string): string {
 function readable(expr: string, shown: ReadonlyMap<string, string>): string {
 	return expr
 		.replace(/\b[a-z]\w*\b/gi, (word) => shown.get(word) ?? word)
+		.replace(/\s+to\s+/g, " in ")
 		.replace(/\s*\*\s*/g, " × ")
 		.replace(/\s*\/\s*(?=\d|\()/g, " ÷ ")
 		.replace(
@@ -618,22 +619,26 @@ export function computeSums(written: readonly WrittenSum[]): HeardSum[] {
 	return sums;
 }
 
-/** Turns number words into digits: "three hundred and sixty" becomes "360", "twelve point five" becomes "12.5". */
+/**
+ * Turns number words into digits: "three hundred and sixty" becomes "360", "twelve point five"
+ * becomes "12.5". Other words keep their case and a unit keeps its slash, because case and slash
+ * are the unit: "Mb/s" is megabits per second, "mb ÷ s" would be millibits divided by seconds.
+ */
 export function digitize(text: string): string {
 	const tokens =
 		text
-			.toLowerCase()
 			.replace(/(\d),(\d{3})/g, "$1$2")
 			.replace(/-/g, " ")
 			.replace(/[×✕*]/g, " × ")
-			.replace(/[÷/]/g, " ÷ ")
+			.replace(/÷|(?<!\p{L})\/|\/(?!\p{L})/gu, " ÷ ")
 			.replace(/%/g, " percent ")
 			.replace(/\.{3}|…/g, " … ")
-			.match(/\d+(?:\.\d+)?|\p{L}+|[^\s\p{L}\d]/gu) ?? [];
+			.match(/\d+(?:\.\d+)?|\p{L}+(?:\/\p{L}+)*|[^\s\p{L}\d]/gu) ?? [];
+	const words = tokens.map((token) => token.toLowerCase());
 	const out: string[] = [];
 	let i = 0;
 	while (i < tokens.length) {
-		const number = readNumber(tokens, i);
+		const number = readNumber(words, i);
 		out.push(number ? number.digits : (tokens[i] ?? ""));
 		i = number ? number.end : i + 1;
 	}
@@ -646,7 +651,7 @@ export function digitize(text: string): string {
  * pause before the same operator ("minus eight… minus eight hundred") replaces the last operand.
  */
 export function localExpression(words: string): string | undefined {
-	const tokens = digitize(words)
+	const tokens = digitize(words.toLowerCase())
 		.replace(divisionWords, "÷")
 		.replace(multiplicationWords, "×")
 		.split(whitespace)
@@ -677,6 +682,7 @@ Call show_sums with the COMPLETE list of sums that should be visible right now.
 - Units: use mathjs units when spoken (m, km, km/h, h, min, s, ms, g, kg, N, B, b, Mb/s). A plain count has no unit. Money: a plain number, with € or $ in front when the currency is said.
 - "percent of": 15% of 80 is "15 / 100 * 80". "Three fifths of 120" is "3/5 * 120".
 - A later sum may reference an earlier one by its id ("half of that" -> "s1 / 2").
+- When the learner wants a result in a unit ("in megabits per second", "how many kB/s is that", "in milliseconds"), convert it with mathjs "to": "s2 to Mb/s", "64 kB / 200 ms to kB/s". Use the unit they ask for; a conversion of an earlier sum is its own sum.
 - Keep ids stable across calls for the same sum. Drop a sum when the learner abandons it.
 - Talk without a calculation (musing, reading, chapter numbers, dates on their own) gets no sums: call show_sums with an empty list.
 - label: 1 to 4 words saying what the sum is.`;
@@ -709,6 +715,8 @@ export interface EagerSumsOptions {
 export interface EagerSums {
 	readonly listening: Listening;
 	readonly hear: (words: string) => void;
+	/** Resolves once the sums are up to date with the newest words, or every model failed on them. */
+	readonly settled: () => Promise<void>;
 	/** Ends the turn: the call in flight is cancelled and nothing changes any more. */
 	readonly stop: () => void;
 }
@@ -770,6 +778,7 @@ export function eagerSums({
 			show();
 			asking.hear(heard);
 		},
+		settled: () => asking.settled(),
 		stop() {
 			stopped = true;
 			asking.stop();

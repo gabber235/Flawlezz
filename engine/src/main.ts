@@ -17,9 +17,10 @@ import { type RunnerEntry, runnerFiles, startCodeSetup } from "./code-setup.ts";
 import { folderConversationStore } from "./conversation-store.ts";
 import { keychainCredentials } from "./credentials.ts";
 import { createEngine } from "./engine.ts";
+import { folderJournal } from "./journal.ts";
 import { openLibrary } from "./library/library.ts";
 import { folderLibraryStore } from "./library/store.ts";
-import { logProblem } from "./log.ts";
+import { journalProblems, logProblem } from "./log.ts";
 import { startServer } from "./server.ts";
 import { fileSettings } from "./settings.ts";
 import { backgroundModelDefaults, tutorModelDefaults } from "./tutor-models.ts";
@@ -50,11 +51,15 @@ const models = builtinModels({
 	authContext: noAmbientAuth,
 });
 const settings = fileSettings(join(dataDir, "settings.json"));
+// What happens is recorded for looking back at a problem; see journal.ts.
+const journal = await folderJournal(join(dataDir, "journal"));
+journalProblems(journal);
 const ai = await startAiSetup({
 	models,
 	settings,
 	defaults: tutorModelDefaults,
 	backgroundDefaults: backgroundModelDefaults,
+	journal,
 });
 
 const library = await openLibrary({
@@ -95,6 +100,7 @@ const server = startServer({
 		search,
 		code,
 		conversations: folderConversationStore(join(dataDir, "conversations")),
+		journal,
 	}),
 	token,
 	allowedOrigins,
@@ -108,4 +114,5 @@ for await (const _ of Bun.stdin.stream()) {
 }
 server.stop();
 await library.close();
+await journal.flushed();
 process.exit(0);

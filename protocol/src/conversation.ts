@@ -111,6 +111,11 @@ export interface HeardAnswer {
 	readonly draft?: string;
 	/** The stretch of `words` this turn's draft comes from, exactly as heard; missing until an answer was heard. */
 	readonly from?: string;
+	/**
+	 * The learner said they don't know the answer and gave none; `draft` is missing. Shown on
+	 * the card while they talk, and locked as "I don't know" only when they say to lock it in.
+	 */
+	readonly dontKnow?: true;
 	/** The learner said to lock it in: the card locks once the draft caught up, in a few seconds at most. */
 	readonly locking?: true;
 }
