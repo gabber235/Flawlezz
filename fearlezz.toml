@@ -88,3 +88,9 @@ on = ["mac"]
 version = "shell/Cargo.toml"
 files = ["dist/*"]
 dry = "package-app"
+
+# Claude Code asks before nothing: the agents piece of Fearlezz 0.6.1 still adds an ask list
+# (git push, curl) that prompts on every push. Fearlezz main drops it (fearlezz#120); remove this
+# override once the pinned Fearlezz is 0.7.0 or newer.
+[settings.claude.permissions]
+ask = []
