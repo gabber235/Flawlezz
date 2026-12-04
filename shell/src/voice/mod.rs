@@ -205,6 +205,10 @@ struct Stopped {
 }
 
 fn emit(app: &AppHandle, event: Event) {
+    // Heard words reach the engine, which journals them; the level is only for the glyph.
+    if let Event::Stopped(problem) = &event {
+        crate::journal::record("voice-stopped", serde_json::json!({ "problem": problem }));
+    }
     let sent = match event {
         Event::Heard(text) => app.emit("voice-heard", Heard { text }),
         Event::Level(level) => app.emit("voice-level", Level { level }),
@@ -283,6 +287,10 @@ pub async fn voice_download(app: AppHandle, id: RecognizerId) -> Result<(), Stri
     .await
     .unwrap_or_else(|_| Err("The download stopped unexpectedly.".into()));
     voice.downloading.store(false, Ordering::SeqCst);
+    crate::journal::record(
+        "voice-download",
+        serde_json::json!({ "recognizer": id, "problem": outcome.as_ref().err() }),
+    );
     if outcome.is_ok() {
         voice.warm_up();
     }
@@ -331,6 +339,10 @@ fn start(app: &AppHandle) {
         Ok(opened) => opened,
         Err(problem) => return fail(problem),
     };
+    crate::journal::record(
+        "voice-started",
+        serde_json::json!({ "recognizer": id, "rate": rate }),
+    );
     let reporter = app.clone();
     let open = opener(id, &voice.data_dir, "", voice.loaded.clone());
     let turns = voice.data_dir.join("voice").join("turns");

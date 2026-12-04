@@ -77,10 +77,10 @@ fn forget_old(data_dir: &Path) {
     if old.exists()
         && let Err(error) = fs::remove_dir_all(&old)
     {
-        eprintln!(
+        crate::journal::problem(format!(
             "could not remove the old Fluid Speech Pro model at {}: {error}",
             old.display()
-        );
+        ));
     }
 }
 
@@ -277,7 +277,9 @@ mod engine {
         let data_dir = data_dir.to_path_buf();
         std::thread::spawn(move || {
             if let Err(problem) = model(&data_dir, &loaded) {
-                eprintln!("Fluid Speech Pro did not load in the background: {problem}");
+                crate::journal::problem(format!(
+                    "Fluid Speech Pro did not load in the background: {problem}"
+                ));
             }
         });
     }

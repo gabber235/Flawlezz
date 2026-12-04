@@ -1,11 +1,11 @@
 import type { Tool } from "@earendil-works/pi-ai";
 import type { HeardAnswer, HeardSum } from "@flawlezz/protocol";
 import type { Ask } from "./asks.ts";
-import Type from "typebox";
+import Type, { type Static } from "typebox";
 import { Compile } from "typebox/compile";
 import { eager, toolArguments } from "./eager.ts";
 import type { TutorModel } from "./model.ts";
-import { digitize } from "./sums.ts";
+import { digitize, type EagerSums } from "./sums.ts";
 
 /**
  * Filling in the open question card while the learner talks. A background model keeps the
@@ -37,8 +37,16 @@ const AnswerArgs = Type.Object({
 		description:
 			'The words of the transcript the draft comes from, copied exactly, or "".',
 	}),
+	dontKnow: Type.Optional(
+		Type.Boolean({
+			description:
+				"True only when the learner gives up on this question without an answer.",
+		}),
+	),
 });
 const checkAnswerArgs = Compile(AnswerArgs);
+
+type AnswerReply = Static<typeof AnswerArgs>;
 
 const showAnswerTool: Tool = {
 	name: "show_answer",
@@ -50,7 +58,7 @@ async function call(
 	model: TutorModel,
 	prompt: string,
 	signal: AbortSignal,
-): Promise<{ draft: string; from: string } | undefined> {
+): Promise<AnswerReply | undefined> {
 	const args = await toolArguments(
 		model,
 		answerSystemPrompt,
@@ -97,6 +105,7 @@ Call show_answer with the draft and where it came from, as they should be right 
 - Answer kind number: digits, with the unit when they say one ("six thousand" is "6000", "honderd megabit" is "100 Mb/s"). text: a short phrase in their words. long: their whole answer as one to three clean sentences, only what they said, adding nothing; start as soon as they begin and let it grow.
 - Keep the learner's language.
 - Words that tell the app to lock or submit the answer ("lock it in", "that's my answer", "go") are not part of the draft.
+- dontKnow: true only when the learner gives up on this question without giving an answer ("I don't know", "no idea", "geen idee", "I have no clue, I can't remember it"); draft is then "". It is not "I don't know" when they still think it through ("I don't know... maybe 150" gives draft 150), when they don't know something else yet still answer ("I have no idea what SDN means, but I'd guess a central controller" gives that draft), or when they hedge an answer ("not sure, but 150"). An answer after it replaces it. Leave dontKnow out otherwise.
 - from: the stretch of the transcript the draft comes from, copied exactly, character for character, as one piece. For a correction, the corrected words. "" when draft is "".`;
 
 export function answerPrompt(
@@ -119,36 +128,40 @@ export interface EagerAnswer {
 	readonly hear: (words: string) => void;
 	/** The worked out sums changed: the draft is made again, so it can use a new result. */
 	readonly sumsChanged: () => void;
-	/** Resolves once the draft is up to date with the newest words. */
+	/**
+	 * Resolves once the draft is up to date with the newest words and the sums worked out from
+	 * them: the sums settle first, since new sums ask for the draft again (`sumsChanged`).
+	 */
 	readonly settled: () => Promise<void>;
 	readonly stop: () => void;
 }
 
 /**
  * One spoken turn's draft for `ask`: the lock is heard at once, the draft follows the model.
- * The model reads the words with the sums worked out from them (`sums`), so a result can go
- * into the draft without the learner saying it again.
+ * The model reads the words with the sums worked out from them (`sums`, the turn's), so a result
+ * can go into the draft without the learner saying it again.
  */
 export function eagerAnswer({
 	ask,
 	draft,
 	models,
-	sums = () => [],
+	sums,
 	onChange,
 	timeout,
 }: {
 	ask: Ask;
 	draft?: string | undefined;
 	models: () => readonly TutorModel[];
-	sums?: () => readonly HeardSum[];
+	sums: Pick<EagerSums, "listening" | "settled">;
 	onChange: () => void;
 	timeout?: number;
 }): EagerAnswer {
 	let answer: HeardAnswer = { ask: ask.id, ...(draft ? { draft } : {}) };
 	let heard = "";
 	// What the model is asked about: the words and the sums, so new sums alone ask again.
-	const input = (words: string) => JSON.stringify({ words, sums: sums() });
-	const asking = eager<{ draft: string; from: string }>({
+	const input = (words: string) =>
+		JSON.stringify({ words, sums: sums.listening.sums });
+	const asking = eager<AnswerReply>({
 		models,
 		timeout,
 		ask: (model, asked, signal) => {
@@ -180,7 +193,7 @@ export function eagerAnswer({
 						draft: heardDraft,
 						...(from === undefined ? {} : { from }),
 					}
-				: { ask: ask.id };
+				: { ask: ask.id, ...(reply.dontKnow ? { dontKnow: true } : {}) };
 			onChange();
 		},
 	});
@@ -197,7 +210,10 @@ export function eagerAnswer({
 				asking.hear(input(heard));
 			}
 		},
-		settled: () => asking.settled(),
+		async settled() {
+			await sums.settled();
+			await asking.settled();
+		},
 		stop: () => asking.stop(),
 	};
 }

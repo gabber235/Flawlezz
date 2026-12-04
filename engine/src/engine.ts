@@ -99,6 +99,7 @@ import {
 	welcomeText,
 } from "./tutor-voice.ts";
 import { logProblem } from "./log.ts";
+import { type Journal, noJournal } from "./journal.ts";
 
 /**
  * One conversation's state inside the engine. The log is what screens see; the transcript
@@ -337,16 +338,17 @@ const lessonSourceBudget = 24_000;
 /** How long ending a spoken turn waits for the card's draft to catch up with the words, in milliseconds. */
 const draftWait = 3000;
 
-/** Settles when `promise` does or after `ms`, whichever is first. */
-async function within(promise: Promise<void>, ms: number): Promise<void> {
+/** Settles when `promise` does or after `ms`, whichever is first: true when `promise` settled in time. */
+async function within(promise: Promise<void>, ms: number): Promise<boolean> {
 	let timer: ReturnType<typeof setTimeout> | undefined;
-	await Promise.race([
-		promise,
-		new Promise<void>((resolve) => {
-			timer = setTimeout(resolve, ms);
+	const done = await Promise.race([
+		promise.then(() => true),
+		new Promise<false>((resolve) => {
+			timer = setTimeout(() => resolve(false), ms);
 		}),
 	]);
 	clearTimeout(timer);
+	return done;
 }
 
 /** A turn stops calling tools after this many rounds, so a looping model cannot run up costs. */
@@ -533,6 +535,8 @@ export interface EngineOptions {
 	readonly sources?: OpenSources;
 	/** Runs the learner's code in the Workspace, once turned on in settings. Defaults to none, which keeps workspaces out of the tutor's tools. */
 	readonly code?: CodeService;
+	/** Where what happens in conversations is recorded for looking back. Defaults to nowhere. */
+	readonly journal?: Journal;
 }
 
 export type SetupListener = (setup: Setup) => void;
@@ -577,6 +581,7 @@ export function createEngine({
 	search,
 	sources = openSources({ web: search }),
 	code = noCode,
+	journal = noJournal,
 }: EngineOptions): Engine {
 	const startedAt = now();
 	// Every opening of the app is a fresh main chat, saved under its own key; the tutor remembers through the library.
@@ -598,6 +603,22 @@ export function createEngine({
 			device: "mac",
 			quiet: [],
 		};
+		session.log.subscribe((event) => {
+			// Streamed text is recorded once, whole, when its message completes.
+			if (event.type === "snapshot" || event.type === "text-appended") {
+				return;
+			}
+			const completed =
+				event.type === "message-completed"
+					? session.log.state.messages.find((m) => m.id === event.messageId)
+					: undefined;
+			journal.record({
+				kind: "event",
+				conversation: id,
+				event,
+				...(completed ? { message: completed } : {}),
+			});
+		});
 		let saving = Promise.resolve();
 		session.log.subscribe((event) => {
 			// Streaming text and what is heard change many times a second; neither is worth a save on its own.
@@ -1654,15 +1675,15 @@ export function createEngine({
 				ask,
 				draft: session.log.state.answerDrafts?.[ask.id]?.text,
 				models: () => ai.backgroundModels(),
-				sums: () => hearing.sums.listening.sums,
+				sums: hearing.sums,
 				onChange: () => publishListening(session),
 			});
 	}
 
 	/**
 	 * "Lock it in": final once said, like tapping Lock in. Locks what the card holds once the draft
-	 * caught up with the words up to the phrase, the heard draft or else what was typed, and ends
-	 * the turn. With nothing to lock, or while the tutor replies, listening goes on.
+	 * caught up with the words up to the phrase (a heard "I don't know", the heard draft, or else
+	 * what was typed) and ends the turn. With nothing to lock, or while the tutor replies, listening goes on.
 	 */
 	async function lockByVoice(
 		session: Session,
@@ -1675,21 +1696,30 @@ export function createEngine({
 		hearing.locking = true;
 		publishListening(session);
 		// The draft may lag the words by a call or two; a lock that waits longer feels broken.
-		await within(answer.settled(), draftWait);
+		const caught = await within(answer.settled(), draftWait);
+		if (!caught) {
+			journal.record({
+				kind: "decision",
+				conversation: session.log.state.id,
+				what: `a said lock stopped waiting for the sums and the draft after ${draftWait} ms`,
+			});
+		}
 		hearing.locking = false;
 		if (session.hearing !== hearing || hearing.answer !== answer) {
 			return;
 		}
 		const heard = hearing.sums.listening;
-		const { ask, draft } = answer.answer;
+		const { ask, draft, dontKnow } = answer.answer;
 		const text = draft ?? session.log.state.answerDrafts?.[ask]?.text;
+		// A heard "I don't know" locks like the button; otherwise what the card holds.
+		const given = dontKnow ? undefined : text?.trim();
 		if (
 			!(
-				text?.trim() &&
+				(dontKnow || given) &&
 				lockAnswer(
 					session,
 					ask,
-					text,
+					given,
 					withQueued(
 						session.log.state.queued,
 						withoutLock(heard.words),
@@ -1699,6 +1729,18 @@ export function createEngine({
 			)
 		) {
 			// Nothing to lock (or the tutor is still replying): they keep talking.
+			journal.record({
+				kind: "decision",
+				conversation: session.log.state.id,
+				what: "a said lock did not lock",
+				details: {
+					heard: heard.words,
+					sums: heard.sums,
+					answer: answer.answer,
+					saved: session.log.state.answerDrafts?.[ask]?.text,
+					replying: session.turn !== undefined,
+				},
+			});
 			publishListening(session);
 			return;
 		}
@@ -1836,13 +1878,22 @@ export function createEngine({
 		return { ok: true, material: material.id };
 	}
 
-	// biome-ignore lint/suspicious/useAwait: the Engine contract returns a promise, and async turns a command that throws into a rejection rather than a throw at the caller.
 	async function execute(
 		command: Command,
 		device: Device = "mac",
 	): Promise<CommandResult> {
 		if ("conversationId" in command) {
-			return converse(command, device);
+			// Only conversation commands are journaled: others can carry keys and passwords.
+			const started = performance.now();
+			const ms = () => Math.round(performance.now() - started);
+			try {
+				const result = await converse(command, device);
+				journal.record({ kind: "command", device, command, ms: ms(), result });
+				return result;
+			} catch (error) {
+				journal.record({ kind: "command", device, command, ms: ms(), error });
+				throw error;
+			}
 		}
 		switch (command.type) {
 			case "retry-reading":

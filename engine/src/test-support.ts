@@ -30,6 +30,7 @@ import { memoryLibraryStore } from "./library/store.ts";
 import { memorySettings, type Settings } from "./settings.ts";
 import type { OpenSources } from "./sources.ts";
 import { startWebSearch, type WebSearch } from "./web-search.ts";
+import type { Journal, JournalEntry } from "./journal.ts";
 
 /** A network that is never reachable, so tests never touch the real one. */
 const offlineFetch = (() =>
@@ -117,6 +118,8 @@ function reply(
 }
 
 export interface TestAiOptions {
+	/** Where model calls (and, for an engine, what happens in conversations) are recorded. */
+	readonly journal?: Journal;
 	/** The tutor's replies, in order. */
 	readonly responses?: readonly AssistantMessage[];
 	/** The lesson tutor's replies, in order; lessons run beside the main chat, so they have their own script. */
@@ -198,6 +201,7 @@ export async function testAi({
 	rejectKeys = false,
 	tutor = "Faux: Test Tutor",
 	otherModels = [{ id: "other", name: "Other Model" }],
+	journal,
 }: TestAiOptions = {}): Promise<TestAi> {
 	const contexts: SeenContext[] = [];
 	const toolNames: string[][] = [];
@@ -411,6 +415,7 @@ export async function testAi({
 		settings,
 		defaults: { openrouter: "tutor" },
 		backgroundDefaults,
+		...(journal ? { journal } : {}),
 		check(model) {
 			checked.push(model.id);
 			return rejectKeys
@@ -460,6 +465,18 @@ export const offlineSources: OpenSources = {
 	read: () => Promise.reject(new Error("offline")),
 };
 
+/** A journal in memory, for checking what was recorded. */
+export function memoryJournal(): Journal & {
+	readonly entries: JournalEntry[];
+} {
+	const entries: JournalEntry[] = [];
+	return {
+		entries,
+		record: (entry) => entries.push(entry),
+		flushed: () => Promise.resolve(),
+	};
+}
+
 /** An engine on the faux OpenRouter (connected unless told otherwise), with message ids m1, m2, ... */
 export async function testEngine({
 	now,
@@ -467,6 +484,7 @@ export async function testEngine({
 	code,
 	connected = true,
 	known,
+	journal,
 	...options
 }: TestAiOptions & {
 	readonly now?: () => number;
@@ -477,7 +495,11 @@ export async function testEngine({
 } = {}): Promise<
 	TestAi & { engine: Engine; library: MaterialLibrary; search: WebSearch }
 > {
-	const test = await testAi({ ...options, connected });
+	const test = await testAi({
+		...options,
+		connected,
+		...(journal ? { journal } : {}),
+	});
 	const library = await testLibrary(test.ai);
 	known?.(library);
 	let next = 0;
@@ -494,6 +516,7 @@ export async function testEngine({
 			search,
 			sources,
 			...(code ? { code: readyCode(code) } : {}),
+			...(journal ? { journal } : {}),
 		}),
 	};
 }

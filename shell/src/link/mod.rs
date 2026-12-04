@@ -67,7 +67,9 @@ pub async fn bind(secret: SecretKey, reach: Reach, accepts: bool) -> Result<Endp
                     lookup.add(mdns);
                 }
             }
-            Err(error) => eprintln!("link: local network lookup unavailable: {error}"),
+            Err(error) => {
+                crate::journal::problem(format!("link: local network lookup unavailable: {error}"));
+            }
         }
     }
     Ok(endpoint)

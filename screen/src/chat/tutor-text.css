@@ -376,6 +376,16 @@ textarea.ask-field {
 		box-shadow 0.3s;
 }
 
+.ask-dont-know[data-heard] {
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--primary) 14%, transparent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+	transition:
+		background 0.3s,
+		box-shadow 0.3s;
+}
+
 .ask-say {
 	color: var(--soft);
 	font-size: 0.9em;

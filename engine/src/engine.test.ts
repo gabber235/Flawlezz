@@ -15,6 +15,7 @@ import { memoryConversationStore } from "./conversation-store.ts";
 import { createEngine, type Engine } from "./engine.ts";
 import {
 	defined,
+	memoryJournal,
 	nextEvent,
 	scriptedRunner,
 	setupWhere,
@@ -2392,6 +2393,77 @@ describe("voice on an open question card", () => {
 		});
 	});
 
+	test("a lock that points at a sum waits for that sum before it reads the draft", async () => {
+		const { engine } = await asked({
+			sums: [
+				fauxAssistantMessage(
+					fauxToolCall("show_sums", {
+						sums: [{ id: "s1", expr: "12 * 9", label: "crates" }],
+					}),
+					{ stopReason: "toolUse" },
+				),
+			],
+			// The draft can only come from the sum: without it there is no answer yet.
+			answers: (prompt: string) =>
+				prompt.includes("= 108")
+					? answerReply("108", "so you fill that in")
+					: answerReply(""),
+			responses: [fauxAssistantMessage("Why 108?")],
+		});
+		const replied = nextEvent(engine, main, "message-completed");
+
+		await engine.execute({
+			type: "hear",
+			conversationId: main,
+			words: "twelve crates of nine, so you fill that in, lock it in",
+		});
+		await replied;
+
+		expect(lastParts(engine)?.[0]).toMatchObject({
+			kind: "answer",
+			ask: "q1",
+			text: "108",
+		});
+	});
+
+	test("a said I don't know shows on the card and locks only when they say lock it in", async () => {
+		const dontKnow = fauxAssistantMessage(
+			fauxToolCall("show_answer", { draft: "", from: "", dontKnow: true }),
+			{ stopReason: "toolUse" },
+		);
+		const { engine, contexts } = await asked({
+			answers: [dontKnow, dontKnow],
+			responses: [fauxAssistantMessage("Let's work it out together.")],
+		});
+
+		await engine.execute({
+			type: "hear",
+			conversationId: main,
+			words: "I can't remember it, so I don't know",
+		});
+		await until(() => live(engine)?.dontKnow === true);
+		expect(live(engine)).toEqual({ ask: "q1", dontKnow: true });
+		expect(engine.conversation(main)?.messages.at(-1)?.role).toBe("tutor");
+
+		const replied = nextEvent(engine, main, "message-completed");
+		await engine.execute({
+			type: "hear",
+			conversationId: main,
+			words: "I can't remember it, so I don't know. Lock it in.",
+		});
+		await replied;
+
+		expect(lastParts(engine)?.[0]).toMatchObject({
+			kind: "answer",
+			ask: "q1",
+			text: "",
+			dontKnow: true,
+		});
+		expect(defined(contexts.at(-1)).messages.at(-1)?.text).toContain(
+			"(My locked answer to q1: I don't know.)",
+		);
+	});
+
 	test("without an open card nothing is drafted", async () => {
 		const { engine, answerPrompts } = await testEngine();
 		await engine.execute({
@@ -2611,15 +2683,37 @@ describe("voice on an open question card", () => {
 		expect(kept(engine)).toBeUndefined();
 	});
 
-	test("lock it in with nothing on the card keeps listening", async () => {
-		const { engine } = await asked({ answers: [answerReply("")] });
+	test("lock it in with nothing on the card keeps listening, and the journal says why", async () => {
+		const journal = memoryJournal();
+		const { engine } = await asked({ answers: [answerReply("")], journal });
 		await engine.execute({
 			type: "hear",
 			conversationId: main,
 			words: "lock it in",
 		});
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		await until(() => journal.entries.some((e) => e.kind === "decision"));
 		expect(engine.conversation(main)?.listening?.words).toBe("lock it in");
+		expect(journal.entries).toContainEqual(
+			expect.objectContaining({
+				kind: "decision",
+				what: "a said lock did not lock",
+				details: expect.objectContaining({ heard: "lock it in" }),
+			}),
+		);
+		expect(journal.entries).toContainEqual(
+			expect.objectContaining({
+				kind: "command",
+				command: { type: "hear", conversationId: main, words: "lock it in" },
+				result: { ok: true },
+			}),
+		);
+		expect(journal.entries).toContainEqual(
+			expect.objectContaining({
+				kind: "model-call",
+				tools: ["show_answer"],
+				outcome: expect.objectContaining({ ended: "reply" }),
+			}),
+		);
 		await engine.execute({
 			type: "stop-hearing",
 			conversationId: main,
