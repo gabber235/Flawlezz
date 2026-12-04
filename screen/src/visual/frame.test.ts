@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { framePolicy, type VisualTheme, visualDocument } from "./frame.ts";
+import { type VisualTheme, visualDocument } from "./frame.ts";
 
 const theme: VisualTheme = {
 	bg: "#000",
@@ -16,17 +16,6 @@ const theme: VisualTheme = {
 };
 
 describe("visualDocument", () => {
-	test("allows no network, only inline scripts and styles", () => {
-		const doc = visualDocument({
-			code: "Kit.scene({})",
-			kit: "window.Kit = {}",
-			theme,
-		});
-		expect(doc).toContain(
-			`content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:"`,
-		);
-	});
-
 	test("a scene cannot close its script element early", () => {
 		const doc = visualDocument({
 			// biome-ignore lint/security/noSecrets: a script injection sample in a test, not a secret
@@ -47,7 +36,9 @@ describe("the frame's host page", () => {
 		"utf8",
 	);
 
-	test("keeps the same policy as the scene's document", () => {
-		expect(host).toContain(`content="${framePolicy}"`);
+	test("allows no network, only inline scripts and styles", () => {
+		expect(host).toContain(
+			`content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:"`,
+		);
 	});
 });

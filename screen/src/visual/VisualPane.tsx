@@ -1,8 +1,8 @@
 import type { Library, SceneVisual, VisualPart } from "@flawlezz/protocol";
 import font from "@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?inline";
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import { convertFileSrc, isTauri } from "@tauri-apps/api/core";
 import type { ComponentProps } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { MapView } from "../map/MapView.tsx";
 import { PadView } from "../workspace/PadView.tsx";
 import { WorkspaceView } from "../workspace/WorkspaceView.tsx";
@@ -23,19 +23,13 @@ interface VisualPaneProps {
 	readonly pad: Omit<ComponentProps<typeof PadView>, "pad">;
 }
 
-let host: Promise<string> | undefined;
-
 /**
  * Where a visual's frame loads its host page (screen/public/visual-frame.html). The app's policy
  * forbids inline scripts and a srcdoc frame would inherit it, so the shell serves the page on its
- * own scheme, under the page's own policy, and says where; in a browser it sits beside the screen.
+ * own `visual` scheme, under the page's own policy; in a browser it sits beside the screen.
  */
-function frameHost(): Promise<string> {
-	host ??= isTauri()
-		? invoke<string>("visual_frame_address")
-		: Promise.resolve("/visual-frame.html");
-	return host;
-}
+const frameHost = () =>
+	isTauri() ? convertFileSrc("", "visual") : "/visual-frame.html";
 
 /**
  * The tutor's scene runs in a sandboxed frame with no network and no way into the app. The frame
@@ -55,7 +49,6 @@ function SceneFrame({
 			visualDocument({ code: visual.code, kit, theme: currentTheme(), font }),
 		[visual.code],
 	);
-	const [src, setSrc] = useState<string>();
 	const latest = useRef({ onProblem, document });
 	latest.current = { onProblem, document };
 
@@ -79,9 +72,6 @@ function SceneFrame({
 			}
 		};
 		window.addEventListener("message", listen);
-		frameHost().then(setSrc, (error: unknown) =>
-			latest.current.onProblem(`The visual's frame has no address: ${error}`),
-		);
 		return () => window.removeEventListener("message", listen);
 	}, []);
 
@@ -92,7 +82,7 @@ function SceneFrame({
 			className="visual-frame"
 			title={visual.title}
 			sandbox="allow-scripts"
-			src={src}
+			src={frameHost()}
 		/>
 	);
 }
