@@ -17,13 +17,18 @@ pub fn keep(dir: &Path, rate: u32, samples: &[f32]) {
     if samples.is_empty() {
         return;
     }
-    if let Err(error) = save(dir, rate, samples) {
-        eprintln!("could not keep the turn's audio: {error}");
+    match save(dir, rate, samples) {
+        Ok(file) => crate::journal::record(
+            "turn-audio",
+            serde_json::json!({ "file": file.display().to_string(), "seconds": samples.len() as f64 / f64::from(rate) }),
+        ),
+        Err(error) => crate::journal::problem(format!("could not keep the turn's audio: {error}")),
     }
     prune(dir, KEPT);
 }
 
-fn save(dir: &Path, rate: u32, samples: &[f32]) -> Result<(), hound::Error> {
+/// Writes the turn's WAV and returns its path.
+fn save(dir: &Path, rate: u32, samples: &[f32]) -> Result<PathBuf, hound::Error> {
     fs::create_dir_all(dir)?;
     let millis = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -34,11 +39,13 @@ fn save(dir: &Path, rate: u32, samples: &[f32]) -> Result<(), hound::Error> {
         bits_per_sample: 16,
         sample_format: hound::SampleFormat::Int,
     };
-    let mut writer = hound::WavWriter::create(dir.join(format!("turn-{millis}.wav")), spec)?;
+    let path = dir.join(format!("turn-{millis}.wav"));
+    let mut writer = hound::WavWriter::create(&path, spec)?;
     for &sample in samples {
         writer.write_sample((sample.clamp(-1.0, 1.0) * f32::from(i16::MAX)) as i16)?;
     }
-    writer.finalize()
+    writer.finalize()?;
+    Ok(path)
 }
 
 /// Removes the oldest turns so at most `kept` remain. Names carry the time in milliseconds,

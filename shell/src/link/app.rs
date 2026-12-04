@@ -37,7 +37,7 @@ impl<T: Clone> Link<T> {
         tauri::async_runtime::spawn(async move {
             let started = start(app).await;
             if let Err(error) = &started {
-                eprintln!("link: {error}");
+                crate::journal::problem(format!("link: {error}"));
             }
             let _ = report.send(Some(started));
         });

@@ -56,7 +56,9 @@ impl Engine {
                 Some(child)
             }
             Err(error) => {
-                let _ = report.send(Some(Err(format!("could not start the engine: {error}"))));
+                let message = format!("could not start the engine: {error}");
+                crate::journal::problem(&message);
+                let _ = report.send(Some(Err(message)));
                 None
             }
         };
@@ -106,11 +108,19 @@ async fn watch_output(
                     }
                 }
             }
-            CommandEvent::Stderr(bytes) => eprint!("engine: {}", String::from_utf8_lossy(&bytes)),
-            CommandEvent::Error(error) => eprintln!("engine: {error}"),
+            // The engine journals its own problems; stderr also carries what it cannot, such as a crash.
+            CommandEvent::Stderr(bytes) => {
+                let text = String::from_utf8_lossy(&bytes);
+                eprint!("engine: {text}");
+                crate::journal::record("engine-stderr", serde_json::json!({ "text": text }));
+            }
+            CommandEvent::Error(error) => crate::journal::problem(format!("engine: {error}")),
             CommandEvent::Terminated(status) => {
-                let message = format!("the engine stopped (exit code {:?})", status.code);
-                eprintln!("{message}");
+                let message = format!(
+                    "the engine stopped (exit code {:?}, signal {:?})",
+                    status.code, status.signal
+                );
+                crate::journal::problem(&message);
                 let _ = report.send(Some(Err(message)));
             }
             _ => {}

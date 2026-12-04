@@ -63,6 +63,9 @@ describe("folder journal", () => {
 
 	test("gzips the days before today and deletes the days older than two weeks", async () => {
 		await writeFile(join(dir, "2026-12-03.jsonl"), '{"kind":"problem"}\n');
+		await writeFile(join(dir, "shell-2026-12-03.jsonl"), "{}\n");
+		await writeFile(join(dir, "shell-2026-12-04.jsonl"), "{}\n");
+		await writeFile(join(dir, "shell-2026-11-01.jsonl"), "{}\n");
 		await writeFile(join(dir, "2026-11-25.jsonl.gz"), Bun.gzipSync("old"));
 		await writeFile(join(dir, "2026-11-19.jsonl.gz"), Bun.gzipSync("older"));
 		await writeFile(join(dir, "2026-11-01.jsonl"), "oldest\n");
@@ -77,6 +80,8 @@ describe("folder journal", () => {
 			"2026-11-25.jsonl.gz",
 			"2026-12-03.jsonl.gz",
 			"notes.txt",
+			"shell-2026-12-03.jsonl.gz",
+			"shell-2026-12-04.jsonl",
 		]);
 		expect(await gunzipped("2026-12-03.jsonl.gz")).toBe('{"kind":"problem"}\n');
 	});

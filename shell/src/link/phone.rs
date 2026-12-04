@@ -278,7 +278,7 @@ async fn keep_connected(shared: Arc<Shared>) {
                         key: shared.key.clone(),
                         mac: Some(mac.clone()),
                     }) {
-                        eprintln!("link: {error}");
+                        crate::journal::problem(format!("link: {error}"));
                     }
                     shared.goal.send_replace(Goal::Mac(mac));
                     goals.borrow_and_update();

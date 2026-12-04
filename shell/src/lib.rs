@@ -10,6 +10,7 @@
 
 #[cfg(desktop)]
 mod engine;
+pub mod journal;
 pub mod link;
 #[cfg(desktop)]
 pub mod voice;
@@ -43,6 +44,9 @@ pub fn run() -> tauri::Result<()> {
         .plugin(tauri_plugin_opener::init())
         .register_uri_scheme_protocol("visual", |_ctx, _request| visual_frame())
         .setup(|app| {
+            if let Ok(data_dir) = app.path().app_data_dir() {
+                journal::open(data_dir.join("journal"));
+            }
             app.manage(Engine::start(app.handle()));
             app.manage(voice::Voice::new(app.handle()));
             link::app::mac::start(app.handle());

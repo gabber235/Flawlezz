@@ -298,7 +298,7 @@ async fn serve(shared: Arc<Shared>, connection: Connection) {
                 mac: shared.name.clone(),
             };
             if let Err(error) = write_line(&mut send, &welcome).await {
-                eprintln!("link: the welcome did not reach {id}: {error}");
+                crate::journal::problem(format!("link: the welcome did not reach {id}: {error}"));
             }
             engine
         }

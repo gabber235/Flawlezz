@@ -13,11 +13,12 @@ import type { Context, TutorModel } from "./model.ts";
 /** How many days of journal a folder keeps. */
 const keptDays = 14;
 const day = 24 * 60 * 60 * 1000;
-const fileName = /^(\d{4}-\d{2}-\d{2})\.jsonl(\.gz)?$/;
+/** A day's file: the engine's, or the shell's (`shell-` in front; shell/src/journal.rs). */
+const fileName = /^(?:shell-)?(\d{4}-\d{2}-\d{2})\.jsonl(\.gz)?$/;
 
 const dateOf = (time: number) => new Date(time).toISOString().slice(0, 10);
 
-/** Gzips the days before `today` and deletes the days that are too old. */
+/** Gzips the days before `today` and deletes the days that are too old, the shell's files too. */
 async function tidy(dir: string, today: string, time: number): Promise<void> {
 	const oldest = dateOf(time - keptDays * day);
 	for (const name of await readdir(dir)) {
