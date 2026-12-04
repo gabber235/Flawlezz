@@ -31,7 +31,7 @@
 			}
 		],
 		"security": {
-			"csp": "default-src 'self'; connect-src 'self' http://127.0.0.1:*; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:"
+			"csp": "default-src 'self'; connect-src 'self' http://127.0.0.1:*; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; frame-src 'self' visual: http://visual.localhost"
 		}
 	},
 	"bundle": {

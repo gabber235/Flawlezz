@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef } from "react";
 import type { Library, SceneVisual, VisualPart } from "@flawlezz/protocol";
-import { WorkspaceView } from "../workspace/WorkspaceView.tsx";
-import { PadView } from "../workspace/PadView.tsx";
-import type { ComponentProps } from "react";
-import { MapView } from "../map/MapView.tsx";
-import kit from "./kit.js?raw";
 import font from "@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?inline";
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import type { ComponentProps } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MapView } from "../map/MapView.tsx";
+import { PadView } from "../workspace/PadView.tsx";
+import { WorkspaceView } from "../workspace/WorkspaceView.tsx";
 import { currentTheme, visualDocument } from "./frame.ts";
+import kit from "./kit.js?raw";
 import "./visual.css";
 
 interface VisualPaneProps {
@@ -22,9 +23,24 @@ interface VisualPaneProps {
 	readonly pad: Omit<ComponentProps<typeof PadView>, "pad">;
 }
 
+let host: Promise<string> | undefined;
+
 /**
- * The tutor's scene runs in a sandboxed frame with no network and no way into the app; only
- * error reports come back out.
+ * Where a visual's frame loads its host page (screen/public/visual-frame.html). The app's policy
+ * forbids inline scripts and a srcdoc frame would inherit it, so the shell serves the page on its
+ * own scheme, under the page's own policy, and says where; in a browser it sits beside the screen.
+ */
+function frameHost(): Promise<string> {
+	host ??= isTauri()
+		? invoke<string>("visual_frame_address")
+		: Promise.resolve("/visual-frame.html");
+	return host;
+}
+
+/**
+ * The tutor's scene runs in a sandboxed frame with no network and no way into the app. The frame
+ * loads its host page, says it is ready, and gets the scene's document; only that and error
+ * reports come back out.
  */
 function SceneFrame({
 	visual,
@@ -39,26 +55,33 @@ function SceneFrame({
 			visualDocument({ code: visual.code, kit, theme: currentTheme(), font }),
 		[visual.code],
 	);
-	const latest = useRef(onProblem);
-	latest.current = onProblem;
+	const [src, setSrc] = useState<string>();
+	const latest = useRef({ onProblem, document });
+	latest.current = { onProblem, document };
 
 	useEffect(() => {
 		const listen = (event: MessageEvent) => {
-			if (event.source !== frame.current?.contentWindow) {
+			const source = frame.current?.contentWindow;
+			if (!source || event.source !== source) {
 				return;
 			}
 			const data: unknown = event.data;
-			if (
-				data &&
-				typeof data === "object" &&
-				"kit" in data &&
-				data.kit === "error" &&
-				"message" in data
-			) {
-				latest.current(String(data.message));
+			if (!data || typeof data !== "object" || !("kit" in data)) {
+				return;
+			}
+			if (data.kit === "ready") {
+				// The frame's origin is opaque (sandboxed), so it can only be addressed as "*";
+				// the source check above makes sure this is the frame's own window.
+				source.postMessage({ visual: latest.current.document }, "*");
+			}
+			if (data.kit === "error" && "message" in data) {
+				latest.current.onProblem(String(data.message));
 			}
 		};
 		window.addEventListener("message", listen);
+		frameHost().then(setSrc, (error: unknown) =>
+			latest.current.onProblem(`The visual's frame has no address: ${error}`),
+		);
 		return () => window.removeEventListener("message", listen);
 	}, []);
 
@@ -69,7 +92,7 @@ function SceneFrame({
 			className="visual-frame"
 			title={visual.title}
 			sandbox="allow-scripts"
-			srcDoc={document}
+			src={src}
 		/>
 	);
 }

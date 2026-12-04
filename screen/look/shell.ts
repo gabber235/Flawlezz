@@ -72,6 +72,10 @@ export function standInShell({ engine, voice, link }: ShellSetup): void {
 	const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
 		// biome-ignore lint/style/useNamingConvention: Tauri command names are snake case
 		engine_address: () => engine,
+		// The shell serves the visual frame's host page on its own scheme; here the stage serves
+		// the same page beside the screen.
+		// biome-ignore lint/style/useNamingConvention: Tauri command names are snake case
+		visual_frame_address: () => "/visual-frame.html",
 		// biome-ignore lint/style/useNamingConvention: Tauri command names are snake case
 		link_state: () => linkState,
 		// biome-ignore lint/style/useNamingConvention: Tauri command names are snake case

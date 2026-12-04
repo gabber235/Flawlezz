@@ -1,0 +1,23 @@
+<!doctype html>
+<!--
+  The host of a visual's sandboxed frame. The app's own Content-Security-Policy forbids inline
+  scripts, and a srcdoc frame would inherit it, so the frame loads this page from its own address
+  (visual:// in the app, beside the screen in a browser) under its own policy. It asks the app for
+  the scene's document (visual/frame.ts builds it) and writes it in. The policy below is this
+  page's own and stays with the frame once the scene is written in: no network, only inline
+  scripts and styles. Keep it the same as the one visualDocument writes.
+-->
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:">
+</head><body><script>
+addEventListener("message", function take(event) {
+  if (event.source !== parent || !event.data || typeof event.data.visual !== "string") {
+    return;
+  }
+  removeEventListener("message", take);
+  document.open();
+  document.write(event.data.visual);
+  document.close();
+});
+parent.postMessage({ kit: "ready" }, "*");
+</script></body></html>

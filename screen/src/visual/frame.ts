@@ -2,9 +2,14 @@
 const scriptSafe = (code: string) =>
 	code.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");
 
+/** What a visual's frame may do: no network, only inline scripts and styles. */
+export const framePolicy =
+	"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:";
+
 /**
  * The whole document for one visual's sandboxed frame: no network, no access to the app, only
- * the kit and the tutor's scene. Errors are shown in the frame and reported to the app.
+ * the kit and the tutor's scene. Errors are shown in the frame and reported to the app. The
+ * frame's host page asks for it once loaded and writes it in.
  */
 export function visualDocument({
 	code,
@@ -19,7 +24,7 @@ export function visualDocument({
 }): string {
 	return `<!doctype html>
 <html><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="${framePolicy}">
 <style>
 ${font ? `@font-face { font-family: "Lexend Kit"; src: url(${font}) format("woff2"); font-weight: 100 900; }` : ""}
 :root { color-scheme: light dark; }

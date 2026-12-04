@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { visualDocument, type VisualTheme } from "./frame.ts";
+import { readFileSync } from "node:fs";
+import { framePolicy, type VisualTheme, visualDocument } from "./frame.ts";
 
 const theme: VisualTheme = {
 	bg: "#000",
@@ -37,5 +38,16 @@ describe("visualDocument", () => {
 		expect(doc).not.toContain("</script><script>alert(1)");
 		// biome-ignore lint/security/noSecrets: a script injection sample in a test, not a secret
 		expect(doc).toContain('"<\\/script><script>alert(1)<\\/script>"');
+	});
+});
+
+describe("the frame's host page", () => {
+	const host = readFileSync(
+		new URL("../../public/visual-frame.html", import.meta.url),
+		"utf8",
+	);
+
+	test("keeps the same policy as the scene's document", () => {
+		expect(host).toContain(`content="${framePolicy}"`);
 	});
 });

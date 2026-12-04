@@ -9,6 +9,7 @@
  *
  *   bun engine/src/stage/main.ts [screen dist folder]
  */
+import { readFileSync } from "node:fs";
 import { join, normalize } from "node:path";
 import process from "node:process";
 import { mainConversation, messageId } from "@flawlezz/protocol";
@@ -43,6 +44,24 @@ const dist = normalize(
 	process.argv[2] ?? join(import.meta.dir, "../../../screen/dist"),
 );
 const origin = `http://127.0.0.1:${port}`;
+
+/**
+ * The app's Content-Security-Policy (shell/tauri.conf.json), sent with the screen's page so the
+ * look tests run under the same rules as the app: a script the app would refuse fails here too.
+ * The visual frame's host page goes without it, as the shell serves it on its own scheme.
+ */
+const appPolicy: string = JSON.parse(
+	readFileSync(join(import.meta.dir, "../../../shell/tauri.conf.json"), "utf8"),
+).app.security.csp;
+
+/** A file of the built screen as the app serves it: HTML pages under the app's policy. */
+function screenResponse(file: Bun.BunFile, name: string): Response {
+	const page =
+		file.type.startsWith("text/html") && !name.endsWith("visual-frame.html");
+	return new Response(file, {
+		headers: page ? { "Content-Security-Policy": appPolicy } : {},
+	});
+}
 
 const byName = new Map<string, Scene>(Object.entries(scenes));
 
@@ -189,10 +208,11 @@ Bun.serve({
 		) {
 			return switchEngine(url.pathname.slice("/stage-engine/".length));
 		}
-		const file = screenFile(url.pathname === "/" ? "index.html" : url.pathname);
+		const name = url.pathname === "/" ? "index.html" : url.pathname;
+		const file = screenFile(name);
 		return (await file.exists())
-			? new Response(file)
-			: new Response(Bun.file(join(dist, "index.html")));
+			? screenResponse(file, name)
+			: screenResponse(Bun.file(join(dist, "index.html")), "index.html");
 	},
 });
 
