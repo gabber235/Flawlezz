@@ -1,3 +1,5 @@
+import { useLayoutEffect } from "react";
+
 /** A scene script can't end the script element it is placed in. */
 const scriptSafe = (code: string) =>
 	code.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");
@@ -22,7 +24,8 @@ export const frameHost = (
  * Answers a visual's frame (`frame`, the iframe) from `host` (the app's window) until the
  * returned function stops it: hands the frame the scene's current document once its host page
  * says it is ready, and passes a problem the scene reports to its current `onProblem`. Only
- * messages from the frame's own window count.
+ * messages from the frame's own window count. The frame says it is ready only once, so start
+ * answering no later than the frame enters the page (`useAnswerFrame` does).
  */
 export function answerFrame(
 	host: Pick<EventTarget, "addEventListener" | "removeEventListener">,
@@ -56,6 +59,20 @@ export function answerFrame(
 	};
 	host.addEventListener("message", listen);
 	return () => host.removeEventListener("message", listen);
+}
+
+/**
+ * Answers a visual's frame (see `answerFrame`) for as long as the component lives. A layout
+ * effect runs in the same task that puts the iframe in the page, before its host page can load
+ * and say it is ready, so that message always finds the answer listening. A passive effect may
+ * run later, after the message went to nobody, which left the frame blank.
+ */
+export function useAnswerFrame(
+	frame: Parameters<typeof answerFrame>[1],
+	scene: Parameters<typeof answerFrame>[2],
+	host: Parameters<typeof answerFrame>[0] = globalThis,
+): void {
+	useLayoutEffect(() => answerFrame(host, frame, scene), [host, frame, scene]);
 }
 
 /**

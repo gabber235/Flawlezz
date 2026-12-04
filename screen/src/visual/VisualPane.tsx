@@ -2,14 +2,14 @@ import type { Library, SceneVisual, VisualPart } from "@flawlezz/protocol";
 import font from "@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?inline";
 import { convertFileSrc, isTauri } from "@tauri-apps/api/core";
 import type { ComponentProps } from "react";
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { MapView } from "../map/MapView.tsx";
 import { PadView } from "../workspace/PadView.tsx";
 import { WorkspaceView } from "../workspace/WorkspaceView.tsx";
 import {
-	answerFrame,
 	currentTheme,
 	frameHost,
+	useAnswerFrame,
 	visualDocument,
 } from "./frame.ts";
 import kit from "./kit.js?raw";
@@ -49,7 +49,7 @@ function SceneFrame({
 	const scene = useRef({ document, onProblem });
 	scene.current = { document, onProblem };
 
-	useEffect(() => answerFrame(globalThis, frame, scene), []);
+	useAnswerFrame(frame, scene);
 
 	return (
 		<iframe
