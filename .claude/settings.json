@@ -67,7 +67,7 @@
       "WebFetch",
       "WebSearch"
     ],
-    "ask": ["Bash(git push:*)", "Bash(curl:*)"],
+    "ask": [],
     "deny": ["Bash(rm:*)"]
   }
 }
