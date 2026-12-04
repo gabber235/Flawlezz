@@ -2,14 +2,14 @@ import type { Library, SceneVisual, VisualPart } from "@flawlezz/protocol";
 import font from "@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?inline";
 import { convertFileSrc, isTauri } from "@tauri-apps/api/core";
 import type { ComponentProps } from "react";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { MapView } from "../map/MapView.tsx";
 import { PadView } from "../workspace/PadView.tsx";
 import { WorkspaceView } from "../workspace/WorkspaceView.tsx";
 import {
-	answerFrame,
 	currentTheme,
 	frameHost,
+	useAnswerFrame,
 	visualDocument,
 } from "./frame.ts";
 import kit from "./kit.js?raw";
@@ -49,10 +49,7 @@ function SceneFrame({
 	const scene = useRef({ document, onProblem });
 	scene.current = { document, onProblem };
 
-	// A layout effect runs in the same task that puts the iframe in the page, before its host page
-	// can load and say it is ready, so that message always finds the answer listening. A passive
-	// effect may run later, after the message was sent to nobody, which left the frame blank.
-	useLayoutEffect(() => answerFrame(globalThis, frame, scene), []);
+	useAnswerFrame(frame, scene);
 
 	return (
 		<iframe

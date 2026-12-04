@@ -1,8 +1,11 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { useLayoutEffect } from "react";
+import { cleanup, renderHook } from "../testing/render-hook.tsx";
 import {
 	answerFrame,
 	frameHost,
+	useAnswerFrame,
 	type VisualTheme,
 	visualDocument,
 } from "./frame.ts";
@@ -111,5 +114,33 @@ describe("answerFrame", () => {
 		send({ kit: "ready" });
 		expect(frame.sent).toEqual([]);
 		expect(problems).toEqual([]);
+	});
+});
+
+describe("useAnswerFrame", () => {
+	afterEach(cleanup);
+
+	test("answers a frame that says it is ready as soon as it enters the page", async () => {
+		const host = new EventTarget();
+		const sent: unknown[] = [];
+		const window = { postMessage: (message: unknown) => sent.push(message) };
+		const frame = { current: { contentWindow: window } };
+		const scene = {
+			current: { document: "<p>scene</p>", onProblem: () => undefined },
+		};
+		await renderHook(() => {
+			useAnswerFrame(frame, scene, host);
+			// The earliest a frame can speak: in the commit that puts its iframe in the page, before
+			// React runs any passive effect.
+			useLayoutEffect(() => {
+				host.dispatchEvent(
+					Object.assign(new Event("message"), {
+						data: { kit: "ready" },
+						source: window,
+					}),
+				);
+			}, []);
+		});
+		expect(sent).toEqual([{ visual: "<p>scene</p>" }]);
 	});
 });
