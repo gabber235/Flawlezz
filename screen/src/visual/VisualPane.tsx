@@ -6,7 +6,12 @@ import { useEffect, useMemo, useRef } from "react";
 import { MapView } from "../map/MapView.tsx";
 import { PadView } from "../workspace/PadView.tsx";
 import { WorkspaceView } from "../workspace/WorkspaceView.tsx";
-import { currentTheme, visualDocument } from "./frame.ts";
+import {
+	answerFrame,
+	currentTheme,
+	frameHost,
+	visualDocument,
+} from "./frame.ts";
 import kit from "./kit.js?raw";
 import "./visual.css";
 
@@ -22,14 +27,6 @@ interface VisualPaneProps {
 	/** For a pad: what was sent and how to send. */
 	readonly pad: Omit<ComponentProps<typeof PadView>, "pad">;
 }
-
-/**
- * Where a visual's frame loads its host page (screen/public/visual-frame.html). The app's policy
- * forbids inline scripts and a srcdoc frame would inherit it, so the shell serves the page on its
- * own `visual` scheme, under the page's own policy; in a browser it sits beside the screen.
- */
-const frameHost = () =>
-	isTauri() ? convertFileSrc("", "visual") : "/visual-frame.html";
 
 /**
  * The tutor's scene runs in a sandboxed frame with no network and no way into the app. The frame
@@ -49,31 +46,10 @@ function SceneFrame({
 			visualDocument({ code: visual.code, kit, theme: currentTheme(), font }),
 		[visual.code],
 	);
-	const latest = useRef({ onProblem, document });
-	latest.current = { onProblem, document };
+	const scene = useRef({ document, onProblem });
+	scene.current = { document, onProblem };
 
-	useEffect(() => {
-		const listen = (event: MessageEvent) => {
-			const source = frame.current?.contentWindow;
-			if (!source || event.source !== source) {
-				return;
-			}
-			const data: unknown = event.data;
-			if (!data || typeof data !== "object" || !("kit" in data)) {
-				return;
-			}
-			if (data.kit === "ready") {
-				// The frame's origin is opaque (sandboxed), so it can only be addressed as "*";
-				// the source check above makes sure this is the frame's own window.
-				source.postMessage({ visual: latest.current.document }, "*");
-			}
-			if (data.kit === "error" && "message" in data) {
-				latest.current.onProblem(String(data.message));
-			}
-		};
-		window.addEventListener("message", listen);
-		return () => window.removeEventListener("message", listen);
-	}, []);
+	useEffect(() => answerFrame(globalThis, frame, scene), []);
 
 	return (
 		<iframe
@@ -82,7 +58,7 @@ function SceneFrame({
 			className="visual-frame"
 			title={visual.title}
 			sandbox="allow-scripts"
-			src={frameHost()}
+			src={frameHost(isTauri() ? convertFileSrc : undefined)}
 		/>
 	);
 }

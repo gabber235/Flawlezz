@@ -2,6 +2,62 @@
 const scriptSafe = (code: string) =>
 	code.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");
 
+/** A visual frame's own window, as far as the app answers it. */
+interface FrameWindow {
+	postMessage: (message: unknown, targetOrigin: string) => void;
+}
+
+/**
+ * Where a visual's frame loads its host page (screen/public/visual-frame.html). The app's policy
+ * forbids inline scripts and a srcdoc frame would inherit it, so in the app the shell serves the
+ * page on its own `visual` scheme, under the page's own policy, at the address Tauri's
+ * `convertFileSrc` gives; in a browser the page sits beside the screen.
+ */
+export const frameHost = (
+	convertFileSrc?: (path: string, protocol: string) => string,
+): string =>
+	convertFileSrc ? convertFileSrc("", "visual") : "/visual-frame.html";
+
+/**
+ * Answers a visual's frame (`frame`, the iframe) from `host` (the app's window) until the
+ * returned function stops it: hands the frame the scene's current document once its host page
+ * says it is ready, and passes a problem the scene reports to its current `onProblem`. Only
+ * messages from the frame's own window count.
+ */
+export function answerFrame(
+	host: Pick<EventTarget, "addEventListener" | "removeEventListener">,
+	frame: {
+		readonly current: { readonly contentWindow: FrameWindow | null } | null;
+	},
+	scene: {
+		readonly current: {
+			readonly document: string;
+			readonly onProblem: (problem: string) => void;
+		};
+	},
+): () => void {
+	const listen = (event: Event) => {
+		const source = frame.current?.contentWindow;
+		const { data, source: from } = event as MessageEvent;
+		if (!source || from !== source) {
+			return;
+		}
+		if (!data || typeof data !== "object" || !("kit" in data)) {
+			return;
+		}
+		if (data.kit === "ready") {
+			// The frame's origin is opaque (sandboxed), so it can only be addressed as "*"; the
+			// source check above makes sure this is the frame's own window.
+			source.postMessage({ visual: scene.current.document }, "*");
+		}
+		if (data.kit === "error" && "message" in data) {
+			scene.current.onProblem(String(data.message));
+		}
+	};
+	host.addEventListener("message", listen);
+	return () => host.removeEventListener("message", listen);
+}
+
 /**
  * The whole document for one visual's sandboxed frame: only the kit and the tutor's scene.
  * Errors are shown in the frame and reported to the app. The frame's host page

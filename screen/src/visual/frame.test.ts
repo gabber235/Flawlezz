@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { type VisualTheme, visualDocument } from "./frame.ts";
+import {
+	answerFrame,
+	frameHost,
+	type VisualTheme,
+	visualDocument,
+} from "./frame.ts";
 
 const theme: VisualTheme = {
 	bg: "#000",
@@ -40,5 +45,71 @@ describe("the frame's host page", () => {
 		expect(host).toContain(
 			`content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:"`,
 		);
+	});
+});
+
+describe("frameHost", () => {
+	test("in the app, the shell's visual scheme at the address Tauri gives", () => {
+		const asked: string[] = [];
+		const convert = (path: string, protocol: string) => {
+			asked.push(`${protocol}:${path}`);
+			return "visual://localhost/";
+		};
+		expect(frameHost(convert)).toBe("visual://localhost/");
+		expect(asked).toEqual(["visual:"]);
+	});
+
+	test("in a browser, the page beside the screen", () => {
+		expect(frameHost()).toBe("/visual-frame.html");
+	});
+});
+
+describe("answerFrame", () => {
+	const setup = () => {
+		const host = new EventTarget();
+		const frame = {
+			sent: [] as unknown[],
+			postMessage(message: unknown) {
+				frame.sent.push(message);
+			},
+		};
+		const problems: string[] = [];
+		const stop = answerFrame(
+			host,
+			{ current: { contentWindow: frame } },
+			{
+				current: {
+					document: "<p>scene</p>",
+					onProblem: (problem) => problems.push(problem),
+				},
+			},
+		);
+		const send = (data: unknown, source: unknown = frame) =>
+			host.dispatchEvent(Object.assign(new Event("message"), { data, source }));
+		return { frame, problems, stop, send };
+	};
+
+	test("hands a ready host page the scene's document", () => {
+		const { frame, send } = setup();
+		send({ kit: "ready" });
+		expect(frame.sent).toEqual([{ visual: "<p>scene</p>" }]);
+	});
+
+	test("passes on a problem the scene reports", () => {
+		const { problems, send } = setup();
+		send({ kit: "error", message: "Kit is not defined" });
+		expect(problems).toEqual(["Kit is not defined"]);
+	});
+
+	test("ignores other windows, other messages, and anything after it stops", () => {
+		const { frame, problems, stop, send } = setup();
+		send({ kit: "ready" }, {});
+		for (const data of [null, "ready", { kit: "other" }, { kit: "error" }]) {
+			send(data);
+		}
+		stop();
+		send({ kit: "ready" });
+		expect(frame.sent).toEqual([]);
+		expect(problems).toEqual([]);
 	});
 });
