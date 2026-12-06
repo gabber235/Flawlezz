@@ -6,13 +6,23 @@
 
 /* One conversation: the log above, the composer docked below, and a visual beside them when the tutor shows one. */
 .conversation {
+	--visual-open-duration: 0.36s;
+	--visual-close-duration: 0.28s;
+	--visual-open-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--visual-close-ease: cubic-bezier(0.4, 0, 0.2, 1);
+	container-type: size;
 	display: grid;
-	grid-template-columns: minmax(0, 1fr);
+	grid-template-columns: minmax(0, 1fr) 0px;
 	min-height: 0;
+	overflow: hidden;
+	transition: grid-template-columns var(--visual-close-duration)
+		var(--visual-close-ease);
 }
 
 .conversation[data-visual] {
-	grid-template-columns: minmax(340px, 0.9fr) minmax(0, 1.1fr);
+	grid-template-columns: minmax(0, 1fr) min(55%, max(0px, calc(100% - 340px)));
+	transition: grid-template-columns var(--visual-open-duration)
+		var(--visual-open-ease);
 }
 
 .conversation-main {
@@ -22,39 +32,69 @@
 	min-width: 0;
 }
 
+.visual-slot {
+	grid-column: 2;
+	grid-row: 1;
+	display: flex;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+}
+
 /*
  * On a phone, or a narrow window, the visual docks at the bottom instead: the chat moves up
  * and still scrolls above it, and the composer stays under the thumb.
  */
 @media (max-width: 760px) {
-	.conversation[data-visual] {
+	.conversation {
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-rows: minmax(0, 1fr) minmax(220px, 46%) auto;
+		grid-template-rows: minmax(0, 1fr) 0px auto;
+		transition: grid-template-rows var(--visual-close-duration)
+			var(--visual-close-ease);
 	}
 
-	.conversation[data-visual] .conversation-main {
+	.conversation[data-visual] {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr) max(220px, 46%) auto;
+		transition: grid-template-rows var(--visual-open-duration)
+			var(--visual-open-ease);
+	}
+
+	.conversation-main {
 		display: contents;
 	}
 
-	.conversation[data-visual] .chat-log {
+	.conversation .chat-log {
 		grid-row: 1;
 	}
 
-	.conversation[data-visual] .visual-pane {
+	.conversation .visual-slot {
+		grid-column: 1;
 		grid-row: 2;
-		margin: 4px 12px 6px;
-		animation-name: visual-up;
+		flex-direction: column;
 	}
 
-	.conversation[data-visual] .chat-dock {
+	.conversation .chat-dock {
 		grid-row: 3;
 	}
-}
 
-@keyframes visual-up {
-	from {
+	.conversation .visual-pane {
+		width: auto;
+		height: calc(max(220px, 46cqb) - 10px);
+		margin: 4px 12px 6px;
+		transform: translateY(0);
+	}
+
+	@starting-style {
+		.conversation .visual-pane {
+			opacity: 0;
+			transform: translateY(20px);
+		}
+	}
+
+	.conversation .visual-pane[data-closing] {
 		opacity: 0;
-		transform: translateY(48px) scale(0.98);
+		transform: translateY(20px);
 	}
 }
 
@@ -79,6 +119,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.conversation,
+	.conversation[data-visual] {
+		transition: none;
+	}
+
+	.conversation .visual-pane,
+	.conversation .visual-pane[data-closing] {
+		transition: none;
+		transform: none;
+	}
+
 	.place {
 		animation: none;
 	}

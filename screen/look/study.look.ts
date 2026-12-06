@@ -36,6 +36,145 @@ test("a visual sits between the tutor's words", async ({ page }) => {
 	await still(page, "visual.png");
 });
 
+const visualCardName = /Averages of dice/;
+
+interface VisualMotionSample {
+	readonly slotSizes: number[];
+	readonly paneSizes: number[];
+	readonly sawClosing: boolean;
+	readonly sawTransition: boolean;
+}
+
+/** Samples slot and pane sizes across animation frames until unmount or `limitMs`. */
+function sampleVisualMotion(
+	page: Page,
+	axis: "width" | "height",
+	options: { readonly untilUnmount: boolean; readonly limitMs: number },
+): Promise<VisualMotionSample> {
+	return page.evaluate(
+		({ dim, untilUnmount, limitMs }) =>
+			new Promise<VisualMotionSample>((resolve) => {
+				const slotEl = document.querySelector(".visual-slot");
+				const convEl = document.querySelector(".conversation");
+				const slotSizes: number[] = [];
+				const paneSizes: number[] = [];
+				let sawClosing = false;
+				let sawTransition = false;
+				const deadline = performance.now() + limitMs;
+				const hasRunning = () =>
+					convEl
+						?.getAnimations()
+						.some((animation) => animation.playState === "running") ?? false;
+				const record = (paneEl: Element | null) => {
+					const slotSize = slotEl?.getBoundingClientRect()[dim];
+					if (slotSize !== undefined) {
+						slotSizes.push(slotSize);
+					}
+					if (paneEl) {
+						paneSizes.push(paneEl.getBoundingClientRect()[dim]);
+						sawClosing ||= paneEl.hasAttribute("data-closing");
+					}
+					sawTransition ||= hasRunning();
+				};
+				const tick = () => {
+					const paneEl = document.querySelector(".visual-pane");
+					record(paneEl);
+					const done =
+						(untilUnmount && !paneEl) || performance.now() > deadline;
+					if (done) {
+						resolve({ slotSizes, paneSizes, sawClosing, sawTransition });
+					} else {
+						requestAnimationFrame(tick);
+					}
+				};
+				requestAnimationFrame(tick);
+			}),
+		{ dim: axis, ...options },
+	);
+}
+
+test("the visual panel glides open and closed, cancels close on reopen, and respects reduced motion", async ({
+	page,
+	layout,
+}) => {
+	await openScene(page, "visual");
+	await say(page, "Show me where averages land.");
+	await expect(page.getByText("Step through it")).toBeVisible();
+	await settled(page);
+
+	const pane = page.locator(".visual-pane");
+	const slot = page.locator(".visual-slot");
+	const close = page.getByRole("button", { name: "Put the visual away" });
+	const showAgain = page.getByRole("button", { name: visualCardName });
+	const axis = layout === "phone" ? "height" : "width";
+
+	const openSlot = await slot.boundingBox();
+	const openPane = await pane.boundingBox();
+	expect(openSlot?.[axis]).toBeGreaterThan(200);
+	expect(openPane?.[axis]).toBeGreaterThan(200);
+
+	// Close: sample slot and pane sizes across animation frames until unmount.
+	const closeSamples = sampleVisualMotion(page, axis, {
+		untilUnmount: true,
+		limitMs: 1500,
+	});
+	await close.click();
+	const closed = await closeSamples;
+	expect(closed.sawClosing).toBe(true);
+	expect(closed.sawTransition).toBe(true);
+	expect(
+		closed.slotSizes.some(
+			(size) => size > 1 && openSlot !== null && size < openSlot[axis] - 1,
+		),
+	).toBe(true);
+	// The pane stays at its target size while the slot clips it away, instead of squishing.
+	for (const size of closed.paneSizes) {
+		expect(Math.abs(size - (openPane?.[axis] ?? 0))).toBeLessThan(2);
+	}
+	await expect(pane).toHaveCount(0);
+	await settled(page);
+
+	// Reopen from closed: the slot animates back open and the log stays pinned at the bottom.
+	const openSamples = sampleVisualMotion(page, axis, {
+		untilUnmount: false,
+		limitMs: 500,
+	});
+	await showAgain.click();
+	const reopened = await openSamples;
+	expect(reopened.sawTransition).toBe(true);
+	expect(
+		reopened.slotSizes.some(
+			(size) => size > 1 && openSlot !== null && size < openSlot[axis] - 1,
+		),
+	).toBe(true);
+	await settled(page);
+	const gapAfterReopen = await page.evaluate(() => {
+		const el = document.querySelector(".chat-log");
+		return el ? el.scrollHeight - el.scrollTop - el.clientHeight : -1;
+	});
+	expect(gapAfterReopen).toBeGreaterThanOrEqual(0);
+	expect(gapAfterReopen).toBeLessThan(48);
+
+	// Reopen mid exit: cancels unmount cleanly and stays open.
+	await close.click();
+	await expect(pane).toHaveAttribute("data-closing", "true");
+	await showAgain.click();
+	await expect(pane).not.toHaveAttribute("data-closing");
+	await settled(page);
+	await expect(pane).toHaveCount(1);
+	const afterCancel = await slot.boundingBox();
+	expect(
+		Math.abs((afterCancel?.[axis] ?? 0) - (openSlot?.[axis] ?? 0)),
+	).toBeLessThan(2);
+
+	// Reduced motion: closing unmounts immediately with no exit delay.
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await close.click();
+	await expect(pane).toHaveCount(0);
+	const reducedSlot = await slot.boundingBox();
+	expect(reducedSlot?.[axis] ?? -1).toBe(0);
+});
+
 test("a visual is drawn even when the app is slow to settle", async ({
 	page,
 }) => {

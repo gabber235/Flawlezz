@@ -10,6 +10,7 @@ import {
 	type VisualPart,
 } from "@flawlezz/protocol";
 import {
+	type TransitionEvent,
 	useCallback,
 	useEffect,
 	useEffectEvent,
@@ -21,17 +22,11 @@ import {
 import { TypingDots } from "../controls.tsx";
 import type { EngineClient, SendFailure } from "../engine/client.ts";
 import { LessonCard } from "../lesson/LessonCard.tsx";
-import { VisualCard, VisualPane, visualKind } from "../visual/VisualPane.tsx";
+import { VisualCard, visualKind } from "../visual/VisualPane.tsx";
 import { PadSentCard } from "../workspace/PadSentCard.tsx";
 import type { PadSending } from "../workspace/PadView.tsx";
 import { TutorCodeCard } from "../workspace/TutorCodeCard.tsx";
-import {
-	newestShowing,
-	outcome,
-	runsOf,
-	sendsOf,
-	sentBefore,
-} from "../workspace/workspace.ts";
+import { outcome, sentBefore } from "../workspace/workspace.ts";
 import { Composer } from "./Composer.tsx";
 import { layoutChat, type TutorTextIn } from "./chat-layout.ts";
 import { MaterialChip, ReadingCard } from "./Material.tsx";
@@ -44,6 +39,11 @@ import {
 	TutorText,
 } from "./TutorText.tsx";
 import { useConversation } from "./use-conversation.ts";
+import {
+	isVisualTrackTransition,
+	useVisualPresence,
+} from "./use-visual-presence.ts";
+import { VisualSlot } from "./VisualSlot.tsx";
 import "../workspace/workspace.css";
 import { juice } from "../juice/juice.ts";
 import { device } from "../phone/link.ts";
@@ -794,9 +794,22 @@ export function ConversationPane({
 		failure,
 	});
 	const { shown } = visual;
+	const presence = useVisualPresence(shown);
+	const finishVisualClose = useCallback(
+		(event: TransitionEvent<HTMLDivElement>) => {
+			if (isVisualTrackTransition(event)) {
+				presence.finishClosing();
+			}
+		},
+		[presence.finishClosing],
+	);
 
 	return (
-		<div className="conversation" data-visual={visual.shown ? true : undefined}>
+		<div
+			className="conversation"
+			data-visual={shown ? true : undefined}
+			onTransitionEnd={finishVisualClose}
+		>
 			<div className="conversation-main">
 				{dragging && (
 					<div className="drop-zone" aria-hidden={true}>
@@ -882,41 +895,20 @@ export function ConversationPane({
 					</div>
 				)}
 			</div>
-			{shown
-				? (() => {
-						// Commands go to the newest showing of a visual, so an older one is only for looking back.
-						const looking =
-							readOnly || !newestShowing(conversation.messages, shown.id);
-						return (
-							<VisualPane
-								key={shown.id}
-								visual={shown.part}
-								library={library}
-								onClose={visual.close}
-								onProblem={(problem) => reportVisual(shown.part.name, problem)}
-								workspace={{
-									draftKey: `flawlezz.workspace.${conversationId}.${shown.id}`,
-									runs: runsOf(conversation.messages, shown.id),
-									running:
-										conversation.running?.workspace === shown.part.name
-											? conversation.running
-											: undefined,
-									onRun: looking ? undefined : runCode,
-									replying,
-									readOnly: looking,
-								}}
-								pad={{
-									draftKey: `flawlezz.pad.${conversationId}.${shown.id}`,
-									sends: sendsOf(conversation.messages, shown.id),
-									onSend: looking ? undefined : sendPad,
-									replying,
-									readOnly: looking,
-									canWrite: seesImages,
-								}}
-							/>
-						);
-					})()
-				: null}
+			<VisualSlot
+				conversationId={conversationId}
+				conversation={conversation}
+				library={library}
+				rendered={presence.rendered}
+				closing={presence.closing}
+				readOnly={readOnly}
+				replying={replying}
+				seesImages={seesImages}
+				onClose={visual.close}
+				onProblem={reportVisual}
+				onRunCode={runCode}
+				onSendPad={sendPad}
+			/>
 		</div>
 	);
 }
