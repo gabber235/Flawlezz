@@ -1,7 +1,9 @@
-/* The visual slides in beside the chat and takes the room it needs; the chat keeps a readable column. */
+/* The visual glides in beside the chat at its full target size; the chat keeps a readable column. */
 .visual-pane {
 	display: flex;
 	flex-direction: column;
+	flex: none;
+	width: calc(min(55cqi, max(0px, calc(100cqi - 340px))) - 16px);
 	min-width: 0;
 	min-height: 0;
 	margin: 4px 16px 18px 0;
@@ -10,13 +12,38 @@
 	border-radius: var(--radius);
 	background: var(--panel);
 	box-shadow: 0 var(--press) 0 var(--line);
-	animation: visual-in 0.5s var(--spring) both;
+	opacity: 1;
+	transform: translateX(0);
+	transition:
+		opacity var(--visual-open-duration, 0.36s)
+		var(--visual-open-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+		transform var(--visual-open-duration, 0.36s)
+		var(--visual-open-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
-@keyframes visual-in {
-	from {
+@starting-style {
+	.visual-pane {
 		opacity: 0;
-		transform: translateX(40px) scale(0.98);
+		transform: translateX(20px);
+	}
+}
+
+.visual-pane[data-closing] {
+	opacity: 0;
+	transform: translateX(20px);
+	pointer-events: none;
+	transition:
+		opacity var(--visual-close-duration, 0.28s)
+		var(--visual-close-ease, cubic-bezier(0.4, 0, 0.2, 1)),
+		transform var(--visual-close-duration, 0.28s)
+		var(--visual-close-ease, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.visual-pane,
+	.visual-pane[data-closing] {
+		transition: none;
+		transform: none;
 	}
 }
 

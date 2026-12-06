@@ -19,6 +19,8 @@ interface VisualPaneProps {
 	readonly visual: VisualPart;
 	/** For a map: the ideas and where the learner stands. */
 	readonly library: Library;
+	/** True while the pane plays its exit transition before unmounting. */
+	readonly closing?: boolean | undefined;
 	readonly onClose: () => void;
 	/** The scene threw or could not be drawn. */
 	readonly onProblem: (problem: string) => void;
@@ -95,6 +97,7 @@ const cardGlyphs: Record<VisualKind, React.JSX.Element> = {
 export function VisualPane({
 	visual,
 	library,
+	closing = false,
 	onClose,
 	onProblem,
 	workspace,
@@ -116,6 +119,8 @@ export function VisualPane({
 		<aside
 			className="visual-pane"
 			data-kind={visualKind(visual)}
+			data-closing={closing || undefined}
+			inert={closing || undefined}
 			aria-label={visual.title}
 		>
 			<header className="visual-pane-bar">
