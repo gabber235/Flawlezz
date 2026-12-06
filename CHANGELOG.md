@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.1](https://github.com/gabber235/Flawlezz/compare/v0.3.0...v0.3.1) (2026-12-06)
+
+
+### Bug fixes
+
+* centre the settings gear and fixed size icon buttons ([d038418](https://github.com/gabber235/Flawlezz/commit/d0384184d5a4dff4272de6be74f00c23278a6d52))
+* disable Next on final visual step and keep string option labels ([001f148](https://github.com/gabber235/Flawlezz/commit/001f1487dc5933daeb23948f69763456cc3c4d73))
+* make tutor table grid lines legible on bubbles and cards ([03d7af6](https://github.com/gabber235/Flawlezz/commit/03d7af6009984904bf57fb3dfd0c870a77cb6c8e))
+* prevent d.node entrance flash and raise focus dimming opacity ([32a34fa](https://github.com/gabber235/Flawlezz/commit/32a34fa8fe2a8e6df10f9fc1aeb7fec47a896ad5))
+* smoothly animate the visual side panel on open and close ([4e01e0f](https://github.com/gabber235/Flawlezz/commit/4e01e0fdd9d11efd3cf9cc7c55644ae58a7017f4))
+
 ## [0.3.0](https://github.com/gabber235/Flawlezz/compare/v0.2.0...v0.3.0) (2026-12-04)
 
 
