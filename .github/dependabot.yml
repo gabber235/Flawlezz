@@ -1,0 +1,31 @@
+# Dependabot titles its pull requests from the commit message, and the `commits` check in
+# fearlezz.toml holds every pull request title to Conventional Commits. The `build` prefix with
+# `include: scope` makes titles like `build(deps): bump cookie from 0.18.2 to 0.18.3`.
+#
+# Version updates run weekly next to security updates; each ecosystem keeps at most five open.
+version: 2
+
+updates:
+  - package-ecosystem: cargo
+    directories: ["/sandbox", "/shell"]
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+
+  - package-ecosystem: bun
+    directory: "/"
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
