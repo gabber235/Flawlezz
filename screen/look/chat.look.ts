@@ -106,24 +106,35 @@ test(
 				if (!(th && td && secondCell)) {
 					return null;
 				}
+				const probe = document.createElement("div");
+				probe.style.borderBottom = "1px solid var(--line)";
+				table.append(probe);
+				const lineColor = getComputedStyle(probe).borderBottomColor;
+				probe.remove();
 				const thStyle = getComputedStyle(th);
 				const tdStyle = getComputedStyle(td);
 				const secondStyle = getComputedStyle(secondCell);
 				return {
+					lineColor,
 					thBottomWidth: Number.parseFloat(thStyle.borderBottomWidth),
 					tdBottomWidth: Number.parseFloat(tdStyle.borderBottomWidth),
 					thBottomColor: thStyle.borderBottomColor,
 					tdBottomColor: tdStyle.borderBottomColor,
 					colDividerWidth: Number.parseFloat(secondStyle.borderLeftWidth),
+					colDividerColor: secondStyle.borderLeftColor,
 				};
 			});
 		expect(tableBorders).not.toBeNull();
 		if (tableBorders) {
+			expect(tableBorders.tdBottomWidth).toBeGreaterThan(0);
 			expect(tableBorders.thBottomWidth).toBeGreaterThan(
 				tableBorders.tdBottomWidth,
 			);
+			expect(tableBorders.tdBottomColor).not.toBe("rgba(0, 0, 0, 0)");
+			expect(tableBorders.tdBottomColor).not.toBe(tableBorders.lineColor);
 			expect(tableBorders.thBottomColor).not.toBe(tableBorders.tdBottomColor);
 			expect(tableBorders.colDividerWidth).toBeGreaterThan(0);
+			expect(tableBorders.colDividerColor).not.toBe("rgba(0, 0, 0, 0)");
 		}
 		await still(page, "long-reply-end.png");
 		await page
