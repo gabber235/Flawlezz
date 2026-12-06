@@ -14,6 +14,7 @@ import {
 
 const readLine = /^Read estimation-notes\.md: \d+ ideas/;
 const turnedAway = /^That didn't work/;
+const maxCenterDriftPx = 0.5;
 
 /** Tells the screen where the phone's link to the Mac stands, as the shell does. */
 async function setLink(
@@ -35,6 +36,32 @@ test("a long model name ends in an ellipsis instead of covering the title", asyn
 	expect(chipBox && titleBox && chipBox.x >= titleBox.x + titleBox.width).toBe(
 		true,
 	);
+	const gear = page.locator(".settings-gear");
+	const gearDrift = await gear.evaluate((button) => {
+		const icon = button.querySelector("svg");
+		if (!icon) {
+			return null;
+		}
+		const buttonRect = button.getBoundingClientRect();
+		const iconRect = icon.getBoundingClientRect();
+		return {
+			x: Math.abs(
+				buttonRect.left +
+					buttonRect.width / 2 -
+					(iconRect.left + iconRect.width / 2),
+			),
+			y: Math.abs(
+				buttonRect.top +
+					buttonRect.height / 2 -
+					(iconRect.top + iconRect.height / 2),
+			),
+		};
+	});
+	expect(gearDrift).not.toBeNull();
+	if (gearDrift) {
+		expect(gearDrift.x).toBeLessThanOrEqual(maxCenterDriftPx);
+		expect(gearDrift.y).toBeLessThanOrEqual(maxCenterDriftPx);
+	}
 	// Only the bar the name sits in: the rest of the screen is the welcome still.
 	await still(page, "long-model-name.png", page.locator(".chat-bar"));
 });

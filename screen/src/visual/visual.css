@@ -39,6 +39,7 @@
 	place-items: center;
 	width: 28px;
 	height: 28px;
+	padding: 0;
 	border: 0;
 	border-radius: 50%;
 	background: transparent;
