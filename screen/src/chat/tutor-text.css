@@ -244,13 +244,24 @@
 .tutor-text td {
 	padding: 5px 10px;
 	text-align: left;
-	border-bottom: 1px solid var(--line);
+	border-bottom: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
 	/* A wide table scrolls sideways; breaking anywhere (from .tutor-message) would squeeze its words into single letters instead. */
 	overflow-wrap: normal;
 }
 
 .tutor-text th {
 	font-weight: 600;
+	background: color-mix(in srgb, var(--ink) 6%, transparent);
+	border-bottom: 2px solid color-mix(in srgb, var(--ink) 32%, transparent);
+}
+
+.tutor-text th + th,
+.tutor-text td + td {
+	border-left: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.tutor-text tbody tr:nth-child(even) td {
+	background: color-mix(in srgb, var(--ink) 3.5%, transparent);
 }
 
 .tutor-text hr {
