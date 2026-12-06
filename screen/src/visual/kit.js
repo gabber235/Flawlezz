@@ -130,8 +130,13 @@
 		return p;
 	}
 
+	// Stopgap until #30 separates chrome from subject layers: 0.22 washed out axes, curves,
+	// and labels whenever a step focused part of the scene; 0.5 keeps context readable in both
+	// light and dark themes while still letting focused elements stand out.
+	const dimOpacity = 0.5;
+
 	function applyStyle(node, kind, p, dim) {
-		node.style.opacity = String((p.opacity ?? 1) * (dim ? 0.22 : 1));
+		node.style.opacity = String((p.opacity ?? 1) * (dim ? dimOpacity : 1));
 		if (kind === "text") {
 			styleText(node, p);
 		} else {
@@ -319,13 +324,17 @@
 			}
 			kept?.node.remove();
 			const node = el(kind === "node" ? "g" : kind, {}, svg);
+			// A node places its outer <g> with an SVG transform attribute; animating CSS transform
+			// on that same <g> overrides the attribute and flashes the node at (0, 0) for 380ms.
+			// Keeping the box, label, and entrance motion on an inner <g> lets both compose cleanly.
+			const body = kind === "node" ? el("g", {}, node) : node;
 			// The key lets a drag or a tap find what it landed on.
 			node.dataset.key = key;
-			const entry = { kind, node, now: { ...p } };
+			const entry = { kind, node, body, now: { ...p } };
 			live.set(key, entry);
 			place(node, kind, p);
 			if (!reduced) {
-				node.animate(
+				body.animate(
 					[
 						// biome-ignore lint/security/noSecrets: an animation keyframe, not a secret
 						{ opacity: 0, transform: "translateY(6px)" },
@@ -388,7 +397,7 @@
 					focus && !focus.some((f) => key === f || key.startsWith(`${f}:`));
 				const entry = entryFor(key, kind, p);
 				if (kind === "node") {
-					buildNode(entry.node, p);
+					buildNode(entry.body, p);
 				}
 				applyStyle(entry.node, kind, p, dim);
 				if (p.changed && kind !== "node" && !reduced) {
