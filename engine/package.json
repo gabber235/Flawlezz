@@ -10,6 +10,6 @@
 		"@flawlezz/protocol": "workspace:*",
 		"mathjs": "15.2.0",
 		"typebox": "1.4.6",
-		"unpdf": "2.1.0"
+		"unpdf": "2.2.3"
 	}
 }
