@@ -110,6 +110,7 @@ class FakeElement {
 }
 
 interface KitSceneApi {
+	fmt: (value: unknown, digits?: number) => string;
 	scene: (config: Record<string, unknown>) => void;
 }
 
@@ -126,6 +127,23 @@ const darkTheme = {
 	grey: "#3d3a5e",
 };
 
+function findAll(
+	root: FakeElement,
+	match: (node: FakeElement) => boolean,
+): FakeElement[] {
+	const found: FakeElement[] = [];
+	const visit = (node: FakeElement) => {
+		for (const child of node.children) {
+			if (match(child)) {
+				found.push(child);
+			}
+			visit(child);
+		}
+	};
+	visit(root);
+	return found;
+}
+
 function findByKey(root: FakeElement, key: string): FakeElement {
 	const match = root
 		.querySelectorAll("[data-key]")
@@ -137,25 +155,23 @@ function findByKey(root: FakeElement, key: string): FakeElement {
 }
 
 function findButton(root: FakeElement, label: string): FakeElement {
-	const queue: FakeElement[] = [root];
-	while (queue.length > 0) {
-		const current = queue.shift();
-		if (!current) {
-			break;
-		}
-		if (current.tagName === "button" && current.textContent === label) {
-			return current;
-		}
-		queue.push(...current.children);
+	const [match] = findAll(
+		root,
+		(node) => node.tagName === "button" && node.textContent === label,
+	);
+	if (!match) {
+		throw new Error(`No button found with text "${label}"`);
 	}
-	throw new Error(`No button found with text "${label}"`);
+	return match;
 }
 
 function loadKit(reducedMotion = false) {
 	const root = new FakeElement("div");
 	let now = 0;
 	let nextRafId = 1;
+	let nextTimerId = 1;
 	const pendingFrames = new Map<number, (time: number) => void>();
+	const intervals = new Map<number, () => void>();
 
 	const sandbox: Record<string, unknown> = {
 		// biome-ignore lint/style/useNamingConvention: global name read by kit.js
@@ -181,16 +197,47 @@ function loadKit(reducedMotion = false) {
 		ResizeObserver: function fakeResizeObserver() {
 			return { observe: () => undefined };
 		},
-		setInterval: () => 0,
-		clearInterval: () => undefined,
+		setInterval: (callback: () => void) => {
+			const id = nextTimerId++;
+			intervals.set(id, callback);
+			return id;
+		},
+		clearInterval: (id: number) => {
+			intervals.delete(id);
+		},
+		structuredClone,
 	};
 	sandbox.globalThis = sandbox;
 	runInNewContext(kitSource, sandbox);
+
+	const barButtons = () => {
+		const [bar] = findAll(root, (node) => node.className === "kit-bar");
+		if (!bar) {
+			throw new Error("No step bar rendered");
+		}
+		const [back, play, next, counter] = bar.children;
+		if (!(back && play && next && counter)) {
+			throw new Error("Incomplete step bar");
+		}
+		return { back, play, next, counter };
+	};
 
 	return {
 		kit: sandbox.Kit as KitSceneApi,
 		byKey: (key: string) => findByKey(root, key),
 		button: (label: string) => findButton(root, label),
+		barButtons,
+		segments: () => findAll(root, (node) => node.className === "kit-segment"),
+		caption: () => {
+			const [node] = findAll(root, (el) => el.className === "kit-caption");
+			return node?.textContent ?? "";
+		},
+		intervals,
+		tick: () => {
+			for (const callback of [...intervals.values()]) {
+				callback();
+			}
+		},
 		flushFrames: (advanceMs: number) => {
 			now += advanceMs;
 			const callbacks = [...pendingFrames.values()];
@@ -324,5 +371,252 @@ describe("kit.js", () => {
 		expect(byKey("hero:label").style.opacity).toBe("1");
 		expect(byKey("axis").style.opacity).toBe("0.5");
 		expect(byKey("grid").style.opacity).toBe("0.3");
+	});
+});
+
+describe("Kit stepping bar", () => {
+	test("disables Next and flips Play to Replay immediately on the final step", () => {
+		const { kit, barButtons, caption } = loadKit(true);
+		kit.scene({
+			init: () => ({ step: 0 }),
+			start: { caption: "Start caption" },
+			step(state: { step: number }, _p: unknown, i: number) {
+				if (i > 2) {
+					return null;
+				}
+				state.step = i;
+				return { caption: `Step ${i} caption` };
+			},
+			draw() {
+				// Drawing is not under test here.
+			},
+		});
+
+		const { back, play, next, counter } = barButtons();
+		expect(back.disabled).toBe(true);
+		expect(next.disabled).toBe(false);
+		expect(play.textContent).toBe("Play");
+		expect(counter.textContent).toBe("Start");
+
+		next.click();
+		expect(back.disabled).toBe(false);
+		expect(next.disabled).toBe(false);
+		expect(play.textContent).toBe("Play");
+		expect(counter.textContent).toBe("Step 1");
+		expect(caption()).toBe("Step 1 caption");
+
+		next.click();
+		expect(back.disabled).toBe(false);
+		expect(next.disabled).toBe(true);
+		expect(play.textContent).toBe("Replay");
+		expect(counter.textContent).toBe("Step 2");
+		expect(caption()).toBe("Step 2 caption");
+	});
+
+	test("stops auto playback on the final step without an extra idle tick", () => {
+		const { kit, barButtons, intervals, tick } = loadKit(true);
+		kit.scene({
+			init: () => ({ step: 0 }),
+			step(state: { step: number }, _p: unknown, i: number) {
+				if (i > 2) {
+					return null;
+				}
+				state.step = i;
+				return { caption: `Step ${i}` };
+			},
+			draw() {
+				// Drawing is not under test here.
+			},
+		});
+
+		const { play, next, counter } = barButtons();
+		play.click();
+		expect(play.textContent).toBe("Pause");
+		expect(intervals.size).toBe(1);
+
+		tick();
+		expect(counter.textContent).toBe("Step 1");
+		expect(play.textContent).toBe("Pause");
+		expect(intervals.size).toBe(1);
+
+		tick();
+		expect(counter.textContent).toBe("Step 2");
+		expect(next.disabled).toBe(true);
+		expect(play.textContent).toBe("Replay");
+		expect(intervals.size).toBe(0);
+
+		play.click();
+		expect(counter.textContent).toBe("Start");
+		expect(play.textContent).toBe("Pause");
+		expect(intervals.size).toBe(1);
+
+		play.click();
+		expect(play.textContent).toBe("Play");
+		expect(intervals.size).toBe(0);
+	});
+
+	test("recomputes Next and Replay state cleanly when a parameter changes", () => {
+		const { kit, barButtons, button, intervals } = loadKit(true);
+		kit.scene({
+			params: {
+				limit: { label: "Steps", options: [1, 2], value: 1 },
+			},
+			init: () => ({ step: 0 }),
+			step(state: { step: number }, p: { limit: number }, i: number) {
+				if (i > p.limit) {
+					return null;
+				}
+				state.step = i;
+				return { caption: `Step ${i}` };
+			},
+			draw() {
+				// Drawing is not under test here.
+			},
+		});
+
+		const { back, play, next, counter } = barButtons();
+		next.click();
+		expect(counter.textContent).toBe("Step 1");
+		expect(next.disabled).toBe(true);
+		expect(play.textContent).toBe("Replay");
+
+		button("2").click();
+		expect(next.disabled).toBe(false);
+		expect(play.textContent).toBe("Play");
+
+		next.click();
+		expect(counter.textContent).toBe("Step 2");
+		expect(next.disabled).toBe(true);
+		expect(play.textContent).toBe("Replay");
+
+		back.click();
+		expect(counter.textContent).toBe("Step 1");
+		expect(next.disabled).toBe(false);
+
+		play.click();
+		expect(play.textContent).toBe("Pause");
+		expect(intervals.size).toBe(1);
+
+		button("1").click();
+		expect(next.disabled).toBe(true);
+		expect(play.textContent).toBe("Replay");
+		expect(intervals.size).toBe(0);
+	});
+
+	test("disables Play and Next at Start when a stepped scene has zero steps", () => {
+		const { kit, barButtons } = loadKit(true);
+		kit.scene({
+			step: () => null,
+			draw() {
+				// Drawing is not under test here.
+			},
+		});
+
+		const { back, play, next } = barButtons();
+		expect(back.disabled).toBe(true);
+		expect(next.disabled).toBe(true);
+		expect(play.disabled).toBe(true);
+		expect(play.textContent).toBe("Play");
+	});
+
+	test("disables Next and flips Play to Replay when maxSteps is reached", () => {
+		const { kit, barButtons } = loadKit(true);
+		kit.scene({
+			maxSteps: 2,
+			init: () => ({ step: 0 }),
+			step(state: { step: number }, _p: unknown, i: number) {
+				state.step = i;
+				return { caption: `Step ${i}` };
+			},
+			draw() {
+				// Drawing is not under test here.
+			},
+		});
+
+		const { play, next, counter } = barButtons();
+		next.click();
+		expect(next.disabled).toBe(false);
+		next.click();
+		expect(counter.textContent).toBe("Step 2");
+		expect(next.disabled).toBe(true);
+		expect(play.textContent).toBe("Replay");
+
+		play.click();
+		expect(counter.textContent).toBe("Start");
+		expect(play.textContent).toBe("Pause");
+	});
+});
+
+describe("Kit parameter options and fmt", () => {
+	test("renders string option labels directly instead of NaN", () => {
+		const { kit, segments } = loadKit(true);
+		const drawn: string[] = [];
+		kit.scene({
+			params: {
+				side: {
+					label: "Side",
+					options: ["left", "center", "right"],
+					value: "left",
+				},
+			},
+			draw(_d: unknown, _s: unknown, ctx: { p: { side: string } }) {
+				drawn.push(ctx.p.side);
+			},
+		});
+
+		const buttons = segments();
+		expect(buttons.map((b) => b.textContent)).toEqual([
+			"left",
+			"center",
+			"right",
+		]);
+		expect(buttons.map((b) => b.getAttribute("aria-pressed"))).toEqual([
+			"true",
+			"false",
+			"false",
+		]);
+
+		buttons[2]?.click();
+		expect(buttons.map((b) => b.getAttribute("aria-pressed"))).toEqual([
+			"false",
+			"false",
+			"true",
+		]);
+		expect(drawn).toEqual(["left", "right"]);
+	});
+
+	test("formats numeric options with unit while leaving string options plain", () => {
+		const { kit, segments } = loadKit(true);
+		kit.scene({
+			params: {
+				delay: {
+					label: "Delay",
+					options: [1, 2.5, "auto"],
+					value: 1,
+					unit: "s",
+				},
+			},
+			draw() {
+				// Drawing is not under test here.
+			},
+		});
+
+		expect(segments().map((b) => b.textContent)).toEqual([
+			"1 s",
+			"2.5 s",
+			"auto",
+		]);
+	});
+
+	test("fmt formats numbers and returns non numeric values as strings", () => {
+		const { kit } = loadKit(true);
+		expect(kit.fmt(3)).toBe("3");
+		expect(kit.fmt(3.5)).toBe("3.5");
+		expect(kit.fmt(4.567)).toBe("4.57");
+		expect(kit.fmt("left")).toBe("left");
+		expect(kit.fmt("")).toBe("");
+		expect(kit.fmt(null)).toBe("null");
+		expect(kit.fmt(Number.NaN)).toBe("NaN");
+		expect(kit.fmt(Number.POSITIVE_INFINITY)).toBe("Infinity");
 	});
 });

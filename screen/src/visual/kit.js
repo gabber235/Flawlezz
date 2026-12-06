@@ -45,13 +45,17 @@
 		}
 		return node;
 	};
-	const fmt = (n, digits = 2) =>
-		Number.isInteger(n)
+	const fmt = (n, digits = 2) => {
+		if (typeof n !== "number" || !Number.isFinite(n)) {
+			return String(n);
+		}
+		return Number.isInteger(n)
 			? String(n)
-			: Number(n)
+			: n
 					.toFixed(digits)
 					// biome-ignore lint/performance/useTopLevelRegex: the kit runs as a classic script, so a regex outside this closure would be a global the tutor's scene could collide with
 					.replace(/\.?0+$/, "");
+	};
 	const ease = (t) => 1 - (1 - t) ** 3;
 
 	/**
@@ -446,7 +450,8 @@
 		}
 		const wrap = html("div", "kit-param", parent);
 		html("span", "kit-param-label", wrap, spec.label ?? key);
-		const label = (v) => `${fmt(v)}${spec.unit ? ` ${spec.unit}` : ""}`;
+		const unit = spec.unit ? ` ${spec.unit}` : "";
+		const label = (v) => (Number.isFinite(v) ? `${fmt(v)}${unit}` : String(v));
 		if (Array.isArray(spec.options)) {
 			const group = html("div", "kit-segments", wrap);
 			const buttons = spec.options.map((option) => {
@@ -702,29 +707,35 @@
 				}
 				return index > 0 && !more ? "Replay" : "Play";
 			};
-			/** The step bar: what can be pressed now, and which step this is. */
-			const showBar = () => {
-				back.disabled = index === 0;
-				const more = index < frames.length - 1 || canExtend();
-				next.disabled = !more;
-				play.textContent = playLabel(more);
-				counter.textContent = index === 0 ? "Start" : `Step ${index}`;
-			};
 			let ended = false;
-			const canExtend = () => !ended && frames.length <= maxSteps;
-			const forward = () => {
-				if (index === frames.length - 1 && !extend()) {
+			/** Computes one step ahead at the tail so the bar knows whether another step exists. */
+			const peek = () => {
+				if (steps && !ended && index === frames.length - 1 && !extend()) {
 					ended = true;
 				}
-				if (index < frames.length - 1) {
-					index++;
-				}
-				draw();
-				return index < frames.length - 1 || canExtend();
+			};
+			/** The step bar: what can be pressed now, and which step this is. */
+			const showBar = () => {
+				const more = index < frames.length - 1;
+				back.disabled = index === 0;
+				next.disabled = !more;
+				play.disabled = index === 0 && !more;
+				play.textContent = playLabel(more);
+				counter.textContent = index === 0 ? "Start" : `Step ${index}`;
 			};
 			const stop = () => {
 				clearInterval(playing);
 				playing = 0;
+			};
+			const forward = () => {
+				if (index < frames.length - 1) {
+					index++;
+				}
+				peek();
+				if (playing && index === frames.length - 1) {
+					stop();
+				}
+				draw();
 			};
 
 			let bar;
@@ -753,19 +764,20 @@
 				play.onclick = () => {
 					if (playing) {
 						stop();
+						showBar();
+						return;
+					}
+					const atEnd = index === frames.length - 1;
+					if (atEnd && index === 0) {
+						return;
+					}
+					playing = setInterval(forward, config.stepMs ?? 1400);
+					if (atEnd) {
+						index = 0;
 						draw();
 						return;
 					}
-					if (index > 0 && index === frames.length - 1 && ended) {
-						index = 0;
-					}
-					playing = setInterval(() => {
-						if (!forward()) {
-							stop();
-							draw();
-						}
-					}, config.stepMs ?? 1400);
-					draw();
+					showBar();
 				};
 				addEventListener("keydown", (event) => {
 					if (event.key === "ArrowRight") {
@@ -785,6 +797,10 @@
 				if (steps) {
 					frames = frames.slice(0, index + 1);
 					ended = false;
+					peek();
+					if (playing && index === frames.length - 1) {
+						stop();
+					}
 				} else {
 					frames = [startFrame()];
 				}
@@ -824,6 +840,7 @@
 			};
 			const mark = makeHands(svg, config, apply);
 			frames = [startFrame()];
+			peek();
 			draw();
 			new ResizeObserver(() => draw()).observe(root);
 		},
