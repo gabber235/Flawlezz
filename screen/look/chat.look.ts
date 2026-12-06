@@ -97,6 +97,34 @@ test(
 			"Explain it all, with the formula for averageOfTheStandardErrorsAcrossEveryBootstrapResample",
 		);
 		await expect(page.getByText("Which row surprises you most?")).toBeVisible();
+		const tableBorders = await page
+			.locator(".tutor-text table")
+			.evaluate((table) => {
+				const th = table.querySelector("th");
+				const td = table.querySelector("td");
+				const secondCell = table.querySelector("td + td");
+				if (!(th && td && secondCell)) {
+					return null;
+				}
+				const thStyle = getComputedStyle(th);
+				const tdStyle = getComputedStyle(td);
+				const secondStyle = getComputedStyle(secondCell);
+				return {
+					thBottomWidth: Number.parseFloat(thStyle.borderBottomWidth),
+					tdBottomWidth: Number.parseFloat(tdStyle.borderBottomWidth),
+					thBottomColor: thStyle.borderBottomColor,
+					tdBottomColor: tdStyle.borderBottomColor,
+					colDividerWidth: Number.parseFloat(secondStyle.borderLeftWidth),
+				};
+			});
+		expect(tableBorders).not.toBeNull();
+		if (tableBorders) {
+			expect(tableBorders.thBottomWidth).toBeGreaterThan(
+				tableBorders.tdBottomWidth,
+			);
+			expect(tableBorders.thBottomColor).not.toBe(tableBorders.tdBottomColor);
+			expect(tableBorders.colDividerWidth).toBeGreaterThan(0);
+		}
 		await still(page, "long-reply-end.png");
 		await page
 			.getByText("The long way round")

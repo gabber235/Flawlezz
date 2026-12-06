@@ -45,4 +45,20 @@ describe("chat and screen CSS polish", () => {
 			expect(ZERO_PADDING.test(body)).toBe(true);
 		}
 	});
+
+	test("tutor tables use ink mixed borders with a stronger header separator", () => {
+		const css = readStyle("chat/tutor-text.css");
+		const cellRule = ruleBody(css, ".tutor-text th, .tutor-text td");
+		const headerRule = ruleBody(css, ".tutor-text th");
+		const columnRule = ruleBody(
+			css,
+			".tutor-text th + th, .tutor-text td + td",
+		);
+
+		expect(cellRule).not.toContain("var(--line)");
+		expect(cellRule).toContain("var(--ink)");
+		expect(headerRule).toContain("border-bottom: 2px solid");
+		expect(headerRule).toContain("var(--ink)");
+		expect(columnRule).toContain("border-left: 1px solid");
+	});
 });
