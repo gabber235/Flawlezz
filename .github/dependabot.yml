@@ -2,9 +2,7 @@
 # fearlezz.toml holds every pull request title to Conventional Commits. The `build` prefix with
 # `include: scope` makes titles like `build(deps): bump cookie from 0.18.2 to 0.18.3`.
 #
-# `open-pull-requests-limit: 0` keeps today's behaviour: only security updates open pull
-# requests, and this file just gives them a title the check accepts. Raise it to also get
-# routine version updates.
+# Version updates run weekly next to security updates; each ecosystem keeps at most five open.
 version: 2
 
 updates:
@@ -12,7 +10,6 @@ updates:
     directories: ["/sandbox", "/shell"]
     schedule:
       interval: weekly
-    open-pull-requests-limit: 0
     commit-message:
       prefix: build
       include: scope
@@ -21,7 +18,6 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 0
     commit-message:
       prefix: build
       include: scope
@@ -30,7 +26,6 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 0
     commit-message:
       prefix: ci
       include: scope
