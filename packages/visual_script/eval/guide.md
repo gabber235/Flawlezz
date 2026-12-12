@@ -25,7 +25,8 @@ The learner should recognise the topic from the picture before reading a word.
 
 - **Pick a setting that fits** with `look:`: `'sky'` (open land: motion, weather, travel), `'space'` (planets, gravity, orbits), `'sea'` (underwater, waves, fish), `'body'` (inside a cell or the body: cells, organs, blood), `'lab'` (a bench: experiments, chemistry, circuits), `'city'` (networks, economics, people, recent history), `'map'` (routes, trade, wars, empires, geography), `'stars'` (a quiet night: music, poems), `'studio'` (soft backdrop: maths, charts, algorithms, language). Vary it; `'studio'` only when nothing else fits.
 - **Draw the subject itself**: an illustrated `Prop` (a heart, lungs, a cannon, a globe, a camel, a piano) beats a box with a name in it. Use `Node` for abstract things (states, words, graph nodes).
-- **One hero**: the main subject big (`size: 2` to `3`), the rest smaller around it.
+- **One hero**: the main subject big (`size: 2` to `3`), the rest smaller around it. A chart or bars about a thing (a cannon shot, a sound, dice) may add a small `Diagram` part with that thing drawn.
+- **Molecules**: `Atom`s joined by bonds, about 1 unit apart; the app draws them big.
 - **Fill the stage**: few things, spread out; the app grows them to use the room. Prefer 3 to 8 things over 15.
 - **Numbers that compare are `Bars`** (sorting, counts, histograms, budgets), not rows of boxes.
 - **Regions are `Blob`s** (a cell, a country, a chamber) with the things inside them.
@@ -138,42 +139,30 @@ Scene frame(Frame f) {
 }
 ```
 
-A process between devices, with something moving along the links.
+A process: the subject is the hero, drawn big; the rest sits around it and something flows along the links.
 
 ```dart
 import 'package:visual/visual.dart';
 
-Visual visual() => Visual(
-  title: 'A request to a web server',
-  steps: ['Send', 'Look up', 'Answer'],
-  inputs: [Input('delay', 'Network delay', 40, min: 10, max: 200, unit: 'ms')],
-  look: 'city',
-);
+Visual visual() => Visual(title: 'Blood through the heart', steps: ['From the body', 'To the lungs', 'Back to the heart', 'Out to the body'], look: 'body');
 
 Scene frame(Frame f) {
-  final d = f.integer('delay');
-  String hi(int i) => f.step == i ? 'accent' : 'main';
+  final route = [['body', 'heart'], ['heart', 'lungs'], ['lungs', 'heart'], ['heart', 'body']][f.step];
+  final rich = f.step >= 2;
   return Scene(
-    caption: [
-      'The browser sends a request to the server.',
-      'The server reads the page from its database.',
-      'The page travels back; the round trip took ${2 * d + 15} ms.',
-    ][f.step],
+    caption: ['Oxygen-poor blood returns from the body to the right side of the heart.', 'The right ventricle pumps it to the lungs, where it picks up oxygen.', 'Oxygen-rich blood returns to the left side of the heart.', 'The left ventricle pumps it through the aorta to the whole body.'][f.step],
     parts: [
       Diagram(
         things: [
-          Prop('pc', 'laptop', label: 'Browser', at: P(0, 1), size: 1.4, tone: hi(0)),
-          Prop('web', 'server', label: 'Web server', at: P(2, 1), size: 1.4, tone: hi(1)),
-          Prop('db', 'database', label: 'Database', at: P(3.4, 1), size: 1.2),
+          Prop('heart', 'heart', label: 'Heart', at: P(2, 2), size: 2.6, tone: 'accent'),
+          Prop('lungs', 'lungs', label: 'Lungs', at: P(4.6, 0.6), size: 1.4, tone: f.step == 1 ? 'accent' : 'main'),
+          Prop('body', 'person', label: 'Body', at: P(-0.6, 2.4), size: 1.4, tone: f.step == 0 || f.step == 3 ? 'accent' : 'main'),
         ],
-        links: [Link('pc', 'web', label: '$d ms', style: 'both'), Link('web', 'db', style: 'both')],
-        tokens: [
-          if (f.step == 0) Token('msg', 'pc', 'web', label: 'GET'),
-          if (f.step == 2) Token('msg', 'web', 'pc', label: 'page', tone: 'good'),
-        ],
+        links: [Link('body', 'heart', label: 'veins', bend: 0.2), Link('heart', 'lungs', style: 'both'), Link('heart', 'body', label: 'aorta', bend: 0.2)],
+        tokens: [Token('blood', route[0], route[1], label: rich ? 'O2' : 'CO2', tone: rich ? 'bad' : 'other')],
       ),
     ],
-    values: [Value('Round trip', f.step == 2 ? 2 * d + 15 : 0, unit: 'ms')],
+    values: [Value('Blood', rich ? 'oxygen-rich' : 'oxygen-poor')],
   );
 }
 ```

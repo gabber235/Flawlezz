@@ -124,9 +124,9 @@ List<String> checkScene(Visual visual, Scene scene, int step) {
             case Prop p:
               text('Prop label', p.label, 28);
               _oneOf(out, 'Prop "${p.id}" kind', p.kind, propKinds);
-              if (p.size < .5 || p.size > 2) {
+              if (p.size < .5 || p.size > 3) {
                 out.add(
-                  'Prop "${p.id}" size ${_n(p.size)} is outside 0.5 to 2.',
+                  'Prop "${p.id}" size ${_n(p.size)} is outside 0.5 to 3.',
                 );
               }
             case Atom a:

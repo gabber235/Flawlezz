@@ -188,7 +188,7 @@ class Prop extends Thing {
        super(id, label, at, tone, grab);
   final String kind;
 
-  /// 1 is the normal size; 0.5 to 2.
+  /// 1 is the normal size; 0.5 to 3.
   final double size;
 }
 

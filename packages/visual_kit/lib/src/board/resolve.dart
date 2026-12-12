@@ -571,8 +571,8 @@ class _Builder {
         // slider can show decides, so the row does not jump while dragging.
         final widest = [input.min, input.max, input.value]
             .map(
-              (x) => measureText(formatValue(x, input.unit), TextRole.value)
-                  .width,
+              (x) =>
+                  measureText(formatValue(x, input.unit), TextRole.value).width,
             )
             .reduce(math.max);
         final stacked =
@@ -708,6 +708,9 @@ class _Builder {
 
   // Diagram -----------------------------------------------------------------
 
+  /// How far things in a roomy diagram may grow past their normal size.
+  static const _growMax = 2.6;
+
   void _diagram(m.Diagram d, Rect area, int index) {
     final pos = diagramPositions(d);
     final ext = ctx.extents[index] ?? diagramExtent(d);
@@ -830,12 +833,28 @@ class _Builder {
     // and every thing stays inside the part.
     var grow = 1.0;
     if (!dense) {
-      const room = 64.0, edge = 18.0;
-      var k = 1.8;
-      final sized = [
+      const edge = 18.0;
+      var k = _growMax;
+      final sizedIds = [
         for (final t in d.things)
-          if (t is! m.Blob) rects[t.id]!,
+          if (t is! m.Blob) t.id,
       ];
+      final sized = [for (final id in sizedIds) rects[id]!];
+      // The gap a pair keeps: room for a link label between labelled links,
+      // for the line between plain links, a little for bonds and for things
+      // not joined at all.
+      final gap = <String, double>{};
+      for (final l in d.links) {
+        final g =
+            l.style == 'bond' || l.style == 'double' || l.style == 'triple'
+            ? 26.0
+            : l.label.isEmpty
+            ? 44.0
+            : 64.0;
+        for (final key in ['${l.from}|${l.to}', '${l.to}|${l.from}']) {
+          gap[key] = math.max(gap[key] ?? 0, g);
+        }
+      }
       for (var i = 0; i < sized.length; i++) {
         final a = sized[i];
         k = math.min(
@@ -853,13 +872,14 @@ class _Builder {
           final b = sized[j];
           final dx = (a.center.dx - b.center.dx).abs();
           final dy = (a.center.dy - b.center.dy).abs();
+          final room = gap['${sizedIds[i]}|${sizedIds[j]}'] ?? 32.0;
           // Apart along whichever axis separates them more easily.
           final kx = (dx - room) / ((a.width + b.width) / 2);
           final ky = (dy - room) / ((a.height + b.height) / 2);
           k = math.min(k, math.max(kx, ky));
         }
       }
-      grow = k.clamp(1.0, 1.8);
+      grow = k.clamp(1.0, _growMax);
       if (grow > 1) {
         for (final t in d.things) {
           if (t is m.Blob) continue;
@@ -872,6 +892,10 @@ class _Builder {
         }
       }
     }
+
+    // Type grows less than shapes: big shapes read as a scene, oversized
+    // type reads as shouting.
+    final textGrow = math.min(grow, 1.6);
 
     // Things that would sit on each other are pushed apart, a little at a
     // time and the least overlapping way, and kept inside the part.
@@ -886,8 +910,7 @@ class _Builder {
         if (l.style != 'bond' && l.style != 'double' && l.style != 'triple')
           '${l.from}|${l.to}': l.label.isEmpty ? 14 : 22,
     };
-    double padOf(String x, String y) =>
-        linked['$x|$y'] ?? linked['$y|$x'] ?? 4;
+    double padOf(String x, String y) => linked['$x|$y'] ?? linked['$y|$x'] ?? 4;
     for (var round = 0; round < 60; round++) {
       var moved = false;
       for (var i = 0; i < solid.length; i++) {
@@ -930,24 +953,24 @@ class _Builder {
               c,
               role: nodeRole,
               onObject: true,
-              scale: grow,
+              scale: textGrow,
             );
           } else {
             text(
               '${t.id}#label',
               n.label,
-              c - Offset(0, (dense ? 7 : 10) * grow),
+              c - Offset(0, (dense ? 7 : 10) * textGrow),
               role: nodeRole,
               onObject: true,
-              scale: grow,
+              scale: textGrow,
             );
             text(
               '${t.id}#sub',
               n.sub,
-              c + Offset(0, (dense ? 9 : 14) * grow),
+              c + Offset(0, (dense ? 9 : 14) * textGrow),
               role: TextRole.note,
               onObject: true,
-              scale: grow,
+              scale: textGrow,
             );
           }
         case m.Prop pr:
@@ -977,7 +1000,7 @@ class _Builder {
             role: TextRole.value,
             onObject: true,
             tone: 'atom:${a.element}',
-            scale: grow,
+            scale: textGrow,
           );
         case m.Blob bl:
           marks.add(
@@ -1130,7 +1153,12 @@ class _Builder {
           ? math.max(26.0, measureText(k.label, TextRole.note).width + 16)
           : 18.0;
       marks.add(
-        Mark(k.id, MarkKind.token, [...g, at ?? -1, hasText ? 13 : 10, w], tone: k.tone),
+        Mark(k.id, MarkKind.token, [
+          ...g,
+          at ?? -1,
+          hasText ? 13 : 10,
+          w,
+        ], tone: k.tone),
       );
       if (hasText) {
         final q = linkPoint(g, at);
@@ -1194,7 +1222,9 @@ class _Builder {
         role: TextRole.note,
         tone: l.tone == 'muted' ? '' : l.tone,
         what: 'the link from "${l.from}" to "${l.to}"',
-        on: [for (final t0 in [.5, .4, .6, .3, .7]) linkPoint(g, t0)],
+        on: [
+          for (final t0 in [.5, .4, .6, .3, .7]) linkPoint(g, t0),
+        ],
         line: linkBlocks['${l.from}>${l.to}'],
       );
     }
