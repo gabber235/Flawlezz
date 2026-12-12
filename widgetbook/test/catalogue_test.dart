@@ -4,6 +4,7 @@ import 'package:flawlezz_widgetbook/main.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:visual_kit/test_fonts.dart';
 import 'package:visual_kit/visual_kit.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -16,18 +17,7 @@ Iterable<(String, WidgetbookUseCase)> _useCases(List<WidgetbookNode> nodes, [Str
 }
 
 void main() {
-  setUpAll(() async {
-    Future<void> load(String family, List<String> files) async {
-      final loader = FontLoader(family);
-      for (final f in files) {
-        loader.addFont(Future.value(ByteData.sublistView(File('../packages/visual_kit/fonts/$f').readAsBytesSync())));
-      }
-      await loader.load();
-    }
-
-    await load('packages/visual_kit/Fredoka', ['Fredoka-Medium.ttf', 'Fredoka-SemiBold.ttf']);
-    await load('packages/visual_kit/Lexend', ['Lexend-Regular.ttf', 'Lexend-Medium.ttf']);
-  });
+  setUpAll(() => loadStageFonts('../packages/visual_kit/fonts'));
 
   final cases = _useCases(catalogue()).toList();
 

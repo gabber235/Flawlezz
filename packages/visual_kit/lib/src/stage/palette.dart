@@ -203,10 +203,15 @@ class StageType {
   static const _lexend = 'Lexend';
   static const package = 'visual_kit';
 
+  /// Bundled so symbols (Greek, maths, arrows) and Korean never fall back to
+  /// whatever the device has, or to empty boxes.
+  static const fallback = ['NotoSansFallback', 'NotoSansMath', 'NotoSansKR'];
+
   /// The one sentence that says what is happening now.
   static const caption = TextStyle(
     fontFamily: _fredoka,
     package: package,
+    fontFamilyFallback: fallback,
     fontSize: 22,
     fontWeight: FontWeight.w500,
     height: 1.3,
@@ -216,6 +221,7 @@ class StageType {
   static const big = TextStyle(
     fontFamily: _fredoka,
     package: package,
+    fontFamilyFallback: fallback,
     fontSize: 32,
     fontWeight: FontWeight.w600,
     height: 1,
@@ -225,6 +231,7 @@ class StageType {
   static const value = TextStyle(
     fontFamily: _fredoka,
     package: package,
+    fontFamilyFallback: fallback,
     fontSize: 16,
     fontWeight: FontWeight.w600,
     height: 1.1,
@@ -234,6 +241,7 @@ class StageType {
   static const label = TextStyle(
     fontFamily: _lexend,
     package: package,
+    fontFamilyFallback: fallback,
     fontSize: 13.5,
     fontWeight: FontWeight.w400,
     height: 1.2,
@@ -243,6 +251,7 @@ class StageType {
   static const note = TextStyle(
     fontFamily: _lexend,
     package: package,
+    fontFamilyFallback: fallback,
     fontSize: 12.5,
     fontWeight: FontWeight.w400,
     height: 1.2,
@@ -252,6 +261,7 @@ class StageType {
   static const control = TextStyle(
     fontFamily: _fredoka,
     package: package,
+    fontFamilyFallback: fallback,
     fontSize: 15,
     fontWeight: FontWeight.w500,
     height: 1.2,
