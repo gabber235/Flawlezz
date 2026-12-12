@@ -61,7 +61,7 @@ Each spike lives in `spikes/rewrite-*`, answers one question, and records its an
 
 ## Phase 0 results
 
-Measured on the Linux desktop only; Apple, Android and Windows runs are still to come. Each spike's full write up is on its local branch.
+Measured on the Linux desktop and on macOS plus the iOS simulator; Android, Windows and real phones are still to come. Each spike's full write up is on its branch.
 
 ### Convex client: yes, dartvex and Better Auth
 
@@ -107,3 +107,13 @@ Measured on the Linux desktop only; Apple, Android and Windows runs are still to
 - Plan: the app connects straight to Google with an ephemeral token from Convex and sends end of speech from its own pause detector; tools are blocking and run as Convex mutations; transcripts go into the thread at each turn; pronunciation goes to a judge behind a `check_pronunciation` tool. Next: a real microphone with echo and real learner recordings.
 - Tested with synthetic speech only (no microphone on the test machine).
 - Branch `feat/gemini-live-voice-spike`.
+
+### Apple runs: all four work on macOS; iPhone unproven
+
+- Convex client: first token 1.28 s on screen on macOS, 1.26 to 1.29 s in the iOS simulator.
+- Visuals: first frame 38 to 75 ms, 110 to 120 fps on macOS.
+- Speech to text: Fluid Speech Pro through FluidAudio on the Neural Engine, last word 0.14 s, about 0.2 GB, a fifth of a core (sherpa_onnx: 0.29 s, 1.2 GB, 2.6 cores). Every test sentence right through the real microphone apart from number and spelling forms.
+- Live voice: works only with echo cancelling (0.67 s to the reply, no self interruptions; without it the tutor cut itself off 46 times in 3 minutes). Needs one native audio plugin that both records and plays.
+- To solve: Core ML recompiles Fluid Speech Pro on every load (20 to 28 s); App Nap slowed listening about 20x when the window was in the background, so the app must keep itself awake while listening; dictation picked up people talking nearby.
+- The simulator runs debug builds on the CPU, so its numbers are not iPhone numbers.
+- Branch `chore/rewrite-apple-spike-runs`, write up in `spikes/rewrite-apple-runs/`.
