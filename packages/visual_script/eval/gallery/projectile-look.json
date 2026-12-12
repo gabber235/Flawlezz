@@ -1,0 +1,14 @@
+{
+  "total": 54,
+  "scores": {
+    "fill": 3,
+    "focus": 3,
+    "depth": 4,
+    "type": 2,
+    "fit": 4,
+    "setting": 4,
+    "polish": 2
+  },
+  "note": "The '30°' angle label collides with the 'drag the arrow' hint text and the small labels (21×12, 10 m ticks, 'furthest at 24 m/s') are tiny and cramped, while the cannon is small and the lower-left cluster of overlapping boxes and markings looks messy.",
+  "ms": 5352
+}

@@ -13,6 +13,8 @@
 //   EVAL_REPAIR 0 to skip the repair round
 //   EVAL_EFFORT effort level for the model (default low)
 //   EVAL_THINKING thinking token budget (default 0, no thinking)
+//   EVAL_JUDGE  0 to skip the look judge (a vision model scores the
+//               renders after the clock stops; see judge.dart)
 //   EVAL_REPLAY  an earlier run's name: reuse its first answers instead of
 //                asking the model, to measure kit changes on the same code
 
@@ -28,6 +30,8 @@ import 'package:visual_kit/board.dart' as b;
 import 'package:visual_kit/visual_kit.dart';
 import 'package:visual_script/visual_script.dart';
 
+import 'judge.dart';
+
 final _env = Platform.environment;
 final _guideFile = _env['EVAL_GUIDE'] ?? 'guide.md';
 final _model = _env['EVAL_MODEL'] ?? 'haiku';
@@ -36,6 +40,7 @@ final _repair = _env['EVAL_REPAIR'] != '0';
 final _effort = _env['EVAL_EFFORT'] ?? 'low';
 final _thinking = _env['EVAL_THINKING'] ?? '0';
 final _replay = _env['EVAL_REPLAY'];
+final _judge = _env['EVAL_JUDGE'] != '0';
 final _only = (_env['EVAL_ONLY'] ?? '')
     .split(',')
     .where((s) => s.isNotEmpty)
@@ -278,6 +283,7 @@ class _Result {
   _Result(this.id, this.subject, this.request);
   final String id, subject, request;
   final attempts = <_Attempt>[];
+  LookScore? look;
   bool get firstTry => attempts.first.ok;
   bool get passed => attempts.last.ok;
   int get totalMs => attempts.fold(0, (t, a) => t + a.totalMs);
@@ -342,9 +348,9 @@ void main() {
       final board = a.board;
       if (board != null) {
         // A failed attempt shows the first step that has a problem.
-        final bad = RegExp(r'^Step (\d+)').firstMatch(
-          a.errors.isEmpty ? '' : a.errors.first,
-        );
+        final bad = RegExp(
+          r'^Step (\d+)',
+        ).firstMatch(a.errors.isEmpty ? '' : a.errors.first);
         final step = bad != null
             ? int.parse(bad.group(1)!) - 1
             : board.stepCount - 1;
@@ -359,10 +365,21 @@ void main() {
           }
         }
       }
+      // The look judge runs after the clock stops: it is not part of the
+      // tutor's path.
+      if (_judge && File('${dir.path}/night.png').existsSync()) {
+        await tester.runAsync(() async {
+          res.look = await judgeLook([
+            '${dir.path}/night.png',
+            '${dir.path}/day.png',
+          ], res.request);
+        });
+      }
       File('${dir.path}/result.json').writeAsStringSync(
         const JsonEncoder.withIndent('  ').convert({
           'id': id,
           'attempts': [for (final x in res.attempts) x.toJson()],
+          if (res.look != null) 'look': res.look!.toJson(),
         }),
       );
       tester.view.reset();
@@ -393,6 +410,10 @@ String _report(List<_Result> rs, String dir) {
   ];
   final allTimes = [for (final r in rs) r.totalMs];
   final lines = [for (final r in rs) r.attempts.last.lines];
+  final looks = [
+    for (final r in rs)
+      if (r.look != null) r.look!.total,
+  ];
   final models = {
     for (final r in rs)
       for (final a in r.attempts) a.answer.model,
@@ -416,6 +437,9 @@ String _report(List<_Result> rs, String dir) {
       '- **Model call**: median ${_s(_median(modelTimes))} s, worst ${_s(modelTimes.reduce(math.max))} s',
     )
     ..writeln('- **Lines written** (final attempt): median ${_median(lines)}')
+    ..writeln(
+      '- **Look score** (vision judge, 0 to 100; the gallery concepts score a median of 61): median ${_median(looks)}, lowest ${looks.isEmpty ? '-' : looks.reduce(math.min)}, highest ${looks.isEmpty ? '-' : looks.reduce(math.max)}',
+    )
     ..writeln()
     ..writeln(
       'Time to first frame adds the model call, compile, self check, layout check of every step and the first frame, for each attempt.',
@@ -424,16 +448,33 @@ String _report(List<_Result> rs, String dir) {
     ..writeln('![Contact sheet](sheet.png)')
     ..writeln()
     ..writeln(
-      '| Request | Subject | First try | After repair | Model s | Compile ms | Check ms | Layout ms | Frame ms | Total s | Lines |',
+      '| Request | Subject | First try | After repair | Look | Model s | Compile ms | Check ms | Layout ms | Frame ms | Total s | Lines |',
     )
-    ..writeln('|---|---|---|---|---|---|---|---|---|---|---|');
+    ..writeln('|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (final r in rs) {
     buf.writeln(
-      '| ${r.id} | ${r.subject} | ${r.firstTry ? 'pass' : 'fail'} | ${r.attempts.length > 1 ? (r.passed ? 'pass' : 'fail') : '-'} | '
+      '| ${r.id} | ${r.subject} | ${r.firstTry ? 'pass' : 'fail'} | ${r.attempts.length > 1 ? (r.passed ? 'pass' : 'fail') : '-'} | ${r.look?.total ?? '-'} | '
       '${r.attempts.map((x) => _s(x.answer.ms)).join(' + ')} | ${r.attempts.map((x) => x.compileMs).join(' + ')} | '
       '${r.attempts.map((x) => x.checkMs).join(' + ')} | ${r.attempts.map((x) => x.layoutMs).join(' + ')} | '
       '${r.attempts.map((x) => x.frameMs).join(' + ')} | ${_s(r.totalMs)} | ${r.attempts.map((x) => x.lines).join(' / ')} |',
     );
+  }
+  if (looks.isNotEmpty) {
+    buf
+      ..writeln()
+      ..writeln('## Look')
+      ..writeln()
+      ..writeln(
+        '| Request | Look | ${lookCriteria.keys.join(' | ')} | Weakest point |',
+      )
+      ..writeln('|---|---|${'---|' * lookCriteria.length}---|');
+    for (final r in rs) {
+      final l = r.look;
+      if (l == null) continue;
+      buf.writeln(
+        '| ${r.id} | ${l.total} | ${lookCriteria.keys.map((k) => l.scores[k] ?? '-').join(' | ')} | ${l.note} |',
+      );
+    }
   }
   buf
     ..writeln()
@@ -500,7 +541,7 @@ Future<void> _sheet(List<_Result> rs, String dir) async {
             ),
           )
           ..addText(
-            '${r.id}: $status, ${_s(r.totalMs)} s, ${r.attempts.last.lines} lines',
+            '${r.id}: $status, ${_s(r.totalMs)} s, ${r.attempts.last.lines} lines${r.look == null ? '' : ', look ${r.look!.total}'}',
           );
     final para = pb.build()
       ..layout(const ui.ParagraphConstraints(width: cellW));

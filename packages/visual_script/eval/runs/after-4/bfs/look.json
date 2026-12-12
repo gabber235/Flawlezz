@@ -1,0 +1,14 @@
+{
+  "total": 36,
+  "scores": {
+    "fill": 3,
+    "focus": 2,
+    "depth": 2,
+    "type": 3,
+    "fit": 2,
+    "setting": 2,
+    "polish": 3
+  },
+  "note": "It is a generic node-and-line tree on a plain starry or sky gradient with small nodes, no hero object, and a sparse right-hand queue card, so nothing about the picture itself says breadth first search.",
+  "ms": 4771
+}
