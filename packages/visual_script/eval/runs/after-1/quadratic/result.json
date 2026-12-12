@@ -1,0 +1,35 @@
+{
+  "id": "quadratic",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 45828,
+      "outputTokens": 10132,
+      "compileMs": 117,
+      "checkMs": 507,
+      "layoutMs": 146,
+      "firstFrameMs": 26,
+      "totalMs": 46624,
+      "lines": 95,
+      "errors": [
+        "Step 2: Text \"Axis of symmetry\" has a contrast of 4.3:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 3: Text \"Axis of symmetry\" has a contrast of 4.1:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 4: Text \"a = 1\" has a contrast of 4.1:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 8448,
+      "outputTokens": 2060,
+      "compileMs": 86,
+      "checkMs": 22,
+      "layoutMs": 144,
+      "firstFrameMs": 17,
+      "totalMs": 8717,
+      "lines": 95,
+      "errors": []
+    }
+  ]
+}

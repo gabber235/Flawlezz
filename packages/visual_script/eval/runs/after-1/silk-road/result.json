@@ -1,0 +1,35 @@
+{
+  "id": "silk-road",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20670,
+      "outputTokens": 4398,
+      "compileMs": 64,
+      "checkMs": 11,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 20745,
+      "lines": 52,
+      "errors": [
+        "Step 4: Value \"Goods\" \"Spices, textiles\" has 16 characters; keep it to 14 or shorten it."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9283,
+      "outputTokens": 1935,
+      "compileMs": 137,
+      "checkMs": 9,
+      "layoutMs": 243,
+      "firstFrameMs": 35,
+      "totalMs": 9707,
+      "lines": 52,
+      "errors": [
+        "Step 2: Text \"camel\" has a contrast of 1.6:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    }
+  ]
+}

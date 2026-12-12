@@ -1,0 +1,43 @@
+{
+  "id": "projectile",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 15794,
+      "outputTokens": 3148,
+      "compileMs": 1503,
+      "checkMs": 736,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 18033,
+      "lines": 61,
+      "errors": [
+        "Step 1: The label \"Ball\" of dot \"ball\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9945,
+      "outputTokens": 1932,
+      "compileMs": 268,
+      "checkMs": 538,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 10751,
+      "lines": 60,
+      "errors": [
+        "Step 1: frame threw: frame: dart_eval runtime exception: The visual ran for more than 400 ms without returning and was stopped. Look for a loop that never ends or work that grows too fast.\n#0      frame (your file) (guest)\n#0      Guard.tick (package:visual_script/src/guard.dart:49:7)\n#1      VisualPlugin.configureForRuntime.<anonymous closure> (package:visual_script/src/bridge.dart:739:36)\n#2      TypedRuntimeInterop.invokeTypedExternal (package:dart_eval/src/eval/runtime/typed_interop_runtime.dart:1699:26)\n#3      TypedInterop.invokeExternal (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:266:31)\n#4      T...",
+        "Step 2: frame threw: The visual ran for more than 400 ms without returning and was stopped. Look for a loop that never ends or work that grows too fast.",
+        "Step 3: frame threw: The visual ran for more than 400 ms without returning and was stopped. Look for a loop that never ends or work that grows too fast.",
+        "Step 1 with angle = 10: frame threw: The visual ran for more than 400 ms without returning and was stopped. Look for a loop that never ends or work that grows too fast.",
+        "Step 2 with angle = 10: frame threw: The visual ran for more than 400 ms without returning and was stopped. Look for a loop that never ends or work that grows too fast.",
+        "Step 3 with angle = 10: frame threw: The visual ran for more than 400 ms without returning and was stopped. Look for a loop that never ends or work that grows too fast.",
+        "Step 1 with angle = 80: frame threw: The visual ran for more than 400 ms without returning and was stopped. Look for a loop that never ends or work that grows too fast.",
+        "Step 2 with angle = 80: frame threw: The visual ran for more than 400 ms without returning and was stopped. Look for a loop that never ends or work that grows too fast.",
+        "Step 3 with angle = 80: frame threw: The visual ran for more than 400 ms without returning and was stopped. Look for a loop that never ends or work that grows too fast."
+      ]
+    }
+  ]
+}

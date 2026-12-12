@@ -1,0 +1,18 @@
+{
+  "id": "silk-road",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 36323,
+      "outputTokens": 7800,
+      "compileMs": 86,
+      "checkMs": 21,
+      "layoutMs": 139,
+      "firstFrameMs": 59,
+      "totalMs": 36628,
+      "lines": 65,
+      "errors": []
+    }
+  ]
+}

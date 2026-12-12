@@ -1,0 +1,34 @@
+{
+  "id": "circuit",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 45369,
+      "outputTokens": 10134,
+      "compileMs": 289,
+      "checkMs": 441,
+      "layoutMs": 202,
+      "firstFrameMs": 186,
+      "totalMs": 46487,
+      "lines": 78,
+      "errors": [
+        "Step 1: Text \"Resistance\" and text \"drag to change resistance\" overlap by 71 x 12 units. Move one of them.",
+        "Step 2: Text \"Resistance\" and text \"drag to change resistance\" overlap by 71 x 15 units. Move one of them."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 12990,
+      "outputTokens": 2852,
+      "compileMs": 140,
+      "checkMs": 19,
+      "layoutMs": 174,
+      "firstFrameMs": 107,
+      "totalMs": 13430,
+      "lines": 78,
+      "errors": []
+    }
+  ]
+}

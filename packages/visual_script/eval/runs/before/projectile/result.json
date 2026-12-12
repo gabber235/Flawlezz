@@ -1,0 +1,33 @@
+{
+  "id": "projectile",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 30897,
+      "outputTokens": 6574,
+      "compileMs": 1925,
+      "checkMs": 265,
+      "layoutMs": 368,
+      "firstFrameMs": 996,
+      "totalMs": 34451,
+      "lines": 81,
+      "errors": [
+        "Step 1: Text \"45°\" and text \"drag to change launch angle\" overlap by 23 x 7 units. Move one of them."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16774,
+      "outputTokens": 3467,
+      "compileMs": 238,
+      "checkMs": 56,
+      "layoutMs": 235,
+      "firstFrameMs": 579,
+      "totalMs": 17882,
+      "lines": 81,
+      "errors": []
+    }
+  ]
+}

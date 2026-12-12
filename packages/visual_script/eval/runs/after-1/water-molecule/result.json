@@ -1,0 +1,35 @@
+{
+  "id": "water-molecule",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16741,
+      "outputTokens": 3316,
+      "compileMs": 89,
+      "checkMs": 7,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 16837,
+      "lines": 48,
+      "errors": [
+        "Step 2: Things \"o\" and \"angle\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: The caption \"Oxygen pulls shared electrons toward itself, so it gets a partial negative charge (δ−) and each hydrogen gets a partial positive charge (δ+). The uneven charge makes water polar.\" has 178 characters; keep it to 150 or shorten it.",
+        "Step 3: Things \"o\" and \"angle\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 11890,
+      "outputTokens": 2573,
+      "compileMs": 100,
+      "checkMs": 4,
+      "layoutMs": 135,
+      "firstFrameMs": 65,
+      "totalMs": 12194,
+      "lines": 48,
+      "errors": []
+    }
+  ]
+}

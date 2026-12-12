@@ -1,0 +1,36 @@
+{
+  "id": "water-molecule",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20438,
+      "outputTokens": 4278,
+      "compileMs": 81,
+      "checkMs": 5,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 20524,
+      "lines": 64,
+      "errors": [
+        "Step 4: The caption \"Oxygen pulls shared electrons toward itself, so it is partly negative (δ−) and the hydrogens are partly positive (δ+). The bent shape keeps these charges from cancelling, so water is polar.\" has 189 characters; keep it to 180 or shorten it."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 11210,
+      "outputTokens": 2647,
+      "compileMs": 83,
+      "checkMs": 3,
+      "layoutMs": 98,
+      "firstFrameMs": 15,
+      "totalMs": 11409,
+      "lines": 64,
+      "errors": [
+        "Step 1: Text \"O\" has a contrast of 1.1:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 1: Text \"H\" has a contrast of 1.4:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    }
+  ]
+}

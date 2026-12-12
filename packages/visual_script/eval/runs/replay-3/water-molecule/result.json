@@ -1,0 +1,18 @@
+{
+  "id": "water-molecule",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 15623,
+      "outputTokens": 0,
+      "compileMs": 49,
+      "checkMs": 5,
+      "layoutMs": 57,
+      "firstFrameMs": 13,
+      "totalMs": 15747,
+      "lines": 39,
+      "errors": []
+    }
+  ]
+}

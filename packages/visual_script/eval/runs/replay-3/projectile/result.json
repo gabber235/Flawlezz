@@ -1,0 +1,18 @@
+{
+  "id": "projectile",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 15509,
+      "outputTokens": 0,
+      "compileMs": 862,
+      "checkMs": 372,
+      "layoutMs": 228,
+      "firstFrameMs": 603,
+      "totalMs": 17574,
+      "lines": 68,
+      "errors": []
+    }
+  ]
+}

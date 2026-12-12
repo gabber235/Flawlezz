@@ -1,0 +1,18 @@
+{
+  "id": "methane-combustion",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 44564,
+      "outputTokens": 0,
+      "compileMs": 117,
+      "checkMs": 946,
+      "layoutMs": 181,
+      "firstFrameMs": 76,
+      "totalMs": 45884,
+      "lines": 111,
+      "errors": []
+    }
+  ]
+}

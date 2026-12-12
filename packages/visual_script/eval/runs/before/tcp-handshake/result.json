@@ -1,0 +1,33 @@
+{
+  "id": "tcp-handshake",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 23019,
+      "outputTokens": 5022,
+      "compileMs": 145,
+      "checkMs": 28,
+      "layoutMs": 126,
+      "firstFrameMs": 24,
+      "totalMs": 23342,
+      "lines": 42,
+      "errors": [
+        "Step 2: Text \"SYN seq=100\" has a contrast of 4.4:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9734,
+      "outputTokens": 1996,
+      "compileMs": 86,
+      "checkMs": 2,
+      "layoutMs": 122,
+      "firstFrameMs": 17,
+      "totalMs": 9961,
+      "lines": 43,
+      "errors": []
+    }
+  ]
+}

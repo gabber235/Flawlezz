@@ -1,0 +1,18 @@
+{
+  "id": "pythagoras",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 30233,
+      "outputTokens": 6888,
+      "compileMs": 79,
+      "checkMs": 13,
+      "layoutMs": 98,
+      "firstFrameMs": 37,
+      "totalMs": 30460,
+      "lines": 57,
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "octave",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 14696,
+      "outputTokens": 2940,
+      "compileMs": 63,
+      "checkMs": 31,
+      "layoutMs": 88,
+      "firstFrameMs": 11,
+      "totalMs": 14889,
+      "lines": 49,
+      "errors": [
+        "Step 1: Text \"Frequency of second note\" and text \"880 Hz\" overlap by 18 x 16 units. Move one of them."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 7956,
+      "outputTokens": 1587,
+      "compileMs": 47,
+      "checkMs": 22,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 8025,
+      "lines": 49,
+      "errors": [
+        "Step 3: The label \"Second note\" of line \"second\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    }
+  ]
+}

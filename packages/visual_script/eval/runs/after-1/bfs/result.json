@@ -1,0 +1,57 @@
+{
+  "id": "bfs",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 36472,
+      "outputTokens": 8192,
+      "compileMs": 104,
+      "checkMs": 401,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 36977,
+      "lines": 89,
+      "errors": [
+        "Step 1: Things \"A\" and \"B\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"A\" and \"C\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"B\" and \"D\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"B\" and \"E\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"C\" and \"E\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"C\" and \"F\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"E\" and \"G\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"A\" and \"B\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"A\" and \"C\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"B\" and \"D\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"B\" and \"E\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"C\" and \"E\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 14546,
+      "outputTokens": 3153,
+      "compileMs": 77,
+      "checkMs": 5,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 14628,
+      "lines": 90,
+      "errors": [
+        "Step 1: Things \"A\" and \"B\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"A\" and \"C\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"B\" and \"D\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"B\" and \"E\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"C\" and \"E\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"C\" and \"F\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"E\" and \"G\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"A\" and \"B\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"A\" and \"C\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"B\" and \"D\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"B\" and \"E\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"C\" and \"E\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    }
+  ]
+}

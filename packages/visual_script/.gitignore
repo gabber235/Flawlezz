@@ -4,3 +4,5 @@ eval/runs/**/night.png
 eval/runs/**/day.png
 # Smoke runs while developing the harness.
 eval/runs/smoke/
+# Debugging probes.
+eval/runs/dbg/

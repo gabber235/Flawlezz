@@ -28,3 +28,23 @@ EVAL_RUN=replay EVAL_REPLAY=after flutter test eval/run_eval_test.dart          
 Settings: `EVAL_MODEL` (default `haiku`), `EVAL_EFFORT` (default `low`), `EVAL_THINKING` (thinking token budget, default `0`), `EVAL_ONLY` (comma separated ids), `EVAL_REPAIR=0`. Each run writes `eval/runs/<run>/report.md`, `sheet.png` (every render at a glance), and per request the answers, the renders and `result.json`. The model is called through `claude -p` with no tools, from a temporary folder outside the repository, with the guide as its whole system prompt.
 
 The guides are part of the eval: `eval/guide.md` is what the model reads, and a test compiles and checks its example.
+
+### Results
+
+All with `claude-haiku-5-5` through `claude -p --model haiku --effort low`, thinking budget 0, 20 requests. Time to first frame adds the model call, compile, self check, the layout check of every step and the first frame, for every attempt.
+
+| Run | Guide and kit | First try | After one repair | Median to first frame | Worst | Median lines |
+|---|---|---|---|---|---|---|
+| `before-final` | drawing only (`guide_before.md`) | 15 | 18 | 31.6 s | 71.4 s | 68 |
+| `after-2` | data model, early kit | 15 | 18 | 19.6 s | 36.8 s | 49 |
+| `after-3` | data model, label fixes | 17 | 18 | 19.8 s | 37.4 s | 53 |
+| `after-4` | data model, current kit | 18 | 20 | 16.5 s | 38.1 s | 54 |
+
+The replay runs measure the kit alone on fixed answers: the first answers of `after-1` passed 3 of 20 on the kit they were written for and 17 of 20 on the kit of `replay-2`.
+
+Known limits:
+
+- Korean text has no glyphs in the test fonts, so the layout check reads Hangul as covered text in tests only.
+- dart_eval loses the element type of `.map(...).toList()`, so such a list fails where `List<P>` is needed; the error tells the model to type its lists.
+- The drawing only runs (`before`, `before-final`) pass similar counts but draw thin sketches; compare the contact sheets.
+- Timings come from a shared machine and vary with its load; the model call is most of every total.

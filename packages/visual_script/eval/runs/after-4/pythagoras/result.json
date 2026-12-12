@@ -1,0 +1,38 @@
+{
+  "id": "pythagoras",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20543,
+      "outputTokens": 4440,
+      "compileMs": 82,
+      "checkMs": 10,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 20635,
+      "lines": 59,
+      "errors": [
+        "Step 3: The scene has 5 values; show at most 4.",
+        "Step 4: The scene has 6 values; show at most 4.",
+        "Step 3 with a = 1: The scene has 5 values; show at most 4.",
+        "Step 4 with a = 1: The scene has 6 values; show at most 4.",
+        "Step 3 with a = 6: The scene has 5 values; show at most 4.",
+        "Step 4 with a = 6: The scene has 6 values; show at most 4."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 10866,
+      "outputTokens": 2349,
+      "compileMs": 75,
+      "checkMs": 13,
+      "layoutMs": 151,
+      "firstFrameMs": 42,
+      "totalMs": 11147,
+      "lines": 59,
+      "errors": []
+    }
+  ]
+}

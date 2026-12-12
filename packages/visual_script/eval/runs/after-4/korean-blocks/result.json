@@ -1,0 +1,40 @@
+{
+  "id": "korean-blocks",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20574,
+      "outputTokens": 4491,
+      "compileMs": 77,
+      "checkMs": 4,
+      "layoutMs": 79,
+      "firstFrameMs": 9,
+      "totalMs": 20743,
+      "lines": 37,
+      "errors": [
+        "Step 2: Text \"ㅎ\" is covered by something drawn over it. Draw it later in the Stack, or move it to a free spot.",
+        "Step 2: Text \"ㅏ\" is covered by something drawn over it. Draw it later in the Stack, or move it to a free spot.",
+        "Step 2: Text \"ㄴ\" is covered by something drawn over it. Draw it later in the Stack, or move it to a free spot.",
+        "Step 2: Text \"ㄱ\" is covered by something drawn over it. Draw it later in the Stack, or move it to a free spot.",
+        "Step 2: Text \"ㅡ\" is covered by something drawn over it. Draw it later in the Stack, or move it to a free spot.",
+        "Step 2: Text \"ㄹ\" is covered by something drawn over it. Draw it later in the Stack, or move it to a free spot.",
+        "Step 2: Text \"한\" is covered by something drawn over it. Draw it later in the Stack, or move it to a free spot.",
+        "Step 3: Text \"글\" is covered by something drawn over it. Draw it later in the Stack, or move it to a free spot."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 17073,
+      "outputTokens": 3495,
+      "compileMs": 131,
+      "checkMs": 3,
+      "layoutMs": 120,
+      "firstFrameMs": 21,
+      "totalMs": 17348,
+      "lines": 29,
+      "errors": []
+    }
+  ]
+}

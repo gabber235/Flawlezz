@@ -1,0 +1,21 @@
+{
+  "id": "korean-blocks",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 17777,
+      "outputTokens": 0,
+      "compileMs": 135,
+      "checkMs": 47,
+      "layoutMs": 106,
+      "firstFrameMs": 14,
+      "totalMs": 18079,
+      "lines": 44,
+      "errors": [
+        "Step 2: Text \"한\" is covered by something drawn over it. Draw it later in the Stack, or move it to a free spot.",
+        "Step 2: Text \"글\" is covered by something drawn over it. Draw it later in the Stack, or move it to a free spot."
+      ]
+    }
+  ]
+}

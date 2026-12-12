@@ -1,0 +1,47 @@
+{
+  "id": "bfs",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 37920,
+      "outputTokens": 8306,
+      "compileMs": 122,
+      "checkMs": 44,
+      "layoutMs": 181,
+      "firstFrameMs": 32,
+      "totalMs": 38299,
+      "lines": 102,
+      "errors": [
+        "Step 1: Text \"A\" has a contrast of 1.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 2: Text \"B\" has a contrast of 1.1:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 2: Text \"C\" has a contrast of 1.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 3: Text \"D\" has a contrast of 1.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 3: Text \"E\" has a contrast of 1.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 4: Text \"F\" has a contrast of 1.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 6: Text \"G\" has a contrast of 1.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 15435,
+      "outputTokens": 3260,
+      "compileMs": 78,
+      "checkMs": 9,
+      "layoutMs": 179,
+      "firstFrameMs": 20,
+      "totalMs": 15721,
+      "lines": 102,
+      "errors": [
+        "Step 1: Text \"A\" has a contrast of 1.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 2: Text \"B\" has a contrast of 1.1:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 2: Text \"C\" has a contrast of 1.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 3: Text \"D\" has a contrast of 1.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 3: Text \"E\" has a contrast of 1.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 4: Text \"F\" has a contrast of 1.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 6: Text \"G\" has a contrast of 1.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    }
+  ]
+}

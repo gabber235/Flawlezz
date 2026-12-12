@@ -1,0 +1,41 @@
+{
+  "id": "pythagoras",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 54518,
+      "outputTokens": 12333,
+      "compileMs": 208,
+      "checkMs": 34,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 54760,
+      "lines": 87,
+      "errors": [
+        "Step 1: frame threw: frame: dart_eval runtime exception: type 'List<dynamic>' is not a subtype of type 'List<P>'\n#0      <anonymous closure> (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine....",
+        "Step 2: frame threw: frame: dart_eval runtime exception: type 'List<dynamic>' is not a subtype of type 'List<P>'\n#0      <anonymous closure> (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine....",
+        "Step 3: frame threw: frame: dart_eval runtime exception: type 'List<dynamic>' is not a subtype of type 'List<P>'\n#0      <anonymous closure> (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine....",
+        "Step 1 with a = 1: frame threw: frame: dart_eval runtime exception: type 'List<dynamic>' is not a subtype of type 'List<P>'\n#0      <anonymous closure> (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine....",
+        "Step 2 with a = 1: frame threw: frame: dart_eval runtime exception: type 'List<dynamic>' is not a subtype of type 'List<P>'\n#0      <anonymous closure> (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine....",
+        "Step 3 with a = 1: frame threw: frame: dart_eval runtime exception: type 'List<dynamic>' is not a subtype of type 'List<P>'\n#0      <anonymous closure> (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine....",
+        "Step 1 with a = 8: frame threw: frame: dart_eval runtime exception: type 'List<dynamic>' is not a subtype of type 'List<P>'\n#0      <anonymous closure> (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine....",
+        "Step 2 with a = 8: frame threw: frame: dart_eval runtime exception: type 'List<dynamic>' is not a subtype of type 'List<P>'\n#0      <anonymous closure> (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine....",
+        "Step 3 with a = 8: frame threw: frame: dart_eval runtime exception: type 'List<dynamic>' is not a subtype of type 'List<P>'\n#0      <anonymous closure> (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine...."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 42012,
+      "outputTokens": 9931,
+      "compileMs": 103,
+      "checkMs": 6,
+      "layoutMs": 117,
+      "firstFrameMs": 19,
+      "totalMs": 42257,
+      "lines": 106,
+      "errors": []
+    }
+  ]
+}

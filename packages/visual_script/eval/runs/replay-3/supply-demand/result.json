@@ -1,0 +1,18 @@
+{
+  "id": "supply-demand",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 16772,
+      "outputTokens": 0,
+      "compileMs": 100,
+      "checkMs": 9,
+      "layoutMs": 75,
+      "firstFrameMs": 11,
+      "totalMs": 16967,
+      "lines": 55,
+      "errors": []
+    }
+  ]
+}

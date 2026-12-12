@@ -1,0 +1,36 @@
+{
+  "id": "water-cycle",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 15129,
+      "outputTokens": 3272,
+      "compileMs": 61,
+      "checkMs": 4,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 15194,
+      "lines": 49,
+      "errors": [
+        "Step 3: Value \"Stage\" \"Rain over mountains\" has 19 characters; keep it to 14 or shorten it.",
+        "Step 4: Value \"Stage\" \"Rivers flow to sea\" has 18 characters; keep it to 14 or shorten it."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 8184,
+      "outputTokens": 1771,
+      "compileMs": 60,
+      "checkMs": 4,
+      "layoutMs": 95,
+      "firstFrameMs": 19,
+      "totalMs": 8362,
+      "lines": 50,
+      "errors": [
+        "Step 1: Text \"Sea\" has a contrast of 4.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    }
+  ]
+}

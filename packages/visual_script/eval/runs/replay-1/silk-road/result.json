@@ -1,0 +1,20 @@
+{
+  "id": "silk-road",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 20670,
+      "outputTokens": 0,
+      "compileMs": 90,
+      "checkMs": 8,
+      "layoutMs": 137,
+      "firstFrameMs": 29,
+      "totalMs": 20934,
+      "lines": 52,
+      "errors": [
+        "Step 2: Text \"camel\" has a contrast of 1.6:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    }
+  ]
+}

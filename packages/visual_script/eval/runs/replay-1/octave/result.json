@@ -1,0 +1,20 @@
+{
+  "id": "octave",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 24249,
+      "outputTokens": 0,
+      "compileMs": 96,
+      "checkMs": 49,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 24394,
+      "lines": 59,
+      "errors": [
+        "Step 3: The label \"In phase\" of dot \"sync0\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    }
+  ]
+}

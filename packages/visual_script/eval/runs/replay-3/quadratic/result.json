@@ -1,0 +1,18 @@
+{
+  "id": "quadratic",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 36096,
+      "outputTokens": 0,
+      "compileMs": 101,
+      "checkMs": 353,
+      "layoutMs": 147,
+      "firstFrameMs": 17,
+      "totalMs": 36714,
+      "lines": 66,
+      "errors": []
+    }
+  ]
+}

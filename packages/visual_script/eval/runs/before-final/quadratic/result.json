@@ -1,0 +1,41 @@
+{
+  "id": "quadratic",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 33301,
+      "outputTokens": 7242,
+      "compileMs": 97,
+      "checkMs": 452,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 33850,
+      "lines": 64,
+      "errors": [
+        "Step 1: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      pt (your file) (guest)\n#2      curve (your file) (guest)\n#3      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_mac...",
+        "Step 2: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      pt (your file) (guest)\n#2      curve (your file) (guest)\n#3      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_mac...",
+        "Step 3: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      pt (your file) (guest)\n#2      curve (your file) (guest)\n#3      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_mac...",
+        "Step 4: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      pt (your file) (guest)\n#2      curve (your file) (guest)\n#3      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_mac...",
+        "Step 4 with a = 0.25: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      pt (your file) (guest)\n#2      curve (your file) (guest)\n#3      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_mac...",
+        "Step 1 with a = 2: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      pt (your file) (guest)\n#2      curve (your file) (guest)\n#3      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_mac...",
+        "Step 2 with a = 2: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      pt (your file) (guest)\n#2      curve (your file) (guest)\n#3      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_mac...",
+        "Step 3 with a = 2: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      pt (your file) (guest)\n#2      curve (your file) (guest)\n#3      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_mac...",
+        "Step 4 with a = 2: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      pt (your file) (guest)\n#2      curve (your file) (guest)\n#3      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_mac..."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 11782,
+      "outputTokens": 2813,
+      "compileMs": 143,
+      "checkMs": 25,
+      "layoutMs": 143,
+      "firstFrameMs": 22,
+      "totalMs": 12115,
+      "lines": 64,
+      "errors": []
+    }
+  ]
+}

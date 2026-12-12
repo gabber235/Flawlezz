@@ -1,0 +1,48 @@
+{
+  "id": "git-branch",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 21786,
+      "outputTokens": 4692,
+      "compileMs": 64,
+      "checkMs": 5,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 21855,
+      "lines": 48,
+      "errors": [
+        "Step 1: Things \"c3\" and \"ptrMain\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"c3\" and \"ptrMain\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"f2\" and \"ptrFeat\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"f2\" and \"ptrFeat\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"m\" and \"ptrMain\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 7644,
+      "outputTokens": 1618,
+      "compileMs": 58,
+      "checkMs": 5,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 7707,
+      "lines": 48,
+      "errors": [
+        "Step 1: Things \"c1\" and \"c2\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c2\" and \"c3\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"c1\" and \"c2\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"c2\" and \"c3\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"c2\" and \"f1\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"c3\" and \"f1\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"c1\" and \"c2\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"c2\" and \"c3\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"c2\" and \"f1\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"c3\" and \"f1\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    }
+  ]
+}

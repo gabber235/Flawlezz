@@ -1,0 +1,43 @@
+{
+  "id": "animal-cell",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 14063,
+      "outputTokens": 3032,
+      "compileMs": 133,
+      "checkMs": 11,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 14207,
+      "lines": 37,
+      "errors": [
+        "Step 1: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 4: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 5: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 6318,
+      "outputTokens": 1125,
+      "compileMs": 76,
+      "checkMs": 5,
+      "layoutMs": 210,
+      "firstFrameMs": 41,
+      "totalMs": 6650,
+      "lines": 37,
+      "errors": [
+        "Step 1: Text \"Cell membrane\" has a contrast of 3.2:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 1: Text \"Nucleus\" has a contrast of 2.5:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 2: Text \"Cell membrane\" has a contrast of 3.6:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 2: Text \"Nucleus\" has a contrast of 2.4:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 3: Text \"Nucleus\" has a contrast of 2.7:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "octave",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16985,
+      "outputTokens": 3458,
+      "compileMs": 51,
+      "checkMs": 32,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 17068,
+      "lines": 44,
+      "errors": [
+        "Step 2: The label \"880 Hz\" of line \"octave\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 8411,
+      "outputTokens": 1565,
+      "compileMs": 46,
+      "checkMs": 9,
+      "layoutMs": 62,
+      "firstFrameMs": 11,
+      "totalMs": 8539,
+      "lines": 43,
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "two-dice",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 23007,
+      "outputTokens": 5005,
+      "compileMs": 92,
+      "checkMs": 29,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 23128,
+      "lines": 83,
+      "errors": [
+        "Step 1: Things \"c11\" and \"c12\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c12\" and \"c13\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c13\" and \"c14\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c14\" and \"c15\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c15\" and \"c16\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c21\" and \"c22\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c22\" and \"c23\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c23\" and \"c24\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c24\" and \"c25\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c25\" and \"c26\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c31\" and \"c32\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c32\" and \"c33\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 7557,
+      "outputTokens": 1629,
+      "compileMs": 83,
+      "checkMs": 21,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 7661,
+      "lines": 83,
+      "errors": [
+        "Step 1: Things \"c11\" and \"c12\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c12\" and \"c13\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c13\" and \"c14\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c14\" and \"c15\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c15\" and \"c16\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c21\" and \"c22\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c22\" and \"c23\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c23\" and \"c24\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c24\" and \"c25\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c25\" and \"c26\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c31\" and \"c32\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"c32\" and \"c33\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    }
+  ]
+}

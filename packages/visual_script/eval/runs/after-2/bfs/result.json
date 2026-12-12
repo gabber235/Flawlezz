@@ -1,0 +1,18 @@
+{
+  "id": "bfs",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 32931,
+      "outputTokens": 7759,
+      "compileMs": 190,
+      "checkMs": 552,
+      "layoutMs": 224,
+      "firstFrameMs": 49,
+      "totalMs": 33946,
+      "lines": 84,
+      "errors": []
+    }
+  ]
+}

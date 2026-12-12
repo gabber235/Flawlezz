@@ -1,0 +1,35 @@
+{
+  "id": "circuit",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 27457,
+      "outputTokens": 6105,
+      "compileMs": 109,
+      "checkMs": 435,
+      "layoutMs": 14,
+      "firstFrameMs": 109,
+      "totalMs": 28124,
+      "lines": 61,
+      "errors": [
+        "Step 1: drawing failed: Multiple exceptions (3) were detected during the running of the current test, and at least one was unexpected."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 17006,
+      "outputTokens": 3889,
+      "compileMs": 126,
+      "checkMs": 42,
+      "layoutMs": 15,
+      "firstFrameMs": 39,
+      "totalMs": 17228,
+      "lines": 68,
+      "errors": [
+        "Step 1: drawing failed: Multiple exceptions (5) were detected during the running of the current test, and at least one was unexpected."
+      ]
+    }
+  ]
+}
