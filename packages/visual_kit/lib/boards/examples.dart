@@ -2,6 +2,7 @@
 // them. Used by the tests and the Widgetbook catalogue.
 
 import '../board.dart' as b;
+import '../src/board/props_rich.dart';
 
 /// A packet crossing a small network: props, labelled links, a token.
 b.Board networkBoard() => b.Board(
@@ -88,8 +89,31 @@ b.Board supplyBoard() => b.Board(
 );
 
 /// Every prop the kit draws, as a catalogue.
+/// The illustrated subjects alone, larger, so their drawing can be judged.
+b.Board richPropsBoard() {
+  final kinds = richPropBoxes.keys.toList();
+  return b.Board(
+    b.Visual(title: 'Illustrated subjects', look: 'studio'),
+    (f) => b.Scene(
+      caption: 'The illustrated subjects a scene can be built around.',
+      parts: [
+        b.Diagram(
+          things: [
+            for (final (i, k) in kinds.indexed)
+              b.Prop(k, k, label: k, at: b.P(i % 7, i ~/ 7 * 1.2)),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+/// The everyday objects; the illustrated subjects have [richPropsBoard].
 b.Board propsBoard() {
-  final kinds = b.propKinds.toList();
+  final kinds = [
+    for (final k in b.propKinds)
+      if (!richPropBoxes.containsKey(k) || k == 'heart') k,
+  ];
   return b.Board(
     b.Visual(title: 'Every prop'),
     (f) => b.Scene(

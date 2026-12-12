@@ -19,7 +19,18 @@ class P {
 const tones = {'main', 'accent', 'good', 'bad', 'other', 'muted'};
 
 /// The backdrops a visual can play on.
-const looks = {'field', 'studio'};
+const looks = {
+  'sky',
+  'field',
+  'studio',
+  'space',
+  'sea',
+  'body',
+  'lab',
+  'city',
+  'map',
+  'stars',
+};
 
 /// Everything known before the first frame: the title, the step names and
 /// the values the learner can change.
@@ -215,6 +226,32 @@ const propKinds = {
   'magnet',
   'note',
   'star',
+  // Illustrated subjects, drawn to be the hero of a scene.
+  'cell',
+  'nucleus',
+  'mitochondrion',
+  'golgi',
+  'lungs',
+  'brain',
+  'flame',
+  'beaker',
+  'cannon',
+  'speaker',
+  'piano',
+  'resistor',
+  'switch',
+  'globe',
+  'planet',
+  'rocket',
+  'fish',
+  'camel',
+  'castle',
+  'book',
+  'scroll',
+  'stall',
+  'train',
+  'terminal',
+  'chip',
 };
 
 /// An atom of a molecule: a ball with its element symbol. Join atoms with

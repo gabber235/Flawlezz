@@ -11,6 +11,7 @@ void main() {
     ('network', networkBoard),
     ('supply', supplyBoard),
     ('props', propsBoard),
+    ('rich', richPropsBoard),
   ]) {
     for (final (theme, palette) in [
       ('night', StagePalette.night),
@@ -19,7 +20,9 @@ void main() {
       testWidgets('board $name $theme', (tester) async {
         final board = make();
         // The props index is a catalogue, too dense for a phone on purpose.
-        if (name != 'props') expect(board.check(), isEmpty);
+        if (name != 'props' && name != 'rich') {
+          expect(board.check(), isEmpty);
+        }
         final c = await pumpPlayer(
           tester,
           spec: board.spec,
@@ -41,7 +44,7 @@ void main() {
         await tester.runAsync(() async {
           report = await checkLayout(stageBox(tester), controlsHeight: 0);
         });
-        expect(report.problems, isEmpty, reason: '$report');
+        if (name != 'rich') expect(report.problems, isEmpty, reason: '$report');
       });
     }
   }

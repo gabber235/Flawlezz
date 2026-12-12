@@ -54,11 +54,14 @@ void main() {
   });
 
   for (final guide in ['guide.md', 'guide_before.md']) {
-    test('the example in eval/$guide passes the self check', () {
+    test('the examples in eval/$guide pass the self check', () {
       final text = File('eval/$guide').readAsStringSync();
-      final example = text.substring(text.indexOf('## Example'));
-      final code = RegExp(r'```dart\n([\s\S]*?)```').firstMatch(example)![1]!;
-      expect(Script.compile(code).board().check(), isEmpty);
+      final examples = text.substring(text.indexOf('## Example'));
+      final codes = RegExp(r'```dart\n([\s\S]*?)```').allMatches(examples);
+      expect(codes, isNotEmpty);
+      for (final m in codes) {
+        expect(Script.compile(m[1]!).board().check(), isEmpty, reason: m[1]);
+      }
     });
   }
 
@@ -77,13 +80,14 @@ void main() {
       ),
     );
     final board = script.board();
-    final sw = Stopwatch()..start();
+    // Counted work stops it, however slow the machine: the wall clock
+    // backstop is lifted out of the way for this test.
+    final backstop = Guard.limitMs;
+    Guard.limitMs = 1 << 30;
+    addTearDown(() => Guard.limitMs = backstop);
     final problems = board.check();
     expect(problems.first, contains('was stopped'));
-    // Counted work, not time, stops it, and soon enough to keep the app
-    // responsive.
     expect(problems.first, contains('loop turns'));
-    expect(sw.elapsedMilliseconds, lessThan(1500));
     Guard.reset();
   });
 

@@ -80,13 +80,23 @@ class ResolveContext {
 
 final _measured = <String, Size>{};
 
-TextStyle roleStyle(TextRole role) => switch (role) {
+/// The type of boards: a step larger than the hand built scenes, so labels
+/// read comfortably on a phone held sideways.
+double roleSize(TextRole role) => switch (role) {
+  TextRole.caption => 25,
+  TextRole.big => 36,
+  TextRole.value => 20,
+  TextRole.label => 17,
+  TextRole.note => 15,
+};
+
+TextStyle roleStyle(TextRole role, [double scale = 1]) => switch (role) {
   TextRole.caption => StageType.caption,
   TextRole.big => StageType.big,
   TextRole.value => StageType.value,
   TextRole.label => StageType.label,
   TextRole.note => StageType.note,
-};
+}.copyWith(fontSize: roleSize(role) * scale);
 
 /// The size [text] takes in [role], wrapped at [maxWidth].
 Size measureText(
@@ -94,11 +104,12 @@ Size measureText(
   TextRole role, {
   double? maxWidth,
   int maxLines = 1,
+  double scale = 1,
 }) {
-  final key = '$role|$maxWidth|$maxLines|$text';
+  final key = '$role|$scale|$maxWidth|$maxLines|$text';
   return _measured.putIfAbsent(key, () {
     final tp = TextPainter(
-      text: TextSpan(text: text, style: roleStyle(role)),
+      text: TextSpan(text: text, style: roleStyle(role, scale)),
       textDirection: TextDirection.ltr,
       maxLines: maxLines,
     )..layout(maxWidth: maxWidth ?? double.infinity);
@@ -382,6 +393,7 @@ class _Builder {
     bool onObject = false,
     double? maxWidth,
     int maxLines = 1,
+    double scale = 1,
   }) {
     if (!labels || t.isEmpty) return;
     texts.add(
@@ -396,6 +408,7 @@ class _Builder {
         onObject: onObject,
         maxWidth: maxWidth,
         maxLines: maxLines,
+        scale: scale,
       ),
     );
   }
@@ -510,9 +523,12 @@ class _Builder {
         if (!grabbed.contains(i.id)) i,
     ];
     if (!compact && (s.values.isNotEmpty || sliders.isNotEmpty)) {
-      const panelW = 228.0;
+      const panelW = 244.0;
       final px = right - panelW;
       var y = top + 16;
+      // Rows follow the type: a label line, then its value.
+      final noteH = measureText('Ag', TextRole.note).height;
+      final valueH = measureText('Ag', TextRole.value).height;
       final items = <void Function()>[];
       for (final (i, v) in s.values.indexed) {
         final yy = y;
@@ -520,7 +536,7 @@ class _Builder {
         // Long text reads better smaller than squeezed into the big type.
         final big = measureText(shown, TextRole.big).width <= panelW - 40;
         final h = big
-            ? 32.0
+            ? measureText(shown, TextRole.big).height
             : measureText(
                 shown,
                 TextRole.value,
@@ -538,7 +554,7 @@ class _Builder {
           text(
             'value-$i',
             shown,
-            Offset(px + 20, yy + 22),
+            Offset(px + 20, yy + noteH + 6),
             anchor: Alignment.topLeft,
             role: big ? TextRole.big : TextRole.value,
             tone: v.tone == 'main' ? 'main' : v.tone,
@@ -546,7 +562,7 @@ class _Builder {
             maxLines: big ? 1 : 2,
           );
         });
-        y += 40 + h;
+        y += noteH + 6 + h + 18;
       }
       for (final input in sliders) {
         final yy = y;
@@ -562,7 +578,8 @@ class _Builder {
         final stacked =
             measureText(input.label, TextRole.note).width + widest + 12 >
             panelW - 40;
-        final drop = stacked ? 24.0 : 0.0;
+        final drop = stacked ? valueH + 4 : 0.0;
+        final trackY = math.max(noteH, valueH) + 18 + drop;
         items.add(() {
           text(
             'slider-label-${input.id}',
@@ -574,12 +591,14 @@ class _Builder {
           text(
             'slider-value-${input.id}',
             formatValue(value, input.unit),
-            stacked ? Offset(px + 20, yy + 20) : Offset(right - 20, yy - 2),
+            stacked
+                ? Offset(px + 20, yy + noteH + 4)
+                : Offset(right - 20, yy - 2),
             anchor: stacked ? Alignment.topLeft : Alignment.topRight,
             role: TextRole.value,
           );
-          final a = Offset(px + 30, yy + 38 + drop),
-              z = Offset(right - 30, yy + 38 + drop);
+          final a = Offset(px + 30, yy + trackY),
+              z = Offset(right - 30, yy + trackY);
           final f = (value - input.min) / (input.max - input.min);
           final knob = Offset.lerp(a, z, f.clamp(0, 1))!;
           marks.add(
@@ -594,7 +613,7 @@ class _Builder {
             Handle('slider-${input.id}', input.id, knob, 14, lineTo: (a, z)),
           );
         });
-        y += 74 + drop;
+        y += trackY + 36;
       }
       marks.add(Mark('panel', MarkKind.panel, [px, top, right, y]));
       for (final f in items) {
@@ -713,8 +732,8 @@ class _Builder {
     if (!sx.isFinite) sx = sy.isFinite ? sy : 1;
     if (!sy.isFinite) sy = sx;
     if (!hasBlobs) {
-      sx = math.min(sx, 230);
-      sy = math.min(sy, 210);
+      sx = math.min(sx, 300);
+      sy = math.min(sy, 260);
     }
     final s = math.min(sx, sy);
     final inner = area;
@@ -805,6 +824,55 @@ class _Builder {
       }
     }
 
+    // Things grow to use the room they have: the scene should fill the stage
+    // rather than sit small in the middle. The factor is the largest at
+    // which no two things come closer than room for a link and its label,
+    // and every thing stays inside the part.
+    var grow = 1.0;
+    if (!dense) {
+      const room = 64.0, edge = 18.0;
+      var k = 1.8;
+      final sized = [
+        for (final t in d.things)
+          if (t is! m.Blob) rects[t.id]!,
+      ];
+      for (var i = 0; i < sized.length; i++) {
+        final a = sized[i];
+        k = math.min(
+          k,
+          math.min(
+            (math.min(a.center.dx - area.left, area.right - a.center.dx) -
+                    edge) /
+                (a.width / 2),
+            (math.min(a.center.dy - area.top, area.bottom - a.center.dy) -
+                    edge) /
+                (a.height / 2),
+          ),
+        );
+        for (var j = i + 1; j < sized.length; j++) {
+          final b = sized[j];
+          final dx = (a.center.dx - b.center.dx).abs();
+          final dy = (a.center.dy - b.center.dy).abs();
+          // Apart along whichever axis separates them more easily.
+          final kx = (dx - room) / ((a.width + b.width) / 2);
+          final ky = (dy - room) / ((a.height + b.height) / 2);
+          k = math.min(k, math.max(kx, ky));
+        }
+      }
+      grow = k.clamp(1.0, 1.8);
+      if (grow > 1) {
+        for (final t in d.things) {
+          if (t is m.Blob) continue;
+          final r = rects[t.id]!;
+          rects[t.id] = Rect.fromCenter(
+            center: r.center,
+            width: r.width * grow,
+            height: r.height * grow,
+          );
+        }
+      }
+    }
+
     // Things that would sit on each other are pushed apart, a little at a
     // time and the least overlapping way, and kept inside the part.
     final solid = [
@@ -856,21 +924,30 @@ class _Builder {
             ], tone: n.tone),
           );
           if (n.sub.isEmpty) {
-            text('${t.id}#label', n.label, c, role: nodeRole, onObject: true);
+            text(
+              '${t.id}#label',
+              n.label,
+              c,
+              role: nodeRole,
+              onObject: true,
+              scale: grow,
+            );
           } else {
             text(
               '${t.id}#label',
               n.label,
-              c - Offset(0, dense ? 7 : 9),
+              c - Offset(0, (dense ? 7 : 10) * grow),
               role: nodeRole,
               onObject: true,
+              scale: grow,
             );
             text(
               '${t.id}#sub',
               n.sub,
-              c + Offset(0, dense ? 9 : 13),
+              c + Offset(0, (dense ? 9 : 14) * grow),
               role: TextRole.note,
               onObject: true,
+              scale: grow,
             );
           }
         case m.Prop pr:
@@ -878,7 +955,7 @@ class _Builder {
             Mark(
               t.id,
               MarkKind.prop,
-              [c.dx, c.dy, 78 * pr.size * shrink],
+              [c.dx, c.dy, 78 * pr.size * shrink * grow],
               tone: pr.tone,
               extra: pr.kind,
             ),
@@ -900,6 +977,7 @@ class _Builder {
             role: TextRole.value,
             onObject: true,
             tone: 'atom:${a.element}',
+            scale: grow,
           );
         case m.Blob bl:
           marks.add(

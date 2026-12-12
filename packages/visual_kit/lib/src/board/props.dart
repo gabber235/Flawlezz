@@ -4,10 +4,13 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 
 import '../stage/palette.dart';
+import 'props_rich.dart';
 
 /// The box a prop of [kind] fills around its centre, for a prop [s] units
 /// tall at size 1. Links stop at it and labels keep out of it.
 Size propSize(String kind, double s) {
+  final rich = richPropBoxes[kind];
+  if (rich != null) return Size(rich.$1 * s, rich.$2 * s);
   final (w, h) = switch (kind) {
     'laptop' => (1.35, .95),
     'phone' => (.58, 1.0),
@@ -66,6 +69,7 @@ void paintProp(
     'magnet',
     'bulb',
     'ball',
+    ...richFloating,
   }.contains(kind);
   if (grounded) {
     canvas.drawOval(
@@ -98,6 +102,7 @@ void paintProp(
   final l = box.left, t = box.top, w = box.width, h = box.height;
   final light = Color.lerp(tone, const Color(0xFFFFFFFF), .4)!;
 
+  if (paintRichProp(canvas, kind, box, s, p, tone, time, seed)) return;
   switch (kind) {
     case 'laptop':
       final lid = rr(l + w * .1, t, w * .8, h * .74, s * .07);
@@ -671,37 +676,6 @@ void paintProp(
         Rect.fromLTWH(l + w * .5, t, w * .1, h * .3),
         Paint()..color = p.coral,
       );
-    case 'heart':
-      final path = Path()
-        ..moveTo(c.dx, t + h * .95)
-        ..cubicTo(
-          l - w * .1,
-          t + h * .55,
-          l + w * .05,
-          t - h * .05,
-          c.dx,
-          t + h * .25,
-        )
-        ..cubicTo(
-          l + w * .95,
-          t - h * .05,
-          l + w * 1.1,
-          t + h * .55,
-          c.dx,
-          t + h * .95,
-        )
-        ..close();
-      final beat = 1 + .04 * math.max(0, math.sin(time * 5));
-      canvas.save();
-      canvas.translate(c.dx, c.dy);
-      canvas.scale(beat);
-      canvas.translate(-c.dx, -c.dy);
-      glow(path, p.coral);
-      canvas.drawPath(
-        path,
-        grad(box, Color.lerp(p.coral, const Color(0xFFFFFFFF), .3)!, p.coral),
-      );
-      canvas.restore();
     case 'drop':
       // A droplet: a round bottom drawn up to a point.
       final r = w * .42;

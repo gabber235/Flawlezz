@@ -3,9 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../grab/grabbable.dart';
-import '../stage/landscape.dart';
+import '../stage/settings.dart';
 import '../stage/place.dart';
-import '../stage/studio.dart';
 import '../stage/stage.dart';
 import '../steps/step_bar.dart';
 import '../steps/visual.dart';
@@ -174,20 +173,13 @@ class Board {
       texts = tweenTexts(prev.texts, cur.texts, t);
     }
     final p = view.palette;
-    final field = visual.look == 'field';
     return Stack(
       children: [
-        if (field)
-          Landscape(
-            horizon: layout.contentBottom - 36,
-            hills: true,
-            grass: true,
-            rim: true,
-            trees: const [.06, .93],
-            seed: visual.title.hashCode,
-          )
-        else
-          Studio(seed: visual.title.hashCode),
+        Setting(
+          visual.look,
+          horizon: layout.contentBottom - 36,
+          seed: visual.title.hashCode,
+        ),
         Positioned.fill(
           child: IgnorePointer(
             child: CustomPaint(painter: MarkPainter(marks, p, view.ambient)),
@@ -204,6 +196,7 @@ class Board {
             maxWidth: x.maxWidth,
             maxLines: x.maxLines,
             opacity: x.opacity,
+            size: roleSize(x.role) * x.scale,
             halo: !x.onObject,
           ),
         if (!layout.compact)

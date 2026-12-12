@@ -73,11 +73,15 @@ class TextMark {
     this.maxWidth,
     this.maxLines = 1,
     this.opacity = 1,
+    this.scale = 1,
   });
   final String id, text;
   final double x, y;
   final Alignment anchor;
   final TextRole role;
+
+  /// Grows the role's size, for text inside a thing drawn larger.
+  final double scale;
 
   /// '' for the role's own ink.
   final String tone;
@@ -100,6 +104,7 @@ class TextMark {
     maxWidth: maxWidth,
     maxLines: maxLines,
     opacity: o,
+    scale: scale,
   );
 
   TextMark at(double nx, double ny, double o) => TextMark(
@@ -114,6 +119,7 @@ class TextMark {
     maxWidth: maxWidth,
     maxLines: maxLines,
     opacity: o,
+    scale: scale,
   );
 }
 
@@ -248,6 +254,26 @@ class MarkPainter extends CustomPainter {
     }
   }
 
+  /// A soft pool of shadow (by day) or light (at night) under an object
+  /// standing in [r], which grounds it in the scene.
+  void _pool(Canvas canvas, Rect r) {
+    final center = Offset(r.center.dx, r.bottom + 6);
+    final rect = Rect.fromCenter(
+      center: center,
+      width: r.width * 1.15,
+      height: math.max(10, r.height * .22),
+    );
+    canvas.drawOval(
+      rect,
+      Paint()
+        ..shader = ui.Gradient.radial(center, rect.width / 2, [
+          (p.isNight ? const Color(0xFF05041A) : const Color(0xFF3A3070))
+              .withValues(alpha: p.isNight ? .45 : .16),
+          const Color(0x00000000),
+        ]),
+    );
+  }
+
   void _glow(Canvas canvas, Path path, Color c, {double strength = 1}) {
     if (p.glow > .5 && strength > 0) {
       canvas.drawPath(
@@ -278,6 +304,7 @@ class MarkPainter extends CustomPainter {
               ),
             ),
           );
+        _pool(canvas, r);
         _shadow(canvas, path);
         _glow(
           canvas,
@@ -294,6 +321,19 @@ class MarkPainter extends CustomPainter {
               fill,
             ]),
         );
+        // A sheen across the top half, as on a lit glossy object.
+        canvas.save();
+        canvas.clipPath(path);
+        canvas.drawOval(
+          Rect.fromLTWH(
+            r.left + r.width * .08,
+            r.top - r.height * .55,
+            r.width * .84,
+            r.height,
+          ),
+          Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: .22),
+        );
+        canvas.restore();
         canvas.drawPath(
           path,
           Paint()
@@ -316,12 +356,47 @@ class MarkPainter extends CustomPainter {
               ],
             ),
         );
+        // Granules inside, like cytoplasm, kept faint.
+        final rnd = math.Random(m.id.hashCode);
+        canvas.save();
+        canvas.clipPath(path);
+        final n = (g[2] * g[3] / 2600).clamp(6, 60).round();
+        for (var i = 0; i < n; i++) {
+          final q = Offset(
+            g[0] + (rnd.nextDouble() - .5) * g[2] * .9,
+            g[1] + (rnd.nextDouble() - .5) * g[3] * .9,
+          );
+          final drift = math.sin(time * .6 + i) * 2;
+          canvas.drawCircle(
+            q.translate(drift, 0),
+            1.5 + rnd.nextDouble() * 2.5,
+            Paint()..color = c.withValues(alpha: p.isNight ? .28 : .3),
+          );
+        }
+        // Light from inside the membrane.
         canvas.drawPath(
           path,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 3
-            ..color = c.withValues(alpha: .8),
+            ..strokeWidth = 18
+            ..color = c.withValues(alpha: p.isNight ? .12 : .14)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+        );
+        canvas.restore();
+        // A double membrane: a soft thick outer band and a crisp inner line.
+        canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 9
+            ..color = c.withValues(alpha: p.isNight ? .22 : .25),
+        );
+        canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5
+            ..color = c.withValues(alpha: .85),
         );
       case MarkKind.atom:
         final (fill, _) = atomColors(m.extra);
@@ -454,6 +529,7 @@ class MarkPainter extends CustomPainter {
           bottomRight: const Radius.circular(3),
         );
         final path = Path()..addRRect(r);
+        _pool(canvas, Rect.fromLTRB(g[0], g[3] - 10, g[2], g[3]));
         _shadow(canvas, path);
         _glow(canvas, path, tone, strength: m.tone == 'accent' ? 1 : .4);
         canvas.drawPath(
@@ -465,6 +541,19 @@ class MarkPainter extends CustomPainter {
               [Color.lerp(tone, const Color(0xFFFFFFFF), .22)!, tone],
             ),
         );
+        // A lit cap along the top edge.
+        if (g[3] - g[1] > 14) {
+          canvas.drawRRect(
+            RRect.fromLTRBR(
+              g[0] + 4,
+              g[1] + 3,
+              g[2] - 4,
+              g[1] + 9,
+              const Radius.circular(4),
+            ),
+            Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: .3),
+          );
+        }
       case MarkKind.seg:
         final a = Offset(g[0], g[1]), b = Offset(g[2], g[3]);
         final x = m.extra;
@@ -647,7 +736,7 @@ class MarkPainter extends CustomPainter {
               : p.inkSoft.withValues(alpha: .6))
         : toneFill(p, m.tone);
     final bond = style == 'bond' || style == 'double' || style == 'triple';
-    final width = bond ? 5.0 : 3.0;
+    final width = bond ? 6.0 : 4.0;
     Path curve(double shift) {
       final n = _normal(a, b) * shift;
       return Path()
@@ -675,10 +764,27 @@ class MarkPainter extends CustomPainter {
         canvas.drawPath(path, paint);
       }
     }
-    if (style == 'arrow' || style == 'dashed' || style == 'both') {
-      _head(canvas, b, b - _quad(a, c, b, .92), color, 3);
+    // Light flowing along an arrow shows its direction without reading it.
+    if (style == 'arrow' && m.tone != 'muted') {
+      final len = (b - a).distance;
+      final n = math.max(1, (len / 90).round());
+      for (var i = 0; i < n; i++) {
+        final t = ((time * 40 / math.max(len, 1)) + i / n) % 1;
+        final q = _quad(a, c, b, .08 + t * .8);
+        final fade = math.sin(t * math.pi);
+        canvas.drawCircle(
+          q,
+          3.2,
+          Paint()
+            ..color = Color.lerp(color, const Color(0xFFFFFFFF), .6)!
+                .withValues(alpha: .75 * fade),
+        );
+      }
     }
-    if (style == 'both') _head(canvas, a, a - _quad(a, c, b, .08), color, 3);
+    if (style == 'arrow' || style == 'dashed' || style == 'both') {
+      _head(canvas, b, b - _quad(a, c, b, .92), color, 3.5);
+    }
+    if (style == 'both') _head(canvas, a, a - _quad(a, c, b, .08), color, 3.5);
   }
 
   void _arrow(Canvas canvas, Offset a, Offset b, Color c, double w) {
