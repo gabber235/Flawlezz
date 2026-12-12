@@ -9,6 +9,7 @@ import '../stage/stage.dart';
 import '../steps/step_bar.dart';
 import '../steps/visual.dart';
 import 'marks.dart';
+import '../library/entry.dart';
 import 'model.dart' as m;
 import 'resolve.dart';
 import 'validate.dart';
@@ -24,9 +25,13 @@ typedef FrameFunction = m.Scene Function(m.Frame frame);
 /// [frame] is called once per step and input values, never per animation
 /// frame; results are cached, so a slow interpreted function stays cheap.
 class Board {
-  Board(this.visual, this.frame);
+  Board(this.visual, this.frame, {Library? library})
+    : library = library ?? Library.empty;
   final m.Visual visual;
   final FrameFunction frame;
+
+  /// Where the visual's `Subject`s find their drawings.
+  final Library library;
 
   /// How long each step plays, and how much of it the change between steps
   /// takes.
@@ -114,6 +119,7 @@ class Board {
         values: values,
         extents: extents,
         barMax: bars,
+        library: library,
       ),
       sceneAt(step, values),
       labels: labels,
@@ -261,7 +267,7 @@ class Board {
           add('Step ${s + 1}$label: frame threw: $e');
           continue;
         }
-        for (final x in checkScene(visual, scene, s)) {
+        for (final x in checkScene(visual, scene, s, library: library)) {
           add(label.isEmpty ? x : x.replaceFirst(':', '$label:'));
         }
         if (out.length >= limit) return out.take(limit).toList();

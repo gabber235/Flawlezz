@@ -6,10 +6,13 @@ import 'package:flutter/widgets.dart';
 import '../stage/palette.dart';
 import '../stage/place.dart';
 import 'props.dart';
+import '../library/entry.dart';
+import '../library/paint.dart';
 
 /// What a resolved scene is drawn from: shapes in scene units, each with an
 /// id so the same thing glides between steps instead of blinking.
 enum MarkKind {
+  subject,
   box,
   round,
   blob,
@@ -41,6 +44,7 @@ class Mark {
     this.tone = 'main',
     this.extra = '',
     this.opacity = 1,
+    this.data,
   });
   final String id;
   final MarkKind kind;
@@ -53,8 +57,11 @@ class Mark {
   final String extra;
   final double opacity;
 
+  /// Kind specific data that is not numbers: a subject's drawing and look.
+  final Object? data;
+
   Mark withOpacity(double o) =>
-      Mark(id, kind, g, tone: tone, extra: extra, opacity: o);
+      Mark(id, kind, g, tone: tone, extra: extra, opacity: o, data: data);
 }
 
 /// Text in a resolved scene. Drawn as a real text widget so the layout
@@ -147,6 +154,7 @@ List<Mark> tweenMarks(List<Mark> a, List<Mark> b, double t) {
           tone: e < .5 ? o.tone : m.tone,
           extra: m.extra,
           opacity: o.opacity + (m.opacity - o.opacity) * e,
+          data: m.data,
         ),
       );
     } else {
@@ -422,6 +430,21 @@ class MarkPainter extends CustomPainter {
               ..color = toneFill(p, m.tone),
           );
         }
+      case MarkKind.subject:
+        if (m.data case (final SubjectArt art, final SubjectLook look)) {
+          paintSubject(
+            canvas,
+            art,
+            Rect.fromCenter(
+              center: Offset(g[0], g[1]),
+              width: g[2],
+              height: g[3],
+            ),
+            p,
+            look,
+            time,
+          );
+        }
       case MarkKind.prop:
         paintProp(
           canvas,
@@ -577,7 +600,17 @@ class MarkPainter extends CustomPainter {
           ..strokeWidth = w
           ..strokeCap = StrokeCap.round
           ..color = c;
-        if (x.contains('arrow')) {
+        if (x.contains('pointer')) {
+          canvas.drawLine(
+            a,
+            b,
+            paint
+              ..color = p.ink.withValues(alpha: .75)
+              ..strokeWidth = 1.8,
+          );
+          canvas.drawCircle(a, 5.5, Paint()..color = p.body);
+          canvas.drawCircle(a, 4, Paint()..color = toneFill(p, m.tone));
+        } else if (x.contains('arrow')) {
           _arrow(canvas, a, b, c, w);
         } else if (x.contains('dashed')) {
           _dashedPath(
@@ -776,8 +809,11 @@ class MarkPainter extends CustomPainter {
           q,
           3.2,
           Paint()
-            ..color = Color.lerp(color, const Color(0xFFFFFFFF), .6)!
-                .withValues(alpha: .75 * fade),
+            ..color = Color.lerp(
+              color,
+              const Color(0xFFFFFFFF),
+              .6,
+            )!.withValues(alpha: .75 * fade),
         );
       }
     }

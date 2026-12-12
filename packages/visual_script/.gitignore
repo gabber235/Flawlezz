@@ -6,3 +6,5 @@ eval/runs/**/day.png
 eval/runs/smoke/
 # Debugging probes.
 eval/runs/dbg/
+# Library candidates are work in progress; only entries that pass join.
+library/candidates/

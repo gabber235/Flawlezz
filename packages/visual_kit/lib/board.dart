@@ -9,3 +9,4 @@ export 'src/board/board.dart' show Board, FrameFunction;
 export 'src/board/model.dart';
 export 'src/board/resolve.dart' show Resolved, Handle;
 export 'src/board/validate.dart' show checkVisual, checkScene;
+export 'src/library/entry.dart';

@@ -192,6 +192,45 @@ class Prop extends Thing {
   final double size;
 }
 
+/// A drawn subject from the shared library (a heart, a volcano, a router
+/// rack): [name] is the library entry's id. Its parts can be pointed out
+/// with [spots], its parameters set with [params], and links attach to its
+/// parts and anchors as `'id.anchor'`.
+class Subject extends Thing {
+  Subject(
+    String id,
+    this.name, {
+    String label = '',
+    P? at,
+    num size = 1,
+    String tone = 'main',
+    String? grab,
+    this.spots = const [],
+    this.params = const [],
+  }) : size = size.toDouble(),
+       super(id, label, at, tone, grab);
+  final String name;
+
+  /// 1 is the size of a normal prop; 0.5 to 4.
+  final double size;
+  final List<Spot> spots;
+  final List<Param> params;
+}
+
+/// A part of a [Subject] pointed out: it lights up in [tone] and, with a
+/// [label], gets a label with a line to it.
+class Spot {
+  Spot(this.part, {this.label = '', this.tone = 'accent'});
+  final String part, label, tone;
+}
+
+/// A value for a [Subject]'s parameter (a valve's opening, a level).
+class Param {
+  Param(this.name, num value) : value = value.toDouble();
+  final String name;
+  final double value;
+}
+
 /// The kinds of [Prop] the kit can draw.
 const propKinds = {
   'laptop',

@@ -27,9 +27,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:visual_kit/board.dart' as b;
+import 'package:visual_kit/library_io.dart';
 import 'package:visual_kit/visual_kit.dart';
-import 'package:visual_script/visual_script.dart';
 
+import 'harness.dart';
 import 'judge.dart';
 
 final _env = Platform.environment;
@@ -41,13 +42,12 @@ final _effort = _env['EVAL_EFFORT'] ?? 'low';
 final _thinking = _env['EVAL_THINKING'] ?? '0';
 final _replay = _env['EVAL_REPLAY'];
 final _judge = _env['EVAL_JUDGE'] != '0';
+final _useLibrary = _env['EVAL_LIBRARY'] != '0';
+final _library = _useLibrary ? loadLibrary('library/entries') : b.Library.empty;
 final _only = (_env['EVAL_ONLY'] ?? '')
     .split(',')
     .where((s) => s.isNotEmpty)
     .toSet();
-
-const _size = Size(1280, 800);
-final _stageKey = GlobalKey(debugLabel: 'eval stage');
 
 String _system(String guide) =>
     'You are the tutor of a learning app and write its teaching visuals in '
@@ -63,15 +63,7 @@ String _askRepair(String request, String code, List<String> errors) =>
     'Fix every problem. Reply with only the complete corrected Dart file in '
     'one ```dart code block.';
 
-class _Answer {
-  _Answer(this.code, this.ms, this.model, this.outputTokens);
-  final String code;
-  final int ms;
-  final String model;
-  final int outputTokens;
-}
-
-Future<_Answer> _askModel(String system, String user) async {
+Future<Answer> _askModel(String system, String user) async {
   // Outside the repository, so the model sees only the guide.
   final dir = await Directory.systemTemp.createTemp('visual-eval');
   final sw = Stopwatch()..start();
@@ -109,7 +101,7 @@ Future<_Answer> _askModel(String system, String user) async {
         (j['modelUsage'] as Map<String, dynamic>?)?.keys.toList() ?? [];
     final usage = j['usage'] as Map<String, dynamic>?;
     final m = RegExp(r'```dart\s*\n([\s\S]*?)```').firstMatch(text);
-    return _Answer(
+    return Answer(
       (m?[1] ?? text).trim(),
       ms,
       models.isEmpty ? _model : models.join('+'),
@@ -120,169 +112,10 @@ Future<_Answer> _askModel(String system, String user) async {
   }
 }
 
-class _Attempt {
-  _Attempt(this.code, this.answer);
-  final String code;
-  final _Answer answer;
-  int compileMs = 0, checkMs = 0, layoutMs = 0, frameMs = 0;
-  final errors = <String>[];
-  b.Board? board;
-
-  int get lines => code.split('\n').where((l) => l.trim().isNotEmpty).length;
-  int get totalMs => answer.ms + compileMs + checkMs + layoutMs + frameMs;
-  bool get ok => errors.isEmpty;
-
-  Map<String, Object?> toJson() => {
-    'ok': ok,
-    'model': answer.model,
-    'modelMs': answer.ms,
-    'outputTokens': answer.outputTokens,
-    'compileMs': compileMs,
-    'checkMs': checkMs,
-    'layoutMs': layoutMs,
-    'firstFrameMs': frameMs,
-    'totalMs': totalMs,
-    'lines': lines,
-    'errors': errors,
-  };
-}
-
-Widget _player(SceneController c, b.Board board, StagePalette p) => MediaQuery(
-  data: const MediaQueryData(size: _size),
-  child: Directionality(
-    textDirection: TextDirection.ltr,
-    child: StageTheme(
-      palette: p,
-      child: ColoredBox(
-        color: p.isNight ? const Color(0xFF12112E) : const Color(0xFFF6F4FF),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: RepaintBoundary(
-            key: _stageKey,
-            child: VisualPlayer(controller: c, scene: board.build),
-          ),
-        ),
-      ),
-    ),
-  ),
-);
-
-RenderBox _stageBox(WidgetTester tester) => tester.renderObject<RenderBox>(
-  find
-      .descendant(
-        of: find.byType(Stage),
-        matching: find.byType(RepaintBoundary),
-      )
-      .first,
-);
-
-void _advance(SceneController c, double seconds) {
-  var left = seconds;
-  while (left > 0) {
-    final dt = math.min(left, 1 / 30);
-    c.advance(dt);
-    left -= dt;
-  }
-}
-
-/// Compiles, self checks, shows and layout checks [code] at every step.
-Future<_Attempt> _try(WidgetTester tester, _Answer answer) async {
-  final a = _Attempt(answer.code, answer);
-  final sw = Stopwatch()..start();
-  b.Board board;
-  try {
-    final script = Script.compile(answer.code);
-    a.compileMs = sw.elapsedMilliseconds;
-    sw.reset();
-    board = script.board();
-  } on ScriptError catch (e) {
-    a.compileMs = sw.elapsedMilliseconds;
-    a.errors.add('$e');
-    Guard.reset();
-    return a;
-  }
-  a.board = board;
-  a.errors.addAll(board.check());
-  a.checkMs = sw.elapsedMilliseconds;
-  Guard.reset();
-  if (a.errors.isNotEmpty) return a;
-
-  tester.view
-    ..physicalSize = _size
-    ..devicePixelRatio = 1;
-  final c = SceneController(board.spec);
-  sw.reset();
-  try {
-    await tester.pumpWidget(_player(c, board, StagePalette.night));
-    c.start();
-    await tester.pump();
-    a.frameMs = sw.elapsedMilliseconds;
-    final first = tester.takeException();
-    if (first != null) {
-      a.errors.add('Step 1: drawing failed: $first');
-      return a;
-    }
-    // Every step at its end, in the night theme; the last also by day.
-    sw.reset();
-    final seen = <String>{};
-    for (var s = 0; s < board.stepCount; s++) {
-      if (s > 0) c.seek(s);
-      _advance(c, b.Board.stepSeconds + .1);
-      await tester.pump();
-      final err = tester.takeException();
-      if (err != null) {
-        a.errors.add('Step ${s + 1}: drawing failed: $err');
-        break;
-      }
-      late LayoutReport r;
-      await tester.runAsync(() async {
-        r = await checkLayout(_stageBox(tester));
-      });
-      for (final p in r.problems) {
-        if (seen.add(p.message)) a.errors.add('Step ${s + 1}: ${p.message}');
-      }
-    }
-    a.layoutMs = sw.elapsedMilliseconds;
-  } catch (e) {
-    a.errors.add('Drawing failed: $e');
-  } finally {
-    await tester.pumpWidget(const SizedBox());
-    c.dispose();
-    Guard.reset();
-  }
-  return a;
-}
-
-Future<void> _render(
-  WidgetTester tester,
-  b.Board board,
-  String path,
-  StagePalette p,
-  int step,
-) async {
-  final c = SceneController(board.spec);
-  await tester.pumpWidget(_player(c, board, p));
-  c.start();
-  if (step > 0) c.seek(step);
-  _advance(c, b.Board.stepSeconds + .1);
-  await tester.pump();
-  await tester.runAsync(() async {
-    final boundary = tester.renderObject<RenderRepaintBoundary>(
-      find.byKey(_stageKey),
-    );
-    final image = await boundary.toImage();
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    File(path).writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  await tester.pumpWidget(const SizedBox());
-  c.dispose();
-}
-
 class _Result {
   _Result(this.id, this.subject, this.request);
   final String id, subject, request;
-  final attempts = <_Attempt>[];
+  final attempts = <Attempt>[];
   LookScore? look;
   bool get firstTry => attempts.first.ok;
   bool get passed => attempts.last.ok;
@@ -311,7 +144,7 @@ void main() {
       );
       results.add(res);
       final dir = Directory('${out.path}/$id')..createSync(recursive: true);
-      _Answer? answer;
+      Answer? answer;
       if (_replay != null) {
         final old = File('eval/runs/$_replay/$id/attempt-1.dart');
         final json =
@@ -320,7 +153,7 @@ void main() {
                 )
                 as Map<String, dynamic>;
         final first = (json['attempts'] as List).first as Map<String, dynamic>;
-        answer = _Answer(
+        answer = Answer(
           old.readAsStringSync(),
           (first['modelMs'] as num).toInt(),
           '${first['model']} (replayed)',
@@ -331,7 +164,7 @@ void main() {
           answer = await _askModel(_system(guide), _ask(res.request));
         });
       }
-      var a = await _try(tester, answer!);
+      var a = await tryVisual(tester, answer!, library: _library);
       res.attempts.add(a);
       File('${dir.path}/attempt-1.dart').writeAsStringSync(a.code);
       if (!a.ok && _repair && _replay == null) {
@@ -341,7 +174,7 @@ void main() {
             _askRepair(res.request, a.code, a.errors.take(8).toList()),
           );
         });
-        a = await _try(tester, answer!);
+        a = await tryVisual(tester, answer!, library: _library);
         res.attempts.add(a);
         File('${dir.path}/attempt-2.dart').writeAsStringSync(a.code);
       }
@@ -359,7 +192,7 @@ void main() {
           ('day', StagePalette.day),
         ]) {
           try {
-            await _render(tester, board, '${dir.path}/$theme.png', p, step);
+            await renderBoard(tester, board, '${dir.path}/$theme.png', p, step);
           } catch (e) {
             a.errors.add('Rendering $theme failed: $e');
           }

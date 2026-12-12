@@ -32,6 +32,17 @@ The learner should recognise the topic from the picture before reading a word.
 - **Regions are `Blob`s** (a cell, a country, a chamber) with the things inside them.
 - **Few, short labels**: name what matters this step; let the caption explain.
 
+## Library subjects and layouts
+
+A shared library holds illustrated subjects (a heart, a volcano, a lighthouse) and scene layouts, drawn with care in advance. Search it with the `search_library` tool when you have it: one query of 2 to 5 words naming the main thing and its field. Results give each entry's parts, anchors, params and usage code. Use only names a search returned.
+
+- A **subject** goes in a Diagram like any thing: `Subject(id, 'entry-id', at: P(x, y), size: 3, label: '', tone: 'main', spots: [...], params: [...])`. Make it the hero (`size: 2.5` to `4`); put smaller things around it.
+- `Spot('part', label: 'Left ventricle', tone: 'accent')`: lights a part and labels it with a line to it. Point out the parts this step is about (1 to 4).
+- `Param('heat', 0.8)`: sets one of its params (a level, an opening); tie it to an input or the step.
+- Links and tokens attach to a subject's anchors and parts with `'id.anchor'`: `Link('h.aorta', 'body')`, `Token('blood', 'h.aorta', 'body')`.
+- A **layout** is copied: take its usage code and put your own subjects, props and nodes in its slots.
+- When nothing fits, build the scene from the parts below as usual.
+
 ## Scene
 
 `Scene(caption: '...', parts: [part], values: [Value('Current', 2.5, unit: 'A')])`

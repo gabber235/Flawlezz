@@ -3,7 +3,8 @@
 // docs/rewrite/design/. Eval only; it never runs in the tutor's 30 s path.
 
 import 'dart:convert';
-import 'dart:io';
+
+import 'claude.dart';
 
 /// What the judge looks for, each scored 1 to 5.
 const lookCriteria = {
@@ -81,80 +82,26 @@ Future<LookScore> judgeLook(
   String topic, {
   String model = 'sonnet',
 }) async {
-  final sw = Stopwatch()..start();
-  final content = <Map<String, Object?>>[
-    for (final path in images)
-      {
-        'type': 'image',
-        'source': {
-          'type': 'base64',
-          'media_type': 'image/png',
-          'data': base64Encode(File(path).readAsBytesSync()),
-        },
-      },
+  final answer = await askClaude(
+    '$_rubric\n'
+    '${lookCriteria.entries.map((e) => '- ${e.key}: ${e.value}').join('\n')}\n\n'
+    'Topic: $topic\n\n'
+    'Answer with only a JSON object: {"scores": {"fill": n, "focus": n, '
+    '"depth": n, "type": n, "fit": n, "setting": n, "polish": n}, '
+    '"note": "one sentence on the weakest point"}',
+    model: model,
+    images: images,
+  );
+  final m = RegExp(r'\{[\s\S]*\}').firstMatch(answer.text);
+  if (m == null) return LookScore({}, 'no answer: ${answer.text}', answer.ms);
+  final j = jsonDecode(m[0]!) as Map<String, dynamic>;
+  final s = (j['scores'] as Map<String, dynamic>? ?? {});
+  return LookScore(
     {
-      'type': 'text',
-      'text':
-          '$_rubric\n'
-          '${lookCriteria.entries.map((e) => '- ${e.key}: ${e.value}').join('\n')}\n\n'
-          'Topic: $topic\n\n'
-          'Answer with only a JSON object: {"scores": {"fill": n, "focus": n, '
-          '"depth": n, "type": n, "fit": n, "setting": n, "polish": n}, '
-          '"note": "one sentence on the weakest point"}',
+      for (final k in lookCriteria.keys)
+        if (s[k] is num) k: (s[k] as num).round().clamp(1, 5),
     },
-  ];
-  final input = jsonEncode({
-    'type': 'user',
-    'message': {'role': 'user', 'content': content},
-  });
-  final dir = await Directory.systemTemp.createTemp('look-judge-');
-  try {
-    final p = await Process.start(
-      'claude',
-      [
-        '-p',
-        '--model',
-        model,
-        '--tools',
-        '',
-        '--no-session-persistence',
-        '--setting-sources',
-        'project',
-        '--strict-mcp-config',
-        '--input-format',
-        'stream-json',
-        '--output-format',
-        'stream-json',
-        '--verbose',
-      ],
-      workingDirectory: dir.path,
-      environment: {'MAX_THINKING_TOKENS': '0'},
-    );
-    p.stdin.writeln(input);
-    await p.stdin.close();
-    final out = await p.stdout.transform(utf8.decoder).join();
-    await p.exitCode;
-    String result = '';
-    for (final line in const LineSplitter().convert(out)) {
-      if (!line.startsWith('{')) continue;
-      final j = jsonDecode(line) as Map<String, dynamic>;
-      if (j['type'] == 'result') result = (j['result'] as String?) ?? '';
-    }
-    final m = RegExp(r'\{[\s\S]*\}').firstMatch(result);
-    if (m == null) {
-      return LookScore({}, 'no answer: $result', sw.elapsedMilliseconds);
-    }
-    final j = jsonDecode(m[0]!) as Map<String, dynamic>;
-    final s = (j['scores'] as Map<String, dynamic>? ?? {});
-    return LookScore(
-      {
-        for (final k in lookCriteria.keys)
-          if (s[k] is num) k: (s[k] as num).round().clamp(1, 5),
-      },
-      (j['note'] as String?) ?? '',
-      sw.elapsedMilliseconds,
-    );
-  } finally {
-    await dir.delete(recursive: true);
-  }
+    (j['note'] as String?) ?? '',
+    answer.ms,
+  );
 }

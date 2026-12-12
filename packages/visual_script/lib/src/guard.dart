@@ -50,8 +50,7 @@ class Guard {
     if (++_ticks > limitTicks) {
       throw tripped = VisualTimeout('did more than $limitTicks loop turns');
     }
-    if ((_ticks & 1023) == 0 &&
-        _clock.elapsedMilliseconds - _start > limitMs) {
+    if ((_ticks & 1023) == 0 && _clock.elapsedMilliseconds - _start > limitMs) {
       throw tripped = VisualTimeout('ran for more than $limitMs ms');
     }
     return true;

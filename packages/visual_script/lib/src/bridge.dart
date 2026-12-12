@@ -330,6 +330,45 @@ final List<_Cls> _classes = [
     ),
   ),
   _cls(
+    'Subject',
+    parent: 'Thing',
+    [
+      _pos('id', _str),
+      _pos('name', _str),
+      _opt('label', _strN),
+      _opt('at', _ptN),
+      _opt('size', _numN),
+      _opt('tone', _strN),
+      _opt('grab', _strN),
+      _opt('spots', _listOf(_a('Spot'))),
+      _opt('params', _listOf(_a('Param'))),
+    ],
+    (a) => b.Subject(
+      a['id'] as String,
+      a['name'] as String,
+      label: _s(a, 'label', ''),
+      at: a['at'] as b.P?,
+      size: (a['size'] as num?) ?? 1,
+      tone: _s(a, 'tone', 'main'),
+      grab: a['grab'] as String?,
+      spots: _list<b.Spot>(a['spots']),
+      params: _list<b.Param>(a['params']),
+    ),
+  ),
+  _cls(
+    'Spot',
+    [_pos('part', _str), _opt('label', _strN), _opt('tone', _strN)],
+    (a) => b.Spot(
+      a['part'] as String,
+      label: _s(a, 'label', ''),
+      tone: _s(a, 'tone', 'accent'),
+    ),
+  ),
+  _cls('Param', [
+    _pos('name', _str),
+    _pos('value', _num),
+  ], (a) => b.Param(a['name'] as String, a['value'] as num)),
+  _cls(
     'Atom',
     parent: 'Thing',
     [

@@ -3,6 +3,7 @@
 // Pure Dart, like the model.
 
 import 'model.dart';
+import '../library/entry.dart';
 
 /// Problems with what [visual] declares. Empty when it is sound.
 List<String> checkVisual(Visual visual) {
@@ -40,7 +41,13 @@ List<String> checkVisual(Visual visual) {
 }
 
 /// Problems with the scene for [step] (counted from 0). Empty when sound.
-List<String> checkScene(Visual visual, Scene scene, int step) {
+List<String> checkScene(
+  Visual visual,
+  Scene scene,
+  int step, {
+  Library? library,
+}) {
+  final lib = library ?? Library.empty;
   final out = <String>[];
   final inputs = {for (final i in visual.inputs) i.id};
   final ids = <String>{};
@@ -129,6 +136,43 @@ List<String> checkScene(Visual visual, Scene scene, int step) {
                   'Prop "${p.id}" size ${_n(p.size)} is outside 0.5 to 3.',
                 );
               }
+            case Subject sj:
+              text('Subject label', sj.label, 28);
+              if (sj.size < .5 || sj.size > 4) {
+                out.add(
+                  'Subject "${sj.id}" size ${_n(sj.size)} is outside 0.5 to 4.',
+                );
+              }
+              final art = lib.art(sj.name);
+              if (art == null) {
+                out.add(
+                  'Subject "${sj.id}": the library has no subject "${sj.name}". '
+                  'Use a name search_library returned, or draw it with Prop, '
+                  'Node and Blob.',
+                );
+                break;
+              }
+              for (final sp in sj.spots) {
+                text('Spot label', sp.label, 28);
+                _oneOf(out, 'Spot "${sp.part}" tone', sp.tone, tones);
+                if (!art.parts.containsKey(sp.part)) {
+                  out.add(
+                    'Subject "${sj.id}" (${sj.name}) has no part "${sp.part}". '
+                    'Parts: ${_list(art.parts.keys)}.',
+                  );
+                }
+              }
+              for (final pa in sj.params) {
+                final def = art.params[pa.name];
+                if (def == null) {
+                  out.add(
+                    'Subject "${sj.id}" (${sj.name}) has no param "${pa.name}". '
+                    'Params: ${art.params.isEmpty ? 'none' : _list(art.params.keys)}.',
+                  );
+                } else if (!pa.value.isFinite) {
+                  out.add('Param "${pa.name}" of "${sj.id}" must be finite.');
+                }
+              }
             case Atom a:
               if (!RegExp(r'^[A-Z][a-z]?$').hasMatch(a.element)) {
                 out.add(
@@ -146,6 +190,29 @@ List<String> checkScene(Visual visual, Scene scene, int step) {
         final linked = <String>{};
         for (final l in d.links) {
           for (final end in [l.from, l.to]) {
+            final dot = end.indexOf('.');
+            if (dot > 0) {
+              final owner = things[end.substring(0, dot)];
+              final name = end.substring(dot + 1);
+              final art = owner is Subject ? lib.art(owner.name) : null;
+              if (owner == null) {
+                out.add(
+                  'Link from "${l.from}" to "${l.to}": no thing has id '
+                  '"${end.substring(0, dot)}". Things: ${_list(things.keys)}.',
+                );
+              } else if (owner is! Subject) {
+                out.add(
+                  'Link end "$end": only a Subject has anchors; '
+                  '"${owner.id}" is not one.',
+                );
+              } else if (art != null && art.point(name) == null) {
+                out.add(
+                  'Link end "$end": ${owner.name} has no part or anchor '
+                  '"$name". It has: ${_list({...art.anchors.keys, ...art.parts.keys})}.',
+                );
+              }
+              continue;
+            }
             if (!things.containsKey(end)) {
               out.add(
                 'Link from "${l.from}" to "${l.to}": no thing has id "$end". '

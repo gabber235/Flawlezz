@@ -11,6 +11,8 @@ import '../stage/place.dart';
 import '../stage/stage.dart';
 import 'marks.dart';
 import 'model.dart' as m;
+import '../library/entry.dart';
+import '../library/paint.dart';
 import 'props.dart';
 
 /// A place the learner can take hold of.
@@ -65,8 +67,12 @@ class ResolveContext {
     required this.values,
     this.extents = const {},
     this.barMax = const {},
-  });
+    Library? library,
+  }) : library = library ?? Library.empty;
   final m.Visual visual;
+
+  /// Where `Subject`s find their drawings.
+  final Library library;
   final StageLayout layout;
   final Map<String, double> values;
 
@@ -148,6 +154,13 @@ Rect diagramExtent(m.Diagram d) {
   return r ?? Rect.zero;
 }
 
+/// The thing a link end belongs to: `'heart.aorta'` is the anchor `aorta`
+/// of the subject `heart`.
+String ownerOf(String end) {
+  final dot = end.indexOf('.');
+  return dot < 0 ? end : end.substring(0, dot);
+}
+
 /// Where each thing of a diagram sits, in the diagram's units: its own `at`,
 /// or a place worked out from the links by the diagram's layout.
 Map<String, Offset> diagramPositions(m.Diagram d) {
@@ -172,8 +185,10 @@ Map<String, Offset> diagramPositions(m.Diagram d) {
       final known = ids.toSet();
       final links = [
         for (final l in d.links)
-          if (known.contains(l.from) && known.contains(l.to) && l.from != l.to)
-            (l.from, l.to),
+          if (known.contains(ownerOf(l.from)) &&
+              known.contains(ownerOf(l.to)) &&
+              ownerOf(l.from) != ownerOf(l.to))
+            (ownerOf(l.from), ownerOf(l.to)),
       ];
       // Drop links that close a cycle, so every thing gets a rank.
       final state = <String, int>{};
@@ -813,6 +828,17 @@ class _Builder {
             height: size.height,
           );
           shapes[t.id] = 'box';
+        case m.Subject sj:
+          final art = ctx.library.art(sj.name);
+          final side = 92 * sj.size * shrink;
+          final box = art?.box ?? const Size(1, 1);
+          final k = side / math.max(box.width, box.height);
+          rects[t.id] = Rect.fromCenter(
+            center: c,
+            width: box.width * k,
+            height: box.height * k,
+          );
+          shapes[t.id] = 'box';
         case m.Atom a:
           rects[t.id] = Rect.fromCircle(
             center: c,
@@ -983,6 +1009,27 @@ class _Builder {
               extra: pr.kind,
             ),
           );
+        case m.Subject sj:
+          final art = ctx.library.art(sj.name);
+          if (art != null) {
+            marks.add(
+              Mark(
+                t.id,
+                MarkKind.subject,
+                [c.dx, c.dy, r.width, r.height],
+                tone: sj.tone,
+                extra: sj.name,
+                data: (
+                  art,
+                  SubjectLook(
+                    tone: sj.tone,
+                    focus: {for (final sp in sj.spots) sp.part: sp.tone},
+                    params: {for (final pa in sj.params) pa.name: pa.value},
+                  ),
+                ),
+              ),
+            );
+          }
         case m.Atom a:
           marks.add(
             Mark(
@@ -1052,6 +1099,25 @@ class _Builder {
     for (final l in d.links) {
       pairs['${l.from}>${l.to}'] = (pairs['${l.from}>${l.to}'] ?? 0) + 1;
     }
+    // A link end at a subject's anchor is that point, not the thing's edge.
+    for (final l in d.links) {
+      for (final end in [l.from, l.to]) {
+        if (rects.containsKey(end)) continue;
+        final owner = d.things.where((t) => t.id == ownerOf(end)).firstOrNull;
+        if (owner is! m.Subject) continue;
+        final art = ctx.library.art(owner.name);
+        final q = art == null
+            ? null
+            : subjectPoint(
+                art,
+                rects[owner.id]!,
+                end.substring(owner.id.length + 1),
+              );
+        if (q == null) continue;
+        rects[end] = Rect.fromCircle(center: q, radius: 1);
+        shapes[end] = 'round';
+      }
+    }
     for (final l in d.links) {
       final ra = rects[l.from], rb = rects[l.to];
       if (ra == null || rb == null || l.from == l.to) continue;
@@ -1088,7 +1154,9 @@ class _Builder {
       if (!bond) {
         linkBlocks['${l.from}>${l.to}'] = placer.blockPath(pts);
         for (final t in d.things) {
-          if (t.id == l.from || t.id == l.to || t is m.Blob) continue;
+          if (t.id == ownerOf(l.from) || t.id == ownerOf(l.to) || t is m.Blob) {
+            continue;
+          }
           final r = rects[t.id]!.deflate(6);
           if (pts.skip(1).take(11).any(r.contains) || _crosses(pts, r)) {
             issues.add(
@@ -1180,6 +1248,31 @@ class _Builder {
             what: 'prop "${t.id}"',
             from: r.center,
           );
+        case m.Subject sj:
+          final art = ctx.library.art(sj.name);
+          for (final sp in sj.spots) {
+            if (sp.label.isEmpty || art == null) continue;
+            final q = subjectPoint(art, r, sp.part);
+            if (q == null) continue;
+            _pointer(
+              placer,
+              '${t.id}#spot#${sp.part}',
+              sp.label,
+              q,
+              r,
+              sp.tone,
+            );
+          }
+          if (sj.label.isNotEmpty) {
+            placed(
+              placer,
+              '${t.id}#label',
+              sj.label,
+              Placer.around(r),
+              what: 'subject "${t.id}"',
+              from: r.center,
+            );
+          }
         case m.Blob bl when bl.label.isNotEmpty:
           final ts = measureText(bl.label, TextRole.label);
           final inside = [
@@ -1229,6 +1322,66 @@ class _Builder {
       );
     }
     _hints(placer, firstHandle);
+  }
+
+  /// Labels the point [q] of a thing in [r]: the label goes outside the
+  /// thing, roughly the way the point faces, with a line and a dot back to
+  /// the point.
+  void _pointer(
+    Placer placer,
+    String id,
+    String t,
+    Offset q,
+    Rect r,
+    String tone,
+  ) {
+    final size = measureText(t, TextRole.label) + const Offset(6, 4);
+    var dir = q - r.center;
+    if (dir.distance < 1) dir = const Offset(0, -1);
+    final u = dir / dir.distance;
+    // Directions tried: straight out, then turning either way.
+    final cands = <(Offset, Alignment)>[];
+    for (final turn in [0.0, .45, -.45, .9, -.9, 1.4, -1.4]) {
+      final v = Offset(
+        u.dx * math.cos(turn) - u.dy * math.sin(turn),
+        u.dx * math.sin(turn) + u.dy * math.cos(turn),
+      );
+      // How far along v until outside the thing, plus room.
+      final tx = v.dx.abs() < 1e-6
+          ? 1e9
+          : (v.dx > 0 ? r.right - q.dx : q.dx - r.left) / v.dx.abs();
+      final ty = v.dy.abs() < 1e-6
+          ? 1e9
+          : (v.dy > 0 ? r.bottom - q.dy : q.dy - r.top) / v.dy.abs();
+      for (final extra in [26.0, 56.0, 96.0]) {
+        final e = q + v * (math.max(0, math.min(tx, ty)) + extra);
+        cands.add((e, _alignFor(v)));
+      }
+    }
+    // Then anywhere around the thing.
+    cands.addAll(Placer.around(r, gaps: const [8, 30, 60, 100]));
+    final (lr, clear) = placer.place(size, cands);
+    if (!clear) {
+      issues.add(
+        'The spot label "$t" has no free spot around the subject. Use fewer '
+        'or shorter spot labels, or give the subject more room.',
+      );
+    }
+    final end = Offset(
+      q.dx.clamp(lr.left, lr.right),
+      q.dy.clamp(lr.top, lr.bottom),
+    );
+    placer.blockPath([q + (end - q) * .35, end], w: 4);
+    marks.add(
+      Mark(
+        '$id#leader',
+        MarkKind.seg,
+        [q.dx, q.dy, end.dx, end.dy],
+        tone: tone,
+        extra: 'pointer',
+      ),
+    );
+    text(id, t, lr.center, tone: tone == 'accent' ? '' : tone);
   }
 
   /// Places the drag hints of the handles from [from] on with [placer].

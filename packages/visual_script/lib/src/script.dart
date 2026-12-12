@@ -97,8 +97,10 @@ class Script {
     return v;
   });
 
-  /// The visual as a [b.Board] the kit can show.
-  b.Board board() => b.Board(describe(), frame);
+  /// The visual as a [b.Board] the kit can show, drawing its subjects from
+  /// [library].
+  b.Board board({b.Library? library}) =>
+      b.Board(describe(), frame, library: library);
 }
 
 /// Keeps the useful part of an interpreter error, with a hint where the
