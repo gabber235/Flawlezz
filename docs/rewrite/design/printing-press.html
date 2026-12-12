@@ -11,8 +11,19 @@
 <style>
 body{margin:0;padding:24px;background:#f6f4ff;font-family:Lexend,sans-serif;color:#4b47a0}
 @media (prefers-color-scheme:dark){body{background:#12112e;color:#8f8bd6}}
-@media (max-width:640px){body{padding:10px}}
-.stage{max-width:1180px;margin:0 auto;border-radius:28px;overflow:hidden;background:#1b1950}
+@media (max-width:640px),(max-height:500px){body{padding:10px}}
+.stage{position:relative;max-width:1180px;margin:0 auto;border-radius:28px;overflow:hidden;background:#1b1950}
+.stage:focus{outline:none}
+.paused .star{animation-play-state:paused}
+#cap.halo{paint-order:stroke;stroke:#2a2672;stroke-width:5px;stroke-linejoin:round}
+.turn{position:absolute;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;text-align:center;background:rgba(27,25,80,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.upright .turn{display:flex}
+.turn p{margin:0;max-width:16em;font-family:Fredoka,Lexend,sans-serif;font-size:22px;font-weight:500;line-height:1.3;color:#fff}
+.turn button{border:0;background:none;color:#c9c5ff;font:400 14px Lexend,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px}
+.turn button:focus-visible{outline:2px solid #ffc53d;outline-offset:2px;border-radius:8px}
+.turn svg{width:120px;height:120px}
+.turn .ph{transform-origin:60px 60px;animation:turn 3.2s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes turn{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .t{font-family:Fredoka,Lexend,sans-serif}
 .l{font-family:Lexend,sans-serif}
@@ -31,12 +42,18 @@ svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-web
 <body>
 <div class="stage">
 <svg id="s" role="group" aria-label="The spread of printing in Europe, 1450 to 1520. Europe lies under a night sky; presses light up as gold lights and spread along trade routes. Drag the year across the sky, or tap a city for its story."></svg>
+<div class="turn" role="dialog" aria-label="Turn your phone">
+<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#ffc53d" opacity=".12"/><g class="ph"><rect x="38" y="18" width="44" height="84" rx="10" fill="#e9e7ff"/><rect x="43" y="27" width="34" height="64" rx="4" fill="#3d3ac4"/><circle cx="60" cy="52" r="7" fill="#ffc53d"/><circle cx="60" cy="52" r="14" fill="#ffc53d" opacity=".25"/><path d="M48 80c5-6 9-4 12-8s7-3 12-2" stroke="#1fbf94" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></svg>
+<p>Turn your phone sideways to see all of Europe</p>
+<button type="button" id="stay">Keep it upright</button>
+</div>
 </div>
 <p class="note">Concept for a Flawlezz 2 teaching visual. Dates are approximate where historians differ. The small lights follow the known count of printing towns by region; their exact spots are illustrative.</p>
+<script src="steps.js"></script>
 <script>{
 const NS="http://www.w3.org/2000/svg",svg=document.getElementById("s"),stage=document.querySelector(".stage");
 const RM=matchMedia("(prefers-reduced-motion: reduce)");let reduced=RM.matches;RM.addEventListener?.("change",e=>reduced=e.matches);
-const Y0=1450,Y1=1520,SPEED=1.15,LAT0=34.5,LAT1=62;
+const Y0=1450,Y1=1520,LAT0=34.5,LAT1=62;
 const GOLD="#ffc53d",MINT="#1fbf94",CORAL="#ff7a59",INK="#211f63";
 
 /* Geography: coarse coastlines in longitude, latitude */
@@ -132,14 +149,25 @@ function smooth(pts,closed){const n=pts.length,g=i=>closed?pts[(i+n)%n]:pts[clam
 for(let i=0;i<(closed?n:n-1);i++){const a=g(i-1),b=g(i),c=g(i+1),e=g(i+2);d+=`C${(b[0]+(c[0]-a[0])/6).toFixed(1)} ${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)} ${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}return closed?d+"Z":d}
 const arcX=u=>L.ax0+u*(L.ax1-L.ax0),arcY=x=>{const m=(L.ax0+L.ax1)/2,h=(L.ax1-L.ax0)/2,q=(x-m)/h;return L.aEnd-(L.aEnd-L.aTop)*(1-q*q)};
 
-const H0=parseFloat((location.hash||location.search).slice(1));let Y=H0>=Y0&&H0<=Y1?H0:Y0,playing=true,holdUntil=0,resumeAt=0,sel=null,dragging=false,lastJump=0,last=performance.now(),dragged=false,tapped=false;
+/* The story in parts, each a stretch of years; the step bar walks them */
+const PARTS=[["Gutenberg in Mainz",1450,1462],["Mainz falls, printers scatter",1462,1480],["About 250 towns by 1500",1480,1500],["Venice and Aldus",1500,1510],["Luther and the pamphlets",1510,1520]];
+const partOf=y=>{for(let i=0;i<PARTS.length;i++)if(y<PARTS[i][2])return i;return PARTS.length-1};
+const H0=parseFloat((location.hash||location.search).slice(1));
+let Y=Y0,part=0,phase="play",paused=false,partDone=false,syncing=false,clk=0,sel=null,dragging=false,last=performance.now(),dragged=false,tapped=false,bar=null,upright=false;
 let E={},parts=[],lastSpawn=0,curCap="";
 
 function build(){
-const narrow=stage.clientWidth<640;
-L=narrow?{W:600,S:28,c:5.2,sky:360,fs:1.55,narrow,ax0:70,ax1:530,aTop:74,aEnd:140,yr:56,cap:29,capMax:34,d:16}
-:{W:1000,S:40,c:6.5,sky:240,fs:1,narrow,ax0:90,ax1:910,aTop:46,aEnd:100,yr:38,cap:21,capMax:64,d:13.3};
-L.K=.55;L.D=L.d*L.S;L.yB=L.sky+L.D;L.H=Math.round(L.yB-12);L.g=L.S/40*(narrow?1.35:1);
+const sw=stage.clientWidth,vh=innerHeight,narrow=sw<640;
+L=narrow?{W:600,S:28,c:5.2,sky:360,fs:1.55,narrow,ax0:70,ax1:530,aTop:74,aEnd:140,yr:56,cap:29,capMax:34,d:16,gm:1.35}
+:{W:1000,S:40,c:6.5,sky:240,fs:1,narrow,ax0:90,ax1:910,aTop:46,aEnd:100,yr:38,cap:21,capMax:64,d:13.3,gm:1};
+/* Room for the step bar: its top sits over the sea south of Sicily, about latitude 36.5 (12 percent up the map) */
+L.K=.55;const barU=104*L.W/sw,F=.12;L.D=L.d*L.S;L.yB=L.sky+L.D;L.H=Math.round(L.yB-F*L.D+barU);
+const availH=vh-(sw<640||vh<500?20:48);
+if(!narrow&&L.H*sw/L.W>availH&&availH>=260){
+/* Short landscape screens: a thin sky, the far north (beyond Stockholm) behind the horizon, the map as large as the height allows */
+L.compact=true;L.H=Math.round(Math.max(360,L.W*availH/sw));L.sky=100;L.aTop=16;L.aEnd=40;L.yr=28;L.fs=1.2;L.cap=22;L.capMax=86;L.capY=L.sky-16;L.c=7.5;
+L.D=(L.H-barU-L.sky)/(.93-F);L.yB=L.sky+.93*L.D;L.S=L.D/L.d;L.gm=40/L.S*.65}
+L.g=L.S/40*L.gm;
 const{W,H,sky}=L;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML="";E={cities:[],minor:[]};parts=[];curCap="";
 svg.innerHTML=`<defs>
 <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1950"/><stop offset=".7" stop-color="#2e2b86"/><stop offset="1" stop-color="#4a3f9e"/></linearGradient>
@@ -198,7 +226,7 @@ const fs=12*L.fs,dx=9*L.g,ax=c.a==="t"?"middle":c.a==="l"?"end":"start",lx=c.a==
 o.lab=el("text",{x:lx,y:ly,"text-anchor":ax,class:"l","font-size":fs,opacity:0},labels);o.lab.textContent=c.n;
 o.hit=el("g",{class:"city",tabindex:0,role:"button","aria-label":`${c.n}: show its story`},hits);
 el("circle",{cx:x,cy:y,r:(narrow?24:15),fill:"#fff","fill-opacity":0},o.hit);el("circle",{class:"fr",cx:x,cy:y,r:12*L.g,fill:"none",stroke:"#fff","stroke-width":2},o.hit);
-o.hit.addEventListener("click",e=>{e.stopPropagation();choose(o)});o.hit.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(o)}});
+o.hit.addEventListener("click",e=>{e.stopPropagation();choose(o)});o.hit.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();choose(o)}});
 return o});
 E.byId=Object.fromEntries(E.cities.map(o=>[o.c.id,o]));
 E.selRing=el("circle",{r:13*L.g,fill:"none",stroke:"#fff","stroke-width":2.2,opacity:0},cores);
@@ -217,18 +245,21 @@ E.cnt=el("text",{class:"l","font-size":12.5*L.fs,fill:"#c9c5ff"},svg);
 E.hint=el("text",{class:"l","font-size":12*L.fs,fill:"#ffd76a","text-anchor":"middle"},svg);
 E.cap=el("text",{id:"cap",x:W/2,"text-anchor":"middle",class:"t","font-size":L.cap,"font-weight":500,fill:"#fff"},svg);
 sun.addEventListener("keydown",e=>{const st={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key];
-if(st){e.preventDefault();setYear(Math.round(Y)+st);pause(6000)}else if(e.key===" "){e.preventDefault();playing=!playing;resumeAt=0}});
-render(performance.now());
+if(st){e.preventDefault();e.stopPropagation();setYear(Math.round(Y)+st);followBar();phase="play"}});
+render(clk);
 }
 
 function wrap(t,max){const w=t.split(" "),out=[];let line="";for(const x of w){if((line+" "+x).trim().length>max&&line){out.push(line);line=x}else line=(line+" "+x).trim()}out.push(line);return out}
-function setCaption(t){if(t===curCap)return;curCap=t;const c=E.cap,lines=wrap(t,L.capMax),lh=L.cap*1.25,base=L.sky-(L.narrow?24:22);
+function setCaption(t){if(t===curCap)return;curCap=t;const c=E.cap,lines=wrap(t,L.capMax),lh=L.cap*1.25,base=L.compact?L.capY+(lines.length-1)*lh:L.sky-(L.narrow?24:22);
+c.classList.toggle("halo",!!L.compact);
 const go=()=>{c.innerHTML="";lines.forEach((ln,i)=>{const s=el("tspan",{x:L.W/2,y:base-(lines.length-1-i)*lh},c);s.textContent=ln});c.style.opacity=1};
 if(reduced||!c.firstChild)go();else{c.style.opacity=0;clearTimeout(setCaption.t);setCaption.t=setTimeout(go,230)}}
 function era(y){let t=ERAS[0][1];for(const[a,b]of ERAS)if(y>=a)t=b;return t}
-function setYear(y){Y=clamp(y,Y0,Y1);holdUntil=0;if(sel&&dragging)sel=null}
-function pause(ms){playing=false;resumeAt=performance.now()+ms}
-function choose(o){sel=o;tapped=true;if(Y<o.c.y+.3)Y=o.c.y+.3;pause(9000)}
+function setYear(y){Y=clamp(y,Y0,Y1);sel=null}
+/* A tapped city tells its story; a playing part pauses so the learner can read it */
+function choose(o){sel=o;tapped=true;if(bar&&!paused&&phase!=="done")stage.querySelector('.fz-b[data-a="play"]').click()}
+/* When the learner moves the year by hand, the bar follows to the part that year belongs to */
+function followBar(){const i=partOf(Y);if(bar&&(i!==bar.index||partDone)){syncing=true;stage.querySelectorAll(".fz-seg")[i].click();syncing=false}}
 
 function render(now){
 const{g}=L,u=(Y-Y0)/(Y1-Y0),yi=Math.floor(Y);
@@ -251,14 +282,15 @@ o.mg.setAttribute("r",(12+9*imp)*k);o.mg.setAttribute("opacity",mo*.6);
 if(o.cg)o.cg.setAttribute("opacity",Y>=1462&&Y<1466?(Math.min(1,(Y-1462)*3)*(1-(Y-1462)/4))*(.75+.25*Math.sin(now/90)):0);
 const ring=age>=0&&age<1.4;o.ring.setAttribute("opacity",ring?1-age/1.4:0);if(ring)o.ring.setAttribute("r",(4+age*26)*k);
 o.core.setAttribute("r",(age<0?2.2:3.2)*k);o.core.setAttribute("fill",age<0?"#9d98ff":age<3?GOLD:MINT);o.core.setAttribute("opacity",age<0?.4:1);
-const isSel=sel===o,fresh=age>=0&&age<6,show=isSel||fresh||(age>=0&&(!L.narrow||c.id==="mainz"||c.id==="venice"));
+const isSel=sel===o,fresh=age>=0&&age<6,show=isSel||fresh||(age>=0&&(!(L.narrow||L.compact)||c.id==="mainz"||c.id==="venice"));
 o.lab.setAttribute("opacity",show?(isSel||fresh?1:.75):0);o.lab.setAttribute("fill",isSel?"#fff":fresh?"#ffd76a":"#c9c5ff");o.lab.setAttribute("font-weight",isSel?500:400)}
 /* minor towns */
 for(const t of E.minor){const age=Y-t.m.y;if(age>=0)lit++;
 t.gg.setAttribute("r",(age<0?0:9+5*Math.max(0,1-age))*t.k*g);t.gg.setAttribute("opacity",age<0?0:Math.max(0,1-age/3.5)*.9);
 t.mg.setAttribute("opacity",age<0?0:Math.min(1,age/3)*.45);t.d.setAttribute("opacity",age<0?0:Math.min(1,age/1.2)*.9);t.d.setAttribute("fill",age<1.5?GOLD:MINT)}
-E.cnt.setAttribute("x",tx);E.cnt.setAttribute("y",sy+L.yr*.36+20*L.fs);E.cnt.setAttribute("text-anchor",an);E.cnt.textContent=`${lit} ${lit===1?"town":"towns"} printing`;
-const hint=!dragged?"drag the year":(!tapped&&Y>1466?"tap a light for its story":"");E.hint.textContent=hint;E.hint.setAttribute("x",sx);E.hint.setAttribute("y",sy-15*L.fs-14*L.fs);
+/* In the thin sky the count sits on the year's line and the hint below the sun */
+const cx=L.compact?tx+(right?-1:1)*(L.yr*2.45+10):tx;E.cnt.setAttribute("x",cx);E.cnt.setAttribute("y",L.compact?sy+L.yr*.36:sy+L.yr*.36+20*L.fs);E.cnt.setAttribute("text-anchor",an);E.cnt.textContent=`${lit} ${lit===1?"town":"towns"} printing`;
+const hint=!dragged?"drag the year":(!tapped&&Y>1466?"tap a light for its story":"");E.hint.textContent=L.compact&&u>.2?"":hint;if(L.compact){E.hint.setAttribute("x",cx+125*L.fs);E.hint.setAttribute("y",sy+L.yr*.36);E.hint.setAttribute("text-anchor","start")}else{E.hint.setAttribute("x",sx);E.hint.setAttribute("y",sy-29*L.fs)}
 /* people and causes */
 for(const m of E.meds){const{p,o}=m,a=clamp(Math.min((Y-p.f)/.6,(p.t-Y)/.6),0,1),bob=reduced?0:Math.sin(now/700+p.f)*3;
 m.g.setAttribute("opacity",a);m.g.style.pointerEvents=a>.3?"auto":"none";m.g.setAttribute("transform",`translate(${o.x} ${o.y+bob})`)}
@@ -286,21 +318,35 @@ parts.push({e,a:{x:a.x,y:a.y-(kind==="sheet"?6:0)},b,mx:(a.x+b.x)/2,my:(a.y+b.y)
 /* Input: the sky is the time control; land taps clear a story */
 const toSvg=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
 const yearAt=x=>Y0+clamp((x-L.ax0)/(L.ax1-L.ax0),0,1)*(Y1-Y0);
-svg.addEventListener("pointerdown",e=>{const p=toSvg(e);if(p.y<L.sky){dragging=dragged=true;sel=null;playing=false;resumeAt=0;setYear(yearAt(p.x));svg.setPointerCapture?.(e.pointerId)}});
-svg.addEventListener("pointermove",e=>{if(dragging)setYear(yearAt(toSvg(e).x))});
-const up=()=>{if(dragging){dragging=false;resumeAt=performance.now()+5000}};svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
-svg.addEventListener("click",e=>{if(toSvg(e).y>=L.sky&&sel){sel=null;resumeAt=performance.now()+2500}});
+svg.addEventListener("pointerdown",e=>{const p=toSvg(e);if(p.y<L.sky){dragging=dragged=true;phase="drag";setYear(yearAt(p.x));followBar();svg.setPointerCapture?.(e.pointerId)}});
+svg.addEventListener("pointermove",e=>{if(dragging){setYear(yearAt(toSvg(e).x));followBar()}});
+const up=()=>{if(dragging){dragging=false;phase="play"}};svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+svg.addEventListener("click",e=>{if(toSvg(e).y>=L.sky&&sel)sel=null});
 
+/* Time: a slow year at normal speed, four times faster when stepping to another part; pause freezes everything */
+const SLOW=.8;
 function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-if(!playing&&!dragging&&resumeAt&&now>resumeAt){playing=true;resumeAt=0;sel=null}
-if(playing){if(reduced){if(now-lastJump>4000){lastJump=now;Y=Y>=Y1?Y0:Math.min(Y1,Math.floor(Y/5)*5+5)}}
-else if(Y>=Y1){if(!holdUntil)holdUntil=now+6000;else if(now>holdUntil){Y=Y0;holdUntil=0}}
-else Y=Math.min(Y1,Y+dt*SPEED)}
-if(L)render(now);requestAnimationFrame(tick)}
+if(!paused){clk+=dt*1000;const[,a,b]=PARTS[part];
+if(phase==="fast"){const d=a-Y,st=dt*SLOW*4;if(Math.abs(d)<=st){Y=a;phase="play"}else Y+=Math.sign(d)*st}
+else if(phase==="play"){Y=Math.min(b,Math.max(Y,a)+dt*SLOW);bar&&bar.progress((Y-a)/(b-a));if(Y>=b){phase="done";partDone=true;bar&&bar.done()}}}
+if(L)render(clk);requestAnimationFrame(tick)}
 
-let mode=null;new ResizeObserver(()=>{const m=stage.clientWidth<640;if(m!==mode){mode=m;build()}}).observe(stage);
-document.fonts?.ready.then(()=>{curCap="";});
+function go(i,fast){part=i;partDone=false;if(syncing){phase=dragging?"drag":"play";return}sel=null;
+const[,a,b]=PARTS[i];if(reduced){Y=b;phase="play";return}
+if(fast)phase="fast";else{if(Y<a||Y>=b)Y=a;phase="play"}}
+function setPaused(v){paused=v;svg.classList.toggle("paused",v);if(!v)sel=null}
+
+let key="";const layout=()=>{const sw=stage.clientWidth,vh=innerHeight;
+upright=sw<640&&vh>sw*1.15&&!stage.dataset.stay;stage.classList.toggle("upright",upright);
+const k=`${sw<640}|${Math.round(sw/40)}|${Math.round(vh/40)}`;if(k!==key){key=k;build()}};
+new ResizeObserver(layout).observe(stage);addEventListener("resize",layout);
+document.getElementById("stay").addEventListener("click",()=>{stage.dataset.stay="1";layout();stage.focus()});
+layout();
+bar=FlawlezzSteps.mount(stage,{parts:PARTS.map(p=>p[0]),go,pause:setPaused});
+if(H0>=Y0&&H0<=Y1){Y=H0;followBar();phase="play"}else bar.start();
+document.fonts?.ready.then(()=>{curCap=""});
 requestAnimationFrame(t=>{last=t;tick(t)});
 }</script>
+
 </body>
 </html>

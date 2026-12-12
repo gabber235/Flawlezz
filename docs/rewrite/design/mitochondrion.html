@@ -12,17 +12,26 @@
 body{margin:0;padding:24px;background:#f6f4ff;font-family:Lexend,sans-serif}
 @media (prefers-color-scheme:dark){body{background:#12112e}}
 @media (max-width:560px){body{padding:10px}}
-.stage{position:relative;max-width:1100px;margin:0 auto;border-radius:28px;overflow:hidden;background:#1c0b3a;aspect-ratio:1000/580;user-select:none;-webkit-user-select:none}
-.stage.tall{aspect-ratio:720/900;border-radius:22px}
-svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.stage{position:relative;max-width:1100px;margin:0 auto;border-radius:28px;overflow:hidden;background:#1c0b3a;aspect-ratio:1000/660;user-select:none;-webkit-user-select:none}
+.stage:focus-visible{outline:2px solid #ffc53d;outline-offset:3px}
+/* Landscape phone: the scene is the whole screen. */
+@media (orientation:landscape) and (max-height:540px){body{padding:0}.stage{max-width:none;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;border-radius:0}}
+/* Portrait phone: still works, using the full height, and asks calmly to turn the phone. */
+@media (orientation:portrait) and (max-width:760px){body{padding:10px}.stage{max-width:none;height:calc(100vh - 20px);height:calc(100dvh - 20px);min-height:520px;aspect-ratio:auto;border-radius:22px}}
+#s{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .cap{position:absolute;left:0;right:0;top:0;padding:clamp(16px,2.6vw,28px) clamp(18px,6vw,90px) 0;text-align:center;pointer-events:none}
 #cap{margin:0;font:500 clamp(17px,2.15vw,23px)/1.3 Fredoka,Lexend,sans-serif;color:#fff;text-wrap:balance;text-shadow:0 2px 14px #1a0838;transition:opacity .25s}
 #hint{margin:6px 0 0;font:400 12px Lexend,sans-serif;color:#cdb8ff;opacity:0;transition:opacity .4s}
 .zoomed #hint{opacity:1}
-.hud{position:absolute;left:clamp(16px,3vw,32px);bottom:clamp(14px,3vw,28px);pointer-events:none;color:#cdb8ff;font:400 12px Lexend,sans-serif}
+#turn{display:none;align-items:center;justify-content:center;gap:10px;margin:12px 0 0;font:400 12.5px Lexend,sans-serif;color:#cdb8ff}
+.turn #turn{display:flex}
+#turn svg{width:22px;height:22px;flex:none;animation:turn 5s ease-in-out infinite}
+@keyframes turn{0%,45%{transform:rotate(0)}60%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.hud{position:absolute;left:clamp(16px,3vw,32px);bottom:clamp(14px,3vw,28px);z-index:4;pointer-events:none;color:#cdb8ff;font:400 12px Lexend,sans-serif}
 #cnt{display:block;font:600 clamp(34px,4.6vw,52px)/1 Fredoka,Lexend,sans-serif;color:#1fbf94;text-shadow:0 0 22px rgba(31,191,148,.45)}
 .lbl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);background:none;border:0;padding:8px 10px;font:500 13px Lexend,sans-serif;color:#cdb8ff;cursor:pointer;white-space:nowrap;text-shadow:0 1px 10px #1a0838,0 0 2px #1a0838;transition:color .4s,opacity .3s}
 .tall .lbl{font-size:12.5px;padding:6px 6px}
+.tall .hud{bottom:106px}
 .lbl.now{color:#ffc53d}
 .lbl:hover{color:#fff}
 .lbl.now:hover{color:#ffd76a}
@@ -34,13 +43,13 @@ svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:
 .zoomed .hit{cursor:zoom-out}
 #oxy{cursor:grab}
 #oxy:active{cursor:grabbing}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
 <svg id="s" role="img" aria-label="Cellular respiration: glucose splits in the cytoplasm, then inside a glowing mitochondrion the Krebs cycle feeds electrons to a chain on the folded inner membrane, which pumps protons that spin ATP synthase. Oxygen at the end of the chain can be dragged away to stall it."></svg>
-<div class="cap"><p id="cap"></p><p id="hint">Tap to see the whole cell</p></div>
+<div class="cap"><p id="cap"></p><p id="hint">Tap to see the whole cell</p><p id="turn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 18.5h2" stroke-linecap="round"/></svg>Turn your phone sideways for a bigger cell</p></div>
 <div class="hud"><span id="cnt">0</span>ATP from this glucose</div>
 <button class="lbl" data-st="0">Glycolysis</button>
 <button class="lbl" data-st="1">Krebs cycle</button>
@@ -48,11 +57,12 @@ svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:
 <button class="lbl" data-st="3">ATP synthase</button>
 <button class="lbl" id="oxl">oxygen: drag it away</button>
 </div>
+<script src="steps.js"></script>
 <script>{
 const NS="http://www.w3.org/2000/svg",$=id=>document.getElementById(id);
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const stage=$("stage"),svg=$("s");
-const LAY={wide:{W:1000,H:580,g:[30,128],m:[280,108],park:[930,530]},tall:{W:720,H:900,g:[240,92],m:[10,330],park:[610,790]}};
+const LAY={wide:{W:1000,H:640,g:[30,128],m:[280,108],park:[935,500],box:[0,122,1000,518]},tall:{W:720,H:860,g:[240,92],m:[10,330],park:[640,292],box:[0,100,720,748]}};
 let Lc=null;
 const G=(x,y)=>({x:x+Lc.g[0],y:y+Lc.g[1]}),M=(x,y)=>({x:x+Lc.m[0],y:y+Lc.m[1]});
 const ease=f=>f<.5?2*f*f:1-((-2*f+2)**2)/2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f});
@@ -61,7 +71,7 @@ const hex=r=>[0,1,2,3,4,5].map(i=>{const a=Math.PI/3*i+Math.PI/6;return(r*Math.c
 const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(11);
 
 /* The story: four stages of 5.5 s each. Gold marks whatever the current stage moves. */
-const PL=5.5;
+const PL=5.5,SPEED=.75,FAST=4;
 const CAP=["In the cytoplasm, glucose splits into two pyruvate and already makes 2 ATP.",
 "Inside the mitochondrion, the Krebs cycle breaks the carbon off as CO₂ and loads electrons onto carriers.",
 "Electrons hop along the chain on the folded membrane, and every hop pumps protons out.",
@@ -101,7 +111,7 @@ e.setAttribute("opacity",cl(o).toFixed(3));e.style.display="";seen.add(k)}
 function build(){
 const{W,H}=Lc,f=n=>n.toFixed(1),[mx,my]=Lc.m,[gx,gy]=Lc.g;
 const inner=`M145 310A312 145 0 0 1 367 ${f(yT(367))}L367 200A13 13 0 0 0 393 200L393 ${f(yT(393))}A312 145 0 0 1 427 ${f(yT(427))}L427 185A13 13 0 0 0 453 185L453 ${f(yT(453))}A312 145 0 0 1 597 ${f(yT(597))}L597 202A13 13 0 0 0 623 202L623 ${f(yT(623))}A312 145 0 0 1 575 310Z`;
-let specks="";for(let i=0;i<70;i++)specks+=`<circle cx="${f(rnd()*W)}" cy="${f(rnd()*H)}" r="${f(.6+rnd()*1.6)}" opacity="${f(.12+rnd()*.35)}"/>`;
+let specks="";for(let i=0;i<100;i++)specks+=`<circle cx="${f(rnd()*(W+600)-300)}" cy="${f(rnd()*(H+300)-150)}" r="${f(.6+rnd()*1.6)}" opacity="${f(.12+rnd()*.35)}"/>`;
 let beads="";for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2;beads+=`<circle id="hb${i}" cx="${f(HUB[0]+44*Math.cos(a))}" cy="${f(HUB[1]+44*Math.sin(a))}" r="4.6" fill="#8e7cf0"/>`}
 let kb="";for(let i=0;i<8;i++){const a=i/8*Math.PI*2;kb+=`<circle cx="${f(48*Math.cos(a))}" cy="${f(48*Math.sin(a))}" r="7" fill="url(#bead)"/>`}
 let chev="";for(let i=0;i<3;i++){const a=i*120+22;chev+=`<path transform="rotate(${a}) translate(48 0)" d="M-5 -4L0 3L5 -4" fill="none" stroke="#f1e6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>`}
@@ -109,10 +119,9 @@ let stripes="";for(let i=-1;i<9;i++)stripes+=`<rect x="${488+i*9}" y="294" width
 let f1="";for(let i=0;i<6;i++){const a=i/6*Math.PI*2-Math.PI/2;f1+=`<circle cx="${f(520+20*Math.cos(a))}" cy="${f(226+20*Math.sin(a))}" r="13.5" fill="url(#${i%2?"sphA":"sphB"})"/>`}
 let gran="";for(let i=0;i<26;i++){const x=90+rnd()*520,y=yT(Math.min(660,Math.max(60,x)))+16+rnd()*190;if(y<296)gran+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(1+rnd()*1.8)}"/>`}
 const er=Lc===LAY.wide?`translate(-30 455) scale(1.1)`:`translate(-40 -10) scale(1)`;
-svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
 svg.innerHTML=`<defs>
-<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}"><stop offset="0" stop-color="#33135f"/><stop offset="1" stop-color="#170932"/></linearGradient>
-<radialGradient id="key" cx=".18" cy=".05" r=".75"><stop offset="0" stop-color="#9a6bff" stop-opacity=".38"/><stop offset="1" stop-color="#9a6bff" stop-opacity="0"/></radialGradient>
+<linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="-60" x2="0" y2="${H+60}"><stop offset="0" stop-color="#33135f"/><stop offset="1" stop-color="#170932"/></linearGradient>
+<radialGradient id="key" gradientUnits="userSpaceOnUse" cx="${W*.18}" cy="${H*.05}" r="${W*.8}"><stop offset="0" stop-color="#9a6bff" stop-opacity=".38"/><stop offset="1" stop-color="#9a6bff" stop-opacity="0"/></radialGradient>
 <radialGradient id="ims" cx=".42" cy=".35" r=".75"><stop offset="0" stop-color="#55299f"/><stop offset="1" stop-color="#2f1366"/></radialGradient>
 <radialGradient id="mx" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#7a45dc"/><stop offset=".65" stop-color="#5129a8"/><stop offset="1" stop-color="#3d1a86"/></radialGradient>
 <linearGradient id="om" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ebff"/><stop offset="1" stop-color="#9c72ee"/></linearGradient>
@@ -131,8 +140,8 @@ svg.innerHTML=`<defs>
 <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
 <clipPath id="foc"><rect x="488" y="294" width="64" height="34" rx="12"/></clipPath>
 </defs>
-<rect width="${W}" height="${H}" fill="url(#bg)"/>
-<rect width="${W}" height="${H}" fill="url(#key)"/>
+<rect x="-1500" y="-1500" width="${W+3000}" height="${H+3000}" fill="url(#bg)"/>
+<rect x="-1500" y="-1500" width="${W+3000}" height="${H+3000}" fill="url(#key)"/>
 <g filter="url(#blur)" opacity=".5">
  <g transform="translate(${W*.9} ${H*.96}) rotate(-24)"><ellipse rx="230" ry="110" fill="#6b3fd2" opacity=".45"/><ellipse rx="196" ry="80" fill="none" stroke="#b18cff" stroke-width="10" opacity=".35"/></g>
  <g transform="${er}" fill="none" stroke="#7b55e6" stroke-width="14" stroke-linecap="round" opacity=".45"><path d="M0 60C60 20 110 90 170 50S260 20 300 60"/><path d="M10 110C70 70 120 140 180 100S270 70 300 110"/></g>
@@ -193,15 +202,19 @@ $("oxy").addEventListener("pointerdown",oxyDown);
 }
 
 /* State */
-let focus=null,t=0,clock=0,last=0,made=0,loopKey="",s=0,sl=0,kAng=0,rot=0,rotV=0,pumpPh=0,synPh=0,restoreUntil=-1,away=false,swallow=false,drag=null;
-let ox=0,oy=0,tx=0,ty=0,vb={x:0,y:0,w:1000,h:580},capText="",cntShown=-1;
+let focus=null,t=0,target=null,part=0,paused=false,doneSent=false,madeShown=0,clock=0,last=0,made=0,s=0,sl=0,kAng=0,rot=0,rotV=0,pumpPh=0,synPh=0,restoreUntil=-1,away=false,swallow=false,drag=null;
+let ox=0,oy=0,tx=0,ty=0,vb={x:0,y:0,w:1000,h:640},view=null,capText="",cntShown=-1;
 const HL=[0,0,0,0],eu=[0,.25,.5,.75],spawns=[];let sid=0;
 const home=()=>M(HOME[0],HOME[1]),park=()=>({x:Lc.park[0],y:Lc.park[1]});
 function spawn(tpl,p,vx,vy,life){spawns.push({tpl,id:sid++,p,vx,vy,life,born:clock})}
 
-function fit([a,b]){let w=(b.x-a.x)*1.1,h=(b.y-a.y)*1.1;const cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,A=Lc.W/Lc.H;if(w/h<A)w=h*A;else h=w/A;return{x:cx-w/2,y:cy-h/2-h*.07,w,h}}
-function setFocus(i){focus=i;t=0;stage.classList.add("zoomed")}
-function unzoom(){if(focus==null)return;t=focus*PL;focus=null;stage.classList.remove("zoomed")}
+/* Frame a world rectangle in the band between the caption and the step bar. */
+function fit([a,b],pad=1.1,atTop=false){const SW=stage.clientWidth||1,SH=stage.clientHeight||1,top=$("cap").parentNode.offsetHeight+8,bot=(Lc===LAY.tall?166:112),av=Math.max(80,SH-top-bot);
+const w=(b.x-a.x)*pad,h=(b.y-a.y)*pad,sc=Math.min(SW/w,av/h),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;return{x:cx-SW/sc/2,y:cy-(top+(atTop?h*sc/2+12:av/2))/sc,w:SW/sc,h:SH/sc}}
+const homeView=()=>{const[x0,y0,x1,y1]=Lc.box;return fit([{x:x0,y:y0},{x:x1,y:y1}],1,Lc===LAY.tall)};
+function setFocus(i){focus=i;stage.classList.add("zoomed");if(bar.index!==i)segs()[i].click()}
+function unzoom(){if(focus==null)return;focus=null;stage.classList.remove("zoomed")}
+const segs=()=>stage.querySelectorAll(".fz-seg");
 function setAway(v){if(v===away)return;away=v;if(!v)restoreUntil=clock+4.5;const p=v?park():home();tx=p.x;ty=p.y;
 $("oxl").textContent=v?"oxygen: bring it back":"oxygen: drag it away";$("oxl").classList.toggle("gone",v)}
 
@@ -213,31 +226,39 @@ svg.addEventListener("pointerup",()=>{if(!drag)return;swallow=true;setTimeout(()
 if(!drag.moved)setAway(!away);else{const h=home(),near=Math.hypot(ox-h.x,oy-h.y)<80;setAway(!near);if(near){tx=h.x;ty=h.y}else{tx=ox;ty=oy}}drag=null});
 svg.addEventListener("click",()=>{if(swallow){swallow=false;return}unzoom()});
 for(const b of document.querySelectorAll(".lbl[data-st]"))b.addEventListener("click",()=>{const i=+b.dataset.st;focus===i?unzoom():setFocus(i)});
+/* The shared step bar drives the story clock t: each part is PL long; next and previous run there at FAST speed. */
+const bar=FlawlezzSteps.mount(stage,{parts:["Glycolysis","Krebs cycle","Electron transport chain","ATP synthase"],
+go(i,fast){part=i;doneSent=false;if(focus!=null)focus=i;
+ if(RM){target=null;t=i*PL+PL*.62;setTimeout(()=>{if(part===i&&!doneSent){doneSent=true;bar.progress(1);bar.done()}},500)}
+ else if(fast&&Math.abs(t-i*PL)>.01)target=i*PL;else{target=null;t=i*PL;if(i===0)made=0}},
+pause(v){paused=v}});
 $("oxl").addEventListener("click",()=>setAway(!away));
 addEventListener("keydown",e=>{if(e.key==="Escape")unzoom()});
 
-function layout(){const want=stage.clientWidth<640?LAY.tall:LAY.wide;if(want===Lc)return;Lc=want;stage.classList.toggle("tall",Lc===LAY.tall);build();
-const p=away?park():home();ox=tx=p.x;oy=ty=p.y;vb=focus==null?{x:0,y:0,w:Lc.W,h:Lc.H}:fit(FR()[focus])}
-new ResizeObserver(layout).observe(stage);layout();
+function layout(){const sw=stage.clientWidth,sh=stage.clientHeight,want=sw<sh*.95?LAY.tall:LAY.wide;stage.classList.toggle("turn",want===LAY.tall&&sw<760);
+if(want!==Lc){Lc=want;stage.classList.toggle("tall",Lc===LAY.tall);build();const p=away?park():home();ox=tx=p.x;oy=ty=p.y;Object.assign(vb,focus==null?homeView():fit(FR()[focus]))}}
+const ro=new ResizeObserver(layout);ro.observe(stage);ro.observe($("cap").parentNode);layout();
 
 function ePos(u){const sg=Math.min(5,Math.floor(u*6+1e-9)),f=u*6-sg,e=ease(cl((f-.42)/.58)),a=EN[sg],b=EN[sg+1];return M(a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e-Math.sin(Math.PI*e)*14)}
 function bez(a,b,f){const c={x:(a.x+b.x)/2+(b.y-a.y)*.3,y:(a.y+b.y)/2-(b.x-a.x)*.3},g=1-f;return{x:g*g*a.x+2*g*f*c.x+f*f*b.x,y:g*g*a.y+2*g*f*c.y+f*f*b.y}}
 const onWheel=deg=>{const a=deg*Math.PI/180;return M(230+48*Math.cos(a),180+48*Math.sin(a))};
 
 function frame(now){
-const dt=last?Math.min(.05,(now-last)/1000):0;last=now;clock+=dt;if(!RM)t+=dt;
-let ph,tau,key;
-if(focus==null){const c=t%(4*PL);ph=Math.floor(c/PL);tau=c-ph*PL;key="c"+Math.floor(t/(4*PL))}else{ph=focus;tau=t%PL;key="f"+focus+"_"+Math.floor(t/PL)}
-if(RM)tau=PL*.62;
-if(key!==loopKey){loopKey=key;made=0}
+const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
+/* sdt is scene time: frozen by pause, quick while running to another part. The camera and the oxygen drag use real time. */
+const sdt=paused?0:dt*SPEED*(target!=null?FAST:1);clock+=sdt;
+if(!RM&&target!=null){const d=target-t,st=FAST*SPEED*(paused?0:dt);if(Math.abs(d)<=st){t=target;target=null;if(part===0)made=0}else t+=Math.sign(d)*st}
+else if(!RM)t=Math.min(part*PL+PL,t+sdt*(part>=2?1-sl:1));
+let ph=target==null?part:Math.min(3,Math.max(0,Math.floor(t/PL+1e-6))),tau=cl(t-ph*PL,0,PL);
+if(target==null&&!RM){bar.progress(tau/PL);if(tau>=PL&&!doneSent){doneSent=true;bar.done()}}else if(!RM)bar.progress(0);
 const sT=away?1:0,k=1-Math.exp(-dt*4);
-if(RM){s=sl=sT}else{s+=(sT-s)*Math.min(1,dt*1.6);sl+=(s-sl)*Math.min(1,dt*.55)}
-HL.forEach((v,i)=>HL[i]=RM?(i===ph?1:0):v+((i===ph?1:0)-v)*Math.min(1,dt*3));
-kAng+=dt*(ph===1?95:22)*(1-.85*s);
-const rT=(ph===3?640:90)*(1-sl);rotV+=(rT-rotV)*Math.min(1,dt*2.2);rot+=rotV*dt;
-pumpPh+=dt*(ph===2?1/1.1:1/2.6)*(1-s);
-synPh+=dt*(ph===3?1.15:.32)*(1-sl);
-if(RM)made=ph===3&&!away?28:0;else if(ph===3){const b=Math.floor(made);made=Math.min(28,made+dt*6.2*(1-sl));if(Math.floor(made)>b){const h=M(520+(Math.random()-.5)*40,212);spawn("atp",h,(Math.random()-.5)*36,-40,1.5)}}
+if(RM){s=sl=sT}else{s+=(sT-s)*Math.min(1,sdt*1.6);sl+=(s-sl)*Math.min(1,sdt*.55)}
+HL.forEach((v,i)=>HL[i]=RM?(i===ph?1:0):v+((i===ph?1:0)-v)*Math.min(1,sdt*3));
+kAng+=sdt*(ph===1?95:22)*(1-.85*s);
+const rT=(ph===3?640:90)*(1-sl);rotV+=(rT-rotV)*Math.min(1,sdt*2.2);rot+=rotV*sdt;
+pumpPh+=sdt*(ph===2?1/1.1:1/2.6)*(1-s);
+synPh+=sdt*(ph===3?1.15:.32)*(1-sl);
+made=ph===3?28*cl(tau/(PL*.9)):0;if(Math.floor(made)>madeShown&&!RM){const h=M(520+(Math.random()-.5)*40,212);spawn("atp",h,(Math.random()-.5)*36,-40,1.5)}madeShown=Math.floor(made);
 seen=new Set();
 
 /* glycolysis */
@@ -250,7 +271,7 @@ if(ph===0){
  for(let i=0;i<10;i++)$("hb"+i).setAttribute("fill",i<lit?"#ffc53d":"#8e7cf0");
  for(let j=0;j<2;j++){const sp=G(HUB[0]+(j?20:4),HUB[1]+(j?14:-24)),end=M(j?140:125,j?238:215),t0=3+j*.2,t1=5.3+j*.2;
   if(tau>=2.4&&tau<3)P("pyr",j,lerp(hubW,sp,ease((tau-2.4)/.6)),1,.6+.4*cl((tau-2.4)*3));
-  else if(tau>=3&&tau<t1)P("pyr",j,bez(sp,end,ease(cl((tau-t0)/(t1-t0)))),1)}
+  else if(tau>=3)P("pyr",j,bez(sp,end,ease(cl((tau-t0)/(t1-t0)))),1)}
  for(let j=0;j<2;j++){const tj=2.6+j*.25,a=(tau-tj)/1.7;if(a>0&&a<1)P("atp","g"+j,{x:hubW.x-14-j*26*a-28*a,y:hubW.y-10-70*a},a<.7?1:(1-a)/.3,.6+.4*cl(a*6))}
 }else for(let i=0;i<10;i++)$("hb"+i).setAttribute("fill","#8e7cf0");
 $("hubG").setAttribute("opacity",(HL[0]*(.35+.25*Math.sin(clock*3))).toFixed(3));
@@ -270,7 +291,7 @@ if(ph===1){
 /* electron transport chain */
 for(let i=0;i<4;i++){const lim=(5-i)/6;let u=eu[i];
  if(RM)u=sT?lim:[.1,.33,.58,.8][i];
- else{const d=dt*(ph===2?1/3.4:1/7)*(sT?2:1);if(sT&&u<=lim+1e-6)u=Math.min(lim,u+d);else{u+=d;if(u>=1){u-=1;if(!away&&Math.hypot(ox-home().x,oy-home().y)<12)spawn("h2o",home(),(Math.random()-.5)*24,-22,1.6)}}}
+ else{const d=sdt*(ph===2?1/3.4:1/7)*(sT?2:1);if(sT&&u<=lim+1e-6)u=Math.min(lim,u+d);else{u+=d;if(u>=1){u-=1;if(!away&&Math.hypot(ox-home().x,oy-home().y)<12)spawn("h2o",home(),(Math.random()-.5)*24,-22,1.6)}}}
  eu[i]=u;const stuck=sT&&Math.abs(u-lim)<1e-6;
  P(stuck?"eC":ph===2?"eG":"eP",i,ePos(u),1,stuck?1+.08*Math.sin(clock*6+i):1)}
 const nodes=[1,3,5].map(n=>M(EN[n][0],EN[n][1]));
@@ -302,7 +323,7 @@ $("oxy").setAttribute("transform",`translate(${ox.toFixed(1)} ${(oy+(RM||drag?0:
 for(const kk in pool)if(!seen.has(kk)){if(/x\d+$/.test(kk)){pool[kk].remove();delete pool[kk]}else if(pool[kk].style.display!=="none")pool[kk].style.display="none"}
 
 /* camera */
-const T=focus==null?{x:0,y:0,w:Lc.W,h:Lc.H}:fit(FR()[focus]);
+const T=focus==null?homeView():fit(FR()[focus]);
 for(const q of["x","y","w","h"])vb[q]=RM?T[q]:vb[q]+(T[q]-vb[q])*k;
 svg.setAttribute("viewBox",`${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`);
 
@@ -318,7 +339,7 @@ if(want!==capText){capText=want;const c=$("cap");if(RM||!c.textContent)c.textCon
 const cnt=ph===0?(tau>2.6?1:0)+(tau>2.85?1:0):ph===1?2+(tau>3.4?1:0)+(tau>3.7?1:0):4+Math.floor(made);
 if(cnt!==cntShown){cntShown=cnt;const e=$("cnt");e.textContent=cnt;if(!RM&&cnt>0&&e.animate)e.animate([{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:220})}
 requestAnimationFrame(frame)}
-if(RM)setInterval(()=>{if(focus==null)t+=PL},7000);
+bar.start();
 requestAnimationFrame(frame);
 }</script>
 </body>

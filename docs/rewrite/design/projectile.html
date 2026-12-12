@@ -13,9 +13,16 @@
 <style>
 body{margin:0;padding:24px;background:#f6f4ff;font-family:Lexend,sans-serif}
 @media (prefers-color-scheme:dark){body{background:#12112e}}
-.stage{position:relative;max-width:1100px;margin:0 auto;border-radius:28px;overflow:hidden;background:#211f63;aspect-ratio:16/9;-webkit-user-select:none;user-select:none}
-@media (max-width:640px){body{padding:12px}.stage{aspect-ratio:1/1;border-radius:22px}}
-svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.stage{position:relative;max-width:min(1100px,calc((100vh - 48px)*1.6));margin:0 auto;border-radius:28px;overflow:hidden;background:#211f63;aspect-ratio:16/10;-webkit-user-select:none;user-select:none}
+@media (max-width:640px),(max-height:520px){body{padding:12px}.stage{border-radius:22px;max-width:min(1100px,calc((100vh - 24px)*1.6))}}
+.stage.paused *{animation-play-state:paused!important}
+.turn{display:none;position:absolute;inset:0;place-content:center;justify-items:center;gap:22px;padding:32px;text-align:center;background:radial-gradient(circle at 50% 42%,rgba(255,197,61,.16),transparent 45%),linear-gradient(#2e2b86,#1b1950)}
+.turn svg{width:112px;height:112px}
+.turn p{margin:0;max-width:16em;font-family:Fredoka,Lexend,sans-serif;font-weight:500;font-size:21px;line-height:1.35;color:#fff}
+.turn .ph{transform-origin:60px 60px;animation:turn 4.5s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes turn{0%,25%{transform:rotate(0)}45%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (max-width:640px) and (orientation:portrait){.stage{aspect-ratio:4/5;max-width:none}.stage>svg,.stage>.cap,.stage>.fz-steps{display:none!important}.turn{display:grid}}
+.stage>svg{position:absolute;inset:0;display:block;width:100%;height:100%}
 .cap{position:absolute;left:7%;right:7%;top:6%;margin:0;text-align:center;font-family:Fredoka,Lexend,sans-serif;font-weight:500;font-size:clamp(17px,2.15vw,25px);line-height:1.3;color:#fff;text-shadow:0 2px 20px #211f63,0 0 2px #211f63;pointer-events:none;text-wrap:balance}
 .t{font-family:Fredoka,Lexend,sans-serif}
 .l{font-family:Lexend,sans-serif}
@@ -38,15 +45,20 @@ svg{position:absolute;inset:0;display:block;width:100%;height:100%}
 <div class="stage" id="stage">
 <svg id="s" role="group" aria-label="Projectile motion: a launcher on a meadow fires a glowing ball; drag the gold arrow to change the angle and speed; a ghost shows the paired angle that lands on the same spot"></svg>
 <p class="cap" id="cap" aria-live="polite">Drag the gold arrow: tilt it to aim, stretch it to throw harder</p>
+<div class="turn" role="note"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M22 70a40 40 0 0 1 58-44" fill="none" stroke="#b9b4ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7" opacity=".7"/><g class="ph"><rect x="40" y="18" width="40" height="84" rx="10" fill="#e9e7ff"/><rect x="45" y="27" width="30" height="64" rx="5" fill="#3d3ac4"/><path d="M50 80q10-26 20-30" fill="none" stroke="#ffc53d" stroke-width="3" stroke-linecap="round"/><circle cx="70" cy="50" r="4" fill="#ffc53d"/><rect x="54" y="95" width="12" height="3" rx="1.5" fill="#a9a5ee"/></g></svg><p>Turn your phone sideways to throw</p></div>
 </div>
+<script src="steps.js"></script>
 <script>{
 const $=id=>document.getElementById(id);
 const stage=$("stage"),svg=$("s"),cap=$("cap");
-const G=9.8,VMIN=10,VMAX=28,TS=1.6;
+const G=9.8,VMIN=10,VMAX=28,TS=1.25;
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let W,H,k,G0,X0,SC,ARM,E={};
 let th=30,v=24,shot=null,arcs=[],flags=[],dust=[];
-let dragging=false,touched=false,focused=false,lastInput=-1e9,tween=null,lastCap="",ti=0,autoT=0;
+let dragging=false,touched=false,focused=false,tween=null,lastCap="";
+/* scene clock: stops on pause and while the rotate prompt shows, runs 4x while catching up */
+let clk=0,lastNow=null,rate=1,paused=false,cur=null,pending=null,bar=null;
+const upright=matchMedia("(max-width:640px) and (orientation:portrait)");
 
 const rad=d=>d*Math.PI/180,fs=n=>n*k,r1=n=>Math.round(n*10)/10;
 const range=(a,s)=>s*s*Math.sin(2*rad(a))/G;
@@ -96,7 +108,8 @@ function scenery(){
   s+=`<g fill="#2d2a86">`;for(let x=4;x<W;x+=10+rnd()*22){const h=fs(3+rnd()*6);s+=`<path d="M${r1(x)} ${G0}l${r1(h*.35)} ${r1(-h)}l${r1(h*.25)} ${r1(h)}l${r1(h*.3)} ${r1(-h*.7)}l${r1(h*.2)} ${r1(h*.7)}z"/>`}s+=`</g>`;
   /* distance stakes every 10 m */
   s+=`<g class="l" font-size="${fs(11)}" fill="#8f8bd6" text-anchor="middle">`;
-  for(let m=10;X(m)<W-fs(16);m+=10){s+=`<rect x="${X(m)-fs(1.5)}" y="${G0-fs(9)}" width="${fs(3)}" height="${fs(11)}" rx="${fs(1)}" fill="#4b47d6"/><text x="${X(m)}" y="${G0+fs(22)}">${m} m</text>`}
+  const step=10*SC<fs(46)?20:10;
+  for(let m=step;X(m)<W-fs(16);m+=step){s+=`<rect x="${X(m)-fs(1.5)}" y="${G0-fs(9)}" width="${fs(3)}" height="${fs(11)}" rx="${fs(1)}" fill="#4b47d6"/><text x="${X(m)}" y="${G0+fs(22)}">${m} m</text>`}
   s+=`</g>`;
   /* foreground blades for depth */
   s+=`<g fill="#0f0d33" opacity=".8">`;for(let x=0;x<W;x+=6+rnd()*14){const h=fs(8+rnd()*22);s+=`<path d="M${r1(x)} ${H}q${r1(h*.1)} ${r1(-h*.6)} ${r1(h*.35)} ${r1(-h)}q${r1(-h*.05)} ${r1(h*.6)} ${r1(h*.2)} ${r1(h)}z"/>`}s+=`</g>`;
@@ -154,9 +167,11 @@ function layout(){
   const cw=stage.clientWidth,ch=stage.clientHeight,narrow=cw<640;
   W=Math.max(cw,600);k=W/cw;H=ch*k;
   svg.setAttribute("viewBox",`0 0 ${r1(W)} ${r1(H)}`);
-  G0=H*(narrow?.76:.8);X0=W*.1;
+  const barEl=stage.querySelector(".fz-steps"),reserve=((barEl?barEl.offsetHeight:96)+26)*k;
+  G0=Math.max(H*.55,H-reserve-fs(50));X0=W*.1;
   const Rm=VMAX*VMAX/G;
-  SC=Math.min((W*.93-X0)/Rm,(G0-H*(narrow?.3:.23))/(Rm/2));
+  const capB=(cap.offsetTop+cap.offsetHeight)*k+fs(6);
+  SC=Math.min((W*.93-X0)/Rm,(G0-Math.min(capB,H*.23))/(Rm*(stage.clientHeight<480?.4:.5)));
   ARM=Math.min(W*.24,fs(230),(G0-H*.3));
   svg.innerHTML=scenery()+skeleton();
   E={};svg.querySelectorAll("[id]").forEach(n=>E[n.id]=n);
@@ -185,7 +200,7 @@ function drawAim(){
   const hd=fs(13),hw=fs(9),dx=c,dy=-sn,nx=sn,ny=c;
   E.head.setAttribute("d",`M${r1(tx+dx*hd)} ${r1(ty+dy*hd)}L${r1(tx-dx*hd*.5+nx*hw)} ${r1(ty-dy*hd*.5+ny*hw)}L${r1(tx-dx*hd*.5-nx*hw)} ${r1(ty-dy*hd*.5-ny*hw)}Z`);
   for(const id of ["halo","focus","hitDot"]){E[id].setAttribute("cx",tx);E[id].setAttribute("cy",ty)}
-  E.halo.style.display=touched?"none":"";E.hint.style.display=touched||k>1.2?"none":"";
+  E.halo.style.display=touched?"none":"";E.hint.style.display=touched||k>1.2||stage.clientHeight<480?"none":"";
   E.hint.setAttribute("x",tx);E.hint.setAttribute("y",ty-fs(26));E.hint.setAttribute("text-anchor","middle");
   const lr=r+fs(48);E.tAng.textContent=`${a}°`;E.tAng.setAttribute("x",X0+lr*c);E.tAng.setAttribute("y",G0-lr*sn+fs(4));
   E.tSpd.textContent=`${Math.round(s)} m/s`;E.tSpd.setAttribute("x",X0+lr*c);E.tSpd.setAttribute("y",G0-lr*sn+fs(20));
@@ -212,10 +227,10 @@ function drawShot(now){
     const hf=Math.min(1,y/(VMAX*VMAX/(2*G)));sh.setAttribute("cx",X(x));sh.setAttribute("cy",G0+fs(2));sh.setAttribute("rx",(1.6-hf)*1.4*SC);sh.setAttribute("ry",(1.6-hf)*.35*SC);sh.setAttribute("opacity",flying?.45-.25*hf:0)};
   put(E.ball,E.sh,E.trail,E.trailGlow,a,T,true);put(E.gBall,E.shG,E.trailG,null,pr,TG,gh);
   if(gh)E.gBall.setAttribute("opacity",t<TG?.85:0);
-  if(!shot.l1&&t>=T){shot.l1=1;landed(a,now)}
-  if(gh&&!shot.l2&&t>=TG){shot.l2=1;landed(pr,now)}
+  if(!shot.l1&&t>=T){shot.l1=1;landed(a,clk)}
+  if(gh&&!shot.l2&&t>=TG){shot.l2=1;landed(pr,clk)}
   if(t>=T&&(!gh||t>=TG)&&!shot.done){shot.done=1;shot.endAt=now}
-  if(shot.done&&(reduce||now-shot.endAt>500)){arcs.push({a,s});if(gh)arcs.push({a:pr,s});arcs=arcs.slice(-6);shot=null;drawArcs();scheduleAuto(reduce?4200:1500)}
+  if(shot.done&&(reduce||now-shot.endAt>500)){arcs.push({a,s});if(gh)arcs.push({a:pr,s});arcs=arcs.slice(-6);const own=shot.part;shot=null;drawArcs();shotEnded(own)}
 }
 function landed(ang,now){
   const{a,s,pr,gh,R}=shot,first=!(shot.l1&&shot.l2)&&gh;
@@ -233,14 +248,14 @@ function drawDust(now){
 }
 
 /* landing flags, mint, listing every angle that landed there */
-function addFlag(R,ang,now){
+function addFlag(R,ang,now,quiet){
   let f=flags.find(f=>Math.abs(f.R-R)<.6);
   if(f){if(!f.angles.includes(ang))f.angles.push(ang);f.ping=now;flags=flags.filter(x=>x!==f).concat(f)}
   else{flags.push({R,angles:[ang],born:now,ping:-1e9});flags=flags.slice(-4)}
-  drawFlags();
+  if(!quiet)drawFlags();
 }
 function drawFlags(){
-  if(!E.flags)return;const now=performance.now(),best=Math.max(...flags.map(f=>f.R));
+  if(!E.flags)return;const now=clk,best=Math.max(...flags.map(f=>f.R));
   let px=-1e9,lv=0;
   E.flags.innerHTML=[...flags].sort((p,q)=>p.R-q.R).map(f=>{
     const x=X(f.R);lv=x-px<fs(78)?(lv+1)%2:0;px=x;
@@ -254,27 +269,45 @@ function drawFlags(){
 }
 function drawArcs(){if(!E.arcs)return;E.arcs.innerHTML=arcs.map((c,i)=>`<path d="${arcD(c.a,c.s)}" opacity="${r1(.08+.05*i)}"/>`).join("")}
 
-function fire(){
+function fire(fromPart){
   const a=Math.round(th),s=Math.round(v),pr=90-a;th=a;v=s;
   if(shot&&shot.l1){arcs.push({a:shot.a,s:shot.s});arcs=arcs.slice(-6);drawArcs()}
-  shot={a,s,pr,gh:a!==45,T:flight(a,s),TG:flight(pr,s),R:range(a,s),t0:performance.now()};
+  shot={a,s,pr,gh:a!==45,T:flight(a,s),TG:flight(pr,s),R:range(a,s),t0:clk,part:fromPart?cur.i:null};
+  if(!fromPart&&cur&&cur.phase!=="done"){cur.phase="user";tween=null}
   if(!reduce)setCap(`The shadow glides at a steady ${Math.round(s*Math.cos(rad(a)))} m/s while gravity bends the ball back down`);
 }
 
-/* plays by itself until someone takes the arrow */
-const tour=[[25,24],[35,24],[45,24],[15,20],[30,27],[45,27],[60,18]];
-function scheduleAuto(ms){clearTimeout(autoT);autoT=setTimeout(auto,ms)}
-function auto(){
-  if(dragging||performance.now()-lastInput<9000){scheduleAuto(2000);return}
-  if(shot){scheduleAuto(800);return}
-  const[a,s]=tour[ti++%tour.length];
-  if(reduce){th=a;v=s;fire();return}
-  tween={a0:th,v0:v,a1:a,v1:s,t0:performance.now(),d:900,done:fire};
+/* the tour, one part per step of the shared step bar */
+const tour=[{name:"A low throw",a:20,s:23},{name:"Closer to 45°",a:35,s:23},{name:"Right at 45°",a:45,s:23},{name:"Throw harder",a:45,s:28},{name:"Steep and flat",a:15,s:28}];
+function startPart(i){
+  pending=null;rate=1;shot=null;dust=[];flags=[];arcs=[];
+  /* the field shows what the earlier parts left behind */
+  for(const p of tour.slice(0,i)){addFlag(range(p.a,p.s),p.a,-1e9,true);if(p.a!==45)addFlag(range(p.a,p.s),90-p.a,-1e9,true);arcs.push({a:p.a,s:p.s});if(p.a!==45)arcs.push({a:90-p.a,s:p.s})}
+  arcs=arcs.slice(-6);drawFlags();drawArcs();
+  const p=tour[i];cur={i,phase:"aim",t0:clk};
+  if(i===0)setCap("Drag the gold arrow: tilt it to aim, stretch it to throw harder");
+  if(reduce){th=p.a;v=p.s;cur.phase="fly";fire(true);return}
+  tween={a0:th,v0:v,a1:p.a,v1:p.s,t0:clk,d:i===0?2200:1500,done:()=>{cur.phase="fly";fire(true)}};
+}
+function shotEnded(own){
+  if(pending!==null)return startPart(pending);
+  if(cur&&(own===cur.i||cur.phase==="user")&&cur.phase!=="done"){cur.phase="hold";cur.t0=clk}
+}
+function go(i,fast){
+  /* next and previous: let a ball in flight finish at 4x, then play the part at normal speed */
+  if(fast&&shot&&!reduce){pending=i;rate=4;tween=null}else startPart(i);
+}
+function partProgress(){
+  if(!cur)return;
+  if(cur.phase==="aim"&&tween)bar.progress(.25*Math.min(1,(clk-tween.t0)/tween.d));
+  else if(cur.phase==="fly"&&shot)bar.progress(.25+.6*Math.min(1,(clk-shot.t0)/1000*TS/Math.max(shot.T,shot.gh?shot.TG:0)));
+  else if(cur.phase==="hold"){const f=(clk-cur.t0)/(reduce?2500:1100);bar.progress(.85+.15*Math.min(1,f));if(f>=1){cur.phase="done";bar.done()}}
 }
 
-function frame(now){
+function frame(real){
+  if(lastNow!==null&&!paused&&!upright.matches)clk+=Math.min(100,real-lastNow)*rate;lastNow=real;const now=clk;
   if(tween){const f=Math.min(1,(now-tween.t0)/tween.d),e=f<.5?2*f*f:1-((-2*f+2)**2)/2;th=tween.a0+(tween.a1-tween.a0)*e;v=tween.v0+(tween.v1-tween.v0)*e;if(f>=1){const cb=tween.done;tween=null;cb()}}
-  drawAim();drawShot(now);drawDust(now);requestAnimationFrame(frame);
+  drawAim();drawShot(now);drawDust(now);partProgress();requestAnimationFrame(frame);
 }
 
 function aimCap(){const a=Math.round(th);setCap(a===45?"45° splits the throw evenly, as much across as up. Let go to fire":`${a}° pairs with ${90-a}°: the same box turned on its side. Let go to fire both`)}
@@ -285,16 +318,18 @@ function bind(){
     th=a;v=Math.max(VMIN,Math.min(VMAX,Math.hypot(q.x-X0,G0-q.y)/ARM*VMAX));aimCap()};
   hit.addEventListener("pointerdown",e=>{e.preventDefault();dragging=touched=true;tween=null;hit.setPointerCapture(e.pointerId);aimAt(e)});
   hit.addEventListener("pointermove",e=>{if(dragging)aimAt(e)});
-  const up=()=>{if(!dragging)return;dragging=false;lastInput=performance.now();fire()};
+  const resume=()=>{if(bar&&bar.paused)stage.querySelector(".fz-b.main").click()};
+  const up=()=>{if(!dragging)return;dragging=false;resume();fire()};
   hit.addEventListener("pointerup",up);hit.addEventListener("pointercancel",up);
   hit.addEventListener("focus",()=>{focused=true});hit.addEventListener("blur",()=>{focused=false});
-  hit.addEventListener("keydown",e=>{const m={ArrowUp:[1,0],ArrowDown:[-1,0],ArrowRight:[0,1],ArrowLeft:[0,-1]}[e.key];
-    if(m){e.preventDefault();tween=null;touched=true;th=Math.max(5,Math.min(85,Math.round(th)+m[0]));v=Math.max(VMIN,Math.min(VMAX,Math.round(v)+m[1]));lastInput=performance.now();aimCap()}
-    else if(e.key==="Enter"||e.key===" "){e.preventDefault();touched=true;lastInput=performance.now();fire()}});
+  hit.addEventListener("keydown",e=>{e.stopPropagation();const m={ArrowUp:[1,0],ArrowDown:[-1,0],ArrowRight:[0,1],ArrowLeft:[0,-1]}[e.key];
+    if(m){e.preventDefault();tween=null;touched=true;th=Math.max(5,Math.min(85,Math.round(th)+m[0]));v=Math.max(VMIN,Math.min(VMAX,Math.round(v)+m[1]));aimCap()}
+    else if(e.key==="Enter"||e.key===" "){e.preventDefault();touched=true;resume();fire()}});
 }
 
+bar=FlawlezzSteps.mount(stage,{parts:tour.map(p=>p.name),go,pause(v){paused=v;stage.classList.toggle("paused",v)}});
 new ResizeObserver(layout).observe(stage);layout();
-requestAnimationFrame(frame);scheduleAuto(1400);
+requestAnimationFrame(frame);bar.start();
 }</script>
 </body>
 </html>

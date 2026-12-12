@@ -10,19 +10,26 @@
 <style>
 body{margin:0;padding:24px;background:#f6f4ff;font-family:Lexend,sans-serif}
 @media (prefers-color-scheme:dark){body{background:#12112e}}
-.stage{max-width:1100px;margin:0 auto;border-radius:28px;overflow:hidden;background:#211f63}
+.stage{position:relative;max-width:1100px;margin:0 auto;border-radius:28px;overflow:hidden;background:#211f63}
+@media (max-width:640px),(max-height:520px){body{padding:12px}.stage{border-radius:22px}}
 svg{display:block;width:100%;height:auto;touch-action:none}
+.turn{display:none;min-height:70vh;place-content:center;justify-items:center;gap:22px;padding:32px;text-align:center;background:radial-gradient(circle at 50% 42%,rgba(255,197,61,.16),transparent 45%),linear-gradient(#2e2b86,#1b1950)}
+.turn svg{width:112px;height:112px}
+.turn p{margin:0;max-width:16em;font-family:Fredoka,Lexend,sans-serif;font-weight:500;font-size:21px;line-height:1.35;color:#fff}
+.turn .ph{transform-origin:60px 60px;animation:turn 4.5s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes turn{0%,25%{transform:rotate(0)}45%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (max-width:640px) and (orientation:portrait){.stage{max-width:none!important}.stage>#s,.stage>.fz-steps{display:none!important}.turn{display:grid}}
 .t{font-family:Fredoka,Lexend,sans-serif}
 .l{font-family:Lexend,sans-serif}
 .terr{cursor:pointer;transition:filter .2s}
 .terr:hover{filter:brightness(1.15)}
 #grip{cursor:ns-resize}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="stage">
-<svg id="s" viewBox="0 0 900 600" role="img" aria-label="TCP slow start: a laptop sends glowing packets through a glass tube to a server; below, terraces show the window per round trip, and a dashed threshold line can be dragged">
+<svg id="s" viewBox="0 0 900 610" role="img" aria-label="TCP slow start: a laptop sends glowing packets through a glass tube to a server; below, terraces show the window per round trip, and a dashed threshold line can be dragged">
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2b86"/><stop offset="1" stop-color="#1b1950"/></linearGradient>
 <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".04"/><stop offset="1" stop-color="#ffffff" stop-opacity=".12"/></linearGradient>
@@ -31,9 +38,9 @@ svg{display:block;width:100%;height:auto;touch-action:none}
 <radialGradient id="glow"><stop offset="0" stop-color="#ffc53d" stop-opacity=".9"/><stop offset="1" stop-color="#ffc53d" stop-opacity="0"/></radialGradient>
 <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17154a"/><stop offset="1" stop-color="#12103a"/></linearGradient>
 </defs>
-<rect width="900" height="600" fill="url(#sky)"/>
+<rect id="skyR" width="900" height="610" fill="url(#sky)"/>
 <g fill="#fff" opacity=".35"><circle cx="120" cy="40" r="1.4"/><circle cx="300" cy="70" r="1"/><circle cx="520" cy="30" r="1.3"/><circle cx="690" cy="60" r="1"/><circle cx="840" cy="34" r="1.5"/><circle cx="420" cy="96" r="1"/></g>
-<rect y="300" width="900" height="300" fill="url(#ground)"/>
+<rect id="groundR" y="300" width="900" height="310" fill="url(#ground)"/>
 <g transform="translate(58,150)">
 <ellipse cx="62" cy="96" rx="70" ry="8" fill="#000" opacity=".25"/>
 <rect x="8" y="0" width="108" height="72" rx="9" fill="#e9e7ff"/>
@@ -62,6 +69,7 @@ svg{display:block;width:100%;height:auto;touch-action:none}
 <g id="grip"><rect id="gr" x="842" width="44" height="28" rx="14" fill="#ff7a59"/><text id="gt" x="864" text-anchor="middle" class="t" font-size="15" font-weight="600" fill="#211f63">16</text></g>
 <text id="thn" x="64" class="l" font-size="13" fill="#ffb29c">threshold: drag me</text></g>
 </svg>
+<div class="turn" role="note"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M22 70a40 40 0 0 1 58-44" fill="none" stroke="#b9b4ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7" opacity=".7"/><g class="ph"><rect x="40" y="18" width="40" height="84" rx="10" fill="#e9e7ff"/><rect x="45" y="27" width="30" height="64" rx="5" fill="#3d3ac4"/><g fill="#ffc53d"><rect x="50" y="56" width="8" height="5" rx="2.5"/><rect x="61" y="50" width="8" height="5" rx="2.5"/></g><rect x="54" y="95" width="12" height="3" rx="1.5" fill="#a9a5ee"/></g></svg><p>Turn your phone sideways to watch the packets</p></div>
 </div>
 <script src="steps.js"></script>
 <script>{
@@ -77,20 +85,31 @@ r.onclick=()=>{if(bar.index!==i)document.querySelectorAll(".fz-seg")[i].click()}
 const y=yOf(T);$("thl").setAttribute("y1",y);$("thl").setAttribute("y2",y);$("gr").setAttribute("y",y-14);$("gt").setAttribute("y",y+5);$("gt").textContent=T;$("thn").setAttribute("y",y-8)}
 function show(){draw();const v=wins()[round];$("big").textContent=v;
 $("cap").textContent=round===0?"Round 1: one segment, one acknowledgement back":v<=T&&wins()[round-1]*2===v?`Round ${round+1}: every acknowledgement doubles the window, ${v} now`:`Round ${round+1}: past the threshold, just one more each round, ${v} now`;send(v)}
-let paused=false,pausedAt=0,shift=0,run=0;const clock=()=>(paused?pausedAt:performance.now())-shift;
-function send(n){const g=$("pk");g.innerHTML="";const k=Math.min(n,24),red=matchMedia("(prefers-reduced-motion: reduce)").matches,me=++run,start=clock(),total=1100+3000;let left=k;
+/* scene clock: stops on pause and while the rotate prompt shows, runs 4x while catching up to the next part */
+const upright=matchMedia("(max-width:640px) and (orientation:portrait)");
+let paused=false,rate=1,sT=0,lastR=performance.now(),run=0,live=0,pend=null;
+const clock=()=>{const n=performance.now();if(!paused&&!upright.matches)sT+=(n-lastR)*rate;lastR=n;return sT};
+function partEnded(){if(pend!==null){const i=pend;pend=null;rate=1;round=i;show()}else{bar.progress(1);bar.done()}}
+function send(n){const g=$("pk");g.innerHTML="";const k=Math.min(n,24),red=matchMedia("(prefers-reduced-motion: reduce)").matches,me=++run,start=clock(),total=1100+3000;let left=k;live=red?0:k;
 const tick=()=>{if(me!==run)return;bar&&bar.progress((clock()-start)/total);if(left>0)requestAnimationFrame(tick)};requestAnimationFrame(tick);
 for(let i=0;i<k;i++){const p=document.createElementNS(NS,"g");p.innerHTML=`<circle r="15" fill="url(#glow)"/><rect x="-9" y="-6" width="18" height="12" rx="6" fill="#ffc53d"/>`;g.appendChild(p);
 const lag=i*(1100/k),t0=clock()+lag;const off=((i%3)-1)*8;
 const step=()=>{if(me!==run)return p.remove();let f=(clock()-t0)/1500;if(f<0){p.style.opacity=0;return requestAnimationFrame(step)}p.style.opacity=1;
 if(f<1){const e=f<.5?2*f*f:1-((-2*f+2)**2)/2,pt=lane.getPointAtLength(e*L);p.setAttribute("transform",`translate(${pt.x},${pt.y+off})`);requestAnimationFrame(step)}
-else if(f<2){const e=f-1,pt=back.getPointAtLength(e*B);p.innerHTML=`<circle r="5" fill="#1fbf94"/>`;p.setAttribute("transform",`translate(${pt.x},${pt.y+off/2})`);requestAnimationFrame(step)}else{p.remove();if(--left===0&&me===run)bar&&bar.done()}};
-if(red){const pt=lane.getPointAtLength(L*(i+1)/(k+1));p.setAttribute("transform",`translate(${pt.x},${pt.y+off})`)}else requestAnimationFrame(step)}if(red)setTimeout(()=>me===run&&bar&&bar.done(),400)}
+else if(f<2){const e=f-1,pt=back.getPointAtLength(e*B);p.innerHTML=`<circle r="5" fill="#1fbf94"/>`;p.setAttribute("transform",`translate(${pt.x},${pt.y+off/2})`);requestAnimationFrame(step)}else{p.remove();live--;if(--left===0&&me===run)partEnded()}};
+if(red){const pt=lane.getPointAtLength(L*(i+1)/(k+1));p.setAttribute("transform",`translate(${pt.x},${pt.y+off})`)}else requestAnimationFrame(step)}if(red)setTimeout(()=>me===run&&partEnded(),400)}
 const svg=$("s");let drag=false;$("grip").addEventListener("pointerdown",e=>{drag=true;e.target.setPointerCapture?.(e.pointerId)});
 svg.addEventListener("pointermove",e=>{if(!drag)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());T=Math.max(2,Math.min(36,Math.round((base-p.y)/(base-top)*max)));draw()});
 addEventListener("pointerup",()=>{if(drag){drag=false;document.querySelectorAll(".fz-seg")[round].click()}});
 const bar=FlawlezzSteps.mount(document.querySelector(".stage"),{parts:Array.from({length:R},(_,i)=>`Round trip ${i+1}`),
-go(i){round=i;show()},pause(v){if(v){paused=true;pausedAt=performance.now()}else{shift+=performance.now()-pausedAt;paused=false}}});
+go(i,fast){if(fast&&live>0){pend=i;rate=4}else{pend=null;rate=1;round=i;show()}},pause(v){clock();paused=v}});
+/* keep the bar below the terraces: grow the scene by the bar's height, and fit the stage to the window height */
+const stage=document.querySelector(".stage"),barEl=stage.querySelector(".fz-steps");
+function fit(){const pad=parseFloat(getComputedStyle(document.body).paddingTop)*2,bh=barEl.offsetHeight+28;
+stage.style.maxWidth=Math.max(320,Math.min(1100,(innerHeight-pad-bh)*900/512))+"px";
+const sc=svg.clientWidth/900;if(!sc)return;const h=Math.round(512+bh/sc);
+svg.setAttribute("viewBox",`0 0 900 ${h}`);$("skyR").setAttribute("height",h);$("groundR").setAttribute("height",h-300)}
+addEventListener("resize",fit);new ResizeObserver(fit).observe(stage);fit();
 bar.start();
 }</script>
 </body>
