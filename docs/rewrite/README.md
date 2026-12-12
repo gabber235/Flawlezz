@@ -79,6 +79,10 @@ Measured on the Linux desktop only; Apple, Android and Windows runs are still to
 - dart_eval does not catch wrong argument types in calls to our framework at compile time; a self check run every step catches them and sends the error back to the tutor.
 - Use dart_eval alone, not flutter_eval (768 KB per program instead of 40 KB, and missing widgets). Compile on the device; no compile service.
 - Decided by the owner: real Flutter widgets written by the tutor (flutter_eval) are the default, with free drawing (a canvas layer drawn and animated by our code) as the fallback; framework scene widgets are building blocks inside them. A follow up spike must bring the program size down, fill the missing widgets, and keep inputs drivable from outside.
+- Real widgets (round 2): our parts (NodeGraph, BarChart, Plot, Readout) are widgets the tutor places in its own layout; `Sketch`, a free drawing canvas, is the fallback. Source to first painted frame 82 to 120 ms, playback 56 to 60 fps, live input changes 57 to 59 fps (one drag run dropped frames; needs a phone run).
+- The 768 KB per program was 701 KB of flutter_eval function lists; keeping the compiled program in memory avoids shipping it and loads in 4 to 8 ms.
+- The source is rewritten so loops and calls count against the 400 ms limit; runaway code, even inside a build, stops in under a second and the app keeps running.
+- A model wrote 5 widget visuals: 4 passed the self check at the first try but only 2 looked right (a clipped panel, a hidden label). The fifth used valid Dart the interpreter cannot type (`List.generate`). Next: a layout check that catches clipping and hidden labels, bridges for the cheap missing widgets, and a phone benchmark.
 - Branch `feat/rewrite-dart-visuals-spike`.
 
 ### Parakeet: yes on desktop, probably on phones
