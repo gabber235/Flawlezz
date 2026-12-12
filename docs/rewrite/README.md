@@ -86,13 +86,15 @@ Measured on the Linux desktop only; Apple, Android and Windows runs are still to
 - A model wrote 5 widget visuals: 4 passed the self check at the first try but only 2 looked right (a clipped panel, a hidden label). The fifth used valid Dart the interpreter cannot type (`List.generate`). Next: a layout check that catches clipping and hidden labels, bridges for the cheap missing widgets, and a phone benchmark.
 - Branch `feat/rewrite-dart-visuals-spike`.
 
-### Parakeet: yes on desktop, probably on phones
+### Speech to text: yes on desktop, Fluid Speech Pro; phones unproven
 
 - Last word shown a median of 0.29 s after it was spoken (worst 0.52 s), with 4 threads and cutting the turn at pauses, using about 3 cores while another job loaded the machine.
 - Fixed 15 s windows alone give 0.47 s and can double a number cut at a window edge ("2.5.5"), so turns are cut at pauses with a proper pause detector (Silero VAD).
 - The model is 670 MB on disk, about 1.2 GB in memory (1.4 GB at peak), and loads in 3.9 s cold. English and Dutch were exact on synthetic speech; there is no microphone on the test machine.
 - FluidAudio (Core ML) through a small Swift plugin on iOS and macOS; sherpa_onnx (ONNX on the CPU) on Android, Windows and Linux.
 - Biggest risk: memory and speed on mid range Android phones. Test a real phone with real Dutch recordings first.
+- Fluid Speech Pro's ONNX build runs through sherpa_onnx unchanged, live with pause cutting. On a quiet Linux desktop with 4 threads: full precision 0.12 s median (2.7 GB memory, 2.67 GB download); its int8 build 0.86 s (0.9 GB, 801 MB), 0.75 s on 8 threads; base Parakeet 0.23 s for comparison. Synthetic clips can't show Fluid's accuracy edge; real recordings with the old app already did.
+- Plan: Core ML through FluidAudio on Apple; full precision on Windows and Linux where memory allows, int8 elsewhere; Android is high risk until a real phone proves it. Licence CC BY 4.0, credit required.
 - Branch `feat/parakeet-flutter-spike`.
 
 ### Live voice: partly, Gemini Live with a separate pronunciation judge
