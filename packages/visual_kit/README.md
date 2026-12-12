@@ -23,6 +23,23 @@ Two scenes are rebuilt with the kit alone, the way a tutor program would write t
 | `TurnSidewaysPrompt` | A phone that turns on its side, and one sentence. |
 | `checkLayout` | Finds what runs but looks wrong: a row or column that overflows, text off the stage, under the step bar, cut off or clipped, overlapping text, text covered by a shape, low contrast, text under 10 px. Each problem is one sentence the tutor can act on. |
 
+## Visuals as data: the board
+
+A tutor that must produce a good visual in seconds should not lay out text or pick colours. `package:visual_kit/board.dart` lets it describe what is in each step as plain data, and the kit does the rest:
+
+| Part | What it is |
+| --- | --- |
+| `Visual`, `Input`, `Frame`, `Scene`, `Value` | The title, step names and inputs; `frame(Frame)` returns one `Scene` per step: a caption, up to three parts side by side, and live values in a side panel. |
+| `Diagram` with `Node`, `Prop`, `Atom`, `Blob`, `Link`, `Token`, `Group` | Things joined by links. Positions are the tutor's own grid units, fitted to the stage (x and y scale separately, so a wide phone spreads a diagram instead of squeezing it), or left out and placed from the links (`right`, `down`, `ring`, `row`). Props are 32 illustrated objects; atoms carry element colours; blobs are soft regions; tokens travel along links or loop by themselves. |
+| `Chart` with `Axis`, `Line`, `Dot`, `Arrow` | Axes with round ticks, lines (dashed or filled), dots and arrows. |
+| `Timeline` with `Event`, `Span`; `Bars` with `Bar` | Events placed with leader lines; spans in lanes; bars that slide to new places by id. |
+| `Sketch` with `Circle`, `Rect`, `Seg`, `Poly`, `Label` | The free drawing fallback, in a 160 by 100 box. |
+| `Board` | Turns a visual into the kit's `VisualSpec` and a scene: lays out each part, places every label with a placer that keeps it off things, lines and other labels (never turned, so never upside down), pushes overlapping things apart, tweens marks by id between steps, adds sliders for inputs no thing is bound to, and makes any thing with `grab: 'input'` draggable by sampling where it goes as the input runs from its minimum to its maximum. `frame` is called once per step and input values, never per animation frame. |
+| `Board.check()` | The self check: every step at default and extreme inputs must build, be sound data (`checkVisual`, `checkScene`: unknown ids, kinds and tones with the closest valid name, text too long, points outside a chart), and lay out on a desktop and a phone held sideways with no label left without a free spot and no link running through a thing. |
+| `Studio` | The calm backdrop for boards that are not outdoors: sky light, a pool of light on the floor, stars at night. |
+
+`lib/boards/examples.dart` holds three example boards; `test/board_test.dart` renders them full size and as chat cards in both themes.
+
 ## How a tutor program uses it
 
 A visual is a spec and a scene function. The scene is a pure function of the view: the part, the time into it, the inputs and the ambient clock. It holds no state, so stepping back, replaying and checking are free.
@@ -58,6 +75,8 @@ Layout check found 2 problems:
 `flutter test` in this folder. The goldens in `test/goldens/` show both scenes at night and by day, on a phone held sideways (844 x 390) and a desktop (1280 x 800); `--update-goldens` redraws them. The layout check is tested against deliberately broken samples, and every part of both scenes must pass it in both themes and sizes. The controller and player tests pin the step behaviour of `steps.js`.
 
 ## Open questions for dart_eval
+
+The board (above) and `packages/visual_script` answer the first two questions below for data visuals: tutor code returns plain data once per step, and nothing calls back into it per frame. The questions still stand for tutor code that builds widgets directly.
 
 - **The scene function is called every frame.** The kit calls the tutor's `scene(view)` on each tick (about 60 times a second), which in dart_eval means interpreted widget building per frame. The spike measured `frame()` under 1 ms, but whole widget trees may cost more. If it does: rebuild only when the part, inputs or a coarse time step change, and let native widgets (`Sketch` paths with a travel fraction, `Spin`, `Bob`) animate in between.
 - **Callbacks into tutor code.** `VisualSpec.partSeconds` and the scene builder are functions the host calls. dart_eval can call interpreted functions from native code, but each needs a bridge wrapper; the rest of the API is constructors with plain values on purpose.

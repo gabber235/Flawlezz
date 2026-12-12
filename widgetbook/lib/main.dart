@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:visual_kit/scenes/projectile.dart';
 import 'package:visual_kit/scenes/tcp_slow_start.dart';
+import 'package:visual_kit/boards/examples.dart';
 import 'package:visual_kit/visual_kit.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -93,6 +94,35 @@ List<WidgetbookNode> catalogue() => [
           ),
         ],
       ),
+    ],
+  ),
+  WidgetbookCategory(
+    name: 'Boards',
+    children: [
+      for (final (name, make) in [
+        ('Network (diagram with props)', networkBoard),
+        ('Supply and demand (chart)', supplyBoard),
+        ('Every prop', propsBoard),
+      ])
+        WidgetbookComponent(
+          name: name,
+          useCases: [
+            WidgetbookUseCase(
+              name: 'Full screen',
+              builder: (_) {
+                final board = make();
+                return _Player(spec: board.spec, scene: board.build);
+              },
+            ),
+            WidgetbookUseCase(
+              name: 'In the chat',
+              builder: (_) {
+                final board = make();
+                return _Chat(spec: board.spec, scene: board.build);
+              },
+            ),
+          ],
+        ),
     ],
   ),
   WidgetbookCategory(

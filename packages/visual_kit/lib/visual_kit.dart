@@ -15,6 +15,7 @@ export 'src/stage/landscape.dart';
 export 'src/stage/palette.dart';
 export 'src/stage/place.dart';
 export 'src/stage/stage.dart';
+export 'src/stage/studio.dart';
 export 'src/steps/controller.dart';
 export 'src/steps/events.dart';
 export 'src/steps/step_bar.dart';

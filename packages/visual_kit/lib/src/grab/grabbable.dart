@@ -8,7 +8,7 @@ import '../stage/place.dart';
 import '../stage/stage.dart';
 import '../steps/controller.dart';
 
-enum _RuleKind { line, polar }
+enum _RuleKind { line, polar, path }
 
 /// How dragging an object changes the scene's inputs. Plain data: the kit
 /// maps the pointer to values, clamps them to their [InputSpec] and reports
@@ -26,6 +26,24 @@ class GrabRule {
        pivot = Offset.zero,
        radiusInput = null,
        unitsPerValue = 1,
+       magnets = const [],
+       points = const [],
+       values = const [];
+
+  /// Dragging along any path: [points] are where the object sits when
+  /// [input] has each of [values]. The pointer is matched to the nearest
+  /// point on the path, so the object follows the drag along a curve, an
+  /// arc or a straight line alike.
+  const GrabRule.path({
+    required this.input,
+    required this.points,
+    required this.values,
+  }) : _kind = _RuleKind.path,
+       from = Offset.zero,
+       to = Offset.zero,
+       pivot = Offset.zero,
+       radiusInput = null,
+       unitsPerValue = 1,
        magnets = const [];
 
   /// Dragging around [pivot] sets [input] to the angle in degrees (0 to the
@@ -40,7 +58,9 @@ class GrabRule {
     this.magnets = const [],
   }) : _kind = _RuleKind.polar,
        from = Offset.zero,
-       to = Offset.zero;
+       to = Offset.zero,
+       points = const [],
+       values = const [];
 
   final _RuleKind _kind;
   final String input;
@@ -48,6 +68,8 @@ class GrabRule {
   final String? radiusInput;
   final double unitsPerValue;
   final List<double> magnets;
+  final List<Offset> points;
+  final List<double> values;
 
   /// The inputs this rule writes.
   List<String> get inputs => [input, ?radiusInput];
@@ -71,6 +93,24 @@ class GrabRule {
         c.setInput(input, a);
         final r = radiusInput;
         if (r != null) c.setInput(r, (p - pivot).distance / unitsPerValue);
+      case _RuleKind.path:
+        if (points.isEmpty) return;
+        var best = values.first;
+        var bestD = double.infinity;
+        for (var i = 0; i + 1 < points.length; i++) {
+          final a = points[i], d = points[i + 1] - a;
+          final t = d.distanceSquared == 0
+              ? 0.0
+              : (((p - a).dx * d.dx + (p - a).dy * d.dy) / d.distanceSquared)
+                    .clamp(0.0, 1.0);
+          final dist = (a + d * t - p).distanceSquared;
+          if (dist < bestD) {
+            bestD = dist;
+            best = values[i] + (values[i + 1] - values[i]) * t;
+          }
+        }
+        if (points.length == 1) best = values.first;
+        c.setInput(input, best);
     }
   }
 
@@ -101,7 +141,7 @@ class GrabRule {
     _RuleKind.line when (to - from).dx.abs() < (to - from).dy.abs() =>
       SystemMouseCursors.resizeUpDown,
     _RuleKind.line => SystemMouseCursors.resizeLeftRight,
-    _RuleKind.polar => SystemMouseCursors.grab,
+    _RuleKind.polar || _RuleKind.path => SystemMouseCursors.grab,
   };
 }
 

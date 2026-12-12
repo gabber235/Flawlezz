@@ -151,7 +151,7 @@ class StepBar extends StatelessWidget {
                               const SizedBox(width: 12),
                               ConstrainedBox(
                                 constraints: const BoxConstraints(
-                                  maxWidth: 220,
+                                  maxWidth: 300,
                                 ),
                                 child: Semantics(
                                   liveRegion: true,
