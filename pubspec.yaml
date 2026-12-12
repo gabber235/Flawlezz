@@ -1,0 +1,10 @@
+# The Dart workspace of the Flutter rewrite: one resolution for every Flutter package and app.
+name: flawlezz_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+workspace:
+  - packages/visual_kit
+  - widgetbook
