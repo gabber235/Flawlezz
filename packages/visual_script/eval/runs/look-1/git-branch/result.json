@@ -1,0 +1,32 @@
+{
+  "id": "git-branch",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 12003,
+      "outputTokens": 2417,
+      "compileMs": 123,
+      "checkMs": 8,
+      "layoutMs": 160,
+      "firstFrameMs": 23,
+      "totalMs": 12317,
+      "lines": 47,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "The scene is a generic node-and-line graph on a plain starry or sky gradient with no git-specific illustration or clear hero object, and the small labels ('feature', 'merge') are thin and hard to read on a phone.",
+    "ms": 3741
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "animal-cell",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 10049,
+      "outputTokens": 1784,
+      "compileMs": 241,
+      "checkMs": 47,
+      "layoutMs": 720,
+      "firstFrameMs": 54,
+      "totalMs": 11111,
+      "lines": 57,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The organelles are small and equally weighted inside a large, mostly empty cell, so there is no clear hero, and the labels are small and overlap or crowd the shapes (Nucleus touching the ER, Cell membrane floating loose below the outline).",
+    "ms": 4815
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "ww2-timeline",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 15892,
+      "outputTokens": 3508,
+      "compileMs": 193,
+      "checkMs": 28,
+      "layoutMs": 446,
+      "firstFrameMs": 31,
+      "totalMs": 16590,
+      "lines": 51,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 25,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 2,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The scene is a thin timeline of small dots and tiny labels on a generic faint map backdrop, with no hero illustration, and the 'War in Europe' bar crosses the Fall of France and Stalingrad leader lines and cramps the labels.",
+    "ms": 3810
+  }
+}

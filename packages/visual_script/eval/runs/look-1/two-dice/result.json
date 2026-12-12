@@ -1,0 +1,32 @@
+{
+  "id": "two-dice",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 13177,
+      "outputTokens": 2720,
+      "compileMs": 125,
+      "checkMs": 649,
+      "layoutMs": 910,
+      "firstFrameMs": 24,
+      "totalMs": 14885,
+      "lines": 50,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 54,
+    "scores": {
+      "fill": 4,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "The scene is a standard bar chart on a generic gradient backdrop with no dice imagery, so it reads as a plain diagram rather than an illustration, and the axis and count labels are small for a phone held sideways.",
+    "ms": 3690
+  }
+}

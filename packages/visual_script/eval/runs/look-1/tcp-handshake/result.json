@@ -1,0 +1,32 @@
+{
+  "id": "tcp-handshake",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 10784,
+      "outputTokens": 2059,
+      "compileMs": 300,
+      "checkMs": 24,
+      "layoutMs": 228,
+      "firstFrameMs": 64,
+      "totalMs": 11400,
+      "lines": 36,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is just a small laptop and server joined by one thin line on a generic city skyline, so it feels sparse and says little about a handshake, with no packets or SYN/ACK messages shown and the large empty middle of the stage left unused.",
+    "ms": 4776
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "sentence-tree",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 14110,
+      "outputTokens": 3193,
+      "compileMs": 155,
+      "checkMs": 24,
+      "layoutMs": 161,
+      "firstFrameMs": 15,
+      "totalMs": 14465,
+      "lines": 54,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 4,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It is a generic node-and-line tree with no illustration of cat, mouse or chase, so there is no hero object, and the starry night and sky day backdrops have nothing to do with sentence structure.",
+    "ms": 4329
+  }
+}
