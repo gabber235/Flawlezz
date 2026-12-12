@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projectile motion concept</title>
+<!-- Concept art for the Flawlezz 2 visual language, a sibling of tcp-slow-start.html.
+     The real visuals are Flutter; this page only fixes the look, motion and interaction.
+     The scene: a launcher on a moonlit meadow. The learner drags the gold arrow (tilt aims, length is speed).
+     The arrow spans a box of "across" and "up"; range is 2 x across x up / g, so the box is the rule.
+     The paired angle (90 minus the angle) flies as a ghost with the same box turned on its side. -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;padding:24px;background:#f6f4ff;font-family:Lexend,sans-serif}
+@media (prefers-color-scheme:dark){body{background:#12112e}}
+.stage{position:relative;max-width:1100px;margin:0 auto;border-radius:28px;overflow:hidden;background:#211f63;aspect-ratio:16/9;-webkit-user-select:none;user-select:none}
+@media (max-width:640px){body{padding:12px}.stage{aspect-ratio:1/1;border-radius:22px}}
+svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.cap{position:absolute;left:7%;right:7%;top:6%;margin:0;text-align:center;font-family:Fredoka,Lexend,sans-serif;font-weight:500;font-size:clamp(17px,2.15vw,25px);line-height:1.3;color:#fff;text-shadow:0 2px 20px #211f63,0 0 2px #211f63;pointer-events:none;text-wrap:balance}
+.t{font-family:Fredoka,Lexend,sans-serif}
+.l{font-family:Lexend,sans-serif}
+#hit{touch-action:none;cursor:grab;outline:none}
+#hit:active{cursor:grabbing}
+#focus{opacity:0}
+#hit:focus-visible #focus{opacity:1}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 1.8s ease-out infinite}
+@keyframes halo{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.2);opacity:0}}
+.rise{transform-box:fill-box;transform-origin:50% 100%;animation:rise .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rise{from{transform:scaleY(0)}}
+.ping{transform-box:fill-box;transform-origin:0 50%;animation:ping .8s ease-out}
+@keyframes ping{0%{transform:scale(1)}30%{transform:scale(1.5);filter:brightness(1.6)}100%{transform:scale(1)}}
+.twinkle{animation:tw 4s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.15}to{opacity:.7}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+<svg id="s" role="group" aria-label="Projectile motion: a launcher on a meadow fires a glowing ball; drag the gold arrow to change the angle and speed; a ghost shows the paired angle that lands on the same spot"></svg>
+<p class="cap" id="cap" aria-live="polite">Drag the gold arrow: tilt it to aim, stretch it to throw harder</p>
+</div>
+<script>{
+const $=id=>document.getElementById(id);
+const stage=$("stage"),svg=$("s"),cap=$("cap");
+const G=9.8,VMIN=10,VMAX=28,TS=1.6;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W,H,k,G0,X0,SC,ARM,E={};
+let th=30,v=24,shot=null,arcs=[],flags=[],dust=[];
+let dragging=false,touched=false,focused=false,lastInput=-1e9,tween=null,lastCap="",ti=0,autoT=0;
+
+const rad=d=>d*Math.PI/180,fs=n=>n*k,r1=n=>Math.round(n*10)/10;
+const range=(a,s)=>s*s*Math.sin(2*rad(a))/G;
+const flight=(a,s)=>2*s*Math.sin(rad(a))/G;
+const pos=(a,s,t)=>[s*Math.cos(rad(a))*t,s*Math.sin(rad(a))*t-G*t*t/2];
+const X=m=>X0+m*SC,Y=m=>G0-m*SC;
+function arcD(a,s,tEnd){const T=flight(a,s),e=Math.min(tEnd??T,T),n=56;let d="";
+  for(let i=0;i<=n;i++){const[x,y]=pos(a,s,e*i/n);d+=(i?"L":"M")+r1(X(x))+" "+r1(Y(Math.max(0,y)))}return d}
+function setCap(t){if(t!==lastCap){lastCap=t;cap.textContent=t}}
+
+/* deterministic noise so the scenery does not jump on resize */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+function scenery(){
+  seed=7;
+  const hill=(base,amp,f,p)=>{let d=`M0 ${G0}`;for(let x=0;x<=W+20;x+=16){d+=`L${x} ${r1(base-amp*(.6*Math.sin(x*f+p)+.4*Math.sin(x*f*2.3+p*1.7)))}`}return d+`L${W} ${G0}Z`};
+  const hy=(base,amp,f,p,x)=>base-amp*(.6*Math.sin(x*f+p)+.4*Math.sin(x*f*2.3+p*1.7));
+  let s=`<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2b86"/><stop offset=".75" stop-color="#252274"/><stop offset="1" stop-color="#1b1950"/></linearGradient>
+<linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1a5a"/><stop offset="1" stop-color="#12103a"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffc53d" stop-opacity=".95"/><stop offset="1" stop-color="#ffc53d" stop-opacity="0"/></radialGradient>
+<radialGradient id="moonGlow"><stop offset=".3" stop-color="#e9e7ff" stop-opacity=".35"/><stop offset="1" stop-color="#e9e7ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="pool"><stop offset="0" stop-color="#7b78ff" stop-opacity=".35"/><stop offset="1" stop-color="#7b78ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="coralPool"><stop offset="0" stop-color="#ff7a59" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient>
+<radialGradient id="mintPool"><stop offset="0" stop-color="#1fbf94" stop-opacity=".5"/><stop offset="1" stop-color="#1fbf94" stop-opacity="0"/></radialGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#e9e7ff"/><stop offset="1" stop-color="#a9a5ee"/></linearGradient>
+<linearGradient id="dome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9e7ff"/><stop offset="1" stop-color="#8f8bd6"/></linearGradient>
+<linearGradient id="box" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffc53d" stop-opacity=".05"/><stop offset="1" stop-color="#ffc53d" stop-opacity=".2"/></linearGradient>
+</defs>
+<rect width="${W}" height="${H}" fill="url(#sky)"/>`;
+  /* stars, kept out of the ground */
+  s+=`<g fill="#fff">`;for(let i=0;i<46;i++){const x=rnd()*W,y=rnd()*(G0-H*.2),r=.6+rnd()*1.1;s+=`<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(fs(r))}" class="${i%3?"":"twinkle"}" opacity="${r1(.15+rnd()*.4)}" style="animation-delay:${r1(rnd()*4)}s"/>`}s+=`</g>`;
+  /* moon */
+  const mx=W*.84,my=H*.2,mr=Math.min(W,H)*.045;
+  s+=`<circle cx="${mx}" cy="${my}" r="${mr*4}" fill="url(#moonGlow)"/><circle cx="${mx}" cy="${my}" r="${mr}" fill="#f1efff"/><circle cx="${mx+mr*.35}" cy="${my-mr*.2}" r="${mr*.22}" fill="#d9d6ff"/><circle cx="${mx-mr*.3}" cy="${my+mr*.35}" r="${mr*.14}" fill="#d9d6ff"/>`;
+  /* far and near hills */
+  const fb=G0-H*.17,fa=H*.05,nb=G0-H*.065,na=H*.03;
+  s+=`<path d="${hill(fb,fa,.006,1.2)}" fill="#29267a"/><path d="${hill(fb,fa,.006,1.2)}" fill="none" stroke="#3d3aa8" stroke-width="1.5" opacity=".6"/>`;
+  s+=`<path d="${hill(nb,na,.009,4)}" fill="#211e68"/>`;
+  /* round trees on the near hill, lit from the moon side */
+  for(const fx of [.27,.31,.56,.6,.63,.88,.95]){const x=W*fx,y=hy(nb,na,.009,4,x),tr=Math.min(W,H)*(.022+rnd()*.016);
+    s+=`<rect x="${x-tr*.1}" y="${y-tr*1.2}" width="${tr*.2}" height="${tr*1.3}" fill="#1a1852"/><circle cx="${x}" cy="${y-tr*1.6}" r="${tr}" fill="#1c1a5c"/><path d="M${x+tr*.15} ${y-tr*2.55}a${tr} ${tr} 0 0 1 ${tr*.8} ${tr*.6}" fill="none" stroke="#5a56d0" stroke-width="${fs(2)}" stroke-linecap="round" opacity=".7"/>`}
+  /* meadow */
+  s+=`<rect y="${G0}" width="${W}" height="${H-G0}" fill="url(#ground)"/><ellipse cx="${X0}" cy="${G0}" rx="${W*.22}" ry="${H*.07}" fill="url(#pool)"/>`;
+  s+=`<path d="M0 ${G0}H${W}" stroke="#4b47d6" stroke-width="${fs(2)}" opacity=".7"/>`;
+  /* grass tufts along the rim */
+  s+=`<g fill="#2d2a86">`;for(let x=4;x<W;x+=10+rnd()*22){const h=fs(3+rnd()*6);s+=`<path d="M${r1(x)} ${G0}l${r1(h*.35)} ${r1(-h)}l${r1(h*.25)} ${r1(h)}l${r1(h*.3)} ${r1(-h*.7)}l${r1(h*.2)} ${r1(h*.7)}z"/>`}s+=`</g>`;
+  /* distance stakes every 10 m */
+  s+=`<g class="l" font-size="${fs(11)}" fill="#8f8bd6" text-anchor="middle">`;
+  for(let m=10;X(m)<W-fs(16);m+=10){s+=`<rect x="${X(m)-fs(1.5)}" y="${G0-fs(9)}" width="${fs(3)}" height="${fs(11)}" rx="${fs(1)}" fill="#4b47d6"/><text x="${X(m)}" y="${G0+fs(22)}">${m} m</text>`}
+  s+=`</g>`;
+  /* foreground blades for depth */
+  s+=`<g fill="#0f0d33" opacity=".8">`;for(let x=0;x<W;x+=6+rnd()*14){const h=fs(8+rnd()*22);s+=`<path d="M${r1(x)} ${H}q${r1(h*.1)} ${r1(-h*.6)} ${r1(h*.35)} ${r1(-h)}q${r1(-h*.05)} ${r1(h*.6)} ${r1(h*.2)} ${r1(h)}z"/>`}s+=`</g>`;
+  return s;
+}
+
+function skeleton(){
+  const R=Math.max(3.4*SC,Math.min(fs(34),W*.04)),bl=R*1.8,bw=R*.72;
+  const barrel=(id,fill,extra)=>`<g id="${id}" ${extra}><rect x="${-bw*.2}" y="${-bw/2}" width="${bl}" height="${bw}" rx="${bw/2}" fill="${fill}"/><rect x="${bw*.2}" y="${-bw/2+bw*.14}" width="${bl-bw*.6}" height="${bw*.22}" rx="${bw*.11}" fill="#fff" opacity=".55"/><rect x="${bl-bw*.75}" y="${-bw*.62}" width="${bw*.5}" height="${bw*1.24}" rx="${bw*.2}" fill="${fill}" stroke="#211f63" stroke-opacity=".25"/></g>`;
+  return `
+<g id="arcs" fill="none" stroke="#1fbf94" stroke-width="${fs(2)}" stroke-linecap="round"></g>
+<g id="limit"><ellipse id="lmPool" rx="${fs(34)}" ry="${fs(8)}" fill="url(#coralPool)"/><line id="lmLine" stroke="#ff7a59" stroke-width="${fs(2.5)}" stroke-dasharray="${fs(5)} ${fs(5)}"/><path id="lmGem" fill="#ff7a59"/><text id="lmText" class="l" font-size="${fs(11.5)}" fill="#ffb29c"></text></g>
+<g id="flags"></g>
+<line id="diag" stroke="#fff" stroke-opacity=".16" stroke-width="${fs(1.5)}" stroke-dasharray="${fs(2)} ${fs(6)}" stroke-linecap="round"/>
+<path id="spd" fill="none" stroke="#b9b4ff" stroke-opacity=".3" stroke-width="${fs(1.5)}" stroke-dasharray="${fs(3)} ${fs(5)}"/>
+<path id="gRect" fill="#b9b4ff" fill-opacity=".06" stroke="#b9b4ff" stroke-opacity=".55" stroke-width="${fs(1.5)}" stroke-dasharray="${fs(5)} ${fs(4)}"/>
+<path id="rect" fill="url(#box)" stroke="#ffc53d" stroke-opacity=".75" stroke-width="${fs(1.8)}"/>
+<text id="tProd" class="t" font-size="${fs(15)}" font-weight="600" fill="#ffe3a0" text-anchor="middle"></text>
+<text id="tAcross" class="l" font-size="${fs(11)}" fill="#ffd27a" text-anchor="middle">across</text>
+<text id="tUp" class="l" font-size="${fs(11)}" fill="#ffd27a" text-anchor="middle">up</text>
+<path id="pvG" fill="none" stroke="#b9b4ff" stroke-opacity=".55" stroke-width="${fs(2)}" stroke-dasharray="${fs(1)} ${fs(7)}" stroke-linecap="round"/>
+<path id="pv" fill="none" stroke="#ffc53d" stroke-opacity=".8" stroke-width="${fs(2.5)}" stroke-dasharray="${fs(1)} ${fs(7)}" stroke-linecap="round"/>
+<path id="trailG" fill="none" stroke="#b9b4ff" stroke-opacity=".6" stroke-width="${fs(2.5)}" stroke-dasharray="${fs(6)} ${fs(5)}" stroke-linecap="round"/>
+<path id="trailGlow" fill="none" stroke="#ffc53d" stroke-opacity=".22" stroke-width="${fs(10)}" stroke-linecap="round"/>
+<path id="trail" fill="none" stroke="#ffc53d" stroke-width="${fs(3)}" stroke-linecap="round"/>
+<ellipse id="shG" fill="#000" opacity="0"/><ellipse id="sh" fill="#000" opacity="0"/>
+${barrel("gBarrel","#b9b4ff",'opacity=".35"')}
+<g id="cannon" transform="translate(${X0} ${G0})">
+ <ellipse cx="0" cy="${fs(2)}" rx="${R*1.6}" ry="${R*.28}" fill="#000" opacity=".3"/>
+ ${barrel("barrel","url(#metal)","")}
+ <path d="M${-R} 0A${R} ${R} 0 0 1 ${R} 0Z" fill="url(#dome)"/>
+ <path d="M${-R*.72} ${-R*.35}A${R*.8} ${R*.8} 0 0 1 ${-R*.05} ${-R*.82}" fill="none" stroke="#fff" stroke-width="${R*.13}" stroke-linecap="round" opacity=".7"/>
+ <g fill="#4b47d6">${[-.55,0,.55].map(f=>`<circle cx="${R*f}" cy="${-R*.25}" r="${R*.07}"/>`).join("")}</g>
+ <rect x="${-R*1.15}" y="${-R*.1}" width="${R*2.3}" height="${R*.2}" rx="${R*.1}" fill="#cfccf5"/>
+</g>
+<g id="gBall" opacity="0"><circle r="${1.1*SC}" fill="#b9b4ff" fill-opacity=".35" stroke="#e9e7ff" stroke-width="${fs(1.5)}" stroke-dasharray="${fs(3)} ${fs(2.5)}"/></g>
+<g id="ball" opacity="0"><circle r="${Math.max(fs(22),3.4*SC)}" fill="url(#glow)"/><circle r="${1.1*SC}" fill="#ffc53d"/><circle cx="${-.35*SC}" cy="${-.35*SC}" r="${.35*SC}" fill="#fff" opacity=".7"/></g>
+<g id="dust"></g>
+<line id="arrowGlow" stroke="#ffc53d" stroke-opacity=".25" stroke-width="${fs(12)}" stroke-linecap="round"/>
+<line id="arrow" stroke="#ffc53d" stroke-width="${fs(4)}" stroke-linecap="round"/>
+<path id="head" fill="#ffc53d"/>
+<text id="tAngG" class="t" font-size="${fs(17)}" font-weight="600" fill="#b9b4ff" text-anchor="middle"></text>
+<text id="tAng" class="t" font-size="${fs(24)}" font-weight="600" fill="#ffc53d" text-anchor="middle"></text>
+<text id="tSpd" class="l" font-size="${fs(11.5)}" fill="#ffe3a0" text-anchor="middle"></text>
+<text id="hint" class="l" font-size="${fs(12.5)}" fill="#ffe3a0">drag the arrow</text>
+<g id="hit" tabindex="0" role="slider" aria-label="Launch arrow. Up and down change the angle, left and right change the speed, Enter fires">
+ <line id="hitLine" stroke="#fff" stroke-opacity="0" stroke-width="${fs(30)}" stroke-linecap="round"/>
+ <circle id="halo" class="halo" r="${fs(14)}" fill="none" stroke="#ffc53d" stroke-width="${fs(2)}"/>
+ <circle id="focus" r="${fs(22)}" fill="none" stroke="#fff" stroke-width="${fs(2)}"/>
+ <circle id="hitDot" r="${fs(30)}" fill="#fff" fill-opacity="0"/>
+</g>`;
+}
+
+function layout(){
+  const cw=stage.clientWidth,ch=stage.clientHeight,narrow=cw<640;
+  W=Math.max(cw,600);k=W/cw;H=ch*k;
+  svg.setAttribute("viewBox",`0 0 ${r1(W)} ${r1(H)}`);
+  G0=H*(narrow?.76:.8);X0=W*.1;
+  const Rm=VMAX*VMAX/G;
+  SC=Math.min((W*.93-X0)/Rm,(G0-H*(narrow?.3:.23))/(Rm/2));
+  ARM=Math.min(W*.24,fs(230),(G0-H*.3));
+  svg.innerHTML=scenery()+skeleton();
+  E={};svg.querySelectorAll("[id]").forEach(n=>E[n.id]=n);
+  bind();drawFlags();drawArcs();
+}
+
+/* the aim: arrow, box, ghost box, labels, launcher */
+function drawAim(){
+  const a=Math.round(th),s=v,pr=90-a,gh=a!==45,r=ARM*s/VMAX;
+  const c=Math.cos(rad(th)),sn=Math.sin(rad(th));
+  const tx=X0+r*c,ty=G0-r*sn,gx=X0+r*Math.cos(rad(90-th)),gy=G0-r*Math.sin(rad(90-th));
+  E.rect.setAttribute("d",`M${r1(X0)} ${r1(G0)}H${r1(tx)}V${r1(ty)}H${r1(X0)}Z`);
+  E.gRect.setAttribute("d",`M${r1(X0)} ${r1(G0)}H${r1(gx)}V${r1(gy)}H${r1(X0)}Z`);
+  E.gRect.style.display=gh?"":"none";E.gBarrel.style.display=gh?"":"none";
+  const ar=ARM*1.08;E.diag.setAttribute("x1",X0);E.diag.setAttribute("y1",G0);E.diag.setAttribute("x2",X0+ar*Math.SQRT1_2);E.diag.setAttribute("y2",G0-ar*Math.SQRT1_2);
+  E.spd.setAttribute("d",`M${r1(X0+r)} ${r1(G0)}A${r1(r)} ${r1(r)} 0 0 0 ${r1(X0)} ${r1(G0-r)}`);
+  const vx=Math.round(s*Math.cos(rad(a))),vy=Math.round(s*Math.sin(rad(a)));
+  const bw=r*c,bh=r*sn;
+  E.tProd.textContent=`${vx} × ${vy}`;const RC=Math.max(3.4*SC,Math.min(fs(34),W*.04));E.tProd.setAttribute("x",X0+RC+(bw-RC)/2);E.tProd.setAttribute("y",G0-bh/2+fs(6));
+  E.tProd.style.display=bw-RC>fs(70)&&bh>fs(40)?"":"none";
+  E.tAcross.setAttribute("x",X0+RC+(bw-RC)/2);E.tAcross.setAttribute("y",G0-fs(7));E.tAcross.style.display=bw-RC>fs(56)&&bh>fs(24)?"":"none";
+  const uy=G0-RC-(bh-RC)/2,ux=X0+fs(14);E.tUp.setAttribute("x",ux);E.tUp.setAttribute("y",uy);E.tUp.setAttribute("transform",`rotate(-90 ${ux} ${uy})`);E.tUp.style.display=bh>RC+fs(50)?"":"none";
+  E.barrel.setAttribute("transform",`rotate(${-th})`);
+  E.gBarrel.setAttribute("transform",`translate(${X0} ${G0}) rotate(${th-90})`);
+  for(const id of ["arrow","arrowGlow","hitLine"]){E[id].setAttribute("x1",X0);E[id].setAttribute("y1",G0);E[id].setAttribute("x2",tx);E[id].setAttribute("y2",ty)}
+  const hd=fs(13),hw=fs(9),dx=c,dy=-sn,nx=sn,ny=c;
+  E.head.setAttribute("d",`M${r1(tx+dx*hd)} ${r1(ty+dy*hd)}L${r1(tx-dx*hd*.5+nx*hw)} ${r1(ty-dy*hd*.5+ny*hw)}L${r1(tx-dx*hd*.5-nx*hw)} ${r1(ty-dy*hd*.5-ny*hw)}Z`);
+  for(const id of ["halo","focus","hitDot"]){E[id].setAttribute("cx",tx);E[id].setAttribute("cy",ty)}
+  E.halo.style.display=touched?"none":"";E.hint.style.display=touched||k>1.2?"none":"";
+  E.hint.setAttribute("x",tx);E.hint.setAttribute("y",ty-fs(26));E.hint.setAttribute("text-anchor","middle");
+  const lr=r+fs(48);E.tAng.textContent=`${a}°`;E.tAng.setAttribute("x",X0+lr*c);E.tAng.setAttribute("y",G0-lr*sn+fs(4));
+  E.tSpd.textContent=`${Math.round(s)} m/s`;E.tSpd.setAttribute("x",X0+lr*c);E.tSpd.setAttribute("y",G0-lr*sn+fs(20));
+  const gl=r+fs(24);E.tAngG.textContent=gh?`${pr}°`:"";E.tAngG.setAttribute("x",X0+gl*Math.cos(rad(90-th)));E.tAngG.setAttribute("y",G0-gl*Math.sin(rad(90-th))+fs(5));
+  /* the limit: the furthest any angle can reach at this speed */
+  const lm=X(Math.round(s)**2/G),flip=lm>W-fs(150);
+  E.lmPool.setAttribute("cx",lm);E.lmPool.setAttribute("cy",G0);
+  E.lmLine.setAttribute("x1",lm);E.lmLine.setAttribute("x2",lm);E.lmLine.setAttribute("y1",G0);E.lmLine.setAttribute("y2",G0-fs(30));
+  E.lmGem.setAttribute("d",`M${lm} ${G0-fs(6)}l${fs(6)} ${fs(6)}l${-fs(6)} ${fs(6)}l${-fs(6)} ${-fs(6)}z`);
+  E.lmText.textContent=`furthest at ${Math.round(s)} m/s`;E.lmText.setAttribute("x",lm+(flip?-fs(10):fs(10)));E.lmText.setAttribute("y",G0+fs(42));E.lmText.setAttribute("text-anchor",flip?"end":"start");
+  /* dotted preview while aiming */
+  const show=dragging||focused;E.pv.style.display=E.pvG.style.display=show?"":"none";
+  if(show){E.pv.setAttribute("d",arcD(a,Math.round(s)));E.pvG.setAttribute("d",gh?arcD(pr,Math.round(s)):"")}
+  E.hit.setAttribute("aria-valuetext",`${a} degrees at ${Math.round(s)} metres per second`);
+}
+
+/* the flight */
+function drawShot(now){
+  if(!shot){E.ball.setAttribute("opacity",0);E.gBall.setAttribute("opacity",0);E.sh.setAttribute("opacity",0);E.shG.setAttribute("opacity",0);E.trail.setAttribute("d","");E.trailGlow.setAttribute("d","");E.trailG.setAttribute("d","");return}
+  const t=reduce?1e9:(now-shot.t0)/1000*TS,{a,s,pr,gh,T,TG,R}=shot;
+  const put=(ball,sh,trail,glow,ang,TT,on)=>{if(!on){ball.setAttribute("opacity",0);sh.setAttribute("opacity",0);trail.setAttribute("d","");glow&&glow.setAttribute("d","");return}
+    const tt=Math.min(t,TT),[x,y]=pos(ang,s,tt),d=arcD(ang,s,tt);trail.setAttribute("d",d);glow&&glow.setAttribute("d",d);
+    const flying=t<TT;ball.setAttribute("opacity",flying?1:0);ball.setAttribute("transform",`translate(${r1(X(x))} ${r1(Y(Math.max(0,y)))})`);
+    const hf=Math.min(1,y/(VMAX*VMAX/(2*G)));sh.setAttribute("cx",X(x));sh.setAttribute("cy",G0+fs(2));sh.setAttribute("rx",(1.6-hf)*1.4*SC);sh.setAttribute("ry",(1.6-hf)*.35*SC);sh.setAttribute("opacity",flying?.45-.25*hf:0)};
+  put(E.ball,E.sh,E.trail,E.trailGlow,a,T,true);put(E.gBall,E.shG,E.trailG,null,pr,TG,gh);
+  if(gh)E.gBall.setAttribute("opacity",t<TG?.85:0);
+  if(!shot.l1&&t>=T){shot.l1=1;landed(a,now)}
+  if(gh&&!shot.l2&&t>=TG){shot.l2=1;landed(pr,now)}
+  if(t>=T&&(!gh||t>=TG)&&!shot.done){shot.done=1;shot.endAt=now}
+  if(shot.done&&(reduce||now-shot.endAt>500)){arcs.push({a,s});if(gh)arcs.push({a:pr,s});arcs=arcs.slice(-6);shot=null;drawArcs();scheduleAuto(reduce?4200:1500)}
+}
+function landed(ang,now){
+  const{a,s,pr,gh,R}=shot,first=!(shot.l1&&shot.l2)&&gh;
+  addFlag(R,ang,now);
+  if(!reduce)for(let i=0;i<9;i++)dust.push({x:X(R),vx:(Math.random()-.5)*fs(90),vy:-fs(30+Math.random()*60),t0:now,r:fs(1.5+Math.random()*2.5)});
+  const lo=Math.min(a,pr),hi=Math.max(a,pr),m=Math.round(R);
+  if(!gh)setCap(`45° goes furthest at ${s} m/s, ${m} m: across equals up, the biggest box there is`);
+  else if(first)setCap(`${ang}° comes down at ${m} m. Now watch where ${ang===lo?hi:lo}° lands`);
+  else setCap(`${lo}° and ${hi}° land on the same spot, ${m} m: across and up just swap places`);
+}
+function drawDust(now){
+  dust=dust.filter(p=>now-p.t0<800);
+  E.dust.innerHTML=dust.map(p=>{const f=(now-p.t0)/1000;return `<circle cx="${r1(p.x+p.vx*f)}" cy="${r1(Math.min(G0,G0+p.vy*f+fs(120)*f*f))}" r="${r1(p.r*(1+f))}" fill="#cfccf5" opacity="${r1(.7*(1-f/.8))}"/>`}).join("")+
+    dust.slice(0,1).map(p=>{const f=(now-p.t0)/800;return `<ellipse cx="${p.x}" cy="${G0}" rx="${r1(fs(8)+fs(46)*f)}" ry="${r1(fs(2)+fs(9)*f)}" fill="none" stroke="#1fbf94" stroke-width="${fs(2)}" opacity="${r1(1-f)}"/>`}).join("");
+}
+
+/* landing flags, mint, listing every angle that landed there */
+function addFlag(R,ang,now){
+  let f=flags.find(f=>Math.abs(f.R-R)<.6);
+  if(f){if(!f.angles.includes(ang))f.angles.push(ang);f.ping=now;flags=flags.filter(x=>x!==f).concat(f)}
+  else{flags.push({R,angles:[ang],born:now,ping:-1e9});flags=flags.slice(-4)}
+  drawFlags();
+}
+function drawFlags(){
+  if(!E.flags)return;const now=performance.now(),best=Math.max(...flags.map(f=>f.R));
+  let px=-1e9,lv=0;
+  E.flags.innerHTML=[...flags].sort((p,q)=>p.R-q.R).map(f=>{
+    const x=X(f.R);lv=x-px<fs(78)?(lv+1)%2:0;px=x;
+    const h=fs(44)+lv*fs(40),b=f.R===best,flip=x>W-fs(120),sg=flip?-1:1,an=flip?"end":"start";
+    const ang=[...f.angles].sort((p,q)=>p-q).map(a=>a+"°"),list=ang.length>1?ang.slice(0,-1).join(", ")+" and "+ang.at(-1):ang[0];
+    return `<g transform="translate(${r1(x)} ${r1(G0)})" opacity="${b?1:.5}">${b?`<ellipse rx="${fs(30)}" ry="${fs(7)}" fill="url(#mintPool)"/>`:""}<g class="${now-f.born<900?"rise":""}">
+<line y2="${-h}" stroke="#d9fff1" stroke-width="${fs(2)}" stroke-linecap="round"/>
+<path class="${now-f.ping<900?"ping":""}" d="M0 ${-h}h${sg*fs(28)}l${-sg*fs(7)} ${fs(8)}l${sg*fs(7)} ${fs(8)}H0z" fill="#1fbf94"/>
+<text x="${sg*fs(2)}" y="${-h-fs(7)}" text-anchor="${an}" class="t" font-size="${fs(17)}" font-weight="600" fill="#7ef0cc">${Math.round(f.R)} m</text>
+<text x="${sg*fs(34)}" y="${-h+fs(12)}" text-anchor="${an}" class="l" font-size="${fs(11)}" fill="#bff5e3">${list}</text></g></g>`}).join("");
+}
+function drawArcs(){if(!E.arcs)return;E.arcs.innerHTML=arcs.map((c,i)=>`<path d="${arcD(c.a,c.s)}" opacity="${r1(.08+.05*i)}"/>`).join("")}
+
+function fire(){
+  const a=Math.round(th),s=Math.round(v),pr=90-a;th=a;v=s;
+  if(shot&&shot.l1){arcs.push({a:shot.a,s:shot.s});arcs=arcs.slice(-6);drawArcs()}
+  shot={a,s,pr,gh:a!==45,T:flight(a,s),TG:flight(pr,s),R:range(a,s),t0:performance.now()};
+  if(!reduce)setCap(`The shadow glides at a steady ${Math.round(s*Math.cos(rad(a)))} m/s while gravity bends the ball back down`);
+}
+
+/* plays by itself until someone takes the arrow */
+const tour=[[25,24],[35,24],[45,24],[15,20],[30,27],[45,27],[60,18]];
+function scheduleAuto(ms){clearTimeout(autoT);autoT=setTimeout(auto,ms)}
+function auto(){
+  if(dragging||performance.now()-lastInput<9000){scheduleAuto(2000);return}
+  if(shot){scheduleAuto(800);return}
+  const[a,s]=tour[ti++%tour.length];
+  if(reduce){th=a;v=s;fire();return}
+  tween={a0:th,v0:v,a1:a,v1:s,t0:performance.now(),d:900,done:fire};
+}
+
+function frame(now){
+  if(tween){const f=Math.min(1,(now-tween.t0)/tween.d),e=f<.5?2*f*f:1-((-2*f+2)**2)/2;th=tween.a0+(tween.a1-tween.a0)*e;v=tween.v0+(tween.v1-tween.v0)*e;if(f>=1){const cb=tween.done;tween=null;cb()}}
+  drawAim();drawShot(now);drawDust(now);requestAnimationFrame(frame);
+}
+
+function aimCap(){const a=Math.round(th);setCap(a===45?"45° splits the throw evenly, as much across as up. Let go to fire":`${a}° pairs with ${90-a}°: the same box turned on its side. Let go to fire both`)}
+function bind(){
+  const hit=E.hit;
+  const aimAt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());
+    let a=Math.atan2(G0-q.y,q.x-X0)*180/Math.PI;a=Math.max(5,Math.min(85,a));if(Math.abs(a-45)<1.5)a=45;
+    th=a;v=Math.max(VMIN,Math.min(VMAX,Math.hypot(q.x-X0,G0-q.y)/ARM*VMAX));aimCap()};
+  hit.addEventListener("pointerdown",e=>{e.preventDefault();dragging=touched=true;tween=null;hit.setPointerCapture(e.pointerId);aimAt(e)});
+  hit.addEventListener("pointermove",e=>{if(dragging)aimAt(e)});
+  const up=()=>{if(!dragging)return;dragging=false;lastInput=performance.now();fire()};
+  hit.addEventListener("pointerup",up);hit.addEventListener("pointercancel",up);
+  hit.addEventListener("focus",()=>{focused=true});hit.addEventListener("blur",()=>{focused=false});
+  hit.addEventListener("keydown",e=>{const m={ArrowUp:[1,0],ArrowDown:[-1,0],ArrowRight:[0,1],ArrowLeft:[0,-1]}[e.key];
+    if(m){e.preventDefault();tween=null;touched=true;th=Math.max(5,Math.min(85,Math.round(th)+m[0]));v=Math.max(VMIN,Math.min(VMAX,Math.round(v)+m[1]));lastInput=performance.now();aimCap()}
+    else if(e.key==="Enter"||e.key===" "){e.preventDefault();touched=true;lastInput=performance.now();fire()}});
+}
+
+new ResizeObserver(layout).observe(stage);layout();
+requestAnimationFrame(frame);scheduleAuto(1400);
+}</script>
+</body>
+</html>

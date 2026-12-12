@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printing press concept</title>
+<!-- Concept art for a Flawlezz 2 history visual, in the family of tcp-slow-start.html.
+     Europe lies under a night sky; a year sun crosses it; presses light up and spread along trade routes.
+     The real visuals are Flutter; this page only fixes the look, motion and interaction. -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;padding:24px;background:#f6f4ff;font-family:Lexend,sans-serif;color:#4b47a0}
+@media (prefers-color-scheme:dark){body{background:#12112e;color:#8f8bd6}}
+@media (max-width:640px){body{padding:10px}}
+.stage{max-width:1180px;margin:0 auto;border-radius:28px;overflow:hidden;background:#1b1950}
+svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.t{font-family:Fredoka,Lexend,sans-serif}
+.l{font-family:Lexend,sans-serif}
+#sky{cursor:ew-resize}
+.city{cursor:pointer}
+.city:focus,#sun:focus{outline:none}
+.fr{opacity:0;transition:opacity .15s}
+.city:focus-visible .fr,#sun:focus-visible .fr{opacity:1}
+#cap{transition:opacity .25s}
+.star{animation:tw 4s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.15}to{opacity:.6}}
+.note{max-width:1180px;margin:12px auto 0;font-size:12px;line-height:1.5;opacity:.8}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+<svg id="s" role="group" aria-label="The spread of printing in Europe, 1450 to 1520. Europe lies under a night sky; presses light up as gold lights and spread along trade routes. Drag the year across the sky, or tap a city for its story."></svg>
+</div>
+<p class="note">Concept for a Flawlezz 2 teaching visual. Dates are approximate where historians differ. The small lights follow the known count of printing towns by region; their exact spots are illustrative.</p>
+<script>{
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("s"),stage=document.querySelector(".stage");
+const RM=matchMedia("(prefers-reduced-motion: reduce)");let reduced=RM.matches;RM.addEventListener?.("change",e=>reduced=e.matches);
+const Y0=1450,Y1=1520,SPEED=1.15,LAT0=34.5,LAT1=62;
+const GOLD="#ffc53d",MINT="#1fbf94",CORAL="#ff7a59",INK="#211f63";
+
+/* Geography: coarse coastlines in longitude, latitude */
+const MAIN=[[-5.6,36],[-6.3,36.5],[-7.4,37.2],[-8.9,37],[-8.8,38.5],[-9.5,38.7],[-9,40],[-8.8,41.5],[-8.9,42.5],[-9.3,43],[-8,43.7],[-5.8,43.6],[-3.8,43.45],[-1.8,43.4],[-1.3,44.5],[-1.2,46],[-2.2,47.2],[-4.4,47.8],[-4.7,48.4],[-3,48.8],[-1.6,48.7],[-1.9,49.7],[-1.2,49.4],[0.2,49.5],[1.5,50.2],[1.6,50.9],[2.5,51.1],[3.5,51.5],[4.2,52],[4.7,52.9],[5.5,53.4],[7,53.6],[8.5,53.9],[8.9,54],[8.6,55],[8.2,56],[8.3,56.8],[9.9,57.6],[10.6,57.7],[10.4,57.1],[10.9,56.4],[10.2,55.8],[9.8,55],[10.2,54.4],[11,54],[12.5,54.4],[14,53.9],[16,54.3],[18.5,54.7],[19.9,54.4],[21.1,55.3],[21,56.5],[21.6,57.5],[22.6,57.7],[23.5,57],[24.1,57.1],[24.4,58.3],[23.5,59.2],[24.8,59.5],[28,59.6],[30,59.9],[45,60.1],[45,36.5],[36,36.6],[30,36.4],[28,36.8],[27.3,37.5],[26.5,38.5],[26.8,39.5],[26.2,40.1],[26.4,40.6],[24,40.9],[23,40.5],[22.6,40],[23.3,39.2],[24,38.2],[23,37.9],[23.2,36.5],[22.5,36.4],[21.7,36.8],[21.3,37.6],[21.1,38.3],[20.7,39],[20,39.7],[19.4,40.4],[19.5,41.8],[18.5,42.4],[17,43.2],[15.9,43.6],[15.2,44.3],[14.4,45.2],[13.6,45.6],[12.4,45.5],[12.3,44.6],[13,43.8],[13.9,42.6],[15,41.9],[16,41.4],[17.2,40.9],[18.5,40.1],[17.9,40.3],[17.2,40.5],[16.6,40],[16.5,39.5],[17.1,39],[16.6,38.4],[15.7,37.9],[15.7,38.3],[16,39],[15.6,40],[14.6,40.6],[14,40.8],[13,41.2],[12.2,41.8],[11.2,42.4],[10.5,43],[10.2,43.9],[9,44.4],[8,43.9],[7,43.5],[6,43.1],[4.8,43.4],[3.9,43.5],[3,42.9],[3.2,42.3],[2.2,41.4],[0.9,41],[0,40],[-0.3,39.4],[0.2,38.8],[-0.5,38.3],[-0.8,37.6],[-1.6,37.3],[-2.1,36.7],[-4.4,36.7]];
+const GB=[[-5.7,50.05],[-4.2,50.35],[-3,50.7],[-1.5,50.7],[0.3,50.8],[1.4,51.15],[0.9,51.6],[1.7,52.6],[0.4,53],[0.1,53.6],[-0.6,54.5],[-1.5,55.5],[-2,55.9],[-2.6,56.1],[-2.5,56.6],[-1.8,57.5],[-3.3,57.7],[-4,57.6],[-3,58.6],[-5,58.6],[-5.6,57.6],[-5.7,56.5],[-5.6,55.4],[-4.8,55],[-5,54.7],[-3.3,54.9],[-3,53.8],[-3,53.3],[-4.6,53.3],[-4.1,52.8],[-4.1,52.3],[-5.2,51.8],[-4.2,51.6],[-3,51.4],[-4.2,51.2],[-5,50.6]];
+const IE=[[-6,52.2],[-6.2,53.3],[-6,54],[-5.6,54.6],[-6.2,55.2],[-7.3,55.3],[-8.3,55.2],[-8.6,54.3],[-10,54.2],[-9.9,53.4],[-9,53.1],[-9.9,52.1],[-10.3,51.8],[-9.6,51.5],[-8.3,51.8],[-7,52.1]];
+const SC=[[12.9,55.4],[14.2,55.4],[14.4,56.1],[16,56.2],[16.6,57],[16.6,57.9],[16.9,58.6],[18.3,59.3],[18.9,60.1],[17.3,60.6],[17.2,61.5],[17.5,63.5],[5,63.5],[5,61],[5.2,60],[5.6,59],[6,58.2],[7,58],[8.2,58.1],[9.5,58.9],[10.6,59.4],[10.8,59],[11.2,59.1],[11.7,58.3],[12,57.6],[12.6,56.7],[12.9,55.6]];
+const FI=[[21.5,60.4],[22.3,60],[24,60.1],[26.5,60.4],[30,60.5],[45,60],[45,63.5],[21,63.5],[21.4,61.5]];
+const DK1=[[11,55.4],[12.3,55],[12.6,55.7],[12.1,56.1],[11.2,55.8]],DK2=[[9.8,55.3],[10.6,55.1],[10.8,55.4],[10.3,55.6]];
+const CO=[[9.4,43],[9.6,42.4],[9.3,41.4],[8.6,41.7],[8.6,42.4]],SA=[[9.2,41.2],[9.8,40.5],[9.6,39.2],[9,39],[8.4,39],[8.4,40.5],[8.2,40.9]];
+const SI=[[12.4,38],[13.4,38.2],[15.6,38.3],[15.1,37.3],[15.1,36.7],[14.4,36.8],[12.5,37.6]],MA=[[2.4,39.6],[3.2,39.9],[3.4,39.5],[2.8,39.4]];
+const AF=[[-14,30],[-14,33.5],[-6.8,34],[-5.9,35.8],[-5.3,35.9],[-2,35.1],[0,35.9],[3,36.8],[7,37],[9.8,37.3],[11,37],[10.5,36.4],[11,35],[10.2,34.3],[11,33.3],[15,32.4],[30,31],[30,30]];
+const BLACK=[[28,41.3],[29,41.2],[31,41.1],[35,42],[38,41],[41.5,41.5],[41.5,42.5],[39,44.5],[37,45.2],[35,45],[33,44.5],[33.5,46],[31,46.6],[30,46],[29.6,45.3],[28.7,44.3],[28,43]];
+const EUROPE=[MAIN,GB,IE,SC,FI,DK1,DK2,CO,SA,SI,MA],LANDS=[...EUROPE,AF];
+const RIVERS=[[[9.4,47.6],[8.6,47.6],[7.6,47.56],[7.8,48.6],[8.4,49.5],[8.27,50],[7.6,50.4],[7.1,50.8],[6.96,50.94],[6.7,51.4],[6.1,51.9],[5,51.9],[4.2,51.95]],
+[[8.5,48],[10,48.4],[12.1,49],[13.4,48.6],[16.4,48.2],[17.1,48.1],[18.9,47.8],[19.04,47.5],[18.9,46],[19.4,45.2],[20.5,44.8],[22.5,44.6],[24,43.7],[26,43.9],[28.6,44.8]],
+[[7.7,45],[9.2,45.1],[10.7,45],[12.4,44.95]],[[6.1,46.2],[5.3,45.9],[4.83,45.76],[4.8,44.5],[4.6,43.6]],
+[[14.4,50.1],[14.4,50.5],[13.5,51.1],[12.65,51.87],[11.8,52.1],[11,53],[10,53.55],[8.9,53.9]],
+[[-1.9,51.7],[-1.3,51.75],[-0.13,51.5],[0.8,51.5]],[[4,48.3],[2.35,48.86],[1.4,49.2],[0.2,49.45]],
+[[19.94,50.06],[21,50.5],[21,52.2],[18.8,53],[18.7,54.4]],[[-1,40.6],[-3,40.2],[-5.5,39.9],[-7,39.6],[-9.2,38.7]]];
+const PEAKS=[[6.8,45.9,1.2],[7.6,46,1],[8.3,46.5,1.05],[9.2,46.4,.9],[10.2,46.6,1],[11.2,46.9,.95],[12.2,47,.85],[13.2,47.1,.75],[6.6,45.2,.8],[7.1,44.5,.6],
+[-1.2,42.9,.6],[0,42.7,.75],[0.9,42.6,.8],[1.8,42.5,.6],[19.5,49.2,.55],[20.2,49.2,.6],[22.5,48.8,.45],[24.5,47.8,.5],[25.5,46.5,.55],[25,45.5,.55],[23,45.4,.45],
+[11,44.2,.4],[12.5,43.2,.45],[13.6,42.4,.55],[14.8,41.2,.4],[16,40.2,.35],[8,61.5,.5],[9.5,61.8,.55],[7.5,60.5,.45],[13,61.8,.5],[-4.5,57,.45],[-3.8,40.8,.45],[-5.5,40.4,.4]];
+
+/* History: places with a story; p is where the craft came from. Years are approximate where sources differ. */
+const CITIES=[
+{id:"mainz",n:"Mainz",lon:8.27,lat:50,y:1450,imp:1.4,a:"r",s:"Mainz, about 1450: Johannes Gutenberg prints with movable metal type, oil based ink and a screw press."},
+{id:"stras",n:"Strasbourg",lon:7.75,lat:48.58,y:1460,p:"mainz",imp:1,a:"l",s:"Strasbourg, about 1460: Johann Mentelin prints here, and in 1466 the first Bible in German."},
+{id:"cologne",n:"Cologne",lon:6.96,lat:50.94,y:1465,p:"mainz",imp:1.1,a:"l",s:"Cologne, about 1465: Ulrich Zell prints here, and later William Caxton learns the craft in this city."},
+{id:"rome",n:"Rome",lon:12.5,lat:41.9,y:1465,p:"mainz",imp:1,a:"r",s:"Rome, 1465 to 1467: two German printers start at the Subiaco monastery nearby, then move into the city."},
+{id:"basel",n:"Basel",lon:7.59,lat:47.56,y:1468,p:"stras",imp:.9,a:"l",s:"Basel, about 1468: a university town on the Rhine whose printers later draw scholars such as Erasmus."},
+{id:"venice",n:"Venice",lon:12.33,lat:45.44,y:1469,p:"mainz",imp:1.5,a:"r",s:"Venice, 1469: Johann of Speyer starts printing, and by 1500 Venice is the busiest printing city in Europe."},
+{id:"nur",n:"Nuremberg",lon:11.08,lat:49.45,y:1470,p:"mainz",imp:1.1,a:"r",s:"Nuremberg, about 1470: Anton Koberger builds a giant print shop with about two dozen presses."},
+{id:"paris",n:"Paris",lon:2.35,lat:48.86,y:1470,p:"basel",imp:1.2,a:"l",s:"Paris, 1470: three German printers set up the first French press inside the Sorbonne."},
+{id:"lyon",n:"Lyon",lon:4.83,lat:45.76,y:1473,p:"basel",imp:1,a:"l",s:"Lyon, 1473: its great trade fairs make it the second printing city of France."},
+{id:"bruges",n:"Bruges",lon:3.22,lat:51.21,y:1473,p:"cologne",imp:.8,a:"t",s:"Bruges, about 1473: Caxton prints the first book in English here, a history of Troy."},
+{id:"krakow",n:"Kraków",lon:19.94,lat:50.06,y:1473,p:"nur",imp:.8,a:"r",s:"Kraków, about 1473: one of the first presses in central Europe, in a busy university city."},
+{id:"buda",n:"Buda",lon:19.04,lat:47.5,y:1473,p:"rome",imp:.7,a:"r",s:"Buda, 1473: Andreas Hess, who learned printing in Rome, prints a chronicle of the Hungarians."},
+{id:"valencia",n:"Valencia",lon:-.38,lat:39.47,y:1474,p:"cologne",imp:.8,a:"r",s:"Valencia, about 1474: one of the first presses in Spain; sources differ on the exact year."},
+{id:"lubeck",n:"Lübeck",lon:10.69,lat:53.87,y:1475,p:"cologne",imp:.9,a:"r",s:"Lübeck, 1475: printed books ride the Hanseatic ships all around the Baltic Sea."},
+{id:"london",n:"Westminster",lon:-.13,lat:51.5,y:1476,p:"bruges",imp:.9,a:"l",s:"Westminster, 1476: Caxton brings the press to England and prints Chaucer's Canterbury Tales."},
+{id:"stock",n:"Stockholm",lon:18.07,lat:59.33,y:1483,p:"lubeck",imp:.6,a:"r",s:"Stockholm, 1483: Johann Snell, a printer from Lübeck, prints the first book in Sweden."},
+{id:"lisbon",n:"Lisbon",lon:-9.14,lat:38.72,y:1489,p:"valencia",imp:.6,a:"r",s:"Lisbon, about 1489: the first books printed here are in Hebrew."},
+{id:"witt",n:"Wittenberg",lon:12.65,lat:51.87,y:1502,p:"nur",imp:.8,a:"r",s:"Wittenberg, from about 1502: a small university town whose presses carry Luther's pamphlets across Germany after 1517."}];
+const BYID=Object.fromEntries(CITIES.map(c=>[c.id,c]));
+/* Other early printing towns with known approximate years */
+const FIXED=[[10.89,49.89,1460],[13.09,41.92,1465],[10.9,48.37,1468],[9.19,45.46,1470],[11.25,43.77,1471],[14.27,40.85,1471],[8.43,49.32,1471],[9.99,48.4,1473],[6.16,52.25,1477],[-5.98,37.39,1477],[1.44,43.6,1476],[6.14,46.2,1478],[-1.26,51.75,1478],[12.37,51.34,1481],[4.4,51.22,1481],[16.37,48.21,1482],[2.17,41.39,1475],[-.88,41.65,1475],[13.38,49.75,1476],[10.39,55.4,1482],[18.65,54.35,1499],[11.34,44.49,1471],[7.69,45.07,1474],[8.95,44.41,1471],[11.88,45.41,1471],[14.42,50.09,1478],[4.9,52.37,1500],[-3.7,40.42,1499],[6.08,50.78,1500]].map(([lon,lat,y])=>({lon,lat,y}));
+const ERAS=[[1450,"Mainz, about 1450: Gutenberg prints with movable metal type and a screw press."],
+[1455,"About 1455 the Gutenberg Bible is finished: some 180 copies, where a scribe made one."],
+[1462,"1462: Mainz is sacked in a war between two archbishops, and its printers scatter with their craft."],
+[1465,"German printers carry the press over the Alps, to Rome and then to Venice."],
+[1470,"The craft travels like trade goods, down the Rhine and along the merchant roads."],
+[1476,"Caxton brings the press to England, and Venice becomes the capital of print."],
+[1480,"By 1480 over a hundred towns print, and a book costs a fraction of a hand copy."],
+[1487,"Printers chase readers: schoolbooks, prayer books, calendars and news sheets."],
+[1497,"By 1500 about 250 towns have printed, perhaps 8 to 20 million books in all."],
+[1501,"In Venice, Aldus Manutius prints small, cheap books that a reader can carry."],
+[1508,"Books are now cheap enough for students, merchants and parish priests."],
+[1517,"1517: Luther's protest spreads as cheap pamphlets, reprinted in town after town."]];
+const PEOPLE=[{c:"mainz",f:1449,t:1462,k:"press",n:"Gutenberg",col:GOLD,dx:-40},{c:"mainz",f:1462,t:1466.5,k:"fire",n:"Mainz sacked",col:CORAL,dx:-40},
+{c:"bruges",f:1473,t:1476,k:"book",n:"Caxton",col:GOLD,dx:-30},{c:"london",f:1476,t:1485,k:"book",n:"Caxton",col:GOLD,dx:-10},
+{c:"venice",f:1494,t:1516,k:"pocket",n:"Aldus Manutius",col:GOLD,dx:100,dy:-5},{c:"witt",f:1517,t:1522,k:"sheet",n:"Luther",col:CORAL,dx:95,dy:30}];
+const ICON={press:'<path d="M-13-14h26v5h-26z M-11-9h4v21h-4z M7-9h4v21h-4z M-1.5-9h3v8h-3z M-7-1h14v3h-14z M-14 12h28v3h-28z"/>',
+fire:'<path d="M0-14C6-7 9-3 8 4C7 10 3 13 0 13C-3 13-8 10-8 4C-8-1-4-3-3-8C-1-5 0-4 1-2C2-6 1-10 0-14z"/>',
+book:'<path d="M0-6C-5-10-11-10-14-8v17c4-2 10-2 14 1c4-3 10-3 14-1v-17c-3-2-9-2-14 2z"/><path d="M0-6v16" stroke="#ffd76a" stroke-width="1.4"/>',
+pocket:'<path d="M-7-12h13a2 2 0 0 1 2 2v20h-13a2 2 0 0 1-2-2z"/><path d="M-4-6h7M-4-2h7" stroke="#ffd76a" stroke-width="1.6"/>',
+sheet:'<path d="M-8-12h11l6 6v18h-17z"/><path d="M-4-4h9M-4 0h9M-4 4h7" stroke="#ff7a59" stroke-width="1.6"/>'};
+
+/* Helpers */
+const el=(tag,at,par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par&&par.appendChild(e);return e};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[d,e]=P[j];if((b>y)!=(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c}
+const onEurope=(x,y)=>EUROPE.some(P=>inPoly(x,y,P));
+const onLand=(x,y)=>LANDS.some(P=>inPoly(x,y,P))&&!inPoly(x,y,BLACK);
+const T=[[1450,1],[1460,3],[1465,6],[1470,17],[1475,45],[1480,110],[1485,160],[1490,200],[1495,230],[1500,250],[1520,275]];
+const target=y=>{for(let i=1;i<T.length;i++)if(y<=T[i][0]){const[a,b]=T[i-1],[c,d]=T[i];return b+(d-b)*(y-a)/(c-a)}return 275};
+
+/* Minor towns: a wave outward from Mainz, calibrated to the known count of printing towns */
+const R=rng(1455),MINOR=[];
+{const CL=[[9.5,49.5,2.2,30],[10.8,45.2,1.4,17],[13,42,1.5,6],[4.8,51.4,1,8],[2.5,47.3,2.4,12],[-3.5,40.5,2.4,7],[-1.3,52.2,1,2],[16,49.3,2,6],[11,53.3,1.8,5],[14,57,1.3,1],[-8.3,40,.8,2],[17.5,46.5,1.2,2]];
+const tot=CL.reduce((a,c)=>a+c[3],0),need=275-CITIES.length-FIXED.length,pts=[];
+for(const[cx,cy,sp,w]of CL){let n=Math.round(need*w/tot),g=0;while(n>0&&g++<4000){const x=cx+(R()+R()+R()-1.5)*sp*1.3,y=cy+(R()+R()+R()-1.5)*sp;if(onEurope(x,y)){pts.push({lon:x,lat:y,d:Math.hypot((x-8.27)*.66,y-50)+R()*5});n--}}}
+pts.sort((a,b)=>a.d-b.d);
+const known=[...CITIES,...FIXED].map(c=>c.y).sort((a,b)=>a-b),kn=y=>known.filter(v=>v<=y).length;
+let k=0;for(let y=1450;y<=1520&&k<pts.length;y+=.05){while(k<pts.length&&target(y)-kn(y)>=k+1){pts[k].y=y+R()*.3;k++}}
+pts.forEach(p=>{if(!p.y)p.y=1515+R()*5});MINOR.push(...FIXED,...pts)}
+
+/* Layout and projection: Europe seen from the south, the far north melting into the horizon */
+let L;
+function P(lon,lat){const t=(lat-LAT0)/(LAT1-LAT0),z=1+L.K*t,f=(1-1/z)/(1-1/(1+L.K));return[L.W/2+(lon-L.c)*.66*L.S/z,L.yB-L.D*f,1/z]}
+function smooth(pts,closed){const n=pts.length,g=i=>closed?pts[(i+n)%n]:pts[clamp(i,0,n-1)];let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+for(let i=0;i<(closed?n:n-1);i++){const a=g(i-1),b=g(i),c=g(i+1),e=g(i+2);d+=`C${(b[0]+(c[0]-a[0])/6).toFixed(1)} ${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)} ${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}return closed?d+"Z":d}
+const arcX=u=>L.ax0+u*(L.ax1-L.ax0),arcY=x=>{const m=(L.ax0+L.ax1)/2,h=(L.ax1-L.ax0)/2,q=(x-m)/h;return L.aEnd-(L.aEnd-L.aTop)*(1-q*q)};
+
+const H0=parseFloat((location.hash||location.search).slice(1));let Y=H0>=Y0&&H0<=Y1?H0:Y0,playing=true,holdUntil=0,resumeAt=0,sel=null,dragging=false,lastJump=0,last=performance.now(),dragged=false,tapped=false;
+let E={},parts=[],lastSpawn=0,curCap="";
+
+function build(){
+const narrow=stage.clientWidth<640;
+L=narrow?{W:600,S:28,c:5.2,sky:360,fs:1.55,narrow,ax0:70,ax1:530,aTop:74,aEnd:140,yr:56,cap:29,capMax:34,d:16}
+:{W:1000,S:40,c:6.5,sky:240,fs:1,narrow,ax0:90,ax1:910,aTop:46,aEnd:100,yr:38,cap:21,capMax:64,d:13.3};
+L.K=.55;L.D=L.d*L.S;L.yB=L.sky+L.D;L.H=Math.round(L.yB-12);L.g=L.S/40*(narrow?1.35:1);
+const{W,H,sky}=L;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML="";E={cities:[],minor:[]};parts=[];curCap="";
+svg.innerHTML=`<defs>
+<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1950"/><stop offset=".7" stop-color="#2e2b86"/><stop offset="1" stop-color="#4a3f9e"/></linearGradient>
+<radialGradient id="gDawn" cx=".5" cy="1" r=".5"><stop offset="0" stop-color="#ffb46b" stop-opacity=".55"/><stop offset=".5" stop-color="#c46fd0" stop-opacity=".18"/><stop offset="1" stop-color="#c46fd0" stop-opacity="0"/></radialGradient>
+<linearGradient id="gSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f2b82"/><stop offset=".35" stop-color="#1d1a5c"/><stop offset="1" stop-color="#141243"/></linearGradient>
+<linearGradient id="gLand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5550b8"/><stop offset=".3" stop-color="#3f3b9c"/><stop offset="1" stop-color="#34308a"/></linearGradient>
+<linearGradient id="gHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3f9e" stop-opacity=".95"/><stop offset="1" stop-color="#4a3f9e" stop-opacity="0"/></linearGradient>
+<radialGradient id="gGold"><stop offset="0" stop-color="${GOLD}" stop-opacity=".95"/><stop offset=".3" stop-color="${GOLD}" stop-opacity=".4"/><stop offset="1" stop-color="${GOLD}" stop-opacity="0"/></radialGradient>
+<radialGradient id="gMint"><stop offset="0" stop-color="${MINT}" stop-opacity=".75"/><stop offset=".4" stop-color="${MINT}" stop-opacity=".25"/><stop offset="1" stop-color="${MINT}" stop-opacity="0"/></radialGradient>
+<radialGradient id="gCoral"><stop offset="0" stop-color="${CORAL}" stop-opacity=".95"/><stop offset=".35" stop-color="${CORAL}" stop-opacity=".4"/><stop offset="1" stop-color="${CORAL}" stop-opacity="0"/></radialGradient>
+<radialGradient id="gSun" cx=".4" cy=".35"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#ffd76a"/><stop offset="1" stop-color="#f3a823"/></radialGradient>
+<clipPath id="cGround"><rect x="0" y="${sky}" width="${W}" height="${H-sky}"/></clipPath>
+</defs>`;
+const r=rng(7);
+/* Sky */
+const skyG=el("g",{id:"sky"},svg);el("rect",{width:W,height:H,fill:"url(#gSky)"},skyG);
+E.dawn=el("ellipse",{cx:W/2,cy:sky,rx:W*.62,ry:sky*.9,fill:"url(#gDawn)"},skyG);
+for(let i=0;i<(narrow?45:70);i++)el("circle",{class:"star",cx:r()*W,cy:r()*(sky-40),r:.5+r()*1.2,fill:"#fff",style:`animation-delay:${-r()*4}s`},skyG);
+el("path",{d:smooth(Array.from({length:21},(_,i)=>{const x=arcX(i/20);return[x,arcY(x)]}),false),fill:"none",stroke:"#fff","stroke-opacity":.18,"stroke-width":1.5*L.fs,"stroke-dasharray":`${2*L.fs} ${7*L.fs}`,"stroke-linecap":"round"},skyG);
+/* Ground */
+const gr=el("g",{"clip-path":"url(#cGround)"},svg);
+el("rect",{x:0,y:sky,width:W,height:H-sky,fill:"url(#gSea)"},gr);
+const wv=el("g",{fill:"none",stroke:"#8f8bd6","stroke-opacity":.28,"stroke-linecap":"round"},gr);
+for(let i=0,n=0;n<55&&i<2000;i++){const lon=-14+r()*44,lat=34.5+r()*24;if(onLand(lon,lat)||onLand(lon+1,lat)||onLand(lon-1,lat))continue;const[x,y,k]=P(lon,lat),s=7*k*L.S/40;
+el("path",{d:`M${x-s} ${y}q${s/2} ${-s*.45} ${s} 0t${s} 0`,"stroke-width":1.3*k},wv);n++}
+const shp=LANDS.map(p=>smooth(p.map(q=>P(...q)),true)).join(""),blk=smooth(BLACK.map(q=>P(...q)),true);
+el("path",{d:shp,fill:"#100e38",transform:`translate(0 ${6*L.S/40})`},gr);
+el("path",{d:shp,fill:"url(#gLand)",stroke:"#9d98ff","stroke-opacity":.4,"stroke-width":1.2},gr);
+el("path",{d:blk,fill:"#1f1c63",stroke:"#9d98ff","stroke-opacity":.25},gr);
+const rv=el("g",{fill:"none",stroke:"#7f8dff","stroke-opacity":.55,"stroke-linecap":"round"},gr);
+RIVERS.forEach((rv2,i)=>el("path",{d:smooth(rv2.map(q=>P(...q)),false),"stroke-width":(i===0?2.4:1.5)*L.S/40},rv));
+const mt=el("g",{},gr);
+[...PEAKS].sort((a,b)=>b[1]-a[1]).forEach(([lon,lat,sz])=>{const[x,y,k]=P(lon,lat),s=sz*L.S*k,w=.75*s,h=.7*s;
+el("path",{d:`M${x-w} ${y}Q${x-w*.4} ${y-h*.55} ${x} ${y-h}Q${x+w*.4} ${y-h*.5} ${x+w} ${y}Z`,fill:"#5d58c4"},mt);
+el("path",{d:`M${x} ${y-h}Q${x+w*.4} ${y-h*.5} ${x+w} ${y}L${x+w*.15} ${y}Z`,fill:"#2f2b84"},mt);
+if(sz>.65)el("path",{d:`M${x-w*.3} ${y-h*.66}L${x} ${y-h}L${x+w*.3} ${y-h*.64}L${x+w*.1} ${y-h*.58}L${x-w*.05} ${y-h*.7}Z`,fill:"#ecebff","fill-opacity":.85},mt)});
+el("rect",{x:0,y:sky,width:W,height:70*L.S/40,fill:"url(#gHaze)"},svg);
+el("rect",{x:0,y:sky-1,width:W,height:2,fill:"#b9b4ff",opacity:.35},svg);
+/* Ships on the trade seas */
+E.shipL=el("g",{},svg);E.ships=[[[12.6,45.1],[13.8,44],[15.5,42.6],[17.5,41.3],[18.9,40],[19.2,38.5],[17,37.2],[14,36.4]],[[2.5,52.3],[3.6,53.6],[6.5,54.2],[7.6,55.4],[7.7,57.2],[9.6,58],[11.1,57.4],[11.8,56.3],[12.6,54.8],[11.2,54.3]],[[-9.6,40],[-9.7,42.6],[-8.4,44.2],[-5.6,46.6],[-5.4,48.6],[-2.5,49.9],[1,50.6],[2.6,51.4]]].map((path,i)=>{
+const g=el("g",{},E.shipL);g.innerHTML=`<path d="M-8 0h16l-3.5 4.5h-9z" fill="#9d98ff"/><path d="M0-1v-13l8 11z" fill="#ecebff"/><path d="M-1-1v-9l-6 8z" fill="#cfccf5"/>`;
+let len=0;const seg=path.map((p,j)=>j?(len+=Math.hypot(p[0]-path[j-1][0],p[1]-path[j-1][1])):0);return{g,path,seg,len,ph:i*.37}});
+/* City layers */
+const lay=n=>el("g",{id:n},svg);const routes=lay("routes"),glows=lay("glows"),cores=lay("cores"),labels=lay("labels"),hits=lay("hits"),meds=lay("meds");E.parts=lay("parts");
+E.minor=MINOR.map(m=>{const[x,y,k]=P(m.lon,m.lat);return{m,x,y,k,gg:el("circle",{cx:x,cy:y,r:0,fill:"url(#gGold)"},glows),mg:el("circle",{cx:x,cy:y,r:7*k*L.g,fill:"url(#gMint)",opacity:0},glows),d:el("circle",{cx:x,cy:y,r:1.7*k*L.g,fill:MINT,opacity:0},cores)}});
+E.cities=CITIES.map(c=>{const[x,y,k]=P(c.lon,c.lat),o={c,x,y,k};
+if(c.p){const p=BYID[c.p],[px,py]=P(p.lon,p.lat),dist=Math.hypot(x-px,y-py),mx=(x+px)/2,my=(y+py)/2-dist*.28,d=`M${px} ${py}Q${mx} ${my} ${x} ${y}`;
+o.rm=el("path",{d,fill:"none",stroke:MINT,"stroke-width":1.4*L.g,"stroke-dasharray":`${2*L.g} ${5*L.g}`,"stroke-linecap":"round",opacity:0},routes);
+o.rg=el("path",{d,fill:"none",stroke:GOLD,"stroke-width":2.6*L.g,"stroke-linecap":"round",opacity:0},routes);o.len=o.rg.getTotalLength();
+o.cm=el("circle",{r:16*L.g,fill:"url(#gGold)",opacity:0},routes)}
+o.gg=el("circle",{cx:x,cy:y,r:0,fill:"url(#gGold)"},glows);o.mg=el("circle",{cx:x,cy:y,r:0,fill:"url(#gMint)"},glows);
+if(c.id==="mainz")o.cg=el("circle",{cx:x,cy:y,r:60*L.g,fill:"url(#gCoral)",opacity:0},glows);
+o.ring=el("circle",{cx:x,cy:y,r:0,fill:"none",stroke:GOLD,"stroke-width":2*L.g,opacity:0},cores);
+o.core=el("circle",{cx:x,cy:y,r:3*L.g},cores);
+const fs=12*L.fs,dx=9*L.g,ax=c.a==="t"?"middle":c.a==="l"?"end":"start",lx=c.a==="t"?x:c.a==="l"?x-dx:x+dx,ly=c.a==="t"?y-12*L.g:y+fs*.35;
+o.lab=el("text",{x:lx,y:ly,"text-anchor":ax,class:"l","font-size":fs,opacity:0},labels);o.lab.textContent=c.n;
+o.hit=el("g",{class:"city",tabindex:0,role:"button","aria-label":`${c.n}: show its story`},hits);
+el("circle",{cx:x,cy:y,r:(narrow?24:15),fill:"#fff","fill-opacity":0},o.hit);el("circle",{class:"fr",cx:x,cy:y,r:12*L.g,fill:"none",stroke:"#fff","stroke-width":2},o.hit);
+o.hit.addEventListener("click",e=>{e.stopPropagation();choose(o)});o.hit.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(o)}});
+return o});
+E.byId=Object.fromEntries(E.cities.map(o=>[o.c.id,o]));
+E.selRing=el("circle",{r:13*L.g,fill:"none",stroke:"#fff","stroke-width":2.2,opacity:0},cores);
+E.meds=PEOPLE.map(p=>{const o=E.byId[p.c],g=el("g",{opacity:0},meds),s=L.narrow?1.25:1,h=58*s;
+const mx=(p.dx||0)*s,my=-h+(p.dy||0)*s;
+g.innerHTML=`<path d="M0 ${-6*s}Q${mx*.1} ${my*.6} ${mx} ${my+24*s}" fill="none" stroke="${p.col}" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="2 4"/>
+<g transform="translate(${mx} ${my}) scale(${s})"><circle r="30" fill="${p.col}" opacity=".18"/><circle r="22" fill="${p.col}"/><circle r="22" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><g fill="${INK}" transform="scale(.9)">${ICON[p.k]}</g></g>
+<text x="${mx}" y="${my-32*s}" text-anchor="middle" class="l" font-size="${12*L.fs}" font-weight="500" fill="${p.col}">${p.n}</text>`;
+g.style.cursor="pointer";g.addEventListener("click",e=>{e.stopPropagation();choose(o)});return{p,o,g}});
+/* Year sun and caption */
+const sun=el("g",{id:"sun",tabindex:0,role:"slider","aria-label":"Year","aria-valuemin":Y0,"aria-valuemax":Y1},svg);
+E.sun=sun;const sr=15*L.fs;
+sun.innerHTML=`<circle r="${sr*3.2}" fill="url(#gGold)" opacity=".55"/><circle r="${sr}" fill="url(#gSun)"/><circle class="fr" r="${sr+5}" fill="none" stroke="#fff" stroke-width="2"/>`;
+E.yr=el("text",{class:"t","font-size":L.yr,"font-weight":600,fill:GOLD},svg);
+E.cnt=el("text",{class:"l","font-size":12.5*L.fs,fill:"#c9c5ff"},svg);
+E.hint=el("text",{class:"l","font-size":12*L.fs,fill:"#ffd76a","text-anchor":"middle"},svg);
+E.cap=el("text",{id:"cap",x:W/2,"text-anchor":"middle",class:"t","font-size":L.cap,"font-weight":500,fill:"#fff"},svg);
+sun.addEventListener("keydown",e=>{const st={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key];
+if(st){e.preventDefault();setYear(Math.round(Y)+st);pause(6000)}else if(e.key===" "){e.preventDefault();playing=!playing;resumeAt=0}});
+render(performance.now());
+}
+
+function wrap(t,max){const w=t.split(" "),out=[];let line="";for(const x of w){if((line+" "+x).trim().length>max&&line){out.push(line);line=x}else line=(line+" "+x).trim()}out.push(line);return out}
+function setCaption(t){if(t===curCap)return;curCap=t;const c=E.cap,lines=wrap(t,L.capMax),lh=L.cap*1.25,base=L.sky-(L.narrow?24:22);
+const go=()=>{c.innerHTML="";lines.forEach((ln,i)=>{const s=el("tspan",{x:L.W/2,y:base-(lines.length-1-i)*lh},c);s.textContent=ln});c.style.opacity=1};
+if(reduced||!c.firstChild)go();else{c.style.opacity=0;clearTimeout(setCaption.t);setCaption.t=setTimeout(go,230)}}
+function era(y){let t=ERAS[0][1];for(const[a,b]of ERAS)if(y>=a)t=b;return t}
+function setYear(y){Y=clamp(y,Y0,Y1);holdUntil=0;if(sel&&dragging)sel=null}
+function pause(ms){playing=false;resumeAt=performance.now()+ms}
+function choose(o){sel=o;tapped=true;if(Y<o.c.y+.3)Y=o.c.y+.3;pause(9000)}
+
+function render(now){
+const{g}=L,u=(Y-Y0)/(Y1-Y0),yi=Math.floor(Y);
+/* sky */
+E.dawn.setAttribute("opacity",.25+.75*u);
+const sx=arcX(u),sy=arcY(sx);E.sun.setAttribute("transform",`translate(${sx} ${sy})`);E.sun.setAttribute("aria-valuenow",yi);E.sun.setAttribute("aria-valuetext",String(yi));
+const right=u>.72,tx=right?sx-24*L.fs:sx+24*L.fs,an=right?"end":"start";
+E.yr.setAttribute("x",tx);E.yr.setAttribute("y",sy+L.yr*.36);E.yr.setAttribute("text-anchor",an);E.yr.textContent=yi;
+let lit=0;
+/* named cities */
+for(const o of E.cities){const c=o.c,age=Y-c.y,k=o.k*g;let imp=c.imp;if(c.id==="venice")imp+=clamp((Y-1470)/30,0,1)*.9;
+if(age>=0)lit++;
+if(o.rg){const pr=clamp((age+1.2)/1.2,0,1);
+if(pr>0&&pr<1){o.rg.setAttribute("opacity",1);o.rg.setAttribute("stroke-dasharray",`${o.len*pr} ${o.len}`);const pt=o.rg.getPointAtLength(o.len*pr);o.cm.setAttribute("cx",pt.x);o.cm.setAttribute("cy",pt.y);o.cm.setAttribute("opacity",1)}
+else{o.cm.setAttribute("opacity",0);o.rg.setAttribute("stroke-dasharray","none");o.rg.setAttribute("opacity",pr>=1?Math.max(0,1-age/1.6):0)}
+o.rm.setAttribute("opacity",age>0?Math.min(.55,age*.35):0)}
+const go=age<0?0:Math.max(0,1-age/8),mo=age<0?0:Math.min(1,age/4);
+o.gg.setAttribute("r",(16+12*imp)*k*(1+.6*Math.max(0,1-age/1.5)));o.gg.setAttribute("opacity",go);
+o.mg.setAttribute("r",(12+9*imp)*k);o.mg.setAttribute("opacity",mo*.6);
+if(o.cg)o.cg.setAttribute("opacity",Y>=1462&&Y<1466?(Math.min(1,(Y-1462)*3)*(1-(Y-1462)/4))*(.75+.25*Math.sin(now/90)):0);
+const ring=age>=0&&age<1.4;o.ring.setAttribute("opacity",ring?1-age/1.4:0);if(ring)o.ring.setAttribute("r",(4+age*26)*k);
+o.core.setAttribute("r",(age<0?2.2:3.2)*k);o.core.setAttribute("fill",age<0?"#9d98ff":age<3?GOLD:MINT);o.core.setAttribute("opacity",age<0?.4:1);
+const isSel=sel===o,fresh=age>=0&&age<6,show=isSel||fresh||(age>=0&&(!L.narrow||c.id==="mainz"||c.id==="venice"));
+o.lab.setAttribute("opacity",show?(isSel||fresh?1:.75):0);o.lab.setAttribute("fill",isSel?"#fff":fresh?"#ffd76a":"#c9c5ff");o.lab.setAttribute("font-weight",isSel?500:400)}
+/* minor towns */
+for(const t of E.minor){const age=Y-t.m.y;if(age>=0)lit++;
+t.gg.setAttribute("r",(age<0?0:9+5*Math.max(0,1-age))*t.k*g);t.gg.setAttribute("opacity",age<0?0:Math.max(0,1-age/3.5)*.9);
+t.mg.setAttribute("opacity",age<0?0:Math.min(1,age/3)*.45);t.d.setAttribute("opacity",age<0?0:Math.min(1,age/1.2)*.9);t.d.setAttribute("fill",age<1.5?GOLD:MINT)}
+E.cnt.setAttribute("x",tx);E.cnt.setAttribute("y",sy+L.yr*.36+20*L.fs);E.cnt.setAttribute("text-anchor",an);E.cnt.textContent=`${lit} ${lit===1?"town":"towns"} printing`;
+const hint=!dragged?"drag the year":(!tapped&&Y>1466?"tap a light for its story":"");E.hint.textContent=hint;E.hint.setAttribute("x",sx);E.hint.setAttribute("y",sy-15*L.fs-14*L.fs);
+/* people and causes */
+for(const m of E.meds){const{p,o}=m,a=clamp(Math.min((Y-p.f)/.6,(p.t-Y)/.6),0,1),bob=reduced?0:Math.sin(now/700+p.f)*3;
+m.g.setAttribute("opacity",a);m.g.style.pointerEvents=a>.3?"auto":"none";m.g.setAttribute("transform",`translate(${o.x} ${o.y+bob})`)}
+/* selection */
+if(sel){E.selRing.setAttribute("cx",sel.x);E.selRing.setAttribute("cy",sel.y);E.selRing.setAttribute("opacity",.6+.4*Math.sin(now/260));E.selRing.setAttribute("r",(12+(reduced?0:2*Math.sin(now/260)))*L.g)}else E.selRing.setAttribute("opacity",0);
+setCaption(sel?sel.c.s:era(Y));
+/* ships */
+for(const s of E.ships){const f=reduced?.5:((now/1000/70+s.ph)%1),q=(f<.5?f*2:2-f*2)*s.len;let j=1;while(j<s.path.length-1&&s.seg[j]<q)j++;
+const a=s.path[j-1],b=s.path[j],v=(q-s.seg[j-1])/(s.seg[j]-s.seg[j-1]||1),lon=a[0]+(b[0]-a[0])*v,lat=a[1]+(b[1]-a[1])*v,[x,y,k]=P(lon,lat),dir=((b[0]-a[0])*(f<.5?1:-1))<0?-1:1;
+s.g.setAttribute("transform",`translate(${x} ${y}) scale(${dir*k*g*.9} ${k*g*.9})`)}
+particles(now)}
+
+/* Embers when Mainz is sacked, pamphlets after 1517: ambient, time based */
+function particles(now){
+if(!reduced&&now-lastSpawn>140){lastSpawn=now;
+if(Y>=1462&&Y<1466){const m=E.byId.mainz,cand=E.minor.filter(t=>t.m.y<1478&&Math.hypot(t.m.lon-8.27,t.m.lat-50)<9);const t=cand[Math.floor(Math.random()*cand.length)];if(t)spawn(m,t,"ember",now)}
+if(Y>=1517){const w=E.byId.witt,cand=E.minor.filter(t=>t.m.y<=Y&&Math.hypot((t.m.lon-12.65)*.66,t.m.lat-51.87)<5);const t=cand[Math.floor(Math.random()*cand.length)];if(t)spawn(w,t,"sheet",now)}}
+parts=parts.filter(p=>{const f=(now-p.t0)/p.dur;if(f>=1){p.e.remove();return false}
+const e=f<.5?2*f*f:1-((-2*f+2)**2)/2,x=(1-e)**2*p.a.x+2*(1-e)*e*p.mx+e*e*p.b.x,y=(1-e)**2*p.a.y+2*(1-e)*e*p.my+e*e*p.b.y;
+p.e.setAttribute("transform",`translate(${x} ${y}) rotate(${p.kind==="sheet"?f*p.spin:0}) scale(${L.g})`);p.e.setAttribute("opacity",f<.1?f*10:f>.85?(1-f)/.15:1);return true})}
+function spawn(a,b,kind,now){const d=Math.hypot(b.x-a.x,b.y-a.y),e=el("g",{},E.parts);
+e.innerHTML=kind==="sheet"?`<rect x="-4" y="-5" width="8" height="10" rx="1" fill="#fff5ea" stroke="${CORAL}" stroke-width="1.2"/><path d="M-2-2h4M-2 1h4" stroke="${CORAL}" stroke-width="1"/>`:`<circle r="7" fill="url(#gCoral)"/><circle r="2" fill="${CORAL}"/>`;
+parts.push({e,a:{x:a.x,y:a.y-(kind==="sheet"?6:0)},b,mx:(a.x+b.x)/2,my:(a.y+b.y)/2-d*.5-30*L.g,t0:now,dur:1300+Math.random()*900,kind,spin:(Math.random()-.5)*720})}
+
+/* Input: the sky is the time control; land taps clear a story */
+const toSvg=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
+const yearAt=x=>Y0+clamp((x-L.ax0)/(L.ax1-L.ax0),0,1)*(Y1-Y0);
+svg.addEventListener("pointerdown",e=>{const p=toSvg(e);if(p.y<L.sky){dragging=dragged=true;sel=null;playing=false;resumeAt=0;setYear(yearAt(p.x));svg.setPointerCapture?.(e.pointerId)}});
+svg.addEventListener("pointermove",e=>{if(dragging)setYear(yearAt(toSvg(e).x))});
+const up=()=>{if(dragging){dragging=false;resumeAt=performance.now()+5000}};svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+svg.addEventListener("click",e=>{if(toSvg(e).y>=L.sky&&sel){sel=null;resumeAt=performance.now()+2500}});
+
+function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+if(!playing&&!dragging&&resumeAt&&now>resumeAt){playing=true;resumeAt=0;sel=null}
+if(playing){if(reduced){if(now-lastJump>4000){lastJump=now;Y=Y>=Y1?Y0:Math.min(Y1,Math.floor(Y/5)*5+5)}}
+else if(Y>=Y1){if(!holdUntil)holdUntil=now+6000;else if(now>holdUntil){Y=Y0;holdUntil=0}}
+else Y=Math.min(Y1,Y+dt*SPEED)}
+if(L)render(now);requestAnimationFrame(tick)}
+
+let mode=null;new ResizeObserver(()=>{const m=stage.clientWidth<640;if(m!==mode){mode=m;build()}}).observe(stage);
+document.fonts?.ready.then(()=>{curCap="";});
+requestAnimationFrame(t=>{last=t;tick(t)});
+}</script>
+</body>
+</html>
