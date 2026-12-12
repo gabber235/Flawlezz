@@ -78,7 +78,7 @@ Measured on the Linux desktop only; Apple, Android and Windows runs are still to
 - A model's visuals ran at the first attempt in 14 of 15 tries; the 15th was fixed in one repair round.
 - dart_eval does not catch wrong argument types in calls to our framework at compile time; a self check run every step catches them and sends the error back to the tutor.
 - Use dart_eval alone, not flutter_eval (768 KB per program instead of 40 KB, and missing widgets). Compile on the device; no compile service.
-- Still to decide with the owner: scene data only, or also tutor written widgets.
+- Decided by the owner: the tutor may also write real Flutter widgets (flutter_eval), not only scene data. A follow up spike must bring the program size down, fill the missing widgets, and keep inputs drivable from outside.
 - Branch `feat/rewrite-dart-visuals-spike`.
 
 ### Parakeet: yes on desktop, probably on phones
