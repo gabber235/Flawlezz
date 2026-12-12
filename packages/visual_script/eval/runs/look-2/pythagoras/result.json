@@ -1,0 +1,32 @@
+{
+  "id": "pythagoras",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 23237,
+      "outputTokens": 5060,
+      "compileMs": 75,
+      "checkMs": 11,
+      "layoutMs": 143,
+      "firstFrameMs": 52,
+      "totalMs": 23518,
+      "lines": 50,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The squares are drawn as thin flat outlines with a tilted c² shape that doesn't actually form a square on the hypotenuse, the a² square overlaps the axis and labels (A, a²) crowd each other, and the backdrop is a generic gradient/starfield unrelated to the topic.",
+    "ms": 3348
+  }
+}

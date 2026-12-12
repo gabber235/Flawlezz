@@ -1,0 +1,54 @@
+{
+  "id": "sentence-tree",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 17450,
+      "outputTokens": 3807,
+      "compileMs": 59,
+      "checkMs": 10,
+      "layoutMs": 74,
+      "firstFrameMs": 9,
+      "totalMs": 17602,
+      "lines": 49,
+      "errors": [
+        "Step 3: Text \"Sentence\" and text \"S\" overlap by 9 x 3 units. Move one of them.",
+        "Step 3: Text \"Noun phrase\" and text \"NP\" overlap by 21 x 3 units. Move one of them.",
+        "Step 3: Text \"Verb phrase\" and text \"VP\" overlap by 20 x 3 units. Move one of them.",
+        "Step 3: Text \"The\" and text \"Det\" overlap by 26 x 3 units. Move one of them.",
+        "Step 3: Text \"cat\" and text \"N\" overlap by 12 x 3 units. Move one of them.",
+        "Step 3: Text \"chased\" and text \"V\" overlap by 11 x 3 units. Move one of them.",
+        "Step 3: Text \"the\" and text \"Det\" overlap by 23 x 3 units. Move one of them.",
+        "Step 3: Text \"mouse\" and text \"N\" overlap by 12 x 3 units. Move one of them."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 7474,
+      "outputTokens": 1673,
+      "compileMs": 53,
+      "checkMs": 3,
+      "layoutMs": 75,
+      "firstFrameMs": 7,
+      "totalMs": 7612,
+      "lines": 49,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "It is a plain tree diagram of small pill labels and thin lines with a generic gradient backdrop (starry night or pale sky) and a lot of empty space, with no illustrated hero subject and small text on the phrase labels.",
+    "ms": 3205
+  }
+}

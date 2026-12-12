@@ -1,0 +1,32 @@
+{
+  "id": "bubble-sort",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 38482,
+      "outputTokens": 9565,
+      "compileMs": 96,
+      "checkMs": 455,
+      "layoutMs": 424,
+      "firstFrameMs": 18,
+      "totalMs": 39475,
+      "lines": 51,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "The scene is just six identical green bars on a generic gradient backdrop with no hero object or topic-specific illustration, and the small value labels and the tiny pass caption are hard to read on a sideways phone.",
+    "ms": 3153
+  }
+}

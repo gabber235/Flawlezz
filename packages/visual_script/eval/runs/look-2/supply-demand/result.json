@@ -1,0 +1,32 @@
+{
+  "id": "supply-demand",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 15441,
+      "outputTokens": 3328,
+      "compileMs": 68,
+      "checkMs": 12,
+      "layoutMs": 69,
+      "firstFrameMs": 17,
+      "totalMs": 15607,
+      "lines": 47,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 1,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It is a plain line chart with thin curves and a small equilibrium dot on a generic gradient backdrop, with no illustrated hero subject, depth or topic-specific setting.",
+    "ms": 3080
+  }
+}

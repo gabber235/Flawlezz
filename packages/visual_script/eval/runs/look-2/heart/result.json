@@ -1,0 +1,71 @@
+{
+  "id": "heart",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 24686,
+      "outputTokens": 5547,
+      "compileMs": 77,
+      "checkMs": 302,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 25065,
+      "lines": 71,
+      "errors": [
+        "Step 1: The link from \"lv\" to \"body\" runs through \"rv\". Move \"rv\" off the line between them, or bend the link.",
+        "Step 1: The label \"pulmonary veins\" of the link from \"lungs\" to \"la\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: Things \"ra\" and \"rv\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"la\" and \"lv\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: The label \"pulmonary artery\" of the link from \"rv\" to \"lungs\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The link from \"lv\" to \"body\" runs through \"rv\". Move \"rv\" off the line between them, or bend the link.",
+        "Step 2: The label \"pulmonary veins\" of the link from \"lungs\" to \"la\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: Things \"ra\" and \"rv\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"la\" and \"lv\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: The label \"pulmonary artery\" of the link from \"rv\" to \"lungs\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The link from \"lv\" to \"body\" runs through \"rv\". Move \"rv\" off the line between them, or bend the link.",
+        "Step 3: The label \"pulmonary veins\" of the link from \"lungs\" to \"la\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 22761,
+      "outputTokens": 5040,
+      "compileMs": 72,
+      "checkMs": 14,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 22847,
+      "lines": 72,
+      "errors": [
+        "Step 1: Things \"ra\" and \"rv\" overlap. Move them further apart.",
+        "Step 1: Things \"la\" and \"lv\" overlap. Move them further apart.",
+        "Step 2: Things \"ra\" and \"rv\" overlap. Move them further apart.",
+        "Step 2: Things \"la\" and \"lv\" overlap. Move them further apart.",
+        "Step 3: Things \"ra\" and \"rv\" overlap. Move them further apart.",
+        "Step 3: Things \"la\" and \"lv\" overlap. Move them further apart.",
+        "Step 4: Things \"ra\" and \"rv\" overlap. Move them further apart.",
+        "Step 4: Things \"la\" and \"lv\" overlap. Move them further apart.",
+        "Step 5: Things \"ra\" and \"rv\" overlap. Move them further apart.",
+        "Step 5: Things \"la\" and \"lv\" overlap. Move them further apart.",
+        "Step 6: Things \"ra\" and \"rv\" overlap. Move them further apart.",
+        "Step 6: Things \"la\" and \"lv\" overlap. Move them further apart."
+      ]
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The heart is shown as four equal plain circles joined by thin arrows with a tiny body figure and small lungs, so there is no hero heart illustration and the background is a generic blurry bokeh unrelated to the topic.",
+    "ms": 3078
+  }
+}
