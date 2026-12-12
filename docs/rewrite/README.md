@@ -61,7 +61,7 @@ Each spike lives in `spikes/rewrite-*`, answers one question, and records its an
 
 ## Phase 0 results
 
-Measured on the Linux desktop and on macOS plus the iOS simulator; Android, Windows and real phones are still to come. Each spike's full write up is on its branch.
+Measured on the Linux desktop and on macOS plus the iOS simulator; Android, Windows and real phones are still to come. The spike branches are deleted; their lessons are recorded here.
 
 ### Convex client: yes, dartvex and Better Auth
 
@@ -70,7 +70,6 @@ Measured on the Linux desktop and on macOS plus the iOS simulator; Android, Wind
 - The server sends text in batches every 200 to 250 ms; a small typewriter effect in the app evens it out.
 - After a network cut it reconnects within about 1 s with nothing lost or doubled. A backend restart loses a reply unless the reply runs as a durable job (recovered in 3 of 4 runs, about 1 s slower to start). Phase 1 uses durable replies and finds out why one run failed.
 - dartvex has no helper for Agent streams (the spike wrote one, 256 lines) and its code generator drops the stream data. convex_flutter has the same gaps.
-- Branch `chore/rewrite-convex-client-spike`.
 
 ### Visuals: yes, dart_eval with scene data
 
@@ -84,7 +83,6 @@ Measured on the Linux desktop and on macOS plus the iOS simulator; Android, Wind
 - The 768 KB per program was 701 KB of flutter_eval function lists; keeping the compiled program in memory avoids shipping it and loads in 4 to 8 ms.
 - The source is rewritten so loops and calls count against the 400 ms limit; runaway code, even inside a build, stops in under a second and the app keeps running.
 - A model wrote 5 widget visuals: 4 passed the self check at the first try but only 2 looked right (a clipped panel, a hidden label). The fifth used valid Dart the interpreter cannot type (`List.generate`). Next: a layout check that catches clipping and hidden labels, bridges for the cheap missing widgets, and a phone benchmark.
-- Branch `feat/rewrite-dart-visuals-spike`.
 
 ### Speech to text: yes on desktop, Fluid Speech Pro; phones unproven
 
@@ -95,7 +93,6 @@ Measured on the Linux desktop and on macOS plus the iOS simulator; Android, Wind
 - Biggest risk: memory and speed on mid range Android phones. Test a real phone with real Dutch recordings first.
 - Fluid Speech Pro's ONNX build runs through sherpa_onnx unchanged, live with pause cutting. On a quiet Linux desktop with 4 threads: full precision 0.12 s median (2.7 GB memory, 2.67 GB download); its int8 build 0.86 s (0.9 GB, 801 MB), 0.75 s on 8 threads; base Parakeet 0.23 s for comparison. Synthetic clips can't show Fluid's accuracy edge; real recordings with the old app already did.
 - Plan: Core ML through FluidAudio on Apple; full precision on Windows and Linux desktops (decided: no int8 on desktop); int8 only where a phone needs it; Android is high risk until a real phone proves it. Licence CC BY 4.0, credit required.
-- Branch `feat/parakeet-flutter-spike`.
 
 ### Live voice: partly, Gemini Live with a separate pronunciation judge
 
@@ -106,7 +103,6 @@ Measured on the Linux desktop and on macOS plus the iOS simulator; Android, Wind
 - What broke: extra tutor turns after non blocking tool calls, repetition, made up and skipped tool calls, stage directions read aloud.
 - Plan: the app connects straight to Google with an ephemeral token from Convex and sends end of speech from its own pause detector; tools are blocking and run as Convex mutations; transcripts go into the thread at each turn; pronunciation goes to a judge behind a `check_pronunciation` tool. Next: a real microphone with echo and real learner recordings.
 - Tested with synthetic speech only (no microphone on the test machine).
-- Branch `feat/gemini-live-voice-spike`.
 
 ### Apple runs: all four work on macOS; iPhone unproven
 
@@ -116,4 +112,4 @@ Measured on the Linux desktop and on macOS plus the iOS simulator; Android, Wind
 - Live voice: works only with echo cancelling (0.67 s to the reply, no self interruptions; without it the tutor cut itself off 46 times in 3 minutes). Needs one native audio plugin that both records and plays.
 - To solve: Core ML recompiles Fluid Speech Pro on every load (20 to 28 s); App Nap slowed listening about 20x when the window was in the background, so the app must keep itself awake while listening; dictation picked up people talking nearby.
 - The simulator runs debug builds on the CPU, so its numbers are not iPhone numbers.
-- Branch `chore/rewrite-apple-spike-runs`, write up in `spikes/rewrite-apple-runs/`.
+
