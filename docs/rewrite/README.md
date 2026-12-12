@@ -57,3 +57,39 @@ Each spike lives in `spikes/rewrite-*`, answers one question, and records its an
 | `dart-visuals`  | Can agent-written Dart run at runtime (flutter_eval) fast and safely on current Flutter?     |
 | `parakeet`      | Does Parakeet run live on every platform, fast enough for live sums?                         |
 | `live-voice`    | Gemini Live or OpenAI realtime for a short spoken language lesson?                           |
+
+## Phase 0 results
+
+Measured on the Linux desktop only; Apple, Android and Windows runs are still to come. Each spike's full write up is on its local branch.
+
+### Convex client: yes, dartvex and Better Auth
+
+- An Agent component reply streams live into Flutter, and a tool call shows as its own activity line. Sign up, sign in, sign out and restoring a session work through Better Auth (dartvex_auth_better).
+- dartvex adds no delay: first token on screen at a median of 1.9 s, against 2.2 s with Convex's own JS client, of which about 0.75 s was the scripted model's pauses.
+- The server sends text in batches every 200 to 250 ms; a small typewriter effect in the app evens it out.
+- After a network cut it reconnects within about 1 s with nothing lost or doubled. A backend restart loses a reply unless the reply runs as a durable job (recovered in 3 of 4 runs, about 1 s slower to start). Phase 1 uses durable replies and finds out why one run failed.
+- dartvex has no helper for Agent streams (the spike wrote one, 256 lines) and its code generator drops the stream data. convex_flutter has the same gaps.
+- Branch `chore/rewrite-convex-client-spike`.
+
+### Visuals: yes, dart_eval with scene data
+
+- dart_eval 1.0 runs tutor written Dart on Flutter 3.50: about 30 ms to compile from source on the device, 0.03 ms to load precompiled bytecode.
+- The tutor's code returns scene data (graph, bars, plot, readouts, rules) that our own Flutter code draws and animates. That keeps it safe (a runaway loop stops after 400 ms in a background isolate), fast (about 60 fps, under 2 ms per step) and drivable by the host while it runs.
+- A model's visuals ran at the first attempt in 14 of 15 tries; the 15th was fixed in one repair round.
+- dart_eval does not catch wrong argument types in calls to our framework at compile time; a self check run every step catches them and sends the error back to the tutor.
+- Use dart_eval alone, not flutter_eval (768 KB per program instead of 40 KB, and missing widgets). Compile on the device; no compile service.
+- Still to decide with the owner: scene data only, or also tutor written widgets.
+- Branch `feat/rewrite-dart-visuals-spike`.
+
+### Parakeet: yes on desktop, probably on phones
+
+- Last word shown a median of 0.29 s after it was spoken (worst 0.52 s), with 4 threads and cutting the turn at pauses, using about 3 cores while another job loaded the machine.
+- Fixed 15 s windows alone give 0.47 s and can double a number cut at a window edge ("2.5.5"), so turns are cut at pauses with a proper pause detector (Silero VAD).
+- The model is 670 MB on disk, about 1.2 GB in memory (1.4 GB at peak), and loads in 3.9 s cold. English and Dutch were exact on synthetic speech; there is no microphone on the test machine.
+- FluidAudio (Core ML) through a small Swift plugin on iOS and macOS; sherpa_onnx (ONNX on the CPU) on Android, Windows and Linux.
+- Biggest risk: memory and speed on mid range Android phones. Test a real phone with real Dutch recordings first.
+- Branch `feat/parakeet-flutter-spike`.
+
+### Live voice: not started
+
+Waiting for Gemini and OpenAI keys.
