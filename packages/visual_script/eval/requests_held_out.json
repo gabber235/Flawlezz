@@ -1,0 +1,13 @@
+[
+  {"id": "photosynthesis", "subject": "biology", "request": "Photosynthesis in a leaf: sunlight, water from the roots and carbon dioxide from the air go in; sugar and oxygen come out. One step per input, then the products."},
+  {"id": "eye-focus", "subject": "biology", "request": "How the eye focuses light: rays from an object pass the cornea and lens and meet on the retina. Let the learner move the object near or far and show the lens getting thicker or thinner."},
+  {"id": "lever", "subject": "physics", "request": "A lever: a plank on a fulcrum lifting a heavy load with a small effort. Let the learner move the fulcrum and show the effort needed from the law of the lever."},
+  {"id": "dns-lookup", "subject": "networking", "request": "A DNS lookup: the browser asks a resolver, which asks a root server, a .com server and the site's own name server, then the address comes back. One step per question."},
+  {"id": "epidemic", "subject": "maths", "request": "An epidemic over time: the numbers of susceptible, infected and recovered people over 100 days. Let the learner change the infection rate and show the peak of infections move."},
+  {"id": "moon-phases", "subject": "astronomy", "request": "The phases of the Moon: the Moon goes around the Earth while the Sun lights one half. Steps: new moon, first quarter, full moon, last quarter, showing what we see from Earth."},
+  {"id": "binary-search", "subject": "computer science", "request": "Binary search for 37 in a sorted list of 15 numbers: each step checks the middle and throws away half. One step per check until it is found."},
+  {"id": "french-revolution", "subject": "history", "request": "The French Revolution from 1789 to 1799: the storming of the Bastille, the declaration of rights, the end of the monarchy, the Terror and Napoleon taking power."},
+  {"id": "spanish-verbs", "subject": "languages", "request": "Conjugating the Spanish verb hablar in the present tense: the stem habl- stays and the ending changes with the person: hablo, hablas, habla, hablamos, habláis, hablan."},
+  {"id": "doppler", "subject": "physics", "request": "The Doppler effect: an ambulance siren passes a listener. Waves bunch up in front and spread out behind, so the pitch sounds higher as it comes and lower as it goes. Let the learner change the speed."},
+  {"id": "magellan", "subject": "history", "request": "Magellan's voyage around the world from 1519 to 1522: from Spain across the Atlantic, through the strait at the tip of South America, across the Pacific to the Philippines, and the return home."}
+]
