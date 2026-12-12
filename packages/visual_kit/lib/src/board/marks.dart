@@ -308,8 +308,8 @@ class MarkPainter extends CustomPainter {
               Offset(g[0] - g[2] * .2, g[1] - g[3] * .25),
               math.max(g[2], g[3]) * .75,
               [
-                c.withValues(alpha: p.isNight ? .28 : .26),
-                c.withValues(alpha: p.isNight ? .12 : .12),
+                c.withValues(alpha: p.isNight ? .15 : .26),
+                c.withValues(alpha: p.isNight ? .06 : .12),
               ],
             ),
         );

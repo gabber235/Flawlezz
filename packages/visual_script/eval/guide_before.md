@@ -74,4 +74,4 @@ Scene frame(Frame f) {
 
 ## Language notes
 
-Most Dart 3 works: classes, records, closures, collection `for` and `if`, `dart:math`. Use plain top level functions, `List`, `Map`, `for` loops and string interpolation. No `async`, no Flutter, no other imports.
+Most Dart 3 works: classes, records, closures, collection `for` and `if`, `dart:math`. Use plain top level functions, `List`, `Map`, `for` loops and string interpolation. No `async`, no Flutter, no other imports. Write the element type on lists you build (`<P>[]`, `<Shape>[]`): an untyped list is `List<dynamic>` and is refused where a `List<P>` is needed.

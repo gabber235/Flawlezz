@@ -302,10 +302,17 @@ class Placer {
     return (best, bestClear);
   }
 
+  /// Gives up the spot of a label placed earlier.
+  void unblock(Rect r) => _labels.remove(r);
+
   /// Candidates around a box: below, above, right, left, then the corners,
   /// then the same further out.
-  static List<(Offset, Alignment)> around(Rect r, {double gap = 6}) => [
-    for (final d in [gap, gap + 22, gap + 48]) ...[
+  static List<(Offset, Alignment)> around(
+    Rect r, {
+    double gap = 6,
+    List<double>? gaps,
+  }) => [
+    for (final d in gaps ?? [gap, gap + 22, gap + 48]) ...[
       (r.bottomCenter + Offset(0, d), Alignment.topCenter),
       (r.topCenter - Offset(0, d), Alignment.bottomCenter),
       (r.centerRight + Offset(d, 0), Alignment.centerLeft),
@@ -366,7 +373,8 @@ class _Builder {
   }
 
   /// Places a label with [placer] and records a problem if it found no
-  /// clear spot.
+  /// clear spot. A label of a thing at [from] that finds no room beside it
+  /// is tried further out, with a thin leader line back to the thing.
   void placed(
     Placer placer,
     String id,
@@ -375,10 +383,37 @@ class _Builder {
     TextRole role = TextRole.label,
     String tone = '',
     String what = '',
+    Offset? from,
   }) {
     if (t.isEmpty) return;
     final size = measureText(t, role);
-    final (r, clear) = placer.place(size + const Offset(6, 4), candidates);
+    var (r, clear) = placer.place(size + const Offset(6, 4), candidates);
+    if (!clear && from != null) {
+      final far = Placer.around(
+        Rect.fromCircle(center: from, radius: 12),
+        gaps: const [60, 90, 130],
+      );
+      final (fr, fclear) = placer.place(size + const Offset(6, 4), far);
+      if (fclear) {
+        placer.unblock(r);
+        (r, clear) = (fr, true);
+        // The leader runs from the thing's edge to the label's nearest point.
+        final end = Offset(
+          from.dx.clamp(fr.left, fr.right),
+          from.dy.clamp(fr.top, fr.bottom),
+        );
+        final start = from + (end - from) / (end - from).distance * 14;
+        placer.blockPath([start, end], w: 6);
+        marks.add(
+          Mark('$id#leader', MarkKind.seg, [
+            start.dx,
+            start.dy,
+            end.dx,
+            end.dy,
+          ], extra: 'leader'),
+        );
+      }
+    }
     if (!clear) {
       issues.add(
         'The label "$t"${what.isEmpty ? '' : ' of $what'} has no free spot and '
@@ -650,7 +685,7 @@ class _Builder {
         if (dx < 2 && dy > 2) gapY = math.min(gapY, dy);
       }
     }
-    final dense = gapX < math.max(widest, 56) + 8 || gapY < 52;
+    final dense = gapX < math.max(widest, 56) + 10 || gapY < 54;
     final nodeRole = dense ? TextRole.note : TextRole.value;
     for (final t in ordered) {
       final c = map(pos[t.id]!);
@@ -664,12 +699,20 @@ class _Builder {
           var h = dense
               ? (n.sub.isEmpty ? 28.0 : 42.0)
               : (n.sub.isEmpty ? 44.0 : 60.0);
+          // A packed grid keeps its cells apart by the push apart margin
+          // below, so it stays a regular grid instead of being shoved about.
+          final roomX = gapX - 10, roomY = gapY - 10;
           if (dense) {
-            w = math.min(w, math.max(gapX - 6, ts.width + 8));
-            h = math.min(h, math.max(gapY - 6, 22));
+            w = math.min(w, math.max(roomX, ts.width + 6));
+            h = math.min(h, math.max(roomY, 22));
           }
           if (n.shape == 'round') {
-            w = h = dense ? math.max(w, h) : math.max(math.max(w - 8, h), 58);
+            w = h = dense
+                ? math.max(
+                    math.min(math.max(w, h), math.min(roomX, roomY)),
+                    ts.width + 6,
+                  )
+                : math.max(math.max(w - 8, h), 58);
           } else {
             w = math.max(w, dense ? 30 : 56);
           }
@@ -929,7 +972,7 @@ class _Builder {
           ? math.max(26.0, measureText(k.label, TextRole.note).width + 16)
           : 18.0;
       marks.add(
-        Mark(k.id, MarkKind.token, [...g, at ?? -1, 10, w], tone: k.tone),
+        Mark(k.id, MarkKind.token, [...g, at ?? -1, hasText ? 13 : 10, w], tone: k.tone),
       );
       if (hasText) {
         final q = linkPoint(g, at);
@@ -949,6 +992,7 @@ class _Builder {
             pr.label,
             Placer.around(r),
             what: 'prop "${t.id}"',
+            from: r.center,
           );
         case m.Blob bl when bl.label.isNotEmpty:
           final ts = measureText(bl.label, TextRole.label);
@@ -1224,6 +1268,7 @@ class _Builder {
         Placer.around(Rect.fromCircle(center: c, radius: 12)),
         tone: d.tone == 'accent' ? 'accent' : d.tone,
         what: 'dot "${d.id}"',
+        from: c,
       );
     }
     for (final a in ch.arrows) {
@@ -1235,6 +1280,7 @@ class _Builder {
         Placer.around(Rect.fromCircle(center: t, radius: 12)),
         tone: a.tone,
         what: 'arrow "${a.id}"',
+        from: t,
       );
     }
     for (final (l, pts) in lineEnds) {

@@ -703,10 +703,14 @@ void paintProp(
       );
       canvas.restore();
     case 'drop':
+      // A droplet: a round bottom drawn up to a point.
+      final r = w * .42;
+      final bottom = Offset(c.dx, t + h - r);
       final path = Path()
         ..moveTo(c.dx, t)
-        ..quadraticBezierTo(l + w * .95, t + h * .6, c.dx, t + h)
-        ..quadraticBezierTo(l + w * .05, t + h * .6, c.dx, t)
+        ..cubicTo(c.dx + r * .5, t + h * .3, c.dx + r, bottom.dy - r * .5, c.dx + r, bottom.dy)
+        ..arcToPoint(Offset(c.dx - r, bottom.dy), radius: Radius.circular(r))
+        ..cubicTo(c.dx - r, bottom.dy - r * .5, c.dx - r * .5, t + h * .3, c.dx, t)
         ..close();
       final col = const Color(0xFF5BB8FF);
       glow(path, col);

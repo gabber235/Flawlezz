@@ -196,11 +196,11 @@ Future<_Attempt> _try(WidgetTester tester, _Answer answer) async {
     Guard.reset();
     return a;
   }
+  a.board = board;
   a.errors.addAll(board.check());
   a.checkMs = sw.elapsedMilliseconds;
   Guard.reset();
   if (a.errors.isNotEmpty) return a;
-  a.board = board;
 
   tester.view
     ..physicalSize = _size
@@ -253,11 +253,12 @@ Future<void> _render(
   b.Board board,
   String path,
   StagePalette p,
+  int step,
 ) async {
   final c = SceneController(board.spec);
   await tester.pumpWidget(_player(c, board, p));
   c.start();
-  if (board.stepCount > 1) c.seek(board.stepCount - 1);
+  if (step > 0) c.seek(step);
   _advance(c, b.Board.stepSeconds + .1);
   await tester.pump();
   await tester.runAsync(() async {
@@ -340,12 +341,19 @@ void main() {
       }
       final board = a.board;
       if (board != null) {
+        // A failed attempt shows the first step that has a problem.
+        final bad = RegExp(r'^Step (\d+)').firstMatch(
+          a.errors.isEmpty ? '' : a.errors.first,
+        );
+        final step = bad != null
+            ? int.parse(bad.group(1)!) - 1
+            : board.stepCount - 1;
         for (final (theme, p) in [
           ('night', StagePalette.night),
           ('day', StagePalette.day),
         ]) {
           try {
-            await _render(tester, board, '${dir.path}/$theme.png', p);
+            await _render(tester, board, '${dir.path}/$theme.png', p, step);
           } catch (e) {
             a.errors.add('Rendering $theme failed: $e');
           }
