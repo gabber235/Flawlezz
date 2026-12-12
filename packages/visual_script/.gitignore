@@ -1,0 +1,6 @@
+# Eval runs keep their report, contact sheet, answers and results; the
+# per-request renders are only on disk.
+eval/runs/**/night.png
+eval/runs/**/day.png
+# Smoke runs while developing the harness.
+eval/runs/smoke/

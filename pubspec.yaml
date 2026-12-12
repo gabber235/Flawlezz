@@ -7,4 +7,5 @@ environment:
 
 workspace:
   - packages/visual_kit
+  - packages/visual_script
   - widgetbook

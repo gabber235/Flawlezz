@@ -1,0 +1,22 @@
+[
+  {"id": "projectile", "subject": "physics", "request": "Projectile motion: a ball launched from the ground at an angle the learner can change. Show the path through the air and where it lands. Steps: aim, flight, landing."},
+  {"id": "circuit", "subject": "physics", "request": "A simple circuit: a battery, a switch and a bulb in a loop. When the switch closes, current flows and the bulb lights. Let the learner change the resistance and show the current from Ohm's law."},
+  {"id": "tcp-handshake", "subject": "networking", "request": "The TCP three way handshake between a laptop and a server: SYN, SYN-ACK, ACK, then the connection is open. One step per message."},
+  {"id": "animal-cell", "subject": "biology", "request": "The parts of an animal cell: membrane, nucleus, mitochondria, endoplasmic reticulum and Golgi apparatus. Each step points out one part and what it does."},
+  {"id": "heart", "subject": "biology", "request": "How blood flows through the heart: body to right atrium, right ventricle, lungs, left atrium, left ventricle, back to the body. One step per stage of the flow."},
+  {"id": "water-molecule", "subject": "chemistry", "request": "The water molecule: two hydrogen atoms bonded to one oxygen, the bent shape with its 104.5 degree angle, and the partial charges that make it polar."},
+  {"id": "methane-combustion", "subject": "chemistry", "request": "Burning methane: CH4 + 2 O2 becomes CO2 + 2 H2O. Show the molecules before, the bonds breaking, and the atoms rearranged into the products."},
+  {"id": "ww2-timeline", "subject": "history", "request": "A timeline of the Second World War in Europe from 1939 to 1945 with its turning points: the invasion of Poland, the fall of France, Barbarossa, Stalingrad, D-Day, the end of the war."},
+  {"id": "silk-road", "subject": "history", "request": "The Silk Road as a route across a map: Xi'an, Dunhuang, Samarkand, Baghdad, Constantinople. Steps follow a caravan from east to west and say what was traded."},
+  {"id": "quadratic", "subject": "maths", "request": "The graph of y = a x squared + b x + c. Let the learner change a. Show the vertex and where the curve crosses the x axis, and how a changes the shape."},
+  {"id": "pythagoras", "subject": "maths", "request": "The Pythagorean theorem: a right triangle with squares on its three sides, showing that the two smaller areas add up to the largest. Let the learner change the length of one leg."},
+  {"id": "two-dice", "subject": "maths", "request": "The sum of two dice: why 7 is the most likely sum. Build up the count of ways to get each sum from 2 to 12, step by step."},
+  {"id": "bubble-sort", "subject": "algorithms", "request": "Bubble sort on the numbers 5, 2, 8, 1, 9, 3. Each step compares or swaps one pair, so the largest values bubble to the end."},
+  {"id": "bfs", "subject": "algorithms", "request": "Breadth first search on a small graph of 7 nodes starting from A. Each step visits the next node from the queue and shows the queue and the visited nodes."},
+  {"id": "supply-demand", "subject": "economics", "request": "Supply and demand: two curves and their equilibrium price and quantity. Let the learner shift demand and see the new equilibrium."},
+  {"id": "korean-blocks", "subject": "language", "request": "How Korean letters combine into syllable blocks: 한 is made of ㅎ, ㅏ and ㄴ, and 글 of ㄱ, ㅡ and ㄹ. Show the letters coming together into each block."},
+  {"id": "sentence-tree", "subject": "language", "request": "The structure of the sentence 'The cat chased the mouse': a tree from the sentence to the noun phrase and verb phrase down to each word."},
+  {"id": "octave", "subject": "music", "request": "Pitch and frequency: the note A at 440 Hz and the A an octave higher at 880 Hz. Show both sound waves and let the learner change the frequency."},
+  {"id": "water-cycle", "subject": "geography", "request": "The water cycle: evaporation from the sea, condensation into clouds, rain over the mountains, and rivers flowing back to the sea. One step per stage."},
+  {"id": "git-branch", "subject": "software tools", "request": "A git workflow: commits on main, a feature branch with two commits of its own, then merging the branch back into main."}
+]
