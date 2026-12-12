@@ -94,6 +94,13 @@ Measured on the Linux desktop only; Apple, Android and Windows runs are still to
 - Biggest risk: memory and speed on mid range Android phones. Test a real phone with real Dutch recordings first.
 - Branch `feat/parakeet-flutter-spike`.
 
-### Live voice: not started
+### Live voice: partly, Gemini Live with a separate pronunciation judge
 
-Waiting for Gemini and OpenAI keys.
+- Only Gemini was tried, by the owner's choice. `gemini-4-live` is fast and smooth enough for a spoken Korean lesson, but inside a lesson it hears the word it expects, not the pronunciation.
+- 0.75 s median from the learner stopping to the tutor's first audio when the app sends its own end of speech signal (1.5 s with the server's detection alone). Barge in stops the tutor within 110 to 145 ms.
+- About $0.02 to $0.08 a minute; each turn re-counts the whole context, so longer sessions cost more per minute.
+- Pronunciation: caught 1 of 7 errors inside the lesson. A separate strict judge call caught 5 of 6 but took 1.5 to 4.8 s and flagged half the correct clips, so the judge needs work.
+- What broke: extra tutor turns after non blocking tool calls, repetition, made up and skipped tool calls, stage directions read aloud.
+- Plan: the app connects straight to Google with an ephemeral token from Convex and sends end of speech from its own pause detector; tools are blocking and run as Convex mutations; transcripts go into the thread at each turn; pronunciation goes to a judge behind a `check_pronunciation` tool. Next: a real microphone with echo and real learner recordings.
+- Tested with synthetic speech only (no microphone on the test machine).
+- Branch `feat/gemini-live-voice-spike`.
