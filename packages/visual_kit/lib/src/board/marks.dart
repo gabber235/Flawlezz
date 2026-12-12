@@ -27,6 +27,9 @@ enum MarkKind {
   rect,
   panel,
   track,
+
+  /// A solid label backing on a line, edged in the line's tone.
+  chip,
 }
 
 @immutable
@@ -402,7 +405,7 @@ class MarkPainter extends CustomPainter {
         final closed = m.extra.contains('closed');
         if (closed) path.close();
         if (m.extra.contains('fill')) {
-          canvas.drawPath(path, Paint()..color = tone.withValues(alpha: .28));
+          canvas.drawPath(path, Paint()..color = tone.withValues(alpha: .22));
         }
         final paint = Paint()
           ..style = PaintingStyle.stroke
@@ -544,6 +547,28 @@ class MarkPainter extends CustomPainter {
               ..color = tone,
           );
         }
+      case MarkKind.chip:
+        final r = RRect.fromLTRBR(
+          g[0],
+          g[1],
+          g[2],
+          g[3],
+          Radius.circular((g[3] - g[1]) / 2),
+        );
+        canvas.drawRRect(
+          r,
+          Paint()
+            ..color = p.isNight
+                ? const Color(0xFF26235E)
+                : const Color(0xFFFFFFFF),
+        );
+        canvas.drawRRect(
+          r,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5
+            ..color = tone.withValues(alpha: .7),
+        );
       case MarkKind.panel:
         final r = RRect.fromLTRBR(
           g[0],

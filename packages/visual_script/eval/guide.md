@@ -32,7 +32,7 @@ Same thing, same id in every step: it glides between steps. Ids are unique withi
 
 Tones carry meaning: `'main'`, `'accent'` (what changes now), `'good'` (done, correct), `'bad'` (lost, wrong, a limit), `'other'` (a second actor), `'muted'` (background).
 
-Limits the app checks: at most 12 steps; step names 40 characters; caption 180; node labels 24; prop and blob labels 28; link labels 20; token labels 6; value texts 24; timeline at most 10 events.
+Limits the app checks: at most 12 steps; step names 40 characters; caption 180; node labels 24; prop and blob labels 28; link labels 20; token labels 8; value texts 24; timeline at most 10 events.
 
 ## Parts
 

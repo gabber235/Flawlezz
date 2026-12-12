@@ -168,7 +168,7 @@ List<String> checkScene(Visual visual, Scene scene, int step) {
         }
         for (final k in d.tokens) {
           id('token', k.id);
-          text('Token label', k.label, 6);
+          text('Token label', k.label, 8);
           _oneOf(out, 'Token "${k.id}" tone', k.tone, tones);
           if (!linked.contains('${k.from}>${k.to}')) {
             out.add(

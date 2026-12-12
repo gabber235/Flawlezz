@@ -244,8 +244,29 @@ class Placer {
 
   void block(Rect r) => _blocks.add(r);
 
-  /// Blocks a line through [pts], [w] wide.
-  void blockPath(List<Offset> pts, {double w = 8}) {
+  /// Blocks the ellipse in [r] as thin bands, so labels may use its corners.
+  void blockRound(Rect r) {
+    const n = 8;
+    final h = r.height / n;
+    for (var i = 0; i < n; i++) {
+      // The band's widest point: its edge nearest the middle.
+      final y = ((i + .5) / n - .5).abs() * 2 - 1 / n;
+      final half = r.width / 2 * math.sqrt(math.max(0, 1 - y * y));
+      _blocks.add(
+        Rect.fromLTRB(
+          r.center.dx - half,
+          r.top + i * h,
+          r.center.dx + half,
+          r.top + (i + 1) * h,
+        ),
+      );
+    }
+  }
+
+  /// Blocks a line through [pts], [w] wide. Returns the blocks it added, so
+  /// a label sitting on that line can ignore them.
+  (int, int) blockPath(List<Offset> pts, {double w = 8}) {
+    final first = _blocks.length;
     for (var i = 0; i + 1 < pts.length; i++) {
       final a = pts[i], b = pts[i + 1];
       final n = math.max(1, ((b - a).distance / 7).ceil());
@@ -254,6 +275,7 @@ class Placer {
         _blocks.add(Rect.fromCenter(center: q, width: w, height: w));
       }
     }
+    return (first, _blocks.length);
   }
 
   double _overlap(Rect a, Rect b) {
@@ -261,9 +283,10 @@ class Placer {
     return i.width > 0 && i.height > 0 ? i.width * i.height : 0;
   }
 
-  (double, double, double) _parts(Rect r) {
+  (double, double, double) _parts(Rect r, (int, int)? ignore) {
     var blocks = 0.0, labels = 0.0;
-    for (final b in _blocks) {
+    for (final (i, b) in _blocks.indexed) {
+      if (ignore != null && i >= ignore.$1 && i < ignore.$2) continue;
       blocks += _overlap(r, b);
     }
     for (final b in _labels) {
@@ -277,7 +300,12 @@ class Placer {
   /// point of the label sits on it). Returns its rectangle and whether it
   /// is clear: inside the part, off every other label, and touching things
   /// or lines with less than a tenth of its area.
-  (Rect, bool) place(Size size, List<(Offset, Alignment)> candidates) {
+  /// Blocks in [ignore] (from [blockPath]) do not count.
+  (Rect, bool) place(
+    Size size,
+    List<(Offset, Alignment)> candidates, {
+    (int, int)? ignore,
+  }) {
     Rect? best;
     var bestScore = double.infinity;
     var bestClear = false;
@@ -289,7 +317,7 @@ class Placer {
         size.width,
         size.height,
       );
-      final (blocks, labels, outside) = _parts(r);
+      final (blocks, labels, outside) = _parts(r, ignore);
       final s = blocks + 3 * labels + 6 * outside + i * .01;
       if (s < bestScore) {
         bestScore = s;
@@ -384,6 +412,8 @@ class _Builder {
     String tone = '',
     String what = '',
     Offset? from,
+    List<Offset> on = const [],
+    (int, int)? line,
   }) {
     if (t.isEmpty) return;
     final size = measureText(t, role);
@@ -412,6 +442,28 @@ class _Builder {
             end.dy,
           ], extra: 'leader'),
         );
+      } else {
+        placer.unblock(fr);
+      }
+    }
+    // A label of a line with no room beside it sits on the line, on a chip.
+    if (!clear && on.isNotEmpty) {
+      final (cr, cclear) = placer.place(size + const Offset(16, 8), [
+        for (final q in on) (q, Alignment.center),
+      ], ignore: line);
+      if (cclear) {
+        placer.unblock(r);
+        (r, clear) = (cr, true);
+        marks.add(
+          Mark('$id#chip', MarkKind.chip, [
+            cr.left,
+            cr.top,
+            cr.right,
+            cr.bottom,
+          ], tone: tone.isEmpty ? 'muted' : tone),
+        );
+      } else {
+        placer.unblock(cr);
       }
     }
     if (!clear) {
@@ -746,12 +798,22 @@ class _Builder {
       for (final t in d.things)
         if (t is! m.Blob) t.id,
     ];
+    // Linked things keep room between them for the link to show, and for
+    // its label when it has one.
+    final linked = <String, double>{
+      for (final l in d.links)
+        if (l.style != 'bond' && l.style != 'double' && l.style != 'triple')
+          '${l.from}|${l.to}': l.label.isEmpty ? 14 : 22,
+    };
+    double padOf(String x, String y) =>
+        linked['$x|$y'] ?? linked['$y|$x'] ?? 4;
     for (var round = 0; round < 60; round++) {
       var moved = false;
       for (var i = 0; i < solid.length; i++) {
         for (var j = i + 1; j < solid.length; j++) {
           final a = rects[solid[i]]!, bb = rects[solid[j]]!;
-          final o = a.inflate(4).intersect(bb.inflate(4));
+          final pad = padOf(solid[i], solid[j]);
+          final o = a.inflate(pad).intersect(bb.inflate(pad));
           if (o.width <= 0 || o.height <= 0) continue;
           moved = true;
           var dir = bb.center - a.center;
@@ -848,7 +910,11 @@ class _Builder {
       }
     }
     for (final t in d.things) {
-      if (t is! m.Blob) placer.block(rects[t.id]!.inflate(4));
+      if (shapes[t.id] == 'round') {
+        placer.blockRound(rects[t.id]!.inflate(4));
+      } else if (t is! m.Blob) {
+        placer.block(rects[t.id]!.inflate(4));
+      }
     }
 
     // Things still sitting on each other: no room to push them apart.
@@ -867,6 +933,7 @@ class _Builder {
 
     // Links.
     final linkGeo = <String, List<double>>{};
+    final linkBlocks = <String, (int, int)>{};
     final pairs = <String, int>{};
     for (final l in d.links) {
       pairs['${l.from}>${l.to}'] = (pairs['${l.from}>${l.to}'] ?? 0) + 1;
@@ -905,7 +972,7 @@ class _Builder {
       );
       final pts = [for (var k = 0; k <= 12; k++) linkPoint(g, k / 12)];
       if (!bond) {
-        placer.blockPath(pts);
+        linkBlocks['${l.from}>${l.to}'] = placer.blockPath(pts);
         for (final t in d.things) {
           if (t.id == l.from || t.id == l.to || t is m.Blob) continue;
           final r = rects[t.id]!.deflate(6);
@@ -1036,6 +1103,8 @@ class _Builder {
         role: TextRole.note,
         tone: l.tone == 'muted' ? '' : l.tone,
         what: 'the link from "${l.from}" to "${l.to}"',
+        on: [for (final t0 in [.5, .4, .6, .3, .7]) linkPoint(g, t0)],
+        line: linkBlocks['${l.from}>${l.to}'],
       );
     }
     _hints(placer, firstHandle);
@@ -1224,7 +1293,7 @@ class _Builder {
       )
       ..block(Rect.fromLTRB(area.left, plot.top, plot.left, plot.bottom));
 
-    final lineEnds = <(m.Line, List<Offset>)>[];
+    final lineEnds = <(m.Line, List<Offset>, (int, int))>[];
     for (final l in ch.lines) {
       final pts = [
         for (final q in l.points)
@@ -1241,8 +1310,7 @@ class _Builder {
           extra: [if (l.dashed) 'dashed', if (l.fill) 'fill closed'].join(' '),
         ),
       );
-      placer.blockPath(pts, w: 10);
-      lineEnds.add((l, pts));
+      lineEnds.add((l, pts, placer.blockPath(pts, w: 10)));
     }
     for (final a in ch.arrows) {
       final f = map(a.from), t = map(a.to);
@@ -1283,7 +1351,7 @@ class _Builder {
         from: t,
       );
     }
-    for (final (l, pts) in lineEnds) {
+    for (final (l, pts, blocks) in lineEnds) {
       if (l.label.isEmpty || pts.isEmpty) continue;
       final cands = <(Offset, Alignment)>[];
       for (final d in [10.0, 26.0]) {
@@ -1306,6 +1374,11 @@ class _Builder {
         cands,
         tone: l.tone,
         what: 'line "${l.id}"',
+        on: [
+          for (final f in [.85, .7, .5, .3, .15])
+            pts[((pts.length - 1) * f).round()],
+        ],
+        line: blocks,
       );
     }
     _hints(placer, firstHandle);
