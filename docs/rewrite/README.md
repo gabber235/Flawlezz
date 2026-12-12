@@ -94,7 +94,7 @@ Measured on the Linux desktop only; Apple, Android and Windows runs are still to
 - FluidAudio (Core ML) through a small Swift plugin on iOS and macOS; sherpa_onnx (ONNX on the CPU) on Android, Windows and Linux.
 - Biggest risk: memory and speed on mid range Android phones. Test a real phone with real Dutch recordings first.
 - Fluid Speech Pro's ONNX build runs through sherpa_onnx unchanged, live with pause cutting. On a quiet Linux desktop with 4 threads: full precision 0.12 s median (2.7 GB memory, 2.67 GB download); its int8 build 0.86 s (0.9 GB, 801 MB), 0.75 s on 8 threads; base Parakeet 0.23 s for comparison. Synthetic clips can't show Fluid's accuracy edge; real recordings with the old app already did.
-- Plan: Core ML through FluidAudio on Apple; full precision on Windows and Linux where memory allows, int8 elsewhere; Android is high risk until a real phone proves it. Licence CC BY 4.0, credit required.
+- Plan: Core ML through FluidAudio on Apple; full precision on Windows and Linux desktops (decided: no int8 on desktop); int8 only where a phone needs it; Android is high risk until a real phone proves it. Licence CC BY 4.0, credit required.
 - Branch `feat/parakeet-flutter-spike`.
 
 ### Live voice: partly, Gemini Live with a separate pronunciation judge
