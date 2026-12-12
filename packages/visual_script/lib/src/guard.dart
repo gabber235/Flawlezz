@@ -4,49 +4,55 @@
 // instruction budget.
 //
 // Before compiling, [instrument] rewrites the tutor's source so every loop
-// condition and every function body calls `vzTick()`. That native function
-// measures how long the current synchronous burst of interpreted code has
-// run; past [Guard.limit] it throws, and keeps throwing until the host
-// resets the guard, so neither loops nor catch blocks can keep it alive.
-
-import 'dart:async';
+// condition and every function body calls `vzTick()`. Each call into the
+// visual gets a budget of ticks: counting work instead of time means a busy
+// machine or a garbage collection pause never stops correct code. A wall
+// clock limit stays as a backstop for work between ticks. Once tripped, the
+// guard keeps throwing until the host resets it, so neither loops nor catch
+// blocks can keep a runaway alive.
 
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 
 class VisualTimeout extends Error {
-  VisualTimeout(this.ms);
-  final int ms;
+  VisualTimeout(this.reason);
+  final String reason;
   @override
   String toString() =>
-      'The visual ran for more than $ms ms without returning and was stopped. '
-      'Look for a loop that never ends or work that grows too fast.';
+      'The visual $reason and was stopped. Look for a loop that never ends '
+      'or work that grows too fast.';
 }
 
 class Guard {
   Guard._();
-  static int limitMs = 400;
+
+  /// Loop turns and function calls one call into the visual may make. A
+  /// rich frame uses a few thousand; an endless loop reaches this in well
+  /// under a second.
+  static int limitTicks = 200000;
+
+  /// The backstop: wall time for one call into the visual.
+  static int limitMs = 2000;
+
   static final _clock = Stopwatch()..start();
   static int _ticks = 0;
-  static int _burstStart = 0;
-  static bool _inBurst = false;
+  static int _start = 0;
   static VisualTimeout? tripped;
 
+  /// Ticks used by the current call so far; for tests and measurements.
+  static int get ticks => _ticks;
+
   /// Called from interpreted code. Cheap: one counter, a clock read every
-  /// 256 ticks.
+  /// 1024 ticks.
   static bool tick() {
     if (tripped != null) throw tripped!;
-    if ((++_ticks & 255) != 0) return true;
-    final now = _clock.elapsedMilliseconds;
-    if (!_inBurst) {
-      // A burst lasts until control returns to the event loop, which is
-      // when microtasks run.
-      _inBurst = true;
-      _burstStart = now;
-      scheduleMicrotask(() => _inBurst = false);
-    } else if (now - _burstStart > limitMs) {
-      throw tripped = VisualTimeout(limitMs);
+    if (++_ticks > limitTicks) {
+      throw tripped = VisualTimeout('did more than $limitTicks loop turns');
+    }
+    if ((_ticks & 1023) == 0 &&
+        _clock.elapsedMilliseconds - _start > limitMs) {
+      throw tripped = VisualTimeout('ran for more than $limitMs ms');
     }
     return true;
   }
@@ -56,17 +62,14 @@ class Guard {
   /// makes many calls in one go, as the self check does.
   static void enter() {
     if (tripped != null) throw tripped!;
-    _burstStart = _clock.elapsedMilliseconds;
-    if (!_inBurst) {
-      _inBurst = true;
-      scheduleMicrotask(() => _inBurst = false);
-    }
+    _ticks = 0;
+    _start = _clock.elapsedMilliseconds;
   }
 
   /// The host calls this after it has replaced or stopped a tripped visual.
   static void reset() {
     tripped = null;
-    _inBurst = false;
+    _ticks = 0;
   }
 }
 

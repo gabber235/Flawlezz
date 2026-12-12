@@ -551,6 +551,18 @@ class _Builder {
       for (final input in sliders) {
         final yy = y;
         final value = ctx.values[input.id] ?? input.value;
+        // A long label puts the value on its own line; the widest value the
+        // slider can show decides, so the row does not jump while dragging.
+        final widest = [input.min, input.max, input.value]
+            .map(
+              (x) => measureText(formatValue(x, input.unit), TextRole.value)
+                  .width,
+            )
+            .reduce(math.max);
+        final stacked =
+            measureText(input.label, TextRole.note).width + widest + 12 >
+            panelW - 40;
+        final drop = stacked ? 24.0 : 0.0;
         items.add(() {
           text(
             'slider-label-${input.id}',
@@ -562,11 +574,12 @@ class _Builder {
           text(
             'slider-value-${input.id}',
             formatValue(value, input.unit),
-            Offset(right - 20, yy - 2),
-            anchor: Alignment.topRight,
+            stacked ? Offset(px + 20, yy + 20) : Offset(right - 20, yy - 2),
+            anchor: stacked ? Alignment.topLeft : Alignment.topRight,
             role: TextRole.value,
           );
-          final a = Offset(px + 30, yy + 38), z = Offset(right - 30, yy + 38);
+          final a = Offset(px + 30, yy + 38 + drop),
+              z = Offset(right - 30, yy + 38 + drop);
           final f = (value - input.min) / (input.max - input.min);
           final knob = Offset.lerp(a, z, f.clamp(0, 1))!;
           marks.add(
@@ -581,7 +594,7 @@ class _Builder {
             Handle('slider-${input.id}', input.id, knob, 14, lineTo: (a, z)),
           );
         });
-        y += 74;
+        y += 74 + drop;
       }
       marks.add(Mark('panel', MarkKind.panel, [px, top, right, y]));
       for (final f in items) {

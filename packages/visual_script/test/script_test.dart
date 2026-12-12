@@ -77,8 +77,13 @@ void main() {
       ),
     );
     final board = script.board();
+    final sw = Stopwatch()..start();
     final problems = board.check();
     expect(problems.first, contains('was stopped'));
+    // Counted work, not time, stops it, and soon enough to keep the app
+    // responsive.
+    expect(problems.first, contains('loop turns'));
+    expect(sw.elapsedMilliseconds, lessThan(1500));
     Guard.reset();
   });
 

@@ -3,7 +3,7 @@
 Runs visuals that the tutor (a model) writes as Dart, and measures how well that works.
 
 - `lib/src/bridge.dart` exposes the kit's visual data model (`package:visual_kit/board.dart`) to interpreted code as `package:visual/visual.dart`, with dart_eval 1.0.2. Tutor code only constructs plain data, so the bridge is one generic wrapper and a declaration table.
-- `lib/src/guard.dart` rewrites tutor code so every loop and function ticks a budget: code that runs longer than 400 ms without returning is stopped (ported from the dart_eval spike).
+- `lib/src/guard.dart` rewrites tutor code so every loop and function ticks a budget: one call into a visual may make 200,000 loop turns and calls (a rich frame uses about 3,000; an endless loop is stopped in about half a second), with a 2 s wall clock backstop. Counting work instead of time means a busy machine never stops correct code. Ported from the dart_eval spike.
 - `lib/src/script.dart` checks imports (only `package:visual/visual.dart` and `dart:math`), compiles, and gives the kit a `Board`: `Script.compile(source).board()`.
 
 ```dart
