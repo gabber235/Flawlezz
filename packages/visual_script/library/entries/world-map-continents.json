@@ -1,9 +1,9 @@
 {
  "id": "world-map-continents",
- "version": 1,
+ "version": 2,
  "kind": "subject",
  "title": "World map with continents",
- "description": "A flat world map in a gentle equal-area projection. Each of the seven continents and five oceans can be pointed out, with the equator and the tropics drawn across it. Anchors at major regions let routes and flows run across the map. For geography, human migration, trade routes, climate zones and the languages of the world.",
+ "description": "A flat world map in a gentle equal-area projection. Each of the seven continents and five oceans can be pointed out, with the equator and the tropics drawn across it. Anchors at major regions let routes and flows run across the map. For geography, voyages of exploration and sea routes around the world, human migration, trade routes, climate zones and the languages of the world.",
  "tags": [
   "world map",
   "map",
@@ -32,7 +32,15 @@
   "arctic",
   "southern ocean",
   "globe",
-  "earth"
+  "earth",
+  "voyages",
+  "voyage around the world",
+  "exploration",
+  "explorers",
+  "age of discovery",
+  "navigation",
+  "sea routes",
+  "circumnavigation"
  ],
  "kinds": [
   "maps"
@@ -46,6 +54,10 @@
   {
    "version": 1,
    "change": "first version"
+  },
+  {
+   "version": 2,
+   "change": "description and tags name voyages of exploration, which the routes across the map already show"
   }
  ],
  "usage": "Subject('w', 'world-map-continents', at: P(0, 0), size: 4, spots: [Spot('africa', label: 'Africa'), Spot('equator', label: 'Equator')], params: [Param('zones', 1)])\n// parts: north-america, south-america, europe, africa, asia, oceania, antarctica, pacific, atlantic, indian, arctic, southern, equator, tropics\n// anchors: alaska, north-america-west, north-america-east, mexico, caribbean, brazil, andes, west-africa, north-africa, east-africa, southern-africa, britain, west-europe, russia, middle-east, india, china, japan, siberia, southeast-asia, australia, new-zealand, south-pole\n// routes: Link('w.china', 'w.west-europe'), Token('t', 'w.east-africa', 'w.middle-east')\n// param zones 0..1: shades the tropical belt between the tropics",

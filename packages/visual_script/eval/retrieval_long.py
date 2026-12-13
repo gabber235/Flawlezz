@@ -27,11 +27,17 @@ Q = "task: search result | query: "
 def head(q):
     m = re.split(r"[:.]", q, maxsplit=1)
     return m[0].strip()
+def bare(q):
+    """The head without dates and numbers; the same as lookup_server.subject."""
+    sys.path.insert(0, "eval")
+    from lookup_server import subject
+    return subject(q)
 def sentences(q):
     return [s.strip() for s in re.split(r"[:.;]\s+", q) if len(s.strip()) > 3]
 methods = {
   "full": lambda q: [q],
   "head": lambda q: [head(q)],
+  "head, no numbers": lambda q: [bare(q)],
   "max(full, head)": lambda q: [q, head(q)],
   "max(sentences)": lambda q: sentences(q) or [q],
   "max(full, sentences)": lambda q: [q] + sentences(q),
@@ -70,7 +76,7 @@ for name, f in methods.items():
     ms = (time.time() - t0) * 1000 / len(cases)
     cv, top1, t, g = score(rows)
     print(f"{name:22s} cv {cv:.0%}  top1 {top1:.0%}  thr {t:.3f}  {g}  {ms:.0f} ms/lookup")
-    if name in ("full", "max(full, head)", "max(full, sentences)"):
+    if name in ("head", "head, no numbers"):
         for c, r in zip(cases, rows):
             if c["group"] == "eval held out" and c["expect"]:
                 print("    ", c["id"], c["expect"], r[:2])

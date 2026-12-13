@@ -5,8 +5,8 @@ per request with the entries that fit it.
 Chosen from the comparison in eval/retrieval/report.md: best cross validated
 accuracy, about 20 to 50 ms a lookup on CPU, 197 MB, runs locally. A request
 is matched by its subject, the head before its first colon or full stop
-("Magellan's voyage around the world from 1519 to 1522"): the details after
-it dilute the match (eval/retrieval_long.py, in the same report).
+("Magellan's voyage around the world"): the details after it, and dates,
+dilute the match (eval/retrieval_long.py, in the same report).
 
   python eval/lookup_server.py <models dir> <entries dir>
 
@@ -44,8 +44,18 @@ def doc_text(e):
 
 
 def subject(request):
-    """The head of a request, before its first colon or full stop."""
-    return re.split(r"[:.]", request, maxsplit=1)[0].strip() or request
+    """The head of a request, before its first colon or full stop, without
+    its dates and numbers ("from 1519 to 1522"), which carry no subject and
+    pull the match away from it."""
+    head = re.split(r"[:.]", request, maxsplit=1)[0].strip() or request
+    bare = re.sub(
+        r"\b(?:from|in|between|around|circa)?\s*\d[\d,.]*(?:\s*(?:to|and|-)\s*\d[\d,.]*)?",
+        " ",
+        head,
+    )
+    bare = re.sub(r"(?:\s*,)+\s*$", "", bare)
+    bare = re.sub(r"\s+", " ", re.sub(r"(?:\s*,){2,}", ",", bare)).strip()
+    return bare or head
 
 
 def main():
@@ -93,4 +103,5 @@ def main():
         print(json.dumps({"hits": hits, "ms": round((time.time() - t) * 1000, 1)}), flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

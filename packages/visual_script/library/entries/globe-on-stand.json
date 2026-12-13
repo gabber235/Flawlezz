@@ -1,6 +1,6 @@
 {
  "id": "globe-on-stand",
- "version": 1,
+ "version": 2,
  "kind": "subject",
  "title": "Tilted globe on stand",
  "description": "A desk globe on a brass meridian ring and turned wooden stand, its axis tilted 23.5 degrees, with latitude and longitude lines, the equator, the tropics, the prime meridian and visible continents. Param turn spins it from Europe and Africa toward the Americas; tilt sets the axial tilt. For seasons, time zones, latitude and longitude, and day and night.",
@@ -22,7 +22,12 @@
   "north pole",
   "geography",
   "continents",
-  "meridian ring"
+  "meridian ring",
+  "voyage around the world",
+  "exploration",
+  "explorers",
+  "age of discovery",
+  "circumnavigation"
  ],
  "kinds": [
   "maps",
@@ -37,6 +42,10 @@
   {
    "version": 1,
    "change": "first version"
+  },
+  {
+   "version": 2,
+   "change": "tags for voyages and exploration, which the map shows but no tag named"
   }
  ],
  "usage": "Subject('g', 'globe-on-stand', at: P(0, 0), size: 3, spots: [Spot('equator', label: 'Equator')], params: [Param('tilt', 23.5), Param('turn', 0)])\n// parts: axis, north-pole, equator, tropics, prime-meridian, meridian-ring, stand. anchors: north, south, left, right, base. params: tilt 0..30 degrees (axis, grid, poles), turn 0..1 (0 Europe and Africa face, 1 the Americas)",
