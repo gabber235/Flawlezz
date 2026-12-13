@@ -1,0 +1,47 @@
+{
+  "id": "doppler",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "ambulance siren sound",
+      "ms": 0.085,
+      "loadMs": 14,
+      "hits": [
+        "gramophone",
+        "loudspeaker-cutaway",
+        "tuning-fork",
+        "piano-key-action"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 28260,
+      "outputTokens": 5612,
+      "compileMs": 50,
+      "checkMs": 34,
+      "layoutMs": 106,
+      "firstFrameMs": 14,
+      "totalMs": 28464,
+      "lines": 52,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The ambulance is a tiny dot and the scene is mostly thin concentric rings on a generic hills backdrop, with no recognisable ambulance or listener illustration and small labels, so it reads as a plain diagram rather than a real illustration.",
+    "ms": 3483
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "projectile",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "projectile launch cannon",
+      "ms": 0.047,
+      "loadMs": 14,
+      "hits": []
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 13095,
+      "outputTokens": 2569,
+      "compileMs": 857,
+      "checkMs": 407,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 14359,
+      "lines": 48,
+      "errors": [
+        "Step 2 with angle = 80: Dot \"ball\" at P(6.980002925013649, 19.792781844754163) is outside the chart (x 0 to 50, y 0 to 12). Widen the axes or keep the dot inside."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 12178,
+      "outputTokens": 2421,
+      "compileMs": 129,
+      "checkMs": 20,
+      "layoutMs": 217,
+      "firstFrameMs": 389,
+      "totalMs": 12933,
+      "lines": 52,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 4,
+      "fit": 2,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The ball is a tiny dot at the end of a thin arc on a generic chart, with no launcher or cannon, so the scene reads as a plain graph rather than an illustrated projectile scene.",
+    "ms": 2904
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "circuit",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "electric circuit battery",
+      "ms": 0.07,
+      "loadMs": 14,
+      "hits": [
+        "telephone-switchboard"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 15604,
+      "outputTokens": 3208,
+      "compileMs": 105,
+      "checkMs": 27,
+      "layoutMs": 107,
+      "firstFrameMs": 41,
+      "totalMs": 15884,
+      "lines": 42,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 50,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The circuit is a sparse set of thin lines with a small battery and bulb and a tiny switch, on a generic brick-wall lab backdrop, so the bulb lacks a hero glow and the label text is small.",
+    "ms": 3693
+  }
+}

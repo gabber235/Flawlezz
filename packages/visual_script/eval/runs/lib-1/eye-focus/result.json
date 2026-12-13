@@ -1,0 +1,47 @@
+{
+  "id": "eye-focus",
+  "set": "held-out",
+  "usesLibrary": true,
+  "searches": [
+    {
+      "query": "human eye lens",
+      "ms": 0.103,
+      "loadMs": 15,
+      "hits": [
+        "human-eye",
+        "human-heart",
+        "human-ear",
+        "world-map-continents"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16482,
+      "outputTokens": 2862,
+      "compileMs": 40,
+      "checkMs": 5,
+      "layoutMs": 34,
+      "firstFrameMs": 18,
+      "totalMs": 16579,
+      "lines": 29,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 50,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 4,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The eye occupies only a small central portion of the stage with large empty areas around it, and the thin ray lines, small labels, and a lens callout line that crosses the cornea make the scene feel like a modest diagram rather than a full illustration.",
+    "ms": 3261
+  }
+}

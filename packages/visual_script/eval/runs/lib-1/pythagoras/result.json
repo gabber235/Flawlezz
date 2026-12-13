@@ -1,0 +1,47 @@
+{
+  "id": "pythagoras",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "right triangle squares",
+      "ms": 0.094,
+      "loadMs": 14,
+      "hits": [
+        "galton-board",
+        "town-street-plan",
+        "pictogram-bars",
+        "reaction-equation"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 19728,
+      "outputTokens": 4108,
+      "compileMs": 54,
+      "checkMs": 6,
+      "layoutMs": 89,
+      "firstFrameMs": 31,
+      "totalMs": 19908,
+      "lines": 43,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 25,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 2,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The scene is a plain coordinate-grid diagram with thin outlines, small dots and tiny labels on a generic backdrop, and the squares overlap the axes and the 'Right triangle' label, so nothing reads as an illustrated hero object.",
+    "ms": 3217
+  }
+}

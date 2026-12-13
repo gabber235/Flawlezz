@@ -1,0 +1,47 @@
+{
+  "id": "water-molecule",
+  "set": "seen",
+  "usesLibrary": true,
+  "searches": [
+    {
+      "query": "water molecule",
+      "ms": 0.078,
+      "loadMs": 14,
+      "hits": [
+        "water-molecule",
+        "caffeine-molecule",
+        "water-tower",
+        "dna-double-helix"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9149,
+      "outputTokens": 1460,
+      "compileMs": 60,
+      "checkMs": 5,
+      "layoutMs": 172,
+      "firstFrameMs": 17,
+      "totalMs": 9403,
+      "lines": 37,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 57,
+    "scores": {
+      "fill": 3,
+      "focus": 4,
+      "depth": 4,
+      "type": 3,
+      "fit": 4,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The lab-wall tile backdrop is generic and the molecule leaves large empty areas, while the tiny partial-charge label and small charge markers (one hidden behind the label) feel cramped and unclear.",
+    "ms": 3204
+  }
+}
