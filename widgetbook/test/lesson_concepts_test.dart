@@ -1,0 +1,92 @@
+// Every frame of every lesson concept renders in both themes on a phone held
+// upright, a phone held sideways and a desktop, without overflow. With
+// SHOT_DIR set, each render is also written there as a PNG for review.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flawlezz_widgetbook/main.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:visual_kit/test_fonts.dart';
+import 'package:visual_kit/visual_kit.dart';
+
+/// The kit's stage fonts and the concepts' own, from disk.
+Future<void> _loadFonts() async {
+  await loadStageFonts('../packages/visual_kit/fonts');
+  for (final family in [
+    'BricolageGrotesque',
+    'AtkinsonHyperlegibleNext',
+    'ShantellSans',
+  ]) {
+    final loader = FontLoader(family)
+      ..addFont(
+        Future.value(
+          ByteData.sublistView(File('fonts/$family.ttf').readAsBytesSync()),
+        ),
+      );
+    await loader.load();
+  }
+}
+
+String _slug(String s) => s
+    .toLowerCase()
+    .replaceAll(RegExp('[^a-z0-9]+'), '-')
+    .replaceAll(RegExp(r'^-|-$'), '');
+
+void main() {
+  setUpAll(_loadFonts);
+  final shots = Platform.environment['SHOT_DIR'];
+
+  test('there are three concepts of five frames each', () {
+    expect(lessonConcepts, hasLength(3));
+    expect(Beat.values, hasLength(5));
+  });
+
+  for (final concept in lessonConcepts) {
+    for (final beat in Beat.values) {
+      for (final palette in [StagePalette.night, StagePalette.day]) {
+        for (final size in [desktop, phoneSideways, phoneUpright]) {
+          final mode = palette.isNight ? 'dark' : 'light';
+          final frame = beatNames[beat]!;
+          testWidgets('${concept.name}, $frame, $mode, ${size.name}', (
+            tester,
+          ) async {
+            tester.view
+              ..physicalSize = size.size * 2
+              ..devicePixelRatio = 2;
+            addTearDown(tester.view.reset);
+            final key = GlobalKey();
+            await tester.pumpWidget(
+              WidgetsApp(
+                color: const Color(0xFF000000),
+                builder: (context, _) => StageTheme(
+                  palette: palette,
+                  child: RepaintBoundary(key: key, child: concept.frame(beat)),
+                ),
+              ),
+            );
+            await tester.pump(const Duration(milliseconds: 600));
+            await tester.pump(const Duration(milliseconds: 600));
+            expect(tester.takeException(), isNull);
+            if (shots == null) return;
+            final boundary =
+                key.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
+            await tester.runAsync(() async {
+              final image = await boundary.toImage(pixelRatio: 2);
+              final png = await image.toByteData(
+                format: ui.ImageByteFormat.png,
+              );
+              await File(
+                '$shots/${_slug(concept.name)}-${_slug(frame)}'
+                '-${_slug(size.name)}-$mode.png',
+              ).writeAsBytes(png!.buffer.asUint8List());
+            });
+          });
+        }
+      }
+    }
+  }
+}

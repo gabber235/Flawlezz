@@ -6,3 +6,15 @@ The catalogue of the visual kit (`packages/visual_kit`): every part and both sce
 flutter run -d linux   # from this folder
 flutter test           # every use case builds and runs in every theme and viewport
 ```
+
+## Lesson concepts
+
+The category "Lesson concepts" (`lib/lesson_concepts/`) holds three answers to how a lesson moment works and looks. Each is a storyboard of the same five beats of one moment in the projectile lesson: the tutor asks where a 35° and a 55° throw land and holds the scene, hears the prediction, plays on, changes the scenario, and the learner looks back.
+
+- **Tape**: one stage and one tape. The voice mark is the tape's head, your words print on it, and a thread runs from each word the tutor picked up to the thing it changed. Looking back is sliding the tape; the stage rewinds.
+- **Notebook**: the stage, and beside it a page of findings the tutor keeps: a still, what was found, how it came up, with your own words in your hand.
+- **Trail**: nothing but the world. Words are written into the scene, and looking back widens the view over a meadow that still holds every earlier throw.
+
+The scene is drawn with the kit's own parts and the stakes are real grabbables. What the kit does not do yet is mocked here and marked in the code: holding a part until the learner predicts, threads from heard words to scene objects, stills of earlier states, and several scenes on one backdrop.
+
+`test/lesson_concepts_test.dart` renders every frame in both themes on a phone held upright, a phone held sideways and a desktop. Set `SHOT_DIR` to a folder to also get each render as a PNG.
