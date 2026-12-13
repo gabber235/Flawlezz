@@ -220,11 +220,12 @@ class ThreadPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     for (final (from, to, color) in threads) {
-      final bend = (from.dy - to.dy).abs() * .45;
+      // Leaves and arrives upright, whichever end is higher.
+      final bend = (to.dy - from.dy) * .45;
       canvas.drawPath(
         Path()
           ..moveTo(from.dx, from.dy)
-          ..cubicTo(from.dx, from.dy - bend, to.dx, to.dy + bend, to.dx, to.dy),
+          ..cubicTo(from.dx, from.dy + bend, to.dx, to.dy - bend, to.dx, to.dy),
         Paint()
           ..color = color.withValues(alpha: .85)
           ..style = PaintingStyle.stroke

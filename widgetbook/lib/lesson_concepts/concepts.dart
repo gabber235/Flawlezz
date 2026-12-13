@@ -5,10 +5,14 @@ import 'package:widgetbook/widgetbook.dart';
 
 import 'moment.dart';
 import 'notebook.dart';
+import 'state_lesson.dart';
+import 'state_notebook.dart';
+import 'state_tape.dart';
 import 'tape.dart';
 import 'trail.dart';
 
 export 'moment.dart' show Beat, beatNames;
+export 'state_lesson.dart' show Turn, turnNames;
 
 /// A concept: its name and the screen it shows at each beat.
 typedef LessonConcept = ({String name, Widget Function(Beat beat) frame});
@@ -17,6 +21,20 @@ final List<LessonConcept> lessonConcepts = [
   (name: 'Tape', frame: (beat) => TapeFrame(beat, key: ValueKey(beat))),
   (name: 'Notebook', frame: (beat) => NotebookFrame(beat, key: ValueKey(beat))),
   (name: 'Trail', frame: (beat) => TrailFrame(beat, key: ValueKey(beat))),
+];
+
+/// Tape and Notebook again, on a real and abstract lesson.
+typedef StateConcept = ({String name, Widget Function(Turn turn) frame});
+
+final List<StateConcept> stateConcepts = [
+  (
+    name: 'Tape, hard and soft state',
+    frame: (turn) => StateTapeFrame(turn, key: ValueKey(turn)),
+  ),
+  (
+    name: 'Notebook, hard and soft state',
+    frame: (turn) => StateNotebookFrame(turn, key: ValueKey(turn)),
+  ),
 ];
 
 /// The Widgetbook category: one component per concept, one use case per beat.

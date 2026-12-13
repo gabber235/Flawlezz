@@ -17,4 +17,6 @@ The category "Lesson concepts" (`lib/lesson_concepts/`) holds three answers to h
 
 The scene is drawn with the kit's own parts and the stakes are real grabbables. What the kit does not do yet is mocked here and marked in the code: holding a part until the learner predicts, threads from heard words to scene objects, stills of earlier states, and several scenes on one backdrop.
 
+Tape and Notebook are also built for a longer and more abstract lesson, "Hard state vs soft state" (`state_*.dart`), in five turns: the first two seconds while the scene is still being drawn, a prediction by voice at a sender crash, half an answer with the tutor pointing at the part that was skipped, a confused learner and a reworded question with a new view, and a look back over seven scene states. The network scene is one function of plain data (`Net`), and `NetGeo` gives the screen around it the same positions, so a thread can end on the slider or the timeout clock.
+
 `test/lesson_concepts_test.dart` renders every frame in both themes on a phone held upright, a phone held sideways and a desktop. Set `SHOT_DIR` to a folder to also get each render as a PNG.
