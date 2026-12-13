@@ -3,7 +3,10 @@
 per request with the entries that fit it.
 
 Chosen from the comparison in eval/retrieval/report.md: best cross validated
-accuracy (88%), about 20 ms a lookup on CPU, 197 MB, runs locally.
+accuracy, about 20 to 50 ms a lookup on CPU, 197 MB, runs locally. A request
+is matched by its subject, the head before its first colon or full stop
+("Magellan's voyage around the world from 1519 to 1522"): the details after
+it dilute the match (eval/retrieval_long.py, in the same report).
 
   python eval/lookup_server.py <models dir> <entries dir>
 
@@ -14,6 +17,7 @@ with only the entries scoring at least THRESHOLD, best first.
 
 import glob
 import json
+import re
 import sys
 import time
 
@@ -22,8 +26,8 @@ import onnxruntime as ort
 from tokenizers import Tokenizer
 
 # The threshold with the best accuracy on eval/retrieval.json for this model
-# (report.md); under it the lookup says nothing fits.
-THRESHOLD = 0.329
+# matching subjects (report.md); under it the lookup says nothing fits.
+THRESHOLD = 0.318
 MODEL = "embeddinggemma-300m-ONNX"
 QUERY = "task: search result | query: "
 DOC = "title: none | text: "
@@ -39,11 +43,21 @@ def doc_text(e):
     )
 
 
+def subject(request):
+    """The head of a request, before its first colon or full stop."""
+    return re.split(r"[:.]", request, maxsplit=1)[0].strip() or request
+
+
 def main():
     models, entries_dir = sys.argv[1], sys.argv[2]
     t = time.time()
+    # A few threads: as fast as one per core on an idle machine, and much
+    # steadier when the machine is busy.
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = 4
+    opts.inter_op_num_threads = 1
     sess = ort.InferenceSession(
-        f"{models}/{MODEL}/onnx/model_q4.onnx", providers=["CPUExecutionProvider"]
+        f"{models}/{MODEL}/onnx/model_q4.onnx", opts, providers=["CPUExecutionProvider"]
     )
     tok = Tokenizer.from_file(f"{models}/{MODEL}/tokenizer.json")
     tok.enable_truncation(512)
@@ -73,7 +87,7 @@ def main():
             continue
         req = json.loads(line)
         t = time.time()
-        s = docs @ embed(QUERY + req["query"])
+        s = docs @ embed(QUERY + subject(req["query"]))
         order = np.argsort(-s)[: req.get("limit", 3)]
         hits = [{"id": ids[i], "score": round(float(s[i]), 3)} for i in order if s[i] >= THRESHOLD]
         print(json.dumps({"hits": hits, "ms": round((time.time() - t) * 1000, 1)}), flush=True)

@@ -1,0 +1,51 @@
+{
+  "id": "bubble-sort",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 44,
+    "hits": [
+      {
+        "id": "sorted-bookshelf",
+        "score": 0.318
+      },
+      {
+        "id": "fan-of-playing-cards",
+        "score": 0.318
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 21306,
+      "outputTokens": 5404,
+      "reasoningTokens": 4382,
+      "thinkMs": 18853,
+      "turns": 1,
+      "compileMs": 54,
+      "checkMs": 5,
+      "layoutMs": 286,
+      "firstFrameMs": 11,
+      "totalMs": 21662,
+      "lines": 81,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "Six identical green bars on a generic gradient backdrop give no hero subject and no topic-specific setting, and the bars' value labels are small while the stage has large empty areas at the top-left and sides.",
+    "ms": 3791
+  }
+}

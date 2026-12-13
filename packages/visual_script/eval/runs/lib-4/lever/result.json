@@ -1,0 +1,55 @@
+{
+  "id": "lever",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 20,
+    "hits": [
+      {
+        "id": "balance-scale",
+        "score": 0.472
+      },
+      {
+        "id": "piano-key-action",
+        "score": 0.437
+      },
+      {
+        "id": "water-tower",
+        "score": 0.411
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 15737,
+      "outputTokens": 3510,
+      "reasoningTokens": 2854,
+      "thinkMs": 14099,
+      "turns": 1,
+      "compileMs": 33,
+      "checkMs": 3,
+      "layoutMs": 51,
+      "firstFrameMs": 9,
+      "totalMs": 15833,
+      "lines": 37,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The lever plank is a thin curved line that barely reads as a plank, with a tiny map-pin fulcrum and a generic hills backdrop, so the subject is weak and the load cube sits detached from the line's end.",
+    "ms": 3256
+  }
+}

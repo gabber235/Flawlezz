@@ -18,14 +18,15 @@ if (problems.isEmpty) {
 
 `eval/` asks a model for a visual for each of the 20 requests in `eval/requests.json` (physics, networking, biology, chemistry, history, maths, algorithms, economics, language, music, geography, a software tool), then for each answer: compiles it, runs the self check, shows every step on a desktop stage and runs the layout check on its pixels, and on any failure sends the problems back for one repair round. It records the time of every stage, the lines written and every failure, and renders the last step at night and by day.
 
+Run it from the dev shell (`devenv shell`), which has Flutter, the lookup's Python and `EVAL_LOOKUP_MODELS`; run `lookup-model` once to download EmbeddingGemma into the cache. The model is called through OpenRouter, so the key comes from SecretSpec:
+
 ```sh
 cd packages/visual_script
-EVAL_RUN=after flutter test eval/run_eval_test.dart          # the declarative guide (eval/guide.md)
-EVAL_RUN=before EVAL_GUIDE=guide_before.md flutter test eval/run_eval_test.dart   # drawing only
-EVAL_RUN=replay EVAL_REPLAY=after flutter test eval/run_eval_test.dart          # same answers, current kit
+secretspec run --reason "visual eval model calls" -- env EVAL_RUN=lib-4 EVAL_LOOKUP_IMAGES=1 flutter test eval/run_eval_test.dart
+EVAL_RUN=replay EVAL_REPLAY=lib-4 EVAL_JUDGE=0 flutter test eval/run_eval_test.dart   # same answers, current kit, no model
 ```
 
-Settings: `EVAL_MODEL` (default `haiku`), `EVAL_EFFORT` (default `low`), `EVAL_THINKING` (thinking token budget, default `0`), `EVAL_ONLY` (comma separated ids), `EVAL_REPAIR=0`. Each run writes `eval/runs/<run>/report.md`, `sheet.png` (every render at a glance), and per request the answers, the renders and `result.json`. The model is called through `claude -p` with no tools, from a temporary folder outside the repository, with the guide as its whole system prompt.
+Settings: `EVAL_MODEL` (OpenRouter id, default `anthropic/claude-haiku-5.5`), `EVAL_EFFORT` (reasoning effort, default `low`), `EVAL_ONLY` (comma separated ids), `EVAL_SET` (`seen`, `held-out` or `all`), `EVAL_REPAIR=0`, `EVAL_LIBRARY=0`, `EVAL_LOOKUP=0`, `EVAL_LOOKUP_IMAGES=1`, `EVAL_JUDGE=0`. Each run writes `eval/runs/<run>/report.md`, the contact sheets, and per request the answers and `result.json` with the time and tokens of every stage (thinking and writing apart). The model gets the guide as its system prompt and `search_library` as its only tool. The look judge and the library builder still use `claude -p`.
 
 The guides are part of the eval: `eval/guide.md` is what the model reads, and a test compiles and checks its example.
 
@@ -58,10 +59,16 @@ The visual library (`library/`, 54 entries built offline by a strong model and c
 | `lib-3` (lookup before the model) | held out | 6 | 9 | 27.2 s | 52.4 s | 44 | 36 | 2 of 11 |
 | `lib-3-hedge` (two first answers at once) | seen | 16 | 20 | 23.0 s | 36.7 s | 48 | 43 | 5 of 20 |
 | `lib-3-hedge` (two first answers at once) | held out | 5 | 8 | 31.0 s | 54.7 s | 50 | 39 | 3 of 11 |
+| **`lib-4`** (OpenRouter, kit fixes layout, lookup by subject) | seen | 18 | 20 | 12.5 s | 22.6 s | 48 | 39 | 5 of 20 |
+| **`lib-4`** (OpenRouter, kit fixes layout, lookup by subject) | held out | 8 | 11 | 12.1 s | 21.3 s | 47 | 36 | 1 of 11 |
+| `replay-lib-4-nofix` (same answers, kit before it fixed layout) | seen | 14 | | | | | | |
+| `replay-lib-4-nofix` (same answers, kit before it fixed layout) | held out | 4 | | | | | | |
 
 From `lib-3` on, the harness looks up the library before the model writes (`eval/lookup.dart`, `eval/lookup_server.py`): EmbeddingGemma 300M (q4 ONNX, 197 MB, about 50 ms a lookup with the round trip) finds the entries that fit the request, and their description, parts, usage and picture go in the first message. `search_library` (word search) stays as a tool for anything else. The method was chosen on a labelled set of 106 requests (`eval/retrieval.json`, `eval/retrieval/report.md`): 88% cross validated accuracy against 73% for the word search, Gemini embeddings 83%. Pictures of the entries add no measurable model time (`img-off`, `img-on`). Times in these rows count lookup, all attempts and all checks; the lookup needs `EVAL_LOOKUP_PYTHON` (numpy, onnxruntime, tokenizers) and `EVAL_LOOKUP_MODELS`.
 
 Where the time goes: the model call is about 1.5 s plus 4.3 ms per output token, and 60 to 85% of the output tokens of `claude-haiku-5-5` are thinking, which `claude -p` does not switch off (`MAX_THINKING_TOKENS=0`, `alwaysThinkingEnabled` and the disable flags all leave it on; the API accepts thinking disabled for this model at effort high or below). Every `lib-3` request over 30 s needed a repair; every answer that passed first time took under 29 s. 38 of the 46 failed attempts in `lib-3` and `lib-3-hedge` were layout complaints (labels with no free spot, overlaps, links through things).
+
+From `lib-4` on, the model is called through OpenRouter (`anthropic/claude-haiku-5.5`, reasoning effort low, `eval/openrouter.dart`), the kit fixes crowded layouts itself (labels move out on leader lines or chips or into smaller type, things too close shrink, links bend around things), and the lookup matches the request's subject (`eval/retrieval/report.md`, long requests). In `lib-4` the model call took a median 10.9 s: thinking (time to the first written token) a median 8.7 s and at worst 18.9 s for 4,382 thinking tokens, writing a median 2.1 s; output a median 2,377 tokens of which 1,521 thinking. Every request passed, the worst in 22.6 s; the lookup took 23 ms. On the same answers the kit before self fixing passes 18 of 31 first time against 26 of 31. Asking for two first answers at once (`lib-3-hedge`) did not pay off once the worst case was under 30 s, so it was dropped. The machine was shared with other work during `lib-4` (load 6 to 13 on 16 cores).
 
 Visuals that use a library subject score higher than those that fall back to the basic parts (`lib-1`: 57 and 50 against 43 and 39; `lib-2`: 50 and 46 against 39 and 39). In `lib-2` one judge answer was unreadable, so two-dice has no score.
 

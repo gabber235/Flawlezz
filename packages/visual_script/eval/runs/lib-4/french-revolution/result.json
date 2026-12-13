@@ -1,0 +1,42 @@
+{
+  "id": "french-revolution",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 27,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 9318,
+      "outputTokens": 2277,
+      "reasoningTokens": 1259,
+      "thinkMs": 6409,
+      "turns": 1,
+      "compileMs": 40,
+      "checkMs": 22,
+      "layoutMs": 159,
+      "firstFrameMs": 9,
+      "totalMs": 9548,
+      "lines": 49,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 2,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a scatter of equally weighted small icons (Bastille, scroll, flag, two figures) with no single hero, over a generic city skyline that does not suggest Revolutionary Paris, and the timeline labels are tiny and crowded around 1789-1790.",
+    "ms": 3666
+  }
+}

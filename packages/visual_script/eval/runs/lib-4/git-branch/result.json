@@ -1,0 +1,42 @@
+{
+  "id": "git-branch",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 18,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 8226,
+      "outputTokens": 1940,
+      "reasoningTokens": 1082,
+      "thinkMs": 5873,
+      "turns": 1,
+      "compileMs": 62,
+      "checkMs": 5,
+      "layoutMs": 115,
+      "firstFrameMs": 11,
+      "totalMs": 8419,
+      "lines": 47,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "It is a plain node-and-arrow diagram with small commit pills and a generic starry or sky backdrop, with no hero object and little depth, plus a large empty area in the lower right and a stat card that adds little.",
+    "ms": 3395
+  }
+}

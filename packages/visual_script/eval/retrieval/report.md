@@ -11,3 +11,16 @@
 | BGE small en v1.5 int8 | 92% | 97% | 83% (threshold 0.611) | 81% | 13/20 | 6/11 | 57/61 | 12/14 | 6.0 ms | 13.6 ms | 34 MB on disk, loads in 185 ms |
 | hybrid: bm25 + gemini-embedding-001 | 96% | 97% | 85% (threshold 0.0325) | 84% | 12/20 | 9/11 | 59/61 | 10/14 | 251.7 ms | 280.5 ms | rank fusion of both |
 | rerank: gemini-embedding-001 + MiniLM cross encoder | 91% | 97% | 86% (threshold -8.16) | 85% | 14/20 | 7/11 | 56/61 | 14/14 | 413.3 ms | 537.2 ms | +23 MB reranker |
+
+## Long requests
+
+Eval requests are long (a subject, then details), and their details dilute the match: the right entry ranks first for binary-search and magellan but scores under the threshold. Embedding only the head (`eval/retrieval_long.py`, EmbeddingGemma q4):
+
+| Query text | Accuracy, cross validated | Eval seen | Eval held out | Synonyms | Nothing fits |
+|---|---|---|---|---|---|
+| full request | 88% | 16/20 | 7/11 | 57/61 | 14/14 |
+| **head only** (threshold 0.318) | 86% | 15/20 | **10/11** | 56/61 | 14/14 |
+| best of full and head | 88% | 16/20 | 7/11 | 57/61 | 14/14 |
+| best sentence | 83% | 13/20 | 7/11 | 55/61 | 14/14 |
+
+The lookup matches the head: 25 of the 31 eval requests right against 23, at a small cost on short synonym queries, and shorter text embeds faster.

@@ -1,0 +1,42 @@
+{
+  "id": "quadratic",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 27,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 16685,
+      "outputTokens": 3835,
+      "reasoningTokens": 2733,
+      "thinkMs": 14588,
+      "turns": 1,
+      "compileMs": 68,
+      "checkMs": 14,
+      "layoutMs": 160,
+      "firstFrameMs": 16,
+      "totalMs": 16943,
+      "lines": 57,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 1,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The graph is a flat thin-line plot on a generic gradient backdrop with small dots and a curve that is clipped into flat horizontal segments at the top, so it lacks depth, a hero subject and a topic-specific setting.",
+    "ms": 3113
+  }
+}

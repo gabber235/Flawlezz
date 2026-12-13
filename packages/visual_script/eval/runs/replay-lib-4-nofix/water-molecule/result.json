@@ -1,0 +1,24 @@
+{
+  "id": "water-molecule",
+  "set": "seen",
+  "usesLibrary": true,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 5910,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 62,
+      "checkMs": 23,
+      "layoutMs": 192,
+      "firstFrameMs": 15,
+      "totalMs": 6202,
+      "lines": 42,
+      "errors": []
+    }
+  ]
+}

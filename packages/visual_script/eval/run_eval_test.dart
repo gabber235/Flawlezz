@@ -62,7 +62,6 @@ final _set = _env['EVAL_SET'] ?? 'all';
 final _lookupModels = _useLibrary && _env['EVAL_LOOKUP'] != '0'
     ? _env['EVAL_LOOKUP_MODELS']
     : null;
-final _hedge = int.parse(_env['EVAL_HEDGE'] ?? '1');
 final _lookupImages = _env['EVAL_LOOKUP_IMAGES'] == '1';
 final _cards = {
   for (final f in Directory('library/entries').listSync().whereType<File>())
@@ -172,15 +171,6 @@ Future<Answer> _askModel(
   );
 }
 
-/// Waits for the first of [pending] to arrive, and takes it out.
-Future<Answer> _next(List<Future<Answer>> pending) async {
-  final (f, a) = await Future.any([
-    for (final f in pending) f.then((a) => (f, a)),
-  ]);
-  pending.remove(f);
-  return a;
-}
-
 class _Result {
   _Result(this.id, this.subject, this.request, this.set);
   final String id, subject, request, set;
@@ -200,16 +190,11 @@ class _Result {
   bool get usesLibrary => attempts.last.code.contains('Subject(');
   LookScore? look;
 
-  /// How many attempts came before any repair (more than one when hedged).
-  int firstRound = 1;
-  bool get firstTry => attempts.take(firstRound).any((a) => a.ok);
-  bool get repaired => attempts.length > firstRound;
+  bool get firstTry => attempts.first.ok;
+  bool get repaired => attempts.length > 1;
   bool get passed => attempts.last.ok;
 
-  /// Wall time from the lookup to the accepted visual, when answers were
-  /// asked for at once and so overlap; otherwise the parts add up.
-  int? wallMs;
-  int get totalMs => wallMs ?? attempts.fold(lookupMs, (t, a) => t + a.totalMs);
+  int get totalMs => attempts.fold(lookupMs, (t, a) => t + a.totalMs);
 }
 
 void main() {
@@ -252,8 +237,6 @@ void main() {
       final searchLog = File('${dir.path}/search.jsonl');
       if (searchLog.existsSync()) searchLog.deleteSync();
       Answer? answer;
-      final wall = Stopwatch()..start();
-      final pending = <Future<Answer>>[];
       if (_replay != null) {
         final old = File('eval/runs/$_replay/$id/attempt-1.dart');
         final json =
@@ -271,34 +254,21 @@ void main() {
       } else {
         await tester.runAsync(() async {
           res.found = await _lookup?.find(res.request);
-          pending.addAll([
-            for (var i = 0; i < _hedge; i++)
-              _askModel(
-                _system(guide),
-                _ask(res.request, res.found),
-                searchLog: searchLog,
-                images: [
-                  if (_lookupImages)
-                    for (final h in res.found?.hits ?? const <LookupHit>[])
-                      'library/renders/${h.id}-night.png',
-                ],
-              ),
-          ]);
-          answer = await _next(pending);
+          answer = await _askModel(
+            _system(guide),
+            _ask(res.request, res.found),
+            searchLog: searchLog,
+            images: [
+              if (_lookupImages)
+                for (final h in res.found?.hits ?? const <LookupHit>[])
+                  'library/renders/${h.id}-night.png',
+            ],
+          );
         });
       }
       var a = await tryVisual(tester, answer!, library: _library);
       res.attempts.add(a);
       File('${dir.path}/attempt-1.dart').writeAsStringSync(a.code);
-      while (!a.ok && pending.isNotEmpty) {
-        await tester.runAsync(() async => answer = await _next(pending));
-        a = await tryVisual(tester, answer!, library: _library);
-        res.attempts.add(a);
-        res.firstRound++;
-        File(
-          '${dir.path}/attempt-${res.attempts.length}.dart',
-        ).writeAsStringSync(a.code);
-      }
       if (!a.ok && _repair && _replay == null) {
         await tester.runAsync(() async {
           answer = await _askModel(
@@ -312,12 +282,6 @@ void main() {
         File(
           '${dir.path}/attempt-${res.attempts.length}.dart',
         ).writeAsStringSync(a.code);
-      }
-      if (_hedge > 1) res.wallMs = wall.elapsedMilliseconds;
-      // Answers not needed still run to the end; wait for them after the
-      // clock stops so they do not slow the next request.
-      if (pending.isNotEmpty) {
-        await tester.runAsync(() => Future.wait(pending));
       }
       if (searchLog.existsSync()) {
         res.searches.addAll([
@@ -474,7 +438,7 @@ String _report(List<_Result> rs, String dir) {
     ..writeln('# Visual eval: $_run')
     ..writeln()
     ..writeln(
-      '- **Guide**: `$_guideFile`; **model**: ${models.join(', ')} (OpenRouter, reasoning effort $_effort)${_hedge > 1 ? '; $_hedge first answers asked for at once, times are wall time' : ''}',
+      '- **Guide**: `$_guideFile`; **model**: ${models.join(', ')} (OpenRouter, reasoning effort $_effort)',
     )
     ..writeln(
       '- **Library**: ${_useLibrary ? '${_library.entries.length} entries, ${_lookupModels != null ? 'looked up before the model writes (EmbeddingGemma${_lookupImages ? ', with pictures' : ', text only'}), and ' : ''}searched with the search_library tool' : 'off'}',

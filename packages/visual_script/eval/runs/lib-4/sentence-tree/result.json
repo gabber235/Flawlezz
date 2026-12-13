@@ -1,0 +1,42 @@
+{
+  "id": "sentence-tree",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 35,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 11931,
+      "outputTokens": 2876,
+      "reasoningTokens": 1748,
+      "thinkMs": 9131,
+      "turns": 1,
+      "compileMs": 69,
+      "checkMs": 318,
+      "layoutMs": 115,
+      "firstFrameMs": 14,
+      "totalMs": 12447,
+      "lines": 55,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "The tree is a generic diagram of small pill-shaped labels and thin arrows on a plain gradient backdrop, with no hero object, no illustrative depth, and a setting unrelated to grammar.",
+    "ms": 3020
+  }
+}

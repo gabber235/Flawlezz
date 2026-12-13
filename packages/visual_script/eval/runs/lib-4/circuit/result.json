@@ -1,0 +1,42 @@
+{
+  "id": "circuit",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 20,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 11952,
+      "outputTokens": 2870,
+      "reasoningTokens": 2072,
+      "thinkMs": 10162,
+      "turns": 1,
+      "compileMs": 143,
+      "checkMs": 355,
+      "layoutMs": 154,
+      "firstFrameMs": 87,
+      "totalMs": 12691,
+      "lines": 52,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The circuit is a sparse set of thin lines with a small bulb and tiny resistor and switch, and the wiring is awkward (the battery wire and switch leave stray gaps, the bulb connects oddly), so it reads as a generic diagram rather than a rich illustrated bench scene.",
+    "ms": 3434
+  }
+}

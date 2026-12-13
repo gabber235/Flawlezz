@@ -1,0 +1,24 @@
+{
+  "id": "binary-search",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 11688,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 50,
+      "checkMs": 4,
+      "layoutMs": 163,
+      "firstFrameMs": 12,
+      "totalMs": 11917,
+      "lines": 39,
+      "errors": []
+    }
+  ]
+}

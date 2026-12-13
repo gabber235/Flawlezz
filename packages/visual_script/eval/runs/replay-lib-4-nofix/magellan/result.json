@@ -1,0 +1,37 @@
+{
+  "id": "magellan",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 12591,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 41,
+      "checkMs": 5,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 12637,
+      "lines": 51,
+      "errors": [
+        "Step 1: Two things have the id \"ship\"; every id in a scene must be unique.",
+        "Step 1: The link from \"brazil\" to \"strait\" runs through \"globe\". Move \"globe\" off the line between them, or bend the link.",
+        "Step 1: The link from \"strait\" to \"pac\" runs through \"globe\". Move \"globe\" off the line between them, or bend the link.",
+        "Step 1: The link from \"cape\" to \"spain\" runs through \"globe\". Move \"globe\" off the line between them, or bend the link.",
+        "Step 1: The link from \"cape\" to \"spain\" runs through \"ship\". Move \"ship\" off the line between them, or bend the link.",
+        "Step 1: Things \"globe\" and \"brazil\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"globe\" and \"ship\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"cape\" and \"ship\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 2: Two things have the id \"ship\"; every id in a scene must be unique.",
+        "Step 2: The link from \"brazil\" to \"strait\" runs through \"globe\". Move \"globe\" off the line between them, or bend the link.",
+        "Step 2: The link from \"strait\" to \"pac\" runs through \"globe\". Move \"globe\" off the line between them, or bend the link."
+      ]
+    }
+  ]
+}

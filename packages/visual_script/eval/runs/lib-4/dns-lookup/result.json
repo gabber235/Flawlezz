@@ -1,0 +1,60 @@
+{
+  "id": "dns-lookup",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 17,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 11447,
+      "outputTokens": 2705,
+      "reasoningTokens": 1689,
+      "thinkMs": 9293,
+      "turns": 1,
+      "compileMs": 51,
+      "checkMs": 7,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 11505,
+      "lines": 62,
+      "errors": [
+        "Step 7: Token \"msg\" travels from \"ns\" to \"browser\", but no link joins them. Add Link('ns', 'browser')."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 4858,
+      "outputTokens": 1312,
+      "reasoningTokens": 267,
+      "thinkMs": 3024,
+      "turns": 1,
+      "compileMs": 37,
+      "checkMs": 10,
+      "layoutMs": 194,
+      "firstFrameMs": 9,
+      "totalMs": 5108,
+      "lines": 63,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a generic diagram of identical server boxes and arrows with a stock city skyline that has nothing to do with DNS, so there is no hero object, and the small labels (some crossing the line to the site name server) feel cramped.",
+    "ms": 3330
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "moon-phases",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 8564,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 29,
+      "checkMs": 3,
+      "layoutMs": 126,
+      "firstFrameMs": 8,
+      "totalMs": 8730,
+      "lines": 38,
+      "errors": []
+    }
+  ]
+}

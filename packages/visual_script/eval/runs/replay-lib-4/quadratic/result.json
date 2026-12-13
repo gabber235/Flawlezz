@@ -1,0 +1,24 @@
+{
+  "id": "quadratic",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 16685,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 133,
+      "checkMs": 18,
+      "layoutMs": 177,
+      "firstFrameMs": 15,
+      "totalMs": 17028,
+      "lines": 57,
+      "errors": []
+    }
+  ]
+}

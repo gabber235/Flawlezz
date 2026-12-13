@@ -1,0 +1,42 @@
+{
+  "id": "supply-demand",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 18,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 8444,
+      "outputTokens": 1937,
+      "reasoningTokens": 1208,
+      "thinkMs": 6855,
+      "turns": 1,
+      "compileMs": 55,
+      "checkMs": 8,
+      "layoutMs": 95,
+      "firstFrameMs": 18,
+      "totalMs": 8620,
+      "lines": 48,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 1,
+      "polish": 3
+    },
+    "note": "It is a plain line chart with a tiny equilibrium dot and thin lines on a generic starry or sky gradient backdrop that has nothing to do with markets, so it lacks a hero illustration and a fitting setting.",
+    "ms": 3736
+  }
+}

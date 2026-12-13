@@ -1,0 +1,47 @@
+{
+  "id": "animal-cell",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 22,
+    "hits": [
+      {
+        "id": "neuron",
+        "score": 0.371
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 6513,
+      "outputTokens": 1703,
+      "reasoningTokens": 978,
+      "thinkMs": 4847,
+      "turns": 1,
+      "compileMs": 113,
+      "checkMs": 9,
+      "layoutMs": 247,
+      "firstFrameMs": 18,
+      "totalMs": 6900,
+      "lines": 37,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 29,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The cell is a flat, pale oval with small, thinly drawn organelles (the Golgi is a few tiny yellow lines overlapping the membrane edge), and the 'Endoplasmic reticulum' is shown as a floating text pill instead of an actual folded-membrane drawing, so the highlighted part of this step has no real illustration and no clear hero.",
+    "ms": 3387
+  }
+}

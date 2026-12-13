@@ -1,0 +1,42 @@
+{
+  "id": "tcp-handshake",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 27,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 3064,
+      "outputTokens": 729,
+      "reasoningTokens": 0,
+      "thinkMs": 660,
+      "turns": 1,
+      "compileMs": 80,
+      "checkMs": 7,
+      "layoutMs": 120,
+      "firstFrameMs": 14,
+      "totalMs": 3285,
+      "lines": 43,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a generic laptop, server and thin line with the bottom half of the stage empty and a plain starry/gradient backdrop, so nothing shows the handshake itself or ties the picture to networking beyond two small icons.",
+    "ms": 3467
+  }
+}

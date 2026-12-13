@@ -1,0 +1,47 @@
+{
+  "id": "bfs",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 35,
+    "hits": [
+      {
+        "id": "maze-grid",
+        "score": 0.408
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 14509,
+      "outputTokens": 3450,
+      "reasoningTokens": 2507,
+      "thinkMs": 12072,
+      "turns": 1,
+      "compileMs": 61,
+      "checkMs": 413,
+      "layoutMs": 212,
+      "firstFrameMs": 11,
+      "totalMs": 15206,
+      "lines": 52,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "It is a generic node-and-line graph with small circles, a plain gradient backdrop and a small info panel, so nothing about the picture says breadth first search and the scene leaves much of the stage empty, with the queue shown only as a small text readout instead of a drawn queue.",
+    "ms": 3846
+  }
+}
