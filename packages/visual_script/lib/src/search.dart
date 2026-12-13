@@ -18,6 +18,7 @@ class SearchDoc {
     required this.description,
     required this.tags,
     required this.usage,
+    this.example = '',
     this.look,
     this.parts = const [],
     this.anchors = const [],
@@ -35,6 +36,7 @@ class SearchDoc {
       description: j['description'] as String,
       tags: ((j['tags'] as List?) ?? const []).cast<String>(),
       usage: j['usage'] as String? ?? '',
+      example: j['example'] as String? ?? '',
       look: ((j['checks'] as Map?)?['look'] as num?)?.toInt(),
       parts: keys('parts'),
       anchors: keys('anchors'),
@@ -43,6 +45,10 @@ class SearchDoc {
   }
 
   final String id, kind, title, description, usage;
+
+  /// A complete checked scene built around this entry, the starting code a
+  /// writer adapts to a request.
+  final String example;
   final List<String> tags, parts, anchors, params;
   final int? look;
 }

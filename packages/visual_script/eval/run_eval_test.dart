@@ -96,14 +96,23 @@ String _ask(String request, LookupResult? found) {
         'parts. Call search_library only if the scene needs one specific '
         'object drawn well.\n\n$write';
   }
-  final cards = found.hits.map((h) => entryCard(_cards[h.id]!)).join('\n\n');
-  return 'The library has these drawn subjects for this request, best '
-      'first${_lookupImages ? ' (their pictures are attached in the same order)' : ''}:\n\n'
-      '$cards\n\n'
-      'Make the one that best carries the lesson the hero Subject and build '
-      'the scene around it, using its parts, anchors and params. You do not '
-      'need search_library unless the scene needs something else drawn.'
-      '\n\n$write';
+  final top = _cards[found.hits.first.id]!;
+  final others = [
+    for (final h in found.hits.skip(1)) entryCard(_cards[h.id]!),
+  ].join('\n\n');
+  return 'The library has a drawn subject that fits this request'
+      '${_lookupImages ? ' (its picture is attached)' : ''}:\n\n'
+      '${entryCard(top)}\n\n'
+      'Here is a finished, checked scene built around it. Start from this '
+      'code and adapt it to the request; do not write a new scene. Change '
+      'the title, steps, captions, data, labels, values and what can be '
+      'grabbed so it teaches exactly what is asked. Keep the subject as the '
+      'big central hero and keep the composition around it; add or remove '
+      'things only where the lesson needs it.\n\n'
+      '```dart\n${top.example.trim()}\n```\n\n'
+      '${others.isEmpty ? '' : 'Only if a different subject carries the lesson clearly better, start from it instead:\n\n$others\n\n'}'
+      'You do not need search_library unless the scene needs something '
+      'else drawn.\n\n$write';
 }
 
 final _index = LibraryIndex.load('library/entries');
@@ -260,7 +269,7 @@ void main() {
             searchLog: searchLog,
             images: [
               if (_lookupImages)
-                for (final h in res.found?.hits ?? const <LookupHit>[])
+                for (final h in res.found?.hits.take(1) ?? const <LookupHit>[])
                   'library/renders/${h.id}-night.png',
             ],
           );
