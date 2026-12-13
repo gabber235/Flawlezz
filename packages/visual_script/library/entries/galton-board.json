@@ -1,1597 +1,889 @@
 {
- "id": "galton-board",
- "version": 1,
- "kind": "subject",
- "title": "Galton board",
- "description": "An upright wooden Galton board: a funnel drops glass beads through a triangle of brass pegs into nine bins that fill into a bell shape, with the normal curve traced over them. For probability, randomness, the binomial and normal distributions, and statistics basics.",
- "tags": [
-  "galton board",
-  "bean machine",
-  "quincunx",
-  "probability",
-  "normal distribution",
-  "bell curve",
-  "binomial distribution",
-  "randomness",
-  "chance",
-  "statistics",
-  "histogram",
-  "central limit theorem",
-  "random walk"
- ],
- "kinds": [
-  "charts and distributions",
-  "algorithms"
- ],
- "origin": {
-  "by": "builder",
-  "model": "opus",
-  "seed": "kind: charts and distributions, algorithms"
- },
- "history": [
-  {
-   "version": 1,
-   "change": "first version"
-  }
- ],
- "usage": "Subject('g', 'galton-board', at: P(0, 0), size: 3.4, spots: [Spot('bins', label: 'Bins')], params: [Param('count', 600)])\n// parts: funnel, pegs, bead, bins, bell. anchors: top, spout, leftBin, middleBin, rightBin. param count 0..1000 (beads dropped: bins fill toward the bell shape)",
- "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'The Galton board',\n  steps: ['The board', 'One bead', 'Many beads', 'The bell curve'],\n  inputs: [Input('beads', 'Beads dropped', 400, min: 0, max: 1000)],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final count = [0.0, 40.0, f.number('beads'), 1000.0][f.step];\n  return Scene(\n    caption: [\n      'Beads pour from the funnel through eight rows of pegs into nine bins.',\n      'At every peg a bead bounces left or right with equal chance, like a coin toss.',\n      'Most paths mix lefts and rights, so the middle bins fill fastest.',\n      'With many beads the heights trace a bell curve: the normal distribution.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('g', 'galton-board', at: P(0, 0), size: 3.4,\n            spots: [\n              if (f.step == 0) Spot('funnel', label: 'Funnel'),\n              if (f.step == 0) Spot('pegs', label: 'Rows of pegs'),\n              if (f.step == 1) Spot('bead', label: 'Left or right', tone: 'accent'),\n              if (f.step == 2) Spot('bins', label: 'Bins', tone: 'accent'),\n              if (f.step == 3) Spot('bell', label: 'Bell curve', tone: 'good'),\n            ],\n            params: [Param('count', count)]),\n      ]),\n    ],\n    values: [\n      Value('Beads', count.round()),\n      Value('Peg rows', 8),\n      Value('Middle bin', '${(count * 70 / 256).round()} beads'),\n    ],\n  );\n}\n",
- "art": {
-  "box": [
-   240,
-   320
-  ],
-  "ground": true,
-  "palette": {
-   "wood": [
-    "#C98A4B",
-    "#A86A3A"
-   ],
-   "woodLight": [
-    "#E8B477",
-    "#C98C55"
-   ],
-   "woodDark": [
-    "#8A5A2B",
-    "#5E3B1D"
-   ],
-   "panel": [
-    "#FBF1DE",
-    "#3B3180"
-   ],
-   "panelDark": [
-    "#EAD7B6",
-    "#2A2266"
-   ],
-   "light": [
-    "#FFFFFF",
-    "#8B7CF0"
-   ],
-   "shadow": [
-    "#2A1B4A",
-    "#0E0A24"
-   ],
-   "peg": [
-    "#C9922E",
-    "#E3AE45"
-   ],
-   "pegLight": [
-    "#FFE29A",
-    "#FFE6A6"
-   ],
-   "pegDark": [
-    "#8A5E1A",
-    "#9C6E22"
-   ],
-   "bead": [
-    "#5B8DEF",
-    "#6FA8FF"
-   ],
-   "beadLight": [
-    "#B8D4FF",
-    "#C6E2FF"
-   ],
-   "beadDark": [
-    "#2F57B8",
-    "#3A5FD0"
-   ],
-   "funnel": [
-    "#B9B2E6",
-    "#8C80D8"
-   ],
-   "funnelLight": [
-    "#E4E0FA",
-    "#B9AFF2"
-   ],
-   "funnelDark": [
-    "#7A70B8",
-    "#564AA6"
-   ],
-   "bell": [
-    "#F08A3C",
-    "#FFC24D"
-   ]
-  },
-  "parts": {
-   "funnel": {
-    "label": "Funnel",
-    "at": [
-     120,
-     40
-    ]
-   },
-   "pegs": {
-    "label": "Pegs",
-    "at": [
-     120,
-     150
-    ]
-   },
-   "bead": {
-    "label": "Bead",
-    "at": [
-     102,
-     140
-    ]
-   },
-   "bins": {
-    "label": "Bins",
-    "at": [
-     66,
-     270
-    ]
-   },
-   "bell": {
-    "label": "Bell curve",
-    "at": [
-     147,
-     245
-    ]
-   }
-  },
-  "anchors": {
-   "top": [
-    120,
-    12
-   ],
-   "spout": [
-    120,
-    74
-   ],
-   "leftBin": [
-    48,
-    284
-   ],
-   "middleBin": [
-    120,
-    284
-   ],
-   "rightBin": [
-    192,
-    284
-   ]
-  },
-  "params": {
-   "count": {
-    "min": 0,
-    "max": 1000,
-    "value": 600,
-    "about": "beads dropped so far: the bins fill up toward the bell shape"
-   }
-  },
-  "shapes": [
-   {
-    "d": "M34 18 L216 18 Q230 18 230 32 L230 292 Q230 306 216 306 L34 306 Q20 306 20 292 L20 32 Q20 18 34 18 Z",
-    "fill": "shadow/0.3",
-    "blur": 8
-   },
-   {
-    "d": "M40 296 L70 296 L74 311 Q74 314 71 314 L39 314 Q36 314 36 311 Z M170 296 L200 296 L204 311 Q204 314 201 314 L169 314 Q166 314 166 311 Z",
-    "fill": {
-     "linear": [
-      0,
-      296,
-      0,
-      314
-     ],
-     "stops": [
-      "wood",
-      "woodDark"
-     ]
-    }
-   },
-   {
-    "d": "M28 12 L212 12 Q226 12 226 26 L226 286 Q226 300 212 300 L28 300 Q14 300 14 286 L14 26 Q14 12 28 12 Z",
-    "fill": {
-     "linear": [
-      14,
-      12,
-      226,
-      300
-     ],
-     "stops": [
-      "woodLight",
-      "wood",
-      "woodDark"
-     ]
-    }
-   },
-   {
-    "d": "M28 12 L212 12 Q226 12 226 26 L226 286 Q226 300 212 300 L28 300 Q14 300 14 286 L14 26 Q14 12 28 12 Z",
-    "stroke": "woodDark",
-    "width": 2.5
-   },
-   {
-    "d": "M20 44 C22 120 18 200 20 276 M220 50 C218 140 222 220 220 282 M44 18 C90 16 150 20 196 17 M48 294 C100 296 150 292 194 295",
-    "stroke": "woodDark/0.3",
-    "width": 2
-   },
-   {
-    "d": "M17 284 L17 28 Q17 15 30 15 L196 15",
-    "stroke": "#FFFFFF/0.35",
-    "width": 2,
-    "blur": 1
-   },
-   {
-    "d": "M17.4 20 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z M217.4 20 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z M17.4 292 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z M217.4 292 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z",
-    "fill": {
-     "linear": [
-      0,
-      14,
-      0,
-      296
-     ],
-     "stops": [
-      "pegLight",
-      "pegDark"
-     ]
-    }
-   },
-   {
-    "d": "M34 24 L206 24 Q214 24 214 32 L214 280 Q214 288 206 288 L34 288 Q26 288 26 280 L26 32 Q26 24 34 24 Z",
-    "fill": {
-     "linear": [
-      0,
-      24,
-      0,
-      288
-     ],
-     "stops": [
-      "panel",
-      "panelDark"
-     ]
-    }
-   },
-   {
-    "d": "M26 32 Q26 24 34 24 L206 24 Q214 24 214 32 L214 40 L26 40 Z",
-    "fill": "woodDark/0.25",
-    "blur": 4
-   },
-   {
-    "d": "M26 30 L34 30 L34 284 L26 284 Z",
-    "fill": "woodDark/0.18",
-    "blur": 3
-   },
-   {
-    "d": "M40 150 a80 70 0 1 0 160 0 a80 70 0 1 0 -160 0 Z",
-    "fill": "light/0.35",
-    "blur": 20
-   },
-   {
-    "d": "M40 30 L70 30 L34 110 L34 70 Z",
-    "fill": "#FFFFFF/0.12",
-    "blur": 5
-   },
-   {
-    "d": "M34 268 a86 26 0 1 0 172 0 a86 26 0 1 0 -172 0 Z",
-    "fill": "bell/0.18",
-    "blur": 14,
-    "change": {
-     "param": "count",
-     "opacity": [
-      0,
-      1
-     ],
-     "origin": [
-      120,
-      268
-     ]
-    }
-   },
-   {
-    "d": "M74 32 L166 32 L131 62 L129 74 L111 74 L109 62 Z",
-    "fill": {
-     "linear": [
-      74,
-      32,
-      166,
-      74
-     ],
-     "stops": [
-      "funnelLight",
-      "funnel",
-      "funnelDark"
-     ]
-    },
-    "part": "funnel"
-   },
-   {
-    "d": "M84 34 L156 34 L127 60 L113 60 Z",
-    "fill": "funnelDark/0.6",
-    "part": "funnel"
-   },
-   {
-    "d": "M94.8 40 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M103.8 40 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M112.8 40 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M121.8 40 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M130.8 40 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M102.8 48 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M111.8 48 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M120.8 48 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M129.8 48 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M111.3 55 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M120.3 55 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M115.8 67 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z",
-    "fill": {
-     "linear": [
-      0,
-      35,
-      0,
-      71
-     ],
-     "stops": [
-      "bead",
-      "beadDark"
-     ]
-    },
-    "part": "funnel"
-   },
-   {
-    "d": "M96.4 38.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M105.4 38.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M114.4 38.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M123.4 38.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M132.4 38.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M104.4 46.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M113.4 46.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M122.4 46.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M131.4 46.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M112.9 53.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M121.9 53.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M117.4 65.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z",
-    "fill": "#FFFFFF/0.7",
-    "part": "funnel"
-   },
-   {
-    "d": "M111 72 L129 72 L129 75 Q120 77 111 75 Z",
-    "fill": "funnelDark",
-    "part": "funnel"
-   },
-   {
-    "d": "M74 27 L166 27 Q171 27 171 31.5 Q171 36 166 36 L74 36 Q69 36 69 31.5 Q69 27 74 27 Z",
-    "fill": {
-     "linear": [
-      0,
-      27,
-      0,
-      36
-     ],
-     "stops": [
-      "funnelLight",
-      "funnelDark"
-     ]
-    },
-    "part": "funnel"
-   },
-   {
-    "d": "M80 37 L90 37 L113 60 L111 63 Z",
-    "fill": "#FFFFFF/0.35",
-    "blur": 1
-   },
-   {
-    "d": "M118.4 78 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M115.4 84 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M112.4 89 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M110.4 94 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M112.4 100 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M115.4 104 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M117.4 109 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M115.4 115 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M112.4 119 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M110.4 124 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M106.4 129 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M103.4 133 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z",
-    "fill": "bead/0.45",
-    "part": "bead"
-   },
-   {
-    "d": "M118 92 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M109 107 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M127 107 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M100 122 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M118 122 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M136 122 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M91 137 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M109 137 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M127 137 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M145 137 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M82 152 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M100 152 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M118 152 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M136 152 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M154 152 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M73 167 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M91 167 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M109 167 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M127 167 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M145 167 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M163 167 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M64 182 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M82 182 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M100 182 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M118 182 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M136 182 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M154 182 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M172 182 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M55 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M73 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M91 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M109 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M127 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M145 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M163 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M181 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": "shadow/0.3",
-    "blur": 1.5
-   },
-   {
-    "d": "M116.6 90 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      118.8,
-      88.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M107.6 105 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      109.8,
-      103.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M125.6 105 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      127.8,
-      103.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M98.6 120 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      100.8,
-      118.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M116.6 120 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      118.8,
-      118.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M134.6 120 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      136.8,
-      118.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M89.6 135 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      91.8,
-      133.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M107.6 135 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      109.8,
-      133.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M125.6 135 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      127.8,
-      133.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M143.6 135 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      145.8,
-      133.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M80.6 150 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      82.8,
-      148.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M98.6 150 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      100.8,
-      148.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M116.6 150 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      118.8,
-      148.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M134.6 150 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      136.8,
-      148.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M152.6 150 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      154.8,
-      148.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M71.6 165 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      73.8,
-      163.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M89.6 165 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      91.8,
-      163.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M107.6 165 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      109.8,
-      163.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M125.6 165 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      127.8,
-      163.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M143.6 165 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      145.8,
-      163.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M161.6 165 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      163.8,
-      163.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M62.6 180 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      64.8,
-      178.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M80.6 180 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      82.8,
-      178.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M98.6 180 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      100.8,
-      178.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M116.6 180 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      118.8,
-      178.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M134.6 180 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      136.8,
-      178.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M152.6 180 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      154.8,
-      178.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M170.6 180 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      172.8,
-      178.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M53.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      55.8,
-      193.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M71.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      73.8,
-      193.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M89.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      91.8,
-      193.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M107.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      109.8,
-      193.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M125.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      127.8,
-      193.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M143.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      145.8,
-      193.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M161.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      163.8,
-      193.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M179.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
-    "fill": {
-     "radial": [
-      181.8,
-      193.8,
-      4.6
-     ],
-     "stops": [
-      "pegLight",
-      "peg",
-      "pegDark"
-     ]
-    },
-    "part": "pegs"
-   },
-   {
-    "d": "M117.7 88.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M108.7 103.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M126.7 103.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M99.7 118.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M117.7 118.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M135.7 118.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M90.7 133.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M108.7 133.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M126.7 133.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M144.7 133.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M81.7 148.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M99.7 148.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M117.7 148.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M135.7 148.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M153.7 148.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M72.7 163.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M90.7 163.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M108.7 163.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M126.7 163.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M144.7 163.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M162.7 163.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M63.7 178.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M81.7 178.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M99.7 178.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M117.7 178.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M135.7 178.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M153.7 178.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M171.7 178.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M54.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M72.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M90.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M108.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M126.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M144.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M162.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M180.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z",
-    "fill": "#FFFFFF/0.75",
-    "part": "pegs"
-   },
-   {
-    "d": "M40.6 284 L40.6 214 L43 214 L43 284 Z M58.6 284 L58.6 214 L61 214 L61 284 Z M76.6 284 L76.6 214 L79 214 L79 284 Z M94.6 284 L94.6 214 L97 214 L97 284 Z M112.6 284 L112.6 214 L115 214 L115 284 Z M130.6 284 L130.6 214 L133 214 L133 284 Z M148.6 284 L148.6 214 L151 214 L151 284 Z M166.6 284 L166.6 214 L169 214 L169 284 Z M184.6 284 L184.6 214 L187 214 L187 284 Z M202.6 284 L202.6 214 L205 214 L205 284 Z",
-    "fill": "shadow/0.2",
-    "blur": 2
-   },
-   {
-    "d": "M41 284 L41 283 C41 278 55 278 55 283 L55 284 Z",
-    "fill": {
-     "linear": [
-      0,
-      279,
-      0,
-      284
-     ],
-     "stops": [
-      "beadLight",
-      "bead",
-      "beadDark"
-     ]
-    },
-    "part": "bins",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      48,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M59 284 L59 279 C59 274 73 274 73 279 L73 284 Z",
-    "fill": {
-     "linear": [
-      0,
-      275,
-      0,
-      284
-     ],
-     "stops": [
-      "beadLight",
-      "bead",
-      "beadDark"
-     ]
-    },
-    "part": "bins",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      66,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M77 284 L77 262 C77 257 91 257 91 262 L91 284 Z",
-    "fill": {
-     "linear": [
-      0,
-      258,
-      0,
-      284
-     ],
-     "stops": [
-      "beadLight",
-      "bead",
-      "beadDark"
-     ]
-    },
-    "part": "bins",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      84,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M95 284 L95 235 C95 230 109 230 109 235 L109 284 Z",
-    "fill": {
-     "linear": [
-      0,
-      231,
-      0,
-      284
-     ],
-     "stops": [
-      "beadLight",
-      "bead",
-      "beadDark"
-     ]
-    },
-    "part": "bins",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      102,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M113 284 L113 222 C113 217 127 217 127 222 L127 284 Z",
-    "fill": {
-     "linear": [
-      0,
-      218,
-      0,
-      284
-     ],
-     "stops": [
-      "beadLight",
-      "bead",
-      "beadDark"
-     ]
-    },
-    "part": "bins",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      120,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M131 284 L131 235 C131 230 145 230 145 235 L145 284 Z",
-    "fill": {
-     "linear": [
-      0,
-      231,
-      0,
-      284
-     ],
-     "stops": [
-      "beadLight",
-      "bead",
-      "beadDark"
-     ]
-    },
-    "part": "bins",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      138,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M149 284 L149 262 C149 257 163 257 163 262 L163 284 Z",
-    "fill": {
-     "linear": [
-      0,
-      258,
-      0,
-      284
-     ],
-     "stops": [
-      "beadLight",
-      "bead",
-      "beadDark"
-     ]
-    },
-    "part": "bins",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      156,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M167 284 L167 279 C167 274 181 274 181 279 L181 284 Z",
-    "fill": {
-     "linear": [
-      0,
-      275,
-      0,
-      284
-     ],
-     "stops": [
-      "beadLight",
-      "bead",
-      "beadDark"
-     ]
-    },
-    "part": "bins",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      174,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M185 284 L185 283 C185 278 199 278 199 283 L199 284 Z",
-    "fill": {
-     "linear": [
-      0,
-      279,
-      0,
-      284
-     ],
-     "stops": [
-      "beadLight",
-      "bead",
-      "beadDark"
-     ]
-    },
-    "part": "bins",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      192,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M42 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M49 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
-    "fill": "#FFFFFF/0.5",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      48,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M60 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M67 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
-    "fill": "#FFFFFF/0.5",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      66,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M78 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M85 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M78 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M85 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M78 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M85 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
-    "fill": "#FFFFFF/0.5",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      84,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M96 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M103 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M96 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M103 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M96 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M103 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M96 258.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M103 258.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M96 251.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M103 251.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M96 244.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M103 244.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M96 237.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M103 237.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
-    "fill": "#FFFFFF/0.5",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      102,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M114 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 258.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 258.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 251.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 251.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 244.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 244.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 237.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 237.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 230.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 230.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 223.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 223.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
-    "fill": "#FFFFFF/0.5",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      120,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M132 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M139 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M132 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M139 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M132 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M139 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M132 258.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M139 258.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M132 251.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M139 251.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M132 244.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M139 244.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M132 237.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M139 237.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
-    "fill": "#FFFFFF/0.5",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      138,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M150 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M157 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M150 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M157 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M150 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M157 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
-    "fill": "#FFFFFF/0.5",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      156,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M168 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M175 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
-    "fill": "#FFFFFF/0.5",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      174,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M186 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M193 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
-    "fill": "#FFFFFF/0.5",
-    "change": {
-     "param": "count",
-     "scale": [
-      0.05,
-      1
-     ],
-     "origin": [
-      192,
-      284
-     ]
-    }
-   },
-   {
-    "d": "M37.4 284 L37.4 213.6 Q37.4 211 39 211 Q40.6 211 40.6 213.6 L40.6 284 Z M55.4 284 L55.4 213.6 Q55.4 211 57 211 Q58.6 211 58.6 213.6 L58.6 284 Z M73.4 284 L73.4 213.6 Q73.4 211 75 211 Q76.6 211 76.6 213.6 L76.6 284 Z M91.4 284 L91.4 213.6 Q91.4 211 93 211 Q94.6 211 94.6 213.6 L94.6 284 Z M109.4 284 L109.4 213.6 Q109.4 211 111 211 Q112.6 211 112.6 213.6 L112.6 284 Z M127.4 284 L127.4 213.6 Q127.4 211 129 211 Q130.6 211 130.6 213.6 L130.6 284 Z M145.4 284 L145.4 213.6 Q145.4 211 147 211 Q148.6 211 148.6 213.6 L148.6 284 Z M163.4 284 L163.4 213.6 Q163.4 211 165 211 Q166.6 211 166.6 213.6 L166.6 284 Z M181.4 284 L181.4 213.6 Q181.4 211 183 211 Q184.6 211 184.6 213.6 L184.6 284 Z M199.4 284 L199.4 213.6 Q199.4 211 201 211 Q202.6 211 202.6 213.6 L202.6 284 Z",
-    "fill": {
-     "linear": [
-      0,
-      211,
-      0,
-      284
-     ],
-     "stops": [
-      "woodLight",
-      "wood",
-      "woodDark"
-     ]
-    },
-    "part": "bins"
-   },
-   {
-    "d": "M34 283 L206 283 L206 288 L34 288 Z",
-    "fill": {
-     "linear": [
-      0,
-      283,
-      0,
-      288
-     ],
-     "stops": [
-      "wood",
-      "woodDark"
-     ]
-    },
-    "part": "bins"
-   },
-   {
-    "d": "M39 283.6 L48 282.7 L57 280.8 L66 276.8 L75 269.7 L84 258.9 L93 245.2 L102 231 L111 220.1 L120 216 L129 220.1 L138 231 L147 245.2 L156 258.9 L165 269.7 L174 276.8 L183 280.8 L192 282.7 L201 283.6",
-    "stroke": "bell/0.45",
-    "width": 6,
-    "blur": 4,
-    "change": {
-     "param": "count",
-     "opacity": [
-      0.3,
-      1
-     ],
-     "origin": [
-      120,
-      250
-     ]
-    }
-   },
-   {
-    "d": "M39 283.6 L48 282.7 L57 280.8 L66 276.8 L75 269.7 L84 258.9 L93 245.2 L102 231 L111 220.1 L120 216 L129 220.1 L138 231 L147 245.2 L156 258.9 L165 269.7 L174 276.8 L183 280.8 L192 282.7 L201 283.6",
-    "stroke": "bell",
-    "width": 2.6,
-    "part": "bell",
-    "change": {
-     "param": "count",
-     "opacity": [
-      0.35,
-      1
-     ],
-     "origin": [
-      120,
-      250
-     ]
-    }
-   },
-   {
-    "d": "M91 140 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 Z",
-    "fill": "bead/0.4",
-    "blur": 6,
-    "motion": {
-     "kind": "bob",
-     "amount": 2,
-     "period": 1.2,
-     "origin": [
-      102,
-      140
-     ]
-    }
-   },
-   {
-    "d": "M97 140 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z",
-    "fill": {
-     "radial": [
-      100,
-      138,
-      6.5
-     ],
-     "stops": [
-      "beadLight",
-      "bead",
-      "beadDark"
-     ]
-    },
-    "part": "bead",
-    "motion": {
-     "kind": "bob",
-     "amount": 2,
-     "period": 1.2,
-     "origin": [
-      102,
-      140
-     ]
-    }
-   },
-   {
-    "d": "M98.4 138.2 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 Z",
-    "fill": "#FFFFFF/0.85",
-    "motion": {
-     "kind": "bob",
-     "amount": 2,
-     "period": 1.2,
-     "origin": [
-      102,
-      140
-     ]
-    }
-   },
-   {
-    "d": "M137 186 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z",
-    "fill": "bead/0.35",
-    "blur": 6,
-    "motion": {
-     "kind": "bob",
-     "amount": 1.5,
-     "period": 1.4,
-     "origin": [
-      147,
-      186
-     ]
-    }
-   },
-   {
-    "d": "M142.4 186 a4.6 4.6 0 1 0 9.2 0 a4.6 4.6 0 1 0 -9.2 0 Z",
-    "fill": {
-     "radial": [
-      145.3,
-      184.3,
-      6
-     ],
-     "stops": [
-      "beadLight",
-      "bead",
-      "beadDark"
-     ]
-    },
-    "part": "bead",
-    "motion": {
-     "kind": "bob",
-     "amount": 1.5,
-     "period": 1.4,
-     "origin": [
-      147,
-      186
-     ]
-    }
-   },
-   {
-    "d": "M143.9 184.5 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z",
-    "fill": "#FFFFFF/0.85",
-    "motion": {
-     "kind": "bob",
-     "amount": 1.5,
-     "period": 1.4,
-     "origin": [
-      147,
-      186
-     ]
-    }
-   },
-   {
-    "d": "M146 236 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z",
-    "fill": "bead/0.35",
-    "blur": 6,
-    "motion": {
-     "kind": "bob",
-     "amount": 3,
-     "period": 0.9,
-     "origin": [
-      156,
-      236
-     ]
-    }
-   },
-   {
-    "d": "M151.4 236 a4.6 4.6 0 1 0 9.2 0 a4.6 4.6 0 1 0 -9.2 0 Z",
-    "fill": {
-     "radial": [
-      154.3,
-      234.3,
-      6
-     ],
-     "stops": [
-      "beadLight",
-      "bead",
-      "beadDark"
-     ]
-    },
-    "part": "bead",
-    "motion": {
-     "kind": "bob",
-     "amount": 3,
-     "period": 0.9,
-     "origin": [
-      156,
-      236
-     ]
-    }
-   },
-   {
-    "d": "M152.9 234.5 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z",
-    "fill": "#FFFFFF/0.85",
-    "motion": {
-     "kind": "bob",
-     "amount": 3,
-     "period": 0.9,
-     "origin": [
-      156,
-      236
-     ]
-    }
-   }
-  ]
- },
- "renders": {
-  "night": "renders/galton-board-night.png",
-  "day": "renders/galton-board-day.png"
- },
- "checks": {
-  "look": 68,
-  "scores": {
-   "fill": 3,
-   "focus": 4,
-   "depth": 4,
-   "type": 4,
-   "fit": 5,
-   "setting": 3,
-   "polish": 3
-  },
-  "note": "The Galton board occupies only a central column of the stage with empty space on both sides, the bins are cramped with tiny pegs and a small bell curve overlay, and the background is a generic brick wall that doesn't strongly suit the topic.",
-  "layout": "pass",
-  "date": "2026-12-13"
- }
+	"id": "galton-board",
+	"version": 1,
+	"kind": "subject",
+	"title": "Galton board",
+	"description": "An upright wooden Galton board: a funnel drops glass beads through a triangle of brass pegs into nine bins that fill into a bell shape, with the normal curve traced over them. For probability, randomness, the binomial and normal distributions, and statistics basics.",
+	"tags": [
+		"galton board",
+		"bean machine",
+		"quincunx",
+		"probability",
+		"normal distribution",
+		"bell curve",
+		"binomial distribution",
+		"randomness",
+		"chance",
+		"statistics",
+		"histogram",
+		"central limit theorem",
+		"random walk"
+	],
+	"kinds": ["charts and distributions", "algorithms"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: charts and distributions, algorithms"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('g', 'galton-board', at: P(0, 0), size: 3.4, spots: [Spot('bins', label: 'Bins')], params: [Param('count', 600)])\n// parts: funnel, pegs, bead, bins, bell. anchors: top, spout, leftBin, middleBin, rightBin. param count 0..1000 (beads dropped: bins fill toward the bell shape)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'The Galton board',\n  steps: ['The board', 'One bead', 'Many beads', 'The bell curve'],\n  inputs: [Input('beads', 'Beads dropped', 400, min: 0, max: 1000)],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final count = [0.0, 40.0, f.number('beads'), 1000.0][f.step];\n  return Scene(\n    caption: [\n      'Beads pour from the funnel through eight rows of pegs into nine bins.',\n      'At every peg a bead bounces left or right with equal chance, like a coin toss.',\n      'Most paths mix lefts and rights, so the middle bins fill fastest.',\n      'With many beads the heights trace a bell curve: the normal distribution.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('g', 'galton-board', at: P(0, 0), size: 3.4,\n            spots: [\n              if (f.step == 0) Spot('funnel', label: 'Funnel'),\n              if (f.step == 0) Spot('pegs', label: 'Rows of pegs'),\n              if (f.step == 1) Spot('bead', label: 'Left or right', tone: 'accent'),\n              if (f.step == 2) Spot('bins', label: 'Bins', tone: 'accent'),\n              if (f.step == 3) Spot('bell', label: 'Bell curve', tone: 'good'),\n            ],\n            params: [Param('count', count)]),\n      ]),\n    ],\n    values: [\n      Value('Beads', count.round()),\n      Value('Peg rows', 8),\n      Value('Middle bin', '${(count * 70 / 256).round()} beads'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [240, 320],
+		"ground": true,
+		"palette": {
+			"wood": ["#C98A4B", "#A86A3A"],
+			"woodLight": ["#E8B477", "#C98C55"],
+			"woodDark": ["#8A5A2B", "#5E3B1D"],
+			"panel": ["#FBF1DE", "#3B3180"],
+			"panelDark": ["#EAD7B6", "#2A2266"],
+			"light": ["#FFFFFF", "#8B7CF0"],
+			"shadow": ["#2A1B4A", "#0E0A24"],
+			"peg": ["#C9922E", "#E3AE45"],
+			"pegLight": ["#FFE29A", "#FFE6A6"],
+			"pegDark": ["#8A5E1A", "#9C6E22"],
+			"bead": ["#5B8DEF", "#6FA8FF"],
+			"beadLight": ["#B8D4FF", "#C6E2FF"],
+			"beadDark": ["#2F57B8", "#3A5FD0"],
+			"funnel": ["#B9B2E6", "#8C80D8"],
+			"funnelLight": ["#E4E0FA", "#B9AFF2"],
+			"funnelDark": ["#7A70B8", "#564AA6"],
+			"bell": ["#F08A3C", "#FFC24D"]
+		},
+		"parts": {
+			"funnel": {
+				"label": "Funnel",
+				"at": [120, 40]
+			},
+			"pegs": {
+				"label": "Pegs",
+				"at": [120, 150]
+			},
+			"bead": {
+				"label": "Bead",
+				"at": [102, 140]
+			},
+			"bins": {
+				"label": "Bins",
+				"at": [66, 270]
+			},
+			"bell": {
+				"label": "Bell curve",
+				"at": [147, 245]
+			}
+		},
+		"anchors": {
+			"top": [120, 12],
+			"spout": [120, 74],
+			"leftBin": [48, 284],
+			"middleBin": [120, 284],
+			"rightBin": [192, 284]
+		},
+		"params": {
+			"count": {
+				"min": 0,
+				"max": 1000,
+				"value": 600,
+				"about": "beads dropped so far: the bins fill up toward the bell shape"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M34 18 L216 18 Q230 18 230 32 L230 292 Q230 306 216 306 L34 306 Q20 306 20 292 L20 32 Q20 18 34 18 Z",
+				"fill": "shadow/0.3",
+				"blur": 8
+			},
+			{
+				"d": "M40 296 L70 296 L74 311 Q74 314 71 314 L39 314 Q36 314 36 311 Z M170 296 L200 296 L204 311 Q204 314 201 314 L169 314 Q166 314 166 311 Z",
+				"fill": {
+					"linear": [0, 296, 0, 314],
+					"stops": ["wood", "woodDark"]
+				}
+			},
+			{
+				"d": "M28 12 L212 12 Q226 12 226 26 L226 286 Q226 300 212 300 L28 300 Q14 300 14 286 L14 26 Q14 12 28 12 Z",
+				"fill": {
+					"linear": [14, 12, 226, 300],
+					"stops": ["woodLight", "wood", "woodDark"]
+				}
+			},
+			{
+				"d": "M28 12 L212 12 Q226 12 226 26 L226 286 Q226 300 212 300 L28 300 Q14 300 14 286 L14 26 Q14 12 28 12 Z",
+				"stroke": "woodDark",
+				"width": 2.5
+			},
+			{
+				"d": "M20 44 C22 120 18 200 20 276 M220 50 C218 140 222 220 220 282 M44 18 C90 16 150 20 196 17 M48 294 C100 296 150 292 194 295",
+				"stroke": "woodDark/0.3",
+				"width": 2
+			},
+			{
+				"d": "M17 284 L17 28 Q17 15 30 15 L196 15",
+				"stroke": "#FFFFFF/0.35",
+				"width": 2,
+				"blur": 1
+			},
+			{
+				"d": "M17.4 20 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z M217.4 20 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z M17.4 292 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z M217.4 292 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z",
+				"fill": {
+					"linear": [0, 14, 0, 296],
+					"stops": ["pegLight", "pegDark"]
+				}
+			},
+			{
+				"d": "M34 24 L206 24 Q214 24 214 32 L214 280 Q214 288 206 288 L34 288 Q26 288 26 280 L26 32 Q26 24 34 24 Z",
+				"fill": {
+					"linear": [0, 24, 0, 288],
+					"stops": ["panel", "panelDark"]
+				}
+			},
+			{
+				"d": "M26 32 Q26 24 34 24 L206 24 Q214 24 214 32 L214 40 L26 40 Z",
+				"fill": "woodDark/0.25",
+				"blur": 4
+			},
+			{
+				"d": "M26 30 L34 30 L34 284 L26 284 Z",
+				"fill": "woodDark/0.18",
+				"blur": 3
+			},
+			{
+				"d": "M40 150 a80 70 0 1 0 160 0 a80 70 0 1 0 -160 0 Z",
+				"fill": "light/0.35",
+				"blur": 20
+			},
+			{
+				"d": "M40 30 L70 30 L34 110 L34 70 Z",
+				"fill": "#FFFFFF/0.12",
+				"blur": 5
+			},
+			{
+				"d": "M34 268 a86 26 0 1 0 172 0 a86 26 0 1 0 -172 0 Z",
+				"fill": "bell/0.18",
+				"blur": 14,
+				"change": {
+					"param": "count",
+					"opacity": [0, 1],
+					"origin": [120, 268]
+				}
+			},
+			{
+				"d": "M74 32 L166 32 L131 62 L129 74 L111 74 L109 62 Z",
+				"fill": {
+					"linear": [74, 32, 166, 74],
+					"stops": ["funnelLight", "funnel", "funnelDark"]
+				},
+				"part": "funnel"
+			},
+			{
+				"d": "M84 34 L156 34 L127 60 L113 60 Z",
+				"fill": "funnelDark/0.6",
+				"part": "funnel"
+			},
+			{
+				"d": "M94.8 40 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M103.8 40 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M112.8 40 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M121.8 40 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M130.8 40 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M102.8 48 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M111.8 48 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M120.8 48 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M129.8 48 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M111.3 55 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M120.3 55 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z M115.8 67 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z",
+				"fill": {
+					"linear": [0, 35, 0, 71],
+					"stops": ["bead", "beadDark"]
+				},
+				"part": "funnel"
+			},
+			{
+				"d": "M96.4 38.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M105.4 38.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M114.4 38.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M123.4 38.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M132.4 38.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M104.4 46.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M113.4 46.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M122.4 46.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M131.4 46.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M112.9 53.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M121.9 53.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M117.4 65.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z",
+				"fill": "#FFFFFF/0.7",
+				"part": "funnel"
+			},
+			{
+				"d": "M111 72 L129 72 L129 75 Q120 77 111 75 Z",
+				"fill": "funnelDark",
+				"part": "funnel"
+			},
+			{
+				"d": "M74 27 L166 27 Q171 27 171 31.5 Q171 36 166 36 L74 36 Q69 36 69 31.5 Q69 27 74 27 Z",
+				"fill": {
+					"linear": [0, 27, 0, 36],
+					"stops": ["funnelLight", "funnelDark"]
+				},
+				"part": "funnel"
+			},
+			{
+				"d": "M80 37 L90 37 L113 60 L111 63 Z",
+				"fill": "#FFFFFF/0.35",
+				"blur": 1
+			},
+			{
+				"d": "M118.4 78 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M115.4 84 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M112.4 89 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M110.4 94 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M112.4 100 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M115.4 104 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M117.4 109 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M115.4 115 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M112.4 119 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M110.4 124 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M106.4 129 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z M103.4 133 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z",
+				"fill": "bead/0.45",
+				"part": "bead"
+			},
+			{
+				"d": "M118 92 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M109 107 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M127 107 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M100 122 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M118 122 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M136 122 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M91 137 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M109 137 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M127 137 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M145 137 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M82 152 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M100 152 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M118 152 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M136 152 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M154 152 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M73 167 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M91 167 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M109 167 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M127 167 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M145 167 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M163 167 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M64 182 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M82 182 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M100 182 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M118 182 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M136 182 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M154 182 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M172 182 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M55 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M73 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M91 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M109 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M127 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M145 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M163 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M181 197 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": "shadow/0.3",
+				"blur": 1.5
+			},
+			{
+				"d": "M116.6 90 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [118.8, 88.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M107.6 105 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [109.8, 103.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M125.6 105 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [127.8, 103.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M98.6 120 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [100.8, 118.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M116.6 120 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [118.8, 118.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M134.6 120 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [136.8, 118.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M89.6 135 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [91.8, 133.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M107.6 135 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [109.8, 133.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M125.6 135 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [127.8, 133.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M143.6 135 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [145.8, 133.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M80.6 150 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [82.8, 148.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M98.6 150 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [100.8, 148.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M116.6 150 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [118.8, 148.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M134.6 150 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [136.8, 148.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M152.6 150 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [154.8, 148.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M71.6 165 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [73.8, 163.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M89.6 165 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [91.8, 163.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M107.6 165 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [109.8, 163.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M125.6 165 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [127.8, 163.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M143.6 165 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [145.8, 163.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M161.6 165 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [163.8, 163.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M62.6 180 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [64.8, 178.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M80.6 180 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [82.8, 178.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M98.6 180 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [100.8, 178.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M116.6 180 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [118.8, 178.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M134.6 180 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [136.8, 178.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M152.6 180 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [154.8, 178.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M170.6 180 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [172.8, 178.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M53.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [55.8, 193.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M71.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [73.8, 193.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M89.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [91.8, 193.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M107.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [109.8, 193.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M125.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [127.8, 193.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M143.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [145.8, 193.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M161.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [163.8, 193.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M179.6 195 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z",
+				"fill": {
+					"radial": [181.8, 193.8, 4.6],
+					"stops": ["pegLight", "peg", "pegDark"]
+				},
+				"part": "pegs"
+			},
+			{
+				"d": "M117.7 88.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M108.7 103.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M126.7 103.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M99.7 118.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M117.7 118.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M135.7 118.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M90.7 133.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M108.7 133.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M126.7 133.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M144.7 133.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M81.7 148.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M99.7 148.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M117.7 148.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M135.7 148.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M153.7 148.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M72.7 163.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M90.7 163.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M108.7 163.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M126.7 163.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M144.7 163.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M162.7 163.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M63.7 178.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M81.7 178.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M99.7 178.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M117.7 178.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M135.7 178.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M153.7 178.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M171.7 178.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M54.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M72.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M90.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M108.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M126.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M144.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M162.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z M180.7 193.9 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z",
+				"fill": "#FFFFFF/0.75",
+				"part": "pegs"
+			},
+			{
+				"d": "M40.6 284 L40.6 214 L43 214 L43 284 Z M58.6 284 L58.6 214 L61 214 L61 284 Z M76.6 284 L76.6 214 L79 214 L79 284 Z M94.6 284 L94.6 214 L97 214 L97 284 Z M112.6 284 L112.6 214 L115 214 L115 284 Z M130.6 284 L130.6 214 L133 214 L133 284 Z M148.6 284 L148.6 214 L151 214 L151 284 Z M166.6 284 L166.6 214 L169 214 L169 284 Z M184.6 284 L184.6 214 L187 214 L187 284 Z M202.6 284 L202.6 214 L205 214 L205 284 Z",
+				"fill": "shadow/0.2",
+				"blur": 2
+			},
+			{
+				"d": "M41 284 L41 283 C41 278 55 278 55 283 L55 284 Z",
+				"fill": {
+					"linear": [0, 279, 0, 284],
+					"stops": ["beadLight", "bead", "beadDark"]
+				},
+				"part": "bins",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [48, 284]
+				}
+			},
+			{
+				"d": "M59 284 L59 279 C59 274 73 274 73 279 L73 284 Z",
+				"fill": {
+					"linear": [0, 275, 0, 284],
+					"stops": ["beadLight", "bead", "beadDark"]
+				},
+				"part": "bins",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [66, 284]
+				}
+			},
+			{
+				"d": "M77 284 L77 262 C77 257 91 257 91 262 L91 284 Z",
+				"fill": {
+					"linear": [0, 258, 0, 284],
+					"stops": ["beadLight", "bead", "beadDark"]
+				},
+				"part": "bins",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [84, 284]
+				}
+			},
+			{
+				"d": "M95 284 L95 235 C95 230 109 230 109 235 L109 284 Z",
+				"fill": {
+					"linear": [0, 231, 0, 284],
+					"stops": ["beadLight", "bead", "beadDark"]
+				},
+				"part": "bins",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [102, 284]
+				}
+			},
+			{
+				"d": "M113 284 L113 222 C113 217 127 217 127 222 L127 284 Z",
+				"fill": {
+					"linear": [0, 218, 0, 284],
+					"stops": ["beadLight", "bead", "beadDark"]
+				},
+				"part": "bins",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [120, 284]
+				}
+			},
+			{
+				"d": "M131 284 L131 235 C131 230 145 230 145 235 L145 284 Z",
+				"fill": {
+					"linear": [0, 231, 0, 284],
+					"stops": ["beadLight", "bead", "beadDark"]
+				},
+				"part": "bins",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [138, 284]
+				}
+			},
+			{
+				"d": "M149 284 L149 262 C149 257 163 257 163 262 L163 284 Z",
+				"fill": {
+					"linear": [0, 258, 0, 284],
+					"stops": ["beadLight", "bead", "beadDark"]
+				},
+				"part": "bins",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [156, 284]
+				}
+			},
+			{
+				"d": "M167 284 L167 279 C167 274 181 274 181 279 L181 284 Z",
+				"fill": {
+					"linear": [0, 275, 0, 284],
+					"stops": ["beadLight", "bead", "beadDark"]
+				},
+				"part": "bins",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [174, 284]
+				}
+			},
+			{
+				"d": "M185 284 L185 283 C185 278 199 278 199 283 L199 284 Z",
+				"fill": {
+					"linear": [0, 279, 0, 284],
+					"stops": ["beadLight", "bead", "beadDark"]
+				},
+				"part": "bins",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [192, 284]
+				}
+			},
+			{
+				"d": "M42 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M49 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
+				"fill": "#FFFFFF/0.5",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [48, 284]
+				}
+			},
+			{
+				"d": "M60 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M67 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
+				"fill": "#FFFFFF/0.5",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [66, 284]
+				}
+			},
+			{
+				"d": "M78 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M85 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M78 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M85 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M78 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M85 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
+				"fill": "#FFFFFF/0.5",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [84, 284]
+				}
+			},
+			{
+				"d": "M96 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M103 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M96 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M103 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M96 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M103 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M96 258.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M103 258.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M96 251.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M103 251.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M96 244.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M103 244.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M96 237.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M103 237.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
+				"fill": "#FFFFFF/0.5",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [102, 284]
+				}
+			},
+			{
+				"d": "M114 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 258.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 258.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 251.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 251.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 244.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 244.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 237.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 237.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 230.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 230.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M114 223.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M121 223.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
+				"fill": "#FFFFFF/0.5",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [120, 284]
+				}
+			},
+			{
+				"d": "M132 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M139 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M132 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M139 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M132 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M139 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M132 258.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M139 258.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M132 251.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M139 251.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M132 244.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M139 244.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M132 237.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M139 237.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
+				"fill": "#FFFFFF/0.5",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [138, 284]
+				}
+			},
+			{
+				"d": "M150 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M157 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M150 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M157 272.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M150 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M157 265.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
+				"fill": "#FFFFFF/0.5",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [156, 284]
+				}
+			},
+			{
+				"d": "M168 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M175 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
+				"fill": "#FFFFFF/0.5",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [174, 284]
+				}
+			},
+			{
+				"d": "M186 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z M193 279.3 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 Z",
+				"fill": "#FFFFFF/0.5",
+				"change": {
+					"param": "count",
+					"scale": [0.05, 1],
+					"origin": [192, 284]
+				}
+			},
+			{
+				"d": "M37.4 284 L37.4 213.6 Q37.4 211 39 211 Q40.6 211 40.6 213.6 L40.6 284 Z M55.4 284 L55.4 213.6 Q55.4 211 57 211 Q58.6 211 58.6 213.6 L58.6 284 Z M73.4 284 L73.4 213.6 Q73.4 211 75 211 Q76.6 211 76.6 213.6 L76.6 284 Z M91.4 284 L91.4 213.6 Q91.4 211 93 211 Q94.6 211 94.6 213.6 L94.6 284 Z M109.4 284 L109.4 213.6 Q109.4 211 111 211 Q112.6 211 112.6 213.6 L112.6 284 Z M127.4 284 L127.4 213.6 Q127.4 211 129 211 Q130.6 211 130.6 213.6 L130.6 284 Z M145.4 284 L145.4 213.6 Q145.4 211 147 211 Q148.6 211 148.6 213.6 L148.6 284 Z M163.4 284 L163.4 213.6 Q163.4 211 165 211 Q166.6 211 166.6 213.6 L166.6 284 Z M181.4 284 L181.4 213.6 Q181.4 211 183 211 Q184.6 211 184.6 213.6 L184.6 284 Z M199.4 284 L199.4 213.6 Q199.4 211 201 211 Q202.6 211 202.6 213.6 L202.6 284 Z",
+				"fill": {
+					"linear": [0, 211, 0, 284],
+					"stops": ["woodLight", "wood", "woodDark"]
+				},
+				"part": "bins"
+			},
+			{
+				"d": "M34 283 L206 283 L206 288 L34 288 Z",
+				"fill": {
+					"linear": [0, 283, 0, 288],
+					"stops": ["wood", "woodDark"]
+				},
+				"part": "bins"
+			},
+			{
+				"d": "M39 283.6 L48 282.7 L57 280.8 L66 276.8 L75 269.7 L84 258.9 L93 245.2 L102 231 L111 220.1 L120 216 L129 220.1 L138 231 L147 245.2 L156 258.9 L165 269.7 L174 276.8 L183 280.8 L192 282.7 L201 283.6",
+				"stroke": "bell/0.45",
+				"width": 6,
+				"blur": 4,
+				"change": {
+					"param": "count",
+					"opacity": [0.3, 1],
+					"origin": [120, 250]
+				}
+			},
+			{
+				"d": "M39 283.6 L48 282.7 L57 280.8 L66 276.8 L75 269.7 L84 258.9 L93 245.2 L102 231 L111 220.1 L120 216 L129 220.1 L138 231 L147 245.2 L156 258.9 L165 269.7 L174 276.8 L183 280.8 L192 282.7 L201 283.6",
+				"stroke": "bell",
+				"width": 2.6,
+				"part": "bell",
+				"change": {
+					"param": "count",
+					"opacity": [0.35, 1],
+					"origin": [120, 250]
+				}
+			},
+			{
+				"d": "M91 140 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 Z",
+				"fill": "bead/0.4",
+				"blur": 6,
+				"motion": {
+					"kind": "bob",
+					"amount": 2,
+					"period": 1.2,
+					"origin": [102, 140]
+				}
+			},
+			{
+				"d": "M97 140 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z",
+				"fill": {
+					"radial": [100, 138, 6.5],
+					"stops": ["beadLight", "bead", "beadDark"]
+				},
+				"part": "bead",
+				"motion": {
+					"kind": "bob",
+					"amount": 2,
+					"period": 1.2,
+					"origin": [102, 140]
+				}
+			},
+			{
+				"d": "M98.4 138.2 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 Z",
+				"fill": "#FFFFFF/0.85",
+				"motion": {
+					"kind": "bob",
+					"amount": 2,
+					"period": 1.2,
+					"origin": [102, 140]
+				}
+			},
+			{
+				"d": "M137 186 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z",
+				"fill": "bead/0.35",
+				"blur": 6,
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 1.4,
+					"origin": [147, 186]
+				}
+			},
+			{
+				"d": "M142.4 186 a4.6 4.6 0 1 0 9.2 0 a4.6 4.6 0 1 0 -9.2 0 Z",
+				"fill": {
+					"radial": [145.3, 184.3, 6],
+					"stops": ["beadLight", "bead", "beadDark"]
+				},
+				"part": "bead",
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 1.4,
+					"origin": [147, 186]
+				}
+			},
+			{
+				"d": "M143.9 184.5 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z",
+				"fill": "#FFFFFF/0.85",
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 1.4,
+					"origin": [147, 186]
+				}
+			},
+			{
+				"d": "M146 236 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z",
+				"fill": "bead/0.35",
+				"blur": 6,
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 0.9,
+					"origin": [156, 236]
+				}
+			},
+			{
+				"d": "M151.4 236 a4.6 4.6 0 1 0 9.2 0 a4.6 4.6 0 1 0 -9.2 0 Z",
+				"fill": {
+					"radial": [154.3, 234.3, 6],
+					"stops": ["beadLight", "bead", "beadDark"]
+				},
+				"part": "bead",
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 0.9,
+					"origin": [156, 236]
+				}
+			},
+			{
+				"d": "M152.9 234.5 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 Z",
+				"fill": "#FFFFFF/0.85",
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 0.9,
+					"origin": [156, 236]
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/galton-board-night.png",
+		"day": "renders/galton-board-day.png"
+	},
+	"checks": {
+		"look": 68,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 4,
+			"fit": 5,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The Galton board occupies only a central column of the stage with empty space on both sides, the bins are cramped with tiny pegs and a small bell curve overlay, and the background is a generic brick wall that doesn't strongly suit the topic.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
 }

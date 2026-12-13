@@ -1,1081 +1,648 @@
 {
- "id": "river-delta",
- "version": 1,
- "kind": "subject",
- "title": "River delta",
- "description": "An aerial map tile of a river fanning into branching distributaries across green farmland and sandy coast, with sandbars, wetlands and brown sediment plumes spreading into the sea. The plume size follows a sediment param. For erosion and deposition, the Nile or Mekong delta, branching flows, and floodplain agriculture.",
- "tags": [
-  "river delta",
-  "delta",
-  "river",
-  "distributary",
-  "sediment",
-  "deposition",
-  "erosion",
-  "sandbar",
-  "wetland",
-  "coastline",
-  "Nile",
-  "Mekong",
-  "Mississippi",
-  "Ganges",
-  "geography",
-  "branching",
-  "floodplain",
-  "agriculture",
-  "estuary",
-  "aerial map"
- ],
- "kinds": [
-  "networks and flows",
-  "maps"
- ],
- "origin": {
-  "by": "builder",
-  "model": "opus",
-  "seed": "kind: networks and flows, maps"
- },
- "history": [
-  {
-   "version": 1,
-   "change": "first version"
-  }
- ],
- "usage": "Subject('d', 'river-delta', at: P(0, 0), size: 3.4, spots: [Spot('distributary', label: 'Distributary')], params: [Param('sediment', 0.6)])\n// parts: channel, distributary, sandbar, wetland, plume, coastline. anchors: source, apex, mouth, sea, farmland. param sediment 0..1 (plume size)",
- "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How a river builds a delta',\n  steps: ['Main channel', 'Distributaries', 'Sandbars and wetlands', 'Sediment plume'],\n  inputs: [Input('sediment', 'Sediment load', 0.6, min: 0.1, max: 1)],\n  look: 'map',\n);\n\nScene frame(Frame f) {\n  final s = f.number('sediment');\n  final spots = [\n    [Spot('channel', label: 'Main channel', tone: 'accent')],\n    [Spot('distributary', label: 'Distributary', tone: 'accent')],\n    [Spot('sandbar', label: 'Sandbar', tone: 'accent'), Spot('wetland', label: 'Wetland', tone: 'good')],\n    [Spot('plume', label: 'Sediment plume', tone: 'accent'), Spot('coastline', label: 'Coastline')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'A large river carries sand and silt down from the hills and slows as it reaches flat land near the sea.',\n      'On the flat ground the river splits into many distributaries that fan out towards the coast.',\n      'Slow water drops its load: sand builds bars at the mouths and silt feeds fertile wetlands and fields.',\n      'Fine mud that does not settle drifts out to sea as a brown plume. More sediment pushes the coast outwards.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('d', 'river-delta', at: P(0, 0), size: 3.4, label: '', spots: spots, params: [Param('sediment', s)]),\n        Prop('farm', 'tree', label: 'Farmland', at: P(-3.3, -1.2), size: 0.9, tone: f.step == 2 ? 'good' : 'muted'),\n        Prop('boat', 'ship', label: 'Open sea', at: P(3.3, 1.4), size: 0.8, tone: f.step == 3 ? 'other' : 'muted'),\n      ]),\n    ],\n    values: [\n      Value('Sediment load', (s * 100).round(), unit: '%'),\n      Value('Coast', s > 0.5 ? 'growing seaward' : 'holding steady'),\n    ],\n  );\n}\n",
- "art": {
-  "box": [
-   320,
-   240
-  ],
-  "ground": false,
-  "palette": {
-   "sea": [
-    "#7CC6E0",
-    "#2E4FA8"
-   ],
-   "seaDeep": [
-    "#4A98C4",
-    "#1E2F78"
-   ],
-   "shallow": [
-    "#A8E0E6",
-    "#3F78B8"
-   ],
-   "sand": [
-    "#F2D79B",
-    "#C9A66A"
-   ],
-   "sandDark": [
-    "#D9B572",
-    "#9E7A45"
-   ],
-   "dune": [
-    "#EBC787",
-    "#B48C52"
-   ],
-   "land": [
-    "#8FCB78",
-    "#4F9A5E"
-   ],
-   "landDark": [
-    "#5FA35E",
-    "#2F6E48"
-   ],
-   "field": [
-    "#B8DA7A",
-    "#6FA857"
-   ],
-   "field2": [
-    "#D8D27A",
-    "#A39B52"
-   ],
-   "wet": [
-    "#4E9A82",
-    "#2A6A66"
-   ],
-   "wetDark": [
-    "#367A6A",
-    "#1C4E52"
-   ],
-   "water": [
-    "#6FC0E8",
-    "#4E8FE0"
-   ],
-   "waterDark": [
-    "#3E8EC2",
-    "#2F62B8"
-   ],
-   "waterLight": [
-    "#CDEFFF",
-    "#A9D4FF"
-   ],
-   "bank": [
-    "#B79A62",
-    "#6E5A3A"
-   ],
-   "plume": [
-    "#C9A16A",
-    "#B88A52"
-   ],
-   "plumeCore": [
-    "#B07F48",
-    "#A06F3C"
-   ],
-   "tree": [
-    "#3F8A4E",
-    "#22603C"
-   ],
-   "foam": [
-    "#FFFFFF",
-    "#CFE0FF"
-   ]
-  },
-  "parts": {
-   "channel": {
-    "label": "Main channel",
-    "at": [
-     164,
-     40
-    ]
-   },
-   "distributary": {
-    "label": "Distributary",
-    "at": [
-     104,
-     130
-    ]
-   },
-   "sandbar": {
-    "label": "Sandbar",
-    "at": [
-     261,
-     194
-    ]
-   },
-   "wetland": {
-    "label": "Wetland",
-    "at": [
-     220,
-     170
-    ]
-   },
-   "plume": {
-    "label": "Sediment plume",
-    "at": [
-     160,
-     226
-    ]
-   },
-   "coastline": {
-    "label": "Coastline",
-    "at": [
-     272,
-     146
-    ]
-   }
-  },
-  "anchors": {
-   "source": [
-    158,
-    2
-   ],
-   "apex": [
-    163,
-    84
-   ],
-   "mouth": [
-    160,
-    214
-   ],
-   "sea": [
-    292,
-    222
-   ],
-   "farmland": [
-    125,
-    44
-   ]
-  },
-  "params": {
-   "sediment": {
-    "min": 0,
-    "max": 1,
-    "value": 0.5,
-    "about": "sediment load: size and strength of the plumes at the river mouths"
-   }
-  },
-  "shapes": [
-   {
-    "d": "M16 0 H304 Q320 0 320 16 V224 Q320 240 304 240 H16 Q0 240 0 224 V16 Q0 0 16 0 Z",
-    "fill": {
-     "radial": [
-      160,
-      190,
-      230
-     ],
-     "stops": [
-      "sea",
-      "seaDeep"
-     ]
-    }
-   },
-   {
-    "d": "M14 212 C22 207 30 207 38 212",
-    "stroke": "foam/0.35",
-    "width": 2,
-    "motion": {
-     "kind": "bob",
-     "amount": 1.5,
-     "period": 4
-    }
-   },
-   {
-    "d": "M262 228 C270 223 278 223 286 228",
-    "stroke": "foam/0.35",
-    "width": 2,
-    "motion": {
-     "kind": "bob",
-     "amount": 1.5,
-     "period": 5
-    }
-   },
-   {
-    "d": "M14 156 C22 151 30 151 38 156",
-    "stroke": "foam/0.3",
-    "width": 2
-   },
-   {
-    "d": "M284 160 C292 155 300 155 308 160",
-    "stroke": "foam/0.3",
-    "width": 2
-   },
-   {
-    "d": "M0 16 Q0 0 16 0 H304 Q320 0 320 16 V130 C298 136 286 146 276 160 C262 180 238 202 212 212 C190 220 172 224 160 224 C146 224 126 220 106 212 C80 202 58 180 44 160 C34 146 18 136 0 130 Z",
-    "fill": "shallow/0.8",
-    "blur": 8
-   },
-   {
-    "d": "M74 176 C90 182 94 196 86 206 C78 214 60 214 52 204 C44 194 56 180 74 176 Z",
-    "fill": "plume/0.55",
-    "blur": 8,
-    "change": {
-     "param": "sediment",
-     "opacity": [
-      0.15,
-      0.9
-     ],
-     "scale": [
-      0.35,
-      1.15
-     ],
-     "origin": [
-      74,
-      178
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 6,
-     "origin": [
-      74,
-      178
-     ]
-    }
-   },
-   {
-    "d": "M118 202 C130 206 134 218 126 226 C118 232 104 230 100 222 C96 212 106 204 118 202 Z",
-    "fill": "plume/0.55",
-    "blur": 8,
-    "change": {
-     "param": "sediment",
-     "opacity": [
-      0.15,
-      0.9
-     ],
-     "scale": [
-      0.35,
-      1.15
-     ],
-     "origin": [
-      118,
-      204
-     ]
-    }
-   },
-   {
-    "d": "M160 208 C178 208 192 216 192 224 C192 232 176 236 160 236 C144 236 128 232 128 224 C128 216 142 208 160 208 Z",
-    "fill": "plume/0.55",
-    "blur": 8,
-    "change": {
-     "param": "sediment",
-     "opacity": [
-      0.15,
-      0.9
-     ],
-     "scale": [
-      0.35,
-      1.15
-     ],
-     "origin": [
-      160,
-      210
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 7,
-     "origin": [
-      160,
-      210
-     ]
-    }
-   },
-   {
-    "d": "M202 202 C190 206 186 218 194 226 C202 232 216 230 220 222 C224 212 214 202 202 202 Z",
-    "fill": "plume/0.55",
-    "blur": 8,
-    "change": {
-     "param": "sediment",
-     "opacity": [
-      0.15,
-      0.9
-     ],
-     "scale": [
-      0.35,
-      1.15
-     ],
-     "origin": [
-      202,
-      204
-     ]
-    }
-   },
-   {
-    "d": "M246 176 C230 182 226 196 234 206 C242 214 260 214 268 204 C276 194 264 180 246 176 Z",
-    "fill": "plume/0.55",
-    "blur": 8,
-    "change": {
-     "param": "sediment",
-     "opacity": [
-      0.15,
-      0.9
-     ],
-     "scale": [
-      0.35,
-      1.15
-     ],
-     "origin": [
-      246,
-      178
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 6.5,
-     "origin": [
-      246,
-      178
-     ]
-    }
-   },
-   {
-    "d": "M74 178 C84 184 86 194 80 200 C74 205 64 204 60 198 C56 190 64 182 74 178 Z",
-    "fill": "plumeCore/0.6",
-    "blur": 3,
-    "part": "plume",
-    "change": {
-     "param": "sediment",
-     "opacity": [
-      0.1,
-      0.85
-     ],
-     "scale": [
-      0.3,
-      1.0
-     ],
-     "origin": [
-      74,
-      178
-     ]
-    }
-   },
-   {
-    "d": "M118 204 C126 208 128 216 122 220 C116 224 108 222 106 216 C104 210 110 205 118 204 Z",
-    "fill": "plumeCore/0.6",
-    "blur": 3,
-    "part": "plume",
-    "change": {
-     "param": "sediment",
-     "opacity": [
-      0.1,
-      0.85
-     ],
-     "scale": [
-      0.3,
-      1.0
-     ],
-     "origin": [
-      118,
-      204
-     ]
-    }
-   },
-   {
-    "d": "M160 210 C172 210 180 216 180 221 C180 227 170 229 160 229 C150 229 140 227 140 221 C140 216 148 210 160 210 Z",
-    "fill": "plumeCore/0.6",
-    "blur": 3,
-    "part": "plume",
-    "change": {
-     "param": "sediment",
-     "opacity": [
-      0.1,
-      0.85
-     ],
-     "scale": [
-      0.3,
-      1.0
-     ],
-     "origin": [
-      160,
-      210
-     ]
-    }
-   },
-   {
-    "d": "M202 204 C194 208 192 216 198 220 C204 224 212 222 214 216 C216 210 210 205 202 204 Z",
-    "fill": "plumeCore/0.6",
-    "blur": 3,
-    "part": "plume",
-    "change": {
-     "param": "sediment",
-     "opacity": [
-      0.1,
-      0.85
-     ],
-     "scale": [
-      0.3,
-      1.0
-     ],
-     "origin": [
-      202,
-      204
-     ]
-    }
-   },
-   {
-    "d": "M246 178 C236 184 234 194 240 200 C246 205 256 204 260 198 C264 190 256 182 246 178 Z",
-    "fill": "plumeCore/0.6",
-    "blur": 3,
-    "part": "plume",
-    "change": {
-     "param": "sediment",
-     "opacity": [
-      0.1,
-      0.85
-     ],
-     "scale": [
-      0.3,
-      1.0
-     ],
-     "origin": [
-      246,
-      178
-     ]
-    }
-   },
-   {
-    "d": "M0 16 Q0 0 16 0 H304 Q320 0 320 16 V122 C300 128 284 136 272 150 C258 170 236 192 210 202 C190 210 172 214 160 214 C146 214 128 210 108 202 C84 192 62 172 48 150 C36 134 20 126 0 122 Z",
-    "fill": "seaDeep/0.45",
-    "blur": 5
-   },
-   {
-    "d": "M0 16 Q0 0 16 0 H304 Q320 0 320 16 V118 C300 124 284 132 272 146 C258 166 236 188 210 198 C190 206 172 210 160 210 C146 210 128 206 108 198 C84 188 62 168 48 146 C36 130 20 122 0 118 Z",
-    "fill": {
-     "linear": [
-      0,
-      100,
-      0,
-      212
-     ],
-     "stops": [
-      "sand",
-      "sandDark"
-     ]
-    },
-    "part": "coastline"
-   },
-   {
-    "d": "M0 118 C20 122 36 130 48 146 C62 168 84 188 108 198 C128 206 146 210 160 210 C172 210 190 206 210 198 C236 188 258 166 272 146 C284 132 300 124 320 118",
-    "stroke": "foam/0.55",
-    "width": 2.5,
-    "part": "coastline",
-    "motion": {
-     "kind": "flicker",
-     "amount": 0.3,
-     "period": 3
-    }
-   },
-   {
-    "d": "M0 16 Q0 0 16 0 H304 Q320 0 320 16 V110 C300 116 282 124 268 140 C254 160 232 180 208 190 C188 198 172 202 160 202 C146 202 128 198 110 190 C86 180 66 162 52 140 C40 124 22 114 0 110 Z",
-    "fill": {
-     "linear": [
-      40,
-      0,
-      220,
-      200
-     ],
-     "stops": [
-      "land",
-      "landDark"
-     ]
-    }
-   },
-   {
-    "d": "M0 16 Q0 0 16 0 H96 C90 20 70 36 40 44 C24 48 10 52 0 56 Z",
-    "fill": {
-     "linear": [
-      0,
-      0,
-      80,
-      50
-     ],
-     "stops": [
-      "sand",
-      "dune"
-     ]
-    }
-   },
-   {
-    "d": "M320 16 Q320 0 304 0 H226 C232 20 252 36 280 44 C296 48 310 52 320 56 Z",
-    "fill": {
-     "linear": [
-      320,
-      0,
-      240,
-      50
-     ],
-     "stops": [
-      "sand",
-      "dune"
-     ]
-    }
-   },
-   {
-    "d": "M14 22 C24 16 36 16 46 22 M30 34 C38 29 48 29 56 34",
-    "stroke": "sandDark/0.7",
-    "width": 2
-   },
-   {
-    "d": "M262 18 C272 12 284 12 294 18 M278 32 C286 27 296 27 304 32",
-    "stroke": "sandDark/0.7",
-    "width": 2
-   },
-   {
-    "d": "M104 18 L138 14 L142 40 L108 44 Z",
-    "fill": {
-     "linear": [
-      104,
-      14,
-      142,
-      44
-     ],
-     "stops": [
-      "field",
-      "landDark"
-     ]
-    },
-    "stroke": "landDark/0.4",
-    "width": 2
-   },
-   {
-    "d": "M110 50 L142 46 L146 70 L114 74 Z",
-    "fill": {
-     "linear": [
-      110,
-      46,
-      146,
-      74
-     ],
-     "stops": [
-      "field2",
-      "dune"
-     ]
-    },
-    "stroke": "landDark/0.4",
-    "width": 2
-   },
-   {
-    "d": "M64 52 L100 48 L104 74 L68 80 Z",
-    "fill": {
-     "linear": [
-      64,
-      48,
-      104,
-      80
-     ],
-     "stops": [
-      "field",
-      "landDark"
-     ]
-    },
-    "stroke": "landDark/0.4",
-    "width": 2
-   },
-   {
-    "d": "M186 16 L220 20 L216 44 L184 40 Z",
-    "fill": {
-     "linear": [
-      184,
-      16,
-      220,
-      44
-     ],
-     "stops": [
-      "field2",
-      "dune"
-     ]
-    },
-    "stroke": "landDark/0.4",
-    "width": 2
-   },
-   {
-    "d": "M182 48 L216 52 L212 76 L180 72 Z",
-    "fill": {
-     "linear": [
-      180,
-      48,
-      216,
-      76
-     ],
-     "stops": [
-      "field",
-      "landDark"
-     ]
-    },
-    "stroke": "landDark/0.4",
-    "width": 2
-   },
-   {
-    "d": "M222 58 L258 62 L254 86 L220 82 Z",
-    "fill": {
-     "linear": [
-      220,
-      58,
-      258,
-      86
-     ],
-     "stops": [
-      "field2",
-      "dune"
-     ]
-    },
-    "stroke": "landDark/0.4",
-    "width": 2
-   },
-   {
-    "d": "M108 26 L140 22 M109 34 L141 30 M68 60 L102 56 M69 68 L103 64 M186 60 L214 63 M185 67 L213 70",
-    "stroke": "landDark/0.3",
-    "width": 2
-   },
-   {
-    "d": "M20 70 C40 50 80 40 100 50 C80 60 50 72 30 90 Z",
-    "fill": "#FFFFFF/0.22",
-    "blur": 10
-   },
-   {
-    "d": "M88 158 C98 148 116 150 120 162 C124 176 112 190 98 186 C86 182 80 168 88 158 Z",
-    "fill": {
-     "radial": [
-      96,
-      162,
-      30
-     ],
-     "stops": [
-      "wet",
-      "wetDark"
-     ]
-    },
-    "part": "wetland"
-   },
-   {
-    "d": "M206 160 C216 150 234 156 236 168 C238 182 222 190 212 184 C202 178 198 168 206 160 Z",
-    "fill": {
-     "radial": [
-      212,
-      162,
-      30
-     ],
-     "stops": [
-      "wet",
-      "wetDark"
-     ]
-    },
-    "part": "wetland"
-   },
-   {
-    "d": "M170 182 C178 176 190 178 192 188 C194 198 182 204 174 200 C166 196 164 188 170 182 Z",
-    "fill": {
-     "radial": [
-      174,
-      184,
-      22
-     ],
-     "stops": [
-      "wet",
-      "wetDark"
-     ]
-    },
-    "part": "wetland"
-   },
-   {
-    "d": "M96 166 C100 162 108 163 110 167 C108 171 100 172 96 166 Z",
-    "fill": "waterLight/0.6",
-    "part": "wetland"
-   },
-   {
-    "d": "M214 168 C218 164 226 165 228 169 C226 173 218 174 214 168 Z",
-    "fill": "waterLight/0.6",
-    "part": "wetland"
-   },
-   {
-    "d": "M176 190 C179 187 185 188 186 191 C184 194 179 194 176 190 Z",
-    "fill": "waterLight/0.6",
-    "part": "wetland"
-   },
-   {
-    "d": "M92 176 L90 170 M96 178 L96 171 M100 177 L102 171",
-    "stroke": "wetDark",
-    "width": 2
-   },
-   {
-    "d": "M216 178 L214 172 M220 180 L220 173 M224 179 L226 173",
-    "stroke": "wetDark",
-    "width": 2
-   },
-   {
-    "d": "M176 198 L175 193 M180 199 L181 194",
-    "stroke": "wetDark",
-    "width": 2
-   },
-   {
-    "d": "M160 84 C140 100 120 112 104 130 C92 144 84 160 72 180 M162 86 C150 110 140 130 132 150 C126 166 122 184 118 206 M163 86 C166 110 156 130 160 152 C164 172 158 192 160 214 M165 86 C178 110 186 130 190 150 C196 168 198 186 202 206 M166 84 C186 100 206 112 220 130 C232 144 240 160 248 180",
-    "stroke": "bank",
-    "width": 9
-   },
-   {
-    "d": "M104 130 C100 150 96 170 94 192 M190 150 C204 164 214 178 224 194 M220 130 C236 128 252 138 266 160 M132 150 C140 168 142 186 142 210",
-    "stroke": "bank",
-    "width": 6
-   },
-   {
-    "d": "M160 84 C140 100 120 112 104 130 C92 144 84 160 72 180 M162 86 C150 110 140 130 132 150 C126 166 122 184 118 206 M163 86 C166 110 156 130 160 152 C164 172 158 192 160 214 M165 86 C178 110 186 130 190 150 C196 168 198 186 202 206 M166 84 C186 100 206 112 220 130 C232 144 240 160 248 180",
-    "stroke": {
-     "linear": [
-      160,
-      84,
-      160,
-      214
-     ],
-     "stops": [
-      "water",
-      "waterDark"
-     ]
-    },
-    "width": 6,
-    "part": "distributary"
-   },
-   {
-    "d": "M104 130 C100 150 96 170 94 192 M190 150 C204 164 214 178 224 194 M220 130 C236 128 252 138 266 160 M132 150 C140 168 142 186 142 210",
-    "stroke": {
-     "linear": [
-      160,
-      130,
-      160,
-      210
-     ],
-     "stops": [
-      "water",
-      "waterDark"
-     ]
-    },
-    "width": 3.5,
-    "part": "distributary"
-   },
-   {
-    "d": "M150 98 C136 108 122 118 110 132 M162 100 C162 116 158 130 159 146 M176 100 C188 108 202 118 214 130",
-    "stroke": "waterLight/0.5",
-    "width": 2
-   },
-   {
-    "d": "M146 0 C144 20 162 32 160 50 C158 64 150 70 152 86 L174 86 C172 70 180 62 180 48 C182 30 166 18 170 0 Z",
-    "fill": "bank"
-   },
-   {
-    "d": "M150 0 C148 20 166 32 164 50 C162 64 154 70 156 84 L170 84 C168 70 176 62 176 48 C178 30 162 18 166 0 Z",
-    "fill": {
-     "linear": [
-      150,
-      0,
-      176,
-      84
-     ],
-     "stops": [
-      "water",
-      "waterDark"
-     ]
-    },
-    "part": "channel"
-   },
-   {
-    "d": "M163 84 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0",
-    "fill": {
-     "radial": [
-      161,
-      82,
-      9
-     ],
-     "stops": [
-      "water",
-      "waterDark"
-     ]
-    },
-    "part": "channel"
-   },
-   {
-    "d": "M157 4 C156 20 170 32 168 50 C167 62 162 70 162 80",
-    "stroke": "waterLight/0.6",
-    "width": 2,
-    "motion": {
-     "kind": "flicker",
-     "amount": 0.35,
-     "period": 2.4
-    }
-   },
-   {
-    "d": "M157 144 C161 142 163 150 161 158 C158 160 156 152 157 144 Z",
-    "fill": {
-     "linear": [
-      156,
-      142,
-      163,
-      160
-     ],
-     "stops": [
-      "sand",
-      "sandDark"
-     ]
-    },
-    "part": "sandbar"
-   },
-   {
-    "d": "M50 194 C56 188 70 188 76 194 C70 200 56 200 50 194 Z",
-    "fill": {
-     "linear": [
-      50,
-      188,
-      76,
-      200
-     ],
-     "stops": [
-      "sand",
-      "sandDark"
-     ]
-    },
-    "part": "sandbar"
-   },
-   {
-    "d": "M128 222 C134 216 148 216 154 222 C148 228 134 228 128 222 Z",
-    "fill": {
-     "linear": [
-      128,
-      216,
-      154,
-      228
-     ],
-     "stops": [
-      "sand",
-      "sandDark"
-     ]
-    },
-    "part": "sandbar"
-   },
-   {
-    "d": "M174 224 C180 218 192 218 198 224 C192 230 180 230 174 224 Z",
-    "fill": {
-     "linear": [
-      174,
-      218,
-      198,
-      230
-     ],
-     "stops": [
-      "sand",
-      "sandDark"
-     ]
-    },
-    "part": "sandbar"
-   },
-   {
-    "d": "M248 194 C254 188 268 188 274 194 C268 200 254 200 248 194 Z",
-    "fill": {
-     "linear": [
-      248,
-      188,
-      274,
-      200
-     ],
-     "stops": [
-      "sand",
-      "sandDark"
-     ]
-    },
-    "part": "sandbar"
-   },
-   {
-    "d": "M56 192 C60 190 66 190 70 192 M134 220 C138 218 144 218 148 220 M180 222 C184 220 188 220 192 222 M254 192 C258 190 264 190 268 192",
-    "stroke": "#FFFFFF/0.5",
-    "width": 2
-   },
-   {
-    "d": "M140 60 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
-    "fill": {
-     "radial": [
-      138,
-      58,
-      6
-     ],
-     "stops": [
-      "land",
-      "tree"
-     ]
-    }
-   },
-   {
-    "d": "M147 68 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
-    "fill": {
-     "radial": [
-      145,
-      66,
-      5
-     ],
-     "stops": [
-      "land",
-      "tree"
-     ]
-    }
-   },
-   {
-    "d": "M188 64 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
-    "fill": {
-     "radial": [
-      186,
-      62,
-      6
-     ],
-     "stops": [
-      "land",
-      "tree"
-     ]
-    }
-   },
-   {
-    "d": "M182 92 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
-    "fill": {
-     "radial": [
-      180,
-      90,
-      5
-     ],
-     "stops": [
-      "land",
-      "tree"
-     ]
-    }
-   },
-   {
-    "d": "M128 96 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
-    "fill": {
-     "radial": [
-      126,
-      94,
-      5
-     ],
-     "stops": [
-      "land",
-      "tree"
-     ]
-    }
-   },
-   {
-    "d": "M198 102 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
-    "fill": {
-     "radial": [
-      196,
-      100,
-      5
-     ],
-     "stops": [
-      "land",
-      "tree"
-     ]
-    }
-   },
-   {
-    "d": "M84 108 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
-    "fill": {
-     "radial": [
-      82,
-      106,
-      6
-     ],
-     "stops": [
-      "land",
-      "tree"
-     ]
-    }
-   },
-   {
-    "d": "M240 104 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
-    "fill": {
-     "radial": [
-      238,
-      102,
-      6
-     ],
-     "stops": [
-      "land",
-      "tree"
-     ]
-    }
-   },
-   {
-    "d": "M16 0 H304 Q320 0 320 16 V224 Q320 240 304 240 H16 Q0 240 0 224 V16 Q0 0 16 0 Z",
-    "stroke": "seaDeep/0.5",
-    "width": 3
-   }
-  ]
- },
- "renders": {
-  "night": "renders/river-delta-night.png",
-  "day": "renders/river-delta-day.png"
- },
- "checks": {
-  "look": 54,
-  "scores": {
-   "fill": 2,
-   "focus": 4,
-   "depth": 3,
-   "type": 3,
-   "fit": 4,
-   "setting": 3,
-   "polish": 3
-  },
-  "note": "The delta tile occupies only a small central portion of the stage, leaving large empty areas and small labels scattered around, so the scene feels undersized rather than a full illustration.",
-  "layout": "pass",
-  "date": "2026-12-13"
- }
+	"id": "river-delta",
+	"version": 1,
+	"kind": "subject",
+	"title": "River delta",
+	"description": "An aerial map tile of a river fanning into branching distributaries across green farmland and sandy coast, with sandbars, wetlands and brown sediment plumes spreading into the sea. The plume size follows a sediment param. For erosion and deposition, the Nile or Mekong delta, branching flows, and floodplain agriculture.",
+	"tags": [
+		"river delta",
+		"delta",
+		"river",
+		"distributary",
+		"sediment",
+		"deposition",
+		"erosion",
+		"sandbar",
+		"wetland",
+		"coastline",
+		"Nile",
+		"Mekong",
+		"Mississippi",
+		"Ganges",
+		"geography",
+		"branching",
+		"floodplain",
+		"agriculture",
+		"estuary",
+		"aerial map"
+	],
+	"kinds": ["networks and flows", "maps"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: networks and flows, maps"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('d', 'river-delta', at: P(0, 0), size: 3.4, spots: [Spot('distributary', label: 'Distributary')], params: [Param('sediment', 0.6)])\n// parts: channel, distributary, sandbar, wetland, plume, coastline. anchors: source, apex, mouth, sea, farmland. param sediment 0..1 (plume size)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How a river builds a delta',\n  steps: ['Main channel', 'Distributaries', 'Sandbars and wetlands', 'Sediment plume'],\n  inputs: [Input('sediment', 'Sediment load', 0.6, min: 0.1, max: 1)],\n  look: 'map',\n);\n\nScene frame(Frame f) {\n  final s = f.number('sediment');\n  final spots = [\n    [Spot('channel', label: 'Main channel', tone: 'accent')],\n    [Spot('distributary', label: 'Distributary', tone: 'accent')],\n    [Spot('sandbar', label: 'Sandbar', tone: 'accent'), Spot('wetland', label: 'Wetland', tone: 'good')],\n    [Spot('plume', label: 'Sediment plume', tone: 'accent'), Spot('coastline', label: 'Coastline')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'A large river carries sand and silt down from the hills and slows as it reaches flat land near the sea.',\n      'On the flat ground the river splits into many distributaries that fan out towards the coast.',\n      'Slow water drops its load: sand builds bars at the mouths and silt feeds fertile wetlands and fields.',\n      'Fine mud that does not settle drifts out to sea as a brown plume. More sediment pushes the coast outwards.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('d', 'river-delta', at: P(0, 0), size: 3.4, label: '', spots: spots, params: [Param('sediment', s)]),\n        Prop('farm', 'tree', label: 'Farmland', at: P(-3.3, -1.2), size: 0.9, tone: f.step == 2 ? 'good' : 'muted'),\n        Prop('boat', 'ship', label: 'Open sea', at: P(3.3, 1.4), size: 0.8, tone: f.step == 3 ? 'other' : 'muted'),\n      ]),\n    ],\n    values: [\n      Value('Sediment load', (s * 100).round(), unit: '%'),\n      Value('Coast', s > 0.5 ? 'growing seaward' : 'holding steady'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [320, 240],
+		"ground": false,
+		"palette": {
+			"sea": ["#7CC6E0", "#2E4FA8"],
+			"seaDeep": ["#4A98C4", "#1E2F78"],
+			"shallow": ["#A8E0E6", "#3F78B8"],
+			"sand": ["#F2D79B", "#C9A66A"],
+			"sandDark": ["#D9B572", "#9E7A45"],
+			"dune": ["#EBC787", "#B48C52"],
+			"land": ["#8FCB78", "#4F9A5E"],
+			"landDark": ["#5FA35E", "#2F6E48"],
+			"field": ["#B8DA7A", "#6FA857"],
+			"field2": ["#D8D27A", "#A39B52"],
+			"wet": ["#4E9A82", "#2A6A66"],
+			"wetDark": ["#367A6A", "#1C4E52"],
+			"water": ["#6FC0E8", "#4E8FE0"],
+			"waterDark": ["#3E8EC2", "#2F62B8"],
+			"waterLight": ["#CDEFFF", "#A9D4FF"],
+			"bank": ["#B79A62", "#6E5A3A"],
+			"plume": ["#C9A16A", "#B88A52"],
+			"plumeCore": ["#B07F48", "#A06F3C"],
+			"tree": ["#3F8A4E", "#22603C"],
+			"foam": ["#FFFFFF", "#CFE0FF"]
+		},
+		"parts": {
+			"channel": {
+				"label": "Main channel",
+				"at": [164, 40]
+			},
+			"distributary": {
+				"label": "Distributary",
+				"at": [104, 130]
+			},
+			"sandbar": {
+				"label": "Sandbar",
+				"at": [261, 194]
+			},
+			"wetland": {
+				"label": "Wetland",
+				"at": [220, 170]
+			},
+			"plume": {
+				"label": "Sediment plume",
+				"at": [160, 226]
+			},
+			"coastline": {
+				"label": "Coastline",
+				"at": [272, 146]
+			}
+		},
+		"anchors": {
+			"source": [158, 2],
+			"apex": [163, 84],
+			"mouth": [160, 214],
+			"sea": [292, 222],
+			"farmland": [125, 44]
+		},
+		"params": {
+			"sediment": {
+				"min": 0,
+				"max": 1,
+				"value": 0.5,
+				"about": "sediment load: size and strength of the plumes at the river mouths"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M16 0 H304 Q320 0 320 16 V224 Q320 240 304 240 H16 Q0 240 0 224 V16 Q0 0 16 0 Z",
+				"fill": {
+					"radial": [160, 190, 230],
+					"stops": ["sea", "seaDeep"]
+				}
+			},
+			{
+				"d": "M14 212 C22 207 30 207 38 212",
+				"stroke": "foam/0.35",
+				"width": 2,
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 4
+				}
+			},
+			{
+				"d": "M262 228 C270 223 278 223 286 228",
+				"stroke": "foam/0.35",
+				"width": 2,
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 5
+				}
+			},
+			{
+				"d": "M14 156 C22 151 30 151 38 156",
+				"stroke": "foam/0.3",
+				"width": 2
+			},
+			{
+				"d": "M284 160 C292 155 300 155 308 160",
+				"stroke": "foam/0.3",
+				"width": 2
+			},
+			{
+				"d": "M0 16 Q0 0 16 0 H304 Q320 0 320 16 V130 C298 136 286 146 276 160 C262 180 238 202 212 212 C190 220 172 224 160 224 C146 224 126 220 106 212 C80 202 58 180 44 160 C34 146 18 136 0 130 Z",
+				"fill": "shallow/0.8",
+				"blur": 8
+			},
+			{
+				"d": "M74 176 C90 182 94 196 86 206 C78 214 60 214 52 204 C44 194 56 180 74 176 Z",
+				"fill": "plume/0.55",
+				"blur": 8,
+				"change": {
+					"param": "sediment",
+					"opacity": [0.15, 0.9],
+					"scale": [0.35, 1.15],
+					"origin": [74, 178]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 6,
+					"origin": [74, 178]
+				}
+			},
+			{
+				"d": "M118 202 C130 206 134 218 126 226 C118 232 104 230 100 222 C96 212 106 204 118 202 Z",
+				"fill": "plume/0.55",
+				"blur": 8,
+				"change": {
+					"param": "sediment",
+					"opacity": [0.15, 0.9],
+					"scale": [0.35, 1.15],
+					"origin": [118, 204]
+				}
+			},
+			{
+				"d": "M160 208 C178 208 192 216 192 224 C192 232 176 236 160 236 C144 236 128 232 128 224 C128 216 142 208 160 208 Z",
+				"fill": "plume/0.55",
+				"blur": 8,
+				"change": {
+					"param": "sediment",
+					"opacity": [0.15, 0.9],
+					"scale": [0.35, 1.15],
+					"origin": [160, 210]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 7,
+					"origin": [160, 210]
+				}
+			},
+			{
+				"d": "M202 202 C190 206 186 218 194 226 C202 232 216 230 220 222 C224 212 214 202 202 202 Z",
+				"fill": "plume/0.55",
+				"blur": 8,
+				"change": {
+					"param": "sediment",
+					"opacity": [0.15, 0.9],
+					"scale": [0.35, 1.15],
+					"origin": [202, 204]
+				}
+			},
+			{
+				"d": "M246 176 C230 182 226 196 234 206 C242 214 260 214 268 204 C276 194 264 180 246 176 Z",
+				"fill": "plume/0.55",
+				"blur": 8,
+				"change": {
+					"param": "sediment",
+					"opacity": [0.15, 0.9],
+					"scale": [0.35, 1.15],
+					"origin": [246, 178]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 6.5,
+					"origin": [246, 178]
+				}
+			},
+			{
+				"d": "M74 178 C84 184 86 194 80 200 C74 205 64 204 60 198 C56 190 64 182 74 178 Z",
+				"fill": "plumeCore/0.6",
+				"blur": 3,
+				"part": "plume",
+				"change": {
+					"param": "sediment",
+					"opacity": [0.1, 0.85],
+					"scale": [0.3, 1.0],
+					"origin": [74, 178]
+				}
+			},
+			{
+				"d": "M118 204 C126 208 128 216 122 220 C116 224 108 222 106 216 C104 210 110 205 118 204 Z",
+				"fill": "plumeCore/0.6",
+				"blur": 3,
+				"part": "plume",
+				"change": {
+					"param": "sediment",
+					"opacity": [0.1, 0.85],
+					"scale": [0.3, 1.0],
+					"origin": [118, 204]
+				}
+			},
+			{
+				"d": "M160 210 C172 210 180 216 180 221 C180 227 170 229 160 229 C150 229 140 227 140 221 C140 216 148 210 160 210 Z",
+				"fill": "plumeCore/0.6",
+				"blur": 3,
+				"part": "plume",
+				"change": {
+					"param": "sediment",
+					"opacity": [0.1, 0.85],
+					"scale": [0.3, 1.0],
+					"origin": [160, 210]
+				}
+			},
+			{
+				"d": "M202 204 C194 208 192 216 198 220 C204 224 212 222 214 216 C216 210 210 205 202 204 Z",
+				"fill": "plumeCore/0.6",
+				"blur": 3,
+				"part": "plume",
+				"change": {
+					"param": "sediment",
+					"opacity": [0.1, 0.85],
+					"scale": [0.3, 1.0],
+					"origin": [202, 204]
+				}
+			},
+			{
+				"d": "M246 178 C236 184 234 194 240 200 C246 205 256 204 260 198 C264 190 256 182 246 178 Z",
+				"fill": "plumeCore/0.6",
+				"blur": 3,
+				"part": "plume",
+				"change": {
+					"param": "sediment",
+					"opacity": [0.1, 0.85],
+					"scale": [0.3, 1.0],
+					"origin": [246, 178]
+				}
+			},
+			{
+				"d": "M0 16 Q0 0 16 0 H304 Q320 0 320 16 V122 C300 128 284 136 272 150 C258 170 236 192 210 202 C190 210 172 214 160 214 C146 214 128 210 108 202 C84 192 62 172 48 150 C36 134 20 126 0 122 Z",
+				"fill": "seaDeep/0.45",
+				"blur": 5
+			},
+			{
+				"d": "M0 16 Q0 0 16 0 H304 Q320 0 320 16 V118 C300 124 284 132 272 146 C258 166 236 188 210 198 C190 206 172 210 160 210 C146 210 128 206 108 198 C84 188 62 168 48 146 C36 130 20 122 0 118 Z",
+				"fill": {
+					"linear": [0, 100, 0, 212],
+					"stops": ["sand", "sandDark"]
+				},
+				"part": "coastline"
+			},
+			{
+				"d": "M0 118 C20 122 36 130 48 146 C62 168 84 188 108 198 C128 206 146 210 160 210 C172 210 190 206 210 198 C236 188 258 166 272 146 C284 132 300 124 320 118",
+				"stroke": "foam/0.55",
+				"width": 2.5,
+				"part": "coastline",
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 3
+				}
+			},
+			{
+				"d": "M0 16 Q0 0 16 0 H304 Q320 0 320 16 V110 C300 116 282 124 268 140 C254 160 232 180 208 190 C188 198 172 202 160 202 C146 202 128 198 110 190 C86 180 66 162 52 140 C40 124 22 114 0 110 Z",
+				"fill": {
+					"linear": [40, 0, 220, 200],
+					"stops": ["land", "landDark"]
+				}
+			},
+			{
+				"d": "M0 16 Q0 0 16 0 H96 C90 20 70 36 40 44 C24 48 10 52 0 56 Z",
+				"fill": {
+					"linear": [0, 0, 80, 50],
+					"stops": ["sand", "dune"]
+				}
+			},
+			{
+				"d": "M320 16 Q320 0 304 0 H226 C232 20 252 36 280 44 C296 48 310 52 320 56 Z",
+				"fill": {
+					"linear": [320, 0, 240, 50],
+					"stops": ["sand", "dune"]
+				}
+			},
+			{
+				"d": "M14 22 C24 16 36 16 46 22 M30 34 C38 29 48 29 56 34",
+				"stroke": "sandDark/0.7",
+				"width": 2
+			},
+			{
+				"d": "M262 18 C272 12 284 12 294 18 M278 32 C286 27 296 27 304 32",
+				"stroke": "sandDark/0.7",
+				"width": 2
+			},
+			{
+				"d": "M104 18 L138 14 L142 40 L108 44 Z",
+				"fill": {
+					"linear": [104, 14, 142, 44],
+					"stops": ["field", "landDark"]
+				},
+				"stroke": "landDark/0.4",
+				"width": 2
+			},
+			{
+				"d": "M110 50 L142 46 L146 70 L114 74 Z",
+				"fill": {
+					"linear": [110, 46, 146, 74],
+					"stops": ["field2", "dune"]
+				},
+				"stroke": "landDark/0.4",
+				"width": 2
+			},
+			{
+				"d": "M64 52 L100 48 L104 74 L68 80 Z",
+				"fill": {
+					"linear": [64, 48, 104, 80],
+					"stops": ["field", "landDark"]
+				},
+				"stroke": "landDark/0.4",
+				"width": 2
+			},
+			{
+				"d": "M186 16 L220 20 L216 44 L184 40 Z",
+				"fill": {
+					"linear": [184, 16, 220, 44],
+					"stops": ["field2", "dune"]
+				},
+				"stroke": "landDark/0.4",
+				"width": 2
+			},
+			{
+				"d": "M182 48 L216 52 L212 76 L180 72 Z",
+				"fill": {
+					"linear": [180, 48, 216, 76],
+					"stops": ["field", "landDark"]
+				},
+				"stroke": "landDark/0.4",
+				"width": 2
+			},
+			{
+				"d": "M222 58 L258 62 L254 86 L220 82 Z",
+				"fill": {
+					"linear": [220, 58, 258, 86],
+					"stops": ["field2", "dune"]
+				},
+				"stroke": "landDark/0.4",
+				"width": 2
+			},
+			{
+				"d": "M108 26 L140 22 M109 34 L141 30 M68 60 L102 56 M69 68 L103 64 M186 60 L214 63 M185 67 L213 70",
+				"stroke": "landDark/0.3",
+				"width": 2
+			},
+			{
+				"d": "M20 70 C40 50 80 40 100 50 C80 60 50 72 30 90 Z",
+				"fill": "#FFFFFF/0.22",
+				"blur": 10
+			},
+			{
+				"d": "M88 158 C98 148 116 150 120 162 C124 176 112 190 98 186 C86 182 80 168 88 158 Z",
+				"fill": {
+					"radial": [96, 162, 30],
+					"stops": ["wet", "wetDark"]
+				},
+				"part": "wetland"
+			},
+			{
+				"d": "M206 160 C216 150 234 156 236 168 C238 182 222 190 212 184 C202 178 198 168 206 160 Z",
+				"fill": {
+					"radial": [212, 162, 30],
+					"stops": ["wet", "wetDark"]
+				},
+				"part": "wetland"
+			},
+			{
+				"d": "M170 182 C178 176 190 178 192 188 C194 198 182 204 174 200 C166 196 164 188 170 182 Z",
+				"fill": {
+					"radial": [174, 184, 22],
+					"stops": ["wet", "wetDark"]
+				},
+				"part": "wetland"
+			},
+			{
+				"d": "M96 166 C100 162 108 163 110 167 C108 171 100 172 96 166 Z",
+				"fill": "waterLight/0.6",
+				"part": "wetland"
+			},
+			{
+				"d": "M214 168 C218 164 226 165 228 169 C226 173 218 174 214 168 Z",
+				"fill": "waterLight/0.6",
+				"part": "wetland"
+			},
+			{
+				"d": "M176 190 C179 187 185 188 186 191 C184 194 179 194 176 190 Z",
+				"fill": "waterLight/0.6",
+				"part": "wetland"
+			},
+			{
+				"d": "M92 176 L90 170 M96 178 L96 171 M100 177 L102 171",
+				"stroke": "wetDark",
+				"width": 2
+			},
+			{
+				"d": "M216 178 L214 172 M220 180 L220 173 M224 179 L226 173",
+				"stroke": "wetDark",
+				"width": 2
+			},
+			{
+				"d": "M176 198 L175 193 M180 199 L181 194",
+				"stroke": "wetDark",
+				"width": 2
+			},
+			{
+				"d": "M160 84 C140 100 120 112 104 130 C92 144 84 160 72 180 M162 86 C150 110 140 130 132 150 C126 166 122 184 118 206 M163 86 C166 110 156 130 160 152 C164 172 158 192 160 214 M165 86 C178 110 186 130 190 150 C196 168 198 186 202 206 M166 84 C186 100 206 112 220 130 C232 144 240 160 248 180",
+				"stroke": "bank",
+				"width": 9
+			},
+			{
+				"d": "M104 130 C100 150 96 170 94 192 M190 150 C204 164 214 178 224 194 M220 130 C236 128 252 138 266 160 M132 150 C140 168 142 186 142 210",
+				"stroke": "bank",
+				"width": 6
+			},
+			{
+				"d": "M160 84 C140 100 120 112 104 130 C92 144 84 160 72 180 M162 86 C150 110 140 130 132 150 C126 166 122 184 118 206 M163 86 C166 110 156 130 160 152 C164 172 158 192 160 214 M165 86 C178 110 186 130 190 150 C196 168 198 186 202 206 M166 84 C186 100 206 112 220 130 C232 144 240 160 248 180",
+				"stroke": {
+					"linear": [160, 84, 160, 214],
+					"stops": ["water", "waterDark"]
+				},
+				"width": 6,
+				"part": "distributary"
+			},
+			{
+				"d": "M104 130 C100 150 96 170 94 192 M190 150 C204 164 214 178 224 194 M220 130 C236 128 252 138 266 160 M132 150 C140 168 142 186 142 210",
+				"stroke": {
+					"linear": [160, 130, 160, 210],
+					"stops": ["water", "waterDark"]
+				},
+				"width": 3.5,
+				"part": "distributary"
+			},
+			{
+				"d": "M150 98 C136 108 122 118 110 132 M162 100 C162 116 158 130 159 146 M176 100 C188 108 202 118 214 130",
+				"stroke": "waterLight/0.5",
+				"width": 2
+			},
+			{
+				"d": "M146 0 C144 20 162 32 160 50 C158 64 150 70 152 86 L174 86 C172 70 180 62 180 48 C182 30 166 18 170 0 Z",
+				"fill": "bank"
+			},
+			{
+				"d": "M150 0 C148 20 166 32 164 50 C162 64 154 70 156 84 L170 84 C168 70 176 62 176 48 C178 30 162 18 166 0 Z",
+				"fill": {
+					"linear": [150, 0, 176, 84],
+					"stops": ["water", "waterDark"]
+				},
+				"part": "channel"
+			},
+			{
+				"d": "M163 84 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0",
+				"fill": {
+					"radial": [161, 82, 9],
+					"stops": ["water", "waterDark"]
+				},
+				"part": "channel"
+			},
+			{
+				"d": "M157 4 C156 20 170 32 168 50 C167 62 162 70 162 80",
+				"stroke": "waterLight/0.6",
+				"width": 2,
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.35,
+					"period": 2.4
+				}
+			},
+			{
+				"d": "M157 144 C161 142 163 150 161 158 C158 160 156 152 157 144 Z",
+				"fill": {
+					"linear": [156, 142, 163, 160],
+					"stops": ["sand", "sandDark"]
+				},
+				"part": "sandbar"
+			},
+			{
+				"d": "M50 194 C56 188 70 188 76 194 C70 200 56 200 50 194 Z",
+				"fill": {
+					"linear": [50, 188, 76, 200],
+					"stops": ["sand", "sandDark"]
+				},
+				"part": "sandbar"
+			},
+			{
+				"d": "M128 222 C134 216 148 216 154 222 C148 228 134 228 128 222 Z",
+				"fill": {
+					"linear": [128, 216, 154, 228],
+					"stops": ["sand", "sandDark"]
+				},
+				"part": "sandbar"
+			},
+			{
+				"d": "M174 224 C180 218 192 218 198 224 C192 230 180 230 174 224 Z",
+				"fill": {
+					"linear": [174, 218, 198, 230],
+					"stops": ["sand", "sandDark"]
+				},
+				"part": "sandbar"
+			},
+			{
+				"d": "M248 194 C254 188 268 188 274 194 C268 200 254 200 248 194 Z",
+				"fill": {
+					"linear": [248, 188, 274, 200],
+					"stops": ["sand", "sandDark"]
+				},
+				"part": "sandbar"
+			},
+			{
+				"d": "M56 192 C60 190 66 190 70 192 M134 220 C138 218 144 218 148 220 M180 222 C184 220 188 220 192 222 M254 192 C258 190 264 190 268 192",
+				"stroke": "#FFFFFF/0.5",
+				"width": 2
+			},
+			{
+				"d": "M140 60 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": {
+					"radial": [138, 58, 6],
+					"stops": ["land", "tree"]
+				}
+			},
+			{
+				"d": "M147 68 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": {
+					"radial": [145, 66, 5],
+					"stops": ["land", "tree"]
+				}
+			},
+			{
+				"d": "M188 64 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": {
+					"radial": [186, 62, 6],
+					"stops": ["land", "tree"]
+				}
+			},
+			{
+				"d": "M182 92 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": {
+					"radial": [180, 90, 5],
+					"stops": ["land", "tree"]
+				}
+			},
+			{
+				"d": "M128 96 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": {
+					"radial": [126, 94, 5],
+					"stops": ["land", "tree"]
+				}
+			},
+			{
+				"d": "M198 102 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": {
+					"radial": [196, 100, 5],
+					"stops": ["land", "tree"]
+				}
+			},
+			{
+				"d": "M84 108 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": {
+					"radial": [82, 106, 6],
+					"stops": ["land", "tree"]
+				}
+			},
+			{
+				"d": "M240 104 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": {
+					"radial": [238, 102, 6],
+					"stops": ["land", "tree"]
+				}
+			},
+			{
+				"d": "M16 0 H304 Q320 0 320 16 V224 Q320 240 304 240 H16 Q0 240 0 224 V16 Q0 0 16 0 Z",
+				"stroke": "seaDeep/0.5",
+				"width": 3
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/river-delta-night.png",
+		"day": "renders/river-delta-day.png"
+	},
+	"checks": {
+		"look": 54,
+		"scores": {
+			"fill": 2,
+			"focus": 4,
+			"depth": 3,
+			"type": 3,
+			"fit": 4,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The delta tile occupies only a small central portion of the stage, leaving large empty areas and small labels scattered around, so the scene feels undersized rather than a full illustration.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
 }

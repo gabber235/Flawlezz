@@ -1,1308 +1,707 @@
 {
- "id": "piano-key-action",
- "version": 2,
- "kind": "subject",
- "title": "Piano key action",
- "description": "A side cutaway of one grand piano key's action inside the piano's ebony case: the key lever on its balance rail, the wippen, the jack, the felt hammer, the steel string and the damper, with a neighbouring black key. Pressing tilts the key, throws the hammer up to the string so it vibrates, and lifts the damper. For levers and linkages, how a piano makes sound, music history and mechanical engineering.",
- "tags": [
-  "piano",
-  "grand piano",
-  "key action",
-  "piano action",
-  "hammer",
-  "damper",
-  "wippen",
-  "jack",
-  "escapement",
-  "lever",
-  "fulcrum",
-  "balance rail",
-  "linkage",
-  "string",
-  "vibration",
-  "sound",
-  "music",
-  "instrument",
-  "keyboard",
-  "mechanism"
- ],
- "kinds": [
-  "mechanisms and motion",
-  "sound"
- ],
- "origin": {
-  "by": "builder",
-  "model": "opus",
-  "seed": "kind: mechanisms and motion, sound"
- },
- "history": [
-  {
-   "version": 1,
-   "change": "first version"
-  },
-  {
-   "version": 2,
-   "change": "ebony piano case frame and black key for a piano setting, full opacity interior with depth, vibrating string glow; example drops the far sound prop so the action fills the stage"
-  },
-  {
-   "version": 2,
-   "change": "repaired after checks"
-  }
- ],
- "usage": "Subject('k', 'piano-key-action', at: P(0, 0), size: 4, spots: [Spot('hammer', label: 'Hammer')], params: [Param('press', 1)])\n// parts: key, wippen, jack, hammer, string, damper. anchors: pivot, front, strike, tail. param press 0..1 (0 at rest, 1 hammer at the string, string vibrating, damper lifted)",
- "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Inside a grand piano key',\n  steps: ['A lever', 'Wippen and jack', 'Hammer strikes', 'Damper lifts'],\n  look: 'stars',\n);\n\nScene frame(Frame f) {\n  final press = [0.0, 0.5, 1.0, 1.0][f.step];\n  final spots = [\n    [Spot('key', label: 'Key', tone: 'accent')],\n    [Spot('wippen', label: 'Wippen'), Spot('jack', label: 'Jack', tone: 'accent')],\n    [Spot('hammer', label: 'Felt hammer', tone: 'accent'), Spot('string', label: 'String')],\n    [Spot('damper', label: 'Damper', tone: 'accent'), Spot('string', label: 'String')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'A piano key is a lever. It rocks on the balance rail, so pressing the front down lifts the back end.',\n      'The rising back of the key lifts the wippen, and the jack standing on it pushes up under the hammer.',\n      'The jack throws the felt hammer up against the steel string; the string vibrates and the note sounds.',\n      'The key tail has also lifted the damper off the string, so the note rings until the key comes back up.',\n    ][f.step],\n    parts: [\n      Diagram(things: <Thing>[\n        Subject('k', 'piano-key-action', at: P(0, 0), size: 4, spots: spots, params: [Param('press', press)]),\n      ]),\n    ],\n    values: [\n      Value('Key dip', (press * 10).round(), unit: 'mm'),\n      Value('Damper', ['on string', 'lifting', 'lifted', 'lifted'][f.step]),\n      Value('String', f.step >= 2 ? 'ringing' : 'silent'),\n    ],\n  );\n}\n",
- "art": {
-  "box": [
-   320,
-   220
-  ],
-  "ground": false,
-  "palette": {
-   "case": [
-    "#F4E6D2",
-    "#34265E"
-   ],
-   "caseDark": [
-    "#DFC7A8",
-    "#1B1340"
-   ],
-   "shade": [
-    "#7A5A3A",
-    "#05030F"
-   ],
-   "ebony": [
-    "#4A4058",
-    "#2A2048"
-   ],
-   "ebonyDark": [
-    "#211A2C",
-    "#0E0920"
-   ],
-   "ebonyShine": [
-    "#A79DBE",
-    "#8A7FC4"
-   ],
-   "wood": [
-    "#D9A066",
-    "#B5753E"
-   ],
-   "woodDark": [
-    "#A26A3A",
-    "#6E4422"
-   ],
-   "maple": [
-    "#EFCB94",
-    "#D8A86A"
-   ],
-   "mapleDark": [
-    "#C4935A",
-    "#94653A"
-   ],
-   "jack": [
-    "#C97F45",
-    "#B0652E"
-   ],
-   "ivory": [
-    "#FFF8EA",
-    "#F2E6CC"
-   ],
-   "ivoryDark": [
-    "#E0CFA9",
-    "#BFA978"
-   ],
-   "felt": [
-    "#F6F1E6",
-    "#E9E0CE"
-   ],
-   "feltDark": [
-    "#D8CDB8",
-    "#B9AB92"
-   ],
-   "feltRed": [
-    "#D2544C",
-    "#C2434C"
-   ],
-   "metal": [
-    "#A9B2C4",
-    "#C3CBDB"
-   ],
-   "metalDark": [
-    "#6E7890",
-    "#7F89A3"
-   ],
-   "string": [
-    "#C5CEDC",
-    "#DCE4F0"
-   ],
-   "stringShine": "#FFFFFF",
-   "stringDark": [
-    "#7D889C",
-    "#8B97AE"
-   ],
-   "plate": [
-    "#EDBF55",
-    "#E2A93E"
-   ],
-   "plateDark": [
-    "#BE8A2E",
-    "#9A6A1E"
-   ],
-   "sound": [
-    "#FFC95E",
-    "#FFD36B"
-   ],
-   "skin": [
-    "#F2C6A4",
-    "#D9A487"
-   ],
-   "skinDark": [
-    "#D9A07E",
-    "#B9805F"
-   ]
-  },
-  "parts": {
-   "key": {
-    "label": "Key",
-    "at": [
-     60,
-     154
-    ]
-   },
-   "wippen": {
-    "label": "Wippen",
-    "at": [
-     200,
-     143
-    ]
-   },
-   "jack": {
-    "label": "Jack",
-    "at": [
-     221,
-     128
-    ]
-   },
-   "hammer": {
-    "label": "Hammer",
-    "at": [
-     253,
-     80
-    ]
-   },
-   "string": {
-    "label": "String",
-    "at": [
-     100,
-     45.5
-    ]
-   },
-   "damper": {
-    "label": "Damper",
-    "at": [
-     292,
-     29
-    ]
-   }
-  },
-  "anchors": {
-   "pivot": [
-    150,
-    177
-   ],
-   "front": [
-    30,
-    148
-   ],
-   "strike": [
-    253,
-    46
-   ],
-   "tail": [
-    306,
-    168
-   ]
-  },
-  "params": {
-   "press": {
-    "min": 0,
-    "max": 1,
-    "value": 0,
-    "about": "how far the key is pressed: tilts the key, lifts wippen and jack, swings the hammer up to the string, sets the string ringing and raises the damper"
-   }
-  },
-  "shapes": [
-   {
-    "d": "M16 4 H304 Q318 4 318 18 V202 Q318 216 304 216 H16 Q2 216 2 202 V18 Q2 4 16 4 Z",
-    "fill": "shade/0.35",
-    "blur": 6
-   },
-   {
-    "d": "M16 4 H304 Q316 4 316 16 V204 Q316 216 304 216 H16 Q4 216 4 204 V16 Q4 4 16 4 Z",
-    "fill": {
-     "linear": [
-      4,
-      4,
-      316,
-      216
-     ],
-     "stops": [
-      "ebony",
-      "ebonyDark"
-     ]
-    }
-   },
-   {
-    "d": "M16 7 H300",
-    "stroke": "ebonyShine/0.6",
-    "width": 2
-   },
-   {
-    "d": "M7 18 V196",
-    "stroke": "ebonyShine/0.35",
-    "width": 2
-   },
-   {
-    "d": "M18 10 H302 Q311 10 311 19 V201 Q311 210 302 210 H18 Q9 210 9 201 V19 Q9 10 18 10 Z",
-    "fill": {
-     "radial": [
-      110,
-      70,
-      300
-     ],
-     "stops": [
-      "case",
-      "caseDark"
-     ]
-    }
-   },
-   {
-    "d": "M311 30 V201 Q311 210 302 210 H18 Q9 210 9 201 V190 H300 Q304 190 304 186 V30 Z",
-    "fill": "shade/0.18",
-    "blur": 4
-   },
-   {
-    "d": "M180 100 m-120 0 a120 72 0 1 0 240 0 a120 72 0 1 0 -240 0",
-    "fill": "@glow/0.16",
-    "blur": 30
-   },
-   {
-    "d": "M114 100 Q114 94 120 94 H126 Q132 94 132 100 V192 H114 Z",
-    "fill": {
-     "linear": [
-      114,
-      0,
-      132,
-      0
-     ],
-     "stops": [
-      "woodDark/0.6",
-      "woodDark/0.3"
-     ]
-    }
-   },
-   {
-    "d": "M10 192 H310 Q314 192 314 196 V206 Q314 210 310 210 H10 Q6 210 6 206 V196 Q6 192 10 192 Z",
-    "fill": {
-     "linear": [
-      0,
-      192,
-      0,
-      210
-     ],
-     "stops": [
-      "wood",
-      "woodDark"
-     ]
-    }
-   },
-   {
-    "d": "M12 194.5 H308",
-    "stroke": "#FFFFFF/0.35",
-    "width": 2
-   },
-   {
-    "d": "M18 179 H302 V187 H18 Z",
-    "fill": "shade/0.3",
-    "blur": 5
-   },
-   {
-    "d": "M22 190 Q22 187 25 187 H39 Q42 187 42 190 V192 H22 Z",
-    "fill": "feltRed"
-   },
-   {
-    "d": "M134 192 Q134 189 136 187 L147 179 Q150 177 153 179 L164 187 Q166 189 166 192 Z",
-    "fill": {
-     "linear": [
-      150,
-      177,
-      150,
-      192
-     ],
-     "stops": [
-      "maple",
-      "mapleDark"
-     ]
-    }
-   },
-   {
-    "d": "M12 10 H256 Q262 10 262 16 V22 Q262 28 256 28 H12 Q6 28 6 22 V16 Q6 10 12 10 Z",
-    "fill": {
-     "linear": [
-      0,
-      10,
-      0,
-      28
-     ],
-     "stops": [
-      "plate",
-      "plateDark"
-     ]
-    }
-   },
-   {
-    "d": "M14 13 H252",
-    "stroke": "#FFFFFF/0.45",
-    "width": 2
-   },
-   {
-    "d": "M14 30 H258",
-    "stroke": "shade/0.25",
-    "width": 3,
-    "blur": 2
-   },
-   {
-    "d": "M48 19 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M110 19 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M172 19 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M234 19 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
-    "fill": "plateDark"
-   },
-   {
-    "d": "M7 36 Q7 33 10 33 H22 Q25 33 25 36 V56 Q25 59 22 59 H10 Q7 59 7 56 Z",
-    "fill": {
-     "linear": [
-      7,
-      33,
-      25,
-      59
-     ],
-     "stops": [
-      "wood",
-      "woodDark"
-     ]
-    }
-   },
-   {
-    "d": "M302 48 H312 L310 60 Q309 62 307 62 H306 Q304 62 303 60 Z",
-    "fill": {
-     "linear": [
-      302,
-      48,
-      312,
-      62
-     ],
-     "stops": [
-      "maple",
-      "mapleDark"
-     ]
-    }
-   },
-   {
-    "d": "M126 103 Q126 99 130 99 H148 Q152 99 152 103 V123 Q152 127 148 127 H130 Q126 127 126 123 Z",
-    "fill": {
-     "linear": [
-      126,
-      99,
-      152,
-      127
-     ],
-     "stops": [
-      "maple",
-      "mapleDark"
-     ]
-    }
-   },
-   {
-    "d": "M129 102 H146",
-    "stroke": "#FFFFFF/0.4",
-    "width": 2
-   },
-   {
-    "d": "M156 123 H176 V131 Q176 133 174 133 H158 Q156 133 156 131 Z",
-    "fill": "woodDark"
-   },
-   {
-    "d": "M158 116 Q158 115 160 115 H172 Q174 115 174 116 V123 H158 Z",
-    "fill": "feltRed"
-   },
-   {
-    "d": "M292 150 V40",
-    "stroke": "metal",
-    "width": 2.5,
-    "part": "damper",
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       0,
-       -19.5
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M120 36 H304 V55 H120 Z",
-    "fill": "sound/0.6",
-    "blur": 9,
-    "change": {
-     "param": "press",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "flicker",
-     "amount": 0.35,
-     "period": 0.3
-    }
-   },
-   {
-    "d": "M12 43.5 H310 V47.5 H12 Z",
-    "fill": {
-     "linear": [
-      0,
-      43.5,
-      0,
-      47.5
-     ],
-     "stops": [
-      "stringShine",
-      [
-       "string",
-       0.45
-      ],
-      "stringDark"
-     ]
-    },
-    "part": "string"
-   },
-   {
-    "d": "M18 45.5 Q164 38 306 45.5 Q164 53 18 45.5 Z",
-    "fill": "sound/0.45",
-    "change": {
-     "param": "press",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "flicker",
-     "amount": 0.5,
-     "period": 0.15
-    }
-   },
-   {
-    "d": "M18 45.5 Q164 39.5 306 45.5",
-    "stroke": "sound",
-    "width": 2,
-    "change": {
-     "param": "press",
-     "opacity": [
-      0,
-      0.9
-     ]
-    },
-    "motion": {
-     "kind": "flicker",
-     "amount": 0.6,
-     "period": 0.12
-    }
-   },
-   {
-    "d": "M16 45.5 m-4.5 0 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0",
-    "fill": {
-     "radial": [
-      14.5,
-      44,
-      6
-     ],
-     "stops": [
-      "metal",
-      "metalDark"
-     ]
-    }
-   },
-   {
-    "d": "M278 22 H306 Q310 22 310 26 V33 Q310 36 307 36 H277 Q274 36 274 33 V26 Q274 22 278 22 Z",
-    "fill": {
-     "linear": [
-      274,
-      22,
-      310,
-      36
-     ],
-     "stops": [
-      "maple",
-      "mapleDark"
-     ]
-    },
-    "part": "damper",
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       0,
-       -19.5
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M276 36 H308 V40.5 Q308 43.5 305 43.5 H279 Q276 43.5 276 40.5 Z",
-    "fill": {
-     "linear": [
-      0,
-      36,
-      0,
-      43.5
-     ],
-     "stops": [
-      "felt",
-      "feltDark"
-     ]
-    },
-    "part": "damper",
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       0,
-       -19.5
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M279 25.5 H300",
-    "stroke": "#FFFFFF/0.45",
-    "width": 2,
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       0,
-       -19.5
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M292 29 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
-    "fill": "metalDark",
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       0,
-       -19.5
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M54 148 V140 Q54 135 59 135 H106 Q110 135 110 139 V148 Z",
-    "fill": {
-     "linear": [
-      54,
-      135,
-      110,
-      148
-     ],
-     "stops": [
-      "ebony",
-      "ebonyDark"
-     ]
-    }
-   },
-   {
-    "d": "M59 138 H104",
-    "stroke": "ebonyShine/0.7",
-    "width": 2
-   },
-   {
-    "d": "M14 160 H302 Q306 160 306 164 V172 Q306 176 302 176 H14 Z",
-    "fill": {
-     "linear": [
-      0,
-      160,
-      0,
-      176
-     ],
-     "stops": [
-      "wood",
-      "woodDark"
-     ]
-    },
-    "part": "key",
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -8
-     ],
-     "origin": [
-      150,
-      177
-     ]
-    }
-   },
-   {
-    "d": "M40 166 C90 164 140 168 190 165 C230 163 270 167 298 165",
-    "stroke": "woodDark/0.35",
-    "width": 2,
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -8
-     ],
-     "origin": [
-      150,
-      177
-     ]
-    }
-   },
-   {
-    "d": "M62 168 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M84 168 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
-    "fill": {
-     "radial": [
-      60,
-      166,
-      6
-     ],
-     "stops": [
-      "metal",
-      "metalDark"
-     ]
-    },
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -8
-     ],
-     "origin": [
-      150,
-      177
-     ]
-    }
-   },
-   {
-    "d": "M150 168 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
-    "fill": "metalDark",
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -8
-     ],
-     "origin": [
-      150,
-      177
-     ]
-    }
-   },
-   {
-    "d": "M16 148 H108 Q110 148 110 150 V162 H12 V152 Q12 148 16 148 Z",
-    "fill": {
-     "linear": [
-      0,
-      148,
-      0,
-      162
-     ],
-     "stops": [
-      "ivory",
-      "ivoryDark"
-     ]
-    },
-    "part": "key",
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -8
-     ],
-     "origin": [
-      150,
-      177
-     ]
-    }
-   },
-   {
-    "d": "M12 152 Q12 148 16 148 H18 V176 H14 Q12 176 12 174 Z",
-    "fill": {
-     "linear": [
-      12,
-      0,
-      18,
-      0
-     ],
-     "stops": [
-      "ivoryDark",
-      "ivory"
-     ]
-    },
-    "part": "key",
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -8
-     ],
-     "origin": [
-      150,
-      177
-     ]
-    }
-   },
-   {
-    "d": "M22 151 H104",
-    "stroke": "#FFFFFF/0.7",
-    "width": 2,
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -8
-     ],
-     "origin": [
-      150,
-      177
-     ]
-    }
-   },
-   {
-    "d": "M225 160 V153 Q225 151 227 151 H233 Q235 151 235 153 V160 Z",
-    "fill": {
-     "linear": [
-      225,
-      0,
-      235,
-      0
-     ],
-     "stops": [
-      "metal",
-      "metalDark"
-     ]
-    },
-    "part": "key",
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -8
-     ],
-     "origin": [
-      150,
-      177
-     ]
-    }
-   },
-   {
-    "d": "M284 148 H300 Q302 148 302 150 V157 H282 V150 Q282 148 284 148 Z",
-    "fill": {
-     "linear": [
-      282,
-      148,
-      302,
-      157
-     ],
-     "stops": [
-      "maple",
-      "mapleDark"
-     ]
-    },
-    "part": "damper",
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       0,
-       -19.5
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M282 157 H302 V159 Q302 160 300 160 H284 Q282 160 282 159 Z",
-    "fill": "feltRed",
-    "part": "damper",
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       0,
-       -19.5
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M222 148 H238 V150 Q238 151 236 151 H224 Q222 151 222 150 Z",
-    "fill": "feltRed",
-    "part": "wippen",
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -4,
-       -11
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M186 138 H258 Q264 138 264 143 Q264 148 258 148 H186 Q180 148 180 143 Q180 138 186 138 Z",
-    "fill": {
-     "linear": [
-      0,
-      138,
-      0,
-      148
-     ],
-     "stops": [
-      "maple",
-      "mapleDark"
-     ]
-    },
-    "part": "wippen",
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -4,
-       -11
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M232 134 H260 Q263 134 263 136 Q263 138 260 138 H232 Z",
-    "fill": "mapleDark",
-    "part": "wippen",
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -4,
-       -11
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M188 140.5 H252",
-    "stroke": "#FFFFFF/0.4",
-    "width": 2,
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -4,
-       -11
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M186 143 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
-    "fill": "metalDark",
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -4,
-       -11
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M216 138 V123 Q216 121 218 121 H225 Q227 121 227 123 V138 Z",
-    "fill": {
-     "linear": [
-      216,
-      0,
-      227,
-      0
-     ],
-     "stops": [
-      "jack",
-      "mapleDark"
-     ]
-    },
-    "part": "jack",
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -4,
-       -11
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M226 128 L236 125 Q238 125 238 127 L238 129 Q238 131 236 131 L226 133 Z",
-    "fill": "jack",
-    "part": "jack",
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -4,
-       -11
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M219 124 V135",
-    "stroke": "#FFFFFF/0.35",
-    "width": 2,
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -4,
-       -11
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M222 117 m-8 0 a8 4.5 0 1 0 16 0 a8 4.5 0 1 0 -16 0",
-    "fill": {
-     "radial": [
-      219,
-      115,
-      9
-     ],
-     "stops": [
-      "feltRed",
-      "mapleDark"
-     ]
-    },
-    "part": "hammer",
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -7.8
-     ],
-     "origin": [
-      140,
-      112
-     ]
-    }
-   },
-   {
-    "d": "M140 109.5 H252 Q254 109.5 254 112 Q254 114.5 252 114.5 H140 Z",
-    "fill": {
-     "linear": [
-      0,
-      109.5,
-      0,
-      114.5
-     ],
-     "stops": [
-      "maple",
-      "mapleDark"
-     ]
-    },
-    "part": "hammer",
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -7.8
-     ],
-     "origin": [
-      140,
-      112
-     ]
-    }
-   },
-   {
-    "d": "M140 112 m-4.5 0 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0",
-    "fill": {
-     "radial": [
-      138.5,
-      110.5,
-      6
-     ],
-     "stops": [
-      "metal",
-      "metalDark"
-     ]
-    },
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -7.8
-     ],
-     "origin": [
-      140,
-      112
-     ]
-    }
-   },
-   {
-    "d": "M236 111 H270 Q272 111 272 113 V116 Q272 118 270 118 H236 Q234 118 234 116 V113 Q234 111 236 111 Z",
-    "fill": "mapleDark",
-    "part": "hammer",
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -7.8
-     ],
-     "origin": [
-      140,
-      112
-     ]
-    }
-   },
-   {
-    "d": "M240 114 L241 86 C241 71 248 64 255 64 C262 64 269 71 269 86 L270 114 Z",
-    "fill": "shade/0.25",
-    "blur": 4,
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -7.8
-     ],
-     "origin": [
-      140,
-      112
-     ]
-    }
-   },
-   {
-    "d": "M238 112 L239 84 C239 69 246 62 253 62 C260 62 267 69 267 84 L268 112 Z",
-    "fill": {
-     "radial": [
-      246,
-      72,
-      40
-     ],
-     "stops": [
-      "felt",
-      "feltDark"
-     ]
-    },
-    "part": "hammer",
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -7.8
-     ],
-     "origin": [
-      140,
-      112
-     ]
-    }
-   },
-   {
-    "d": "M243 112 L244 88 C244 78 248 73 253 73 C258 73 262 78 262 88 L263 112 Z",
-    "fill": "feltRed",
-    "part": "hammer",
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -7.8
-     ],
-     "origin": [
-      140,
-      112
-     ]
-    }
-   },
-   {
-    "d": "M247 112 L247 94 C247 88 250 85 253 85 C256 85 259 88 259 94 L259 112 Z",
-    "fill": {
-     "linear": [
-      247,
-      85,
-      259,
-      112
-     ],
-     "stops": [
-      "maple",
-      "mapleDark"
-     ]
-    },
-    "part": "hammer",
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -7.8
-     ],
-     "origin": [
-      140,
-      112
-     ]
-    }
-   },
-   {
-    "d": "M243 86 C243 76 247 69 251 67 C248 73 246 79 246 88 Z",
-    "fill": "#FFFFFF/0.5",
-    "change": {
-     "param": "press",
-     "rotate": [
-      0,
-      -7.8
-     ],
-     "origin": [
-      140,
-      112
-     ]
-    }
-   },
-   {
-    "d": "M40 98 Q40 92 46 92 H62 Q68 92 68 98 V140 Q68 148 60 148 H48 Q40 148 40 140 Z",
-    "fill": {
-     "linear": [
-      0,
-      92,
-      0,
-      148
-     ],
-     "stops": [
-      "skin/0",
-      [
-       "skin",
-       0.4
-      ],
-      "skinDark"
-     ]
-    },
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -3,
-       14.5
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M45 112 V138",
-    "stroke": "#FFFFFF/0.35",
-    "width": 2.5,
-    "change": {
-     "param": "press",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -3,
-       14.5
-      ]
-     ]
-    }
-   }
-  ]
- },
- "renders": {
-  "night": "renders/piano-key-action-night.png",
-  "day": "renders/piano-key-action-day.png"
- },
- "checks": {
-  "look": 61,
-  "scores": {
-   "fill": 4,
-   "focus": 3,
-   "depth": 4,
-   "type": 3,
-   "fit": 4,
-   "setting": 3,
-   "polish": 3
-  },
-  "note": "The mechanism is cramped inside a boxed cutaway with small parts (hammer, jack, wippen) that are hard to tell apart, the damper hangs from a thin line, and the starry hill backdrop does not suggest a piano's ebony case.",
-  "layout": "pass",
-  "date": "2026-12-13"
- }
+	"id": "piano-key-action",
+	"version": 2,
+	"kind": "subject",
+	"title": "Piano key action",
+	"description": "A side cutaway of one grand piano key's action inside the piano's ebony case: the key lever on its balance rail, the wippen, the jack, the felt hammer, the steel string and the damper, with a neighbouring black key. Pressing tilts the key, throws the hammer up to the string so it vibrates, and lifts the damper. For levers and linkages, how a piano makes sound, music history and mechanical engineering.",
+	"tags": [
+		"piano",
+		"grand piano",
+		"key action",
+		"piano action",
+		"hammer",
+		"damper",
+		"wippen",
+		"jack",
+		"escapement",
+		"lever",
+		"fulcrum",
+		"balance rail",
+		"linkage",
+		"string",
+		"vibration",
+		"sound",
+		"music",
+		"instrument",
+		"keyboard",
+		"mechanism"
+	],
+	"kinds": ["mechanisms and motion", "sound"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: mechanisms and motion, sound"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		},
+		{
+			"version": 2,
+			"change": "ebony piano case frame and black key for a piano setting, full opacity interior with depth, vibrating string glow; example drops the far sound prop so the action fills the stage"
+		},
+		{
+			"version": 2,
+			"change": "repaired after checks"
+		}
+	],
+	"usage": "Subject('k', 'piano-key-action', at: P(0, 0), size: 4, spots: [Spot('hammer', label: 'Hammer')], params: [Param('press', 1)])\n// parts: key, wippen, jack, hammer, string, damper. anchors: pivot, front, strike, tail. param press 0..1 (0 at rest, 1 hammer at the string, string vibrating, damper lifted)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Inside a grand piano key',\n  steps: ['A lever', 'Wippen and jack', 'Hammer strikes', 'Damper lifts'],\n  look: 'stars',\n);\n\nScene frame(Frame f) {\n  final press = [0.0, 0.5, 1.0, 1.0][f.step];\n  final spots = [\n    [Spot('key', label: 'Key', tone: 'accent')],\n    [Spot('wippen', label: 'Wippen'), Spot('jack', label: 'Jack', tone: 'accent')],\n    [Spot('hammer', label: 'Felt hammer', tone: 'accent'), Spot('string', label: 'String')],\n    [Spot('damper', label: 'Damper', tone: 'accent'), Spot('string', label: 'String')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'A piano key is a lever. It rocks on the balance rail, so pressing the front down lifts the back end.',\n      'The rising back of the key lifts the wippen, and the jack standing on it pushes up under the hammer.',\n      'The jack throws the felt hammer up against the steel string; the string vibrates and the note sounds.',\n      'The key tail has also lifted the damper off the string, so the note rings until the key comes back up.',\n    ][f.step],\n    parts: [\n      Diagram(things: <Thing>[\n        Subject('k', 'piano-key-action', at: P(0, 0), size: 4, spots: spots, params: [Param('press', press)]),\n      ]),\n    ],\n    values: [\n      Value('Key dip', (press * 10).round(), unit: 'mm'),\n      Value('Damper', ['on string', 'lifting', 'lifted', 'lifted'][f.step]),\n      Value('String', f.step >= 2 ? 'ringing' : 'silent'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [320, 220],
+		"ground": false,
+		"palette": {
+			"case": ["#F4E6D2", "#34265E"],
+			"caseDark": ["#DFC7A8", "#1B1340"],
+			"shade": ["#7A5A3A", "#05030F"],
+			"ebony": ["#4A4058", "#2A2048"],
+			"ebonyDark": ["#211A2C", "#0E0920"],
+			"ebonyShine": ["#A79DBE", "#8A7FC4"],
+			"wood": ["#D9A066", "#B5753E"],
+			"woodDark": ["#A26A3A", "#6E4422"],
+			"maple": ["#EFCB94", "#D8A86A"],
+			"mapleDark": ["#C4935A", "#94653A"],
+			"jack": ["#C97F45", "#B0652E"],
+			"ivory": ["#FFF8EA", "#F2E6CC"],
+			"ivoryDark": ["#E0CFA9", "#BFA978"],
+			"felt": ["#F6F1E6", "#E9E0CE"],
+			"feltDark": ["#D8CDB8", "#B9AB92"],
+			"feltRed": ["#D2544C", "#C2434C"],
+			"metal": ["#A9B2C4", "#C3CBDB"],
+			"metalDark": ["#6E7890", "#7F89A3"],
+			"string": ["#C5CEDC", "#DCE4F0"],
+			"stringShine": "#FFFFFF",
+			"stringDark": ["#7D889C", "#8B97AE"],
+			"plate": ["#EDBF55", "#E2A93E"],
+			"plateDark": ["#BE8A2E", "#9A6A1E"],
+			"sound": ["#FFC95E", "#FFD36B"],
+			"skin": ["#F2C6A4", "#D9A487"],
+			"skinDark": ["#D9A07E", "#B9805F"]
+		},
+		"parts": {
+			"key": {
+				"label": "Key",
+				"at": [60, 154]
+			},
+			"wippen": {
+				"label": "Wippen",
+				"at": [200, 143]
+			},
+			"jack": {
+				"label": "Jack",
+				"at": [221, 128]
+			},
+			"hammer": {
+				"label": "Hammer",
+				"at": [253, 80]
+			},
+			"string": {
+				"label": "String",
+				"at": [100, 45.5]
+			},
+			"damper": {
+				"label": "Damper",
+				"at": [292, 29]
+			}
+		},
+		"anchors": {
+			"pivot": [150, 177],
+			"front": [30, 148],
+			"strike": [253, 46],
+			"tail": [306, 168]
+		},
+		"params": {
+			"press": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "how far the key is pressed: tilts the key, lifts wippen and jack, swings the hammer up to the string, sets the string ringing and raises the damper"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M16 4 H304 Q318 4 318 18 V202 Q318 216 304 216 H16 Q2 216 2 202 V18 Q2 4 16 4 Z",
+				"fill": "shade/0.35",
+				"blur": 6
+			},
+			{
+				"d": "M16 4 H304 Q316 4 316 16 V204 Q316 216 304 216 H16 Q4 216 4 204 V16 Q4 4 16 4 Z",
+				"fill": {
+					"linear": [4, 4, 316, 216],
+					"stops": ["ebony", "ebonyDark"]
+				}
+			},
+			{
+				"d": "M16 7 H300",
+				"stroke": "ebonyShine/0.6",
+				"width": 2
+			},
+			{
+				"d": "M7 18 V196",
+				"stroke": "ebonyShine/0.35",
+				"width": 2
+			},
+			{
+				"d": "M18 10 H302 Q311 10 311 19 V201 Q311 210 302 210 H18 Q9 210 9 201 V19 Q9 10 18 10 Z",
+				"fill": {
+					"radial": [110, 70, 300],
+					"stops": ["case", "caseDark"]
+				}
+			},
+			{
+				"d": "M311 30 V201 Q311 210 302 210 H18 Q9 210 9 201 V190 H300 Q304 190 304 186 V30 Z",
+				"fill": "shade/0.18",
+				"blur": 4
+			},
+			{
+				"d": "M180 100 m-120 0 a120 72 0 1 0 240 0 a120 72 0 1 0 -240 0",
+				"fill": "@glow/0.16",
+				"blur": 30
+			},
+			{
+				"d": "M114 100 Q114 94 120 94 H126 Q132 94 132 100 V192 H114 Z",
+				"fill": {
+					"linear": [114, 0, 132, 0],
+					"stops": ["woodDark/0.6", "woodDark/0.3"]
+				}
+			},
+			{
+				"d": "M10 192 H310 Q314 192 314 196 V206 Q314 210 310 210 H10 Q6 210 6 206 V196 Q6 192 10 192 Z",
+				"fill": {
+					"linear": [0, 192, 0, 210],
+					"stops": ["wood", "woodDark"]
+				}
+			},
+			{
+				"d": "M12 194.5 H308",
+				"stroke": "#FFFFFF/0.35",
+				"width": 2
+			},
+			{
+				"d": "M18 179 H302 V187 H18 Z",
+				"fill": "shade/0.3",
+				"blur": 5
+			},
+			{
+				"d": "M22 190 Q22 187 25 187 H39 Q42 187 42 190 V192 H22 Z",
+				"fill": "feltRed"
+			},
+			{
+				"d": "M134 192 Q134 189 136 187 L147 179 Q150 177 153 179 L164 187 Q166 189 166 192 Z",
+				"fill": {
+					"linear": [150, 177, 150, 192],
+					"stops": ["maple", "mapleDark"]
+				}
+			},
+			{
+				"d": "M12 10 H256 Q262 10 262 16 V22 Q262 28 256 28 H12 Q6 28 6 22 V16 Q6 10 12 10 Z",
+				"fill": {
+					"linear": [0, 10, 0, 28],
+					"stops": ["plate", "plateDark"]
+				}
+			},
+			{
+				"d": "M14 13 H252",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2
+			},
+			{
+				"d": "M14 30 H258",
+				"stroke": "shade/0.25",
+				"width": 3,
+				"blur": 2
+			},
+			{
+				"d": "M48 19 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M110 19 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M172 19 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M234 19 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "plateDark"
+			},
+			{
+				"d": "M7 36 Q7 33 10 33 H22 Q25 33 25 36 V56 Q25 59 22 59 H10 Q7 59 7 56 Z",
+				"fill": {
+					"linear": [7, 33, 25, 59],
+					"stops": ["wood", "woodDark"]
+				}
+			},
+			{
+				"d": "M302 48 H312 L310 60 Q309 62 307 62 H306 Q304 62 303 60 Z",
+				"fill": {
+					"linear": [302, 48, 312, 62],
+					"stops": ["maple", "mapleDark"]
+				}
+			},
+			{
+				"d": "M126 103 Q126 99 130 99 H148 Q152 99 152 103 V123 Q152 127 148 127 H130 Q126 127 126 123 Z",
+				"fill": {
+					"linear": [126, 99, 152, 127],
+					"stops": ["maple", "mapleDark"]
+				}
+			},
+			{
+				"d": "M129 102 H146",
+				"stroke": "#FFFFFF/0.4",
+				"width": 2
+			},
+			{
+				"d": "M156 123 H176 V131 Q176 133 174 133 H158 Q156 133 156 131 Z",
+				"fill": "woodDark"
+			},
+			{
+				"d": "M158 116 Q158 115 160 115 H172 Q174 115 174 116 V123 H158 Z",
+				"fill": "feltRed"
+			},
+			{
+				"d": "M292 150 V40",
+				"stroke": "metal",
+				"width": 2.5,
+				"part": "damper",
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [0, -19.5]]
+				}
+			},
+			{
+				"d": "M120 36 H304 V55 H120 Z",
+				"fill": "sound/0.6",
+				"blur": 9,
+				"change": {
+					"param": "press",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.35,
+					"period": 0.3
+				}
+			},
+			{
+				"d": "M12 43.5 H310 V47.5 H12 Z",
+				"fill": {
+					"linear": [0, 43.5, 0, 47.5],
+					"stops": ["stringShine", ["string", 0.45], "stringDark"]
+				},
+				"part": "string"
+			},
+			{
+				"d": "M18 45.5 Q164 38 306 45.5 Q164 53 18 45.5 Z",
+				"fill": "sound/0.45",
+				"change": {
+					"param": "press",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.5,
+					"period": 0.15
+				}
+			},
+			{
+				"d": "M18 45.5 Q164 39.5 306 45.5",
+				"stroke": "sound",
+				"width": 2,
+				"change": {
+					"param": "press",
+					"opacity": [0, 0.9]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.6,
+					"period": 0.12
+				}
+			},
+			{
+				"d": "M16 45.5 m-4.5 0 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0",
+				"fill": {
+					"radial": [14.5, 44, 6],
+					"stops": ["metal", "metalDark"]
+				}
+			},
+			{
+				"d": "M278 22 H306 Q310 22 310 26 V33 Q310 36 307 36 H277 Q274 36 274 33 V26 Q274 22 278 22 Z",
+				"fill": {
+					"linear": [274, 22, 310, 36],
+					"stops": ["maple", "mapleDark"]
+				},
+				"part": "damper",
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [0, -19.5]]
+				}
+			},
+			{
+				"d": "M276 36 H308 V40.5 Q308 43.5 305 43.5 H279 Q276 43.5 276 40.5 Z",
+				"fill": {
+					"linear": [0, 36, 0, 43.5],
+					"stops": ["felt", "feltDark"]
+				},
+				"part": "damper",
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [0, -19.5]]
+				}
+			},
+			{
+				"d": "M279 25.5 H300",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2,
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [0, -19.5]]
+				}
+			},
+			{
+				"d": "M292 29 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "metalDark",
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [0, -19.5]]
+				}
+			},
+			{
+				"d": "M54 148 V140 Q54 135 59 135 H106 Q110 135 110 139 V148 Z",
+				"fill": {
+					"linear": [54, 135, 110, 148],
+					"stops": ["ebony", "ebonyDark"]
+				}
+			},
+			{
+				"d": "M59 138 H104",
+				"stroke": "ebonyShine/0.7",
+				"width": 2
+			},
+			{
+				"d": "M14 160 H302 Q306 160 306 164 V172 Q306 176 302 176 H14 Z",
+				"fill": {
+					"linear": [0, 160, 0, 176],
+					"stops": ["wood", "woodDark"]
+				},
+				"part": "key",
+				"change": {
+					"param": "press",
+					"rotate": [0, -8],
+					"origin": [150, 177]
+				}
+			},
+			{
+				"d": "M40 166 C90 164 140 168 190 165 C230 163 270 167 298 165",
+				"stroke": "woodDark/0.35",
+				"width": 2,
+				"change": {
+					"param": "press",
+					"rotate": [0, -8],
+					"origin": [150, 177]
+				}
+			},
+			{
+				"d": "M62 168 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M84 168 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": {
+					"radial": [60, 166, 6],
+					"stops": ["metal", "metalDark"]
+				},
+				"change": {
+					"param": "press",
+					"rotate": [0, -8],
+					"origin": [150, 177]
+				}
+			},
+			{
+				"d": "M150 168 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "metalDark",
+				"change": {
+					"param": "press",
+					"rotate": [0, -8],
+					"origin": [150, 177]
+				}
+			},
+			{
+				"d": "M16 148 H108 Q110 148 110 150 V162 H12 V152 Q12 148 16 148 Z",
+				"fill": {
+					"linear": [0, 148, 0, 162],
+					"stops": ["ivory", "ivoryDark"]
+				},
+				"part": "key",
+				"change": {
+					"param": "press",
+					"rotate": [0, -8],
+					"origin": [150, 177]
+				}
+			},
+			{
+				"d": "M12 152 Q12 148 16 148 H18 V176 H14 Q12 176 12 174 Z",
+				"fill": {
+					"linear": [12, 0, 18, 0],
+					"stops": ["ivoryDark", "ivory"]
+				},
+				"part": "key",
+				"change": {
+					"param": "press",
+					"rotate": [0, -8],
+					"origin": [150, 177]
+				}
+			},
+			{
+				"d": "M22 151 H104",
+				"stroke": "#FFFFFF/0.7",
+				"width": 2,
+				"change": {
+					"param": "press",
+					"rotate": [0, -8],
+					"origin": [150, 177]
+				}
+			},
+			{
+				"d": "M225 160 V153 Q225 151 227 151 H233 Q235 151 235 153 V160 Z",
+				"fill": {
+					"linear": [225, 0, 235, 0],
+					"stops": ["metal", "metalDark"]
+				},
+				"part": "key",
+				"change": {
+					"param": "press",
+					"rotate": [0, -8],
+					"origin": [150, 177]
+				}
+			},
+			{
+				"d": "M284 148 H300 Q302 148 302 150 V157 H282 V150 Q282 148 284 148 Z",
+				"fill": {
+					"linear": [282, 148, 302, 157],
+					"stops": ["maple", "mapleDark"]
+				},
+				"part": "damper",
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [0, -19.5]]
+				}
+			},
+			{
+				"d": "M282 157 H302 V159 Q302 160 300 160 H284 Q282 160 282 159 Z",
+				"fill": "feltRed",
+				"part": "damper",
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [0, -19.5]]
+				}
+			},
+			{
+				"d": "M222 148 H238 V150 Q238 151 236 151 H224 Q222 151 222 150 Z",
+				"fill": "feltRed",
+				"part": "wippen",
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [-4, -11]]
+				}
+			},
+			{
+				"d": "M186 138 H258 Q264 138 264 143 Q264 148 258 148 H186 Q180 148 180 143 Q180 138 186 138 Z",
+				"fill": {
+					"linear": [0, 138, 0, 148],
+					"stops": ["maple", "mapleDark"]
+				},
+				"part": "wippen",
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [-4, -11]]
+				}
+			},
+			{
+				"d": "M232 134 H260 Q263 134 263 136 Q263 138 260 138 H232 Z",
+				"fill": "mapleDark",
+				"part": "wippen",
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [-4, -11]]
+				}
+			},
+			{
+				"d": "M188 140.5 H252",
+				"stroke": "#FFFFFF/0.4",
+				"width": 2,
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [-4, -11]]
+				}
+			},
+			{
+				"d": "M186 143 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "metalDark",
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [-4, -11]]
+				}
+			},
+			{
+				"d": "M216 138 V123 Q216 121 218 121 H225 Q227 121 227 123 V138 Z",
+				"fill": {
+					"linear": [216, 0, 227, 0],
+					"stops": ["jack", "mapleDark"]
+				},
+				"part": "jack",
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [-4, -11]]
+				}
+			},
+			{
+				"d": "M226 128 L236 125 Q238 125 238 127 L238 129 Q238 131 236 131 L226 133 Z",
+				"fill": "jack",
+				"part": "jack",
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [-4, -11]]
+				}
+			},
+			{
+				"d": "M219 124 V135",
+				"stroke": "#FFFFFF/0.35",
+				"width": 2,
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [-4, -11]]
+				}
+			},
+			{
+				"d": "M222 117 m-8 0 a8 4.5 0 1 0 16 0 a8 4.5 0 1 0 -16 0",
+				"fill": {
+					"radial": [219, 115, 9],
+					"stops": ["feltRed", "mapleDark"]
+				},
+				"part": "hammer",
+				"change": {
+					"param": "press",
+					"rotate": [0, -7.8],
+					"origin": [140, 112]
+				}
+			},
+			{
+				"d": "M140 109.5 H252 Q254 109.5 254 112 Q254 114.5 252 114.5 H140 Z",
+				"fill": {
+					"linear": [0, 109.5, 0, 114.5],
+					"stops": ["maple", "mapleDark"]
+				},
+				"part": "hammer",
+				"change": {
+					"param": "press",
+					"rotate": [0, -7.8],
+					"origin": [140, 112]
+				}
+			},
+			{
+				"d": "M140 112 m-4.5 0 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0",
+				"fill": {
+					"radial": [138.5, 110.5, 6],
+					"stops": ["metal", "metalDark"]
+				},
+				"change": {
+					"param": "press",
+					"rotate": [0, -7.8],
+					"origin": [140, 112]
+				}
+			},
+			{
+				"d": "M236 111 H270 Q272 111 272 113 V116 Q272 118 270 118 H236 Q234 118 234 116 V113 Q234 111 236 111 Z",
+				"fill": "mapleDark",
+				"part": "hammer",
+				"change": {
+					"param": "press",
+					"rotate": [0, -7.8],
+					"origin": [140, 112]
+				}
+			},
+			{
+				"d": "M240 114 L241 86 C241 71 248 64 255 64 C262 64 269 71 269 86 L270 114 Z",
+				"fill": "shade/0.25",
+				"blur": 4,
+				"change": {
+					"param": "press",
+					"rotate": [0, -7.8],
+					"origin": [140, 112]
+				}
+			},
+			{
+				"d": "M238 112 L239 84 C239 69 246 62 253 62 C260 62 267 69 267 84 L268 112 Z",
+				"fill": {
+					"radial": [246, 72, 40],
+					"stops": ["felt", "feltDark"]
+				},
+				"part": "hammer",
+				"change": {
+					"param": "press",
+					"rotate": [0, -7.8],
+					"origin": [140, 112]
+				}
+			},
+			{
+				"d": "M243 112 L244 88 C244 78 248 73 253 73 C258 73 262 78 262 88 L263 112 Z",
+				"fill": "feltRed",
+				"part": "hammer",
+				"change": {
+					"param": "press",
+					"rotate": [0, -7.8],
+					"origin": [140, 112]
+				}
+			},
+			{
+				"d": "M247 112 L247 94 C247 88 250 85 253 85 C256 85 259 88 259 94 L259 112 Z",
+				"fill": {
+					"linear": [247, 85, 259, 112],
+					"stops": ["maple", "mapleDark"]
+				},
+				"part": "hammer",
+				"change": {
+					"param": "press",
+					"rotate": [0, -7.8],
+					"origin": [140, 112]
+				}
+			},
+			{
+				"d": "M243 86 C243 76 247 69 251 67 C248 73 246 79 246 88 Z",
+				"fill": "#FFFFFF/0.5",
+				"change": {
+					"param": "press",
+					"rotate": [0, -7.8],
+					"origin": [140, 112]
+				}
+			},
+			{
+				"d": "M40 98 Q40 92 46 92 H62 Q68 92 68 98 V140 Q68 148 60 148 H48 Q40 148 40 140 Z",
+				"fill": {
+					"linear": [0, 92, 0, 148],
+					"stops": ["skin/0", ["skin", 0.4], "skinDark"]
+				},
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [-3, 14.5]]
+				}
+			},
+			{
+				"d": "M45 112 V138",
+				"stroke": "#FFFFFF/0.35",
+				"width": 2.5,
+				"change": {
+					"param": "press",
+					"translate": [[0, 0], [-3, 14.5]]
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/piano-key-action-night.png",
+		"day": "renders/piano-key-action-day.png"
+	},
+	"checks": {
+		"look": 61,
+		"scores": {
+			"fill": 4,
+			"focus": 3,
+			"depth": 4,
+			"type": 3,
+			"fit": 4,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The mechanism is cramped inside a boxed cutaway with small parts (hammer, jack, wippen) that are hard to tell apart, the damper hangs from a thin line, and the starry hill backdrop does not suggest a piano's ebony case.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
 }

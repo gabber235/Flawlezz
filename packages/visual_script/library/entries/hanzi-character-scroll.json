@@ -1,881 +1,585 @@
 {
- "id": "hanzi-character-scroll",
- "version": 1,
- "kind": "subject",
- "title": "Chinese character on a scroll",
- "description": "A hanging paper scroll with the brushed character 妈 (mā, mother): the radical 女 in teal and the phonetic 马 in indigo on a practice grid, with a red seal and a calligraphy brush beside it. A 'strokes' param reveals the six strokes in order. For writing systems, logographs, radicals and phonetic components, stroke order and calligraphy.",
- "tags": [
-  "chinese",
-  "hanzi",
-  "character",
-  "kanji",
-  "logograph",
-  "writing system",
-  "radical",
-  "phonetic component",
-  "stroke order",
-  "strokes",
-  "calligraphy",
-  "brush",
-  "seal",
-  "scroll",
-  "mandarin",
-  "script"
- ],
- "kinds": [
-  "language structure"
- ],
- "origin": {
-  "by": "builder",
-  "model": "opus",
-  "seed": "kind: language structure"
- },
- "history": [
-  {
-   "version": 1,
-   "change": "first version"
-  }
- ],
- "usage": "Subject('c', 'hanzi-character-scroll', at: P(0, 0), size: 3.4, spots: [Spot('radical', label: 'Radical 女')], params: [Param('strokes', 6)])\n// character 妈 = 女 (radical, meaning) + 马 (phonetic, sound). parts: radical, phonetic, stroke (first stroke), seal, brush, scroll. anchors: top, bottom, character, tip. param strokes 0..6 (strokes shown in order)",
- "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How the character 妈 is built',\n  steps: ['One character', 'Meaning part', 'Sound part', 'Stroke order', 'Brush and seal'],\n  inputs: [Input('strokes', 'Strokes drawn', 3, min: 0, max: 6)],\n  look: 'studio',\n);\n\nScene frame(Frame f) {\n  final s = f.step;\n  final drawn = s == 3 ? f.integer('strokes') : 6;\n  return Scene(\n    caption: [\n      '妈 (mā, mother) is one character: a single syllable written as one square block.',\n      'The left part, 女 (woman), is the radical: it hints at the meaning.',\n      'The right part, 马 (mǎ, horse), is the phonetic: it hints at the sound, not the meaning.',\n      'Six strokes in a fixed order: the radical first, then left to right and top to bottom.',\n      'A calligrapher writes it with a soft brush and signs the scroll with a red seal.',\n    ][s],\n    parts: [\n      Diagram(\n        things: [\n          Subject('c', 'hanzi-character-scroll', at: P(0, 0), size: 3.4,\n              spots: [\n                if (s == 1) Spot('radical', label: 'Radical 女', tone: 'accent'),\n                if (s == 2) Spot('phonetic', label: 'Phonetic 马', tone: 'accent'),\n                if (s == 3) Spot('stroke', label: 'First stroke', tone: 'accent'),\n                if (s == 4) Spot('brush', label: 'Brush'),\n                if (s == 4) Spot('seal', label: 'Seal', tone: 'accent'),\n              ],\n              params: [Param('strokes', drawn.toDouble())]),\n          if (s == 1 || s == 2) Node('nv', '女 nǚ', sub: 'woman: meaning', at: P(-3.2, 0.6), tone: s == 1 ? 'accent' : 'muted'),\n          if (s == 1 || s == 2) Node('ma', '马 mǎ', sub: 'horse: sound', at: P(3.2, -0.4), tone: s == 2 ? 'accent' : 'muted'),\n        ],\n        links: [\n          if (s == 1) Link('c.radical', 'nv', style: 'dashed', tone: 'accent'),\n          if (s == 2) Link('c.phonetic', 'ma', style: 'dashed', tone: 'accent'),\n        ],\n      ),\n    ],\n    values: [Value('Strokes', '$drawn of 6'), Value('Reading', 'mā, mother')],\n  );\n}\n",
- "art": {
-  "box": [
-   260,
-   320
-  ],
-  "ground": false,
-  "palette": {
-   "paper": [
-    "#FBF3DF",
-    "#EBDDBB"
-   ],
-   "paperDark": [
-    "#E9D9B4",
-    "#CDB98D"
-   ],
-   "silk": [
-    "#6E9C8E",
-    "#4D7E72"
-   ],
-   "silkDark": [
-    "#466E62",
-    "#2F574D"
-   ],
-   "rod": [
-    "#7A4A2A",
-    "#5E3820"
-   ],
-   "rodDark": [
-    "#4A2A16",
-    "#32190B"
-   ],
-   "knob": [
-    "#D9A441",
-    "#E0AE4A"
-   ],
-   "knobDark": [
-    "#9C6E1E",
-    "#8A5E16"
-   ],
-   "string": [
-    "#7A5B3E",
-    "#C8AE8A"
-   ],
-   "grid": [
-    "#D2715A",
-    "#C2654E"
-   ],
-   "radical": [
-    "#1E7A70",
-    "#17675E"
-   ],
-   "radicalDark": [
-    "#0F4F48",
-    "#0B3D37"
-   ],
-   "phonetic": [
-    "#4B3FA8",
-    "#3F339A"
-   ],
-   "phoneticDark": [
-    "#2C2370",
-    "#221A5C"
-   ],
-   "ink": [
-    "#2A2433",
-    "#2A2433"
-   ],
-   "seal": [
-    "#D8452F",
-    "#E04A33"
-   ],
-   "sealDark": [
-    "#9E2A1C",
-    "#A82E1F"
-   ],
-   "bamboo": [
-    "#C9A35E",
-    "#B08A48"
-   ],
-   "bambooDark": [
-    "#8E6A2E",
-    "#6E5020"
-   ],
-   "ferrule": [
-    "#2E2A3A",
-    "#1E1A28"
-   ],
-   "bristle": [
-    "#E8D8B8",
-    "#D6C39C"
-   ],
-   "bristleInk": [
-    "#1E1A2E",
-    "#14111F"
-   ],
-   "shadow": [
-    "#3A2A4A",
-    "#0A0618"
-   ]
-  },
-  "parts": {
-   "radical": {
-    "label": "Radical",
-    "at": [
-     72,
-     150
-    ]
-   },
-   "phonetic": {
-    "label": "Phonetic component",
-    "at": [
-     134,
-     132
-    ]
-   },
-   "stroke": {
-    "label": "Stroke",
-    "at": [
-     67,
-     110
-    ]
-   },
-   "seal": {
-    "label": "Seal",
-    "at": [
-     148,
-     226
-    ]
-   },
-   "brush": {
-    "label": "Brush",
-    "at": [
-     236,
-     190
-    ]
-   },
-   "scroll": {
-    "label": "Scroll",
-    "at": [
-     105,
-     252
-    ]
-   }
-  },
-  "anchors": {
-   "top": [
-    105,
-    6
-   ],
-   "bottom": [
-    105,
-    300
-   ],
-   "character": [
-    105,
-    137
-   ],
-   "tip": [
-    218,
-    304
-   ]
-  },
-  "params": {
-   "strokes": {
-    "min": 0,
-    "max": 6,
-    "value": 6,
-    "about": "how many of the six strokes are drawn, in stroke order"
-   }
-  },
-  "shapes": [
-   {
-    "d": "M30 42 L200 42 L200 304 L30 304 Z",
-    "fill": "shadow/0.25",
-    "blur": 10
-   },
-   {
-    "d": "M20 30 L105 6 L190 30",
-    "stroke": "string",
-    "width": 2.5
-   },
-   {
-    "d": "M101 6 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
-    "fill": {
-     "radial": [
-      104,
-      5,
-      5
-     ],
-     "stops": [
-      "knob",
-      "knobDark"
-     ]
-    }
-   },
-   {
-    "d": "M22 30 L188 30 L188 292 L22 292 Z",
-    "fill": {
-     "linear": [
-      22,
-      30,
-      188,
-      292
-     ],
-     "stops": [
-      "silk",
-      "silkDark"
-     ]
-    },
-    "part": "scroll"
-   },
-   {
-    "d": "M22 36 L188 36 L188 42 L22 42 Z M22 268 L188 268 L188 274 L22 274 Z",
-    "fill": "silkDark/0.55",
-    "part": "scroll"
-   },
-   {
-    "d": "M22 30 L30 30 L30 292 L22 292 Z",
-    "fill": "#FFFFFF/0.15"
-   },
-   {
-    "d": "M180 30 L188 30 L188 292 L180 292 Z",
-    "fill": "silkDark/0.4"
-   },
-   {
-    "d": "M39 50 L177 50 L177 266 L39 266 Z",
-    "fill": "shadow/0.3",
-    "blur": 4
-   },
-   {
-    "d": "M36 46 L174 46 L174 262 L36 262 Z",
-    "fill": {
-     "radial": [
-      80,
-      90,
-      240
-     ],
-     "stops": [
-      "paper",
-      "paperDark"
-     ]
-    },
-    "part": "scroll"
-   },
-   {
-    "d": "M40 110 a50 60 0 1 0 100 0 a50 60 0 1 0 -100 0",
-    "fill": "#FFFFFF/0.35",
-    "blur": 14
-   },
-   {
-    "d": "M58 244 a3 1.5 0 1 0 6 0 a3 1.5 0 1 0 -6 0 M160 60 a2.5 1.5 0 1 0 5 0 a2.5 1.5 0 1 0 -5 0 M120 250 a2 1.2 0 1 0 4 0 a2 1.2 0 1 0 -4 0",
-    "fill": "paperDark/0.7"
-   },
-   {
-    "d": "M44 76 L166 76 L166 198 L44 198 Z",
-    "stroke": "grid/0.45",
-    "width": 2
-   },
-   {
-    "d": "M105 76 L105 198 M44 137 L166 137",
-    "stroke": "grid/0.3",
-    "width": 2
-   },
-   {
-    "d": "M44 76 L166 198 M166 76 L44 198",
-    "stroke": "grid/0.16",
-    "width": 2
-   },
-   {
-    "d": "M72 82 C78 80 82 84 80 92 C74 108 68 122 64 134 C72 146 82 158 92 168 C95 172 92 176 88 174 C76 164 64 152 56 142 C52 137 53 132 56 127 C62 112 68 98 70 88 C70 85 70 83 72 82 Z",
-    "fill": "radical/0.13",
-    "part": "radical"
-   },
-   {
-    "d": "M86 106 C91 104 94 108 92 114 C86 140 74 168 56 190 C53 194 49 192 51 188 C64 166 76 140 82 112 C83 109 84 107 86 106 Z",
-    "fill": "radical/0.13",
-    "part": "radical"
-   },
-   {
-    "d": "M48 150 C50 145 56 144 62 144 C74 142 86 137 96 131 C99 130 100 134 98 136 C88 146 70 154 54 157 C49 158 46 155 48 150 Z",
-    "fill": "radical/0.13",
-    "part": "radical"
-   },
-   {
-    "d": "M102 92 C104 88 110 88 116 89 L146 86 C152 85 156 89 154 94 L148 122 C147 128 141 128 140 122 L143 98 L114 100 C108 101 101 98 102 92 Z",
-    "fill": "phonetic/0.13",
-    "part": "phonetic"
-   },
-   {
-    "d": "M108 102 C110 97 117 98 117 104 L116 130 L150 128 C156 128 159 132 158 138 L156 180 C155 190 150 194 142 190 L132 184 C129 182 131 178 135 179 L148 182 L149 140 L114 142 C109 142 107 138 107 134 Z",
-    "fill": "phonetic/0.13",
-    "part": "phonetic"
-   },
-   {
-    "d": "M100 166 C102 161 108 160 114 160 L138 156 C143 155 145 160 141 163 C132 168 116 171 106 172 C101 173 98 170 100 166 Z",
-    "fill": "phonetic/0.13",
-    "part": "phonetic"
-   },
-   {
-    "d": "M72 82 C78 80 82 84 80 92 C74 108 68 122 64 134 C72 146 82 158 92 168 C95 172 92 176 88 174 C76 164 64 152 56 142 C52 137 53 132 56 127 C62 112 68 98 70 88 C70 85 70 83 72 82 Z",
-    "fill": "radicalDark/0.35",
-    "blur": 2.5,
-    "part": "radical",
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      0,
-      6
-     ]
-    }
-   },
-   {
-    "d": "M72 82 C78 80 82 84 80 92 C74 108 68 122 64 134 C72 146 82 158 92 168 C95 172 92 176 88 174 C76 164 64 152 56 142 C52 137 53 132 56 127 C62 112 68 98 70 88 C70 85 70 83 72 82 Z",
-    "fill": {
-     "linear": [
-      52,
-      82,
-      96,
-      176
-     ],
-     "stops": [
-      "radical",
-      "radicalDark"
-     ]
-    },
-    "part": "stroke",
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      0,
-      6
-     ]
-    }
-   },
-   {
-    "d": "M71 91 a3 2 0 1 0 6 0 a3 2 0 1 0 -6 0",
-    "fill": "#FFFFFF/0.35",
-    "blur": 1.5,
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      0,
-      6
-     ]
-    }
-   },
-   {
-    "d": "M86 106 C91 104 94 108 92 114 C86 140 74 168 56 190 C53 194 49 192 51 188 C64 166 76 140 82 112 C83 109 84 107 86 106 Z",
-    "fill": "radicalDark/0.35",
-    "blur": 2.5,
-    "part": "radical",
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -1,
-      5
-     ]
-    }
-   },
-   {
-    "d": "M86 106 C91 104 94 108 92 114 C86 140 74 168 56 190 C53 194 49 192 51 188 C64 166 76 140 82 112 C83 109 84 107 86 106 Z",
-    "fill": {
-     "linear": [
-      50,
-      104,
-      94,
-      194
-     ],
-     "stops": [
-      "radical",
-      "radicalDark"
-     ]
-    },
-    "part": "radical",
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -1,
-      5
-     ]
-    }
-   },
-   {
-    "d": "M84 115 a3 2 0 1 0 6 0 a3 2 0 1 0 -6 0",
-    "fill": "#FFFFFF/0.35",
-    "blur": 1.5,
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -1,
-      5
-     ]
-    }
-   },
-   {
-    "d": "M48 150 C50 145 56 144 62 144 C74 142 86 137 96 131 C99 130 100 134 98 136 C88 146 70 154 54 157 C49 158 46 155 48 150 Z",
-    "fill": "radicalDark/0.35",
-    "blur": 2.5,
-    "part": "radical",
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -2,
-      4
-     ]
-    }
-   },
-   {
-    "d": "M48 150 C50 145 56 144 62 144 C74 142 86 137 96 131 C99 130 100 134 98 136 C88 146 70 154 54 157 C49 158 46 155 48 150 Z",
-    "fill": {
-     "linear": [
-      46,
-      130,
-      100,
-      158
-     ],
-     "stops": [
-      "radical",
-      "radicalDark"
-     ]
-    },
-    "part": "radical",
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -2,
-      4
-     ]
-    }
-   },
-   {
-    "d": "M55 148 a3 1.8 0 1 0 6 0 a3 1.8 0 1 0 -6 0",
-    "fill": "#FFFFFF/0.35",
-    "blur": 1.5,
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -2,
-      4
-     ]
-    }
-   },
-   {
-    "d": "M102 92 C104 88 110 88 116 89 L146 86 C152 85 156 89 154 94 L148 122 C147 128 141 128 140 122 L143 98 L114 100 C108 101 101 98 102 92 Z",
-    "fill": "phoneticDark/0.35",
-    "blur": 2.5,
-    "part": "phonetic",
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -3,
-      3
-     ]
-    }
-   },
-   {
-    "d": "M102 92 C104 88 110 88 116 89 L146 86 C152 85 156 89 154 94 L148 122 C147 128 141 128 140 122 L143 98 L114 100 C108 101 101 98 102 92 Z",
-    "fill": {
-     "linear": [
-      100,
-      86,
-      156,
-      128
-     ],
-     "stops": [
-      "phonetic",
-      "phoneticDark"
-     ]
-    },
-    "part": "phonetic",
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -3,
-      3
-     ]
-    }
-   },
-   {
-    "d": "M117 92 a4 1.8 0 1 0 8 0 a4 1.8 0 1 0 -8 0",
-    "fill": "#FFFFFF/0.35",
-    "blur": 1.5,
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -3,
-      3
-     ]
-    }
-   },
-   {
-    "d": "M108 102 C110 97 117 98 117 104 L116 130 L150 128 C156 128 159 132 158 138 L156 180 C155 190 150 194 142 190 L132 184 C129 182 131 178 135 179 L148 182 L149 140 L114 142 C109 142 107 138 107 134 Z",
-    "fill": "phoneticDark/0.35",
-    "blur": 2.5,
-    "part": "phonetic",
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -4,
-      2
-     ]
-    }
-   },
-   {
-    "d": "M108 102 C110 97 117 98 117 104 L116 130 L150 128 C156 128 159 132 158 138 L156 180 C155 190 150 194 142 190 L132 184 C129 182 131 178 135 179 L148 182 L149 140 L114 142 C109 142 107 138 107 134 Z",
-    "fill": {
-     "linear": [
-      106,
-      98,
-      160,
-      192
-     ],
-     "stops": [
-      "phonetic",
-      "phoneticDark"
-     ]
-    },
-    "part": "phonetic",
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -4,
-      2
-     ]
-    }
-   },
-   {
-    "d": "M109 108 a2 4 0 1 0 4 0 a2 4 0 1 0 -4 0",
-    "fill": "#FFFFFF/0.35",
-    "blur": 1.5,
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -4,
-      2
-     ]
-    }
-   },
-   {
-    "d": "M100 166 C102 161 108 160 114 160 L138 156 C143 155 145 160 141 163 C132 168 116 171 106 172 C101 173 98 170 100 166 Z",
-    "fill": "phoneticDark/0.35",
-    "blur": 2.5,
-    "part": "phonetic",
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -5,
-      1
-     ]
-    }
-   },
-   {
-    "d": "M100 166 C102 161 108 160 114 160 L138 156 C143 155 145 160 141 163 C132 168 116 171 106 172 C101 173 98 170 100 166 Z",
-    "fill": {
-     "linear": [
-      98,
-      155,
-      144,
-      173
-     ],
-     "stops": [
-      "phonetic",
-      "phoneticDark"
-     ]
-    },
-    "part": "phonetic",
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -5,
-      1
-     ]
-    }
-   },
-   {
-    "d": "M108 163 a4 1.6 0 1 0 8 0 a4 1.6 0 1 0 -8 0",
-    "fill": "#FFFFFF/0.35",
-    "blur": 1.5,
-    "change": {
-     "param": "strokes",
-     "opacity": [
-      -5,
-      1
-     ]
-    }
-   },
-   {
-    "d": "M50 212 c3 1 4 4 1 7 M48 225 c3 0 5 2 4 5 M50 238 c2 2 2 5 0 7",
-    "stroke": "ink/0.55",
-    "width": 2.2
-   },
-   {
-    "d": "M130 208 L166 208 L166 244 L130 244 Z",
-    "fill": "seal/0.3",
-    "blur": 6,
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.06,
-     "period": 3,
-     "origin": [
-      148,
-      226
-     ]
-    }
-   },
-   {
-    "d": "M134 212 C142 211 152 211 162 212 C163 222 163 230 162 240 C152 241 142 241 134 240 C133 230 133 222 134 212 Z",
-    "fill": {
-     "linear": [
-      134,
-      212,
-      162,
-      240
-     ],
-     "stops": [
-      "seal",
-      "sealDark"
-     ]
-    },
-    "part": "seal"
-   },
-   {
-    "d": "M138 216 L158 216 L158 236 L138 236 Z",
-    "stroke": "paper/0.85",
-    "width": 2,
-    "part": "seal"
-   },
-   {
-    "d": "M142 220 L148 220 M151 220 L154 220 M142 226 L154 226 M142 232 L146 232 M150 230 L154 232",
-    "stroke": "paper/0.8",
-    "width": 2.2,
-    "part": "seal"
-   },
-   {
-    "d": "M136 214 L148 214 L136 222 Z",
-    "fill": "#FFFFFF/0.22",
-    "blur": 2
-   },
-   {
-    "d": "M16 24 L194 24 C197 24 198 27 198 30 C198 33 197 36 194 36 L16 36 C13 36 12 33 12 30 C12 27 13 24 16 24 Z",
-    "fill": {
-     "linear": [
-      0,
-      24,
-      0,
-      36
-     ],
-     "stops": [
-      "rod",
-      "rodDark"
-     ]
-    },
-    "part": "scroll"
-   },
-   {
-    "d": "M18 27 L192 27",
-    "stroke": "#FFFFFF/0.25",
-    "width": 2
-   },
-   {
-    "d": "M14 286 L196 286 C199 286 200 289 200 293 C200 297 199 300 196 300 L14 300 C11 300 10 297 10 293 C10 289 11 286 14 286 Z",
-    "fill": {
-     "linear": [
-      0,
-      286,
-      0,
-      300
-     ],
-     "stops": [
-      "rod",
-      "rodDark"
-     ]
-    },
-    "part": "scroll"
-   },
-   {
-    "d": "M16 289 L194 289",
-    "stroke": "#FFFFFF/0.25",
-    "width": 2
-   },
-   {
-    "d": "M1 293 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      5,
-      289,
-      11
-     ],
-     "stops": [
-      "knob",
-      "knobDark"
-     ]
-    },
-    "part": "scroll"
-   },
-   {
-    "d": "M195 293 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      199,
-      289,
-      11
-     ],
-     "stops": [
-      "knob",
-      "knobDark"
-     ]
-    },
-    "part": "scroll"
-   },
-   {
-    "d": "M4 289 a2.5 3 0 1 0 5 0 a2.5 3 0 1 0 -5 0 M198 289 a2.5 3 0 1 0 5 0 a2.5 3 0 1 0 -5 0",
-    "fill": "#FFFFFF/0.45",
-    "blur": 1
-   },
-   {
-    "d": "M244 136 L256 138 L238 256 L226 254 Z M222 262 L236 264 L234 280 C230 292 224 302 222 308 C218 300 216 286 218 272 Z",
-    "fill": "shadow/0.25",
-    "blur": 6
-   },
-   {
-    "d": "M246.6 127 C240 118 244 110 247 110 C250 110 254 118 246.6 127",
-    "stroke": "string",
-    "width": 2,
-    "part": "brush"
-   },
-   {
-    "d": "M240 131 L252 133 L252.6 128 L240.6 126 Z",
-    "fill": "ferrule",
-    "part": "brush"
-   },
-   {
-    "d": "M240 131 L252 133 L234 251 L222 249 Z",
-    "fill": {
-     "linear": [
-      228,
-      190,
-      248,
-      193
-     ],
-     "stops": [
-      "bamboo",
-      "bambooDark"
-     ]
-    },
-    "part": "brush"
-   },
-   {
-    "d": "M231 189 L243 191 M225.5 227 L237.5 229",
-    "stroke": "bambooDark",
-    "width": 2.5,
-    "part": "brush"
-   },
-   {
-    "d": "M242 138 L226.5 244",
-    "stroke": "#FFFFFF/0.3",
-    "width": 2
-   },
-   {
-    "d": "M221.5 249 L234.5 251 L232.6 263 L219.6 261 Z",
-    "fill": {
-     "linear": [
-      220,
-      250,
-      234,
-      262
-     ],
-     "stops": [
-      "ferrule",
-      "bristleInk"
-     ]
-    },
-    "part": "brush"
-   },
-   {
-    "d": "M222 254 L233 256",
-    "stroke": "#FFFFFF/0.25",
-    "width": 2
-   },
-   {
-    "d": "M219 261 C216 272 214 286 216 296 C217 300 218 303 219 304 C221 300 225 290 230 278 C233 271 234 266 233 263 Z",
-    "fill": {
-     "linear": [
-      224,
-      261,
-      220,
-      304
-     ],
-     "stops": [
-      "bristle",
-      "bristleInk"
-     ]
-    },
-    "part": "brush"
-   },
-   {
-    "d": "M215.5 284 C215 292 217 300 219 304 C221 299 225 290 228 283 C224 286 219 286 215.5 284 Z",
-    "fill": "bristleInk",
-    "part": "brush"
-   },
-   {
-    "d": "M221 265 C219 272 218 280 219 286",
-    "stroke": "#FFFFFF/0.4",
-    "width": 2,
-    "blur": 0.8
-   },
-   {
-    "d": "M219 306 C217 309 217 312 219 313 C221 312 221 309 219 306 Z",
-    "fill": "bristleInk",
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.15,
-     "period": 2.5,
-     "origin": [
-      219,
-      310
-     ]
-    }
-   }
-  ]
- },
- "renders": {
-  "night": "renders/hanzi-character-scroll-night.png",
-  "day": "renders/hanzi-character-scroll-day.png"
- },
- "checks": {
-  "look": 57,
-  "scores": {
-   "fill": 3,
-   "focus": 4,
-   "depth": 4,
-   "type": 3,
-   "fit": 4,
-   "setting": 2,
-   "polish": 3
-  },
-  "note": "The scroll and brush sit small in the middle of a mostly empty generic gradient backdrop, with tiny labels and a few stray marks (the odd curved ticks beside the seal and a cramped info panel), so the setting feels unrelated to calligraphy and the scene underuses the stage.",
-  "layout": "pass",
-  "date": "2026-12-13"
- }
+	"id": "hanzi-character-scroll",
+	"version": 1,
+	"kind": "subject",
+	"title": "Chinese character on a scroll",
+	"description": "A hanging paper scroll with the brushed character 妈 (mā, mother): the radical 女 in teal and the phonetic 马 in indigo on a practice grid, with a red seal and a calligraphy brush beside it. A 'strokes' param reveals the six strokes in order. For writing systems, logographs, radicals and phonetic components, stroke order and calligraphy.",
+	"tags": [
+		"chinese",
+		"hanzi",
+		"character",
+		"kanji",
+		"logograph",
+		"writing system",
+		"radical",
+		"phonetic component",
+		"stroke order",
+		"strokes",
+		"calligraphy",
+		"brush",
+		"seal",
+		"scroll",
+		"mandarin",
+		"script"
+	],
+	"kinds": ["language structure"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: language structure"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('c', 'hanzi-character-scroll', at: P(0, 0), size: 3.4, spots: [Spot('radical', label: 'Radical 女')], params: [Param('strokes', 6)])\n// character 妈 = 女 (radical, meaning) + 马 (phonetic, sound). parts: radical, phonetic, stroke (first stroke), seal, brush, scroll. anchors: top, bottom, character, tip. param strokes 0..6 (strokes shown in order)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How the character 妈 is built',\n  steps: ['One character', 'Meaning part', 'Sound part', 'Stroke order', 'Brush and seal'],\n  inputs: [Input('strokes', 'Strokes drawn', 3, min: 0, max: 6)],\n  look: 'studio',\n);\n\nScene frame(Frame f) {\n  final s = f.step;\n  final drawn = s == 3 ? f.integer('strokes') : 6;\n  return Scene(\n    caption: [\n      '妈 (mā, mother) is one character: a single syllable written as one square block.',\n      'The left part, 女 (woman), is the radical: it hints at the meaning.',\n      'The right part, 马 (mǎ, horse), is the phonetic: it hints at the sound, not the meaning.',\n      'Six strokes in a fixed order: the radical first, then left to right and top to bottom.',\n      'A calligrapher writes it with a soft brush and signs the scroll with a red seal.',\n    ][s],\n    parts: [\n      Diagram(\n        things: [\n          Subject('c', 'hanzi-character-scroll', at: P(0, 0), size: 3.4,\n              spots: [\n                if (s == 1) Spot('radical', label: 'Radical 女', tone: 'accent'),\n                if (s == 2) Spot('phonetic', label: 'Phonetic 马', tone: 'accent'),\n                if (s == 3) Spot('stroke', label: 'First stroke', tone: 'accent'),\n                if (s == 4) Spot('brush', label: 'Brush'),\n                if (s == 4) Spot('seal', label: 'Seal', tone: 'accent'),\n              ],\n              params: [Param('strokes', drawn.toDouble())]),\n          if (s == 1 || s == 2) Node('nv', '女 nǚ', sub: 'woman: meaning', at: P(-3.2, 0.6), tone: s == 1 ? 'accent' : 'muted'),\n          if (s == 1 || s == 2) Node('ma', '马 mǎ', sub: 'horse: sound', at: P(3.2, -0.4), tone: s == 2 ? 'accent' : 'muted'),\n        ],\n        links: [\n          if (s == 1) Link('c.radical', 'nv', style: 'dashed', tone: 'accent'),\n          if (s == 2) Link('c.phonetic', 'ma', style: 'dashed', tone: 'accent'),\n        ],\n      ),\n    ],\n    values: [Value('Strokes', '$drawn of 6'), Value('Reading', 'mā, mother')],\n  );\n}\n",
+	"art": {
+		"box": [260, 320],
+		"ground": false,
+		"palette": {
+			"paper": ["#FBF3DF", "#EBDDBB"],
+			"paperDark": ["#E9D9B4", "#CDB98D"],
+			"silk": ["#6E9C8E", "#4D7E72"],
+			"silkDark": ["#466E62", "#2F574D"],
+			"rod": ["#7A4A2A", "#5E3820"],
+			"rodDark": ["#4A2A16", "#32190B"],
+			"knob": ["#D9A441", "#E0AE4A"],
+			"knobDark": ["#9C6E1E", "#8A5E16"],
+			"string": ["#7A5B3E", "#C8AE8A"],
+			"grid": ["#D2715A", "#C2654E"],
+			"radical": ["#1E7A70", "#17675E"],
+			"radicalDark": ["#0F4F48", "#0B3D37"],
+			"phonetic": ["#4B3FA8", "#3F339A"],
+			"phoneticDark": ["#2C2370", "#221A5C"],
+			"ink": ["#2A2433", "#2A2433"],
+			"seal": ["#D8452F", "#E04A33"],
+			"sealDark": ["#9E2A1C", "#A82E1F"],
+			"bamboo": ["#C9A35E", "#B08A48"],
+			"bambooDark": ["#8E6A2E", "#6E5020"],
+			"ferrule": ["#2E2A3A", "#1E1A28"],
+			"bristle": ["#E8D8B8", "#D6C39C"],
+			"bristleInk": ["#1E1A2E", "#14111F"],
+			"shadow": ["#3A2A4A", "#0A0618"]
+		},
+		"parts": {
+			"radical": {
+				"label": "Radical",
+				"at": [72, 150]
+			},
+			"phonetic": {
+				"label": "Phonetic component",
+				"at": [134, 132]
+			},
+			"stroke": {
+				"label": "Stroke",
+				"at": [67, 110]
+			},
+			"seal": {
+				"label": "Seal",
+				"at": [148, 226]
+			},
+			"brush": {
+				"label": "Brush",
+				"at": [236, 190]
+			},
+			"scroll": {
+				"label": "Scroll",
+				"at": [105, 252]
+			}
+		},
+		"anchors": {
+			"top": [105, 6],
+			"bottom": [105, 300],
+			"character": [105, 137],
+			"tip": [218, 304]
+		},
+		"params": {
+			"strokes": {
+				"min": 0,
+				"max": 6,
+				"value": 6,
+				"about": "how many of the six strokes are drawn, in stroke order"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M30 42 L200 42 L200 304 L30 304 Z",
+				"fill": "shadow/0.25",
+				"blur": 10
+			},
+			{
+				"d": "M20 30 L105 6 L190 30",
+				"stroke": "string",
+				"width": 2.5
+			},
+			{
+				"d": "M101 6 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": {
+					"radial": [104, 5, 5],
+					"stops": ["knob", "knobDark"]
+				}
+			},
+			{
+				"d": "M22 30 L188 30 L188 292 L22 292 Z",
+				"fill": {
+					"linear": [22, 30, 188, 292],
+					"stops": ["silk", "silkDark"]
+				},
+				"part": "scroll"
+			},
+			{
+				"d": "M22 36 L188 36 L188 42 L22 42 Z M22 268 L188 268 L188 274 L22 274 Z",
+				"fill": "silkDark/0.55",
+				"part": "scroll"
+			},
+			{
+				"d": "M22 30 L30 30 L30 292 L22 292 Z",
+				"fill": "#FFFFFF/0.15"
+			},
+			{
+				"d": "M180 30 L188 30 L188 292 L180 292 Z",
+				"fill": "silkDark/0.4"
+			},
+			{
+				"d": "M39 50 L177 50 L177 266 L39 266 Z",
+				"fill": "shadow/0.3",
+				"blur": 4
+			},
+			{
+				"d": "M36 46 L174 46 L174 262 L36 262 Z",
+				"fill": {
+					"radial": [80, 90, 240],
+					"stops": ["paper", "paperDark"]
+				},
+				"part": "scroll"
+			},
+			{
+				"d": "M40 110 a50 60 0 1 0 100 0 a50 60 0 1 0 -100 0",
+				"fill": "#FFFFFF/0.35",
+				"blur": 14
+			},
+			{
+				"d": "M58 244 a3 1.5 0 1 0 6 0 a3 1.5 0 1 0 -6 0 M160 60 a2.5 1.5 0 1 0 5 0 a2.5 1.5 0 1 0 -5 0 M120 250 a2 1.2 0 1 0 4 0 a2 1.2 0 1 0 -4 0",
+				"fill": "paperDark/0.7"
+			},
+			{
+				"d": "M44 76 L166 76 L166 198 L44 198 Z",
+				"stroke": "grid/0.45",
+				"width": 2
+			},
+			{
+				"d": "M105 76 L105 198 M44 137 L166 137",
+				"stroke": "grid/0.3",
+				"width": 2
+			},
+			{
+				"d": "M44 76 L166 198 M166 76 L44 198",
+				"stroke": "grid/0.16",
+				"width": 2
+			},
+			{
+				"d": "M72 82 C78 80 82 84 80 92 C74 108 68 122 64 134 C72 146 82 158 92 168 C95 172 92 176 88 174 C76 164 64 152 56 142 C52 137 53 132 56 127 C62 112 68 98 70 88 C70 85 70 83 72 82 Z",
+				"fill": "radical/0.13",
+				"part": "radical"
+			},
+			{
+				"d": "M86 106 C91 104 94 108 92 114 C86 140 74 168 56 190 C53 194 49 192 51 188 C64 166 76 140 82 112 C83 109 84 107 86 106 Z",
+				"fill": "radical/0.13",
+				"part": "radical"
+			},
+			{
+				"d": "M48 150 C50 145 56 144 62 144 C74 142 86 137 96 131 C99 130 100 134 98 136 C88 146 70 154 54 157 C49 158 46 155 48 150 Z",
+				"fill": "radical/0.13",
+				"part": "radical"
+			},
+			{
+				"d": "M102 92 C104 88 110 88 116 89 L146 86 C152 85 156 89 154 94 L148 122 C147 128 141 128 140 122 L143 98 L114 100 C108 101 101 98 102 92 Z",
+				"fill": "phonetic/0.13",
+				"part": "phonetic"
+			},
+			{
+				"d": "M108 102 C110 97 117 98 117 104 L116 130 L150 128 C156 128 159 132 158 138 L156 180 C155 190 150 194 142 190 L132 184 C129 182 131 178 135 179 L148 182 L149 140 L114 142 C109 142 107 138 107 134 Z",
+				"fill": "phonetic/0.13",
+				"part": "phonetic"
+			},
+			{
+				"d": "M100 166 C102 161 108 160 114 160 L138 156 C143 155 145 160 141 163 C132 168 116 171 106 172 C101 173 98 170 100 166 Z",
+				"fill": "phonetic/0.13",
+				"part": "phonetic"
+			},
+			{
+				"d": "M72 82 C78 80 82 84 80 92 C74 108 68 122 64 134 C72 146 82 158 92 168 C95 172 92 176 88 174 C76 164 64 152 56 142 C52 137 53 132 56 127 C62 112 68 98 70 88 C70 85 70 83 72 82 Z",
+				"fill": "radicalDark/0.35",
+				"blur": 2.5,
+				"part": "radical",
+				"change": {
+					"param": "strokes",
+					"opacity": [0, 6]
+				}
+			},
+			{
+				"d": "M72 82 C78 80 82 84 80 92 C74 108 68 122 64 134 C72 146 82 158 92 168 C95 172 92 176 88 174 C76 164 64 152 56 142 C52 137 53 132 56 127 C62 112 68 98 70 88 C70 85 70 83 72 82 Z",
+				"fill": {
+					"linear": [52, 82, 96, 176],
+					"stops": ["radical", "radicalDark"]
+				},
+				"part": "stroke",
+				"change": {
+					"param": "strokes",
+					"opacity": [0, 6]
+				}
+			},
+			{
+				"d": "M71 91 a3 2 0 1 0 6 0 a3 2 0 1 0 -6 0",
+				"fill": "#FFFFFF/0.35",
+				"blur": 1.5,
+				"change": {
+					"param": "strokes",
+					"opacity": [0, 6]
+				}
+			},
+			{
+				"d": "M86 106 C91 104 94 108 92 114 C86 140 74 168 56 190 C53 194 49 192 51 188 C64 166 76 140 82 112 C83 109 84 107 86 106 Z",
+				"fill": "radicalDark/0.35",
+				"blur": 2.5,
+				"part": "radical",
+				"change": {
+					"param": "strokes",
+					"opacity": [-1, 5]
+				}
+			},
+			{
+				"d": "M86 106 C91 104 94 108 92 114 C86 140 74 168 56 190 C53 194 49 192 51 188 C64 166 76 140 82 112 C83 109 84 107 86 106 Z",
+				"fill": {
+					"linear": [50, 104, 94, 194],
+					"stops": ["radical", "radicalDark"]
+				},
+				"part": "radical",
+				"change": {
+					"param": "strokes",
+					"opacity": [-1, 5]
+				}
+			},
+			{
+				"d": "M84 115 a3 2 0 1 0 6 0 a3 2 0 1 0 -6 0",
+				"fill": "#FFFFFF/0.35",
+				"blur": 1.5,
+				"change": {
+					"param": "strokes",
+					"opacity": [-1, 5]
+				}
+			},
+			{
+				"d": "M48 150 C50 145 56 144 62 144 C74 142 86 137 96 131 C99 130 100 134 98 136 C88 146 70 154 54 157 C49 158 46 155 48 150 Z",
+				"fill": "radicalDark/0.35",
+				"blur": 2.5,
+				"part": "radical",
+				"change": {
+					"param": "strokes",
+					"opacity": [-2, 4]
+				}
+			},
+			{
+				"d": "M48 150 C50 145 56 144 62 144 C74 142 86 137 96 131 C99 130 100 134 98 136 C88 146 70 154 54 157 C49 158 46 155 48 150 Z",
+				"fill": {
+					"linear": [46, 130, 100, 158],
+					"stops": ["radical", "radicalDark"]
+				},
+				"part": "radical",
+				"change": {
+					"param": "strokes",
+					"opacity": [-2, 4]
+				}
+			},
+			{
+				"d": "M55 148 a3 1.8 0 1 0 6 0 a3 1.8 0 1 0 -6 0",
+				"fill": "#FFFFFF/0.35",
+				"blur": 1.5,
+				"change": {
+					"param": "strokes",
+					"opacity": [-2, 4]
+				}
+			},
+			{
+				"d": "M102 92 C104 88 110 88 116 89 L146 86 C152 85 156 89 154 94 L148 122 C147 128 141 128 140 122 L143 98 L114 100 C108 101 101 98 102 92 Z",
+				"fill": "phoneticDark/0.35",
+				"blur": 2.5,
+				"part": "phonetic",
+				"change": {
+					"param": "strokes",
+					"opacity": [-3, 3]
+				}
+			},
+			{
+				"d": "M102 92 C104 88 110 88 116 89 L146 86 C152 85 156 89 154 94 L148 122 C147 128 141 128 140 122 L143 98 L114 100 C108 101 101 98 102 92 Z",
+				"fill": {
+					"linear": [100, 86, 156, 128],
+					"stops": ["phonetic", "phoneticDark"]
+				},
+				"part": "phonetic",
+				"change": {
+					"param": "strokes",
+					"opacity": [-3, 3]
+				}
+			},
+			{
+				"d": "M117 92 a4 1.8 0 1 0 8 0 a4 1.8 0 1 0 -8 0",
+				"fill": "#FFFFFF/0.35",
+				"blur": 1.5,
+				"change": {
+					"param": "strokes",
+					"opacity": [-3, 3]
+				}
+			},
+			{
+				"d": "M108 102 C110 97 117 98 117 104 L116 130 L150 128 C156 128 159 132 158 138 L156 180 C155 190 150 194 142 190 L132 184 C129 182 131 178 135 179 L148 182 L149 140 L114 142 C109 142 107 138 107 134 Z",
+				"fill": "phoneticDark/0.35",
+				"blur": 2.5,
+				"part": "phonetic",
+				"change": {
+					"param": "strokes",
+					"opacity": [-4, 2]
+				}
+			},
+			{
+				"d": "M108 102 C110 97 117 98 117 104 L116 130 L150 128 C156 128 159 132 158 138 L156 180 C155 190 150 194 142 190 L132 184 C129 182 131 178 135 179 L148 182 L149 140 L114 142 C109 142 107 138 107 134 Z",
+				"fill": {
+					"linear": [106, 98, 160, 192],
+					"stops": ["phonetic", "phoneticDark"]
+				},
+				"part": "phonetic",
+				"change": {
+					"param": "strokes",
+					"opacity": [-4, 2]
+				}
+			},
+			{
+				"d": "M109 108 a2 4 0 1 0 4 0 a2 4 0 1 0 -4 0",
+				"fill": "#FFFFFF/0.35",
+				"blur": 1.5,
+				"change": {
+					"param": "strokes",
+					"opacity": [-4, 2]
+				}
+			},
+			{
+				"d": "M100 166 C102 161 108 160 114 160 L138 156 C143 155 145 160 141 163 C132 168 116 171 106 172 C101 173 98 170 100 166 Z",
+				"fill": "phoneticDark/0.35",
+				"blur": 2.5,
+				"part": "phonetic",
+				"change": {
+					"param": "strokes",
+					"opacity": [-5, 1]
+				}
+			},
+			{
+				"d": "M100 166 C102 161 108 160 114 160 L138 156 C143 155 145 160 141 163 C132 168 116 171 106 172 C101 173 98 170 100 166 Z",
+				"fill": {
+					"linear": [98, 155, 144, 173],
+					"stops": ["phonetic", "phoneticDark"]
+				},
+				"part": "phonetic",
+				"change": {
+					"param": "strokes",
+					"opacity": [-5, 1]
+				}
+			},
+			{
+				"d": "M108 163 a4 1.6 0 1 0 8 0 a4 1.6 0 1 0 -8 0",
+				"fill": "#FFFFFF/0.35",
+				"blur": 1.5,
+				"change": {
+					"param": "strokes",
+					"opacity": [-5, 1]
+				}
+			},
+			{
+				"d": "M50 212 c3 1 4 4 1 7 M48 225 c3 0 5 2 4 5 M50 238 c2 2 2 5 0 7",
+				"stroke": "ink/0.55",
+				"width": 2.2
+			},
+			{
+				"d": "M130 208 L166 208 L166 244 L130 244 Z",
+				"fill": "seal/0.3",
+				"blur": 6,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.06,
+					"period": 3,
+					"origin": [148, 226]
+				}
+			},
+			{
+				"d": "M134 212 C142 211 152 211 162 212 C163 222 163 230 162 240 C152 241 142 241 134 240 C133 230 133 222 134 212 Z",
+				"fill": {
+					"linear": [134, 212, 162, 240],
+					"stops": ["seal", "sealDark"]
+				},
+				"part": "seal"
+			},
+			{
+				"d": "M138 216 L158 216 L158 236 L138 236 Z",
+				"stroke": "paper/0.85",
+				"width": 2,
+				"part": "seal"
+			},
+			{
+				"d": "M142 220 L148 220 M151 220 L154 220 M142 226 L154 226 M142 232 L146 232 M150 230 L154 232",
+				"stroke": "paper/0.8",
+				"width": 2.2,
+				"part": "seal"
+			},
+			{
+				"d": "M136 214 L148 214 L136 222 Z",
+				"fill": "#FFFFFF/0.22",
+				"blur": 2
+			},
+			{
+				"d": "M16 24 L194 24 C197 24 198 27 198 30 C198 33 197 36 194 36 L16 36 C13 36 12 33 12 30 C12 27 13 24 16 24 Z",
+				"fill": {
+					"linear": [0, 24, 0, 36],
+					"stops": ["rod", "rodDark"]
+				},
+				"part": "scroll"
+			},
+			{
+				"d": "M18 27 L192 27",
+				"stroke": "#FFFFFF/0.25",
+				"width": 2
+			},
+			{
+				"d": "M14 286 L196 286 C199 286 200 289 200 293 C200 297 199 300 196 300 L14 300 C11 300 10 297 10 293 C10 289 11 286 14 286 Z",
+				"fill": {
+					"linear": [0, 286, 0, 300],
+					"stops": ["rod", "rodDark"]
+				},
+				"part": "scroll"
+			},
+			{
+				"d": "M16 289 L194 289",
+				"stroke": "#FFFFFF/0.25",
+				"width": 2
+			},
+			{
+				"d": "M1 293 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
+				"fill": {
+					"radial": [5, 289, 11],
+					"stops": ["knob", "knobDark"]
+				},
+				"part": "scroll"
+			},
+			{
+				"d": "M195 293 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
+				"fill": {
+					"radial": [199, 289, 11],
+					"stops": ["knob", "knobDark"]
+				},
+				"part": "scroll"
+			},
+			{
+				"d": "M4 289 a2.5 3 0 1 0 5 0 a2.5 3 0 1 0 -5 0 M198 289 a2.5 3 0 1 0 5 0 a2.5 3 0 1 0 -5 0",
+				"fill": "#FFFFFF/0.45",
+				"blur": 1
+			},
+			{
+				"d": "M244 136 L256 138 L238 256 L226 254 Z M222 262 L236 264 L234 280 C230 292 224 302 222 308 C218 300 216 286 218 272 Z",
+				"fill": "shadow/0.25",
+				"blur": 6
+			},
+			{
+				"d": "M246.6 127 C240 118 244 110 247 110 C250 110 254 118 246.6 127",
+				"stroke": "string",
+				"width": 2,
+				"part": "brush"
+			},
+			{
+				"d": "M240 131 L252 133 L252.6 128 L240.6 126 Z",
+				"fill": "ferrule",
+				"part": "brush"
+			},
+			{
+				"d": "M240 131 L252 133 L234 251 L222 249 Z",
+				"fill": {
+					"linear": [228, 190, 248, 193],
+					"stops": ["bamboo", "bambooDark"]
+				},
+				"part": "brush"
+			},
+			{
+				"d": "M231 189 L243 191 M225.5 227 L237.5 229",
+				"stroke": "bambooDark",
+				"width": 2.5,
+				"part": "brush"
+			},
+			{
+				"d": "M242 138 L226.5 244",
+				"stroke": "#FFFFFF/0.3",
+				"width": 2
+			},
+			{
+				"d": "M221.5 249 L234.5 251 L232.6 263 L219.6 261 Z",
+				"fill": {
+					"linear": [220, 250, 234, 262],
+					"stops": ["ferrule", "bristleInk"]
+				},
+				"part": "brush"
+			},
+			{
+				"d": "M222 254 L233 256",
+				"stroke": "#FFFFFF/0.25",
+				"width": 2
+			},
+			{
+				"d": "M219 261 C216 272 214 286 216 296 C217 300 218 303 219 304 C221 300 225 290 230 278 C233 271 234 266 233 263 Z",
+				"fill": {
+					"linear": [224, 261, 220, 304],
+					"stops": ["bristle", "bristleInk"]
+				},
+				"part": "brush"
+			},
+			{
+				"d": "M215.5 284 C215 292 217 300 219 304 C221 299 225 290 228 283 C224 286 219 286 215.5 284 Z",
+				"fill": "bristleInk",
+				"part": "brush"
+			},
+			{
+				"d": "M221 265 C219 272 218 280 219 286",
+				"stroke": "#FFFFFF/0.4",
+				"width": 2,
+				"blur": 0.8
+			},
+			{
+				"d": "M219 306 C217 309 217 312 219 313 C221 312 221 309 219 306 Z",
+				"fill": "bristleInk",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.15,
+					"period": 2.5,
+					"origin": [219, 310]
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/hanzi-character-scroll-night.png",
+		"day": "renders/hanzi-character-scroll-day.png"
+	},
+	"checks": {
+		"look": 57,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 3,
+			"fit": 4,
+			"setting": 2,
+			"polish": 3
+		},
+		"note": "The scroll and brush sit small in the middle of a mostly empty generic gradient backdrop, with tiny labels and a few stray marks (the odd curved ticks beside the seal and a cramped info panel), so the setting feels unrelated to calligraphy and the scene underuses the stage.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
 }

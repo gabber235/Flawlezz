@@ -1,718 +1,563 @@
 [
- {
-  "query": "Projectile motion: a ball launched from the ground at an angle the learner can change. Show the path through the air and where it lands. Steps: aim, flight, landing.",
-  "group": "eval seen",
-  "id": "projectile",
-  "expect": []
- },
- {
-  "query": "A simple circuit: a battery, a switch and a bulb in a loop. When the switch closes, current flows and the bulb lights. Let the learner change the resistance and show the current from Ohm's law.",
-  "group": "eval seen",
-  "id": "circuit",
-  "expect": []
- },
- {
-  "query": "The TCP three way handshake between a laptop and a server: SYN, SYN-ACK, ACK, then the connection is open. One step per message.",
-  "group": "eval seen",
-  "id": "tcp-handshake",
-  "expect": []
- },
- {
-  "query": "The parts of an animal cell: membrane, nucleus, mitochondria, endoplasmic reticulum and Golgi apparatus. Each step points out one part and what it does.",
-  "group": "eval seen",
-  "id": "animal-cell",
-  "expect": []
- },
- {
-  "query": "How blood flows through the heart: body to right atrium, right ventricle, lungs, left atrium, left ventricle, back to the body. One step per stage of the flow.",
-  "group": "eval seen",
-  "id": "heart",
-  "expect": [
-   "human-heart"
-  ]
- },
- {
-  "query": "The water molecule: two hydrogen atoms bonded to one oxygen, the bent shape with its 104.5 degree angle, and the partial charges that make it polar.",
-  "group": "eval seen",
-  "id": "water-molecule",
-  "expect": [
-   "water-molecule"
-  ]
- },
- {
-  "query": "Burning methane: CH4 + 2 O2 becomes CO2 + 2 H2O. Show the molecules before, the bonds breaking, and the atoms rearranged into the products.",
-  "group": "eval seen",
-  "id": "methane-combustion",
-  "expect": [
-   "reaction-equation"
-  ]
- },
- {
-  "query": "A timeline of the Second World War in Europe from 1939 to 1945 with its turning points: the invasion of Poland, the fall of France, Barbarossa, Stalingrad, D-Day, the end of the war.",
-  "group": "eval seen",
-  "id": "ww2-timeline",
-  "expect": [
-   "world-map-continents"
-  ]
- },
- {
-  "query": "The Silk Road as a route across a map: Xi'an, Dunhuang, Samarkand, Baghdad, Constantinople. Steps follow a caravan from east to west and say what was traded.",
-  "group": "eval seen",
-  "id": "silk-road",
-  "expect": [
-   "laden-camel",
-   "world-map-continents"
-  ]
- },
- {
-  "query": "The graph of y = a x squared + b x + c. Let the learner change a. Show the vertex and where the curve crosses the x axis, and how a changes the shape.",
-  "group": "eval seen",
-  "id": "quadratic",
-  "expect": []
- },
- {
-  "query": "The Pythagorean theorem: a right triangle with squares on its three sides, showing that the two smaller areas add up to the largest. Let the learner change the length of one leg.",
-  "group": "eval seen",
-  "id": "pythagoras",
-  "expect": []
- },
- {
-  "query": "The sum of two dice: why 7 is the most likely sum. Build up the count of ways to get each sum from 2 to 12, step by step.",
-  "group": "eval seen",
-  "id": "two-dice",
-  "expect": [
-   "pictogram-bars"
-  ]
- },
- {
-  "query": "Bubble sort on the numbers 5, 2, 8, 1, 9, 3. Each step compares or swaps one pair, so the largest values bubble to the end.",
-  "group": "eval seen",
-  "id": "bubble-sort",
-  "expect": [
-   "sorted-bookshelf",
-   "fan-of-playing-cards"
-  ]
- },
- {
-  "query": "Breadth first search on a small graph of 7 nodes starting from A. Each step visits the next node from the queue and shows the queue and the visited nodes.",
-  "group": "eval seen",
-  "id": "bfs",
-  "expect": [
-   "maze-grid"
-  ]
- },
- {
-  "query": "Supply and demand: two curves and their equilibrium price and quantity. Let the learner shift demand and see the new equilibrium.",
-  "group": "eval seen",
-  "id": "supply-demand",
-  "expect": []
- },
- {
-  "query": "How Korean letters combine into syllable blocks: 한 is made of ㅎ, ㅏ and ㄴ, and 글 of ㄱ, ㅡ and ㄹ. Show the letters coming together into each block.",
-  "group": "eval seen",
-  "id": "korean-blocks",
-  "expect": []
- },
- {
-  "query": "The structure of the sentence 'The cat chased the mouse': a tree from the sentence to the noun phrase and verb phrase down to each word.",
-  "group": "eval seen",
-  "id": "sentence-tree",
-  "expect": []
- },
- {
-  "query": "Pitch and frequency: the note A at 440 Hz and the A an octave higher at 880 Hz. Show both sound waves and let the learner change the frequency.",
-  "group": "eval seen",
-  "id": "octave",
-  "expect": [
-   "tuning-fork",
-   "acoustic-guitar",
-   "piano-key-action"
-  ]
- },
- {
-  "query": "The water cycle: evaporation from the sea, condensation into clouds, rain over the mountains, and rivers flowing back to the sea. One step per stage.",
-  "group": "eval seen",
-  "id": "water-cycle",
-  "expect": []
- },
- {
-  "query": "A git workflow: commits on main, a feature branch with two commits of its own, then merging the branch back into main.",
-  "group": "eval seen",
-  "id": "git-branch",
-  "expect": []
- },
- {
-  "query": "Photosynthesis in a leaf: sunlight, water from the roots and carbon dioxide from the air go in; sugar and oxygen come out. One step per input, then the products.",
-  "group": "eval held out",
-  "id": "photosynthesis",
-  "expect": []
- },
- {
-  "query": "How the eye focuses light: rays from an object pass the cornea and lens and meet on the retina. Let the learner move the object near or far and show the lens getting thicker or thinner.",
-  "group": "eval held out",
-  "id": "eye-focus",
-  "expect": [
-   "human-eye"
-  ]
- },
- {
-  "query": "A lever: a plank on a fulcrum lifting a heavy load with a small effort. Let the learner move the fulcrum and show the effort needed from the law of the lever.",
-  "group": "eval held out",
-  "id": "lever",
-  "expect": [
-   "balance-scale"
-  ]
- },
- {
-  "query": "A DNS lookup: the browser asks a resolver, which asks a root server, a .com server and the site's own name server, then the address comes back. One step per question.",
-  "group": "eval held out",
-  "id": "dns-lookup",
-  "expect": []
- },
- {
-  "query": "An epidemic over time: the numbers of susceptible, infected and recovered people over 100 days. Let the learner change the infection rate and show the peak of infections move.",
-  "group": "eval held out",
-  "id": "epidemic",
-  "expect": []
- },
- {
-  "query": "The phases of the Moon: the Moon goes around the Earth while the Sun lights one half. Steps: new moon, first quarter, full moon, last quarter, showing what we see from Earth.",
-  "group": "eval held out",
-  "id": "moon-phases",
-  "expect": []
- },
- {
-  "query": "Binary search for 37 in a sorted list of 15 numbers: each step checks the middle and throws away half. One step per check until it is found.",
-  "group": "eval held out",
-  "id": "binary-search",
-  "expect": [
-   "sorted-bookshelf"
-  ]
- },
- {
-  "query": "The French Revolution from 1789 to 1799: the storming of the Bastille, the declaration of rights, the end of the monarchy, the Terror and Napoleon taking power.",
-  "group": "eval held out",
-  "id": "french-revolution",
-  "expect": []
- },
- {
-  "query": "Conjugating the Spanish verb hablar in the present tense: the stem habl- stays and the ending changes with the person: hablo, hablas, habla, hablamos, habláis, hablan.",
-  "group": "eval held out",
-  "id": "spanish-verbs",
-  "expect": []
- },
- {
-  "query": "The Doppler effect: an ambulance siren passes a listener. Waves bunch up in front and spread out behind, so the pitch sounds higher as it comes and lower as it goes. Let the learner change the speed.",
-  "group": "eval held out",
-  "id": "doppler",
-  "expect": []
- },
- {
-  "query": "Magellan's voyage around the world from 1519 to 1522: from Spain across the Atlantic, through the strait at the tip of South America, across the Pacific to the Philippines, and the return home.",
-  "group": "eval held out",
-  "id": "magellan",
-  "expect": [
-   "world-map-continents",
-   "globe-on-stand"
-  ]
- },
- {
-  "query": "how the heart pumps blood",
-  "group": "synonym",
-  "expect": [
-   "human-heart"
-  ]
- },
- {
-  "query": "cardiac cycle and valves",
-  "group": "synonym",
-  "expect": [
-   "human-heart"
-  ]
- },
- {
-  "query": "how we hear sounds",
-  "group": "synonym",
-  "expect": [
-   "human-ear"
-  ]
- },
- {
-  "query": "parts of the inner ear and cochlea",
-  "group": "synonym",
-  "expect": [
-   "human-ear"
-  ]
- },
- {
-  "query": "why some people need glasses: nearsightedness",
-  "group": "synonym",
-  "expect": [
-   "human-eye"
-  ]
- },
- {
-  "query": "how a nerve impulse travels along an axon",
-  "group": "synonym",
-  "expect": [
-   "neuron"
-  ]
- },
- {
-  "query": "synapse and neurotransmitters",
-  "group": "synonym",
-  "expect": [
-   "neuron"
-  ]
- },
- {
-  "query": "DNA replication and base pairing",
-  "group": "synonym",
-  "expect": [
-   "dna-double-helix"
-  ]
- },
- {
-  "query": "the genetic code",
-  "group": "synonym",
-  "expect": [
-   "dna-double-helix"
-  ]
- },
- {
-  "query": "how enzymes speed up reactions, lock and key",
-  "group": "synonym",
-  "expect": [
-   "enzyme-and-substrate"
-  ]
- },
- {
-  "query": "ionic bonding in table salt",
-  "group": "synonym",
-  "expect": [
-   "salt-crystal-lattice"
-  ]
- },
- {
-  "query": "why coffee keeps you awake",
-  "group": "synonym",
-  "expect": [
-   "caffeine-molecule"
-  ]
- },
- {
-  "query": "polarity of H2O and hydrogen bonds",
-  "group": "synonym",
-  "expect": [
-   "water-molecule"
-  ]
- },
- {
-  "query": "how volcanoes erupt",
-  "group": "synonym",
-  "expect": [
-   "volcano-cutaway"
-  ]
- },
- {
-  "query": "magma rising through the crust",
-  "group": "synonym",
-  "expect": [
-   "volcano-cutaway"
-  ]
- },
- {
-  "query": "pollination and plant reproduction",
-  "group": "synonym",
-  "expect": [
-   "flower-cross-section"
-  ]
- },
- {
-  "query": "how bees raise their young and store honey",
-  "group": "synonym",
-  "expect": [
-   "honeycomb-frame"
-  ]
- },
- {
-  "query": "decomposition and nutrients returning to soil",
-  "group": "synonym",
-  "expect": [
-   "compost-bin-cutaway",
-   "mycorrhizal-soil-slab"
-  ]
- },
- {
-  "query": "fermentation with wild yeast",
-  "group": "synonym",
-  "expect": [
-   "sourdough-starter-jar"
-  ]
- },
- {
-  "query": "convection and the boiling point of water",
-  "group": "synonym",
-  "expect": [
-   "glass-kettle-boiling"
-  ]
- },
- {
-  "query": "buoyancy: why warm air rises",
-  "group": "synonym",
-  "expect": [
-   "hot-air-balloon"
-  ]
- },
- {
-  "query": "gear ratios on a bike",
-  "group": "synonym",
-  "expect": [
-   "bicycle-drivetrain"
-  ]
- },
- {
-  "query": "how a mechanical clock keeps time",
-  "group": "synonym",
-  "expect": [
-   "pendulum-clock-movement"
-  ]
- },
- {
-  "query": "how a key opens a lock",
-  "group": "synonym",
-  "expect": [
-   "pin-tumbler-lock"
-  ]
- },
- {
-  "query": "what happens inside a piano when you press a key",
-  "group": "synonym",
-  "expect": [
-   "piano-key-action"
-  ]
- },
- {
-  "query": "how speakers turn electricity into sound",
-  "group": "synonym",
-  "expect": [
-   "loudspeaker-cutaway"
-  ]
- },
- {
-  "query": "resonance of a vibrating fork",
-  "group": "synonym",
-  "expect": [
-   "tuning-fork"
-  ]
- },
- {
-  "query": "how a guitar string makes a note",
-  "group": "synonym",
-  "expect": [
-   "acoustic-guitar"
-  ]
- },
- {
-  "query": "the history of recorded music",
-  "group": "synonym",
-  "expect": [
-   "gramophone"
-  ]
- },
- {
-  "query": "how the sounds p, t and k are made",
-  "group": "synonym",
-  "expect": [
-   "mouth-articulation-section"
-  ]
- },
- {
-  "query": "phonetics: places of articulation",
-  "group": "synonym",
-  "expect": [
-   "mouth-articulation-section"
-  ]
- },
- {
-  "query": "radicals in Chinese characters",
-  "group": "synonym",
-  "expect": [
-   "hanzi-character-scroll"
-  ]
- },
- {
-  "query": "how Egyptian hieroglyphs were deciphered",
-  "group": "synonym",
-  "expect": [
-   "rosetta-stone"
-  ]
- },
- {
-  "query": "looking up a word's meaning and origin",
-  "group": "synonym",
-  "expect": [
-   "dictionary-entry-open"
-  ]
- },
- {
-  "query": "anagrams and spelling games",
-  "group": "synonym",
-  "expect": [
-   "letter-tile-rack"
-  ]
- },
- {
-  "query": "the bell curve and the normal distribution",
-  "group": "synonym",
-  "expect": [
-   "galton-board"
-  ]
- },
- {
-  "query": "probability of drawing a red marble",
-  "group": "synonym",
-  "expect": [
-   "jar-of-marbles"
-  ]
- },
- {
-  "query": "estimating a proportion from a sample",
-  "group": "synonym",
-  "expect": [
-   "jar-of-marbles"
-  ]
- },
- {
-  "query": "adding fractions with unlike denominators",
-  "group": "synonym",
-  "expect": [
-   "pizza-fractions"
-  ]
- },
- {
-  "query": "measuring how much it rained",
-  "group": "synonym",
-  "expect": [
-   "rain-gauge"
-  ]
- },
- {
-  "query": "solving equations by keeping both sides equal",
-  "group": "synonym",
-  "expect": [
-   "balance-scale"
-  ]
- },
- {
-  "query": "a sand timer measuring a minute",
-  "group": "synonym",
-  "expect": [
-   "hourglass"
-  ]
- },
- {
-  "query": "recursion: moving discs between pegs",
-  "group": "synonym",
-  "expect": [
-   "tower-of-hanoi"
-  ]
- },
- {
-  "query": "stack data structure, push and pop",
-  "group": "synonym",
-  "expect": [
-   "stack-of-plates"
-  ]
- },
- {
-  "query": "insertion sort",
-  "group": "synonym",
-  "expect": [
-   "fan-of-playing-cards",
-   "sorted-bookshelf"
-  ]
- },
- {
-  "query": "finding a way out with dead ends",
-  "group": "synonym",
-  "expect": [
-   "maze-grid"
-  ]
- },
- {
-  "query": "navigating with magnetic north",
-  "group": "synonym",
-  "expect": [
-   "magnetic-compass"
-  ]
- },
- {
-  "query": "why we have seasons: the earth's tilt",
-  "group": "synonym",
-  "expect": [
-   "globe-on-stand"
-  ]
- },
- {
-  "query": "reading contour lines on a map",
-  "group": "synonym",
-  "expect": [
-   "island-contour-relief"
-  ]
- },
- {
-  "query": "the seven continents and five oceans",
-  "group": "synonym",
-  "expect": [
-   "world-map-continents"
-  ]
- },
- {
-  "query": "how a river builds land at its mouth",
-  "group": "synonym",
-  "expect": [
-   "river-delta"
-  ]
- },
- {
-  "query": "how a small town is laid out: roads, bridge, station",
-  "group": "synonym",
-  "expect": [
-   "town-street-plan"
-  ]
- },
- {
-  "query": "how water pressure reaches your tap",
-  "group": "synonym",
-  "expect": [
-   "water-tower"
-  ]
- },
- {
-  "query": "how operators connected telephone calls",
-  "group": "synonym",
-  "expect": [
-   "telephone-switchboard"
-  ]
- },
- {
-  "query": "how fungi link trees underground",
-  "group": "synonym",
-  "expect": [
-   "mycorrhizal-soil-slab"
-  ]
- },
- {
-  "query": "trade caravans crossing the desert",
-  "group": "synonym",
-  "expect": [
-   "laden-camel"
-  ]
- },
- {
-  "query": "tooth decay and cavities",
-  "group": "synonym",
-  "expect": [
-   "tooth-cross-section"
-  ]
- },
- {
-  "query": "balancing a chemical equation",
-  "group": "synonym",
-  "expect": [
-   "reaction-equation"
-  ]
- },
- {
-  "query": "label the parts of a cut-open machine",
-  "group": "synonym",
-  "expect": [
-   "cutaway-callouts"
-  ]
- },
- {
-  "query": "compare a few quantities with picture bars",
-  "group": "synonym",
-  "expect": [
-   "pictogram-bars"
-  ]
- },
- {
-  "query": "how the ossicles pass vibrations on",
-  "group": "synonym",
-  "expect": [
-   "human-ear"
-  ]
- },
- {
-  "query": "the causes of inflation",
-  "group": "nothing fits",
-  "expect": []
- },
- {
-  "query": "how a jet engine works",
-  "group": "nothing fits",
-  "expect": []
- },
- {
-  "query": "the structure of a sonnet",
-  "group": "nothing fits",
-  "expect": []
- },
- {
-  "query": "how vaccines train the immune system",
-  "group": "nothing fits",
-  "expect": []
- },
- {
-  "query": "derivatives as the slope of a tangent",
-  "group": "nothing fits",
-  "expect": []
- },
- {
-  "query": "conjugating the French verb etre",
-  "group": "nothing fits",
-  "expect": []
- },
- {
-  "query": "black holes and event horizons",
-  "group": "nothing fits",
-  "expect": []
- },
- {
-  "query": "how a bill becomes law",
-  "group": "nothing fits",
-  "expect": []
- },
- {
-  "query": "training a neural network with backpropagation",
-  "group": "nothing fits",
-  "expect": []
- },
- {
-  "query": "the stock market crash of 1929",
-  "group": "nothing fits",
-  "expect": []
- },
- {
-  "query": "charging an electric car battery",
-  "group": "nothing fits",
-  "expect": []
- },
- {
-  "query": "the planets orbiting the sun",
-  "group": "nothing fits",
-  "expect": []
- },
- {
-  "query": "cell division in mitosis",
-  "group": "nothing fits",
-  "expect": []
- },
- {
-  "query": "how Roman aqueducts carried water",
-  "group": "nothing fits",
-  "expect": []
- }
+	{
+		"query": "Projectile motion: a ball launched from the ground at an angle the learner can change. Show the path through the air and where it lands. Steps: aim, flight, landing.",
+		"group": "eval seen",
+		"id": "projectile",
+		"expect": []
+	},
+	{
+		"query": "A simple circuit: a battery, a switch and a bulb in a loop. When the switch closes, current flows and the bulb lights. Let the learner change the resistance and show the current from Ohm's law.",
+		"group": "eval seen",
+		"id": "circuit",
+		"expect": []
+	},
+	{
+		"query": "The TCP three way handshake between a laptop and a server: SYN, SYN-ACK, ACK, then the connection is open. One step per message.",
+		"group": "eval seen",
+		"id": "tcp-handshake",
+		"expect": []
+	},
+	{
+		"query": "The parts of an animal cell: membrane, nucleus, mitochondria, endoplasmic reticulum and Golgi apparatus. Each step points out one part and what it does.",
+		"group": "eval seen",
+		"id": "animal-cell",
+		"expect": []
+	},
+	{
+		"query": "How blood flows through the heart: body to right atrium, right ventricle, lungs, left atrium, left ventricle, back to the body. One step per stage of the flow.",
+		"group": "eval seen",
+		"id": "heart",
+		"expect": ["human-heart"]
+	},
+	{
+		"query": "The water molecule: two hydrogen atoms bonded to one oxygen, the bent shape with its 104.5 degree angle, and the partial charges that make it polar.",
+		"group": "eval seen",
+		"id": "water-molecule",
+		"expect": ["water-molecule"]
+	},
+	{
+		"query": "Burning methane: CH4 + 2 O2 becomes CO2 + 2 H2O. Show the molecules before, the bonds breaking, and the atoms rearranged into the products.",
+		"group": "eval seen",
+		"id": "methane-combustion",
+		"expect": ["reaction-equation"]
+	},
+	{
+		"query": "A timeline of the Second World War in Europe from 1939 to 1945 with its turning points: the invasion of Poland, the fall of France, Barbarossa, Stalingrad, D-Day, the end of the war.",
+		"group": "eval seen",
+		"id": "ww2-timeline",
+		"expect": ["world-map-continents"]
+	},
+	{
+		"query": "The Silk Road as a route across a map: Xi'an, Dunhuang, Samarkand, Baghdad, Constantinople. Steps follow a caravan from east to west and say what was traded.",
+		"group": "eval seen",
+		"id": "silk-road",
+		"expect": ["laden-camel", "world-map-continents"]
+	},
+	{
+		"query": "The graph of y = a x squared + b x + c. Let the learner change a. Show the vertex and where the curve crosses the x axis, and how a changes the shape.",
+		"group": "eval seen",
+		"id": "quadratic",
+		"expect": []
+	},
+	{
+		"query": "The Pythagorean theorem: a right triangle with squares on its three sides, showing that the two smaller areas add up to the largest. Let the learner change the length of one leg.",
+		"group": "eval seen",
+		"id": "pythagoras",
+		"expect": []
+	},
+	{
+		"query": "The sum of two dice: why 7 is the most likely sum. Build up the count of ways to get each sum from 2 to 12, step by step.",
+		"group": "eval seen",
+		"id": "two-dice",
+		"expect": ["pictogram-bars"]
+	},
+	{
+		"query": "Bubble sort on the numbers 5, 2, 8, 1, 9, 3. Each step compares or swaps one pair, so the largest values bubble to the end.",
+		"group": "eval seen",
+		"id": "bubble-sort",
+		"expect": ["sorted-bookshelf", "fan-of-playing-cards"]
+	},
+	{
+		"query": "Breadth first search on a small graph of 7 nodes starting from A. Each step visits the next node from the queue and shows the queue and the visited nodes.",
+		"group": "eval seen",
+		"id": "bfs",
+		"expect": ["maze-grid"]
+	},
+	{
+		"query": "Supply and demand: two curves and their equilibrium price and quantity. Let the learner shift demand and see the new equilibrium.",
+		"group": "eval seen",
+		"id": "supply-demand",
+		"expect": []
+	},
+	{
+		"query": "How Korean letters combine into syllable blocks: 한 is made of ㅎ, ㅏ and ㄴ, and 글 of ㄱ, ㅡ and ㄹ. Show the letters coming together into each block.",
+		"group": "eval seen",
+		"id": "korean-blocks",
+		"expect": []
+	},
+	{
+		"query": "The structure of the sentence 'The cat chased the mouse': a tree from the sentence to the noun phrase and verb phrase down to each word.",
+		"group": "eval seen",
+		"id": "sentence-tree",
+		"expect": []
+	},
+	{
+		"query": "Pitch and frequency: the note A at 440 Hz and the A an octave higher at 880 Hz. Show both sound waves and let the learner change the frequency.",
+		"group": "eval seen",
+		"id": "octave",
+		"expect": ["tuning-fork", "acoustic-guitar", "piano-key-action"]
+	},
+	{
+		"query": "The water cycle: evaporation from the sea, condensation into clouds, rain over the mountains, and rivers flowing back to the sea. One step per stage.",
+		"group": "eval seen",
+		"id": "water-cycle",
+		"expect": []
+	},
+	{
+		"query": "A git workflow: commits on main, a feature branch with two commits of its own, then merging the branch back into main.",
+		"group": "eval seen",
+		"id": "git-branch",
+		"expect": []
+	},
+	{
+		"query": "Photosynthesis in a leaf: sunlight, water from the roots and carbon dioxide from the air go in; sugar and oxygen come out. One step per input, then the products.",
+		"group": "eval held out",
+		"id": "photosynthesis",
+		"expect": []
+	},
+	{
+		"query": "How the eye focuses light: rays from an object pass the cornea and lens and meet on the retina. Let the learner move the object near or far and show the lens getting thicker or thinner.",
+		"group": "eval held out",
+		"id": "eye-focus",
+		"expect": ["human-eye"]
+	},
+	{
+		"query": "A lever: a plank on a fulcrum lifting a heavy load with a small effort. Let the learner move the fulcrum and show the effort needed from the law of the lever.",
+		"group": "eval held out",
+		"id": "lever",
+		"expect": ["balance-scale"]
+	},
+	{
+		"query": "A DNS lookup: the browser asks a resolver, which asks a root server, a .com server and the site's own name server, then the address comes back. One step per question.",
+		"group": "eval held out",
+		"id": "dns-lookup",
+		"expect": []
+	},
+	{
+		"query": "An epidemic over time: the numbers of susceptible, infected and recovered people over 100 days. Let the learner change the infection rate and show the peak of infections move.",
+		"group": "eval held out",
+		"id": "epidemic",
+		"expect": []
+	},
+	{
+		"query": "The phases of the Moon: the Moon goes around the Earth while the Sun lights one half. Steps: new moon, first quarter, full moon, last quarter, showing what we see from Earth.",
+		"group": "eval held out",
+		"id": "moon-phases",
+		"expect": []
+	},
+	{
+		"query": "Binary search for 37 in a sorted list of 15 numbers: each step checks the middle and throws away half. One step per check until it is found.",
+		"group": "eval held out",
+		"id": "binary-search",
+		"expect": ["sorted-bookshelf"]
+	},
+	{
+		"query": "The French Revolution from 1789 to 1799: the storming of the Bastille, the declaration of rights, the end of the monarchy, the Terror and Napoleon taking power.",
+		"group": "eval held out",
+		"id": "french-revolution",
+		"expect": []
+	},
+	{
+		"query": "Conjugating the Spanish verb hablar in the present tense: the stem habl- stays and the ending changes with the person: hablo, hablas, habla, hablamos, habláis, hablan.",
+		"group": "eval held out",
+		"id": "spanish-verbs",
+		"expect": []
+	},
+	{
+		"query": "The Doppler effect: an ambulance siren passes a listener. Waves bunch up in front and spread out behind, so the pitch sounds higher as it comes and lower as it goes. Let the learner change the speed.",
+		"group": "eval held out",
+		"id": "doppler",
+		"expect": []
+	},
+	{
+		"query": "Magellan's voyage around the world from 1519 to 1522: from Spain across the Atlantic, through the strait at the tip of South America, across the Pacific to the Philippines, and the return home.",
+		"group": "eval held out",
+		"id": "magellan",
+		"expect": ["world-map-continents", "globe-on-stand"]
+	},
+	{
+		"query": "how the heart pumps blood",
+		"group": "synonym",
+		"expect": ["human-heart"]
+	},
+	{
+		"query": "cardiac cycle and valves",
+		"group": "synonym",
+		"expect": ["human-heart"]
+	},
+	{
+		"query": "how we hear sounds",
+		"group": "synonym",
+		"expect": ["human-ear"]
+	},
+	{
+		"query": "parts of the inner ear and cochlea",
+		"group": "synonym",
+		"expect": ["human-ear"]
+	},
+	{
+		"query": "why some people need glasses: nearsightedness",
+		"group": "synonym",
+		"expect": ["human-eye"]
+	},
+	{
+		"query": "how a nerve impulse travels along an axon",
+		"group": "synonym",
+		"expect": ["neuron"]
+	},
+	{
+		"query": "synapse and neurotransmitters",
+		"group": "synonym",
+		"expect": ["neuron"]
+	},
+	{
+		"query": "DNA replication and base pairing",
+		"group": "synonym",
+		"expect": ["dna-double-helix"]
+	},
+	{
+		"query": "the genetic code",
+		"group": "synonym",
+		"expect": ["dna-double-helix"]
+	},
+	{
+		"query": "how enzymes speed up reactions, lock and key",
+		"group": "synonym",
+		"expect": ["enzyme-and-substrate"]
+	},
+	{
+		"query": "ionic bonding in table salt",
+		"group": "synonym",
+		"expect": ["salt-crystal-lattice"]
+	},
+	{
+		"query": "why coffee keeps you awake",
+		"group": "synonym",
+		"expect": ["caffeine-molecule"]
+	},
+	{
+		"query": "polarity of H2O and hydrogen bonds",
+		"group": "synonym",
+		"expect": ["water-molecule"]
+	},
+	{
+		"query": "how volcanoes erupt",
+		"group": "synonym",
+		"expect": ["volcano-cutaway"]
+	},
+	{
+		"query": "magma rising through the crust",
+		"group": "synonym",
+		"expect": ["volcano-cutaway"]
+	},
+	{
+		"query": "pollination and plant reproduction",
+		"group": "synonym",
+		"expect": ["flower-cross-section"]
+	},
+	{
+		"query": "how bees raise their young and store honey",
+		"group": "synonym",
+		"expect": ["honeycomb-frame"]
+	},
+	{
+		"query": "decomposition and nutrients returning to soil",
+		"group": "synonym",
+		"expect": ["compost-bin-cutaway", "mycorrhizal-soil-slab"]
+	},
+	{
+		"query": "fermentation with wild yeast",
+		"group": "synonym",
+		"expect": ["sourdough-starter-jar"]
+	},
+	{
+		"query": "convection and the boiling point of water",
+		"group": "synonym",
+		"expect": ["glass-kettle-boiling"]
+	},
+	{
+		"query": "buoyancy: why warm air rises",
+		"group": "synonym",
+		"expect": ["hot-air-balloon"]
+	},
+	{
+		"query": "gear ratios on a bike",
+		"group": "synonym",
+		"expect": ["bicycle-drivetrain"]
+	},
+	{
+		"query": "how a mechanical clock keeps time",
+		"group": "synonym",
+		"expect": ["pendulum-clock-movement"]
+	},
+	{
+		"query": "how a key opens a lock",
+		"group": "synonym",
+		"expect": ["pin-tumbler-lock"]
+	},
+	{
+		"query": "what happens inside a piano when you press a key",
+		"group": "synonym",
+		"expect": ["piano-key-action"]
+	},
+	{
+		"query": "how speakers turn electricity into sound",
+		"group": "synonym",
+		"expect": ["loudspeaker-cutaway"]
+	},
+	{
+		"query": "resonance of a vibrating fork",
+		"group": "synonym",
+		"expect": ["tuning-fork"]
+	},
+	{
+		"query": "how a guitar string makes a note",
+		"group": "synonym",
+		"expect": ["acoustic-guitar"]
+	},
+	{
+		"query": "the history of recorded music",
+		"group": "synonym",
+		"expect": ["gramophone"]
+	},
+	{
+		"query": "how the sounds p, t and k are made",
+		"group": "synonym",
+		"expect": ["mouth-articulation-section"]
+	},
+	{
+		"query": "phonetics: places of articulation",
+		"group": "synonym",
+		"expect": ["mouth-articulation-section"]
+	},
+	{
+		"query": "radicals in Chinese characters",
+		"group": "synonym",
+		"expect": ["hanzi-character-scroll"]
+	},
+	{
+		"query": "how Egyptian hieroglyphs were deciphered",
+		"group": "synonym",
+		"expect": ["rosetta-stone"]
+	},
+	{
+		"query": "looking up a word's meaning and origin",
+		"group": "synonym",
+		"expect": ["dictionary-entry-open"]
+	},
+	{
+		"query": "anagrams and spelling games",
+		"group": "synonym",
+		"expect": ["letter-tile-rack"]
+	},
+	{
+		"query": "the bell curve and the normal distribution",
+		"group": "synonym",
+		"expect": ["galton-board"]
+	},
+	{
+		"query": "probability of drawing a red marble",
+		"group": "synonym",
+		"expect": ["jar-of-marbles"]
+	},
+	{
+		"query": "estimating a proportion from a sample",
+		"group": "synonym",
+		"expect": ["jar-of-marbles"]
+	},
+	{
+		"query": "adding fractions with unlike denominators",
+		"group": "synonym",
+		"expect": ["pizza-fractions"]
+	},
+	{
+		"query": "measuring how much it rained",
+		"group": "synonym",
+		"expect": ["rain-gauge"]
+	},
+	{
+		"query": "solving equations by keeping both sides equal",
+		"group": "synonym",
+		"expect": ["balance-scale"]
+	},
+	{
+		"query": "a sand timer measuring a minute",
+		"group": "synonym",
+		"expect": ["hourglass"]
+	},
+	{
+		"query": "recursion: moving discs between pegs",
+		"group": "synonym",
+		"expect": ["tower-of-hanoi"]
+	},
+	{
+		"query": "stack data structure, push and pop",
+		"group": "synonym",
+		"expect": ["stack-of-plates"]
+	},
+	{
+		"query": "insertion sort",
+		"group": "synonym",
+		"expect": ["fan-of-playing-cards", "sorted-bookshelf"]
+	},
+	{
+		"query": "finding a way out with dead ends",
+		"group": "synonym",
+		"expect": ["maze-grid"]
+	},
+	{
+		"query": "navigating with magnetic north",
+		"group": "synonym",
+		"expect": ["magnetic-compass"]
+	},
+	{
+		"query": "why we have seasons: the earth's tilt",
+		"group": "synonym",
+		"expect": ["globe-on-stand"]
+	},
+	{
+		"query": "reading contour lines on a map",
+		"group": "synonym",
+		"expect": ["island-contour-relief"]
+	},
+	{
+		"query": "the seven continents and five oceans",
+		"group": "synonym",
+		"expect": ["world-map-continents"]
+	},
+	{
+		"query": "how a river builds land at its mouth",
+		"group": "synonym",
+		"expect": ["river-delta"]
+	},
+	{
+		"query": "how a small town is laid out: roads, bridge, station",
+		"group": "synonym",
+		"expect": ["town-street-plan"]
+	},
+	{
+		"query": "how water pressure reaches your tap",
+		"group": "synonym",
+		"expect": ["water-tower"]
+	},
+	{
+		"query": "how operators connected telephone calls",
+		"group": "synonym",
+		"expect": ["telephone-switchboard"]
+	},
+	{
+		"query": "how fungi link trees underground",
+		"group": "synonym",
+		"expect": ["mycorrhizal-soil-slab"]
+	},
+	{
+		"query": "trade caravans crossing the desert",
+		"group": "synonym",
+		"expect": ["laden-camel"]
+	},
+	{
+		"query": "tooth decay and cavities",
+		"group": "synonym",
+		"expect": ["tooth-cross-section"]
+	},
+	{
+		"query": "balancing a chemical equation",
+		"group": "synonym",
+		"expect": ["reaction-equation"]
+	},
+	{
+		"query": "label the parts of a cut-open machine",
+		"group": "synonym",
+		"expect": ["cutaway-callouts"]
+	},
+	{
+		"query": "compare a few quantities with picture bars",
+		"group": "synonym",
+		"expect": ["pictogram-bars"]
+	},
+	{
+		"query": "how the ossicles pass vibrations on",
+		"group": "synonym",
+		"expect": ["human-ear"]
+	},
+	{
+		"query": "the causes of inflation",
+		"group": "nothing fits",
+		"expect": []
+	},
+	{
+		"query": "how a jet engine works",
+		"group": "nothing fits",
+		"expect": []
+	},
+	{
+		"query": "the structure of a sonnet",
+		"group": "nothing fits",
+		"expect": []
+	},
+	{
+		"query": "how vaccines train the immune system",
+		"group": "nothing fits",
+		"expect": []
+	},
+	{
+		"query": "derivatives as the slope of a tangent",
+		"group": "nothing fits",
+		"expect": []
+	},
+	{
+		"query": "conjugating the French verb etre",
+		"group": "nothing fits",
+		"expect": []
+	},
+	{
+		"query": "black holes and event horizons",
+		"group": "nothing fits",
+		"expect": []
+	},
+	{
+		"query": "how a bill becomes law",
+		"group": "nothing fits",
+		"expect": []
+	},
+	{
+		"query": "training a neural network with backpropagation",
+		"group": "nothing fits",
+		"expect": []
+	},
+	{
+		"query": "the stock market crash of 1929",
+		"group": "nothing fits",
+		"expect": []
+	},
+	{
+		"query": "charging an electric car battery",
+		"group": "nothing fits",
+		"expect": []
+	},
+	{
+		"query": "the planets orbiting the sun",
+		"group": "nothing fits",
+		"expect": []
+	},
+	{
+		"query": "cell division in mitosis",
+		"group": "nothing fits",
+		"expect": []
+	},
+	{
+		"query": "how Roman aqueducts carried water",
+		"group": "nothing fits",
+		"expect": []
+	}
 ]

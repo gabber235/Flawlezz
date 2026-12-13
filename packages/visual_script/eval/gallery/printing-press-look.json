@@ -1,14 +1,14 @@
 {
-  "total": 68,
-  "scores": {
-    "fill": 4,
-    "focus": 3,
-    "depth": 4,
-    "type": 4,
-    "fit": 4,
-    "setting": 4,
-    "polish": 3
-  },
-  "note": "The hero marker (Gutenberg icon) is small and the dotted link to Mainz is faint, with only one town marked so the map's spread story feels sparse, and the night-sky header strip with small 'drag the year' and '1 town printing' labels is cramped.",
-  "ms": 5388
+	"total": 68,
+	"scores": {
+		"fill": 4,
+		"focus": 3,
+		"depth": 4,
+		"type": 4,
+		"fit": 4,
+		"setting": 4,
+		"polish": 3
+	},
+	"note": "The hero marker (Gutenberg icon) is small and the dotted link to Mainz is faint, with only one town marked so the map's spread story feels sparse, and the night-sky header strip with small 'drag the year' and '1 town printing' labels is cramped.",
+	"ms": 5388
 }

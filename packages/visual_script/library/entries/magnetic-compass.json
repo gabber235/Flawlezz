@@ -1,915 +1,565 @@
 {
- "id": "magnetic-compass",
- "version": 2,
- "kind": "subject",
- "title": "Magnetic compass",
- "description": "A brass orienteering compass seen from above: a red and white magnetic needle over a compass rose, a turning degree ring with a north mark, and an open lid with a sighting mirror. For navigation, bearings, Earth's magnetism, direction words and the age of exploration.",
- "tags": [
-  "compass",
-  "magnetic compass",
-  "needle",
-  "north",
-  "bearing",
-  "heading",
-  "compass rose",
-  "cardinal directions",
-  "navigation",
-  "orienteering",
-  "map reading",
-  "magnetism",
-  "earth's magnetic field",
-  "magnetic north",
-  "exploration",
-  "age of discovery",
-  "directions"
- ],
- "kinds": [
-  "maps",
-  "mechanisms and motion"
- ],
- "origin": {
-  "by": "builder",
-  "model": "opus",
-  "seed": "kind: maps, mechanisms and motion"
- },
- "history": [
-  {
-   "version": 1,
-   "change": "first version"
-  },
-  {
-   "version": 2,
-   "change": "example: unlabelled magnetic link and props further apart so labels fit; compass drawn bigger; bevel highlight on the degree ring"
-  },
-  {
-   "version": 2,
-   "change": "repaired after checks"
-  }
- ],
- "usage": "Subject('c', 'magnetic-compass', at: P(0, 0), size: 3.4, spots: [Spot('needle', label: 'Needle')], params: [Param('heading', 60)])\n// parts: needle, north, rose, bezel, sight, lid. anchors: top, bottom, left, right, center. param heading 0..360 (degrees; needle, rose and ring turn so the sight line reads this bearing)",
- "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Finding a bearing with a compass',\n  steps: ['The compass', 'Needle finds north', 'Set the ring', 'Follow the bearing'],\n  inputs: [Input('heading', 'Bearing', 60, min: 0, max: 360, unit: '°')],\n  look: 'map',\n);\n\nScene frame(Frame f) {\n  final h = f.step < 2 ? 0.0 : f.number('heading');\n  const names = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];\n  final dir = names[((h + 22.5) ~/ 45) % 8];\n  return Scene(\n    caption: [\n      'An orienteering compass: a magnetised needle floats over a compass rose, inside a turning ring marked in degrees.',\n      'The needle is a small magnet. The magnetic field of the Earth swings its red end toward magnetic north.',\n      'Set the bearing on the ring, then turn the whole compass until the north mark sits under the red end.',\n      'Now the sight line points along the bearing. Sight through the mirror notch and walk toward the target.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Subject('c', 'magnetic-compass', at: P(0, 0), size: 3.6,\n              spots: [\n                if (f.step == 0) Spot('lid', label: 'Mirror lid'),\n                if (f.step == 0) Spot('bezel', label: 'Degree ring'),\n                if (f.step == 1) Spot('needle', label: 'Magnetic needle', tone: 'accent'),\n                if (f.step == 2) Spot('north', label: 'North mark', tone: 'accent'),\n                if (f.step == 2) Spot('needle', label: 'Needle'),\n                if (f.step == 3) Spot('sight', label: 'Sight line', tone: 'accent'),\n              ],\n              params: [Param('heading', h)]),\n          Prop('earth', 'globe', label: 'Magnetic north', at: P(-5, -1.6), size: 1.2, tone: f.step == 1 ? 'accent' : 'muted'),\n          Prop('goal', 'flag', label: 'Hilltop', at: P(5, -1.6), size: 1, tone: f.step == 3 ? 'good' : 'muted'),\n        ],\n        links: [\n          if (f.step == 1) Link('c.needle', 'earth', style: 'dashed', tone: 'accent', bend: 0.2),\n          if (f.step == 3) Link('c.top', 'goal', style: 'dashed', label: dir, bend: 0.2),\n        ],\n      ),\n    ],\n    values: [Value('Bearing', h.round(), unit: '°'), Value('Direction', dir)],\n  );\n}\n",
- "art": {
-  "box": [
-   240,
-   300
-  ],
-  "ground": false,
-  "palette": {
-   "brass": [
-    "#E9B95A",
-    "#D9A443"
-   ],
-   "brassLight": [
-    "#FBE3A1",
-    "#F2CF7E"
-   ],
-   "brassDark": [
-    "#A8742A",
-    "#7A4F1C"
-   ],
-   "bezel": [
-    "#6E4A2E",
-    "#4F3220"
-   ],
-   "bezelDark": [
-    "#4A2F1C",
-    "#2E1C10"
-   ],
-   "tick": [
-    "#FBEBC8",
-    "#F6E1B0"
-   ],
-   "face": [
-    "#FFF8EA",
-    "#F3E7CC"
-   ],
-   "faceShade": [
-    "#EBD9B6",
-    "#D6C098"
-   ],
-   "rose": [
-    "#5E6FB8",
-    "#7C8BE0"
-   ],
-   "roseDark": [
-    "#3C4A8C",
-    "#56619E"
-   ],
-   "needleRed": [
-    "#E5483F",
-    "#FF5B4D"
-   ],
-   "needleRedDark": [
-    "#B32F2B",
-    "#C93A34"
-   ],
-   "needleWhite": [
-    "#F7F4EE",
-    "#EEE8DC"
-   ],
-   "needleShade": [
-    "#CFC8BA",
-    "#B8AF9E"
-   ],
-   "mirror": [
-    "#CFE3F2",
-    "#8FB0D6"
-   ],
-   "mirrorDark": [
-    "#8EA9C4",
-    "#4E6E99"
-   ],
-   "sightRed": [
-    "#D8423A",
-    "#FF6A5C"
-   ],
-   "lume": [
-    "#FFE9A8",
-    "#FFE39A"
-   ]
-  },
-  "parts": {
-   "needle": {
-    "label": "Needle",
-    "at": [
-     120,
-     160
-    ]
-   },
-   "north": {
-    "label": "North mark",
-    "at": [
-     120,
-     118
-    ]
-   },
-   "rose": {
-    "label": "Compass rose",
-    "at": [
-     142,
-     224
-    ]
-   },
-   "bezel": {
-    "label": "Degree ring",
-    "at": [
-     188,
-     235
-    ]
-   },
-   "sight": {
-    "label": "Sight line",
-    "at": [
-     120,
-     40
-    ]
-   },
-   "lid": {
-    "label": "Mirror lid",
-    "at": [
-     80,
-     54
-    ]
-   }
-  },
-  "anchors": {
-   "top": [
-    120,
-    8
-   ],
-   "bottom": [
-    120,
-    292
-   ],
-   "left": [
-    24,
-    196
-   ],
-   "right": [
-    216,
-    196
-   ],
-   "center": [
-    120,
-    196
-   ]
-  },
-  "params": {
-   "heading": {
-    "min": 0,
-    "max": 360,
-    "value": 0,
-    "about": "bearing in degrees: needle, rose and degree ring turn so the sight line reads this heading"
-   }
-  },
-  "shapes": [
-   {
-    "d": "M70 15 L178 15 Q200 15 200 37 L200 81 Q200 103 178 103 L70 103 Q48 103 48 81 L48 37 Q48 15 70 15 Z",
-    "fill": "@ink/0.18",
-    "blur": 8
-   },
-   {
-    "d": "M28 202 a96 96 0 1 0 192 0 a96 96 0 1 0 -192 0",
-    "fill": "@ink/0.22",
-    "blur": 10
-   },
-   {
-    "d": "M66 10 L174 10 Q196 10 196 32 L196 76 Q196 98 174 98 L66 98 Q44 98 44 76 L44 32 Q44 10 66 10 Z",
-    "fill": {
-     "linear": [
-      44,
-      10,
-      196,
-      98
-     ],
-     "stops": [
-      [
-       "brassLight",
-       0
-      ],
-      [
-       "brass",
-       0.45
-      ],
-      [
-       "brassDark",
-       1
-      ]
-     ]
-    },
-    "part": "lid"
-   },
-   {
-    "d": "M48 74 L48 34 Q48 14 68 14 L120 14",
-    "stroke": "brassLight/0.8",
-    "width": 3
-   },
-   {
-    "d": "M68 18 L172 18 Q188 18 188 34 L188 74 Q188 90 172 90 L68 90 Q52 90 52 74 L52 34 Q52 18 68 18 Z",
-    "fill": {
-     "linear": [
-      0,
-      18,
-      0,
-      90
-     ],
-     "stops": [
-      "brassDark",
-      "brass"
-     ]
-    },
-    "part": "lid"
-   },
-   {
-    "d": "M70 24 L170 24 Q182 24 182 36 L182 72 Q182 84 170 84 L70 84 Q58 84 58 72 L58 36 Q58 24 70 24 Z",
-    "fill": {
-     "linear": [
-      58,
-      24,
-      182,
-      84
-     ],
-     "stops": [
-      [
-       "mirror",
-       0
-      ],
-      [
-       "mirrorDark",
-       0.55
-      ],
-      [
-       "mirror",
-       1
-      ]
-     ]
-    },
-    "part": "lid"
-   },
-   {
-    "d": "M70 24 L170 24 Q182 24 182 36 L182 72 Q182 84 170 84 L70 84 Q58 84 58 72 L58 36 Q58 24 70 24 Z",
-    "stroke": "brassDark",
-    "width": 2.5
-   },
-   {
-    "d": "M74 84 L114 24 L134 24 L94 84 Z",
-    "fill": "#FFFFFF/0.35",
-    "blur": 1.5,
-    "motion": {
-     "kind": "flicker",
-     "amount": 0.3,
-     "period": 4
-    }
-   },
-   {
-    "d": "M104 84 L144 24 L152 24 L112 84 Z",
-    "fill": "#FFFFFF/0.2",
-    "blur": 1
-   },
-   {
-    "d": "M120 27 L120 81",
-    "stroke": "sightRed",
-    "width": 2.5,
-    "part": "sight"
-   },
-   {
-    "d": "M120 27 L120 81",
-    "stroke": "sightRed/0.35",
-    "width": 6,
-    "blur": 3,
-    "part": "sight"
-   },
-   {
-    "d": "M110 10 L120 22 L130 10 Z",
-    "fill": "bezelDark",
-    "part": "sight"
-   },
-   {
-    "d": "M24 196 a96 96 0 1 0 192 0 a96 96 0 1 0 -192 0",
-    "fill": {
-     "radial": [
-      92,
-      160,
-      130
-     ],
-     "stops": [
-      [
-       "brassLight",
-       0
-      ],
-      [
-       "brass",
-       0.5
-      ],
-      [
-       "brassDark",
-       1
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M40.3 150 A92 92 0 0 1 120 104",
-    "stroke": "brassLight/0.85",
-    "width": 3
-   },
-   {
-    "d": "M211.6 212.1 A93 93 0 0 1 103.9 287.6",
-    "stroke": "brassDark/0.6",
-    "width": 4
-   },
-   {
-    "d": "M24 196 a96 96 0 1 0 192 0 a96 96 0 1 0 -192 0",
-    "stroke": "brassDark",
-    "width": 2.5
-   },
-   {
-    "d": "M97 92 L143 92 Q148 92 148 97 L148 101 Q148 106 143 106 L97 106 Q92 106 92 101 L92 97 Q92 92 97 92 Z",
-    "fill": {
-     "linear": [
-      0,
-      92,
-      0,
-      106
-     ],
-     "stops": [
-      "brassLight",
-      "brassDark"
-     ]
-    },
-    "part": "lid"
-   },
-   {
-    "d": "M110 93 L110 105 M130 93 L130 105",
-    "stroke": "brassDark",
-    "width": 2
-   },
-   {
-    "d": "M34 196 a86 86 0 1 0 172 0 a86 86 0 1 0 -172 0",
-    "fill": {
-     "radial": [
-      100,
-      170,
-      110
-     ],
-     "stops": [
-      "bezel",
-      "bezelDark"
-     ]
-    },
-    "part": "bezel",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M34 196 a86 86 0 1 0 172 0 a86 86 0 1 0 -172 0",
-    "stroke": "bezelDark",
-    "width": 3
-   },
-   {
-    "d": "M36 196 A84 84 0 0 1 120 112",
-    "stroke": "#FFFFFF/0.18",
-    "width": 3,
-    "blur": 1
-   },
-   {
-    "d": "M162 123.3 L157 131.9 M192.7 154 L184.1 159 M192.7 238 L184.1 233 M162 268.7 L157 260.1 M78 268.7 L83 260.1 M47.3 238 L55.9 233 M47.3 154 L55.9 159 M78 123.3 L83 131.9",
-    "stroke": "tick",
-    "width": 2.6,
-    "part": "bezel",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M134.6 113.3 L133.7 118.2 M148.7 117.1 L147 121.8 M174 131.7 L170.8 135.5 M184.3 142 L180.5 145.2 M198.9 167.3 L194.2 169 M202.7 181.4 L197.8 182.3 M202.7 210.6 L197.8 209.7 M198.9 224.7 L194.2 223 M184.3 250 L180.5 246.8 M174 260.3 L170.8 256.5 M148.7 274.9 L147 270.2 M134.6 278.7 L133.7 273.8 M105.4 278.7 L106.3 273.8 M91.3 274.9 L93 270.2 M66 260.3 L69.2 256.5 M55.7 250 L59.5 246.8 M41.1 224.7 L45.8 223 M37.3 210.6 L42.2 209.7 M37.3 181.4 L42.2 182.3 M41.1 167.3 L45.8 169 M55.7 142 L59.5 145.2 M66 131.7 L69.2 135.5 M91.3 117.1 L93 121.8 M105.4 113.3 L106.3 118.2",
-    "stroke": "tick/0.8",
-    "width": 2,
-    "part": "bezel",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M192 196 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M113 275 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M34 196 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
-    "fill": "lume/0.45",
-    "blur": 4,
-    "part": "bezel",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M195.5 196 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M116.5 275 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M37.5 196 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
-    "fill": "lume",
-    "part": "bezel",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M120 110 L130 127 L110 127 Z",
-    "fill": "needleRed/0.5",
-    "blur": 4,
-    "part": "north",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M120 112 L128 126 L112 126 Z",
-    "fill": {
-     "linear": [
-      112,
-      112,
-      128,
-      126
-     ],
-     "stops": [
-      "needleRed",
-      "needleRedDark"
-     ]
-    },
-    "part": "north",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M114 100 L126 100 L120 109 Z",
-    "fill": "sightRed",
-    "part": "sight"
-   },
-   {
-    "d": "M50 196 a70 70 0 1 0 140 0 a70 70 0 1 0 -140 0",
-    "fill": {
-     "radial": [
-      100,
-      172,
-      90
-     ],
-     "stops": [
-      "face",
-      "faceShade"
-     ]
-    }
-   },
-   {
-    "d": "M53 196 a67 67 0 1 0 134 0 a67 67 0 1 0 -134 0",
-    "stroke": "@ink/0.12",
-    "width": 5,
-    "blur": 3
-   },
-   {
-    "d": "M70 196 a50 50 0 1 0 100 0 a50 50 0 1 0 -100 0",
-    "stroke": "roseDark/0.35",
-    "width": 2,
-    "part": "rose",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M120 186 L146.9 169.1 L130 196 L146.9 222.9 L120 206 L93.1 222.9 L110 196 L93.1 169.1 Z",
-    "fill": "rose/0.55",
-    "part": "rose",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M120 138 L128.5 187.5 L178 196 L128.5 204.5 L120 254 L111.5 204.5 L62 196 L111.5 187.5 Z",
-    "fill": {
-     "linear": [
-      62,
-      138,
-      178,
-      254
-     ],
-     "stops": [
-      "rose",
-      "roseDark"
-     ]
-    },
-    "part": "rose",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M120 196 L120 138 L128.5 187.5 Z M120 196 L178 196 L128.5 204.5 Z M120 196 L120 254 L111.5 204.5 Z M120 196 L62 196 L111.5 187.5 Z",
-    "fill": "roseDark",
-    "part": "rose",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M120 143 L120 152",
-    "stroke": "needleRed",
-    "width": 3,
-    "part": "rose",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M120 126 L120 140",
-    "stroke": "sightRed/0.7",
-    "width": 2.5,
-    "part": "sight"
-   },
-   {
-    "d": "M124 139 L133 200 L124 262 L115 200 Z",
-    "fill": "@ink/0.25",
-    "blur": 3,
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    },
-    "motion": {
-     "kind": "sway",
-     "amount": 2,
-     "period": 3.5,
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M120 134 L129 196 L111 196 Z",
-    "fill": {
-     "linear": [
-      111,
-      134,
-      129,
-      196
-     ],
-     "stops": [
-      "needleRed",
-      "needleRedDark"
-     ]
-    },
-    "part": "needle",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    },
-    "motion": {
-     "kind": "sway",
-     "amount": 2,
-     "period": 3.5,
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M120 134 L129 196 L120 196 Z",
-    "fill": "needleRedDark",
-    "part": "needle",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    },
-    "motion": {
-     "kind": "sway",
-     "amount": 2,
-     "period": 3.5,
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M111 196 L129 196 L120 258 Z",
-    "fill": {
-     "linear": [
-      111,
-      196,
-      129,
-      258
-     ],
-     "stops": [
-      "needleWhite",
-      "needleShade"
-     ]
-    },
-    "part": "needle",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    },
-    "motion": {
-     "kind": "sway",
-     "amount": 2,
-     "period": 3.5,
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M120 196 L129 196 L120 258 Z",
-    "fill": "needleShade",
-    "part": "needle",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    },
-    "motion": {
-     "kind": "sway",
-     "amount": 2,
-     "period": 3.5,
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M113 146 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
-    "fill": "lume/0.6",
-    "blur": 4,
-    "part": "needle",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    },
-    "motion": {
-     "kind": "sway",
-     "amount": 2,
-     "period": 3.5,
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M117 146 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
-    "fill": "lume",
-    "part": "needle",
-    "change": {
-     "param": "heading",
-     "rotate": [
-      0,
-      -360
-     ],
-     "origin": [
-      120,
-      196
-     ]
-    },
-    "motion": {
-     "kind": "sway",
-     "amount": 2,
-     "period": 3.5,
-     "origin": [
-      120,
-      196
-     ]
-    }
-   },
-   {
-    "d": "M113 196 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      117,
-      193,
-      8
-     ],
-     "stops": [
-      "brassLight",
-      "brassDark"
-     ]
-    }
-   },
-   {
-    "d": "M115 193.5 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
-    "fill": "#FFFFFF/0.8"
-   },
-   {
-    "d": "M58 173.4 A66 66 0 0 1 142.6 134 L139.2 143.4 A56 56 0 0 0 67.4 176.8 Z",
-    "fill": "#FFFFFF/0.35",
-    "blur": 2
-   },
-   {
-    "d": "M81 160 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
-    "fill": "#FFFFFF/0.75",
-    "motion": {
-     "kind": "flicker",
-     "amount": 0.35,
-     "period": 3
-    }
-   },
-   {
-    "d": "M50 196 a70 70 0 1 0 140 0 a70 70 0 1 0 -140 0",
-    "stroke": "brassDark",
-    "width": 3
-   }
-  ]
- },
- "renders": {
-  "night": "renders/magnetic-compass-night.png",
-  "day": "renders/magnetic-compass-day.png"
- },
- "checks": {
-  "look": 64,
-  "scores": {
-   "fill": 3,
-   "focus": 4,
-   "depth": 4,
-   "type": 3,
-   "fit": 4,
-   "setting": 4,
-   "polish": 3
-  },
-  "note": "The compass is a fairly small hero in a mostly empty map stage, with small labels, a lid mirror that sits detached from the compass body, and a floating globe, flag and dashed arrow that read as loosely connected extras rather than one illustrated scene.",
-  "layout": "pass",
-  "date": "2026-12-13"
- }
+	"id": "magnetic-compass",
+	"version": 2,
+	"kind": "subject",
+	"title": "Magnetic compass",
+	"description": "A brass orienteering compass seen from above: a red and white magnetic needle over a compass rose, a turning degree ring with a north mark, and an open lid with a sighting mirror. For navigation, bearings, Earth's magnetism, direction words and the age of exploration.",
+	"tags": [
+		"compass",
+		"magnetic compass",
+		"needle",
+		"north",
+		"bearing",
+		"heading",
+		"compass rose",
+		"cardinal directions",
+		"navigation",
+		"orienteering",
+		"map reading",
+		"magnetism",
+		"earth's magnetic field",
+		"magnetic north",
+		"exploration",
+		"age of discovery",
+		"directions"
+	],
+	"kinds": ["maps", "mechanisms and motion"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: maps, mechanisms and motion"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		},
+		{
+			"version": 2,
+			"change": "example: unlabelled magnetic link and props further apart so labels fit; compass drawn bigger; bevel highlight on the degree ring"
+		},
+		{
+			"version": 2,
+			"change": "repaired after checks"
+		}
+	],
+	"usage": "Subject('c', 'magnetic-compass', at: P(0, 0), size: 3.4, spots: [Spot('needle', label: 'Needle')], params: [Param('heading', 60)])\n// parts: needle, north, rose, bezel, sight, lid. anchors: top, bottom, left, right, center. param heading 0..360 (degrees; needle, rose and ring turn so the sight line reads this bearing)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Finding a bearing with a compass',\n  steps: ['The compass', 'Needle finds north', 'Set the ring', 'Follow the bearing'],\n  inputs: [Input('heading', 'Bearing', 60, min: 0, max: 360, unit: '°')],\n  look: 'map',\n);\n\nScene frame(Frame f) {\n  final h = f.step < 2 ? 0.0 : f.number('heading');\n  const names = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];\n  final dir = names[((h + 22.5) ~/ 45) % 8];\n  return Scene(\n    caption: [\n      'An orienteering compass: a magnetised needle floats over a compass rose, inside a turning ring marked in degrees.',\n      'The needle is a small magnet. The magnetic field of the Earth swings its red end toward magnetic north.',\n      'Set the bearing on the ring, then turn the whole compass until the north mark sits under the red end.',\n      'Now the sight line points along the bearing. Sight through the mirror notch and walk toward the target.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Subject('c', 'magnetic-compass', at: P(0, 0), size: 3.6,\n              spots: [\n                if (f.step == 0) Spot('lid', label: 'Mirror lid'),\n                if (f.step == 0) Spot('bezel', label: 'Degree ring'),\n                if (f.step == 1) Spot('needle', label: 'Magnetic needle', tone: 'accent'),\n                if (f.step == 2) Spot('north', label: 'North mark', tone: 'accent'),\n                if (f.step == 2) Spot('needle', label: 'Needle'),\n                if (f.step == 3) Spot('sight', label: 'Sight line', tone: 'accent'),\n              ],\n              params: [Param('heading', h)]),\n          Prop('earth', 'globe', label: 'Magnetic north', at: P(-5, -1.6), size: 1.2, tone: f.step == 1 ? 'accent' : 'muted'),\n          Prop('goal', 'flag', label: 'Hilltop', at: P(5, -1.6), size: 1, tone: f.step == 3 ? 'good' : 'muted'),\n        ],\n        links: [\n          if (f.step == 1) Link('c.needle', 'earth', style: 'dashed', tone: 'accent', bend: 0.2),\n          if (f.step == 3) Link('c.top', 'goal', style: 'dashed', label: dir, bend: 0.2),\n        ],\n      ),\n    ],\n    values: [Value('Bearing', h.round(), unit: '°'), Value('Direction', dir)],\n  );\n}\n",
+	"art": {
+		"box": [240, 300],
+		"ground": false,
+		"palette": {
+			"brass": ["#E9B95A", "#D9A443"],
+			"brassLight": ["#FBE3A1", "#F2CF7E"],
+			"brassDark": ["#A8742A", "#7A4F1C"],
+			"bezel": ["#6E4A2E", "#4F3220"],
+			"bezelDark": ["#4A2F1C", "#2E1C10"],
+			"tick": ["#FBEBC8", "#F6E1B0"],
+			"face": ["#FFF8EA", "#F3E7CC"],
+			"faceShade": ["#EBD9B6", "#D6C098"],
+			"rose": ["#5E6FB8", "#7C8BE0"],
+			"roseDark": ["#3C4A8C", "#56619E"],
+			"needleRed": ["#E5483F", "#FF5B4D"],
+			"needleRedDark": ["#B32F2B", "#C93A34"],
+			"needleWhite": ["#F7F4EE", "#EEE8DC"],
+			"needleShade": ["#CFC8BA", "#B8AF9E"],
+			"mirror": ["#CFE3F2", "#8FB0D6"],
+			"mirrorDark": ["#8EA9C4", "#4E6E99"],
+			"sightRed": ["#D8423A", "#FF6A5C"],
+			"lume": ["#FFE9A8", "#FFE39A"]
+		},
+		"parts": {
+			"needle": {
+				"label": "Needle",
+				"at": [120, 160]
+			},
+			"north": {
+				"label": "North mark",
+				"at": [120, 118]
+			},
+			"rose": {
+				"label": "Compass rose",
+				"at": [142, 224]
+			},
+			"bezel": {
+				"label": "Degree ring",
+				"at": [188, 235]
+			},
+			"sight": {
+				"label": "Sight line",
+				"at": [120, 40]
+			},
+			"lid": {
+				"label": "Mirror lid",
+				"at": [80, 54]
+			}
+		},
+		"anchors": {
+			"top": [120, 8],
+			"bottom": [120, 292],
+			"left": [24, 196],
+			"right": [216, 196],
+			"center": [120, 196]
+		},
+		"params": {
+			"heading": {
+				"min": 0,
+				"max": 360,
+				"value": 0,
+				"about": "bearing in degrees: needle, rose and degree ring turn so the sight line reads this heading"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M70 15 L178 15 Q200 15 200 37 L200 81 Q200 103 178 103 L70 103 Q48 103 48 81 L48 37 Q48 15 70 15 Z",
+				"fill": "@ink/0.18",
+				"blur": 8
+			},
+			{
+				"d": "M28 202 a96 96 0 1 0 192 0 a96 96 0 1 0 -192 0",
+				"fill": "@ink/0.22",
+				"blur": 10
+			},
+			{
+				"d": "M66 10 L174 10 Q196 10 196 32 L196 76 Q196 98 174 98 L66 98 Q44 98 44 76 L44 32 Q44 10 66 10 Z",
+				"fill": {
+					"linear": [44, 10, 196, 98],
+					"stops": [["brassLight", 0], ["brass", 0.45], ["brassDark", 1]]
+				},
+				"part": "lid"
+			},
+			{
+				"d": "M48 74 L48 34 Q48 14 68 14 L120 14",
+				"stroke": "brassLight/0.8",
+				"width": 3
+			},
+			{
+				"d": "M68 18 L172 18 Q188 18 188 34 L188 74 Q188 90 172 90 L68 90 Q52 90 52 74 L52 34 Q52 18 68 18 Z",
+				"fill": {
+					"linear": [0, 18, 0, 90],
+					"stops": ["brassDark", "brass"]
+				},
+				"part": "lid"
+			},
+			{
+				"d": "M70 24 L170 24 Q182 24 182 36 L182 72 Q182 84 170 84 L70 84 Q58 84 58 72 L58 36 Q58 24 70 24 Z",
+				"fill": {
+					"linear": [58, 24, 182, 84],
+					"stops": [["mirror", 0], ["mirrorDark", 0.55], ["mirror", 1]]
+				},
+				"part": "lid"
+			},
+			{
+				"d": "M70 24 L170 24 Q182 24 182 36 L182 72 Q182 84 170 84 L70 84 Q58 84 58 72 L58 36 Q58 24 70 24 Z",
+				"stroke": "brassDark",
+				"width": 2.5
+			},
+			{
+				"d": "M74 84 L114 24 L134 24 L94 84 Z",
+				"fill": "#FFFFFF/0.35",
+				"blur": 1.5,
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 4
+				}
+			},
+			{
+				"d": "M104 84 L144 24 L152 24 L112 84 Z",
+				"fill": "#FFFFFF/0.2",
+				"blur": 1
+			},
+			{
+				"d": "M120 27 L120 81",
+				"stroke": "sightRed",
+				"width": 2.5,
+				"part": "sight"
+			},
+			{
+				"d": "M120 27 L120 81",
+				"stroke": "sightRed/0.35",
+				"width": 6,
+				"blur": 3,
+				"part": "sight"
+			},
+			{
+				"d": "M110 10 L120 22 L130 10 Z",
+				"fill": "bezelDark",
+				"part": "sight"
+			},
+			{
+				"d": "M24 196 a96 96 0 1 0 192 0 a96 96 0 1 0 -192 0",
+				"fill": {
+					"radial": [92, 160, 130],
+					"stops": [["brassLight", 0], ["brass", 0.5], ["brassDark", 1]]
+				}
+			},
+			{
+				"d": "M40.3 150 A92 92 0 0 1 120 104",
+				"stroke": "brassLight/0.85",
+				"width": 3
+			},
+			{
+				"d": "M211.6 212.1 A93 93 0 0 1 103.9 287.6",
+				"stroke": "brassDark/0.6",
+				"width": 4
+			},
+			{
+				"d": "M24 196 a96 96 0 1 0 192 0 a96 96 0 1 0 -192 0",
+				"stroke": "brassDark",
+				"width": 2.5
+			},
+			{
+				"d": "M97 92 L143 92 Q148 92 148 97 L148 101 Q148 106 143 106 L97 106 Q92 106 92 101 L92 97 Q92 92 97 92 Z",
+				"fill": {
+					"linear": [0, 92, 0, 106],
+					"stops": ["brassLight", "brassDark"]
+				},
+				"part": "lid"
+			},
+			{
+				"d": "M110 93 L110 105 M130 93 L130 105",
+				"stroke": "brassDark",
+				"width": 2
+			},
+			{
+				"d": "M34 196 a86 86 0 1 0 172 0 a86 86 0 1 0 -172 0",
+				"fill": {
+					"radial": [100, 170, 110],
+					"stops": ["bezel", "bezelDark"]
+				},
+				"part": "bezel",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M34 196 a86 86 0 1 0 172 0 a86 86 0 1 0 -172 0",
+				"stroke": "bezelDark",
+				"width": 3
+			},
+			{
+				"d": "M36 196 A84 84 0 0 1 120 112",
+				"stroke": "#FFFFFF/0.18",
+				"width": 3,
+				"blur": 1
+			},
+			{
+				"d": "M162 123.3 L157 131.9 M192.7 154 L184.1 159 M192.7 238 L184.1 233 M162 268.7 L157 260.1 M78 268.7 L83 260.1 M47.3 238 L55.9 233 M47.3 154 L55.9 159 M78 123.3 L83 131.9",
+				"stroke": "tick",
+				"width": 2.6,
+				"part": "bezel",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M134.6 113.3 L133.7 118.2 M148.7 117.1 L147 121.8 M174 131.7 L170.8 135.5 M184.3 142 L180.5 145.2 M198.9 167.3 L194.2 169 M202.7 181.4 L197.8 182.3 M202.7 210.6 L197.8 209.7 M198.9 224.7 L194.2 223 M184.3 250 L180.5 246.8 M174 260.3 L170.8 256.5 M148.7 274.9 L147 270.2 M134.6 278.7 L133.7 273.8 M105.4 278.7 L106.3 273.8 M91.3 274.9 L93 270.2 M66 260.3 L69.2 256.5 M55.7 250 L59.5 246.8 M41.1 224.7 L45.8 223 M37.3 210.6 L42.2 209.7 M37.3 181.4 L42.2 182.3 M41.1 167.3 L45.8 169 M55.7 142 L59.5 145.2 M66 131.7 L69.2 135.5 M91.3 117.1 L93 121.8 M105.4 113.3 L106.3 118.2",
+				"stroke": "tick/0.8",
+				"width": 2,
+				"part": "bezel",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M192 196 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M113 275 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M34 196 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": "lume/0.45",
+				"blur": 4,
+				"part": "bezel",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M195.5 196 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M116.5 275 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M37.5 196 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "lume",
+				"part": "bezel",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M120 110 L130 127 L110 127 Z",
+				"fill": "needleRed/0.5",
+				"blur": 4,
+				"part": "north",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M120 112 L128 126 L112 126 Z",
+				"fill": {
+					"linear": [112, 112, 128, 126],
+					"stops": ["needleRed", "needleRedDark"]
+				},
+				"part": "north",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M114 100 L126 100 L120 109 Z",
+				"fill": "sightRed",
+				"part": "sight"
+			},
+			{
+				"d": "M50 196 a70 70 0 1 0 140 0 a70 70 0 1 0 -140 0",
+				"fill": {
+					"radial": [100, 172, 90],
+					"stops": ["face", "faceShade"]
+				}
+			},
+			{
+				"d": "M53 196 a67 67 0 1 0 134 0 a67 67 0 1 0 -134 0",
+				"stroke": "@ink/0.12",
+				"width": 5,
+				"blur": 3
+			},
+			{
+				"d": "M70 196 a50 50 0 1 0 100 0 a50 50 0 1 0 -100 0",
+				"stroke": "roseDark/0.35",
+				"width": 2,
+				"part": "rose",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M120 186 L146.9 169.1 L130 196 L146.9 222.9 L120 206 L93.1 222.9 L110 196 L93.1 169.1 Z",
+				"fill": "rose/0.55",
+				"part": "rose",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M120 138 L128.5 187.5 L178 196 L128.5 204.5 L120 254 L111.5 204.5 L62 196 L111.5 187.5 Z",
+				"fill": {
+					"linear": [62, 138, 178, 254],
+					"stops": ["rose", "roseDark"]
+				},
+				"part": "rose",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M120 196 L120 138 L128.5 187.5 Z M120 196 L178 196 L128.5 204.5 Z M120 196 L120 254 L111.5 204.5 Z M120 196 L62 196 L111.5 187.5 Z",
+				"fill": "roseDark",
+				"part": "rose",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M120 143 L120 152",
+				"stroke": "needleRed",
+				"width": 3,
+				"part": "rose",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M120 126 L120 140",
+				"stroke": "sightRed/0.7",
+				"width": 2.5,
+				"part": "sight"
+			},
+			{
+				"d": "M124 139 L133 200 L124 262 L115 200 Z",
+				"fill": "@ink/0.25",
+				"blur": 3,
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 2,
+					"period": 3.5,
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M120 134 L129 196 L111 196 Z",
+				"fill": {
+					"linear": [111, 134, 129, 196],
+					"stops": ["needleRed", "needleRedDark"]
+				},
+				"part": "needle",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 2,
+					"period": 3.5,
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M120 134 L129 196 L120 196 Z",
+				"fill": "needleRedDark",
+				"part": "needle",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 2,
+					"period": 3.5,
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M111 196 L129 196 L120 258 Z",
+				"fill": {
+					"linear": [111, 196, 129, 258],
+					"stops": ["needleWhite", "needleShade"]
+				},
+				"part": "needle",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 2,
+					"period": 3.5,
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M120 196 L129 196 L120 258 Z",
+				"fill": "needleShade",
+				"part": "needle",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 2,
+					"period": 3.5,
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M113 146 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": "lume/0.6",
+				"blur": 4,
+				"part": "needle",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 2,
+					"period": 3.5,
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M117 146 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "lume",
+				"part": "needle",
+				"change": {
+					"param": "heading",
+					"rotate": [0, -360],
+					"origin": [120, 196]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 2,
+					"period": 3.5,
+					"origin": [120, 196]
+				}
+			},
+			{
+				"d": "M113 196 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": {
+					"radial": [117, 193, 8],
+					"stops": ["brassLight", "brassDark"]
+				}
+			},
+			{
+				"d": "M115 193.5 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "#FFFFFF/0.8"
+			},
+			{
+				"d": "M58 173.4 A66 66 0 0 1 142.6 134 L139.2 143.4 A56 56 0 0 0 67.4 176.8 Z",
+				"fill": "#FFFFFF/0.35",
+				"blur": 2
+			},
+			{
+				"d": "M81 160 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "#FFFFFF/0.75",
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.35,
+					"period": 3
+				}
+			},
+			{
+				"d": "M50 196 a70 70 0 1 0 140 0 a70 70 0 1 0 -140 0",
+				"stroke": "brassDark",
+				"width": 3
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/magnetic-compass-night.png",
+		"day": "renders/magnetic-compass-day.png"
+	},
+	"checks": {
+		"look": 64,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 3,
+			"fit": 4,
+			"setting": 4,
+			"polish": 3
+		},
+		"note": "The compass is a fairly small hero in a mostly empty map stage, with small labels, a lid mirror that sits detached from the compass body, and a floating globe, flag and dashed arrow that read as loosely connected extras rather than one illustrated scene.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
 }

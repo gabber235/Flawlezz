@@ -1,14 +1,14 @@
 {
-  "total": 39,
-  "scores": {
-    "fill": 3,
-    "focus": 3,
-    "depth": 3,
-    "type": 2,
-    "fit": 2,
-    "setting": 2,
-    "polish": 3
-  },
-  "note": "The scene is a generic laptop-to-server diagram with a bar chart of tiny, low-contrast labels and numbers on a plain starry backdrop, so it reads as a standard network diagram rather than a real illustration of slow start, and the dim unselected bars and small text are hard to read on a phone.",
-  "ms": 6415
+	"total": 39,
+	"scores": {
+		"fill": 3,
+		"focus": 3,
+		"depth": 3,
+		"type": 2,
+		"fit": 2,
+		"setting": 2,
+		"polish": 3
+	},
+	"note": "The scene is a generic laptop-to-server diagram with a bar chart of tiny, low-contrast labels and numbers on a plain starry backdrop, so it reads as a standard network diagram rather than a real illustration of slow start, and the dim unselected bars and small text are hard to read on a phone.",
+	"ms": 6415
 }

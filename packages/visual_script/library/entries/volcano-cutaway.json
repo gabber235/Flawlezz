@@ -1,895 +1,538 @@
 {
- "id": "volcano-cutaway",
- "version": 1,
- "kind": "subject",
- "title": "Volcano cutaway",
- "description": "A cone volcano sliced in half: a glowing magma chamber in the crust feeds the main vent and a side vent, the cone shows alternating layers of ash and lava, lava runs down the slope and an ash cloud rises from the crater. For the rock cycle, plate tectonics, natural hazards and the history of Pompeii.",
- "tags": [
-  "volcano",
-  "volcano cross section",
-  "cutaway",
-  "eruption",
-  "magma",
-  "magma chamber",
-  "lava",
-  "lava flow",
-  "ash",
-  "ash cloud",
-  "crater",
-  "vent",
-  "stratovolcano",
-  "rock cycle",
-  "igneous rock",
-  "plate tectonics",
-  "natural hazards",
-  "Pompeii",
-  "Vesuvius",
-  "geology",
-  "earth science"
- ],
- "kinds": [
-  "cycles and processes",
-  "maps",
-  "anatomy and structure"
- ],
- "origin": {
-  "by": "builder",
-  "model": "opus",
-  "seed": "kind: cycles and processes, maps, anatomy and structure"
- },
- "history": [
-  {
-   "version": 1,
-   "change": "first version"
-  }
- ],
- "usage": "Subject('v', 'volcano-cutaway', at: P(0, 0), size: 3.4, spots: [Spot('chamber', label: 'Magma chamber')], params: [Param('eruption', 0.8)])\n// parts: chamber, vent, sideVent, crater, lava, layers, ashCloud. anchors: summit, chamber, sideVent, lavaEnd, cloudTop, deep. param eruption 0..1 (ash cloud size, lava and magma glow)",
- "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Inside a volcano',\n  steps: ['Magma chamber', 'Up the vent', 'Layers of ash and lava', 'Eruption'],\n  inputs: [Input('eruption', 'Eruption strength', 0.8, min: 0, max: 1)],\n  look: 'sky',\n);\n\nScene frame(Frame f) {\n  final e = f.step < 3 ? [0.1, 0.3, 0.2][f.step] : f.number('eruption');\n  final spots = <List<Spot>>[\n    [Spot('chamber', label: 'Magma chamber', tone: 'accent')],\n    [Spot('vent', label: 'Main vent', tone: 'accent'), Spot('sideVent', label: 'Side vent')],\n    [Spot('layers', label: 'Ash and lava layers', tone: 'accent'), Spot('crater', label: 'Crater')],\n    [Spot('ashCloud', label: 'Ash cloud', tone: 'bad'), Spot('lava', label: 'Lava flow', tone: 'accent')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'Several kilometres down, molten rock collects in a magma chamber. It is lighter than the solid rock around it, so it pushes upward.',\n      'Magma forces its way up the main vent to the crater; some escapes sideways through a side vent on the slope.',\n      'Each eruption leaves a layer of ash or cooled lava. Layer on layer, they build the steep cone of a stratovolcano.',\n      'In a big eruption, gas-rich magma blasts an ash cloud kilometres high while lava pours down the slope. Ash like this buried Pompeii in AD 79.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('v', 'volcano-cutaway', at: P(0, 0), size: 3.4,\n            spots: spots, params: [Param('eruption', e)]),\n        Prop('town', 'house', label: 'Town', at: P(3.4, 1.3), size: 0.8,\n            tone: f.step == 3 ? 'bad' : 'muted'),\n      ]),\n    ],\n    values: [\n      Value('Eruption', (e * 100).round(), unit: '%'),\n      Value('Magma', '700 to 1,200 °C'),\n    ],\n  );\n}\n",
- "art": {
-  "box": [
-   320,
-   320
-  ],
-  "ground": false,
-  "palette": {
-   "crust": [
-    "#7A5E52",
-    "#4A3446"
-   ],
-   "crustDark": [
-    "#4F3A38",
-    "#2A1C2E"
-   ],
-   "soil": [
-    "#86B06E",
-    "#4E7A5C"
-   ],
-   "soilDark": [
-    "#5E8A52",
-    "#355844"
-   ],
-   "rockLight": [
-    "#B49A86",
-    "#8A6E66"
-   ],
-   "rock": [
-    "#8C7266",
-    "#5E4652"
-   ],
-   "lavaRock": [
-    "#6F5A5E",
-    "#46344A"
-   ],
-   "lavaRockDark": [
-    "#4E3E48",
-    "#2E2238"
-   ],
-   "ashLayer": [
-    "#C9B49A",
-    "#9C8274"
-   ],
-   "ashLayerDark": [
-    "#A8907A",
-    "#7A6060"
-   ],
-   "magma": [
-    "#F2683A",
-    "#F05A32"
-   ],
-   "magmaDark": [
-    "#B8322A",
-    "#A0262E"
-   ],
-   "magmaCore": [
-    "#FFD36B",
-    "#FFD36B"
-   ],
-   "lavaGlow": [
-    "#FF9A4A",
-    "#FF8A3A"
-   ],
-   "ash": [
-    "#8E8496",
-    "#6E6680"
-   ],
-   "ashLight": [
-    "#CFC6D6",
-    "#A79EBA"
-   ],
-   "ashDark": [
-    "#5E5468",
-    "#463E58"
-   ]
-  },
-  "parts": {
-   "chamber": {
-    "label": "Magma chamber",
-    "at": [
-     160,
-     264
-    ]
-   },
-   "vent": {
-    "label": "Main vent",
-    "at": [
-     160,
-     160
-    ]
-   },
-   "sideVent": {
-    "label": "Side vent",
-    "at": [
-     196,
-     140
-    ]
-   },
-   "crater": {
-    "label": "Crater",
-    "at": [
-     160,
-     72
-    ]
-   },
-   "lava": {
-    "label": "Lava flow",
-    "at": [
-     88,
-     148
-    ]
-   },
-   "layers": {
-    "label": "Ash and lava layers",
-    "at": [
-     112,
-     178
-    ]
-   },
-   "ashCloud": {
-    "label": "Ash cloud",
-    "at": [
-     160,
-     30
-    ]
-   }
-  },
-  "anchors": {
-   "summit": [
-    160,
-    62
-   ],
-   "chamber": [
-    160,
-    264
-   ],
-   "sideVent": [
-    210,
-    117
-   ],
-   "lavaEnd": [
-    36,
-    188
-   ],
-   "cloudTop": [
-    160,
-    8
-   ],
-   "deep": [
-    160,
-    312
-   ]
-  },
-  "params": {
-   "eruption": {
-    "min": 0,
-    "max": 1,
-    "value": 0.5,
-    "about": "eruption strength: ash cloud size, lava and magma glow"
-   }
-  },
-  "shapes": [
-   {
-    "d": "M4 196 L316 196 L316 300 Q316 312 304 312 L16 312 Q4 312 4 300 Z",
-    "fill": {
-     "linear": [
-      0,
-      196,
-      0,
-      312
-     ],
-     "stops": [
-      "crust",
-      "crustDark"
-     ]
-    }
-   },
-   {
-    "d": "M4 226 C70 218 120 232 170 226 C220 220 270 232 316 224 L316 236 C270 244 220 232 170 238 C120 244 70 230 4 238 Z",
-    "fill": "crustDark/0.35"
-   },
-   {
-    "d": "M4 272 C50 266 90 280 160 274 C230 268 270 282 316 274",
-    "stroke": "crustDark/0.5",
-    "width": 2
-   },
-   {
-    "d": "M4 298 C70 292 120 304 180 298 C240 292 280 302 316 296",
-    "stroke": "crustDark/0.45",
-    "width": 2
-   },
-   {
-    "d": "M9 202 L9 298",
-    "stroke": "#FFFFFF/0.12",
-    "width": 3,
-    "blur": 1
-   },
-   {
-    "d": "M300 198 L316 198 L316 300 Q316 312 304 312 L300 312 Z",
-    "fill": "crustDark/0.35"
-   },
-   {
-    "d": "M36 250 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M265 252 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M57 290 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M246.5 296 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M287 230 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
-    "fill": "crustDark/0.55"
-   },
-   {
-    "d": "M4 194 Q4 189 10 189 C20 189 32 190 44 192 L44 200 L4 200 Z",
-    "fill": {
-     "linear": [
-      0,
-      189,
-      0,
-      200
-     ],
-     "stops": [
-      "soil",
-      "soilDark"
-     ]
-    }
-   },
-   {
-    "d": "M316 194 Q316 189 310 189 C300 189 288 190 276 192 L276 200 L316 200 Z",
-    "fill": {
-     "linear": [
-      0,
-      189,
-      0,
-      200
-     ],
-     "stops": [
-      "soil",
-      "soilDark"
-     ]
-    }
-   },
-   {
-    "d": "M60 264 C60 228 110 218 160 220 C214 218 260 228 260 264 C260 298 214 308 160 306 C106 308 60 298 60 264 Z",
-    "fill": "lavaGlow/0.55",
-    "blur": 18,
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0.35,
-      1
-     ]
-    }
-   },
-   {
-    "d": "M152 290 C150 300 152 306 150 312 L170 312 C168 306 170 300 168 290 Z",
-    "fill": {
-     "linear": [
-      152,
-      0,
-      168,
-      0
-     ],
-     "stops": [
-      "magmaDark",
-      "magma",
-      "magmaDark"
-     ]
-    },
-    "part": "chamber"
-   },
-   {
-    "d": "M80 262 C80 240 118 232 160 234 C204 232 242 240 240 262 C240 284 204 294 160 292 C116 294 80 286 80 262 Z",
-    "fill": {
-     "radial": [
-      140,
-      254,
-      90
-     ],
-     "stops": [
-      [
-       "magmaCore",
-       0
-      ],
-      [
-       "magma",
-       0.45
-      ],
-      [
-       "magmaDark",
-       1
-      ]
-     ]
-    },
-    "part": "chamber"
-   },
-   {
-    "d": "M80 262 C80 240 118 232 160 234 C204 232 242 240 240 262 C240 284 204 294 160 292 C116 294 80 286 80 262 Z",
-    "stroke": "crustDark/0.6",
-    "width": 3
-   },
-   {
-    "d": "M120 266 C120 254 140 250 160 250 C182 250 200 256 200 266 C200 278 182 282 160 282 C138 282 120 278 120 266 Z",
-    "fill": "magmaCore/0.5",
-    "blur": 6,
-    "part": "chamber",
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.06,
-     "period": 3,
-     "origin": [
-      160,
-      266
-     ]
-    }
-   },
-   {
-    "d": "M100 254 C110 242 136 238 160 239 C138 244 118 250 108 260 Z",
-    "fill": "#FFFFFF/0.35",
-    "blur": 2
-   },
-   {
-    "d": "M124 272 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M187 258 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M168.5 280 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
-    "fill": "magmaCore/0.8",
-    "motion": {
-     "kind": "flicker",
-     "amount": 0.3,
-     "period": 2
-    }
-   },
-   {
-    "d": "M24 198 C100 206 220 206 296 198",
-    "stroke": "crustDark/0.5",
-    "width": 4,
-    "blur": 3
-   },
-   {
-    "d": "M18 196 C70 180 118 130 136 66 C140 60 146 62 150 70 C155 78 165 78 170 70 C174 62 180 60 184 66 C202 130 250 180 302 196 Z",
-    "fill": {
-     "linear": [
-      60,
-      60,
-      260,
-      200
-     ],
-     "stops": [
-      "rockLight",
-      "rock"
-     ]
-    },
-    "part": "layers"
-   },
-   {
-    "d": "M40 196 C86 182 126 138 144 84 L176 84 C194 138 234 182 280 196 Z",
-    "fill": {
-     "linear": [
-      80,
-      84,
-      240,
-      196
-     ],
-     "stops": [
-      "lavaRock",
-      "lavaRockDark"
-     ]
-    },
-    "part": "layers"
-   },
-   {
-    "d": "M62 196 C100 184 134 148 148 104 L172 104 C186 148 220 184 258 196 Z",
-    "fill": {
-     "linear": [
-      90,
-      104,
-      230,
-      196
-     ],
-     "stops": [
-      "ashLayer",
-      "ashLayerDark"
-     ]
-    },
-    "part": "layers"
-   },
-   {
-    "d": "M86 196 C114 186 140 160 150 126 L170 126 C180 160 206 186 234 196 Z",
-    "fill": {
-     "linear": [
-      100,
-      126,
-      220,
-      196
-     ],
-     "stops": [
-      "lavaRock",
-      "lavaRockDark"
-     ]
-    },
-    "part": "layers"
-   },
-   {
-    "d": "M110 196 C128 188 146 172 152 150 L168 150 C174 172 192 188 210 196 Z",
-    "fill": {
-     "linear": [
-      120,
-      150,
-      200,
-      196
-     ],
-     "stops": [
-      "ashLayer",
-      "ashLayerDark"
-     ]
-    },
-    "part": "layers"
-   },
-   {
-    "d": "M87.8 185 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M223.8 186 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M120 190 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M196 190 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
-    "fill": "ashLayerDark/0.7"
-   },
-   {
-    "d": "M170 70 C174 62 180 60 184 66 C202 130 250 180 302 196 L170 196 Z",
-    "fill": {
-     "linear": [
-      170,
-      0,
-      302,
-      0
-     ],
-     "stops": [
-      "lavaRockDark/0",
-      "lavaRockDark/0.3"
-     ]
-    }
-   },
-   {
-    "d": "M18 196 C70 180 118 130 136 66 C140 60 146 62 150 70 C155 78 165 78 170 70 C174 62 180 60 184 66 C202 130 250 180 302 196",
-    "stroke": "lavaRockDark/0.7",
-    "width": 3
-   },
-   {
-    "d": "M40 188 C80 174 116 136 132 76",
-    "stroke": "#FFFFFF/0.35",
-    "width": 3,
-    "blur": 1
-   },
-   {
-    "d": "M146 238 C144 190 150 140 148 74 L172 74 C170 140 176 190 174 238 Z",
-    "fill": "lavaGlow/0.5",
-    "blur": 8,
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0.3,
-      1
-     ]
-    }
-   },
-   {
-    "d": "M152 238 C150 190 156 140 154 76 L166 76 C164 140 170 190 168 238 Z",
-    "fill": {
-     "linear": [
-      152,
-      0,
-      168,
-      0
-     ],
-     "stops": [
-      "magmaDark",
-      "magma",
-      "magmaDark"
-     ]
-    },
-    "part": "vent"
-   },
-   {
-    "d": "M160 236 C158 190 162 140 160 78",
-    "stroke": "magmaCore",
-    "width": 3,
-    "part": "vent",
-    "motion": {
-     "kind": "flicker",
-     "amount": 0.3,
-     "period": 1.4
-    }
-   },
-   {
-    "d": "M164 168 C180 156 196 138 206 114 L216 122 C206 148 188 172 168 188 Z",
-    "fill": "lavaGlow/0.45",
-    "blur": 6,
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0.3,
-      1
-     ]
-    }
-   },
-   {
-    "d": "M166 174 C180 162 194 144 204 118 L212 122 C204 146 188 168 168 184 Z",
-    "fill": {
-     "linear": [
-      166,
-      184,
-      212,
-      118
-     ],
-     "stops": [
-      "magmaDark",
-      "magma"
-     ]
-    },
-    "part": "sideVent"
-   },
-   {
-    "d": "M202 118 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
-    "fill": "lavaGlow/0.7",
-    "blur": 5,
-    "part": "sideVent",
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0.2,
-      1
-     ],
-     "scale": [
-      0.6,
-      1.3
-     ],
-     "origin": [
-      209,
-      118
-     ]
-    }
-   },
-   {
-    "d": "M209 104 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M218 96 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
-    "fill": {
-     "radial": [
-      214,
-      96,
-      14
-     ],
-     "stops": [
-      "ashLight",
-      "ash"
-     ]
-    },
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0,
-      0.9
-     ],
-     "scale": [
-      0.3,
-      1
-     ],
-     "origin": [
-      210,
-      116
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 2,
-     "period": 3.5
-    }
-   },
-   {
-    "d": "M140 70 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0",
-    "fill": "lavaGlow/0.6",
-    "blur": 10,
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0.25,
-      1
-     ],
-     "scale": [
-      0.7,
-      1.3
-     ],
-     "origin": [
-      160,
-      70
-     ]
-    }
-   },
-   {
-    "d": "M146 69 C152 80 168 80 174 69 C166 73 154 73 146 69 Z",
-    "fill": {
-     "linear": [
-      0,
-      69,
-      0,
-      80
-     ],
-     "stops": [
-      "magmaCore",
-      "magma"
-     ]
-    },
-    "part": "crater"
-   },
-   {
-    "d": "M134 68 C138 60 146 60 150 68",
-    "stroke": "ashLayer",
-    "width": 2.5,
-    "part": "crater"
-   },
-   {
-    "d": "M170 68 C174 60 182 60 186 68",
-    "stroke": "rock",
-    "width": 2.5,
-    "part": "crater"
-   },
-   {
-    "d": "M131 62 C124 92 108 122 86 146 C70 163 52 176 34 186 C38 191 44 192 50 188 C68 176 84 164 96 150 C112 130 126 104 138 68 Z",
-    "fill": "lavaGlow/0.5",
-    "blur": 6,
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0.2,
-      1
-     ]
-    }
-   },
-   {
-    "d": "M131 62 C124 92 108 122 86 146 C70 163 52 176 34 186 C38 191 44 192 50 188 C68 176 84 164 96 150 C112 130 126 104 138 68 Z",
-    "fill": {
-     "linear": [
-      134,
-      64,
-      36,
-      188
-     ],
-     "stops": [
-      "magmaCore",
-      "magma",
-      "magmaDark"
-     ]
-    },
-    "part": "lava",
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0.5,
-      1
-     ]
-    }
-   },
-   {
-    "d": "M128 76 C120 106 102 132 80 154",
-    "stroke": "magmaCore/0.8",
-    "width": 2.5,
-    "part": "lava",
-    "motion": {
-     "kind": "flicker",
-     "amount": 0.25,
-     "period": 1.8
-    }
-   },
-   {
-    "d": "M67.5 168 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M102 136 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
-    "fill": "magmaDark/0.7"
-   },
-   {
-    "d": "M127.5 48 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M189.5 44 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M120 60 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M196 58 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
-    "fill": "magmaCore",
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "flicker",
-     "amount": 0.5,
-     "period": 0.9
-    }
-   },
-   {
-    "d": "M134 56 a26 10 0 1 0 52 0 a26 10 0 1 0 -52 0",
-    "fill": "lavaGlow/0.45",
-    "blur": 8,
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0.2,
-      1
-     ],
-     "scale": [
-      0.35,
-      1.05
-     ],
-     "origin": [
-      160,
-      66
-     ]
-    }
-   },
-   {
-    "d": "M150 66 C146 54 144 42 148 32 L172 32 C176 42 174 54 170 66 Z",
-    "fill": {
-     "linear": [
-      0,
-      32,
-      0,
-      66
-     ],
-     "stops": [
-      "ash",
-      "ashDark"
-     ]
-    },
-    "part": "ashCloud",
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0.3,
-      1
-     ],
-     "scale": [
-      0.35,
-      1.05
-     ],
-     "origin": [
-      160,
-      66
-     ]
-    }
-   },
-   {
-    "d": "M140 30 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0 M124 38 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 M165 37 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 M134 19 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 M161 18 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
-    "fill": {
-     "radial": [
-      150,
-      18,
-      40
-     ],
-     "stops": [
-      "ashLight",
-      "ash",
-      "ashDark"
-     ]
-    },
-    "part": "ashCloud",
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0.3,
-      1
-     ],
-     "scale": [
-      0.35,
-      1.05
-     ],
-     "origin": [
-      160,
-      66
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.03,
-     "period": 4,
-     "origin": [
-      160,
-      30
-     ]
-    }
-   },
-   {
-    "d": "M143 24 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M134 34 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M163 13 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
-    "fill": "#FFFFFF/0.35",
-    "blur": 3,
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0.3,
-      1
-     ],
-     "scale": [
-      0.35,
-      1.05
-     ],
-     "origin": [
-      160,
-      66
-     ]
-    }
-   },
-   {
-    "d": "M126 44 C134 52 150 54 160 50 C170 54 188 52 196 44 C190 56 172 60 160 57 C148 60 130 56 126 44 Z",
-    "fill": "ashDark/0.6",
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0.3,
-      1
-     ],
-     "scale": [
-      0.35,
-      1.05
-     ],
-     "origin": [
-      160,
-      66
-     ]
-    }
-   },
-   {
-    "d": "M161.5 34 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M176 28 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M144 28 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
-    "fill": "ashDark/0.7",
-    "change": {
-     "param": "eruption",
-     "opacity": [
-      0.3,
-      1
-     ],
-     "scale": [
-      0.35,
-      1.05
-     ],
-     "origin": [
-      160,
-      66
-     ]
-    }
-   }
-  ]
- },
- "renders": {
-  "night": "renders/volcano-cutaway-night.png",
-  "day": "renders/volcano-cutaway-day.png"
- },
- "checks": {
-  "look": 64,
-  "scores": {
-   "fill": 3,
-   "focus": 4,
-   "depth": 4,
-   "type": 3,
-   "fit": 5,
-   "setting": 3,
-   "polish": 3
-  },
-  "note": "The volcano sits small in the left half with the right half mostly empty apart from a tiny town, and the thin leader lines and small labels overlap the cone (the ash cloud line cuts through the magma vent) while the generic hills backdrop adds little Pompeii or geology atmosphere.",
-  "layout": "pass",
-  "date": "2026-12-13"
- }
+	"id": "volcano-cutaway",
+	"version": 1,
+	"kind": "subject",
+	"title": "Volcano cutaway",
+	"description": "A cone volcano sliced in half: a glowing magma chamber in the crust feeds the main vent and a side vent, the cone shows alternating layers of ash and lava, lava runs down the slope and an ash cloud rises from the crater. For the rock cycle, plate tectonics, natural hazards and the history of Pompeii.",
+	"tags": [
+		"volcano",
+		"volcano cross section",
+		"cutaway",
+		"eruption",
+		"magma",
+		"magma chamber",
+		"lava",
+		"lava flow",
+		"ash",
+		"ash cloud",
+		"crater",
+		"vent",
+		"stratovolcano",
+		"rock cycle",
+		"igneous rock",
+		"plate tectonics",
+		"natural hazards",
+		"Pompeii",
+		"Vesuvius",
+		"geology",
+		"earth science"
+	],
+	"kinds": ["cycles and processes", "maps", "anatomy and structure"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: cycles and processes, maps, anatomy and structure"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('v', 'volcano-cutaway', at: P(0, 0), size: 3.4, spots: [Spot('chamber', label: 'Magma chamber')], params: [Param('eruption', 0.8)])\n// parts: chamber, vent, sideVent, crater, lava, layers, ashCloud. anchors: summit, chamber, sideVent, lavaEnd, cloudTop, deep. param eruption 0..1 (ash cloud size, lava and magma glow)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Inside a volcano',\n  steps: ['Magma chamber', 'Up the vent', 'Layers of ash and lava', 'Eruption'],\n  inputs: [Input('eruption', 'Eruption strength', 0.8, min: 0, max: 1)],\n  look: 'sky',\n);\n\nScene frame(Frame f) {\n  final e = f.step < 3 ? [0.1, 0.3, 0.2][f.step] : f.number('eruption');\n  final spots = <List<Spot>>[\n    [Spot('chamber', label: 'Magma chamber', tone: 'accent')],\n    [Spot('vent', label: 'Main vent', tone: 'accent'), Spot('sideVent', label: 'Side vent')],\n    [Spot('layers', label: 'Ash and lava layers', tone: 'accent'), Spot('crater', label: 'Crater')],\n    [Spot('ashCloud', label: 'Ash cloud', tone: 'bad'), Spot('lava', label: 'Lava flow', tone: 'accent')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'Several kilometres down, molten rock collects in a magma chamber. It is lighter than the solid rock around it, so it pushes upward.',\n      'Magma forces its way up the main vent to the crater; some escapes sideways through a side vent on the slope.',\n      'Each eruption leaves a layer of ash or cooled lava. Layer on layer, they build the steep cone of a stratovolcano.',\n      'In a big eruption, gas-rich magma blasts an ash cloud kilometres high while lava pours down the slope. Ash like this buried Pompeii in AD 79.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('v', 'volcano-cutaway', at: P(0, 0), size: 3.4,\n            spots: spots, params: [Param('eruption', e)]),\n        Prop('town', 'house', label: 'Town', at: P(3.4, 1.3), size: 0.8,\n            tone: f.step == 3 ? 'bad' : 'muted'),\n      ]),\n    ],\n    values: [\n      Value('Eruption', (e * 100).round(), unit: '%'),\n      Value('Magma', '700 to 1,200 °C'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [320, 320],
+		"ground": false,
+		"palette": {
+			"crust": ["#7A5E52", "#4A3446"],
+			"crustDark": ["#4F3A38", "#2A1C2E"],
+			"soil": ["#86B06E", "#4E7A5C"],
+			"soilDark": ["#5E8A52", "#355844"],
+			"rockLight": ["#B49A86", "#8A6E66"],
+			"rock": ["#8C7266", "#5E4652"],
+			"lavaRock": ["#6F5A5E", "#46344A"],
+			"lavaRockDark": ["#4E3E48", "#2E2238"],
+			"ashLayer": ["#C9B49A", "#9C8274"],
+			"ashLayerDark": ["#A8907A", "#7A6060"],
+			"magma": ["#F2683A", "#F05A32"],
+			"magmaDark": ["#B8322A", "#A0262E"],
+			"magmaCore": ["#FFD36B", "#FFD36B"],
+			"lavaGlow": ["#FF9A4A", "#FF8A3A"],
+			"ash": ["#8E8496", "#6E6680"],
+			"ashLight": ["#CFC6D6", "#A79EBA"],
+			"ashDark": ["#5E5468", "#463E58"]
+		},
+		"parts": {
+			"chamber": {
+				"label": "Magma chamber",
+				"at": [160, 264]
+			},
+			"vent": {
+				"label": "Main vent",
+				"at": [160, 160]
+			},
+			"sideVent": {
+				"label": "Side vent",
+				"at": [196, 140]
+			},
+			"crater": {
+				"label": "Crater",
+				"at": [160, 72]
+			},
+			"lava": {
+				"label": "Lava flow",
+				"at": [88, 148]
+			},
+			"layers": {
+				"label": "Ash and lava layers",
+				"at": [112, 178]
+			},
+			"ashCloud": {
+				"label": "Ash cloud",
+				"at": [160, 30]
+			}
+		},
+		"anchors": {
+			"summit": [160, 62],
+			"chamber": [160, 264],
+			"sideVent": [210, 117],
+			"lavaEnd": [36, 188],
+			"cloudTop": [160, 8],
+			"deep": [160, 312]
+		},
+		"params": {
+			"eruption": {
+				"min": 0,
+				"max": 1,
+				"value": 0.5,
+				"about": "eruption strength: ash cloud size, lava and magma glow"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M4 196 L316 196 L316 300 Q316 312 304 312 L16 312 Q4 312 4 300 Z",
+				"fill": {
+					"linear": [0, 196, 0, 312],
+					"stops": ["crust", "crustDark"]
+				}
+			},
+			{
+				"d": "M4 226 C70 218 120 232 170 226 C220 220 270 232 316 224 L316 236 C270 244 220 232 170 238 C120 244 70 230 4 238 Z",
+				"fill": "crustDark/0.35"
+			},
+			{
+				"d": "M4 272 C50 266 90 280 160 274 C230 268 270 282 316 274",
+				"stroke": "crustDark/0.5",
+				"width": 2
+			},
+			{
+				"d": "M4 298 C70 292 120 304 180 298 C240 292 280 302 316 296",
+				"stroke": "crustDark/0.45",
+				"width": 2
+			},
+			{
+				"d": "M9 202 L9 298",
+				"stroke": "#FFFFFF/0.12",
+				"width": 3,
+				"blur": 1
+			},
+			{
+				"d": "M300 198 L316 198 L316 300 Q316 312 304 312 L300 312 Z",
+				"fill": "crustDark/0.35"
+			},
+			{
+				"d": "M36 250 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M265 252 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M57 290 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M246.5 296 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M287 230 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "crustDark/0.55"
+			},
+			{
+				"d": "M4 194 Q4 189 10 189 C20 189 32 190 44 192 L44 200 L4 200 Z",
+				"fill": {
+					"linear": [0, 189, 0, 200],
+					"stops": ["soil", "soilDark"]
+				}
+			},
+			{
+				"d": "M316 194 Q316 189 310 189 C300 189 288 190 276 192 L276 200 L316 200 Z",
+				"fill": {
+					"linear": [0, 189, 0, 200],
+					"stops": ["soil", "soilDark"]
+				}
+			},
+			{
+				"d": "M60 264 C60 228 110 218 160 220 C214 218 260 228 260 264 C260 298 214 308 160 306 C106 308 60 298 60 264 Z",
+				"fill": "lavaGlow/0.55",
+				"blur": 18,
+				"change": {
+					"param": "eruption",
+					"opacity": [0.35, 1]
+				}
+			},
+			{
+				"d": "M152 290 C150 300 152 306 150 312 L170 312 C168 306 170 300 168 290 Z",
+				"fill": {
+					"linear": [152, 0, 168, 0],
+					"stops": ["magmaDark", "magma", "magmaDark"]
+				},
+				"part": "chamber"
+			},
+			{
+				"d": "M80 262 C80 240 118 232 160 234 C204 232 242 240 240 262 C240 284 204 294 160 292 C116 294 80 286 80 262 Z",
+				"fill": {
+					"radial": [140, 254, 90],
+					"stops": [["magmaCore", 0], ["magma", 0.45], ["magmaDark", 1]]
+				},
+				"part": "chamber"
+			},
+			{
+				"d": "M80 262 C80 240 118 232 160 234 C204 232 242 240 240 262 C240 284 204 294 160 292 C116 294 80 286 80 262 Z",
+				"stroke": "crustDark/0.6",
+				"width": 3
+			},
+			{
+				"d": "M120 266 C120 254 140 250 160 250 C182 250 200 256 200 266 C200 278 182 282 160 282 C138 282 120 278 120 266 Z",
+				"fill": "magmaCore/0.5",
+				"blur": 6,
+				"part": "chamber",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.06,
+					"period": 3,
+					"origin": [160, 266]
+				}
+			},
+			{
+				"d": "M100 254 C110 242 136 238 160 239 C138 244 118 250 108 260 Z",
+				"fill": "#FFFFFF/0.35",
+				"blur": 2
+			},
+			{
+				"d": "M124 272 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M187 258 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M168.5 280 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "magmaCore/0.8",
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 2
+				}
+			},
+			{
+				"d": "M24 198 C100 206 220 206 296 198",
+				"stroke": "crustDark/0.5",
+				"width": 4,
+				"blur": 3
+			},
+			{
+				"d": "M18 196 C70 180 118 130 136 66 C140 60 146 62 150 70 C155 78 165 78 170 70 C174 62 180 60 184 66 C202 130 250 180 302 196 Z",
+				"fill": {
+					"linear": [60, 60, 260, 200],
+					"stops": ["rockLight", "rock"]
+				},
+				"part": "layers"
+			},
+			{
+				"d": "M40 196 C86 182 126 138 144 84 L176 84 C194 138 234 182 280 196 Z",
+				"fill": {
+					"linear": [80, 84, 240, 196],
+					"stops": ["lavaRock", "lavaRockDark"]
+				},
+				"part": "layers"
+			},
+			{
+				"d": "M62 196 C100 184 134 148 148 104 L172 104 C186 148 220 184 258 196 Z",
+				"fill": {
+					"linear": [90, 104, 230, 196],
+					"stops": ["ashLayer", "ashLayerDark"]
+				},
+				"part": "layers"
+			},
+			{
+				"d": "M86 196 C114 186 140 160 150 126 L170 126 C180 160 206 186 234 196 Z",
+				"fill": {
+					"linear": [100, 126, 220, 196],
+					"stops": ["lavaRock", "lavaRockDark"]
+				},
+				"part": "layers"
+			},
+			{
+				"d": "M110 196 C128 188 146 172 152 150 L168 150 C174 172 192 188 210 196 Z",
+				"fill": {
+					"linear": [120, 150, 200, 196],
+					"stops": ["ashLayer", "ashLayerDark"]
+				},
+				"part": "layers"
+			},
+			{
+				"d": "M87.8 185 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M223.8 186 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M120 190 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M196 190 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "ashLayerDark/0.7"
+			},
+			{
+				"d": "M170 70 C174 62 180 60 184 66 C202 130 250 180 302 196 L170 196 Z",
+				"fill": {
+					"linear": [170, 0, 302, 0],
+					"stops": ["lavaRockDark/0", "lavaRockDark/0.3"]
+				}
+			},
+			{
+				"d": "M18 196 C70 180 118 130 136 66 C140 60 146 62 150 70 C155 78 165 78 170 70 C174 62 180 60 184 66 C202 130 250 180 302 196",
+				"stroke": "lavaRockDark/0.7",
+				"width": 3
+			},
+			{
+				"d": "M40 188 C80 174 116 136 132 76",
+				"stroke": "#FFFFFF/0.35",
+				"width": 3,
+				"blur": 1
+			},
+			{
+				"d": "M146 238 C144 190 150 140 148 74 L172 74 C170 140 176 190 174 238 Z",
+				"fill": "lavaGlow/0.5",
+				"blur": 8,
+				"change": {
+					"param": "eruption",
+					"opacity": [0.3, 1]
+				}
+			},
+			{
+				"d": "M152 238 C150 190 156 140 154 76 L166 76 C164 140 170 190 168 238 Z",
+				"fill": {
+					"linear": [152, 0, 168, 0],
+					"stops": ["magmaDark", "magma", "magmaDark"]
+				},
+				"part": "vent"
+			},
+			{
+				"d": "M160 236 C158 190 162 140 160 78",
+				"stroke": "magmaCore",
+				"width": 3,
+				"part": "vent",
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 1.4
+				}
+			},
+			{
+				"d": "M164 168 C180 156 196 138 206 114 L216 122 C206 148 188 172 168 188 Z",
+				"fill": "lavaGlow/0.45",
+				"blur": 6,
+				"change": {
+					"param": "eruption",
+					"opacity": [0.3, 1]
+				}
+			},
+			{
+				"d": "M166 174 C180 162 194 144 204 118 L212 122 C204 146 188 168 168 184 Z",
+				"fill": {
+					"linear": [166, 184, 212, 118],
+					"stops": ["magmaDark", "magma"]
+				},
+				"part": "sideVent"
+			},
+			{
+				"d": "M202 118 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": "lavaGlow/0.7",
+				"blur": 5,
+				"part": "sideVent",
+				"change": {
+					"param": "eruption",
+					"opacity": [0.2, 1],
+					"scale": [0.6, 1.3],
+					"origin": [209, 118]
+				}
+			},
+			{
+				"d": "M209 104 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M218 96 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": {
+					"radial": [214, 96, 14],
+					"stops": ["ashLight", "ash"]
+				},
+				"change": {
+					"param": "eruption",
+					"opacity": [0, 0.9],
+					"scale": [0.3, 1],
+					"origin": [210, 116]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 2,
+					"period": 3.5
+				}
+			},
+			{
+				"d": "M140 70 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0",
+				"fill": "lavaGlow/0.6",
+				"blur": 10,
+				"change": {
+					"param": "eruption",
+					"opacity": [0.25, 1],
+					"scale": [0.7, 1.3],
+					"origin": [160, 70]
+				}
+			},
+			{
+				"d": "M146 69 C152 80 168 80 174 69 C166 73 154 73 146 69 Z",
+				"fill": {
+					"linear": [0, 69, 0, 80],
+					"stops": ["magmaCore", "magma"]
+				},
+				"part": "crater"
+			},
+			{
+				"d": "M134 68 C138 60 146 60 150 68",
+				"stroke": "ashLayer",
+				"width": 2.5,
+				"part": "crater"
+			},
+			{
+				"d": "M170 68 C174 60 182 60 186 68",
+				"stroke": "rock",
+				"width": 2.5,
+				"part": "crater"
+			},
+			{
+				"d": "M131 62 C124 92 108 122 86 146 C70 163 52 176 34 186 C38 191 44 192 50 188 C68 176 84 164 96 150 C112 130 126 104 138 68 Z",
+				"fill": "lavaGlow/0.5",
+				"blur": 6,
+				"change": {
+					"param": "eruption",
+					"opacity": [0.2, 1]
+				}
+			},
+			{
+				"d": "M131 62 C124 92 108 122 86 146 C70 163 52 176 34 186 C38 191 44 192 50 188 C68 176 84 164 96 150 C112 130 126 104 138 68 Z",
+				"fill": {
+					"linear": [134, 64, 36, 188],
+					"stops": ["magmaCore", "magma", "magmaDark"]
+				},
+				"part": "lava",
+				"change": {
+					"param": "eruption",
+					"opacity": [0.5, 1]
+				}
+			},
+			{
+				"d": "M128 76 C120 106 102 132 80 154",
+				"stroke": "magmaCore/0.8",
+				"width": 2.5,
+				"part": "lava",
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.25,
+					"period": 1.8
+				}
+			},
+			{
+				"d": "M67.5 168 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M102 136 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "magmaDark/0.7"
+			},
+			{
+				"d": "M127.5 48 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M189.5 44 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M120 60 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M196 58 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "magmaCore",
+				"change": {
+					"param": "eruption",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.5,
+					"period": 0.9
+				}
+			},
+			{
+				"d": "M134 56 a26 10 0 1 0 52 0 a26 10 0 1 0 -52 0",
+				"fill": "lavaGlow/0.45",
+				"blur": 8,
+				"change": {
+					"param": "eruption",
+					"opacity": [0.2, 1],
+					"scale": [0.35, 1.05],
+					"origin": [160, 66]
+				}
+			},
+			{
+				"d": "M150 66 C146 54 144 42 148 32 L172 32 C176 42 174 54 170 66 Z",
+				"fill": {
+					"linear": [0, 32, 0, 66],
+					"stops": ["ash", "ashDark"]
+				},
+				"part": "ashCloud",
+				"change": {
+					"param": "eruption",
+					"opacity": [0.3, 1],
+					"scale": [0.35, 1.05],
+					"origin": [160, 66]
+				}
+			},
+			{
+				"d": "M140 30 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0 M124 38 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 M165 37 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 M134 19 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 M161 18 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
+				"fill": {
+					"radial": [150, 18, 40],
+					"stops": ["ashLight", "ash", "ashDark"]
+				},
+				"part": "ashCloud",
+				"change": {
+					"param": "eruption",
+					"opacity": [0.3, 1],
+					"scale": [0.35, 1.05],
+					"origin": [160, 66]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.03,
+					"period": 4,
+					"origin": [160, 30]
+				}
+			},
+			{
+				"d": "M143 24 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M134 34 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M163 13 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "#FFFFFF/0.35",
+				"blur": 3,
+				"change": {
+					"param": "eruption",
+					"opacity": [0.3, 1],
+					"scale": [0.35, 1.05],
+					"origin": [160, 66]
+				}
+			},
+			{
+				"d": "M126 44 C134 52 150 54 160 50 C170 54 188 52 196 44 C190 56 172 60 160 57 C148 60 130 56 126 44 Z",
+				"fill": "ashDark/0.6",
+				"change": {
+					"param": "eruption",
+					"opacity": [0.3, 1],
+					"scale": [0.35, 1.05],
+					"origin": [160, 66]
+				}
+			},
+			{
+				"d": "M161.5 34 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M176 28 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M144 28 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "ashDark/0.7",
+				"change": {
+					"param": "eruption",
+					"opacity": [0.3, 1],
+					"scale": [0.35, 1.05],
+					"origin": [160, 66]
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/volcano-cutaway-night.png",
+		"day": "renders/volcano-cutaway-day.png"
+	},
+	"checks": {
+		"look": 64,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 3,
+			"fit": 5,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The volcano sits small in the left half with the right half mostly empty apart from a tiny town, and the thin leader lines and small labels overlap the cone (the ash cloud line cuts through the magma vent) while the generic hills backdrop adds little Pompeii or geology atmosphere.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
 }

@@ -1,632 +1,422 @@
 {
- "id": "tooth-cross-section",
- "version": 1,
- "kind": "subject",
- "title": "Tooth cross section",
- "description": "A molar cut in half and set in its gum and jawbone, showing enamel, dentin, pulp with nerve and blood vessel, root canals and cementum, with a decay param that spreads a dark cavity from the enamel toward the pulp. For dental health, tooth decay, tissue types, nerve signalling and everyday health vocabulary.",
- "tags": [
-  "tooth",
-  "molar",
-  "teeth",
-  "dental",
-  "dentist",
-  "enamel",
-  "dentin",
-  "pulp",
-  "nerve",
-  "root canal",
-  "cementum",
-  "gum",
-  "jawbone",
-  "cavity",
-  "tooth decay",
-  "caries",
-  "anatomy",
-  "tissue",
-  "health",
-  "mouth"
- ],
- "kinds": [
-  "anatomy and structure"
- ],
- "origin": {
-  "by": "builder",
-  "model": "opus",
-  "seed": "kind: anatomy and structure"
- },
- "history": [
-  {
-   "version": 1,
-   "change": "first version"
-  }
- ],
- "usage": "Subject('t', 'tooth-cross-section', at: P(0, 0), size: 3.4, spots: [Spot('pulp', label: 'Pulp')], params: [Param('decay', 0.5)])\n// parts: crown, enamel, dentin, pulp, nerve, root, gum, bone. anchors: top, apex, canal, gumline. param decay 0..1 (cavity spreads from enamel through dentin to pulp)",
- "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Inside a molar',\n  steps: ['Crown and root', 'Enamel and dentin', 'Pulp and nerve', 'Held in the jaw', 'A cavity'],\n  inputs: [Input('decay', 'Decay', 0.7, min: 0, max: 1)],\n  look: 'body',\n);\n\nScene frame(Frame f) {\n  final s = f.step;\n  final decay = s == 4 ? f.number('decay') : 0.0;\n  final reach = decay < 0.35 ? 'enamel' : decay < 0.75 ? 'dentin' : 'pulp';\n  final signal = s == 2 || (s == 4 && decay >= 0.75);\n  final spots = <Spot>[\n    if (s == 0) Spot('crown', label: 'Crown'),\n    if (s == 0) Spot('root', label: 'Root'),\n    if (s == 1) Spot('enamel', label: 'Enamel', tone: 'accent'),\n    if (s == 1) Spot('dentin', label: 'Dentin'),\n    if (s == 2) Spot('pulp', label: 'Pulp', tone: 'accent'),\n    if (s == 2) Spot('nerve', label: 'Nerve'),\n    if (s == 3) Spot('gum', label: 'Gum'),\n    if (s == 3) Spot('bone', label: 'Jawbone'),\n    if (s == 3) Spot('root', label: 'Root and cementum', tone: 'accent'),\n    if (s == 4) Spot('enamel', label: 'Cavity', tone: 'bad'),\n    if (s == 4 && decay >= 0.75) Spot('pulp', label: 'Inflamed pulp', tone: 'bad'),\n  ];\n  return Scene(\n    caption: [\n      'A molar has a crown above the gum and two roots anchored in the jawbone.',\n      'Enamel, the hardest tissue in the body, caps the crown; softer dentin forms the bulk beneath.',\n      'In the centre, living pulp holds blood vessels and a nerve that runs out through the root canals.',\n      'Cementum on the roots binds them to the jawbone; the gum seals the bone around the neck.',\n      'Acid from bacteria dissolves enamel first; once decay reaches the pulp, the nerve signals pain.',\n    ][s],\n    parts: [\n      Diagram(\n        things: <Thing>[\n          Subject('t', 'tooth-cross-section', at: P(0, 0), size: 3.4, spots: spots, params: [Param('decay', decay)]),\n          if (signal) Prop('brain', 'brain', label: 'Brain', at: P(3.4, -1.2), size: 1, tone: 'other'),\n        ],\n        links: <Link>[\n          if (signal) Link('t.nerve', 'brain', label: 'nerve signal', style: 'dashed', bend: 0.2),\n        ],\n        tokens: <Token>[\n          if (signal) Token('pain', 't.nerve', 'brain', label: s == 4 ? 'pain' : 'signal', tone: s == 4 ? 'bad' : 'accent'),\n        ],\n      ),\n    ],\n    values: <Value>[\n      if (s == 0) Value('Roots', 2),\n      if (s == 1) Value('Enamel mineral', 96, unit: '%'),\n      if (s == 2) Value('Pulp', 'living tissue'),\n      if (s == 3) Value('Anchor', 'cementum and bone'),\n      if (s == 4) Value('Decay reaches', reach),\n    ],\n  );\n}\n",
- "art": {
-  "box": [
-   240,
-   330
-  ],
-  "ground": false,
-  "palette": {
-   "enamel": [
-    "#FBF8F1",
-    "#E9E7F7"
-   ],
-   "enamelShade": [
-    "#D9D2C2",
-    "#A9A3CC"
-   ],
-   "dentin": [
-    "#F3D9A4",
-    "#DDB979"
-   ],
-   "dentinDark": [
-    "#D9B474",
-    "#B08A4E"
-   ],
-   "cementum": [
-    "#E3C48A",
-    "#BE9A62"
-   ],
-   "ligament": [
-    "#D4908A",
-    "#9A5468"
-   ],
-   "pulp": [
-    "#EE7F93",
-    "#E35A7C"
-   ],
-   "pulpLight": [
-    "#FFB3BF",
-    "#FF8FA8"
-   ],
-   "nerve": [
-    "#FFCF4A",
-    "#FFD95E"
-   ],
-   "vessel": [
-    "#D93A52",
-    "#FF5272"
-   ],
-   "gum": [
-    "#EE93A6",
-    "#D66A8B"
-   ],
-   "gumLight": [
-    "#FFBBC8",
-    "#F297B0"
-   ],
-   "gumDark": [
-    "#CF6C84",
-    "#A0476C"
-   ],
-   "bone": [
-    "#EADCC2",
-    "#C7B497"
-   ],
-   "boneDark": [
-    "#CBB592",
-    "#937C5F"
-   ],
-   "boneSpongy": [
-    "#F3E8D3",
-    "#B5A285"
-   ],
-   "boneHole": [
-    "#D6C2A0",
-    "#7F6B52"
-   ],
-   "canal": [
-    "#E6CFC0",
-    "#8F6A6E"
-   ],
-   "decay": [
-    "#3E2418",
-    "#24120C"
-   ],
-   "decayRim": [
-    "#8A5A34",
-    "#6A3F22"
-   ]
-  },
-  "parts": {
-   "crown": {
-    "label": "Crown",
-    "at": [
-     152,
-     36
-    ]
-   },
-   "enamel": {
-    "label": "Enamel",
-    "at": [
-     60,
-     62
-    ]
-   },
-   "dentin": {
-    "label": "Dentin",
-    "at": [
-     162,
-     104
-    ]
-   },
-   "pulp": {
-    "label": "Pulp",
-    "at": [
-     120,
-     104
-    ]
-   },
-   "nerve": {
-    "label": "Nerve",
-    "at": [
-     99,
-     200
-    ]
-   },
-   "root": {
-    "label": "Root",
-    "at": [
-     166,
-     240
-    ]
-   },
-   "gum": {
-    "label": "Gum",
-    "at": [
-     24,
-     186
-    ]
-   },
-   "bone": {
-    "label": "Jawbone",
-    "at": [
-     204,
-     266
-    ]
-   }
-  },
-  "anchors": {
-   "top": [
-    120,
-    18
-   ],
-   "apex": [
-    86,
-    294
-   ],
-   "canal": [
-    16,
-    307
-   ],
-   "gumline": [
-    58,
-    124
-   ]
-  },
-  "params": {
-   "decay": {
-    "min": 0,
-    "max": 1,
-    "value": 0,
-    "about": "tooth decay: a dark cavity spreads from the enamel through the dentin to the pulp, which reddens"
-   }
-  },
-  "shapes": [
-   {
-    "d": "M120 80 m-84 0 a84 66 0 1 0 168 0 a84 66 0 1 0 -168 0",
-    "fill": "enamel/0.25",
-    "blur": 14
-   },
-   {
-    "d": "M8 186 C30 172 50 166 64 164 L176 164 C190 166 210 172 232 186 L232 316 C232 324 226 328 218 328 L22 328 C14 328 8 324 8 316 Z",
-    "fill": {
-     "linear": [
-      0,
-      164,
-      0,
-      328
-     ],
-     "stops": [
-      "bone",
-      "boneDark"
-     ]
-    },
-    "part": "bone"
-   },
-   {
-    "d": "M20 198 C40 186 56 180 66 180 L174 180 C184 180 200 186 220 198 L220 308 C220 314 216 316 210 316 L30 316 C24 316 20 314 20 308 Z",
-    "fill": {
-     "radial": [
-      90,
-      220,
-      170
-     ],
-     "stops": [
-      "boneSpongy",
-      "bone"
-     ]
-    },
-    "part": "bone"
-   },
-   {
-    "d": "M34 216 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
-    "fill": "boneHole",
-    "part": "bone"
-   },
-   {
-    "d": "M52 238 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
-    "fill": "boneHole",
-    "part": "bone"
-   },
-   {
-    "d": "M30 262 m-6 0 a6 5 0 1 0 12 0 a6 5 0 1 0 -12 0",
-    "fill": "boneHole",
-    "part": "bone"
-   },
-   {
-    "d": "M50 282 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
-    "fill": "boneHole",
-    "part": "bone"
-   },
-   {
-    "d": "M202 216 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
-    "fill": "boneHole",
-    "part": "bone"
-   },
-   {
-    "d": "M186 240 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
-    "fill": "boneHole",
-    "part": "bone"
-   },
-   {
-    "d": "M208 262 m-6 0 a6 5 0 1 0 12 0 a6 5 0 1 0 -12 0",
-    "fill": "boneHole",
-    "part": "bone"
-   },
-   {
-    "d": "M190 282 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
-    "fill": "boneHole",
-    "part": "bone"
-   },
-   {
-    "d": "M120 234 m-6 0 a6 5 0 1 0 12 0 a6 5 0 1 0 -12 0",
-    "fill": "boneHole",
-    "part": "bone"
-   },
-   {
-    "d": "M120 266 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
-    "fill": "boneHole",
-    "part": "bone"
-   },
-   {
-    "d": "M12 302 C80 296 160 296 228 302 L228 318 C160 314 80 314 12 318 Z",
-    "fill": {
-     "linear": [
-      0,
-      296,
-      0,
-      318
-     ],
-     "stops": [
-      "canal",
-      "boneHole"
-     ]
-    }
-   },
-   {
-    "d": "M12 307 C80 302 160 302 228 307",
-    "stroke": "nerve",
-    "width": 3,
-    "part": "nerve"
-   },
-   {
-    "d": "M12 313 C80 308 160 308 228 313",
-    "stroke": "vessel",
-    "width": 2.6
-   },
-   {
-    "d": "M4 210 C4 186 18 166 38 154 C50 146 58 136 60 122 L180 122 C182 136 190 146 202 154 C222 166 236 186 236 210 C220 204 200 196 180 186 L60 186 C40 196 20 204 4 210 Z",
-    "fill": {
-     "linear": [
-      0,
-      122,
-      0,
-      210
-     ],
-     "stops": [
-      "gumLight",
-      "gum"
-     ]
-    },
-    "part": "gum"
-   },
-   {
-    "d": "M4 210 C20 204 40 196 60 186 L60 178 C40 188 20 196 4 202 Z",
-    "fill": "gumDark/0.6",
-    "part": "gum"
-   },
-   {
-    "d": "M236 210 C220 204 200 196 180 186 L180 178 C200 188 220 196 236 202 Z",
-    "fill": "gumDark/0.6",
-    "part": "gum"
-   },
-   {
-    "d": "M14 190 C20 174 32 162 46 154 C40 164 30 176 24 192 Z",
-    "fill": "#FFFFFF/0.35",
-    "blur": 2,
-    "part": "gum"
-   },
-   {
-    "d": "M200 156 C212 164 222 174 228 188 C220 180 212 170 204 164 Z",
-    "fill": "#FFFFFF/0.2",
-    "blur": 2,
-    "part": "gum"
-   },
-   {
-    "d": "M64 130 C62 170 66 230 76 280 C79 294 92 296 94 282 C98 240 104 205 120 192 C136 205 142 240 146 282 C148 296 161 294 164 280 C174 230 178 170 176 130",
-    "stroke": "ligament",
-    "width": 7,
-    "part": "root"
-   },
-   {
-    "d": "M64 130 C62 170 66 230 76 280 C79 294 92 296 94 282 C98 240 104 205 120 192 C136 205 142 240 146 282 C148 296 161 294 164 280 C174 230 178 170 176 130 Z",
-    "fill": {
-     "linear": [
-      60,
-      130,
-      180,
-      300
-     ],
-     "stops": [
-      "cementum",
-      "dentinDark"
-     ]
-    },
-    "part": "root"
-   },
-   {
-    "d": "M62 135 C54 110 48 72 54 48 C60 26 74 18 88 20 C102 22 110 32 120 40 C130 32 138 22 152 20 C166 18 180 26 186 48 C192 72 186 110 178 135 Z",
-    "fill": {
-     "linear": [
-      50,
-      20,
-      190,
-      140
-     ],
-     "stops": [
-      "enamel",
-      "enamelShade"
-     ]
-    },
-    "part": "enamel"
-   },
-   {
-    "d": "M168 38 C182 50 190 80 184 118 L178 132 C182 100 180 66 164 44 Z",
-    "fill": "enamelShade/0.7",
-    "part": "enamel"
-   },
-   {
-    "d": "M70 132 C64 110 62 80 68 62 C72 48 82 42 92 44 C104 46 112 54 120 58 C128 54 136 46 148 44 C158 42 168 48 172 62 C178 80 176 110 170 132 C172 172 168 230 158 278 C156 286 152 286 151 278 C148 240 140 200 120 184 C100 200 92 240 89 278 C88 286 84 286 82 278 C72 230 68 172 70 132 Z",
-    "fill": {
-     "radial": [
-      100,
-      90,
-      190
-     ],
-     "stops": [
-      "dentin",
-      "dentinDark"
-     ]
-    },
-    "part": "dentin"
-   },
-   {
-    "d": "M74 72 L90 88 M68 100 L88 104 M70 124 L92 122 M166 72 L150 88 M172 100 L152 104 M170 124 L148 122 M80 180 L92 176 M82 220 L94 216 M160 180 L148 176 M158 220 L146 216",
-    "stroke": "dentinDark/0.5",
-    "width": 2,
-    "part": "dentin"
-   },
-   {
-    "d": "M96 78 C100 70 110 72 120 78 C130 72 140 70 144 78 C150 92 150 112 146 130 C146 170 152 230 154 270 C154 276 150 276 149 270 C144 230 138 180 130 150 C126 144 114 144 110 150 C102 180 96 230 91 270 C90 276 86 276 86 270 C88 230 94 170 94 130 C90 112 90 92 96 78 Z",
-    "fill": {
-     "radial": [
-      112,
-      96,
-      140
-     ],
-     "stops": [
-      "pulpLight",
-      "pulp"
-     ]
-    },
-    "part": "pulp"
-   },
-   {
-    "d": "M120 102 m-26 0 a26 20 0 1 0 52 0 a26 20 0 1 0 -52 0",
-    "fill": "pulpLight/0.5",
-    "blur": 8,
-    "part": "pulp",
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.08,
-     "period": 2.4,
-     "origin": [
-      120,
-      102
-     ]
-    }
-   },
-   {
-    "d": "M114 92 C102 98 96 124 96 152 C94 200 89 240 86 282 M126 92 C138 98 143 124 143 152 C145 200 150 240 153 282",
-    "stroke": "vessel",
-    "width": 2.2
-   },
-   {
-    "d": "M120 88 C106 94 101 120 101 152 C99 200 93 240 89 282 M120 88 C134 94 139 120 139 152 C141 200 147 240 151 282",
-    "stroke": "nerve",
-    "width": 2.6,
-    "part": "nerve"
-   },
-   {
-    "d": "M108 92 C103 88 101 84 101 80 M132 92 C137 88 139 84 139 80",
-    "stroke": "nerve",
-    "width": 2,
-    "part": "nerve"
-   },
-   {
-    "d": "M86 282 C85 294 84 302 82 313 M153 282 C155 294 157 302 159 313",
-    "stroke": "vessel",
-    "width": 2
-   },
-   {
-    "d": "M89 282 C88 292 86 298 84 307 M151 282 C152 292 154 298 156 307",
-    "stroke": "nerve",
-    "width": 2.4,
-    "part": "nerve"
-   },
-   {
-    "d": "M66 146 C66 190 70 236 78 278 C73 240 68 196 68 146 Z",
-    "fill": "#FFFFFF/0.35",
-    "blur": 1.5,
-    "part": "root"
-   },
-   {
-    "d": "M60 32 C68 20 90 20 96 30 C100 42 98 58 90 70 C82 78 68 76 66 64 C62 52 56 42 60 32 Z",
-    "fill": "decayRim/0.6",
-    "blur": 3,
-    "change": {
-     "param": "decay",
-     "opacity": [
-      0,
-      1
-     ],
-     "scale": [
-      0.2,
-      1.15
-     ],
-     "origin": [
-      76,
-      30
-     ]
-    }
-   },
-   {
-    "d": "M64 34 C70 24 86 24 92 32 C96 42 94 56 88 66 C82 74 72 72 70 62 C66 52 60 42 64 34 Z",
-    "fill": {
-     "radial": [
-      76,
-      40,
-      34
-     ],
-     "stops": [
-      "decay",
-      "decayRim"
-     ]
-    },
-    "change": {
-     "param": "decay",
-     "opacity": [
-      0,
-      1
-     ],
-     "scale": [
-      0.15,
-      1
-     ],
-     "origin": [
-      76,
-      30
-     ]
-    }
-   },
-   {
-    "d": "M78 56 C84 56 92 64 96 74 C94 80 88 82 84 76 C80 70 76 62 78 56 Z",
-    "fill": "decay/0.9",
-    "change": {
-     "param": "decay",
-     "opacity": [
-      0,
-      1
-     ],
-     "scale": [
-      0,
-      1
-     ],
-     "origin": [
-      78,
-      50
-     ]
-    }
-   },
-   {
-    "d": "M120 104 m-30 0 a30 24 0 1 0 60 0 a30 24 0 1 0 -60 0",
-    "fill": "vessel/0.55",
-    "blur": 10,
-    "part": "pulp",
-    "change": {
-     "param": "decay",
-     "opacity": [
-      0,
-      0.9
-     ]
-    }
-   },
-   {
-    "d": "M58 70 C58 50 68 34 82 28 C72 40 66 54 64 74 C61 76 58 74 58 70 Z",
-    "fill": "#FFFFFF/0.7",
-    "blur": 2,
-    "part": "enamel"
-   },
-   {
-    "d": "M150 26 C160 24 170 28 176 36 C168 32 160 30 150 30 Z",
-    "fill": "#FFFFFF/0.5",
-    "blur": 1.5,
-    "part": "enamel"
-   },
-   {
-    "d": "M108 34 C114 42 126 42 132 34",
-    "stroke": "enamelShade",
-    "width": 2.2,
-    "part": "enamel"
-   },
-   {
-    "d": "M62 135 C54 110 48 72 54 48 C60 26 74 18 88 20 C102 22 110 32 120 40 C130 32 138 22 152 20 C166 18 180 26 186 48 C192 72 186 110 178 135 Z",
-    "fill": {
-     "linear": [
-      0,
-      20,
-      0,
-      135
-     ],
-     "stops": [
-      "#FFFFFF/0.18",
-      "#FFFFFF/0"
-     ]
-    },
-    "part": "crown"
-   }
-  ]
- },
- "renders": {
-  "night": "renders/tooth-cross-section-night.png",
-  "day": "renders/tooth-cross-section-day.png"
- },
- "checks": {
-  "look": 54,
-  "scores": {
-   "fill": 2,
-   "focus": 4,
-   "depth": 3,
-   "type": 4,
-   "fit": 4,
-   "setting": 2,
-   "polish": 3
-  },
-  "note": "The tooth sits small in the far left corner while most of the stage is empty, with a generic bokeh backdrop that doesn't evoke the mouth or a dental setting.",
-  "layout": "pass",
-  "date": "2026-12-13"
- }
+	"id": "tooth-cross-section",
+	"version": 1,
+	"kind": "subject",
+	"title": "Tooth cross section",
+	"description": "A molar cut in half and set in its gum and jawbone, showing enamel, dentin, pulp with nerve and blood vessel, root canals and cementum, with a decay param that spreads a dark cavity from the enamel toward the pulp. For dental health, tooth decay, tissue types, nerve signalling and everyday health vocabulary.",
+	"tags": [
+		"tooth",
+		"molar",
+		"teeth",
+		"dental",
+		"dentist",
+		"enamel",
+		"dentin",
+		"pulp",
+		"nerve",
+		"root canal",
+		"cementum",
+		"gum",
+		"jawbone",
+		"cavity",
+		"tooth decay",
+		"caries",
+		"anatomy",
+		"tissue",
+		"health",
+		"mouth"
+	],
+	"kinds": ["anatomy and structure"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: anatomy and structure"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('t', 'tooth-cross-section', at: P(0, 0), size: 3.4, spots: [Spot('pulp', label: 'Pulp')], params: [Param('decay', 0.5)])\n// parts: crown, enamel, dentin, pulp, nerve, root, gum, bone. anchors: top, apex, canal, gumline. param decay 0..1 (cavity spreads from enamel through dentin to pulp)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Inside a molar',\n  steps: ['Crown and root', 'Enamel and dentin', 'Pulp and nerve', 'Held in the jaw', 'A cavity'],\n  inputs: [Input('decay', 'Decay', 0.7, min: 0, max: 1)],\n  look: 'body',\n);\n\nScene frame(Frame f) {\n  final s = f.step;\n  final decay = s == 4 ? f.number('decay') : 0.0;\n  final reach = decay < 0.35 ? 'enamel' : decay < 0.75 ? 'dentin' : 'pulp';\n  final signal = s == 2 || (s == 4 && decay >= 0.75);\n  final spots = <Spot>[\n    if (s == 0) Spot('crown', label: 'Crown'),\n    if (s == 0) Spot('root', label: 'Root'),\n    if (s == 1) Spot('enamel', label: 'Enamel', tone: 'accent'),\n    if (s == 1) Spot('dentin', label: 'Dentin'),\n    if (s == 2) Spot('pulp', label: 'Pulp', tone: 'accent'),\n    if (s == 2) Spot('nerve', label: 'Nerve'),\n    if (s == 3) Spot('gum', label: 'Gum'),\n    if (s == 3) Spot('bone', label: 'Jawbone'),\n    if (s == 3) Spot('root', label: 'Root and cementum', tone: 'accent'),\n    if (s == 4) Spot('enamel', label: 'Cavity', tone: 'bad'),\n    if (s == 4 && decay >= 0.75) Spot('pulp', label: 'Inflamed pulp', tone: 'bad'),\n  ];\n  return Scene(\n    caption: [\n      'A molar has a crown above the gum and two roots anchored in the jawbone.',\n      'Enamel, the hardest tissue in the body, caps the crown; softer dentin forms the bulk beneath.',\n      'In the centre, living pulp holds blood vessels and a nerve that runs out through the root canals.',\n      'Cementum on the roots binds them to the jawbone; the gum seals the bone around the neck.',\n      'Acid from bacteria dissolves enamel first; once decay reaches the pulp, the nerve signals pain.',\n    ][s],\n    parts: [\n      Diagram(\n        things: <Thing>[\n          Subject('t', 'tooth-cross-section', at: P(0, 0), size: 3.4, spots: spots, params: [Param('decay', decay)]),\n          if (signal) Prop('brain', 'brain', label: 'Brain', at: P(3.4, -1.2), size: 1, tone: 'other'),\n        ],\n        links: <Link>[\n          if (signal) Link('t.nerve', 'brain', label: 'nerve signal', style: 'dashed', bend: 0.2),\n        ],\n        tokens: <Token>[\n          if (signal) Token('pain', 't.nerve', 'brain', label: s == 4 ? 'pain' : 'signal', tone: s == 4 ? 'bad' : 'accent'),\n        ],\n      ),\n    ],\n    values: <Value>[\n      if (s == 0) Value('Roots', 2),\n      if (s == 1) Value('Enamel mineral', 96, unit: '%'),\n      if (s == 2) Value('Pulp', 'living tissue'),\n      if (s == 3) Value('Anchor', 'cementum and bone'),\n      if (s == 4) Value('Decay reaches', reach),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [240, 330],
+		"ground": false,
+		"palette": {
+			"enamel": ["#FBF8F1", "#E9E7F7"],
+			"enamelShade": ["#D9D2C2", "#A9A3CC"],
+			"dentin": ["#F3D9A4", "#DDB979"],
+			"dentinDark": ["#D9B474", "#B08A4E"],
+			"cementum": ["#E3C48A", "#BE9A62"],
+			"ligament": ["#D4908A", "#9A5468"],
+			"pulp": ["#EE7F93", "#E35A7C"],
+			"pulpLight": ["#FFB3BF", "#FF8FA8"],
+			"nerve": ["#FFCF4A", "#FFD95E"],
+			"vessel": ["#D93A52", "#FF5272"],
+			"gum": ["#EE93A6", "#D66A8B"],
+			"gumLight": ["#FFBBC8", "#F297B0"],
+			"gumDark": ["#CF6C84", "#A0476C"],
+			"bone": ["#EADCC2", "#C7B497"],
+			"boneDark": ["#CBB592", "#937C5F"],
+			"boneSpongy": ["#F3E8D3", "#B5A285"],
+			"boneHole": ["#D6C2A0", "#7F6B52"],
+			"canal": ["#E6CFC0", "#8F6A6E"],
+			"decay": ["#3E2418", "#24120C"],
+			"decayRim": ["#8A5A34", "#6A3F22"]
+		},
+		"parts": {
+			"crown": {
+				"label": "Crown",
+				"at": [152, 36]
+			},
+			"enamel": {
+				"label": "Enamel",
+				"at": [60, 62]
+			},
+			"dentin": {
+				"label": "Dentin",
+				"at": [162, 104]
+			},
+			"pulp": {
+				"label": "Pulp",
+				"at": [120, 104]
+			},
+			"nerve": {
+				"label": "Nerve",
+				"at": [99, 200]
+			},
+			"root": {
+				"label": "Root",
+				"at": [166, 240]
+			},
+			"gum": {
+				"label": "Gum",
+				"at": [24, 186]
+			},
+			"bone": {
+				"label": "Jawbone",
+				"at": [204, 266]
+			}
+		},
+		"anchors": {
+			"top": [120, 18],
+			"apex": [86, 294],
+			"canal": [16, 307],
+			"gumline": [58, 124]
+		},
+		"params": {
+			"decay": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "tooth decay: a dark cavity spreads from the enamel through the dentin to the pulp, which reddens"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M120 80 m-84 0 a84 66 0 1 0 168 0 a84 66 0 1 0 -168 0",
+				"fill": "enamel/0.25",
+				"blur": 14
+			},
+			{
+				"d": "M8 186 C30 172 50 166 64 164 L176 164 C190 166 210 172 232 186 L232 316 C232 324 226 328 218 328 L22 328 C14 328 8 324 8 316 Z",
+				"fill": {
+					"linear": [0, 164, 0, 328],
+					"stops": ["bone", "boneDark"]
+				},
+				"part": "bone"
+			},
+			{
+				"d": "M20 198 C40 186 56 180 66 180 L174 180 C184 180 200 186 220 198 L220 308 C220 314 216 316 210 316 L30 316 C24 316 20 314 20 308 Z",
+				"fill": {
+					"radial": [90, 220, 170],
+					"stops": ["boneSpongy", "bone"]
+				},
+				"part": "bone"
+			},
+			{
+				"d": "M34 216 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "boneHole",
+				"part": "bone"
+			},
+			{
+				"d": "M52 238 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": "boneHole",
+				"part": "bone"
+			},
+			{
+				"d": "M30 262 m-6 0 a6 5 0 1 0 12 0 a6 5 0 1 0 -12 0",
+				"fill": "boneHole",
+				"part": "bone"
+			},
+			{
+				"d": "M50 282 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": "boneHole",
+				"part": "bone"
+			},
+			{
+				"d": "M202 216 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "boneHole",
+				"part": "bone"
+			},
+			{
+				"d": "M186 240 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": "boneHole",
+				"part": "bone"
+			},
+			{
+				"d": "M208 262 m-6 0 a6 5 0 1 0 12 0 a6 5 0 1 0 -12 0",
+				"fill": "boneHole",
+				"part": "bone"
+			},
+			{
+				"d": "M190 282 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": "boneHole",
+				"part": "bone"
+			},
+			{
+				"d": "M120 234 m-6 0 a6 5 0 1 0 12 0 a6 5 0 1 0 -12 0",
+				"fill": "boneHole",
+				"part": "bone"
+			},
+			{
+				"d": "M120 266 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": "boneHole",
+				"part": "bone"
+			},
+			{
+				"d": "M12 302 C80 296 160 296 228 302 L228 318 C160 314 80 314 12 318 Z",
+				"fill": {
+					"linear": [0, 296, 0, 318],
+					"stops": ["canal", "boneHole"]
+				}
+			},
+			{
+				"d": "M12 307 C80 302 160 302 228 307",
+				"stroke": "nerve",
+				"width": 3,
+				"part": "nerve"
+			},
+			{
+				"d": "M12 313 C80 308 160 308 228 313",
+				"stroke": "vessel",
+				"width": 2.6
+			},
+			{
+				"d": "M4 210 C4 186 18 166 38 154 C50 146 58 136 60 122 L180 122 C182 136 190 146 202 154 C222 166 236 186 236 210 C220 204 200 196 180 186 L60 186 C40 196 20 204 4 210 Z",
+				"fill": {
+					"linear": [0, 122, 0, 210],
+					"stops": ["gumLight", "gum"]
+				},
+				"part": "gum"
+			},
+			{
+				"d": "M4 210 C20 204 40 196 60 186 L60 178 C40 188 20 196 4 202 Z",
+				"fill": "gumDark/0.6",
+				"part": "gum"
+			},
+			{
+				"d": "M236 210 C220 204 200 196 180 186 L180 178 C200 188 220 196 236 202 Z",
+				"fill": "gumDark/0.6",
+				"part": "gum"
+			},
+			{
+				"d": "M14 190 C20 174 32 162 46 154 C40 164 30 176 24 192 Z",
+				"fill": "#FFFFFF/0.35",
+				"blur": 2,
+				"part": "gum"
+			},
+			{
+				"d": "M200 156 C212 164 222 174 228 188 C220 180 212 170 204 164 Z",
+				"fill": "#FFFFFF/0.2",
+				"blur": 2,
+				"part": "gum"
+			},
+			{
+				"d": "M64 130 C62 170 66 230 76 280 C79 294 92 296 94 282 C98 240 104 205 120 192 C136 205 142 240 146 282 C148 296 161 294 164 280 C174 230 178 170 176 130",
+				"stroke": "ligament",
+				"width": 7,
+				"part": "root"
+			},
+			{
+				"d": "M64 130 C62 170 66 230 76 280 C79 294 92 296 94 282 C98 240 104 205 120 192 C136 205 142 240 146 282 C148 296 161 294 164 280 C174 230 178 170 176 130 Z",
+				"fill": {
+					"linear": [60, 130, 180, 300],
+					"stops": ["cementum", "dentinDark"]
+				},
+				"part": "root"
+			},
+			{
+				"d": "M62 135 C54 110 48 72 54 48 C60 26 74 18 88 20 C102 22 110 32 120 40 C130 32 138 22 152 20 C166 18 180 26 186 48 C192 72 186 110 178 135 Z",
+				"fill": {
+					"linear": [50, 20, 190, 140],
+					"stops": ["enamel", "enamelShade"]
+				},
+				"part": "enamel"
+			},
+			{
+				"d": "M168 38 C182 50 190 80 184 118 L178 132 C182 100 180 66 164 44 Z",
+				"fill": "enamelShade/0.7",
+				"part": "enamel"
+			},
+			{
+				"d": "M70 132 C64 110 62 80 68 62 C72 48 82 42 92 44 C104 46 112 54 120 58 C128 54 136 46 148 44 C158 42 168 48 172 62 C178 80 176 110 170 132 C172 172 168 230 158 278 C156 286 152 286 151 278 C148 240 140 200 120 184 C100 200 92 240 89 278 C88 286 84 286 82 278 C72 230 68 172 70 132 Z",
+				"fill": {
+					"radial": [100, 90, 190],
+					"stops": ["dentin", "dentinDark"]
+				},
+				"part": "dentin"
+			},
+			{
+				"d": "M74 72 L90 88 M68 100 L88 104 M70 124 L92 122 M166 72 L150 88 M172 100 L152 104 M170 124 L148 122 M80 180 L92 176 M82 220 L94 216 M160 180 L148 176 M158 220 L146 216",
+				"stroke": "dentinDark/0.5",
+				"width": 2,
+				"part": "dentin"
+			},
+			{
+				"d": "M96 78 C100 70 110 72 120 78 C130 72 140 70 144 78 C150 92 150 112 146 130 C146 170 152 230 154 270 C154 276 150 276 149 270 C144 230 138 180 130 150 C126 144 114 144 110 150 C102 180 96 230 91 270 C90 276 86 276 86 270 C88 230 94 170 94 130 C90 112 90 92 96 78 Z",
+				"fill": {
+					"radial": [112, 96, 140],
+					"stops": ["pulpLight", "pulp"]
+				},
+				"part": "pulp"
+			},
+			{
+				"d": "M120 102 m-26 0 a26 20 0 1 0 52 0 a26 20 0 1 0 -52 0",
+				"fill": "pulpLight/0.5",
+				"blur": 8,
+				"part": "pulp",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.08,
+					"period": 2.4,
+					"origin": [120, 102]
+				}
+			},
+			{
+				"d": "M114 92 C102 98 96 124 96 152 C94 200 89 240 86 282 M126 92 C138 98 143 124 143 152 C145 200 150 240 153 282",
+				"stroke": "vessel",
+				"width": 2.2
+			},
+			{
+				"d": "M120 88 C106 94 101 120 101 152 C99 200 93 240 89 282 M120 88 C134 94 139 120 139 152 C141 200 147 240 151 282",
+				"stroke": "nerve",
+				"width": 2.6,
+				"part": "nerve"
+			},
+			{
+				"d": "M108 92 C103 88 101 84 101 80 M132 92 C137 88 139 84 139 80",
+				"stroke": "nerve",
+				"width": 2,
+				"part": "nerve"
+			},
+			{
+				"d": "M86 282 C85 294 84 302 82 313 M153 282 C155 294 157 302 159 313",
+				"stroke": "vessel",
+				"width": 2
+			},
+			{
+				"d": "M89 282 C88 292 86 298 84 307 M151 282 C152 292 154 298 156 307",
+				"stroke": "nerve",
+				"width": 2.4,
+				"part": "nerve"
+			},
+			{
+				"d": "M66 146 C66 190 70 236 78 278 C73 240 68 196 68 146 Z",
+				"fill": "#FFFFFF/0.35",
+				"blur": 1.5,
+				"part": "root"
+			},
+			{
+				"d": "M60 32 C68 20 90 20 96 30 C100 42 98 58 90 70 C82 78 68 76 66 64 C62 52 56 42 60 32 Z",
+				"fill": "decayRim/0.6",
+				"blur": 3,
+				"change": {
+					"param": "decay",
+					"opacity": [0, 1],
+					"scale": [0.2, 1.15],
+					"origin": [76, 30]
+				}
+			},
+			{
+				"d": "M64 34 C70 24 86 24 92 32 C96 42 94 56 88 66 C82 74 72 72 70 62 C66 52 60 42 64 34 Z",
+				"fill": {
+					"radial": [76, 40, 34],
+					"stops": ["decay", "decayRim"]
+				},
+				"change": {
+					"param": "decay",
+					"opacity": [0, 1],
+					"scale": [0.15, 1],
+					"origin": [76, 30]
+				}
+			},
+			{
+				"d": "M78 56 C84 56 92 64 96 74 C94 80 88 82 84 76 C80 70 76 62 78 56 Z",
+				"fill": "decay/0.9",
+				"change": {
+					"param": "decay",
+					"opacity": [0, 1],
+					"scale": [0, 1],
+					"origin": [78, 50]
+				}
+			},
+			{
+				"d": "M120 104 m-30 0 a30 24 0 1 0 60 0 a30 24 0 1 0 -60 0",
+				"fill": "vessel/0.55",
+				"blur": 10,
+				"part": "pulp",
+				"change": {
+					"param": "decay",
+					"opacity": [0, 0.9]
+				}
+			},
+			{
+				"d": "M58 70 C58 50 68 34 82 28 C72 40 66 54 64 74 C61 76 58 74 58 70 Z",
+				"fill": "#FFFFFF/0.7",
+				"blur": 2,
+				"part": "enamel"
+			},
+			{
+				"d": "M150 26 C160 24 170 28 176 36 C168 32 160 30 150 30 Z",
+				"fill": "#FFFFFF/0.5",
+				"blur": 1.5,
+				"part": "enamel"
+			},
+			{
+				"d": "M108 34 C114 42 126 42 132 34",
+				"stroke": "enamelShade",
+				"width": 2.2,
+				"part": "enamel"
+			},
+			{
+				"d": "M62 135 C54 110 48 72 54 48 C60 26 74 18 88 20 C102 22 110 32 120 40 C130 32 138 22 152 20 C166 18 180 26 186 48 C192 72 186 110 178 135 Z",
+				"fill": {
+					"linear": [0, 20, 0, 135],
+					"stops": ["#FFFFFF/0.18", "#FFFFFF/0"]
+				},
+				"part": "crown"
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/tooth-cross-section-night.png",
+		"day": "renders/tooth-cross-section-day.png"
+	},
+	"checks": {
+		"look": 54,
+		"scores": {
+			"fill": 2,
+			"focus": 4,
+			"depth": 3,
+			"type": 4,
+			"fit": 4,
+			"setting": 2,
+			"polish": 3
+		},
+		"note": "The tooth sits small in the far left corner while most of the stage is empty, with a generic bokeh backdrop that doesn't evoke the mouth or a dental setting.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
 }

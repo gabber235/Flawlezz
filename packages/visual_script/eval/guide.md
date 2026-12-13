@@ -65,12 +65,14 @@ Limits the app checks: at most 12 steps; step names 40 characters; caption 180; 
 `Diagram(things: [...], links: [...], tokens: [...], groups: [...], layout: 'right')`
 
 Things (all take `at:`, `tone:`, `grab:`):
+
 - `Node(id, 'Label', sub: 'small 2nd line', shape: 'box')`: `'box'`, `'round'` or `'pill'`; text sits inside. Steps, states, graph nodes, array cells, words, letters.
 - `Prop(id, kind, label: 'Laptop', size: 1)`: an illustrated object. Subjects that can carry a scene: cell, nucleus, mitochondrion, golgi, lungs, brain, heart (the organ), flame, beaker, cannon, speaker, piano, resistor, switch, globe, planet, rocket, fish, camel, castle, book, scroll, stall (a market), train, terminal, chip. Objects: laptop, phone, server, router, database, document, person, house, factory, tree, mountain, cloud, sun, moon, flask, bulb, gear, coin, pin, flag, clock, ball, box, car, ship, drop, leaf, battery, magnet, note, star.
 - `Atom(id, 'O')`: a ball with its element symbol; join atoms with `Link(a, b, style: 'bond')` (or `'double'`, `'triple'`).
 - `Blob(id, label: 'Animal cell', w: 6, h: 4)`: a living region drawn like a cell (membrane, cytoplasm); also an organ, a chamber, a country, a sea. `w`, `h` in the diagram's units; things placed within it sit on top and are not pushed out.
 
 Placement, one of:
+
 - every thing gets `at: P(x, y)` in your own units: x right, y DOWN, about 1 unit between neighbours. The app scales and centres it.
 - no thing gets `at`, and `layout` places them from the links: `'right'` (a flow), `'down'` (a tree), `'ring'` (a cycle, list order), `'row'` (list order).
 
@@ -81,6 +83,7 @@ Placement, one of:
 ### Chart: axes with lines, dots and arrows (y grows UP)
 
 `Chart(x: Axis('Time', 0, 10, unit: 's'), y: Axis('Height', 0, 50, unit: 'm'), lines: [...], dots: [...], arrows: [...], ground: false)`
+
 - `Line(id, [P(x, y), ...], label: 'Path', tone: 'main', dashed: false, fill: false)`: build points in a loop (about 40 for a curve). `fill: true` closes and shades it (a square, an area, a region).
 - `Dot(id, P(x, y), label: 'Vertex', tone: 'accent', grab: null)`
 - `Arrow(id, P(x1, y1), P(x2, y2), label: 'v', grab: null)`: with `grab`, the learner drags its tip.

@@ -1,1230 +1,790 @@
 {
- "id": "caffeine-molecule",
- "version": 1,
- "kind": "subject",
- "title": "Caffeine molecule",
- "description": "A ball and stick model of caffeine (C8H10N4O2): a six ring fused to a five ring, nitrogens in blue, two oxygens in red and three methyl groups, floating above a steaming coffee cup. For organic structure, how stimulants work, everyday chemistry and reading structural formulas.",
- "tags": [
-  "caffeine",
-  "molecule",
-  "ball and stick",
-  "organic chemistry",
-  "purine",
-  "fused rings",
-  "ring",
-  "nitrogen",
-  "oxygen",
-  "methyl group",
-  "coffee",
-  "stimulant",
-  "alkaloid",
-  "adenosine",
-  "structural formula",
-  "everyday chemistry"
- ],
- "kinds": [
-  "molecules"
- ],
- "origin": {
-  "by": "builder",
-  "model": "opus",
-  "seed": "kind: molecules"
- },
- "history": [
-  {
-   "version": 1,
-   "change": "first version"
-  }
- ],
- "usage": "Subject('c', 'caffeine-molecule', at: P(0, 0), size: 3.4, spots: [Spot('sixRing', label: 'Six ring')], params: [Param('steam', 0.7)])\n// parts: sixRing, fiveRing, nitrogen, oxygen, methyl, cup. anchors: top, cup, left, right, bottom. param steam 0..1 (steam and warm glow over the cup)",
- "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Reading the caffeine molecule',\n  steps: ['Caffeine', 'Two fused rings', 'Nitrogen and oxygen', 'Methyl groups', 'Why it wakes you'],\n  inputs: [Input('steam', 'Coffee heat', 0.7, min: 0, max: 1)],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final spots = [\n    <Spot>[Spot('cup', label: 'Coffee cup')],\n    <Spot>[Spot('sixRing', label: 'Six ring', tone: 'accent'), Spot('fiveRing', label: 'Five ring', tone: 'other')],\n    <Spot>[Spot('nitrogen', label: 'Nitrogen', tone: 'other'), Spot('oxygen', label: 'Oxygen', tone: 'accent')],\n    <Spot>[Spot('methyl', label: 'Methyl group, CH3', tone: 'accent')],\n    <Spot>[Spot('sixRing', label: 'Adenosine-like core', tone: 'accent')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'Caffeine is one small molecule: 24 atoms that dissolve out of roasted beans into hot water.',\n      'Its skeleton is two fused rings, a six ring and a five ring, sharing one carbon-carbon bond.',\n      'Four nitrogen atoms sit in the rings, and two oxygens hang off the six ring by double bonds.',\n      'Three methyl groups, CH3, cap three of the nitrogens and help caffeine pass into the brain.',\n      'The ring core resembles adenosine, a tiredness signal, so caffeine blocks its receptors and you feel alert.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Subject('c', 'caffeine-molecule', at: P(0, 0), size: 3.4, spots: spots, params: [Param('steam', f.number('steam'))]),\n          if (f.step == 4) Prop('brain', 'brain', label: 'Brain', at: P(3.6, -0.4), size: 1.4, tone: 'accent'),\n        ],\n        links: [if (f.step == 4) Link('c', 'brain', label: 'blocks adenosine', bend: 0.2)],\n      ),\n    ],\n    values: [Value('Formula', 'C8H10N4O2'), Value('Molar mass', 194, unit: 'g/mol'), Value('Atoms', 24)],\n  );\n}\n",
- "art": {
-  "box": [
-   300,
-   340
-  ],
-  "ground": false,
-  "palette": {
-   "carbonLight": [
-    "#9AA0B4",
-    "#A3A9C9"
-   ],
-   "carbon": [
-    "#5B6075",
-    "#636A8C"
-   ],
-   "carbonDark": [
-    "#2F3242",
-    "#2B2E48"
-   ],
-   "nitrogenLight": [
-    "#9DB8FF",
-    "#A9C0FF"
-   ],
-   "nitrogen": [
-    "#4A78EE",
-    "#5B86FF"
-   ],
-   "nitrogenDark": [
-    "#2443A8",
-    "#2E47B8"
-   ],
-   "oxygenLight": [
-    "#FFB0A6",
-    "#FFB8AE"
-   ],
-   "oxygen": [
-    "#EE5A55",
-    "#FF6461"
-   ],
-   "oxygenDark": [
-    "#A62F36",
-    "#B4304A"
-   ],
-   "hydrogenLight": [
-    "#FFFFFF",
-    "#FFFFFF"
-   ],
-   "hydrogen": [
-    "#E9EAF2",
-    "#DCDDF0"
-   ],
-   "hydrogenDark": [
-    "#A9ACBE",
-    "#8E91B8"
-   ],
-   "bond": [
-    "#C9CCD8",
-    "#A6A9D0"
-   ],
-   "bondDark": [
-    "#7E8296",
-    "#5C5F8E"
-   ],
-   "ringGlow": [
-    "#FFD27A",
-    "#FFC35A"
-   ],
-   "cup": [
-    "#FFFFFF",
-    "#F1ECFA"
-   ],
-   "cupShade": [
-    "#D8D2E4",
-    "#ABA0CE"
-   ],
-   "cupDark": [
-    "#A69CBF",
-    "#7D70A8"
-   ],
-   "coffee": [
-    "#5E3820",
-    "#55301C"
-   ],
-   "coffeeLight": [
-    "#B07548",
-    "#C0814F"
-   ],
-   "steam": [
-    "#FFFFFF",
-    "#E9E2FF"
-   ],
-   "glow": [
-    "#FFE3A3",
-    "#FFC870"
-   ]
-  },
-  "parts": {
-   "sixRing": {
-    "label": "Six ring",
-    "at": [
-     130,
-     125
-    ]
-   },
-   "fiveRing": {
-    "label": "Five ring",
-    "at": [
-     206,
-     125
-    ]
-   },
-   "nitrogen": {
-    "label": "Nitrogen",
-    "at": [
-     92,
-     103
-    ]
-   },
-   "oxygen": {
-    "label": "Oxygen",
-    "at": [
-     130,
-     42
-    ]
-   },
-   "methyl": {
-    "label": "Methyl group",
-    "at": [
-     58,
-     84
-    ]
-   },
-   "cup": {
-    "label": "Coffee cup",
-    "at": [
-     150,
-     295
-    ]
-   }
-  },
-  "anchors": {
-   "top": [
-    130,
-    24
-   ],
-   "cup": [
-    150,
-    262
-   ],
-   "left": [
-    36,
-    120
-   ],
-   "right": [
-    276,
-    125
-   ],
-   "bottom": [
-    150,
-    334
-   ]
-  },
-  "params": {
-   "steam": {
-    "min": 0,
-    "max": 1,
-    "value": 0.7,
-    "about": "heat of the coffee: steam and warm glow over the cup"
-   }
-  },
-  "shapes": [
-   {
-    "d": "M40 125 a115 115 0 1 0 230 0 a115 115 0 1 0 -230 0",
-    "fill": "glow/0.2",
-    "blur": 30,
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 5,
-     "origin": [
-      155,
-      125
-     ]
-    }
-   },
-   {
-    "d": "M72 326 a78 14 0 1 0 156 0 a78 14 0 1 0 -156 0",
-    "fill": "cupDark",
-    "part": "cup"
-   },
-   {
-    "d": "M72 321 a78 13 0 1 0 156 0 a78 13 0 1 0 -156 0",
-    "fill": {
-     "radial": [
-      130,
-      316,
-      90
-     ],
-     "stops": [
-      "cup",
-      "cupShade"
-     ]
-    },
-    "part": "cup"
-   },
-   {
-    "d": "M110 319 a40 7 0 1 0 80 0 a40 7 0 1 0 -80 0",
-    "fill": "cupShade/0.7"
-   },
-   {
-    "d": "M104 318 a46 7 0 1 0 92 0 a46 7 0 1 0 -92 0",
-    "fill": "cupDark/0.5",
-    "blur": 4
-   },
-   {
-    "d": "M199 274 C226 268 228 306 188 304",
-    "stroke": "cupDark",
-    "width": 11,
-    "part": "cup"
-   },
-   {
-    "d": "M199 274 C226 268 228 306 188 304",
-    "stroke": "cup",
-    "width": 6,
-    "part": "cup"
-   },
-   {
-    "d": "M98 262 C98 292 112 316 150 316 C188 316 202 292 202 262 Z",
-    "fill": {
-     "linear": [
-      98,
-      0,
-      202,
-      0
-     ],
-     "stops": [
-      "cup",
-      [
-       "cup",
-       0.4
-      ],
-      "cupShade"
-     ]
-    },
-    "part": "cup"
-   },
-   {
-    "d": "M104 290 C112 306 128 316 150 316 C172 316 188 306 196 290 C180 302 120 302 104 290 Z",
-    "fill": "cupShade/0.6"
-   },
-   {
-    "d": "M108 272 C110 288 118 302 130 309",
-    "stroke": "#FFFFFF/0.8",
-    "width": 4,
-    "blur": 1
-   },
-   {
-    "d": "M141 290 a9 6.5 0 1 0 18 0 a9 6.5 0 1 0 -18 0",
-    "fill": {
-     "linear": [
-      141,
-      284,
-      159,
-      296
-     ],
-     "stops": [
-      "coffeeLight",
-      "coffee"
-     ]
-    },
-    "part": "cup"
-   },
-   {
-    "d": "M150 284 C146 288 154 292 150 296",
-    "stroke": "coffee",
-    "width": 2
-   },
-   {
-    "d": "M98 262 a52 12 0 1 0 104 0 a52 12 0 1 0 -104 0",
-    "fill": "cupShade",
-    "part": "cup"
-   },
-   {
-    "d": "M102 262 a48 10 0 1 0 96 0 a48 10 0 1 0 -96 0",
-    "fill": "cupDark"
-   },
-   {
-    "d": "M104 263.5 a46 8.5 0 1 0 92 0 a46 8.5 0 1 0 -92 0",
-    "fill": {
-     "radial": [
-      138,
-      260,
-      50
-     ],
-     "stops": [
-      "coffeeLight",
-      "coffee"
-     ]
-    },
-    "part": "cup"
-   },
-   {
-    "d": "M124 261 a14 2.8 0 1 0 28 0 a14 2.8 0 1 0 -28 0",
-    "fill": "#FFFFFF/0.3",
-    "blur": 1.5
-   },
-   {
-    "d": "M90 256 a60 18 0 1 0 120 0 a60 18 0 1 0 -120 0",
-    "fill": "glow/0.3",
-    "blur": 14,
-    "change": {
-     "param": "steam",
-     "opacity": [
-      0.2,
-      1
-     ]
-    }
-   },
-   {
-    "d": "M132 252 C124 240 140 232 132 218 C126 208 136 200 134 192",
-    "stroke": "steam/0.55",
-    "width": 5,
-    "blur": 2,
-    "change": {
-     "param": "steam",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "sway",
-     "amount": 4,
-     "period": 3,
-     "origin": [
-      132,
-      252
-     ]
-    }
-   },
-   {
-    "d": "M150 250 C158 238 142 228 150 214 C156 204 146 196 150 186",
-    "stroke": "steam/0.5",
-    "width": 5,
-    "blur": 2,
-    "change": {
-     "param": "steam",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "sway",
-     "amount": 5,
-     "period": 3.6,
-     "origin": [
-      150,
-      250
-     ]
-    }
-   },
-   {
-    "d": "M168 252 C176 240 160 232 168 218 C174 208 164 200 166 192",
-    "stroke": "steam/0.55",
-    "width": 5,
-    "blur": 2,
-    "change": {
-     "param": "steam",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "sway",
-     "amount": 4,
-     "period": 3.2,
-     "origin": [
-      168,
-      252
-     ]
-    }
-   },
-   {
-    "d": "M130 81 L168 103 L168 147 L130 169 L92 147 L92 103 Z",
-    "fill": {
-     "radial": [
-      120,
-      115,
-      50
-     ],
-     "stops": [
-      "ringGlow/0.45",
-      "ringGlow/0.08"
-     ]
-    },
-    "part": "sixRing"
-   },
-   {
-    "d": "M168 103 L210 89 L236 125 L210 161 L168 147 Z",
-    "fill": {
-     "radial": [
-      200,
-      118,
-      40
-     ],
-     "stops": [
-      "ringGlow/0.45",
-      "ringGlow/0.08"
-     ]
-    },
-    "part": "fiveRing"
-   },
-   {
-    "d": "M92 103 L58 84 M130 169 L130 208 M210 89 L222 52",
-    "stroke": "bondDark",
-    "width": 9,
-    "part": "methyl"
-   },
-   {
-    "d": "M92 103 L58 84 M130 169 L130 208 M210 89 L222 52",
-    "stroke": "bond",
-    "width": 5,
-    "part": "methyl"
-   },
-   {
-    "d": "M58 84 L41 94 M58 84 L44 70 M58 84 L65 65 M130 208 L147 218 M130 208 L130 228 M130 208 L113 218 M222 52 L206 40 M222 52 L228 33 M222 52 L242 51",
-    "stroke": "bondDark",
-    "width": 7,
-    "part": "methyl"
-   },
-   {
-    "d": "M58 84 L41 94 M58 84 L44 70 M58 84 L65 65 M130 208 L147 218 M130 208 L130 228 M130 208 L113 218 M222 52 L206 40 M222 52 L228 33 M222 52 L242 51",
-    "stroke": "bond",
-    "width": 4,
-    "part": "methyl"
-   },
-   {
-    "d": "M236 125 L266 125",
-    "stroke": "bondDark",
-    "width": 7
-   },
-   {
-    "d": "M236 125 L266 125",
-    "stroke": "bond",
-    "width": 4
-   },
-   {
-    "d": "M125 81 L125 42 M135 81 L135 42 M94.4 151.4 L60.4 170.4 M89.6 142.6 L55.6 161.6",
-    "stroke": "bondDark",
-    "width": 8,
-    "part": "oxygen"
-   },
-   {
-    "d": "M125 81 L125 42 M135 81 L135 42 M94.4 151.4 L60.4 170.4 M89.6 142.6 L55.6 161.6",
-    "stroke": "bond",
-    "width": 4.5,
-    "part": "oxygen"
-   },
-   {
-    "d": "M92 103 L92 147 L130 169 L168 147 M168 103 L130 81 L92 103 M163 103 L163 147 M173 103 L173 147",
-    "stroke": "bondDark",
-    "width": 8,
-    "part": "sixRing"
-   },
-   {
-    "d": "M92 103 L92 147 L130 169 L168 147 M168 103 L130 81 L92 103 M163 103 L163 147 M173 103 L173 147",
-    "stroke": "bond",
-    "width": 4.5,
-    "part": "sixRing"
-   },
-   {
-    "d": "M168 103 L210 89 L236 125 M210 161 L168 147 M240 127.9 L214 163.9 M232 122.1 L206 158.1",
-    "stroke": "bondDark",
-    "width": 8,
-    "part": "fiveRing"
-   },
-   {
-    "d": "M168 103 L210 89 L236 125 M210 161 L168 147 M240 127.9 L214 163.9 M232 122.1 L206 158.1",
-    "stroke": "bond",
-    "width": 4.5,
-    "part": "fiveRing"
-   },
-   {
-    "d": "M32.5 94 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
-    "fill": "hydrogenDark",
-    "part": "methyl"
-   },
-   {
-    "d": "M34 94 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      38.5,
-      91.2,
-      9.8
-     ],
-     "stops": [
-      "hydrogenLight",
-      [
-       "hydrogen",
-       0.5
-      ],
-      "hydrogenDark"
-     ]
-    },
-    "part": "methyl"
-   },
-   {
-    "d": "M35.9 91.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
-    "fill": "#FFFFFF/0.8"
-   },
-   {
-    "d": "M35.5 70 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
-    "fill": "hydrogenDark",
-    "part": "methyl"
-   },
-   {
-    "d": "M37 70 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      41.5,
-      67.2,
-      9.8
-     ],
-     "stops": [
-      "hydrogenLight",
-      [
-       "hydrogen",
-       0.5
-      ],
-      "hydrogenDark"
-     ]
-    },
-    "part": "methyl"
-   },
-   {
-    "d": "M38.9 67.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
-    "fill": "#FFFFFF/0.8"
-   },
-   {
-    "d": "M56.5 65 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
-    "fill": "hydrogenDark",
-    "part": "methyl"
-   },
-   {
-    "d": "M58 65 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      62.5,
-      62.2,
-      9.8
-     ],
-     "stops": [
-      "hydrogenLight",
-      [
-       "hydrogen",
-       0.5
-      ],
-      "hydrogenDark"
-     ]
-    },
-    "part": "methyl"
-   },
-   {
-    "d": "M59.9 62.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
-    "fill": "#FFFFFF/0.8"
-   },
-   {
-    "d": "M138.5 218 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
-    "fill": "hydrogenDark",
-    "part": "methyl"
-   },
-   {
-    "d": "M140 218 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      144.5,
-      215.2,
-      9.8
-     ],
-     "stops": [
-      "hydrogenLight",
-      [
-       "hydrogen",
-       0.5
-      ],
-      "hydrogenDark"
-     ]
-    },
-    "part": "methyl"
-   },
-   {
-    "d": "M141.9 215.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
-    "fill": "#FFFFFF/0.8"
-   },
-   {
-    "d": "M121.5 228 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
-    "fill": "hydrogenDark",
-    "part": "methyl"
-   },
-   {
-    "d": "M123 228 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      127.5,
-      225.2,
-      9.8
-     ],
-     "stops": [
-      "hydrogenLight",
-      [
-       "hydrogen",
-       0.5
-      ],
-      "hydrogenDark"
-     ]
-    },
-    "part": "methyl"
-   },
-   {
-    "d": "M124.9 225.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
-    "fill": "#FFFFFF/0.8"
-   },
-   {
-    "d": "M104.5 218 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
-    "fill": "hydrogenDark",
-    "part": "methyl"
-   },
-   {
-    "d": "M106 218 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      110.5,
-      215.2,
-      9.8
-     ],
-     "stops": [
-      "hydrogenLight",
-      [
-       "hydrogen",
-       0.5
-      ],
-      "hydrogenDark"
-     ]
-    },
-    "part": "methyl"
-   },
-   {
-    "d": "M107.9 215.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
-    "fill": "#FFFFFF/0.8"
-   },
-   {
-    "d": "M197.5 40 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
-    "fill": "hydrogenDark",
-    "part": "methyl"
-   },
-   {
-    "d": "M199 40 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      203.5,
-      37.2,
-      9.8
-     ],
-     "stops": [
-      "hydrogenLight",
-      [
-       "hydrogen",
-       0.5
-      ],
-      "hydrogenDark"
-     ]
-    },
-    "part": "methyl"
-   },
-   {
-    "d": "M200.9 37.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
-    "fill": "#FFFFFF/0.8"
-   },
-   {
-    "d": "M219.5 33 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
-    "fill": "hydrogenDark",
-    "part": "methyl"
-   },
-   {
-    "d": "M221 33 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      225.5,
-      30.2,
-      9.8
-     ],
-     "stops": [
-      "hydrogenLight",
-      [
-       "hydrogen",
-       0.5
-      ],
-      "hydrogenDark"
-     ]
-    },
-    "part": "methyl"
-   },
-   {
-    "d": "M222.9 30.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
-    "fill": "#FFFFFF/0.8"
-   },
-   {
-    "d": "M233.5 51 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
-    "fill": "hydrogenDark",
-    "part": "methyl"
-   },
-   {
-    "d": "M235 51 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      239.5,
-      48.2,
-      9.8
-     ],
-     "stops": [
-      "hydrogenLight",
-      [
-       "hydrogen",
-       0.5
-      ],
-      "hydrogenDark"
-     ]
-    },
-    "part": "methyl"
-   },
-   {
-    "d": "M236.9 48.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
-    "fill": "#FFFFFF/0.8"
-   },
-   {
-    "d": "M257.5 125 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
-    "fill": "hydrogenDark"
-   },
-   {
-    "d": "M259 125 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      263.5,
-      122.2,
-      9.8
-     ],
-     "stops": [
-      "hydrogenLight",
-      [
-       "hydrogen",
-       0.5
-      ],
-      "hydrogenDark"
-     ]
-    }
-   },
-   {
-    "d": "M260.9 122.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
-    "fill": "#FFFFFF/0.8"
-   },
-   {
-    "d": "M44.5 84 a13.5 13.5 0 1 0 27 0 a13.5 13.5 0 1 0 -27 0",
-    "fill": "carbonDark",
-    "part": "methyl"
-   },
-   {
-    "d": "M46 84 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
-    "fill": {
-     "radial": [
-      53.8,
-      79.2,
-      16.8
-     ],
-     "stops": [
-      "carbonLight",
-      [
-       "carbon",
-       0.5
-      ],
-      "carbonDark"
-     ]
-    },
-    "part": "methyl"
-   },
-   {
-    "d": "M49.3 79 a4.1 2.6 0 1 0 8.2 0 a4.1 2.6 0 1 0 -8.2 0",
-    "fill": "#FFFFFF/0.6",
-    "blur": 1
-   },
-   {
-    "d": "M116.5 208 a13.5 13.5 0 1 0 27 0 a13.5 13.5 0 1 0 -27 0",
-    "fill": "carbonDark",
-    "part": "methyl"
-   },
-   {
-    "d": "M118 208 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
-    "fill": {
-     "radial": [
-      125.8,
-      203.2,
-      16.8
-     ],
-     "stops": [
-      "carbonLight",
-      [
-       "carbon",
-       0.5
-      ],
-      "carbonDark"
-     ]
-    },
-    "part": "methyl"
-   },
-   {
-    "d": "M121.3 203 a4.1 2.6 0 1 0 8.2 0 a4.1 2.6 0 1 0 -8.2 0",
-    "fill": "#FFFFFF/0.6",
-    "blur": 1
-   },
-   {
-    "d": "M208.5 52 a13.5 13.5 0 1 0 27 0 a13.5 13.5 0 1 0 -27 0",
-    "fill": "carbonDark",
-    "part": "methyl"
-   },
-   {
-    "d": "M210 52 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
-    "fill": {
-     "radial": [
-      217.8,
-      47.2,
-      16.8
-     ],
-     "stops": [
-      "carbonLight",
-      [
-       "carbon",
-       0.5
-      ],
-      "carbonDark"
-     ]
-    },
-    "part": "methyl"
-   },
-   {
-    "d": "M213.3 47 a4.1 2.6 0 1 0 8.2 0 a4.1 2.6 0 1 0 -8.2 0",
-    "fill": "#FFFFFF/0.6",
-    "blur": 1
-   },
-   {
-    "d": "M115.5 81 a14.5 14.5 0 1 0 29 0 a14.5 14.5 0 1 0 -29 0",
-    "fill": "carbonDark",
-    "part": "sixRing"
-   },
-   {
-    "d": "M117 81 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
-    "fill": {
-     "radial": [
-      125.5,
-      75.8,
-      18.2
-     ],
-     "stops": [
-      "carbonLight",
-      [
-       "carbon",
-       0.5
-      ],
-      "carbonDark"
-     ]
-    },
-    "part": "sixRing"
-   },
-   {
-    "d": "M120.6 75.5 a4.4 2.9 0 1 0 8.8 0 a4.4 2.9 0 1 0 -8.8 0",
-    "fill": "#FFFFFF/0.6",
-    "blur": 1
-   },
-   {
-    "d": "M77.5 147 a14.5 14.5 0 1 0 29 0 a14.5 14.5 0 1 0 -29 0",
-    "fill": "carbonDark",
-    "part": "sixRing"
-   },
-   {
-    "d": "M79 147 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
-    "fill": {
-     "radial": [
-      87.5,
-      141.8,
-      18.2
-     ],
-     "stops": [
-      "carbonLight",
-      [
-       "carbon",
-       0.5
-      ],
-      "carbonDark"
-     ]
-    },
-    "part": "sixRing"
-   },
-   {
-    "d": "M82.6 141.5 a4.4 2.9 0 1 0 8.8 0 a4.4 2.9 0 1 0 -8.8 0",
-    "fill": "#FFFFFF/0.6",
-    "blur": 1
-   },
-   {
-    "d": "M153.5 147 a14.5 14.5 0 1 0 29 0 a14.5 14.5 0 1 0 -29 0",
-    "fill": "carbonDark",
-    "part": "sixRing"
-   },
-   {
-    "d": "M155 147 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
-    "fill": {
-     "radial": [
-      163.5,
-      141.8,
-      18.2
-     ],
-     "stops": [
-      "carbonLight",
-      [
-       "carbon",
-       0.5
-      ],
-      "carbonDark"
-     ]
-    },
-    "part": "sixRing"
-   },
-   {
-    "d": "M158.6 141.5 a4.4 2.9 0 1 0 8.8 0 a4.4 2.9 0 1 0 -8.8 0",
-    "fill": "#FFFFFF/0.6",
-    "blur": 1
-   },
-   {
-    "d": "M153.5 103 a14.5 14.5 0 1 0 29 0 a14.5 14.5 0 1 0 -29 0",
-    "fill": "carbonDark",
-    "part": "sixRing"
-   },
-   {
-    "d": "M155 103 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
-    "fill": {
-     "radial": [
-      163.5,
-      97.8,
-      18.2
-     ],
-     "stops": [
-      "carbonLight",
-      [
-       "carbon",
-       0.5
-      ],
-      "carbonDark"
-     ]
-    },
-    "part": "sixRing"
-   },
-   {
-    "d": "M158.6 97.5 a4.4 2.9 0 1 0 8.8 0 a4.4 2.9 0 1 0 -8.8 0",
-    "fill": "#FFFFFF/0.6",
-    "blur": 1
-   },
-   {
-    "d": "M221.5 125 a14.5 14.5 0 1 0 29 0 a14.5 14.5 0 1 0 -29 0",
-    "fill": "carbonDark",
-    "part": "fiveRing"
-   },
-   {
-    "d": "M223 125 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
-    "fill": {
-     "radial": [
-      231.5,
-      119.8,
-      18.2
-     ],
-     "stops": [
-      "carbonLight",
-      [
-       "carbon",
-       0.5
-      ],
-      "carbonDark"
-     ]
-    },
-    "part": "fiveRing"
-   },
-   {
-    "d": "M226.6 119.5 a4.4 2.9 0 1 0 8.8 0 a4.4 2.9 0 1 0 -8.8 0",
-    "fill": "#FFFFFF/0.6",
-    "blur": 1
-   },
-   {
-    "d": "M76.5 103 a15.5 15.5 0 1 0 31 0 a15.5 15.5 0 1 0 -31 0",
-    "fill": "nitrogenDark",
-    "part": "nitrogen"
-   },
-   {
-    "d": "M78 103 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0",
-    "fill": {
-     "radial": [
-      87.1,
-      97.4,
-      19.6
-     ],
-     "stops": [
-      "nitrogenLight",
-      [
-       "nitrogen",
-       0.5
-      ],
-      "nitrogenDark"
-     ]
-    },
-    "part": "nitrogen"
-   },
-   {
-    "d": "M81.9 97.1 a4.8 3.1 0 1 0 9.6 0 a4.8 3.1 0 1 0 -9.6 0",
-    "fill": "#FFFFFF/0.65",
-    "blur": 1
-   },
-   {
-    "d": "M114.5 169 a15.5 15.5 0 1 0 31 0 a15.5 15.5 0 1 0 -31 0",
-    "fill": "nitrogenDark",
-    "part": "nitrogen"
-   },
-   {
-    "d": "M116 169 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0",
-    "fill": {
-     "radial": [
-      125.1,
-      163.4,
-      19.6
-     ],
-     "stops": [
-      "nitrogenLight",
-      [
-       "nitrogen",
-       0.5
-      ],
-      "nitrogenDark"
-     ]
-    },
-    "part": "nitrogen"
-   },
-   {
-    "d": "M119.9 163.1 a4.8 3.1 0 1 0 9.6 0 a4.8 3.1 0 1 0 -9.6 0",
-    "fill": "#FFFFFF/0.65",
-    "blur": 1
-   },
-   {
-    "d": "M194.5 89 a15.5 15.5 0 1 0 31 0 a15.5 15.5 0 1 0 -31 0",
-    "fill": "nitrogenDark",
-    "part": "nitrogen"
-   },
-   {
-    "d": "M196 89 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0",
-    "fill": {
-     "radial": [
-      205.1,
-      83.4,
-      19.6
-     ],
-     "stops": [
-      "nitrogenLight",
-      [
-       "nitrogen",
-       0.5
-      ],
-      "nitrogenDark"
-     ]
-    },
-    "part": "nitrogen"
-   },
-   {
-    "d": "M199.9 83.1 a4.8 3.1 0 1 0 9.6 0 a4.8 3.1 0 1 0 -9.6 0",
-    "fill": "#FFFFFF/0.65",
-    "blur": 1
-   },
-   {
-    "d": "M194.5 161 a15.5 15.5 0 1 0 31 0 a15.5 15.5 0 1 0 -31 0",
-    "fill": "nitrogenDark",
-    "part": "nitrogen"
-   },
-   {
-    "d": "M196 161 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0",
-    "fill": {
-     "radial": [
-      205.1,
-      155.4,
-      19.6
-     ],
-     "stops": [
-      "nitrogenLight",
-      [
-       "nitrogen",
-       0.5
-      ],
-      "nitrogenDark"
-     ]
-    },
-    "part": "nitrogen"
-   },
-   {
-    "d": "M199.9 155.1 a4.8 3.1 0 1 0 9.6 0 a4.8 3.1 0 1 0 -9.6 0",
-    "fill": "#FFFFFF/0.65",
-    "blur": 1
-   },
-   {
-    "d": "M113.5 42 a16.5 16.5 0 1 0 33 0 a16.5 16.5 0 1 0 -33 0",
-    "fill": "oxygenDark",
-    "part": "oxygen"
-   },
-   {
-    "d": "M115 42 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0",
-    "fill": {
-     "radial": [
-      124.7,
-      36,
-      21
-     ],
-     "stops": [
-      "oxygenLight",
-      [
-       "oxygen",
-       0.5
-      ],
-      "oxygenDark"
-     ]
-    },
-    "part": "oxygen"
-   },
-   {
-    "d": "M119.2 35.7 a5.1 3.3 0 1 0 10.2 0 a5.1 3.3 0 1 0 -10.2 0",
-    "fill": "#FFFFFF/0.65",
-    "blur": 1
-   },
-   {
-    "d": "M41.5 166 a16.5 16.5 0 1 0 33 0 a16.5 16.5 0 1 0 -33 0",
-    "fill": "oxygenDark",
-    "part": "oxygen"
-   },
-   {
-    "d": "M43 166 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0",
-    "fill": {
-     "radial": [
-      52.7,
-      160,
-      21
-     ],
-     "stops": [
-      "oxygenLight",
-      [
-       "oxygen",
-       0.5
-      ],
-      "oxygenDark"
-     ]
-    },
-    "part": "oxygen"
-   },
-   {
-    "d": "M47.2 159.7 a5.1 3.3 0 1 0 10.2 0 a5.1 3.3 0 1 0 -10.2 0",
-    "fill": "#FFFFFF/0.65",
-    "blur": 1
-   }
-  ]
- },
- "renders": {
-  "night": "renders/caffeine-molecule-night.png",
-  "day": "renders/caffeine-molecule-day.png"
- },
- "checks": {
-  "look": 64,
-  "scores": {
-   "fill": 3,
-   "focus": 4,
-   "depth": 4,
-   "type": 4,
-   "fit": 4,
-   "setting": 3,
-   "polish": 3
-  },
-  "note": "The molecule and cup are small and crowded into the left third of the stage, with the cup's steam overlapping the lower methyl group and a large empty gap before the brain, while the lab-bench backdrop is only a generic tiled wall.",
-  "layout": "pass",
-  "date": "2026-12-13"
- }
+	"id": "caffeine-molecule",
+	"version": 1,
+	"kind": "subject",
+	"title": "Caffeine molecule",
+	"description": "A ball and stick model of caffeine (C8H10N4O2): a six ring fused to a five ring, nitrogens in blue, two oxygens in red and three methyl groups, floating above a steaming coffee cup. For organic structure, how stimulants work, everyday chemistry and reading structural formulas.",
+	"tags": [
+		"caffeine",
+		"molecule",
+		"ball and stick",
+		"organic chemistry",
+		"purine",
+		"fused rings",
+		"ring",
+		"nitrogen",
+		"oxygen",
+		"methyl group",
+		"coffee",
+		"stimulant",
+		"alkaloid",
+		"adenosine",
+		"structural formula",
+		"everyday chemistry"
+	],
+	"kinds": ["molecules"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: molecules"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('c', 'caffeine-molecule', at: P(0, 0), size: 3.4, spots: [Spot('sixRing', label: 'Six ring')], params: [Param('steam', 0.7)])\n// parts: sixRing, fiveRing, nitrogen, oxygen, methyl, cup. anchors: top, cup, left, right, bottom. param steam 0..1 (steam and warm glow over the cup)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Reading the caffeine molecule',\n  steps: ['Caffeine', 'Two fused rings', 'Nitrogen and oxygen', 'Methyl groups', 'Why it wakes you'],\n  inputs: [Input('steam', 'Coffee heat', 0.7, min: 0, max: 1)],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final spots = [\n    <Spot>[Spot('cup', label: 'Coffee cup')],\n    <Spot>[Spot('sixRing', label: 'Six ring', tone: 'accent'), Spot('fiveRing', label: 'Five ring', tone: 'other')],\n    <Spot>[Spot('nitrogen', label: 'Nitrogen', tone: 'other'), Spot('oxygen', label: 'Oxygen', tone: 'accent')],\n    <Spot>[Spot('methyl', label: 'Methyl group, CH3', tone: 'accent')],\n    <Spot>[Spot('sixRing', label: 'Adenosine-like core', tone: 'accent')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'Caffeine is one small molecule: 24 atoms that dissolve out of roasted beans into hot water.',\n      'Its skeleton is two fused rings, a six ring and a five ring, sharing one carbon-carbon bond.',\n      'Four nitrogen atoms sit in the rings, and two oxygens hang off the six ring by double bonds.',\n      'Three methyl groups, CH3, cap three of the nitrogens and help caffeine pass into the brain.',\n      'The ring core resembles adenosine, a tiredness signal, so caffeine blocks its receptors and you feel alert.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Subject('c', 'caffeine-molecule', at: P(0, 0), size: 3.4, spots: spots, params: [Param('steam', f.number('steam'))]),\n          if (f.step == 4) Prop('brain', 'brain', label: 'Brain', at: P(3.6, -0.4), size: 1.4, tone: 'accent'),\n        ],\n        links: [if (f.step == 4) Link('c', 'brain', label: 'blocks adenosine', bend: 0.2)],\n      ),\n    ],\n    values: [Value('Formula', 'C8H10N4O2'), Value('Molar mass', 194, unit: 'g/mol'), Value('Atoms', 24)],\n  );\n}\n",
+	"art": {
+		"box": [300, 340],
+		"ground": false,
+		"palette": {
+			"carbonLight": ["#9AA0B4", "#A3A9C9"],
+			"carbon": ["#5B6075", "#636A8C"],
+			"carbonDark": ["#2F3242", "#2B2E48"],
+			"nitrogenLight": ["#9DB8FF", "#A9C0FF"],
+			"nitrogen": ["#4A78EE", "#5B86FF"],
+			"nitrogenDark": ["#2443A8", "#2E47B8"],
+			"oxygenLight": ["#FFB0A6", "#FFB8AE"],
+			"oxygen": ["#EE5A55", "#FF6461"],
+			"oxygenDark": ["#A62F36", "#B4304A"],
+			"hydrogenLight": ["#FFFFFF", "#FFFFFF"],
+			"hydrogen": ["#E9EAF2", "#DCDDF0"],
+			"hydrogenDark": ["#A9ACBE", "#8E91B8"],
+			"bond": ["#C9CCD8", "#A6A9D0"],
+			"bondDark": ["#7E8296", "#5C5F8E"],
+			"ringGlow": ["#FFD27A", "#FFC35A"],
+			"cup": ["#FFFFFF", "#F1ECFA"],
+			"cupShade": ["#D8D2E4", "#ABA0CE"],
+			"cupDark": ["#A69CBF", "#7D70A8"],
+			"coffee": ["#5E3820", "#55301C"],
+			"coffeeLight": ["#B07548", "#C0814F"],
+			"steam": ["#FFFFFF", "#E9E2FF"],
+			"glow": ["#FFE3A3", "#FFC870"]
+		},
+		"parts": {
+			"sixRing": {
+				"label": "Six ring",
+				"at": [130, 125]
+			},
+			"fiveRing": {
+				"label": "Five ring",
+				"at": [206, 125]
+			},
+			"nitrogen": {
+				"label": "Nitrogen",
+				"at": [92, 103]
+			},
+			"oxygen": {
+				"label": "Oxygen",
+				"at": [130, 42]
+			},
+			"methyl": {
+				"label": "Methyl group",
+				"at": [58, 84]
+			},
+			"cup": {
+				"label": "Coffee cup",
+				"at": [150, 295]
+			}
+		},
+		"anchors": {
+			"top": [130, 24],
+			"cup": [150, 262],
+			"left": [36, 120],
+			"right": [276, 125],
+			"bottom": [150, 334]
+		},
+		"params": {
+			"steam": {
+				"min": 0,
+				"max": 1,
+				"value": 0.7,
+				"about": "heat of the coffee: steam and warm glow over the cup"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M40 125 a115 115 0 1 0 230 0 a115 115 0 1 0 -230 0",
+				"fill": "glow/0.2",
+				"blur": 30,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 5,
+					"origin": [155, 125]
+				}
+			},
+			{
+				"d": "M72 326 a78 14 0 1 0 156 0 a78 14 0 1 0 -156 0",
+				"fill": "cupDark",
+				"part": "cup"
+			},
+			{
+				"d": "M72 321 a78 13 0 1 0 156 0 a78 13 0 1 0 -156 0",
+				"fill": {
+					"radial": [130, 316, 90],
+					"stops": ["cup", "cupShade"]
+				},
+				"part": "cup"
+			},
+			{
+				"d": "M110 319 a40 7 0 1 0 80 0 a40 7 0 1 0 -80 0",
+				"fill": "cupShade/0.7"
+			},
+			{
+				"d": "M104 318 a46 7 0 1 0 92 0 a46 7 0 1 0 -92 0",
+				"fill": "cupDark/0.5",
+				"blur": 4
+			},
+			{
+				"d": "M199 274 C226 268 228 306 188 304",
+				"stroke": "cupDark",
+				"width": 11,
+				"part": "cup"
+			},
+			{
+				"d": "M199 274 C226 268 228 306 188 304",
+				"stroke": "cup",
+				"width": 6,
+				"part": "cup"
+			},
+			{
+				"d": "M98 262 C98 292 112 316 150 316 C188 316 202 292 202 262 Z",
+				"fill": {
+					"linear": [98, 0, 202, 0],
+					"stops": ["cup", ["cup", 0.4], "cupShade"]
+				},
+				"part": "cup"
+			},
+			{
+				"d": "M104 290 C112 306 128 316 150 316 C172 316 188 306 196 290 C180 302 120 302 104 290 Z",
+				"fill": "cupShade/0.6"
+			},
+			{
+				"d": "M108 272 C110 288 118 302 130 309",
+				"stroke": "#FFFFFF/0.8",
+				"width": 4,
+				"blur": 1
+			},
+			{
+				"d": "M141 290 a9 6.5 0 1 0 18 0 a9 6.5 0 1 0 -18 0",
+				"fill": {
+					"linear": [141, 284, 159, 296],
+					"stops": ["coffeeLight", "coffee"]
+				},
+				"part": "cup"
+			},
+			{
+				"d": "M150 284 C146 288 154 292 150 296",
+				"stroke": "coffee",
+				"width": 2
+			},
+			{
+				"d": "M98 262 a52 12 0 1 0 104 0 a52 12 0 1 0 -104 0",
+				"fill": "cupShade",
+				"part": "cup"
+			},
+			{
+				"d": "M102 262 a48 10 0 1 0 96 0 a48 10 0 1 0 -96 0",
+				"fill": "cupDark"
+			},
+			{
+				"d": "M104 263.5 a46 8.5 0 1 0 92 0 a46 8.5 0 1 0 -92 0",
+				"fill": {
+					"radial": [138, 260, 50],
+					"stops": ["coffeeLight", "coffee"]
+				},
+				"part": "cup"
+			},
+			{
+				"d": "M124 261 a14 2.8 0 1 0 28 0 a14 2.8 0 1 0 -28 0",
+				"fill": "#FFFFFF/0.3",
+				"blur": 1.5
+			},
+			{
+				"d": "M90 256 a60 18 0 1 0 120 0 a60 18 0 1 0 -120 0",
+				"fill": "glow/0.3",
+				"blur": 14,
+				"change": {
+					"param": "steam",
+					"opacity": [0.2, 1]
+				}
+			},
+			{
+				"d": "M132 252 C124 240 140 232 132 218 C126 208 136 200 134 192",
+				"stroke": "steam/0.55",
+				"width": 5,
+				"blur": 2,
+				"change": {
+					"param": "steam",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 4,
+					"period": 3,
+					"origin": [132, 252]
+				}
+			},
+			{
+				"d": "M150 250 C158 238 142 228 150 214 C156 204 146 196 150 186",
+				"stroke": "steam/0.5",
+				"width": 5,
+				"blur": 2,
+				"change": {
+					"param": "steam",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 5,
+					"period": 3.6,
+					"origin": [150, 250]
+				}
+			},
+			{
+				"d": "M168 252 C176 240 160 232 168 218 C174 208 164 200 166 192",
+				"stroke": "steam/0.55",
+				"width": 5,
+				"blur": 2,
+				"change": {
+					"param": "steam",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 4,
+					"period": 3.2,
+					"origin": [168, 252]
+				}
+			},
+			{
+				"d": "M130 81 L168 103 L168 147 L130 169 L92 147 L92 103 Z",
+				"fill": {
+					"radial": [120, 115, 50],
+					"stops": ["ringGlow/0.45", "ringGlow/0.08"]
+				},
+				"part": "sixRing"
+			},
+			{
+				"d": "M168 103 L210 89 L236 125 L210 161 L168 147 Z",
+				"fill": {
+					"radial": [200, 118, 40],
+					"stops": ["ringGlow/0.45", "ringGlow/0.08"]
+				},
+				"part": "fiveRing"
+			},
+			{
+				"d": "M92 103 L58 84 M130 169 L130 208 M210 89 L222 52",
+				"stroke": "bondDark",
+				"width": 9,
+				"part": "methyl"
+			},
+			{
+				"d": "M92 103 L58 84 M130 169 L130 208 M210 89 L222 52",
+				"stroke": "bond",
+				"width": 5,
+				"part": "methyl"
+			},
+			{
+				"d": "M58 84 L41 94 M58 84 L44 70 M58 84 L65 65 M130 208 L147 218 M130 208 L130 228 M130 208 L113 218 M222 52 L206 40 M222 52 L228 33 M222 52 L242 51",
+				"stroke": "bondDark",
+				"width": 7,
+				"part": "methyl"
+			},
+			{
+				"d": "M58 84 L41 94 M58 84 L44 70 M58 84 L65 65 M130 208 L147 218 M130 208 L130 228 M130 208 L113 218 M222 52 L206 40 M222 52 L228 33 M222 52 L242 51",
+				"stroke": "bond",
+				"width": 4,
+				"part": "methyl"
+			},
+			{
+				"d": "M236 125 L266 125",
+				"stroke": "bondDark",
+				"width": 7
+			},
+			{
+				"d": "M236 125 L266 125",
+				"stroke": "bond",
+				"width": 4
+			},
+			{
+				"d": "M125 81 L125 42 M135 81 L135 42 M94.4 151.4 L60.4 170.4 M89.6 142.6 L55.6 161.6",
+				"stroke": "bondDark",
+				"width": 8,
+				"part": "oxygen"
+			},
+			{
+				"d": "M125 81 L125 42 M135 81 L135 42 M94.4 151.4 L60.4 170.4 M89.6 142.6 L55.6 161.6",
+				"stroke": "bond",
+				"width": 4.5,
+				"part": "oxygen"
+			},
+			{
+				"d": "M92 103 L92 147 L130 169 L168 147 M168 103 L130 81 L92 103 M163 103 L163 147 M173 103 L173 147",
+				"stroke": "bondDark",
+				"width": 8,
+				"part": "sixRing"
+			},
+			{
+				"d": "M92 103 L92 147 L130 169 L168 147 M168 103 L130 81 L92 103 M163 103 L163 147 M173 103 L173 147",
+				"stroke": "bond",
+				"width": 4.5,
+				"part": "sixRing"
+			},
+			{
+				"d": "M168 103 L210 89 L236 125 M210 161 L168 147 M240 127.9 L214 163.9 M232 122.1 L206 158.1",
+				"stroke": "bondDark",
+				"width": 8,
+				"part": "fiveRing"
+			},
+			{
+				"d": "M168 103 L210 89 L236 125 M210 161 L168 147 M240 127.9 L214 163.9 M232 122.1 L206 158.1",
+				"stroke": "bond",
+				"width": 4.5,
+				"part": "fiveRing"
+			},
+			{
+				"d": "M32.5 94 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
+				"fill": "hydrogenDark",
+				"part": "methyl"
+			},
+			{
+				"d": "M34 94 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": {
+					"radial": [38.5, 91.2, 9.8],
+					"stops": ["hydrogenLight", ["hydrogen", 0.5], "hydrogenDark"]
+				},
+				"part": "methyl"
+			},
+			{
+				"d": "M35.9 91.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.8"
+			},
+			{
+				"d": "M35.5 70 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
+				"fill": "hydrogenDark",
+				"part": "methyl"
+			},
+			{
+				"d": "M37 70 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": {
+					"radial": [41.5, 67.2, 9.8],
+					"stops": ["hydrogenLight", ["hydrogen", 0.5], "hydrogenDark"]
+				},
+				"part": "methyl"
+			},
+			{
+				"d": "M38.9 67.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.8"
+			},
+			{
+				"d": "M56.5 65 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
+				"fill": "hydrogenDark",
+				"part": "methyl"
+			},
+			{
+				"d": "M58 65 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": {
+					"radial": [62.5, 62.2, 9.8],
+					"stops": ["hydrogenLight", ["hydrogen", 0.5], "hydrogenDark"]
+				},
+				"part": "methyl"
+			},
+			{
+				"d": "M59.9 62.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.8"
+			},
+			{
+				"d": "M138.5 218 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
+				"fill": "hydrogenDark",
+				"part": "methyl"
+			},
+			{
+				"d": "M140 218 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": {
+					"radial": [144.5, 215.2, 9.8],
+					"stops": ["hydrogenLight", ["hydrogen", 0.5], "hydrogenDark"]
+				},
+				"part": "methyl"
+			},
+			{
+				"d": "M141.9 215.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.8"
+			},
+			{
+				"d": "M121.5 228 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
+				"fill": "hydrogenDark",
+				"part": "methyl"
+			},
+			{
+				"d": "M123 228 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": {
+					"radial": [127.5, 225.2, 9.8],
+					"stops": ["hydrogenLight", ["hydrogen", 0.5], "hydrogenDark"]
+				},
+				"part": "methyl"
+			},
+			{
+				"d": "M124.9 225.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.8"
+			},
+			{
+				"d": "M104.5 218 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
+				"fill": "hydrogenDark",
+				"part": "methyl"
+			},
+			{
+				"d": "M106 218 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": {
+					"radial": [110.5, 215.2, 9.8],
+					"stops": ["hydrogenLight", ["hydrogen", 0.5], "hydrogenDark"]
+				},
+				"part": "methyl"
+			},
+			{
+				"d": "M107.9 215.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.8"
+			},
+			{
+				"d": "M197.5 40 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
+				"fill": "hydrogenDark",
+				"part": "methyl"
+			},
+			{
+				"d": "M199 40 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": {
+					"radial": [203.5, 37.2, 9.8],
+					"stops": ["hydrogenLight", ["hydrogen", 0.5], "hydrogenDark"]
+				},
+				"part": "methyl"
+			},
+			{
+				"d": "M200.9 37.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.8"
+			},
+			{
+				"d": "M219.5 33 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
+				"fill": "hydrogenDark",
+				"part": "methyl"
+			},
+			{
+				"d": "M221 33 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": {
+					"radial": [225.5, 30.2, 9.8],
+					"stops": ["hydrogenLight", ["hydrogen", 0.5], "hydrogenDark"]
+				},
+				"part": "methyl"
+			},
+			{
+				"d": "M222.9 30.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.8"
+			},
+			{
+				"d": "M233.5 51 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
+				"fill": "hydrogenDark",
+				"part": "methyl"
+			},
+			{
+				"d": "M235 51 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": {
+					"radial": [239.5, 48.2, 9.8],
+					"stops": ["hydrogenLight", ["hydrogen", 0.5], "hydrogenDark"]
+				},
+				"part": "methyl"
+			},
+			{
+				"d": "M236.9 48.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.8"
+			},
+			{
+				"d": "M257.5 125 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0",
+				"fill": "hydrogenDark"
+			},
+			{
+				"d": "M259 125 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": {
+					"radial": [263.5, 122.2, 9.8],
+					"stops": ["hydrogenLight", ["hydrogen", 0.5], "hydrogenDark"]
+				}
+			},
+			{
+				"d": "M260.9 122.1 a2.4 1.6 0 1 0 4.8 0 a2.4 1.6 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.8"
+			},
+			{
+				"d": "M44.5 84 a13.5 13.5 0 1 0 27 0 a13.5 13.5 0 1 0 -27 0",
+				"fill": "carbonDark",
+				"part": "methyl"
+			},
+			{
+				"d": "M46 84 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+				"fill": {
+					"radial": [53.8, 79.2, 16.8],
+					"stops": ["carbonLight", ["carbon", 0.5], "carbonDark"]
+				},
+				"part": "methyl"
+			},
+			{
+				"d": "M49.3 79 a4.1 2.6 0 1 0 8.2 0 a4.1 2.6 0 1 0 -8.2 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 1
+			},
+			{
+				"d": "M116.5 208 a13.5 13.5 0 1 0 27 0 a13.5 13.5 0 1 0 -27 0",
+				"fill": "carbonDark",
+				"part": "methyl"
+			},
+			{
+				"d": "M118 208 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+				"fill": {
+					"radial": [125.8, 203.2, 16.8],
+					"stops": ["carbonLight", ["carbon", 0.5], "carbonDark"]
+				},
+				"part": "methyl"
+			},
+			{
+				"d": "M121.3 203 a4.1 2.6 0 1 0 8.2 0 a4.1 2.6 0 1 0 -8.2 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 1
+			},
+			{
+				"d": "M208.5 52 a13.5 13.5 0 1 0 27 0 a13.5 13.5 0 1 0 -27 0",
+				"fill": "carbonDark",
+				"part": "methyl"
+			},
+			{
+				"d": "M210 52 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+				"fill": {
+					"radial": [217.8, 47.2, 16.8],
+					"stops": ["carbonLight", ["carbon", 0.5], "carbonDark"]
+				},
+				"part": "methyl"
+			},
+			{
+				"d": "M213.3 47 a4.1 2.6 0 1 0 8.2 0 a4.1 2.6 0 1 0 -8.2 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 1
+			},
+			{
+				"d": "M115.5 81 a14.5 14.5 0 1 0 29 0 a14.5 14.5 0 1 0 -29 0",
+				"fill": "carbonDark",
+				"part": "sixRing"
+			},
+			{
+				"d": "M117 81 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
+				"fill": {
+					"radial": [125.5, 75.8, 18.2],
+					"stops": ["carbonLight", ["carbon", 0.5], "carbonDark"]
+				},
+				"part": "sixRing"
+			},
+			{
+				"d": "M120.6 75.5 a4.4 2.9 0 1 0 8.8 0 a4.4 2.9 0 1 0 -8.8 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 1
+			},
+			{
+				"d": "M77.5 147 a14.5 14.5 0 1 0 29 0 a14.5 14.5 0 1 0 -29 0",
+				"fill": "carbonDark",
+				"part": "sixRing"
+			},
+			{
+				"d": "M79 147 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
+				"fill": {
+					"radial": [87.5, 141.8, 18.2],
+					"stops": ["carbonLight", ["carbon", 0.5], "carbonDark"]
+				},
+				"part": "sixRing"
+			},
+			{
+				"d": "M82.6 141.5 a4.4 2.9 0 1 0 8.8 0 a4.4 2.9 0 1 0 -8.8 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 1
+			},
+			{
+				"d": "M153.5 147 a14.5 14.5 0 1 0 29 0 a14.5 14.5 0 1 0 -29 0",
+				"fill": "carbonDark",
+				"part": "sixRing"
+			},
+			{
+				"d": "M155 147 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
+				"fill": {
+					"radial": [163.5, 141.8, 18.2],
+					"stops": ["carbonLight", ["carbon", 0.5], "carbonDark"]
+				},
+				"part": "sixRing"
+			},
+			{
+				"d": "M158.6 141.5 a4.4 2.9 0 1 0 8.8 0 a4.4 2.9 0 1 0 -8.8 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 1
+			},
+			{
+				"d": "M153.5 103 a14.5 14.5 0 1 0 29 0 a14.5 14.5 0 1 0 -29 0",
+				"fill": "carbonDark",
+				"part": "sixRing"
+			},
+			{
+				"d": "M155 103 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
+				"fill": {
+					"radial": [163.5, 97.8, 18.2],
+					"stops": ["carbonLight", ["carbon", 0.5], "carbonDark"]
+				},
+				"part": "sixRing"
+			},
+			{
+				"d": "M158.6 97.5 a4.4 2.9 0 1 0 8.8 0 a4.4 2.9 0 1 0 -8.8 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 1
+			},
+			{
+				"d": "M221.5 125 a14.5 14.5 0 1 0 29 0 a14.5 14.5 0 1 0 -29 0",
+				"fill": "carbonDark",
+				"part": "fiveRing"
+			},
+			{
+				"d": "M223 125 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
+				"fill": {
+					"radial": [231.5, 119.8, 18.2],
+					"stops": ["carbonLight", ["carbon", 0.5], "carbonDark"]
+				},
+				"part": "fiveRing"
+			},
+			{
+				"d": "M226.6 119.5 a4.4 2.9 0 1 0 8.8 0 a4.4 2.9 0 1 0 -8.8 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 1
+			},
+			{
+				"d": "M76.5 103 a15.5 15.5 0 1 0 31 0 a15.5 15.5 0 1 0 -31 0",
+				"fill": "nitrogenDark",
+				"part": "nitrogen"
+			},
+			{
+				"d": "M78 103 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0",
+				"fill": {
+					"radial": [87.1, 97.4, 19.6],
+					"stops": ["nitrogenLight", ["nitrogen", 0.5], "nitrogenDark"]
+				},
+				"part": "nitrogen"
+			},
+			{
+				"d": "M81.9 97.1 a4.8 3.1 0 1 0 9.6 0 a4.8 3.1 0 1 0 -9.6 0",
+				"fill": "#FFFFFF/0.65",
+				"blur": 1
+			},
+			{
+				"d": "M114.5 169 a15.5 15.5 0 1 0 31 0 a15.5 15.5 0 1 0 -31 0",
+				"fill": "nitrogenDark",
+				"part": "nitrogen"
+			},
+			{
+				"d": "M116 169 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0",
+				"fill": {
+					"radial": [125.1, 163.4, 19.6],
+					"stops": ["nitrogenLight", ["nitrogen", 0.5], "nitrogenDark"]
+				},
+				"part": "nitrogen"
+			},
+			{
+				"d": "M119.9 163.1 a4.8 3.1 0 1 0 9.6 0 a4.8 3.1 0 1 0 -9.6 0",
+				"fill": "#FFFFFF/0.65",
+				"blur": 1
+			},
+			{
+				"d": "M194.5 89 a15.5 15.5 0 1 0 31 0 a15.5 15.5 0 1 0 -31 0",
+				"fill": "nitrogenDark",
+				"part": "nitrogen"
+			},
+			{
+				"d": "M196 89 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0",
+				"fill": {
+					"radial": [205.1, 83.4, 19.6],
+					"stops": ["nitrogenLight", ["nitrogen", 0.5], "nitrogenDark"]
+				},
+				"part": "nitrogen"
+			},
+			{
+				"d": "M199.9 83.1 a4.8 3.1 0 1 0 9.6 0 a4.8 3.1 0 1 0 -9.6 0",
+				"fill": "#FFFFFF/0.65",
+				"blur": 1
+			},
+			{
+				"d": "M194.5 161 a15.5 15.5 0 1 0 31 0 a15.5 15.5 0 1 0 -31 0",
+				"fill": "nitrogenDark",
+				"part": "nitrogen"
+			},
+			{
+				"d": "M196 161 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0",
+				"fill": {
+					"radial": [205.1, 155.4, 19.6],
+					"stops": ["nitrogenLight", ["nitrogen", 0.5], "nitrogenDark"]
+				},
+				"part": "nitrogen"
+			},
+			{
+				"d": "M199.9 155.1 a4.8 3.1 0 1 0 9.6 0 a4.8 3.1 0 1 0 -9.6 0",
+				"fill": "#FFFFFF/0.65",
+				"blur": 1
+			},
+			{
+				"d": "M113.5 42 a16.5 16.5 0 1 0 33 0 a16.5 16.5 0 1 0 -33 0",
+				"fill": "oxygenDark",
+				"part": "oxygen"
+			},
+			{
+				"d": "M115 42 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0",
+				"fill": {
+					"radial": [124.7, 36, 21],
+					"stops": ["oxygenLight", ["oxygen", 0.5], "oxygenDark"]
+				},
+				"part": "oxygen"
+			},
+			{
+				"d": "M119.2 35.7 a5.1 3.3 0 1 0 10.2 0 a5.1 3.3 0 1 0 -10.2 0",
+				"fill": "#FFFFFF/0.65",
+				"blur": 1
+			},
+			{
+				"d": "M41.5 166 a16.5 16.5 0 1 0 33 0 a16.5 16.5 0 1 0 -33 0",
+				"fill": "oxygenDark",
+				"part": "oxygen"
+			},
+			{
+				"d": "M43 166 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0",
+				"fill": {
+					"radial": [52.7, 160, 21],
+					"stops": ["oxygenLight", ["oxygen", 0.5], "oxygenDark"]
+				},
+				"part": "oxygen"
+			},
+			{
+				"d": "M47.2 159.7 a5.1 3.3 0 1 0 10.2 0 a5.1 3.3 0 1 0 -10.2 0",
+				"fill": "#FFFFFF/0.65",
+				"blur": 1
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/caffeine-molecule-night.png",
+		"day": "renders/caffeine-molecule-day.png"
+	},
+	"checks": {
+		"look": 64,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 4,
+			"fit": 4,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The molecule and cup are small and crowded into the left third of the stage, with the cup's steam overlapping the lower methyl group and a large empty gap before the brain, while the lab-bench backdrop is only a generic tiled wall.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
 }

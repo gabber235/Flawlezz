@@ -1,559 +1,381 @@
 {
- "id": "rosetta-stone",
- "version": 2,
- "kind": "subject",
- "title": "Rosetta Stone",
- "description": "The Rosetta Stone: a dark granodiorite stele on a museum plinth, with a broken top edge and three bands of the same decree in hieroglyphs, Demotic and ancient Greek, and a cartouche highlighted in gold. For decipherment, writing systems, translation, ancient Egypt and the history of linguistics.",
- "tags": [
-  "rosetta stone",
-  "hieroglyphs",
-  "demotic",
-  "ancient greek",
-  "decipherment",
-  "translation",
-  "writing systems",
-  "scripts",
-  "ancient egypt",
-  "egyptology",
-  "cartouche",
-  "champollion",
-  "thomas young",
-  "ptolemy",
-  "stele",
-  "linguistics",
-  "history of linguistics",
-  "inscription",
-  "museum"
- ],
- "kinds": [
-  "language structure",
-  "timelines and journeys"
- ],
- "origin": {
-  "by": "builder",
-  "model": "opus",
-  "seed": "kind: language structure, timelines and journeys"
- },
- "history": [
-  {
-   "version": 1,
-   "change": "first version"
-  },
-  {
-   "version": 2,
-   "change": "example timeline narrowed to 1795-1826 with three well spaced events so every label fits; stone drawn bigger with a deeper side face, a plinth, rim light and lighter night colours"
-  },
-  {
-   "version": 2,
-   "change": "repaired after checks"
-  }
- ],
- "usage": "Subject('rs', 'rosetta-stone', at: P(0, 0), size: 4, spots: [Spot('cartouche', label: 'Cartouche')], params: [Param('highlight', 1)])\n// parts: hieroglyphic-band, demotic-band, greek-band, cartouche, broken-edge. anchors: top, bottom, left, right. param highlight 0..1 (cartouche glow)",
- "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Reading the Rosetta Stone',\n  steps: ['One decree, three scripts', 'Start from the Greek', 'Demotic in the middle', 'A royal name', 'Hieroglyphs read again'],\n  look: 'studio',\n);\n\nScene frame(Frame f) {\n  final s = f.step;\n  final spots = <Spot>[\n    if (s == 0) Spot('broken-edge', label: 'Broken top', tone: 'muted'),\n    if (s == 0 || s == 4) Spot('hieroglyphic-band', label: 'Hieroglyphs', tone: s == 4 ? 'good' : 'main'),\n    if (s == 0 || s == 2) Spot('demotic-band', label: 'Demotic', tone: s == 2 ? 'accent' : 'main'),\n    if (s == 0 || s == 1) Spot('greek-band', label: 'Ancient Greek', tone: s == 1 ? 'accent' : 'main'),\n    if (s == 3) Spot('cartouche', label: 'Cartouche', tone: 'accent'),\n  ];\n  return Scene(\n    caption: [\n      'In 196 BC one priestly decree was carved three times: hieroglyphs on top, Demotic in the middle, ancient Greek below. The top is broken off.',\n      'Scholars in 1799 could still read Greek, so the bottom band told them what the whole stone says.',\n      'Demotic, the everyday Egyptian script, let them match Greek words to Egyptian sounds.',\n      'Royal names sit in oval rings called cartouches. Thomas Young matched this one to Ptolemy in the Greek, which gave the first sound values.',\n      'In 1822 Champollion showed that hieroglyphs mix sound signs and picture signs, and the script could be read again.',\n    ][s],\n    parts: [\n      Diagram(\n        things: <Thing>[\n          Subject('rs', 'rosetta-stone', at: P(0, 0), size: 4, spots: spots, params: [Param('highlight', s >= 3 ? 1.0 : 0.15)]),\n          if (s >= 3) Node('name', 'Ptolemy', sub: 'P-T-O-L-M-Y', shape: 'pill', at: P(4, -1.4), tone: s == 4 ? 'good' : 'accent'),\n        ],\n        links: <Link>[if (s >= 3) Link('rs.cartouche', 'name', style: 'dashed', tone: 'accent')],\n      ),\n      Timeline(from: 1795, to: 1826, events: [\n        Event('found', 1799, 'Found', tone: s == 1 ? 'accent' : 'muted'),\n        Event('young', 1814, 'Young', tone: s == 3 ? 'accent' : 'muted'),\n        Event('read', 1822, 'Champollion', tone: s == 4 ? 'good' : 'muted'),\n      ], now: <double>[1795, 1799, 1802, 1814, 1822][s]),\n    ],\n    values: [\n      Value('In focus', ['all three scripts', 'Greek', 'Demotic', 'cartouche', 'hieroglyphs'][s]),\n      Value('Year', ['196 BC', '1799', '1802', '1814', '1822'][s]),\n    ],\n  );\n}\n",
- "art": {
-  "box": [
-   220,
-   280
-  ],
-  "ground": true,
-  "palette": {
-   "stone": [
-    "#6A6577",
-    "#5A5470"
-   ],
-   "stoneLight": [
-    "#8D8899",
-    "#7E77A0"
-   ],
-   "stoneDark": [
-    "#3A3645",
-    "#2E2944"
-   ],
-   "side": [
-    "#2E2A38",
-    "#1E1A36"
-   ],
-   "fracture": [
-    "#A39CAE",
-    "#958DB8"
-   ],
-   "fractureDark": [
-    "#6E6880",
-    "#5C5580"
-   ],
-   "speck": [
-    "#D8C2BC",
-    "#B89CB8"
-   ],
-   "vein": [
-    "#D9A99A",
-    "#C08EA2"
-   ],
-   "carve": [
-    "#25212E",
-    "#15112A"
-   ],
-   "carveLit": [
-    "#B8B1C6",
-    "#A89ECC"
-   ],
-   "rim": [
-    "#FFF4E8",
-    "#C8BEFF"
-   ],
-   "plinth": [
-    "#D8C7B2",
-    "#4A4270"
-   ],
-   "plinthDark": [
-    "#A89580",
-    "#2C2650"
-   ],
-   "gold": [
-    "#F2B83A",
-    "#FFC84A"
-   ],
-   "goldLight": [
-    "#FFE29A",
-    "#FFE6A0"
-   ]
-  },
-  "parts": {
-   "hieroglyphic-band": {
-    "label": "Hieroglyphs",
-    "at": [
-     70,
-     110
-    ]
-   },
-   "demotic-band": {
-    "label": "Demotic",
-    "at": [
-     110,
-     157
-    ]
-   },
-   "greek-band": {
-    "label": "Ancient Greek",
-    "at": [
-     110,
-     224
-    ]
-   },
-   "cartouche": {
-    "label": "Cartouche",
-    "at": [
-     144,
-     94
-    ]
-   },
-   "broken-edge": {
-    "label": "Broken edge",
-    "at": [
-     100,
-     64
-    ]
-   }
-  },
-  "anchors": {
-   "top": [
-    146,
-    36
-   ],
-   "bottom": [
-    106,
-    274
-   ],
-   "left": [
-    21,
-    170
-   ],
-   "right": [
-    210,
-    140
-   ]
-  },
-  "params": {
-   "highlight": {
-    "min": 0,
-    "max": 1,
-    "value": 1,
-    "about": "how strongly the cartouche glows gold"
-   }
-  },
-  "shapes": [
-   {
-    "d": "M12 270 C12 262 30 258 110 258 C190 258 210 262 210 270 C210 278 190 280 110 280 C30 280 12 278 12 270 Z",
-    "fill": "plinthDark/0.45",
-    "blur": 6
-   },
-   {
-    "d": "M10 262 L212 262 L216 270 L216 276 L6 276 L6 270 Z",
-    "fill": {
-     "linear": [
-      0,
-      262,
-      0,
-      276
-     ],
-     "stops": [
-      "plinth",
-      "plinthDark"
-     ]
-    }
-   },
-   {
-    "d": "M10 262 L212 262 L214 266 L8 266 Z",
-    "fill": "#FFFFFF/0.22"
-   },
-   {
-    "d": "M190 30 L200 23 L210 30 L210 226 L198 242 L184 250 L184 246 L194 232 L194 34 Z",
-    "fill": {
-     "linear": [
-      194,
-      0,
-      210,
-      0
-     ],
-     "stops": [
-      "stoneDark",
-      "side"
-     ]
-    }
-   },
-   {
-    "d": "M194 34 L194 232 L198 236 L198 40 Z",
-    "fill": "side/0.6",
-    "blur": 3
-   },
-   {
-    "d": "M190 30 L200 23 L210 30",
-    "stroke": "fracture/0.7",
-    "width": 2
-   },
-   {
-    "d": "M22 98 L34 84 L44 88 L58 70 L72 74 L86 56 L100 60 L114 44 L130 48 L146 34 L160 38 L176 26 L190 30 L194 34 L194 232 L184 246 L174 250 L168 262 L28 262 L20 252 Z",
-    "fill": {
-     "linear": [
-      22,
-      30,
-      194,
-      262
-     ],
-     "stops": [
-      [
-       "stoneLight",
-       0
-      ],
-      [
-       "stone",
-       0.45
-      ],
-      [
-       "stoneDark",
-       1
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M164 40 L194 34 L194 232 L184 246 L174 250 L168 262 L150 262 L160 246 L172 232 L176 60 Z",
-    "fill": "stoneDark/0.4",
-    "blur": 6
-   },
-   {
-    "d": "M34 120 C40 104 70 96 92 104 C76 116 52 136 40 160 C32 150 30 132 34 120 Z",
-    "fill": "#FFFFFF/0.14",
-    "blur": 8
-   },
-   {
-    "d": "M28 246 L178 246 L168 262 L28 262 L20 252 Z",
-    "fill": {
-     "linear": [
-      0,
-      244,
-      0,
-      262
-     ],
-     "stops": [
-      "stoneDark/0",
-      "stoneDark/0.6"
-     ]
-    }
-   },
-   {
-    "d": "M22 214 C50 196 70 206 96 186 C120 168 140 176 170 150 C180 142 188 140 194 136",
-    "stroke": "vein/0.28",
-    "width": 5,
-    "blur": 2
-   },
-   {
-    "d": "M36.5 132 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M64.5 146 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M120.5 172 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M148.5 132 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M176.5 118 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M46.5 230 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M86.5 242 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M138.5 228 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M174.5 204 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M58.5 196 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M108.5 104 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M168.5 90 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M26.5 180 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M98.5 258 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M154.5 258 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0",
-    "fill": "speck/0.45"
-   },
-   {
-    "d": "M50.2 120 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M82.2 160 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M130.2 150 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M182.2 170 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M38.2 206 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M118.2 244 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M162.2 214 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M94.2 132 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M68.2 258 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M184.2 100 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M26.2 150 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M138.2 196 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0",
-    "fill": "carve/0.35"
-   },
-   {
-    "d": "M23 108 L34 94 L44 98 L58 80 L72 84 L86 66 L100 70 L114 54 L132 58 L146 44 L160 48 L174 36 L186 40 L194 44 L194 122 L23 122 Z",
-    "fill": {
-     "linear": [
-      0,
-      40,
-      0,
-      122
-     ],
-     "stops": [
-      "stoneLight/0.28",
-      "stoneLight/0.10"
-     ]
-    },
-    "part": "hieroglyphic-band"
-   },
-   {
-    "d": "M23 126 L194 126 L194 186 L22 186 Z",
-    "fill": {
-     "linear": [
-      0,
-      126,
-      0,
-      186
-     ],
-     "stops": [
-      "stoneLight/0.16",
-      "stoneLight/0.06"
-     ]
-    },
-    "part": "demotic-band"
-   },
-   {
-    "d": "M22 190 L194 190 L194 230 L184 243 L174 247 L169 256 L27 256 L21 249 Z",
-    "fill": {
-     "linear": [
-      0,
-      190,
-      0,
-      256
-     ],
-     "stops": [
-      "stoneLight/0.18",
-      "stoneLight/0.06"
-     ]
-    },
-    "part": "greek-band"
-   },
-   {
-    "d": "M22 98 L34 84 L44 88 L58 70 L72 74 L86 56 L100 60 L114 44 L130 48 L146 34 L160 38 L176 26 L190 30 L194 34 L194 44 L186 40 L174 36 L160 48 L146 44 L132 58 L114 54 L100 70 L86 66 L72 84 L58 80 L44 98 L34 94 L23 108 Z",
-    "fill": {
-     "linear": [
-      0,
-      26,
-      0,
-      108
-     ],
-     "stops": [
-      "fracture",
-      "fractureDark"
-     ]
-    },
-    "part": "broken-edge"
-   },
-   {
-    "d": "M58 70 L72 74 L64 79 Z M114 44 L130 48 L122 52 Z M176 26 L190 30 L182 34 Z M22 98 L34 84 L30 96 Z M146 34 L160 38 L152 41 Z",
-    "fill": "#FFFFFF/0.22",
-    "part": "broken-edge"
-   },
-   {
-    "d": "M44 88 L48 96 M86 56 L90 64 M146 34 L150 42 M100 60 L106 68 M176 26 L178 35",
-    "stroke": "fractureDark",
-    "width": 2,
-    "part": "broken-edge"
-   },
-   {
-    "d": "M23 108 L34 94 L44 98 L58 80 L72 84 L86 66 L100 70 L114 54 L132 58 L146 44 L160 48 L174 36 L186 40 L194 44",
-    "stroke": "stoneDark/0.7",
-    "width": 2
-   },
-   {
-    "d": "M22 98 L34 84 L44 88 L58 70 L72 74 L86 56 L100 60 L114 44 L130 48 L146 34 L160 38 L176 26 L190 30",
-    "stroke": "rim/0.45",
-    "width": 2
-   },
-   {
-    "d": "M26 124 L192 124 M26 188 L192 188",
-    "stroke": "carve/0.8",
-    "width": 2.4
-   },
-   {
-    "d": "M26 126.5 L192 126.5 M26 190.5 L192 190.5",
-    "stroke": "carveLit/0.4",
-    "width": 2
-   },
-   {
-    "d": "M152 57 L152 67 M157 62 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M167 58 L175 58 L175 66 L167 66 Z M179 67 C179 58 187 57 188 63 L184 67 M102 73 L102 83 M106 73 L106 83 M111 78 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M121 83 C121 74 129 73 131 79 L127 83 M135 74 L143 74 M135 78 L143 78 M135 82 L143 82 M148 73 L148 83 L154 83 M158 75 L166 75 L162 83 Z M170 78 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M181 73 L181 83 M185 73 L185 83 M64 89 L64 99 M68 94 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M78 90 L86 90 L86 98 L78 98 Z M90 99 C90 90 98 89 100 95 L96 99 M104 90 L112 90 M104 94 L112 94 M104 98 L112 98 M176 89 L176 99 M180 94 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M32 105 L32 115 M36 110 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M46 106 L54 106 L54 114 L46 114 Z M58 115 C58 106 66 105 68 111 L64 115 M72 105 L72 115 M76 105 L76 115 M82 106 L90 106 M82 110 L90 110 M82 114 L90 114 M96 106 L104 106 L100 114 Z M108 110 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M118 105 L118 115 L124 115 M128 115 C128 106 136 105 138 111 L134 115 M142 106 L150 106 L150 114 L142 114 Z M154 105 L154 115 M158 105 L158 115 M164 110 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M174 106 L182 106 M174 110 L182 110 M174 114 L182 114 M188 105 L188 115",
-    "stroke": "carveLit/0.35",
-    "width": 3.6,
-    "part": "hieroglyphic-band"
-   },
-   {
-    "d": "M152 57 L152 67 M157 62 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M167 58 L175 58 L175 66 L167 66 Z M179 67 C179 58 187 57 188 63 L184 67 M102 73 L102 83 M106 73 L106 83 M111 78 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M121 83 C121 74 129 73 131 79 L127 83 M135 74 L143 74 M135 78 L143 78 M135 82 L143 82 M148 73 L148 83 L154 83 M158 75 L166 75 L162 83 Z M170 78 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M181 73 L181 83 M185 73 L185 83 M64 89 L64 99 M68 94 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M78 90 L86 90 L86 98 L78 98 Z M90 99 C90 90 98 89 100 95 L96 99 M104 90 L112 90 M104 94 L112 94 M104 98 L112 98 M176 89 L176 99 M180 94 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M32 105 L32 115 M36 110 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M46 106 L54 106 L54 114 L46 114 Z M58 115 C58 106 66 105 68 111 L64 115 M72 105 L72 115 M76 105 L76 115 M82 106 L90 106 M82 110 L90 110 M82 114 L90 114 M96 106 L104 106 L100 114 Z M108 110 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M118 105 L118 115 L124 115 M128 115 C128 106 136 105 138 111 L134 115 M142 106 L150 106 L150 114 L142 114 Z M154 105 L154 115 M158 105 L158 115 M164 110 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M174 106 L182 106 M174 110 L182 110 M174 114 L182 114 M188 105 L188 115",
-    "stroke": "carve",
-    "width": 2.2,
-    "part": "hieroglyphic-band"
-   },
-   {
-    "d": "M30 136 C34 132 38 140 42 136 C46 132 48 138 52 134 M58 138 C62 132 66 132 68 136 L74 134 M80 136 C84 140 88 132 92 136 C96 140 100 132 104 134 M110 134 L116 138 C120 134 124 134 128 138 M134 136 C138 132 142 140 146 136 M152 138 C156 132 160 134 164 136 C168 138 172 132 176 136 M182 134 L190 138 M30 150 C34 146 36 154 40 150 L46 148 M52 152 C56 146 62 146 64 150 C66 154 70 146 74 150 M80 148 L86 152 C90 148 94 148 96 152 M102 150 C106 146 110 154 114 150 C118 146 120 152 124 148 M130 152 C134 146 140 148 142 150 M148 150 C152 154 156 146 160 150 L166 148 M172 152 C176 146 182 148 188 150 M30 164 C34 160 38 168 42 164 M48 166 C52 160 58 160 60 164 C62 168 66 160 70 164 M76 162 L82 166 C86 162 90 162 92 166 M98 164 C102 160 106 168 110 164 C114 160 118 166 122 162 M128 166 C132 160 136 162 140 164 L146 162 M152 164 C156 168 160 160 164 164 C168 168 172 160 176 164 M182 162 L190 166 M30 178 C34 174 36 182 40 178 L46 176 M52 180 C56 174 62 174 64 178 M70 178 C74 182 78 174 82 178 C86 182 90 174 94 178 M100 176 L106 180 C110 176 114 176 116 180 M122 178 C126 174 130 182 134 178 M140 180 C144 174 150 176 152 178 L158 176 M164 178 C168 182 172 174 176 178 C180 182 184 174 188 178",
-    "stroke": "carveLit/0.32",
-    "width": 3.6,
-    "part": "demotic-band"
-   },
-   {
-    "d": "M30 136 C34 132 38 140 42 136 C46 132 48 138 52 134 M58 138 C62 132 66 132 68 136 L74 134 M80 136 C84 140 88 132 92 136 C96 140 100 132 104 134 M110 134 L116 138 C120 134 124 134 128 138 M134 136 C138 132 142 140 146 136 M152 138 C156 132 160 134 164 136 C168 138 172 132 176 136 M182 134 L190 138 M30 150 C34 146 36 154 40 150 L46 148 M52 152 C56 146 62 146 64 150 C66 154 70 146 74 150 M80 148 L86 152 C90 148 94 148 96 152 M102 150 C106 146 110 154 114 150 C118 146 120 152 124 148 M130 152 C134 146 140 148 142 150 M148 150 C152 154 156 146 160 150 L166 148 M172 152 C176 146 182 148 188 150 M30 164 C34 160 38 168 42 164 M48 166 C52 160 58 160 60 164 C62 168 66 160 70 164 M76 162 L82 166 C86 162 90 162 92 166 M98 164 C102 160 106 168 110 164 C114 160 118 166 122 162 M128 166 C132 160 136 162 140 164 L146 162 M152 164 C156 168 160 160 164 164 C168 168 172 160 176 164 M182 162 L190 166 M30 178 C34 174 36 182 40 178 L46 176 M52 180 C56 174 62 174 64 178 M70 178 C74 182 78 174 82 178 C86 182 90 174 94 178 M100 176 L106 180 C110 176 114 176 116 180 M122 178 C126 174 130 182 134 178 M140 180 C144 174 150 176 152 178 L158 176 M164 178 C168 182 172 174 176 178 C180 182 184 174 188 178",
-    "stroke": "carve",
-    "width": 2.2,
-    "part": "demotic-band"
-   },
-   {
-    "d": "M30 203 L30 197 L34 197 L34 203 M37 197 L41 197 M39 197 L39 203 M44 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M52 203 L54 197 L56 203 M62 197 L62 203 M65 203 L65 197 L69 203 L69 197 M72 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M83 197 L87 197 M85 197 L85 203 M90 203 L92 197 L94 203 M97 197 L97 203 M100 203 L100 197 L104 197 L104 203 M110 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M118 203 L118 197 L122 203 L122 197 M125 197 L125 203 M131 203 L133 197 L135 203 M138 197 L142 197 M140 197 L140 203 M145 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M153 203 L153 197 L157 197 L157 203 M163 197 L163 203 M166 203 L166 197 L170 203 L170 197 M173 197 L177 197 M175 197 L175 203 M180 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M30 215 L30 209 L34 215 L34 209 M37 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M45 209 L45 215 M48 209 L52 209 M50 209 L50 215 M56 215 L58 209 L60 215 M63 215 L63 209 L67 209 L67 215 M70 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M80 209 L80 215 M83 215 L85 209 L87 215 M90 215 L90 209 L94 215 L94 209 M97 209 L101 209 M99 209 L99 215 M106 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M114 215 L114 209 L118 209 L118 215 M121 209 L121 215 M127 209 L131 209 M129 209 L129 215 M134 215 L136 209 L138 215 M141 215 L141 209 L145 215 L145 209 M148 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M158 215 L158 209 L162 209 L162 215 M165 209 L165 215 M168 209 L172 209 M170 209 L170 215 M177 215 L179 209 L181 215 M184 209 L184 215 M30 227 L30 221 L34 221 L34 227 M37 221 L41 221 M39 221 L39 227 M44 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M52 227 L54 221 L56 227 M62 221 L62 227 M65 227 L65 221 L69 227 L69 221 M72 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M83 221 L87 221 M85 221 L85 227 M90 227 L92 221 L94 227 M97 221 L97 227 M100 227 L100 221 L104 221 L104 227 M110 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M118 227 L118 221 L122 227 L122 221 M125 221 L125 227 M131 227 L133 221 L135 227 M138 221 L142 221 M140 221 L140 227 M145 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M153 227 L153 221 L157 221 L157 227 M163 221 L163 227 M166 227 L166 221 L170 227 L170 221 M173 221 L177 221 M175 221 L175 227 M180 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M30 239 L30 233 L34 239 L34 233 M37 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M45 233 L45 239 M48 233 L52 233 M50 233 L50 239 M56 239 L58 233 L60 239 M63 239 L63 233 L67 233 L67 239 M70 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M80 233 L80 239 M83 239 L85 233 L87 239 M90 239 L90 233 L94 239 L94 233 M97 233 L101 233 M99 233 L99 239 M106 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M114 239 L114 233 L118 233 L118 239 M121 233 L121 239 M127 233 L131 233 M129 233 L129 239 M134 239 L136 233 L138 239 M141 239 L141 233 L145 239 L145 233 M148 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M158 239 L158 233 L162 233 L162 239 M165 233 L165 239 M168 233 L172 233 M170 233 L170 239 M177 239 L179 233 L181 239 M30 251 L30 245 L34 245 L34 251 M37 245 L41 245 M39 245 L39 251 M44 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M52 251 L54 245 L56 251 M62 245 L62 251 M65 251 L65 245 L69 251 L69 245 M72 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M83 245 L87 245 M85 245 L85 251 M90 251 L92 245 L94 251 M97 245 L97 251 M100 251 L100 245 L104 245 L104 251 M110 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M118 251 L118 245 L122 251 L122 245 M125 245 L125 251 M131 251 L133 245 L135 251 M138 245 L142 245 M140 245 L140 251 M145 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
-    "stroke": "carveLit/0.3",
-    "width": 3.2,
-    "part": "greek-band"
-   },
-   {
-    "d": "M30 203 L30 197 L34 197 L34 203 M37 197 L41 197 M39 197 L39 203 M44 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M52 203 L54 197 L56 203 M62 197 L62 203 M65 203 L65 197 L69 203 L69 197 M72 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M83 197 L87 197 M85 197 L85 203 M90 203 L92 197 L94 203 M97 197 L97 203 M100 203 L100 197 L104 197 L104 203 M110 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M118 203 L118 197 L122 203 L122 197 M125 197 L125 203 M131 203 L133 197 L135 203 M138 197 L142 197 M140 197 L140 203 M145 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M153 203 L153 197 L157 197 L157 203 M163 197 L163 203 M166 203 L166 197 L170 203 L170 197 M173 197 L177 197 M175 197 L175 203 M180 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M30 215 L30 209 L34 215 L34 209 M37 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M45 209 L45 215 M48 209 L52 209 M50 209 L50 215 M56 215 L58 209 L60 215 M63 215 L63 209 L67 209 L67 215 M70 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M80 209 L80 215 M83 215 L85 209 L87 215 M90 215 L90 209 L94 215 L94 209 M97 209 L101 209 M99 209 L99 215 M106 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M114 215 L114 209 L118 209 L118 215 M121 209 L121 215 M127 209 L131 209 M129 209 L129 215 M134 215 L136 209 L138 215 M141 215 L141 209 L145 215 L145 209 M148 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M158 215 L158 209 L162 209 L162 215 M165 209 L165 215 M168 209 L172 209 M170 209 L170 215 M177 215 L179 209 L181 215 M184 209 L184 215 M30 227 L30 221 L34 221 L34 227 M37 221 L41 221 M39 221 L39 227 M44 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M52 227 L54 221 L56 227 M62 221 L62 227 M65 227 L65 221 L69 227 L69 221 M72 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M83 221 L87 221 M85 221 L85 227 M90 227 L92 221 L94 227 M97 221 L97 227 M100 227 L100 221 L104 221 L104 227 M110 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M118 227 L118 221 L122 227 L122 221 M125 221 L125 227 M131 227 L133 221 L135 227 M138 221 L142 221 M140 221 L140 227 M145 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M153 227 L153 221 L157 221 L157 227 M163 221 L163 227 M166 227 L166 221 L170 227 L170 221 M173 221 L177 221 M175 221 L175 227 M180 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M30 239 L30 233 L34 239 L34 233 M37 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M45 233 L45 239 M48 233 L52 233 M50 233 L50 239 M56 239 L58 233 L60 239 M63 239 L63 233 L67 233 L67 239 M70 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M80 233 L80 239 M83 239 L85 233 L87 239 M90 239 L90 233 L94 239 L94 233 M97 233 L101 233 M99 233 L99 239 M106 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M114 239 L114 233 L118 233 L118 239 M121 233 L121 239 M127 233 L131 233 M129 233 L129 239 M134 239 L136 233 L138 239 M141 239 L141 233 L145 239 L145 233 M148 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M158 239 L158 233 L162 233 L162 239 M165 233 L165 239 M168 233 L172 233 M170 233 L170 239 M177 239 L179 233 L181 239 M30 251 L30 245 L34 245 L34 251 M37 245 L41 245 M39 245 L39 251 M44 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M52 251 L54 245 L56 251 M62 245 L62 251 M65 251 L65 245 L69 251 L69 245 M72 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M83 245 L87 245 M85 245 L85 251 M90 251 L92 245 L94 251 M97 245 L97 251 M100 251 L100 245 L104 245 L104 251 M110 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M118 251 L118 245 L122 251 L122 245 M125 245 L125 251 M131 251 L133 245 L135 251 M138 245 L142 245 M140 245 L140 251 M145 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
-    "stroke": "carve",
-    "width": 2,
-    "part": "greek-band"
-   },
-   {
-    "d": "M100 94 C100 72 188 72 188 94 C188 116 100 116 100 94 Z",
-    "fill": "gold/0.3",
-    "blur": 16,
-    "change": {
-     "param": "highlight",
-     "opacity": [
-      0,
-      1
-     ]
-    }
-   },
-   {
-    "d": "M116 94 C116 80 172 80 172 94 C172 108 116 108 116 94 Z",
-    "fill": "gold/0.5",
-    "blur": 9,
-    "part": "cartouche",
-    "change": {
-     "param": "highlight",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.06,
-     "period": 2.6,
-     "origin": [
-      144,
-      94
-     ]
-    }
-   },
-   {
-    "d": "M122 86 C115 86 115 102 122 102 L162 102 C169 102 169 86 162 86 Z M170 84 L170 104",
-    "stroke": "carve",
-    "width": 2.6,
-    "part": "cartouche"
-   },
-   {
-    "d": "M122 86 C115 86 115 102 122 102 L162 102 C169 102 169 86 162 86 Z",
-    "fill": {
-     "linear": [
-      0,
-      86,
-      0,
-      102
-     ],
-     "stops": [
-      "goldLight/0.4",
-      "gold/0.2"
-     ]
-    },
-    "part": "cartouche",
-    "change": {
-     "param": "highlight",
-     "opacity": [
-      0.2,
-      1
-     ]
-    }
-   },
-   {
-    "d": "M122 86 C115 86 115 102 122 102 L162 102 C169 102 169 86 162 86 Z M170 84 L170 104",
-    "stroke": "gold",
-    "width": 2.4,
-    "part": "cartouche",
-    "change": {
-     "param": "highlight",
-     "opacity": [
-      0,
-      1
-     ]
-    }
-   },
-   {
-    "d": "M126 89 L132 89 L132 99 L126 99 Z M136 94 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M146 99 C146 90 154 89 156 95 L152 99 M160 89 L160 99",
-    "stroke": "carve",
-    "width": 2.2,
-    "part": "cartouche"
-   },
-   {
-    "d": "M126 89 L132 89 L132 99 L126 99 Z M136 94 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M146 99 C146 90 154 89 156 95 L152 99 M160 89 L160 99",
-    "stroke": "goldLight",
-    "width": 2,
-    "part": "cartouche",
-    "change": {
-     "param": "highlight",
-     "opacity": [
-      0,
-      1
-     ]
-    }
-   },
-   {
-    "d": "M21 250 L22 100 L34 86",
-    "stroke": "rim/0.5",
-    "width": 2.5
-   },
-   {
-    "d": "M194 36 L194 232 L184 246",
-    "stroke": "stoneDark",
-    "width": 2
-   },
-   {
-    "d": "M20 252 L24 246 L27 254 L28 262 Z M184 246 L190 238 L194 240 Z M22 160 L27 164 L22 170 Z",
-    "fill": "fracture/0.6"
-   }
-  ]
- },
- "renders": {
-  "night": "renders/rosetta-stone-night.png",
-  "day": "renders/rosetta-stone-day.png"
- },
- "checks": {
-  "look": 54,
-  "scores": {
-   "fill": 3,
-   "focus": 4,
-   "depth": 3,
-   "type": 3,
-   "fit": 4,
-   "setting": 2,
-   "polish": 3
-  },
-  "note": "The stone is recognisable but sits small in the left corner of a generic gradient backdrop with no museum or Egyptian setting, and the tiny timeline labels and cramped gold cartouche arrow weaken the scene.",
-  "layout": "pass",
-  "date": "2026-12-13"
- }
+	"id": "rosetta-stone",
+	"version": 2,
+	"kind": "subject",
+	"title": "Rosetta Stone",
+	"description": "The Rosetta Stone: a dark granodiorite stele on a museum plinth, with a broken top edge and three bands of the same decree in hieroglyphs, Demotic and ancient Greek, and a cartouche highlighted in gold. For decipherment, writing systems, translation, ancient Egypt and the history of linguistics.",
+	"tags": [
+		"rosetta stone",
+		"hieroglyphs",
+		"demotic",
+		"ancient greek",
+		"decipherment",
+		"translation",
+		"writing systems",
+		"scripts",
+		"ancient egypt",
+		"egyptology",
+		"cartouche",
+		"champollion",
+		"thomas young",
+		"ptolemy",
+		"stele",
+		"linguistics",
+		"history of linguistics",
+		"inscription",
+		"museum"
+	],
+	"kinds": ["language structure", "timelines and journeys"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: language structure, timelines and journeys"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		},
+		{
+			"version": 2,
+			"change": "example timeline narrowed to 1795-1826 with three well spaced events so every label fits; stone drawn bigger with a deeper side face, a plinth, rim light and lighter night colours"
+		},
+		{
+			"version": 2,
+			"change": "repaired after checks"
+		}
+	],
+	"usage": "Subject('rs', 'rosetta-stone', at: P(0, 0), size: 4, spots: [Spot('cartouche', label: 'Cartouche')], params: [Param('highlight', 1)])\n// parts: hieroglyphic-band, demotic-band, greek-band, cartouche, broken-edge. anchors: top, bottom, left, right. param highlight 0..1 (cartouche glow)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Reading the Rosetta Stone',\n  steps: ['One decree, three scripts', 'Start from the Greek', 'Demotic in the middle', 'A royal name', 'Hieroglyphs read again'],\n  look: 'studio',\n);\n\nScene frame(Frame f) {\n  final s = f.step;\n  final spots = <Spot>[\n    if (s == 0) Spot('broken-edge', label: 'Broken top', tone: 'muted'),\n    if (s == 0 || s == 4) Spot('hieroglyphic-band', label: 'Hieroglyphs', tone: s == 4 ? 'good' : 'main'),\n    if (s == 0 || s == 2) Spot('demotic-band', label: 'Demotic', tone: s == 2 ? 'accent' : 'main'),\n    if (s == 0 || s == 1) Spot('greek-band', label: 'Ancient Greek', tone: s == 1 ? 'accent' : 'main'),\n    if (s == 3) Spot('cartouche', label: 'Cartouche', tone: 'accent'),\n  ];\n  return Scene(\n    caption: [\n      'In 196 BC one priestly decree was carved three times: hieroglyphs on top, Demotic in the middle, ancient Greek below. The top is broken off.',\n      'Scholars in 1799 could still read Greek, so the bottom band told them what the whole stone says.',\n      'Demotic, the everyday Egyptian script, let them match Greek words to Egyptian sounds.',\n      'Royal names sit in oval rings called cartouches. Thomas Young matched this one to Ptolemy in the Greek, which gave the first sound values.',\n      'In 1822 Champollion showed that hieroglyphs mix sound signs and picture signs, and the script could be read again.',\n    ][s],\n    parts: [\n      Diagram(\n        things: <Thing>[\n          Subject('rs', 'rosetta-stone', at: P(0, 0), size: 4, spots: spots, params: [Param('highlight', s >= 3 ? 1.0 : 0.15)]),\n          if (s >= 3) Node('name', 'Ptolemy', sub: 'P-T-O-L-M-Y', shape: 'pill', at: P(4, -1.4), tone: s == 4 ? 'good' : 'accent'),\n        ],\n        links: <Link>[if (s >= 3) Link('rs.cartouche', 'name', style: 'dashed', tone: 'accent')],\n      ),\n      Timeline(from: 1795, to: 1826, events: [\n        Event('found', 1799, 'Found', tone: s == 1 ? 'accent' : 'muted'),\n        Event('young', 1814, 'Young', tone: s == 3 ? 'accent' : 'muted'),\n        Event('read', 1822, 'Champollion', tone: s == 4 ? 'good' : 'muted'),\n      ], now: <double>[1795, 1799, 1802, 1814, 1822][s]),\n    ],\n    values: [\n      Value('In focus', ['all three scripts', 'Greek', 'Demotic', 'cartouche', 'hieroglyphs'][s]),\n      Value('Year', ['196 BC', '1799', '1802', '1814', '1822'][s]),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [220, 280],
+		"ground": true,
+		"palette": {
+			"stone": ["#6A6577", "#5A5470"],
+			"stoneLight": ["#8D8899", "#7E77A0"],
+			"stoneDark": ["#3A3645", "#2E2944"],
+			"side": ["#2E2A38", "#1E1A36"],
+			"fracture": ["#A39CAE", "#958DB8"],
+			"fractureDark": ["#6E6880", "#5C5580"],
+			"speck": ["#D8C2BC", "#B89CB8"],
+			"vein": ["#D9A99A", "#C08EA2"],
+			"carve": ["#25212E", "#15112A"],
+			"carveLit": ["#B8B1C6", "#A89ECC"],
+			"rim": ["#FFF4E8", "#C8BEFF"],
+			"plinth": ["#D8C7B2", "#4A4270"],
+			"plinthDark": ["#A89580", "#2C2650"],
+			"gold": ["#F2B83A", "#FFC84A"],
+			"goldLight": ["#FFE29A", "#FFE6A0"]
+		},
+		"parts": {
+			"hieroglyphic-band": {
+				"label": "Hieroglyphs",
+				"at": [70, 110]
+			},
+			"demotic-band": {
+				"label": "Demotic",
+				"at": [110, 157]
+			},
+			"greek-band": {
+				"label": "Ancient Greek",
+				"at": [110, 224]
+			},
+			"cartouche": {
+				"label": "Cartouche",
+				"at": [144, 94]
+			},
+			"broken-edge": {
+				"label": "Broken edge",
+				"at": [100, 64]
+			}
+		},
+		"anchors": {
+			"top": [146, 36],
+			"bottom": [106, 274],
+			"left": [21, 170],
+			"right": [210, 140]
+		},
+		"params": {
+			"highlight": {
+				"min": 0,
+				"max": 1,
+				"value": 1,
+				"about": "how strongly the cartouche glows gold"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M12 270 C12 262 30 258 110 258 C190 258 210 262 210 270 C210 278 190 280 110 280 C30 280 12 278 12 270 Z",
+				"fill": "plinthDark/0.45",
+				"blur": 6
+			},
+			{
+				"d": "M10 262 L212 262 L216 270 L216 276 L6 276 L6 270 Z",
+				"fill": {
+					"linear": [0, 262, 0, 276],
+					"stops": ["plinth", "plinthDark"]
+				}
+			},
+			{
+				"d": "M10 262 L212 262 L214 266 L8 266 Z",
+				"fill": "#FFFFFF/0.22"
+			},
+			{
+				"d": "M190 30 L200 23 L210 30 L210 226 L198 242 L184 250 L184 246 L194 232 L194 34 Z",
+				"fill": {
+					"linear": [194, 0, 210, 0],
+					"stops": ["stoneDark", "side"]
+				}
+			},
+			{
+				"d": "M194 34 L194 232 L198 236 L198 40 Z",
+				"fill": "side/0.6",
+				"blur": 3
+			},
+			{
+				"d": "M190 30 L200 23 L210 30",
+				"stroke": "fracture/0.7",
+				"width": 2
+			},
+			{
+				"d": "M22 98 L34 84 L44 88 L58 70 L72 74 L86 56 L100 60 L114 44 L130 48 L146 34 L160 38 L176 26 L190 30 L194 34 L194 232 L184 246 L174 250 L168 262 L28 262 L20 252 Z",
+				"fill": {
+					"linear": [22, 30, 194, 262],
+					"stops": [["stoneLight", 0], ["stone", 0.45], ["stoneDark", 1]]
+				}
+			},
+			{
+				"d": "M164 40 L194 34 L194 232 L184 246 L174 250 L168 262 L150 262 L160 246 L172 232 L176 60 Z",
+				"fill": "stoneDark/0.4",
+				"blur": 6
+			},
+			{
+				"d": "M34 120 C40 104 70 96 92 104 C76 116 52 136 40 160 C32 150 30 132 34 120 Z",
+				"fill": "#FFFFFF/0.14",
+				"blur": 8
+			},
+			{
+				"d": "M28 246 L178 246 L168 262 L28 262 L20 252 Z",
+				"fill": {
+					"linear": [0, 244, 0, 262],
+					"stops": ["stoneDark/0", "stoneDark/0.6"]
+				}
+			},
+			{
+				"d": "M22 214 C50 196 70 206 96 186 C120 168 140 176 170 150 C180 142 188 140 194 136",
+				"stroke": "vein/0.28",
+				"width": 5,
+				"blur": 2
+			},
+			{
+				"d": "M36.5 132 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M64.5 146 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M120.5 172 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M148.5 132 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M176.5 118 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M46.5 230 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M86.5 242 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M138.5 228 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M174.5 204 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M58.5 196 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M108.5 104 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M168.5 90 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M26.5 180 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M98.5 258 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M154.5 258 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0",
+				"fill": "speck/0.45"
+			},
+			{
+				"d": "M50.2 120 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M82.2 160 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M130.2 150 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M182.2 170 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M38.2 206 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M118.2 244 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M162.2 214 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M94.2 132 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M68.2 258 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M184.2 100 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M26.2 150 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M138.2 196 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0",
+				"fill": "carve/0.35"
+			},
+			{
+				"d": "M23 108 L34 94 L44 98 L58 80 L72 84 L86 66 L100 70 L114 54 L132 58 L146 44 L160 48 L174 36 L186 40 L194 44 L194 122 L23 122 Z",
+				"fill": {
+					"linear": [0, 40, 0, 122],
+					"stops": ["stoneLight/0.28", "stoneLight/0.10"]
+				},
+				"part": "hieroglyphic-band"
+			},
+			{
+				"d": "M23 126 L194 126 L194 186 L22 186 Z",
+				"fill": {
+					"linear": [0, 126, 0, 186],
+					"stops": ["stoneLight/0.16", "stoneLight/0.06"]
+				},
+				"part": "demotic-band"
+			},
+			{
+				"d": "M22 190 L194 190 L194 230 L184 243 L174 247 L169 256 L27 256 L21 249 Z",
+				"fill": {
+					"linear": [0, 190, 0, 256],
+					"stops": ["stoneLight/0.18", "stoneLight/0.06"]
+				},
+				"part": "greek-band"
+			},
+			{
+				"d": "M22 98 L34 84 L44 88 L58 70 L72 74 L86 56 L100 60 L114 44 L130 48 L146 34 L160 38 L176 26 L190 30 L194 34 L194 44 L186 40 L174 36 L160 48 L146 44 L132 58 L114 54 L100 70 L86 66 L72 84 L58 80 L44 98 L34 94 L23 108 Z",
+				"fill": {
+					"linear": [0, 26, 0, 108],
+					"stops": ["fracture", "fractureDark"]
+				},
+				"part": "broken-edge"
+			},
+			{
+				"d": "M58 70 L72 74 L64 79 Z M114 44 L130 48 L122 52 Z M176 26 L190 30 L182 34 Z M22 98 L34 84 L30 96 Z M146 34 L160 38 L152 41 Z",
+				"fill": "#FFFFFF/0.22",
+				"part": "broken-edge"
+			},
+			{
+				"d": "M44 88 L48 96 M86 56 L90 64 M146 34 L150 42 M100 60 L106 68 M176 26 L178 35",
+				"stroke": "fractureDark",
+				"width": 2,
+				"part": "broken-edge"
+			},
+			{
+				"d": "M23 108 L34 94 L44 98 L58 80 L72 84 L86 66 L100 70 L114 54 L132 58 L146 44 L160 48 L174 36 L186 40 L194 44",
+				"stroke": "stoneDark/0.7",
+				"width": 2
+			},
+			{
+				"d": "M22 98 L34 84 L44 88 L58 70 L72 74 L86 56 L100 60 L114 44 L130 48 L146 34 L160 38 L176 26 L190 30",
+				"stroke": "rim/0.45",
+				"width": 2
+			},
+			{
+				"d": "M26 124 L192 124 M26 188 L192 188",
+				"stroke": "carve/0.8",
+				"width": 2.4
+			},
+			{
+				"d": "M26 126.5 L192 126.5 M26 190.5 L192 190.5",
+				"stroke": "carveLit/0.4",
+				"width": 2
+			},
+			{
+				"d": "M152 57 L152 67 M157 62 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M167 58 L175 58 L175 66 L167 66 Z M179 67 C179 58 187 57 188 63 L184 67 M102 73 L102 83 M106 73 L106 83 M111 78 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M121 83 C121 74 129 73 131 79 L127 83 M135 74 L143 74 M135 78 L143 78 M135 82 L143 82 M148 73 L148 83 L154 83 M158 75 L166 75 L162 83 Z M170 78 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M181 73 L181 83 M185 73 L185 83 M64 89 L64 99 M68 94 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M78 90 L86 90 L86 98 L78 98 Z M90 99 C90 90 98 89 100 95 L96 99 M104 90 L112 90 M104 94 L112 94 M104 98 L112 98 M176 89 L176 99 M180 94 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M32 105 L32 115 M36 110 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M46 106 L54 106 L54 114 L46 114 Z M58 115 C58 106 66 105 68 111 L64 115 M72 105 L72 115 M76 105 L76 115 M82 106 L90 106 M82 110 L90 110 M82 114 L90 114 M96 106 L104 106 L100 114 Z M108 110 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M118 105 L118 115 L124 115 M128 115 C128 106 136 105 138 111 L134 115 M142 106 L150 106 L150 114 L142 114 Z M154 105 L154 115 M158 105 L158 115 M164 110 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M174 106 L182 106 M174 110 L182 110 M174 114 L182 114 M188 105 L188 115",
+				"stroke": "carveLit/0.35",
+				"width": 3.6,
+				"part": "hieroglyphic-band"
+			},
+			{
+				"d": "M152 57 L152 67 M157 62 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M167 58 L175 58 L175 66 L167 66 Z M179 67 C179 58 187 57 188 63 L184 67 M102 73 L102 83 M106 73 L106 83 M111 78 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M121 83 C121 74 129 73 131 79 L127 83 M135 74 L143 74 M135 78 L143 78 M135 82 L143 82 M148 73 L148 83 L154 83 M158 75 L166 75 L162 83 Z M170 78 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M181 73 L181 83 M185 73 L185 83 M64 89 L64 99 M68 94 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M78 90 L86 90 L86 98 L78 98 Z M90 99 C90 90 98 89 100 95 L96 99 M104 90 L112 90 M104 94 L112 94 M104 98 L112 98 M176 89 L176 99 M180 94 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M32 105 L32 115 M36 110 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M46 106 L54 106 L54 114 L46 114 Z M58 115 C58 106 66 105 68 111 L64 115 M72 105 L72 115 M76 105 L76 115 M82 106 L90 106 M82 110 L90 110 M82 114 L90 114 M96 106 L104 106 L100 114 Z M108 110 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M118 105 L118 115 L124 115 M128 115 C128 106 136 105 138 111 L134 115 M142 106 L150 106 L150 114 L142 114 Z M154 105 L154 115 M158 105 L158 115 M164 110 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M174 106 L182 106 M174 110 L182 110 M174 114 L182 114 M188 105 L188 115",
+				"stroke": "carve",
+				"width": 2.2,
+				"part": "hieroglyphic-band"
+			},
+			{
+				"d": "M30 136 C34 132 38 140 42 136 C46 132 48 138 52 134 M58 138 C62 132 66 132 68 136 L74 134 M80 136 C84 140 88 132 92 136 C96 140 100 132 104 134 M110 134 L116 138 C120 134 124 134 128 138 M134 136 C138 132 142 140 146 136 M152 138 C156 132 160 134 164 136 C168 138 172 132 176 136 M182 134 L190 138 M30 150 C34 146 36 154 40 150 L46 148 M52 152 C56 146 62 146 64 150 C66 154 70 146 74 150 M80 148 L86 152 C90 148 94 148 96 152 M102 150 C106 146 110 154 114 150 C118 146 120 152 124 148 M130 152 C134 146 140 148 142 150 M148 150 C152 154 156 146 160 150 L166 148 M172 152 C176 146 182 148 188 150 M30 164 C34 160 38 168 42 164 M48 166 C52 160 58 160 60 164 C62 168 66 160 70 164 M76 162 L82 166 C86 162 90 162 92 166 M98 164 C102 160 106 168 110 164 C114 160 118 166 122 162 M128 166 C132 160 136 162 140 164 L146 162 M152 164 C156 168 160 160 164 164 C168 168 172 160 176 164 M182 162 L190 166 M30 178 C34 174 36 182 40 178 L46 176 M52 180 C56 174 62 174 64 178 M70 178 C74 182 78 174 82 178 C86 182 90 174 94 178 M100 176 L106 180 C110 176 114 176 116 180 M122 178 C126 174 130 182 134 178 M140 180 C144 174 150 176 152 178 L158 176 M164 178 C168 182 172 174 176 178 C180 182 184 174 188 178",
+				"stroke": "carveLit/0.32",
+				"width": 3.6,
+				"part": "demotic-band"
+			},
+			{
+				"d": "M30 136 C34 132 38 140 42 136 C46 132 48 138 52 134 M58 138 C62 132 66 132 68 136 L74 134 M80 136 C84 140 88 132 92 136 C96 140 100 132 104 134 M110 134 L116 138 C120 134 124 134 128 138 M134 136 C138 132 142 140 146 136 M152 138 C156 132 160 134 164 136 C168 138 172 132 176 136 M182 134 L190 138 M30 150 C34 146 36 154 40 150 L46 148 M52 152 C56 146 62 146 64 150 C66 154 70 146 74 150 M80 148 L86 152 C90 148 94 148 96 152 M102 150 C106 146 110 154 114 150 C118 146 120 152 124 148 M130 152 C134 146 140 148 142 150 M148 150 C152 154 156 146 160 150 L166 148 M172 152 C176 146 182 148 188 150 M30 164 C34 160 38 168 42 164 M48 166 C52 160 58 160 60 164 C62 168 66 160 70 164 M76 162 L82 166 C86 162 90 162 92 166 M98 164 C102 160 106 168 110 164 C114 160 118 166 122 162 M128 166 C132 160 136 162 140 164 L146 162 M152 164 C156 168 160 160 164 164 C168 168 172 160 176 164 M182 162 L190 166 M30 178 C34 174 36 182 40 178 L46 176 M52 180 C56 174 62 174 64 178 M70 178 C74 182 78 174 82 178 C86 182 90 174 94 178 M100 176 L106 180 C110 176 114 176 116 180 M122 178 C126 174 130 182 134 178 M140 180 C144 174 150 176 152 178 L158 176 M164 178 C168 182 172 174 176 178 C180 182 184 174 188 178",
+				"stroke": "carve",
+				"width": 2.2,
+				"part": "demotic-band"
+			},
+			{
+				"d": "M30 203 L30 197 L34 197 L34 203 M37 197 L41 197 M39 197 L39 203 M44 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M52 203 L54 197 L56 203 M62 197 L62 203 M65 203 L65 197 L69 203 L69 197 M72 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M83 197 L87 197 M85 197 L85 203 M90 203 L92 197 L94 203 M97 197 L97 203 M100 203 L100 197 L104 197 L104 203 M110 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M118 203 L118 197 L122 203 L122 197 M125 197 L125 203 M131 203 L133 197 L135 203 M138 197 L142 197 M140 197 L140 203 M145 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M153 203 L153 197 L157 197 L157 203 M163 197 L163 203 M166 203 L166 197 L170 203 L170 197 M173 197 L177 197 M175 197 L175 203 M180 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M30 215 L30 209 L34 215 L34 209 M37 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M45 209 L45 215 M48 209 L52 209 M50 209 L50 215 M56 215 L58 209 L60 215 M63 215 L63 209 L67 209 L67 215 M70 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M80 209 L80 215 M83 215 L85 209 L87 215 M90 215 L90 209 L94 215 L94 209 M97 209 L101 209 M99 209 L99 215 M106 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M114 215 L114 209 L118 209 L118 215 M121 209 L121 215 M127 209 L131 209 M129 209 L129 215 M134 215 L136 209 L138 215 M141 215 L141 209 L145 215 L145 209 M148 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M158 215 L158 209 L162 209 L162 215 M165 209 L165 215 M168 209 L172 209 M170 209 L170 215 M177 215 L179 209 L181 215 M184 209 L184 215 M30 227 L30 221 L34 221 L34 227 M37 221 L41 221 M39 221 L39 227 M44 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M52 227 L54 221 L56 227 M62 221 L62 227 M65 227 L65 221 L69 227 L69 221 M72 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M83 221 L87 221 M85 221 L85 227 M90 227 L92 221 L94 227 M97 221 L97 227 M100 227 L100 221 L104 221 L104 227 M110 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M118 227 L118 221 L122 227 L122 221 M125 221 L125 227 M131 227 L133 221 L135 227 M138 221 L142 221 M140 221 L140 227 M145 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M153 227 L153 221 L157 221 L157 227 M163 221 L163 227 M166 227 L166 221 L170 227 L170 221 M173 221 L177 221 M175 221 L175 227 M180 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M30 239 L30 233 L34 239 L34 233 M37 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M45 233 L45 239 M48 233 L52 233 M50 233 L50 239 M56 239 L58 233 L60 239 M63 239 L63 233 L67 233 L67 239 M70 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M80 233 L80 239 M83 239 L85 233 L87 239 M90 239 L90 233 L94 239 L94 233 M97 233 L101 233 M99 233 L99 239 M106 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M114 239 L114 233 L118 233 L118 239 M121 233 L121 239 M127 233 L131 233 M129 233 L129 239 M134 239 L136 233 L138 239 M141 239 L141 233 L145 239 L145 233 M148 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M158 239 L158 233 L162 233 L162 239 M165 233 L165 239 M168 233 L172 233 M170 233 L170 239 M177 239 L179 233 L181 239 M30 251 L30 245 L34 245 L34 251 M37 245 L41 245 M39 245 L39 251 M44 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M52 251 L54 245 L56 251 M62 245 L62 251 M65 251 L65 245 L69 251 L69 245 M72 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M83 245 L87 245 M85 245 L85 251 M90 251 L92 245 L94 251 M97 245 L97 251 M100 251 L100 245 L104 245 L104 251 M110 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M118 251 L118 245 L122 251 L122 245 M125 245 L125 251 M131 251 L133 245 L135 251 M138 245 L142 245 M140 245 L140 251 M145 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"stroke": "carveLit/0.3",
+				"width": 3.2,
+				"part": "greek-band"
+			},
+			{
+				"d": "M30 203 L30 197 L34 197 L34 203 M37 197 L41 197 M39 197 L39 203 M44 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M52 203 L54 197 L56 203 M62 197 L62 203 M65 203 L65 197 L69 203 L69 197 M72 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M83 197 L87 197 M85 197 L85 203 M90 203 L92 197 L94 203 M97 197 L97 203 M100 203 L100 197 L104 197 L104 203 M110 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M118 203 L118 197 L122 203 L122 197 M125 197 L125 203 M131 203 L133 197 L135 203 M138 197 L142 197 M140 197 L140 203 M145 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M153 203 L153 197 L157 197 L157 203 M163 197 L163 203 M166 203 L166 197 L170 203 L170 197 M173 197 L177 197 M175 197 L175 203 M180 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M30 215 L30 209 L34 215 L34 209 M37 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M45 209 L45 215 M48 209 L52 209 M50 209 L50 215 M56 215 L58 209 L60 215 M63 215 L63 209 L67 209 L67 215 M70 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M80 209 L80 215 M83 215 L85 209 L87 215 M90 215 L90 209 L94 215 L94 209 M97 209 L101 209 M99 209 L99 215 M106 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M114 215 L114 209 L118 209 L118 215 M121 209 L121 215 M127 209 L131 209 M129 209 L129 215 M134 215 L136 209 L138 215 M141 215 L141 209 L145 215 L145 209 M148 212 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M158 215 L158 209 L162 209 L162 215 M165 209 L165 215 M168 209 L172 209 M170 209 L170 215 M177 215 L179 209 L181 215 M184 209 L184 215 M30 227 L30 221 L34 221 L34 227 M37 221 L41 221 M39 221 L39 227 M44 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M52 227 L54 221 L56 227 M62 221 L62 227 M65 227 L65 221 L69 227 L69 221 M72 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M83 221 L87 221 M85 221 L85 227 M90 227 L92 221 L94 227 M97 221 L97 227 M100 227 L100 221 L104 221 L104 227 M110 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M118 227 L118 221 L122 227 L122 221 M125 221 L125 227 M131 227 L133 221 L135 227 M138 221 L142 221 M140 221 L140 227 M145 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M153 227 L153 221 L157 221 L157 227 M163 221 L163 227 M166 227 L166 221 L170 227 L170 221 M173 221 L177 221 M175 221 L175 227 M180 224 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M30 239 L30 233 L34 239 L34 233 M37 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M45 233 L45 239 M48 233 L52 233 M50 233 L50 239 M56 239 L58 233 L60 239 M63 239 L63 233 L67 233 L67 239 M70 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M80 233 L80 239 M83 239 L85 233 L87 239 M90 239 L90 233 L94 239 L94 233 M97 233 L101 233 M99 233 L99 239 M106 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M114 239 L114 233 L118 233 L118 239 M121 233 L121 239 M127 233 L131 233 M129 233 L129 239 M134 239 L136 233 L138 239 M141 239 L141 233 L145 239 L145 233 M148 236 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M158 239 L158 233 L162 233 L162 239 M165 233 L165 239 M168 233 L172 233 M170 233 L170 239 M177 239 L179 233 L181 239 M30 251 L30 245 L34 245 L34 251 M37 245 L41 245 M39 245 L39 251 M44 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M52 251 L54 245 L56 251 M62 245 L62 251 M65 251 L65 245 L69 251 L69 245 M72 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M83 245 L87 245 M85 245 L85 251 M90 251 L92 245 L94 251 M97 245 L97 251 M100 251 L100 245 L104 245 L104 251 M110 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M118 251 L118 245 L122 251 L122 245 M125 245 L125 251 M131 251 L133 245 L135 251 M138 245 L142 245 M140 245 L140 251 M145 248 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"stroke": "carve",
+				"width": 2,
+				"part": "greek-band"
+			},
+			{
+				"d": "M100 94 C100 72 188 72 188 94 C188 116 100 116 100 94 Z",
+				"fill": "gold/0.3",
+				"blur": 16,
+				"change": {
+					"param": "highlight",
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M116 94 C116 80 172 80 172 94 C172 108 116 108 116 94 Z",
+				"fill": "gold/0.5",
+				"blur": 9,
+				"part": "cartouche",
+				"change": {
+					"param": "highlight",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.06,
+					"period": 2.6,
+					"origin": [144, 94]
+				}
+			},
+			{
+				"d": "M122 86 C115 86 115 102 122 102 L162 102 C169 102 169 86 162 86 Z M170 84 L170 104",
+				"stroke": "carve",
+				"width": 2.6,
+				"part": "cartouche"
+			},
+			{
+				"d": "M122 86 C115 86 115 102 122 102 L162 102 C169 102 169 86 162 86 Z",
+				"fill": {
+					"linear": [0, 86, 0, 102],
+					"stops": ["goldLight/0.4", "gold/0.2"]
+				},
+				"part": "cartouche",
+				"change": {
+					"param": "highlight",
+					"opacity": [0.2, 1]
+				}
+			},
+			{
+				"d": "M122 86 C115 86 115 102 122 102 L162 102 C169 102 169 86 162 86 Z M170 84 L170 104",
+				"stroke": "gold",
+				"width": 2.4,
+				"part": "cartouche",
+				"change": {
+					"param": "highlight",
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M126 89 L132 89 L132 99 L126 99 Z M136 94 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M146 99 C146 90 154 89 156 95 L152 99 M160 89 L160 99",
+				"stroke": "carve",
+				"width": 2.2,
+				"part": "cartouche"
+			},
+			{
+				"d": "M126 89 L132 89 L132 99 L126 99 Z M136 94 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M146 99 C146 90 154 89 156 95 L152 99 M160 89 L160 99",
+				"stroke": "goldLight",
+				"width": 2,
+				"part": "cartouche",
+				"change": {
+					"param": "highlight",
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M21 250 L22 100 L34 86",
+				"stroke": "rim/0.5",
+				"width": 2.5
+			},
+			{
+				"d": "M194 36 L194 232 L184 246",
+				"stroke": "stoneDark",
+				"width": 2
+			},
+			{
+				"d": "M20 252 L24 246 L27 254 L28 262 Z M184 246 L190 238 L194 240 Z M22 160 L27 164 L22 170 Z",
+				"fill": "fracture/0.6"
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/rosetta-stone-night.png",
+		"day": "renders/rosetta-stone-day.png"
+	},
+	"checks": {
+		"look": 54,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 3,
+			"type": 3,
+			"fit": 4,
+			"setting": 2,
+			"polish": 3
+		},
+		"note": "The stone is recognisable but sits small in the left corner of a generic gradient backdrop with no museum or Egyptian setting, and the tiny timeline labels and cramped gold cartouche arrow weaken the scene.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
 }

@@ -1,907 +1,581 @@
 {
- "id": "acoustic-guitar",
- "version": 2,
- "kind": "subject",
- "kinds": [
-  "sound",
-  "anatomy and structure"
- ],
- "title": "Acoustic guitar",
- "description": "A steel-string acoustic guitar lying sideways: body with sunburst top, soundhole and rosette, pickguard and bridge on the left, a long fretted neck and headstock with tuning pegs on the right. One string can vibrate as a glowing envelope that runs only from the finger to the bridge, and a finger point slides along the neck. For vibration, pitch and string length, octaves, music theory and instrument vocabulary.",
- "tags": [
-  "guitar",
-  "acoustic guitar",
-  "string instrument",
-  "music",
-  "sound",
-  "vibration",
-  "pitch",
-  "frequency",
-  "string length",
-  "octave",
-  "fret",
-  "tuning",
-  "soundhole",
-  "resonance",
-  "instrument parts",
-  "harmonics"
- ],
- "origin": {
-  "by": "builder",
-  "model": "opus",
-  "seed": "kind: sound, anatomy and structure"
- },
- "history": [
-  {
-   "version": 1,
-   "change": "first version"
-  },
-  {
-   "version": 2,
-   "change": "redrawn lying sideways so it fills a wide stage; thicker strings and frets, deeper body shading, sound rings; the vibration now runs only from the finger to the bridge; labels spread apart"
-  },
-  {
-   "version": 2,
-   "change": "repaired after checks"
-  }
- ],
- "usage": "Subject('g', 'acoustic-guitar', at: P(0, 0), size: 4, spots: [Spot('string', label: 'String')], params: [Param('pluck', 1 - 0.25), Param('fret', 0.25)])\n// parts: peg, nut, fret, string, soundhole, pickguard, bridge, body. anchors: top, pluck, headstock, end.\n// fret 0..0.6: finger point at that fraction of the string from the nut (0 = nut, 0.25 = 5th fret, 0.5 = 12th fret, an octave).\n// pluck 0..1: vibrating part of the third string, as a fraction of its length from the bridge (0 = at rest, 1 = open string; set 1 - fret when fretted). Sound rings glow with it.",
- "example": "import 'package:visual/visual.dart';\nimport 'dart:math';\n\nVisual visual() => Visual(\n  title: 'How a guitar string makes a note',\n  steps: ['The guitar', 'Pluck a string', 'Press a fret', 'Half the string'],\n  inputs: [Input('fret', 'Finger at fret', 5, min: 1, max: 11)],\n  look: 'stars',\n);\n\nScene frame(Frame f) {\n  final fret = f.step == 3 ? 12 : f.integer('fret');\n  final pos = f.step >= 2 ? 1 - pow(2, -fret / 12).toDouble() : 0.0;\n  final hz = (146.8 / (1 - pos)).round();\n  return Scene(\n    caption: [\n      'A steel-string guitar: six strings run from the tuning pegs over the nut and frets to the bridge on the body.',\n      'A plucked string vibrates back and forth; the hollow body and soundhole push that motion into the air as sound.',\n      'A finger presses the string onto a fret: only the part from the fret to the bridge vibrates, so the pitch rises.',\n      'At the 12th fret the string vibrates over half its length: twice the frequency, one octave up.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('g', 'acoustic-guitar', at: P(0, 0), size: 4,\n            spots: [\n              if (f.step == 0) ...[Spot('peg', label: 'Tuning pegs'), Spot('body', label: 'Body'), Spot('bridge', label: 'Bridge')],\n              if (f.step == 1) ...[Spot('string', label: 'D string', tone: 'accent'), Spot('soundhole', label: 'Soundhole')],\n              if (f.step == 2) ...[Spot('fret', label: 'Frets', tone: 'accent'), Spot('nut', label: 'Nut')],\n              if (f.step == 3) ...[Spot('fret', label: '12th fret', tone: 'accent'), Spot('bridge', label: 'Bridge')],\n            ],\n            params: [Param('pluck', f.step == 0 ? 0 : 1 - pos), Param('fret', pos)]),\n        if (f.step >= 1) Prop('ear', 'person', label: 'Listener', at: P(-3.4, -0.2), size: 1.3, tone: 'other'),\n      ], links: [\n        if (f.step >= 1) Link('g.soundhole', 'ear', style: 'dashed', tone: 'accent', bend: -0.3),\n      ], tokens: [\n        if (f.step >= 1) Token('sound', 'g.soundhole', 'ear', label: '$hz Hz', tone: 'accent'),\n      ]),\n    ],\n    values: [\n      Value('Vibrating length', ((1 - pos) * 100).round(), unit: '%'),\n      Value('Pitch', hz, unit: 'Hz'),\n    ],\n  );\n}\n",
- "art": {
-  "box": [
-   420,
-   170
-  ],
-  "ground": false,
-  "palette": {
-   "top": [
-    "#F6D49A",
-    "#EDBE78"
-   ],
-   "topDark": [
-    "#DB9E58",
-    "#BC7A3E"
-   ],
-   "sunburst": [
-    "#8A4A22",
-    "#6E3418"
-   ],
-   "sides": [
-    "#9A5A2E",
-    "#7A4220"
-   ],
-   "sidesDark": [
-    "#5E3016",
-    "#4A2410"
-   ],
-   "binding": [
-    "#FFF1DA",
-    "#F6E2C0"
-   ],
-   "board": [
-    "#5C3A28",
-    "#6A4330"
-   ],
-   "boardDark": [
-    "#3A2216",
-    "#3E2518"
-   ],
-   "neck": [
-    "#C4834A",
-    "#C88A50"
-   ],
-   "neckDark": [
-    "#8A5230",
-    "#7A4626"
-   ],
-   "pearl": [
-    "#FFF6E8",
-    "#F4EEFF"
-   ],
-   "fretMetal": [
-    "#EEEAE2",
-    "#E6E2F2"
-   ],
-   "bone": [
-    "#FBF3E2",
-    "#F1E6CF"
-   ],
-   "metal": [
-    "#F2EEE6",
-    "#E2DDF0"
-   ],
-   "metalDark": [
-    "#9A948A",
-    "#7E7896"
-   ],
-   "string": [
-    "#D8D2C6",
-    "#EEE8DA"
-   ],
-   "bronze": [
-    "#C99A5A",
-    "#E8BC7C"
-   ],
-   "hole": [
-    "#2A1810",
-    "#1A0E0A"
-   ],
-   "holeDeep": [
-    "#4A2C1A",
-    "#3A2014"
-   ],
-   "rosette": [
-    "#7A4A2A",
-    "#5E3620"
-   ],
-   "guard": [
-    "#6B2E1A",
-    "#5A2414"
-   ],
-   "guardLight": [
-    "#A8552E",
-    "#8E4426"
-   ],
-   "finger": [
-    "#FFC94A",
-    "#FFD25E"
-   ],
-   "fingerDark": [
-    "#F09A2E",
-    "#F0A43A"
-   ],
-   "vibe": [
-    "#2E9BF0",
-    "#7FD4FF"
-   ]
-  },
-  "parts": {
-   "peg": {
-    "label": "Tuning peg",
-    "at": [
-     378,
-     28
-    ]
-   },
-   "nut": {
-    "label": "Nut",
-    "at": [
-     340,
-     62
-    ]
-   },
-   "fret": {
-    "label": "Fret",
-    "at": [
-     196,
-     61
-    ]
-   },
-   "string": {
-    "label": "String",
-    "at": [
-     262,
-     82
-    ]
-   },
-   "soundhole": {
-    "label": "Soundhole",
-    "at": [
-     130,
-     60
-    ]
-   },
-   "pickguard": {
-    "label": "Pickguard",
-    "at": [
-     122,
-     130
-    ]
-   },
-   "bridge": {
-    "label": "Bridge",
-    "at": [
-     46,
-     58
-    ]
-   },
-   "body": {
-    "label": "Body",
-    "at": [
-     36,
-     128
-    ]
-   }
-  },
-  "anchors": {
-   "top": [
-    210,
-    30
-   ],
-   "pluck": [
-    92,
-    82
-   ],
-   "headstock": [
-    418,
-    85
-   ],
-   "end": [
-    8,
-    85
-   ]
-  },
-  "params": {
-   "pluck": {
-    "min": 0,
-    "max": 1,
-    "value": 0,
-    "about": "vibrating part of the third string, as a fraction of its length from the bridge: 0 at rest, 1 the open string, 1 - fret when fretted; the sound rings glow with it"
-   },
-   "fret": {
-    "min": 0,
-    "max": 0.6,
-    "value": 0.25,
-    "about": "finger point along the string, as the fraction of its length from the nut: 0 rests on the nut, 0.25 is the 5th fret, 0.5 the 12th (half length, an octave)"
-   }
-  },
-  "shapes": [
-   {
-    "d": "M12 96 C12 136 30 166 60 166 C90 166 100 146 140 154 C164 154 180 128 180 96 Z",
-    "fill": "#000000/0.22",
-    "blur": 7
-   },
-   {
-    "d": "M174 90 C174 57 162 31 140 31 C122 31 114 43 104 43 C94 43 86 19 58 19 C26 19 10 55 10 90 C10 125 26 161 58 161 C86 161 94 137 104 137 C114 137 122 149 140 149 C162 149 174 123 174 90 Z",
-    "fill": {
-     "linear": [
-      0,
-      20,
-      0,
-      162
-     ],
-     "stops": [
-      "sides",
-      "sidesDark"
-     ]
-    },
-    "part": "body"
-   },
-   {
-    "d": "M172 85 C172 52 160 26 138 26 C120 26 112 38 102 38 C92 38 84 14 56 14 C24 14 8 50 8 85 C8 120 24 156 56 156 C84 156 92 132 102 132 C112 132 120 144 138 144 C160 144 172 118 172 85 Z",
-    "fill": {
-     "radial": [
-      50,
-      40,
-      180
-     ],
-     "stops": [
-      "top",
-      "topDark"
-     ]
-    },
-    "part": "body"
-   },
-   {
-    "d": "M172 85 C172 52 160 26 138 26 C120 26 112 38 102 38 C92 38 84 14 56 14 C24 14 8 50 8 85 C8 120 24 156 56 156 C84 156 92 132 102 132 C112 132 120 144 138 144 C160 144 172 118 172 85 Z",
-    "fill": {
-     "radial": [
-      90,
-      85,
-      110
-     ],
-     "stops": [
-      [
-       "sunburst/0",
-       0.45
-      ],
-      [
-       "sunburst/0.45",
-       0.8
-      ],
-      [
-       "sunburst/0.8",
-       1
-      ]
-     ]
-    },
-    "part": "body"
-   },
-   {
-    "d": "M14 104 C20 140 36 152 56 152 C84 152 92 128 102 128 C112 128 120 140 138 140 C158 140 168 120 168 104 C160 128 148 136 138 136 C118 136 112 122 102 122 C88 122 82 146 56 146 C34 146 20 130 14 104 Z",
-    "fill": "#000000/0.18",
-    "blur": 4
-   },
-   {
-    "d": "M18 62 C24 38 40 24 60 21 C44 32 34 48 30 68 C25 67 20 65 18 62 Z",
-    "fill": "#FFFFFF/0.4",
-    "blur": 4
-   },
-   {
-    "d": "M124 36 C132 31 144 30 154 34 C142 37 134 42 128 50 C125 46 124 41 124 36 Z",
-    "fill": "#FFFFFF/0.3",
-    "blur": 3
-   },
-   {
-    "d": "M172 85 C172 52 160 26 138 26 C120 26 112 38 102 38 C92 38 84 14 56 14 C24 14 8 50 8 85 C8 120 24 156 56 156 C84 156 92 132 102 132 C112 132 120 144 138 144 C160 144 172 118 172 85 Z",
-    "stroke": "binding",
-    "width": 3
-   },
-   {
-    "d": "M103 85 a27 27 0 1 0 54 0 a27 27 0 1 0 -54 0",
-    "fill": "rosette",
-    "part": "soundhole"
-   },
-   {
-    "d": "M106 85 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0",
-    "fill": "bone",
-    "part": "soundhole"
-   },
-   {
-    "d": "M108 85 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0",
-    "fill": "rosette",
-    "part": "soundhole"
-   },
-   {
-    "d": "M111 85 a19 19 0 1 0 38 0 a19 19 0 1 0 -38 0",
-    "fill": {
-     "radial": [
-      124,
-      80,
-      24
-     ],
-     "stops": [
-      "holeDeep",
-      "hole"
-     ]
-    },
-    "part": "soundhole"
-   },
-   {
-    "d": "M111 85 a19 19 0 0 1 38 0 C140 76 120 76 111 85 Z",
-    "fill": "#000000/0.35",
-    "blur": 2
-   },
-   {
-    "d": "M111 85 a19 19 0 1 0 38 0 a19 19 0 1 0 -38 0",
-    "fill": "vibe/0.55",
-    "blur": 8,
-    "change": {
-     "param": "pluck",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.1,
-     "period": 0.5,
-     "origin": [
-      130,
-      85
-     ]
-    }
-   },
-   {
-    "d": "M106 112 C120 110 136 112 141 119 C144 126 136 132 124 132 C112 132 102 127 102 119 C102 115 103 113 106 112 Z",
-    "fill": {
-     "linear": [
-      102,
-      110,
-      144,
-      132
-     ],
-     "stops": [
-      "guardLight",
-      "guard"
-     ]
-    },
-    "part": "pickguard"
-   },
-   {
-    "d": "M108 116 C118 114 130 115 136 120",
-    "stroke": "#FFFFFF/0.25",
-    "width": 2
-   },
-   {
-    "d": "M96 85 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0",
-    "stroke": "vibe/0.75",
-    "width": 2.6,
-    "change": {
-     "param": "pluck",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.12,
-     "period": 0.6,
-     "origin": [
-      130,
-      85
-     ]
-    }
-   },
-   {
-    "d": "M84 85 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0",
-    "stroke": "vibe/0.4",
-    "width": 2.2,
-    "change": {
-     "param": "pluck",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.15,
-     "period": 0.9,
-     "origin": [
-      130,
-      85
-     ]
-    }
-   },
-   {
-    "d": "M37 62 C33 62 31 66 33 72 L35 106 C33 112 35 116 39 116 L63 116 C67 116 69 112 67 106 L65 72 C67 66 65 62 61 62 Z",
-    "fill": "#000000/0.25",
-    "blur": 3
-   },
-   {
-    "d": "M34 58 C30 58 28 62 30 68 L32 102 C30 108 32 112 36 112 L60 112 C64 112 66 108 64 102 L62 68 C64 62 62 58 58 58 Z",
-    "fill": {
-     "linear": [
-      28,
-      0,
-      66,
-      0
-     ],
-     "stops": [
-      "board",
-      "boardDark"
-     ]
-    },
-    "part": "bridge"
-   },
-   {
-    "d": "M34 66 L35.5 104",
-    "stroke": "#FFFFFF/0.22",
-    "width": 2
-   },
-   {
-    "d": "M50 62 L54 62 C55 62 55.5 63 55.5 64 L55.5 108 C55.5 109 55 110 54 110 L50 110 C49 110 48.5 109 48.5 108 L48.5 64 C48.5 63 49 62 50 62 Z",
-    "fill": "bone",
-    "part": "bridge"
-   },
-   {
-    "d": "M150 62 L180 62 L180 118 L150 118 Z",
-    "fill": "#000000/0.25",
-    "blur": 5
-   },
-   {
-    "d": "M156 58 L342 61 L342 109 L156 113 Z",
-    "fill": {
-     "linear": [
-      0,
-      58,
-      0,
-      113
-     ],
-     "stops": [
-      "neck",
-      "neckDark"
-     ]
-    }
-   },
-   {
-    "d": "M158 61 L336 65 L336 105 L158 109 Z",
-    "fill": {
-     "linear": [
-      0,
-      61,
-      0,
-      109
-     ],
-     "stops": [
-      "board",
-      "boardDark"
-     ]
-    }
-   },
-   {
-    "d": "M162 62.6 L332 66.3",
-    "stroke": "#FFFFFF/0.18",
-    "width": 2
-   },
-   {
-    "d": "M298 85 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M270.8 85 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M246.5 85 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M224.9 85 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M196.9 75 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M196.9 95 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M173.3 85 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0",
-    "fill": "pearl"
-   },
-   {
-    "d": "M325.6 64.7 L325.6 105.3 M310.4 64.4 L310.4 105.6 M296 64.1 L296 105.9 M282.4 63.8 L282.4 106.2 M269.6 63.5 L269.6 106.5 M257.4 63.2 L257.4 106.8 M246 62.9 L246 107.1 M235.2 62.7 L235.2 107.3 M225 62.5 L225 107.5 M215.4 62.3 L215.4 107.7 M206.4 62 L206.4 108 M197.8 61.9 L197.8 108.1 M189.7 61.7 L189.7 108.3 M182.1 61.5 L182.1 108.5 M174.9 61.3 L174.9 108.7 M168.1 61.2 L168.1 108.8",
-    "stroke": "#000000/0.3",
-    "width": 2
-   },
-   {
-    "d": "M323.8 64.7 L323.8 105.3 M308.6 64.4 L308.6 105.6 M294.2 64.1 L294.2 105.9 M280.6 63.8 L280.6 106.2 M267.8 63.5 L267.8 106.5 M255.6 63.2 L255.6 106.8 M244.2 62.9 L244.2 107.1 M233.4 62.7 L233.4 107.3 M223.2 62.5 L223.2 107.5 M213.6 62.3 L213.6 107.7 M204.6 62 L204.6 108 M196 61.9 L196 108.1 M187.9 61.7 L187.9 108.3 M180.3 61.5 L180.3 108.5 M173.1 61.3 L173.1 108.7 M166.3 61.2 L166.3 108.8",
-    "stroke": "fretMetal",
-    "width": 2.4,
-    "part": "fret"
-   },
-   {
-    "d": "M356 40 L360 40 L360 62 L356 62 Z M376 40 L380 40 L380 62 L376 62 Z M396 40 L400 40 L400 62 L396 62 Z M356 108 L360 108 L360 130 L356 130 Z M376 108 L380 108 L380 130 L376 130 Z M396 108 L400 108 L400 130 L396 130 Z",
-    "fill": "metalDark",
-    "part": "peg"
-   },
-   {
-    "d": "M351 36 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      355,
-      32,
-      12
-     ],
-     "stops": [
-      "metal",
-      "metalDark"
-     ]
-    },
-    "stroke": "metalDark",
-    "width": 2,
-    "part": "peg"
-   },
-   {
-    "d": "M371 36 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      375,
-      32,
-      12
-     ],
-     "stops": [
-      "metal",
-      "metalDark"
-     ]
-    },
-    "stroke": "metalDark",
-    "width": 2,
-    "part": "peg"
-   },
-   {
-    "d": "M391 36 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      395,
-      32,
-      12
-     ],
-     "stops": [
-      "metal",
-      "metalDark"
-     ]
-    },
-    "stroke": "metalDark",
-    "width": 2,
-    "part": "peg"
-   },
-   {
-    "d": "M351 134 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      355,
-      130,
-      12
-     ],
-     "stops": [
-      "metal",
-      "metalDark"
-     ]
-    },
-    "stroke": "metalDark",
-    "width": 2,
-    "part": "peg"
-   },
-   {
-    "d": "M371 134 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      375,
-      130,
-      12
-     ],
-     "stops": [
-      "metal",
-      "metalDark"
-     ]
-    },
-    "stroke": "metalDark",
-    "width": 2,
-    "part": "peg"
-   },
-   {
-    "d": "M391 134 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
-    "fill": {
-     "radial": [
-      395,
-      130,
-      12
-     ],
-     "stops": [
-      "metal",
-      "metalDark"
-     ]
-    },
-    "stroke": "metalDark",
-    "width": 2,
-    "part": "peg"
-   },
-   {
-    "d": "M353 32 a2.4 3 0 1 0 4.8 0 a2.4 3 0 1 0 -4.8 0 M373 32 a2.4 3 0 1 0 4.8 0 a2.4 3 0 1 0 -4.8 0 M393 32 a2.4 3 0 1 0 4.8 0 a2.4 3 0 1 0 -4.8 0 M353 130 a2.4 3 0 1 0 4.8 0 a2.4 3 0 1 0 -4.8 0 M373 130 a2.4 3 0 1 0 4.8 0 a2.4 3 0 1 0 -4.8 0 M393 130 a2.4 3 0 1 0 4.8 0 a2.4 3 0 1 0 -4.8 0",
-    "fill": "#FFFFFF/0.7"
-   },
-   {
-    "d": "M342 60 C360 54 392 50 408 54 C416 56 419 62 419 70 L419 102 C419 110 416 116 408 118 C392 122 360 118 342 112 Z",
-    "fill": {
-     "linear": [
-      0,
-      50,
-      0,
-      122
-     ],
-     "stops": [
-      "neck",
-      "neckDark"
-     ]
-    }
-   },
-   {
-    "d": "M342 62 C360 56 392 52 408 56 C414 58 416 63 416 70 L416 100 C416 107 414 112 408 114 C392 118 360 114 342 108 Z",
-    "fill": {
-     "linear": [
-      0,
-      52,
-      0,
-      118
-     ],
-     "stops": [
-      "board",
-      "boardDark"
-     ]
-    }
-   },
-   {
-    "d": "M350 64 C366 59 388 57 402 59",
-    "stroke": "#FFFFFF/0.2",
-    "width": 2
-   },
-   {
-    "d": "M334 65 C334 64 335 63 336 63 L343 63 C344 63 345 64 345 65 L345 105 C345 106 344 107 343 107 L336 107 C335 107 334 106 334 105 Z",
-    "fill": {
-     "linear": [
-      334,
-      0,
-      345,
-      0
-     ],
-     "stops": [
-      "bone",
-      "metal"
-     ]
-    },
-    "part": "nut"
-   },
-   {
-    "d": "M334 72.5 L52 69.5 M334 78.5 L52 77 M334 84.5 L52 84.5 M334 90.5 L52 92 M334 96.5 L52 99.5 M334 102.5 L52 107",
-    "stroke": "#000000/0.25",
-    "width": 2,
-    "blur": 1
-   },
-   {
-    "d": "M358 66 L340 70 L52 67 L40 67",
-    "stroke": "bronze",
-    "width": 3.2,
-    "part": "string"
-   },
-   {
-    "d": "M378 66 L340 76 L52 74.5 L40 74.5",
-    "stroke": "bronze",
-    "width": 2.9,
-    "part": "string"
-   },
-   {
-    "d": "M398 66 L340 82 L52 82 L40 82",
-    "stroke": "bronze",
-    "width": 2.6,
-    "part": "string"
-   },
-   {
-    "d": "M398 104 L340 88 L52 89.5 L40 89.5",
-    "stroke": "string",
-    "width": 2.3,
-    "part": "string"
-   },
-   {
-    "d": "M378 104 L340 94 L52 97 L40 97",
-    "stroke": "string",
-    "width": 2.1,
-    "part": "string"
-   },
-   {
-    "d": "M358 104 L340 100 L52 104.5 L40 104.5",
-    "stroke": "string",
-    "width": 2,
-    "part": "string"
-   },
-   {
-    "d": "M354.5 66 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M374.5 66 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M394.5 66 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M354.5 104 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M374.5 104 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M394.5 104 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
-    "fill": "metal",
-    "stroke": "metalDark",
-    "width": 2,
-    "part": "peg"
-   },
-   {
-    "d": "M37 67 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M37 74.5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M37 82 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M37 89.5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M37 97 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M37 104.5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
-    "fill": "bone",
-    "stroke": "boardDark/0.6",
-    "width": 2,
-    "part": "bridge"
-   },
-   {
-    "d": "M340 82 C244 64 148 64 52 82 C148 100 244 100 340 82 Z",
-    "fill": "vibe/0.35",
-    "blur": 4,
-    "change": {
-     "param": "pluck",
-     "scale": [
-      0,
-      1
-     ],
-     "origin": [
-      52,
-      82
-     ]
-    }
-   },
-   {
-    "d": "M340 82 C244 73 148 73 52 82 M340 82 C244 91 148 91 52 82",
-    "stroke": "vibe/0.6",
-    "width": 2.6,
-    "change": {
-     "param": "pluck",
-     "scale": [
-      0,
-      1
-     ],
-     "origin": [
-      52,
-      82
-     ]
-    }
-   },
-   {
-    "d": "M340 82 C244 64 148 64 52 82 M340 82 C244 100 148 100 52 82",
-    "stroke": "vibe",
-    "width": 3,
-    "change": {
-     "param": "pluck",
-     "scale": [
-      0,
-      1
-     ],
-     "origin": [
-      52,
-      82
-     ]
-    },
-    "motion": {
-     "kind": "flicker",
-     "amount": 0.35,
-     "period": 0.3
-    }
-   },
-   {
-    "d": "M340 82 L52 82",
-    "stroke": "#FFFFFF/0.7",
-    "width": 2.4,
-    "change": {
-     "param": "pluck",
-     "scale": [
-      0,
-      1
-     ],
-     "origin": [
-      52,
-      82
-     ]
-    }
-   },
-   {
-    "d": "M327 82 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
-    "fill": "finger/0.5",
-    "blur": 5,
-    "change": {
-     "param": "fret",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -172.8,
-       0
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M332.5 82 a7.5 7.5 0 1 0 15 0 a7.5 7.5 0 1 0 -15 0",
-    "fill": {
-     "radial": [
-      337,
-      79,
-      10
-     ],
-     "stops": [
-      "finger",
-      "fingerDark"
-     ]
-    },
-    "stroke": "#FFFFFF/0.9",
-    "width": 2,
-    "change": {
-     "param": "fret",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -172.8,
-       0
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M335 79 a2.2 1.6 0 1 0 4.4 0 a2.2 1.6 0 1 0 -4.4 0",
-    "fill": "#FFFFFF/0.8",
-    "change": {
-     "param": "fret",
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -172.8,
-       0
-      ]
-     ]
-    }
-   }
-  ]
- },
- "renders": {
-  "night": "renders/acoustic-guitar-night.png",
-  "day": "renders/acoustic-guitar-day.png"
- },
- "checks": {
-  "look": 57,
-  "scores": {
-   "fill": 3,
-   "focus": 4,
-   "depth": 4,
-   "type": 3,
-   "fit": 4,
-   "setting": 2,
-   "polish": 3
-  },
-  "note": "The guitar is small and centered on a generic gradient hill-and-sky backdrop with no musical or room setting, while the tiny labels (Bridge, 12th fret, Listener) and the thin fretboard marks are hard to read on a phone and the string envelope is barely visible.",
-  "layout": "pass",
-  "date": "2026-12-13"
- }
+	"id": "acoustic-guitar",
+	"version": 2,
+	"kind": "subject",
+	"kinds": ["sound", "anatomy and structure"],
+	"title": "Acoustic guitar",
+	"description": "A steel-string acoustic guitar lying sideways: body with sunburst top, soundhole and rosette, pickguard and bridge on the left, a long fretted neck and headstock with tuning pegs on the right. One string can vibrate as a glowing envelope that runs only from the finger to the bridge, and a finger point slides along the neck. For vibration, pitch and string length, octaves, music theory and instrument vocabulary.",
+	"tags": [
+		"guitar",
+		"acoustic guitar",
+		"string instrument",
+		"music",
+		"sound",
+		"vibration",
+		"pitch",
+		"frequency",
+		"string length",
+		"octave",
+		"fret",
+		"tuning",
+		"soundhole",
+		"resonance",
+		"instrument parts",
+		"harmonics"
+	],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: sound, anatomy and structure"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		},
+		{
+			"version": 2,
+			"change": "redrawn lying sideways so it fills a wide stage; thicker strings and frets, deeper body shading, sound rings; the vibration now runs only from the finger to the bridge; labels spread apart"
+		},
+		{
+			"version": 2,
+			"change": "repaired after checks"
+		}
+	],
+	"usage": "Subject('g', 'acoustic-guitar', at: P(0, 0), size: 4, spots: [Spot('string', label: 'String')], params: [Param('pluck', 1 - 0.25), Param('fret', 0.25)])\n// parts: peg, nut, fret, string, soundhole, pickguard, bridge, body. anchors: top, pluck, headstock, end.\n// fret 0..0.6: finger point at that fraction of the string from the nut (0 = nut, 0.25 = 5th fret, 0.5 = 12th fret, an octave).\n// pluck 0..1: vibrating part of the third string, as a fraction of its length from the bridge (0 = at rest, 1 = open string; set 1 - fret when fretted). Sound rings glow with it.",
+	"example": "import 'package:visual/visual.dart';\nimport 'dart:math';\n\nVisual visual() => Visual(\n  title: 'How a guitar string makes a note',\n  steps: ['The guitar', 'Pluck a string', 'Press a fret', 'Half the string'],\n  inputs: [Input('fret', 'Finger at fret', 5, min: 1, max: 11)],\n  look: 'stars',\n);\n\nScene frame(Frame f) {\n  final fret = f.step == 3 ? 12 : f.integer('fret');\n  final pos = f.step >= 2 ? 1 - pow(2, -fret / 12).toDouble() : 0.0;\n  final hz = (146.8 / (1 - pos)).round();\n  return Scene(\n    caption: [\n      'A steel-string guitar: six strings run from the tuning pegs over the nut and frets to the bridge on the body.',\n      'A plucked string vibrates back and forth; the hollow body and soundhole push that motion into the air as sound.',\n      'A finger presses the string onto a fret: only the part from the fret to the bridge vibrates, so the pitch rises.',\n      'At the 12th fret the string vibrates over half its length: twice the frequency, one octave up.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('g', 'acoustic-guitar', at: P(0, 0), size: 4,\n            spots: [\n              if (f.step == 0) ...[Spot('peg', label: 'Tuning pegs'), Spot('body', label: 'Body'), Spot('bridge', label: 'Bridge')],\n              if (f.step == 1) ...[Spot('string', label: 'D string', tone: 'accent'), Spot('soundhole', label: 'Soundhole')],\n              if (f.step == 2) ...[Spot('fret', label: 'Frets', tone: 'accent'), Spot('nut', label: 'Nut')],\n              if (f.step == 3) ...[Spot('fret', label: '12th fret', tone: 'accent'), Spot('bridge', label: 'Bridge')],\n            ],\n            params: [Param('pluck', f.step == 0 ? 0 : 1 - pos), Param('fret', pos)]),\n        if (f.step >= 1) Prop('ear', 'person', label: 'Listener', at: P(-3.4, -0.2), size: 1.3, tone: 'other'),\n      ], links: [\n        if (f.step >= 1) Link('g.soundhole', 'ear', style: 'dashed', tone: 'accent', bend: -0.3),\n      ], tokens: [\n        if (f.step >= 1) Token('sound', 'g.soundhole', 'ear', label: '$hz Hz', tone: 'accent'),\n      ]),\n    ],\n    values: [\n      Value('Vibrating length', ((1 - pos) * 100).round(), unit: '%'),\n      Value('Pitch', hz, unit: 'Hz'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [420, 170],
+		"ground": false,
+		"palette": {
+			"top": ["#F6D49A", "#EDBE78"],
+			"topDark": ["#DB9E58", "#BC7A3E"],
+			"sunburst": ["#8A4A22", "#6E3418"],
+			"sides": ["#9A5A2E", "#7A4220"],
+			"sidesDark": ["#5E3016", "#4A2410"],
+			"binding": ["#FFF1DA", "#F6E2C0"],
+			"board": ["#5C3A28", "#6A4330"],
+			"boardDark": ["#3A2216", "#3E2518"],
+			"neck": ["#C4834A", "#C88A50"],
+			"neckDark": ["#8A5230", "#7A4626"],
+			"pearl": ["#FFF6E8", "#F4EEFF"],
+			"fretMetal": ["#EEEAE2", "#E6E2F2"],
+			"bone": ["#FBF3E2", "#F1E6CF"],
+			"metal": ["#F2EEE6", "#E2DDF0"],
+			"metalDark": ["#9A948A", "#7E7896"],
+			"string": ["#D8D2C6", "#EEE8DA"],
+			"bronze": ["#C99A5A", "#E8BC7C"],
+			"hole": ["#2A1810", "#1A0E0A"],
+			"holeDeep": ["#4A2C1A", "#3A2014"],
+			"rosette": ["#7A4A2A", "#5E3620"],
+			"guard": ["#6B2E1A", "#5A2414"],
+			"guardLight": ["#A8552E", "#8E4426"],
+			"finger": ["#FFC94A", "#FFD25E"],
+			"fingerDark": ["#F09A2E", "#F0A43A"],
+			"vibe": ["#2E9BF0", "#7FD4FF"]
+		},
+		"parts": {
+			"peg": {
+				"label": "Tuning peg",
+				"at": [378, 28]
+			},
+			"nut": {
+				"label": "Nut",
+				"at": [340, 62]
+			},
+			"fret": {
+				"label": "Fret",
+				"at": [196, 61]
+			},
+			"string": {
+				"label": "String",
+				"at": [262, 82]
+			},
+			"soundhole": {
+				"label": "Soundhole",
+				"at": [130, 60]
+			},
+			"pickguard": {
+				"label": "Pickguard",
+				"at": [122, 130]
+			},
+			"bridge": {
+				"label": "Bridge",
+				"at": [46, 58]
+			},
+			"body": {
+				"label": "Body",
+				"at": [36, 128]
+			}
+		},
+		"anchors": {
+			"top": [210, 30],
+			"pluck": [92, 82],
+			"headstock": [418, 85],
+			"end": [8, 85]
+		},
+		"params": {
+			"pluck": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "vibrating part of the third string, as a fraction of its length from the bridge: 0 at rest, 1 the open string, 1 - fret when fretted; the sound rings glow with it"
+			},
+			"fret": {
+				"min": 0,
+				"max": 0.6,
+				"value": 0.25,
+				"about": "finger point along the string, as the fraction of its length from the nut: 0 rests on the nut, 0.25 is the 5th fret, 0.5 the 12th (half length, an octave)"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M12 96 C12 136 30 166 60 166 C90 166 100 146 140 154 C164 154 180 128 180 96 Z",
+				"fill": "#000000/0.22",
+				"blur": 7
+			},
+			{
+				"d": "M174 90 C174 57 162 31 140 31 C122 31 114 43 104 43 C94 43 86 19 58 19 C26 19 10 55 10 90 C10 125 26 161 58 161 C86 161 94 137 104 137 C114 137 122 149 140 149 C162 149 174 123 174 90 Z",
+				"fill": {
+					"linear": [0, 20, 0, 162],
+					"stops": ["sides", "sidesDark"]
+				},
+				"part": "body"
+			},
+			{
+				"d": "M172 85 C172 52 160 26 138 26 C120 26 112 38 102 38 C92 38 84 14 56 14 C24 14 8 50 8 85 C8 120 24 156 56 156 C84 156 92 132 102 132 C112 132 120 144 138 144 C160 144 172 118 172 85 Z",
+				"fill": {
+					"radial": [50, 40, 180],
+					"stops": ["top", "topDark"]
+				},
+				"part": "body"
+			},
+			{
+				"d": "M172 85 C172 52 160 26 138 26 C120 26 112 38 102 38 C92 38 84 14 56 14 C24 14 8 50 8 85 C8 120 24 156 56 156 C84 156 92 132 102 132 C112 132 120 144 138 144 C160 144 172 118 172 85 Z",
+				"fill": {
+					"radial": [90, 85, 110],
+					"stops": [
+						["sunburst/0", 0.45],
+						["sunburst/0.45", 0.8],
+						["sunburst/0.8", 1]
+					]
+				},
+				"part": "body"
+			},
+			{
+				"d": "M14 104 C20 140 36 152 56 152 C84 152 92 128 102 128 C112 128 120 140 138 140 C158 140 168 120 168 104 C160 128 148 136 138 136 C118 136 112 122 102 122 C88 122 82 146 56 146 C34 146 20 130 14 104 Z",
+				"fill": "#000000/0.18",
+				"blur": 4
+			},
+			{
+				"d": "M18 62 C24 38 40 24 60 21 C44 32 34 48 30 68 C25 67 20 65 18 62 Z",
+				"fill": "#FFFFFF/0.4",
+				"blur": 4
+			},
+			{
+				"d": "M124 36 C132 31 144 30 154 34 C142 37 134 42 128 50 C125 46 124 41 124 36 Z",
+				"fill": "#FFFFFF/0.3",
+				"blur": 3
+			},
+			{
+				"d": "M172 85 C172 52 160 26 138 26 C120 26 112 38 102 38 C92 38 84 14 56 14 C24 14 8 50 8 85 C8 120 24 156 56 156 C84 156 92 132 102 132 C112 132 120 144 138 144 C160 144 172 118 172 85 Z",
+				"stroke": "binding",
+				"width": 3
+			},
+			{
+				"d": "M103 85 a27 27 0 1 0 54 0 a27 27 0 1 0 -54 0",
+				"fill": "rosette",
+				"part": "soundhole"
+			},
+			{
+				"d": "M106 85 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0",
+				"fill": "bone",
+				"part": "soundhole"
+			},
+			{
+				"d": "M108 85 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0",
+				"fill": "rosette",
+				"part": "soundhole"
+			},
+			{
+				"d": "M111 85 a19 19 0 1 0 38 0 a19 19 0 1 0 -38 0",
+				"fill": {
+					"radial": [124, 80, 24],
+					"stops": ["holeDeep", "hole"]
+				},
+				"part": "soundhole"
+			},
+			{
+				"d": "M111 85 a19 19 0 0 1 38 0 C140 76 120 76 111 85 Z",
+				"fill": "#000000/0.35",
+				"blur": 2
+			},
+			{
+				"d": "M111 85 a19 19 0 1 0 38 0 a19 19 0 1 0 -38 0",
+				"fill": "vibe/0.55",
+				"blur": 8,
+				"change": {
+					"param": "pluck",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.1,
+					"period": 0.5,
+					"origin": [130, 85]
+				}
+			},
+			{
+				"d": "M106 112 C120 110 136 112 141 119 C144 126 136 132 124 132 C112 132 102 127 102 119 C102 115 103 113 106 112 Z",
+				"fill": {
+					"linear": [102, 110, 144, 132],
+					"stops": ["guardLight", "guard"]
+				},
+				"part": "pickguard"
+			},
+			{
+				"d": "M108 116 C118 114 130 115 136 120",
+				"stroke": "#FFFFFF/0.25",
+				"width": 2
+			},
+			{
+				"d": "M96 85 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0",
+				"stroke": "vibe/0.75",
+				"width": 2.6,
+				"change": {
+					"param": "pluck",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.12,
+					"period": 0.6,
+					"origin": [130, 85]
+				}
+			},
+			{
+				"d": "M84 85 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0",
+				"stroke": "vibe/0.4",
+				"width": 2.2,
+				"change": {
+					"param": "pluck",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.15,
+					"period": 0.9,
+					"origin": [130, 85]
+				}
+			},
+			{
+				"d": "M37 62 C33 62 31 66 33 72 L35 106 C33 112 35 116 39 116 L63 116 C67 116 69 112 67 106 L65 72 C67 66 65 62 61 62 Z",
+				"fill": "#000000/0.25",
+				"blur": 3
+			},
+			{
+				"d": "M34 58 C30 58 28 62 30 68 L32 102 C30 108 32 112 36 112 L60 112 C64 112 66 108 64 102 L62 68 C64 62 62 58 58 58 Z",
+				"fill": {
+					"linear": [28, 0, 66, 0],
+					"stops": ["board", "boardDark"]
+				},
+				"part": "bridge"
+			},
+			{
+				"d": "M34 66 L35.5 104",
+				"stroke": "#FFFFFF/0.22",
+				"width": 2
+			},
+			{
+				"d": "M50 62 L54 62 C55 62 55.5 63 55.5 64 L55.5 108 C55.5 109 55 110 54 110 L50 110 C49 110 48.5 109 48.5 108 L48.5 64 C48.5 63 49 62 50 62 Z",
+				"fill": "bone",
+				"part": "bridge"
+			},
+			{
+				"d": "M150 62 L180 62 L180 118 L150 118 Z",
+				"fill": "#000000/0.25",
+				"blur": 5
+			},
+			{
+				"d": "M156 58 L342 61 L342 109 L156 113 Z",
+				"fill": {
+					"linear": [0, 58, 0, 113],
+					"stops": ["neck", "neckDark"]
+				}
+			},
+			{
+				"d": "M158 61 L336 65 L336 105 L158 109 Z",
+				"fill": {
+					"linear": [0, 61, 0, 109],
+					"stops": ["board", "boardDark"]
+				}
+			},
+			{
+				"d": "M162 62.6 L332 66.3",
+				"stroke": "#FFFFFF/0.18",
+				"width": 2
+			},
+			{
+				"d": "M298 85 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M270.8 85 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M246.5 85 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M224.9 85 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M196.9 75 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M196.9 95 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M173.3 85 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0",
+				"fill": "pearl"
+			},
+			{
+				"d": "M325.6 64.7 L325.6 105.3 M310.4 64.4 L310.4 105.6 M296 64.1 L296 105.9 M282.4 63.8 L282.4 106.2 M269.6 63.5 L269.6 106.5 M257.4 63.2 L257.4 106.8 M246 62.9 L246 107.1 M235.2 62.7 L235.2 107.3 M225 62.5 L225 107.5 M215.4 62.3 L215.4 107.7 M206.4 62 L206.4 108 M197.8 61.9 L197.8 108.1 M189.7 61.7 L189.7 108.3 M182.1 61.5 L182.1 108.5 M174.9 61.3 L174.9 108.7 M168.1 61.2 L168.1 108.8",
+				"stroke": "#000000/0.3",
+				"width": 2
+			},
+			{
+				"d": "M323.8 64.7 L323.8 105.3 M308.6 64.4 L308.6 105.6 M294.2 64.1 L294.2 105.9 M280.6 63.8 L280.6 106.2 M267.8 63.5 L267.8 106.5 M255.6 63.2 L255.6 106.8 M244.2 62.9 L244.2 107.1 M233.4 62.7 L233.4 107.3 M223.2 62.5 L223.2 107.5 M213.6 62.3 L213.6 107.7 M204.6 62 L204.6 108 M196 61.9 L196 108.1 M187.9 61.7 L187.9 108.3 M180.3 61.5 L180.3 108.5 M173.1 61.3 L173.1 108.7 M166.3 61.2 L166.3 108.8",
+				"stroke": "fretMetal",
+				"width": 2.4,
+				"part": "fret"
+			},
+			{
+				"d": "M356 40 L360 40 L360 62 L356 62 Z M376 40 L380 40 L380 62 L376 62 Z M396 40 L400 40 L400 62 L396 62 Z M356 108 L360 108 L360 130 L356 130 Z M376 108 L380 108 L380 130 L376 130 Z M396 108 L400 108 L400 130 L396 130 Z",
+				"fill": "metalDark",
+				"part": "peg"
+			},
+			{
+				"d": "M351 36 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
+				"fill": {
+					"radial": [355, 32, 12],
+					"stops": ["metal", "metalDark"]
+				},
+				"stroke": "metalDark",
+				"width": 2,
+				"part": "peg"
+			},
+			{
+				"d": "M371 36 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
+				"fill": {
+					"radial": [375, 32, 12],
+					"stops": ["metal", "metalDark"]
+				},
+				"stroke": "metalDark",
+				"width": 2,
+				"part": "peg"
+			},
+			{
+				"d": "M391 36 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
+				"fill": {
+					"radial": [395, 32, 12],
+					"stops": ["metal", "metalDark"]
+				},
+				"stroke": "metalDark",
+				"width": 2,
+				"part": "peg"
+			},
+			{
+				"d": "M351 134 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
+				"fill": {
+					"radial": [355, 130, 12],
+					"stops": ["metal", "metalDark"]
+				},
+				"stroke": "metalDark",
+				"width": 2,
+				"part": "peg"
+			},
+			{
+				"d": "M371 134 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
+				"fill": {
+					"radial": [375, 130, 12],
+					"stops": ["metal", "metalDark"]
+				},
+				"stroke": "metalDark",
+				"width": 2,
+				"part": "peg"
+			},
+			{
+				"d": "M391 134 a7 9 0 1 0 14 0 a7 9 0 1 0 -14 0",
+				"fill": {
+					"radial": [395, 130, 12],
+					"stops": ["metal", "metalDark"]
+				},
+				"stroke": "metalDark",
+				"width": 2,
+				"part": "peg"
+			},
+			{
+				"d": "M353 32 a2.4 3 0 1 0 4.8 0 a2.4 3 0 1 0 -4.8 0 M373 32 a2.4 3 0 1 0 4.8 0 a2.4 3 0 1 0 -4.8 0 M393 32 a2.4 3 0 1 0 4.8 0 a2.4 3 0 1 0 -4.8 0 M353 130 a2.4 3 0 1 0 4.8 0 a2.4 3 0 1 0 -4.8 0 M373 130 a2.4 3 0 1 0 4.8 0 a2.4 3 0 1 0 -4.8 0 M393 130 a2.4 3 0 1 0 4.8 0 a2.4 3 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.7"
+			},
+			{
+				"d": "M342 60 C360 54 392 50 408 54 C416 56 419 62 419 70 L419 102 C419 110 416 116 408 118 C392 122 360 118 342 112 Z",
+				"fill": {
+					"linear": [0, 50, 0, 122],
+					"stops": ["neck", "neckDark"]
+				}
+			},
+			{
+				"d": "M342 62 C360 56 392 52 408 56 C414 58 416 63 416 70 L416 100 C416 107 414 112 408 114 C392 118 360 114 342 108 Z",
+				"fill": {
+					"linear": [0, 52, 0, 118],
+					"stops": ["board", "boardDark"]
+				}
+			},
+			{
+				"d": "M350 64 C366 59 388 57 402 59",
+				"stroke": "#FFFFFF/0.2",
+				"width": 2
+			},
+			{
+				"d": "M334 65 C334 64 335 63 336 63 L343 63 C344 63 345 64 345 65 L345 105 C345 106 344 107 343 107 L336 107 C335 107 334 106 334 105 Z",
+				"fill": {
+					"linear": [334, 0, 345, 0],
+					"stops": ["bone", "metal"]
+				},
+				"part": "nut"
+			},
+			{
+				"d": "M334 72.5 L52 69.5 M334 78.5 L52 77 M334 84.5 L52 84.5 M334 90.5 L52 92 M334 96.5 L52 99.5 M334 102.5 L52 107",
+				"stroke": "#000000/0.25",
+				"width": 2,
+				"blur": 1
+			},
+			{
+				"d": "M358 66 L340 70 L52 67 L40 67",
+				"stroke": "bronze",
+				"width": 3.2,
+				"part": "string"
+			},
+			{
+				"d": "M378 66 L340 76 L52 74.5 L40 74.5",
+				"stroke": "bronze",
+				"width": 2.9,
+				"part": "string"
+			},
+			{
+				"d": "M398 66 L340 82 L52 82 L40 82",
+				"stroke": "bronze",
+				"width": 2.6,
+				"part": "string"
+			},
+			{
+				"d": "M398 104 L340 88 L52 89.5 L40 89.5",
+				"stroke": "string",
+				"width": 2.3,
+				"part": "string"
+			},
+			{
+				"d": "M378 104 L340 94 L52 97 L40 97",
+				"stroke": "string",
+				"width": 2.1,
+				"part": "string"
+			},
+			{
+				"d": "M358 104 L340 100 L52 104.5 L40 104.5",
+				"stroke": "string",
+				"width": 2,
+				"part": "string"
+			},
+			{
+				"d": "M354.5 66 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M374.5 66 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M394.5 66 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M354.5 104 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M374.5 104 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M394.5 104 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "metal",
+				"stroke": "metalDark",
+				"width": 2,
+				"part": "peg"
+			},
+			{
+				"d": "M37 67 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M37 74.5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M37 82 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M37 89.5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M37 97 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M37 104.5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "bone",
+				"stroke": "boardDark/0.6",
+				"width": 2,
+				"part": "bridge"
+			},
+			{
+				"d": "M340 82 C244 64 148 64 52 82 C148 100 244 100 340 82 Z",
+				"fill": "vibe/0.35",
+				"blur": 4,
+				"change": {
+					"param": "pluck",
+					"scale": [0, 1],
+					"origin": [52, 82]
+				}
+			},
+			{
+				"d": "M340 82 C244 73 148 73 52 82 M340 82 C244 91 148 91 52 82",
+				"stroke": "vibe/0.6",
+				"width": 2.6,
+				"change": {
+					"param": "pluck",
+					"scale": [0, 1],
+					"origin": [52, 82]
+				}
+			},
+			{
+				"d": "M340 82 C244 64 148 64 52 82 M340 82 C244 100 148 100 52 82",
+				"stroke": "vibe",
+				"width": 3,
+				"change": {
+					"param": "pluck",
+					"scale": [0, 1],
+					"origin": [52, 82]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.35,
+					"period": 0.3
+				}
+			},
+			{
+				"d": "M340 82 L52 82",
+				"stroke": "#FFFFFF/0.7",
+				"width": 2.4,
+				"change": {
+					"param": "pluck",
+					"scale": [0, 1],
+					"origin": [52, 82]
+				}
+			},
+			{
+				"d": "M327 82 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
+				"fill": "finger/0.5",
+				"blur": 5,
+				"change": {
+					"param": "fret",
+					"translate": [[0, 0], [-172.8, 0]]
+				}
+			},
+			{
+				"d": "M332.5 82 a7.5 7.5 0 1 0 15 0 a7.5 7.5 0 1 0 -15 0",
+				"fill": {
+					"radial": [337, 79, 10],
+					"stops": ["finger", "fingerDark"]
+				},
+				"stroke": "#FFFFFF/0.9",
+				"width": 2,
+				"change": {
+					"param": "fret",
+					"translate": [[0, 0], [-172.8, 0]]
+				}
+			},
+			{
+				"d": "M335 79 a2.2 1.6 0 1 0 4.4 0 a2.2 1.6 0 1 0 -4.4 0",
+				"fill": "#FFFFFF/0.8",
+				"change": {
+					"param": "fret",
+					"translate": [[0, 0], [-172.8, 0]]
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/acoustic-guitar-night.png",
+		"day": "renders/acoustic-guitar-day.png"
+	},
+	"checks": {
+		"look": 57,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 3,
+			"fit": 4,
+			"setting": 2,
+			"polish": 3
+		},
+		"note": "The guitar is small and centered on a generic gradient hill-and-sky backdrop with no musical or room setting, while the tiny labels (Bridge, 12th fret, Listener) and the thin fretboard marks are hard to read on a phone and the string envelope is barely visible.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
 }

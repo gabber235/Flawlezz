@@ -1,1698 +1,947 @@
 {
- "id": "dna-double-helix",
- "version": 1,
- "kind": "subject",
- "title": "DNA double helix",
- "description": "A vertical DNA double helix: two purple sugar-phosphate backbones twisted around each other, joined by base-pair rungs coloured by adenine, thymine, guanine and cytosine. The lower end opens at a replication fork, and free nucleotides appear as it unzips. For genetics, heredity, base pairing, DNA replication, mutations and biotechnology.",
- "tags": [
-  "dna",
-  "double helix",
-  "deoxyribonucleic acid",
-  "base pair",
-  "adenine",
-  "thymine",
-  "guanine",
-  "cytosine",
-  "nucleotide",
-  "backbone",
-  "sugar phosphate",
-  "replication",
-  "replication fork",
-  "unzip",
-  "genetics",
-  "heredity",
-  "genes",
-  "mutation",
-  "biotechnology",
-  "chromosome",
-  "molecule",
-  "biology"
- ],
- "kinds": [
-  "molecules",
-  "anatomy and structure"
- ],
- "origin": {
-  "by": "builder",
-  "model": "opus",
-  "seed": "kind: molecules, anatomy and structure"
- },
- "history": [
-  {
-   "version": 1,
-   "change": "first version"
-  }
- ],
- "usage": "Subject('dna', 'dna-double-helix', at: P(0, 0), size: 3.5, spots: [Spot('fork', label: 'Replication fork')], params: [Param('unzip', 0.7)])\n// parts: backbone, base-pair, adenine, thymine, guanine, cytosine, fork. anchors: top, fork, leftEnd, rightEnd. param unzip 0..1 (opens the lower end, free nucleotides appear)",
- "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How DNA copies itself',\n  steps: ['The double helix', 'Backbones', 'Base pairs', 'The fork opens', 'New strands'],\n  inputs: [Input('unzip', 'Unzip', 0.7, min: 0, max: 1)],\n  look: 'body',\n);\n\nScene frame(Frame f) {\n  final open = f.step < 3 ? 0.0 : f.number('unzip');\n  final spots = <Spot>[\n    if (f.step == 0) Spot('base-pair', label: 'Base pair'),\n    if (f.step == 1) Spot('backbone', label: 'Sugar-phosphate backbone'),\n    if (f.step == 2) Spot('adenine', label: 'Adenine', tone: 'bad'),\n    if (f.step == 2) Spot('thymine', label: 'Thymine', tone: 'accent'),\n    if (f.step == 2) Spot('guanine', label: 'Guanine', tone: 'good'),\n    if (f.step == 2) Spot('cytosine', label: 'Cytosine', tone: 'other'),\n    if (f.step >= 3) Spot('fork', label: 'Replication fork', tone: 'accent'),\n    if (f.step == 4) Spot('adenine', label: 'A pairs with T', tone: 'bad'),\n  ];\n  return Scene(\n    caption: [\n      'DNA is a double helix: two long strands twisted around each other like a spiral ladder.',\n      'Each side rail is a backbone of alternating sugar and phosphate groups.',\n      'The rungs are base pairs: adenine always pairs with thymine, and guanine with cytosine.',\n      'Before a cell divides, the strands unzip at the replication fork as the bonds between bases break.',\n      'Free nucleotides pair with each exposed base, so each old strand templates a new one.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('dna', 'dna-double-helix', at: P(0, 0), size: 3.6, spots: spots, params: [Param('unzip', open)]),\n      ]),\n    ],\n    values: [\n      Value('Pairing', 'A-T and G-C'),\n      Value('Opened', (open * 100).round(), unit: '%'),\n    ],\n  );\n}\n",
- "art": {
-  "box": [
-   200,
-   320
-  ],
-  "ground": false,
-  "palette": {
-   "backbone": [
-    "#8E7CF0",
-    "#9A86FF"
-   ],
-   "backboneLight": [
-    "#CFC5FF",
-    "#DCD3FF"
-   ],
-   "backboneDark": [
-    "#5B49C4",
-    "#3E2F9A"
-   ],
-   "backboneBack": [
-    "#7466CF",
-    "#5A4BBE"
-   ],
-   "glow": [
-    "#B9A8FF",
-    "#C7B8FF"
-   ],
-   "adenine": [
-    "#FF8A6B",
-    "#FF7A5C"
-   ],
-   "adenineDark": [
-    "#D9584A",
-    "#C9473C"
-   ],
-   "thymine": [
-    "#FFD36B",
-    "#FFCB4F"
-   ],
-   "thymineDark": [
-    "#E0A030",
-    "#D08F22"
-   ],
-   "guanine": [
-    "#4FC3A1",
-    "#3FD6A8"
-   ],
-   "guanineDark": [
-    "#2E9478",
-    "#22A37E"
-   ],
-   "cytosine": [
-    "#5BB6F5",
-    "#4FA9FF"
-   ],
-   "cytosineDark": [
-    "#2F7FC4",
-    "#2A73D6"
-   ]
-  },
-  "parts": {
-   "backbone": {
-    "label": "Sugar-phosphate backbone",
-    "at": [
-     129,
-     122
-    ]
-   },
-   "base-pair": {
-    "label": "Base pair",
-    "at": [
-     100,
-     86
-    ]
-   },
-   "adenine": {
-    "label": "Adenine",
-    "at": [
-     76,
-     26
-    ]
-   },
-   "thymine": {
-    "label": "Thymine",
-    "at": [
-     85,
-     62
-    ]
-   },
-   "guanine": {
-    "label": "Guanine",
-    "at": [
-     124,
-     74
-    ]
-   },
-   "cytosine": {
-    "label": "Cytosine",
-    "at": [
-     115,
-     38
-    ]
-   },
-   "fork": {
-    "label": "Replication fork",
-    "at": [
-     100,
-     212
-    ]
-   }
-  },
-  "anchors": {
-   "top": [
-    100,
-    14
-   ],
-   "fork": [
-    100,
-    205
-   ],
-   "leftEnd": [
-    30,
-    300
-   ],
-   "rightEnd": [
-    170,
-    300
-   ]
-  },
-  "params": {
-   "unzip": {
-    "min": 0,
-    "max": 1,
-    "value": 0.3,
-    "about": "how far the lower end is unzipped at the replication fork; free nucleotides appear"
-   }
-  },
-  "shapes": [
-   {
-    "d": "M100 160 m-92 0 a92 150 0 1 0 184 0 a92 150 0 1 0 -184 0",
-    "fill": "glow/0.14",
-    "blur": 22
-   },
-   {
-    "d": "M150 20 C150 29.8 125.6 40.2 100 50 C74.4 59.8 50 70.2 50 80",
-    "stroke": "backboneDark/0.85",
-    "width": 11
-   },
-   {
-    "d": "M150 20 C150 29.8 125.6 40.2 100 50 C74.4 59.8 50 70.2 50 80",
-    "stroke": "backboneBack",
-    "width": 7,
-    "part": "backbone"
-   },
-   {
-    "d": "M150 140 C150 149.8 125.6 160.2 100 170 C74.4 179.8 50 190.2 50 200",
-    "stroke": "backboneDark/0.85",
-    "width": 11
-   },
-   {
-    "d": "M150 140 C150 149.8 125.6 160.2 100 170 C74.4 179.8 50 190.2 50 200",
-    "stroke": "backboneBack",
-    "width": 7,
-    "part": "backbone"
-   },
-   {
-    "d": "M150 80 C150 89.8 125.6 100.2 100 110 C74.4 119.8 50 130.2 50 140",
-    "stroke": "backboneDark/0.85",
-    "width": 11
-   },
-   {
-    "d": "M150 80 C150 89.8 125.6 100.2 100 110 C74.4 119.8 50 130.2 50 140",
-    "stroke": "backboneBack",
-    "width": 7,
-    "part": "backbone"
-   },
-   {
-    "d": "M56 80 H144 A6 6 0 0 1 144 92 H56 A6 6 0 0 1 56 80 Z",
-    "fill": "glow/0.16",
-    "stroke": "glow/0.7",
-    "width": 2,
-    "part": "base-pair"
-   },
-   {
-    "d": "M55.4 22.5 H95 A3.5 3.5 0 0 1 95 29.5 H55.4 Z",
-    "fill": {
-     "linear": [
-      0,
-      22.5,
-      0,
-      29.5
-     ],
-     "stops": [
-      "adenine",
-      "adenineDark"
-     ]
-    },
-    "part": "adenine"
-   },
-   {
-    "d": "M144.6 22.5 H105 A3.5 3.5 0 0 0 105 29.5 H144.6 Z",
-    "fill": {
-     "linear": [
-      0,
-      22.5,
-      0,
-      29.5
-     ],
-     "stops": [
-      "thymine",
-      "thymineDark"
-     ]
-    },
-    "part": "thymine"
-   },
-   {
-    "d": "M73.6 34.5 H95 A3.5 3.5 0 0 1 95 41.5 H73.6 Z",
-    "fill": {
-     "linear": [
-      0,
-      34.5,
-      0,
-      41.5
-     ],
-     "stops": [
-      "guanine",
-      "guanineDark"
-     ]
-    },
-    "part": "guanine"
-   },
-   {
-    "d": "M126.4 34.5 H105 A3.5 3.5 0 0 0 105 41.5 H126.4 Z",
-    "fill": {
-     "linear": [
-      0,
-      34.5,
-      0,
-      41.5
-     ],
-     "stops": [
-      "cytosine",
-      "cytosineDark"
-     ]
-    },
-    "part": "cytosine"
-   },
-   {
-    "d": "M73.6 58.5 H95 A3.5 3.5 0 0 1 95 65.5 H73.6 Z",
-    "fill": {
-     "linear": [
-      0,
-      58.5,
-      0,
-      65.5
-     ],
-     "stops": [
-      "thymine",
-      "thymineDark"
-     ]
-    },
-    "part": "thymine"
-   },
-   {
-    "d": "M126.4 58.5 H105 A3.5 3.5 0 0 0 105 65.5 H126.4 Z",
-    "fill": {
-     "linear": [
-      0,
-      58.5,
-      0,
-      65.5
-     ],
-     "stops": [
-      "adenine",
-      "adenineDark"
-     ]
-    },
-    "part": "adenine"
-   },
-   {
-    "d": "M55.4 70.5 H95 A3.5 3.5 0 0 1 95 77.5 H55.4 Z",
-    "fill": {
-     "linear": [
-      0,
-      70.5,
-      0,
-      77.5
-     ],
-     "stops": [
-      "cytosine",
-      "cytosineDark"
-     ]
-    },
-    "part": "cytosine"
-   },
-   {
-    "d": "M144.6 70.5 H105 A3.5 3.5 0 0 0 105 77.5 H144.6 Z",
-    "fill": {
-     "linear": [
-      0,
-      70.5,
-      0,
-      77.5
-     ],
-     "stops": [
-      "guanine",
-      "guanineDark"
-     ]
-    },
-    "part": "guanine"
-   },
-   {
-    "d": "M55.4 82.5 H95 A3.5 3.5 0 0 1 95 89.5 H55.4 Z",
-    "fill": {
-     "linear": [
-      0,
-      82.5,
-      0,
-      89.5
-     ],
-     "stops": [
-      "guanine",
-      "guanineDark"
-     ]
-    },
-    "part": "guanine"
-   },
-   {
-    "d": "M144.6 82.5 H105 A3.5 3.5 0 0 0 105 89.5 H144.6 Z",
-    "fill": {
-     "linear": [
-      0,
-      82.5,
-      0,
-      89.5
-     ],
-     "stops": [
-      "cytosine",
-      "cytosineDark"
-     ]
-    },
-    "part": "cytosine"
-   },
-   {
-    "d": "M73.6 94.5 H95 A3.5 3.5 0 0 1 95 101.5 H73.6 Z",
-    "fill": {
-     "linear": [
-      0,
-      94.5,
-      0,
-      101.5
-     ],
-     "stops": [
-      "adenine",
-      "adenineDark"
-     ]
-    },
-    "part": "adenine"
-   },
-   {
-    "d": "M126.4 94.5 H105 A3.5 3.5 0 0 0 105 101.5 H126.4 Z",
-    "fill": {
-     "linear": [
-      0,
-      94.5,
-      0,
-      101.5
-     ],
-     "stops": [
-      "thymine",
-      "thymineDark"
-     ]
-    },
-    "part": "thymine"
-   },
-   {
-    "d": "M73.6 118.5 H95 A3.5 3.5 0 0 1 95 125.5 H73.6 Z",
-    "fill": {
-     "linear": [
-      0,
-      118.5,
-      0,
-      125.5
-     ],
-     "stops": [
-      "cytosine",
-      "cytosineDark"
-     ]
-    },
-    "part": "cytosine"
-   },
-   {
-    "d": "M126.4 118.5 H105 A3.5 3.5 0 0 0 105 125.5 H126.4 Z",
-    "fill": {
-     "linear": [
-      0,
-      118.5,
-      0,
-      125.5
-     ],
-     "stops": [
-      "guanine",
-      "guanineDark"
-     ]
-    },
-    "part": "guanine"
-   },
-   {
-    "d": "M55.4 130.5 H95 A3.5 3.5 0 0 1 95 137.5 H55.4 Z",
-    "fill": {
-     "linear": [
-      0,
-      130.5,
-      0,
-      137.5
-     ],
-     "stops": [
-      "thymine",
-      "thymineDark"
-     ]
-    },
-    "part": "thymine"
-   },
-   {
-    "d": "M144.6 130.5 H105 A3.5 3.5 0 0 0 105 137.5 H144.6 Z",
-    "fill": {
-     "linear": [
-      0,
-      130.5,
-      0,
-      137.5
-     ],
-     "stops": [
-      "adenine",
-      "adenineDark"
-     ]
-    },
-    "part": "adenine"
-   },
-   {
-    "d": "M55.4 142.5 H95 A3.5 3.5 0 0 1 95 149.5 H55.4 Z",
-    "fill": {
-     "linear": [
-      0,
-      142.5,
-      0,
-      149.5
-     ],
-     "stops": [
-      "guanine",
-      "guanineDark"
-     ]
-    },
-    "part": "guanine"
-   },
-   {
-    "d": "M144.6 142.5 H105 A3.5 3.5 0 0 0 105 149.5 H144.6 Z",
-    "fill": {
-     "linear": [
-      0,
-      142.5,
-      0,
-      149.5
-     ],
-     "stops": [
-      "cytosine",
-      "cytosineDark"
-     ]
-    },
-    "part": "cytosine"
-   },
-   {
-    "d": "M73.6 154.5 H95 A3.5 3.5 0 0 1 95 161.5 H73.6 Z",
-    "fill": {
-     "linear": [
-      0,
-      154.5,
-      0,
-      161.5
-     ],
-     "stops": [
-      "adenine",
-      "adenineDark"
-     ]
-    },
-    "part": "adenine"
-   },
-   {
-    "d": "M126.4 154.5 H105 A3.5 3.5 0 0 0 105 161.5 H126.4 Z",
-    "fill": {
-     "linear": [
-      0,
-      154.5,
-      0,
-      161.5
-     ],
-     "stops": [
-      "thymine",
-      "thymineDark"
-     ]
-    },
-    "part": "thymine"
-   },
-   {
-    "d": "M73.6 178.5 H95 A3.5 3.5 0 0 1 95 185.5 H73.6 Z",
-    "fill": {
-     "linear": [
-      0,
-      178.5,
-      0,
-      185.5
-     ],
-     "stops": [
-      "cytosine",
-      "cytosineDark"
-     ]
-    },
-    "part": "cytosine"
-   },
-   {
-    "d": "M126.4 178.5 H105 A3.5 3.5 0 0 0 105 185.5 H126.4 Z",
-    "fill": {
-     "linear": [
-      0,
-      178.5,
-      0,
-      185.5
-     ],
-     "stops": [
-      "guanine",
-      "guanineDark"
-     ]
-    },
-    "part": "guanine"
-   },
-   {
-    "d": "M55.4 190.5 H95 A3.5 3.5 0 0 1 95 197.5 H55.4 Z",
-    "fill": {
-     "linear": [
-      0,
-      190.5,
-      0,
-      197.5
-     ],
-     "stops": [
-      "thymine",
-      "thymineDark"
-     ]
-    },
-    "part": "thymine"
-   },
-   {
-    "d": "M144.6 190.5 H105 A3.5 3.5 0 0 0 105 197.5 H144.6 Z",
-    "fill": {
-     "linear": [
-      0,
-      190.5,
-      0,
-      197.5
-     ],
-     "stops": [
-      "adenine",
-      "adenineDark"
-     ]
-    },
-    "part": "adenine"
-   },
-   {
-    "d": "M100 214 m-36 0 a36 24 0 1 0 72 0 a36 24 0 1 0 -72 0",
-    "fill": "glow/0.55",
-    "blur": 10,
-    "part": "fork",
-    "change": {
-     "param": "unzip",
-     "opacity": [
-      0.35,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.08,
-     "period": 2.4,
-     "origin": [
-      100,
-      214
-     ]
-    }
-   },
-   {
-    "d": "M53 202.5 H91 A3.5 3.5 0 0 1 91 209.5 H53 Z",
-    "fill": {
-     "linear": [
-      0,
-      202.5,
-      0,
-      209.5
-     ],
-     "stops": [
-      "adenine",
-      "adenineDark"
-     ]
-    },
-    "part": "adenine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      6,
-      22
-     ],
-     "origin": [
-      50,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M53 214.5 H91 A3.5 3.5 0 0 1 91 221.5 H53 Z",
-    "fill": {
-     "linear": [
-      0,
-      214.5,
-      0,
-      221.5
-     ],
-     "stops": [
-      "guanine",
-      "guanineDark"
-     ]
-    },
-    "part": "guanine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      6,
-      22
-     ],
-     "origin": [
-      50,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M53 226.5 H91 A3.5 3.5 0 0 1 91 233.5 H53 Z",
-    "fill": {
-     "linear": [
-      0,
-      226.5,
-      0,
-      233.5
-     ],
-     "stops": [
-      "cytosine",
-      "cytosineDark"
-     ]
-    },
-    "part": "cytosine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      6,
-      22
-     ],
-     "origin": [
-      50,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M53 238.5 H91 A3.5 3.5 0 0 1 91 245.5 H53 Z",
-    "fill": {
-     "linear": [
-      0,
-      238.5,
-      0,
-      245.5
-     ],
-     "stops": [
-      "thymine",
-      "thymineDark"
-     ]
-    },
-    "part": "thymine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      6,
-      22
-     ],
-     "origin": [
-      50,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M53 250.5 H91 A3.5 3.5 0 0 1 91 257.5 H53 Z",
-    "fill": {
-     "linear": [
-      0,
-      250.5,
-      0,
-      257.5
-     ],
-     "stops": [
-      "thymine",
-      "thymineDark"
-     ]
-    },
-    "part": "thymine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      6,
-      22
-     ],
-     "origin": [
-      50,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M53 262.5 H91 A3.5 3.5 0 0 1 91 269.5 H53 Z",
-    "fill": {
-     "linear": [
-      0,
-      262.5,
-      0,
-      269.5
-     ],
-     "stops": [
-      "guanine",
-      "guanineDark"
-     ]
-    },
-    "part": "guanine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      6,
-      22
-     ],
-     "origin": [
-      50,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M53 274.5 H91 A3.5 3.5 0 0 1 91 281.5 H53 Z",
-    "fill": {
-     "linear": [
-      0,
-      274.5,
-      0,
-      281.5
-     ],
-     "stops": [
-      "adenine",
-      "adenineDark"
-     ]
-    },
-    "part": "adenine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      6,
-      22
-     ],
-     "origin": [
-      50,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M53 286.5 H91 A3.5 3.5 0 0 1 91 293.5 H53 Z",
-    "fill": {
-     "linear": [
-      0,
-      286.5,
-      0,
-      293.5
-     ],
-     "stops": [
-      "cytosine",
-      "cytosineDark"
-     ]
-    },
-    "part": "cytosine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      6,
-      22
-     ],
-     "origin": [
-      50,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M147 202.5 H109 A3.5 3.5 0 0 0 109 209.5 H147 Z",
-    "fill": {
-     "linear": [
-      0,
-      202.5,
-      0,
-      209.5
-     ],
-     "stops": [
-      "thymine",
-      "thymineDark"
-     ]
-    },
-    "part": "thymine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      -6,
-      -22
-     ],
-     "origin": [
-      150,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M147 214.5 H109 A3.5 3.5 0 0 0 109 221.5 H147 Z",
-    "fill": {
-     "linear": [
-      0,
-      214.5,
-      0,
-      221.5
-     ],
-     "stops": [
-      "cytosine",
-      "cytosineDark"
-     ]
-    },
-    "part": "cytosine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      -6,
-      -22
-     ],
-     "origin": [
-      150,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M147 226.5 H109 A3.5 3.5 0 0 0 109 233.5 H147 Z",
-    "fill": {
-     "linear": [
-      0,
-      226.5,
-      0,
-      233.5
-     ],
-     "stops": [
-      "guanine",
-      "guanineDark"
-     ]
-    },
-    "part": "guanine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      -6,
-      -22
-     ],
-     "origin": [
-      150,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M147 238.5 H109 A3.5 3.5 0 0 0 109 245.5 H147 Z",
-    "fill": {
-     "linear": [
-      0,
-      238.5,
-      0,
-      245.5
-     ],
-     "stops": [
-      "adenine",
-      "adenineDark"
-     ]
-    },
-    "part": "adenine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      -6,
-      -22
-     ],
-     "origin": [
-      150,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M147 250.5 H109 A3.5 3.5 0 0 0 109 257.5 H147 Z",
-    "fill": {
-     "linear": [
-      0,
-      250.5,
-      0,
-      257.5
-     ],
-     "stops": [
-      "adenine",
-      "adenineDark"
-     ]
-    },
-    "part": "adenine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      -6,
-      -22
-     ],
-     "origin": [
-      150,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M147 262.5 H109 A3.5 3.5 0 0 0 109 269.5 H147 Z",
-    "fill": {
-     "linear": [
-      0,
-      262.5,
-      0,
-      269.5
-     ],
-     "stops": [
-      "cytosine",
-      "cytosineDark"
-     ]
-    },
-    "part": "cytosine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      -6,
-      -22
-     ],
-     "origin": [
-      150,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M147 274.5 H109 A3.5 3.5 0 0 0 109 281.5 H147 Z",
-    "fill": {
-     "linear": [
-      0,
-      274.5,
-      0,
-      281.5
-     ],
-     "stops": [
-      "thymine",
-      "thymineDark"
-     ]
-    },
-    "part": "thymine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      -6,
-      -22
-     ],
-     "origin": [
-      150,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M147 286.5 H109 A3.5 3.5 0 0 0 109 293.5 H147 Z",
-    "fill": {
-     "linear": [
-      0,
-      286.5,
-      0,
-      293.5
-     ],
-     "stops": [
-      "guanine",
-      "guanineDark"
-     ]
-    },
-    "part": "guanine",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      -6,
-      -22
-     ],
-     "origin": [
-      150,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M50 198 C50 235 49 268 47 304",
-    "stroke": "backboneDark",
-    "width": 12,
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      6,
-      22
-     ],
-     "origin": [
-      50,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M50 198 C50 235 49 268 47 304",
-    "stroke": {
-     "linear": [
-      40,
-      200,
-      60,
-      304
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "width": 8,
-    "part": "backbone",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      6,
-      22
-     ],
-     "origin": [
-      50,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M49 204 C49 238 48 266 46.5 298",
-    "stroke": "#FFFFFF/0.4",
-    "width": 2.5,
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      6,
-      22
-     ],
-     "origin": [
-      50,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M150 198 C150 235 151 268 153 304",
-    "stroke": "backboneDark",
-    "width": 12,
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      -6,
-      -22
-     ],
-     "origin": [
-      150,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M150 198 C150 235 151 268 153 304",
-    "stroke": {
-     "linear": [
-      140,
-      200,
-      160,
-      304
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "width": 8,
-    "part": "backbone",
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      -6,
-      -22
-     ],
-     "origin": [
-      150,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M149 204 C149 238 150 266 151.5 298",
-    "stroke": "#FFFFFF/0.4",
-    "width": 2.5,
-    "change": {
-     "param": "unzip",
-     "rotate": [
-      -6,
-      -22
-     ],
-     "origin": [
-      150,
-      200
-     ]
-    }
-   },
-   {
-    "d": "M50 80 C50 89.8 74.4 100.2 100 110 C125.6 119.8 150 130.2 150 140",
-    "stroke": "backboneDark",
-    "width": 13
-   },
-   {
-    "d": "M50 80 C50 89.8 74.4 100.2 100 110 C125.6 119.8 150 130.2 150 140",
-    "stroke": {
-     "linear": [
-      30,
-      20,
-      170,
-      200
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "width": 9,
-    "part": "backbone"
-   },
-   {
-    "d": "M50 80 C50 89.8 74.4 100.2 100 110 C125.6 119.8 150 130.2 150 140",
-    "stroke": "#FFFFFF/0.45",
-    "width": 2.5
-   },
-   {
-    "d": "M50 20 C50 29.8 74.4 40.2 100 50 C125.6 59.8 150 70.2 150 80",
-    "stroke": "backboneDark",
-    "width": 13
-   },
-   {
-    "d": "M50 20 C50 29.8 74.4 40.2 100 50 C125.6 59.8 150 70.2 150 80",
-    "stroke": {
-     "linear": [
-      30,
-      20,
-      170,
-      200
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "width": 9,
-    "part": "backbone"
-   },
-   {
-    "d": "M50 20 C50 29.8 74.4 40.2 100 50 C125.6 59.8 150 70.2 150 80",
-    "stroke": "#FFFFFF/0.45",
-    "width": 2.5
-   },
-   {
-    "d": "M50 140 C50 149.8 74.4 160.2 100 170 C125.6 179.8 150 190.2 150 200",
-    "stroke": "backboneDark",
-    "width": 13
-   },
-   {
-    "d": "M50 140 C50 149.8 74.4 160.2 100 170 C125.6 179.8 150 190.2 150 200",
-    "stroke": {
-     "linear": [
-      30,
-      20,
-      170,
-      200
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "width": 9,
-    "part": "backbone"
-   },
-   {
-    "d": "M50 140 C50 149.8 74.4 160.2 100 170 C125.6 179.8 150 190.2 150 200",
-    "stroke": "#FFFFFF/0.45",
-    "width": 2.5
-   },
-   {
-    "d": "M52.4 26 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
-    "fill": {
-     "radial": [
-      51,
-      24.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "part": "backbone"
-   },
-   {
-    "d": "M70.6 38 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
-    "fill": {
-     "radial": [
-      69.2,
-      36.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "part": "backbone"
-   },
-   {
-    "d": "M129.4 62 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
-    "fill": {
-     "radial": [
-      128,
-      60.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "part": "backbone"
-   },
-   {
-    "d": "M147.6 74 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
-    "fill": {
-     "radial": [
-      146.2,
-      72.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "part": "backbone"
-   },
-   {
-    "d": "M52.4 86 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
-    "fill": {
-     "radial": [
-      51,
-      84.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "part": "backbone"
-   },
-   {
-    "d": "M70.6 98 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
-    "fill": {
-     "radial": [
-      69.2,
-      96.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "part": "backbone"
-   },
-   {
-    "d": "M129.4 122 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
-    "fill": {
-     "radial": [
-      128,
-      120.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "part": "backbone"
-   },
-   {
-    "d": "M147.6 134 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
-    "fill": {
-     "radial": [
-      146.2,
-      132.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "part": "backbone"
-   },
-   {
-    "d": "M52.4 146 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
-    "fill": {
-     "radial": [
-      51,
-      144.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "part": "backbone"
-   },
-   {
-    "d": "M70.6 158 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
-    "fill": {
-     "radial": [
-      69.2,
-      156.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "part": "backbone"
-   },
-   {
-    "d": "M129.4 182 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
-    "fill": {
-     "radial": [
-      128,
-      180.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "part": "backbone"
-   },
-   {
-    "d": "M147.6 194 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
-    "fill": {
-     "radial": [
-      146.2,
-      192.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "part": "backbone"
-   },
-   {
-    "d": "M50 200 m-6.5 0 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0",
-    "fill": {
-     "radial": [
-      48,
-      197.5,
-      8
-     ],
-     "stops": [
-      "backboneLight",
-      "backboneDark"
-     ]
-    },
-    "part": "fork"
-   },
-   {
-    "d": "M150 200 m-6.5 0 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0",
-    "fill": {
-     "radial": [
-      148,
-      197.5,
-      8
-     ],
-     "stops": [
-      "backboneLight",
-      "backboneDark"
-     ]
-    },
-    "part": "fork"
-   },
-   {
-    "d": "M150 20 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
-    "fill": {
-     "radial": [
-      148,
-      17.5,
-      7.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backboneDark"
-     ]
-    }
-   },
-   {
-    "d": "M50 20 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
-    "fill": {
-     "radial": [
-      48,
-      17.5,
-      7.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backboneDark"
-     ]
-    }
-   },
-   {
-    "d": "M44 16 C46 13 50 12 53 13",
-    "stroke": "#FFFFFF/0.5",
-    "width": 2
-   },
-   {
-    "d": "M144 16 C146 13 150 12 153 13",
-    "stroke": "#FFFFFF/0.5",
-    "width": 2
-   },
-   {
-    "d": "M88 244 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
-    "fill": {
-     "radial": [
-      86.5,
-      242.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "change": {
-     "param": "unzip",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 3,
-     "period": 3.2
-    }
-   },
-   {
-    "d": "M92 240.5 H109 A3.5 3.5 0 0 1 109 247.5 H92 Z",
-    "fill": {
-     "linear": [
-      0,
-      240.5,
-      0,
-      247.5
-     ],
-     "stops": [
-      "thymine",
-      "thymineDark"
-     ]
-    },
-    "change": {
-     "param": "unzip",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 3,
-     "period": 3.2
-    }
-   },
-   {
-    "d": "M78 280 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
-    "fill": {
-     "radial": [
-      76.5,
-      278.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "change": {
-     "param": "unzip",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 3,
-     "period": 3.8
-    }
-   },
-   {
-    "d": "M82 276.5 H100 A3.5 3.5 0 0 1 100 283.5 H82 Z",
-    "fill": {
-     "linear": [
-      0,
-      276.5,
-      0,
-      283.5
-     ],
-     "stops": [
-      "guanine",
-      "guanineDark"
-     ]
-    },
-    "change": {
-     "param": "unzip",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 3,
-     "period": 3.8
-    }
-   },
-   {
-    "d": "M124 302 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
-    "fill": {
-     "radial": [
-      122.5,
-      300.5,
-      5.5
-     ],
-     "stops": [
-      "backboneLight",
-      "backbone"
-     ]
-    },
-    "change": {
-     "param": "unzip",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 3,
-     "period": 3.5
-    }
-   },
-   {
-    "d": "M120 298.5 H102 A3.5 3.5 0 0 0 102 305.5 H120 Z",
-    "fill": {
-     "linear": [
-      0,
-      298.5,
-      0,
-      305.5
-     ],
-     "stops": [
-      "adenine",
-      "adenineDark"
-     ]
-    },
-    "change": {
-     "param": "unzip",
-     "opacity": [
-      0,
-      1
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 3,
-     "period": 3.5
-    }
-   }
-  ]
- },
- "renders": {
-  "night": "renders/dna-double-helix-night.png",
-  "day": "renders/dna-double-helix-day.png"
- },
- "checks": {
-  "look": 57,
-  "scores": {
-   "fill": 3,
-   "focus": 4,
-   "depth": 4,
-   "type": 3,
-   "fit": 4,
-   "setting": 2,
-   "polish": 3
-  },
-  "note": "The helix occupies only a narrow central column with a generic bokeh backdrop, small thin labels, and a sparse, slightly awkward fork where the free nucleotides float as scattered tiny bars, leaving much of the stage empty.",
-  "layout": "pass",
-  "date": "2026-12-13"
- }
+	"id": "dna-double-helix",
+	"version": 1,
+	"kind": "subject",
+	"title": "DNA double helix",
+	"description": "A vertical DNA double helix: two purple sugar-phosphate backbones twisted around each other, joined by base-pair rungs coloured by adenine, thymine, guanine and cytosine. The lower end opens at a replication fork, and free nucleotides appear as it unzips. For genetics, heredity, base pairing, DNA replication, mutations and biotechnology.",
+	"tags": [
+		"dna",
+		"double helix",
+		"deoxyribonucleic acid",
+		"base pair",
+		"adenine",
+		"thymine",
+		"guanine",
+		"cytosine",
+		"nucleotide",
+		"backbone",
+		"sugar phosphate",
+		"replication",
+		"replication fork",
+		"unzip",
+		"genetics",
+		"heredity",
+		"genes",
+		"mutation",
+		"biotechnology",
+		"chromosome",
+		"molecule",
+		"biology"
+	],
+	"kinds": ["molecules", "anatomy and structure"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: molecules, anatomy and structure"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('dna', 'dna-double-helix', at: P(0, 0), size: 3.5, spots: [Spot('fork', label: 'Replication fork')], params: [Param('unzip', 0.7)])\n// parts: backbone, base-pair, adenine, thymine, guanine, cytosine, fork. anchors: top, fork, leftEnd, rightEnd. param unzip 0..1 (opens the lower end, free nucleotides appear)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How DNA copies itself',\n  steps: ['The double helix', 'Backbones', 'Base pairs', 'The fork opens', 'New strands'],\n  inputs: [Input('unzip', 'Unzip', 0.7, min: 0, max: 1)],\n  look: 'body',\n);\n\nScene frame(Frame f) {\n  final open = f.step < 3 ? 0.0 : f.number('unzip');\n  final spots = <Spot>[\n    if (f.step == 0) Spot('base-pair', label: 'Base pair'),\n    if (f.step == 1) Spot('backbone', label: 'Sugar-phosphate backbone'),\n    if (f.step == 2) Spot('adenine', label: 'Adenine', tone: 'bad'),\n    if (f.step == 2) Spot('thymine', label: 'Thymine', tone: 'accent'),\n    if (f.step == 2) Spot('guanine', label: 'Guanine', tone: 'good'),\n    if (f.step == 2) Spot('cytosine', label: 'Cytosine', tone: 'other'),\n    if (f.step >= 3) Spot('fork', label: 'Replication fork', tone: 'accent'),\n    if (f.step == 4) Spot('adenine', label: 'A pairs with T', tone: 'bad'),\n  ];\n  return Scene(\n    caption: [\n      'DNA is a double helix: two long strands twisted around each other like a spiral ladder.',\n      'Each side rail is a backbone of alternating sugar and phosphate groups.',\n      'The rungs are base pairs: adenine always pairs with thymine, and guanine with cytosine.',\n      'Before a cell divides, the strands unzip at the replication fork as the bonds between bases break.',\n      'Free nucleotides pair with each exposed base, so each old strand templates a new one.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('dna', 'dna-double-helix', at: P(0, 0), size: 3.6, spots: spots, params: [Param('unzip', open)]),\n      ]),\n    ],\n    values: [\n      Value('Pairing', 'A-T and G-C'),\n      Value('Opened', (open * 100).round(), unit: '%'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [200, 320],
+		"ground": false,
+		"palette": {
+			"backbone": ["#8E7CF0", "#9A86FF"],
+			"backboneLight": ["#CFC5FF", "#DCD3FF"],
+			"backboneDark": ["#5B49C4", "#3E2F9A"],
+			"backboneBack": ["#7466CF", "#5A4BBE"],
+			"glow": ["#B9A8FF", "#C7B8FF"],
+			"adenine": ["#FF8A6B", "#FF7A5C"],
+			"adenineDark": ["#D9584A", "#C9473C"],
+			"thymine": ["#FFD36B", "#FFCB4F"],
+			"thymineDark": ["#E0A030", "#D08F22"],
+			"guanine": ["#4FC3A1", "#3FD6A8"],
+			"guanineDark": ["#2E9478", "#22A37E"],
+			"cytosine": ["#5BB6F5", "#4FA9FF"],
+			"cytosineDark": ["#2F7FC4", "#2A73D6"]
+		},
+		"parts": {
+			"backbone": {
+				"label": "Sugar-phosphate backbone",
+				"at": [129, 122]
+			},
+			"base-pair": {
+				"label": "Base pair",
+				"at": [100, 86]
+			},
+			"adenine": {
+				"label": "Adenine",
+				"at": [76, 26]
+			},
+			"thymine": {
+				"label": "Thymine",
+				"at": [85, 62]
+			},
+			"guanine": {
+				"label": "Guanine",
+				"at": [124, 74]
+			},
+			"cytosine": {
+				"label": "Cytosine",
+				"at": [115, 38]
+			},
+			"fork": {
+				"label": "Replication fork",
+				"at": [100, 212]
+			}
+		},
+		"anchors": {
+			"top": [100, 14],
+			"fork": [100, 205],
+			"leftEnd": [30, 300],
+			"rightEnd": [170, 300]
+		},
+		"params": {
+			"unzip": {
+				"min": 0,
+				"max": 1,
+				"value": 0.3,
+				"about": "how far the lower end is unzipped at the replication fork; free nucleotides appear"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M100 160 m-92 0 a92 150 0 1 0 184 0 a92 150 0 1 0 -184 0",
+				"fill": "glow/0.14",
+				"blur": 22
+			},
+			{
+				"d": "M150 20 C150 29.8 125.6 40.2 100 50 C74.4 59.8 50 70.2 50 80",
+				"stroke": "backboneDark/0.85",
+				"width": 11
+			},
+			{
+				"d": "M150 20 C150 29.8 125.6 40.2 100 50 C74.4 59.8 50 70.2 50 80",
+				"stroke": "backboneBack",
+				"width": 7,
+				"part": "backbone"
+			},
+			{
+				"d": "M150 140 C150 149.8 125.6 160.2 100 170 C74.4 179.8 50 190.2 50 200",
+				"stroke": "backboneDark/0.85",
+				"width": 11
+			},
+			{
+				"d": "M150 140 C150 149.8 125.6 160.2 100 170 C74.4 179.8 50 190.2 50 200",
+				"stroke": "backboneBack",
+				"width": 7,
+				"part": "backbone"
+			},
+			{
+				"d": "M150 80 C150 89.8 125.6 100.2 100 110 C74.4 119.8 50 130.2 50 140",
+				"stroke": "backboneDark/0.85",
+				"width": 11
+			},
+			{
+				"d": "M150 80 C150 89.8 125.6 100.2 100 110 C74.4 119.8 50 130.2 50 140",
+				"stroke": "backboneBack",
+				"width": 7,
+				"part": "backbone"
+			},
+			{
+				"d": "M56 80 H144 A6 6 0 0 1 144 92 H56 A6 6 0 0 1 56 80 Z",
+				"fill": "glow/0.16",
+				"stroke": "glow/0.7",
+				"width": 2,
+				"part": "base-pair"
+			},
+			{
+				"d": "M55.4 22.5 H95 A3.5 3.5 0 0 1 95 29.5 H55.4 Z",
+				"fill": {
+					"linear": [0, 22.5, 0, 29.5],
+					"stops": ["adenine", "adenineDark"]
+				},
+				"part": "adenine"
+			},
+			{
+				"d": "M144.6 22.5 H105 A3.5 3.5 0 0 0 105 29.5 H144.6 Z",
+				"fill": {
+					"linear": [0, 22.5, 0, 29.5],
+					"stops": ["thymine", "thymineDark"]
+				},
+				"part": "thymine"
+			},
+			{
+				"d": "M73.6 34.5 H95 A3.5 3.5 0 0 1 95 41.5 H73.6 Z",
+				"fill": {
+					"linear": [0, 34.5, 0, 41.5],
+					"stops": ["guanine", "guanineDark"]
+				},
+				"part": "guanine"
+			},
+			{
+				"d": "M126.4 34.5 H105 A3.5 3.5 0 0 0 105 41.5 H126.4 Z",
+				"fill": {
+					"linear": [0, 34.5, 0, 41.5],
+					"stops": ["cytosine", "cytosineDark"]
+				},
+				"part": "cytosine"
+			},
+			{
+				"d": "M73.6 58.5 H95 A3.5 3.5 0 0 1 95 65.5 H73.6 Z",
+				"fill": {
+					"linear": [0, 58.5, 0, 65.5],
+					"stops": ["thymine", "thymineDark"]
+				},
+				"part": "thymine"
+			},
+			{
+				"d": "M126.4 58.5 H105 A3.5 3.5 0 0 0 105 65.5 H126.4 Z",
+				"fill": {
+					"linear": [0, 58.5, 0, 65.5],
+					"stops": ["adenine", "adenineDark"]
+				},
+				"part": "adenine"
+			},
+			{
+				"d": "M55.4 70.5 H95 A3.5 3.5 0 0 1 95 77.5 H55.4 Z",
+				"fill": {
+					"linear": [0, 70.5, 0, 77.5],
+					"stops": ["cytosine", "cytosineDark"]
+				},
+				"part": "cytosine"
+			},
+			{
+				"d": "M144.6 70.5 H105 A3.5 3.5 0 0 0 105 77.5 H144.6 Z",
+				"fill": {
+					"linear": [0, 70.5, 0, 77.5],
+					"stops": ["guanine", "guanineDark"]
+				},
+				"part": "guanine"
+			},
+			{
+				"d": "M55.4 82.5 H95 A3.5 3.5 0 0 1 95 89.5 H55.4 Z",
+				"fill": {
+					"linear": [0, 82.5, 0, 89.5],
+					"stops": ["guanine", "guanineDark"]
+				},
+				"part": "guanine"
+			},
+			{
+				"d": "M144.6 82.5 H105 A3.5 3.5 0 0 0 105 89.5 H144.6 Z",
+				"fill": {
+					"linear": [0, 82.5, 0, 89.5],
+					"stops": ["cytosine", "cytosineDark"]
+				},
+				"part": "cytosine"
+			},
+			{
+				"d": "M73.6 94.5 H95 A3.5 3.5 0 0 1 95 101.5 H73.6 Z",
+				"fill": {
+					"linear": [0, 94.5, 0, 101.5],
+					"stops": ["adenine", "adenineDark"]
+				},
+				"part": "adenine"
+			},
+			{
+				"d": "M126.4 94.5 H105 A3.5 3.5 0 0 0 105 101.5 H126.4 Z",
+				"fill": {
+					"linear": [0, 94.5, 0, 101.5],
+					"stops": ["thymine", "thymineDark"]
+				},
+				"part": "thymine"
+			},
+			{
+				"d": "M73.6 118.5 H95 A3.5 3.5 0 0 1 95 125.5 H73.6 Z",
+				"fill": {
+					"linear": [0, 118.5, 0, 125.5],
+					"stops": ["cytosine", "cytosineDark"]
+				},
+				"part": "cytosine"
+			},
+			{
+				"d": "M126.4 118.5 H105 A3.5 3.5 0 0 0 105 125.5 H126.4 Z",
+				"fill": {
+					"linear": [0, 118.5, 0, 125.5],
+					"stops": ["guanine", "guanineDark"]
+				},
+				"part": "guanine"
+			},
+			{
+				"d": "M55.4 130.5 H95 A3.5 3.5 0 0 1 95 137.5 H55.4 Z",
+				"fill": {
+					"linear": [0, 130.5, 0, 137.5],
+					"stops": ["thymine", "thymineDark"]
+				},
+				"part": "thymine"
+			},
+			{
+				"d": "M144.6 130.5 H105 A3.5 3.5 0 0 0 105 137.5 H144.6 Z",
+				"fill": {
+					"linear": [0, 130.5, 0, 137.5],
+					"stops": ["adenine", "adenineDark"]
+				},
+				"part": "adenine"
+			},
+			{
+				"d": "M55.4 142.5 H95 A3.5 3.5 0 0 1 95 149.5 H55.4 Z",
+				"fill": {
+					"linear": [0, 142.5, 0, 149.5],
+					"stops": ["guanine", "guanineDark"]
+				},
+				"part": "guanine"
+			},
+			{
+				"d": "M144.6 142.5 H105 A3.5 3.5 0 0 0 105 149.5 H144.6 Z",
+				"fill": {
+					"linear": [0, 142.5, 0, 149.5],
+					"stops": ["cytosine", "cytosineDark"]
+				},
+				"part": "cytosine"
+			},
+			{
+				"d": "M73.6 154.5 H95 A3.5 3.5 0 0 1 95 161.5 H73.6 Z",
+				"fill": {
+					"linear": [0, 154.5, 0, 161.5],
+					"stops": ["adenine", "adenineDark"]
+				},
+				"part": "adenine"
+			},
+			{
+				"d": "M126.4 154.5 H105 A3.5 3.5 0 0 0 105 161.5 H126.4 Z",
+				"fill": {
+					"linear": [0, 154.5, 0, 161.5],
+					"stops": ["thymine", "thymineDark"]
+				},
+				"part": "thymine"
+			},
+			{
+				"d": "M73.6 178.5 H95 A3.5 3.5 0 0 1 95 185.5 H73.6 Z",
+				"fill": {
+					"linear": [0, 178.5, 0, 185.5],
+					"stops": ["cytosine", "cytosineDark"]
+				},
+				"part": "cytosine"
+			},
+			{
+				"d": "M126.4 178.5 H105 A3.5 3.5 0 0 0 105 185.5 H126.4 Z",
+				"fill": {
+					"linear": [0, 178.5, 0, 185.5],
+					"stops": ["guanine", "guanineDark"]
+				},
+				"part": "guanine"
+			},
+			{
+				"d": "M55.4 190.5 H95 A3.5 3.5 0 0 1 95 197.5 H55.4 Z",
+				"fill": {
+					"linear": [0, 190.5, 0, 197.5],
+					"stops": ["thymine", "thymineDark"]
+				},
+				"part": "thymine"
+			},
+			{
+				"d": "M144.6 190.5 H105 A3.5 3.5 0 0 0 105 197.5 H144.6 Z",
+				"fill": {
+					"linear": [0, 190.5, 0, 197.5],
+					"stops": ["adenine", "adenineDark"]
+				},
+				"part": "adenine"
+			},
+			{
+				"d": "M100 214 m-36 0 a36 24 0 1 0 72 0 a36 24 0 1 0 -72 0",
+				"fill": "glow/0.55",
+				"blur": 10,
+				"part": "fork",
+				"change": {
+					"param": "unzip",
+					"opacity": [0.35, 1]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.08,
+					"period": 2.4,
+					"origin": [100, 214]
+				}
+			},
+			{
+				"d": "M53 202.5 H91 A3.5 3.5 0 0 1 91 209.5 H53 Z",
+				"fill": {
+					"linear": [0, 202.5, 0, 209.5],
+					"stops": ["adenine", "adenineDark"]
+				},
+				"part": "adenine",
+				"change": {
+					"param": "unzip",
+					"rotate": [6, 22],
+					"origin": [50, 200]
+				}
+			},
+			{
+				"d": "M53 214.5 H91 A3.5 3.5 0 0 1 91 221.5 H53 Z",
+				"fill": {
+					"linear": [0, 214.5, 0, 221.5],
+					"stops": ["guanine", "guanineDark"]
+				},
+				"part": "guanine",
+				"change": {
+					"param": "unzip",
+					"rotate": [6, 22],
+					"origin": [50, 200]
+				}
+			},
+			{
+				"d": "M53 226.5 H91 A3.5 3.5 0 0 1 91 233.5 H53 Z",
+				"fill": {
+					"linear": [0, 226.5, 0, 233.5],
+					"stops": ["cytosine", "cytosineDark"]
+				},
+				"part": "cytosine",
+				"change": {
+					"param": "unzip",
+					"rotate": [6, 22],
+					"origin": [50, 200]
+				}
+			},
+			{
+				"d": "M53 238.5 H91 A3.5 3.5 0 0 1 91 245.5 H53 Z",
+				"fill": {
+					"linear": [0, 238.5, 0, 245.5],
+					"stops": ["thymine", "thymineDark"]
+				},
+				"part": "thymine",
+				"change": {
+					"param": "unzip",
+					"rotate": [6, 22],
+					"origin": [50, 200]
+				}
+			},
+			{
+				"d": "M53 250.5 H91 A3.5 3.5 0 0 1 91 257.5 H53 Z",
+				"fill": {
+					"linear": [0, 250.5, 0, 257.5],
+					"stops": ["thymine", "thymineDark"]
+				},
+				"part": "thymine",
+				"change": {
+					"param": "unzip",
+					"rotate": [6, 22],
+					"origin": [50, 200]
+				}
+			},
+			{
+				"d": "M53 262.5 H91 A3.5 3.5 0 0 1 91 269.5 H53 Z",
+				"fill": {
+					"linear": [0, 262.5, 0, 269.5],
+					"stops": ["guanine", "guanineDark"]
+				},
+				"part": "guanine",
+				"change": {
+					"param": "unzip",
+					"rotate": [6, 22],
+					"origin": [50, 200]
+				}
+			},
+			{
+				"d": "M53 274.5 H91 A3.5 3.5 0 0 1 91 281.5 H53 Z",
+				"fill": {
+					"linear": [0, 274.5, 0, 281.5],
+					"stops": ["adenine", "adenineDark"]
+				},
+				"part": "adenine",
+				"change": {
+					"param": "unzip",
+					"rotate": [6, 22],
+					"origin": [50, 200]
+				}
+			},
+			{
+				"d": "M53 286.5 H91 A3.5 3.5 0 0 1 91 293.5 H53 Z",
+				"fill": {
+					"linear": [0, 286.5, 0, 293.5],
+					"stops": ["cytosine", "cytosineDark"]
+				},
+				"part": "cytosine",
+				"change": {
+					"param": "unzip",
+					"rotate": [6, 22],
+					"origin": [50, 200]
+				}
+			},
+			{
+				"d": "M147 202.5 H109 A3.5 3.5 0 0 0 109 209.5 H147 Z",
+				"fill": {
+					"linear": [0, 202.5, 0, 209.5],
+					"stops": ["thymine", "thymineDark"]
+				},
+				"part": "thymine",
+				"change": {
+					"param": "unzip",
+					"rotate": [-6, -22],
+					"origin": [150, 200]
+				}
+			},
+			{
+				"d": "M147 214.5 H109 A3.5 3.5 0 0 0 109 221.5 H147 Z",
+				"fill": {
+					"linear": [0, 214.5, 0, 221.5],
+					"stops": ["cytosine", "cytosineDark"]
+				},
+				"part": "cytosine",
+				"change": {
+					"param": "unzip",
+					"rotate": [-6, -22],
+					"origin": [150, 200]
+				}
+			},
+			{
+				"d": "M147 226.5 H109 A3.5 3.5 0 0 0 109 233.5 H147 Z",
+				"fill": {
+					"linear": [0, 226.5, 0, 233.5],
+					"stops": ["guanine", "guanineDark"]
+				},
+				"part": "guanine",
+				"change": {
+					"param": "unzip",
+					"rotate": [-6, -22],
+					"origin": [150, 200]
+				}
+			},
+			{
+				"d": "M147 238.5 H109 A3.5 3.5 0 0 0 109 245.5 H147 Z",
+				"fill": {
+					"linear": [0, 238.5, 0, 245.5],
+					"stops": ["adenine", "adenineDark"]
+				},
+				"part": "adenine",
+				"change": {
+					"param": "unzip",
+					"rotate": [-6, -22],
+					"origin": [150, 200]
+				}
+			},
+			{
+				"d": "M147 250.5 H109 A3.5 3.5 0 0 0 109 257.5 H147 Z",
+				"fill": {
+					"linear": [0, 250.5, 0, 257.5],
+					"stops": ["adenine", "adenineDark"]
+				},
+				"part": "adenine",
+				"change": {
+					"param": "unzip",
+					"rotate": [-6, -22],
+					"origin": [150, 200]
+				}
+			},
+			{
+				"d": "M147 262.5 H109 A3.5 3.5 0 0 0 109 269.5 H147 Z",
+				"fill": {
+					"linear": [0, 262.5, 0, 269.5],
+					"stops": ["cytosine", "cytosineDark"]
+				},
+				"part": "cytosine",
+				"change": {
+					"param": "unzip",
+					"rotate": [-6, -22],
+					"origin": [150, 200]
+				}
+			},
+			{
+				"d": "M147 274.5 H109 A3.5 3.5 0 0 0 109 281.5 H147 Z",
+				"fill": {
+					"linear": [0, 274.5, 0, 281.5],
+					"stops": ["thymine", "thymineDark"]
+				},
+				"part": "thymine",
+				"change": {
+					"param": "unzip",
+					"rotate": [-6, -22],
+					"origin": [150, 200]
+				}
+			},
+			{
+				"d": "M147 286.5 H109 A3.5 3.5 0 0 0 109 293.5 H147 Z",
+				"fill": {
+					"linear": [0, 286.5, 0, 293.5],
+					"stops": ["guanine", "guanineDark"]
+				},
+				"part": "guanine",
+				"change": {
+					"param": "unzip",
+					"rotate": [-6, -22],
+					"origin": [150, 200]
+				}
+			},
+			{
+				"d": "M50 198 C50 235 49 268 47 304",
+				"stroke": "backboneDark",
+				"width": 12,
+				"change": {
+					"param": "unzip",
+					"rotate": [6, 22],
+					"origin": [50, 200]
+				}
+			},
+			{
+				"d": "M50 198 C50 235 49 268 47 304",
+				"stroke": {
+					"linear": [40, 200, 60, 304],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"width": 8,
+				"part": "backbone",
+				"change": {
+					"param": "unzip",
+					"rotate": [6, 22],
+					"origin": [50, 200]
+				}
+			},
+			{
+				"d": "M49 204 C49 238 48 266 46.5 298",
+				"stroke": "#FFFFFF/0.4",
+				"width": 2.5,
+				"change": {
+					"param": "unzip",
+					"rotate": [6, 22],
+					"origin": [50, 200]
+				}
+			},
+			{
+				"d": "M150 198 C150 235 151 268 153 304",
+				"stroke": "backboneDark",
+				"width": 12,
+				"change": {
+					"param": "unzip",
+					"rotate": [-6, -22],
+					"origin": [150, 200]
+				}
+			},
+			{
+				"d": "M150 198 C150 235 151 268 153 304",
+				"stroke": {
+					"linear": [140, 200, 160, 304],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"width": 8,
+				"part": "backbone",
+				"change": {
+					"param": "unzip",
+					"rotate": [-6, -22],
+					"origin": [150, 200]
+				}
+			},
+			{
+				"d": "M149 204 C149 238 150 266 151.5 298",
+				"stroke": "#FFFFFF/0.4",
+				"width": 2.5,
+				"change": {
+					"param": "unzip",
+					"rotate": [-6, -22],
+					"origin": [150, 200]
+				}
+			},
+			{
+				"d": "M50 80 C50 89.8 74.4 100.2 100 110 C125.6 119.8 150 130.2 150 140",
+				"stroke": "backboneDark",
+				"width": 13
+			},
+			{
+				"d": "M50 80 C50 89.8 74.4 100.2 100 110 C125.6 119.8 150 130.2 150 140",
+				"stroke": {
+					"linear": [30, 20, 170, 200],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"width": 9,
+				"part": "backbone"
+			},
+			{
+				"d": "M50 80 C50 89.8 74.4 100.2 100 110 C125.6 119.8 150 130.2 150 140",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2.5
+			},
+			{
+				"d": "M50 20 C50 29.8 74.4 40.2 100 50 C125.6 59.8 150 70.2 150 80",
+				"stroke": "backboneDark",
+				"width": 13
+			},
+			{
+				"d": "M50 20 C50 29.8 74.4 40.2 100 50 C125.6 59.8 150 70.2 150 80",
+				"stroke": {
+					"linear": [30, 20, 170, 200],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"width": 9,
+				"part": "backbone"
+			},
+			{
+				"d": "M50 20 C50 29.8 74.4 40.2 100 50 C125.6 59.8 150 70.2 150 80",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2.5
+			},
+			{
+				"d": "M50 140 C50 149.8 74.4 160.2 100 170 C125.6 179.8 150 190.2 150 200",
+				"stroke": "backboneDark",
+				"width": 13
+			},
+			{
+				"d": "M50 140 C50 149.8 74.4 160.2 100 170 C125.6 179.8 150 190.2 150 200",
+				"stroke": {
+					"linear": [30, 20, 170, 200],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"width": 9,
+				"part": "backbone"
+			},
+			{
+				"d": "M50 140 C50 149.8 74.4 160.2 100 170 C125.6 179.8 150 190.2 150 200",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2.5
+			},
+			{
+				"d": "M52.4 26 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+				"fill": {
+					"radial": [51, 24.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"part": "backbone"
+			},
+			{
+				"d": "M70.6 38 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+				"fill": {
+					"radial": [69.2, 36.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"part": "backbone"
+			},
+			{
+				"d": "M129.4 62 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+				"fill": {
+					"radial": [128, 60.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"part": "backbone"
+			},
+			{
+				"d": "M147.6 74 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+				"fill": {
+					"radial": [146.2, 72.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"part": "backbone"
+			},
+			{
+				"d": "M52.4 86 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+				"fill": {
+					"radial": [51, 84.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"part": "backbone"
+			},
+			{
+				"d": "M70.6 98 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+				"fill": {
+					"radial": [69.2, 96.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"part": "backbone"
+			},
+			{
+				"d": "M129.4 122 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+				"fill": {
+					"radial": [128, 120.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"part": "backbone"
+			},
+			{
+				"d": "M147.6 134 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+				"fill": {
+					"radial": [146.2, 132.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"part": "backbone"
+			},
+			{
+				"d": "M52.4 146 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+				"fill": {
+					"radial": [51, 144.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"part": "backbone"
+			},
+			{
+				"d": "M70.6 158 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+				"fill": {
+					"radial": [69.2, 156.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"part": "backbone"
+			},
+			{
+				"d": "M129.4 182 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+				"fill": {
+					"radial": [128, 180.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"part": "backbone"
+			},
+			{
+				"d": "M147.6 194 m-4.2 0 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+				"fill": {
+					"radial": [146.2, 192.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"part": "backbone"
+			},
+			{
+				"d": "M50 200 m-6.5 0 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0",
+				"fill": {
+					"radial": [48, 197.5, 8],
+					"stops": ["backboneLight", "backboneDark"]
+				},
+				"part": "fork"
+			},
+			{
+				"d": "M150 200 m-6.5 0 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0",
+				"fill": {
+					"radial": [148, 197.5, 8],
+					"stops": ["backboneLight", "backboneDark"]
+				},
+				"part": "fork"
+			},
+			{
+				"d": "M150 20 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": {
+					"radial": [148, 17.5, 7.5],
+					"stops": ["backboneLight", "backboneDark"]
+				}
+			},
+			{
+				"d": "M50 20 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": {
+					"radial": [48, 17.5, 7.5],
+					"stops": ["backboneLight", "backboneDark"]
+				}
+			},
+			{
+				"d": "M44 16 C46 13 50 12 53 13",
+				"stroke": "#FFFFFF/0.5",
+				"width": 2
+			},
+			{
+				"d": "M144 16 C146 13 150 12 153 13",
+				"stroke": "#FFFFFF/0.5",
+				"width": 2
+			},
+			{
+				"d": "M88 244 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": {
+					"radial": [86.5, 242.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"change": {
+					"param": "unzip",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3.2
+				}
+			},
+			{
+				"d": "M92 240.5 H109 A3.5 3.5 0 0 1 109 247.5 H92 Z",
+				"fill": {
+					"linear": [0, 240.5, 0, 247.5],
+					"stops": ["thymine", "thymineDark"]
+				},
+				"change": {
+					"param": "unzip",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3.2
+				}
+			},
+			{
+				"d": "M78 280 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": {
+					"radial": [76.5, 278.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"change": {
+					"param": "unzip",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3.8
+				}
+			},
+			{
+				"d": "M82 276.5 H100 A3.5 3.5 0 0 1 100 283.5 H82 Z",
+				"fill": {
+					"linear": [0, 276.5, 0, 283.5],
+					"stops": ["guanine", "guanineDark"]
+				},
+				"change": {
+					"param": "unzip",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3.8
+				}
+			},
+			{
+				"d": "M124 302 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": {
+					"radial": [122.5, 300.5, 5.5],
+					"stops": ["backboneLight", "backbone"]
+				},
+				"change": {
+					"param": "unzip",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3.5
+				}
+			},
+			{
+				"d": "M120 298.5 H102 A3.5 3.5 0 0 0 102 305.5 H120 Z",
+				"fill": {
+					"linear": [0, 298.5, 0, 305.5],
+					"stops": ["adenine", "adenineDark"]
+				},
+				"change": {
+					"param": "unzip",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3.5
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/dna-double-helix-night.png",
+		"day": "renders/dna-double-helix-day.png"
+	},
+	"checks": {
+		"look": 57,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 3,
+			"fit": 4,
+			"setting": 2,
+			"polish": 3
+		},
+		"note": "The helix occupies only a narrow central column with a generic bokeh backdrop, small thin labels, and a sparse, slightly awkward fork where the free nucleotides float as scattered tiny bars, leaving much of the stage empty.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
 }

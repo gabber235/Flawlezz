@@ -1,1260 +1,770 @@
 {
- "id": "flower-cross-section",
- "version": 1,
- "kind": "subject",
- "title": "Flower cross section",
- "description": "A large open flower cut lengthwise on a short stem: petals, sepals, stamens (filament and anther with pollen), and a pistil with stigma, style and an ovary holding ovules, with nectaries at the base. A pollen param sets grains drifting from the anthers and landing on the stigma. For plant reproduction, pollination, fertilisation, botany vocabulary and gardening.",
- "tags": [
-  "flower",
-  "flower parts",
-  "cross section",
-  "plant reproduction",
-  "pollination",
-  "pollen",
-  "stamen",
-  "anther",
-  "filament",
-  "pistil",
-  "carpel",
-  "stigma",
-  "style",
-  "ovary",
-  "ovule",
-  "petal",
-  "sepal",
-  "nectar",
-  "nectary",
-  "fertilisation",
-  "seeds",
-  "botany",
-  "biology",
-  "gardening"
- ],
- "kinds": [
-  "anatomy and structure",
-  "cycles and processes"
- ],
- "origin": {
-  "by": "builder",
-  "model": "opus",
-  "seed": "kind: anatomy and structure, cycles and processes"
- },
- "history": [
-  {
-   "version": 1,
-   "change": "first version"
-  }
- ],
- "usage": "Subject('f', 'flower-cross-section', at: P(0, 0), size: 3.4, spots: [Spot('stigma', label: 'Stigma'), Spot('anther', label: 'Anther')], params: [Param('pollen', 0.8)])\n// parts: petal, sepal, anther, filament, stigma, style, ovary, ovule, nectary. anchors: top, base, left, right, nectar. param pollen 0..1 (grains drifting and landing on the stigma)",
- "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Inside a flower',\n  steps: ['Petals and sepals', 'Stamens', 'Pistil', 'Pollination', 'Ovules'],\n  inputs: [Input('pollen', 'Pollen in the air', 0.7, min: 0, max: 1)],\n  look: 'sky',\n);\n\nScene frame(Frame f) {\n  final pollen = f.step >= 3 ? f.number('pollen') : 0.0;\n  final spots = <List<Spot>>[\n    [Spot('petal', label: 'Petal', tone: 'accent'), Spot('sepal', label: 'Sepal', tone: 'other')],\n    [Spot('anther', label: 'Anther', tone: 'accent'), Spot('filament', label: 'Filament', tone: 'other')],\n    [Spot('stigma', label: 'Stigma', tone: 'accent'), Spot('style', label: 'Style', tone: 'other'), Spot('ovary', label: 'Ovary', tone: 'accent')],\n    [Spot('anther', label: 'Anther', tone: 'other'), Spot('stigma', label: 'Stigma', tone: 'accent'), Spot('nectary', label: 'Nectary', tone: 'good')],\n    [Spot('ovule', label: 'Ovule', tone: 'good'), Spot('ovary', label: 'Ovary', tone: 'accent')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'Green sepals once wrapped the bud; the bright petals now open to attract insects.',\n      'Each stamen is a thin filament topped by an anther, which makes the pollen.',\n      'The pistil is the female part: a sticky stigma, a long style and the ovary at the base.',\n      'Insects come for nectar and carry pollen from the anthers to a stigma.',\n      'A pollen tube grows down the style; fertilised ovules become seeds and the ovary a fruit.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('f', 'flower-cross-section', at: P(0, 0), size: 3.4, spots: spots, params: [Param('pollen', pollen)]),\n      ]),\n    ],\n    values: [\n      Value('Pollen', (pollen * 100).round(), unit: '%'),\n      Value('Part', ['outer', 'male', 'female', 'transfer', 'seeds'][f.step]),\n    ],\n  );\n}\n",
- "art": {
-  "box": [
-   240,
-   300
-  ],
-  "ground": false,
-  "palette": {
-   "petal": [
-    "#FF9DBA",
-    "#F2729F"
-   ],
-   "petalDark": [
-    "#E0628C",
-    "#B03F6E"
-   ],
-   "petalCut": [
-    "#FFD6E3",
-    "#F0A8C4"
-   ],
-   "petalBack": [
-    "#F7B0C8",
-    "#C9578A"
-   ],
-   "sepal": [
-    "#7CC67A",
-    "#4FA864"
-   ],
-   "sepalDark": [
-    "#4A944F",
-    "#2C6E44"
-   ],
-   "receptacle": [
-    "#A4D67E",
-    "#72B860"
-   ],
-   "filament": [
-    "#F7E9BE",
-    "#EAD398"
-   ],
-   "anther": [
-    "#FFC23D",
-    "#FFB21E"
-   ],
-   "antherDark": [
-    "#DB8C1C",
-    "#B86A10"
-   ],
-   "pollen": [
-    "#FFE27A",
-    "#FFE88E"
-   ],
-   "pistil": [
-    "#BDE47E",
-    "#96CE5C"
-   ],
-   "pistilDark": [
-    "#7EAE4A",
-    "#5A8C36"
-   ],
-   "ovaryCut": [
-    "#EAF7CF",
-    "#C4E3A0"
-   ],
-   "ovule": [
-    "#FFF7E2",
-    "#FFF1D2"
-   ],
-   "ovuleDark": [
-    "#E6CB98",
-    "#CDAE76"
-   ],
-   "stigma": [
-    "#FFD45E",
-    "#FFC944"
-   ],
-   "stigmaDark": [
-    "#E0A532",
-    "#C98A22"
-   ],
-   "nectar": [
-    "#FFE9A6",
-    "#FFE596"
-   ]
-  },
-  "parts": {
-   "petal": {
-    "label": "Petal",
-    "at": [
-     30,
-     100
-    ]
-   },
-   "sepal": {
-    "label": "Sepal",
-    "at": [
-     56,
-     226
-    ]
-   },
-   "anther": {
-    "label": "Anther",
-    "at": [
-     76,
-     88
-    ]
-   },
-   "filament": {
-    "label": "Filament",
-    "at": [
-     90,
-     150
-    ]
-   },
-   "stigma": {
-    "label": "Stigma",
-    "at": [
-     120,
-     72
-    ]
-   },
-   "style": {
-    "label": "Style",
-    "at": [
-     120,
-     120
-    ]
-   },
-   "ovary": {
-    "label": "Ovary",
-    "at": [
-     140,
-     172
-    ]
-   },
-   "ovule": {
-    "label": "Ovule",
-    "at": [
-     128,
-     192
-    ]
-   },
-   "nectary": {
-    "label": "Nectary",
-    "at": [
-     99,
-     205
-    ]
-   }
-  },
-  "anchors": {
-   "top": [
-    120,
-    64
-   ],
-   "base": [
-    120,
-    296
-   ],
-   "left": [
-    22,
-    56
-   ],
-   "right": [
-    218,
-    56
-   ],
-   "nectar": [
-    120,
-    208
-   ]
-  },
-  "params": {
-   "pollen": {
-    "min": 0,
-    "max": 1,
-    "value": 0,
-    "about": "pollen grains drifting from the anthers and landing on the stigma"
-   }
-  },
-  "shapes": [
-   {
-    "d": "M120 130 m-105 0 a105 105 0 1 0 210 0 a105 105 0 1 0 -210 0",
-    "fill": "petal/0.16",
-    "blur": 24
-   },
-   {
-    "d": "M112 220 C112 250 110 275 108 296 L132 296 C130 275 128 250 128 220 Z",
-    "fill": {
-     "linear": [
-      108,
-      0,
-      132,
-      0
-     ],
-     "stops": [
-      "sepal",
-      "sepalDark"
-     ]
-    }
-   },
-   {
-    "d": "M115 230 C115 255 114 275 113 292",
-    "stroke": "#FFFFFF/0.3",
-    "width": 2.5
-   },
-   {
-    "d": "M124 264 C140 246 166 244 182 252 C168 268 144 274 124 268 Z",
-    "fill": {
-     "linear": [
-      124,
-      246,
-      182,
-      270
-     ],
-     "stops": [
-      "sepal",
-      "sepalDark"
-     ]
-    },
-    "motion": {
-     "kind": "sway",
-     "amount": 3,
-     "period": 4.5,
-     "origin": [
-      124,
-      266
-     ]
-    }
-   },
-   {
-    "d": "M126 265 C144 258 160 255 176 253",
-    "stroke": "sepalDark/0.7",
-    "width": 2,
-    "motion": {
-     "kind": "sway",
-     "amount": 3,
-     "period": 4.5,
-     "origin": [
-      124,
-      266
-     ]
-    }
-   },
-   {
-    "d": "M98 206 C80 210 58 218 42 236 C62 238 86 230 102 218 Z",
-    "fill": {
-     "linear": [
-      42,
-      206,
-      102,
-      236
-     ],
-     "stops": [
-      "sepal",
-      "sepalDark"
-     ]
-    },
-    "part": "sepal"
-   },
-   {
-    "d": "M142 206 C160 210 182 218 198 236 C178 238 154 230 138 218 Z",
-    "fill": {
-     "linear": [
-      138,
-      206,
-      198,
-      236
-     ],
-     "stops": [
-      "sepal",
-      "sepalDark"
-     ]
-    },
-    "part": "sepal"
-   },
-   {
-    "d": "M98 212 C82 218 64 226 50 234",
-    "stroke": "sepalDark/0.6",
-    "width": 2,
-    "part": "sepal"
-   },
-   {
-    "d": "M142 212 C158 218 176 226 190 234",
-    "stroke": "sepalDark/0.6",
-    "width": 2,
-    "part": "sepal"
-   },
-   {
-    "d": "M90 212 C78 216 66 222 58 228",
-    "stroke": "#FFFFFF/0.3",
-    "width": 2
-   },
-   {
-    "d": "M110 204 C80 186 50 140 52 96 C54 78 66 70 78 76 C92 100 102 150 116 200 Z",
-    "fill": {
-     "linear": [
-      52,
-      70,
-      116,
-      204
-     ],
-     "stops": [
-      "petalBack",
-      "petalDark"
-     ]
-    },
-    "opacity": 0.9,
-    "part": "petal"
-   },
-   {
-    "d": "M130 204 C160 186 190 140 188 96 C186 78 174 70 162 76 C148 100 138 150 124 200 Z",
-    "fill": {
-     "linear": [
-      188,
-      70,
-      124,
-      204
-     ],
-     "stops": [
-      "petalBack",
-      "petalDark"
-     ]
-    },
-    "opacity": 0.9,
-    "part": "petal"
-   },
-   {
-    "d": "M120 204 C96 190 74 140 82 92 C86 66 104 50 120 50 C136 50 154 66 158 92 C166 140 144 190 120 204 Z",
-    "fill": {
-     "radial": [
-      110,
-      80,
-      150
-     ],
-     "stops": [
-      "petalBack",
-      "petalDark"
-     ]
-    },
-    "part": "petal"
-   },
-   {
-    "d": "M120 196 C116 150 116 100 120 60",
-    "stroke": "petalDark/0.45",
-    "width": 2
-   },
-   {
-    "d": "M112 190 C100 150 96 110 100 74 M128 190 C140 150 144 110 140 74",
-    "stroke": "petalDark/0.3",
-    "width": 2
-   },
-   {
-    "d": "M92 205 C92 222 106 232 120 232 C134 232 148 222 148 205 Z",
-    "fill": {
-     "radial": [
-      110,
-      210,
-      40
-     ],
-     "stops": [
-      "receptacle",
-      "sepalDark"
-     ]
-    }
-   },
-   {
-    "d": "M98 212 C104 222 112 226 120 226",
-    "stroke": "#FFFFFF/0.3",
-    "width": 2
-   },
-   {
-    "d": "M102 204 C76 196 40 168 24 124 C14 96 14 72 26 52 C40 60 56 82 68 108 C80 136 92 170 108 198 Z",
-    "fill": {
-     "linear": [
-      20,
-      52,
-      108,
-      204
-     ],
-     "stops": [
-      "petal",
-      "petalDark"
-     ]
-    },
-    "part": "petal"
-   },
-   {
-    "d": "M106 198 C92 172 80 140 68 110 C58 88 44 68 30 58 C46 66 62 86 74 108 C88 136 98 166 110 194 Z",
-    "fill": "petalCut",
-    "part": "petal"
-   },
-   {
-    "d": "M102 204 C76 196 40 168 24 124 C14 96 14 72 26 52",
-    "stroke": "petalDark/0.7",
-    "width": 2.5
-   },
-   {
-    "d": "M98 196 C74 170 50 130 34 76",
-    "stroke": "petalDark/0.45",
-    "width": 2
-   },
-   {
-    "d": "M28 72 C26 92 30 112 40 128 C36 106 33 88 34 74 Z",
-    "fill": "#FFFFFF/0.38",
-    "blur": 2
-   },
-   {
-    "d": "M138 204 C164 196 200 168 216 124 C226 96 226 72 214 52 C200 60 184 82 172 108 C160 136 148 170 132 198 Z",
-    "fill": {
-     "linear": [
-      220,
-      52,
-      132,
-      204
-     ],
-     "stops": [
-      "petal",
-      "petalDark"
-     ]
-    },
-    "part": "petal"
-   },
-   {
-    "d": "M134 198 C148 172 160 140 172 110 C182 88 196 68 210 58 C194 66 178 86 166 108 C152 136 142 166 130 194 Z",
-    "fill": "petalCut",
-    "part": "petal"
-   },
-   {
-    "d": "M138 204 C164 196 200 168 216 124 C226 96 226 72 214 52",
-    "stroke": "petalDark/0.8",
-    "width": 2.5
-   },
-   {
-    "d": "M142 196 C166 170 190 130 206 76",
-    "stroke": "petalDark/0.45",
-    "width": 2
-   },
-   {
-    "d": "M208 70 C212 88 212 104 206 118 C208 100 208 86 206 72 Z",
-    "fill": "#FFFFFF/0.22",
-    "blur": 2
-   },
-   {
-    "d": "M104 200 C100 160 84 130 78 98",
-    "stroke": "filament",
-    "width": 3.5,
-    "part": "filament"
-   },
-   {
-    "d": "M110 202 C108 172 100 140 98 116",
-    "stroke": "filament",
-    "width": 3.5,
-    "part": "filament"
-   },
-   {
-    "d": "M136 200 C140 160 156 130 162 98",
-    "stroke": "filament",
-    "width": 3.5,
-    "part": "filament"
-   },
-   {
-    "d": "M130 202 C132 172 140 140 142 116",
-    "stroke": "filament",
-    "width": 3.5,
-    "part": "filament"
-   },
-   {
-    "d": "M70 78 C64 84 64 96 72 100 C80 102 86 94 84 84 C82 76 76 74 70 78 Z",
-    "fill": {
-     "radial": [
-      70,
-      82,
-      20
-     ],
-     "stops": [
-      "anther",
-      "antherDark"
-     ]
-    },
-    "part": "anther"
-   },
-   {
-    "d": "M92 99 C87 104 88 115 95 118 C102 120 106 112 104 104 C102 97 97 95 92 99 Z",
-    "fill": {
-     "radial": [
-      92,
-      102,
-      18
-     ],
-     "stops": [
-      "anther",
-      "antherDark"
-     ]
-    },
-    "part": "anther"
-   },
-   {
-    "d": "M170 78 C176 84 176 96 168 100 C160 102 154 94 156 84 C158 76 164 74 170 78 Z",
-    "fill": {
-     "radial": [
-      162,
-      82,
-      20
-     ],
-     "stops": [
-      "anther",
-      "antherDark"
-     ]
-    },
-    "part": "anther"
-   },
-   {
-    "d": "M148 99 C153 104 152 115 145 118 C138 120 134 112 136 104 C138 97 143 95 148 99 Z",
-    "fill": {
-     "radial": [
-      140,
-      102,
-      18
-     ],
-     "stops": [
-      "anther",
-      "antherDark"
-     ]
-    },
-    "part": "anther"
-   },
-   {
-    "d": "M74 77 C72 86 74 94 78 101 M96 97 C95 105 96 112 99 118 M166 77 C168 86 166 94 162 101 M144 97 C145 105 144 112 141 118",
-    "stroke": "antherDark/0.7",
-    "width": 2
-   },
-   {
-    "d": "M70 84 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M92 105 m-1.8 0 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M162 84 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M140 105 m-1.8 0 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0",
-    "fill": "#FFFFFF/0.6"
-   },
-   {
-    "d": "M68 76 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 M80 76 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M90 98 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M172 76 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 M160 76 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M150 98 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
-    "fill": "pollen"
-   },
-   {
-    "d": "M120 152 C134 156 144 170 144 186 C144 202 134 212 120 212 C106 212 96 202 96 186 C96 170 106 156 120 152 Z",
-    "fill": {
-     "linear": [
-      96,
-      152,
-      144,
-      212
-     ],
-     "stops": [
-      "pistil",
-      "pistilDark"
-     ]
-    },
-    "part": "ovary"
-   },
-   {
-    "d": "M120 162 C130 166 136 176 136 187 C136 198 129 204 120 204 C111 204 104 198 104 187 C104 176 110 166 120 162 Z",
-    "fill": {
-     "radial": [
-      116,
-      178,
-      30
-     ],
-     "stops": [
-      "ovaryCut",
-      "pistil"
-     ]
-    },
-    "part": "ovary"
-   },
-   {
-    "d": "M120 166 L120 200",
-    "stroke": "pistilDark/0.6",
-    "width": 2
-   },
-   {
-    "d": "M116 176 L124 176 M116 192 L124 192",
-    "stroke": "pistilDark/0.6",
-    "width": 2
-   },
-   {
-    "d": "M112 176 m-4.5 0 a4.5 5.5 0 1 0 9 0 a4.5 5.5 0 1 0 -9 0",
-    "fill": {
-     "radial": [
-      110,
-      173,
-      7
-     ],
-     "stops": [
-      "ovule",
-      "ovuleDark"
-     ]
-    },
-    "part": "ovule"
-   },
-   {
-    "d": "M128 176 m-4.5 0 a4.5 5.5 0 1 0 9 0 a4.5 5.5 0 1 0 -9 0",
-    "fill": {
-     "radial": [
-      126,
-      173,
-      7
-     ],
-     "stops": [
-      "ovule",
-      "ovuleDark"
-     ]
-    },
-    "part": "ovule"
-   },
-   {
-    "d": "M112 192 m-4.5 0 a4.5 5.5 0 1 0 9 0 a4.5 5.5 0 1 0 -9 0",
-    "fill": {
-     "radial": [
-      110,
-      189,
-      7
-     ],
-     "stops": [
-      "ovule",
-      "ovuleDark"
-     ]
-    },
-    "part": "ovule"
-   },
-   {
-    "d": "M128 192 m-4.5 0 a4.5 5.5 0 1 0 9 0 a4.5 5.5 0 1 0 -9 0",
-    "fill": {
-     "radial": [
-      126,
-      189,
-      7
-     ],
-     "stops": [
-      "ovule",
-      "ovuleDark"
-     ]
-    },
-    "part": "ovule"
-   },
-   {
-    "d": "M110 174 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 M126 174 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 M110 190 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 M126 190 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0",
-    "fill": "#FFFFFF/0.8"
-   },
-   {
-    "d": "M102 172 C100 180 100 190 104 198",
-    "stroke": "#FFFFFF/0.35",
-    "width": 2.5
-   },
-   {
-    "d": "M99 204 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
-    "fill": "nectar/0.6",
-    "blur": 5,
-    "part": "nectary",
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.18,
-     "period": 2.6,
-     "origin": [
-      99,
-      204
-     ]
-    }
-   },
-   {
-    "d": "M141 204 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
-    "fill": "nectar/0.6",
-    "blur": 5,
-    "part": "nectary",
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.18,
-     "period": 2.6,
-     "origin": [
-      141,
-      204
-     ]
-    }
-   },
-   {
-    "d": "M93 205 C94 199 104 199 105 205 C105 210 93 210 93 205 Z",
-    "fill": {
-     "radial": [
-      97,
-      202,
-      9
-     ],
-     "stops": [
-      "#FFFFFF",
-      "nectar"
-     ]
-    },
-    "part": "nectary"
-   },
-   {
-    "d": "M135 205 C136 199 146 199 147 205 C147 210 135 210 135 205 Z",
-    "fill": {
-     "radial": [
-      139,
-      202,
-      9
-     ],
-     "stops": [
-      "#FFFFFF",
-      "nectar"
-     ]
-    },
-    "part": "nectary"
-   },
-   {
-    "d": "M116 156 C115 130 116 104 117 82 L123 82 C124 104 125 130 124 156 Z",
-    "fill": {
-     "linear": [
-      115,
-      0,
-      125,
-      0
-     ],
-     "stops": [
-      "pistil",
-      "pistilDark"
-     ]
-    },
-    "part": "style"
-   },
-   {
-    "d": "M118 150 C117.5 128 118 106 118.5 88",
-    "stroke": "#FFFFFF/0.4",
-    "width": 2
-   },
-   {
-    "d": "M120 76 m-16 0 a16 12 0 1 0 32 0 a16 12 0 1 0 -32 0",
-    "fill": "stigma/0.35",
-    "blur": 6
-   },
-   {
-    "d": "M106 80 C104 70 112 64 120 68 C128 64 136 70 134 80 C130 86 110 86 106 80 Z",
-    "fill": {
-     "radial": [
-      114,
-      70,
-      20
-     ],
-     "stops": [
-      "stigma",
-      "stigmaDark"
-     ]
-    },
-    "part": "stigma"
-   },
-   {
-    "d": "M111 72 m-1.8 0 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M127 71 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0",
-    "fill": "#FFFFFF/0.75"
-   },
-   {
-    "d": "M116 74 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 M124 76 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M120 70 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
-    "fill": "antherDark",
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ]
-    }
-   },
-   {
-    "d": "M80 76 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
-    "fill": "pollen/0.5",
-    "blur": 3,
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -14,
-       -40
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 3,
-     "period": 3
-    }
-   },
-   {
-    "d": "M80 76 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
-    "fill": "pollen",
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -14,
-       -40
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 3,
-     "period": 3
-    }
-   },
-   {
-    "d": "M164 76 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
-    "fill": "pollen/0.5",
-    "blur": 3,
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       16,
-       -44
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 3,
-     "period": 3.4
-    }
-   },
-   {
-    "d": "M164 76 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
-    "fill": "pollen",
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       16,
-       -44
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 3,
-     "period": 3.4
-    }
-   },
-   {
-    "d": "M96 96 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
-    "fill": "pollen/0.5",
-    "blur": 3,
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       14,
-       -26
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 2.5,
-     "period": 2.6
-    }
-   },
-   {
-    "d": "M96 96 m-2.6 0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0",
-    "fill": "pollen",
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       14,
-       -26
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 2.5,
-     "period": 2.6
-    }
-   },
-   {
-    "d": "M144 96 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
-    "fill": "pollen/0.5",
-    "blur": 3,
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -14,
-       -24
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 2.5,
-     "period": 2.9
-    }
-   },
-   {
-    "d": "M144 96 m-2.6 0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0",
-    "fill": "pollen",
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -14,
-       -24
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 2.5,
-     "period": 2.9
-    }
-   },
-   {
-    "d": "M70 90 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
-    "fill": "pollen/0.5",
-    "blur": 3,
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -30,
-       -20
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 3.5,
-     "period": 3.8
-    }
-   },
-   {
-    "d": "M70 90 m-2.6 0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0",
-    "fill": "pollen",
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -30,
-       -20
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 3.5,
-     "period": 3.8
-    }
-   },
-   {
-    "d": "M172 92 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
-    "fill": "pollen/0.5",
-    "blur": 3,
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       30,
-       -24
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 3.5,
-     "period": 3.2
-    }
-   },
-   {
-    "d": "M172 92 m-2.6 0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0",
-    "fill": "pollen",
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       30,
-       -24
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 3.5,
-     "period": 3.2
-    }
-   },
-   {
-    "d": "M88 80 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
-    "fill": "pollen/0.5",
-    "blur": 3,
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       4,
-       -58
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 4,
-     "period": 4.2
-    }
-   },
-   {
-    "d": "M88 80 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0",
-    "fill": "pollen",
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       4,
-       -58
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 4,
-     "period": 4.2
-    }
-   },
-   {
-    "d": "M152 82 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
-    "fill": "pollen/0.5",
-    "blur": 3,
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -6,
-       -60
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 4,
-     "period": 3.6
-    }
-   },
-   {
-    "d": "M152 82 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0",
-    "fill": "pollen",
-    "change": {
-     "param": "pollen",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -6,
-       -60
-      ]
-     ]
-    },
-    "motion": {
-     "kind": "bob",
-     "amount": 4,
-     "period": 3.6
-    }
-   }
-  ]
- },
- "renders": {
-  "night": "renders/flower-cross-section-night.png",
-  "day": "renders/flower-cross-section-day.png"
- },
- "checks": {
-  "look": 64,
-  "scores": {
-   "fill": 3,
-   "focus": 4,
-   "depth": 4,
-   "type": 4,
-   "fit": 4,
-   "setting": 3,
-   "polish": 3
-  },
-  "note": "The flower sits small in the left-center with a large empty area around it, and the ovary/ovule labels with long leader lines plus the stray floating pollen dots and cramped ovary make it feel less polished than a full illustration, while the generic hills backdrop only loosely suits a cross-section topic.",
-  "layout": "pass",
-  "date": "2026-12-13"
- }
+	"id": "flower-cross-section",
+	"version": 1,
+	"kind": "subject",
+	"title": "Flower cross section",
+	"description": "A large open flower cut lengthwise on a short stem: petals, sepals, stamens (filament and anther with pollen), and a pistil with stigma, style and an ovary holding ovules, with nectaries at the base. A pollen param sets grains drifting from the anthers and landing on the stigma. For plant reproduction, pollination, fertilisation, botany vocabulary and gardening.",
+	"tags": [
+		"flower",
+		"flower parts",
+		"cross section",
+		"plant reproduction",
+		"pollination",
+		"pollen",
+		"stamen",
+		"anther",
+		"filament",
+		"pistil",
+		"carpel",
+		"stigma",
+		"style",
+		"ovary",
+		"ovule",
+		"petal",
+		"sepal",
+		"nectar",
+		"nectary",
+		"fertilisation",
+		"seeds",
+		"botany",
+		"biology",
+		"gardening"
+	],
+	"kinds": ["anatomy and structure", "cycles and processes"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: anatomy and structure, cycles and processes"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('f', 'flower-cross-section', at: P(0, 0), size: 3.4, spots: [Spot('stigma', label: 'Stigma'), Spot('anther', label: 'Anther')], params: [Param('pollen', 0.8)])\n// parts: petal, sepal, anther, filament, stigma, style, ovary, ovule, nectary. anchors: top, base, left, right, nectar. param pollen 0..1 (grains drifting and landing on the stigma)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Inside a flower',\n  steps: ['Petals and sepals', 'Stamens', 'Pistil', 'Pollination', 'Ovules'],\n  inputs: [Input('pollen', 'Pollen in the air', 0.7, min: 0, max: 1)],\n  look: 'sky',\n);\n\nScene frame(Frame f) {\n  final pollen = f.step >= 3 ? f.number('pollen') : 0.0;\n  final spots = <List<Spot>>[\n    [Spot('petal', label: 'Petal', tone: 'accent'), Spot('sepal', label: 'Sepal', tone: 'other')],\n    [Spot('anther', label: 'Anther', tone: 'accent'), Spot('filament', label: 'Filament', tone: 'other')],\n    [Spot('stigma', label: 'Stigma', tone: 'accent'), Spot('style', label: 'Style', tone: 'other'), Spot('ovary', label: 'Ovary', tone: 'accent')],\n    [Spot('anther', label: 'Anther', tone: 'other'), Spot('stigma', label: 'Stigma', tone: 'accent'), Spot('nectary', label: 'Nectary', tone: 'good')],\n    [Spot('ovule', label: 'Ovule', tone: 'good'), Spot('ovary', label: 'Ovary', tone: 'accent')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'Green sepals once wrapped the bud; the bright petals now open to attract insects.',\n      'Each stamen is a thin filament topped by an anther, which makes the pollen.',\n      'The pistil is the female part: a sticky stigma, a long style and the ovary at the base.',\n      'Insects come for nectar and carry pollen from the anthers to a stigma.',\n      'A pollen tube grows down the style; fertilised ovules become seeds and the ovary a fruit.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('f', 'flower-cross-section', at: P(0, 0), size: 3.4, spots: spots, params: [Param('pollen', pollen)]),\n      ]),\n    ],\n    values: [\n      Value('Pollen', (pollen * 100).round(), unit: '%'),\n      Value('Part', ['outer', 'male', 'female', 'transfer', 'seeds'][f.step]),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [240, 300],
+		"ground": false,
+		"palette": {
+			"petal": ["#FF9DBA", "#F2729F"],
+			"petalDark": ["#E0628C", "#B03F6E"],
+			"petalCut": ["#FFD6E3", "#F0A8C4"],
+			"petalBack": ["#F7B0C8", "#C9578A"],
+			"sepal": ["#7CC67A", "#4FA864"],
+			"sepalDark": ["#4A944F", "#2C6E44"],
+			"receptacle": ["#A4D67E", "#72B860"],
+			"filament": ["#F7E9BE", "#EAD398"],
+			"anther": ["#FFC23D", "#FFB21E"],
+			"antherDark": ["#DB8C1C", "#B86A10"],
+			"pollen": ["#FFE27A", "#FFE88E"],
+			"pistil": ["#BDE47E", "#96CE5C"],
+			"pistilDark": ["#7EAE4A", "#5A8C36"],
+			"ovaryCut": ["#EAF7CF", "#C4E3A0"],
+			"ovule": ["#FFF7E2", "#FFF1D2"],
+			"ovuleDark": ["#E6CB98", "#CDAE76"],
+			"stigma": ["#FFD45E", "#FFC944"],
+			"stigmaDark": ["#E0A532", "#C98A22"],
+			"nectar": ["#FFE9A6", "#FFE596"]
+		},
+		"parts": {
+			"petal": {
+				"label": "Petal",
+				"at": [30, 100]
+			},
+			"sepal": {
+				"label": "Sepal",
+				"at": [56, 226]
+			},
+			"anther": {
+				"label": "Anther",
+				"at": [76, 88]
+			},
+			"filament": {
+				"label": "Filament",
+				"at": [90, 150]
+			},
+			"stigma": {
+				"label": "Stigma",
+				"at": [120, 72]
+			},
+			"style": {
+				"label": "Style",
+				"at": [120, 120]
+			},
+			"ovary": {
+				"label": "Ovary",
+				"at": [140, 172]
+			},
+			"ovule": {
+				"label": "Ovule",
+				"at": [128, 192]
+			},
+			"nectary": {
+				"label": "Nectary",
+				"at": [99, 205]
+			}
+		},
+		"anchors": {
+			"top": [120, 64],
+			"base": [120, 296],
+			"left": [22, 56],
+			"right": [218, 56],
+			"nectar": [120, 208]
+		},
+		"params": {
+			"pollen": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "pollen grains drifting from the anthers and landing on the stigma"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M120 130 m-105 0 a105 105 0 1 0 210 0 a105 105 0 1 0 -210 0",
+				"fill": "petal/0.16",
+				"blur": 24
+			},
+			{
+				"d": "M112 220 C112 250 110 275 108 296 L132 296 C130 275 128 250 128 220 Z",
+				"fill": {
+					"linear": [108, 0, 132, 0],
+					"stops": ["sepal", "sepalDark"]
+				}
+			},
+			{
+				"d": "M115 230 C115 255 114 275 113 292",
+				"stroke": "#FFFFFF/0.3",
+				"width": 2.5
+			},
+			{
+				"d": "M124 264 C140 246 166 244 182 252 C168 268 144 274 124 268 Z",
+				"fill": {
+					"linear": [124, 246, 182, 270],
+					"stops": ["sepal", "sepalDark"]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 4.5,
+					"origin": [124, 266]
+				}
+			},
+			{
+				"d": "M126 265 C144 258 160 255 176 253",
+				"stroke": "sepalDark/0.7",
+				"width": 2,
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 4.5,
+					"origin": [124, 266]
+				}
+			},
+			{
+				"d": "M98 206 C80 210 58 218 42 236 C62 238 86 230 102 218 Z",
+				"fill": {
+					"linear": [42, 206, 102, 236],
+					"stops": ["sepal", "sepalDark"]
+				},
+				"part": "sepal"
+			},
+			{
+				"d": "M142 206 C160 210 182 218 198 236 C178 238 154 230 138 218 Z",
+				"fill": {
+					"linear": [138, 206, 198, 236],
+					"stops": ["sepal", "sepalDark"]
+				},
+				"part": "sepal"
+			},
+			{
+				"d": "M98 212 C82 218 64 226 50 234",
+				"stroke": "sepalDark/0.6",
+				"width": 2,
+				"part": "sepal"
+			},
+			{
+				"d": "M142 212 C158 218 176 226 190 234",
+				"stroke": "sepalDark/0.6",
+				"width": 2,
+				"part": "sepal"
+			},
+			{
+				"d": "M90 212 C78 216 66 222 58 228",
+				"stroke": "#FFFFFF/0.3",
+				"width": 2
+			},
+			{
+				"d": "M110 204 C80 186 50 140 52 96 C54 78 66 70 78 76 C92 100 102 150 116 200 Z",
+				"fill": {
+					"linear": [52, 70, 116, 204],
+					"stops": ["petalBack", "petalDark"]
+				},
+				"opacity": 0.9,
+				"part": "petal"
+			},
+			{
+				"d": "M130 204 C160 186 190 140 188 96 C186 78 174 70 162 76 C148 100 138 150 124 200 Z",
+				"fill": {
+					"linear": [188, 70, 124, 204],
+					"stops": ["petalBack", "petalDark"]
+				},
+				"opacity": 0.9,
+				"part": "petal"
+			},
+			{
+				"d": "M120 204 C96 190 74 140 82 92 C86 66 104 50 120 50 C136 50 154 66 158 92 C166 140 144 190 120 204 Z",
+				"fill": {
+					"radial": [110, 80, 150],
+					"stops": ["petalBack", "petalDark"]
+				},
+				"part": "petal"
+			},
+			{
+				"d": "M120 196 C116 150 116 100 120 60",
+				"stroke": "petalDark/0.45",
+				"width": 2
+			},
+			{
+				"d": "M112 190 C100 150 96 110 100 74 M128 190 C140 150 144 110 140 74",
+				"stroke": "petalDark/0.3",
+				"width": 2
+			},
+			{
+				"d": "M92 205 C92 222 106 232 120 232 C134 232 148 222 148 205 Z",
+				"fill": {
+					"radial": [110, 210, 40],
+					"stops": ["receptacle", "sepalDark"]
+				}
+			},
+			{
+				"d": "M98 212 C104 222 112 226 120 226",
+				"stroke": "#FFFFFF/0.3",
+				"width": 2
+			},
+			{
+				"d": "M102 204 C76 196 40 168 24 124 C14 96 14 72 26 52 C40 60 56 82 68 108 C80 136 92 170 108 198 Z",
+				"fill": {
+					"linear": [20, 52, 108, 204],
+					"stops": ["petal", "petalDark"]
+				},
+				"part": "petal"
+			},
+			{
+				"d": "M106 198 C92 172 80 140 68 110 C58 88 44 68 30 58 C46 66 62 86 74 108 C88 136 98 166 110 194 Z",
+				"fill": "petalCut",
+				"part": "petal"
+			},
+			{
+				"d": "M102 204 C76 196 40 168 24 124 C14 96 14 72 26 52",
+				"stroke": "petalDark/0.7",
+				"width": 2.5
+			},
+			{
+				"d": "M98 196 C74 170 50 130 34 76",
+				"stroke": "petalDark/0.45",
+				"width": 2
+			},
+			{
+				"d": "M28 72 C26 92 30 112 40 128 C36 106 33 88 34 74 Z",
+				"fill": "#FFFFFF/0.38",
+				"blur": 2
+			},
+			{
+				"d": "M138 204 C164 196 200 168 216 124 C226 96 226 72 214 52 C200 60 184 82 172 108 C160 136 148 170 132 198 Z",
+				"fill": {
+					"linear": [220, 52, 132, 204],
+					"stops": ["petal", "petalDark"]
+				},
+				"part": "petal"
+			},
+			{
+				"d": "M134 198 C148 172 160 140 172 110 C182 88 196 68 210 58 C194 66 178 86 166 108 C152 136 142 166 130 194 Z",
+				"fill": "petalCut",
+				"part": "petal"
+			},
+			{
+				"d": "M138 204 C164 196 200 168 216 124 C226 96 226 72 214 52",
+				"stroke": "petalDark/0.8",
+				"width": 2.5
+			},
+			{
+				"d": "M142 196 C166 170 190 130 206 76",
+				"stroke": "petalDark/0.45",
+				"width": 2
+			},
+			{
+				"d": "M208 70 C212 88 212 104 206 118 C208 100 208 86 206 72 Z",
+				"fill": "#FFFFFF/0.22",
+				"blur": 2
+			},
+			{
+				"d": "M104 200 C100 160 84 130 78 98",
+				"stroke": "filament",
+				"width": 3.5,
+				"part": "filament"
+			},
+			{
+				"d": "M110 202 C108 172 100 140 98 116",
+				"stroke": "filament",
+				"width": 3.5,
+				"part": "filament"
+			},
+			{
+				"d": "M136 200 C140 160 156 130 162 98",
+				"stroke": "filament",
+				"width": 3.5,
+				"part": "filament"
+			},
+			{
+				"d": "M130 202 C132 172 140 140 142 116",
+				"stroke": "filament",
+				"width": 3.5,
+				"part": "filament"
+			},
+			{
+				"d": "M70 78 C64 84 64 96 72 100 C80 102 86 94 84 84 C82 76 76 74 70 78 Z",
+				"fill": {
+					"radial": [70, 82, 20],
+					"stops": ["anther", "antherDark"]
+				},
+				"part": "anther"
+			},
+			{
+				"d": "M92 99 C87 104 88 115 95 118 C102 120 106 112 104 104 C102 97 97 95 92 99 Z",
+				"fill": {
+					"radial": [92, 102, 18],
+					"stops": ["anther", "antherDark"]
+				},
+				"part": "anther"
+			},
+			{
+				"d": "M170 78 C176 84 176 96 168 100 C160 102 154 94 156 84 C158 76 164 74 170 78 Z",
+				"fill": {
+					"radial": [162, 82, 20],
+					"stops": ["anther", "antherDark"]
+				},
+				"part": "anther"
+			},
+			{
+				"d": "M148 99 C153 104 152 115 145 118 C138 120 134 112 136 104 C138 97 143 95 148 99 Z",
+				"fill": {
+					"radial": [140, 102, 18],
+					"stops": ["anther", "antherDark"]
+				},
+				"part": "anther"
+			},
+			{
+				"d": "M74 77 C72 86 74 94 78 101 M96 97 C95 105 96 112 99 118 M166 77 C168 86 166 94 162 101 M144 97 C145 105 144 112 141 118",
+				"stroke": "antherDark/0.7",
+				"width": 2
+			},
+			{
+				"d": "M70 84 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M92 105 m-1.8 0 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M162 84 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M140 105 m-1.8 0 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0",
+				"fill": "#FFFFFF/0.6"
+			},
+			{
+				"d": "M68 76 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 M80 76 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M90 98 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M172 76 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 M160 76 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M150 98 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "pollen"
+			},
+			{
+				"d": "M120 152 C134 156 144 170 144 186 C144 202 134 212 120 212 C106 212 96 202 96 186 C96 170 106 156 120 152 Z",
+				"fill": {
+					"linear": [96, 152, 144, 212],
+					"stops": ["pistil", "pistilDark"]
+				},
+				"part": "ovary"
+			},
+			{
+				"d": "M120 162 C130 166 136 176 136 187 C136 198 129 204 120 204 C111 204 104 198 104 187 C104 176 110 166 120 162 Z",
+				"fill": {
+					"radial": [116, 178, 30],
+					"stops": ["ovaryCut", "pistil"]
+				},
+				"part": "ovary"
+			},
+			{
+				"d": "M120 166 L120 200",
+				"stroke": "pistilDark/0.6",
+				"width": 2
+			},
+			{
+				"d": "M116 176 L124 176 M116 192 L124 192",
+				"stroke": "pistilDark/0.6",
+				"width": 2
+			},
+			{
+				"d": "M112 176 m-4.5 0 a4.5 5.5 0 1 0 9 0 a4.5 5.5 0 1 0 -9 0",
+				"fill": {
+					"radial": [110, 173, 7],
+					"stops": ["ovule", "ovuleDark"]
+				},
+				"part": "ovule"
+			},
+			{
+				"d": "M128 176 m-4.5 0 a4.5 5.5 0 1 0 9 0 a4.5 5.5 0 1 0 -9 0",
+				"fill": {
+					"radial": [126, 173, 7],
+					"stops": ["ovule", "ovuleDark"]
+				},
+				"part": "ovule"
+			},
+			{
+				"d": "M112 192 m-4.5 0 a4.5 5.5 0 1 0 9 0 a4.5 5.5 0 1 0 -9 0",
+				"fill": {
+					"radial": [110, 189, 7],
+					"stops": ["ovule", "ovuleDark"]
+				},
+				"part": "ovule"
+			},
+			{
+				"d": "M128 192 m-4.5 0 a4.5 5.5 0 1 0 9 0 a4.5 5.5 0 1 0 -9 0",
+				"fill": {
+					"radial": [126, 189, 7],
+					"stops": ["ovule", "ovuleDark"]
+				},
+				"part": "ovule"
+			},
+			{
+				"d": "M110 174 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 M126 174 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 M110 190 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 M126 190 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0",
+				"fill": "#FFFFFF/0.8"
+			},
+			{
+				"d": "M102 172 C100 180 100 190 104 198",
+				"stroke": "#FFFFFF/0.35",
+				"width": 2.5
+			},
+			{
+				"d": "M99 204 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+				"fill": "nectar/0.6",
+				"blur": 5,
+				"part": "nectary",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.18,
+					"period": 2.6,
+					"origin": [99, 204]
+				}
+			},
+			{
+				"d": "M141 204 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+				"fill": "nectar/0.6",
+				"blur": 5,
+				"part": "nectary",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.18,
+					"period": 2.6,
+					"origin": [141, 204]
+				}
+			},
+			{
+				"d": "M93 205 C94 199 104 199 105 205 C105 210 93 210 93 205 Z",
+				"fill": {
+					"radial": [97, 202, 9],
+					"stops": ["#FFFFFF", "nectar"]
+				},
+				"part": "nectary"
+			},
+			{
+				"d": "M135 205 C136 199 146 199 147 205 C147 210 135 210 135 205 Z",
+				"fill": {
+					"radial": [139, 202, 9],
+					"stops": ["#FFFFFF", "nectar"]
+				},
+				"part": "nectary"
+			},
+			{
+				"d": "M116 156 C115 130 116 104 117 82 L123 82 C124 104 125 130 124 156 Z",
+				"fill": {
+					"linear": [115, 0, 125, 0],
+					"stops": ["pistil", "pistilDark"]
+				},
+				"part": "style"
+			},
+			{
+				"d": "M118 150 C117.5 128 118 106 118.5 88",
+				"stroke": "#FFFFFF/0.4",
+				"width": 2
+			},
+			{
+				"d": "M120 76 m-16 0 a16 12 0 1 0 32 0 a16 12 0 1 0 -32 0",
+				"fill": "stigma/0.35",
+				"blur": 6
+			},
+			{
+				"d": "M106 80 C104 70 112 64 120 68 C128 64 136 70 134 80 C130 86 110 86 106 80 Z",
+				"fill": {
+					"radial": [114, 70, 20],
+					"stops": ["stigma", "stigmaDark"]
+				},
+				"part": "stigma"
+			},
+			{
+				"d": "M111 72 m-1.8 0 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M127 71 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0",
+				"fill": "#FFFFFF/0.75"
+			},
+			{
+				"d": "M116 74 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 M124 76 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M120 70 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "antherDark",
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M80 76 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "pollen/0.5",
+				"blur": 3,
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-14, -40]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3
+				}
+			},
+			{
+				"d": "M80 76 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "pollen",
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-14, -40]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3
+				}
+			},
+			{
+				"d": "M164 76 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "pollen/0.5",
+				"blur": 3,
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [16, -44]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3.4
+				}
+			},
+			{
+				"d": "M164 76 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "pollen",
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [16, -44]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3.4
+				}
+			},
+			{
+				"d": "M96 96 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "pollen/0.5",
+				"blur": 3,
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [14, -26]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 2.5,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M96 96 m-2.6 0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0",
+				"fill": "pollen",
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [14, -26]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 2.5,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M144 96 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "pollen/0.5",
+				"blur": 3,
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-14, -24]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 2.5,
+					"period": 2.9
+				}
+			},
+			{
+				"d": "M144 96 m-2.6 0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0",
+				"fill": "pollen",
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-14, -24]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 2.5,
+					"period": 2.9
+				}
+			},
+			{
+				"d": "M70 90 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "pollen/0.5",
+				"blur": 3,
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-30, -20]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3.5,
+					"period": 3.8
+				}
+			},
+			{
+				"d": "M70 90 m-2.6 0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0",
+				"fill": "pollen",
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-30, -20]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3.5,
+					"period": 3.8
+				}
+			},
+			{
+				"d": "M172 92 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "pollen/0.5",
+				"blur": 3,
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [30, -24]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3.5,
+					"period": 3.2
+				}
+			},
+			{
+				"d": "M172 92 m-2.6 0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0",
+				"fill": "pollen",
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [30, -24]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3.5,
+					"period": 3.2
+				}
+			},
+			{
+				"d": "M88 80 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "pollen/0.5",
+				"blur": 3,
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [4, -58]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 4,
+					"period": 4.2
+				}
+			},
+			{
+				"d": "M88 80 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0",
+				"fill": "pollen",
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [4, -58]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 4,
+					"period": 4.2
+				}
+			},
+			{
+				"d": "M152 82 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "pollen/0.5",
+				"blur": 3,
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-6, -60]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 4,
+					"period": 3.6
+				}
+			},
+			{
+				"d": "M152 82 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0",
+				"fill": "pollen",
+				"change": {
+					"param": "pollen",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-6, -60]]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 4,
+					"period": 3.6
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/flower-cross-section-night.png",
+		"day": "renders/flower-cross-section-day.png"
+	},
+	"checks": {
+		"look": 64,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 4,
+			"fit": 4,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The flower sits small in the left-center with a large empty area around it, and the ovary/ovule labels with long leader lines plus the stray floating pollen dots and cramped ovary make it feel less polished than a full illustration, while the generic hills backdrop only loosely suits a cross-section topic.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
 }

@@ -34,38 +34,38 @@ The guides are part of the eval: `eval/guide.md` is what the model reads, and a 
 
 All with `claude-haiku-5-5` through `claude -p --model haiku --effort low`, thinking budget 0, 20 requests. Time to first frame adds the model call, compile, self check, the layout check of every step and the first frame, for every attempt.
 
-| Run | Guide and kit | First try | After one repair | Median to first frame | Worst | Median lines | Look |
-|---|---|---|---|---|---|---|---|
-| `before-final` | drawing only (`guide_before.md`) | 15 | 18 | 31.6 s | 71.4 s | 68 | |
-| `after-2` | data model, early kit | 15 | 18 | 19.6 s | 36.8 s | 49 | |
-| `after-3` | data model, label fixes | 17 | 18 | 19.8 s | 37.4 s | 53 | |
-| `after-4` | data model, plain backdrop | 18 | 20 | 16.5 s | 38.1 s | 54 | 32 |
-| `look-1` | settings, rich props, bigger type | 18 | 20 | 20.4 s | 42.6 s | 55 | 39 |
-| `look-2` | diagrams grow further, hero heart example | 14 | 18 | 20.7 s | 39.5 s | 49 | 36 |
+| Run            | Guide and kit                             | First try | After one repair | Median to first frame | Worst  | Median lines | Look |
+| -------------- | ----------------------------------------- | --------- | ---------------- | --------------------- | ------ | ------------ | ---- |
+| `before-final` | drawing only (`guide_before.md`)          | 15        | 18               | 31.6 s                | 71.4 s | 68           |      |
+| `after-2`      | data model, early kit                     | 15        | 18               | 19.6 s                | 36.8 s | 49           |      |
+| `after-3`      | data model, label fixes                   | 17        | 18               | 19.8 s                | 37.4 s | 53           |      |
+| `after-4`      | data model, plain backdrop                | 18        | 20               | 16.5 s                | 38.1 s | 54           | 32   |
+| `look-1`       | settings, rich props, bigger type         | 18        | 20               | 20.4 s                | 42.6 s | 55           | 39   |
+| `look-2`       | diagrams grow further, hero heart example | 14        | 18               | 20.7 s                | 39.5 s | 49           | 36   |
 
 ### Library runs
 
 The visual library (`library/`, 54 entries built offline by a strong model and checked) with the `search_library` tool. The seen set is `eval/requests.json`; the held out set (`eval/requests_held_out.json`) was committed before the library was built and the builder never saw either set. Times include the search turn.
 
-| Run | Set | First try | After one repair | Median to first frame | Worst | Median lines | Look | Library used |
-|---|---|---|---|---|---|---|---|---|
-| `look-2` (no library) | seen | 14 | 18 | 20.7 s | 39.5 s | 49 | 36 | - |
-| `lib-0-held-out` (no library) | held out | 2 | 8 | 26.7 s | 37.0 s | 50 | 32 | - |
-| `lib-1` | seen | 13 | 17 | 20.0 s | 40.8 s | 48 | 43 | 2 of 20 |
-| `lib-1` | held out | 7 | 9 | 21.2 s | 36.3 s | 42 | 39 | 2 of 11 |
-| `lib-2` (prefer a close subject) | seen | 14 | 18 | 20.7 s | 34.8 s | 46 | 39 | 5 of 20 |
-| `lib-2` (prefer a close subject) | held out | 5 | 8 | 24.5 s | 37.9 s | 47 | 39 | 3 of 11 |
-| `lib-3` (lookup before the model) | seen | 12 | 18 | 26.6 s | 46.3 s | 53 | 43 | 6 of 20 |
-| `lib-3` (lookup before the model) | held out | 6 | 9 | 27.2 s | 52.4 s | 44 | 36 | 2 of 11 |
-| `lib-3-hedge` (two first answers at once) | seen | 16 | 20 | 23.0 s | 36.7 s | 48 | 43 | 5 of 20 |
-| `lib-3-hedge` (two first answers at once) | held out | 5 | 8 | 31.0 s | 54.7 s | 50 | 39 | 3 of 11 |
-| **`lib-4`** (OpenRouter, kit fixes layout, lookup by subject) | seen | 18 | 20 | 12.5 s | 22.6 s | 48 | 39 | 5 of 20 |
-| **`lib-4`** (OpenRouter, kit fixes layout, lookup by subject) | held out | 8 | 11 | 12.1 s | 21.3 s | 47 | 36 | 1 of 11 |
-| `replay-lib-4-nofix` (same answers, kit before it fixed layout) | seen | 14 | | | | | | |
-| `replay-lib-4-nofix` (same answers, kit before it fixed layout) | held out | 4 | | | | | | |
-| **`lib-5`** (adapt the entry's scene, hero default, fill contrast) | seen | 19 | 19 | 11.0 s | 19.0 s | 47 | 43 | 5 of 20 |
-| **`lib-5`** (adapt the entry's scene, hero default, fill contrast) | held out | 8 | 10 | 12.0 s | 20.1 s | 43 | 39 | 1 of 11 |
-| `lib-5-edit` (the 8 requests with an entry, asked to edit the file) | both | 6 | 6 | | 26.5 s | | 42 | 3 of 8 |
+| Run                                                                 | Set      | First try | After one repair | Median to first frame | Worst  | Median lines | Look | Library used |
+| ------------------------------------------------------------------- | -------- | --------- | ---------------- | --------------------- | ------ | ------------ | ---- | ------------ |
+| `look-2` (no library)                                               | seen     | 14        | 18               | 20.7 s                | 39.5 s | 49           | 36   | -            |
+| `lib-0-held-out` (no library)                                       | held out | 2         | 8                | 26.7 s                | 37.0 s | 50           | 32   | -            |
+| `lib-1`                                                             | seen     | 13        | 17               | 20.0 s                | 40.8 s | 48           | 43   | 2 of 20      |
+| `lib-1`                                                             | held out | 7         | 9                | 21.2 s                | 36.3 s | 42           | 39   | 2 of 11      |
+| `lib-2` (prefer a close subject)                                    | seen     | 14        | 18               | 20.7 s                | 34.8 s | 46           | 39   | 5 of 20      |
+| `lib-2` (prefer a close subject)                                    | held out | 5         | 8                | 24.5 s                | 37.9 s | 47           | 39   | 3 of 11      |
+| `lib-3` (lookup before the model)                                   | seen     | 12        | 18               | 26.6 s                | 46.3 s | 53           | 43   | 6 of 20      |
+| `lib-3` (lookup before the model)                                   | held out | 6         | 9                | 27.2 s                | 52.4 s | 44           | 36   | 2 of 11      |
+| `lib-3-hedge` (two first answers at once)                           | seen     | 16        | 20               | 23.0 s                | 36.7 s | 48           | 43   | 5 of 20      |
+| `lib-3-hedge` (two first answers at once)                           | held out | 5         | 8                | 31.0 s                | 54.7 s | 50           | 39   | 3 of 11      |
+| **`lib-4`** (OpenRouter, kit fixes layout, lookup by subject)       | seen     | 18        | 20               | 12.5 s                | 22.6 s | 48           | 39   | 5 of 20      |
+| **`lib-4`** (OpenRouter, kit fixes layout, lookup by subject)       | held out | 8         | 11               | 12.1 s                | 21.3 s | 47           | 36   | 1 of 11      |
+| `replay-lib-4-nofix` (same answers, kit before it fixed layout)     | seen     | 14        |                  |                       |        |              |      |              |
+| `replay-lib-4-nofix` (same answers, kit before it fixed layout)     | held out | 4         |                  |                       |        |              |      |              |
+| **`lib-5`** (adapt the entry's scene, hero default, fill contrast)  | seen     | 19        | 19               | 11.0 s                | 19.0 s | 47           | 43   | 5 of 20      |
+| **`lib-5`** (adapt the entry's scene, hero default, fill contrast)  | held out | 8         | 10               | 12.0 s                | 20.1 s | 43           | 39   | 1 of 11      |
+| `lib-5-edit` (the 8 requests with an entry, asked to edit the file) | both     | 6         | 6                |                       | 26.5 s |              | 42   | 3 of 8       |
 
 From `lib-3` on, the harness looks up the library before the model writes (`eval/lookup.dart`, `eval/lookup_server.py`): EmbeddingGemma 300M (q4 ONNX, 197 MB, about 50 ms a lookup with the round trip) finds the entries that fit the request, and their description, parts, usage and picture go in the first message. `search_library` (word search) stays as a tool for anything else. The method was chosen on a labelled set of 106 requests (`eval/retrieval.json`, `eval/retrieval/report.md`): 88% cross validated accuracy against 73% for the word search, Gemini embeddings 83%. Pictures of the entries add no measurable model time (`img-off`, `img-on`). Times in these rows count lookup, all attempts and all checks; the lookup needs `EVAL_LOOKUP_PYTHON` (numpy, onnxruntime, tokenizers) and `EVAL_LOOKUP_MODELS`.
 

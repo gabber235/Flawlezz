@@ -1,924 +1,610 @@
 {
- "id": "tuning-fork",
- "version": 1,
- "kind": "subject",
- "title": "Tuning fork with waves",
- "description": "A steel tuning fork on a wooden resonator box. Its prongs vibrate and pressure waves spread out from it in rings; the rings close up as the pitch rises, and the fork glows brighter as the loudness rises. For frequency, wavelength, vibration, resonance and musical tuning.",
- "tags": [
-  "tuning fork",
-  "sound",
-  "sound waves",
-  "vibration",
-  "frequency",
-  "pitch",
-  "wavelength",
-  "resonance",
-  "resonator",
-  "loudness",
-  "amplitude",
-  "pressure waves",
-  "music",
-  "tuning",
-  "acoustics",
-  "oscillation"
- ],
- "kinds": [
-  "sound",
-  "mechanisms and motion"
- ],
- "origin": {
-  "by": "builder",
-  "model": "opus",
-  "seed": "kind: sound, mechanisms and motion"
- },
- "history": [
-  {
-   "version": 1,
-   "change": "first version"
-  }
- ],
- "usage": "Subject('t', 'tuning-fork', at: P(0, 0), size: 3, spots: [Spot('prong', label: 'Prongs')], params: [Param('pitch', 0.5), Param('loudness', 0.6)])\n// parts: prong, stem, box, opening, waves. anchors: tip, out, opening, base. params pitch 0..1 (low pitch = wide rings, high pitch = tight rings), loudness 0..1 (pressure glow, prong blur, sound from the opening)",
- "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How a tuning fork makes a note',\n  steps: ['The fork', 'Prongs vibrate', 'Waves spread', 'Pitch and spacing', 'Resonance'],\n  inputs: [Input('freq', 'Frequency', 440, min: 220, max: 880, unit: 'Hz')],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final hz = f.step >= 3 ? f.number('freq') : 440.0;\n  final pitch = (hz - 220) / 660;\n  final loud = [0.0, 0.5, 0.6, 0.6, 1.0][f.step];\n  final spots = <List<Spot>>[\n    [Spot('stem', label: 'Stem'), Spot('box', label: 'Resonator box')],\n    [Spot('prong', label: 'Prongs', tone: 'accent')],\n    [Spot('waves', label: 'Pressure waves', tone: 'accent')],\n    [Spot('waves', label: 'Wavelength', tone: 'accent')],\n    [Spot('box', label: 'Resonator box', tone: 'accent'), Spot('opening', label: 'Opening')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'A steel tuning fork stands on a wooden box. Struck, it rings at one steady frequency.',\n      'The prongs swing in and out hundreds of times a second, pushing on the air beside them.',\n      'Each push squeezes the air into a ring of higher pressure that spreads out at about 343 m/s.',\n      'A higher frequency packs the rings closer: the wavelength is the speed of sound divided by the frequency.',\n      'The air in the box resonates at the same frequency, so it vibrates too and the note sounds louder.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Subject('t', 'tuning-fork', at: P(0, 0), size: 3.2, tone: 'main', spots: spots,\n              params: [Param('pitch', pitch), Param('loudness', loud)]),\n          Prop('ear', 'person', label: 'Listener', at: P(4, 0.6), size: 1.1,\n              tone: f.step == 2 || f.step == 4 ? 'accent' : 'muted'),\n        ],\n        links: [if (f.step >= 2) Link('t.out', 'ear', label: 'sound', style: 'dashed')],\n      ),\n    ],\n    values: [\n      Value('Frequency', hz.round(), unit: 'Hz'),\n      Value('Wavelength', (34300 / hz).round() / 100, unit: 'm'),\n    ],\n  );\n}\n",
- "art": {
-  "box": [
-   320,
-   350
-  ],
-  "ground": true,
-  "palette": {
-   "steel": [
-    "#EEF1F8",
-    "#D7DDEE"
-   ],
-   "steelMid": [
-    "#B4BDD3",
-    "#929DBE"
-   ],
-   "steelDark": [
-    "#717C99",
-    "#525C80"
-   ],
-   "wood": [
-    "#D49A5C",
-    "#B07038"
-   ],
-   "woodLight": [
-    "#EBC08A",
-    "#CF9658"
-   ],
-   "woodDark": [
-    "#9C6332",
-    "#6B4020"
-   ],
-   "hole": [
-    "#3A2310",
-    "#1E1008"
-   ],
-   "wave": [
-    "#6E5CE6",
-    "#B3A2FF"
-   ],
-   "waveGlow": [
-    "#A596FF",
-    "#8C74FF"
-   ],
-   "shadow": [
-    "#2A2150",
-    "#07051A"
-   ]
-  },
-  "parts": {
-   "prong": {
-    "label": "Prong",
-    "at": [
-     144,
-     130
-    ]
-   },
-   "stem": {
-    "label": "Stem",
-    "at": [
-     160,
-     252
-    ]
-   },
-   "box": {
-    "label": "Resonator box",
-    "at": [
-     150,
-     306
-    ]
-   },
-   "opening": {
-    "label": "Opening",
-    "at": [
-     241,
-     298
-    ]
-   },
-   "waves": {
-    "label": "Sound waves",
-    "at": [
-     262,
-     156
-    ]
-   }
-  },
-  "anchors": {
-   "tip": [
-    160,
-    94
-   ],
-   "out": [
-    300,
-    156
-   ],
-   "opening": [
-    248,
-    298
-   ],
-   "base": [
-    160,
-    342
-   ]
-  },
-  "params": {
-   "pitch": {
-    "min": 0,
-    "max": 1,
-    "value": 0.5,
-    "about": "spacing of the wave rings: low pitch spreads them wide, high pitch packs them close"
-   },
-   "loudness": {
-    "min": 0,
-    "max": 1,
-    "value": 0.6,
-    "about": "wave strength: glow of the pressure field, blur of the swinging prongs and sound from the opening"
-   }
-  },
-  "shapes": [
-   {
-    "d": "M56 340 C56 332 264 332 266 340 C266 350 56 350 56 340 Z",
-    "fill": "shadow/0.28",
-    "blur": 6
-   },
-   {
-    "d": "M160 156 m-140 0 a140 140 0 1 0 280 0 a140 140 0 1 0 -280 0",
-    "fill": {
-     "radial": [
-      160,
-      156,
-      140
-     ],
-     "stops": [
-      [
-       "waveGlow/0.5",
-       0
-      ],
-      [
-       "waveGlow/0.18",
-       0.6
-      ],
-      [
-       "waveGlow/0",
-       1
-      ]
-     ]
-    },
-    "change": {
-     "param": "loudness",
-     "opacity": [
-      0.1,
-      1
-     ],
-     "scale": [
-      0.6,
-      1.1
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    }
-   },
-   {
-    "d": "M138 156 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0",
-    "stroke": "waveGlow/0.4",
-    "width": 8,
-    "blur": 5,
-    "change": {
-     "param": "pitch",
-     "scale": [
-      1,
-      0.5
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M116 156 a44 44 0 1 0 88 0 a44 44 0 1 0 -88 0",
-    "stroke": "waveGlow/0.36",
-    "width": 8,
-    "blur": 5,
-    "change": {
-     "param": "pitch",
-     "scale": [
-      1,
-      0.5
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M94 156 a66 66 0 1 0 132 0 a66 66 0 1 0 -132 0",
-    "stroke": "waveGlow/0.32",
-    "width": 7,
-    "blur": 5,
-    "change": {
-     "param": "pitch",
-     "scale": [
-      1,
-      0.5
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M72 156 a88 88 0 1 0 176 0 a88 88 0 1 0 -176 0",
-    "stroke": "waveGlow/0.26",
-    "width": 7,
-    "blur": 5,
-    "change": {
-     "param": "pitch",
-     "scale": [
-      1,
-      0.5
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M50 156 a110 110 0 1 0 220 0 a110 110 0 1 0 -220 0",
-    "stroke": "waveGlow/0.2",
-    "width": 6,
-    "blur": 5,
-    "change": {
-     "param": "pitch",
-     "scale": [
-      1,
-      0.5
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M28 156 a132 132 0 1 0 264 0 a132 132 0 1 0 -264 0",
-    "stroke": "waveGlow/0.15",
-    "width": 6,
-    "blur": 5,
-    "change": {
-     "param": "pitch",
-     "scale": [
-      1,
-      0.5
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M6 156 a154 154 0 1 0 308 0 a154 154 0 1 0 -308 0",
-    "stroke": "waveGlow/0.1",
-    "width": 6,
-    "blur": 5,
-    "change": {
-     "param": "pitch",
-     "scale": [
-      1,
-      0.5
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M138 156 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0",
-    "stroke": "wave/0.9",
-    "width": 3.5,
-    "part": "waves",
-    "change": {
-     "param": "pitch",
-     "scale": [
-      1,
-      0.5
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M116 156 a44 44 0 1 0 88 0 a44 44 0 1 0 -88 0",
-    "stroke": "wave/0.8",
-    "width": 3.5,
-    "part": "waves",
-    "change": {
-     "param": "pitch",
-     "scale": [
-      1,
-      0.5
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M94 156 a66 66 0 1 0 132 0 a66 66 0 1 0 -132 0",
-    "stroke": "wave/0.68",
-    "width": 3,
-    "part": "waves",
-    "change": {
-     "param": "pitch",
-     "scale": [
-      1,
-      0.5
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M72 156 a88 88 0 1 0 176 0 a88 88 0 1 0 -176 0",
-    "stroke": "wave/0.55",
-    "width": 3,
-    "part": "waves",
-    "change": {
-     "param": "pitch",
-     "scale": [
-      1,
-      0.5
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M50 156 a110 110 0 1 0 220 0 a110 110 0 1 0 -220 0",
-    "stroke": "wave/0.42",
-    "width": 2.5,
-    "part": "waves",
-    "change": {
-     "param": "pitch",
-     "scale": [
-      1,
-      0.5
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M28 156 a132 132 0 1 0 264 0 a132 132 0 1 0 -264 0",
-    "stroke": "wave/0.3",
-    "width": 2.5,
-    "part": "waves",
-    "change": {
-     "param": "pitch",
-     "scale": [
-      1,
-      0.5
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M6 156 a154 154 0 1 0 308 0 a154 154 0 1 0 -308 0",
-    "stroke": "wave/0.2",
-    "width": 2,
-    "part": "waves",
-    "change": {
-     "param": "pitch",
-     "scale": [
-      1,
-      0.5
-     ],
-     "origin": [
-      160,
-      156
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.04,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M82 334 L96 334 L95 340 L83 340 Z",
-    "fill": "hole",
-    "part": "box"
-   },
-   {
-    "d": "M204 334 L218 334 L217 340 L205 340 Z",
-    "fill": "hole",
-    "part": "box"
-   },
-   {
-    "d": "M76 278 L224 278 Q230 278 230 284 L230 328 Q230 334 224 334 L76 334 Q70 334 70 328 L70 284 Q70 278 76 278 Z",
-    "fill": {
-     "linear": [
-      0,
-      278,
-      0,
-      334
-     ],
-     "stops": [
-      "wood",
-      "woodDark"
-     ]
-    },
-    "part": "box"
-   },
-   {
-    "d": "M90 262 L246 262 Q252 262 248 266 L232 276 Q229 278 224 278 L76 278 Q70 278 74 274 L86 264 Q88 262 90 262 Z",
-    "fill": {
-     "linear": [
-      90,
-      262,
-      230,
-      278
-     ],
-     "stops": [
-      "woodLight",
-      "wood"
-     ]
-    },
-    "part": "box"
-   },
-   {
-    "d": "M232 276 L248 266 Q251 264 251 268 L251 314 Q251 318 248 320 L234 332 Q230 335 230 330 L230 284 Q230 278 232 276 Z",
-    "fill": {
-     "linear": [
-      230,
-      0,
-      251,
-      0
-     ],
-     "stops": [
-      "woodDark",
-      "hole"
-     ]
-    },
-    "part": "box"
-   },
-   {
-    "d": "M84 292 C120 288 160 296 216 290",
-    "stroke": "woodDark/0.4",
-    "width": 2
-   },
-   {
-    "d": "M80 308 C130 312 170 304 220 310",
-    "stroke": "woodDark/0.35",
-    "width": 2
-   },
-   {
-    "d": "M88 322 C120 318 180 326 214 322",
-    "stroke": "woodDark/0.3",
-    "width": 2
-   },
-   {
-    "d": "M100 268 C140 266 190 270 236 266",
-    "stroke": "woodDark/0.25",
-    "width": 2
-   },
-   {
-    "d": "M78 279 L222 279",
-    "stroke": "woodLight/0.9",
-    "width": 2
-   },
-   {
-    "d": "M232 277 L249 266",
-    "stroke": "woodDark/0.6",
-    "width": 2
-   },
-   {
-    "d": "M80 284 L150 284 L138 296 L80 300 Z",
-    "fill": "#FFFFFF/0.18",
-    "blur": 4
-   },
-   {
-    "d": "M236 286 Q236 284 238 283 L244 278 Q246 277 246 279 L246 308 Q246 310 244 312 L238 317 Q236 319 236 316 Z",
-    "fill": {
-     "linear": [
-      236,
-      280,
-      246,
-      318
-     ],
-     "stops": [
-      "hole",
-      "shadow"
-     ]
-    },
-    "part": "opening"
-   },
-   {
-    "d": "M241 298 m-14 0 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0",
-    "fill": "waveGlow/0.6",
-    "blur": 8,
-    "change": {
-     "param": "loudness",
-     "opacity": [
-      0,
-      1
-     ],
-     "scale": [
-      0.6,
-      1.3
-     ],
-     "origin": [
-      241,
-      298
-     ]
-    },
-    "motion": {
-     "kind": "pulse",
-     "amount": 0.1,
-     "period": 1.6
-    }
-   },
-   {
-    "d": "M150 264 L170 264 L170 272 Q170 275 160 275 Q150 275 150 272 Z",
-    "fill": {
-     "linear": [
-      150,
-      0,
-      170,
-      0
-     ],
-     "stops": [
-      "steelMid",
-      "steelDark"
-     ]
-    },
-    "part": "stem"
-   },
-   {
-    "d": "M150 264 Q150 261 160 261 Q170 261 170 264 Q170 267 160 267 Q150 267 150 264 Z",
-    "fill": "steel",
-    "part": "stem"
-   },
-   {
-    "d": "M155 238 L165 238 L165 265 L155 265 Z",
-    "fill": {
-     "linear": [
-      155,
-      0,
-      165,
-      0
-     ],
-     "stops": [
-      "steel",
-      "steelMid",
-      "steelDark"
-     ]
-    },
-    "part": "stem"
-   },
-   {
-    "d": "M157.5 241 L157.5 262",
-    "stroke": "#FFFFFF/0.55",
-    "width": 2
-   },
-   {
-    "d": "M138 102 Q138 94 144 94 Q150 94 150 102 L150 216 L138 216 Z",
-    "fill": "steelMid/0.45",
-    "blur": 2,
-    "change": {
-     "param": "loudness",
-     "opacity": [
-      0,
-      0.7
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       -6,
-       0
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M170 102 Q170 94 176 94 Q182 94 182 102 L182 216 L170 216 Z",
-    "fill": "steelMid/0.45",
-    "blur": 2,
-    "change": {
-     "param": "loudness",
-     "opacity": [
-      0,
-      0.7
-     ],
-     "translate": [
-      [
-       0,
-       0
-      ],
-      [
-       6,
-       0
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M138 214 L138 218 C138 232 148 242 160 242 C172 242 182 232 182 218 L182 214 L170 214 L170 218 C170 224 166 229 160 229 C154 229 150 224 150 218 L150 214 Z",
-    "fill": {
-     "linear": [
-      138,
-      0,
-      182,
-      0
-     ],
-     "stops": [
-      "steel",
-      "steelMid",
-      "steelDark"
-     ]
-    },
-    "part": "prong"
-   },
-   {
-    "d": "M141 220 C142 232 150 238 158 239",
-    "stroke": "#FFFFFF/0.5",
-    "width": 2
-   },
-   {
-    "d": "M138 102 Q138 94 144 94 Q150 94 150 102 L150 216 L138 216 Z",
-    "fill": {
-     "linear": [
-      138,
-      0,
-      150,
-      0
-     ],
-     "stops": [
-      "steel",
-      "steelMid",
-      "steelDark"
-     ]
-    },
-    "part": "prong",
-    "motion": {
-     "kind": "sway",
-     "amount": 1,
-     "period": 0.3,
-     "origin": [
-      144,
-      216
-     ]
-    }
-   },
-   {
-    "d": "M170 102 Q170 94 176 94 Q182 94 182 102 L182 216 L170 216 Z",
-    "fill": {
-     "linear": [
-      170,
-      0,
-      182,
-      0
-     ],
-     "stops": [
-      "steel",
-      "steelMid",
-      "steelDark"
-     ]
-    },
-    "part": "prong",
-    "motion": {
-     "kind": "sway",
-     "amount": 1,
-     "period": 0.3,
-     "origin": [
-      176,
-      216
-     ]
-    }
-   },
-   {
-    "d": "M141 104 L141 212",
-    "stroke": "#FFFFFF/0.65",
-    "width": 2.5,
-    "motion": {
-     "kind": "sway",
-     "amount": 1,
-     "period": 0.3,
-     "origin": [
-      144,
-      216
-     ]
-    }
-   },
-   {
-    "d": "M173 104 L173 212",
-    "stroke": "#FFFFFF/0.6",
-    "width": 2.5,
-    "motion": {
-     "kind": "sway",
-     "amount": 1,
-     "period": 0.3,
-     "origin": [
-      176,
-      216
-     ]
-    }
-   },
-   {
-    "d": "M148 104 L148 214",
-    "stroke": "steelDark/0.45",
-    "width": 2,
-    "motion": {
-     "kind": "sway",
-     "amount": 1,
-     "period": 0.3,
-     "origin": [
-      144,
-      216
-     ]
-    }
-   },
-   {
-    "d": "M180 104 L180 214",
-    "stroke": "steelDark/0.45",
-    "width": 2,
-    "motion": {
-     "kind": "sway",
-     "amount": 1,
-     "period": 0.3,
-     "origin": [
-      176,
-      216
-     ]
-    }
-   },
-   {
-    "d": "M144 100 m-9 0 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
-    "fill": "waveGlow/0.7",
-    "blur": 6,
-    "change": {
-     "param": "loudness",
-     "opacity": [
-      0,
-      1
-     ],
-     "scale": [
-      0.6,
-      1.3
-     ],
-     "origin": [
-      144,
-      100
-     ]
-    }
-   },
-   {
-    "d": "M176 100 m-9 0 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
-    "fill": "waveGlow/0.7",
-    "blur": 6,
-    "change": {
-     "param": "loudness",
-     "opacity": [
-      0,
-      1
-     ],
-     "scale": [
-      0.6,
-      1.3
-     ],
-     "origin": [
-      176,
-      100
-     ]
-    }
-   }
-  ]
- },
- "renders": {
-  "night": "renders/tuning-fork-night.png",
-  "day": "renders/tuning-fork-day.png"
- },
- "checks": {
-  "look": 68,
-  "scores": {
-   "fill": 3,
-   "focus": 4,
-   "depth": 4,
-   "type": 4,
-   "fit": 4,
-   "setting": 3,
-   "polish": 4
-  },
-  "note": "The fork and box sit small in the left third while the listener and the dashed sound line leave much of the stage empty, and the brick-wall lab backdrop is only loosely tied to the topic.",
-  "layout": "pass",
-  "date": "2026-12-13"
- }
+	"id": "tuning-fork",
+	"version": 1,
+	"kind": "subject",
+	"title": "Tuning fork with waves",
+	"description": "A steel tuning fork on a wooden resonator box. Its prongs vibrate and pressure waves spread out from it in rings; the rings close up as the pitch rises, and the fork glows brighter as the loudness rises. For frequency, wavelength, vibration, resonance and musical tuning.",
+	"tags": [
+		"tuning fork",
+		"sound",
+		"sound waves",
+		"vibration",
+		"frequency",
+		"pitch",
+		"wavelength",
+		"resonance",
+		"resonator",
+		"loudness",
+		"amplitude",
+		"pressure waves",
+		"music",
+		"tuning",
+		"acoustics",
+		"oscillation"
+	],
+	"kinds": ["sound", "mechanisms and motion"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: sound, mechanisms and motion"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('t', 'tuning-fork', at: P(0, 0), size: 3, spots: [Spot('prong', label: 'Prongs')], params: [Param('pitch', 0.5), Param('loudness', 0.6)])\n// parts: prong, stem, box, opening, waves. anchors: tip, out, opening, base. params pitch 0..1 (low pitch = wide rings, high pitch = tight rings), loudness 0..1 (pressure glow, prong blur, sound from the opening)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How a tuning fork makes a note',\n  steps: ['The fork', 'Prongs vibrate', 'Waves spread', 'Pitch and spacing', 'Resonance'],\n  inputs: [Input('freq', 'Frequency', 440, min: 220, max: 880, unit: 'Hz')],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final hz = f.step >= 3 ? f.number('freq') : 440.0;\n  final pitch = (hz - 220) / 660;\n  final loud = [0.0, 0.5, 0.6, 0.6, 1.0][f.step];\n  final spots = <List<Spot>>[\n    [Spot('stem', label: 'Stem'), Spot('box', label: 'Resonator box')],\n    [Spot('prong', label: 'Prongs', tone: 'accent')],\n    [Spot('waves', label: 'Pressure waves', tone: 'accent')],\n    [Spot('waves', label: 'Wavelength', tone: 'accent')],\n    [Spot('box', label: 'Resonator box', tone: 'accent'), Spot('opening', label: 'Opening')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'A steel tuning fork stands on a wooden box. Struck, it rings at one steady frequency.',\n      'The prongs swing in and out hundreds of times a second, pushing on the air beside them.',\n      'Each push squeezes the air into a ring of higher pressure that spreads out at about 343 m/s.',\n      'A higher frequency packs the rings closer: the wavelength is the speed of sound divided by the frequency.',\n      'The air in the box resonates at the same frequency, so it vibrates too and the note sounds louder.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Subject('t', 'tuning-fork', at: P(0, 0), size: 3.2, tone: 'main', spots: spots,\n              params: [Param('pitch', pitch), Param('loudness', loud)]),\n          Prop('ear', 'person', label: 'Listener', at: P(4, 0.6), size: 1.1,\n              tone: f.step == 2 || f.step == 4 ? 'accent' : 'muted'),\n        ],\n        links: [if (f.step >= 2) Link('t.out', 'ear', label: 'sound', style: 'dashed')],\n      ),\n    ],\n    values: [\n      Value('Frequency', hz.round(), unit: 'Hz'),\n      Value('Wavelength', (34300 / hz).round() / 100, unit: 'm'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [320, 350],
+		"ground": true,
+		"palette": {
+			"steel": ["#EEF1F8", "#D7DDEE"],
+			"steelMid": ["#B4BDD3", "#929DBE"],
+			"steelDark": ["#717C99", "#525C80"],
+			"wood": ["#D49A5C", "#B07038"],
+			"woodLight": ["#EBC08A", "#CF9658"],
+			"woodDark": ["#9C6332", "#6B4020"],
+			"hole": ["#3A2310", "#1E1008"],
+			"wave": ["#6E5CE6", "#B3A2FF"],
+			"waveGlow": ["#A596FF", "#8C74FF"],
+			"shadow": ["#2A2150", "#07051A"]
+		},
+		"parts": {
+			"prong": {
+				"label": "Prong",
+				"at": [144, 130]
+			},
+			"stem": {
+				"label": "Stem",
+				"at": [160, 252]
+			},
+			"box": {
+				"label": "Resonator box",
+				"at": [150, 306]
+			},
+			"opening": {
+				"label": "Opening",
+				"at": [241, 298]
+			},
+			"waves": {
+				"label": "Sound waves",
+				"at": [262, 156]
+			}
+		},
+		"anchors": {
+			"tip": [160, 94],
+			"out": [300, 156],
+			"opening": [248, 298],
+			"base": [160, 342]
+		},
+		"params": {
+			"pitch": {
+				"min": 0,
+				"max": 1,
+				"value": 0.5,
+				"about": "spacing of the wave rings: low pitch spreads them wide, high pitch packs them close"
+			},
+			"loudness": {
+				"min": 0,
+				"max": 1,
+				"value": 0.6,
+				"about": "wave strength: glow of the pressure field, blur of the swinging prongs and sound from the opening"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M56 340 C56 332 264 332 266 340 C266 350 56 350 56 340 Z",
+				"fill": "shadow/0.28",
+				"blur": 6
+			},
+			{
+				"d": "M160 156 m-140 0 a140 140 0 1 0 280 0 a140 140 0 1 0 -280 0",
+				"fill": {
+					"radial": [160, 156, 140],
+					"stops": [
+						["waveGlow/0.5", 0],
+						["waveGlow/0.18", 0.6],
+						["waveGlow/0", 1]
+					]
+				},
+				"change": {
+					"param": "loudness",
+					"opacity": [0.1, 1],
+					"scale": [0.6, 1.1],
+					"origin": [160, 156]
+				}
+			},
+			{
+				"d": "M138 156 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0",
+				"stroke": "waveGlow/0.4",
+				"width": 8,
+				"blur": 5,
+				"change": {
+					"param": "pitch",
+					"scale": [1, 0.5],
+					"origin": [160, 156]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M116 156 a44 44 0 1 0 88 0 a44 44 0 1 0 -88 0",
+				"stroke": "waveGlow/0.36",
+				"width": 8,
+				"blur": 5,
+				"change": {
+					"param": "pitch",
+					"scale": [1, 0.5],
+					"origin": [160, 156]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M94 156 a66 66 0 1 0 132 0 a66 66 0 1 0 -132 0",
+				"stroke": "waveGlow/0.32",
+				"width": 7,
+				"blur": 5,
+				"change": {
+					"param": "pitch",
+					"scale": [1, 0.5],
+					"origin": [160, 156]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M72 156 a88 88 0 1 0 176 0 a88 88 0 1 0 -176 0",
+				"stroke": "waveGlow/0.26",
+				"width": 7,
+				"blur": 5,
+				"change": {
+					"param": "pitch",
+					"scale": [1, 0.5],
+					"origin": [160, 156]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M50 156 a110 110 0 1 0 220 0 a110 110 0 1 0 -220 0",
+				"stroke": "waveGlow/0.2",
+				"width": 6,
+				"blur": 5,
+				"change": {
+					"param": "pitch",
+					"scale": [1, 0.5],
+					"origin": [160, 156]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M28 156 a132 132 0 1 0 264 0 a132 132 0 1 0 -264 0",
+				"stroke": "waveGlow/0.15",
+				"width": 6,
+				"blur": 5,
+				"change": {
+					"param": "pitch",
+					"scale": [1, 0.5],
+					"origin": [160, 156]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M6 156 a154 154 0 1 0 308 0 a154 154 0 1 0 -308 0",
+				"stroke": "waveGlow/0.1",
+				"width": 6,
+				"blur": 5,
+				"change": {
+					"param": "pitch",
+					"scale": [1, 0.5],
+					"origin": [160, 156]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M138 156 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0",
+				"stroke": "wave/0.9",
+				"width": 3.5,
+				"part": "waves",
+				"change": {
+					"param": "pitch",
+					"scale": [1, 0.5],
+					"origin": [160, 156]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M116 156 a44 44 0 1 0 88 0 a44 44 0 1 0 -88 0",
+				"stroke": "wave/0.8",
+				"width": 3.5,
+				"part": "waves",
+				"change": {
+					"param": "pitch",
+					"scale": [1, 0.5],
+					"origin": [160, 156]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M94 156 a66 66 0 1 0 132 0 a66 66 0 1 0 -132 0",
+				"stroke": "wave/0.68",
+				"width": 3,
+				"part": "waves",
+				"change": {
+					"param": "pitch",
+					"scale": [1, 0.5],
+					"origin": [160, 156]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M72 156 a88 88 0 1 0 176 0 a88 88 0 1 0 -176 0",
+				"stroke": "wave/0.55",
+				"width": 3,
+				"part": "waves",
+				"change": {
+					"param": "pitch",
+					"scale": [1, 0.5],
+					"origin": [160, 156]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M50 156 a110 110 0 1 0 220 0 a110 110 0 1 0 -220 0",
+				"stroke": "wave/0.42",
+				"width": 2.5,
+				"part": "waves",
+				"change": {
+					"param": "pitch",
+					"scale": [1, 0.5],
+					"origin": [160, 156]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M28 156 a132 132 0 1 0 264 0 a132 132 0 1 0 -264 0",
+				"stroke": "wave/0.3",
+				"width": 2.5,
+				"part": "waves",
+				"change": {
+					"param": "pitch",
+					"scale": [1, 0.5],
+					"origin": [160, 156]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M6 156 a154 154 0 1 0 308 0 a154 154 0 1 0 -308 0",
+				"stroke": "wave/0.2",
+				"width": 2,
+				"part": "waves",
+				"change": {
+					"param": "pitch",
+					"scale": [1, 0.5],
+					"origin": [160, 156]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M82 334 L96 334 L95 340 L83 340 Z",
+				"fill": "hole",
+				"part": "box"
+			},
+			{
+				"d": "M204 334 L218 334 L217 340 L205 340 Z",
+				"fill": "hole",
+				"part": "box"
+			},
+			{
+				"d": "M76 278 L224 278 Q230 278 230 284 L230 328 Q230 334 224 334 L76 334 Q70 334 70 328 L70 284 Q70 278 76 278 Z",
+				"fill": {
+					"linear": [0, 278, 0, 334],
+					"stops": ["wood", "woodDark"]
+				},
+				"part": "box"
+			},
+			{
+				"d": "M90 262 L246 262 Q252 262 248 266 L232 276 Q229 278 224 278 L76 278 Q70 278 74 274 L86 264 Q88 262 90 262 Z",
+				"fill": {
+					"linear": [90, 262, 230, 278],
+					"stops": ["woodLight", "wood"]
+				},
+				"part": "box"
+			},
+			{
+				"d": "M232 276 L248 266 Q251 264 251 268 L251 314 Q251 318 248 320 L234 332 Q230 335 230 330 L230 284 Q230 278 232 276 Z",
+				"fill": {
+					"linear": [230, 0, 251, 0],
+					"stops": ["woodDark", "hole"]
+				},
+				"part": "box"
+			},
+			{
+				"d": "M84 292 C120 288 160 296 216 290",
+				"stroke": "woodDark/0.4",
+				"width": 2
+			},
+			{
+				"d": "M80 308 C130 312 170 304 220 310",
+				"stroke": "woodDark/0.35",
+				"width": 2
+			},
+			{
+				"d": "M88 322 C120 318 180 326 214 322",
+				"stroke": "woodDark/0.3",
+				"width": 2
+			},
+			{
+				"d": "M100 268 C140 266 190 270 236 266",
+				"stroke": "woodDark/0.25",
+				"width": 2
+			},
+			{
+				"d": "M78 279 L222 279",
+				"stroke": "woodLight/0.9",
+				"width": 2
+			},
+			{
+				"d": "M232 277 L249 266",
+				"stroke": "woodDark/0.6",
+				"width": 2
+			},
+			{
+				"d": "M80 284 L150 284 L138 296 L80 300 Z",
+				"fill": "#FFFFFF/0.18",
+				"blur": 4
+			},
+			{
+				"d": "M236 286 Q236 284 238 283 L244 278 Q246 277 246 279 L246 308 Q246 310 244 312 L238 317 Q236 319 236 316 Z",
+				"fill": {
+					"linear": [236, 280, 246, 318],
+					"stops": ["hole", "shadow"]
+				},
+				"part": "opening"
+			},
+			{
+				"d": "M241 298 m-14 0 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0",
+				"fill": "waveGlow/0.6",
+				"blur": 8,
+				"change": {
+					"param": "loudness",
+					"opacity": [0, 1],
+					"scale": [0.6, 1.3],
+					"origin": [241, 298]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.1,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M150 264 L170 264 L170 272 Q170 275 160 275 Q150 275 150 272 Z",
+				"fill": {
+					"linear": [150, 0, 170, 0],
+					"stops": ["steelMid", "steelDark"]
+				},
+				"part": "stem"
+			},
+			{
+				"d": "M150 264 Q150 261 160 261 Q170 261 170 264 Q170 267 160 267 Q150 267 150 264 Z",
+				"fill": "steel",
+				"part": "stem"
+			},
+			{
+				"d": "M155 238 L165 238 L165 265 L155 265 Z",
+				"fill": {
+					"linear": [155, 0, 165, 0],
+					"stops": ["steel", "steelMid", "steelDark"]
+				},
+				"part": "stem"
+			},
+			{
+				"d": "M157.5 241 L157.5 262",
+				"stroke": "#FFFFFF/0.55",
+				"width": 2
+			},
+			{
+				"d": "M138 102 Q138 94 144 94 Q150 94 150 102 L150 216 L138 216 Z",
+				"fill": "steelMid/0.45",
+				"blur": 2,
+				"change": {
+					"param": "loudness",
+					"opacity": [0, 0.7],
+					"translate": [[0, 0], [-6, 0]]
+				}
+			},
+			{
+				"d": "M170 102 Q170 94 176 94 Q182 94 182 102 L182 216 L170 216 Z",
+				"fill": "steelMid/0.45",
+				"blur": 2,
+				"change": {
+					"param": "loudness",
+					"opacity": [0, 0.7],
+					"translate": [[0, 0], [6, 0]]
+				}
+			},
+			{
+				"d": "M138 214 L138 218 C138 232 148 242 160 242 C172 242 182 232 182 218 L182 214 L170 214 L170 218 C170 224 166 229 160 229 C154 229 150 224 150 218 L150 214 Z",
+				"fill": {
+					"linear": [138, 0, 182, 0],
+					"stops": ["steel", "steelMid", "steelDark"]
+				},
+				"part": "prong"
+			},
+			{
+				"d": "M141 220 C142 232 150 238 158 239",
+				"stroke": "#FFFFFF/0.5",
+				"width": 2
+			},
+			{
+				"d": "M138 102 Q138 94 144 94 Q150 94 150 102 L150 216 L138 216 Z",
+				"fill": {
+					"linear": [138, 0, 150, 0],
+					"stops": ["steel", "steelMid", "steelDark"]
+				},
+				"part": "prong",
+				"motion": {
+					"kind": "sway",
+					"amount": 1,
+					"period": 0.3,
+					"origin": [144, 216]
+				}
+			},
+			{
+				"d": "M170 102 Q170 94 176 94 Q182 94 182 102 L182 216 L170 216 Z",
+				"fill": {
+					"linear": [170, 0, 182, 0],
+					"stops": ["steel", "steelMid", "steelDark"]
+				},
+				"part": "prong",
+				"motion": {
+					"kind": "sway",
+					"amount": 1,
+					"period": 0.3,
+					"origin": [176, 216]
+				}
+			},
+			{
+				"d": "M141 104 L141 212",
+				"stroke": "#FFFFFF/0.65",
+				"width": 2.5,
+				"motion": {
+					"kind": "sway",
+					"amount": 1,
+					"period": 0.3,
+					"origin": [144, 216]
+				}
+			},
+			{
+				"d": "M173 104 L173 212",
+				"stroke": "#FFFFFF/0.6",
+				"width": 2.5,
+				"motion": {
+					"kind": "sway",
+					"amount": 1,
+					"period": 0.3,
+					"origin": [176, 216]
+				}
+			},
+			{
+				"d": "M148 104 L148 214",
+				"stroke": "steelDark/0.45",
+				"width": 2,
+				"motion": {
+					"kind": "sway",
+					"amount": 1,
+					"period": 0.3,
+					"origin": [144, 216]
+				}
+			},
+			{
+				"d": "M180 104 L180 214",
+				"stroke": "steelDark/0.45",
+				"width": 2,
+				"motion": {
+					"kind": "sway",
+					"amount": 1,
+					"period": 0.3,
+					"origin": [176, 216]
+				}
+			},
+			{
+				"d": "M144 100 m-9 0 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
+				"fill": "waveGlow/0.7",
+				"blur": 6,
+				"change": {
+					"param": "loudness",
+					"opacity": [0, 1],
+					"scale": [0.6, 1.3],
+					"origin": [144, 100]
+				}
+			},
+			{
+				"d": "M176 100 m-9 0 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
+				"fill": "waveGlow/0.7",
+				"blur": 6,
+				"change": {
+					"param": "loudness",
+					"opacity": [0, 1],
+					"scale": [0.6, 1.3],
+					"origin": [176, 100]
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/tuning-fork-night.png",
+		"day": "renders/tuning-fork-day.png"
+	},
+	"checks": {
+		"look": 68,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 4,
+			"fit": 4,
+			"setting": 3,
+			"polish": 4
+		},
+		"note": "The fork and box sit small in the left third while the listener and the dashed sound line leave much of the stage empty, and the brick-wall lab backdrop is only loosely tied to the topic.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
 }

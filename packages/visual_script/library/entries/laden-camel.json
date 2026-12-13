@@ -1,913 +1,558 @@
 {
- "id": "laden-camel",
- "version": 1,
- "kind": "subject",
- "title": "Camel carrying trade goods",
- "description": "A dromedary in side view standing on sand, loaded with bolts of silk, spice sacks and a water skin on a pack saddle, with a lead rope. The 'load' param adds extra packs. For the Silk Road, trans-Saharan trade, caravans, desert adaptations and historical trade journeys.",
- "tags": [
-  "camel",
-  "dromedary",
-  "caravan",
-  "silk road",
-  "trans-saharan trade",
-  "trade route",
-  "silk",
-  "spices",
-  "water skin",
-  "hump",
-  "desert",
-  "desert adaptation",
-  "pack animal",
-  "merchant",
-  "oasis",
-  "sahara",
-  "gobi",
-  "journey",
-  "medieval trade"
- ],
- "kinds": [
-  "timelines and journeys",
-  "maps"
- ],
- "origin": {
-  "by": "builder",
-  "model": "opus",
-  "seed": "kind: timelines and journeys, maps"
- },
- "history": [
-  {
-   "version": 1,
-   "change": "first version"
-  }
- ],
- "usage": "Subject('c', 'laden-camel', at: P(0, 0), size: 3, spots: [Spot('hump', label: 'Hump')], params: [Param('load', 0.6)])\n// parts: hump, saddle, silk, spices, waterskin, rope, feet. anchors: lead (rope end, front), back, top. param load 0..1 (extra packs)",
- "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'A camel on the Silk Road',\n  steps: ['Loading silk', 'Crossing the desert', 'Walking on sand', 'Trading at Samarkand'],\n  inputs: [Input('load', 'Extra packs', 0.6, min: 0, max: 1)],\n  look: 'map',\n);\n\nScene frame(Frame f) {\n  final load = f.step == 0 ? 0.0 : f.number('load');\n  final kg = (150 + 150 * load).round();\n  final spots = <List<Spot>>[\n    [Spot('silk', label: 'Bolts of silk', tone: 'accent'), Spot('saddle', label: 'Pack saddle')],\n    [Spot('hump', label: 'Hump of stored fat', tone: 'accent'), Spot('waterskin', label: 'Water skin')],\n    [Spot('feet', label: 'Wide padded feet', tone: 'accent'), Spot('rope', label: 'Lead rope')],\n    [Spot('spices', label: 'Spices', tone: 'accent'), Spot('silk', label: 'Silk to sell')],\n  ][f.step];\n  return Scene(\n    caption: [\n      \"In Chang'an, merchants tie bolts of silk across a wooden pack saddle. Silk was light and precious, worth carrying for months.\",\n      \"Between oases the fat in the hump is burned for energy, so a camel can go days with little water. Riders carry theirs in skins.\",\n      \"Broad padded feet spread the weight so they do not sink into soft sand. A lead rope ties each camel to the one ahead.\",\n      \"At Samarkand silk is traded for spices. A dromedary carries 150 to 300 kg, so more packs mean more profit.\",\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Prop('city', 'castle', label: \"Chang'an\", at: P(-5, -1.6), size: 1.1, tone: f.step == 0 ? 'accent' : 'muted'),\n          Subject('c', 'laden-camel', at: P(0, 0), size: 3.4, tone: 'main', spots: spots, params: [Param('load', load)]),\n          Prop('market', 'stall', label: 'Samarkand', at: P(5, -1.6), size: 1.1, tone: f.step == 3 ? 'accent' : 'muted'),\n        ],\n        links: [\n          Link('city', 'c.back', style: 'dashed', label: 'Silk Road', bend: 0.2),\n          Link('c.lead', 'market', style: 'dashed', bend: -0.2),\n        ],\n        tokens: [if (f.step == 3) Token('trade', 'c.lead', 'market', label: 'silk', tone: 'good')],\n      ),\n    ],\n    values: [Value('Load', kg, unit: 'kg'), Value('Pace', '30 to 40 km a day')],\n  );\n}\n",
- "art": {
-  "box": [
-   300,
-   240
-  ],
-  "ground": true,
-  "palette": {
-   "fur": [
-    "#DDA866",
-    "#C98E4C"
-   ],
-   "furLight": [
-    "#F3CD92",
-    "#E2AD6A"
-   ],
-   "furDark": [
-    "#A8723E",
-    "#8A5528"
-   ],
-   "furShadow": [
-    "#8C5C31",
-    "#6A3F1E"
-   ],
-   "hoof": [
-    "#5E4129",
-    "#3E2816"
-   ],
-   "eye": [
-    "#2A1D12",
-    "#1A110A"
-   ],
-   "sand": [
-    "#EBC88A",
-    "#C99A55"
-   ],
-   "sandLight": [
-    "#F7E2B5",
-    "#DDB474"
-   ],
-   "sandDark": [
-    "#C9A061",
-    "#A57A3C"
-   ],
-   "silk": [
-    "#E0524A",
-    "#D63C4E"
-   ],
-   "silkLight": [
-    "#F58A7A",
-    "#F06A72"
-   ],
-   "silkDark": [
-    "#A8303E",
-    "#8E1F3C"
-   ],
-   "silk2": [
-    "#2FA39C",
-    "#1F97A0"
-   ],
-   "silk2Light": [
-    "#6FD0C4",
-    "#4FC6C8"
-   ],
-   "silk2Dark": [
-    "#1F716E",
-    "#146670"
-   ],
-   "gold": [
-    "#F2BE4A",
-    "#F5B530"
-   ],
-   "goldDark": [
-    "#C98E26",
-    "#B97A14"
-   ],
-   "burlap": [
-    "#C7A274",
-    "#A9834F"
-   ],
-   "burlapDark": [
-    "#977148",
-    "#735228"
-   ],
-   "spice": [
-    "#F28C28",
-    "#FF8A1E"
-   ],
-   "cinnamon": [
-    "#B4512C",
-    "#A23E22"
-   ],
-   "leather": [
-    "#8E5A32",
-    "#7A4524"
-   ],
-   "leatherDark": [
-    "#5E3A1F",
-    "#4A2913"
-   ],
-   "blanket": [
-    "#5A4BC2",
-    "#6A55E6"
-   ],
-   "blanketDark": [
-    "#3A2E8E",
-    "#43349F"
-   ],
-   "wood": [
-    "#9A6638",
-    "#7E4E26"
-   ],
-   "rope": [
-    "#7A5636",
-    "#D9B88A"
-   ]
-  },
-  "parts": {
-   "hump": {
-    "label": "Hump",
-    "at": [
-     142,
-     60
-    ]
-   },
-   "saddle": {
-    "label": "Saddle",
-    "at": [
-     166,
-     124
-    ]
-   },
-   "silk": {
-    "label": "Silk",
-    "at": [
-     140,
-     82
-    ]
-   },
-   "spices": {
-    "label": "Spices",
-    "at": [
-     104,
-     140
-    ]
-   },
-   "waterskin": {
-    "label": "Water skin",
-    "at": [
-     196,
-     130
-    ]
-   },
-   "rope": {
-    "label": "Lead rope",
-    "at": [
-     292,
-     140
-    ]
-   },
-   "feet": {
-    "label": "Feet",
-    "at": [
-     84,
-     230
-    ]
-   }
-  },
-  "anchors": {
-   "lead": [
-    294,
-    192
-   ],
-   "back": [
-    54,
-    124
-   ],
-   "top": [
-    140,
-    34
-   ]
-  },
-  "params": {
-   "load": {
-    "min": 0,
-    "max": 1,
-    "value": 0.4,
-    "about": "extra packs: a gold silk bolt on top and a cloth bundle at the back"
-   }
-  },
-  "shapes": [
-   {
-    "d": "M10 238 C50 224 110 222 160 224 C210 222 260 226 296 238 L296 240 L10 240 Z",
-    "fill": {
-     "linear": [
-      0,
-      222,
-      0,
-      240
-     ],
-     "stops": [
-      "sandLight",
-      "sand"
-     ]
-    }
-   },
-   {
-    "d": "M40 234 C60 230 80 230 96 233 M200 233 C220 229 240 229 262 234",
-    "stroke": "sandDark/0.5",
-    "width": 2
-   },
-   {
-    "d": "M94 145 C96 165 99 178 99 190 C98 196 100 202 101 210 L101 222 C96 224 95 232 99 232 L115 232 C118 232 116 224 111 222 L111 210 C112 202 114 196 113 190 C113 178 116 165 118 145 Z",
-    "fill": {
-     "linear": [
-      94,
-      0,
-      118,
-      0
-     ],
-     "stops": [
-      "fur",
-      "furShadow"
-     ]
-    }
-   },
-   {
-    "d": "M188 145 C190 165 193 178 193 190 C192 196 194 202 195 210 L195 222 C190 224 189 232 193 232 L209 232 C212 232 210 224 205 222 L205 210 C206 202 208 196 207 190 C207 178 210 165 212 145 Z",
-    "fill": {
-     "linear": [
-      188,
-      0,
-      212,
-      0
-     ],
-     "stops": [
-      "fur",
-      "furShadow"
-     ]
-    }
-   },
-   {
-    "d": "M97 227 L117 227 C119 229 119 232 116 232 L98 232 C95 232 95 229 97 227 Z M191 227 L211 227 C213 229 213 232 210 232 L192 232 C189 232 189 229 191 227 Z",
-    "fill": "hoof",
-    "part": "feet"
-   },
-   {
-    "d": "M70 110 C60 118 58 134 60 150 C61 156 64 158 66 152 C66 138 68 124 74 114 Z",
-    "fill": "furDark",
-    "motion": {
-     "kind": "sway",
-     "amount": 4,
-     "period": 3,
-     "origin": [
-      70,
-      110
-     ]
-    }
-   },
-   {
-    "d": "M58 148 C56 158 60 166 64 164 C68 160 66 152 62 148 Z",
-    "fill": "hoof",
-    "motion": {
-     "kind": "sway",
-     "amount": 4,
-     "period": 3,
-     "origin": [
-      70,
-      110
-     ]
-    }
-   },
-   {
-    "d": "M184 90 C204 94 222 98 234 86 C244 76 246 60 250 44 L270 56 C266 78 262 100 248 116 C238 128 226 140 212 144 C214 124 204 104 184 90 Z",
-    "fill": {
-     "linear": [
-      220,
-      60,
-      250,
-      110
-     ],
-     "stops": [
-      "furLight",
-      "fur",
-      "furDark"
-     ]
-    }
-   },
-   {
-    "d": "M270 56 C266 78 262 100 248 116 C238 128 226 140 212 144 L216 136 C228 128 240 116 248 102 C256 88 260 72 262 54 Z",
-    "fill": "furDark/0.5"
-   },
-   {
-    "d": "M72 108 C74 92 88 86 100 84 C110 60 126 46 142 46 C160 46 174 62 182 84 C196 88 210 96 214 112 C218 128 214 148 200 158 C170 166 120 166 96 160 C78 156 66 140 66 124 C66 116 68 112 72 108 Z",
-    "fill": {
-     "radial": [
-      118,
-      72,
-      160
-     ],
-     "stops": [
-      "furLight",
-      [
-       "fur",
-       0.45
-      ],
-      "furDark"
-     ]
-    }
-   },
-   {
-    "d": "M68 120 C66 140 72 156 84 160 C94 162 100 150 100 138 C98 124 84 114 68 120 Z",
-    "fill": "furDark/0.35",
-    "blur": 2
-   },
-   {
-    "d": "M80 148 C110 162 180 162 212 140 C214 150 206 158 198 160 C170 166 120 166 96 160 C88 158 82 154 80 148 Z",
-    "fill": "furShadow/0.55"
-   },
-   {
-    "d": "M82 100 C92 92 104 90 112 92 C100 100 92 110 88 122 C82 116 80 106 82 100 Z",
-    "fill": "furLight/0.6",
-    "blur": 3
-   },
-   {
-    "d": "M100 86 C110 60 126 46 142 46 C160 46 174 62 182 86 C160 78 122 78 100 86 Z",
-    "fill": {
-     "linear": [
-      0,
-      46,
-      0,
-      86
-     ],
-     "stops": [
-      "furLight",
-      "fur"
-     ]
-    },
-    "part": "hump"
-   },
-   {
-    "d": "M120 58 C128 50 140 48 148 50 C136 56 128 64 124 74 C118 70 117 63 120 58 Z",
-    "fill": "#FFFFFF/0.3",
-    "blur": 3,
-    "part": "hump"
-   },
-   {
-    "d": "M72 140 C74 165 77 178 77 190 C76 196 78 202 79 210 L79 222 C74 224 73 232 77 232 L93 232 C96 232 94 224 89 222 L89 210 C90 202 92 196 91 190 C91 178 94 165 96 140 Z",
-    "fill": {
-     "linear": [
-      72,
-      0,
-      96,
-      0
-     ],
-     "stops": [
-      "furLight",
-      "fur",
-      "furDark"
-     ]
-    }
-   },
-   {
-    "d": "M168 145 C170 165 173 178 173 190 C172 196 174 202 175 210 L175 222 C170 224 169 232 173 232 L189 232 C192 232 190 224 185 222 L185 210 C186 202 188 196 187 190 C187 178 190 165 192 145 Z",
-    "fill": {
-     "linear": [
-      168,
-      0,
-      192,
-      0
-     ],
-     "stops": [
-      "furLight",
-      "fur",
-      "furDark"
-     ]
-    }
-   },
-   {
-    "d": "M78 190 a6 4.5 0 1 0 12 0 a6 4.5 0 1 0 -12 0 M174 190 a6 4.5 0 1 0 12 0 a6 4.5 0 1 0 -12 0",
-    "fill": "furDark/0.7"
-   },
-   {
-    "d": "M75 227 L95 227 C97 229 97 232 94 232 L76 232 C73 232 73 229 75 227 Z M171 227 L191 227 C193 229 193 232 190 232 L172 232 C169 232 169 229 171 227 Z",
-    "fill": "hoof",
-    "part": "feet"
-   },
-   {
-    "d": "M246 46 C246 36 254 30 264 30 C274 30 282 36 288 44 C294 50 296 58 292 64 C288 70 278 70 270 68 C262 66 254 62 250 58 C246 54 246 50 246 46 Z",
-    "fill": {
-     "radial": [
-      260,
-      38,
-      44
-     ],
-     "stops": [
-      "furLight",
-      "fur",
-      "furDark"
-     ]
-    }
-   },
-   {
-    "d": "M250 58 C258 64 270 68 280 69 C286 69 290 67 292 64 C288 70 278 71 270 69 C262 67 254 63 250 58 Z",
-    "fill": "furDark/0.5"
-   },
-   {
-    "d": "M252 34 C250 26 254 22 258 26 C259 30 257 33 254 36 Z",
-    "fill": "furDark"
-   },
-   {
-    "d": "M260 37 C264 35 269 36 272 39",
-    "stroke": "furDark",
-    "width": 2.2
-   },
-   {
-    "d": "M262.8 42 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0",
-    "fill": "eye"
-   },
-   {
-    "d": "M266 41 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0",
-    "fill": "#FFFFFF/0.8"
-   },
-   {
-    "d": "M287 52 C289 51 291 52 291 54",
-    "stroke": "furDark",
-    "width": 2
-   },
-   {
-    "d": "M284 64 C287 64 290 63 292 62",
-    "stroke": "furDark",
-    "width": 2
-   },
-   {
-    "d": "M258 34 C260 46 264 58 270 68 M276 38 C280 50 282 60 280 68 M258 34 C264 34 272 36 276 38",
-    "stroke": "silk",
-    "width": 3,
-    "part": "rope"
-   },
-   {
-    "d": "M280 68 C286 94 298 112 292 140 C288 160 292 172 294 184",
-    "stroke": "rope",
-    "width": 3,
-    "part": "rope"
-   },
-   {
-    "d": "M294 184 L290 194 L298 194 Z",
-    "fill": "silk",
-    "part": "rope"
-   },
-   {
-    "d": "M100 76 C120 66 164 66 184 76 L188 124 C162 132 122 132 96 124 Z",
-    "fill": {
-     "linear": [
-      0,
-      70,
-      0,
-      130
-     ],
-     "stops": [
-      "blanket",
-      "blanketDark"
-     ]
-    },
-    "part": "saddle"
-   },
-   {
-    "d": "M96 118 C122 126 162 126 188 118 L188 124 C162 132 122 132 96 124 Z",
-    "fill": "gold",
-    "part": "saddle"
-   },
-   {
-    "d": "M148 106 L154 112 L148 118 L142 112 Z M166 106 L172 112 L166 118 L160 112 Z",
-    "fill": "gold/0.85",
-    "part": "saddle"
-   },
-   {
-    "d": "M144 129 L141 137 L147 137 Z M156 130 L153 138 L159 138 Z M168 129 L165 137 L171 137 Z M180 127 L177 135 L183 135 Z",
-    "fill": "gold",
-    "part": "saddle",
-    "motion": {
-     "kind": "sway",
-     "amount": 2,
-     "period": 2.6,
-     "origin": [
-      162,
-      128
-     ]
-    }
-   },
-   {
-    "d": "M100 80 C98 68 100 56 106 52 C110 56 112 66 112 76 Z M184 80 C186 68 184 56 178 52 C174 56 172 66 172 76 Z",
-    "fill": {
-     "linear": [
-      0,
-      52,
-      0,
-      80
-     ],
-     "stops": [
-      "wood",
-      "leatherDark"
-     ]
-    },
-    "part": "saddle"
-   },
-   {
-    "d": "M104 72 L176 72 L176 90 L104 90 C100 90 98 86 98 81 C98 76 100 72 104 72 Z",
-    "fill": {
-     "linear": [
-      0,
-      72,
-      0,
-      90
-     ],
-     "stops": [
-      "silk2Light",
-      "silk2",
-      "silk2Dark"
-     ]
-    },
-    "part": "silk"
-   },
-   {
-    "d": "M171 81 a5 9 0 1 0 10 0 a5 9 0 1 0 -10 0",
-    "fill": "silk2Light",
-    "part": "silk"
-   },
-   {
-    "d": "M176 77 C179 78 179 84 176 85 C174 84 174 80 176 80",
-    "stroke": "silk2Dark",
-    "width": 2
-   },
-   {
-    "d": "M106 75.5 L170 75.5",
-    "stroke": "#FFFFFF/0.35",
-    "width": 2.5
-   },
-   {
-    "d": "M110 88 L184 88 L184 106 L110 106 C106 106 104 102 104 97 C104 92 106 88 110 88 Z",
-    "fill": {
-     "linear": [
-      0,
-      88,
-      0,
-      106
-     ],
-     "stops": [
-      "silkLight",
-      "silk",
-      "silkDark"
-     ]
-    },
-    "part": "silk"
-   },
-   {
-    "d": "M179 97 a5 9 0 1 0 10 0 a5 9 0 1 0 -10 0",
-    "fill": "silkLight",
-    "part": "silk"
-   },
-   {
-    "d": "M184 93 C187 94 187 100 184 101 C182 100 182 96 184 96",
-    "stroke": "silkDark",
-    "width": 2
-   },
-   {
-    "d": "M112 91.5 L178 91.5",
-    "stroke": "#FFFFFF/0.35",
-    "width": 2.5
-   },
-   {
-    "d": "M124 70 L124 108 M160 70 L160 108",
-    "stroke": "rope",
-    "width": 2.5
-   },
-   {
-    "d": "M104 36 L178 36 L178 52 L104 52 C100 52 98 48 98 44 C98 40 100 36 104 36 Z",
-    "fill": {
-     "linear": [
-      0,
-      36,
-      0,
-      52
-     ],
-     "stops": [
-      "gold",
-      "goldDark"
-     ]
-    },
-    "part": "silk",
-    "change": {
-     "param": "load",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       -10
-      ],
-      [
-       0,
-       0
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M173.5 44 a4.5 8 0 1 0 9 0 a4.5 8 0 1 0 -9 0",
-    "fill": "gold",
-    "part": "silk",
-    "change": {
-     "param": "load",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       -10
-      ],
-      [
-       0,
-       0
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M178 40 C181 41 181 47 178 48 C176 47 176 43 178 43 M140 34 L140 54",
-    "stroke": "goldDark",
-    "width": 2,
-    "change": {
-     "param": "load",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       -10
-      ],
-      [
-       0,
-       0
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M66 96 L100 80",
-    "stroke": "rope",
-    "width": 2.5,
-    "change": {
-     "param": "load",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       -6
-      ],
-      [
-       0,
-       0
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M60 98 C52 108 48 124 52 134 C56 142 68 144 76 140 C82 134 82 118 78 108 C74 102 68 98 64 98 Z",
-    "fill": {
-     "radial": [
-      58,
-      110,
-      36
-     ],
-     "stops": [
-      "blanket",
-      "blanketDark"
-     ]
-    },
-    "change": {
-     "param": "load",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       -6
-      ],
-      [
-       0,
-       0
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M58 98 C60 92 66 92 68 98 Z",
-    "fill": "gold",
-    "change": {
-     "param": "load",
-     "opacity": [
-      0,
-      1
-     ],
-     "translate": [
-      [
-       0,
-       -6
-      ],
-      [
-       0,
-       0
-      ]
-     ]
-    }
-   },
-   {
-    "d": "M84 104 C78 112 72 128 74 140 C76 152 90 156 100 154 C110 152 114 140 112 128 C110 116 104 108 100 104 C96 106 88 106 84 104 Z",
-    "fill": {
-     "radial": [
-      86,
-      118,
-      40
-     ],
-     "stops": [
-      "burlap",
-      "burlapDark"
-     ]
-    },
-    "part": "spices"
-   },
-   {
-    "d": "M92 101 a10 6 0 1 0 0.1 0 Z",
-    "fill": "spice/0.5",
-    "blur": 4
-   },
-   {
-    "d": "M84 104 C84 96 100 96 100 104 C96 106 88 106 84 104 Z",
-    "fill": "spice",
-    "part": "spices"
-   },
-   {
-    "d": "M82 106 C88 110 96 110 102 106",
-    "stroke": "rope",
-    "width": 3
-   },
-   {
-    "d": "M108 112 C102 120 98 136 100 146 C102 156 116 160 126 158 C136 156 140 144 138 132 C136 120 130 112 126 108 C120 111 113 111 108 112 Z",
-    "fill": {
-     "radial": [
-      112,
-      124,
-      40
-     ],
-     "stops": [
-      "burlap",
-      "burlapDark"
-     ]
-    },
-    "part": "spices"
-   },
-   {
-    "d": "M108 112 C108 102 126 102 126 108 C120 111 113 111 108 112 Z",
-    "fill": "cinnamon",
-    "part": "spices"
-   },
-   {
-    "d": "M106 114 C113 116 121 114 128 110",
-    "stroke": "rope",
-    "width": 3
-   },
-   {
-    "d": "M78 132 C86 136 100 136 110 132 M102 138 C112 142 126 142 136 138",
-    "stroke": "burlapDark/0.7",
-    "width": 2
-   },
-   {
-    "d": "M82 118 C80 124 80 132 82 138 M106 124 C104 130 104 138 106 144",
-    "stroke": "#FFFFFF/0.3",
-    "width": 3
-   },
-   {
-    "d": "M190 102 C186 90 182 80 178 72",
-    "stroke": "rope",
-    "width": 2.5
-   },
-   {
-    "d": "M186 104 C178 114 176 132 180 144 C184 154 198 156 206 150 C214 142 214 124 208 112 C204 104 196 100 190 100 Z",
-    "fill": {
-     "radial": [
-      190,
-      118,
-      40
-     ],
-     "stops": [
-      "leather",
-      "leatherDark"
-     ]
-    },
-    "part": "waterskin",
-    "motion": {
-     "kind": "sway",
-     "amount": 2.5,
-     "period": 3.2,
-     "origin": [
-      190,
-      100
-     ]
-    }
-   },
-   {
-    "d": "M200 104 L208 96 L212 99 L204 108 Z",
-    "fill": "leatherDark",
-    "part": "waterskin",
-    "motion": {
-     "kind": "sway",
-     "amount": 2.5,
-     "period": 3.2,
-     "origin": [
-      190,
-      100
-     ]
-    }
-   },
-   {
-    "d": "M184 118 C184 128 186 136 190 142",
-    "stroke": "#FFFFFF/0.35",
-    "width": 2.5,
-    "motion": {
-     "kind": "sway",
-     "amount": 2.5,
-     "period": 3.2,
-     "origin": [
-      190,
-      100
-     ]
-    }
-   }
-  ]
- },
- "renders": {
-  "night": "renders/laden-camel-night.png",
-  "day": "renders/laden-camel-day.png"
- },
- "checks": {
-  "look": 61,
-  "scores": {
-   "fill": 3,
-   "focus": 4,
-   "depth": 4,
-   "type": 3,
-   "fit": 4,
-   "setting": 3,
-   "polish": 3
-  },
-  "note": "The camel is a clear hero, but it sits small in the middle of a large empty map with thin dashed route lines, small labels and a tiny market stall, and the load overlaps awkwardly with the leader lines and pack shapes, so the scene feels sparse and the type is a bit small for a phone held sideways.",
-  "layout": "pass",
-  "date": "2026-12-13"
- }
+	"id": "laden-camel",
+	"version": 1,
+	"kind": "subject",
+	"title": "Camel carrying trade goods",
+	"description": "A dromedary in side view standing on sand, loaded with bolts of silk, spice sacks and a water skin on a pack saddle, with a lead rope. The 'load' param adds extra packs. For the Silk Road, trans-Saharan trade, caravans, desert adaptations and historical trade journeys.",
+	"tags": [
+		"camel",
+		"dromedary",
+		"caravan",
+		"silk road",
+		"trans-saharan trade",
+		"trade route",
+		"silk",
+		"spices",
+		"water skin",
+		"hump",
+		"desert",
+		"desert adaptation",
+		"pack animal",
+		"merchant",
+		"oasis",
+		"sahara",
+		"gobi",
+		"journey",
+		"medieval trade"
+	],
+	"kinds": ["timelines and journeys", "maps"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: timelines and journeys, maps"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('c', 'laden-camel', at: P(0, 0), size: 3, spots: [Spot('hump', label: 'Hump')], params: [Param('load', 0.6)])\n// parts: hump, saddle, silk, spices, waterskin, rope, feet. anchors: lead (rope end, front), back, top. param load 0..1 (extra packs)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'A camel on the Silk Road',\n  steps: ['Loading silk', 'Crossing the desert', 'Walking on sand', 'Trading at Samarkand'],\n  inputs: [Input('load', 'Extra packs', 0.6, min: 0, max: 1)],\n  look: 'map',\n);\n\nScene frame(Frame f) {\n  final load = f.step == 0 ? 0.0 : f.number('load');\n  final kg = (150 + 150 * load).round();\n  final spots = <List<Spot>>[\n    [Spot('silk', label: 'Bolts of silk', tone: 'accent'), Spot('saddle', label: 'Pack saddle')],\n    [Spot('hump', label: 'Hump of stored fat', tone: 'accent'), Spot('waterskin', label: 'Water skin')],\n    [Spot('feet', label: 'Wide padded feet', tone: 'accent'), Spot('rope', label: 'Lead rope')],\n    [Spot('spices', label: 'Spices', tone: 'accent'), Spot('silk', label: 'Silk to sell')],\n  ][f.step];\n  return Scene(\n    caption: [\n      \"In Chang'an, merchants tie bolts of silk across a wooden pack saddle. Silk was light and precious, worth carrying for months.\",\n      \"Between oases the fat in the hump is burned for energy, so a camel can go days with little water. Riders carry theirs in skins.\",\n      \"Broad padded feet spread the weight so they do not sink into soft sand. A lead rope ties each camel to the one ahead.\",\n      \"At Samarkand silk is traded for spices. A dromedary carries 150 to 300 kg, so more packs mean more profit.\",\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Prop('city', 'castle', label: \"Chang'an\", at: P(-5, -1.6), size: 1.1, tone: f.step == 0 ? 'accent' : 'muted'),\n          Subject('c', 'laden-camel', at: P(0, 0), size: 3.4, tone: 'main', spots: spots, params: [Param('load', load)]),\n          Prop('market', 'stall', label: 'Samarkand', at: P(5, -1.6), size: 1.1, tone: f.step == 3 ? 'accent' : 'muted'),\n        ],\n        links: [\n          Link('city', 'c.back', style: 'dashed', label: 'Silk Road', bend: 0.2),\n          Link('c.lead', 'market', style: 'dashed', bend: -0.2),\n        ],\n        tokens: [if (f.step == 3) Token('trade', 'c.lead', 'market', label: 'silk', tone: 'good')],\n      ),\n    ],\n    values: [Value('Load', kg, unit: 'kg'), Value('Pace', '30 to 40 km a day')],\n  );\n}\n",
+	"art": {
+		"box": [300, 240],
+		"ground": true,
+		"palette": {
+			"fur": ["#DDA866", "#C98E4C"],
+			"furLight": ["#F3CD92", "#E2AD6A"],
+			"furDark": ["#A8723E", "#8A5528"],
+			"furShadow": ["#8C5C31", "#6A3F1E"],
+			"hoof": ["#5E4129", "#3E2816"],
+			"eye": ["#2A1D12", "#1A110A"],
+			"sand": ["#EBC88A", "#C99A55"],
+			"sandLight": ["#F7E2B5", "#DDB474"],
+			"sandDark": ["#C9A061", "#A57A3C"],
+			"silk": ["#E0524A", "#D63C4E"],
+			"silkLight": ["#F58A7A", "#F06A72"],
+			"silkDark": ["#A8303E", "#8E1F3C"],
+			"silk2": ["#2FA39C", "#1F97A0"],
+			"silk2Light": ["#6FD0C4", "#4FC6C8"],
+			"silk2Dark": ["#1F716E", "#146670"],
+			"gold": ["#F2BE4A", "#F5B530"],
+			"goldDark": ["#C98E26", "#B97A14"],
+			"burlap": ["#C7A274", "#A9834F"],
+			"burlapDark": ["#977148", "#735228"],
+			"spice": ["#F28C28", "#FF8A1E"],
+			"cinnamon": ["#B4512C", "#A23E22"],
+			"leather": ["#8E5A32", "#7A4524"],
+			"leatherDark": ["#5E3A1F", "#4A2913"],
+			"blanket": ["#5A4BC2", "#6A55E6"],
+			"blanketDark": ["#3A2E8E", "#43349F"],
+			"wood": ["#9A6638", "#7E4E26"],
+			"rope": ["#7A5636", "#D9B88A"]
+		},
+		"parts": {
+			"hump": {
+				"label": "Hump",
+				"at": [142, 60]
+			},
+			"saddle": {
+				"label": "Saddle",
+				"at": [166, 124]
+			},
+			"silk": {
+				"label": "Silk",
+				"at": [140, 82]
+			},
+			"spices": {
+				"label": "Spices",
+				"at": [104, 140]
+			},
+			"waterskin": {
+				"label": "Water skin",
+				"at": [196, 130]
+			},
+			"rope": {
+				"label": "Lead rope",
+				"at": [292, 140]
+			},
+			"feet": {
+				"label": "Feet",
+				"at": [84, 230]
+			}
+		},
+		"anchors": {
+			"lead": [294, 192],
+			"back": [54, 124],
+			"top": [140, 34]
+		},
+		"params": {
+			"load": {
+				"min": 0,
+				"max": 1,
+				"value": 0.4,
+				"about": "extra packs: a gold silk bolt on top and a cloth bundle at the back"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M10 238 C50 224 110 222 160 224 C210 222 260 226 296 238 L296 240 L10 240 Z",
+				"fill": {
+					"linear": [0, 222, 0, 240],
+					"stops": ["sandLight", "sand"]
+				}
+			},
+			{
+				"d": "M40 234 C60 230 80 230 96 233 M200 233 C220 229 240 229 262 234",
+				"stroke": "sandDark/0.5",
+				"width": 2
+			},
+			{
+				"d": "M94 145 C96 165 99 178 99 190 C98 196 100 202 101 210 L101 222 C96 224 95 232 99 232 L115 232 C118 232 116 224 111 222 L111 210 C112 202 114 196 113 190 C113 178 116 165 118 145 Z",
+				"fill": {
+					"linear": [94, 0, 118, 0],
+					"stops": ["fur", "furShadow"]
+				}
+			},
+			{
+				"d": "M188 145 C190 165 193 178 193 190 C192 196 194 202 195 210 L195 222 C190 224 189 232 193 232 L209 232 C212 232 210 224 205 222 L205 210 C206 202 208 196 207 190 C207 178 210 165 212 145 Z",
+				"fill": {
+					"linear": [188, 0, 212, 0],
+					"stops": ["fur", "furShadow"]
+				}
+			},
+			{
+				"d": "M97 227 L117 227 C119 229 119 232 116 232 L98 232 C95 232 95 229 97 227 Z M191 227 L211 227 C213 229 213 232 210 232 L192 232 C189 232 189 229 191 227 Z",
+				"fill": "hoof",
+				"part": "feet"
+			},
+			{
+				"d": "M70 110 C60 118 58 134 60 150 C61 156 64 158 66 152 C66 138 68 124 74 114 Z",
+				"fill": "furDark",
+				"motion": {
+					"kind": "sway",
+					"amount": 4,
+					"period": 3,
+					"origin": [70, 110]
+				}
+			},
+			{
+				"d": "M58 148 C56 158 60 166 64 164 C68 160 66 152 62 148 Z",
+				"fill": "hoof",
+				"motion": {
+					"kind": "sway",
+					"amount": 4,
+					"period": 3,
+					"origin": [70, 110]
+				}
+			},
+			{
+				"d": "M184 90 C204 94 222 98 234 86 C244 76 246 60 250 44 L270 56 C266 78 262 100 248 116 C238 128 226 140 212 144 C214 124 204 104 184 90 Z",
+				"fill": {
+					"linear": [220, 60, 250, 110],
+					"stops": ["furLight", "fur", "furDark"]
+				}
+			},
+			{
+				"d": "M270 56 C266 78 262 100 248 116 C238 128 226 140 212 144 L216 136 C228 128 240 116 248 102 C256 88 260 72 262 54 Z",
+				"fill": "furDark/0.5"
+			},
+			{
+				"d": "M72 108 C74 92 88 86 100 84 C110 60 126 46 142 46 C160 46 174 62 182 84 C196 88 210 96 214 112 C218 128 214 148 200 158 C170 166 120 166 96 160 C78 156 66 140 66 124 C66 116 68 112 72 108 Z",
+				"fill": {
+					"radial": [118, 72, 160],
+					"stops": ["furLight", ["fur", 0.45], "furDark"]
+				}
+			},
+			{
+				"d": "M68 120 C66 140 72 156 84 160 C94 162 100 150 100 138 C98 124 84 114 68 120 Z",
+				"fill": "furDark/0.35",
+				"blur": 2
+			},
+			{
+				"d": "M80 148 C110 162 180 162 212 140 C214 150 206 158 198 160 C170 166 120 166 96 160 C88 158 82 154 80 148 Z",
+				"fill": "furShadow/0.55"
+			},
+			{
+				"d": "M82 100 C92 92 104 90 112 92 C100 100 92 110 88 122 C82 116 80 106 82 100 Z",
+				"fill": "furLight/0.6",
+				"blur": 3
+			},
+			{
+				"d": "M100 86 C110 60 126 46 142 46 C160 46 174 62 182 86 C160 78 122 78 100 86 Z",
+				"fill": {
+					"linear": [0, 46, 0, 86],
+					"stops": ["furLight", "fur"]
+				},
+				"part": "hump"
+			},
+			{
+				"d": "M120 58 C128 50 140 48 148 50 C136 56 128 64 124 74 C118 70 117 63 120 58 Z",
+				"fill": "#FFFFFF/0.3",
+				"blur": 3,
+				"part": "hump"
+			},
+			{
+				"d": "M72 140 C74 165 77 178 77 190 C76 196 78 202 79 210 L79 222 C74 224 73 232 77 232 L93 232 C96 232 94 224 89 222 L89 210 C90 202 92 196 91 190 C91 178 94 165 96 140 Z",
+				"fill": {
+					"linear": [72, 0, 96, 0],
+					"stops": ["furLight", "fur", "furDark"]
+				}
+			},
+			{
+				"d": "M168 145 C170 165 173 178 173 190 C172 196 174 202 175 210 L175 222 C170 224 169 232 173 232 L189 232 C192 232 190 224 185 222 L185 210 C186 202 188 196 187 190 C187 178 190 165 192 145 Z",
+				"fill": {
+					"linear": [168, 0, 192, 0],
+					"stops": ["furLight", "fur", "furDark"]
+				}
+			},
+			{
+				"d": "M78 190 a6 4.5 0 1 0 12 0 a6 4.5 0 1 0 -12 0 M174 190 a6 4.5 0 1 0 12 0 a6 4.5 0 1 0 -12 0",
+				"fill": "furDark/0.7"
+			},
+			{
+				"d": "M75 227 L95 227 C97 229 97 232 94 232 L76 232 C73 232 73 229 75 227 Z M171 227 L191 227 C193 229 193 232 190 232 L172 232 C169 232 169 229 171 227 Z",
+				"fill": "hoof",
+				"part": "feet"
+			},
+			{
+				"d": "M246 46 C246 36 254 30 264 30 C274 30 282 36 288 44 C294 50 296 58 292 64 C288 70 278 70 270 68 C262 66 254 62 250 58 C246 54 246 50 246 46 Z",
+				"fill": {
+					"radial": [260, 38, 44],
+					"stops": ["furLight", "fur", "furDark"]
+				}
+			},
+			{
+				"d": "M250 58 C258 64 270 68 280 69 C286 69 290 67 292 64 C288 70 278 71 270 69 C262 67 254 63 250 58 Z",
+				"fill": "furDark/0.5"
+			},
+			{
+				"d": "M252 34 C250 26 254 22 258 26 C259 30 257 33 254 36 Z",
+				"fill": "furDark"
+			},
+			{
+				"d": "M260 37 C264 35 269 36 272 39",
+				"stroke": "furDark",
+				"width": 2.2
+			},
+			{
+				"d": "M262.8 42 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0",
+				"fill": "eye"
+			},
+			{
+				"d": "M266 41 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0",
+				"fill": "#FFFFFF/0.8"
+			},
+			{
+				"d": "M287 52 C289 51 291 52 291 54",
+				"stroke": "furDark",
+				"width": 2
+			},
+			{
+				"d": "M284 64 C287 64 290 63 292 62",
+				"stroke": "furDark",
+				"width": 2
+			},
+			{
+				"d": "M258 34 C260 46 264 58 270 68 M276 38 C280 50 282 60 280 68 M258 34 C264 34 272 36 276 38",
+				"stroke": "silk",
+				"width": 3,
+				"part": "rope"
+			},
+			{
+				"d": "M280 68 C286 94 298 112 292 140 C288 160 292 172 294 184",
+				"stroke": "rope",
+				"width": 3,
+				"part": "rope"
+			},
+			{
+				"d": "M294 184 L290 194 L298 194 Z",
+				"fill": "silk",
+				"part": "rope"
+			},
+			{
+				"d": "M100 76 C120 66 164 66 184 76 L188 124 C162 132 122 132 96 124 Z",
+				"fill": {
+					"linear": [0, 70, 0, 130],
+					"stops": ["blanket", "blanketDark"]
+				},
+				"part": "saddle"
+			},
+			{
+				"d": "M96 118 C122 126 162 126 188 118 L188 124 C162 132 122 132 96 124 Z",
+				"fill": "gold",
+				"part": "saddle"
+			},
+			{
+				"d": "M148 106 L154 112 L148 118 L142 112 Z M166 106 L172 112 L166 118 L160 112 Z",
+				"fill": "gold/0.85",
+				"part": "saddle"
+			},
+			{
+				"d": "M144 129 L141 137 L147 137 Z M156 130 L153 138 L159 138 Z M168 129 L165 137 L171 137 Z M180 127 L177 135 L183 135 Z",
+				"fill": "gold",
+				"part": "saddle",
+				"motion": {
+					"kind": "sway",
+					"amount": 2,
+					"period": 2.6,
+					"origin": [162, 128]
+				}
+			},
+			{
+				"d": "M100 80 C98 68 100 56 106 52 C110 56 112 66 112 76 Z M184 80 C186 68 184 56 178 52 C174 56 172 66 172 76 Z",
+				"fill": {
+					"linear": [0, 52, 0, 80],
+					"stops": ["wood", "leatherDark"]
+				},
+				"part": "saddle"
+			},
+			{
+				"d": "M104 72 L176 72 L176 90 L104 90 C100 90 98 86 98 81 C98 76 100 72 104 72 Z",
+				"fill": {
+					"linear": [0, 72, 0, 90],
+					"stops": ["silk2Light", "silk2", "silk2Dark"]
+				},
+				"part": "silk"
+			},
+			{
+				"d": "M171 81 a5 9 0 1 0 10 0 a5 9 0 1 0 -10 0",
+				"fill": "silk2Light",
+				"part": "silk"
+			},
+			{
+				"d": "M176 77 C179 78 179 84 176 85 C174 84 174 80 176 80",
+				"stroke": "silk2Dark",
+				"width": 2
+			},
+			{
+				"d": "M106 75.5 L170 75.5",
+				"stroke": "#FFFFFF/0.35",
+				"width": 2.5
+			},
+			{
+				"d": "M110 88 L184 88 L184 106 L110 106 C106 106 104 102 104 97 C104 92 106 88 110 88 Z",
+				"fill": {
+					"linear": [0, 88, 0, 106],
+					"stops": ["silkLight", "silk", "silkDark"]
+				},
+				"part": "silk"
+			},
+			{
+				"d": "M179 97 a5 9 0 1 0 10 0 a5 9 0 1 0 -10 0",
+				"fill": "silkLight",
+				"part": "silk"
+			},
+			{
+				"d": "M184 93 C187 94 187 100 184 101 C182 100 182 96 184 96",
+				"stroke": "silkDark",
+				"width": 2
+			},
+			{
+				"d": "M112 91.5 L178 91.5",
+				"stroke": "#FFFFFF/0.35",
+				"width": 2.5
+			},
+			{
+				"d": "M124 70 L124 108 M160 70 L160 108",
+				"stroke": "rope",
+				"width": 2.5
+			},
+			{
+				"d": "M104 36 L178 36 L178 52 L104 52 C100 52 98 48 98 44 C98 40 100 36 104 36 Z",
+				"fill": {
+					"linear": [0, 36, 0, 52],
+					"stops": ["gold", "goldDark"]
+				},
+				"part": "silk",
+				"change": {
+					"param": "load",
+					"opacity": [0, 1],
+					"translate": [[0, -10], [0, 0]]
+				}
+			},
+			{
+				"d": "M173.5 44 a4.5 8 0 1 0 9 0 a4.5 8 0 1 0 -9 0",
+				"fill": "gold",
+				"part": "silk",
+				"change": {
+					"param": "load",
+					"opacity": [0, 1],
+					"translate": [[0, -10], [0, 0]]
+				}
+			},
+			{
+				"d": "M178 40 C181 41 181 47 178 48 C176 47 176 43 178 43 M140 34 L140 54",
+				"stroke": "goldDark",
+				"width": 2,
+				"change": {
+					"param": "load",
+					"opacity": [0, 1],
+					"translate": [[0, -10], [0, 0]]
+				}
+			},
+			{
+				"d": "M66 96 L100 80",
+				"stroke": "rope",
+				"width": 2.5,
+				"change": {
+					"param": "load",
+					"opacity": [0, 1],
+					"translate": [[0, -6], [0, 0]]
+				}
+			},
+			{
+				"d": "M60 98 C52 108 48 124 52 134 C56 142 68 144 76 140 C82 134 82 118 78 108 C74 102 68 98 64 98 Z",
+				"fill": {
+					"radial": [58, 110, 36],
+					"stops": ["blanket", "blanketDark"]
+				},
+				"change": {
+					"param": "load",
+					"opacity": [0, 1],
+					"translate": [[0, -6], [0, 0]]
+				}
+			},
+			{
+				"d": "M58 98 C60 92 66 92 68 98 Z",
+				"fill": "gold",
+				"change": {
+					"param": "load",
+					"opacity": [0, 1],
+					"translate": [[0, -6], [0, 0]]
+				}
+			},
+			{
+				"d": "M84 104 C78 112 72 128 74 140 C76 152 90 156 100 154 C110 152 114 140 112 128 C110 116 104 108 100 104 C96 106 88 106 84 104 Z",
+				"fill": {
+					"radial": [86, 118, 40],
+					"stops": ["burlap", "burlapDark"]
+				},
+				"part": "spices"
+			},
+			{
+				"d": "M92 101 a10 6 0 1 0 0.1 0 Z",
+				"fill": "spice/0.5",
+				"blur": 4
+			},
+			{
+				"d": "M84 104 C84 96 100 96 100 104 C96 106 88 106 84 104 Z",
+				"fill": "spice",
+				"part": "spices"
+			},
+			{
+				"d": "M82 106 C88 110 96 110 102 106",
+				"stroke": "rope",
+				"width": 3
+			},
+			{
+				"d": "M108 112 C102 120 98 136 100 146 C102 156 116 160 126 158 C136 156 140 144 138 132 C136 120 130 112 126 108 C120 111 113 111 108 112 Z",
+				"fill": {
+					"radial": [112, 124, 40],
+					"stops": ["burlap", "burlapDark"]
+				},
+				"part": "spices"
+			},
+			{
+				"d": "M108 112 C108 102 126 102 126 108 C120 111 113 111 108 112 Z",
+				"fill": "cinnamon",
+				"part": "spices"
+			},
+			{
+				"d": "M106 114 C113 116 121 114 128 110",
+				"stroke": "rope",
+				"width": 3
+			},
+			{
+				"d": "M78 132 C86 136 100 136 110 132 M102 138 C112 142 126 142 136 138",
+				"stroke": "burlapDark/0.7",
+				"width": 2
+			},
+			{
+				"d": "M82 118 C80 124 80 132 82 138 M106 124 C104 130 104 138 106 144",
+				"stroke": "#FFFFFF/0.3",
+				"width": 3
+			},
+			{
+				"d": "M190 102 C186 90 182 80 178 72",
+				"stroke": "rope",
+				"width": 2.5
+			},
+			{
+				"d": "M186 104 C178 114 176 132 180 144 C184 154 198 156 206 150 C214 142 214 124 208 112 C204 104 196 100 190 100 Z",
+				"fill": {
+					"radial": [190, 118, 40],
+					"stops": ["leather", "leatherDark"]
+				},
+				"part": "waterskin",
+				"motion": {
+					"kind": "sway",
+					"amount": 2.5,
+					"period": 3.2,
+					"origin": [190, 100]
+				}
+			},
+			{
+				"d": "M200 104 L208 96 L212 99 L204 108 Z",
+				"fill": "leatherDark",
+				"part": "waterskin",
+				"motion": {
+					"kind": "sway",
+					"amount": 2.5,
+					"period": 3.2,
+					"origin": [190, 100]
+				}
+			},
+			{
+				"d": "M184 118 C184 128 186 136 190 142",
+				"stroke": "#FFFFFF/0.35",
+				"width": 2.5,
+				"motion": {
+					"kind": "sway",
+					"amount": 2.5,
+					"period": 3.2,
+					"origin": [190, 100]
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/laden-camel-night.png",
+		"day": "renders/laden-camel-day.png"
+	},
+	"checks": {
+		"look": 61,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 3,
+			"fit": 4,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The camel is a clear hero, but it sits small in the middle of a large empty map with thin dashed route lines, small labels and a tiny market stall, and the load overlaps awkwardly with the leader lines and pack shapes, so the scene feels sparse and the type is a bit small for a phone held sideways.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
 }
