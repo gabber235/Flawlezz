@@ -366,6 +366,33 @@ class Placer {
   /// Gives up the spot of a label placed earlier.
   void unblock(Rect r) => _labels.remove(r);
 
+  /// The clear spot for a label of [size] nearest to [from], searched over
+  /// the whole part up to [reach] away, for a label that found no room
+  /// beside its thing and will hang on a leader line. Claims the spot, or
+  /// returns null when there is none.
+  Rect? nearestClear(Size size, Offset from, {double reach = 360}) {
+    const step = 12.0;
+    final area = size.width * size.height;
+    final spots = <(double, Rect)>[];
+    for (var y = bounds.top; y + size.height <= bounds.bottom; y += step) {
+      for (var x = bounds.left; x + size.width <= bounds.right; x += step) {
+        final r = Rect.fromLTWH(x, y, size.width, size.height);
+        final d = (r.center - from).distance;
+        // Too close would sit on the thing itself; that was tried first.
+        if (d <= reach) spots.add((d, r));
+      }
+    }
+    spots.sort((a, b) => a.$1.compareTo(b.$1));
+    for (final (_, r) in spots) {
+      final (blocks, labels, outside) = _parts(r, null);
+      if (labels < 1 && outside < 1 && blocks < area * .02) {
+        _labels.add(r);
+        return r;
+      }
+    }
+    return null;
+  }
+
   /// Candidates around a box: below, above, right, left, then the corners,
   /// then the same further out.
   static List<(Offset, Alignment)> around(
@@ -435,9 +462,13 @@ class _Builder {
     );
   }
 
-  /// Places a label with [placer] and records a problem if it found no
-  /// clear spot. A label of a thing at [from] that finds no room beside it
-  /// is tried further out, with a thin leader line back to the thing.
+  /// Places a label with [placer], trying in turn: the [candidates] beside
+  /// its thing; further out with a thin leader line back to the thing at
+  /// [from]; on its line [on] on a chip; on a chip on the thing itself
+  /// ([onThing], its rect and its own block); the nearest free spot
+  /// anywhere in the part on a leader line; and all of that again in
+  /// smaller type.
+  /// Records a problem only when none of these is clear.
   void placed(
     Placer placer,
     String id,
@@ -449,46 +480,74 @@ class _Builder {
     Offset? from,
     List<Offset> on = const [],
     (int, int)? line,
+    (Rect, (int, int))? onThing,
   }) {
     if (t.isEmpty) return;
-    final size = measureText(t, role);
-    var (r, clear) = placer.place(size + const Offset(6, 4), candidates);
-    if (!clear && from != null) {
+    for (final scale in const [1.0, .85]) {
+      final last = scale != 1.0;
+      final size = measureText(t, role) * scale + const Offset(6, 4);
+      final r = _placeLabel(
+        placer,
+        id,
+        size,
+        candidates,
+        tone: tone,
+        from: from,
+        on: on,
+        line: line,
+        onThing: onThing,
+      );
+      if (r != null) {
+        text(id, t, r.center, role: role, tone: tone, scale: scale);
+        return;
+      }
+      if (last) {
+        // Nowhere clear: shown at its best spot, and reported.
+        final (best, _) = placer.place(size, candidates);
+        issues.add(
+          'The label "$t"${what.isEmpty ? '' : ' of $what'} has no free spot and '
+          'covers other things or lines. Give the scene more room: fewer things, '
+          'shorter labels or things further apart.',
+        );
+        text(id, t, best.center, role: role, tone: tone, scale: scale);
+      }
+    }
+  }
+
+  /// One round of [placed] for a label of [size]: its clear spot, with any
+  /// leader or chip it needs drawn, or null when it found none.
+  Rect? _placeLabel(
+    Placer placer,
+    String id,
+    Size size,
+    List<(Offset, Alignment)> candidates, {
+    String tone = '',
+    Offset? from,
+    List<Offset> on = const [],
+    (int, int)? line,
+    (Rect, (int, int))? onThing,
+  }) {
+    final (r, clear) = placer.place(size, candidates);
+    if (clear) return r;
+    placer.unblock(r);
+    if (from != null) {
       final far = Placer.around(
         Rect.fromCircle(center: from, radius: 12),
         gaps: const [60, 90, 130],
       );
-      final (fr, fclear) = placer.place(size + const Offset(6, 4), far);
+      final (fr, fclear) = placer.place(size, far);
       if (fclear) {
-        placer.unblock(r);
-        (r, clear) = (fr, true);
-        // The leader runs from the thing's edge to the label's nearest point.
-        final end = Offset(
-          from.dx.clamp(fr.left, fr.right),
-          from.dy.clamp(fr.top, fr.bottom),
-        );
-        final start = from + (end - from) / (end - from).distance * 14;
-        placer.blockPath([start, end], w: 6);
-        marks.add(
-          Mark('$id#leader', MarkKind.seg, [
-            start.dx,
-            start.dy,
-            end.dx,
-            end.dy,
-          ], extra: 'leader'),
-        );
-      } else {
-        placer.unblock(fr);
+        _leader(placer, id, from, fr, 14);
+        return fr;
       }
+      placer.unblock(fr);
     }
     // A label of a line with no room beside it sits on the line, on a chip.
-    if (!clear && on.isNotEmpty) {
-      final (cr, cclear) = placer.place(size + const Offset(16, 8), [
+    if (on.isNotEmpty) {
+      final (cr, cclear) = placer.place(size + const Offset(10, 4), [
         for (final q in on) (q, Alignment.center),
       ], ignore: line);
       if (cclear) {
-        placer.unblock(r);
-        (r, clear) = (cr, true);
         marks.add(
           Mark('$id#chip', MarkKind.chip, [
             cr.left,
@@ -497,18 +556,61 @@ class _Builder {
             cr.bottom,
           ], tone: tone.isEmpty ? 'muted' : tone),
         );
-      } else {
-        placer.unblock(cr);
+        return cr;
+      }
+      placer.unblock(cr);
+    }
+    // A large illustration carries its own name on a chip, as a caption on
+    // a plate does.
+    if (onThing case (final tr, final own)) {
+      final (cr, cclear) = placer.place(size + const Offset(10, 4), [
+        (tr.bottomCenter - const Offset(0, 10), Alignment.bottomCenter),
+        (tr.topCenter + const Offset(0, 10), Alignment.topCenter),
+        (tr.center, Alignment.center),
+      ], ignore: own);
+      if (cclear) {
+        marks.add(
+          Mark('$id#chip', MarkKind.chip, [
+            cr.left,
+            cr.top,
+            cr.right,
+            cr.bottom,
+          ], tone: tone.isEmpty ? 'muted' : tone),
+        );
+        return cr;
+      }
+      placer.unblock(cr);
+    }
+    final anchor = from ?? (on.isNotEmpty ? on.first : null);
+    if (anchor != null) {
+      final nr = placer.nearestClear(size, anchor);
+      if (nr != null) {
+        _leader(placer, id, anchor, nr, from != null ? 14 : 4);
+        return nr;
       }
     }
-    if (!clear) {
-      issues.add(
-        'The label "$t"${what.isEmpty ? '' : ' of $what'} has no free spot and '
-        'covers other things or lines. Give the scene more room: fewer things, '
-        'shorter labels or things further apart.',
-      );
-    }
-    text(id, t, r.center, role: role, tone: tone);
+    return null;
+  }
+
+  /// A thin leader line from [from] (starting [gap] out) to the nearest
+  /// point of the label at [r].
+  void _leader(Placer placer, String id, Offset from, Rect r, double gap) {
+    final end = Offset(
+      from.dx.clamp(r.left, r.right),
+      from.dy.clamp(r.top, r.bottom),
+    );
+    final len = (end - from).distance;
+    if (len <= gap + 2) return;
+    final start = from + (end - from) / len * gap;
+    placer.blockPath([start, end], w: 6);
+    marks.add(
+      Mark('$id#leader', MarkKind.seg, [
+        start.dx,
+        start.dy,
+        end.dx,
+        end.dy,
+      ], extra: 'leader'),
+    );
   }
 
   void scene(m.Scene s) {
@@ -565,6 +667,9 @@ class _Builder {
                 maxWidth: panelW - 40,
                 maxLines: 2,
               ).height;
+        // Big digits rise above their line box, so they keep further from
+        // the label over them.
+        final under = noteH + (big ? 10 : 6);
         items.add(() {
           text(
             'value-label-$i',
@@ -576,7 +681,7 @@ class _Builder {
           text(
             'value-$i',
             shown,
-            Offset(px + 20, yy + noteH + 6),
+            Offset(px + 20, yy + under),
             anchor: Alignment.topLeft,
             role: big ? TextRole.big : TextRole.value,
             tone: v.tone == 'main' ? 'main' : v.tone,
@@ -584,7 +689,7 @@ class _Builder {
             maxLines: big ? 1 : 2,
           );
         });
-        y += noteH + 6 + h + 18;
+        y += under + h + 18;
       }
       for (final input in sliders) {
         final yy = y;
@@ -817,9 +922,15 @@ class _Builder {
           // below, so it stays a regular grid instead of being shoved about.
           final roomX = gapX - 10, roomY = gapY - 10;
           if (dense) {
-            w = math.min(w, math.max(roomX, ts.width + 6));
+            // A sub may shrink to 70% to fit; the box keeps room for that.
+            w = math.min(
+              w,
+              math.max(roomX, math.max(ts.width, ss.width * .7) + 6),
+            );
             h = math.min(h, math.max(roomY, 22));
           }
+          // A label over a sub needs room for both lines.
+          if (n.sub.isNotEmpty) h = math.max(h, ts.height + ss.height + 8);
           if (n.shape == 'round') {
             w = h = dense
                 ? math.max(
@@ -969,25 +1080,70 @@ class _Builder {
           '${l.from}|${l.to}': l.label.isEmpty ? 14 : 22,
     };
     double padOf(String x, String y) => linked['$x|$y'] ?? linked['$y|$x'] ?? 4;
-    for (var round = 0; round < 60; round++) {
-      var moved = false;
+    void pushApart() {
+      for (var round = 0; round < 60; round++) {
+        var moved = false;
+        for (var i = 0; i < solid.length; i++) {
+          for (var j = i + 1; j < solid.length; j++) {
+            final a = rects[solid[i]]!, bb = rects[solid[j]]!;
+            final pad = padOf(solid[i], solid[j]);
+            final o = a.inflate(pad).intersect(bb.inflate(pad));
+            if (o.width <= 0 || o.height <= 0) continue;
+            moved = true;
+            var dir = bb.center - a.center;
+            if (dir.distance < .01) dir = Offset(1, (i - j).toDouble() * .1);
+            final push = o.width < o.height
+                ? Offset((dir.dx >= 0 ? 1 : -1) * (o.width / 2 + .5), 0)
+                : Offset(0, (dir.dy >= 0 ? 1 : -1) * (o.height / 2 + .5));
+            rects[solid[i]] = _keepIn(a.shift(-push), area);
+            rects[solid[j]] = _keepIn(bb.shift(push), area);
+          }
+        }
+        if (!moved) break;
+      }
+    }
+
+    bool sitting() {
       for (var i = 0; i < solid.length; i++) {
         for (var j = i + 1; j < solid.length; j++) {
-          final a = rects[solid[i]]!, bb = rects[solid[j]]!;
-          final pad = padOf(solid[i], solid[j]);
-          final o = a.inflate(pad).intersect(bb.inflate(pad));
-          if (o.width <= 0 || o.height <= 0) continue;
-          moved = true;
-          var dir = bb.center - a.center;
-          if (dir.distance < .01) dir = Offset(1, (i - j).toDouble() * .1);
-          final push = o.width < o.height
-              ? Offset((dir.dx >= 0 ? 1 : -1) * (o.width / 2 + .5), 0)
-              : Offset(0, (dir.dy >= 0 ? 1 : -1) * (o.height / 2 + .5));
-          rects[solid[i]] = _keepIn(a.shift(-push), area);
-          rects[solid[j]] = _keepIn(bb.shift(push), area);
+          final o = rects[solid[i]]!.intersect(rects[solid[j]]!);
+          if (o.width > 6 && o.height > 6) return true;
         }
       }
-      if (!moved) break;
+      return false;
+    }
+
+    // Pushing is not enough when the part is too full: things shrink a step
+    // at a time until nothing sits on anything else. Illustrations (subjects
+    // and props) scale down; boxes only down to the room their text needs.
+    final fit = <String, double>{};
+    pushApart();
+    for (var step = 0; step < 6 && sitting(); step++) {
+      for (final t in d.things) {
+        final r = rects[t.id]!;
+        if (t is m.Subject || t is m.Prop) {
+          rects[t.id] = Rect.fromCenter(
+            center: r.center,
+            width: r.width * .88,
+            height: r.height * .88,
+          );
+          fit[t.id] = (fit[t.id] ?? 1) * .88;
+        } else if (t is m.Node && shapes[t.id] == 'box') {
+          final ts = measureText(t.label, nodeRole) * textGrow;
+          final ss = t.sub.isEmpty
+              ? Size.zero
+              : measureText(t.sub, TextRole.note) * (textGrow * .7);
+          rects[t.id] = Rect.fromCenter(
+            center: r.center,
+            width: math.max(r.width * .88, math.max(ts.width, ss.width) + 8),
+            height: math.max(
+              r.height * .88,
+              ts.height + (t.sub.isEmpty ? 0 : ss.height + 2) + 6,
+            ),
+          );
+        }
+      }
+      pushApart();
     }
 
     for (final t in ordered) {
@@ -1014,10 +1170,23 @@ class _Builder {
               scale: textGrow,
             );
           } else {
+            // The two lines stacked around the centre, from their heights.
+            final hl = measureText(n.label, nodeRole).height * textGrow;
+            final ss = measureText(n.sub, TextRole.note);
+            // A sub wider than its box (a packed grid) shrinks to fit.
+            final subScale =
+                textGrow *
+                math.max(
+                  .7,
+                  math.min(1.0, (r.width - 6) / (ss.width * textGrow)),
+                );
+            final hs = ss.height * subScale;
+            final gap = (dense ? 1 : 3) * textGrow;
+            final top = c.dy - (hl + gap + hs) / 2;
             text(
               '${t.id}#label',
               n.label,
-              c - Offset(0, (dense ? 7 : 10) * textGrow),
+              Offset(c.dx, top + hl / 2),
               role: nodeRole,
               onObject: true,
               scale: textGrow,
@@ -1025,10 +1194,10 @@ class _Builder {
             text(
               '${t.id}#sub',
               n.sub,
-              c + Offset(0, (dense ? 9 : 14) * textGrow),
+              Offset(c.dx, top + hl + gap + hs / 2),
               role: TextRole.note,
               onObject: true,
-              scale: textGrow,
+              scale: subScale,
             );
           }
         case m.Prop pr:
@@ -1036,7 +1205,7 @@ class _Builder {
             Mark(
               t.id,
               MarkKind.prop,
-              [c.dx, c.dy, 78 * pr.size * shrink * grow],
+              [c.dx, c.dy, 78 * pr.size * shrink * grow * (fit[t.id] ?? 1)],
               tone: pr.tone,
               extra: pr.kind,
             ),
@@ -1106,7 +1275,7 @@ class _Builder {
     for (final t in d.things) {
       if (shapes[t.id] == 'round') {
         placer.blockRound(rects[t.id]!.inflate(4));
-      } else if (t is m.Subject) {
+      } else if (t is m.Subject || t is m.Prop) {
         own[t.id] = placer.blockOwn(rects[t.id]!.inflate(4));
       } else if (t is! m.Blob) {
         placer.block(rects[t.id]!.inflate(4));
@@ -1156,24 +1325,42 @@ class _Builder {
     for (final l in d.links) {
       final ra = rects[l.from], rb = rects[l.to];
       if (ra == null || rb == null || l.from == l.to) continue;
-      var bend = l.bend;
-      if (bend == 0 && pairs.containsKey('${l.to}>${l.from}')) bend = .22;
-      final a0 = ra.center, b0 = rb.center;
-      final mid = Offset.lerp(a0, b0, .5)!;
-      final dir = b0 - a0;
-      final len = dir.distance;
-      if (len < 1) continue;
-      final normal = Offset(dir.dy, -dir.dx) / len;
-      final ctrl = mid + normal * (bend * len * .5);
+      final first = l.bend == 0 && pairs.containsKey('${l.to}>${l.from}')
+          ? .22
+          : l.bend;
       final bond =
           l.style == 'bond' || l.style == 'double' || l.style == 'triple';
       final gapA = bond ? -4.0 : 5.0;
       final gapB = bond ? -4.0 : (l.style == 'line' ? 5.0 : 7.0);
-      final a = _clip(ra, shapes[l.from]!, ctrl, gapA);
-      final b = _clip(rb, shapes[l.to]!, ctrl, gapB);
-      final c =
-          Offset.lerp(a, b, .5)! + normal * (bend * (b - a).distance * .5);
-      final g = [a.dx, a.dy, c.dx, c.dy, b.dx, b.dy];
+      final a0 = ra.center, b0 = rb.center;
+      final dir = b0 - a0;
+      final len = dir.distance;
+      if (len < 1) continue;
+      final normal = Offset(dir.dy, -dir.dx) / len;
+      List<double> geometry(double bend) {
+        final ctrl = Offset.lerp(a0, b0, .5)! + normal * (bend * len * .5);
+        final a = _clip(ra, shapes[l.from]!, ctrl, gapA);
+        final b = _clip(rb, shapes[l.to]!, ctrl, gapB);
+        final c =
+            Offset.lerp(a, b, .5)! + normal * (bend * (b - a).distance * .5);
+        return [a.dx, a.dy, c.dx, c.dy, b.dx, b.dy];
+      }
+
+      List<String> through(List<double> g) => [
+        for (final t in d.things)
+          if (t.id != ownerOf(l.from) && t.id != ownerOf(l.to) && t is! m.Blob)
+            if (_runsThrough(g, rects[t.id]!.deflate(6))) t.id,
+      ];
+      // A link that runs through a thing bends around it: the bend asked
+      // for first, then more and more to either side.
+      var g = geometry(first);
+      var blocked = bond ? const <String>[] : through(g);
+      for (final bend in [.3, -.3, .5, -.5, .75, -.75]) {
+        if (blocked.isEmpty) break;
+        final g2 = geometry(first + bend);
+        final b2 = through(g2);
+        if (b2.length < blocked.length) (g, blocked) = (g2, b2);
+      }
       linkGeo['${l.from}>${l.to}'] = g;
       marks.insert(
         0,
@@ -1185,20 +1372,15 @@ class _Builder {
           extra: l.style,
         ),
       );
-      final pts = [for (var k = 0; k <= 12; k++) linkPoint(g, k / 12)];
       if (!bond) {
-        linkBlocks['${l.from}>${l.to}'] = placer.blockPath(pts);
-        for (final t in d.things) {
-          if (t.id == ownerOf(l.from) || t.id == ownerOf(l.to) || t is m.Blob) {
-            continue;
-          }
-          final r = rects[t.id]!.deflate(6);
-          if (pts.skip(1).take(11).any(r.contains) || _crosses(pts, r)) {
-            issues.add(
-              'The link from "${l.from}" to "${l.to}" runs through "${t.id}". '
-              'Move "${t.id}" off the line between them, or bend the link.',
-            );
-          }
+        linkBlocks['${l.from}>${l.to}'] = placer.blockPath([
+          for (var k = 0; k <= 12; k++) linkPoint(g, k / 12),
+        ]);
+        for (final id in blocked) {
+          issues.add(
+            'The link from "${l.from}" to "${l.to}" runs through "$id". '
+            'Move "$id" off the line between them, or bend the link.',
+          );
         }
       }
     }
@@ -1263,9 +1445,21 @@ class _Builder {
           w,
         ], tone: k.tone),
       );
-      if (hasText) {
+      if (at != null) {
         final q = linkPoint(g, at);
-        text('${k.id}#label', k.label, q, role: TextRole.note, onObject: true);
+        // Labels placed later keep off the token's pill.
+        placer.block(
+          Rect.fromCenter(center: q, width: w + 4, height: hasText ? 30 : 24),
+        );
+        if (hasText) {
+          text(
+            '${k.id}#label',
+            k.label,
+            q,
+            role: TextRole.note,
+            onObject: true,
+          );
+        }
       }
     }
 
@@ -1282,6 +1476,7 @@ class _Builder {
             Placer.around(r),
             what: 'prop "${t.id}"',
             from: r.center,
+            onThing: (r, own[t.id]!),
           );
         case m.Subject sj:
           final art = ctx.library.art(sj.name);
@@ -1307,6 +1502,7 @@ class _Builder {
               Placer.around(r),
               what: 'subject "${t.id}"',
               from: r.center,
+              onThing: (r, own[t.id]!),
             );
           }
         case m.Blob bl when bl.label.isNotEmpty:
@@ -1372,7 +1568,58 @@ class _Builder {
     String tone,
     (int, int)? own,
   ) {
-    final size = measureText(t, TextRole.label) + const Offset(6, 4);
+    Rect? lr;
+    var scale = 1.0;
+    for (final k in const [1.0, .85]) {
+      scale = k;
+      lr = _pointerSpot(
+        placer,
+        id,
+        measureText(t, TextRole.label) * k + const Offset(6, 4),
+        q,
+        r,
+        tone,
+        own,
+      );
+      if (lr != null) break;
+    }
+    if (lr == null) {
+      issues.add(
+        'The spot label "$t" has no free spot around the subject. Use fewer '
+        'or shorter spot labels, or give the subject more room.',
+      );
+      lr = Rect.fromCenter(center: q, width: 1, height: 1);
+    }
+    final end = Offset(
+      q.dx.clamp(lr.left, lr.right),
+      q.dy.clamp(lr.top, lr.bottom),
+    );
+    placer.blockPath([q + (end - q) * .35, end], w: 4);
+    marks.add(
+      Mark(
+        '$id#leader',
+        MarkKind.seg,
+        [q.dx, q.dy, end.dx, end.dy],
+        tone: tone,
+        extra: 'pointer',
+      ),
+    );
+    text(id, t, lr.center, tone: tone == 'accent' ? '' : tone, scale: scale);
+  }
+
+  /// A clear spot for the label of [size] of the point [q] of a thing in
+  /// [r]: outside the thing the way the point faces, then anywhere around
+  /// it, then on a chip on the subject beside its point, then the nearest
+  /// free spot in the part. Null when there is none.
+  Rect? _pointerSpot(
+    Placer placer,
+    String id,
+    Size size,
+    Offset q,
+    Rect r,
+    String tone,
+    (int, int)? own,
+  ) {
     var dir = q - r.center;
     if (dir.distance < 1) dir = const Offset(0, -1);
     final u = dir / dir.distance;
@@ -1395,14 +1642,14 @@ class _Builder {
         cands.add((e, _alignFor(v)));
       }
     }
-    // Then anywhere around the thing.
     cands.addAll(Placer.around(r, gaps: const [8, 30, 60, 100]));
-    var (lr, clear) = placer.place(size, cands);
+    final (lr, clear) = placer.place(size, cands);
+    if (clear) return lr;
+    placer.unblock(lr);
     // No room outside: the label sits on the subject itself, on a chip
     // beside its point, as labels on a large illustration do.
-    if (!clear && own != null) {
-      final chip = size + const Offset(14, 6);
-      final (cr, cclear) = placer.place(chip, [
+    if (own != null) {
+      final (cr, cclear) = placer.place(size + const Offset(14, 6), [
         for (final d in [14.0, 30.0, 50.0]) ...[
           (q + Offset(0, -d), Alignment.bottomCenter),
           (q + Offset(0, d), Alignment.topCenter),
@@ -1411,8 +1658,6 @@ class _Builder {
         ],
       ], ignore: own);
       if (cclear) {
-        placer.unblock(lr);
-        (lr, clear) = (cr, true);
         marks.add(
           Mark('$id#chip', MarkKind.chip, [
             cr.left,
@@ -1421,31 +1666,11 @@ class _Builder {
             cr.bottom,
           ], tone: tone),
         );
-      } else {
-        placer.unblock(cr);
+        return cr;
       }
+      placer.unblock(cr);
     }
-    if (!clear) {
-      issues.add(
-        'The spot label "$t" has no free spot around the subject. Use fewer '
-        'or shorter spot labels, or give the subject more room.',
-      );
-    }
-    final end = Offset(
-      q.dx.clamp(lr.left, lr.right),
-      q.dy.clamp(lr.top, lr.bottom),
-    );
-    placer.blockPath([q + (end - q) * .35, end], w: 4);
-    marks.add(
-      Mark(
-        '$id#leader',
-        MarkKind.seg,
-        [q.dx, q.dy, end.dx, end.dy],
-        tone: tone,
-        extra: 'pointer',
-      ),
-    );
-    text(id, t, lr.center, tone: tone == 'accent' ? '' : tone);
+    return placer.nearestClear(size, q, reach: 420);
   }
 
   /// Places the drag hints of the handles from [from] on with [placer].
@@ -1471,6 +1696,12 @@ class _Builder {
         hintAt: r.center,
       );
     }
+  }
+
+  /// Whether the link with geometry [g] passes through [r].
+  bool _runsThrough(List<double> g, Rect r) {
+    final pts = [for (var k = 0; k <= 12; k++) linkPoint(g, k / 12)];
+    return pts.skip(1).take(11).any(r.contains) || _crosses(pts, r);
   }
 
   /// [r] moved the least needed to lie inside [area].
@@ -1826,6 +2057,7 @@ class _Builder {
           ],
           role: TextRole.note,
           what: 'span "${s.id}"',
+          from: r.center,
         );
       }
     }
@@ -1839,24 +2071,40 @@ class _Builder {
     final below = y + (hasSpans ? 34 + lanes.length * 32 + 8 : 26);
     for (final e in events) {
       final c = Offset(px(e.at), y);
-      final size = measureText(e.label, TextRole.label);
-      final cands = <(Offset, Alignment)>[
-        for (final h in [30.0, 60.0, 90.0, 120.0, 150.0])
-          for (final shift in [0.0, -.4, .4, -.8, .8]) ...[
-            (c + Offset(shift * size.width, -h), Alignment.bottomCenter),
-            if (below + h - 30 + size.height < area.bottom)
-              (
-                Offset(c.dx + shift * size.width, below + h - 30),
-                Alignment.topCenter,
-              ),
-          ],
-      ];
-      final (r, clear) = placer.place(size + const Offset(6, 4), cands);
-      if (!clear) {
-        issues.add(
-          'The event label "${e.label}" has no free spot on the timeline. Use fewer events or shorter labels.',
-        );
+      // Above or below the line near its dot, then in smaller type, then
+      // the nearest free spot on a longer leader.
+      Rect? r;
+      var scale = 1.0;
+      for (final k in const [1.0, .85]) {
+        scale = k;
+        final size = measureText(e.label, TextRole.label) * k;
+        final cands = <(Offset, Alignment)>[
+          for (final h in [30.0, 60.0, 90.0, 120.0, 150.0])
+            for (final shift in [0.0, -.4, .4, -.8, .8]) ...[
+              (c + Offset(shift * size.width, -h), Alignment.bottomCenter),
+              if (below + h - 30 + size.height < area.bottom)
+                (
+                  Offset(c.dx + shift * size.width, below + h - 30),
+                  Alignment.topCenter,
+                ),
+            ],
+        ];
+        final (pr, clear) = placer.place(size + const Offset(6, 4), cands);
+        if (clear) {
+          r = pr;
+          break;
+        }
+        placer.unblock(pr);
+        r = placer.nearestClear(size + const Offset(6, 4), c, reach: 260);
+        if (r != null) break;
+        if (k != 1.0) {
+          issues.add(
+            'The event label "${e.label}" has no free spot on the timeline. Use fewer events or shorter labels.',
+          );
+          (r, _) = placer.place(size + const Offset(6, 4), cands);
+        }
       }
+      r!;
       final above = r.center.dy < y;
       final from = c + Offset(0, above ? -10 : 10);
       final to = Offset(
@@ -1879,6 +2127,7 @@ class _Builder {
         e.label,
         r.center,
         tone: e.tone == 'main' ? '' : e.tone,
+        scale: scale,
       );
     }
   }
