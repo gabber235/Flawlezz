@@ -39,6 +39,18 @@ Every decision below was made by the owner in the planning rounds of 12 December
 - **Storage:** extracted text is kept; original files are deleted 30 days after last use; a soft cap per person.
 - **Self-hosting** is possible in theory, never a priority.
 
+## Phase 1 decisions
+
+- **Backend:** Convex Cloud.
+- **Own keys** are stored encrypted on the server and never sent back to any app; the backend makes every model call.
+- **Sign in:** Better Auth with Apple, Google and a 6 digit email code. Sign in comes first, then connecting a model; no guest accounts.
+- **Providers:** Anthropic, OpenAI, Google and OpenRouter. The hosted trial model is chosen by the evals, starting with Claude Sonnet 5.5.
+- **Logs:** recent weeks live in Convex; a nightly job archives older ones to Cloudflare R2. Kept until the account is deleted.
+- **Notes recall:** before each learner message a word search and an exact meaning search (multilingual embedding, bge-m3 or similar) find candidate notes, fused by rank; a cheap judge keeps at most 3, placed after the message and not repeated while still in context. A short profile (goal, exam date) stays in the prompt, and the tutor can call a `recall` tool. Based on earlier research: notes placed after the message beat notes in the prompt (18 of 19 against 15 of 19), approximate vector search missed most true matches, and changing the start of the prompt breaks the cache.
+- **Knowledge strength:** FSRS, fed by the tutor's own grade of each answer (again, hard, good, easy).
+- **Evals:** simulated learners seeded from real logged lessons play full lessons across many subjects; a model judges tone, probing, content, tool calls and notes. A small fast set runs as a local check on every change to prompts, tools or memory; the full set runs before any model switch.
+- **MCP server:** hosted on Convex, signed in with a Flawlezz account (OAuth), tools for admin accounts only, every call logged with who made it. It runs invites, trials, budgets and usage and reads lesson logs; it never sees stored keys and cannot delete accounts.
+
 ## Phases
 
 | Phase | What                                                                                                              |
