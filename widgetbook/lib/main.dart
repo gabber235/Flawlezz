@@ -10,8 +10,10 @@ import 'package:visual_kit/visual_kit.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'lesson_concepts/concepts.dart';
+import 'screens/screens.dart';
 
 export 'lesson_concepts/concepts.dart';
+export 'screens/screens.dart';
 
 void main() => runApp(const KitBook());
 
@@ -70,6 +72,7 @@ class KitBook extends StatelessWidget {
 /// Every use case, by category and component.
 List<WidgetbookNode> catalogue() => [
   lessonConceptsCategory(),
+  screensCategory(),
   WidgetbookCategory(
     name: 'Scenes',
     children: [

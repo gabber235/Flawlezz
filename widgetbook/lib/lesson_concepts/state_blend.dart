@@ -214,7 +214,7 @@ class StateBlendFrame extends StatelessWidget {
                 720,
               ),
               height: stage.top + clear - textTop - (note == null ? 4 : 50),
-              child: _Says(
+              child: Says(
                 says,
                 desk || turn != Turn.reframe ? _after[turn] : null,
                 style: display(
@@ -233,7 +233,7 @@ class StateBlendFrame extends StatelessWidget {
             Positioned(
               right: tabRight,
               top: stage.top + inset,
-              child: _Tab(
+              child: NotebookTab(
                 _count[turn]!,
                 width: tabW,
                 height: tabH,
@@ -268,7 +268,7 @@ class StateBlendFrame extends StatelessWidget {
               left: trackL,
               top: rowTop - 4,
               width: chipW,
-              child: _OpenChip(_openItem, desk: desk),
+              child: OpenChip(_openItem, desk: desk),
             ),
           if (heard != null)
             Positioned(
@@ -302,7 +302,7 @@ class StateBlendFrame extends StatelessWidget {
           Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(
-                painter: _ThreadPainter(
+                painter: FadeThreadPainter(
                   _threads(
                     heard: heard,
                     heardXY: heardXY,
@@ -420,7 +420,7 @@ class StateBlendFrame extends StatelessWidget {
               right: m + 16,
               top: m + 18,
               height: clear - 18 - (note == null ? 6 : 52),
-              child: _Says(
+              child: Says(
                 says,
                 _after[turn],
                 style: display(20, p.ink).copyWith(shadows: haloOf(p)),
@@ -451,7 +451,7 @@ class StateBlendFrame extends StatelessWidget {
                 left: chipXY.dx,
                 top: chipXY.dy,
                 right: w - strip.right + 12,
-                child: const _OpenChip(_openItem, desk: false),
+                child: const OpenChip(_openItem, desk: false),
               ),
             if (heard != null)
               Positioned(
@@ -462,7 +462,7 @@ class StateBlendFrame extends StatelessWidget {
             Positioned(
               left: strip.left + 12,
               top: rowTop + (row - keys) / 2,
-              child: _Tab(
+              child: NotebookTab(
                 _count[turn]!,
                 width: 70,
                 height: keys,
@@ -495,7 +495,7 @@ class StateBlendFrame extends StatelessWidget {
             Positioned.fill(
               child: IgnorePointer(
                 child: CustomPaint(
-                  painter: _ThreadPainter(
+                  painter: FadeThreadPainter(
                     _threads(
                       heard: heard,
                       heardXY: heardXY,
@@ -570,10 +570,11 @@ class StateBlendFrame extends StatelessWidget {
 }
 
 /// What the tutor says now, and the sentence after it.
-class _Says extends StatelessWidget {
-  const _Says(
+class Says extends StatelessWidget {
+  const Says(
     this.says,
     this.after, {
+    super.key,
     required this.style,
     required this.next,
     this.lines = 3,
@@ -644,8 +645,8 @@ typedef Thread = ({Offset from, Offset to, Color color});
 /// Threads that do not cross what the scene shows: a long one is drawn fully
 /// only where it leaves and where it arrives, and stays a faint trace over
 /// the scene in between.
-class _ThreadPainter extends CustomPainter {
-  _ThreadPainter(this.threads);
+class FadeThreadPainter extends CustomPainter {
+  FadeThreadPainter(this.threads);
   final List<Thread> threads;
 
   static const _solid = 40.0, _fade = 70.0, _rest = .13;
@@ -684,14 +685,15 @@ class _ThreadPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ThreadPainter old) => true;
+  bool shouldRepaint(FadeThreadPainter old) => true;
 }
 
 /// The closed notebook: how many findings it holds, and a dot when a question
 /// is still open in it.
-class _Tab extends StatelessWidget {
-  const _Tab(
+class NotebookTab extends StatelessWidget {
+  const NotebookTab(
     this.count, {
+    super.key,
     required this.width,
     required this.height,
     this.label = true,
@@ -716,7 +718,7 @@ class _Tab extends StatelessWidget {
           children: [
             CustomPaint(
               size: const Size(17, 16),
-              painter: _PagesPainter(look.ink),
+              painter: PagesPainter(look.ink),
             ),
             const SizedBox(width: 7),
             if (label) ...[
@@ -771,8 +773,8 @@ class _Tab extends StatelessWidget {
   }
 }
 
-class _PagesPainter extends CustomPainter {
-  _PagesPainter(this.color);
+class PagesPainter extends CustomPainter {
+  PagesPainter(this.color);
   final Color color;
 
   @override
@@ -803,7 +805,7 @@ class _PagesPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PagesPainter old) => old.color != color;
+  bool shouldRepaint(PagesPainter old) => old.color != color;
 }
 
 /// A finding on its way into the notebook, with where it was a moment ago
@@ -844,7 +846,7 @@ class _Dropping extends StatelessWidget {
           children: [
             ghost(16, .22),
             ghost(8, .45),
-            _Finding(
+            FindingCard(
               past[1],
               asked: null,
               desk: desk,
@@ -859,8 +861,8 @@ class _Dropping extends StatelessWidget {
 }
 
 /// A question the learner has not answered yet, kept beside the notebook.
-class _OpenChip extends StatelessWidget {
-  const _OpenChip(this.text, {required this.desk});
+class OpenChip extends StatelessWidget {
+  const OpenChip(this.text, {super.key, required this.desk});
   final String text;
   final bool desk;
 
@@ -928,7 +930,7 @@ class _Notebook extends StatelessWidget {
         ? [
             label('This lesson, oldest first'),
             for (final (i, state) in past.indexed)
-              _Finding(
+              FindingCard(
                 state,
                 asked: desk || i == chosen ? _asked[i] : null,
                 desk: desk,
@@ -943,7 +945,7 @@ class _Notebook extends StatelessWidget {
         : [
             label('Last lesson: how a router forwards a packet'),
             for (final (title, how) in _lastLesson)
-              _Finding.plain(title, how, desk: desk),
+              FindingCard.plain(title, how, desk: desk),
             SizedBox(height: desk ? 18 : 10),
             label('Today'),
             Text(
@@ -1028,9 +1030,10 @@ class _Notebook extends StatelessWidget {
 
 /// One finding: a still of the scene as it was, what was found with its
 /// number, what the learner said in their hand, and how it came up.
-class _Finding extends StatelessWidget {
-  const _Finding(
+class FindingCard extends StatelessWidget {
+  const FindingCard(
     PastState this.state, {
+    super.key,
     required this.asked,
     required this.desk,
     required this.chosen,
@@ -1040,12 +1043,16 @@ class _Finding extends StatelessWidget {
        how = null;
 
   /// A finding from an earlier lesson, kept without its still.
-  const _Finding.plain(String this.title, String this.how, {required this.desk})
-    : state = null,
-      asked = null,
-      chosen = false,
-      tag = null,
-      solid = false;
+  const FindingCard.plain(
+    String this.title,
+    String this.how, {
+    super.key,
+    required this.desk,
+  }) : state = null,
+       asked = null,
+       chosen = false,
+       tag = null,
+       solid = false;
 
   final PastState? state;
   final String? title, how, asked, tag;

@@ -1,4 +1,4 @@
-// Every frame of every lesson concept renders in both themes on a phone held
+// Every frame of every lesson concept and every screen renders in both themes on a phone held
 // upright, a phone held sideways and a desktop, without overflow. With
 // SHOT_DIR set, each render is also written there as a PNG for review.
 import 'dart:io';
@@ -54,6 +54,8 @@ void main() {
     for (final concept in stateConcepts)
       for (final turn in Turn.values)
         (concept.name, turnNames[turn]!, () => concept.frame(turn)),
+    for (final screen in screens)
+      for (final (name, build) in screen.frames) (screen.name, name, build),
   ];
 
   for (final (concept, frame, build) in frames) {

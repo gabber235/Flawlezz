@@ -10,6 +10,9 @@ import 'package:visual_kit/visual_kit.dart';
 
 /// What the stage shows.
 enum NetView {
+  /// Only the backdrop: a stage with nothing on it yet.
+  blank,
+
   /// The scene is still being made: only the two terms, set large.
   terms,
 
@@ -226,6 +229,7 @@ Widget netScene(SceneView v, Net net) {
     children: [
       const Studio(),
       ...switch (net.view) {
+        NetView.blank => const <Widget>[],
         NetView.terms => _terms(v, g),
         NetView.crash => _crash(v, g),
         NetView.crowd || NetView.storm => _many(v, g),
@@ -708,6 +712,10 @@ List<Widget> _many(SceneView v, NetGeo g) {
 
   final perMinute = 10000 * 60 / g.interval;
   final mid = g.t + g.h * .58;
+  // On a narrow stage the headline would sit on the router's own note.
+  final low = storm && g.w < 520
+      ? math.max(0.0, g.router.dy + 118 - (mid + 30))
+      : 0.0;
   return [
     Sketch(shapes),
     SceneText(
@@ -726,7 +734,7 @@ List<Widget> _many(SceneView v, NetGeo g) {
       SceneText(
         '10,000 setups at once',
         x: g.l + g.w / 2,
-        y: mid + 30,
+        y: mid + 30 + low,
         role: TextRole.big,
         size: 28,
         color: p.coralInk,
@@ -734,7 +742,7 @@ List<Widget> _many(SceneView v, NetGeo g) {
       SceneText(
         'queues fill, packets drop, round trips grow for everyone',
         x: g.l + g.w / 2,
-        y: mid + 62,
+        y: mid + 62 + low,
         maxWidth: g.w,
         maxLines: 2,
       ),
@@ -923,8 +931,9 @@ List<Widget> _reboot(SceneView v, NetGeo g) {
     ),
     SceneText(
       'router down, 5 min',
-      x: down.center.dx,
+      x: g.w < 520 ? down.left : down.center.dx,
       y: down.bottom + 24,
+      anchor: g.w < 520 ? Alignment.centerLeft : Alignment.center,
       role: TextRole.note,
     ),
     SceneText(
