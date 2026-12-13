@@ -348,7 +348,7 @@ final List<_Cls> _classes = [
       a['name'] as String,
       label: _s(a, 'label', ''),
       at: a['at'] as b.P?,
-      size: (a['size'] as num?) ?? 1,
+      size: a['size'] as num?,
       tone: _s(a, 'tone', 'main'),
       grab: a['grab'] as String?,
       spots: _list<b.Spot>(a['spots']),

@@ -2,7 +2,6 @@
 // out on leader lines or onto chips, things too close are pushed apart and
 // shrunk, and links bend around things in their way.
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:visual_kit/board.dart' as b;
 import 'package:visual_kit/visual_kit.dart';

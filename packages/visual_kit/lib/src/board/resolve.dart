@@ -161,11 +161,58 @@ String ownerOf(String end) {
   return dot < 0 ? end : end.substring(0, dot);
 }
 
+/// The subject a diagram is about: the biggest one, a subject left unsized
+/// counting as hero sized, the first on a tie.
+m.Subject? heroOf(m.Diagram d) {
+  m.Subject? hero;
+  for (final s in d.things.whereType<m.Subject>()) {
+    if (hero == null || (s.size ?? _heroSize) > (hero.size ?? _heroSize)) {
+      hero = s;
+    }
+  }
+  return hero;
+}
+
+const _heroSize = 3.0;
+
+/// A subject's size: its own, or the kit's default for the hero and for the
+/// other subjects of [d].
+double subjectSize(m.Diagram d, m.Subject s) =>
+    s.size ?? (identical(s, heroOf(d)) ? _heroSize : 1.4);
+
 /// Where each thing of a diagram sits, in the diagram's units: its own `at`,
-/// or a place worked out from the links by the diagram's layout.
+/// or a place worked out from the links by the diagram's layout. A diagram
+/// with a subject composes around it: the hero sits in the middle (or at its
+/// own `at`) and the things without an `at` stand in columns either side of
+/// it, so the subject reads as the picture and the rest as its labels.
 Map<String, Offset> diagramPositions(m.Diagram d) {
   if (d.things.every((t) => t.at != null)) {
     return {for (final t in d.things) t.id: Offset(t.at!.x, t.at!.y)};
+  }
+  final hero = heroOf(d);
+  if (hero != null) {
+    final mid = hero.at == null ? Offset.zero : Offset(hero.at!.x, hero.at!.y);
+    final out = {
+      for (final t in d.things)
+        if (t.at != null) t.id: Offset(t.at!.x, t.at!.y),
+    };
+    out[hero.id] = mid;
+    final rest = [
+      for (final t in d.things)
+        if (!out.containsKey(t.id)) t.id,
+    ];
+    // The right column fills first, so a single thing reads after the hero.
+    final right = [for (var i = 0; i < rest.length; i += 2) rest[i]];
+    final left = [for (var i = 1; i < rest.length; i += 2) rest[i]];
+    // Columns clear the hero by its size: a size 3 hero is about 1.6 units
+    // wide once the diagram is fitted to the stage.
+    final half = .55 * subjectSize(d, hero);
+    for (final (side, column) in [(1.0, right), (-1.0, left)]) {
+      for (final (i, id) in column.indexed) {
+        out[id] = mid + Offset(side * half, (i - (column.length - 1) / 2) * .9);
+      }
+    }
+    return out;
   }
   final ids = [for (final t in d.things) t.id];
   final out = <String, Offset>{};
@@ -267,6 +314,39 @@ class Placer {
   final Rect bounds;
   final _blocks = <Rect>[];
   final _labels = <Rect>[];
+  final _fills = <List<Offset>>[];
+
+  /// Records a filled area (a closed, filled line of a plot). Labels may sit
+  /// on it, but then need their full ink to stay readable.
+  void fill(List<Offset> polygon) {
+    if (polygon.length >= 3) _fills.add(polygon);
+  }
+
+  /// Whether a label at [r] sits on a filled area.
+  bool overFill(Rect r) {
+    final probes = [
+      r.center,
+      r.topLeft,
+      r.topRight,
+      r.bottomLeft,
+      r.bottomRight,
+      r.centerLeft,
+      r.centerRight,
+    ];
+    return _fills.any((f) => probes.any((q) => _inside(f, q)));
+  }
+
+  static bool _inside(List<Offset> poly, Offset q) {
+    var inside = false;
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      final a = poly[i], b = poly[j];
+      if ((a.dy > q.dy) != (b.dy > q.dy) &&
+          q.dx < (b.dx - a.dx) * (q.dy - a.dy) / (b.dy - a.dy) + a.dx) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
 
   void block(Rect r) => _blocks.add(r);
 
@@ -440,6 +520,7 @@ class _Builder {
     TextRole role = TextRole.label,
     String tone = '',
     bool onObject = false,
+    bool onFill = false,
     double? maxWidth,
     int maxLines = 1,
     double scale = 1,
@@ -455,6 +536,7 @@ class _Builder {
         role: role,
         tone: tone,
         onObject: onObject,
+        onFill: onFill,
         maxWidth: maxWidth,
         maxLines: maxLines,
         scale: scale,
@@ -498,7 +580,15 @@ class _Builder {
         onThing: onThing,
       );
       if (r != null) {
-        text(id, t, r.center, role: role, tone: tone, scale: scale);
+        text(
+          id,
+          t,
+          r.center,
+          role: role,
+          tone: tone,
+          scale: scale,
+          onFill: placer.overFill(r),
+        );
         return;
       }
       if (last) {
@@ -509,7 +599,15 @@ class _Builder {
           'covers other things or lines. Give the scene more room: fewer things, '
           'shorter labels or things further apart.',
         );
-        text(id, t, best.center, role: role, tone: tone, scale: scale);
+        text(
+          id,
+          t,
+          best.center,
+          role: role,
+          tone: tone,
+          scale: scale,
+          onFill: placer.overFill(best),
+        );
       }
     }
   }
@@ -953,7 +1051,7 @@ class _Builder {
           shapes[t.id] = 'box';
         case m.Subject sj:
           final art = ctx.library.art(sj.name);
-          final side = 92 * sj.size * shrink;
+          final side = 92 * subjectSize(d, sj) * shrink;
           final box = art?.box ?? const Size(1, 1);
           final k = side / math.max(box.width, box.height);
           rects[t.id] = Rect.fromCenter(
@@ -1879,6 +1977,7 @@ class _Builder {
           extra: [if (l.dashed) 'dashed', if (l.fill) 'fill closed'].join(' '),
         ),
       );
+      if (l.fill) placer.fill(pts);
       lineEnds.add((l, pts, placer.blockPath(pts, w: 10)));
     }
     for (final a in ch.arrows) {
@@ -2327,6 +2426,8 @@ List<double> niceTicks(double min, double max, int count) {
 Color textColor(StagePalette p, TextMark t) {
   if (t.tone.startsWith('atom:')) return atomColors(t.tone.substring(5)).$2;
   if (t.onObject) return objectInk;
+  // On a filled area a faint ink loses its contrast; the full ink keeps it.
+  if (t.onFill && (t.tone.isEmpty || t.tone == 'muted')) return p.ink;
   if (t.tone.isEmpty) {
     return switch (t.role) {
       TextRole.caption || TextRole.value => p.ink,

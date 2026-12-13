@@ -138,9 +138,10 @@ List<String> checkScene(
               }
             case Subject sj:
               text('Subject label', sj.label, 28);
-              if (sj.size < .5 || sj.size > 4) {
+              final size = sj.size;
+              if (size != null && (size < .5 || size > 4)) {
                 out.add(
-                  'Subject "${sj.id}" size ${_n(sj.size)} is outside 0.5 to 4.',
+                  'Subject "${sj.id}" size ${_n(size)} is outside 0.5 to 4.',
                 );
               }
               final art = lib.art(sj.name);

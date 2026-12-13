@@ -36,7 +36,7 @@ The learner should recognise the topic from the picture before reading a word.
 
 A shared library holds illustrated subjects (a heart, a volcano, a lighthouse) and scene layouts, drawn with care in advance. The entries that fit a request are usually given with it, each with its parts, anchors, params and usage code. For anything else, search with the `search_library` tool when you have it: one query of 2 to 4 words naming the thing to draw. Use only names you were given or a search returned.
 
-- A **subject** goes in a Diagram like any thing: `Subject(id, 'entry-id', at: P(x, y), size: 3, label: '', tone: 'main', spots: [...], params: [...])`. Make it the hero (`size: 2.5` to `4`); put smaller things around it.
+- A **subject** goes in a Diagram like any thing: `Subject(id, 'entry-id', at: P(x, y), size: 3, label: '', tone: 'main', spots: [...], params: [...])`. Make it the hero (`size: 2.5` to `4`); put smaller things around it. Left without `size` and `at`, the kit does this itself: the subject is drawn big in the middle and the things without `at` stand in columns either side of it.
 - `Spot('part', label: 'Left ventricle', tone: 'accent')`: lights a part and labels it with a line to it. Point out the parts this step is about (1 to 4).
 - `Param('heat', 0.8)`: sets one of its params (a level, an opening); tie it to an input or the step.
 - Links and tokens attach to a subject's anchors and parts with `'id.anchor'`: `Link('h.aorta', 'body')`, `Token('blood', 'h.aorta', 'body')`.

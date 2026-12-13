@@ -77,6 +77,7 @@ class TextMark {
     this.role = TextRole.label,
     this.tone = '',
     this.onObject = false,
+    this.onFill = false,
     this.maxWidth,
     this.maxLines = 1,
     this.opacity = 1,
@@ -95,6 +96,10 @@ class TextMark {
 
   /// Drawn on a filled object: dark ink, no halo.
   final bool onObject;
+
+  /// Placed on a filled area (a tinted region of a plot): drawn in the full
+  /// ink of its role, as a faint ink would lose its contrast there.
+  final bool onFill;
   final double? maxWidth;
   final int maxLines;
   final double opacity;
@@ -108,6 +113,7 @@ class TextMark {
     role: role,
     tone: tone,
     onObject: onObject,
+    onFill: onFill,
     maxWidth: maxWidth,
     maxLines: maxLines,
     opacity: o,
@@ -123,6 +129,7 @@ class TextMark {
     role: role,
     tone: tone,
     onObject: onObject,
+    onFill: onFill,
     maxWidth: maxWidth,
     maxLines: maxLines,
     opacity: o,

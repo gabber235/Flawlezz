@@ -202,17 +202,19 @@ class Subject extends Thing {
     this.name, {
     String label = '',
     P? at,
-    num size = 1,
+    num? size,
     String tone = 'main',
     String? grab,
     this.spots = const [],
     this.params = const [],
-  }) : size = size.toDouble(),
+  }) : size = size?.toDouble(),
        super(id, label, at, tone, grab);
   final String name;
 
-  /// 1 is the size of a normal prop; 0.5 to 4.
-  final double size;
+  /// 1 is the size of a normal prop; 0.5 to 4. Left out, the kit sizes it:
+  /// the diagram's hero (its biggest or first subject) is drawn big, other
+  /// subjects small.
+  final double? size;
   final List<Spot> spots;
   final List<Param> params;
 }
