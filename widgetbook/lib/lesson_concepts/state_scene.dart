@@ -36,6 +36,7 @@ class Net {
     this.guess,
     this.result = false,
     this.rows = 1,
+    this.bare = false,
     this.clearTop = 0,
   });
 
@@ -56,6 +57,10 @@ class Net {
   /// How many senders the reboot view lines up, each on its own clock.
   final int rows;
 
+  /// Whether the terms view leaves the terms to the screen around it and
+  /// only says that the scene is being drawn.
+  final bool bare;
+
   /// Pixels at the top the screen around the stage writes on.
   final double clearTop;
 
@@ -66,6 +71,7 @@ class Net {
     guess: guess,
     result: result,
     rows: rows,
+    bare: bare,
     clearTop: top,
   );
 }
@@ -271,27 +277,29 @@ List<Widget> _terms(SceneView v, NetGeo g) {
   final wide = stacked ? g.w : g.w * .42;
   final y0 = g.t + (g.labels ? g.h * .12 : g.h * .22);
   return [
-    Positioned.fill(
-      child: term(
-        'Hard state',
-        'Created and removed only by explicit messages.',
-        p.lilacInk,
-        g.l,
-        y0,
-        wide,
+    if (!g.net.bare) ...[
+      Positioned.fill(
+        child: term(
+          'Hard state',
+          'Created and removed only by explicit messages.',
+          p.lilacInk,
+          g.l,
+          y0,
+          wide,
+        ),
       ),
-    ),
-    Positioned.fill(
-      child: term(
-        'Soft state',
-        'Kept only while refreshes keep arriving. A DNS cache entry, a DHCP '
-            'lease.',
-        _softInk(p),
-        stacked ? g.l : g.l + g.w * .52,
-        stacked ? y0 + g.h * .36 : y0,
-        wide,
+      Positioned.fill(
+        child: term(
+          'Soft state',
+          'Kept only while refreshes keep arriving. A DNS cache entry, a DHCP '
+              'lease.',
+          _softInk(p),
+          stacked ? g.l : g.l + g.w * .52,
+          stacked ? y0 + g.h * .36 : y0,
+          wide,
+        ),
       ),
-    ),
+    ],
     if (g.labels) ...[
       Sketch([
         Shape.box(
@@ -462,7 +470,9 @@ List<Widget> _crash(SceneView v, NetGeo g) {
     if (g.labels) {
       texts.add(
         SceneText(
-          'gone ${(gone - crash).round()} s after the crash',
+          g.w < 520
+              ? 'gone after ${(gone - crash).round()} s'
+              : 'gone ${(gone - crash).round()} s after the crash',
           x: x + 30,
           y: g.softY - 27,
           anchor: Alignment.centerLeft,

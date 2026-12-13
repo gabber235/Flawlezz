@@ -39,9 +39,9 @@ void main() {
   setUpAll(_loadFonts);
   final shots = Platform.environment['SHOT_DIR'];
 
-  test('three concepts on one moment, two of them on a whole lesson', () {
+  test('three concepts on one moment, and three on a whole lesson', () {
     expect(lessonConcepts, hasLength(3));
-    expect(stateConcepts, hasLength(2));
+    expect(stateConcepts, hasLength(3));
     expect(Beat.values, hasLength(5));
     expect(Turn.values, hasLength(5));
   });

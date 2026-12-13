@@ -5,6 +5,7 @@ import 'package:widgetbook/widgetbook.dart';
 
 import 'moment.dart';
 import 'notebook.dart';
+import 'state_blend.dart';
 import 'state_lesson.dart';
 import 'state_notebook.dart';
 import 'state_tape.dart';
@@ -23,7 +24,8 @@ final List<LessonConcept> lessonConcepts = [
   (name: 'Trail', frame: (beat) => TrailFrame(beat, key: ValueKey(beat))),
 ];
 
-/// Tape and Notebook again, on a real and abstract lesson.
+/// Tape and Notebook again, on a real and abstract lesson, and the blend of
+/// the two that came out of it.
 typedef StateConcept = ({String name, Widget Function(Turn turn) frame});
 
 final List<StateConcept> stateConcepts = [
@@ -34,6 +36,10 @@ final List<StateConcept> stateConcepts = [
   (
     name: 'Notebook, hard and soft state',
     frame: (turn) => StateNotebookFrame(turn, key: ValueKey(turn)),
+  ),
+  (
+    name: 'Blend, hard and soft state',
+    frame: (turn) => StateBlendFrame(turn, key: ValueKey(turn)),
   ),
 ];
 
@@ -49,6 +55,17 @@ WidgetbookCategory lessonConceptsCategory() => WidgetbookCategory(
             WidgetbookUseCase(
               name: beatNames[beat]!,
               builder: (_) => concept.frame(beat),
+            ),
+        ],
+      ),
+    for (final concept in stateConcepts)
+      WidgetbookComponent(
+        name: concept.name,
+        useCases: [
+          for (final turn in Turn.values)
+            WidgetbookUseCase(
+              name: turnNames[turn]!,
+              builder: (_) => concept.frame(turn),
             ),
         ],
       ),
