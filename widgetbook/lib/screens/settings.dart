@@ -1,7 +1,8 @@
 // Settings: the few real ones. Which model and key, voice in and voice out,
 // how a right answer is marked, what is logged and shared, and the list of
-// what the tutor remembers, which the learner can fix. One calm page; two
-// columns when there is room.
+// what the tutor remembers, which the learner can fix. Each group has its own
+// colour and drawn mark, and its controls take that colour; voice is green
+// because green means voice. Two columns when there is room.
 import 'package:flutter/widgets.dart';
 
 import '../lesson_concepts/look.dart';
@@ -15,13 +16,14 @@ const settingsNames = {
 };
 
 /// What the tutor remembers: the kind of note, and the note.
+/// Each kind has its own colour, the same on every note of that kind.
 const _notes = [
-  ('Fact', 'Exam on 22 January'),
-  ('Fact', 'Studies computer networks'),
-  ('Knows', 'TCP and IP, roughly'),
-  ('Plan', 'DCTCP next, then datacenter networks'),
-  ('Teaching', 'Numbers first, the definition after'),
-  ('Preference', 'Dictates; read odd words by their sound'),
+  ('Fact', 'Exam on 22 January', 0),
+  ('Fact', 'Studies computer networks', 0),
+  ('Knows', 'Routers keep state per sender', 3),
+  ('Plan', 'DCTCP next, then datacenter networks', 2),
+  ('Teaching', 'Numbers first, the definition after', 1),
+  ('Preference', 'Short answers, then a question', 4),
 ];
 
 class SettingsFrame extends StatelessWidget {
@@ -41,17 +43,17 @@ class SettingsFrame extends StatelessWidget {
           final settings = _settings(look, desk);
           final memory = _Memory(desk: desk, fixing: fixing);
           final title = Padding(
-            padding: EdgeInsets.only(bottom: desk ? 18 : 8),
+            padding: EdgeInsets.only(bottom: desk ? 22 : 10),
             child: Text(
               'Settings',
-              style: display(desk ? 38 : (wide ? 22 : 28), look.ink),
+              style: display(desk ? 54 : (wide ? 26 : 34), look.ink, w: 750),
             ),
           );
           if (wide) {
             return Padding(
               padding: desk
-                  ? const EdgeInsets.fromLTRB(56, 40, 56, 0)
-                  : const EdgeInsets.fromLTRB(18, 10, 18, 0),
+                  ? const EdgeInsets.fromLTRB(56, 34, 56, 0)
+                  : const EdgeInsets.fromLTRB(18, 8, 18, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -63,16 +65,20 @@ class SettingsFrame extends StatelessWidget {
                         Expanded(
                           flex: 11,
                           child: SingleChildScrollView(
+                            padding: const EdgeInsets.only(bottom: 24),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: settings,
                             ),
                           ),
                         ),
-                        SizedBox(width: desk ? 56 : 20),
+                        SizedBox(width: desk ? 40 : 16),
                         Expanded(
                           flex: 9,
-                          child: SingleChildScrollView(child: memory),
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.only(bottom: 24),
+                            child: memory,
+                          ),
                         ),
                       ],
                     ),
@@ -84,7 +90,7 @@ class SettingsFrame extends StatelessWidget {
           // One column. The second view is the same page, scrolled down to
           // the memory list.
           return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(18, 22, 18, 22),
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: fixing
@@ -100,6 +106,8 @@ class SettingsFrame extends StatelessWidget {
   List<Widget> _settings(Look look, bool desk) => [
     _Group(
       'Model',
+      Glyph.key,
+      look.topic(5),
       desk: desk,
       children: [
         _Row(
@@ -112,106 +120,162 @@ class SettingsFrame extends StatelessWidget {
     ),
     _Group(
       'Voice',
+      Glyph.mic,
+      look.voice,
       desk: desk,
       children: [
         _Row(
           'Talk to the tutor',
           'Runs on this device. Off means typing only.',
           desk: desk,
-          trailing: const _Switch(true),
+          trailing: _Switch(true, look.voice),
         ),
         _Pick(
           'The tutor speaks aloud',
           const ['When sound matters', 'Always', 'Never'],
           0,
+          look.voice,
           desk: desk,
         ),
       ],
     ),
     _Group(
       'A right answer',
+      Glyph.spark,
+      look.topic(2),
       desk: desk,
       children: [
         _Pick(
           'How the tutor marks it',
           const ['Just say so', 'A small mark', 'A moment'],
-          0,
+          1,
+          look.topic(2),
           desk: desk,
         ),
       ],
     ),
     _Group(
       'Logs and sharing',
+      Glyph.shelf,
+      look.topic(0),
       desk: desk,
       children: [
         _Row(
           'Log my lessons',
           'In detail, to find bad moments and improve the tutor.',
           desk: desk,
-          trailing: const _Switch(true),
+          trailing: _Switch(true, look.topic(0)),
         ),
         _Row(
           'Keep my audio',
           'Off unless you turn it on.',
           desk: desk,
-          trailing: const _Switch(false),
+          trailing: _Switch(false, look.topic(0)),
         ),
         _Row(
           'Let my visuals improve the shared library',
           'Off still leaves you the whole library.',
           desk: desk,
-          trailing: const _Switch(true),
+          trailing: _Switch(true, look.topic(0)),
         ),
       ],
     ),
   ];
 }
 
-/// A titled group of settings.
+/// A badge: the group's drawn mark on its colour.
+class _Badge extends StatelessWidget {
+  const _Badge(this.glyph, this.color, {required this.size});
+  final Glyph glyph;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(size * .32),
+      boxShadow: [
+        BoxShadow(
+          color: Color.lerp(color, const Color(0xFF000000), .35)!,
+          offset: const Offset(0, 3),
+        ),
+      ],
+    ),
+    child: Center(
+      child: GlyphMark(
+        glyph,
+        color: color.computeLuminance() > .5
+            ? const Color(0xFF1F1A3D)
+            : const Color(0xFFFFFFFF),
+        size: size * .58,
+      ),
+    ),
+  );
+}
+
+/// A group of settings: a panel standing on the group's colour, with its
+/// badge and name at the top.
 class _Group extends StatelessWidget {
-  const _Group(this.title, {required this.desk, required this.children});
+  const _Group(
+    this.title,
+    this.glyph,
+    this.color, {
+    required this.desk,
+    required this.children,
+  });
   final String title;
+  final Glyph glyph;
+  final Color color;
   final bool desk;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final look = Look.of(context);
+    final pad = desk ? 18.0 : 14.0;
     return Padding(
-      padding: EdgeInsets.only(bottom: desk ? 22 : 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.only(left: 4, bottom: desk ? 8 : 5),
-            child: Text(
-              title,
-              style: display(desk ? 19 : 16, look.ink, w: 600),
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: look.panel,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: look.line),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, child) in children.indexed) ...[
-                  if (i > 0) Container(height: 1, color: look.line),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: desk ? 18 : 14,
-                      vertical: desk ? 13 : 9,
-                    ),
-                    child: child,
-                  ),
+      padding: EdgeInsets.only(bottom: desk ? 22 : 16),
+      child: DecoratedBox(
+        decoration: chunk(
+          look,
+          edge: color,
+          border: color.withValues(alpha: .55),
+          radius: desk ? 22 : 18,
+          depth: 5,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(pad, pad - 2, pad, desk ? 4 : 2),
+              child: Row(
+                children: [
+                  _Badge(glyph, color, size: desk ? 34 : 28),
+                  SizedBox(width: desk ? 12 : 10),
+                  Text(title, style: display(desk ? 21 : 17, look.ink)),
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+            for (final (i, child) in children.indexed) ...[
+              if (i > 0)
+                Container(
+                  height: 1.5,
+                  margin: EdgeInsets.symmetric(horizontal: pad),
+                  color: look.line,
+                ),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: pad,
+                  vertical: desk ? 13 : 10,
+                ),
+                child: child,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -235,7 +299,7 @@ class _Row extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: body(desk ? 16.5 : 14.5, look.ink, w: 600, h: 1.25),
+                style: body(desk ? 16.5 : 14.5, look.ink, w: 650, h: 1.25),
               ),
               Text(what, style: body(desk ? 14.5 : 12.5, look.soft, h: 1.35)),
             ],
@@ -250,25 +314,36 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// One of a few: the chosen one in ink, the others outlined.
+/// One of a few: the chosen one is a key in the group's colour, pressed
+/// down; the others stand up on the page.
 class _Pick extends StatelessWidget {
-  const _Pick(this.title, this.options, this.chosen, {required this.desk});
+  const _Pick(
+    this.title,
+    this.options,
+    this.chosen,
+    this.color, {
+    required this.desk,
+  });
   final String title;
   final List<String> options;
   final int chosen;
+  final Color color;
   final bool desk;
 
   @override
   Widget build(BuildContext context) {
     final look = Look.of(context);
+    final onColor = color.computeLuminance() > .45
+        ? const Color(0xFF1F1A3D)
+        : const Color(0xFFFFFFFF);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: body(desk ? 16.5 : 14.5, look.ink, w: 600, h: 1.25)),
-        SizedBox(height: desk ? 9 : 6),
+        Text(title, style: body(desk ? 16.5 : 14.5, look.ink, w: 650, h: 1.25)),
+        SizedBox(height: desk ? 10 : 7),
         Wrap(
           spacing: 8,
-          runSpacing: 6,
+          runSpacing: 8,
           children: [
             for (final (i, option) in options.indexed)
               Semantics(
@@ -276,23 +351,27 @@ class _Pick extends StatelessWidget {
                 selected: i == chosen,
                 label: option,
                 child: Container(
+                  margin: EdgeInsets.only(top: i == chosen ? 2 : 0),
                   padding: EdgeInsets.symmetric(
-                    horizontal: desk ? 14 : 11,
-                    vertical: desk ? 7 : 5,
+                    horizontal: desk ? 15 : 12,
+                    vertical: desk ? 8 : 6,
                   ),
-                  decoration: BoxDecoration(
-                    color: i == chosen ? look.ink : null,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: i == chosen ? look.ink : look.line,
-                    ),
+                  decoration: chunk(
+                    look,
+                    color: i == chosen ? color : look.panel,
+                    edge: i == chosen
+                        ? Color.lerp(color, const Color(0xFF000000), .35)
+                        : look.edge,
+                    border: i == chosen ? null : look.line,
+                    radius: 999,
+                    depth: i == chosen ? 1 : 3,
                   ),
                   child: Text(
                     option,
                     style: body(
                       desk ? 14.5 : 13,
-                      i == chosen ? look.paper : look.soft,
-                      w: i == chosen ? 650 : 500,
+                      i == chosen ? onColor : look.soft,
+                      w: i == chosen ? 700 : 550,
                       h: 1.2,
                     ),
                   ),
@@ -305,10 +384,11 @@ class _Pick extends StatelessWidget {
   }
 }
 
-/// On or off. Ink, not green: green means voice.
+/// On or off, in the group's colour.
 class _Switch extends StatelessWidget {
-  const _Switch(this.on);
+  const _Switch(this.on, this.color);
   final bool on;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -316,21 +396,28 @@ class _Switch extends StatelessWidget {
     return Semantics(
       toggled: on,
       child: Container(
-        width: 46,
-        height: 28,
+        width: 52,
+        height: 30,
         padding: const EdgeInsets.all(3),
         alignment: on ? Alignment.centerRight : Alignment.centerLeft,
         decoration: BoxDecoration(
-          color: on ? look.ink : null,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: on ? look.ink : look.faint, width: 1.5),
+          color: on ? color : look.line,
+          borderRadius: BorderRadius.circular(15),
         ),
         child: Container(
-          width: 19,
-          height: 19,
+          width: 24,
+          height: 24,
           decoration: BoxDecoration(
-            color: on ? look.paper : look.faint,
+            color: const Color(0xFFFFFFFF),
             shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: on
+                    ? Color.lerp(color, const Color(0xFF000000), .35)!
+                    : look.faint,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
         ),
       ),
@@ -338,7 +425,8 @@ class _Switch extends StatelessWidget {
   }
 }
 
-/// What the tutor remembers, as a list the learner can correct.
+/// What the tutor remembers, as notes the learner can correct, each in the
+/// colour of its kind.
 class _Memory extends StatelessWidget {
   const _Memory({required this.desk, required this.fixing});
   final bool desk, fixing;
@@ -350,29 +438,44 @@ class _Memory extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.only(left: 4, bottom: desk ? 4 : 2),
-          child: Text(
-            'What the tutor remembers',
-            style: display(desk ? 19 : 16, look.ink, w: 600),
+          padding: EdgeInsets.only(bottom: desk ? 4 : 2),
+          child: Row(
+            children: [
+              _Badge(Glyph.pin, look.topic(1), size: desk ? 34 : 28),
+              SizedBox(width: desk ? 12 : 10),
+              Flexible(
+                child: Text(
+                  'What the tutor remembers',
+                  style: display(desk ? 21 : 17, look.ink),
+                ),
+              ),
+            ],
           ),
         ),
         Padding(
-          padding: EdgeInsets.only(left: 4, bottom: desk ? 10 : 6),
+          padding: EdgeInsets.only(top: 6, bottom: desk ? 14 : 10),
           child: Text(
             'Fix a note here, or tell the tutor: "my exam moved".',
             style: body(desk ? 14.5 : 12.5, look.soft, h: 1.35),
           ),
         ),
-        for (final (i, (kind, note)) in _notes.indexed)
-          _Note(kind, note, desk: desk, fixing: fixing && i == 0),
+        for (final (i, (kind, note, topic)) in _notes.indexed)
+          _Note(kind, note, topic, desk: desk, fixing: fixing && i == 0),
       ],
     );
   }
 }
 
 class _Note extends StatelessWidget {
-  const _Note(this.kind, this.note, {required this.desk, required this.fixing});
+  const _Note(
+    this.kind,
+    this.note,
+    this.topic, {
+    required this.desk,
+    required this.fixing,
+  });
   final String kind, note;
+  final int topic;
   final bool desk, fixing;
 
   @override
@@ -380,18 +483,19 @@ class _Note extends StatelessWidget {
     final look = Look.of(context);
     final size = desk ? 16.0 : 14.0;
     return Container(
-      margin: EdgeInsets.only(bottom: desk ? 7 : 5),
+      margin: EdgeInsets.only(bottom: desk ? 10 : 8),
       padding: EdgeInsets.symmetric(
         horizontal: desk ? 14 : 12,
-        vertical: desk ? 10 : 7,
+        vertical: desk ? 10 : 8,
       ),
-      decoration: BoxDecoration(
-        color: look.panel,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: fixing ? look.ink : look.line,
-          width: fixing ? 2 : 1,
-        ),
+      decoration: chunk(
+        look,
+        color: fixing ? look.panel : look.tint(topic, .12),
+        edge: look.topic(topic),
+        border: fixing ? look.ink : look.topic(topic).withValues(alpha: .7),
+        borderWidth: fixing ? 2.5 : 1.5,
+        radius: 14,
+        depth: fixing ? 5 : 3,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -404,7 +508,11 @@ class _Note extends StatelessWidget {
                   children: [
                     Text(
                       kind,
-                      style: body(desk ? 12.5 : 11.5, look.faint, w: 650),
+                      style: body(
+                        desk ? 12.5 : 11.5,
+                        look.topicInk(topic),
+                        w: 750,
+                      ),
                     ),
                     Text.rich(
                       TextSpan(
@@ -425,7 +533,7 @@ class _Note extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               if (fixing)
-                InkButton('Save', dense: true)
+                InkButton('Save', dense: true, color: look.topic(topic))
               else ...[
                 _Act('Fix', look, desk),
                 const SizedBox(width: 12),
@@ -459,9 +567,9 @@ class _Act extends StatelessWidget {
     button: true,
     child: Text(
       label,
-      style: body(desk ? 14 : 12.5, look.soft, w: 600, h: 1.2).copyWith(
+      style: body(desk ? 14 : 12.5, look.soft, w: 650, h: 1.2).copyWith(
         decoration: TextDecoration.underline,
-        decorationColor: look.line,
+        decorationColor: look.faint,
       ),
     ),
   );

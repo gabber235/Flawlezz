@@ -116,13 +116,7 @@ class VoiceStrip extends StatelessWidget {
             Positioned.fill(
               child: glass
                   ? const Glass(radius: 24, child: SizedBox.expand())
-                  : DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: look.panel,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: look.line),
-                      ),
-                    ),
+                  : DecoratedBox(decoration: chunk(look, radius: 24, depth: 5)),
             ),
             if (heard case final heard?)
               Positioned(
@@ -297,15 +291,24 @@ class InkButton extends StatelessWidget {
     this.glyph,
     this.quiet = false,
     this.dense = false,
+    this.color,
   });
   final String label;
   final Glyph? glyph;
   final bool quiet, dense;
 
+  /// The fill; ink by default.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final look = Look.of(context);
-    final on = quiet ? look.ink : look.paper;
+    final fill = color ?? look.ink;
+    final on = quiet
+        ? look.ink
+        : (fill.computeLuminance() > .45
+              ? const Color(0xFF1F1A3D)
+              : const Color(0xFFFFFFFF));
     return Semantics(
       button: true,
       label: label,
@@ -314,10 +317,15 @@ class InkButton extends StatelessWidget {
           horizontal: dense ? 13 : 18,
           vertical: dense ? 7 : 10,
         ),
-        decoration: BoxDecoration(
-          color: quiet ? null : look.ink,
-          borderRadius: BorderRadius.circular(999),
-          border: quiet ? Border.all(color: look.ink, width: 1.5) : null,
+        decoration: chunk(
+          look,
+          color: quiet ? look.panel : fill,
+          edge: quiet
+              ? look.edge
+              : Color.lerp(fill, const Color(0xFF000000), .35),
+          border: quiet ? look.ink : null,
+          radius: 999,
+          depth: dense ? 3 : 4,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

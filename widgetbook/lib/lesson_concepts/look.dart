@@ -8,9 +8,12 @@ import 'package:visual_kit/visual_kit.dart';
 
 import 'moment.dart';
 
-/// The colours of the screen around the stage. Spruce ink on mist paper by
-/// day, pale ink on deep pine at night, and one green that always means
-/// voice. No indigo, gold or lavender: those belong to the stage art.
+/// The colours of the screen around the stage. An apricot page by day and an
+/// aubergine one at night, so the sky blue and indigo stages sit in a warm
+/// frame. Reading happens on plain panels in deep ink; colour lives in the
+/// shapes: each region of a subject has its own colour, carried by its land
+/// on the map, its findings and its notes. Panels and buttons stand on a
+/// solid edge, like keys. One green always means voice.
 @immutable
 class Look {
   const Look._({
@@ -21,10 +24,13 @@ class Look {
     required this.soft,
     required this.faint,
     required this.line,
+    required this.edge,
     required this.voice,
     required this.onVoice,
     required this.mark,
     required this.glass,
+    required this.sea,
+    required this.topics,
   });
 
   final bool night;
@@ -36,6 +42,9 @@ class Look {
   final Color ink, soft, faint;
   final Color line;
 
+  /// The solid edge a panel or a button stands on.
+  final Color edge;
+
   /// Voice: the mark, what is listening, what was picked up.
   final Color voice, onVoice;
 
@@ -45,37 +54,94 @@ class Look {
   /// A see through surface laid over the stage.
   final Color glass;
 
+  /// The water the map's land lies in.
+  final Color sea;
+
+  /// One colour per region of a subject, in the order the tutor drew them.
+  final List<Color> topics;
+
+  Color topic(int i) => topics[i % topics.length];
+
+  /// A region's colour washed into the panel, for its land and its notes.
+  Color tint(int i, [double amount = .2]) =>
+      Color.lerp(panel, topic(i), amount)!;
+
+  /// The region's colour dark enough to write with.
+  Color topicInk(int i) =>
+      night ? Color.lerp(topic(i), ink, .25)! : Color.lerp(topic(i), ink, .45)!;
+
   static const dark = Look._(
     night: true,
-    paper: Color(0xFF0A1719),
-    panel: Color(0xFF12272B),
-    ink: Color(0xFFEDF3EF),
-    soft: Color(0xFFB7C8C2),
-    faint: Color(0xFF86A098),
-    line: Color(0x26FFFFFF),
-    voice: Color(0xFF4FE3B8),
-    onVoice: Color(0xFF052A20),
-    mark: Color(0x524FE3B8),
-    glass: Color(0xB80A1719),
+    paper: Color(0xFF1E1426),
+    panel: Color(0xFF2D2037),
+    ink: Color(0xFFFFF3EA),
+    soft: Color(0xFFDCCBD8),
+    faint: Color(0xFFAA97AB),
+    line: Color(0x2EFFFFFF),
+    edge: Color(0xFF0E0913),
+    voice: Color(0xFF3BE0A6),
+    onVoice: Color(0xFF04261A),
+    mark: Color(0x66FFD84D),
+    glass: Color(0xC71E1426),
+    sea: Color(0xFF172238),
+    topics: [
+      Color(0xFF5BB4FF),
+      Color(0xFFFF7A61),
+      Color(0xFFFFC247),
+      Color(0xFF3FD0DC),
+      Color(0xFFF070AE),
+      Color(0xFF8592FF),
+      Color(0xFFE09A55),
+    ],
   );
 
   static const light = Look._(
     night: false,
-    paper: Color(0xFFF2F5F1),
+    paper: Color(0xFFFDE5D2),
     panel: Color(0xFFFFFFFF),
-    ink: Color(0xFF10231F),
-    soft: Color(0xFF3A504A),
-    faint: Color(0xFF586C66),
-    line: Color(0x2410231F),
-    voice: Color(0xFF087F60),
+    ink: Color(0xFF1F1A3D),
+    soft: Color(0xFF48425F),
+    faint: Color(0xFF6C6684),
+    line: Color(0x261F1A3D),
+    edge: Color(0xFFE5BC9C),
+    voice: Color(0xFF0C9F72),
     onVoice: Color(0xFFFFFFFF),
-    mark: Color(0xB3CDF27A),
-    glass: Color(0xC7FFFFFF),
+    mark: Color(0xB3FFE45C),
+    glass: Color(0xD9FFFFFF),
+    sea: Color(0xFFCDE9F4),
+    topics: [
+      Color(0xFF2E9BFF),
+      Color(0xFFFF6347),
+      Color(0xFFFFAE12),
+      Color(0xFF10B2C2),
+      Color(0xFFE5509A),
+      Color(0xFF4D63F5),
+      Color(0xFFC77A33),
+    ],
   );
 
   static Look of(BuildContext context) =>
       StagePalette.of(context).isNight ? dark : light;
 }
+
+/// A surface that stands on a solid edge, like a key: no soft grey shadow,
+/// a darker base under it. [edge] defaults to the page's edge colour.
+BoxDecoration chunk(
+  Look look, {
+  Color? color,
+  Color? edge,
+  Color? border,
+  double borderWidth = 1.5,
+  double radius = 18,
+  double depth = 4,
+}) => BoxDecoration(
+  color: color ?? look.panel,
+  borderRadius: BorderRadius.circular(radius),
+  border: border == null ? null : Border.all(color: border, width: borderWidth),
+  boxShadow: depth <= 0
+      ? null
+      : [BoxShadow(color: edge ?? look.edge, offset: Offset(0, depth))],
+);
 
 const _fallback = [
   'packages/visual_kit/NotoSansFallback',
@@ -242,7 +308,7 @@ class ThreadPainter extends CustomPainter {
   bool shouldRepaint(ThreadPainter old) => true;
 }
 
-enum Glyph { mic, keys, back, hold, play, path }
+enum Glyph { mic, keys, back, hold, play, path, key, spark, shelf, pin }
 
 /// Small drawn icons, on a 24 unit grid.
 class GlyphMark extends StatelessWidget {
@@ -340,6 +406,41 @@ class _GlyphPainter extends CustomPainter {
         for (final o in const [Offset(4, 18), Offset(12, 11), Offset(20, 6)]) {
           canvas.drawCircle(o, 2.4, fill);
         }
+      case Glyph.key:
+        canvas
+          ..drawCircle(const Offset(8, 12), 4.6, line)
+          ..drawLine(const Offset(12.6, 12), const Offset(21, 12), line)
+          ..drawLine(const Offset(17.5, 12), const Offset(17.5, 15.5), line)
+          ..drawLine(const Offset(20.6, 12), const Offset(20.6, 14.6), line);
+      case Glyph.spark:
+        final star = Path();
+        for (var i = 0; i < 8; i++) {
+          final r = i.isEven ? 9.5 : 3.4, a = i * math.pi / 4 - math.pi / 2;
+          final o = Offset(12 + r * math.cos(a), 12 + r * math.sin(a));
+          i == 0 ? star.moveTo(o.dx, o.dy) : star.lineTo(o.dx, o.dy);
+        }
+        canvas.drawPath(star..close(), fill);
+      case Glyph.shelf:
+        for (final (x, h) in const [(4.0, 14.0), (9.0, 11.0), (14.0, 15.0)]) {
+          canvas.drawRRect(
+            RRect.fromLTRBR(x, 20 - h, x + 3.6, 20, const Radius.circular(1)),
+            fill,
+          );
+        }
+        canvas
+          ..save()
+          ..translate(19.5, 20)
+          ..rotate(.32)
+          ..drawRRect(
+            RRect.fromLTRBR(-1.8, -13, 1.8, 0, const Radius.circular(1)),
+            fill,
+          )
+          ..restore()
+          ..drawLine(const Offset(2.5, 21), const Offset(21.5, 21), line);
+      case Glyph.pin:
+        canvas
+          ..drawCircle(const Offset(12, 9), 5.6, fill)
+          ..drawLine(const Offset(12, 14), const Offset(12, 21.5), line);
     }
   }
 
@@ -476,9 +577,12 @@ class VoiceMark extends StatelessWidget {
                 color: look.voice,
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF000000).withValues(alpha: .22),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
+                    color: Color.lerp(
+                      look.voice,
+                      const Color(0xFF000000),
+                      .35,
+                    )!,
+                    offset: Offset(0, size * .08),
                   ),
                 ],
               ),
@@ -553,8 +657,12 @@ class RoundGlyph extends StatelessWidget {
             ? Glass(radius: size / 2, child: mark)
             : DecoratedBox(
                 decoration: BoxDecoration(
+                  color: look.panel,
                   shape: BoxShape.circle,
                   border: Border.all(color: look.line, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(color: look.edge, offset: const Offset(0, 3)),
+                  ],
                 ),
                 child: mark,
               ),
@@ -589,9 +697,12 @@ class BackToNow extends StatelessWidget {
     return Semantics(
       button: true,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: chunk(
+          look,
           color: look.voice,
-          borderRadius: BorderRadius.circular(22),
+          edge: Color.lerp(look.voice, const Color(0xFF000000), .35),
+          radius: 22,
+          depth: 3,
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 9, 16, 9),

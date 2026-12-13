@@ -1,9 +1,11 @@
 // First run. One screen connects a model: a hosted invite code or an own API
 // key. Nothing else is a form. The voice model comes down in the background
-// while the tutor already asks its first question, answered by typing; once
-// the voice is there the rest is spoken, in the Blend style. What the tutor
-// notes about the learner appears on the stage, with a thread from the words
-// it came from.
+// while the tutor already asks what the learner wants, answered by typing.
+// Once the voice is there the tutor finds out where to start the way it
+// always does: by asking a real question about the subject and listening to
+// the answer, never by asking the learner to rate themselves. What it notes
+// appears on the stage, in the colour of its kind, with a thread from the
+// words it came from.
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -20,16 +22,15 @@ enum FirstRun { connect, download, spoken, mark }
 const firstRunNames = {
   FirstRun.connect: 'a Connect a model',
   FirstRun.download: 'b Voice downloads, the tutor starts',
-  FirstRun.spoken: 'c The first spoken exchange',
+  FirstRun.spoken: 'c The first spoken exchange, a probe',
   FirstRun.mark: 'd How to mark a right answer',
 };
 
 const _says = {
-  FirstRun.download:
-      'Connected. What do you want to learn, and what is it for?',
+  FirstRun.download: 'Connected. What are you learning, and what is it for?',
   FirstRun.spoken:
-      'The voice is ready, so say it out loud. How much of networking do '
-      'you already know?',
+      'A router keeps an entry for every sender. One sender crashes without '
+      'a word. What happens to its entry?',
   FirstRun.mark:
       'One more. When you get something right, how should I mark it?',
 };
@@ -38,19 +39,20 @@ const _after = {
   FirstRun.download:
       'The voice model is still downloading, so type for now. Talking works '
       'in about 2 minutes.',
-  FirstRun.spoken: 'I keep what you tell me as notes. You can fix any of them.',
+  FirstRun.spoken:
+      'Your answer tells me where to start. The voice is ready, so say it.',
   FirstRun.mark: 'You can change it later in Settings.',
 };
 
 const Map<FirstRun, Said> _heard = {
   FirstRun.spoken: [
-    ('I know ', null),
-    ('TCP and IP roughly', 1),
-    (', but ', null),
-    ('congestion control is new', 2),
-    ('. The exam is ', null),
-    ('January 22', 3),
-    ('.', null),
+    ('It stays, I think, ', null),
+    ('the router keeps a table', 1),
+    ('. Unless ', null),
+    ('it times out', 2),
+    (', but then ', null),
+    ('who keeps track of the time', 3),
+    ('?', null),
   ],
   FirstRun.mark: [
     ('Just say so', 0),
@@ -59,18 +61,18 @@ const Map<FirstRun, Said> _heard = {
 };
 
 /// What stands on the stage: the tutor's notes about the learner, or the
-/// choices it offers. (small label, the note, key of the heard piece.)
+/// choices it offers. (kind, the note, key of the heard piece, colour.)
 const _cards = {
   FirstRun.spoken: [
-    ('Subject', 'Computer networks', null),
-    ('Knows', 'TCP and IP, roughly', 1),
-    ('New', 'Congestion control', 2),
-    ('Exam', '22 January', 3),
+    ('Exam', '22 January', null, 0),
+    ('Knows', 'Routers keep state per sender', 1, 3),
+    ('Reached for', 'A timeout', 2, 2),
+    ('Start here', 'Who runs the timer', 3, 1),
   ],
   FirstRun.mark: [
-    ('Just say so', '"Right." Then the next thing.', 0),
-    ('A small mark', 'A quiet tick on the finding.', null),
-    ('A moment', 'A short flourish on the stage.', null),
+    ('Just say so', '"Right." Then the next thing.', 0, 2),
+    ('A small mark', 'A quiet tick on the finding.', null, 2),
+    ('A moment', 'A short flourish on the stage.', null, 2),
   ],
 };
 
@@ -185,12 +187,13 @@ class FirstRunFrame extends StatelessWidget {
               top: stage.top + inset,
               child: const StageNote('Hosted invite, connected'),
             ),
-          for (final (i, (small, text, key)) in cards.indexed)
+          for (final (i, (small, text, key, topic)) in cards.indexed)
             Positioned.fromRect(
               rect: cardAt(i),
               child: _Card(
                 small,
                 text,
+                topic,
                 chosen: step == FirstRun.mark && key != null,
                 fresh: step == FirstRun.spoken && key != null,
                 desk: desk,
@@ -201,7 +204,7 @@ class FirstRunFrame extends StatelessWidget {
             child: VoiceStrip(
               heard: heard,
               typed: step == FirstRun.download
-                  ? 'Computer networks, for an exam in January'
+                  ? 'Computer networks. Exam on 22 January'
                   : null,
               caption: step == FirstRun.download
                   ? 'Voice model: 312 of 801 MB'
@@ -215,7 +218,7 @@ class FirstRunFrame extends StatelessWidget {
           ),
           if (heard != null)
             Threads([
-              for (final (i, (_, _, key)) in cards.indexed)
+              for (final (i, (_, _, key, _)) in cards.indexed)
                 if (key != null)
                   if (heard.anchor(key) case final from?)
                     (
@@ -236,12 +239,14 @@ class FirstRunFrame extends StatelessWidget {
 class _Card extends StatelessWidget {
   const _Card(
     this.small,
-    this.text, {
+    this.text,
+    this.topic, {
     required this.chosen,
     required this.fresh,
     required this.desk,
   });
   final String small, text;
+  final int topic;
   final bool chosen, fresh, desk;
 
   @override
@@ -249,20 +254,14 @@ class _Card extends StatelessWidget {
     final look = Look.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: desk ? 16 : 12),
-      decoration: BoxDecoration(
-        color: look.paper,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: chosen || fresh ? look.voice : look.line,
-          width: chosen ? 2.5 : (fresh ? 1.5 : 1),
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x2E000000),
-            blurRadius: 14,
-            offset: Offset(0, 5),
-          ),
-        ],
+      decoration: chunk(
+        look,
+        color: Color.alphaBlend(look.tint(topic, .16), look.panel),
+        edge: look.topic(topic),
+        border: chosen ? look.voice : look.topic(topic),
+        borderWidth: chosen ? 3 : 2,
+        radius: 16,
+        depth: 5,
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -272,7 +271,7 @@ class _Card extends StatelessWidget {
             small,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: body(desk ? 13.5 : 12, look.faint, w: 650, h: 1.2),
+            style: body(desk ? 13.5 : 12, look.topicInk(topic), w: 750, h: 1.2),
           ),
           const SizedBox(height: 2),
           Flexible(
@@ -309,6 +308,7 @@ class _Connect extends StatelessWidget {
         note: 'A free trial with a budget. Lessons run on a hosted key.',
         chosen: true,
         desk: desk,
+        topic: 2,
       ),
       _Choice(
         title: 'Own API key',
@@ -317,78 +317,103 @@ class _Connect extends StatelessWidget {
         note: 'Stays on this device. Lessons run on your key, at your cost.',
         chosen: false,
         desk: desk,
+        topic: 5,
       ),
     ];
+    final m = desk ? 12.0 : 8.0;
     return ColoredBox(
       color: look.paper,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 860),
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: desk ? 24 : 18,
-              vertical: desk ? 40 : (low ? 12 : 26),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Connect a model.',
-                  style: display(desk ? 44 : (low ? 24 : 31), look.ink),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            left: m,
+            top: m,
+            right: m,
+            bottom: m,
+            child: FitStage(const Net(NetView.blank), radius: desk ? 28 : 24),
+          ),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 860),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: desk ? 40 : 20,
+                  vertical: desk ? 40 : (low ? 14 : 26),
                 ),
-                SizedBox(height: desk ? 10 : 5),
-                Text(
-                  'Flawlezz teaches through a language model. Bring an '
-                  'invite code or your own API key. Everything else the '
-                  'tutor asks by voice.',
-                  style: body(desk ? 18 : (low ? 13.5 : 15.5), look.soft),
-                ),
-                gap,
-                if (wide)
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(child: choices[0]),
-                        SizedBox(width: desk ? 18 : 10),
-                        Expanded(child: choices[1]),
-                      ],
-                    ),
-                  )
-                else ...[
-                  choices[0],
-                  const SizedBox(height: 10),
-                  choices[1],
-                ],
-                gap,
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    InkButton('Connect', dense: low),
-                    SizedBox(width: desk ? 20 : 12),
-                    Expanded(
-                      child: Text(
-                        'Lessons are logged in detail to improve the tutor. '
-                        'Audio is not kept. You can turn logging off in '
-                        'Settings at any time.',
-                        style: body(desk ? 14.5 : 12.5, look.faint, h: 1.35),
+                child: Container(
+                  padding: EdgeInsets.all(desk ? 34 : (low ? 14 : 18)),
+                  decoration: chunk(look, radius: desk ? 30 : 22, depth: 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Connect a model.',
+                        style: display(
+                          desk ? 52 : (low ? 24 : 32),
+                          look.ink,
+                          w: 750,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                if (!low) ...[
-                  gap,
-                  Text(
-                    'After you connect, the voice model (801 MB) downloads '
-                    'in the background. You can type until it is ready.',
-                    style: body(desk ? 14.5 : 12.5, look.faint, h: 1.35),
+                      SizedBox(height: desk ? 10 : 5),
+                      Text(
+                        'Flawlezz teaches through a language model. Bring an '
+                        'invite code or your own API key. Everything else the '
+                        'tutor asks by voice.',
+                        style: body(desk ? 18 : (low ? 13.5 : 15.5), look.soft),
+                      ),
+                      gap,
+                      if (wide)
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(child: choices[0]),
+                              SizedBox(width: desk ? 18 : 10),
+                              Expanded(child: choices[1]),
+                            ],
+                          ),
+                        )
+                      else ...[
+                        choices[0],
+                        const SizedBox(height: 10),
+                        choices[1],
+                      ],
+                      gap,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          InkButton('Connect', dense: low),
+                          SizedBox(width: desk ? 20 : 12),
+                          Expanded(
+                            child: Text(
+                              'Lessons are logged in detail to improve the tutor. '
+                              'Audio is not kept. You can turn logging off in '
+                              'Settings at any time.',
+                              style: body(
+                                desk ? 14.5 : 12.5,
+                                look.faint,
+                                h: 1.35,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (!low) ...[
+                        gap,
+                        Text(
+                          'After you connect, the voice model (801 MB) downloads '
+                          'in the background. You can type until it is ready.',
+                          style: body(desk ? 14.5 : 12.5, look.faint, h: 1.35),
+                        ),
+                      ],
+                    ],
                   ),
-                ],
-              ],
+                ),
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -402,22 +427,25 @@ class _Choice extends StatelessWidget {
     required this.note,
     required this.chosen,
     required this.desk,
+    required this.topic,
   });
   final String title, value, hint, note;
   final bool chosen, desk;
+  final int topic;
 
   @override
   Widget build(BuildContext context) {
     final look = Look.of(context);
     return Container(
       padding: EdgeInsets.all(desk ? 20 : 12),
-      decoration: BoxDecoration(
-        color: look.panel,
-        borderRadius: BorderRadius.circular(desk ? 22 : 18),
-        border: Border.all(
-          color: chosen ? look.ink : look.line,
-          width: chosen ? 2 : 1,
-        ),
+      decoration: chunk(
+        look,
+        color: chosen ? look.tint(topic, .16) : look.panel,
+        edge: chosen ? look.topic(topic) : look.edge,
+        border: chosen ? look.topic(topic) : look.line,
+        borderWidth: chosen ? 2.5 : 1.5,
+        radius: desk ? 22 : 18,
+        depth: chosen ? 5 : 3,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

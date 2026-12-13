@@ -190,11 +190,12 @@ const List<Place> places = [
 ];
 
 /// Connections the tutor drew between places, some with a word on them.
+/// The last number lifts the word off the line, clear of a region's name.
 const _links = [
-  (1, _bbr, 'BBR paces to this'),
-  (_today, _bbr, 'both forget on a timer'),
-  (7, 15, null),
-  (12, _dctcp, null),
+  (1, _bbr, 'BBR paces to this', 0.0),
+  (_today, _bbr, 'both forget on a timer', 34.0),
+  (7, 15, null, 0.0),
+  (12, _dctcp, null, 0.0),
 ];
 
 /// The plan for now, as a dotted route. It is redrawn when the plan changes.
@@ -428,9 +429,7 @@ class MapFrame extends StatelessWidget {
             rect: table,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: look.night
-                    ? const Color(0xFF0E2124)
-                    : const Color(0xFFE6ECE6),
+                color: look.sea,
                 borderRadius: BorderRadius.circular(desk ? 28 : 24),
               ),
             ),
@@ -608,29 +607,31 @@ class _Chart extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: display(
                   (15 * geo.k).clamp(11.5, 17.0),
-                  region.seen ? look.soft : look.faint,
-                  w: 600,
-                ),
+                  look.topicInk(i),
+                  w: region.seen ? 700 : 600,
+                ).copyWith(shadows: _clear(look)),
               ),
             ),
           ),
         if (geo.detailed)
-          for (final (a, b, word) in _links)
+          for (final (a, b, word, lift) in _links)
             if (word != null)
               Positioned(
                 left: (geo.place(a).dx + geo.place(b).dx) / 2 - 80,
-                top: (geo.place(a).dy + geo.place(b).dy) / 2 - 30 * geo.k,
+                top:
+                    (geo.place(a).dy + geo.place(b).dy) / 2 -
+                    (30 + lift) * geo.k,
                 width: 160,
                 child: Center(
                   child: Opacity(
                     opacity: lit == null ? 1 : .5,
-                    child: Text(
-                      word,
-                      style: body(
-                        12,
-                        look.faint,
-                        h: 1.2,
-                      ).copyWith(fontStyle: FontStyle.italic),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: chunk(look, radius: 10, depth: 2),
+                      child: Text(word, style: hand(12.5, look.soft, h: 1.2)),
                     ),
                   ),
                 ),
@@ -653,10 +654,10 @@ class _Chart extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: body(
                         nameSize,
-                        place.hold == Hold.ahead ? look.faint : look.ink,
-                        w: place.hold == Hold.ahead ? 500 : 650,
+                        place.hold == Hold.ahead ? look.soft : look.ink,
+                        w: place.hold == Hold.ahead ? 550 : 700,
                         h: 1.18,
-                      ),
+                      ).copyWith(shadows: _clear(look)),
                     ),
                     if (place.state case final state?)
                       Text(
@@ -665,10 +666,10 @@ class _Chart extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: body(
                           11.5,
-                          place.hold == Hold.fading ? p.coralInk : look.faint,
-                          w: place.hold == Hold.fading ? 650 : 400,
+                          place.hold == Hold.fading ? p.coralInk : look.soft,
+                          w: place.hold == Hold.fading ? 700 : 450,
                           h: 1.25,
-                        ),
+                        ).copyWith(shadows: _clear(look)),
                       ),
                   ],
                 ),
@@ -711,6 +712,13 @@ class _Chart extends StatelessWidget {
     );
   }
 }
+
+/// A soft edge of the land's own colour around a name, so a line that runs
+/// under it never cuts through the letters.
+List<Shadow> _clear(Look look) => [
+  for (final blur in const [2.0, 4.0, 8.0])
+    Shadow(color: look.panel.withValues(alpha: .9), blurRadius: blur),
+];
 
 class _MapPainter extends CustomPainter {
   _MapPainter(this.geo, this.look, this.p, this.lit, {this.leader});
@@ -783,39 +791,53 @@ class _MapPainter extends CustomPainter {
     // it, what lies ahead is only an outline.
     for (final (i, region) in regions.indexed) {
       final c = geo.region(i), half = geo.half(i);
+      final colour = look.topic(i);
       if (region.seen) {
-        for (final grow in [1.5, 1.25]) {
+        for (final grow in [1.36, 1.18]) {
           canvas.drawPath(
             _blob(c, half, i, grow),
             stroke
-              ..strokeWidth = 1
-              ..color = look.ink.withValues(alpha: .06 * back),
+              ..strokeWidth = 2
+              ..color = look.panel.withValues(
+                alpha: (look.night ? .1 : .5) * back,
+              ),
           );
         }
         canvas
+          // The island's edge: its own colour, standing on the sea.
+          ..drawPath(
+            _blob(c, half, i).shift(Offset(0, 6 * k)),
+            Paint()..color = colour.withValues(alpha: back),
+          )
           ..drawPath(
             _blob(c, half, i),
-            Paint()..color = look.panel.withValues(alpha: back),
+            Paint()..color = look.tint(i, .3).withValues(alpha: back),
           )
           ..drawPath(
             _blob(c, half, i),
             stroke
-              ..strokeWidth = 1.2
-              ..color = look.ink.withValues(alpha: .16 * back),
+              ..strokeWidth = 2.5
+              ..color = colour.withValues(alpha: back),
           );
       } else {
+        canvas.drawPath(
+          _blob(c, half, i),
+          Paint()..color = colour.withValues(alpha: .1 * back),
+        );
         _dashed(
           canvas,
           _blob(c, half, i),
           stroke
-            ..strokeWidth = 1.3
-            ..color = look.ink.withValues(alpha: .26 * back),
+            ..strokeWidth = 2.2
+            ..color = colour.withValues(alpha: .8 * back),
+          on: 7,
+          off: 6,
         );
       }
     }
 
     // Connections.
-    for (final (a, b, _) in _links) {
+    for (final (a, b, _, _) in _links) {
       canvas.drawPath(
         _route(geo.place(a), geo.place(b), gap: dot + 5),
         stroke
@@ -870,7 +892,8 @@ class _MapPainter extends CustomPainter {
     for (final (i, place) in places.indexed) {
       final c = geo.place(i);
       final a = lit == null || lit!.contains(i) ? 1.0 : .4;
-      final gold = p.gold.withValues(alpha: a);
+      final colour = look.topic(place.region);
+      final gold = colour.withValues(alpha: a);
       final ring = Rect.fromCircle(center: c, radius: dot);
       switch (place.hold) {
         case Hold.solid || Hold.today:
@@ -878,7 +901,7 @@ class _MapPainter extends CustomPainter {
             ..drawCircle(
               c,
               dot + 6,
-              Paint()..color = p.gold.withValues(alpha: .22 * a),
+              Paint()..color = look.panel.withValues(alpha: .85 * a),
             )
             ..drawCircle(c, dot, Paint()..color = gold);
           if (place.hold == Hold.today) {
@@ -898,13 +921,13 @@ class _MapPainter extends CustomPainter {
               dot,
               stroke
                 ..strokeWidth = 2.2
-                ..color = p.goldDeep.withValues(alpha: a),
+                ..color = colour.withValues(alpha: a),
             );
         case Hold.fading:
           canvas.drawCircle(
             c,
             dot,
-            Paint()..color = p.gold.withValues(alpha: .3 * a),
+            Paint()..color = colour.withValues(alpha: .3 * a),
           );
           _dashed(
             canvas,

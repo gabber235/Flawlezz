@@ -756,10 +756,7 @@ class NotebookTab extends StatelessWidget {
               child: Center(child: inside),
             )
           : DecoratedBox(
-              decoration: BoxDecoration(
-                color: look.panel,
-                borderRadius: BorderRadius.circular(height / 2),
-              ),
+              decoration: chunk(look, radius: height / 2, depth: 3),
               child: Center(child: inside),
             ),
     );
@@ -872,17 +869,20 @@ class OpenChip extends StatelessWidget {
     final size = desk ? 14.5 : 13.0;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: look.panel,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: look.voice, width: 1.5),
+      decoration: chunk(
+        look,
+        color: look.tint(2, .3),
+        edge: look.topic(2),
+        border: look.topic(2),
+        radius: 12,
+        depth: 3,
       ),
       child: Text.rich(
         TextSpan(
           children: [
             TextSpan(
               text: 'Still open  ',
-              style: body(size, look.voice, w: 650, h: 1.25),
+              style: body(size, look.topicInk(2), w: 750, h: 1.25),
             ),
             TextSpan(text: text),
           ],
@@ -1039,6 +1039,7 @@ class FindingCard extends StatelessWidget {
     required this.chosen,
     this.tag,
     this.solid = false,
+    this.topic = 1,
   }) : title = null,
        how = null;
 
@@ -1048,6 +1049,7 @@ class FindingCard extends StatelessWidget {
     String this.how, {
     super.key,
     required this.desk,
+    this.topic = 1,
   }) : state = null,
        asked = null,
        chosen = false,
@@ -1058,28 +1060,23 @@ class FindingCard extends StatelessWidget {
   final String? title, how, asked, tag;
   final bool desk, chosen, solid;
 
+  /// The region of the subject the finding belongs to; it gives the colour.
+  final int topic;
+
   @override
   Widget build(BuildContext context) {
     final look = Look.of(context);
     return Container(
-      margin: EdgeInsets.only(bottom: desk ? 6 : 4),
+      margin: EdgeInsets.only(bottom: desk ? 8 : 6),
       padding: EdgeInsets.symmetric(horizontal: 8, vertical: desk ? 8 : 5),
-      decoration: BoxDecoration(
-        color: solid ? look.paper : look.panel,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: chosen ? look.voice : look.line,
-          width: chosen ? 2 : 1,
-        ),
-        boxShadow: solid
-            ? const [
-                BoxShadow(
-                  color: Color(0x38000000),
-                  blurRadius: 16,
-                  offset: Offset(0, 6),
-                ),
-              ]
-            : null,
+      decoration: chunk(
+        look,
+        color: look.tint(topic, solid ? .14 : .08),
+        edge: look.topic(topic),
+        border: chosen ? look.voice : look.topic(topic),
+        borderWidth: chosen ? 2.5 : 1.5,
+        radius: 14,
+        depth: solid ? 5 : 3,
       ),
       child: Row(
         children: [
