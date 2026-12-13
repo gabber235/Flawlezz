@@ -1,0 +1,131 @@
+{
+ "id": "cutaway-callouts",
+ "version": 1,
+ "kind": "layout",
+ "title": "Cutaway with call outs",
+ "description": "A large cutaway hero in the centre with three call out labels on each side, each joined by a leader line to a part of the hero, and a small corner inset for a zoomed detail or a scale reference. For any 'parts of X' lesson in biology, anatomy, engineering, architecture, geology or vocabulary.",
+ "tags": [
+  "cutaway",
+  "call outs",
+  "callouts",
+  "labelled diagram",
+  "parts of",
+  "anatomy",
+  "structure",
+  "cross section",
+  "leader lines",
+  "inset",
+  "zoom detail",
+  "label the parts",
+  "vocabulary"
+ ],
+ "kinds": [
+  "anatomy and structure"
+ ],
+ "origin": {
+  "by": "builder",
+  "model": "opus",
+  "seed": "kind: anatomy and structure"
+ },
+ "history": [
+  {
+   "version": 1,
+   "change": "first version"
+  }
+ ],
+ "usage": "Diagram(things: [\n  Subject('hero', '<entry-id>', at: P(0, 0), size: 3.5, label: ''),\n  Node('left1', 'Part A', at: P(-4.6, -2.2), shape: 'pill'), Node('left2', 'Part B', at: P(-4.6, 0), shape: 'pill'), Node('left3', 'Part C', at: P(-4.6, 2.2), shape: 'pill'),\n  Node('right1', 'Part D', at: P(4.6, -2.2), shape: 'pill'), Node('right2', 'Part E', at: P(4.6, 0), shape: 'pill'), Node('right3', 'Part F', at: P(4.6, 2.2), shape: 'pill'),\n  Prop('inset', 'person', label: 'Scale', at: P(4.6, 4), size: 1.2),\n], links: [Link('left1', 'hero.partA', style: 'line'), /* one leader line per label to 'hero.<part>' */])\n// slots: hero (0,0) size 3.5; left1..3 at x -4.6, y -2.2/0/2.2; right1..3 at x 4.6; inset (4.6, 4) size 1.2",
+ "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Parts of a tooth',\n  steps: ['The whole tooth', 'Hard outer layers', 'The living core', 'Holding it in place'],\n  inputs: [Input('decay', 'Decay', 0.3, min: 0, max: 1)],\n  look: 'body',\n);\n\nScene frame(Frame f) {\n  final decay = f.number('decay');\n  final calls = <(String, String, String, double, double, int)>[\n    ('left1', 'enamel', 'Enamel', -4.6, -2.2, 1),\n    ('left2', 'dentin', 'Dentin', -4.6, 0, 1),\n    ('left3', 'pulp', 'Pulp', -4.6, 2.2, 2),\n    ('right1', 'gum', 'Gum', 4.6, -2.2, 3),\n    ('right2', 'nerve', 'Nerve', 4.6, 0, 2),\n    ('right3', 'bone', 'Jaw bone', 4.6, 2.2, 3),\n  ];\n  String tone(int s) => f.step == 0 ? 'main' : f.step == s ? 'accent' : 'muted';\n  return Scene(\n    caption: [\n      'A tooth is built in layers, from a hard shell outside to living tissue inside, set in the gum and jaw.',\n      'Enamel, the hardest material in the body, covers the crown; softer dentin lies beneath it.',\n      'The pulp holds blood vessels and the nerve, which is why decay that reaches it hurts.',\n      'The gum seals the tooth at its neck and the jaw bone holds the root firmly in place.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Subject('t', 'tooth-cross-section', at: P(0, 0), size: 3.5, label: '',\n              spots: [for (final c in calls) if (f.step == c.$6) Spot(c.$2, tone: 'accent')],\n              params: [Param('decay', decay)]),\n          for (final c in calls) Node(c.$1, c.$3, at: P(c.$4, c.$5), shape: 'pill', tone: tone(c.$6)),\n          Subject('zoom', 'tooth-cross-section', at: P(4.6, 4), size: 1.2, label: 'Deep decay', tone: 'bad',\n              params: [Param('decay', 0.95)]),\n        ],\n        links: [for (final c in calls) Link(c.$1, 't.${c.$2}', style: 'line', tone: tone(c.$6))],\n      ),\n    ],\n    values: [Value('Decay', '${(decay * 100).round()} %')],\n  );\n}\n",
+ "slots": [
+  {
+   "name": "hero",
+   "about": "the subject in cutaway or cross section, drawn big; leader lines end on its parts",
+   "at": [
+    0,
+    0
+   ],
+   "size": 3.5
+  },
+  {
+   "name": "left1",
+   "about": "top left call out label, joined by a line to a part on the upper hero",
+   "at": [
+    -4.6,
+    -2.2
+   ],
+   "size": 1
+  },
+  {
+   "name": "left2",
+   "about": "middle left call out label",
+   "at": [
+    -4.6,
+    0
+   ],
+   "size": 1
+  },
+  {
+   "name": "left3",
+   "about": "bottom left call out label",
+   "at": [
+    -4.6,
+    2.2
+   ],
+   "size": 1
+  },
+  {
+   "name": "right1",
+   "about": "top right call out label",
+   "at": [
+    4.6,
+    -2.2
+   ],
+   "size": 1
+  },
+  {
+   "name": "right2",
+   "about": "middle right call out label",
+   "at": [
+    4.6,
+    0
+   ],
+   "size": 1
+  },
+  {
+   "name": "right3",
+   "about": "bottom right call out label",
+   "at": [
+    4.6,
+    2.2
+   ],
+   "size": 1
+  },
+  {
+   "name": "inset",
+   "about": "small corner inset: a zoomed detail, a variant state, or a scale reference (person, coin, hand)",
+   "at": [
+    4.6,
+    4
+   ],
+   "size": 1.2
+  }
+ ],
+ "renders": {
+  "night": "renders/cutaway-callouts-night.png",
+  "day": "renders/cutaway-callouts-day.png"
+ },
+ "checks": {
+  "look": 68,
+  "scores": {
+   "fill": 3,
+   "focus": 4,
+   "depth": 4,
+   "type": 4,
+   "fit": 5,
+   "setting": 3,
+   "polish": 3
+  },
+  "note": "The tooth cutaway fills only the centre while the small 'Deep decay' inset sits awkwardly close to the Jaw bone label, and the backdrop is generic bokeh rather than an anatomical or dental setting.",
+  "layout": "pass",
+  "date": "2026-12-13"
+ }
+}

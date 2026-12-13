@@ -1,0 +1,55 @@
+{
+  "id": "lever",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 25436,
+      "outputTokens": 5828,
+      "compileMs": 138,
+      "checkMs": 369,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 25943,
+      "lines": 56,
+      "errors": [
+        "Step 2: The label \"Plank\" of line \"plank\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Load arm\" of line \"loadArm\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Plank\" of line \"plank\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Load arm\" of line \"loadArm\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"Plank\" of line \"plank\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"Load arm\" of line \"loadArm\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9217,
+      "outputTokens": 2052,
+      "compileMs": 70,
+      "checkMs": 6,
+      "layoutMs": 165,
+      "firstFrameMs": 51,
+      "totalMs": 9509,
+      "lines": 56,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 21,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 1,
+      "type": 3,
+      "fit": 2,
+      "setting": 1,
+      "polish": 2
+    },
+    "note": "The scene is a flat thin-line chart with a tiny fulcrum and a bare plank (no illustrated load, seesaw or lever object) on a generic gradient backdrop, plus a stray dashed 'Effort arm' line floating at height 4 that doesn't connect to anything.",
+    "ms": 3467
+  }
+}

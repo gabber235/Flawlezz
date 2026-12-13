@@ -1,0 +1,831 @@
+{
+ "id": "tower-of-hanoi",
+ "version": 1,
+ "kind": "subject",
+ "title": "Tower of Hanoi",
+ "description": "A wooden base with three upright pegs and five stacked discs in distinct colours, smallest on top. The n param sets how many discs stand on peg A, and the step param carries the smallest disc over to peg C. For recursion, step counting, exponential growth (2^n − 1 moves) and puzzle solving.",
+ "tags": [
+  "tower of hanoi",
+  "hanoi",
+  "recursion",
+  "recursive algorithm",
+  "puzzle",
+  "pegs",
+  "discs",
+  "step counting",
+  "exponential growth",
+  "2^n - 1",
+  "divide and conquer",
+  "induction",
+  "algorithms"
+ ],
+ "kinds": [
+  "algorithms"
+ ],
+ "origin": {
+  "by": "builder",
+  "model": "opus",
+  "seed": "kind: algorithms"
+ },
+ "history": [
+  {
+   "version": 1,
+   "change": "first version"
+  }
+ ],
+ "usage": "Subject('t', 'tower-of-hanoi', at: P(0, 0), size: 3.5, spots: [Spot('disc1', label: 'Smallest disc')], params: [Param('n', 5), Param('step', 0)])\n// parts: pegA, pegB, pegC, disc1..disc5 (disc1 smallest, on top), base. anchors: a, b, c (peg tips), left, right.\n// param n 3..5: discs on peg A (a raised plinth hides the largest). param step 0..1: smallest disc lifted off peg A and carried over peg C",
+ "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Tower of Hanoi',\n  steps: ['The puzzle', 'Small on big', 'First move', 'Moves double'],\n  inputs: [Input('n', 'Discs', 5, min: 3, max: 5)],\n  look: 'studio',\n);\n\nScene frame(Frame f) {\n  final n = f.integer('n');\n  final moves = (1 << n) - 1;\n  final tower = Diagram(things: [\n    Subject('t', 'tower-of-hanoi', at: P(0, 0), size: 3.5,\n        spots: [\n          if (f.step == 0) Spot('pegA', label: 'Start peg'),\n          if (f.step == 0) Spot('pegC', label: 'Goal peg', tone: 'good'),\n          if (f.step == 1) Spot('disc1', label: 'Smallest disc', tone: 'accent'),\n          if (f.step == 1) Spot('pegB', label: 'Spare peg'),\n          if (f.step == 2) Spot('disc1', label: 'Move 1', tone: 'accent'),\n          if (f.step == 3) Spot('base', label: '$moves moves', tone: 'accent'),\n        ],\n        params: [Param('n', n.toDouble()), Param('step', f.step >= 2 ? 1.0 : 0.0)]),\n  ]);\n  return Scene(\n    caption: [\n      'All $n discs start on peg A, largest at the bottom. The goal is to rebuild the tower on peg C.',\n      'Move one disc at a time and never put a disc on a smaller one. Peg B is the spare.',\n      'The smallest disc moves first. With an odd number of discs it heads straight for the goal peg.',\n      'To move n discs: move n − 1 aside, move the largest, move n − 1 back on top. That takes 2ⁿ − 1 moves, about double per disc.',\n    ][f.step],\n    parts: [\n      tower,\n      if (f.step == 3)\n        Bars([for (var k = 1; k <= 6; k++) Bar('b$k', (1 << k) - 1, label: '$k', tone: k == n ? 'accent' : 'main')], max: 63, title: 'Fewest moves for k discs'),\n    ],\n    values: [Value('Discs', n), Value('Fewest moves', moves), Value('Moves made', f.step >= 2 ? 1 : 0)],\n  );\n}\n",
+ "art": {
+  "box": [
+   480,
+   290
+  ],
+  "ground": true,
+  "palette": {
+   "wood": [
+    "#D9A066",
+    "#B9804A"
+   ],
+   "woodDark": [
+    "#A86F3C",
+    "#7A4C26"
+   ],
+   "woodLight": [
+    "#F0C48E",
+    "#D9A266"
+   ],
+   "peg": [
+    "#F2D3A2",
+    "#D9AE74"
+   ],
+   "pegDark": [
+    "#B98A52",
+    "#8E6236"
+   ],
+   "pegLight": [
+    "#FFF1D6",
+    "#F0CB92"
+   ],
+   "shade": [
+    "#4A3A6E",
+    "#0B0820"
+   ],
+   "disc1": [
+    "#FF7A6B",
+    "#FF6B5E"
+   ],
+   "disc1Dark": [
+    "#D9534F",
+    "#B83C45"
+   ],
+   "disc2": [
+    "#FFC24B",
+    "#F5AE2E"
+   ],
+   "disc2Dark": [
+    "#E09A26",
+    "#B97A1A"
+   ],
+   "disc3": [
+    "#5CCB8A",
+    "#3FB97A"
+   ],
+   "disc3Dark": [
+    "#2F9E64",
+    "#23794F"
+   ],
+   "disc4": [
+    "#5AA8F0",
+    "#4A90E8"
+   ],
+   "disc4Dark": [
+    "#2F78C7",
+    "#2A5FB0"
+   ],
+   "disc5": [
+    "#A07CF0",
+    "#8E68EC"
+   ],
+   "disc5Dark": [
+    "#7650CC",
+    "#5A3CB0"
+   ]
+  },
+  "parts": {
+   "pegA": {
+    "label": "Peg A",
+    "at": [
+     90,
+     100
+    ]
+   },
+   "pegB": {
+    "label": "Peg B",
+    "at": [
+     240,
+     100
+    ]
+   },
+   "pegC": {
+    "label": "Peg C",
+    "at": [
+     390,
+     100
+    ]
+   },
+   "disc1": {
+    "label": "Disc 1",
+    "at": [
+     90,
+     149
+    ]
+   },
+   "disc2": {
+    "label": "Disc 2",
+    "at": [
+     90,
+     167
+    ]
+   },
+   "disc3": {
+    "label": "Disc 3",
+    "at": [
+     90,
+     185
+    ]
+   },
+   "disc4": {
+    "label": "Disc 4",
+    "at": [
+     90,
+     203
+    ]
+   },
+   "disc5": {
+    "label": "Disc 5",
+    "at": [
+     90,
+     221
+    ]
+   },
+   "base": {
+    "label": "Base",
+    "at": [
+     240,
+     256
+    ]
+   }
+  },
+  "anchors": {
+   "a": [
+    90,
+    92
+   ],
+   "b": [
+    240,
+    92
+   ],
+   "c": [
+    390,
+    92
+   ],
+   "left": [
+    12,
+    252
+   ],
+   "right": [
+    468,
+    252
+   ]
+  },
+  "params": {
+   "n": {
+    "min": 3,
+    "max": 5,
+    "value": 5,
+    "about": "number of discs on peg A; a raised plinth hides the largest discs"
+   },
+   "step": {
+    "min": 0,
+    "max": 1,
+    "value": 0,
+    "about": "first move: 0 smallest disc resting on peg A, 1 carried above peg C"
+   }
+  },
+  "shapes": [
+   {
+    "d": "M40 200 C40 120 440 120 440 200 C440 280 40 280 40 200 Z",
+    "fill": "@glow/0.10",
+    "blur": 30
+   },
+   {
+    "d": "M20 230 L460 230 Q468 230 468 238 L12 238 Q12 230 20 230 Z",
+    "fill": "woodLight",
+    "part": "base"
+   },
+   {
+    "d": "M12 238 L468 238 L468 260 Q468 270 458 270 L22 270 Q12 270 12 260 Z",
+    "fill": {
+     "linear": [
+      0,
+      238,
+      0,
+      270
+     ],
+     "stops": [
+      "wood",
+      "woodDark"
+     ]
+    },
+    "part": "base"
+   },
+   {
+    "d": "M40 252 C120 248 200 256 280 251 C340 248 400 254 450 250",
+    "stroke": "woodDark/0.35",
+    "width": 2
+   },
+   {
+    "d": "M16 239.5 L464 239.5",
+    "stroke": "woodLight/0.6",
+    "width": 2
+   },
+   {
+    "d": "M84 232 L84 104 A6 6 0 0 1 96 104 L96 232 Z",
+    "fill": {
+     "linear": [
+      84,
+      0,
+      96,
+      0
+     ],
+     "stops": [
+      "pegLight",
+      "peg",
+      "pegDark"
+     ]
+    },
+    "part": "pegA"
+   },
+   {
+    "d": "M87.5 108 L87.5 226",
+    "stroke": "#FFFFFF/0.35",
+    "width": 2
+   },
+   {
+    "d": "M83 100 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+    "fill": {
+     "radial": [
+      87,
+      97,
+      9
+     ],
+     "stops": [
+      "pegLight",
+      "peg"
+     ]
+    },
+    "part": "pegA"
+   },
+   {
+    "d": "M234 232 L234 104 A6 6 0 0 1 246 104 L246 232 Z",
+    "fill": {
+     "linear": [
+      234,
+      0,
+      246,
+      0
+     ],
+     "stops": [
+      "pegLight",
+      "peg",
+      "pegDark"
+     ]
+    },
+    "part": "pegB"
+   },
+   {
+    "d": "M237.5 108 L237.5 226",
+    "stroke": "#FFFFFF/0.35",
+    "width": 2
+   },
+   {
+    "d": "M233 100 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+    "fill": {
+     "radial": [
+      237,
+      97,
+      9
+     ],
+     "stops": [
+      "pegLight",
+      "peg"
+     ]
+    },
+    "part": "pegB"
+   },
+   {
+    "d": "M384 232 L384 104 A6 6 0 0 1 396 104 L396 232 Z",
+    "fill": {
+     "linear": [
+      384,
+      0,
+      396,
+      0
+     ],
+     "stops": [
+      "pegLight",
+      "peg",
+      "pegDark"
+     ]
+    },
+    "part": "pegC"
+   },
+   {
+    "d": "M387.5 108 L387.5 226",
+    "stroke": "#FFFFFF/0.35",
+    "width": 2
+   },
+   {
+    "d": "M383 100 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+    "fill": {
+     "radial": [
+      387,
+      97,
+      9
+     ],
+     "stops": [
+      "pegLight",
+      "peg"
+     ]
+    },
+    "part": "pegC"
+   },
+   {
+    "d": "M29 212 L151 212 A9 9 0 0 1 151 230 L29 230 A9 9 0 0 1 29 212 Z",
+    "fill": {
+     "linear": [
+      0,
+      212,
+      0,
+      230
+     ],
+     "stops": [
+      "disc5",
+      "disc5Dark"
+     ]
+    },
+    "part": "disc5"
+   },
+   {
+    "d": "M29 212 L151 212 A9 9 0 0 1 151 230 L29 230 A9 9 0 0 1 29 212 Z",
+    "fill": {
+     "linear": [
+      20,
+      0,
+      160,
+      0
+     ],
+     "stops": [
+      [
+       "#FFFFFF/0.14",
+       0
+      ],
+      [
+       "#FFFFFF/0",
+       0.45
+      ],
+      [
+       "disc5Dark/0.45",
+       1
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M32 216.5 L130 216.5",
+    "stroke": "#FFFFFF/0.45",
+    "width": 3
+   },
+   {
+    "d": "M29 227.5 L151 227.5",
+    "stroke": "disc5Dark/0.7",
+    "width": 3
+   },
+   {
+    "d": "M40 194 L140 194 A9 9 0 0 1 140 212 L40 212 A9 9 0 0 1 40 194 Z",
+    "fill": {
+     "linear": [
+      0,
+      194,
+      0,
+      212
+     ],
+     "stops": [
+      "disc4",
+      "disc4Dark"
+     ]
+    },
+    "part": "disc4"
+   },
+   {
+    "d": "M40 194 L140 194 A9 9 0 0 1 140 212 L40 212 A9 9 0 0 1 40 194 Z",
+    "fill": {
+     "linear": [
+      31,
+      0,
+      149,
+      0
+     ],
+     "stops": [
+      [
+       "#FFFFFF/0.14",
+       0
+      ],
+      [
+       "#FFFFFF/0",
+       0.45
+      ],
+      [
+       "disc4Dark/0.45",
+       1
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M43 198.5 L120 198.5",
+    "stroke": "#FFFFFF/0.45",
+    "width": 3
+   },
+   {
+    "d": "M40 209.5 L140 209.5",
+    "stroke": "disc4Dark/0.7",
+    "width": 3
+   },
+   {
+    "d": "M20 230 L460 230 Q468 230 468 238 L12 238 Q12 230 20 230 Z",
+    "fill": "woodLight",
+    "part": "base",
+    "change": {
+     "param": "n",
+     "translate": [
+      [
+       0,
+       -36
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M12 238 L468 238 L468 260 Q468 270 458 270 L22 270 Q12 270 12 260 Z",
+    "fill": {
+     "linear": [
+      0,
+      238,
+      0,
+      270
+     ],
+     "stops": [
+      "wood",
+      "woodDark"
+     ]
+    },
+    "part": "base",
+    "change": {
+     "param": "n",
+     "translate": [
+      [
+       0,
+       -36
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M40 252 C120 248 200 256 280 251 C340 248 400 254 450 250",
+    "stroke": "woodDark/0.35",
+    "width": 2,
+    "change": {
+     "param": "n",
+     "translate": [
+      [
+       0,
+       -36
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M16 239.5 L464 239.5",
+    "stroke": "woodLight/0.6",
+    "width": 2,
+    "change": {
+     "param": "n",
+     "translate": [
+      [
+       0,
+       -36
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M18 232 a72 4 0 1 0 144 0 a72 4 0 1 0 -144 0",
+    "fill": "shade/0.25",
+    "blur": 3,
+    "change": {
+     "param": "n",
+     "translate": [
+      [
+       0,
+       -36
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M90 132 Q220 10 390 62",
+    "stroke": "@glow/0.7",
+    "width": 3,
+    "change": {
+     "param": "step",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M51 176 L129 176 A9 9 0 0 1 129 194 L51 194 A9 9 0 0 1 51 176 Z",
+    "fill": {
+     "linear": [
+      0,
+      176,
+      0,
+      194
+     ],
+     "stops": [
+      "disc3",
+      "disc3Dark"
+     ]
+    },
+    "part": "disc3"
+   },
+   {
+    "d": "M51 176 L129 176 A9 9 0 0 1 129 194 L51 194 A9 9 0 0 1 51 176 Z",
+    "fill": {
+     "linear": [
+      42,
+      0,
+      138,
+      0
+     ],
+     "stops": [
+      [
+       "#FFFFFF/0.14",
+       0
+      ],
+      [
+       "#FFFFFF/0",
+       0.45
+      ],
+      [
+       "disc3Dark/0.45",
+       1
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M54 180.5 L110 180.5",
+    "stroke": "#FFFFFF/0.45",
+    "width": 3
+   },
+   {
+    "d": "M51 191.5 L129 191.5",
+    "stroke": "disc3Dark/0.7",
+    "width": 3
+   },
+   {
+    "d": "M62 158 L118 158 A9 9 0 0 1 118 176 L62 176 A9 9 0 0 1 62 158 Z",
+    "fill": {
+     "linear": [
+      0,
+      158,
+      0,
+      176
+     ],
+     "stops": [
+      "disc2",
+      "disc2Dark"
+     ]
+    },
+    "part": "disc2"
+   },
+   {
+    "d": "M62 158 L118 158 A9 9 0 0 1 118 176 L62 176 A9 9 0 0 1 62 158 Z",
+    "fill": {
+     "linear": [
+      53,
+      0,
+      127,
+      0
+     ],
+     "stops": [
+      [
+       "#FFFFFF/0.14",
+       0
+      ],
+      [
+       "#FFFFFF/0",
+       0.45
+      ],
+      [
+       "disc2Dark/0.45",
+       1
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M65 162.5 L100 162.5",
+    "stroke": "#FFFFFF/0.45",
+    "width": 3
+   },
+   {
+    "d": "M62 173.5 L118 173.5",
+    "stroke": "disc2Dark/0.7",
+    "width": 3
+   },
+   {
+    "d": "M60 149 a30 14 0 1 0 60 0 a30 14 0 1 0 -60 0",
+    "fill": "disc1/0.45",
+    "blur": 8,
+    "change": {
+     "param": "step",
+     "translate": [
+      [
+       0,
+       0
+      ],
+      [
+       300,
+       -80
+      ]
+     ]
+    },
+    "motion": {
+     "kind": "pulse",
+     "amount": 0.12,
+     "period": 2.4,
+     "origin": [
+      90,
+      149
+     ]
+    }
+   },
+   {
+    "d": "M72 140 L108 140 A9 9 0 0 1 108 158 L72 158 A9 9 0 0 1 72 140 Z",
+    "fill": {
+     "linear": [
+      0,
+      140,
+      0,
+      158
+     ],
+     "stops": [
+      "disc1",
+      "disc1Dark"
+     ]
+    },
+    "part": "disc1",
+    "change": {
+     "param": "step",
+     "translate": [
+      [
+       0,
+       0
+      ],
+      [
+       300,
+       -80
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M72 140 L108 140 A9 9 0 0 1 108 158 L72 158 A9 9 0 0 1 72 140 Z",
+    "fill": {
+     "linear": [
+      63,
+      0,
+      117,
+      0
+     ],
+     "stops": [
+      [
+       "#FFFFFF/0.14",
+       0
+      ],
+      [
+       "#FFFFFF/0",
+       0.45
+      ],
+      [
+       "disc1Dark/0.45",
+       1
+      ]
+     ]
+    },
+    "change": {
+     "param": "step",
+     "translate": [
+      [
+       0,
+       0
+      ],
+      [
+       300,
+       -80
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M75 144.5 L96 144.5",
+    "stroke": "#FFFFFF/0.5",
+    "width": 3,
+    "change": {
+     "param": "step",
+     "translate": [
+      [
+       0,
+       0
+      ],
+      [
+       300,
+       -80
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M72 155.5 L108 155.5",
+    "stroke": "disc1Dark/0.7",
+    "width": 3,
+    "change": {
+     "param": "step",
+     "translate": [
+      [
+       0,
+       0
+      ],
+      [
+       300,
+       -80
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ "renders": {
+  "night": "renders/tower-of-hanoi-night.png",
+  "day": "renders/tower-of-hanoi-day.png"
+ },
+ "checks": {
+  "look": 50,
+  "scores": {
+   "fill": 3,
+   "focus": 3,
+   "depth": 3,
+   "type": 3,
+   "fit": 4,
+   "setting": 2,
+   "polish": 3
+  },
+  "note": "The Tower of Hanoi is small and crowded into the lower left with a thin, hard-to-read arc, a barely noticeable lone red disc floating above the pegs, and a generic starry/sky backdrop, while the bar chart competes for attention and its labels are small.",
+  "layout": "pass",
+  "date": "2026-12-13"
+ }
+}

@@ -1,0 +1,1071 @@
+{
+ "id": "pin-tumbler-lock",
+ "version": 1,
+ "kind": "subject",
+ "title": "Pin tumbler lock",
+ "description": "A cut-open pin tumbler cylinder lock seen from the side: housing, brass plug, five spring-loaded pin stacks of different heights, the shear line and a key that slides in until every pin gap lines up on the shear line. For simple mechanisms, tolerance, security, key combinations and everyday technology.",
+ "tags": [
+  "lock",
+  "pin tumbler",
+  "cylinder lock",
+  "key",
+  "shear line",
+  "spring",
+  "pins",
+  "plug",
+  "tolerance",
+  "security",
+  "combinations",
+  "lock picking",
+  "mechanism",
+  "everyday technology"
+ ],
+ "kinds": [
+  "mechanisms and motion",
+  "algorithms"
+ ],
+ "origin": {
+  "by": "builder",
+  "model": "opus",
+  "seed": "kind: mechanisms and motion, algorithms"
+ },
+ "history": [
+  {
+   "version": 1,
+   "change": "first version"
+  }
+ ],
+ "usage": "Subject('lock', 'pin-tumbler-lock', at: P(0, 0), size: 3.4, spots: [Spot('shear-line', label: 'Shear line')], params: [Param('insert', 1)])\n// parts: key, plug, housing, driver-pin, key-pin, spring, shear-line. anchors: keyhole, bow, top, tail. param insert 0..1 (0 key half in, pins block the plug; 1 key fully in, every gap on the shear line)",
+ "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How a pin tumbler lock opens',\n  steps: ['Locked', 'Key going in', 'Shear line clear', 'Why it is secure'],\n  inputs: [Input('insert', 'Key pushed in', 0.5, min: 0, max: 1)],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final insert = [0.0, f.number('insert'), 1.0, 1.0][f.step];\n  final open = insert > 0.97;\n  return Scene(\n    caption: [\n      'Springs push each pin stack down, so the driver pins cross the gap between plug and housing and the plug cannot turn.',\n      'The cuts on the key lift each key pin by a different amount. Until the key is fully in, some pins still cross the gap.',\n      'With the right key fully in, every gap between key pin and driver pin lies on the shear line, so the plug can turn.',\n      'Five pins with six possible depths each give 7776 keys. Tight tolerances stop a nearly right key from opening it.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('lock', 'pin-tumbler-lock', at: P(0, 0), size: 3.4, tone: 'main',\n            params: [Param('insert', insert)],\n            spots: [\n              if (f.step == 0) Spot('driver-pin', label: 'Driver pin', tone: 'bad'),\n              if (f.step == 0) Spot('spring', label: 'Spring'),\n              if (f.step == 1) Spot('key', label: 'Key', tone: 'accent'),\n              if (f.step == 1) Spot('key-pin', label: 'Key pin', tone: 'accent'),\n              if (f.step == 2) Spot('shear-line', label: 'Shear line', tone: 'good'),\n              if (f.step == 2) Spot('plug', label: 'Plug', tone: 'good'),\n              if (f.step == 3) Spot('key-pin', label: 'Pin depths', tone: 'accent'),\n              if (f.step == 3) Spot('housing', label: 'Housing'),\n            ]),\n      ]),\n    ],\n    values: [\n      Value('Key in', (insert * 100).round(), unit: '%'),\n      Value('Plug', open ? 'free to turn' : 'blocked'),\n      if (f.step == 3) Value('Key combinations', '6^5 = 7776'),\n    ],\n  );\n}\n",
+ "art": {
+  "box": [
+   460,
+   240
+  ],
+  "ground": false,
+  "palette": {
+   "housing": [
+    "#B9B3D9",
+    "#5B4FA0"
+   ],
+   "housingDark": [
+    "#8A82BC",
+    "#3A2F78"
+   ],
+   "housingLight": [
+    "#E6E2F6",
+    "#8B7FD0"
+   ],
+   "bore": [
+    "#4A3F7A",
+    "#1C1540"
+   ],
+   "boreDeep": [
+    "#2E2558",
+    "#0E0A26"
+   ],
+   "plug": [
+    "#F5C866",
+    "#E8AE3F"
+   ],
+   "plugDark": [
+    "#C98F2E",
+    "#A0681E"
+   ],
+   "plugLight": [
+    "#FFE7A8",
+    "#FFD47A"
+   ],
+   "keyway": [
+    "#8A6526",
+    "#5A3C14"
+   ],
+   "keywayDeep": [
+    "#5E4115",
+    "#2E1D08"
+   ],
+   "driver": [
+    "#C3C9DE",
+    "#AEB7DA"
+   ],
+   "driverDark": [
+    "#8E96B4",
+    "#6870A0"
+   ],
+   "driverLight": [
+    "#EEF1F8",
+    "#DDE3F7"
+   ],
+   "keyPin": [
+    "#F0997A",
+    "#E77B5C"
+   ],
+   "keyPinDark": [
+    "#B85F45",
+    "#9A4632"
+   ],
+   "keyPinLight": [
+    "#FFC9B2",
+    "#FFB394"
+   ],
+   "spring": [
+    "#9AA3C2",
+    "#C9D0EE"
+   ],
+   "springDark": [
+    "#5F678A",
+    "#4A5285"
+   ],
+   "key": [
+    "#D4DAEA",
+    "#BFC9E8"
+   ],
+   "keyDark": [
+    "#97A1BE",
+    "#7480A8"
+   ],
+   "keyLight": [
+    "#F7F9FD",
+    "#EEF2FF"
+   ],
+   "shear": [
+    "#22A894",
+    "#5EF2D6"
+   ]
+  },
+  "parts": {
+   "key": {
+    "label": "Key",
+    "at": [
+     200,
+     168
+    ]
+   },
+   "plug": {
+    "label": "Plug",
+    "at": [
+     300,
+     186
+    ]
+   },
+   "housing": {
+    "label": "Housing",
+    "at": [
+     425,
+     70
+    ]
+   },
+   "driver-pin": {
+    "label": "Driver pin",
+    "at": [
+     314,
+     98
+    ]
+   },
+   "key-pin": {
+    "label": "Key pin",
+    "at": [
+     272,
+     128
+    ]
+   },
+   "spring": {
+    "label": "Spring",
+    "at": [
+     356,
+     52
+    ]
+   },
+   "shear-line": {
+    "label": "Shear line",
+    "at": [
+     196,
+     112
+    ]
+   }
+  },
+  "anchors": {
+   "keyhole": [
+    160,
+    156
+   ],
+   "bow": [
+    100,
+    157
+   ],
+   "top": [
+    305,
+    24
+   ],
+   "tail": [
+    428,
+    151
+   ]
+  },
+  "params": {
+   "insert": {
+    "min": 0,
+    "max": 1,
+    "value": 0.4,
+    "about": "how far the key is pushed in: 0 half in with pins crossing the shear line, 1 fully in with every pin gap on the shear line"
+   }
+  },
+  "shapes": [
+   {
+    "d": "M176 220 a134 10 0 1 0 268 0 a134 10 0 1 0 -268 0",
+    "fill": "boreDeep/0.3",
+    "blur": 8
+   },
+   {
+    "d": "M192 24 L418 24 Q440 24 440 46 L440 186 Q440 208 418 208 L192 208 Q170 208 170 186 L170 46 Q170 24 192 24 Z",
+    "fill": {
+     "linear": [
+      170,
+      24,
+      330,
+      208
+     ],
+     "stops": [
+      "housingLight",
+      "housing",
+      "housingDark"
+     ]
+    },
+    "part": "housing"
+   },
+   {
+    "d": "M206 24 L262 24 L196 208 L170 208 L170 110 Z",
+    "fill": "#FFFFFF/0.14",
+    "blur": 6,
+    "part": "housing"
+   },
+   {
+    "d": "M436 50 L436 186 Q436 204 418 204 L196 204",
+    "stroke": "housingDark/0.7",
+    "width": 5
+   },
+   {
+    "d": "M176 64 L176 46 Q176 30 192 30 L320 30",
+    "stroke": "housingLight/0.85",
+    "width": 4,
+    "blur": 1
+   },
+   {
+    "d": "M168 100 L176 100 L176 198 L168 198 Q158 198 158 188 L158 110 Q158 100 168 100 Z",
+    "fill": {
+     "linear": [
+      158,
+      0,
+      176,
+      0
+     ],
+     "stops": [
+      "plugLight",
+      "plug",
+      "plugDark"
+     ]
+    },
+    "part": "plug"
+   },
+   {
+    "d": "M172 112 L414 112 Q428 112 428 126 L428 176 Q428 190 414 190 L172 190 Z",
+    "fill": {
+     "linear": [
+      0,
+      112,
+      0,
+      190
+     ],
+     "stops": [
+      "plugLight",
+      "plug",
+      "plugDark"
+     ]
+    },
+    "part": "plug"
+   },
+   {
+    "d": "M176 186 L414 186",
+    "stroke": "plugDark/0.8",
+    "width": 4
+   },
+   {
+    "d": "M162 106 L162 192",
+    "stroke": "plugLight/0.8",
+    "width": 2.5,
+    "blur": 1
+   },
+   {
+    "d": "M158 130 L418 130 Q424 130 424 136 L424 176 Q424 182 418 182 L158 182 Z",
+    "fill": {
+     "linear": [
+      0,
+      130,
+      0,
+      182
+     ],
+     "stops": [
+      "keywayDeep",
+      "keyway"
+     ]
+    }
+   },
+   {
+    "d": "M160 134 L420 134",
+    "stroke": "keywayDeep/0.7",
+    "width": 4,
+    "blur": 2
+   },
+   {
+    "d": "M218 130 L218 46 Q218 36 230 36 Q242 36 242 46 L242 130 Z M260 130 L260 46 Q260 36 272 36 Q284 36 284 46 L284 130 Z M302 130 L302 46 Q302 36 314 36 Q326 36 326 46 L326 130 Z M344 130 L344 46 Q344 36 356 36 Q368 36 368 46 L368 130 Z M386 130 L386 46 Q386 36 398 36 Q410 36 410 46 L410 130 Z",
+    "fill": {
+     "linear": [
+      0,
+      36,
+      0,
+      130
+     ],
+     "stops": [
+      "boreDeep",
+      "bore"
+     ]
+    }
+   },
+   {
+    "d": "M220 46 L220 128 M262 46 L262 128 M304 46 L304 128 M346 46 L346 128 M388 46 L388 128",
+    "stroke": "boreDeep/0.8",
+    "width": 3
+   },
+   {
+    "d": "M216 112 L244 112 M258 112 L286 112 M300 112 L328 112 M342 112 L370 112 M384 112 L412 112",
+    "stroke": "plugDark/0.5",
+    "width": 2.5
+   },
+   {
+    "d": "M230 38 L237 42 L223 48 L237 54 L223 60 L237 66 L223 72 L237 78 L223 84 L237 90 L223 96 L237 102 L230 106 M272 38 L279 42 L265 48 L279 54 L265 60 L279 66 L265 72 L279 78 L265 84 L279 90 L265 96 L279 102 L272 106 M314 38 L321 42 L307 48 L321 54 L307 60 L321 66 L307 72 L321 78 L307 84 L321 90 L307 96 L321 102 L314 106 M356 38 L363 42 L349 48 L363 54 L349 60 L363 66 L349 72 L363 78 L349 84 L363 90 L349 96 L363 102 L356 106 M398 38 L405 42 L391 48 L405 54 L391 60 L405 66 L391 72 L405 78 L391 84 L405 90 L391 96 L405 102 L398 106",
+    "stroke": "springDark",
+    "width": 4.5,
+    "part": "spring"
+   },
+   {
+    "d": "M230 38 L237 42 L223 48 L237 54 L223 60 L237 66 L223 72 L237 78 L223 84 L237 90 L223 96 L237 102 L230 106 M272 38 L279 42 L265 48 L279 54 L265 60 L279 66 L265 72 L279 78 L265 84 L279 90 L265 96 L279 102 L272 106 M314 38 L321 42 L307 48 L321 54 L307 60 L321 66 L307 72 L321 78 L307 84 L321 90 L307 96 L321 102 L314 106 M356 38 L363 42 L349 48 L363 54 L349 60 L363 66 L349 72 L363 78 L349 84 L363 90 L349 96 L363 102 L356 106 M398 38 L405 42 L391 48 L405 54 L391 60 L405 66 L391 72 L405 78 L391 84 L405 90 L391 96 L405 102 L398 106",
+    "stroke": "spring",
+    "width": 2.5,
+    "part": "spring"
+   },
+   {
+    "d": "M220 87 Q220 84 223 84 L237 84 Q240 84 240 87 L240 109 Q240 112 237 112 L223 112 Q220 112 220 109 Z",
+    "fill": {
+     "linear": [
+      220,
+      0,
+      240,
+      0
+     ],
+     "stops": [
+      "driverLight",
+      "driver",
+      "driverDark"
+     ]
+    },
+    "part": "driver-pin",
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       -17
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M225 89 L225 107",
+    "stroke": "#FFFFFF/0.6",
+    "width": 2.5,
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       -17
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M262 87 Q262 84 265 84 L279 84 Q282 84 282 87 L282 109 Q282 112 279 112 L265 112 Q262 112 262 109 Z",
+    "fill": {
+     "linear": [
+      262,
+      0,
+      282,
+      0
+     ],
+     "stops": [
+      "driverLight",
+      "driver",
+      "driverDark"
+     ]
+    },
+    "part": "driver-pin",
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       8
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M267 89 L267 107",
+    "stroke": "#FFFFFF/0.6",
+    "width": 2.5,
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       8
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M304 87 Q304 84 307 84 L321 84 Q324 84 324 87 L324 109 Q324 112 321 112 L307 112 Q304 112 304 109 Z",
+    "fill": {
+     "linear": [
+      304,
+      0,
+      324,
+      0
+     ],
+     "stops": [
+      "driverLight",
+      "driver",
+      "driverDark"
+     ]
+    },
+    "part": "driver-pin",
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       -20
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M309 89 L309 107",
+    "stroke": "#FFFFFF/0.6",
+    "width": 2.5,
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       -20
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M346 87 Q346 84 349 84 L363 84 Q366 84 366 87 L366 109 Q366 112 363 112 L349 112 Q346 112 346 109 Z",
+    "fill": {
+     "linear": [
+      346,
+      0,
+      366,
+      0
+     ],
+     "stops": [
+      "driverLight",
+      "driver",
+      "driverDark"
+     ]
+    },
+    "part": "driver-pin",
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       6
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M351 89 L351 107",
+    "stroke": "#FFFFFF/0.6",
+    "width": 2.5,
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       6
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M388 87 Q388 84 391 84 L405 84 Q408 84 408 87 L408 109 Q408 112 405 112 L391 112 Q388 112 388 109 Z",
+    "fill": {
+     "linear": [
+      388,
+      0,
+      408,
+      0
+     ],
+     "stops": [
+      "driverLight",
+      "driver",
+      "driverDark"
+     ]
+    },
+    "part": "driver-pin",
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       22
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M393 89 L393 107",
+    "stroke": "#FFFFFF/0.6",
+    "width": 2.5,
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       22
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M220 113 L240 113 L240 150 Q240 158 230 158 Q220 158 220 150 Z",
+    "fill": {
+     "linear": [
+      220,
+      0,
+      240,
+      0
+     ],
+     "stops": [
+      "keyPinLight",
+      "keyPin",
+      "keyPinDark"
+     ]
+    },
+    "part": "key-pin",
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       -17
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M225 117 L225 148",
+    "stroke": "#FFFFFF/0.5",
+    "width": 2.5,
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       -17
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M262 113 L282 113 L282 138 Q282 146 272 146 Q262 146 262 138 Z",
+    "fill": {
+     "linear": [
+      262,
+      0,
+      282,
+      0
+     ],
+     "stops": [
+      "keyPinLight",
+      "keyPin",
+      "keyPinDark"
+     ]
+    },
+    "part": "key-pin",
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       8
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M267 117 L267 136",
+    "stroke": "#FFFFFF/0.5",
+    "width": 2.5,
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       8
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M304 113 L324 113 L324 156 Q324 164 314 164 Q304 164 304 156 Z",
+    "fill": {
+     "linear": [
+      304,
+      0,
+      324,
+      0
+     ],
+     "stops": [
+      "keyPinLight",
+      "keyPin",
+      "keyPinDark"
+     ]
+    },
+    "part": "key-pin",
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       -20
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M309 117 L309 154",
+    "stroke": "#FFFFFF/0.5",
+    "width": 2.5,
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       -20
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M346 113 L366 113 L366 142 Q366 150 356 150 Q346 150 346 142 Z",
+    "fill": {
+     "linear": [
+      346,
+      0,
+      366,
+      0
+     ],
+     "stops": [
+      "keyPinLight",
+      "keyPin",
+      "keyPinDark"
+     ]
+    },
+    "part": "key-pin",
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       6
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M351 117 L351 140",
+    "stroke": "#FFFFFF/0.5",
+    "width": 2.5,
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       6
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M388 113 L408 113 L408 134 Q408 142 398 142 Q388 142 388 134 Z",
+    "fill": {
+     "linear": [
+      388,
+      0,
+      408,
+      0
+     ],
+     "stops": [
+      "keyPinLight",
+      "keyPin",
+      "keyPinDark"
+     ]
+    },
+    "part": "key-pin",
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       22
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M393 117 L393 132",
+    "stroke": "#FFFFFF/0.5",
+    "width": 2.5,
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       0,
+       22
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M164 112 L432 112",
+    "stroke": "shear/0.45",
+    "width": 7,
+    "blur": 4,
+    "part": "shear-line",
+    "change": {
+     "param": "insert",
+     "opacity": [
+      0.3,
+      1
+     ]
+    },
+    "motion": {
+     "kind": "flicker",
+     "amount": 0.3,
+     "period": 2.4
+    }
+   },
+   {
+    "d": "M164 112 L432 112",
+    "stroke": "shear",
+    "width": 2.5,
+    "part": "shear-line"
+   },
+   {
+    "d": "M132 140 L152 140 L152 176 L132 176 Z",
+    "fill": {
+     "linear": [
+      0,
+      140,
+      0,
+      176
+     ],
+     "stops": [
+      "keyLight",
+      "key",
+      "keyDark"
+     ]
+    },
+    "part": "key",
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       -56,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M150 136 L206 136 L224 158 L236 158 L251 138 L266 146 L278 146 L293 138 L308 164 L320 164 L335 138 L350 150 L362 150 L377 138 L392 142 L404 142 L416 152 L422 166 L416 178 L150 178 Z",
+    "fill": {
+     "linear": [
+      0,
+      136,
+      0,
+      178
+     ],
+     "stops": [
+      "keyLight",
+      "key",
+      "keyDark"
+     ]
+    },
+    "part": "key",
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       -56,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M156 171 L408 171",
+    "stroke": "keyDark/0.65",
+    "width": 2.5,
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       -56,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M154 140 L204 140",
+    "stroke": "#FFFFFF/0.65",
+    "width": 2.5,
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       -56,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M100 118 C126 118 140 136 140 157 C140 178 126 196 100 196 C74 196 60 178 60 157 C60 136 74 118 100 118 Z",
+    "fill": {
+     "radial": [
+      84,
+      134,
+      72
+     ],
+     "stops": [
+      "keyLight",
+      "key",
+      "keyDark"
+     ]
+    },
+    "part": "key",
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       -56,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M136 170 C130 186 118 194 100 194 C82 194 70 186 64 170",
+    "stroke": "keyDark/0.7",
+    "width": 3,
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       -56,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M88 157 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+    "fill": {
+     "radial": [
+      100,
+      160,
+      12
+     ],
+     "stops": [
+      "boreDeep",
+      "bore"
+     ]
+    },
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       -56,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M76 140 C82 128 94 124 106 124",
+    "stroke": "#FFFFFF/0.75",
+    "width": 3,
+    "blur": 1,
+    "change": {
+     "param": "insert",
+     "translate": [
+      [
+       -56,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ "renders": {
+  "night": "renders/pin-tumbler-lock-night.png",
+  "day": "renders/pin-tumbler-lock-day.png"
+ },
+ "checks": {
+  "look": 64,
+  "scores": {
+   "fill": 4,
+   "focus": 4,
+   "depth": 4,
+   "type": 3,
+   "fit": 5,
+   "setting": 2,
+   "polish": 3
+  },
+  "note": "The setting is a generic brick-wall backdrop with faint lab flasks that doesn't suit a lock, and the small side-panel text plus the label lines crossing the housing and a slightly cluttered key/pin area weaken polish and readability.",
+  "layout": "pass",
+  "date": "2026-12-13"
+ }
+}

@@ -1,0 +1,995 @@
+{
+ "id": "balance-scale",
+ "version": 1,
+ "kind": "subject",
+ "title": "Balance scale",
+ "description": "A classic brass two-pan balance on a column on a wooden foot, with a tapered beam, a pointer swinging over an ivory scale arc, and two hanging pans. The 'tilt' param tips the beam and lowers one pan. For comparing quantities, equations as balance, mass and weight, weights and measures, trade and money history, and justice as a symbol.",
+ "tags": [
+  "balance",
+  "scale",
+  "balance scale",
+  "two-pan balance",
+  "weighing",
+  "mass",
+  "weight",
+  "comparison",
+  "equation",
+  "equality",
+  "inequality",
+  "algebra",
+  "measurement",
+  "weights and measures",
+  "trade",
+  "merchant",
+  "money",
+  "justice",
+  "law",
+  "equilibrium",
+  "lever",
+  "torque"
+ ],
+ "kinds": [
+  "charts and distributions",
+  "mechanisms and motion"
+ ],
+ "origin": {
+  "by": "builder",
+  "model": "opus",
+  "seed": "kind: charts and distributions, mechanisms and motion"
+ },
+ "history": [
+  {
+   "version": 1,
+   "change": "first version"
+  }
+ ],
+ "usage": "Subject('s', 'balance-scale', at: P(0, 0), size: 3.2, spots: [Spot('leftPan', label: 'Heavier side')], params: [Param('tilt', -0.6)])\n// parts: leftPan, rightPan, beam, pivot, pointer, scale. anchors: leftLoad, rightLoad, top, base.\n// param tilt -1..1: -1 left pan down, 0 level, 1 right pan down. Link items to 's.leftLoad' / 's.rightLoad'.",
+ "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'An equation is a balance',\n  steps: ['Balanced', 'Add to one side', 'Same to both sides', 'Solved'],\n  look: 'studio',\n);\n\nScene frame(Frame f) {\n  final left = ['x + 3', 'x + 3 + 2', 'x + 3 - 3', 'x'][f.step];\n  final right = ['7', '7', '7 - 3', '4'][f.step];\n  final tilt = [0.0, -0.8, 0.0, 0.0][f.step];\n  final even = f.step != 1;\n  return Scene(\n    caption: [\n      'An equation is a balance: x + 3 on the left weighs exactly as much as 7 on the right.',\n      'Add 2 to the left only and the left pan drops. The two sides are no longer equal.',\n      'Take 3 from both sides instead and the beam stays level.',\n      'What is left on the pans is the answer: x weighs as much as 4.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Subject('s', 'balance-scale', at: P(0, 0), size: 3.2,\n              spots: [\n                if (f.step == 0) Spot('pointer', label: 'Pointer at zero'),\n                if (f.step == 1) Spot('leftPan', label: 'Heavier side', tone: 'bad'),\n                if (f.step == 2) Spot('beam', label: 'Beam level'),\n                if (f.step == 3) Spot('scale', label: 'Still balanced', tone: 'good'),\n              ],\n              params: [Param('tilt', tilt)]),\n          Node('l', left, at: P(-2.8, 0.9), shape: 'pill',\n              tone: f.step == 1 ? 'bad' : f.step == 3 ? 'good' : 'main'),\n          Node('r', right, at: P(2.8, 0.9), shape: 'pill',\n              tone: f.step == 3 ? 'good' : 'main'),\n        ],\n        links: [\n          Link('l', 's.leftLoad', style: 'dashed'),\n          Link('r', 's.rightLoad', style: 'dashed'),\n        ],\n      ),\n    ],\n    values: [Value('Left', left), Value('Right', right), Value('Balanced', even ? 'yes' : 'no')],\n  );\n}\n",
+ "art": {
+  "box": [
+   320,
+   290
+  ],
+  "ground": true,
+  "palette": {
+   "brass": [
+    "#E9B949",
+    "#D9A23A"
+   ],
+   "brassLight": [
+    "#FFE7A0",
+    "#F7D27A"
+   ],
+   "brassDark": [
+    "#A8752A",
+    "#7E5418"
+   ],
+   "brassDeep": [
+    "#6E4A1C",
+    "#4A2F10"
+   ],
+   "panIn": [
+    "#C8913A",
+    "#8E5F22"
+   ],
+   "chain": [
+    "#9A6E2C",
+    "#C9A055"
+   ],
+   "dial": [
+    "#FFF6E0",
+    "#F3E3BF"
+   ],
+   "dialShade": [
+    "#EAD7AE",
+    "#D9C08E"
+   ],
+   "dialInk": [
+    "#7A5A2A",
+    "#5A3F18"
+   ],
+   "wood": [
+    "#7A4E2E",
+    "#5E3820"
+   ],
+   "woodLight": [
+    "#A06A40",
+    "#80522E"
+   ],
+   "woodDark": [
+    "#4E2F1A",
+    "#341D0E"
+   ],
+   "ruby": [
+    "#E5586A",
+    "#FF6A7E"
+   ]
+  },
+  "parts": {
+   "leftPan": {
+    "label": "Left pan",
+    "at": [
+     50,
+     200
+    ]
+   },
+   "rightPan": {
+    "label": "Right pan",
+    "at": [
+     270,
+     200
+    ]
+   },
+   "beam": {
+    "label": "Beam",
+    "at": [
+     100,
+     88
+    ]
+   },
+   "pivot": {
+    "label": "Pivot",
+    "at": [
+     160,
+     90
+    ]
+   },
+   "pointer": {
+    "label": "Pointer",
+    "at": [
+     160,
+     120
+    ]
+   },
+   "scale": {
+    "label": "Scale",
+    "at": [
+     178,
+     150
+    ]
+   }
+  },
+  "anchors": {
+   "leftLoad": [
+    50,
+    176
+   ],
+   "rightLoad": [
+    270,
+    176
+   ],
+   "top": [
+    160,
+    53
+   ],
+   "base": [
+    160,
+    284
+   ]
+  },
+  "params": {
+   "tilt": {
+    "min": -1,
+    "max": 1,
+    "value": 0,
+    "about": "beam tilt: -1 left pan down, 0 level, 1 right pan down"
+   }
+  },
+  "shapes": [
+   {
+    "d": "M160 150 m-130 0 a130 110 0 1 0 260 0 a130 110 0 1 0 -260 0",
+    "fill": "@glow/0.10",
+    "blur": 30
+   },
+   {
+    "d": "M88 270 C88 260 112 254 160 254 C208 254 232 260 232 270 L232 276 C232 281 228 284 222 284 L98 284 C92 284 88 281 88 276 Z",
+    "fill": {
+     "linear": [
+      0,
+      254,
+      0,
+      284
+     ],
+     "stops": [
+      "woodLight",
+      "wood",
+      "woodDark"
+     ]
+    }
+   },
+   {
+    "d": "M88 274 L232 274 L232 276 C232 281 228 284 222 284 L98 284 C92 284 88 281 88 276 Z",
+    "fill": "woodDark/0.6"
+   },
+   {
+    "d": "M102 262 C122 257 198 257 218 262",
+    "stroke": "woodLight/0.8",
+    "width": 2
+   },
+   {
+    "d": "M122 254 C122 245 136 240 160 240 C184 240 198 245 198 254 Z",
+    "fill": {
+     "linear": [
+      122,
+      0,
+      198,
+      0
+     ],
+     "stops": [
+      [
+       "brassLight",
+       0
+      ],
+      [
+       "brass",
+       0.4
+      ],
+      [
+       "brassDark",
+       1
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M132 249 C142 244 152 242.5 160 242.5",
+    "stroke": "#FFFFFF/0.5",
+    "width": 2
+   },
+   {
+    "d": "M144 240 L176 240 L176 232 C176 229 174 228 171 228 L149 228 C146 228 144 229 144 232 Z",
+    "fill": {
+     "linear": [
+      144,
+      0,
+      176,
+      0
+     ],
+     "stops": [
+      [
+       "brassLight",
+       0
+      ],
+      [
+       "brass",
+       0.4
+      ],
+      [
+       "brassDark",
+       1
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M150 228 L170 228 L168 108 L152 108 Z",
+    "fill": {
+     "linear": [
+      150,
+      0,
+      170,
+      0
+     ],
+     "stops": [
+      [
+       "brassLight",
+       0
+      ],
+      [
+       "brass",
+       0.35
+      ],
+      [
+       "brassDark",
+       1
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M157 114 L156.5 224 M164 114 L164.5 224",
+    "stroke": "brassDark/0.45",
+    "width": 2
+   },
+   {
+    "d": "M154 114 L153.5 222",
+    "stroke": "#FFFFFF/0.45",
+    "width": 2.5,
+    "blur": 1
+   },
+   {
+    "d": "M157 64 L163 64 L163 100 L157 100 Z",
+    "fill": {
+     "linear": [
+      157,
+      0,
+      163,
+      0
+     ],
+     "stops": [
+      "brassLight",
+      "brassDark"
+     ]
+    }
+   },
+   {
+    "d": "M153 60 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+    "fill": {
+     "radial": [
+      157,
+      57,
+      10
+     ],
+     "stops": [
+      "brassLight",
+      "brass",
+      "brassDark"
+     ]
+    }
+   },
+   {
+    "d": "M155.5 57.5 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M144 108 C144 101 150 98 160 98 C170 98 176 101 176 108 L176 112 L144 112 Z",
+    "fill": {
+     "linear": [
+      144,
+      0,
+      176,
+      0
+     ],
+     "stops": [
+      [
+       "brassLight",
+       0
+      ],
+      [
+       "brass",
+       0.4
+      ],
+      [
+       "brassDark",
+       1
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M133.8 157.9 A70 70 0 0 0 186.2 157.9 L178.7 139.4 A50 50 0 0 1 141.3 139.4 Z",
+    "fill": "brassDeep/0.35",
+    "blur": 3
+   },
+   {
+    "d": "M133.8 154.9 A70 70 0 0 0 186.2 154.9 L178.7 136.4 A50 50 0 0 1 141.3 136.4 Z",
+    "fill": {
+     "linear": [
+      0,
+      136,
+      0,
+      160
+     ],
+     "stops": [
+      "dial",
+      "dialShade"
+     ]
+    },
+    "part": "scale"
+   },
+   {
+    "d": "M133.8 154.9 A70 70 0 0 0 186.2 154.9 L178.7 136.4 A50 50 0 0 1 141.3 136.4 Z",
+    "stroke": "brassDark",
+    "width": 2.5,
+    "part": "scale"
+   },
+   {
+    "d": "M169.4 143.2 L171.1 153 M150.6 143.2 L148.9 153 M178.5 140.7 L181.9 150.1 M141.5 140.7 L138.1 150.1",
+    "stroke": "dialInk",
+    "width": 2,
+    "part": "scale"
+   },
+   {
+    "d": "M160 143.5 L160 155",
+    "stroke": "ruby",
+    "width": 3,
+    "part": "scale"
+   },
+   {
+    "d": "M157 96 L163 96 L161.2 150 L160 160 L158.8 150 Z",
+    "fill": {
+     "linear": [
+      157,
+      0,
+      163,
+      0
+     ],
+     "stops": [
+      "brass",
+      "brassDeep"
+     ]
+    },
+    "part": "pointer",
+    "change": {
+     "param": "tilt",
+     "rotate": [
+      -12,
+      12
+     ],
+     "origin": [
+      160,
+      90
+     ]
+    }
+   },
+   {
+    "d": "M50 87 C100 85 130 83 160 81 C190 83 220 85 270 87 L270 93 C220 95 190 97 160 99 C130 97 100 95 50 93 Z",
+    "fill": {
+     "linear": [
+      0,
+      81,
+      0,
+      99
+     ],
+     "stops": [
+      [
+       "brassLight",
+       0
+      ],
+      [
+       "brass",
+       0.45
+      ],
+      [
+       "brassDark",
+       1
+      ]
+     ]
+    },
+    "part": "beam",
+    "change": {
+     "param": "tilt",
+     "rotate": [
+      -12,
+      12
+     ],
+     "origin": [
+      160,
+      90
+     ]
+    }
+   },
+   {
+    "d": "M58 87.5 C100 85.5 130 84 160 83 C190 84 220 85.5 262 87.5",
+    "stroke": "#FFFFFF/0.5",
+    "width": 2,
+    "change": {
+     "param": "tilt",
+     "rotate": [
+      -12,
+      12
+     ],
+     "origin": [
+      160,
+      90
+     ]
+    }
+   },
+   {
+    "d": "M58 92.5 C100 94.5 130 96 160 97 C190 96 220 94.5 262 92.5",
+    "stroke": "brassDeep/0.5",
+    "width": 2,
+    "change": {
+     "param": "tilt",
+     "rotate": [
+      -12,
+      12
+     ],
+     "origin": [
+      160,
+      90
+     ]
+    }
+   },
+   {
+    "d": "M138 83 C134 76 142 72 146 77 M182 83 C186 76 178 72 174 77",
+    "stroke": "brassDark",
+    "width": 2.2,
+    "part": "beam",
+    "change": {
+     "param": "tilt",
+     "rotate": [
+      -12,
+      12
+     ],
+     "origin": [
+      160,
+      90
+     ]
+    }
+   },
+   {
+    "d": "M44 90 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+    "fill": {
+     "radial": [
+      48,
+      88,
+      8
+     ],
+     "stops": [
+      "brassLight",
+      "brassDark"
+     ]
+    },
+    "part": "beam",
+    "change": {
+     "param": "tilt",
+     "rotate": [
+      -12,
+      12
+     ],
+     "origin": [
+      160,
+      90
+     ]
+    }
+   },
+   {
+    "d": "M264 90 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+    "fill": {
+     "radial": [
+      268,
+      88,
+      8
+     ],
+     "stops": [
+      "brassLight",
+      "brassDark"
+     ]
+    },
+    "part": "beam",
+    "change": {
+     "param": "tilt",
+     "rotate": [
+      -12,
+      12
+     ],
+     "origin": [
+      160,
+      90
+     ]
+    }
+   },
+   {
+    "d": "M150 90 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      156,
+      86,
+      14
+     ],
+     "stops": [
+      "brassLight",
+      "brass",
+      "brassDark"
+     ]
+    },
+    "part": "pivot"
+   },
+   {
+    "d": "M150 90 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "stroke": "brassDeep",
+    "width": 2,
+    "part": "pivot"
+   },
+   {
+    "d": "M152 90 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0",
+    "fill": "ruby/0.45",
+    "blur": 4,
+    "motion": {
+     "kind": "pulse",
+     "amount": 0.15,
+     "period": 2.8,
+     "origin": [
+      160,
+      90
+     ]
+    }
+   },
+   {
+    "d": "M156 90 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+    "fill": {
+     "radial": [
+      158.5,
+      88.5,
+      5
+     ],
+     "stops": [
+      "#FFB3BD",
+      "ruby"
+     ]
+    },
+    "part": "pivot"
+   },
+   {
+    "d": "M157.2 88.2 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0",
+    "fill": "#FFFFFF/0.8"
+   },
+   {
+    "d": "M45 99 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+    "stroke": "chain",
+    "width": 2.5,
+    "part": "leftPan",
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       23
+      ],
+      [
+       0,
+       -23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M50 104 L50 175",
+    "stroke": "chain/0.7",
+    "width": 2,
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       23
+      ],
+      [
+       0,
+       -23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M8 182 a42 8 0 1 0 84 0 a42 8 0 1 0 -84 0",
+    "fill": {
+     "linear": [
+      0,
+      174,
+      0,
+      190
+     ],
+     "stops": [
+      "brassDeep",
+      "panIn"
+     ]
+    },
+    "part": "leftPan",
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       23
+      ],
+      [
+       0,
+       -23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M50 104 L9 181 M50 104 L91 181",
+    "stroke": "chain",
+    "width": 2,
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       23
+      ],
+      [
+       0,
+       -23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M8 182 C10 198 28 208 50 208 C72 208 90 198 92 182 C90 187 72 190 50 190 C28 190 10 187 8 182 Z",
+    "fill": {
+     "linear": [
+      8,
+      0,
+      92,
+      0
+     ],
+     "stops": [
+      [
+       "brassLight",
+       0
+      ],
+      [
+       "brass",
+       0.4
+      ],
+      [
+       "brassDark",
+       1
+      ]
+     ]
+    },
+    "part": "leftPan",
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       23
+      ],
+      [
+       0,
+       -23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M10 183 C22 189 78 189 90 183",
+    "stroke": "brassLight",
+    "width": 2,
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       23
+      ],
+      [
+       0,
+       -23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M22 192 C28 200 38 204 46 205",
+    "stroke": "#FFFFFF/0.45",
+    "width": 2.5,
+    "blur": 1,
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       23
+      ],
+      [
+       0,
+       -23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M42 207 L58 207 L56 212 L44 212 Z",
+    "fill": "brassDark",
+    "part": "leftPan",
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       23
+      ],
+      [
+       0,
+       -23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M265 99 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+    "stroke": "chain",
+    "width": 2.5,
+    "part": "rightPan",
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       -23
+      ],
+      [
+       0,
+       23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M270 104 L270 175",
+    "stroke": "chain/0.7",
+    "width": 2,
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       -23
+      ],
+      [
+       0,
+       23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M228 182 a42 8 0 1 0 84 0 a42 8 0 1 0 -84 0",
+    "fill": {
+     "linear": [
+      0,
+      174,
+      0,
+      190
+     ],
+     "stops": [
+      "brassDeep",
+      "panIn"
+     ]
+    },
+    "part": "rightPan",
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       -23
+      ],
+      [
+       0,
+       23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M270 104 L229 181 M270 104 L311 181",
+    "stroke": "chain",
+    "width": 2,
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       -23
+      ],
+      [
+       0,
+       23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M228 182 C230 198 248 208 270 208 C292 208 310 198 312 182 C310 187 292 190 270 190 C248 190 230 187 228 182 Z",
+    "fill": {
+     "linear": [
+      228,
+      0,
+      312,
+      0
+     ],
+     "stops": [
+      [
+       "brassLight",
+       0
+      ],
+      [
+       "brass",
+       0.4
+      ],
+      [
+       "brassDark",
+       1
+      ]
+     ]
+    },
+    "part": "rightPan",
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       -23
+      ],
+      [
+       0,
+       23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M230 183 C242 189 298 189 310 183",
+    "stroke": "brassLight",
+    "width": 2,
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       -23
+      ],
+      [
+       0,
+       23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M242 192 C248 200 258 204 266 205",
+    "stroke": "#FFFFFF/0.45",
+    "width": 2.5,
+    "blur": 1,
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       -23
+      ],
+      [
+       0,
+       23
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M262 207 L278 207 L276 212 L264 212 Z",
+    "fill": "brassDark",
+    "part": "rightPan",
+    "change": {
+     "param": "tilt",
+     "translate": [
+      [
+       0,
+       -23
+      ],
+      [
+       0,
+       23
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ "renders": {
+  "night": "renders/balance-scale-night.png",
+  "day": "renders/balance-scale-day.png"
+ },
+ "checks": {
+  "look": 61,
+  "scores": {
+   "fill": 2,
+   "focus": 4,
+   "depth": 4,
+   "type": 3,
+   "fit": 5,
+   "setting": 2,
+   "polish": 4
+  },
+  "note": "The scale occupies only the middle of the stage with large empty areas around it, and the backdrop (plain starry night / pale sky gradient) says nothing about weighing, with small label text and a side panel adding little.",
+  "layout": "pass",
+  "date": "2026-12-13"
+ }
+}

@@ -1,0 +1,832 @@
+{
+ "id": "island-contour-relief",
+ "version": 1,
+ "kind": "subject",
+ "title": "Island with contour lines",
+ "description": "An island in oblique view whose hills are stacked contour bands, with two peaks, a ridge, a valley river, a beach, a harbour and a small village. The sea_level param raises the water and floods the low contours. For reading topographic maps, elevation, sea level rise and landform vocabulary.",
+ "tags": [
+  "island",
+  "contour lines",
+  "topographic map",
+  "elevation",
+  "relief",
+  "height",
+  "peak",
+  "ridge",
+  "valley",
+  "river",
+  "beach",
+  "harbour",
+  "village",
+  "sea level",
+  "sea level rise",
+  "flooding",
+  "landforms",
+  "geography",
+  "map reading"
+ ],
+ "kinds": [
+  "maps"
+ ],
+ "origin": {
+  "by": "builder",
+  "model": "opus",
+  "seed": "kind: maps"
+ },
+ "history": [
+  {
+   "version": 1,
+   "change": "first version"
+  }
+ ],
+ "usage": "Subject('isl', 'island-contour-relief', at: P(0, 0), size: 3.6, spots: [Spot('contour', label: 'Contour line'), Spot('peak', label: 'Peak')], params: [Param('sea_level', 0.5)])\n// parts: peak, contour, ridge, valley, river, beach, harbour, village. anchors: summit, summit2, mouth, harbour, sea. param sea_level 0..1 (0 today, 1 beach drowned and low contour flooded)",
+ "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Reading contour lines on an island',\n  steps: ['The island', 'Contour lines', 'Peaks and ridge', 'Valley and river', 'Sea level rises'],\n  inputs: [Input('sea', 'Sea level rise', 0.7, min: 0, max: 1)],\n  look: 'map',\n);\n\nScene frame(Frame f) {\n  final sea = f.step == 4 ? f.number('sea') : 0.0;\n  final spots = [\n    [Spot('beach', label: 'Beach'), Spot('harbour', label: 'Harbour'), Spot('village', label: 'Village')],\n    [Spot('contour', label: 'Contour line', tone: 'accent')],\n    [Spot('peak', label: 'Peak', tone: 'accent'), Spot('ridge', label: 'Ridge')],\n    [Spot('valley', label: 'Valley'), Spot('river', label: 'River', tone: 'accent')],\n    [Spot('beach', label: 'Beach', tone: 'bad'), Spot('village', label: 'Village', tone: 'bad')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'An island seen from the side: the sea all round, a sandy beach, a harbour and a small village on the low ground.',\n      'Each contour line joins points at the same height. Here every band is 50 m higher than the one below it.',\n      'Closed rings that get smaller and smaller mark a peak. The ridge is the high line joining the two peaks.',\n      'Between the peaks the contours bend inward to form a valley, and the river runs down it to the sea.',\n      'When the sea rises, water creeps up the lowest contours: the beach goes first, then the harbour front and the village.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('isl', 'island-contour-relief', at: P(0, 0), size: 3.6,\n            spots: spots, params: [Param('sea_level', sea)]),\n      ]),\n    ],\n    values: [\n      Value('Contour interval', '50 m'),\n      if (f.step == 4) Value('Sea rise', (sea * 30).round(), unit: 'm'),\n    ],\n  );\n}\n",
+ "art": {
+  "box": [
+   320,
+   220
+  ],
+  "ground": false,
+  "palette": {
+   "seaDeep": [
+    "#5B8FD9",
+    "#1E2F7A"
+   ],
+   "sea": [
+    "#8EC3F0",
+    "#3A5BC4"
+   ],
+   "shallow": [
+    "#B9E4F5",
+    "#5C86D8"
+   ],
+   "foam": [
+    "#FFFFFF",
+    "#C9D8FF"
+   ],
+   "sand": [
+    "#F6DFA8",
+    "#DDB872"
+   ],
+   "sandDark": [
+    "#D9B474",
+    "#A9833F"
+   ],
+   "g1": [
+    "#B2E095",
+    "#63B26C"
+   ],
+   "g1Dark": [
+    "#78B565",
+    "#3C7F4C"
+   ],
+   "g2": [
+    "#86C777",
+    "#4A9A5C"
+   ],
+   "g2Dark": [
+    "#5A9E55",
+    "#2E6E41"
+   ],
+   "g3": [
+    "#C8D47C",
+    "#93A752"
+   ],
+   "g3Dark": [
+    "#94A353",
+    "#62742F"
+   ],
+   "g4": [
+    "#DDB77C",
+    "#B98A52"
+   ],
+   "g4Dark": [
+    "#AF8650",
+    "#7E5932"
+   ],
+   "g5": [
+    "#C48E66",
+    "#966342"
+   ],
+   "g5Dark": [
+    "#8F5F3E",
+    "#633F28"
+   ],
+   "cap": [
+    "#F7F1E8",
+    "#E2DCF6"
+   ],
+   "capDark": [
+    "#C9BFB4",
+    "#9F98C2"
+   ],
+   "line": [
+    "#FFFFFF",
+    "#ECE6FF"
+   ],
+   "ridge": [
+    "#FFF1C9",
+    "#FFE08A"
+   ],
+   "river": [
+    "#4FA6E8",
+    "#7FC4FF"
+   ],
+   "riverLight": [
+    "#E2F5FF",
+    "#D2EEFF"
+   ],
+   "stone": [
+    "#C2BAAF",
+    "#8A85AE"
+   ],
+   "stoneDark": [
+    "#8C8479",
+    "#57527A"
+   ],
+   "wall": [
+    "#FFF4E0",
+    "#EADCC6"
+   ],
+   "wallDark": [
+    "#E2CFAE",
+    "#B9A68A"
+   ],
+   "roof": [
+    "#E0705A",
+    "#C94F4A"
+   ],
+   "window": [
+    "#FFD36B",
+    "#FFD36B"
+   ],
+   "tree": [
+    "#5DAA52",
+    "#3A8448"
+   ],
+   "treeDark": [
+    "#3D7A3A",
+    "#24573A"
+   ],
+   "trunk": [
+    "#8A5A2B",
+    "#6A4424"
+   ],
+   "hull": [
+    "#7A4E33",
+    "#5A3A26"
+   ],
+   "sail": [
+    "#FFFFFF",
+    "#EDE8FF"
+   ]
+  },
+  "parts": {
+   "peak": {
+    "label": "Peak",
+    "at": [
+     134,
+     64
+    ]
+   },
+   "contour": {
+    "label": "Contour line",
+    "at": [
+     77,
+     122
+    ]
+   },
+   "ridge": {
+    "label": "Ridge",
+    "at": [
+     156,
+     78
+    ]
+   },
+   "valley": {
+    "label": "Valley",
+    "at": [
+     183,
+     118
+    ]
+   },
+   "river": {
+    "label": "River",
+    "at": [
+     188,
+     162
+    ]
+   },
+   "beach": {
+    "label": "Beach",
+    "at": [
+     52,
+     160
+    ]
+   },
+   "harbour": {
+    "label": "Harbour",
+    "at": [
+     252,
+     196
+    ]
+   },
+   "village": {
+    "label": "Village",
+    "at": [
+     224,
+     154
+    ]
+   }
+  },
+  "anchors": {
+   "summit": [
+    134,
+    62
+   ],
+   "summit2": [
+    228,
+    76
+   ],
+   "mouth": [
+    194,
+    188
+   ],
+   "harbour": [
+    254,
+    198
+   ],
+   "sea": [
+    30,
+    190
+   ]
+  },
+  "params": {
+   "sea_level": {
+    "min": 0,
+    "max": 1,
+    "value": 0,
+    "about": "sea level: 0 is today, 1 drowns the beach and floods the lowest contour band with the village"
+   }
+  },
+  "shapes": [
+   {
+    "d": "M10 150 C10 96 80 58 160 58 C240 58 310 96 310 150 C310 196 240 216 160 216 C80 216 10 196 10 150 Z",
+    "fill": {
+     "radial": [
+      150,
+      120,
+      190
+     ],
+     "stops": [
+      "shallow",
+      "sea",
+      "seaDeep"
+     ]
+    }
+   },
+   {
+    "d": "M10 150 C10 96 80 58 160 58 C240 58 310 96 310 150",
+    "stroke": "foam/0.35",
+    "width": 2.5,
+    "blur": 1
+   },
+   {
+    "d": "M22 168 C30 164 38 164 46 168 M282 196 C290 192 298 192 306 196 M62 202 C70 198 78 198 86 202 M292 150 C298 147 302 147 306 150 M24 122 C30 119 36 119 42 122 M150 206 C158 203 166 203 174 206",
+    "stroke": "foam/0.55",
+    "width": 2
+   },
+   {
+    "d": "M40 146 C38 118 70 98 110 94 C140 76 200 78 236 90 C276 98 296 122 290 146 C286 170 254 186 214 188 C190 202 150 200 120 190 C80 192 44 174 40 146 Z",
+    "fill": "shallow/0.9",
+    "blur": 9
+   },
+   {
+    "d": "M40 146 C38 118 70 98 110 94 C140 76 200 78 236 90 C276 98 296 122 290 146 C286 170 254 186 214 188 C190 202 150 200 120 190 C80 192 44 174 40 146 Z",
+    "fill": "sandDark",
+    "part": "beach"
+   },
+   {
+    "d": "M40 140 C38 112 70 92 110 88 C140 70 200 72 236 84 C276 92 296 116 290 140 C286 164 254 180 214 182 C190 196 150 194 120 184 C80 186 44 168 40 140 Z",
+    "fill": {
+     "linear": [
+      60,
+      80,
+      260,
+      190
+     ],
+     "stops": [
+      "sand",
+      "sandDark"
+     ]
+    },
+    "part": "beach"
+   },
+   {
+    "d": "M46 136 C48 116 72 100 104 96 C80 104 60 118 54 138 Z",
+    "fill": "#FFFFFF/0.4",
+    "blur": 3
+   },
+   {
+    "d": "M40 140 C38 112 70 92 110 88 C140 70 200 72 236 84 C276 92 296 116 290 140 C286 164 254 180 214 182 C190 196 150 194 120 184 C80 186 44 168 40 140 Z",
+    "stroke": "foam/0.85",
+    "width": 2.2
+   },
+   {
+    "d": "M56 166 C55 160 57 154 61 149",
+    "stroke": "trunk",
+    "width": 2.4
+   },
+   {
+    "d": "M61 149 C55 144 50 145 46 150 C52 147 57 148 61 149 Z M61 149 C64 142 70 141 74 144 C69 144 65 146 61 149 Z M61 149 C58 142 58 138 61 135 C62 140 62 145 61 149 Z M61 149 C67 148 71 151 72 156 C68 152 64 150 61 149 Z",
+    "fill": "tree",
+    "motion": {
+     "kind": "sway",
+     "amount": 3,
+     "period": 4,
+     "origin": [
+      61,
+      149
+     ]
+    }
+   },
+   {
+    "d": "M40 140 C38 112 70 92 110 88 C140 70 200 72 236 84 C276 92 296 116 290 140 C286 164 254 180 214 182 C190 196 150 194 120 184 C80 186 44 168 40 140 Z",
+    "fill": "sea/0.9",
+    "change": {
+     "param": "sea_level",
+     "opacity": [
+      0,
+      0.9
+     ]
+    }
+   },
+   {
+    "d": "M236 186 C246 184 262 188 264 196 C262 204 246 206 236 200 Z",
+    "fill": "shallow/0.7",
+    "part": "harbour"
+   },
+   {
+    "d": "M232 181 L236 199",
+    "stroke": "stoneDark",
+    "width": 4.5,
+    "part": "harbour"
+   },
+   {
+    "d": "M232 180 L235.5 197",
+    "stroke": "stone",
+    "width": 2.5,
+    "part": "harbour"
+   },
+   {
+    "d": "M258 178 C272 186 274 200 258 207",
+    "stroke": "stoneDark",
+    "width": 6,
+    "part": "harbour"
+   },
+   {
+    "d": "M258 177 C271 185 273 199 258 205",
+    "stroke": "stone",
+    "width": 3.5,
+    "part": "harbour"
+   },
+   {
+    "d": "M240 195 C242 200 254 200 256 195 Z",
+    "fill": "hull",
+    "part": "harbour"
+   },
+   {
+    "d": "M248 194 L248 183 L255 193 Z",
+    "fill": "sail",
+    "part": "harbour"
+   },
+   {
+    "d": "M278 181 C280 186 292 186 294 181 Z",
+    "fill": "hull",
+    "motion": {
+     "kind": "bob",
+     "amount": 1.5,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M286 180 L286 169 L293 179 Z",
+    "fill": "sail",
+    "motion": {
+     "kind": "bob",
+     "amount": 1.5,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M58 138 C56 116 84 102 116 98 C146 84 196 86 228 94 C262 102 278 120 272 140 C268 158 242 170 210 172 C186 182 150 180 126 174 C92 176 60 162 58 138 Z",
+    "fill": "g1Dark"
+   },
+   {
+    "d": "M58 132 C56 110 84 96 116 92 C146 78 196 80 228 88 C262 96 278 114 272 134 C268 152 242 164 210 166 C186 176 150 174 126 168 C92 170 60 156 58 132 Z",
+    "fill": {
+     "linear": [
+      70,
+      80,
+      260,
+      175
+     ],
+     "stops": [
+      "g1",
+      "g1Dark"
+     ]
+    }
+   },
+   {
+    "d": "M64 126 C70 110 92 100 116 96 C94 104 78 116 72 130 Z",
+    "fill": "#FFFFFF/0.3",
+    "blur": 3
+   },
+   {
+    "d": "M58 132 C56 110 84 96 116 92 C146 78 196 80 228 88 C262 96 278 114 272 134 C268 152 242 164 210 166 C186 176 150 174 126 168 C92 170 60 156 58 132 Z",
+    "stroke": "line/0.75",
+    "width": 2,
+    "part": "contour"
+   },
+   {
+    "d": "M66 134 m-4.5 0 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M264 124 m-4.5 0 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M258 138 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": {
+     "radial": [
+      62,
+      130,
+      9
+     ],
+     "stops": [
+      "tree",
+      "treeDark"
+     ]
+    }
+   },
+   {
+    "d": "M198 160 C210 164 236 162 252 154 C240 160 214 166 198 160 Z",
+    "fill": "treeDark/0.45",
+    "blur": 3,
+    "part": "village"
+   },
+   {
+    "d": "M200 158 L208 158 L208 152 L200 152 Z M212 161 L220 161 L220 155 L212 155 Z M226 157 L234 157 L234 151 L226 151 Z M240 152 L248 152 L248 146 L240 146 Z",
+    "fill": {
+     "linear": [
+      200,
+      146,
+      248,
+      161
+     ],
+     "stops": [
+      "wall",
+      "wallDark"
+     ]
+    },
+    "part": "village"
+   },
+   {
+    "d": "M205 158 L208 158 L208 152 L205 152 Z M217 161 L220 161 L220 155 L217 155 Z M231 157 L234 157 L234 151 L231 151 Z M245 152 L248 152 L248 146 L245 146 Z",
+    "fill": "wallDark/0.7",
+    "part": "village"
+   },
+   {
+    "d": "M198.5 152 L204 146.5 L209.5 152 Z M210.5 155 L216 149.5 L221.5 155 Z M224.5 151 L230 145.5 L235.5 151 Z M238.5 146 L244 140.5 L249.5 146 Z",
+    "fill": "roof",
+    "part": "village"
+   },
+   {
+    "d": "M202 156 L204.5 156 L204.5 153.5 L202 153.5 Z M228 155 L230.5 155 L230.5 152.5 L228 152.5 Z M242 150 L244.5 150 L244.5 147.5 L242 147.5 Z",
+    "fill": "window",
+    "part": "village"
+   },
+   {
+    "d": "M58 132 C56 110 84 96 116 92 C146 78 196 80 228 88 C262 96 278 114 272 134 C268 152 242 164 210 166 C186 176 150 174 126 168 C92 170 60 156 58 132 Z",
+    "fill": "sea/0.6",
+    "change": {
+     "param": "sea_level",
+     "opacity": [
+      0,
+      0.6
+     ]
+    }
+   },
+   {
+    "d": "M40 140 C38 112 70 92 110 88 C140 70 200 72 236 84 C276 92 296 116 290 140 C286 164 254 180 214 182 C190 196 150 194 120 184 C80 186 44 168 40 140 Z",
+    "stroke": "foam/0.9",
+    "width": 2.5,
+    "change": {
+     "param": "sea_level",
+     "scale": [
+      1,
+      0.91
+     ],
+     "opacity": [
+      0,
+      1
+     ],
+     "origin": [
+      165,
+      134
+     ]
+    }
+   },
+   {
+    "d": "M76 126 C74 106 96 92 124 90 C150 82 168 94 180 96 C196 86 230 86 250 102 C264 114 256 132 238 138 C222 144 200 142 184 142 C170 156 130 162 108 156 C86 152 78 142 76 126 Z",
+    "fill": "g2Dark"
+   },
+   {
+    "d": "M76 120 C74 100 96 86 124 84 C150 76 168 88 180 90 C196 80 230 80 250 96 C264 108 256 126 238 132 C222 138 200 136 184 136 C170 150 130 156 108 150 C86 146 78 136 76 120 Z",
+    "fill": {
+     "linear": [
+      80,
+      76,
+      250,
+      150
+     ],
+     "stops": [
+      "g2",
+      "g2Dark"
+     ]
+    }
+   },
+   {
+    "d": "M76 120 C74 100 96 86 124 84 C150 76 168 88 180 90 C196 80 230 80 250 96 C264 108 256 126 238 132 C222 138 200 136 184 136 C170 150 130 156 108 150 C86 146 78 136 76 120 Z",
+    "stroke": "line/0.75",
+    "width": 2,
+    "part": "contour"
+   },
+   {
+    "d": "M84 124 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M102 146 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M150 146 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M162 144 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+    "fill": {
+     "radial": [
+      80,
+      120,
+      10
+     ],
+     "stops": [
+      "tree",
+      "treeDark"
+     ]
+    }
+   },
+   {
+    "d": "M92 113 C90 95 108 81 130 81 C152 81 168 93 166 111 C164 129 146 139 126 139 C106 139 94 129 92 113 Z",
+    "fill": "g3Dark"
+   },
+   {
+    "d": "M92 108 C90 90 108 76 130 76 C152 76 168 88 166 106 C164 124 146 134 126 134 C106 134 94 124 92 108 Z",
+    "fill": {
+     "linear": [
+      96,
+      78,
+      162,
+      134
+     ],
+     "stops": [
+      "g3",
+      "g3Dark"
+     ]
+    }
+   },
+   {
+    "d": "M98 104 C100 90 114 80 128 80 C114 86 106 96 104 108 Z",
+    "fill": "#FFFFFF/0.32",
+    "blur": 3
+   },
+   {
+    "d": "M92 108 C90 90 108 76 130 76 C152 76 168 88 166 106 C164 124 146 134 126 134 C106 134 94 124 92 108 Z",
+    "stroke": "line/0.75",
+    "width": 2,
+    "part": "contour"
+   },
+   {
+    "d": "M104 101 C104 87 118 77 132 77 C148 77 156 89 154 101 C152 115 140 121 128 121 C114 121 104 113 104 101 Z",
+    "fill": "g4Dark"
+   },
+   {
+    "d": "M104 96 C104 82 118 72 132 72 C148 72 156 84 154 96 C152 110 140 116 128 116 C114 116 104 108 104 96 Z",
+    "fill": {
+     "linear": [
+      106,
+      72,
+      152,
+      116
+     ],
+     "stops": [
+      "g4",
+      "g4Dark"
+     ]
+    }
+   },
+   {
+    "d": "M104 96 C104 82 118 72 132 72 C148 72 156 84 154 96 C152 110 140 116 128 116 C114 116 104 108 104 96 Z",
+    "stroke": "line/0.75",
+    "width": 2,
+    "part": "contour"
+   },
+   {
+    "d": "M116 89 C116 79 124 71 134 71 C144 71 148 79 146 89 C144 99 138 103 130 103 C122 103 116 97 116 89 Z",
+    "fill": "g5Dark"
+   },
+   {
+    "d": "M116 84 C116 74 124 66 134 66 C144 66 148 74 146 84 C144 94 138 98 130 98 C122 98 116 92 116 84 Z",
+    "fill": {
+     "linear": [
+      118,
+      66,
+      146,
+      98
+     ],
+     "stops": [
+      "g5",
+      "g5Dark"
+     ]
+    }
+   },
+   {
+    "d": "M116 84 C116 74 124 66 134 66 C144 66 148 74 146 84 C144 94 138 98 130 98 C122 98 116 92 116 84 Z",
+    "stroke": "line/0.75",
+    "width": 2,
+    "part": "contour"
+   },
+   {
+    "d": "M134 72 m-15 0 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0",
+    "fill": "cap/0.35",
+    "blur": 8
+   },
+   {
+    "d": "M124 78 C124 70 130 64 136 64 C142 64 144 70 142 78 C140 86 136 88 132 88 C127 88 124 84 124 78 Z",
+    "fill": "capDark",
+    "part": "peak"
+   },
+   {
+    "d": "M124 74 C124 66 130 60 136 60 C142 60 144 66 142 74 C140 82 136 84 132 84 C127 84 124 80 124 74 Z",
+    "fill": {
+     "linear": [
+      124,
+      60,
+      142,
+      84
+     ],
+     "stops": [
+      "cap",
+      "capDark"
+     ]
+    },
+    "part": "peak"
+   },
+   {
+    "d": "M128 70 C129 65 132 62 136 62 C133 65 131 68 130 73 Z",
+    "fill": "#FFFFFF/0.7",
+    "blur": 1.5
+   },
+   {
+    "d": "M198 113 C196 99 210 89 226 89 C242 89 252 99 250 111 C248 123 238 129 224 129 C208 129 200 123 198 113 Z",
+    "fill": "g3Dark"
+   },
+   {
+    "d": "M198 108 C196 94 210 84 226 84 C242 84 252 94 250 106 C248 118 238 124 224 124 C208 124 200 118 198 108 Z",
+    "fill": {
+     "linear": [
+      200,
+      84,
+      250,
+      124
+     ],
+     "stops": [
+      "g3",
+      "g3Dark"
+     ]
+    }
+   },
+   {
+    "d": "M204 104 C206 94 214 88 224 88 C214 92 209 98 208 106 Z",
+    "fill": "#FFFFFF/0.3",
+    "blur": 2.5
+   },
+   {
+    "d": "M198 108 C196 94 210 84 226 84 C242 84 252 94 250 106 C248 118 238 124 224 124 C208 124 200 118 198 108 Z",
+    "stroke": "line/0.75",
+    "width": 2,
+    "part": "contour"
+   },
+   {
+    "d": "M208 103 C208 93 216 85 228 85 C238 85 242 93 240 103 C238 113 232 117 224 117 C214 117 208 111 208 103 Z",
+    "fill": "g4Dark"
+   },
+   {
+    "d": "M208 98 C208 88 216 80 228 80 C238 80 242 88 240 98 C238 108 232 112 224 112 C214 112 208 106 208 98 Z",
+    "fill": {
+     "linear": [
+      210,
+      80,
+      240,
+      112
+     ],
+     "stops": [
+      "g4",
+      "g4Dark"
+     ]
+    }
+   },
+   {
+    "d": "M208 98 C208 88 216 80 228 80 C238 80 242 88 240 98 C238 108 232 112 224 112 C214 112 208 106 208 98 Z",
+    "stroke": "line/0.75",
+    "width": 2,
+    "part": "contour"
+   },
+   {
+    "d": "M228 86 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+    "fill": "cap/0.3",
+    "blur": 7
+   },
+   {
+    "d": "M218 92 C218 84 224 78 230 78 C236 78 238 84 236 92 C234 100 230 102 226 102 C221 102 218 98 218 92 Z",
+    "fill": "g5Dark",
+    "part": "peak"
+   },
+   {
+    "d": "M218 88 C218 80 224 74 230 74 C236 74 238 80 236 88 C234 96 230 98 226 98 C221 98 218 94 218 88 Z",
+    "fill": {
+     "linear": [
+      218,
+      74,
+      236,
+      98
+     ],
+     "stops": [
+      "g5",
+      "g5Dark"
+     ]
+    },
+    "part": "peak"
+   },
+   {
+    "d": "M218 88 C218 80 224 74 230 74 C236 74 238 80 236 88 C234 96 230 98 226 98 C221 98 218 94 218 88 Z",
+    "stroke": "line/0.75",
+    "width": 2,
+    "part": "contour"
+   },
+   {
+    "d": "M182 94 C178 108 190 116 184 128 C178 140 192 150 186 162 C182 172 196 178 194 188",
+    "stroke": "g2Dark/0.55",
+    "width": 13,
+    "blur": 3,
+    "part": "valley"
+   },
+   {
+    "d": "M182 94 C178 108 190 116 184 128 C178 140 192 150 186 162 C182 172 196 178 194 188",
+    "stroke": "river",
+    "width": 4.5,
+    "part": "river"
+   },
+   {
+    "d": "M194 186 C198 190 204 192 210 192 C202 194 196 193 192 190 Z",
+    "fill": "river/0.8",
+    "part": "river"
+   },
+   {
+    "d": "M182 98 C179 108 188 114 185 124 M186 150 C184 158 190 166 189 172",
+    "stroke": "riverLight",
+    "width": 2,
+    "motion": {
+     "kind": "flicker",
+     "amount": 0.45,
+     "period": 1.8
+    }
+   },
+   {
+    "d": "M134 62 C150 68 168 84 182 90 C198 86 214 78 228 76",
+    "stroke": "ridge/0.5",
+    "width": 6,
+    "blur": 3,
+    "part": "ridge"
+   },
+   {
+    "d": "M134 62 C150 68 168 84 182 90 C198 86 214 78 228 76",
+    "stroke": "ridge",
+    "width": 2.5,
+    "part": "ridge"
+   }
+  ]
+ },
+ "renders": {
+  "night": "renders/island-contour-relief-night.png",
+  "day": "renders/island-contour-relief-day.png"
+ },
+ "checks": {
+  "look": 68,
+  "scores": {
+   "fill": 3,
+   "focus": 4,
+   "depth": 4,
+   "type": 3,
+   "fit": 5,
+   "setting": 4,
+   "polish": 3
+  },
+  "note": "The island sits in a mid-sized oval with empty margins and the Village/Beach callout lines are long and cross the island, while the small labels and sea-level text feel tiny and the sea-rise panel is cramped, so the layout feels less refined than the island illustration itself.",
+  "layout": "pass",
+  "date": "2026-12-13"
+ }
+}

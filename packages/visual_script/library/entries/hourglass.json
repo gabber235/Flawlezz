@@ -1,0 +1,691 @@
+{
+ "id": "hourglass",
+ "version": 1,
+ "kind": "subject",
+ "title": "Hourglass",
+ "description": "A wooden-framed hourglass with two glass bulbs, a narrow neck and a thin stream of falling sand; the 'elapsed' param moves the sand from the upper to the lower bulb. For the passing of time, deadlines, rates of flow, the history of timekeeping and tenses in language lessons.",
+ "tags": [
+  "hourglass",
+  "sand glass",
+  "sand timer",
+  "egg timer",
+  "time",
+  "passing of time",
+  "deadline",
+  "countdown",
+  "timer",
+  "rate",
+  "flow rate",
+  "timekeeping",
+  "history of timekeeping",
+  "clock",
+  "duration",
+  "elapsed time",
+  "tenses",
+  "past present future",
+  "proportion",
+  "remaining"
+ ],
+ "kinds": [
+  "timelines and journeys",
+  "charts and distributions"
+ ],
+ "origin": {
+  "by": "builder",
+  "model": "opus",
+  "seed": "kind: timelines and journeys, charts and distributions"
+ },
+ "history": [
+  {
+   "version": 1,
+   "change": "first version"
+  }
+ ],
+ "usage": "Subject('g', 'hourglass', at: P(0, 0), size: 3, spots: [Spot('neck', label: 'Neck')], params: [Param('elapsed', 0.5)])\n// parts: upper, lower, neck, stream, frame. anchors: top, bottom, left, right. param elapsed 0..1 (0 = all sand on top, 1 = all sand below)",
+ "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Measuring time with sand',\n  steps: ['A full glass', 'Through the neck', 'Halfway', 'Time is up'],\n  inputs: [Input('run', 'Run time', 30, min: 5, max: 60, unit: 'min')],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final run = f.number('run');\n  final e = [0.0, 0.25, 0.5, 1.0][f.step];\n  final top = (100 * (1 - e)).round();\n  return Scene(\n    caption: [\n      'Before it is turned, all the sand rests in the upper bulb. The glass is made to empty in a fixed time.',\n      'The narrow neck lets only a thin stream through, so the sand falls at a steady rate.',\n      'Halfway through the run, half the sand has moved down: equal sand, equal time.',\n      'The upper bulb is empty and the run time is over. Turn it over to start again.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('g', 'hourglass', at: P(0, 0), size: 3.2, tone: 'main',\n            spots: [\n              if (f.step == 0) Spot('upper', label: 'Upper bulb', tone: 'accent'),\n              if (f.step == 0) Spot('frame', label: 'Wooden frame', tone: 'muted'),\n              if (f.step == 1) Spot('neck', label: 'Narrow neck', tone: 'accent'),\n              if (f.step == 1) Spot('stream', label: 'Sand stream'),\n              if (f.step == 2) Spot('lower', label: 'Lower bulb', tone: 'accent'),\n              if (f.step == 3) Spot('lower', label: 'All the sand', tone: 'good'),\n            ],\n            params: [Param('elapsed', e)]),\n      ]),\n      Bars([\n        Bar('top', top, label: 'Top', tone: 'main'),\n        Bar('bottom', 100 - top, label: 'Bottom', tone: f.step == 3 ? 'good' : 'accent'),\n      ], max: 100, unit: '%', title: 'Sand'),\n    ],\n    values: [\n      Value('Time passed', (e * run).round(), unit: 'min'),\n      Value('Time left', ((1 - e) * run).round(), unit: 'min'),\n    ],\n  );\n}\n",
+ "art": {
+  "box": [
+   200,
+   300
+  ],
+  "ground": true,
+  "palette": {
+   "wood": [
+    "#C98A4B",
+    "#B0743E"
+   ],
+   "woodLight": [
+    "#E8B27A",
+    "#D4995F"
+   ],
+   "woodDark": [
+    "#8A5A2B",
+    "#5E3B1D"
+   ],
+   "glass": [
+    "#DDEEFF",
+    "#7F9CFF"
+   ],
+   "glassEdge": [
+    "#9DB6D8",
+    "#B9C8FF"
+   ],
+   "sand": [
+    "#F4C56A",
+    "#FFC24D"
+   ],
+   "sandLight": [
+    "#FBE3A6",
+    "#FFE08A"
+   ],
+   "sandDark": [
+    "#D6973E",
+    "#E0902A"
+   ],
+   "glow": [
+    "#FFE3A3",
+    "#FFB84D"
+   ]
+  },
+  "parts": {
+   "upper": {
+    "label": "Upper bulb",
+    "at": [
+     100,
+     58
+    ]
+   },
+   "lower": {
+    "label": "Lower bulb",
+    "at": [
+     100,
+     242
+    ]
+   },
+   "neck": {
+    "label": "Neck",
+    "at": [
+     100,
+     150
+    ]
+   },
+   "stream": {
+    "label": "Sand stream",
+    "at": [
+     100,
+     190
+    ]
+   },
+   "frame": {
+    "label": "Frame",
+    "at": [
+     44,
+     150
+    ]
+   }
+  },
+  "anchors": {
+   "top": [
+    100,
+    12
+   ],
+   "bottom": [
+    100,
+    294
+   ],
+   "left": [
+    34,
+    150
+   ],
+   "right": [
+    166,
+    150
+   ]
+  },
+  "params": {
+   "elapsed": {
+    "min": 0,
+    "max": 1,
+    "value": 0.3,
+    "about": "how much time has passed: 0 all sand in the upper bulb, 1 all sand in the lower bulb"
+   }
+  },
+  "shapes": [
+   {
+    "d": "M100 150 m-72 0 a72 116 0 1 0 144 0 a72 116 0 1 0 -144 0",
+    "fill": "glow/0.22",
+    "blur": 24,
+    "motion": {
+     "kind": "pulse",
+     "amount": 0.04,
+     "period": 4,
+     "origin": [
+      100,
+      150
+     ]
+    }
+   },
+   {
+    "d": "M96 36 L104 36 L104 266 L96 266 Z",
+    "fill": {
+     "linear": [
+      96,
+      0,
+      104,
+      0
+     ],
+     "stops": [
+      "woodDark/0.45",
+      "woodDark/0.7"
+     ]
+    },
+    "part": "frame"
+   },
+   {
+    "d": "M64 36 L136 36 C144 60 146 92 132 114 C122 130 107 138 104 150 L96 150 C93 138 78 130 68 114 C54 92 56 60 64 36 Z",
+    "fill": {
+     "linear": [
+      58,
+      0,
+      146,
+      0
+     ],
+     "stops": [
+      "glass/0.5",
+      [
+       "glass/0.15",
+       0.45
+      ],
+      "glass/0.4"
+     ]
+    },
+    "part": "upper"
+   },
+   {
+    "d": "M96 150 L104 150 C107 162 122 170 132 186 C146 208 144 240 136 264 L64 264 C56 240 54 208 68 186 C78 170 93 162 96 150 Z",
+    "fill": {
+     "linear": [
+      56,
+      0,
+      146,
+      0
+     ],
+     "stops": [
+      "glass/0.5",
+      [
+       "glass/0.15",
+       0.45
+      ],
+      "glass/0.4"
+     ]
+    },
+    "part": "lower"
+   },
+   {
+    "d": "M60 74 C78 76 92 80 100 86 C108 80 122 76 140 74 C142 94 138 106 131 115 C121 129 108 137 104 148 L96 148 C92 137 79 129 69 115 C62 106 58 94 60 74 Z",
+    "fill": {
+     "linear": [
+      80,
+      74,
+      110,
+      148
+     ],
+     "stops": [
+      "sandLight",
+      [
+       "sand",
+       0.4
+      ],
+      "sandDark"
+     ]
+    },
+    "part": "upper",
+    "change": {
+     "param": "elapsed",
+     "scale": [
+      1,
+      0.02
+     ],
+     "origin": [
+      100,
+      149
+     ]
+    }
+   },
+   {
+    "d": "M140 74 C142 94 138 106 131 115 C121 129 108 137 104 148 L100 148 C104 134 118 120 126 106 C132 96 136 86 140 74 Z",
+    "fill": "sandDark/0.5",
+    "part": "upper",
+    "change": {
+     "param": "elapsed",
+     "scale": [
+      1,
+      0.02
+     ],
+     "origin": [
+      100,
+      149
+     ]
+    }
+   },
+   {
+    "d": "M60 74 C78 76 92 80 100 86 C108 80 122 76 140 74 C122 82 108 90 100 95 C92 90 78 82 60 74 Z",
+    "fill": "sandLight/0.85",
+    "part": "upper",
+    "change": {
+     "param": "elapsed",
+     "scale": [
+      1,
+      0.02
+     ],
+     "origin": [
+      100,
+      149
+     ]
+    }
+   },
+   {
+    "d": "M76 96 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M88 108 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M82 88 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+    "fill": "#FFFFFF/0.45",
+    "part": "upper",
+    "change": {
+     "param": "elapsed",
+     "scale": [
+      1,
+      0.02
+     ],
+     "origin": [
+      100,
+      149
+     ]
+    }
+   },
+   {
+    "d": "M100 140 m-10 0 a10 14 0 1 0 20 0 a10 14 0 1 0 -20 0",
+    "fill": "glow/0.55",
+    "blur": 8,
+    "part": "neck",
+    "motion": {
+     "kind": "pulse",
+     "amount": 0.12,
+     "period": 2.4,
+     "origin": [
+      100,
+      148
+     ]
+    }
+   },
+   {
+    "d": "M64 264 C60 246 66 236 80 228 C88 222 95 214 100 210 C105 214 112 222 120 228 C134 236 140 246 136 264 Z",
+    "fill": {
+     "linear": [
+      90,
+      210,
+      110,
+      264
+     ],
+     "stops": [
+      "sandLight",
+      [
+       "sand",
+       0.35
+      ],
+      "sandDark"
+     ]
+    },
+    "part": "lower",
+    "change": {
+     "param": "elapsed",
+     "scale": [
+      0.02,
+      1
+     ],
+     "origin": [
+      100,
+      264
+     ]
+    }
+   },
+   {
+    "d": "M100 210 C105 214 112 222 120 228 C134 236 140 246 136 264 L112 264 C118 246 112 228 100 210 Z",
+    "fill": "sandDark/0.45",
+    "part": "lower",
+    "change": {
+     "param": "elapsed",
+     "scale": [
+      0.02,
+      1
+     ],
+     "origin": [
+      100,
+      264
+     ]
+    }
+   },
+   {
+    "d": "M100 214 C94 220 86 228 76 236 C70 242 68 250 68 258 C72 248 80 238 90 230 C94 226 98 220 100 214 Z",
+    "fill": "sandLight/0.85",
+    "blur": 1,
+    "part": "lower",
+    "change": {
+     "param": "elapsed",
+     "scale": [
+      0.02,
+      1
+     ],
+     "origin": [
+      100,
+      264
+     ]
+    }
+   },
+   {
+    "d": "M84 244 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M96 236 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M78 254 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+    "fill": "#FFFFFF/0.45",
+    "part": "lower",
+    "change": {
+     "param": "elapsed",
+     "scale": [
+      0.02,
+      1
+     ],
+     "origin": [
+      100,
+      264
+     ]
+    }
+   },
+   {
+    "d": "M96 148 L104 148 L104 262 L96 262 Z",
+    "fill": "glow/0.5",
+    "blur": 4,
+    "part": "stream",
+    "change": {
+     "param": "elapsed",
+     "opacity": [
+      1,
+      0.2
+     ]
+    }
+   },
+   {
+    "d": "M98.6 148 L101.4 148 L101.4 262 L98.6 262 Z",
+    "fill": {
+     "linear": [
+      0,
+      148,
+      0,
+      262
+     ],
+     "stops": [
+      "sandLight",
+      "sand",
+      "sandDark"
+     ]
+    },
+    "part": "stream",
+    "change": {
+     "param": "elapsed",
+     "opacity": [
+      1,
+      0.3
+     ]
+    },
+    "motion": {
+     "kind": "flicker",
+     "amount": 0.2,
+     "period": 0.5
+    }
+   },
+   {
+    "d": "M100 172 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M100 198 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M100 226 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0",
+    "fill": "sandLight",
+    "part": "stream",
+    "change": {
+     "param": "elapsed",
+     "opacity": [
+      1,
+      0.2
+     ]
+    },
+    "motion": {
+     "kind": "flicker",
+     "amount": 0.6,
+     "period": 0.8
+    }
+   },
+   {
+    "d": "M92 145 C96 143 104 143 108 145 L108 155 C104 157 96 157 92 155 Z",
+    "fill": {
+     "linear": [
+      92,
+      0,
+      108,
+      0
+     ],
+     "stops": [
+      "glassEdge/0.7",
+      "#FFFFFF/0.4",
+      "glassEdge/0.8"
+     ]
+    },
+    "part": "neck"
+   },
+   {
+    "d": "M64 36 L136 36 C144 60 146 92 132 114 C122 130 107 138 104 150 L96 150 C93 138 78 130 68 114 C54 92 56 60 64 36 Z",
+    "stroke": "glassEdge",
+    "width": 2.5,
+    "part": "upper"
+   },
+   {
+    "d": "M96 150 L104 150 C107 162 122 170 132 186 C146 208 144 240 136 264 L64 264 C56 240 54 208 68 186 C78 170 93 162 96 150 Z",
+    "stroke": "glassEdge",
+    "width": 2.5,
+    "part": "lower"
+   },
+   {
+    "d": "M136 40 C143 62 144 90 132 112",
+    "stroke": "glassEdge/0.6",
+    "width": 4,
+    "blur": 1.5
+   },
+   {
+    "d": "M132 188 C144 210 142 238 136 260",
+    "stroke": "glassEdge/0.6",
+    "width": 4,
+    "blur": 1.5
+   },
+   {
+    "d": "M70 44 C64 64 64 88 74 106",
+    "stroke": "#FFFFFF/0.75",
+    "width": 3.5,
+    "blur": 0.6
+   },
+   {
+    "d": "M72 196 C62 214 62 236 68 256",
+    "stroke": "#FFFFFF/0.75",
+    "width": 3.5,
+    "blur": 0.6
+   },
+   {
+    "d": "M124 46 C128 54 130 62 130 70",
+    "stroke": "#FFFFFF/0.35",
+    "width": 2.2
+   },
+   {
+    "d": "M78 50 m-3 0 a3 5 0 1 0 6 0 a3 5 0 1 0 -6 0",
+    "fill": "#FFFFFF/0.5",
+    "blur": 1
+   },
+   {
+    "d": "M64 36 L136 36 L138 44 L62 44 Z",
+    "fill": "woodDark/0.35",
+    "blur": 2.5
+   },
+   {
+    "d": "M62 256 L138 256 L136 264 L64 264 Z",
+    "fill": "woodDark/0.3",
+    "blur": 2.5
+   },
+   {
+    "d": "M39 34 L49 34 C54 42 54 50 48 58 L48 128 C56 136 56 164 48 172 L48 242 C54 250 54 258 49 266 L39 266 C34 258 34 250 40 242 L40 172 C32 164 32 136 40 128 L40 58 C34 50 34 42 39 34 Z",
+    "fill": {
+     "linear": [
+      34,
+      0,
+      56,
+      0
+     ],
+     "stops": [
+      "woodLight",
+      [
+       "wood",
+       0.5
+      ],
+      "woodDark"
+     ]
+    },
+    "part": "frame"
+   },
+   {
+    "d": "M161 34 L151 34 C146 42 146 50 152 58 L152 128 C144 136 144 164 152 172 L152 242 C146 250 146 258 151 266 L161 266 C166 258 166 250 160 242 L160 172 C168 164 168 136 160 128 L160 58 C166 50 166 42 161 34 Z",
+    "fill": {
+     "linear": [
+      144,
+      0,
+      168,
+      0
+     ],
+     "stops": [
+      "woodLight",
+      [
+       "wood",
+       0.5
+      ],
+      "woodDark"
+     ]
+    },
+    "part": "frame"
+   },
+   {
+    "d": "M42.5 62 L42.5 124 M42.5 176 L42.5 238",
+    "stroke": "woodLight/0.85",
+    "width": 2
+   },
+   {
+    "d": "M154.5 62 L154.5 124 M154.5 176 L154.5 238",
+    "stroke": "woodLight/0.85",
+    "width": 2
+   },
+   {
+    "d": "M38 136 C35 144 35 156 38 164",
+    "stroke": "#FFFFFF/0.35",
+    "width": 2.2
+   },
+   {
+    "d": "M150 136 C147 144 147 156 150 164",
+    "stroke": "#FFFFFF/0.35",
+    "width": 2.2
+   },
+   {
+    "d": "M48 130 C54 138 54 162 48 170 M160 130 C166 138 166 162 160 170",
+    "stroke": "woodDark/0.55",
+    "width": 2.5
+   },
+   {
+    "d": "M40 128 L48 128 M40 172 L48 172 M152 128 L160 128 M152 172 L160 172 M40 58 L48 58 M40 242 L48 242 M152 58 L160 58 M152 242 L160 242",
+    "stroke": "woodDark/0.6",
+    "width": 2
+   },
+   {
+    "d": "M34 12 L166 12 Q178 12 178 22 L178 28 Q178 38 166 38 L34 38 Q22 38 22 28 L22 22 Q22 12 34 12 Z",
+    "fill": {
+     "linear": [
+      0,
+      12,
+      0,
+      38
+     ],
+     "stops": [
+      "woodLight",
+      [
+       "wood",
+       0.45
+      ],
+      "woodDark"
+     ]
+    },
+    "part": "frame"
+   },
+   {
+    "d": "M34 17 L166 17",
+    "stroke": "#FFFFFF/0.35",
+    "width": 2.5
+   },
+   {
+    "d": "M48 28 C80 25 112 31 152 27",
+    "stroke": "woodDark/0.4",
+    "width": 2
+   },
+   {
+    "d": "M24 32 Q26 37 34 37 L166 37 Q174 37 176 32",
+    "stroke": "woodDark/0.6",
+    "width": 2
+   },
+   {
+    "d": "M34 262 L166 262 Q178 262 178 272 L178 278 Q178 288 166 288 L34 288 Q22 288 22 278 L22 272 Q22 262 34 262 Z",
+    "fill": {
+     "linear": [
+      0,
+      262,
+      0,
+      288
+     ],
+     "stops": [
+      "woodLight",
+      [
+       "wood",
+       0.45
+      ],
+      "woodDark"
+     ]
+    },
+    "part": "frame"
+   },
+   {
+    "d": "M34 267 L166 267",
+    "stroke": "#FFFFFF/0.35",
+    "width": 2.5
+   },
+   {
+    "d": "M48 278 C84 281 118 275 152 279",
+    "stroke": "woodDark/0.4",
+    "width": 2
+   },
+   {
+    "d": "M30 288 L48 288 L45 295 L33 295 Z M152 288 L170 288 L167 295 L155 295 Z",
+    "fill": "woodDark",
+    "part": "frame"
+   }
+  ]
+ },
+ "renders": {
+  "night": "renders/hourglass-night.png",
+  "day": "renders/hourglass-day.png"
+ },
+ "checks": {
+  "look": 71,
+  "scores": {
+   "fill": 3,
+   "focus": 5,
+   "depth": 4,
+   "type": 4,
+   "fit": 5,
+   "setting": 3,
+   "polish": 3
+  },
+  "note": "The hourglass fills only the left third of the stage and the sand bulb is awkwardly small and murky (the 'All the sand' label overlaps the sand, and the day render's sand is dull), while the bar chart and panel on the right feel generic and the lab-wall backdrop is only loosely tied to timekeeping.",
+  "layout": "pass",
+  "date": "2026-12-13"
+ }
+}

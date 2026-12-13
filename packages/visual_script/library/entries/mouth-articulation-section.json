@@ -1,0 +1,910 @@
+{
+ "id": "mouth-articulation-section",
+ "version": 1,
+ "kind": "subject",
+ "kinds": [
+  "language structure",
+  "sound",
+  "anatomy and structure"
+ ],
+ "title": "Mouth and throat side section",
+ "description": "A side cross section of the head facing left, showing the lips, teeth, alveolar ridge, hard palate, soft palate (velum), tongue, nasal cavity and the vocal folds in the larynx. The tongue moves with height and frontness, and the velum lowers to open the nasal passage. For pronunciation, phonetics, vowels and consonants, nasal sounds and singing.",
+ "tags": [
+  "mouth",
+  "throat",
+  "vocal tract",
+  "articulation",
+  "phonetics",
+  "pronunciation",
+  "vowels",
+  "consonants",
+  "tongue",
+  "palate",
+  "velum",
+  "soft palate",
+  "alveolar ridge",
+  "nasal",
+  "larynx",
+  "vocal folds",
+  "voice",
+  "speech",
+  "singing",
+  "IPA"
+ ],
+ "origin": {
+  "by": "builder",
+  "model": "opus",
+  "seed": "kind: language structure, sound, anatomy and structure"
+ },
+ "history": [
+  {
+   "version": 1,
+   "change": "first version"
+  }
+ ],
+ "usage": "Subject('m', 'mouth-articulation-section', at: P(0, 0), size: 3.4, spots: [Spot('tongue_back', label: 'Tongue back')], params: [Param('tongue_height', 0.9), Param('tongue_front', 0.2), Param('velum', 0)])\n// parts: lips, teeth, alveolar_ridge, hard_palate, velum, tongue_tip, tongue_back, nasal_cavity, vocal_folds. anchors: lips_out, nostril, throat, larynx. params tongue_height 0..1 (low..high), tongue_front 0..1 (back..front), velum 0..1 (raised/closed..lowered/nasal open)",
+ "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Shaping sounds in the mouth',\n  steps: ['The vocal tract', 'Voice', 'Vowel [i]', 'Vowel [a]', 'Nasal [m]'],\n  look: 'body',\n);\n\nScene frame(Frame f) {\n  final s = f.step;\n  final height = [0.5, 0.5, 0.95, 0.1, 0.5][s];\n  final front = [0.5, 0.5, 0.9, 0.2, 0.5][s];\n  final velum = s == 4 ? 1.0 : 0.0;\n  final sound = ['', 'hum', '[i] see', '[a] father', '[m] me'][s];\n  final out = s == 4 ? 'm.nostril' : 'm.lips_out';\n  final spots = <List<Spot>>[\n    [Spot('lips', label: 'Lips'), Spot('hard_palate', label: 'Hard palate'), Spot('nasal_cavity', label: 'Nasal cavity')],\n    [Spot('vocal_folds', label: 'Vocal folds', tone: 'accent')],\n    [Spot('tongue_tip', label: 'Tongue high and front', tone: 'accent'), Spot('hard_palate', label: 'Hard palate')],\n    [Spot('tongue_back', label: 'Tongue low and back', tone: 'accent')],\n    [Spot('velum', label: 'Velum lowered', tone: 'accent'), Spot('nasal_cavity', label: 'Air out the nose')],\n  ][s];\n  return Scene(\n    caption: [\n      'Speech is shaped in the vocal tract: the space from the lips back through the mouth and down the throat, with the nasal cavity above.',\n      'Air from the lungs sets the vocal folds vibrating. That buzz is the voice; everything above it shapes the sound.',\n      'For [i] in see, the tongue rises and pushes forward under the hard palate, leaving a small space in front.',\n      'For [a] in father, the jaw and tongue drop low and pull back, opening a large space in the mouth.',\n      'For [m] and [n], the velum lowers so air flows out through the nose while the mouth is blocked.',\n    ][s],\n    parts: [\n      Diagram(\n        things: [\n          Subject('m', 'mouth-articulation-section', at: P(0, 0), size: 3.4, spots: spots,\n              params: [Param('tongue_height', height), Param('tongue_front', front), Param('velum', velum)]),\n          if (s >= 1) Node('snd', sound, at: P(-3, s == 4 ? -0.8 : 0.3), shape: 'pill', tone: 'accent'),\n        ],\n        links: [if (s >= 1) Link(out, 'snd', tone: 'accent')],\n        tokens: [if (s >= 1) Token('air', out, 'snd', label: 'air', tone: 'other')],\n      ),\n    ],\n    values: [\n      Value('Tongue', ['mid', 'mid', 'high, front', 'low, back', 'mid'][s]),\n      Value('Nasal passage', velum > 0 ? 'open' : 'closed'),\n    ],\n  );\n}\n",
+ "art": {
+  "box": [
+   260,
+   260
+  ],
+  "ground": false,
+  "palette": {
+   "skin": [
+    "#F6CDB0",
+    "#E9AE92"
+   ],
+   "skinDark": [
+    "#D99A7E",
+    "#B0705E"
+   ],
+   "cavity": [
+    "#6A3058",
+    "#4A1E4C"
+   ],
+   "cavityDeep": [
+    "#3E1A36",
+    "#24102A"
+   ],
+   "flesh": [
+    "#EE959A",
+    "#E27A8C"
+   ],
+   "fleshDark": [
+    "#C25F6E",
+    "#9E4560"
+   ],
+   "tongue": [
+    "#F48FA0",
+    "#EC7896"
+   ],
+   "tongueDark": [
+    "#C85A72",
+    "#A1415E"
+   ],
+   "bone": [
+    "#F7EBD8",
+    "#EDE0CC"
+   ],
+   "boneDark": [
+    "#D8C2A0",
+    "#B39A78"
+   ],
+   "tooth": [
+    "#FFFFFF",
+    "#F7F4FF"
+   ],
+   "toothShade": [
+    "#DCD6E8",
+    "#B9B0D6"
+   ],
+   "gum": [
+    "#F2A0A8",
+    "#E584A0"
+   ],
+   "lip": [
+    "#E0707A",
+    "#D65C7A"
+   ],
+   "lipDark": [
+    "#B24A5A",
+    "#8E3550"
+   ],
+   "cartilage": [
+    "#EADFD0",
+    "#D6C8DE"
+   ],
+   "fold": [
+    "#F6C2B0",
+    "#FFCBB6"
+   ],
+   "foldDark": [
+    "#D98C80",
+    "#C9727A"
+   ],
+   "air": [
+    "#A8DBFF",
+    "#7FD3FF"
+   ],
+   "voice": [
+    "#FFD98A",
+    "#FFD166"
+   ]
+  },
+  "parts": {
+   "lips": {
+    "label": "Lips",
+    "at": [
+     36,
+     150
+    ]
+   },
+   "teeth": {
+    "label": "Teeth",
+    "at": [
+     56,
+     136
+    ]
+   },
+   "alveolar_ridge": {
+    "label": "Alveolar ridge",
+    "at": [
+     66,
+     128
+    ]
+   },
+   "hard_palate": {
+    "label": "Hard palate",
+    "at": [
+     104,
+     122
+    ]
+   },
+   "velum": {
+    "label": "Velum (soft palate)",
+    "at": [
+     162,
+     138
+    ]
+   },
+   "tongue_tip": {
+    "label": "Tongue tip",
+    "at": [
+     80,
+     158
+    ]
+   },
+   "tongue_back": {
+    "label": "Tongue back",
+    "at": [
+     132,
+     152
+    ]
+   },
+   "nasal_cavity": {
+    "label": "Nasal cavity",
+    "at": [
+     110,
+     94
+    ]
+   },
+   "vocal_folds": {
+    "label": "Vocal folds",
+    "at": [
+     188,
+     232
+    ]
+   }
+  },
+  "anchors": {
+   "lips_out": [
+    20,
+    145
+   ],
+   "nostril": [
+    18,
+    98
+   ],
+   "throat": [
+    192,
+    160
+   ],
+   "larynx": [
+    188,
+    252
+   ]
+  },
+  "params": {
+   "tongue_height": {
+    "min": 0,
+    "max": 1,
+    "value": 0.5,
+    "about": "tongue body height: 0 low (as in [a]), 1 high against the palate (as in [i], [u], [k])"
+   },
+   "tongue_front": {
+    "min": 0,
+    "max": 1,
+    "value": 0.5,
+    "about": "tongue tip and blade position: 0 pulled back, 1 forward up to the alveolar ridge (as in [i], [t], [n])"
+   },
+   "velum": {
+    "min": 0,
+    "max": 1,
+    "value": 0,
+    "about": "soft palate: 0 raised, nasal passage closed; 1 lowered, air flows through the nose (as in [m], [n])"
+   }
+  },
+  "shapes": [
+   {
+    "d": "M70 8 C120 -2 200 2 236 40 C262 70 258 130 246 170 C238 200 236 230 240 260 L148 260 C146 240 142 228 132 222 C112 214 86 214 62 206 C46 202 40 196 40 186 C40 178 44 174 44 170 C38 166 30 162 30 156 C30 150 36 147 40 145 C34 142 28 136 28 128 C28 120 32 116 36 112 C32 108 28 104 22 100 C14 96 14 90 18 86 C24 78 32 66 38 54 C42 44 44 30 50 20 C56 12 62 10 70 8 Z",
+    "fill": {
+     "linear": [
+      40,
+      10,
+      240,
+      250
+     ],
+     "stops": [
+      "skin",
+      "skinDark"
+     ]
+    }
+   },
+   {
+    "d": "M70 8 C120 -2 200 2 236 40 C262 70 258 130 246 170 C238 200 236 230 240 260 M148 260 C146 240 142 228 132 222 C112 214 86 214 62 206 C46 202 40 196 40 186 C40 178 44 174 44 170 M40 145 C34 142 28 136 28 128 C28 120 32 116 36 112 C32 108 28 104 22 100 C14 96 14 90 18 86 C24 78 32 66 38 54 C42 44 44 30 50 20 C56 12 62 10 70 8",
+    "stroke": "skinDark",
+    "width": 3
+   },
+   {
+    "d": "M70 30 C130 18 210 30 232 70 C248 110 240 170 232 210 L160 214 C120 208 80 196 60 180 L70 100 Z",
+    "fill": "skinDark/0.28",
+    "blur": 10
+   },
+   {
+    "d": "M60 22 C90 12 140 10 170 18 C130 22 90 32 66 48 C60 40 58 30 60 22 Z",
+    "fill": "#FFFFFF/0.38",
+    "blur": 6
+   },
+   {
+    "d": "M24 88 C28 80 34 70 40 58 C38 70 34 82 30 92 Z",
+    "fill": "#FFFFFF/0.32",
+    "blur": 3
+   },
+   {
+    "d": "M46 180 C56 196 84 206 120 210 C90 212 60 204 48 194 C44 190 44 184 46 180 Z",
+    "fill": "skinDark/0.45",
+    "blur": 4
+   },
+   {
+    "d": "M60 64 C90 56 170 54 200 66 C214 72 220 84 220 96 L206 92 C190 72 150 66 110 66 C88 66 72 70 60 76 Z",
+    "fill": {
+     "linear": [
+      60,
+      56,
+      60,
+      96
+     ],
+     "stops": [
+      "bone",
+      "boneDark"
+     ]
+    },
+    "opacity": 0.75
+   },
+   {
+    "d": "M224 108 C224 106 226 104 230 104 L242 104 C246 104 248 106 248 110 L248 128 C248 130 246 132 242 132 L230 132 C226 132 224 130 224 128 Z",
+    "fill": {
+     "linear": [
+      224,
+      104,
+      248,
+      132
+     ],
+     "stops": [
+      "bone",
+      "boneDark"
+     ]
+    }
+   },
+   {
+    "d": "M224 140 C224 138 226 136 230 136 L242 136 C246 136 248 138 248 142 L248 160 C248 162 246 164 242 164 L230 164 C226 164 224 162 224 160 Z",
+    "fill": {
+     "linear": [
+      224,
+      136,
+      248,
+      164
+     ],
+     "stops": [
+      "bone",
+      "boneDark"
+     ]
+    }
+   },
+   {
+    "d": "M224 172 C224 170 226 168 230 168 L242 168 C246 168 248 170 248 174 L248 192 C248 194 246 196 242 196 L230 196 C226 196 224 194 224 192 Z",
+    "fill": {
+     "linear": [
+      224,
+      168,
+      248,
+      196
+     ],
+     "stops": [
+      "bone",
+      "boneDark"
+     ]
+    }
+   },
+   {
+    "d": "M224 204 C224 202 226 200 230 200 L242 200 C246 200 248 202 248 206 L248 224 C248 226 246 228 242 228 L230 228 C226 228 224 226 224 224 Z",
+    "fill": {
+     "linear": [
+      224,
+      200,
+      248,
+      228
+     ],
+     "stops": [
+      "bone",
+      "boneDark"
+     ]
+    }
+   },
+   {
+    "d": "M224 236 C224 234 226 232 230 232 L242 232 C246 232 248 234 248 238 L248 260 L224 260 Z",
+    "fill": {
+     "linear": [
+      224,
+      232,
+      248,
+      260
+     ],
+     "stops": [
+      "bone",
+      "boneDark"
+     ]
+    }
+   },
+   {
+    "d": "M48 132 C52 126 60 124 70 124 L140 123 C156 124 168 126 174 118 L178 100 C194 96 206 104 208 120 L210 200 C210 216 204 226 198 232 L196 260 L178 260 L178 232 C172 226 168 216 166 205 L120 200 L60 170 L48 150 Z",
+    "fill": {
+     "radial": [
+      120,
+      140,
+      110
+     ],
+     "stops": [
+      "cavity",
+      "cavityDeep"
+     ]
+    }
+   },
+   {
+    "d": "M34 98 C40 88 52 80 70 76 C100 70 140 70 168 78 C182 82 190 92 192 104 L186 118 C170 116 150 118 138 118 L66 118 C54 116 44 110 38 104 Z",
+    "fill": {
+     "linear": [
+      34,
+      74,
+      34,
+      118
+     ],
+     "stops": [
+      "cavity",
+      "cavityDeep"
+     ]
+    },
+    "part": "nasal_cavity"
+   },
+   {
+    "d": "M40 98 C60 86 120 82 170 88 C186 92 194 104 190 116 C170 104 120 98 60 102 Z",
+    "fill": "air/0.6",
+    "blur": 8,
+    "change": {
+     "param": "velum",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M70 82 C96 76 132 76 160 82 C150 88 110 90 78 88 C72 87 68 85 70 82 Z",
+    "fill": {
+     "linear": [
+      70,
+      76,
+      70,
+      90
+     ],
+     "stops": [
+      "flesh",
+      "fleshDark"
+     ]
+    },
+    "part": "nasal_cavity"
+   },
+   {
+    "d": "M66 96 C96 90 140 90 172 96 C160 102 110 104 74 102 C68 101 64 99 66 96 Z",
+    "fill": {
+     "linear": [
+      66,
+      90,
+      66,
+      104
+     ],
+     "stops": [
+      "flesh",
+      "fleshDark"
+     ]
+    },
+    "part": "nasal_cavity"
+   },
+   {
+    "d": "M70 109 C100 105 140 105 168 109 C156 114 110 115 78 114 C72 113 68 111 70 109 Z",
+    "fill": {
+     "linear": [
+      70,
+      105,
+      70,
+      115
+     ],
+     "stops": [
+      "flesh",
+      "fleshDark"
+     ]
+    },
+    "part": "nasal_cavity"
+   },
+   {
+    "d": "M78 81 C104 77 132 77 150 80 M74 95 C104 91 140 91 164 94",
+    "stroke": "#FFFFFF/0.35",
+    "width": 2
+   },
+   {
+    "d": "M22 98 C26 94 34 94 38 98 C34 102 26 102 22 98 Z",
+    "fill": "cavityDeep"
+   },
+   {
+    "d": "M200 96 C210 100 218 112 218 124 L218 260 L208 260 L208 120 C208 108 206 100 200 96 Z",
+    "fill": {
+     "linear": [
+      200,
+      0,
+      218,
+      0
+     ],
+     "stops": [
+      "flesh",
+      "fleshDark"
+     ]
+    }
+   },
+   {
+    "d": "M48 164 C60 190 100 208 150 214 L150 222 C100 218 56 200 42 176 Z",
+    "fill": {
+     "linear": [
+      42,
+      164,
+      150,
+      222
+     ],
+     "stops": [
+      "bone",
+      "boneDark"
+     ]
+    },
+    "opacity": 0.85
+   },
+   {
+    "d": "M66 160 C70 152 80 150 96 150 L150 150 C164 152 170 166 170 184 C170 198 168 208 164 214 C150 218 120 214 96 206 C78 200 64 186 60 174 C58 168 62 164 66 160 Z",
+    "fill": {
+     "linear": [
+      60,
+      150,
+      170,
+      216
+     ],
+     "stops": [
+      "tongue",
+      "tongueDark"
+     ]
+    }
+   },
+   {
+    "d": "M80 170 C110 178 140 180 160 192",
+    "stroke": "tongueDark/0.55",
+    "width": 2
+   },
+   {
+    "d": "M92 168 C94 146 112 134 132 134 C154 134 170 148 172 166 C172 184 160 196 140 198 C116 200 92 190 92 168 Z",
+    "fill": {
+     "linear": [
+      92,
+      134,
+      172,
+      198
+     ],
+     "stops": [
+      "tongue",
+      "tongueDark"
+     ]
+    },
+    "part": "tongue_back",
+    "change": {
+     "param": "tongue_height",
+     "translate": [
+      [
+       0,
+       14
+      ],
+      [
+       0,
+       -8
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M106 150 C114 142 128 139 142 141 C130 145 118 150 110 157 Z",
+    "fill": "#FFFFFF/0.38",
+    "blur": 3,
+    "change": {
+     "param": "tongue_height",
+     "translate": [
+      [
+       0,
+       14
+      ],
+      [
+       0,
+       -8
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M64 158 C66 150 74 146 86 146 C100 146 112 150 116 158 C116 168 104 174 90 174 C76 174 64 168 64 158 Z",
+    "fill": {
+     "linear": [
+      64,
+      146,
+      116,
+      174
+     ],
+     "stops": [
+      "tongue",
+      "tongueDark"
+     ]
+    },
+    "part": "tongue_tip",
+    "change": {
+     "param": "tongue_front",
+     "translate": [
+      [
+       10,
+       4
+      ],
+      [
+       -4,
+       -8
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M70 154 C74 150 82 148 92 149 C84 151 77 154 73 158 Z",
+    "fill": "#FFFFFF/0.4",
+    "blur": 2,
+    "change": {
+     "param": "tongue_front",
+     "translate": [
+      [
+       10,
+       4
+      ],
+      [
+       -4,
+       -8
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M164 190 C170 196 176 206 180 214 C178 217 174 215 172 211 C168 203 164 197 164 190 Z",
+    "fill": {
+     "linear": [
+      164,
+      190,
+      180,
+      216
+     ],
+     "stops": [
+      "flesh",
+      "fleshDark"
+     ]
+    }
+   },
+   {
+    "d": "M154 216 C162 210 174 212 178 218 L178 256 C170 260 160 258 152 252 C150 240 150 226 154 216 Z",
+    "fill": {
+     "linear": [
+      150,
+      210,
+      178,
+      258
+     ],
+     "stops": [
+      "cartilage",
+      "boneDark"
+     ]
+    }
+   },
+   {
+    "d": "M157 220 C162 216 168 216 172 219",
+    "stroke": "#FFFFFF/0.5",
+    "width": 2
+   },
+   {
+    "d": "M200 236 L208 236 L208 260 L200 260 Z",
+    "fill": "fleshDark"
+   },
+   {
+    "d": "M178 248 L196 248 M178 255 L196 255",
+    "stroke": "cartilage",
+    "width": 2.5
+   },
+   {
+    "d": "M188 232 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+    "fill": "voice/0.55",
+    "blur": 6,
+    "motion": {
+     "kind": "flicker",
+     "amount": 0.35,
+     "period": 0.5
+    }
+   },
+   {
+    "d": "M178 220 C186 220 192 222 196 225 C190 228 184 228 178 227 Z",
+    "fill": "fleshDark"
+   },
+   {
+    "d": "M178 229 C186 228 194 230 198 234 C192 238 184 238 178 237 Z",
+    "fill": {
+     "linear": [
+      178,
+      228,
+      178,
+      238
+     ],
+     "stops": [
+      "fold",
+      "foldDark"
+     ]
+    },
+    "part": "vocal_folds",
+    "motion": {
+     "kind": "pulse",
+     "amount": 0.08,
+     "period": 0.35,
+     "origin": [
+      186,
+      233
+     ]
+    }
+   },
+   {
+    "d": "M180 230 C186 230 191 231 194 233",
+    "stroke": "#FFFFFF/0.55",
+    "width": 2
+   },
+   {
+    "d": "M62 128 C70 126 80 128 90 128 L142 128 C146 129 148 131 146 133 C120 134 90 133 70 134 C64 134 60 132 62 128 Z",
+    "fill": {
+     "linear": [
+      62,
+      126,
+      62,
+      134
+     ],
+     "stops": [
+      "flesh",
+      "fleshDark"
+     ]
+    },
+    "part": "hard_palate"
+   },
+   {
+    "d": "M62 122 C66 116 74 114 84 116 L140 116 C144 117 146 120 146 124 C146 127 142 128 138 128 L84 128 C76 128 70 130 66 132 C62 130 60 126 62 122 Z",
+    "fill": {
+     "linear": [
+      62,
+      114,
+      62,
+      132
+     ],
+     "stops": [
+      "bone",
+      "boneDark"
+     ]
+    },
+    "part": "hard_palate"
+   },
+   {
+    "d": "M86 118 L136 118",
+    "stroke": "#FFFFFF/0.5",
+    "width": 2
+   },
+   {
+    "d": "M140 118 C156 116 170 120 176 130 C182 140 184 150 180 158 C176 162 172 160 170 154 C166 144 156 132 140 130 Z",
+    "fill": {
+     "linear": [
+      140,
+      116,
+      184,
+      160
+     ],
+     "stops": [
+      "flesh",
+      "fleshDark"
+     ]
+    },
+    "part": "velum",
+    "change": {
+     "param": "velum",
+     "rotate": [
+      -30,
+      0
+     ],
+     "origin": [
+      142,
+      124
+     ]
+    }
+   },
+   {
+    "d": "M146 121 C158 120 168 124 173 131",
+    "stroke": "#FFFFFF/0.45",
+    "width": 2,
+    "change": {
+     "param": "velum",
+     "rotate": [
+      -30,
+      0
+     ],
+     "origin": [
+      142,
+      124
+     ]
+    }
+   },
+   {
+    "d": "M58 126 C62 121 70 121 75 128 C73 134 66 136 60 134 C57 132 56 129 58 126 Z",
+    "fill": {
+     "radial": [
+      64,
+      126,
+      12
+     ],
+     "stops": [
+      "gum",
+      "fleshDark"
+     ]
+    },
+    "part": "alveolar_ridge"
+   },
+   {
+    "d": "M50 156 L62 153 L64 166 C58 170 52 168 50 164 Z",
+    "fill": {
+     "linear": [
+      50,
+      153,
+      50,
+      170
+     ],
+     "stops": [
+      "gum",
+      "fleshDark"
+     ]
+    }
+   },
+   {
+    "d": "M50 126 C54 121 60 121 62 126 L62 140 C61 145 57 147 54 146 C50 144 49 138 50 126 Z",
+    "fill": {
+     "linear": [
+      50,
+      122,
+      62,
+      146
+     ],
+     "stops": [
+      "tooth",
+      "toothShade"
+     ]
+    },
+    "part": "teeth"
+   },
+   {
+    "d": "M53 127 L53 139",
+    "stroke": "#FFFFFF/0.9",
+    "width": 2
+   },
+   {
+    "d": "M52 148 C56 146 60 147 61 150 L60 162 C58 166 52 166 50 162 C49 156 50 151 52 148 Z",
+    "fill": {
+     "linear": [
+      50,
+      146,
+      61,
+      166
+     ],
+     "stops": [
+      "tooth",
+      "toothShade"
+     ]
+    },
+    "part": "teeth"
+   },
+   {
+    "d": "M36 112 C44 114 50 120 50 128 C50 136 48 142 44 144 C38 145 30 140 28 132 C27 124 30 116 36 112 Z",
+    "fill": {
+     "radial": [
+      34,
+      122,
+      22
+     ],
+     "stops": [
+      "lip",
+      "lipDark"
+     ]
+    },
+    "part": "lips"
+   },
+   {
+    "d": "M42 146 C48 146 52 152 52 158 C52 166 48 172 44 172 C36 170 30 164 30 156 C30 150 36 146 42 146 Z",
+    "fill": {
+     "radial": [
+      36,
+      152,
+      22
+     ],
+     "stops": [
+      "lip",
+      "lipDark"
+     ]
+    },
+    "part": "lips"
+   },
+   {
+    "d": "M32 122 C34 118 38 116 42 117",
+    "stroke": "#FFFFFF/0.5",
+    "width": 2
+   },
+   {
+    "d": "M34 152 C36 149 40 148 44 149",
+    "stroke": "#FFFFFF/0.5",
+    "width": 2
+   }
+  ]
+ },
+ "renders": {
+  "night": "renders/mouth-articulation-section-night.png",
+  "day": "renders/mouth-articulation-section-day.png"
+ },
+ "checks": {
+  "look": 61,
+  "scores": {
+   "fill": 3,
+   "focus": 4,
+   "depth": 4,
+   "type": 3,
+   "fit": 4,
+   "setting": 3,
+   "polish": 3
+  },
+  "note": "The head cross-section sits small in the right-center of the stage with large empty areas around it, thin leader lines and small labels, and a generic bokeh backdrop that doesn't suggest the mouth or throat.",
+  "layout": "pass",
+  "date": "2026-12-13"
+ }
+}

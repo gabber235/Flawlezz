@@ -1,0 +1,1761 @@
+{
+ "id": "sorted-bookshelf",
+ "version": 1,
+ "kind": "subject",
+ "title": "Bookshelf of books",
+ "description": "A long wooden shelf with twelve books of different heights and colours between two brass bookends. A param slides the books from shuffled to ordered by height. Use it for sorting, binary search, library classification and alphabetical order.",
+ "tags": [
+  "bookshelf",
+  "books",
+  "shelf",
+  "sorting",
+  "sort",
+  "binary search",
+  "search",
+  "order",
+  "ordering",
+  "height",
+  "library",
+  "classification",
+  "alphabetical order",
+  "array",
+  "list",
+  "index"
+ ],
+ "kinds": [
+  "algorithms",
+  "charts and distributions"
+ ],
+ "origin": {
+  "by": "builder",
+  "model": "opus",
+  "seed": "kind: algorithms, charts and distributions"
+ },
+ "history": [
+  {
+   "version": 1,
+   "change": "first version"
+  }
+ ],
+ "usage": "Subject('s', 'sorted-bookshelf', at: P(0, 0), size: 4, params: [Param('sorted', 1)], spots: [Spot('book6', label: 'Middle')])\n// parts: book1..book12 (book1 shortest, book12 tallest; their label points sit at the sorted places), label (spine labels), bookend, shelf.\n// anchors: over1..over12 above shelf places 1..12 (left to right), start, end.\n// param sorted 0..1: 0 shuffled (order 7,2,11,4,9,1,12,5,3,10,6,8), 1 ordered by height. Use 0 or 1; between, the books slide past each other.",
+ "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Binary search on a sorted shelf',\n  steps: ['A shuffled shelf', 'Sorted by height', 'Look in the middle', 'Search the right half'],\n  look: 'studio',\n);\n\nScene frame(Frame f) {\n  final sorted = f.step == 0 ? 0.0 : 1.0;\n  return Scene(\n    caption: [\n      'Twelve books stand in no order. To find one, you would have to check them one by one.',\n      'Sorted by height, the shortest book sits at the left end and the tallest at the right.',\n      'Binary search looks at the middle book first. The book we want is taller, so the whole left half is ruled out.',\n      'The middle of the right half is the book we want: found in two looks instead of up to twelve.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Subject('s', 'sorted-bookshelf', at: P(0, 0), size: 4,\n              params: [Param('sorted', sorted)],\n              spots: [\n                if (f.step == 0) Spot('label', label: 'Spine label'),\n                if (f.step == 0) Spot('bookend', label: 'Bookend', tone: 'muted'),\n                if (f.step == 1) Spot('book1', label: 'Shortest'),\n                if (f.step == 1) Spot('book12', label: 'Tallest'),\n                if (f.step == 2) Spot('book6', label: 'Too short', tone: 'bad'),\n                if (f.step == 3) Spot('book9', label: 'Found', tone: 'good'),\n              ]),\n          if (f.step >= 2)\n            Node('p', f.step == 2 ? 'Middle' : 'Middle of right half', shape: 'pill',\n                at: P(f.step == 2 ? -0.15 : 0.65, -1.8), tone: f.step == 2 ? 'accent' : 'good'),\n        ],\n        links: [\n          if (f.step >= 2) Link('p', f.step == 2 ? 's.over6' : 's.over9', tone: f.step == 2 ? 'accent' : 'good'),\n        ],\n      ),\n    ],\n    values: [\n      Value('Order', f.step == 0 ? 'shuffled' : 'by height'),\n      Value('Looks', [0, 0, 1, 2][f.step]),\n    ],\n  );\n}\n",
+ "art": {
+  "box": [
+   520,
+   240
+  ],
+  "ground": false,
+  "palette": {
+   "wood": [
+    "#C98A4B",
+    "#A86B36"
+   ],
+   "woodLight": [
+    "#E3A866",
+    "#C4834A"
+   ],
+   "woodDark": [
+    "#8A5A2B",
+    "#5E3B1D"
+   ],
+   "brass": [
+    "#F2C46B",
+    "#E0A942"
+   ],
+   "brassDark": [
+    "#B97F2A",
+    "#8E5E1C"
+   ],
+   "red": [
+    "#E8735E",
+    "#D9584A"
+   ],
+   "redDark": [
+    "#B04A3F",
+    "#8C3330"
+   ],
+   "teal": [
+    "#4FB3A6",
+    "#3A9C93"
+   ],
+   "tealDark": [
+    "#2E7F78",
+    "#1F5E5C"
+   ],
+   "mustard": [
+    "#F0BE4E",
+    "#E2A63A"
+   ],
+   "mustardDark": [
+    "#C08A28",
+    "#94661B"
+   ],
+   "plum": [
+    "#A77BD1",
+    "#9363C4"
+   ],
+   "plumDark": [
+    "#6F4A99",
+    "#523478"
+   ],
+   "navy": [
+    "#5B7FD6",
+    "#4A6BC9"
+   ],
+   "navyDark": [
+    "#36509C",
+    "#283C7D"
+   ],
+   "green": [
+    "#7DBE6A",
+    "#64A955"
+   ],
+   "greenDark": [
+    "#4E8A42",
+    "#386A31"
+   ],
+   "label": [
+    "#FFF4DC",
+    "#F4E6C6"
+   ],
+   "band": [
+    "#F7D58A",
+    "#F2C46B"
+   ],
+   "shade": [
+    "#2A1E3F",
+    "#0E0A24"
+   ]
+  },
+  "parts": {
+   "book1": {
+    "label": "Book 1",
+    "at": [
+     65,
+     178
+    ]
+   },
+   "book2": {
+    "label": "Book 2",
+    "at": [
+     100,
+     178
+    ]
+   },
+   "book3": {
+    "label": "Book 3",
+    "at": [
+     135,
+     178
+    ]
+   },
+   "book4": {
+    "label": "Book 4",
+    "at": [
+     170,
+     178
+    ]
+   },
+   "book5": {
+    "label": "Book 5",
+    "at": [
+     205,
+     178
+    ]
+   },
+   "book6": {
+    "label": "Book 6",
+    "at": [
+     240,
+     178
+    ]
+   },
+   "book7": {
+    "label": "Book 7",
+    "at": [
+     275,
+     178
+    ]
+   },
+   "book8": {
+    "label": "Book 8",
+    "at": [
+     310,
+     178
+    ]
+   },
+   "book9": {
+    "label": "Book 9",
+    "at": [
+     345,
+     178
+    ]
+   },
+   "book10": {
+    "label": "Book 10",
+    "at": [
+     380,
+     178
+    ]
+   },
+   "book11": {
+    "label": "Book 11",
+    "at": [
+     415,
+     178
+    ]
+   },
+   "book12": {
+    "label": "Book 12",
+    "at": [
+     450,
+     178
+    ]
+   },
+   "label": {
+    "label": "Spine label",
+    "at": [
+     380,
+     108
+    ]
+   },
+   "bookend": {
+    "label": "Bookend",
+    "at": [
+     34,
+     140
+    ]
+   },
+   "shelf": {
+    "label": "Shelf",
+    "at": [
+     260,
+     209
+    ]
+   }
+  },
+  "anchors": {
+   "over1": [
+    65,
+    18
+   ],
+   "over2": [
+    100,
+    18
+   ],
+   "over3": [
+    135,
+    18
+   ],
+   "over4": [
+    170,
+    18
+   ],
+   "over5": [
+    205,
+    18
+   ],
+   "over6": [
+    240,
+    18
+   ],
+   "over7": [
+    275,
+    18
+   ],
+   "over8": [
+    310,
+    18
+   ],
+   "over9": [
+    345,
+    18
+   ],
+   "over10": [
+    380,
+    18
+   ],
+   "over11": [
+    415,
+    18
+   ],
+   "over12": [
+    450,
+    18
+   ],
+   "start": [
+    34,
+    86
+   ],
+   "end": [
+    486,
+    86
+   ]
+  },
+  "params": {
+   "sorted": {
+    "min": 0,
+    "max": 1,
+    "value": 1,
+    "about": "0 books shuffled, 1 books ordered by height from left to right"
+   }
+  },
+  "shapes": [
+   {
+    "d": "M260 120 m-210 0 a210 95 0 1 0 420 0 a210 95 0 1 0 -420 0",
+    "fill": "@glow/0.12",
+    "blur": 30,
+    "motion": {
+     "kind": "pulse",
+     "amount": 0.04,
+     "period": 5,
+     "origin": [
+      260,
+      120
+     ]
+    }
+   },
+   {
+    "d": "M60 50 L482 40 L482 196 L60 196 Z",
+    "fill": "shade/0.12",
+    "blur": 16
+   },
+   {
+    "d": "M14 220 L506 220 L494 234 L26 234 Z",
+    "fill": "shade/0.28",
+    "blur": 6
+   },
+   {
+    "d": "M62 218 L86 218 L86 224 C86 232 78 238 70 238 L62 238 Z",
+    "fill": {
+     "linear": [
+      62,
+      0,
+      86,
+      0
+     ],
+     "stops": [
+      "wood",
+      "woodDark"
+     ]
+    },
+    "part": "shelf"
+   },
+   {
+    "d": "M434 218 L458 218 L458 238 L450 238 C442 238 434 232 434 224 Z",
+    "fill": {
+     "linear": [
+      434,
+      0,
+      458,
+      0
+     ],
+     "stops": [
+      "wood",
+      "woodDark"
+     ]
+    },
+    "part": "shelf"
+   },
+   {
+    "d": "M20 190 L500 190 L512 200 L8 200 Z",
+    "fill": {
+     "linear": [
+      0,
+      190,
+      0,
+      200
+     ],
+     "stops": [
+      "woodDark",
+      "woodLight"
+     ]
+    },
+    "part": "shelf"
+   },
+   {
+    "d": "M46 194 L470 194 L470 200 L46 200 Z",
+    "fill": "shade/0.35",
+    "blur": 3
+   },
+   {
+    "d": "M50 200 L50 108 Q50 104 54 104 L76 104 Q80 104 80 108 L80 200 Z",
+    "fill": {
+     "linear": [
+      50,
+      0,
+      80,
+      0
+     ],
+     "stops": [
+      "red",
+      [
+       "red",
+       0.55
+      ],
+      "redDark"
+     ]
+    },
+    "part": "book1",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M55 112 L55 192",
+    "stroke": "#FFFFFF/0.22",
+    "width": 3,
+    "part": "book1",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M50 116 L80 116 L80 121 L50 121 Z",
+    "fill": "band",
+    "part": "book1",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M50 181 L80 181 L80 186 L50 186 Z",
+    "fill": "band",
+    "part": "book1",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M60 133 L70 133 Q73 133 73 136 L73 152 Q73 155 70 155 L60 155 Q57 155 57 152 L57 136 Q57 133 60 133 Z",
+    "fill": "label",
+    "part": "label",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M61 142 L69 142 L69 146 L61 146 Z",
+    "fill": "redDark/0.75",
+    "part": "book1",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M85 200 L85 100 Q85 96 89 96 L111 96 Q115 96 115 100 L115 200 Z",
+    "fill": {
+     "linear": [
+      85,
+      0,
+      115,
+      0
+     ],
+     "stops": [
+      "teal",
+      [
+       "teal",
+       0.55
+      ],
+      "tealDark"
+     ]
+    },
+    "part": "book2"
+   },
+   {
+    "d": "M90 104 L90 192",
+    "stroke": "#FFFFFF/0.22",
+    "width": 3,
+    "part": "book2"
+   },
+   {
+    "d": "M85 108 L115 108 L115 113 L85 113 Z",
+    "fill": "band",
+    "part": "book2"
+   },
+   {
+    "d": "M85 181 L115 181 L115 186 L85 186 Z",
+    "fill": "band",
+    "part": "book2"
+   },
+   {
+    "d": "M95 129 L105 129 Q108 129 108 132 L108 148 Q108 151 105 151 L95 151 Q92 151 92 148 L92 132 Q92 129 95 129 Z",
+    "fill": "label",
+    "part": "label"
+   },
+   {
+    "d": "M96 138 L104 138 L104 142 L96 142 Z",
+    "fill": "tealDark/0.75",
+    "part": "book2"
+   },
+   {
+    "d": "M120 200 L120 92 Q120 88 124 88 L146 88 Q150 88 150 92 L150 200 Z",
+    "fill": {
+     "linear": [
+      120,
+      0,
+      150,
+      0
+     ],
+     "stops": [
+      "mustard",
+      [
+       "mustard",
+       0.55
+      ],
+      "mustardDark"
+     ]
+    },
+    "part": "book3",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       210,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M125 96 L125 192",
+    "stroke": "#FFFFFF/0.22",
+    "width": 3,
+    "part": "book3",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       210,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M120 100 L150 100 L150 105 L120 105 Z",
+    "fill": "band",
+    "part": "book3",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       210,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M120 181 L150 181 L150 186 L120 186 Z",
+    "fill": "band",
+    "part": "book3",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       210,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M130 124 L140 124 Q143 124 143 127 L143 143 Q143 146 140 146 L130 146 Q127 146 127 143 L127 127 Q127 124 130 124 Z",
+    "fill": "label",
+    "part": "label",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       210,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M131 133 L139 133 L139 137 L131 137 Z",
+    "fill": "mustardDark/0.75",
+    "part": "book3",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       210,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M155 200 L155 84 Q155 80 159 80 L181 80 Q185 80 185 84 L185 200 Z",
+    "fill": {
+     "linear": [
+      155,
+      0,
+      185,
+      0
+     ],
+     "stops": [
+      "plum",
+      [
+       "plum",
+       0.55
+      ],
+      "plumDark"
+     ]
+    },
+    "part": "book4"
+   },
+   {
+    "d": "M160 88 L160 192",
+    "stroke": "#FFFFFF/0.22",
+    "width": 3,
+    "part": "book4"
+   },
+   {
+    "d": "M155 92 L185 92 L185 97 L155 97 Z",
+    "fill": "band",
+    "part": "book4"
+   },
+   {
+    "d": "M155 181 L185 181 L185 186 L155 186 Z",
+    "fill": "band",
+    "part": "book4"
+   },
+   {
+    "d": "M165 119 L175 119 Q178 119 178 122 L178 138 Q178 141 175 141 L165 141 Q162 141 162 138 L162 122 Q162 119 165 119 Z",
+    "fill": "label",
+    "part": "label"
+   },
+   {
+    "d": "M166 128 L174 128 L174 132 L166 132 Z",
+    "fill": "plumDark/0.75",
+    "part": "book4"
+   },
+   {
+    "d": "M190 200 L190 76 Q190 72 194 72 L216 72 Q220 72 220 76 L220 200 Z",
+    "fill": {
+     "linear": [
+      190,
+      0,
+      220,
+      0
+     ],
+     "stops": [
+      "navy",
+      [
+       "navy",
+       0.55
+      ],
+      "navyDark"
+     ]
+    },
+    "part": "book5",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       105,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M195 80 L195 192",
+    "stroke": "#FFFFFF/0.22",
+    "width": 3,
+    "part": "book5",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       105,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M190 84 L220 84 L220 89 L190 89 Z",
+    "fill": "band",
+    "part": "book5",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       105,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M190 181 L220 181 L220 186 L190 186 Z",
+    "fill": "band",
+    "part": "book5",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       105,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M200 115 L210 115 Q213 115 213 118 L213 134 Q213 137 210 137 L200 137 Q197 137 197 134 L197 118 Q197 115 200 115 Z",
+    "fill": "label",
+    "part": "label",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       105,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M201 124 L209 124 L209 128 L201 128 Z",
+    "fill": "navyDark/0.75",
+    "part": "book5",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       105,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M225 200 L225 70 Q225 66 229 66 L251 66 Q255 66 255 70 L255 200 Z",
+    "fill": {
+     "linear": [
+      225,
+      0,
+      255,
+      0
+     ],
+     "stops": [
+      "green",
+      [
+       "green",
+       0.55
+      ],
+      "greenDark"
+     ]
+    },
+    "part": "book6",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M230 74 L230 192",
+    "stroke": "#FFFFFF/0.22",
+    "width": 3,
+    "part": "book6",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M225 78 L255 78 L255 83 L225 83 Z",
+    "fill": "band",
+    "part": "book6",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M225 181 L255 181 L255 186 L225 186 Z",
+    "fill": "band",
+    "part": "book6",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M235 111 L245 111 Q248 111 248 114 L248 130 Q248 133 245 133 L235 133 Q232 133 232 130 L232 114 Q232 111 235 111 Z",
+    "fill": "label",
+    "part": "label",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M236 120 L244 120 L244 124 L236 124 Z",
+    "fill": "greenDark/0.75",
+    "part": "book6",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M260 200 L260 64 Q260 60 264 60 L286 60 Q290 60 290 64 L290 200 Z",
+    "fill": {
+     "linear": [
+      260,
+      0,
+      290,
+      0
+     ],
+     "stops": [
+      "red",
+      [
+       "red",
+       0.55
+      ],
+      "redDark"
+     ]
+    },
+    "part": "book7",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -210,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M265 68 L265 192",
+    "stroke": "#FFFFFF/0.22",
+    "width": 3,
+    "part": "book7",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -210,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M260 72 L290 72 L290 77 L260 77 Z",
+    "fill": "band",
+    "part": "book7",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -210,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M260 181 L290 181 L290 186 L260 186 Z",
+    "fill": "band",
+    "part": "book7",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -210,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M270 108 L280 108 Q283 108 283 111 L283 127 Q283 130 280 130 L270 130 Q267 130 267 127 L267 111 Q267 108 270 108 Z",
+    "fill": "label",
+    "part": "label",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -210,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M271 117 L279 117 L279 121 L271 121 Z",
+    "fill": "redDark/0.75",
+    "part": "book7",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -210,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M295 200 L295 58 Q295 54 299 54 L321 54 Q325 54 325 58 L325 200 Z",
+    "fill": {
+     "linear": [
+      295,
+      0,
+      325,
+      0
+     ],
+     "stops": [
+      "teal",
+      [
+       "teal",
+       0.55
+      ],
+      "tealDark"
+     ]
+    },
+    "part": "book8",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       140,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M300 62 L300 192",
+    "stroke": "#FFFFFF/0.22",
+    "width": 3,
+    "part": "book8",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       140,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M295 66 L325 66 L325 71 L295 71 Z",
+    "fill": "band",
+    "part": "book8",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       140,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M295 181 L325 181 L325 186 L295 186 Z",
+    "fill": "band",
+    "part": "book8",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       140,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M305 104 L315 104 Q318 104 318 107 L318 123 Q318 126 315 126 L305 126 Q302 126 302 123 L302 107 Q302 104 305 104 Z",
+    "fill": "label",
+    "part": "label",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       140,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M306 113 L314 113 L314 117 L306 117 Z",
+    "fill": "tealDark/0.75",
+    "part": "book8",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       140,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M330 200 L330 52 Q330 48 334 48 L356 48 Q360 48 360 52 L360 200 Z",
+    "fill": {
+     "linear": [
+      330,
+      0,
+      360,
+      0
+     ],
+     "stops": [
+      "mustard",
+      [
+       "mustard",
+       0.55
+      ],
+      "mustardDark"
+     ]
+    },
+    "part": "book9",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -140,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M335 56 L335 192",
+    "stroke": "#FFFFFF/0.22",
+    "width": 3,
+    "part": "book9",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -140,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M330 60 L360 60 L360 65 L330 65 Z",
+    "fill": "band",
+    "part": "book9",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -140,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M330 181 L360 181 L360 186 L330 186 Z",
+    "fill": "band",
+    "part": "book9",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -140,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M340 101 L350 101 Q353 101 353 104 L353 120 Q353 123 350 123 L340 123 Q337 123 337 120 L337 104 Q337 101 340 101 Z",
+    "fill": "label",
+    "part": "label",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -140,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M341 110 L349 110 L349 114 L341 114 Z",
+    "fill": "mustardDark/0.75",
+    "part": "book9",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -140,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M365 200 L365 46 Q365 42 369 42 L391 42 Q395 42 395 46 L395 200 Z",
+    "fill": {
+     "linear": [
+      365,
+      0,
+      395,
+      0
+     ],
+     "stops": [
+      "plum",
+      [
+       "plum",
+       0.55
+      ],
+      "plumDark"
+     ]
+    },
+    "part": "book10"
+   },
+   {
+    "d": "M370 50 L370 192",
+    "stroke": "#FFFFFF/0.22",
+    "width": 3,
+    "part": "book10"
+   },
+   {
+    "d": "M365 54 L395 54 L395 59 L365 59 Z",
+    "fill": "band",
+    "part": "book10"
+   },
+   {
+    "d": "M365 181 L395 181 L395 186 L365 186 Z",
+    "fill": "band",
+    "part": "book10"
+   },
+   {
+    "d": "M375 97 L385 97 Q388 97 388 100 L388 116 Q388 119 385 119 L375 119 Q372 119 372 116 L372 100 Q372 97 375 97 Z",
+    "fill": "label",
+    "part": "label"
+   },
+   {
+    "d": "M376 106 L384 106 L384 110 L376 110 Z",
+    "fill": "plumDark/0.75",
+    "part": "book10"
+   },
+   {
+    "d": "M400 200 L400 40 Q400 36 404 36 L426 36 Q430 36 430 40 L430 200 Z",
+    "fill": {
+     "linear": [
+      400,
+      0,
+      430,
+      0
+     ],
+     "stops": [
+      "navy",
+      [
+       "navy",
+       0.55
+      ],
+      "navyDark"
+     ]
+    },
+    "part": "book11",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -280,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M405 44 L405 192",
+    "stroke": "#FFFFFF/0.22",
+    "width": 3,
+    "part": "book11",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -280,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M400 48 L430 48 L430 53 L400 53 Z",
+    "fill": "band",
+    "part": "book11",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -280,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M400 181 L430 181 L430 186 L400 186 Z",
+    "fill": "band",
+    "part": "book11",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -280,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M410 94 L420 94 Q423 94 423 97 L423 113 Q423 116 420 116 L410 116 Q407 116 407 113 L407 97 Q407 94 410 94 Z",
+    "fill": "label",
+    "part": "label",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -280,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M411 103 L419 103 L419 107 L411 107 Z",
+    "fill": "navyDark/0.75",
+    "part": "book11",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -280,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M435 200 L435 32 Q435 28 439 28 L461 28 Q465 28 465 32 L465 200 Z",
+    "fill": {
+     "linear": [
+      435,
+      0,
+      465,
+      0
+     ],
+     "stops": [
+      "green",
+      [
+       "green",
+       0.55
+      ],
+      "greenDark"
+     ]
+    },
+    "part": "book12",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M440 36 L440 192",
+    "stroke": "#FFFFFF/0.22",
+    "width": 3,
+    "part": "book12",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M435 40 L465 40 L465 45 L435 45 Z",
+    "fill": "band",
+    "part": "book12",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M435 181 L465 181 L465 186 L435 186 Z",
+    "fill": "band",
+    "part": "book12",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M445 89 L455 89 Q458 89 458 92 L458 108 Q458 111 455 111 L445 111 Q442 111 442 108 L442 92 Q442 89 445 89 Z",
+    "fill": "label",
+    "part": "label",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M446 98 L454 98 L454 102 L446 102 Z",
+    "fill": "greenDark/0.75",
+    "part": "book12",
+    "change": {
+     "param": "sorted",
+     "translate": [
+      [
+       -175,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M22 200 L22 110 C22 96 30 88 40 88 L46 88 L46 200 Z",
+    "fill": {
+     "linear": [
+      22,
+      88,
+      46,
+      200
+     ],
+     "stops": [
+      "brass",
+      [
+       "brass",
+       0.5
+      ],
+      "brassDark"
+     ]
+    },
+    "part": "bookend"
+   },
+   {
+    "d": "M40 90 L46 88 L46 200 L40 200 Z",
+    "fill": "brassDark/0.6",
+    "part": "bookend"
+   },
+   {
+    "d": "M26 116 C26 104 30 97 36 94",
+    "stroke": "#FFFFFF/0.4",
+    "width": 2.5,
+    "part": "bookend"
+   },
+   {
+    "d": "M33 150 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+    "fill": "brassDark/0.5",
+    "part": "bookend"
+   },
+   {
+    "d": "M498 200 L498 110 C498 96 490 88 480 88 L474 88 L474 200 Z",
+    "fill": {
+     "linear": [
+      474,
+      88,
+      498,
+      200
+     ],
+     "stops": [
+      "brass",
+      [
+       "brass",
+       0.5
+      ],
+      "brassDark"
+     ]
+    },
+    "part": "bookend"
+   },
+   {
+    "d": "M492 104 L498 110 L498 200 L492 200 Z",
+    "fill": "brassDark/0.6",
+    "part": "bookend"
+   },
+   {
+    "d": "M478 96 C484 96 488 100 490 106",
+    "stroke": "#FFFFFF/0.4",
+    "width": 2.5,
+    "part": "bookend"
+   },
+   {
+    "d": "M486 150 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+    "fill": "brassDark/0.5",
+    "part": "bookend"
+   },
+   {
+    "d": "M8 200 L512 200 L512 214 Q512 218 508 218 L12 218 Q8 218 8 214 Z",
+    "fill": {
+     "linear": [
+      0,
+      200,
+      0,
+      218
+     ],
+     "stops": [
+      "wood",
+      "woodDark"
+     ]
+    },
+    "part": "shelf"
+   },
+   {
+    "d": "M30 208 C120 205 200 211 290 207 S440 205 496 209",
+    "stroke": "woodDark/0.35",
+    "width": 2,
+    "part": "shelf"
+   },
+   {
+    "d": "M60 213 C150 211 230 215 330 212",
+    "stroke": "woodDark/0.25",
+    "width": 2,
+    "part": "shelf"
+   },
+   {
+    "d": "M12 201.5 L508 201.5",
+    "stroke": "#FFFFFF/0.35",
+    "width": 2
+   }
+  ]
+ },
+ "renders": {
+  "night": "renders/sorted-bookshelf-night.png",
+  "day": "renders/sorted-bookshelf-day.png"
+ },
+ "checks": {
+  "look": 50,
+  "scores": {
+   "fill": 2,
+   "focus": 3,
+   "depth": 3,
+   "type": 3,
+   "fit": 4,
+   "setting": 2,
+   "polish": 4
+  },
+  "note": "The bookshelf occupies only a small strip in the lower-left of the stage, leaving most of the canvas empty with a generic starry/sky gradient backdrop that has no library feel.",
+  "layout": "pass",
+  "date": "2026-12-13"
+ }
+}

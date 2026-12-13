@@ -1,0 +1,610 @@
+{
+ "id": "neuron",
+ "version": 1,
+ "kind": "subject",
+ "title": "Neuron",
+ "description": "A single nerve cell drawn large: branching dendrites, a cell body with its nucleus, a long myelinated axon with nodes of Ranvier, and axon terminals meeting a second cell's dendrite at a synapse. The 'signal' param moves a glowing impulse along the axon. For the nervous system, action potentials, learning and memory, and analogies to artificial neural networks.",
+ "tags": [
+  "neuron",
+  "nerve cell",
+  "nervous system",
+  "dendrite",
+  "axon",
+  "myelin",
+  "node of ranvier",
+  "synapse",
+  "axon terminal",
+  "neurotransmitter",
+  "action potential",
+  "nerve impulse",
+  "brain",
+  "learning",
+  "memory",
+  "neural network",
+  "biology",
+  "neuroscience"
+ ],
+ "kinds": [
+  "networks and flows",
+  "anatomy and structure"
+ ],
+ "origin": {
+  "by": "builder",
+  "model": "opus",
+  "seed": "kind: networks and flows, anatomy and structure"
+ },
+ "history": [
+  {
+   "version": 1,
+   "change": "first version"
+  }
+ ],
+ "usage": "Subject('n', 'neuron', at: P(0, 0), size: 4, spots: [Spot('synapse', label: 'Synapse')], params: [Param('signal', 0.6)])\n// parts: dendrite, body, nucleus, axon, myelin, node, terminal, synapse. anchors: in (dendrite tip), body, terminal, out (next cell). param signal 0..1 (impulse from cell body to terminal)",
+ "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How a neuron passes a signal',\n  steps: ['Dendrites collect', 'Cell body sums up', 'Impulse on the axon', 'Across the synapse'],\n  inputs: [Input('signal', 'Impulse position', 0.5, min: 0, max: 1)],\n  look: 'body',\n);\n\nScene frame(Frame f) {\n  final signal = [0.0, 0.0, f.number('signal'), 1.0][f.step];\n  final spots = <Spot>[\n    if (f.step == 0) Spot('dendrite', label: 'Dendrites', tone: 'accent'),\n    if (f.step == 1) Spot('body', label: 'Cell body', tone: 'accent'),\n    if (f.step == 1) Spot('nucleus', label: 'Nucleus'),\n    if (f.step == 2) Spot('myelin', label: 'Myelin sheath'),\n    if (f.step == 2) Spot('node', label: 'Node of Ranvier', tone: 'accent'),\n    if (f.step == 3) Spot('terminal', label: 'Axon terminal'),\n    if (f.step == 3) Spot('synapse', label: 'Synapse', tone: 'accent'),\n  ];\n  return Scene(\n    caption: [\n      'Dendrites branch out like a tree and pick up chemical signals from other neurons.',\n      'The cell body adds up those inputs; the nucleus inside keeps the cell alive and working.',\n      'Past a threshold, an impulse races down the axon, jumping from node to node between the myelin.',\n      'At the terminal the impulse releases neurotransmitters that cross the synapse to the next cell.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('n', 'neuron', at: P(0, 0), size: 4, spots: spots, params: [Param('signal', signal)]),\n      ]),\n    ],\n    values: [\n      Value('Membrane', f.step >= 2 ? '+40 mV at impulse' : '-70 mV resting'),\n      if (f.step == 2) Value('Speed', 'up to 120 m/s'),\n      if (f.step == 3) Value('Synapse gap', 20, unit: 'nm'),\n    ],\n  );\n}\n",
+ "art": {
+  "box": [
+   400,
+   200
+  ],
+  "ground": false,
+  "palette": {
+   "body": [
+    "#F29BC4",
+    "#E46AAE"
+   ],
+   "bodyLight": [
+    "#FFD0E4",
+    "#F7A3D0"
+   ],
+   "bodyDark": [
+    "#C45E97",
+    "#9A3A85"
+   ],
+   "glowPink": [
+    "#F7B6D6",
+    "#E46AAE"
+   ],
+   "nucleus": [
+    "#8C7BEF",
+    "#7A63F0"
+   ],
+   "nucleusLight": [
+    "#C9BEFF",
+    "#B4A4FF"
+   ],
+   "nucleusDark": [
+    "#5B48C9",
+    "#4630B0"
+   ],
+   "axon": [
+    "#E585B4",
+    "#D660A6"
+   ],
+   "axonLight": [
+    "#FFC6E0",
+    "#F39BCB"
+   ],
+   "axonDark": [
+    "#B8558D",
+    "#8E3279"
+   ],
+   "myelin": [
+    "#FFD98A",
+    "#F5C35C"
+   ],
+   "myelinLight": [
+    "#FFF1C9",
+    "#FFE29A"
+   ],
+   "myelinDark": [
+    "#D9A445",
+    "#B9832C"
+   ],
+   "node": [
+    "#3FC7B3",
+    "#4FF0D6"
+   ],
+   "target": [
+    "#8FB8F2",
+    "#6E98F0"
+   ],
+   "targetLight": [
+    "#D2E4FF",
+    "#A9C6FF"
+   ],
+   "targetDark": [
+    "#5E83C9",
+    "#4766B8"
+   ],
+   "vesicle": [
+    "#FFE58A",
+    "#FFF0A0"
+   ],
+   "transmitter": [
+    "#2FB8A4",
+    "#6FF5DF"
+   ],
+   "receptor": [
+    "#3F64B0",
+    "#C9DCFF"
+   ],
+   "synapseGlow": [
+    "#7FE6D6",
+    "#5CF0DA"
+   ],
+   "impulse": [
+    "#FFC94A",
+    "#FFD34D"
+   ],
+   "impulseCore": [
+    "#FFFBE0",
+    "#FFFBE0"
+   ]
+  },
+  "parts": {
+   "dendrite": {
+    "label": "Dendrite",
+    "at": [
+     22,
+     50
+    ]
+   },
+   "body": {
+    "label": "Cell body",
+    "at": [
+     62,
+     122
+    ]
+   },
+   "nucleus": {
+    "label": "Nucleus",
+    "at": [
+     78,
+     99
+    ]
+   },
+   "axon": {
+    "label": "Axon",
+    "at": [
+     119,
+     100
+    ]
+   },
+   "myelin": {
+    "label": "Myelin sheath",
+    "at": [
+     193,
+     92
+    ]
+   },
+   "node": {
+    "label": "Node of Ranvier",
+    "at": [
+     216,
+     100
+    ]
+   },
+   "terminal": {
+    "label": "Axon terminal",
+    "at": [
+     336,
+     74
+    ]
+   },
+   "synapse": {
+    "label": "Synapse",
+    "at": [
+     351,
+     100
+    ]
+   }
+  },
+  "anchors": {
+   "in": [
+    6,
+    98
+   ],
+   "body": [
+    78,
+    100
+   ],
+   "terminal": [
+    340,
+    100
+   ],
+   "out": [
+    400,
+    100
+   ]
+  },
+  "params": {
+   "signal": {
+    "min": 0,
+    "max": 1,
+    "value": 0.5,
+    "about": "position of the nerve impulse: 0 at the cell body, 1 at the synapse; neurotransmitter appears as it arrives"
+   }
+  },
+  "shapes": [
+   {
+    "d": "M78 100 m-48 0 a48 48 0 1 0 96 0 a48 48 0 1 0 -96 0",
+    "fill": "glowPink/0.25",
+    "blur": 16
+   },
+   {
+    "d": "M340 100 m-30 0 a30 30 0 1 0 60 0 a30 30 0 1 0 -60 0",
+    "fill": "synapseGlow/0.18",
+    "blur": 14
+   },
+   {
+    "d": "M8 58 C4 62 2 66 2 70 M14 16 C10 12 8 8 8 4 M84 18 C90 16 94 12 96 6 M40 10 C34 10 30 8 26 4 M90 182 C94 186 96 190 98 196 M14 186 C10 190 8 194 6 198 M128 40 C132 36 134 32 134 26 M132 158 C136 162 138 166 138 172",
+    "stroke": "bodyDark",
+    "width": 2.5,
+    "part": "dendrite"
+   },
+   {
+    "d": "M30 56 C24 52 16 54 8 58 M18 44 C16 34 18 26 14 16 M18 44 C12 42 8 38 4 32 M22 97 C18 88 12 84 6 80 M22 97 C18 106 12 110 6 114 M30 146 C22 146 14 144 8 140 M18 158 C16 168 18 176 14 186 M66 40 C72 32 76 24 84 18 M58 28 C52 20 48 14 40 10 M70 162 C76 170 82 176 90 182 M60 174 C54 182 48 186 40 190 M110 52 C116 50 122 46 128 40 M112 148 C120 148 126 152 132 158",
+    "stroke": "body",
+    "width": 4,
+    "part": "dendrite"
+   },
+   {
+    "d": "M54 84 C42 68 30 56 18 44 M46 100 C34 100 22 96 10 98 M54 118 C42 134 30 146 18 158 M72 70 C70 54 66 40 58 28 M78 130 C76 148 70 162 60 174 M100 76 C106 62 110 52 118 42 M100 124 C106 138 112 148 120 158",
+    "stroke": {
+     "linear": [
+      0,
+      0,
+      110,
+      0
+     ],
+     "stops": [
+      "bodyDark",
+      "body"
+     ]
+    },
+    "width": 7.5,
+    "part": "dendrite"
+   },
+   {
+    "d": "M54 84 C42 68 30 56 18 44 M46 100 C34 100 22 96 10 98 M54 118 C42 134 30 146 18 158 M72 70 C70 54 66 40 58 28 M78 130 C76 148 70 162 60 174 M100 76 C106 62 110 52 118 42 M100 124 C106 138 112 148 120 158",
+    "stroke": "bodyLight/0.55",
+    "width": 2
+   },
+   {
+    "d": "M8 58 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M14 16 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M4 32 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M6 80 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M6 114 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M8 140 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M10 98 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M84 18 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M40 190 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M128 40 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M90 182 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+    "fill": "body",
+    "part": "dendrite"
+   },
+   {
+    "d": "M382 92 C386 78 390 68 396 58 M388 110 C392 124 394 134 398 146",
+    "stroke": "target",
+    "width": 4
+   },
+   {
+    "d": "M357 88 C363 86 370 90 378 92 C388 94 394 90 400 86 L400 116 C394 112 388 108 378 110 C370 112 363 114 357 112 C353 106 353 94 357 88 Z",
+    "fill": {
+     "linear": [
+      0,
+      86,
+      0,
+      116
+     ],
+     "stops": [
+      "targetLight",
+      "target",
+      "targetDark"
+     ]
+    }
+   },
+   {
+    "d": "M357 88 C363 86 370 90 378 92 C388 94 394 90 400 86 M400 116 C394 112 388 108 378 110 C370 112 363 114 357 112 C353 106 353 94 357 88",
+    "stroke": "targetDark/0.6",
+    "width": 2
+   },
+   {
+    "d": "M362 91 C370 91 380 95 396 91",
+    "stroke": "#FFFFFF/0.45",
+    "width": 2,
+    "blur": 1
+   },
+   {
+    "d": "M110 100 L306 100",
+    "stroke": {
+     "linear": [
+      0,
+      96,
+      0,
+      104
+     ],
+     "stops": [
+      "axonLight",
+      "axon",
+      "axonDark"
+     ]
+    },
+    "width": 7,
+    "part": "axon"
+   },
+   {
+    "d": "M302 100 C314 100 318 84 330 76 M302 100 L334 100 M302 100 C314 100 318 116 330 124",
+    "stroke": {
+     "linear": [
+      300,
+      0,
+      336,
+      0
+     ],
+     "stops": [
+      "axon",
+      "axonDark"
+     ]
+    },
+    "width": 4.5,
+    "part": "terminal"
+   },
+   {
+    "d": "M104 86 C112 92 116 96 124 96.5 L124 103.5 C116 104 112 108 104 114 Z",
+    "fill": {
+     "linear": [
+      0,
+      86,
+      0,
+      114
+     ],
+     "stops": [
+      "bodyLight",
+      "body",
+      "bodyDark"
+     ]
+    },
+    "part": "body"
+   },
+   {
+    "d": "M78 66 C98 64 114 82 113 100 C112 120 98 136 78 134 C58 134 42 120 43 100 C44 80 58 68 78 66 Z",
+    "fill": {
+     "radial": [
+      64,
+      86,
+      54
+     ],
+     "stops": [
+      "bodyLight",
+      "body",
+      "bodyDark"
+     ]
+    },
+    "part": "body"
+   },
+   {
+    "d": "M78 66 C98 64 114 82 113 100 C112 120 98 136 78 134 C58 134 42 120 43 100 C44 80 58 68 78 66 Z",
+    "stroke": "bodyDark/0.5",
+    "width": 2
+   },
+   {
+    "d": "M58 80 C64 72 74 69 84 70 C71 75 62 84 57 95 C54 90 54 85 58 80 Z",
+    "fill": "#FFFFFF/0.42",
+    "blur": 2
+   },
+   {
+    "d": "M98 88 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M99 112 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M60 117 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M55 98 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M88 124 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M66 76 m-1.6 0 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0",
+    "fill": "bodyDark/0.35",
+    "part": "body"
+   },
+   {
+    "d": "M78 99 m-17 0 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0",
+    "fill": "nucleus/0.35",
+    "blur": 5,
+    "motion": {
+     "kind": "pulse",
+     "amount": 0.06,
+     "period": 3.2,
+     "origin": [
+      78,
+      99
+     ]
+    }
+   },
+   {
+    "d": "M78 99 m-13 0 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
+    "fill": {
+     "radial": [
+      73,
+      94,
+      17
+     ],
+     "stops": [
+      "nucleusLight",
+      "nucleus",
+      "nucleusDark"
+     ]
+    },
+    "part": "nucleus"
+   },
+   {
+    "d": "M81 101 m-4.5 0 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0",
+    "fill": "nucleusDark",
+    "part": "nucleus"
+   },
+   {
+    "d": "M73 93 m-4 0 a4 3 0 1 0 8 0 a4 3 0 1 0 -8 0",
+    "fill": "#FFFFFF/0.5",
+    "blur": 1
+   },
+   {
+    "d": "M137 91 L157 91 C164 91 166 96 166 100 C166 104 164 109 157 109 L137 109 C130 109 128 104 128 100 C128 96 130 91 137 91 Z M183 91 L203 91 C210 91 212 96 212 100 C212 104 210 109 203 109 L183 109 C176 109 174 104 174 100 C174 96 176 91 183 91 Z M229 91 L249 91 C256 91 258 96 258 100 C258 104 256 109 249 109 L229 109 C222 109 220 104 220 100 C220 96 222 91 229 91 Z M275 91 L295 91 C302 91 304 96 304 100 C304 104 302 109 295 109 L275 109 C268 109 266 104 266 100 C266 96 268 91 275 91 Z",
+    "fill": {
+     "linear": [
+      0,
+      91,
+      0,
+      109
+     ],
+     "stops": [
+      "myelinLight",
+      "myelin",
+      "myelinDark"
+     ]
+    },
+    "part": "myelin"
+   },
+   {
+    "d": "M137 91 L157 91 C164 91 166 96 166 100 C166 104 164 109 157 109 L137 109 C130 109 128 104 128 100 C128 96 130 91 137 91 Z M183 91 L203 91 C210 91 212 96 212 100 C212 104 210 109 203 109 L183 109 C176 109 174 104 174 100 C174 96 176 91 183 91 Z M229 91 L249 91 C256 91 258 96 258 100 C258 104 256 109 249 109 L229 109 C222 109 220 104 220 100 C220 96 222 91 229 91 Z M275 91 L295 91 C302 91 304 96 304 100 C304 104 302 109 295 109 L275 109 C268 109 266 104 266 100 C266 96 268 91 275 91 Z",
+    "stroke": "myelinDark/0.6",
+    "width": 2
+   },
+   {
+    "d": "M140 92 C137 97 137 103 140 108 M154 92 C151 97 151 103 154 108 M186 92 C183 97 183 103 186 108 M200 92 C197 97 197 103 200 108 M232 92 C229 97 229 103 232 108 M246 92 C243 97 243 103 246 108 M278 92 C275 97 275 103 278 108 M292 92 C289 97 289 103 292 108",
+    "stroke": "myelinDark/0.45",
+    "width": 2
+   },
+   {
+    "d": "M137 94.5 L157 94.5 M183 94.5 L203 94.5 M229 94.5 L249 94.5 M275 94.5 L295 94.5",
+    "stroke": "#FFFFFF/0.6",
+    "width": 2
+   },
+   {
+    "d": "M170 100 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 M216 100 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 M262 100 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0",
+    "fill": "node/0.4",
+    "blur": 4
+   },
+   {
+    "d": "M170 100 m-4.5 0 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M216 100 m-4.5 0 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M262 100 m-4.5 0 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0",
+    "fill": "node",
+    "part": "node"
+   },
+   {
+    "d": "M334 74 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M334 126 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M340 100 m-9 0 a9 11 0 1 0 18 0 a9 11 0 1 0 -18 0",
+    "fill": {
+     "radial": [
+      332,
+      90,
+      40
+     ],
+     "stops": [
+      "axonLight",
+      "axon",
+      "axonDark"
+     ]
+    },
+    "part": "terminal"
+   },
+   {
+    "d": "M334 74 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M334 126 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M340 100 m-9 0 a9 11 0 1 0 18 0 a9 11 0 1 0 -18 0",
+    "stroke": "axonDark/0.55",
+    "width": 2
+   },
+   {
+    "d": "M331 71 m-2.5 0 a2.5 2 0 1 0 5 0 a2.5 2 0 1 0 -5 0 M331 123 m-2.5 0 a2.5 2 0 1 0 5 0 a2.5 2 0 1 0 -5 0 M336 94 m-2.5 0 a2.5 2 0 1 0 5 0 a2.5 2 0 1 0 -5 0",
+    "fill": "#FFFFFF/0.5",
+    "blur": 1
+   },
+   {
+    "d": "M343 96 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M340 104 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M345 103 m-1.8 0 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M336 101 m-1.8 0 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M337 76 m-1.8 0 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M337 124 m-1.8 0 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0",
+    "fill": "vesicle",
+    "part": "terminal"
+   },
+   {
+    "d": "M351 100 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+    "fill": "synapseGlow/0.4",
+    "blur": 6,
+    "part": "synapse",
+    "motion": {
+     "kind": "pulse",
+     "amount": 0.12,
+     "period": 2.2,
+     "origin": [
+      351,
+      100
+     ]
+    }
+   },
+   {
+    "d": "M353 94 L357 94 M352.5 100 L357 100 M353 106 L357 106",
+    "stroke": "receptor",
+    "width": 2,
+    "part": "synapse"
+   },
+   {
+    "d": "M351.5 95 m-1.5 0 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M351 101 m-1.5 0 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M351.5 106 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0",
+    "fill": "transmitter",
+    "part": "synapse",
+    "change": {
+     "param": "signal",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M118 100 m-14 0 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0",
+    "fill": "impulse/0.6",
+    "blur": 8,
+    "change": {
+     "param": "signal",
+     "translate": [
+      [
+       0,
+       0
+      ],
+      [
+       222,
+       0
+      ]
+     ]
+    },
+    "motion": {
+     "kind": "flicker",
+     "amount": 0.25,
+     "period": 0.7
+    }
+   },
+   {
+    "d": "M118 100 m-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0",
+    "fill": {
+     "radial": [
+      116,
+      98,
+      7
+     ],
+     "stops": [
+      "impulseCore",
+      "impulse"
+     ]
+    },
+    "change": {
+     "param": "signal",
+     "translate": [
+      [
+       0,
+       0
+      ],
+      [
+       222,
+       0
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ "renders": {
+  "night": "renders/neuron-night.png",
+  "day": "renders/neuron-day.png"
+ },
+ "checks": {
+  "look": 64,
+  "scores": {
+   "fill": 3,
+   "focus": 4,
+   "depth": 4,
+   "type": 3,
+   "fit": 5,
+   "setting": 3,
+   "polish": 3
+  },
+  "note": "The synapse and axon terminal are tiny and crowded at the right, with thin leader lines crossing the scene and a cramped, partly clipped postsynaptic cell, while the generic bokeh backdrop does little to evoke nervous tissue and the small label and panel text is hard to read on a phone.",
+  "layout": "pass",
+  "date": "2026-12-13"
+ }
+}

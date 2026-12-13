@@ -1,0 +1,3906 @@
+{
+ "id": "jar-of-marbles",
+ "version": 1,
+ "kind": "subject",
+ "title": "Jar of coloured marbles",
+ "description": "A clear glass jar of red, blue and yellow marbles, with a wooden scoop holding a sample of five and the lid set aside. The colour shares are set by params. For sampling, probability, proportions, polling and estimation.",
+ "tags": [
+  "jar",
+  "marbles",
+  "sampling",
+  "sample",
+  "probability",
+  "proportion",
+  "share",
+  "polling",
+  "estimation",
+  "population",
+  "random draw",
+  "statistics",
+  "colours"
+ ],
+ "kinds": [
+  "charts and distributions"
+ ],
+ "origin": {
+  "by": "builder",
+  "model": "opus",
+  "seed": "kind: charts and distributions"
+ },
+ "history": [
+  {
+   "version": 1,
+   "change": "first version"
+  }
+ ],
+ "usage": "Subject('j', 'jar-of-marbles', at: P(0, 0), size: 3, spots: [Spot('red', label: 'Red')], params: [Param('share_red', 0.4), Param('share_blue', 0.35)])\n// parts: jar, red, blue, yellow, scoop, lid. anchors: mouth, sample, bottom. params share_red, share_blue 0..1 (yellow is the rest; keep the sum at most 1). The scoop's 5 marbles follow the same shares.",
+ "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Estimating from a sample',\n  steps: ['The jar', 'Take a scoop', 'Count the sample', 'Estimate the jar'],\n  inputs: [Input('red', 'Red in the jar', 40, min: 10, max: 60, unit: '%')],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final red = f.number('red') / 100;\n  const blue = 0.3;\n  final ranks = <double>[0.1, 0.3, 0.5, 0.7, 0.9];\n  final r = ranks.where((x) => x < red).length;\n  final b = ranks.where((x) => x > 1 - blue).length;\n  final y = 5 - r - b;\n  final spots = <List<Spot>>[\n    [Spot('jar', label: 'Population')],\n    [Spot('scoop', label: 'Sample of 5', tone: 'accent')],\n    [Spot('red', label: 'Red', tone: 'accent'), Spot('blue', label: 'Blue', tone: 'other')],\n    [Spot('red', label: 'Red marbles', tone: 'accent'), Spot('scoop', label: 'Sample')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'The jar holds many marbles in three colours. We want the share of red without counting every one.',\n      'A scoop pulls a small random sample of five marbles out of the well mixed jar.',\n      'Count the colours in the scoop. Five marbles give only a rough picture of the jar.',\n      'The red share in the scoop estimates the red share in the jar. Bigger samples land closer.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('jar', 'jar-of-marbles', at: P(0, 0), size: 3.2, spots: spots,\n            params: [Param('share_red', red), Param('share_blue', blue)]),\n      ]),\n      if (f.step >= 2)\n        Bars([\n          Bar('r', r, label: 'Red', tone: 'accent'),\n          Bar('b', b, label: 'Blue', tone: 'other'),\n          Bar('y', y, label: 'Yel', tone: 'main'),\n        ], max: 5, title: 'In the scoop'),\n    ],\n    values: [\n      Value('Red in jar', (red * 100).round(), unit: '%'),\n      if (f.step >= 2) Value('Red in scoop', '$r of 5'),\n      if (f.step == 3) Value('Estimate', r * 20, unit: '%'),\n    ],\n  );\n}\n",
+ "art": {
+  "box": [
+   300,
+   260
+  ],
+  "ground": true,
+  "palette": {
+   "glass": [
+    "#E6F6FB",
+    "#8FC3E6"
+   ],
+   "glassDeep": [
+    "#A9D3E6",
+    "#3E6FA8"
+   ],
+   "glassEdge": [
+    "#8CC0D6",
+    "#B9E3F7"
+   ],
+   "red": [
+    "#F2625A",
+    "#FF6A6A"
+   ],
+   "redLight": [
+    "#FFB0A0",
+    "#FFB3B3"
+   ],
+   "redDark": [
+    "#B3303A",
+    "#A8284A"
+   ],
+   "blue": [
+    "#4C8DEB",
+    "#5D9DFF"
+   ],
+   "blueLight": [
+    "#A9CCFF",
+    "#B5D4FF"
+   ],
+   "blueDark": [
+    "#2853A8",
+    "#2B45A8"
+   ],
+   "yellow": [
+    "#FFC93F",
+    "#FFD45A"
+   ],
+   "yellowLight": [
+    "#FFF0B0",
+    "#FFF2B8"
+   ],
+   "yellowDark": [
+    "#D28F12",
+    "#C48414"
+   ],
+   "lid": [
+    "#E9B44C",
+    "#E0A53C"
+   ],
+   "lidLight": [
+    "#FFE09A",
+    "#FFD889"
+   ],
+   "lidDark": [
+    "#A8741E",
+    "#7E5416"
+   ],
+   "wood": [
+    "#D9A066",
+    "#C08850"
+   ],
+   "woodLight": [
+    "#F2C994",
+    "#E8B87E"
+   ],
+   "woodDark": [
+    "#8F5A2E",
+    "#6A4020"
+   ]
+  },
+  "parts": {
+   "jar": {
+    "label": "Jar",
+    "at": [
+     190,
+     150
+    ]
+   },
+   "red": {
+    "label": "Red marbles",
+    "at": [
+     88,
+     195
+    ]
+   },
+   "blue": {
+    "label": "Blue marbles",
+    "at": [
+     143,
+     176
+    ]
+   },
+   "yellow": {
+    "label": "Yellow marbles",
+    "at": [
+     110,
+     138
+    ]
+   },
+   "scoop": {
+    "label": "Sample scoop",
+    "at": [
+     245,
+     206
+    ]
+   },
+   "lid": {
+    "label": "Lid",
+    "at": [
+     248,
+     248
+    ]
+   }
+  },
+  "anchors": {
+   "mouth": [
+    110,
+    58
+   ],
+   "sample": [
+    245,
+    150
+   ],
+   "bottom": [
+    110,
+    248
+   ]
+  },
+  "params": {
+   "share_red": {
+    "min": 0,
+    "max": 1,
+    "value": 0.4,
+    "about": "share of red marbles in the jar and the scoop"
+   },
+   "share_blue": {
+    "min": 0,
+    "max": 1,
+    "value": 0.35,
+    "about": "share of blue marbles; yellow fills the rest"
+   }
+  },
+  "shapes": [
+   {
+    "d": "M72 58 L148 58 L148 70 C148 78 160 80 172 86 C186 94 192 104 192 120 L192 226 C192 240 182 248 168 248 L52 248 C38 248 28 240 28 226 L28 120 C28 104 34 94 48 86 C60 80 72 78 72 70 Z",
+    "fill": "@glow/0.2",
+    "blur": 16,
+    "motion": {
+     "kind": "pulse",
+     "amount": 0.03,
+     "period": 4,
+     "origin": [
+      110,
+      160
+     ]
+    }
+   },
+   {
+    "d": "M72 58 L148 58 L148 70 C148 78 160 80 172 86 C186 94 192 104 192 120 L192 226 C192 240 182 248 168 248 L52 248 C38 248 28 240 28 226 L28 120 C28 104 34 94 48 86 C60 80 72 78 72 70 Z",
+    "fill": {
+     "linear": [
+      28,
+      60,
+      192,
+      248
+     ],
+     "stops": [
+      "glass/0.55",
+      "glassDeep/0.45"
+     ]
+    },
+    "part": "jar"
+   },
+   {
+    "d": "M160 100 C180 108 186 116 186 130 L186 224 C186 236 178 242 166 242 L150 242 C166 230 172 200 172 160 C172 130 168 112 160 100 Z",
+    "fill": "glassDeep/0.35",
+    "part": "jar"
+   },
+   {
+    "d": "M33 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      40,
+      229,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M33 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      40,
+      229,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -98.41,
+      1.59
+     ]
+    }
+   },
+   {
+    "d": "M33 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      40,
+      229,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -0.59,
+      99.41
+     ]
+    }
+   },
+   {
+    "d": "M36.5 229 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M55 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      62,
+      229,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M55 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      62,
+      229,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -61.46,
+      38.54
+     ]
+    }
+   },
+   {
+    "d": "M55 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      62,
+      229,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -37.54,
+      62.46
+     ]
+    }
+   },
+   {
+    "d": "M58.5 229 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M77 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      84,
+      229,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M77 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      84,
+      229,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -24.5,
+      75.5
+     ]
+    }
+   },
+   {
+    "d": "M77 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      84,
+      229,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -74.5,
+      25.5
+     ]
+    }
+   },
+   {
+    "d": "M80.5 229 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M99 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      106,
+      229,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M99 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      106,
+      229,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -87.54,
+      12.46
+     ]
+    }
+   },
+   {
+    "d": "M99 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      106,
+      229,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -11.46,
+      88.54
+     ]
+    }
+   },
+   {
+    "d": "M102.5 229 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M121 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      128,
+      229,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M121 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      128,
+      229,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -50.59,
+      49.41
+     ]
+    }
+   },
+   {
+    "d": "M121 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      128,
+      229,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -48.41,
+      51.59
+     ]
+    }
+   },
+   {
+    "d": "M124.5 229 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M143 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      150,
+      229,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M143 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      150,
+      229,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -13.63,
+      86.37
+     ]
+    }
+   },
+   {
+    "d": "M143 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      150,
+      229,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -85.37,
+      14.63
+     ]
+    }
+   },
+   {
+    "d": "M146.5 229 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M165 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      172,
+      229,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M165 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      172,
+      229,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -76.67,
+      23.33
+     ]
+    }
+   },
+   {
+    "d": "M165 233 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      172,
+      229,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -22.33,
+      77.67
+     ]
+    }
+   },
+   {
+    "d": "M168.5 229 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M44 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      51,
+      210,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M44 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      51,
+      210,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -39.72,
+      60.28
+     ]
+    }
+   },
+   {
+    "d": "M44 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      51,
+      210,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -59.28,
+      40.72
+     ]
+    }
+   },
+   {
+    "d": "M47.5 210 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M66 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      73,
+      210,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M66 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      73,
+      210,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -2.76,
+      97.24
+     ]
+    }
+   },
+   {
+    "d": "M66 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      73,
+      210,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -96.24,
+      3.76
+     ]
+    }
+   },
+   {
+    "d": "M69.5 210 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M88 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      95,
+      210,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M88 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      95,
+      210,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -65.8,
+      34.2
+     ]
+    }
+   },
+   {
+    "d": "M88 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      95,
+      210,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -33.2,
+      66.8
+     ]
+    }
+   },
+   {
+    "d": "M91.5 210 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M110 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      117,
+      210,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M110 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      117,
+      210,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -28.85,
+      71.15
+     ]
+    }
+   },
+   {
+    "d": "M110 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      117,
+      210,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -70.15,
+      29.85
+     ]
+    }
+   },
+   {
+    "d": "M113.5 210 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M132 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      139,
+      210,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M132 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      139,
+      210,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -91.89,
+      8.11
+     ]
+    }
+   },
+   {
+    "d": "M132 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      139,
+      210,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -7.11,
+      92.89
+     ]
+    }
+   },
+   {
+    "d": "M135.5 210 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M154 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      161,
+      210,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M154 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      161,
+      210,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -54.93,
+      45.07
+     ]
+    }
+   },
+   {
+    "d": "M154 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      161,
+      210,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -44.07,
+      55.93
+     ]
+    }
+   },
+   {
+    "d": "M157.5 210 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M33 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      40,
+      191,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M33 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      40,
+      191,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -17.98,
+      82.02
+     ]
+    }
+   },
+   {
+    "d": "M33 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      40,
+      191,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -81.02,
+      18.98
+     ]
+    }
+   },
+   {
+    "d": "M36.5 191 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M55 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      62,
+      191,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M55 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      62,
+      191,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -81.02,
+      18.98
+     ]
+    }
+   },
+   {
+    "d": "M55 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      62,
+      191,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -17.98,
+      82.02
+     ]
+    }
+   },
+   {
+    "d": "M58.5 191 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M77 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      84,
+      191,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M77 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      84,
+      191,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -44.07,
+      55.93
+     ]
+    }
+   },
+   {
+    "d": "M77 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      84,
+      191,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -54.93,
+      45.07
+     ]
+    }
+   },
+   {
+    "d": "M80.5 191 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M99 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      106,
+      191,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M99 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      106,
+      191,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -7.11,
+      92.89
+     ]
+    }
+   },
+   {
+    "d": "M99 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      106,
+      191,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -91.89,
+      8.11
+     ]
+    }
+   },
+   {
+    "d": "M102.5 191 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M121 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      128,
+      191,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M121 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      128,
+      191,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -70.15,
+      29.85
+     ]
+    }
+   },
+   {
+    "d": "M121 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      128,
+      191,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -28.85,
+      71.15
+     ]
+    }
+   },
+   {
+    "d": "M124.5 191 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M143 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      150,
+      191,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M143 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      150,
+      191,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -33.2,
+      66.8
+     ]
+    }
+   },
+   {
+    "d": "M143 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      150,
+      191,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -65.8,
+      34.2
+     ]
+    }
+   },
+   {
+    "d": "M146.5 191 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M165 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      172,
+      191,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M165 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      172,
+      191,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -96.24,
+      3.76
+     ]
+    }
+   },
+   {
+    "d": "M165 195 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      172,
+      191,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -2.76,
+      97.24
+     ]
+    }
+   },
+   {
+    "d": "M168.5 191 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M44 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      51,
+      172,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M44 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      51,
+      172,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -59.28,
+      40.72
+     ]
+    }
+   },
+   {
+    "d": "M44 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      51,
+      172,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -39.72,
+      60.28
+     ]
+    }
+   },
+   {
+    "d": "M47.5 172 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M66 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      73,
+      172,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M66 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      73,
+      172,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -22.33,
+      77.67
+     ]
+    }
+   },
+   {
+    "d": "M66 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      73,
+      172,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -76.67,
+      23.33
+     ]
+    }
+   },
+   {
+    "d": "M69.5 172 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M88 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      95,
+      172,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M88 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      95,
+      172,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -85.37,
+      14.63
+     ]
+    }
+   },
+   {
+    "d": "M88 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      95,
+      172,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -13.63,
+      86.37
+     ]
+    }
+   },
+   {
+    "d": "M91.5 172 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M110 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      117,
+      172,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M110 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      117,
+      172,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -48.41,
+      51.59
+     ]
+    }
+   },
+   {
+    "d": "M110 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      117,
+      172,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -50.59,
+      49.41
+     ]
+    }
+   },
+   {
+    "d": "M113.5 172 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M132 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      139,
+      172,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M132 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      139,
+      172,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -11.46,
+      88.54
+     ]
+    }
+   },
+   {
+    "d": "M132 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      139,
+      172,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -87.54,
+      12.46
+     ]
+    }
+   },
+   {
+    "d": "M135.5 172 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M154 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      161,
+      172,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M154 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      161,
+      172,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -74.5,
+      25.5
+     ]
+    }
+   },
+   {
+    "d": "M154 176 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      161,
+      172,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -24.5,
+      75.5
+     ]
+    }
+   },
+   {
+    "d": "M157.5 172 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M33 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      40,
+      153,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M33 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      40,
+      153,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -37.54,
+      62.46
+     ]
+    }
+   },
+   {
+    "d": "M33 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      40,
+      153,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -61.46,
+      38.54
+     ]
+    }
+   },
+   {
+    "d": "M36.5 153 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M55 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      62,
+      153,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M55 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      62,
+      153,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -0.59,
+      99.41
+     ]
+    }
+   },
+   {
+    "d": "M55 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      62,
+      153,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -98.41,
+      1.59
+     ]
+    }
+   },
+   {
+    "d": "M58.5 153 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M77 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      84,
+      153,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M77 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      84,
+      153,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -63.63,
+      36.37
+     ]
+    }
+   },
+   {
+    "d": "M77 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      84,
+      153,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -35.37,
+      64.63
+     ]
+    }
+   },
+   {
+    "d": "M80.5 153 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M99 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      106,
+      153,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M99 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      106,
+      153,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -26.67,
+      73.33
+     ]
+    }
+   },
+   {
+    "d": "M99 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      106,
+      153,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -72.33,
+      27.67
+     ]
+    }
+   },
+   {
+    "d": "M102.5 153 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M121 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      128,
+      153,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M121 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      128,
+      153,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -89.72,
+      10.28
+     ]
+    }
+   },
+   {
+    "d": "M121 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      128,
+      153,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -9.28,
+      90.72
+     ]
+    }
+   },
+   {
+    "d": "M124.5 153 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M143 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      150,
+      153,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M143 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      150,
+      153,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -52.76,
+      47.24
+     ]
+    }
+   },
+   {
+    "d": "M143 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      150,
+      153,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -46.24,
+      53.76
+     ]
+    }
+   },
+   {
+    "d": "M146.5 153 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M165 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      172,
+      153,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M165 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      172,
+      153,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -15.8,
+      84.2
+     ]
+    }
+   },
+   {
+    "d": "M165 157 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      172,
+      153,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -83.2,
+      16.8
+     ]
+    }
+   },
+   {
+    "d": "M168.5 153 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M44 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      51,
+      134,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M44 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      51,
+      134,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -78.85,
+      21.15
+     ]
+    }
+   },
+   {
+    "d": "M44 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      51,
+      134,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -20.15,
+      79.85
+     ]
+    }
+   },
+   {
+    "d": "M47.5 134 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M66 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      73,
+      134,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M66 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      73,
+      134,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -41.89,
+      58.11
+     ]
+    }
+   },
+   {
+    "d": "M66 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      73,
+      134,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -57.11,
+      42.89
+     ]
+    }
+   },
+   {
+    "d": "M69.5 134 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M88 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      95,
+      134,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M88 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      95,
+      134,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -4.93,
+      95.07
+     ]
+    }
+   },
+   {
+    "d": "M88 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      95,
+      134,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -94.07,
+      5.93
+     ]
+    }
+   },
+   {
+    "d": "M91.5 134 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M110 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      117,
+      134,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M110 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      117,
+      134,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -67.98,
+      32.02
+     ]
+    }
+   },
+   {
+    "d": "M110 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      117,
+      134,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -31.02,
+      67.98
+     ]
+    }
+   },
+   {
+    "d": "M113.5 134 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M132 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      139,
+      134,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M132 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      139,
+      134,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -31.02,
+      68.98
+     ]
+    }
+   },
+   {
+    "d": "M132 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      139,
+      134,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -67.98,
+      32.02
+     ]
+    }
+   },
+   {
+    "d": "M135.5 134 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M154 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      161,
+      134,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M154 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      161,
+      134,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -94.07,
+      5.93
+     ]
+    }
+   },
+   {
+    "d": "M154 138 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      161,
+      134,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -4.93,
+      95.07
+     ]
+    }
+   },
+   {
+    "d": "M157.5 134 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M55 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      62,
+      115,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M55 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      62,
+      115,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -57.11,
+      42.89
+     ]
+    }
+   },
+   {
+    "d": "M55 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      62,
+      115,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -41.89,
+      57.11
+     ]
+    }
+   },
+   {
+    "d": "M58.5 115 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M77 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      84,
+      115,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M77 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      84,
+      115,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -20.15,
+      79.85
+     ]
+    }
+   },
+   {
+    "d": "M77 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      84,
+      115,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -78.85,
+      20.15
+     ]
+    }
+   },
+   {
+    "d": "M80.5 115 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M99 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      106,
+      115,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M99 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      106,
+      115,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -83.2,
+      16.8
+     ]
+    }
+   },
+   {
+    "d": "M99 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      106,
+      115,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -15.8,
+      83.2
+     ]
+    }
+   },
+   {
+    "d": "M102.5 115 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M121 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      128,
+      115,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M121 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      128,
+      115,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -46.24,
+      53.76
+     ]
+    }
+   },
+   {
+    "d": "M121 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      128,
+      115,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -52.76,
+      46.24
+     ]
+    }
+   },
+   {
+    "d": "M124.5 115 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M143 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      150,
+      115,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M143 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      150,
+      115,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -9.28,
+      90.72
+     ]
+    }
+   },
+   {
+    "d": "M143 119 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      150,
+      115,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -89.72,
+      10.28
+     ]
+    }
+   },
+   {
+    "d": "M146.5 115 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M88 100 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      95,
+      96,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M88 100 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      95,
+      96,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -72.33,
+      27.67
+     ]
+    }
+   },
+   {
+    "d": "M88 100 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      95,
+      96,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -26.67,
+      72.33
+     ]
+    }
+   },
+   {
+    "d": "M91.5 96 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M110 100 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      117,
+      96,
+      15
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow"
+   },
+   {
+    "d": "M110 100 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      117,
+      96,
+      15
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -35.37,
+      64.63
+     ]
+    }
+   },
+   {
+    "d": "M110 100 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+    "fill": {
+     "radial": [
+      117,
+      96,
+      15
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -63.63,
+      36.37
+     ]
+    }
+   },
+   {
+    "d": "M113.5 96 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "#FFFFFF/0.75"
+   },
+   {
+    "d": "M40 120 C40 106 46 98 56 92 C50 104 48 116 48 130 L48 210 C48 220 46 226 42 228 C40 222 40 214 40 206 Z",
+    "fill": "#FFFFFF/0.55",
+    "blur": 1.5,
+    "part": "jar"
+   },
+   {
+    "d": "M60 124 L60 196",
+    "stroke": "#FFFFFF/0.3",
+    "width": 3,
+    "part": "jar"
+   },
+   {
+    "d": "M180 124 C183 142 183 204 179 226",
+    "stroke": "#FFFFFF/0.35",
+    "width": 2.5,
+    "part": "jar"
+   },
+   {
+    "d": "M36 237 C50 245 170 245 184 237",
+    "stroke": "#FFFFFF/0.4",
+    "width": 3,
+    "part": "jar"
+   },
+   {
+    "d": "M72 58 L148 58 L148 70 C148 78 160 80 172 86 C186 94 192 104 192 120 L192 226 C192 240 182 248 168 248 L52 248 C38 248 28 240 28 226 L28 120 C28 104 34 94 48 86 C60 80 72 78 72 70 Z",
+    "stroke": "glassEdge",
+    "width": 3,
+    "part": "jar"
+   },
+   {
+    "d": "M73 63 L147 63 M73 68 L147 68",
+    "stroke": "glassEdge/0.8",
+    "width": 2,
+    "part": "jar"
+   },
+   {
+    "d": "M72 58 a38 5 0 1 0 76 0 a38 5 0 1 0 -76 0",
+    "fill": "glassDeep/0.25",
+    "stroke": "glassEdge",
+    "width": 3,
+    "part": "jar"
+   },
+   {
+    "d": "M80 56 C92 54 108 54 120 55",
+    "stroke": "#FFFFFF/0.6",
+    "width": 2
+   },
+   {
+    "d": "M214 234 L214 244 C214 250 229 254 248 254 C267 254 282 250 282 244 L282 234 Z",
+    "fill": {
+     "linear": [
+      214,
+      0,
+      282,
+      0
+     ],
+     "stops": [
+      "lid",
+      "lidDark"
+     ]
+    },
+    "part": "lid"
+   },
+   {
+    "d": "M222 240 L222 249 M232 242 L232 251 M242 243 L242 252 M254 243 L254 252 M264 242 L264 251 M274 240 L274 249",
+    "stroke": "lidDark/0.6",
+    "width": 2,
+    "part": "lid"
+   },
+   {
+    "d": "M214 234 a34 9 0 1 0 68 0 a34 9 0 1 0 -68 0",
+    "fill": {
+     "radial": [
+      236,
+      230,
+      40
+     ],
+     "stops": [
+      "lidLight",
+      "lid"
+     ]
+    },
+    "part": "lid"
+   },
+   {
+    "d": "M224 234 a24 6 0 1 0 48 0 a24 6 0 1 0 -48 0",
+    "stroke": "lidDark/0.5",
+    "width": 2,
+    "part": "lid"
+   },
+   {
+    "d": "M226 230.5 C236 228 252 228 262 229.5",
+    "stroke": "#FFFFFF/0.6",
+    "width": 2,
+    "part": "lid"
+   },
+   {
+    "d": "M274 172 C282 152 284 130 284 110 C284 104 294 104 294 110 C294 134 290 158 282 176 Z",
+    "fill": {
+     "linear": [
+      284,
+      0,
+      294,
+      0
+     ],
+     "stops": [
+      "woodLight",
+      "wood",
+      "woodDark"
+     ]
+    },
+    "part": "scoop",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M282 104 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+    "fill": {
+     "radial": [
+      286,
+      101,
+      9
+     ],
+     "stops": [
+      "woodLight",
+      "woodDark"
+     ]
+    },
+    "part": "scoop",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M204 170 a41 9 0 1 0 82 0 a41 9 0 1 0 -82 0",
+    "fill": "woodDark",
+    "part": "scoop",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M224 153 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      230.5,
+      149.5,
+      13.5
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M224 153 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      230.5,
+      149.5,
+      13.5
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -89.5,
+      10.5
+     ]
+    },
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M224 153 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      230.5,
+      149.5,
+      13.5
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -9.5,
+      90.5
+     ]
+    },
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M227.5 149.5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+    "fill": "#FFFFFF/0.75",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M246 153 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      252.5,
+      149.5,
+      13.5
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M246 153 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      252.5,
+      149.5,
+      13.5
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -29.5,
+      70.5
+     ]
+    },
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M246 153 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      252.5,
+      149.5,
+      13.5
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -69.5,
+      30.5
+     ]
+    },
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M249.5 149.5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+    "fill": "#FFFFFF/0.75",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M214 170 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      220.5,
+      166.5,
+      13.5
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M214 170 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      220.5,
+      166.5,
+      13.5
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -69.5,
+      30.5
+     ]
+    },
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M214 170 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      220.5,
+      166.5,
+      13.5
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -29.5,
+      70.5
+     ]
+    },
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M217.5 166.5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+    "fill": "#FFFFFF/0.75",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M235 170 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      241.5,
+      166.5,
+      13.5
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M235 170 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      241.5,
+      166.5,
+      13.5
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -9.5,
+      90.5
+     ]
+    },
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M235 170 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      241.5,
+      166.5,
+      13.5
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -89.5,
+      10.5
+     ]
+    },
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M238.5 166.5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+    "fill": "#FFFFFF/0.75",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M256 170 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      262.5,
+      166.5,
+      13.5
+     ],
+     "stops": [
+      "yellowLight",
+      "yellow",
+      "yellowDark"
+     ]
+    },
+    "part": "yellow",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M256 170 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      262.5,
+      166.5,
+      13.5
+     ],
+     "stops": [
+      "blueLight",
+      "blue",
+      "blueDark"
+     ]
+    },
+    "part": "blue",
+    "change": {
+     "param": "share_blue",
+     "opacity": [
+      -49.5,
+      50.5
+     ]
+    },
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M256 170 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      262.5,
+      166.5,
+      13.5
+     ],
+     "stops": [
+      "redLight",
+      "red",
+      "redDark"
+     ]
+    },
+    "part": "red",
+    "change": {
+     "param": "share_red",
+     "opacity": [
+      -49.5,
+      50.5
+     ]
+    },
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M259.5 166.5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+    "fill": "#FFFFFF/0.75",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M204 170 C214 177 276 177 286 170 C286 196 268 214 245 214 C222 214 204 196 204 170 Z",
+    "fill": {
+     "linear": [
+      204,
+      170,
+      286,
+      214
+     ],
+     "stops": [
+      "woodLight",
+      "wood",
+      "woodDark"
+     ]
+    },
+    "part": "scoop",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M206 171 C220 178.5 270 178.5 284 171",
+    "stroke": "woodLight",
+    "width": 2.5,
+    "part": "scoop",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   },
+   {
+    "d": "M214 184 C218 198 228 206 238 208",
+    "stroke": "#FFFFFF/0.35",
+    "width": 3,
+    "part": "scoop",
+    "motion": {
+     "kind": "bob",
+     "amount": 2,
+     "period": 3.2
+    }
+   }
+  ]
+ },
+ "renders": {
+  "night": "renders/jar-of-marbles-night.png",
+  "day": "renders/jar-of-marbles-day.png"
+ },
+ "checks": {
+  "look": 57,
+  "scores": {
+   "fill": 3,
+   "focus": 3,
+   "depth": 4,
+   "type": 3,
+   "fit": 4,
+   "setting": 3,
+   "polish": 3
+  },
+  "note": "The jar and scoop sit small on the left with a large empty gap before the bar chart and a tiny-text info panel, so the hero is under-scaled, the labels and panel text are small, and the scoop's marbles are cramped and overlapping the jar-to-chart layout feels disconnected.",
+  "layout": "pass",
+  "date": "2026-12-13"
+ }
+}

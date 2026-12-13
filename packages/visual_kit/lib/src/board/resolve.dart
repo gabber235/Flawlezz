@@ -270,6 +270,13 @@ class Placer {
 
   void block(Rect r) => _blocks.add(r);
 
+  /// Blocks [r] and returns its block, so a label on that thing can ignore
+  /// it.
+  (int, int) blockOwn(Rect r) {
+    _blocks.add(r);
+    return (_blocks.length - 1, _blocks.length);
+  }
+
   /// Blocks the ellipse in [r] as thin bands, so labels may use its corners.
   void blockRound(Rect r) {
     const n = 8;
@@ -1090,9 +1097,12 @@ class _Builder {
         );
       }
     }
+    final own = <String, (int, int)>{};
     for (final t in d.things) {
       if (shapes[t.id] == 'round') {
         placer.blockRound(rects[t.id]!.inflate(4));
+      } else if (t is m.Subject) {
+        own[t.id] = placer.blockOwn(rects[t.id]!.inflate(4));
       } else if (t is! m.Blob) {
         placer.block(rects[t.id]!.inflate(4));
       }
@@ -1281,6 +1291,7 @@ class _Builder {
               q,
               r,
               sp.tone,
+              own[t.id],
             );
           }
           if (sj.label.isNotEmpty) {
@@ -1354,6 +1365,7 @@ class _Builder {
     Offset q,
     Rect r,
     String tone,
+    (int, int)? own,
   ) {
     final size = measureText(t, TextRole.label) + const Offset(6, 4);
     var dir = q - r.center;
@@ -1380,7 +1392,34 @@ class _Builder {
     }
     // Then anywhere around the thing.
     cands.addAll(Placer.around(r, gaps: const [8, 30, 60, 100]));
-    final (lr, clear) = placer.place(size, cands);
+    var (lr, clear) = placer.place(size, cands);
+    // No room outside: the label sits on the subject itself, on a chip
+    // beside its point, as labels on a large illustration do.
+    if (!clear && own != null) {
+      final chip = size + const Offset(14, 6);
+      final (cr, cclear) = placer.place(chip, [
+        for (final d in [14.0, 30.0, 50.0]) ...[
+          (q + Offset(0, -d), Alignment.bottomCenter),
+          (q + Offset(0, d), Alignment.topCenter),
+          (q + Offset(d, 0), Alignment.centerLeft),
+          (q + Offset(-d, 0), Alignment.centerRight),
+        ],
+      ], ignore: own);
+      if (cclear) {
+        placer.unblock(lr);
+        (lr, clear) = (cr, true);
+        marks.add(
+          Mark('$id#chip', MarkKind.chip, [
+            cr.left,
+            cr.top,
+            cr.right,
+            cr.bottom,
+          ], tone: tone),
+        );
+      } else {
+        placer.unblock(cr);
+      }
+    }
     if (!clear) {
       issues.add(
         'The spot label "$t" has no free spot around the subject. Use fewer '

@@ -1,0 +1,1098 @@
+{
+ "id": "telephone-switchboard",
+ "version": 1,
+ "kind": "subject",
+ "title": "Telephone switchboard",
+ "description": "An early twentieth century manual telephone switchboard: a wooden cabinet with a field of jacks and indicator lamps, patch cords with brass plugs, key levers on the desk and the operator's headset. Params light the calling lamp, patch a featured call and fill the board with traffic. For the history of communication, circuit switching, routing and the jobs of the past.",
+ "tags": [
+  "telephone",
+  "switchboard",
+  "telephone exchange",
+  "operator",
+  "switchboard operator",
+  "patch cord",
+  "jack",
+  "plug",
+  "circuit switching",
+  "routing",
+  "telecommunications",
+  "communication history",
+  "early twentieth century",
+  "jobs of the past",
+  "network",
+  "phone call"
+ ],
+ "kinds": [
+  "networks and flows",
+  "timelines and journeys"
+ ],
+ "origin": {
+  "by": "builder",
+  "model": "opus",
+  "seed": "kind: networks and flows, timelines and journeys"
+ },
+ "history": [
+  {
+   "version": 1,
+   "change": "first version"
+  }
+ ],
+ "usage": "Subject('sb', 'telephone-switchboard', at: P(0, 0), size: 3, spots: [Spot('lamps', label: 'Calling lamp')], params: [Param('ring', 1), Param('patch', 0), Param('calls', 0.5)])\n// parts: jacks, lamps, cord, plug, keys, headset. anchors: top, caller, callee, operator, desk, base.\n// params 0..1: ring (calling lamp blinks), patch (featured cord pair plugged caller to callee), calls (more lamps lit, more cord pairs connected)",
+ "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Connecting a call by hand',\n  steps: ['The switchboard', 'A lamp lights', 'Patching the call', 'A busy board'],\n  inputs: [Input('calls', 'Other calls', 0.8, min: 0, max: 1)],\n  look: 'city',\n);\n\nScene frame(Frame f) {\n  final s = f.step;\n  final busy = s == 3 ? f.number('calls') : 0.0;\n  final n = s < 2 ? 0 : 1 + (2 * busy).round();\n  return Scene(\n    caption: [\n      'A manual switchboard: each subscriber line ends in a jack with a small lamp above it, and an operator sits at the desk.',\n      'A caller lifts the receiver. Current flows on the line and the lamp above that jack starts to glow.',\n      'The operator plugs one cord into the calling jack and its partner into the called line: a closed circuit now joins the two homes.',\n      'Each call holds a cord pair and a circuit for its whole length. In a busy hour lamps pile up and the operator decides who goes next.',\n    ][s],\n    parts: [\n      Diagram(\n        things: [\n          Subject('sb', 'telephone-switchboard', at: P(0, 0), size: 3.2,\n              spots: [\n                if (s == 0) Spot('jacks', label: 'Jack field'),\n                if (s == 0) Spot('headset', label: 'Operator headset'),\n                if (s == 1) Spot('lamps', label: 'Calling lamp', tone: 'accent'),\n                if (s == 2) Spot('plug', label: 'Plug', tone: 'accent'),\n                if (s == 2) Spot('cord', label: 'Patch cord'),\n                if (s == 2) Spot('keys', label: 'Talk keys'),\n                if (s == 3) Spot('lamps', label: 'Waiting calls', tone: 'bad'),\n                if (s == 3) Spot('cord', label: 'One pair per call'),\n              ],\n              params: [Param('ring', s == 1 ? 1.0 : 0.0), Param('patch', s >= 2 ? 1.0 : 0.0), Param('calls', busy)]),\n          Prop('a', 'house', label: 'Caller', at: P(-4.2, -1), tone: s >= 1 ? 'accent' : 'main'),\n          Prop('b', 'house', label: 'Called home', at: P(4.2, -1), tone: s >= 2 ? 'accent' : 'main'),\n        ],\n        links: [\n          Link('a', 'sb.caller', style: 'line', tone: s >= 1 ? 'accent' : 'muted'),\n          Link('sb.callee', 'b', style: 'line', tone: s >= 2 ? 'accent' : 'muted'),\n        ],\n        tokens: [\n          if (s == 1) Token('ring', 'a', 'sb.caller', label: 'Ring', tone: 'accent'),\n          if (s >= 2) Token('v1', 'a', 'sb.caller', label: 'Hello', tone: 'good'),\n          if (s >= 2) Token('v2', 'sb.callee', 'b', label: 'Hello', tone: 'good'),\n        ],\n      ),\n    ],\n    values: [\n      Value('Calls connected', n),\n      Value('Operator', ['idle', 'answering', 'connected', n > 2 ? 'busy' : 'connected'][s]),\n    ],\n  );\n}\n",
+ "art": {
+  "box": [
+   320,
+   280
+  ],
+  "ground": true,
+  "palette": {
+   "wood": [
+    "#B87445",
+    "#8A4E2E"
+   ],
+   "woodLight": [
+    "#D9A06A",
+    "#B27546"
+   ],
+   "woodDark": [
+    "#7A4324",
+    "#4F2816"
+   ],
+   "panel": [
+    "#4A3432",
+    "#33222E"
+   ],
+   "panelDark": [
+    "#2B1D1F",
+    "#1B1019"
+   ],
+   "brass": [
+    "#E8C277",
+    "#E0B45C"
+   ],
+   "brassDark": [
+    "#A97B36",
+    "#8C6126"
+   ],
+   "hole": [
+    "#140B0B",
+    "#0C0610"
+   ],
+   "lampOff": [
+    "#D6CBB8",
+    "#7E7088"
+   ],
+   "lampOn": [
+    "#FFB534",
+    "#FFB12E"
+   ],
+   "lampCore": [
+    "#FFF3C4",
+    "#FFF3C4"
+   ],
+   "cordRed": [
+    "#B8403A",
+    "#D2524A"
+   ],
+   "cordTeal": [
+    "#2E8C84",
+    "#3FB0A3"
+   ],
+   "plugBody": [
+    "#3A2F36",
+    "#544660"
+   ],
+   "ivory": [
+    "#F4E8CF",
+    "#E2D3B6"
+   ],
+   "metal": [
+    "#9E98A8",
+    "#B4ADC4"
+   ],
+   "headBlack": [
+    "#2E2830",
+    "#3E3548"
+   ],
+   "headLight": [
+    "#6A5F6E",
+    "#7E7290"
+   ]
+  },
+  "parts": {
+   "jacks": {
+    "label": "Jack field",
+    "at": [
+     155,
+     150
+    ]
+   },
+   "lamps": {
+    "label": "Lamps",
+    "at": [
+     95,
+     50
+    ]
+   },
+   "cord": {
+    "label": "Patch cord",
+    "at": [
+     83,
+     125
+    ]
+   },
+   "plug": {
+    "label": "Plug",
+    "at": [
+     95,
+     74
+    ]
+   },
+   "keys": {
+    "label": "Keys",
+    "at": [
+     91,
+     186
+    ]
+   },
+   "headset": {
+    "label": "Headset",
+    "at": [
+     300,
+     88
+    ]
+   }
+  },
+  "anchors": {
+   "top": [
+    140,
+    2
+   ],
+   "caller": [
+    95,
+    66
+   ],
+   "callee": [
+    185,
+    108
+   ],
+   "operator": [
+    300,
+    88
+   ],
+   "desk": [
+    140,
+    202
+   ],
+   "base": [
+    140,
+    278
+   ]
+  },
+  "params": {
+   "ring": {
+    "min": 0,
+    "max": 1,
+    "value": 0,
+    "about": "the calling lamp of the featured line lights and blinks"
+   },
+   "patch": {
+    "min": 0,
+    "max": 1,
+    "value": 0,
+    "about": "the featured cord pair leaves the desk and joins caller jack to callee jack"
+   },
+   "calls": {
+    "min": 0,
+    "max": 1,
+    "value": 0.5,
+    "about": "traffic: more lamps lit, more cord pairs connected, waiting calls blink"
+   }
+  },
+  "shapes": [
+   {
+    "d": "M108 7 Q140 -6 172 7 Z",
+    "fill": {
+     "linear": [
+      0,
+      0,
+      0,
+      7
+     ],
+     "stops": [
+      "woodLight",
+      "wood"
+     ]
+    }
+   },
+   {
+    "d": "M28 22 L252 22 L252 172 L28 172 Z",
+    "fill": {
+     "linear": [
+      28,
+      0,
+      252,
+      0
+     ],
+     "stops": [
+      "woodLight",
+      [
+       "wood",
+       0.45
+      ],
+      "woodDark"
+     ]
+    }
+   },
+   {
+    "d": "M20 22 L20 14 Q20 6 28 6 L252 6 Q260 6 260 14 L260 22 Z",
+    "fill": {
+     "linear": [
+      0,
+      6,
+      0,
+      22
+     ],
+     "stops": [
+      "woodLight",
+      "woodDark"
+     ]
+    }
+   },
+   {
+    "d": "M28 8 L252 8 Q256 8 257 11 L23 11 Q24 8 28 8 Z",
+    "fill": "#FFFFFF/0.22"
+   },
+   {
+    "d": "M24 22 L256 22 L256 27 L24 27 Z",
+    "fill": "woodDark/0.7",
+    "blur": 2
+   },
+   {
+    "d": "M30 26 L35 26 L35 170 L30 170 Z",
+    "fill": "woodLight/0.6",
+    "blur": 1.5
+   },
+   {
+    "d": "M243 24 L252 24 L252 172 L243 172 Z",
+    "fill": "woodDark/0.6"
+   },
+   {
+    "d": "M37 40 C39 80 34 120 38 160 M246 44 C244 90 247 130 245 162",
+    "stroke": "woodDark/0.3",
+    "width": 2
+   },
+   {
+    "d": "M48 32 L232 32 Q238 32 238 38 L238 160 Q238 166 232 166 L48 166 Q42 166 42 160 L42 38 Q42 32 48 32 Z",
+    "fill": "woodDark"
+   },
+   {
+    "d": "M44 164 L236 164 L236 166 Q236 167 234 167 L46 167 Q44 167 44 166 Z",
+    "fill": "woodLight/0.5"
+   },
+   {
+    "d": "M50 36 L230 36 Q234 36 234 40 L234 158 Q234 162 230 162 L50 162 Q46 162 46 158 L46 40 Q46 36 50 36 Z",
+    "fill": {
+     "linear": [
+      0,
+      36,
+      0,
+      162
+     ],
+     "stops": [
+      "panel",
+      "panelDark"
+     ]
+    },
+    "part": "jacks"
+   },
+   {
+    "d": "M46 40 Q46 36 50 36 L230 36 Q234 36 234 40 L234 47 L46 47 Z",
+    "fill": "panelDark/0.7",
+    "blur": 3
+   },
+   {
+    "d": "M52 40 L120 40 L70 158 L52 158 Z",
+    "fill": "#FFFFFF/0.05",
+    "blur": 6
+   },
+   {
+    "d": "M46 78 L234 78 L234 82 L46 82 Z M46 120 L234 120 L234 124 L46 124 Z",
+    "fill": "wood"
+   },
+   {
+    "d": "M46 78 L234 78 L234 79.5 L46 79.5 Z M46 120 L234 120 L234 121.5 L46 121.5 Z",
+    "fill": "woodLight/0.8"
+   },
+   {
+    "d": "M49.8 42 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M225.8 42 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M49.8 156 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M225.8 156 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0",
+    "fill": "brassDark"
+   },
+   {
+    "d": "M59.5 50 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M89.5 50 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M119.5 50 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M149.5 50 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M179.5 50 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M209.5 50 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0",
+    "fill": "brassDark",
+    "part": "lamps"
+   },
+   {
+    "d": "M59.5 92 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M89.5 92 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M119.5 92 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M149.5 92 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M179.5 92 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M209.5 92 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0",
+    "fill": "brassDark",
+    "part": "lamps"
+   },
+   {
+    "d": "M59.5 134 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M89.5 134 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M119.5 134 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M149.5 134 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M179.5 134 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M209.5 134 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0",
+    "fill": "brassDark",
+    "part": "lamps"
+   },
+   {
+    "d": "M61 50 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M91 50 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M121 50 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M151 50 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M181 50 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M211 50 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M61 92 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M91 92 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M121 92 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M151 92 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M181 92 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M211 92 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M61 134 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M91 134 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M121 134 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M151 134 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M181 134 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M211 134 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+    "fill": "lampOff",
+    "part": "lamps"
+   },
+   {
+    "d": "M62.2 48.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M92.2 48.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M122.2 48.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M152.2 48.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M182.2 48.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M212.2 48.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M62.2 90.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M92.2 90.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M122.2 90.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M152.2 90.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M182.2 90.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M212.2 90.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M62.2 132.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M92.2 132.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M122.2 132.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M152.2 132.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M182.2 132.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0 M212.2 132.5 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0",
+    "fill": "#FFFFFF/0.55"
+   },
+   {
+    "d": "M58.5 66 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M88.5 66 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M118.5 66 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M148.5 66 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M178.5 66 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M208.5 66 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M58.5 108 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M88.5 108 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M118.5 108 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M148.5 108 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M178.5 108 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M208.5 108 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M58.5 150 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M88.5 150 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M118.5 150 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M148.5 150 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M178.5 150 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M208.5 150 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0",
+    "fill": "brassDark",
+    "part": "jacks"
+   },
+   {
+    "d": "M59.5 65.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M89.5 65.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M119.5 65.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M149.5 65.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M179.5 65.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M209.5 65.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M59.5 107.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M89.5 107.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M119.5 107.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M149.5 107.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M179.5 107.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M209.5 107.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M59.5 149.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M89.5 149.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M119.5 149.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M149.5 149.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M179.5 149.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M209.5 149.3 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0",
+    "fill": "brass",
+    "part": "jacks"
+   },
+   {
+    "d": "M62 66 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M92 66 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M122 66 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M152 66 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M182 66 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M212 66 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M62 108 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M92 108 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M122 108 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M152 108 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M182 108 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M212 108 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M62 150 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M92 150 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M122 150 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M152 150 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M182 150 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M212 150 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+    "fill": "hole",
+    "part": "jacks"
+   },
+   {
+    "d": "M60.3 62.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M90.3 62.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M120.3 62.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M150.3 62.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M180.3 62.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M210.3 62.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M60.3 104.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M90.3 104.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M120.3 104.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M150.3 104.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M180.3 104.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M210.3 104.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M60.3 146.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M90.3 146.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M120.3 146.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M150.3 146.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M180.3 146.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M210.3 146.5 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0",
+    "fill": "#FFFFFF/0.5"
+   },
+   {
+    "d": "M60 100 a80 52 0 1 0 160 0 a80 52 0 1 0 -160 0",
+    "fill": "lampOn/0.16",
+    "blur": 22,
+    "change": {
+     "param": "calls",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M86 134 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M176 134 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
+    "fill": "lampOn/0.75",
+    "blur": 6,
+    "part": "lamps",
+    "change": {
+     "param": "calls",
+     "opacity": [
+      0,
+      1
+     ]
+    },
+    "motion": {
+     "kind": "flicker",
+     "amount": 0.5,
+     "period": 1.1
+    }
+   },
+   {
+    "d": "M90.8 134 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 M180.8 134 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+    "fill": "lampOn",
+    "part": "lamps",
+    "change": {
+     "param": "calls",
+     "opacity": [
+      0,
+      1
+     ]
+    },
+    "motion": {
+     "kind": "flicker",
+     "amount": 0.5,
+     "period": 1.1
+    }
+   },
+   {
+    "d": "M92.4 133.4 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M182.4 133.4 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+    "fill": "lampCore",
+    "part": "lamps",
+    "change": {
+     "param": "calls",
+     "opacity": [
+      0,
+      1
+     ]
+    },
+    "motion": {
+     "kind": "flicker",
+     "amount": 0.5,
+     "period": 1.1
+    }
+   },
+   {
+    "d": "M146 50 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M56 92 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M206 92 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M116 92 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
+    "fill": "lampOn/0.75",
+    "blur": 6,
+    "part": "lamps",
+    "change": {
+     "param": "calls",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M150.8 50 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 M60.8 92 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 M210.8 92 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 M120.8 92 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+    "fill": "lampOn",
+    "part": "lamps",
+    "change": {
+     "param": "calls",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M152.4 49.4 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M62.4 91.4 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M212.4 91.4 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M122.4 91.4 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+    "fill": "lampCore",
+    "part": "lamps",
+    "change": {
+     "param": "calls",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M176 92 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
+    "fill": "lampOn/0.75",
+    "blur": 6,
+    "part": "lamps",
+    "change": {
+     "param": "patch",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M180.8 92 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+    "fill": {
+     "radial": [
+      184,
+      91,
+      5
+     ],
+     "stops": [
+      "lampCore",
+      "lampOn"
+     ]
+    },
+    "part": "lamps",
+    "change": {
+     "param": "patch",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M86 50 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
+    "fill": "lampOn/0.8",
+    "blur": 7,
+    "part": "lamps",
+    "change": {
+     "param": "ring",
+     "opacity": [
+      0,
+      1
+     ],
+     "scale": [
+      0.6,
+      1.2
+     ],
+     "origin": [
+      95,
+      50
+     ]
+    },
+    "motion": {
+     "kind": "flicker",
+     "amount": 0.45,
+     "period": 0.9
+    }
+   },
+   {
+    "d": "M90.8 50 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0",
+    "fill": {
+     "radial": [
+      94,
+      49,
+      5
+     ],
+     "stops": [
+      "lampCore",
+      "lampOn"
+     ]
+    },
+    "part": "lamps",
+    "change": {
+     "param": "ring",
+     "opacity": [
+      0,
+      1
+     ]
+    },
+    "motion": {
+     "kind": "flicker",
+     "amount": 0.45,
+     "period": 0.9
+    }
+   },
+   {
+    "d": "M28 170 L252 170 L268 196 L12 196 Z",
+    "fill": {
+     "linear": [
+      0,
+      170,
+      0,
+      196
+     ],
+     "stops": [
+      "woodLight",
+      "wood"
+     ]
+    }
+   },
+   {
+    "d": "M28 170 L252 170 L253.5 174 L26.5 174 Z",
+    "fill": "woodDark/0.55",
+    "blur": 1.5
+   },
+   {
+    "d": "M24 208 L256 208 L256 266 L24 266 Z",
+    "fill": {
+     "linear": [
+      24,
+      0,
+      256,
+      0
+     ],
+     "stops": [
+      "wood",
+      "woodDark"
+     ]
+    }
+   },
+   {
+    "d": "M24 208 L256 208 L256 217 L24 217 Z",
+    "fill": "woodDark/0.7",
+    "blur": 3
+   },
+   {
+    "d": "M38 222 L132 222 L132 256 L38 256 Z M148 222 L242 222 L242 256 L148 256 Z",
+    "fill": "woodDark/0.3",
+    "stroke": "woodDark",
+    "width": 2.5
+   },
+   {
+    "d": "M41 253 L41 225 L129 225 M151 253 L151 225 L239 225",
+    "stroke": "woodLight/0.45",
+    "width": 2
+   },
+   {
+    "d": "M124 239 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M150 239 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+    "fill": "brass"
+   },
+   {
+    "d": "M18 266 L262 266 L262 276 Q262 278 260 278 L20 278 Q18 278 18 276 Z",
+    "fill": {
+     "linear": [
+      0,
+      266,
+      0,
+      278
+     ],
+     "stops": [
+      "wood",
+      "woodDark"
+     ]
+    }
+   },
+   {
+    "d": "M18 266 L262 266 L262 268.5 L18 268.5 Z",
+    "fill": "woodLight/0.5"
+   },
+   {
+    "d": "M12 196 L268 196 L268 204 Q268 208 264 208 L16 208 Q12 208 12 204 Z",
+    "fill": {
+     "linear": [
+      0,
+      196,
+      0,
+      208
+     ],
+     "stops": [
+      "wood",
+      "woodDark"
+     ]
+    }
+   },
+   {
+    "d": "M12 196 L268 196 L267 198.5 L13 198.5 Z",
+    "fill": "#FFFFFF/0.25"
+   },
+   {
+    "d": "M80 173 a4 1.8 0 1 0 8 0 a4 1.8 0 1 0 -8 0 M94 173 a4 1.8 0 1 0 8 0 a4 1.8 0 1 0 -8 0 M122 173 a4 1.8 0 1 0 8 0 a4 1.8 0 1 0 -8 0 M136 173 a4 1.8 0 1 0 8 0 a4 1.8 0 1 0 -8 0 M164 173 a4 1.8 0 1 0 8 0 a4 1.8 0 1 0 -8 0 M178 173 a4 1.8 0 1 0 8 0 a4 1.8 0 1 0 -8 0 M206 173 a4 1.8 0 1 0 8 0 a4 1.8 0 1 0 -8 0 M220 173 a4 1.8 0 1 0 8 0 a4 1.8 0 1 0 -8 0",
+    "fill": "hole"
+   },
+   {
+    "d": "M206.5 174 L206.5 163 Q206.5 161 208.5 161 L211.5 161 Q213.5 161 213.5 163 L213.5 174 Z M220.5 174 L220.5 163 Q220.5 161 222.5 161 L225.5 161 Q227.5 161 227.5 163 L227.5 174 Z",
+    "fill": "plugBody",
+    "part": "plug"
+   },
+   {
+    "d": "M206.5 161 L213.5 161 L213.5 164 L206.5 164 Z M208.5 161 L208.5 155 Q210 153 211.5 155 L211.5 161 Z M220.5 161 L227.5 161 L227.5 164 L220.5 164 Z M222.5 161 L222.5 155 Q224 153 225.5 155 L225.5 161 Z",
+    "fill": "brass",
+    "part": "plug"
+   },
+   {
+    "d": "M207.5 165 L209 165 L209 173 L207.5 173 Z M221.5 165 L223 165 L223 173 L221.5 173 Z",
+    "fill": "#FFFFFF/0.3"
+   },
+   {
+    "d": "M80.5 174 L80.5 163 Q80.5 161 82.5 161 L85.5 161 Q87.5 161 87.5 163 L87.5 174 Z M94.5 174 L94.5 163 Q94.5 161 96.5 161 L99.5 161 Q101.5 161 101.5 163 L101.5 174 Z",
+    "fill": "plugBody",
+    "part": "plug",
+    "change": {
+     "param": "patch",
+     "opacity": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "d": "M80.5 161 L87.5 161 L87.5 164 L80.5 164 Z M82.5 161 L82.5 155 Q84 153 85.5 155 L85.5 161 Z M94.5 161 L101.5 161 L101.5 164 L94.5 164 Z M96.5 161 L96.5 155 Q98 153 99.5 155 L99.5 161 Z",
+    "fill": "brass",
+    "part": "plug",
+    "change": {
+     "param": "patch",
+     "opacity": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "d": "M81.5 165 L83 165 L83 173 L81.5 173 Z M95.5 165 L97 165 L97 173 L95.5 173 Z",
+    "fill": "#FFFFFF/0.3",
+    "change": {
+     "param": "patch",
+     "opacity": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "d": "M122.5 174 L122.5 163 Q122.5 161 124.5 161 L127.5 161 Q129.5 161 129.5 163 L129.5 174 Z M136.5 174 L136.5 163 Q136.5 161 138.5 161 L141.5 161 Q143.5 161 143.5 163 L143.5 174 Z M164.5 174 L164.5 163 Q164.5 161 166.5 161 L169.5 161 Q171.5 161 171.5 163 L171.5 174 Z M178.5 174 L178.5 163 Q178.5 161 180.5 161 L183.5 161 Q185.5 161 185.5 163 L185.5 174 Z",
+    "fill": "plugBody",
+    "part": "plug",
+    "change": {
+     "param": "calls",
+     "opacity": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "d": "M122.5 161 L129.5 161 L129.5 164 L122.5 164 Z M124.5 161 L124.5 155 Q126 153 127.5 155 L127.5 161 Z M136.5 161 L143.5 161 L143.5 164 L136.5 164 Z M138.5 161 L138.5 155 Q140 153 141.5 155 L141.5 161 Z M164.5 161 L171.5 161 L171.5 164 L164.5 164 Z M166.5 161 L166.5 155 Q168 153 169.5 155 L169.5 161 Z M178.5 161 L185.5 161 L185.5 164 L178.5 164 Z M180.5 161 L180.5 155 Q182 153 183.5 155 L183.5 161 Z",
+    "fill": "brass",
+    "part": "plug",
+    "change": {
+     "param": "calls",
+     "opacity": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "d": "M123.5 165 L125 165 L125 173 L123.5 173 Z M137.5 165 L139 165 L139 173 L137.5 173 Z M165.5 165 L167 165 L167 173 L165.5 173 Z M179.5 165 L181 165 L181 173 L179.5 173 Z",
+    "fill": "#FFFFFF/0.3",
+    "change": {
+     "param": "calls",
+     "opacity": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "d": "M78 185 L104 185 L104 192 L78 192 Z M120 185 L146 185 L146 192 L120 192 Z M162 185 L188 185 L188 192 L162 192 Z M204 185 L230 185 L230 192 L204 192 Z",
+    "fill": "woodDark/0.45",
+    "blur": 1.5
+   },
+   {
+    "d": "M78 183 L104 183 L104 190 L78 190 Z M120 183 L146 183 L146 190 L120 190 Z M162 183 L188 183 L188 190 L162 190 Z M204 183 L230 183 L230 190 L204 190 Z",
+    "fill": {
+     "linear": [
+      0,
+      183,
+      0,
+      190
+     ],
+     "stops": [
+      "brass",
+      "brassDark"
+     ]
+    },
+    "part": "keys"
+   },
+   {
+    "d": "M84 186 L84 180 M98 186 L98 180 M126 186 L126 180 M140 186 L140 180 M168 186 L168 180 M182 186 L182 180 M210 186 L210 180 M224 186 L224 180",
+    "stroke": "metal",
+    "width": 2.2,
+    "part": "keys"
+   },
+   {
+    "d": "M80.8 178.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 M122.8 178.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 M164.8 178.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 M206.8 178.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0",
+    "fill": {
+     "linear": [
+      0,
+      175.3,
+      0,
+      181.7
+     ],
+     "stops": [
+      "ivory",
+      "metal"
+     ]
+    },
+    "part": "keys"
+   },
+   {
+    "d": "M94.8 178.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 M136.8 178.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 M178.8 178.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 M220.8 178.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0",
+    "fill": {
+     "linear": [
+      0,
+      175.3,
+      0,
+      181.7
+     ],
+     "stops": [
+      "cordRed",
+      "woodDark"
+     ]
+    },
+    "part": "keys"
+   },
+   {
+    "d": "M82 177.4 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M96 177.4 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M124 177.4 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M138 177.4 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M166 177.4 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M180 177.4 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M208 177.4 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M222 177.4 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0",
+    "fill": "#FFFFFF/0.6"
+   },
+   {
+    "d": "M126 172 C120 130 152 120 155 80 M140 172 C120 160 68 160 65 122 M168 172 C196 160 212 150 215 122 M182 172 C176 150 130 150 125 122",
+    "stroke": "hole/0.45",
+    "width": 6,
+    "blur": 2.5,
+    "change": {
+     "param": "calls",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M126 172 C120 130 152 120 155 80 M168 172 C196 160 212 150 215 122",
+    "stroke": "cordRed",
+    "width": 3.6,
+    "part": "cord",
+    "change": {
+     "param": "calls",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M140 172 C120 160 68 160 65 122 M182 172 C176 150 130 150 125 122",
+    "stroke": "cordTeal",
+    "width": 3.6,
+    "part": "cord",
+    "change": {
+     "param": "calls",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M126 172 C120 130 152 120 155 80 M168 172 C196 160 212 150 215 122 M140 172 C120 160 68 160 65 122 M182 172 C176 150 130 150 125 122",
+    "stroke": "#FFFFFF/0.2",
+    "width": 2,
+    "change": {
+     "param": "calls",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M151.5 69 Q151.5 67 153.5 67 L156.5 67 Q158.5 67 158.5 69 L158 80 L152 80 Z M61.5 111 Q61.5 109 63.5 109 L66.5 109 Q68.5 109 68.5 111 L68 122 L62 122 Z M211.5 111 Q211.5 109 213.5 109 L216.5 109 Q218.5 109 218.5 111 L218 122 L212 122 Z M121.5 111 Q121.5 109 123.5 109 L126.5 109 Q128.5 109 128.5 111 L128 122 L122 122 Z",
+    "fill": "plugBody",
+    "part": "plug",
+    "change": {
+     "param": "calls",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M151.5 67 L158.5 67 L158.5 71 L151.5 71 Z M61.5 109 L68.5 109 L68.5 113 L61.5 113 Z M211.5 109 L218.5 109 L218.5 113 L211.5 113 Z M121.5 109 L128.5 109 L128.5 113 L121.5 113 Z",
+    "fill": "brass",
+    "part": "plug",
+    "change": {
+     "param": "calls",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M152.5 72 L154 72 L154 79 L152.5 79 Z M62.5 114 L64 114 L64 121 L62.5 121 Z M212.5 114 L214 114 L214 121 L212.5 121 Z M122.5 114 L124 114 L124 121 L122.5 121 Z",
+    "fill": "#FFFFFF/0.3",
+    "change": {
+     "param": "calls",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M84 172 C70 140 92 110 95 80 M98 172 C120 150 182 150 185 122",
+    "stroke": "hole/0.45",
+    "width": 6,
+    "blur": 2.5,
+    "change": {
+     "param": "patch",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M84 172 C70 140 92 110 95 80",
+    "stroke": "cordRed",
+    "width": 3.6,
+    "part": "cord",
+    "change": {
+     "param": "patch",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M98 172 C120 150 182 150 185 122",
+    "stroke": "cordTeal",
+    "width": 3.6,
+    "part": "cord",
+    "change": {
+     "param": "patch",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M84 172 C70 140 92 110 95 80 M98 172 C120 150 182 150 185 122",
+    "stroke": "#FFFFFF/0.2",
+    "width": 2,
+    "change": {
+     "param": "patch",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M91.5 69 Q91.5 67 93.5 67 L96.5 67 Q98.5 67 98.5 69 L98 80 L92 80 Z M181.5 111 Q181.5 109 183.5 109 L186.5 109 Q188.5 109 188.5 111 L188 122 L182 122 Z",
+    "fill": "plugBody",
+    "part": "plug",
+    "change": {
+     "param": "patch",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M91.5 67 L98.5 67 L98.5 71 L91.5 71 Z M181.5 109 L188.5 109 L188.5 113 L181.5 113 Z",
+    "fill": "brass",
+    "part": "plug",
+    "change": {
+     "param": "patch",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M92.5 72 L94 72 L94 79 L92.5 79 Z M182.5 114 L184 114 L184 121 L182.5 121 Z",
+    "fill": "#FFFFFF/0.3",
+    "change": {
+     "param": "patch",
+     "opacity": [
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "d": "M250 54 L256 54 Q258 54 258 56 L258 64 Q258 66 256 66 L250 66 Z",
+    "fill": "brassDark"
+   },
+   {
+    "d": "M256 60 L278 60 Q284 60 284 53",
+    "stroke": "brass",
+    "width": 3.5
+   },
+   {
+    "d": "M291 146 C292 172 272 178 262 194",
+    "stroke": "headBlack",
+    "width": 3,
+    "part": "headset"
+   },
+   {
+    "d": "M268 84 C266 52 302 52 300 84",
+    "stroke": "headBlack",
+    "width": 4.5,
+    "part": "headset"
+   },
+   {
+    "d": "M270 76 C270 58 298 58 298 76",
+    "stroke": "#FFFFFF/0.22",
+    "width": 2
+   },
+   {
+    "d": "M262 80 Q262 76 266 76 L270 76 Q274 76 274 80 L274 90 Q274 94 270 94 L266 94 Q262 94 262 90 Z",
+    "fill": {
+     "linear": [
+      262,
+      0,
+      274,
+      0
+     ],
+     "stops": [
+      "headLight",
+      "headBlack"
+     ]
+    },
+    "part": "headset"
+   },
+   {
+    "d": "M300 98 C304 112 298 122 291 128",
+    "stroke": "metal",
+    "width": 3,
+    "part": "headset"
+   },
+   {
+    "d": "M290 88 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": {
+     "radial": [
+      296,
+      84,
+      14
+     ],
+     "stops": [
+      "headLight",
+      "headBlack"
+     ]
+    },
+    "part": "headset"
+   },
+   {
+    "d": "M293 85 Q296 80 302 80",
+    "stroke": "#FFFFFF/0.3",
+    "width": 2
+   },
+   {
+    "d": "M296.5 88 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "brass",
+    "part": "headset"
+   },
+   {
+    "d": "M281 128 L301 128 L295 146 L287 146 Z",
+    "fill": {
+     "linear": [
+      281,
+      0,
+      301,
+      0
+     ],
+     "stops": [
+      "headLight",
+      "headBlack"
+     ]
+    },
+    "part": "headset"
+   },
+   {
+    "d": "M281 128 a10 3 0 1 0 20 0 a10 3 0 1 0 -20 0",
+    "fill": "brass",
+    "part": "headset"
+   },
+   {
+    "d": "M284 128 a7 1.8 0 1 0 14 0 a7 1.8 0 1 0 -14 0",
+    "fill": "hole"
+   }
+  ]
+ },
+ "renders": {
+  "night": "renders/telephone-switchboard-night.png",
+  "day": "renders/telephone-switchboard-day.png"
+ },
+ "checks": {
+  "look": 57,
+  "scores": {
+   "fill": 3,
+   "focus": 4,
+   "depth": 4,
+   "type": 3,
+   "fit": 4,
+   "setting": 2,
+   "polish": 3
+  },
+  "note": "The switchboard cabinet is small in the middle of a mostly empty stage with a generic city-skyline backdrop that has nothing to do with a telephone exchange, and the small labels and thin leader lines sit cramped around it.",
+  "layout": "pass",
+  "date": "2026-12-13"
+ }
+}

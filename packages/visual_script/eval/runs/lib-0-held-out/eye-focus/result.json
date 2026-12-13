@@ -1,0 +1,35 @@
+{
+  "id": "eye-focus",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 35746,
+      "outputTokens": 7704,
+      "compileMs": 187,
+      "checkMs": 459,
+      "layoutMs": 176,
+      "firstFrameMs": 424,
+      "totalMs": 36992,
+      "lines": 59,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a generic plot-style diagram with a thin-outline lens ellipse, small dots and axes on a mostly empty grid, with no eye, cornea or retina illustration, so the topic is not recognisable from the picture and the bokeh backdrop is unrelated to the eye.",
+    "ms": 3780
+  }
+}

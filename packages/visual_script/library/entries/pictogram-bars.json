@@ -1,0 +1,131 @@
+{
+ "id": "pictogram-bars",
+ "version": 1,
+ "kind": "layout",
+ "title": "Illustrated bar chart",
+ "description": "Three to six bars on a shared baseline, with values on top and category labels underneath. A small illustrated hero in the top right shows what the numbers are about, and a title sits above. Use it to compare populations, prices, survey results, counts in bins and before and after data.",
+ "tags": [
+  "bar chart",
+  "bars",
+  "comparison",
+  "chart",
+  "statistics",
+  "survey",
+  "population",
+  "prices",
+  "before and after",
+  "distribution",
+  "histogram",
+  "data",
+  "pictogram"
+ ],
+ "kinds": [
+  "charts and distributions"
+ ],
+ "origin": {
+  "by": "builder",
+  "model": "opus",
+  "seed": "kind: charts and distributions"
+ },
+ "history": [
+  {
+   "version": 1,
+   "change": "first version"
+  }
+ ],
+ "usage": "parts: [\n  Bars([Bar('bar1', 42, label: 'A'), Bar('bar2', 65, label: 'B'), Bar('bar3', 30, label: 'C')], max: 100, unit: '%', title: 'What the bars count'),\n  Diagram(things: [Subject('hero', 'entry-id', at: P(0, 0), size: 1.5)]),\n]\n// slots: bar1..bar6 (3 to 6 bars; value sets height, label goes under), hero (small subject or Prop, top right, size 1.5), title (Bars title). Keep max fixed across steps; tone 'accent' on the bar the step is about.",
+ "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Beads in a Galton board',\n  steps: ['Twenty beads', 'One hundred beads', 'Six hundred beads', 'The middle bin'],\n  look: 'studio',\n);\n\nScene frame(Frame f) {\n  final counts = [20, 100, 600, 600][f.step];\n  final data = [\n    [2, 5, 8, 4, 1],\n    [7, 24, 38, 25, 6],\n    [37, 151, 224, 149, 39],\n    [37, 151, 224, 149, 39],\n  ][f.step];\n  final names = ['L2', 'L1', 'Mid', 'R1', 'R2'];\n  String tone(int i) {\n    if (f.step == 3) return i == 2 ? 'accent' : 'muted';\n    if (f.step == 2) return 'good';\n    return 'main';\n  }\n  final mid = (data[2] * 100 / counts).round();\n  return Scene(\n    caption: [\n      'With only twenty beads the bins look uneven; chance has not settled yet.',\n      'With a hundred beads the middle bins already pull ahead of the edges.',\n      'Six hundred beads trace a bell shape: most beads bounce left and right about equally often.',\n      'The middle bin gets about six beads in sixteen, because most paths through the pegs lead there.',\n    ][f.step],\n    parts: [\n      Bars([for (var i = 0; i < 5; i++) Bar('bin$i', data[i], label: names[i], tone: tone(i))], max: 250, title: 'Beads per bin'),\n      Diagram(things: [\n        Subject('g', 'galton-board', at: P(0, 0), size: 1.5,\n            spots: [\n              if (f.step <= 1) Spot('pegs', label: 'Pegs'),\n              if (f.step >= 2) Spot('bins', label: 'Bins'),\n            ],\n            params: [Param('count', counts)]),\n      ]),\n    ],\n    values: [Value('Beads dropped', counts), Value('In the middle', '$mid%')],\n  );\n}\n",
+ "slots": [
+  {
+   "name": "title",
+   "about": "what the bars count, as the Bars title; short",
+   "at": [
+    2.5,
+    -5.2
+   ],
+   "size": 1
+  },
+  {
+   "name": "bar1",
+   "about": "first bar on the baseline; height from its value, value shown on top, category label underneath",
+   "at": [
+    0,
+    0
+   ],
+   "size": 1
+  },
+  {
+   "name": "bar2",
+   "about": "second bar; height from data, label underneath",
+   "at": [
+    1,
+    0
+   ],
+   "size": 1
+  },
+  {
+   "name": "bar3",
+   "about": "third bar; height from data, label underneath",
+   "at": [
+    2,
+    0
+   ],
+   "size": 1
+  },
+  {
+   "name": "bar4",
+   "about": "optional fourth bar; height from data, label underneath",
+   "at": [
+    3,
+    0
+   ],
+   "size": 1
+  },
+  {
+   "name": "bar5",
+   "about": "optional fifth bar; height from data, label underneath",
+   "at": [
+    4,
+    0
+   ],
+   "size": 1
+  },
+  {
+   "name": "bar6",
+   "about": "optional sixth bar; height from data, label underneath",
+   "at": [
+    5,
+    0
+   ],
+   "size": 1
+  },
+  {
+   "name": "hero",
+   "about": "a small library subject or Prop that illustrates the topic (a balloon, a coin, a person), top right beside the bars",
+   "at": [
+    6.4,
+    -4
+   ],
+   "size": 1.5
+  }
+ ],
+ "renders": {
+  "night": "renders/pictogram-bars-night.png",
+  "day": "renders/pictogram-bars-day.png"
+ },
+ "checks": {
+  "look": 57,
+  "scores": {
+   "fill": 3,
+   "focus": 4,
+   "depth": 4,
+   "type": 3,
+   "fit": 3,
+   "setting": 3,
+   "polish": 3
+  },
+  "note": "The bar chart is a plain set of bars on an empty backdrop with small labels and numbers, while the illustrated hero (a bead-drop board) sits in the middle instead of the top right, is fairly small, and has its bell curve and bins crowded and hard to read at the bottom.",
+  "layout": "pass",
+  "date": "2026-12-13"
+ }
+}

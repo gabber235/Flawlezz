@@ -1,0 +1,886 @@
+{
+ "id": "human-ear",
+ "version": 1,
+ "kind": "subject",
+ "title": "Human ear cross section",
+ "description": "A cross section of the outer, middle and inner ear: pinna, ear canal, eardrum, hammer, anvil and stirrup, the coiled cochlea, semicircular canals, auditory nerve and Eustachian tube. The 'sound' param makes the eardrum vibrate and lights the cochlea and nerve. For lessons on hearing, balance, hearing loss, frequency and noise safety.",
+ "tags": [
+  "ear",
+  "human ear",
+  "hearing",
+  "sound",
+  "anatomy",
+  "eardrum",
+  "ossicles",
+  "hammer",
+  "anvil",
+  "stirrup",
+  "malleus",
+  "incus",
+  "stapes",
+  "cochlea",
+  "semicircular canals",
+  "balance",
+  "auditory nerve",
+  "eustachian tube",
+  "pinna",
+  "ear canal",
+  "hearing loss",
+  "noise",
+  "decibels",
+  "frequency",
+  "vibration"
+ ],
+ "kinds": [
+  "sound",
+  "anatomy and structure"
+ ],
+ "origin": {
+  "by": "builder",
+  "model": "opus",
+  "seed": "kind: sound, anatomy and structure"
+ },
+ "history": [
+  {
+   "version": 1,
+   "change": "first version"
+  }
+ ],
+ "usage": "Subject('ear', 'human-ear', at: P(0, 0), size: 3.6, spots: [Spot('eardrum', label: 'Eardrum')], params: [Param('sound', 0.7)])\n// parts: pinna, canal, eardrum, hammer, anvil, stirrup, cochlea, canals, nerve, eustachian. anchors: outside, canal, brain, throat. param sound 0..1 (eardrum vibration, waves, cochlea and nerve glow)",
+ "example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How the ear hears',\n  steps: ['Sound arrives', 'The eardrum', 'Three tiny bones', 'The cochlea', 'Balance and pressure'],\n  inputs: [Input('sound', 'Loudness', 0.6, min: 0, max: 1)],\n  look: 'body',\n);\n\nScene frame(Frame f) {\n  final sound = f.number('sound');\n  final db = (40 + sound * 60).round();\n  final spots = <List<Spot>>[\n    [Spot('pinna', label: 'Pinna'), Spot('canal', label: 'Ear canal', tone: 'accent')],\n    [Spot('eardrum', label: 'Eardrum', tone: 'accent')],\n    [Spot('hammer', label: 'Hammer'), Spot('anvil', label: 'Anvil'), Spot('stirrup', label: 'Stirrup', tone: 'accent')],\n    [Spot('cochlea', label: 'Cochlea', tone: 'accent'), Spot('nerve', label: 'Auditory nerve')],\n    [Spot('canals', label: 'Semicircular canals', tone: 'accent'), Spot('eustachian', label: 'Eustachian tube')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'The pinna gathers sound waves and funnels them down the ear canal.',\n      'The waves push on the eardrum, a thin membrane that vibrates with every change in air pressure.',\n      'The hammer, anvil and stirrup pass the vibration inward and make it about 20 times stronger.',\n      'In the fluid of the cochlea, hair cells turn the motion into signals that the auditory nerve carries to the brain.',\n      'The semicircular canals sense head turns; the Eustachian tube keeps the air pressure equal on both sides of the eardrum.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('ear', 'human-ear', at: P(0, 0), size: 3.6, spots: spots,\n            params: [Param('sound', f.step == 4 ? 0.1 : sound)]),\n      ]),\n    ],\n    values: [\n      Value('Loudness', db, unit: 'dB'),\n      Value('Safe listening', db >= 85 ? 'limit the time' : 'all day'),\n    ],\n  );\n}\n",
+ "art": {
+  "box": [
+   320,
+   240
+  ],
+  "ground": false,
+  "palette": {
+   "skin": [
+    "#F4BFA6",
+    "#D98A74"
+   ],
+   "skinDark": [
+    "#D98C78",
+    "#9E5652"
+   ],
+   "bone": [
+    "#F5E8D2",
+    "#C7B08E"
+   ],
+   "boneDark": [
+    "#DCC5A2",
+    "#8C735A"
+   ],
+   "canal": [
+    "#D9867A",
+    "#A8505A"
+   ],
+   "canalDark": [
+    "#A65A58",
+    "#5E2A44"
+   ],
+   "air": [
+    "#FCEDE2",
+    "#5A4782"
+   ],
+   "airDark": [
+    "#EBCDBE",
+    "#33285C"
+   ],
+   "membrane": [
+    "#FFD8C4",
+    "#FFB797"
+   ],
+   "membraneDark": [
+    "#E89A86",
+    "#D9736A"
+   ],
+   "ossicle": [
+    "#FFF6E4",
+    "#F6E4C2"
+   ],
+   "ossicleDark": [
+    "#D6BB90",
+    "#B8955F"
+   ],
+   "tube": [
+    "#EAA092",
+    "#C1666A"
+   ],
+   "tubeDark": [
+    "#C27468",
+    "#86404E"
+   ],
+   "labyrinth": [
+    "#A9E2CA",
+    "#66D0A6"
+   ],
+   "labyrinthDark": [
+    "#5EAE8C",
+    "#2F8C6A"
+   ],
+   "cochlea": [
+    "#A6D8EE",
+    "#62BEE4"
+   ],
+   "cochleaDark": [
+    "#5A9EC2",
+    "#2E79AA"
+   ],
+   "nerve": [
+    "#FFD872",
+    "#F7BC48"
+   ],
+   "nerveDark": [
+    "#E3A33C",
+    "#C2812C"
+   ],
+   "wave": [
+    "#7EC4F2",
+    "#8FD4FF"
+   ]
+  },
+  "parts": {
+   "pinna": {
+    "label": "Pinna",
+    "at": [
+     18,
+     70
+    ]
+   },
+   "canal": {
+    "label": "Ear canal",
+    "at": [
+     96,
+     122
+    ]
+   },
+   "eardrum": {
+    "label": "Eardrum",
+    "at": [
+     152,
+     122
+    ]
+   },
+   "hammer": {
+    "label": "Hammer",
+    "at": [
+     164,
+     104
+    ]
+   },
+   "anvil": {
+    "label": "Anvil",
+    "at": [
+     186,
+     92
+    ]
+   },
+   "stirrup": {
+    "label": "Stirrup",
+    "at": [
+     198,
+     124
+    ]
+   },
+   "cochlea": {
+    "label": "Cochlea",
+    "at": [
+     262,
+     170
+    ]
+   },
+   "canals": {
+    "label": "Semicircular canals",
+    "at": [
+     240,
+     42
+    ]
+   },
+   "nerve": {
+    "label": "Auditory nerve",
+    "at": [
+     300,
+     122
+    ]
+   },
+   "eustachian": {
+    "label": "Eustachian tube",
+    "at": [
+     146,
+     214
+    ]
+   }
+  },
+  "anchors": {
+   "outside": [
+    4,
+    122
+   ],
+   "canal": [
+    90,
+    122
+   ],
+   "brain": [
+    318,
+    120
+   ],
+   "throat": [
+    124,
+    236
+   ]
+  },
+  "params": {
+   "sound": {
+    "min": 0,
+    "max": 1,
+    "value": 0.5,
+    "about": "sound level: eardrum vibration, waves in the canal, cochlea and nerve glow"
+   }
+  },
+  "shapes": [
+   {
+    "d": "M170 132 m-150 0 a150 98 0 1 0 300 0 a150 98 0 1 0 -300 0",
+    "fill": "skinDark/0.22",
+    "blur": 14
+   },
+   {
+    "d": "M60 40 C110 18 250 14 296 36 C318 48 318 200 300 218 C260 236 120 234 70 222 C52 214 50 150 52 120 C50 90 48 56 60 40 Z",
+    "fill": {
+     "radial": [
+      120,
+      60,
+      280
+     ],
+     "stops": [
+      "bone",
+      "boneDark"
+     ]
+    }
+   },
+   {
+    "d": "M84 44 C130 28 220 26 270 38 C230 40 140 46 96 60 C88 56 82 50 84 44 Z",
+    "fill": "#FFFFFF/0.32",
+    "blur": 4
+   },
+   {
+    "d": "M296 40 C316 56 316 196 298 216 C306 180 308 80 296 40 Z",
+    "fill": "boneDark/0.6",
+    "blur": 3
+   },
+   {
+    "d": "M108 190 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+    "fill": "boneDark/0.45"
+   },
+   {
+    "d": "M282 196 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+    "fill": "boneDark/0.45"
+   },
+   {
+    "d": "M120 60 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+    "fill": "boneDark/0.45"
+   },
+   {
+    "d": "M48 50 C60 40 70 38 78 40 C68 80 68 170 78 222 C68 224 56 220 50 212 C42 170 42 90 48 50 Z",
+    "fill": {
+     "linear": [
+      44,
+      0,
+      78,
+      0
+     ],
+     "stops": [
+      "skin",
+      "skinDark"
+     ]
+    }
+   },
+   {
+    "d": "M44 18 C20 16 4 40 6 80 C8 112 18 130 20 150 C22 172 14 190 22 206 C30 220 48 216 52 202 C56 186 46 170 50 150 L54 60 C54 36 56 20 44 18 Z",
+    "fill": {
+     "linear": [
+      0,
+      18,
+      60,
+      210
+     ],
+     "stops": [
+      "skin",
+      "skinDark"
+     ]
+    },
+    "part": "pinna"
+   },
+   {
+    "d": "M40 30 C24 30 16 50 17 80 C18 108 28 126 32 146 C34 130 30 110 28 84 C27 58 30 40 40 34 Z",
+    "fill": "skinDark/0.55",
+    "part": "pinna"
+   },
+   {
+    "d": "M38 24 C24 24 12 44 12 72 C16 50 24 34 38 30 Z",
+    "fill": "#FFFFFF/0.4",
+    "blur": 2
+   },
+   {
+    "d": "M24 186 C22 198 28 210 40 210 C34 204 30 196 30 186 Z",
+    "fill": "skinDark/0.45"
+   },
+   {
+    "d": "M40 122 m-15 0 a15 23 0 1 0 30 0 a15 23 0 1 0 -30 0",
+    "fill": {
+     "radial": [
+      44,
+      122,
+      22
+     ],
+     "stops": [
+      "canalDark",
+      "canal"
+     ]
+    },
+    "part": "pinna"
+   },
+   {
+    "d": "M34 104 C70 100 110 102 150 104 L150 140 C110 140 70 142 34 138 Z",
+    "fill": {
+     "linear": [
+      0,
+      104,
+      0,
+      140
+     ],
+     "stops": [
+      "canal",
+      "canalDark"
+     ]
+    },
+    "part": "canal"
+   },
+   {
+    "d": "M40 108 C80 105 115 106 146 108 L146 114 C115 112 80 112 40 114 Z",
+    "fill": "#FFFFFF/0.2",
+    "blur": 1
+   },
+   {
+    "d": "M34 138 C70 142 110 140 150 140",
+    "stroke": "canalDark",
+    "width": 2.5
+   },
+   {
+    "d": "M34 104 C70 100 110 102 150 104",
+    "stroke": "skinDark",
+    "width": 2.5
+   },
+   {
+    "d": "M70 113 C76 118 76 127 70 132 M95 113 C101 118 101 127 95 132 M120 113 C126 118 126 127 120 132",
+    "stroke": "wave",
+    "width": 3,
+    "change": {
+     "param": "sound",
+     "opacity": [
+      0,
+      1
+     ]
+    },
+    "motion": {
+     "kind": "flicker",
+     "amount": 0.35,
+     "period": 0.5
+    }
+   },
+   {
+    "d": "M6 104 C14 112 14 132 6 140",
+    "stroke": "wave/0.8",
+    "width": 3,
+    "change": {
+     "param": "sound",
+     "opacity": [
+      0,
+      1
+     ]
+    },
+    "motion": {
+     "kind": "flicker",
+     "amount": 0.35,
+     "period": 0.5
+    }
+   },
+   {
+    "d": "M156 84 C170 74 196 74 204 86 C210 104 208 150 200 166 C188 176 168 176 158 166 C154 140 154 104 156 84 Z",
+    "fill": {
+     "radial": [
+      176,
+      100,
+      70
+     ],
+     "stops": [
+      "air",
+      "airDark"
+     ]
+    }
+   },
+   {
+    "d": "M156 84 C170 74 196 74 204 86 C210 104 208 150 200 166 C188 176 168 176 158 166 C154 140 154 104 156 84 Z",
+    "stroke": "boneDark",
+    "width": 2.5
+   },
+   {
+    "d": "M168 168 L184 168 C180 196 160 220 132 238 L118 232 C146 212 164 192 168 168 Z",
+    "fill": {
+     "linear": [
+      118,
+      168,
+      184,
+      238
+     ],
+     "stops": [
+      "tube",
+      "tubeDark"
+     ]
+    },
+    "part": "eustachian"
+   },
+   {
+    "d": "M176 172 C172 198 154 218 126 235",
+    "stroke": "tubeDark/0.7",
+    "width": 2
+   },
+   {
+    "d": "M170 172 C166 192 152 210 134 222",
+    "stroke": "#FFFFFF/0.3",
+    "width": 2
+   },
+   {
+    "d": "M258 148 C276 136 294 122 318 112 L318 130 C298 138 280 150 262 162 Z",
+    "fill": {
+     "linear": [
+      258,
+      112,
+      318,
+      162
+     ],
+     "stops": [
+      "nerve",
+      "nerveDark"
+     ]
+    },
+    "part": "nerve"
+   },
+   {
+    "d": "M226 104 C250 98 280 104 302 118",
+    "stroke": "nerveDark",
+    "width": 6,
+    "part": "nerve"
+   },
+   {
+    "d": "M226 104 C250 98 280 104 302 118",
+    "stroke": "nerve",
+    "width": 3.5,
+    "part": "nerve"
+   },
+   {
+    "d": "M266 150 C284 138 300 128 316 120",
+    "stroke": "nerveDark/0.6",
+    "width": 2
+   },
+   {
+    "d": "M262 152 C280 140 298 128 316 120",
+    "stroke": "@glow",
+    "width": 3,
+    "blur": 2,
+    "change": {
+     "param": "sound",
+     "opacity": [
+      0,
+      0.9
+     ]
+    },
+    "motion": {
+     "kind": "flicker",
+     "amount": 0.4,
+     "period": 0.7
+    }
+   },
+   {
+    "d": "M214 102 C204 70 210 40 230 40 C250 40 254 70 232 100",
+    "stroke": "labyrinthDark",
+    "width": 10,
+    "part": "canals"
+   },
+   {
+    "d": "M226 104 C240 80 270 70 280 88 C288 104 262 116 232 112",
+    "stroke": "labyrinthDark",
+    "width": 10,
+    "part": "canals"
+   },
+   {
+    "d": "M210 108 C190 96 186 70 200 64 C214 58 222 80 218 100",
+    "stroke": "labyrinthDark",
+    "width": 10,
+    "part": "canals"
+   },
+   {
+    "d": "M214 102 C204 70 210 40 230 40 C250 40 254 70 232 100",
+    "stroke": "labyrinth",
+    "width": 6,
+    "part": "canals"
+   },
+   {
+    "d": "M226 104 C240 80 270 70 280 88 C288 104 262 116 232 112",
+    "stroke": "labyrinth",
+    "width": 6,
+    "part": "canals"
+   },
+   {
+    "d": "M210 108 C190 96 186 70 200 64 C214 58 222 80 218 100",
+    "stroke": "labyrinth",
+    "width": 6,
+    "part": "canals"
+   },
+   {
+    "d": "M211 80 C210 58 216 44 230 43",
+    "stroke": "#FFFFFF/0.45",
+    "width": 2
+   },
+   {
+    "d": "M242 86 C252 78 266 74 276 84",
+    "stroke": "#FFFFFF/0.45",
+    "width": 2
+   },
+   {
+    "d": "M196 80 C196 70 200 66 206 66",
+    "stroke": "#FFFFFF/0.45",
+    "width": 2
+   },
+   {
+    "d": "M212 92 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+    "fill": "labyrinthDark",
+    "part": "canals"
+   },
+   {
+    "d": "M206 104 C210 96 226 96 230 106 C234 118 226 128 214 128 C206 126 202 114 206 104 Z",
+    "fill": {
+     "radial": [
+      212,
+      104,
+      22
+     ],
+     "stops": [
+      "labyrinth",
+      "labyrinthDark"
+     ]
+    }
+   },
+   {
+    "d": "M210 104 C214 100 220 100 224 104",
+    "stroke": "#FFFFFF/0.45",
+    "width": 2
+   },
+   {
+    "d": "M214 122 C220 128 226 134 232 138 L224 148 C218 142 212 136 207 128 Z",
+    "fill": {
+     "linear": [
+      207,
+      122,
+      232,
+      148
+     ],
+     "stops": [
+      "cochlea",
+      "cochleaDark"
+     ]
+    },
+    "part": "cochlea"
+   },
+   {
+    "d": "M252 156 m-40 0 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0",
+    "fill": "@glow/0.55",
+    "blur": 12,
+    "change": {
+     "param": "sound",
+     "opacity": [
+      0,
+      1
+     ]
+    },
+    "motion": {
+     "kind": "pulse",
+     "amount": 0.08,
+     "period": 1.2,
+     "origin": [
+      252,
+      156
+     ]
+    }
+   },
+   {
+    "d": "M252 156 m-34 0 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0",
+    "fill": {
+     "radial": [
+      240,
+      142,
+      44
+     ],
+     "stops": [
+      "cochlea",
+      "cochleaDark"
+     ]
+    },
+    "part": "cochlea"
+   },
+   {
+    "d": "M252 156 m-34 0 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0",
+    "stroke": "cochleaDark",
+    "width": 2.5
+   },
+   {
+    "d": "M254 156 C254 152 260 152 260 157 C260 164 250 166 246 160 C241 152 248 142 258 143 C270 145 274 160 266 170 C256 180 238 178 232 166 C224 150 234 132 252 130 C266 129 278 136 282 146",
+    "stroke": "cochleaDark",
+    "width": 3.5,
+    "part": "cochlea"
+   },
+   {
+    "d": "M249 150 C254 146 264 148 265 157 C266 168 256 174 246 170",
+    "stroke": "#FFFFFF/0.4",
+    "width": 2
+   },
+   {
+    "d": "M228 140 C234 128 248 122 260 124 C248 128 238 134 232 146 Z",
+    "fill": "#FFFFFF/0.45",
+    "blur": 2
+   },
+   {
+    "d": "M253 157 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+    "fill": "nerve",
+    "part": "nerve"
+   },
+   {
+    "d": "M150 130 C152 120 158 104 164 96 L171 99 C165 108 159 122 157 132 Z",
+    "fill": {
+     "linear": [
+      150,
+      96,
+      171,
+      132
+     ],
+     "stops": [
+      "ossicle",
+      "ossicleDark"
+     ]
+    },
+    "stroke": "ossicleDark",
+    "width": 2,
+    "part": "hammer",
+    "change": {
+     "param": "sound",
+     "rotate": [
+      0,
+      -5
+     ],
+     "origin": [
+      170,
+      92
+     ]
+    }
+   },
+   {
+    "d": "M170 91 m-9 0 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
+    "fill": {
+     "radial": [
+      166,
+      87,
+      12
+     ],
+     "stops": [
+      "ossicle",
+      "ossicleDark"
+     ]
+    },
+    "stroke": "ossicleDark",
+    "width": 2,
+    "part": "hammer",
+    "change": {
+     "param": "sound",
+     "rotate": [
+      0,
+      -5
+     ],
+     "origin": [
+      170,
+      92
+     ]
+    }
+   },
+   {
+    "d": "M176 85 C182 79 193 81 195 89 C197 98 191 102 189 104 L191 118 C191 123 184 123 184 118 L182 104 C176 100 172 92 176 85 Z",
+    "fill": {
+     "linear": [
+      172,
+      79,
+      197,
+      123
+     ],
+     "stops": [
+      "ossicle",
+      "ossicleDark"
+     ]
+    },
+    "stroke": "ossicleDark",
+    "width": 2,
+    "part": "anvil",
+    "change": {
+     "param": "sound",
+     "rotate": [
+      0,
+      4
+     ],
+     "origin": [
+      184,
+      90
+     ]
+    }
+   },
+   {
+    "d": "M186 117 L190 116 C196 111 204 111 207 115 L207 131 C204 135 196 135 190 129 L186 127 Z",
+    "fill": {
+     "linear": [
+      186,
+      111,
+      207,
+      135
+     ],
+     "stops": [
+      "ossicle",
+      "ossicleDark"
+     ]
+    },
+    "stroke": "ossicleDark",
+    "width": 2,
+    "part": "stirrup",
+    "change": {
+     "param": "sound",
+     "translate": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M192 120 C196 117 201 117 203 119 L203 127 C201 130 196 130 192 126 Z",
+    "fill": "airDark",
+    "change": {
+     "param": "sound",
+     "translate": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "d": "M166 86 C168 84 172 84 174 86",
+    "stroke": "#FFFFFF/0.6",
+    "width": 2
+   },
+   {
+    "d": "M180 86 C183 83 188 83 191 86",
+    "stroke": "#FFFFFF/0.6",
+    "width": 2
+   },
+   {
+    "d": "M152 122 m-12 0 a12 26 0 1 0 24 0 a12 26 0 1 0 -24 0",
+    "fill": "membrane/0.6",
+    "blur": 6,
+    "change": {
+     "param": "sound",
+     "opacity": [
+      0,
+      1
+     ]
+    },
+    "motion": {
+     "kind": "pulse",
+     "amount": 0.12,
+     "period": 0.4,
+     "origin": [
+      152,
+      122
+     ]
+    }
+   },
+   {
+    "d": "M152 122 m-5 0 a5 21 0 1 0 10 0 a5 21 0 1 0 -10 0",
+    "fill": {
+     "linear": [
+      147,
+      101,
+      157,
+      143
+     ],
+     "stops": [
+      "membrane",
+      "membraneDark"
+     ]
+    },
+    "stroke": "membraneDark",
+    "width": 2,
+    "part": "eardrum",
+    "change": {
+     "param": "sound",
+     "scale": [
+      1,
+      1.12
+     ],
+     "origin": [
+      152,
+      122
+     ]
+    },
+    "motion": {
+     "kind": "pulse",
+     "amount": 0.05,
+     "period": 0.4,
+     "origin": [
+      152,
+      122
+     ]
+    }
+   },
+   {
+    "d": "M150 108 C151 104 153 103 154 106",
+    "stroke": "#FFFFFF/0.6",
+    "width": 2
+   }
+  ]
+ },
+ "renders": {
+  "night": "renders/human-ear-night.png",
+  "day": "renders/human-ear-day.png"
+ },
+ "checks": {
+  "look": 64,
+  "scores": {
+   "fill": 4,
+   "focus": 3,
+   "depth": 4,
+   "type": 4,
+   "fit": 4,
+   "setting": 3,
+   "polish": 3
+  },
+  "note": "The ear block is a blocky tan slab with the middle and inner ear parts crowded together in its right half and a pale, washed-out middle-ear cavity in the day render, so the hero anatomy feels cramped and the backdrop is generic bokeh rather than an inside-the-body setting.",
+  "layout": "pass",
+  "date": "2026-12-13"
+ }
+}
