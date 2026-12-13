@@ -1,0 +1,39 @@
+{
+  "id": "spanish-verbs",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 144,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 14749,
+      "outputTokens": 3119,
+      "compileMs": 46,
+      "checkMs": 6,
+      "layoutMs": 194,
+      "firstFrameMs": 10,
+      "totalMs": 15005,
+      "lines": 53,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 1,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "The scene is a generic box-and-arrow diagram on a plain gradient backdrop with no illustration tied to speaking or Spanish verbs, so it reads as any-topic boxes and thin lines with modest-sized labels.",
+    "ms": 3327
+  }
+}

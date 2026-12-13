@@ -1,0 +1,39 @@
+{
+  "id": "binary-search",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 167,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16334,
+      "outputTokens": 3759,
+      "compileMs": 39,
+      "checkMs": 319,
+      "layoutMs": 122,
+      "firstFrameMs": 10,
+      "totalMs": 16824,
+      "lines": 49,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a generic bar chart on a plain gradient backdrop with small labels and a side panel whose 'Range 8 to 10' conflicts with the highlighted 37 at position 10, so it reads as a data plot rather than an illustrated, topic-specific scene.",
+    "ms": 3233
+  }
+}

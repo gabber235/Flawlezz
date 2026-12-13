@@ -54,6 +54,14 @@ The visual library (`library/`, 54 entries built offline by a strong model and c
 | `lib-1` | held out | 7 | 9 | 21.2 s | 36.3 s | 42 | 39 | 2 of 11 |
 | `lib-2` (prefer a close subject) | seen | 14 | 18 | 20.7 s | 34.8 s | 46 | 39 | 5 of 20 |
 | `lib-2` (prefer a close subject) | held out | 5 | 8 | 24.5 s | 37.9 s | 47 | 39 | 3 of 11 |
+| `lib-3` (lookup before the model) | seen | 12 | 18 | 26.6 s | 46.3 s | 53 | 43 | 6 of 20 |
+| `lib-3` (lookup before the model) | held out | 6 | 9 | 27.2 s | 52.4 s | 44 | 36 | 2 of 11 |
+| `lib-3-hedge` (two first answers at once) | seen | 16 | 20 | 23.0 s | 36.7 s | 48 | 43 | 5 of 20 |
+| `lib-3-hedge` (two first answers at once) | held out | 5 | 8 | 31.0 s | 54.7 s | 50 | 39 | 3 of 11 |
+
+From `lib-3` on, the harness looks up the library before the model writes (`eval/lookup.dart`, `eval/lookup_server.py`): EmbeddingGemma 300M (q4 ONNX, 197 MB, about 50 ms a lookup with the round trip) finds the entries that fit the request, and their description, parts, usage and picture go in the first message. `search_library` (word search) stays as a tool for anything else. The method was chosen on a labelled set of 106 requests (`eval/retrieval.json`, `eval/retrieval/report.md`): 88% cross validated accuracy against 73% for the word search, Gemini embeddings 83%. Pictures of the entries add no measurable model time (`img-off`, `img-on`). Times in these rows count lookup, all attempts and all checks; the lookup needs `EVAL_LOOKUP_PYTHON` (numpy, onnxruntime, tokenizers) and `EVAL_LOOKUP_MODELS`.
+
+Where the time goes: the model call is about 1.5 s plus 4.3 ms per output token, and 60 to 85% of the output tokens of `claude-haiku-5-5` are thinking, which `claude -p` does not switch off (`MAX_THINKING_TOKENS=0`, `alwaysThinkingEnabled` and the disable flags all leave it on; the API accepts thinking disabled for this model at effort high or below). Every `lib-3` request over 30 s needed a repair; every answer that passed first time took under 29 s. 38 of the 46 failed attempts in `lib-3` and `lib-3-hedge` were layout complaints (labels with no free spot, overlaps, links through things).
 
 Visuals that use a library subject score higher than those that fall back to the basic parts (`lib-1`: 57 and 50 against 43 and 39; `lib-2`: 50 and 46 against 39 and 39). In `lib-2` one judge answer was unreadable, so two-dice has no score.
 

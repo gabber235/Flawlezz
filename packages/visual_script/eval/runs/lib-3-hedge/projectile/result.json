@@ -1,0 +1,39 @@
+{
+  "id": "projectile",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 44,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 19687,
+      "outputTokens": 4450,
+      "compileMs": 883,
+      "checkMs": 138,
+      "layoutMs": 252,
+      "firstFrameMs": 344,
+      "totalMs": 21304,
+      "lines": 50,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The ball is a tiny dot and the dashed arc on a plain chart has no cannon, launcher or other hero object, so the scene reads as a generic graph rather than an illustrated projectile scene.",
+    "ms": 3505
+  }
+}

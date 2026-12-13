@@ -1,0 +1,44 @@
+{
+  "id": "eye-focus",
+  "set": "held-out",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 305,
+    "hits": [
+      {
+        "id": "human-eye",
+        "score": 0.624
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 18450,
+      "outputTokens": 3718,
+      "compileMs": 34,
+      "checkMs": 3,
+      "layoutMs": 69,
+      "firstFrameMs": 11,
+      "totalMs": 18567,
+      "lines": 32,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The eye is small and sits low-center on a mostly empty stage, with the object star far away in the corner and disconnected from the rays, which start abruptly as parallel lines at the cornea and look more like a plain diagram than an illustrated scene.",
+    "ms": 3587
+  }
+}

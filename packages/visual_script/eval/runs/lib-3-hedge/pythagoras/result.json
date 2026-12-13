@@ -1,0 +1,69 @@
+{
+  "id": "pythagoras",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 2393,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 19779,
+      "outputTokens": 4445,
+      "compileMs": 68,
+      "checkMs": 13,
+      "layoutMs": 161,
+      "firstFrameMs": 31,
+      "totalMs": 20052,
+      "lines": 62,
+      "errors": [
+        "Step 2: Text \"C\" has a contrast of 4.2:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20017,
+      "outputTokens": 4328,
+      "compileMs": 44,
+      "checkMs": 9,
+      "layoutMs": 138,
+      "firstFrameMs": 27,
+      "totalMs": 20235,
+      "lines": 51,
+      "errors": [
+        "Step 2: Text \"C\" has a contrast of 4.1:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9520,
+      "outputTokens": 2028,
+      "compileMs": 52,
+      "checkMs": 11,
+      "layoutMs": 125,
+      "firstFrameMs": 26,
+      "totalMs": 9734,
+      "lines": 51,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The scene is a flat diagram with thin outlines on a generic backdrop, and the c² square is drawn wrongly (it does not sit on the hypotenuse as a true square) while the b² square crowds the labels and the A handle ring overlaps the 'drag' hint, so it reads as crude rather than a real illustration.",
+    "ms": 3328
+  }
+}

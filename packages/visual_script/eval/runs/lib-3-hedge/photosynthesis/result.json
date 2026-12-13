@@ -1,0 +1,77 @@
+{
+  "id": "photosynthesis",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 397,
+    "hits": [
+      {
+        "id": "reaction-equation",
+        "score": 0.363
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 14331,
+      "outputTokens": 3481,
+      "compileMs": 57,
+      "checkMs": 4,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 14392,
+      "lines": 43,
+      "errors": [
+        "Step 4: The label \"O2\" of the link from \"leaf\" to \"oxy\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 15508,
+      "outputTokens": 3529,
+      "compileMs": 173,
+      "checkMs": 18,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 15699,
+      "lines": 48,
+      "errors": [
+        "Step 2: Two things have the id \"water\"; every id in a scene must be unique.",
+        "Step 3: Two things have the id \"co2\"; every id in a scene must be unique.",
+        "Step 4: Two things have the id \"sugar\"; every id in a scene must be unique.",
+        "Step 4: The link from \"leaf\" to \"sugar\" runs through \"co2\". Move \"co2\" off the line between them, or bend the link."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 10311,
+      "outputTokens": 2044,
+      "compileMs": 43,
+      "checkMs": 2,
+      "layoutMs": 75,
+      "firstFrameMs": 13,
+      "totalMs": 10444,
+      "lines": 48,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The leaf is a plain flat green shape with small floating icons (tiny O2, CO2 pill, water drop) scattered across a generic hills backdrop, so the scene reads as a sparse diagram rather than a full illustration of a leaf doing photosynthesis, and the oxygen molecule floats unconnected at the top.",
+    "ms": 3527
+  }
+}

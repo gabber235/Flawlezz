@@ -1,0 +1,55 @@
+{
+  "id": "git-branch",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 286,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 11667,
+      "outputTokens": 2482,
+      "compileMs": 47,
+      "checkMs": 4,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 11718,
+      "lines": 42,
+      "errors": [
+        "Step 3: Things \"m2\" and \"f1\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"m3\" and \"f2\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 12657,
+      "outputTokens": 2482,
+      "compileMs": 34,
+      "checkMs": 2,
+      "layoutMs": 99,
+      "firstFrameMs": 9,
+      "totalMs": 12801,
+      "lines": 44,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a plain node-and-arrow diagram of small circles on a generic gradient backdrop, with the merge node only slightly emphasized and large empty areas, so it lacks any illustrated, topic-specific setting.",
+    "ms": 3789
+  }
+}

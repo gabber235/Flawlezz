@@ -1,0 +1,39 @@
+{
+  "id": "ww2-timeline",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 722,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 13214,
+      "outputTokens": 2859,
+      "compileMs": 100,
+      "checkMs": 46,
+      "layoutMs": 268,
+      "firstFrameMs": 26,
+      "totalMs": 13654,
+      "lines": 49,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "The scene is a thin timeline of small dots and a bar on a faint generic map backdrop, with no hero illustration of the war itself and the events marked only by small text labels.",
+    "ms": 3647
+  }
+}

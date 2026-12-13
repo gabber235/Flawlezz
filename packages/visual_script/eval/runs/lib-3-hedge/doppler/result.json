@@ -1,0 +1,75 @@
+{
+  "id": "doppler",
+  "set": "held-out",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 143,
+    "hits": [
+      {
+        "id": "tuning-fork",
+        "score": 0.385
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 19495,
+      "outputTokens": 4352,
+      "compileMs": 41,
+      "checkMs": 3,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 19539,
+      "lines": 50,
+      "errors": [
+        "Step 2: Things \"siren\" and \"car\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"car\" and \"listener\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 22478,
+      "outputTokens": 4909,
+      "compileMs": 27,
+      "checkMs": 3,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 22508,
+      "lines": 50,
+      "errors": [
+        "Step 2: The label \"sound\" of the link from \"siren\" to \"listener\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 8901,
+      "outputTokens": 1617,
+      "compileMs": 39,
+      "checkMs": 2,
+      "layoutMs": 76,
+      "firstFrameMs": 13,
+      "totalMs": 9031,
+      "lines": 50,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The hero is a small tuning fork on a wooden box labelled 'Siren' with no ambulance, no road and no visible listener-to-source relationship, so it reads as the wrong subject, while the stage is mostly empty and the 'Siren' label overlaps a cloud in the day render and floats away from the object.",
+    "ms": 3335
+  }
+}

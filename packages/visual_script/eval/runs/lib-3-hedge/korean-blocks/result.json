@@ -1,0 +1,48 @@
+{
+  "id": "korean-blocks",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 458,
+    "hits": [
+      {
+        "id": "hanzi-character-scroll",
+        "score": 0.346
+      },
+      {
+        "id": "letter-tile-rack",
+        "score": 0.334
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 17001,
+      "outputTokens": 3704,
+      "compileMs": 48,
+      "checkMs": 18,
+      "layoutMs": 129,
+      "firstFrameMs": 12,
+      "totalMs": 17208,
+      "lines": 44,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 29,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 3,
+      "type": 2,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The six identical blank jamo blocks with tiny dots, hairline connector labels and minuscule Korean letters never actually show 한 or 글 as visible syllable blocks, so the scene reads as a generic diagram on a plain backdrop instead of an illustration of letters combining.",
+    "ms": 3618
+  }
+}
