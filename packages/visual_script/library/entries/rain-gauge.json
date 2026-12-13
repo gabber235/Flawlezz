@@ -1,0 +1,689 @@
+{
+	"id": "rain-gauge",
+	"version": 1,
+	"kind": "subject",
+	"title": "Rain gauge",
+	"description": "A clear graduated cylinder rain gauge on a wooden garden stake, with a green funnel top, millimetre scale marks, collected water whose height follows the rainfall reading, and raindrops falling in. For measuring rainfall, weather data, climate charts and recording observations.",
+	"tags": [
+		"rain gauge",
+		"rainfall",
+		"rain",
+		"precipitation",
+		"weather",
+		"measurement",
+		"millimetres",
+		"scale",
+		"reading a scale",
+		"weather station",
+		"climate",
+		"climate chart",
+		"water cycle",
+		"observation",
+		"data recording",
+		"garden",
+		"funnel"
+	],
+	"kinds": ["charts and distributions", "cycles and processes"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: charts and distributions, cycles and processes"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('g', 'rain-gauge', at: P(0, 0), size: 3, spots: [Spot('scale', label: 'Millimetre scale')], params: [Param('level', 18)])\n// parts: funnel, scale, water, stake, rain. anchors: top, scale, base. param level 0..50 (rainfall in mm: water height)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Measuring rainfall',\n  steps: ['Rain falls', 'The funnel collects', 'Read the scale', 'Record the week'],\n  inputs: [Input('rain', 'Rainfall today', 18, min: 0, max: 50, unit: 'mm')],\n  look: 'sky',\n);\n\nScene frame(Frame f) {\n  final mm = f.number('rain');\n  final level = f.step == 0 ? 0.0 : f.step == 1 ? mm * 0.5 : mm;\n  final week = <double>[4, 0, 12, 7, 0, 22, mm];\n  final days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];\n  var total = 0.0;\n  for (final d in week) total += d;\n  final gauge = Diagram(things: [\n    Subject('g', 'rain-gauge', at: P(0, 0), size: 3.2, params: [Param('level', level)], spots: [\n      if (f.step == 0) Spot('rain', label: 'Raindrops', tone: 'accent'),\n      if (f.step == 0) Spot('stake', label: 'Stake in open ground', tone: 'muted'),\n      if (f.step == 1) Spot('funnel', label: 'Funnel', tone: 'accent'),\n      if (f.step == 2) Spot('scale', label: 'Millimetre scale', tone: 'accent'),\n      if (f.step >= 2) Spot('water', label: 'Water level', tone: f.step == 2 ? 'accent' : 'main'),\n    ]),\n  ]);\n  return Scene(\n    caption: [\n      'A rain gauge stands on a stake in open ground, away from trees and roofs that would block the rain.',\n      'The funnel catches the rain over its whole opening and leads it into the narrow tube.',\n      'Read the scale at the flat water surface, at eye level: this is the rainfall in millimetres.',\n      'Write the reading down and empty the gauge each day; the daily readings build a rainfall chart.',\n    ][f.step],\n    parts: [\n      gauge,\n      if (f.step == 3)\n        Bars([for (var i = 0; i < 7; i++) Bar('d$i', week[i], label: days[i], tone: i == 6 ? 'accent' : 'main')], max: 50, unit: 'mm', title: 'Rain this week'),\n    ],\n    values: [\n      Value('Reading', level.round(), unit: 'mm'),\n      if (f.step == 3) Value('Week total', total.round(), unit: 'mm'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [160, 340],
+		"ground": true,
+		"palette": {
+			"glass": ["#E2F3FB", "#9FC9E8"],
+			"glassDark": ["#9CC6DE", "#4E7FA8"],
+			"glassEdge": ["#7FAFCB", "#B8DDF5"],
+			"water": ["#4AA8E8", "#3D8EE6"],
+			"waterLight": ["#9AD8FF", "#7CC8FF"],
+			"waterDark": ["#2C7CC4", "#2364B8"],
+			"mark": ["#1F3A5F", "#EAF3FF"],
+			"funnel": ["#5CC7B2", "#45B9A3"],
+			"funnelDark": ["#2F8F7E", "#1F6E66"],
+			"funnelInner": ["#1E5E57", "#12403F"],
+			"wood": ["#C8925A", "#9A6A3E"],
+			"woodDark": ["#8E5F33", "#5E3D22"],
+			"soil": ["#8A6345", "#5A3F2E"],
+			"soilDark": ["#6A4A33", "#3E2A1F"],
+			"grass": ["#6CC071", "#4FA35E"],
+			"grassDark": ["#3F8F4C", "#2D6E3C"],
+			"drop": ["#6FC2FF", "#8FD8FF"]
+		},
+		"parts": {
+			"funnel": {
+				"label": "Funnel",
+				"at": [112, 76]
+			},
+			"scale": {
+				"label": "Scale marks",
+				"at": [66, 176]
+			},
+			"water": {
+				"label": "Water level",
+				"at": [90, 250]
+			},
+			"stake": {
+				"label": "Stake",
+				"at": [80, 300]
+			},
+			"rain": {
+				"label": "Raindrops",
+				"at": [40, 16]
+			}
+		},
+		"anchors": {
+			"top": [80, 58],
+			"scale": [64, 190],
+			"base": [80, 330]
+		},
+		"params": {
+			"level": {
+				"min": 0,
+				"max": 50,
+				"value": 18,
+				"about": "rainfall reading in mm: height of the collected water"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M71 150 L89 150 L89 328 L80 340 L71 328 Z",
+				"fill": {
+					"linear": [71, 0, 89, 0],
+					"stops": ["wood", "woodDark"]
+				},
+				"part": "stake"
+			},
+			{
+				"d": "M71 150 L89 150 L89 156 L71 156 Z",
+				"fill": "woodDark",
+				"part": "stake"
+			},
+			{
+				"d": "M76 170 L76 320 M84 190 L84 304",
+				"stroke": "woodDark/0.5",
+				"width": 2
+			},
+			{
+				"d": "M50 104 L110 104 L110 272 Q110 284 98 284 L62 284 Q50 284 50 272 Z",
+				"fill": {
+					"linear": [50, 0, 110, 0],
+					"stops": ["glass/0.6", "glassDark/0.45"]
+				}
+			},
+			{
+				"d": "M56 266 L104 266 L104 272.6 L56 272.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water"
+			},
+			{
+				"d": "M56 260 L104 260 L104 266.6 L56 266.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 6], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 254 L104 254 L104 260.6 L56 260.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 12], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 248 L104 248 L104 254.6 L56 254.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 18], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 242 L104 242 L104 248.6 L56 248.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 24], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 236 L104 236 L104 242.6 L56 242.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 30], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 230 L104 230 L104 236.6 L56 236.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 36], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 224 L104 224 L104 230.6 L56 230.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 42], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 218 L104 218 L104 224.6 L56 224.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 48], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 212 L104 212 L104 218.6 L56 218.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 54], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 206 L104 206 L104 212.6 L56 212.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 60], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 200 L104 200 L104 206.6 L56 206.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 66], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 194 L104 194 L104 200.6 L56 200.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 72], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 188 L104 188 L104 194.6 L56 194.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 78], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 182 L104 182 L104 188.6 L56 188.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 84], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 176 L104 176 L104 182.6 L56 182.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 90], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 170 L104 170 L104 176.6 L56 176.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 96], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 164 L104 164 L104 170.6 L56 170.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 102], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 158 L104 158 L104 164.6 L56 164.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 108], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 152 L104 152 L104 158.6 L56 158.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 114], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 146 L104 146 L104 152.6 L56 152.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 120], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 140 L104 140 L104 146.6 L56 146.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 126], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 134 L104 134 L104 140.6 L56 140.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 132], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 128 L104 128 L104 134.6 L56 134.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 138], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 122 L104 122 L104 128.6 L56 128.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 144], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 116 L104 116 L104 122.6 L56 122.6 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water", "waterDark"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 150], [0, 0]]
+				}
+			},
+			{
+				"d": "M54 116 A26 6 0 1 0 106 116 A26 6 0 1 0 54 116 Z",
+				"fill": "waterLight/0.55",
+				"blur": 6,
+				"change": {
+					"param": "level",
+					"translate": [[0, 150], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 116 A24 4 0 1 0 104 116 A24 4 0 1 0 56 116 Z",
+				"fill": {
+					"linear": [56, 0, 104, 0],
+					"stops": ["waterLight", "water"]
+				},
+				"part": "water",
+				"change": {
+					"param": "level",
+					"translate": [[0, 150], [0, 0]]
+				}
+			},
+			{
+				"d": "M62 115 Q72 112.5 82 114",
+				"stroke": "#FFFFFF/0.65",
+				"width": 2,
+				"change": {
+					"param": "level",
+					"translate": [[0, 150], [0, 0]]
+				}
+			},
+			{
+				"d": "M84 116 A8 1.6 0 1 0 100 116 A8 1.6 0 1 0 84 116 Z",
+				"stroke": "#FFFFFF/0.5",
+				"width": 2,
+				"change": {
+					"param": "level",
+					"translate": [[0, 150], [0, 0]]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.25,
+					"period": 1.4,
+					"origin": [92, 116]
+				}
+			},
+			{
+				"d": "M58 112 L82 112 L82 266 L58 266 Z",
+				"fill": "#FFFFFF/0.14",
+				"part": "scale"
+			},
+			{
+				"d": "M58 236 L78 236 M58 206 L78 206 M58 176 L78 176 M58 146 L78 146 M58 116 L78 116",
+				"stroke": "mark",
+				"width": 2.6,
+				"part": "scale"
+			},
+			{
+				"d": "M58 251 L70 251 M58 221 L70 221 M58 191 L70 191 M58 161 L70 161 M58 131 L70 131",
+				"stroke": "mark/0.8",
+				"width": 2,
+				"part": "scale"
+			},
+			{
+				"d": "M82 236 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M82 206 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M82 176 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M82 146 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M82 116 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0",
+				"fill": "mark",
+				"part": "scale"
+			},
+			{
+				"d": "M53 110 L60 110 L60 262 L53 262 Z",
+				"fill": {
+					"linear": [0, 110, 0, 262],
+					"stops": ["#FFFFFF/0.55", "#FFFFFF/0.15"]
+				},
+				"blur": 1
+			},
+			{
+				"d": "M100 110 L107 110 L107 262 L100 262 Z",
+				"fill": "glassDark/0.35"
+			},
+			{
+				"d": "M50 104 L50 272 Q50 284 62 284 L98 284 Q110 284 110 272 L110 104",
+				"stroke": "glassEdge",
+				"width": 2.5
+			},
+			{
+				"d": "M50 266 L110 266 L110 274 Q110 286 98 286 L62 286 Q50 286 50 274 Z",
+				"fill": {
+					"linear": [0, 266, 0, 286],
+					"stops": ["funnel", "funnelDark"]
+				}
+			},
+			{
+				"d": "M53 268.5 L107 268.5",
+				"stroke": "#FFFFFF/0.4",
+				"width": 2
+			},
+			{
+				"d": "M80 277 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "funnelDark"
+			},
+			{
+				"d": "M26 66 A54 10 0 1 0 134 66 A54 10 0 1 0 26 66 Z",
+				"fill": {
+					"radial": [80, 70, 54],
+					"stops": ["funnelInner", "funnelDark"]
+				},
+				"part": "funnel"
+			},
+			{
+				"d": "M80 70 m-6 0 a6 2.4 0 1 0 12 0 a6 2.4 0 1 0 -12 0",
+				"fill": "water/0.8",
+				"part": "funnel"
+			},
+			{
+				"d": "M26 66 Q80 86 134 66 L92 106 Q80 112 68 106 Z",
+				"fill": {
+					"linear": [26, 60, 134, 110],
+					"stops": ["funnel", "funnelDark"]
+				},
+				"part": "funnel"
+			},
+			{
+				"d": "M70 104 L90 104 L88 118 L72 118 Z",
+				"fill": {
+					"linear": [70, 0, 90, 0],
+					"stops": ["funnel", "funnelDark"]
+				},
+				"part": "funnel"
+			},
+			{
+				"d": "M36 72 Q52 82 70 100 L75 99 Q58 82 44 73 Z",
+				"fill": "#FFFFFF/0.38",
+				"blur": 1.5
+			},
+			{
+				"d": "M26 66 A54 10 0 1 0 134 66 A54 10 0 1 0 26 66 Z",
+				"stroke": "funnelDark",
+				"width": 3,
+				"part": "funnel"
+			},
+			{
+				"d": "M36 61.5 Q80 52 124 61.5",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2
+			},
+			{
+				"d": "M28 2 L24 14 M58 0 L54 12 M108 18 L104 30 M136 4 L132 16",
+				"stroke": "drop/0.45",
+				"width": 2
+			},
+			{
+				"d": "M40 7 C45 13 45 19 40 19 C35 19 35 13 40 7 Z",
+				"fill": {
+					"linear": [36, 7, 44, 19],
+					"stops": ["#FFFFFF/0.9", "drop"]
+				},
+				"part": "rain",
+				"motion": {
+					"kind": "bob",
+					"amount": 5,
+					"period": 1.1
+				}
+			},
+			{
+				"d": "M66 25 C71 31 71 37 66 37 C61 37 61 31 66 25 Z",
+				"fill": {
+					"linear": [62, 25, 70, 37],
+					"stops": ["#FFFFFF/0.9", "drop"]
+				},
+				"part": "rain",
+				"motion": {
+					"kind": "bob",
+					"amount": 6,
+					"period": 1.4
+				}
+			},
+			{
+				"d": "M96 3 C101 9 101 15 96 15 C91 15 91 9 96 3 Z",
+				"fill": {
+					"linear": [92, 3, 100, 15],
+					"stops": ["#FFFFFF/0.9", "drop"]
+				},
+				"part": "rain",
+				"motion": {
+					"kind": "bob",
+					"amount": 5,
+					"period": 0.9
+				}
+			},
+			{
+				"d": "M118 31 C123 37 123 43 118 43 C113 43 113 37 118 31 Z",
+				"fill": {
+					"linear": [114, 31, 122, 43],
+					"stops": ["#FFFFFF/0.9", "drop"]
+				},
+				"part": "rain",
+				"motion": {
+					"kind": "bob",
+					"amount": 6,
+					"period": 1.3
+				}
+			},
+			{
+				"d": "M84 38 C88 43 88 48 84 48 C80 48 80 43 84 38 Z",
+				"fill": {
+					"linear": [81, 38, 87, 48],
+					"stops": ["#FFFFFF/0.9", "drop"]
+				},
+				"part": "rain",
+				"motion": {
+					"kind": "bob",
+					"amount": 4,
+					"period": 1.2
+				}
+			},
+			{
+				"d": "M30 330 Q80 306 130 330 Q80 342 30 330 Z",
+				"fill": {
+					"linear": [0, 312, 0, 338],
+					"stops": ["soil", "soilDark"]
+				}
+			},
+			{
+				"d": "M44 322 Q80 312 116 322",
+				"stroke": "#FFFFFF/0.15",
+				"width": 2
+			},
+			{
+				"d": "M40 326 Q38 316 33 309 M46 323 Q47 313 51 306 M64 317 Q62 309 57 304",
+				"stroke": "grass",
+				"width": 2.5
+			},
+			{
+				"d": "M114 323 Q116 313 122 306 M121 327 Q124 319 130 315 M98 317 Q100 309 105 304",
+				"stroke": "grassDark",
+				"width": 2.5
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/rain-gauge-night.png",
+		"day": "renders/rain-gauge-day.png"
+	},
+	"checks": {
+		"look": 61,
+		"scores": {
+			"fill": 3,
+			"focus": 3,
+			"depth": 4,
+			"type": 3,
+			"fit": 4,
+			"setting": 4,
+			"polish": 3
+		},
+		"note": "The rain gauge is a narrow, small hero on the left while the bar chart and readout card compete for attention, leaving it under-scaled, and the 'Water level' label overlaps the gauge and the small chart labels and tick marks are thin for a phone held sideways.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

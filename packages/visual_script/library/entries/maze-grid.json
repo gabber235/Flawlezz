@@ -1,0 +1,592 @@
+{
+	"id": "maze-grid",
+	"version": 1,
+	"kind": "subject",
+	"title": "Hedge maze",
+	"description": "A square hedge maze on a 6 by 6 grid, seen from above at an angle, with an entrance gate, an exit flag, dead ends, a junction and a fountain. The explored param lights cells in waves of distance from the gate, and the path param shows the shortest route. For pathfinding, breadth and depth first search, graph search, problem solving and planning.",
+	"tags": [
+		"maze",
+		"hedge maze",
+		"labyrinth",
+		"grid",
+		"pathfinding",
+		"breadth first search",
+		"BFS",
+		"depth first search",
+		"DFS",
+		"graph search",
+		"shortest path",
+		"flood fill",
+		"dead end",
+		"junction",
+		"problem solving",
+		"planning",
+		"search algorithm",
+		"garden"
+	],
+	"kinds": ["algorithms", "maps"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: algorithms, maps"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('m', 'maze-grid', at: P(0, 0), size: 3.6, spots: [Spot('junction', label: 'Junction')], params: [Param('explored', 0.45), Param('path', 1.0)])\n// parts: entrance, exit, deadEnd, junction, fountain, cells, route. anchors: start, goal, centre.\n// explored 0..1: a cell at distance d (0..10) from the gate lights when explored >= (d+1)/11; the exit is at d = 8. path 0..1 shows the shortest route",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Breadth first search in a hedge maze',\n  steps: ['The maze', 'Start at the gate', 'Spread in waves', 'Reach the exit', 'Shortest path'],\n  inputs: [Input('wave', 'Search wave', 4, min: 0, max: 10)],\n  look: 'sky',\n);\n\nScene frame(Frame f) {\n  const counts = <int>[1, 2, 4, 7, 10, 15, 21, 27, 32, 35, 36];\n  final wave = <int>[-1, 0, f.integer('wave'), 8, 8][f.step];\n  final explored = wave < 0 ? 0.0 : (wave + 1) / 11;\n  final spots = <Spot>[\n    if (f.step == 0) Spot('entrance', label: 'Entrance'),\n    if (f.step == 0) Spot('exit', label: 'Exit', tone: 'good'),\n    if (f.step == 1) Spot('cells', label: 'Path cells'),\n    if (f.step == 1) Spot('junction', label: 'First junction', tone: 'accent'),\n    if (f.step == 2) Spot('deadEnd', label: 'Dead end', tone: 'bad'),\n    if (f.step == 2) Spot('fountain', label: 'Fountain'),\n    if (f.step == 3) Spot('exit', label: 'Exit reached', tone: 'good'),\n    if (f.step == 4) Spot('route', label: 'Shortest path', tone: 'good'),\n  ];\n  return Scene(\n    caption: [\n      'A hedge maze is a grid of cells joined by open passages. The search must find a route from the entrance gate to the exit flag.',\n      'Breadth first search starts at the gate and keeps a queue of cells to visit, nearest first. At a junction it queues every branch.',\n      'Each wave visits every cell one step further from the gate. Drag the wave to watch it spread; branches that hit a dead end simply stop.',\n      'On wave 8 the search reaches the exit. No route can be shorter, because every closer cell was visited first.',\n      'Following each cell back to the cell that found it traces the shortest path: 8 steps from gate to flag.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('m', 'maze-grid', at: P(0, 0), size: 3.6, spots: spots,\n            params: [Param('explored', explored), Param('path', f.step == 4 ? 1.0 : 0.0)]),\n      ]),\n    ],\n    values: [\n      Value('Cells explored', wave < 0 ? 0 : counts[wave]),\n      Value('Wave', wave < 0 ? 0 : wave),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [320, 340],
+		"ground": false,
+		"palette": {
+			"hedgeLight": ["#8ED47A", "#6FC27A"],
+			"hedge": ["#4FA65C", "#3C8F5E"],
+			"hedgeDark": ["#2F7646", "#225F48"],
+			"hedgeShade": ["#1E4F33", "#12352C"],
+			"leaf": ["#B5E89A", "#9BE0A0"],
+			"bloom": ["#FF9EC4", "#FF8FBF"],
+			"lawn": ["#9BD37E", "#4E9A6A"],
+			"lawnDark": ["#6FB55E", "#357A55"],
+			"soil": ["#A8744C", "#7A4E36"],
+			"soilDark": ["#704628", "#4A2C22"],
+			"gravel": ["#F3E3C0", "#D4BC98"],
+			"gravelDark": ["#DFC79A", "#A98E70"],
+			"slab": ["#FFF6E2", "#E8D8BE"],
+			"stone": ["#EEEAF6", "#CFC8E6"],
+			"stoneDark": ["#A79FC4", "#7A70A6"],
+			"water": ["#5EC3EE", "#4FB2F0"],
+			"waterLight": ["#D8F5FF", "#C4EEFF"],
+			"visit": ["#A493FF", "#9B86FF"],
+			"visitDeep": ["#7A66E8", "#6E58E8"],
+			"trail": ["#FFC63D", "#FFD35C"],
+			"flag": ["#FF7B6B", "#FF6F6F"],
+			"flagDark": ["#D9534F", "#C8414F"],
+			"pole": ["#7D5C44", "#D9C8B8"],
+			"iron": ["#4B4468", "#B7AEDB"],
+			"wood": ["#C98A4B", "#A8723F"],
+			"woodDark": ["#8A5A2B", "#6A4224"],
+			"lamp": ["#FFD36B", "#FFD36B"]
+		},
+		"parts": {
+			"entrance": {
+				"label": "Entrance",
+				"at": [97, 312]
+			},
+			"exit": {
+				"label": "Exit",
+				"at": [230, 20]
+			},
+			"deadEnd": {
+				"label": "Dead end",
+				"at": [181, 77]
+			},
+			"junction": {
+				"label": "Junction",
+				"at": [97, 243]
+			},
+			"fountain": {
+				"label": "Fountain",
+				"at": [181, 200]
+			},
+			"cells": {
+				"label": "Path cells",
+				"at": [55, 159]
+			},
+			"route": {
+				"label": "Shortest path",
+				"at": [181, 150]
+			}
+		},
+		"anchors": {
+			"start": [97, 330],
+			"goal": [223, 4],
+			"centre": [160, 180]
+		},
+		"params": {
+			"explored": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "how far the search has spread: a cell at distance d (0 to 10) from the gate is tinted once explored reaches (d+1)/11; the exit is at d = 8"
+			},
+			"path": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "shows the shortest route from the entrance to the exit"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M34 322 H286 Q306 322 306 330 Q306 338 286 338 H34 Q14 338 14 330 Q14 322 34 322 Z",
+				"fill": "#1B1440/0.3",
+				"blur": 8
+			},
+			{
+				"d": "M20 296 H300 V318 Q300 332 286 332 H34 Q20 332 20 318 Z",
+				"fill": {
+					"linear": [0, 296, 0, 332],
+					"stops": ["soil", "soilDark"]
+				}
+			},
+			{
+				"d": "M36 40 H284 Q300 40 300 56 V300 Q300 316 284 316 H36 Q20 316 20 300 V56 Q20 40 36 40 Z",
+				"fill": {
+					"linear": [20, 40, 300, 316],
+					"stops": ["lawn", "lawnDark"]
+				}
+			},
+			{
+				"d": "M36 42 H284 Q296 42 297 52 Q160 46 23 52 Q24 42 36 42 Z",
+				"fill": "#FFFFFF/0.25",
+				"blur": 2
+			},
+			{
+				"d": "M34 54 H286 V306 H34 Z",
+				"fill": {
+					"linear": [34, 54, 286, 306],
+					"stops": ["gravel", "gravelDark"]
+				}
+			},
+			{
+				"d": "M40 130 a70 70 0 1 0 140 0 a70 70 0 1 0 -140 0 Z",
+				"fill": "#FFFFFF/0.18",
+				"blur": 30
+			},
+			{
+				"d": "M47 62 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M89 62 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M131 62 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M173 62 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M215 62 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M257 62 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M47 104 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M89 104 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M131 104 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M173 104 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M215 104 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M257 104 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M47 146 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M89 146 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M131 146 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M173 146 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M215 146 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M257 146 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M47 188 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M89 188 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M131 188 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M173 188 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M215 188 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M257 188 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M47 230 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M89 230 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M131 230 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M173 230 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M215 230 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M257 230 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M47 272 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M89 272 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M131 272 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M173 272 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M215 272 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M257 272 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z",
+				"fill": {
+					"linear": [34, 54, 286, 306],
+					"stops": ["slab", "gravel"]
+				},
+				"part": "cells"
+			},
+			{
+				"d": "M89 272 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z",
+				"fill": {
+					"radial": [160, 180, 190],
+					"stops": ["visit/0.85", "visitDeep/0.85"]
+				},
+				"change": {
+					"param": "explored",
+					"opacity": [0, 11]
+				}
+			},
+			{
+				"d": "M89 230 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z",
+				"fill": {
+					"radial": [160, 180, 190],
+					"stops": ["visit/0.85", "visitDeep/0.85"]
+				},
+				"change": {
+					"param": "explored",
+					"opacity": [-1, 10]
+				}
+			},
+			{
+				"d": "M131 230 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M47 230 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z",
+				"fill": {
+					"radial": [160, 180, 190],
+					"stops": ["visit/0.85", "visitDeep/0.85"]
+				},
+				"change": {
+					"param": "explored",
+					"opacity": [-2, 9]
+				}
+			},
+			{
+				"d": "M131 188 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M47 272 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M47 188 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z",
+				"fill": {
+					"radial": [160, 180, 190],
+					"stops": ["visit/0.85", "visitDeep/0.85"]
+				},
+				"change": {
+					"param": "explored",
+					"opacity": [-3, 8]
+				}
+			},
+			{
+				"d": "M173 188 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M89 188 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M47 146 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z",
+				"fill": {
+					"radial": [160, 180, 190],
+					"stops": ["visit/0.85", "visitDeep/0.85"]
+				},
+				"change": {
+					"param": "explored",
+					"opacity": [-4, 7]
+				}
+			},
+			{
+				"d": "M173 146 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M215 188 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M173 230 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M89 146 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M47 104 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z",
+				"fill": {
+					"radial": [160, 180, 190],
+					"stops": ["visit/0.85", "visitDeep/0.85"]
+				},
+				"change": {
+					"param": "explored",
+					"opacity": [-5, 6]
+				}
+			},
+			{
+				"d": "M173 104 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M215 146 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M257 188 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M173 272 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M131 146 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M47 62 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z",
+				"fill": {
+					"radial": [160, 180, 190],
+					"stops": ["visit/0.85", "visitDeep/0.85"]
+				},
+				"change": {
+					"param": "explored",
+					"opacity": [-6, 5]
+				}
+			},
+			{
+				"d": "M215 104 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M257 146 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M257 230 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M131 272 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M131 104 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M89 62 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z",
+				"fill": {
+					"radial": [160, 180, 190],
+					"stops": ["visit/0.85", "visitDeep/0.85"]
+				},
+				"change": {
+					"param": "explored",
+					"opacity": [-7, 4]
+				}
+			},
+			{
+				"d": "M215 62 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M257 104 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M257 272 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M89 104 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M131 62 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z",
+				"fill": {
+					"radial": [160, 180, 190],
+					"stops": ["visit/0.85", "visitDeep/0.85"]
+				},
+				"change": {
+					"param": "explored",
+					"opacity": [-8, 3]
+				}
+			},
+			{
+				"d": "M257 62 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M215 272 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z M173 62 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z",
+				"fill": {
+					"radial": [160, 180, 190],
+					"stops": ["visit/0.85", "visitDeep/0.85"]
+				},
+				"change": {
+					"param": "explored",
+					"opacity": [-9, 2]
+				}
+			},
+			{
+				"d": "M215 230 h16 q5 0 5 5 v16 q0 5 -5 5 h-16 q-5 0 -5 -5 v-16 q0 -5 5 -5 Z",
+				"fill": {
+					"radial": [160, 180, 190],
+					"stops": ["visit/0.85", "visitDeep/0.85"]
+				},
+				"change": {
+					"param": "explored",
+					"opacity": [-10, 1]
+				}
+			},
+			{
+				"d": "M89 243 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z",
+				"fill": {
+					"radial": [94, 240, 10],
+					"stops": ["stone", "stoneDark"]
+				},
+				"part": "junction"
+			},
+			{
+				"d": "M97 237 V249 M91 243 H103",
+				"stroke": "iron/0.6",
+				"width": 2,
+				"part": "junction"
+			},
+			{
+				"d": "M170 85 H194 Q197 89 192 90 H172 Q167 89 170 85 Z",
+				"fill": "#1B1440/0.25",
+				"blur": 2
+			},
+			{
+				"d": "M169 79 h24 v3 q0 3 -3 3 h-18 q-3 0 -3 -3 Z",
+				"fill": "woodDark",
+				"part": "deadEnd"
+			},
+			{
+				"d": "M172 72 h18 q3 0 3 3 v4 q0 3 -3 3 h-18 q-3 0 -3 -3 v-4 q0 -3 3 -3 Z",
+				"fill": {
+					"linear": [169, 72, 193, 82],
+					"stops": ["wood", "woodDark"]
+				},
+				"part": "deadEnd"
+			},
+			{
+				"d": "M174 77 H190",
+				"stroke": "woodDark/0.6",
+				"width": 2
+			},
+			{
+				"d": "M97 318 L97 243 L139 243 L139 201 L181 201 L181 117 L223 117 L223 48",
+				"stroke": "trail/0.55",
+				"width": 12,
+				"blur": 4,
+				"part": "route",
+				"change": {
+					"param": "path",
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M97 318 L97 243 L139 243 L139 201 L181 201 L181 117 L223 117 L223 48",
+				"stroke": "trail",
+				"width": 5,
+				"part": "route",
+				"change": {
+					"param": "path",
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M202 62 L34 62 L34 314 L76 314 M244 62 L286 62 L286 314 L118 314 M76 104 L76 146 M76 272 L76 314 M118 188 L118 230 M118 272 L118 314 M160 104 L160 188 M160 230 L160 272 M202 62 L202 104 M202 146 L202 188 M202 230 L202 314 M244 62 L244 146 M244 230 L244 272 M76 104 L202 104 M76 146 L118 146 M202 146 L244 146 M76 188 L160 188 M244 188 L286 188 M76 230 L118 230 M202 230 L244 230 M118 272 L160 272",
+				"stroke": "hedgeShade/0.4",
+				"width": 20,
+				"blur": 4
+			},
+			{
+				"d": "M202 62 L34 62 L34 314 L76 314 M244 62 L286 62 L286 314 L118 314 M76 104 L76 146 M76 272 L76 314 M118 188 L118 230 M118 272 L118 314 M160 104 L160 188 M160 230 L160 272 M202 62 L202 104 M202 146 L202 188 M202 230 L202 314 M244 62 L244 146 M244 230 L244 272 M76 104 L202 104 M76 146 L118 146 M202 146 L244 146 M76 188 L160 188 M244 188 L286 188 M76 230 L118 230 M202 230 L244 230 M118 272 L160 272",
+				"stroke": {
+					"linear": [0, 54, 0, 314],
+					"stops": ["hedgeDark", "hedgeShade"]
+				},
+				"width": 14
+			},
+			{
+				"d": "M202 54 L34 54 L34 306 L76 306 M244 54 L286 54 L286 306 L118 306 M76 96 L76 138 M76 264 L76 306 M118 180 L118 222 M118 264 L118 306 M160 96 L160 180 M160 222 L160 264 M202 54 L202 96 M202 138 L202 180 M202 222 L202 306 M244 54 L244 138 M244 222 L244 264 M76 96 L202 96 M76 138 L118 138 M202 138 L244 138 M76 180 L160 180 M244 180 L286 180 M76 222 L118 222 M202 222 L244 222 M118 264 L160 264",
+				"stroke": {
+					"linear": [34, 54, 286, 306],
+					"stops": ["hedgeLight", "hedge"]
+				},
+				"width": 14
+			},
+			{
+				"d": "M202 51 L34 51 L34 303 L76 303 M244 51 L286 51 L286 303 L118 303 M76 93 L76 135 M76 261 L76 303 M118 177 L118 219 M118 261 L118 303 M160 93 L160 177 M160 219 L160 261 M202 51 L202 93 M202 135 L202 177 M202 219 L202 303 M244 51 L244 135 M244 219 L244 261 M76 93 L202 93 M76 135 L118 135 M202 135 L244 135 M76 177 L160 177 M244 177 L286 177 M76 219 L118 219 M202 219 L244 219 M118 261 L160 261",
+				"stroke": "leaf/0.55",
+				"width": 4,
+				"blur": 1
+			},
+			{
+				"d": "M31.5 80 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M31.5 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M147.5 96 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M73.5 118 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M187.5 96 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M283.5 140 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M283.5 270 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M197.5 306 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M227.5 306 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M157.5 240 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M241.5 70 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M262.5 180 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M115.5 200 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M93.5 222 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M137.5 264 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M220.5 138 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M220.5 222 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M199.5 160 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M117.5 54 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M262.5 54 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M47.5 306 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z",
+				"fill": "hedgeDark/0.45"
+			},
+			{
+				"d": "M31 120 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z M31 250 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z M107 96 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z M157 140 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z M241 100 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z M283 230 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z M137 306 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z M199 260 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z M95 180 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z M283 90 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z M57 54 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z M257 306 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z",
+				"fill": "bloom"
+			},
+			{
+				"d": "M161 201 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0 Z",
+				"fill": "water/0.3",
+				"blur": 8
+			},
+			{
+				"d": "M169 213 a14 6 0 1 0 28 0 a14 6 0 1 0 -28 0 Z",
+				"fill": "#1B1440/0.3",
+				"blur": 3
+			},
+			{
+				"d": "M168 204 a13 11 0 1 0 26 0 a13 11 0 1 0 -26 0 Z",
+				"fill": "stoneDark",
+				"part": "fountain"
+			},
+			{
+				"d": "M168 200 a13 11 0 1 0 26 0 a13 11 0 1 0 -26 0 Z",
+				"fill": {
+					"linear": [168, 189, 194, 211],
+					"stops": ["stone", "stoneDark"]
+				},
+				"part": "fountain"
+			},
+			{
+				"d": "M171.5 200 a9.5 7.8 0 1 0 19 0 a9.5 7.8 0 1 0 -19 0 Z",
+				"fill": {
+					"radial": [178, 197, 11],
+					"stops": ["waterLight", "water"]
+				},
+				"part": "fountain"
+			},
+			{
+				"d": "M175 201 a6 5 0 1 0 12 0 a6 5 0 1 0 -12 0 Z",
+				"stroke": "waterLight/0.8",
+				"width": 2,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.25,
+					"period": 2,
+					"origin": [181, 201]
+				}
+			},
+			{
+				"d": "M179 192 h4 v8 h-4 Z",
+				"fill": "stone",
+				"part": "fountain"
+			},
+			{
+				"d": "M176.5 192 a4.5 2.5 0 1 0 9 0 a4.5 2.5 0 1 0 -9 0 Z",
+				"fill": {
+					"linear": [176, 189, 186, 195],
+					"stops": ["stone", "stoneDark"]
+				},
+				"part": "fountain"
+			},
+			{
+				"d": "M175 188 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z",
+				"fill": "waterLight/0.7",
+				"blur": 3,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.2,
+					"period": 1.6,
+					"origin": [181, 188]
+				}
+			},
+			{
+				"d": "M181 190 Q177 183 174 190 M181 190 Q185 183 188 190",
+				"stroke": "waterLight",
+				"width": 2,
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 0.9
+				}
+			},
+			{
+				"d": "M171 197 Q175 191 183 190",
+				"stroke": "#FFFFFF/0.5",
+				"width": 2
+			},
+			{
+				"d": "M76 302 Q76 280 97 280 Q118 280 118 302",
+				"stroke": "#1B1440/0.25",
+				"width": 5,
+				"blur": 2
+			},
+			{
+				"d": "M82 300 L70 318 L70 330 L82 312 Z M112 300 L124 318 L124 330 L112 312 Z",
+				"fill": "iron/0.15",
+				"stroke": "iron",
+				"width": 2.5,
+				"part": "entrance"
+			},
+			{
+				"d": "M76 296 Q76 272 97 272 Q118 272 118 296",
+				"stroke": "iron",
+				"width": 4.5,
+				"part": "entrance"
+			},
+			{
+				"d": "M78 290 Q79 275 97 274",
+				"stroke": "#FFFFFF/0.35",
+				"width": 2
+			},
+			{
+				"d": "M70 296 h12 v18 q0 3 -3 3 h-6 q-3 0 -3 -3 Z M112 296 h12 v18 q0 3 -3 3 h-6 q-3 0 -3 -3 Z",
+				"fill": {
+					"linear": [0, 294, 0, 318],
+					"stops": ["stone", "stoneDark"]
+				},
+				"part": "entrance"
+			},
+			{
+				"d": "M68 296 a8 4 0 1 0 16 0 a8 4 0 1 0 -16 0 Z M110 296 a8 4 0 1 0 16 0 a8 4 0 1 0 -16 0 Z",
+				"fill": "stone",
+				"part": "entrance"
+			},
+			{
+				"d": "M70 290 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z M112 290 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z",
+				"fill": "lamp/0.7",
+				"blur": 4,
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.25,
+					"period": 1.2
+				}
+			},
+			{
+				"d": "M73.5 290 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z M115.5 290 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z",
+				"fill": "lamp"
+			},
+			{
+				"d": "M218 15 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 Z",
+				"fill": "trail/0.35",
+				"blur": 10
+			},
+			{
+				"d": "M196 44 h12 v18 q0 3 -3 3 h-6 q-3 0 -3 -3 Z M238 44 h12 v18 q0 3 -3 3 h-6 q-3 0 -3 -3 Z",
+				"fill": {
+					"linear": [0, 42, 0, 66],
+					"stops": ["stone", "stoneDark"]
+				},
+				"part": "exit"
+			},
+			{
+				"d": "M194 44 a8 4 0 1 0 16 0 a8 4 0 1 0 -16 0 Z M236 44 a8 4 0 1 0 16 0 a8 4 0 1 0 -16 0 Z",
+				"fill": "stone",
+				"part": "exit"
+			},
+			{
+				"d": "M217 50 a6 3 0 1 0 12 0 a6 3 0 1 0 -12 0 Z",
+				"fill": "stoneDark"
+			},
+			{
+				"d": "M223 50 L223 6",
+				"stroke": "pole",
+				"width": 3,
+				"part": "exit"
+			},
+			{
+				"d": "M224 8 Q236 3 248 9 Q241 15 250 23 Q237 19 224 23 Z",
+				"fill": {
+					"linear": [224, 6, 250, 24],
+					"stops": ["flag", "flagDark"]
+				},
+				"part": "exit",
+				"motion": {
+					"kind": "sway",
+					"amount": 4,
+					"period": 2.4,
+					"origin": [224, 16]
+				}
+			},
+			{
+				"d": "M227 11 Q236 7 244 11",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2,
+				"motion": {
+					"kind": "sway",
+					"amount": 4,
+					"period": 2.4,
+					"origin": [224, 16]
+				}
+			},
+			{
+				"d": "M220 6 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z",
+				"fill": "trail"
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/maze-grid-night.png",
+		"day": "renders/maze-grid-day.png"
+	},
+	"checks": {
+		"look": 64,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 4,
+			"fit": 4,
+			"setting": 2,
+			"polish": 4
+		},
+		"note": "The maze fills only the middle of the stage with empty sky and ground on either side, and the backdrop is a generic night or day landscape rather than a garden setting, so the scene feels small and the setting is weak.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

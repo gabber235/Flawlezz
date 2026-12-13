@@ -1,0 +1,96 @@
+{
+  "id": "animal-cell",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 20,
+    "hits": [
+      {
+        "id": "neuron",
+        "score": 0.371
+      }
+    ]
+  },
+  "searches": [
+    {
+      "query": "animal cell organelles",
+      "ms": 53.745,
+      "hits": [
+        "laden-camel",
+        "neuron",
+        "salt-crystal-lattice",
+        "honeycomb-frame"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 8534,
+      "outputTokens": 1388,
+      "reasoningTokens": 569,
+      "thinkMs": 7655,
+      "turns": 2,
+      "compileMs": 2175,
+      "checkMs": 767,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 11476,
+      "lines": 34,
+      "errors": [
+        "Step 1: Things \"mito\" and \"er\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"mito\" and \"er\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"mito\" and \"er\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 4: Things \"mito\" and \"er\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 4: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 5: Things \"mito\" and \"er\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 5: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 5800,
+      "outputTokens": 1440,
+      "reasoningTokens": 673,
+      "thinkMs": 4806,
+      "turns": 1,
+      "compileMs": 346,
+      "checkMs": 42,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 6188,
+      "lines": 34,
+      "errors": [
+        "Step 1: Things \"mito\" and \"er\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"mito\" and \"er\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"mito\" and \"er\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 4: Things \"mito\" and \"er\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 4: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 5: Things \"mito\" and \"er\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 5: Things \"er\" and \"golgi\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 1
+    },
+    "note": "A huge blank white circle labeled 'Endoplasmic reticulum' covers most of the cell and hides its internals, while the 'Cell membrane' label overlaps the Mitochondria and Golgi labels and the organelles are tiny and generic, so the scene looks broken and does not read as an animal cell.",
+    "ms": 3852
+  }
+}

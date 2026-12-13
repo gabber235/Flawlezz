@@ -1,0 +1,24 @@
+{
+  "id": "heart",
+  "set": "seen",
+  "usesLibrary": true,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 9085,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 381,
+      "checkMs": 11,
+      "layoutMs": 264,
+      "firstFrameMs": 36,
+      "totalMs": 9777,
+      "lines": 62,
+      "errors": []
+    }
+  ]
+}

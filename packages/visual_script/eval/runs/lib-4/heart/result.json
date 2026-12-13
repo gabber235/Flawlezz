@@ -1,0 +1,47 @@
+{
+  "id": "heart",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 24,
+    "hits": [
+      {
+        "id": "human-heart",
+        "score": 0.49
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 9085,
+      "outputTokens": 2359,
+      "reasoningTokens": 1316,
+      "thinkMs": 6840,
+      "turns": 1,
+      "compileMs": 92,
+      "checkMs": 12,
+      "layoutMs": 186,
+      "firstFrameMs": 22,
+      "totalMs": 9397,
+      "lines": 62,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 61,
+    "scores": {
+      "fill": 3,
+      "focus": 4,
+      "depth": 4,
+      "type": 3,
+      "fit": 4,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The heart sits small in the left-middle of the stage with large empty areas, tiny labels, and tangled vessels and arrows that cross the heart, while the background is only generic soft bokeh rather than an inside-the-body setting.",
+    "ms": 3328
+  }
+}

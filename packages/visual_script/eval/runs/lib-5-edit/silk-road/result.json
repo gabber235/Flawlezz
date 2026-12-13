@@ -1,0 +1,78 @@
+{
+  "id": "silk-road",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 96,
+    "hits": [
+      {
+        "id": "laden-camel",
+        "score": 0.426
+      },
+      {
+        "id": "world-map-continents",
+        "score": 0.362
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 18051,
+      "outputTokens": 4106,
+      "reasoningTokens": 2877,
+      "thinkMs": 14867,
+      "turns": 1,
+      "compileMs": 257,
+      "checkMs": 662,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 18970,
+      "lines": 52,
+      "errors": [
+        "Step 1: The link from \"dun\" to \"sam\" runs through \"c\". Move \"c\" off the line between them, or bend the link.",
+        "Step 2: The link from \"dun\" to \"sam\" runs through \"c\". Move \"c\" off the line between them, or bend the link.",
+        "Step 3: The link from \"dun\" to \"sam\" runs through \"c\". Move \"c\" off the line between them, or bend the link.",
+        "Step 4: The link from \"dun\" to \"sam\" runs through \"c\". Move \"c\" off the line between them, or bend the link.",
+        "Step 5: The link from \"dun\" to \"sam\" runs through \"c\". Move \"c\" off the line between them, or bend the link."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 7194,
+      "outputTokens": 1872,
+      "reasoningTokens": 641,
+      "thinkMs": 4375,
+      "turns": 1,
+      "compileMs": 215,
+      "checkMs": 47,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 7456,
+      "lines": 52,
+      "errors": [
+        "Step 1: The link from \"dun\" to \"sam\" runs through \"c\". Move \"c\" off the line between them, or bend the link.",
+        "Step 2: The link from \"dun\" to \"sam\" runs through \"c\". Move \"c\" off the line between them, or bend the link.",
+        "Step 3: The link from \"dun\" to \"sam\" runs through \"c\". Move \"c\" off the line between them, or bend the link.",
+        "Step 4: The link from \"dun\" to \"sam\" runs through \"c\". Move \"c\" off the line between them, or bend the link."
+      ]
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The map icons (castles, house, stalls) are small and scattered with thin dashed routes and an awkwardly overlapping Samarkand/Pack saddle/Dunhuang label cluster, so the route reads as generic and the camel hero sits in a corner rather than anchoring the scene.",
+    "ms": 3682
+  }
+}

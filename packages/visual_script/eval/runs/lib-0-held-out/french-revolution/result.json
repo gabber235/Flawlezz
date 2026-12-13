@@ -1,0 +1,67 @@
+{
+  "id": "french-revolution",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 13610,
+      "outputTokens": 2968,
+      "compileMs": 50,
+      "checkMs": 28,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 13688,
+      "lines": 51,
+      "errors": [
+        "Step 1: The event label \"Rights\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: The event label \"Bastille\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: The event label \"Republic\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: The event label \"Terror\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: The event label \"Napoleon\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"Rights\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"Bastille\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"Republic\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"Terror\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"Napoleon\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 3: The event label \"Rights\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 3: The event label \"Bastille\" has no free spot on the timeline. Use fewer events or shorter labels."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 10481,
+      "outputTokens": 2240,
+      "compileMs": 50,
+      "checkMs": 5,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 10536,
+      "lines": 47,
+      "errors": [
+        "Step 1: The event label \"Bastille\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"Rights\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 3: The event label \"Republic\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 4: The event label \"Terror\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 5: The event label \"Napoleon\" has no free spot on the timeline. Use fewer events or shorter labels."
+      ]
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The timeline, its labels and the Bastille marker are tiny and cramped at the bottom, with the 'Bastille' label and pin overlapping the 1790 tick and the Constituent/Convention/Directory pills crowding each other, while the castle is a simple flat shape in a generic city skyline that barely suggests a fortress or the Revolution.",
+    "ms": 3426
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "french-revolution",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 16762,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 29,
+      "checkMs": 11,
+      "layoutMs": 137,
+      "firstFrameMs": 7,
+      "totalMs": 16946,
+      "lines": 47,
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "water-cycle",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 352,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 11893,
+      "outputTokens": 2598,
+      "compileMs": 48,
+      "checkMs": 7,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 11948,
+      "lines": 44,
+      "errors": [
+        "Step 3: Things \"cloud\" and \"river\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: The label \"rain\" of the link from \"cloud\" to \"mtn\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"runoff\" of the link from \"mtn\" to \"river\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"to sea\" of the link from \"river\" to \"sea\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 14560,
+      "outputTokens": 3290,
+      "compileMs": 41,
+      "checkMs": 5,
+      "layoutMs": 92,
+      "firstFrameMs": 11,
+      "totalMs": 14709,
+      "lines": 48,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The scene has no single hero subject: the sea is a flat outlined blob with scattered dots, the mountains and cloud are small, generic shapes, and the labels are small, so the water cycle reads as a sparse diagram rather than an illustration.",
+    "ms": 3065
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "heart",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 37,
+    "hits": [
+      {
+        "id": "human-heart",
+        "score": 0.49
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 14807,
+      "outputTokens": 3494,
+      "reasoningTokens": 2169,
+      "thinkMs": 11765,
+      "turns": 1,
+      "compileMs": 318,
+      "checkMs": 581,
+      "layoutMs": 780,
+      "firstFrameMs": 112,
+      "totalMs": 16598,
+      "lines": 63,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 57,
+    "scores": {
+      "fill": 3,
+      "focus": 4,
+      "depth": 4,
+      "type": 3,
+      "fit": 4,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The heart sits small in the middle with the vessels and flow arrows tangled around it (arrows cross the aorta and heart, and the body and lung icons are tiny and loosely connected), so the circulation path is hard to follow and looks messy.",
+    "ms": 4781
+  }
+}

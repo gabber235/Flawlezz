@@ -1,0 +1,42 @@
+{
+  "id": "pythagoras",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 14,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 11614,
+      "outputTokens": 2664,
+      "reasoningTokens": 1928,
+      "thinkMs": 10037,
+      "turns": 1,
+      "compileMs": 50,
+      "checkMs": 5,
+      "layoutMs": 83,
+      "firstFrameMs": 13,
+      "totalMs": 11765,
+      "lines": 46,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The squares are drawn as axis-aligned rectangles floating apart from a missing triangle (the hypotenuse square is a tilted parallelogram that doesn't attach to any visible right triangle), with the 'Triangle' label overlapping the b² square and a² label clipping its edge, so the geometry reads as broken on a generic gridded backdrop.",
+    "ms": 3577
+  }
+}

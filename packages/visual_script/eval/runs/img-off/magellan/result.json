@@ -1,0 +1,31 @@
+{
+  "id": "magellan",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 60,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 29730,
+      "outputTokens": 6646,
+      "compileMs": 75,
+      "checkMs": 348,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 30153,
+      "lines": 70,
+      "errors": [
+        "Step 4: The link from \"strait\" to \"philippines\" runs through \"cape\". Move \"cape\" off the line between them, or bend the link.",
+        "Step 5: The link from \"strait\" to \"philippines\" runs through \"cape\". Move \"cape\" off the line between them, or bend the link.",
+        "Step 6: The link from \"strait\" to \"philippines\" runs through \"cape\". Move \"cape\" off the line between them, or bend the link.",
+        "Step 6: The link from \"cape\" to \"spain\" runs through \"brazil\". Move \"brazil\" off the line between them, or bend the link.",
+        "Step 6: The label \"Indian Ocean\" of the link from \"philippines\" to \"cape\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    }
+  ]
+}

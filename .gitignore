@@ -13,3 +13,8 @@ shell/gen/apple/assets/
 screen/look/.stills/
 screen/look/.out/
 screen/test-results/
+# Flutter and Dart
+.dart_tool/
+**/build/
+pubspec_overrides.yaml
+**/test/failures/

@@ -1,0 +1,78 @@
+{
+  "id": "ww2-timeline",
+  "set": "seen",
+  "usesLibrary": true,
+  "searches": [
+    {
+      "query": "second world war timeline",
+      "ms": 0.073,
+      "loadMs": 16,
+      "hits": [
+        "world-map-continents",
+        "neuron"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20725,
+      "outputTokens": 4034,
+      "compileMs": 74,
+      "checkMs": 410,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 21209,
+      "lines": 51,
+      "errors": [
+        "Step 1: The event label \"Poland\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: The event label \"France\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: The event label \"Barbarossa\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: The event label \"Stalingrad\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: The event label \"D-Day\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: The event label \"End of war\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"Poland\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"France\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"Barbarossa\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"Stalingrad\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"D-Day\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"End of war\" has no free spot on the timeline. Use fewer events or shorter labels."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 7246,
+      "outputTokens": 1440,
+      "compileMs": 53,
+      "checkMs": 6,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 7305,
+      "lines": 50,
+      "errors": [
+        "Step 1: The event label \"Poland\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"France\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 3: The event label \"Barbarossa\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 4: The event label \"Stalingrad\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 5: The label \"Invasion\" of the link from \"w.britain\" to \"w.west-europe\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 5: The event label \"D-Day\" has no free spot on the timeline. Use fewer events or shorter labels."
+      ]
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a small world-map badge with a thin timeline on a generic grid backdrop, so the WWII-in-Europe subject is neither illustrated nor large, and the text (labels, tick years) is small.",
+    "ms": 3060
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "bubble-sort",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 46,
+    "hits": [
+      {
+        "id": "sorted-bookshelf",
+        "score": 0.343
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 28298,
+      "outputTokens": 6842,
+      "compileMs": 65,
+      "checkMs": 6,
+      "layoutMs": 263,
+      "firstFrameMs": 11,
+      "totalMs": 28643,
+      "lines": 62,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The bookshelf is small and disconnected from the bar chart, the scene leaves large empty areas, and the generic gradient backdrop plus small value labels keep it from feeling like a full illustration of sorting.",
+    "ms": 3173
+  }
+}

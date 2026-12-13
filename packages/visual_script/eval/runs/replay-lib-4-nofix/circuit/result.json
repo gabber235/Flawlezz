@@ -1,0 +1,26 @@
+{
+  "id": "circuit",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 11952,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 174,
+      "checkMs": 348,
+      "layoutMs": 234,
+      "firstFrameMs": 74,
+      "totalMs": 12782,
+      "lines": 52,
+      "errors": [
+        "Step 1: Text \"Resistance\" and text \"6 Ω\" overlap by 54 x 3 units. Move one of them."
+      ]
+    }
+  ]
+}

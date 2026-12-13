@@ -1,0 +1,14 @@
+{
+  "total": 32,
+  "scores": {
+    "fill": 2,
+    "focus": 2,
+    "depth": 2,
+    "type": 3,
+    "fit": 2,
+    "setting": 2,
+    "polish": 3
+  },
+  "note": "It is a plain graph of small commit dots and thin arrows on a generic gradient backdrop, with no hero object, little depth, and small labels, so it reads as a generic diagram rather than an illustration of the git workflow.",
+  "ms": 4734
+}

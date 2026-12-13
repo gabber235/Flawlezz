@@ -1,0 +1,37 @@
+{
+  "id": "french-revolution",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 9318,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 38,
+      "checkMs": 6,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 9362,
+      "lines": 49,
+      "errors": [
+        "Step 1: The event label \"Rights\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: The event label \"Bastille\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: The event label \"Republic\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: The event label \"Terror\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: The event label \"Napoleon\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: Things \"bastille\" and \"decl\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: The label \"Rights of Man\" of prop \"decl\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"Robespierre\" of prop \"terror\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"Napoleon\" of prop \"nap\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The event label \"Rights\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"Bastille\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 2: The event label \"Republic\" has no free spot on the timeline. Use fewer events or shorter labels."
+      ]
+    }
+  ]
+}

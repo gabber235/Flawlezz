@@ -1,0 +1,35 @@
+{
+  "id": "doppler",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 30951,
+      "outputTokens": 6510,
+      "compileMs": 52,
+      "checkMs": 41,
+      "layoutMs": 139,
+      "firstFrameMs": 16,
+      "totalMs": 31199,
+      "lines": 50,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 54,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 4,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The scene is a plain concentric-ring diagram with two small dots and no ambulance illustration, so the subject isn't recognisable as an ambulance and the rings sit in a generic hill/sky or night backdrop, with the listener label overlapping a ring and the grid/axes adding clutter.",
+    "ms": 3165
+  }
+}

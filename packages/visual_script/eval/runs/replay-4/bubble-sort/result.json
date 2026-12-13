@@ -1,0 +1,18 @@
+{
+  "id": "bubble-sort",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 35559,
+      "outputTokens": 0,
+      "compileMs": 184,
+      "checkMs": 841,
+      "layoutMs": 45,
+      "firstFrameMs": 16,
+      "totalMs": 36645,
+      "lines": 70,
+      "errors": []
+    }
+  ]
+}

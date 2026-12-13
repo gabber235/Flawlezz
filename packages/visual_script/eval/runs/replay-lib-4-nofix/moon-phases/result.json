@@ -1,0 +1,27 @@
+{
+  "id": "moon-phases",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 8564,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 28,
+      "checkMs": 3,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 8595,
+      "lines": 38,
+      "errors": [
+        "Step 1: The link from \"sun\" to \"earth\" runs through \"moon\". Move \"moon\" off the line between them, or bend the link.",
+        "Step 3: The link from \"earth\" to \"view\" runs through \"moon\". Move \"moon\" off the line between them, or bend the link."
+      ]
+    }
+  ]
+}

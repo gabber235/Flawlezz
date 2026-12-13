@@ -1,0 +1,29 @@
+{
+  "id": "water-cycle",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 8236,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 43,
+      "checkMs": 10,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 8289,
+      "lines": 46,
+      "errors": [
+        "Step 1: The label \"river\" of the link from \"mount\" to \"sea\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"river\" of the link from \"mount\" to \"sea\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"river\" of the link from \"mount\" to \"sea\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"river\" of the link from \"mount\" to \"sea\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    }
+  ]
+}

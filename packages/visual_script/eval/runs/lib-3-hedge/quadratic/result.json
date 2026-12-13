@@ -1,0 +1,39 @@
+{
+  "id": "quadratic",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 556,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 23161,
+      "outputTokens": 4903,
+      "compileMs": 1290,
+      "checkMs": 140,
+      "layoutMs": 409,
+      "firstFrameMs": 144,
+      "totalMs": 25144,
+      "lines": 53,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The curve is clipped flat at the top, which looks like a rendering glitch, and the scene is a plain graph with small dots, thin lines and a generic gradient backdrop that has no connection to the topic.",
+    "ms": 3720
+  }
+}

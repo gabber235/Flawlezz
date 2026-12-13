@@ -1,0 +1,24 @@
+{
+  "id": "photosynthesis",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 14331,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 142,
+      "checkMs": 34,
+      "layoutMs": 445,
+      "firstFrameMs": 27,
+      "totalMs": 14979,
+      "lines": 43,
+      "errors": []
+    }
+  ]
+}

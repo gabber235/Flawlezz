@@ -1,0 +1,32 @@
+{
+  "id": "two-dice",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 17515,
+      "outputTokens": 3873,
+      "compileMs": 120,
+      "checkMs": 386,
+      "layoutMs": 490,
+      "firstFrameMs": 16,
+      "totalMs": 18527,
+      "lines": 53,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It is a generic bar chart with a plain gradient backdrop and a floating '6 + 6' card, with no dice illustrated, so it does not read as a two-dice scene and the small axis and bar labels are cramped.",
+    "ms": 3158
+  }
+}

@@ -1,0 +1,798 @@
+{
+	"id": "compost-bin-cutaway",
+	"version": 1,
+	"kind": "subject",
+	"title": "Compost bin cutaway",
+	"description": "A wooden slatted compost bin with the front cut away. It shows fresh scraps on top, browning leaves with fungi threads in the middle, and dark crumbly humus at the bottom, with worms, air gaps between the slats and rising steam. The 'decay' param turns the layers from green to dark brown and thickens the humus. For lessons on nutrient cycles, decomposition, soil science and household recycling.",
+	"tags": [
+		"compost",
+		"compost bin",
+		"decomposition",
+		"decay",
+		"humus",
+		"soil",
+		"soil science",
+		"nutrient cycle",
+		"carbon cycle",
+		"recycling",
+		"food waste",
+		"earthworm",
+		"worm",
+		"fungi",
+		"microbes",
+		"bacteria",
+		"aerobic",
+		"garden",
+		"cutaway",
+		"layers"
+	],
+	"kinds": ["cycles and processes", "anatomy and structure"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: cycles and processes, anatomy and structure"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('bin', 'compost-bin-cutaway', at: P(0, 0), size: 3.4, spots: [Spot('humus', label: 'Humus')], params: [Param('decay', 0.6)])\n// parts: fresh, decomposing, humus, worm, air, steam, fungi. anchors: top, bottom, air, lid. param decay 0..1 (green to dark brown, humus thickens, heat glow)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How a compost bin makes soil',\n  steps: ['Fresh scraps', 'Breaking down', 'Air and heat', 'Worms and humus'],\n  look: 'sky',\n);\n\nScene frame(Frame f) {\n  final decay = [0.1, 0.45, 0.6, 0.95][f.step];\n  final spots = <List<Spot>>[\n    [Spot('fresh', label: 'Fresh scraps', tone: 'accent')],\n    [Spot('decomposing', label: 'Decomposing layer', tone: 'accent'), Spot('fungi', label: 'Fungi threads')],\n    [Spot('air', label: 'Air gaps', tone: 'accent'), Spot('steam', label: 'Steam')],\n    [Spot('worm', label: 'Earthworm', tone: 'accent'), Spot('humus', label: 'Humus', tone: 'good')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'Kitchen scraps and grass clippings go on top: green, wet and rich in nitrogen.',\n      'Lower down, bacteria and fungi break the older layer into soft brown pieces.',\n      'Air enters through the gaps between the slats. The microbes work fast, so the heap warms up and steams.',\n      'Worms finish the job. At the bottom lies humus, a dark crumbly soil that feeds the garden.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Subject('bin', 'compost-bin-cutaway', at: P(0, 0), size: 3.4, spots: spots, params: [Param('decay', decay)]),\n          Prop('scraps', 'leaf', label: 'Kitchen scraps', at: P(-3.2, -1.4), size: 0.9, tone: f.step == 0 ? 'accent' : 'muted'),\n          Prop('garden', 'tree', label: 'Garden bed', at: P(3.4, 1.2), size: 1.1, tone: f.step == 3 ? 'good' : 'muted'),\n        ],\n        links: [\n          Link('scraps', 'bin.top', bend: 0.3),\n          if (f.step == 3) Link('bin.bottom', 'garden', label: 'compost', bend: -0.2, tone: 'good'),\n        ],\n        tokens: [\n          if (f.step == 0) Token('peel', 'scraps', 'bin.top', label: 'peel', tone: 'accent'),\n          if (f.step == 3) Token('soil', 'bin.bottom', 'garden', tone: 'good'),\n        ],\n      ),\n    ],\n    values: [\n      Value('Time', ['day 1', 'week 3', 'week 6', 'month 4'][f.step]),\n      Value('Core heat', [20, 45, 60, 25][f.step], unit: '°C'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [240, 270],
+		"ground": true,
+		"palette": {
+			"wood": ["#C98E57", "#A9713F"],
+			"woodLight": ["#E6B57E", "#C99459"],
+			"woodDark": ["#8A5730", "#61391B"],
+			"back": ["#6B4428", "#3E2615"],
+			"backDark": ["#4A2E1A", "#28180C"],
+			"fresh": ["#9AD36A", "#7CC24E"],
+			"freshDark": ["#4F9A3A", "#3B7E2A"],
+			"lettuce": ["#B8E27A", "#9ED45E"],
+			"leaf": ["#E0A84A", "#D08F2E"],
+			"leafDark": ["#A9622B", "#86471B"],
+			"rot": ["#8C6B3E", "#6F5129"],
+			"rotDark": ["#5C4226", "#3F2B16"],
+			"humus": ["#4B3122", "#3A2414"],
+			"humusDark": ["#2A1A10", "#180D06"],
+			"crumb": ["#7A5236", "#62402A"],
+			"stone": ["#A39A90", "#7F756C"],
+			"worm": ["#EE968C", "#F08A86"],
+			"wormDark": ["#C1625F", "#B04E58"],
+			"wormBand": ["#F7BDB1", "#F9AFA6"],
+			"fungus": ["#F6F0DE", "#F2E9CF"],
+			"steam": ["#FFFFFF", "#E2DCFF"],
+			"air": ["#BFE0FF", "#8FB2FF"],
+			"glow": ["#FFB566", "#FF9A3D"],
+			"apple": ["#E5573F", "#D9432E"],
+			"appleDark": ["#A8322A", "#8E2620"],
+			"peel": ["#F4D34E", "#EEC233"],
+			"peelDark": ["#C99A22", "#B3821A"],
+			"shell": ["#F8EEDD", "#EFE2CA"],
+			"shellDark": ["#D9C3A0", "#C9B08A"],
+			"carrot": ["#F38B33", "#EA7620"]
+		},
+		"parts": {
+			"fresh": {
+				"label": "Fresh layer",
+				"at": [96, 134]
+			},
+			"decomposing": {
+				"label": "Decomposing layer",
+				"at": [124, 172]
+			},
+			"humus": {
+				"label": "Humus",
+				"at": [170, 240]
+			},
+			"worm": {
+				"label": "Worm",
+				"at": [108, 236]
+			},
+			"air": {
+				"label": "Air gap",
+				"at": [30, 160]
+			},
+			"steam": {
+				"label": "Steam",
+				"at": [122, 58]
+			},
+			"fungi": {
+				"label": "Fungi threads",
+				"at": [84, 194]
+			}
+		},
+		"anchors": {
+			"top": [120, 96],
+			"bottom": [120, 262],
+			"air": [6, 160],
+			"lid": [120, 22]
+		},
+		"params": {
+			"decay": {
+				"min": 0,
+				"max": 1,
+				"value": 0.3,
+				"about": "how far composting has gone: layers turn from green to dark brown, scraps fade, humus thickens, core glows warmer"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M30 68 L210 68 L194 24 Q193 20 188 20 L52 20 Q47 20 46 24 Z",
+				"fill": {
+					"linear": [0, 20, 0, 68],
+					"stops": ["woodLight", "wood"]
+				}
+			},
+			{
+				"d": "M78 68 L84 20 M120 68 L120 20 M162 68 L156 20",
+				"stroke": "woodDark/0.55",
+				"width": 2.5
+			},
+			{
+				"d": "M54 25 L186 25",
+				"stroke": "#FFFFFF/0.35",
+				"width": 2.5
+			},
+			{
+				"d": "M30 68 L210 68 L206 58 L34 58 Z",
+				"fill": "woodDark/0.5",
+				"blur": 3
+			},
+			{
+				"d": "M36 62 Q36 58 40 58 L200 58 Q204 58 204 62 L204 258 L36 258 Z",
+				"fill": {
+					"linear": [0, 58, 0, 258],
+					"stops": ["back", "backDark"]
+				}
+			},
+			{
+				"d": "M38 88 L202 88 M38 118 L202 118 M38 148 L202 148 M38 178 L202 178 M38 208 L202 208 M38 238 L202 238",
+				"stroke": "air/0.45",
+				"width": 3,
+				"part": "air"
+			},
+			{
+				"d": "M38 92 L202 92 M38 122 L202 122",
+				"stroke": "backDark/0.6",
+				"width": 2.5
+			},
+			{
+				"d": "M36 58 L204 58 L204 76 L36 76 Z",
+				"fill": "backDark/0.6",
+				"blur": 6
+			},
+			{
+				"d": "M36 58 L54 58 L54 258 L36 258 Z",
+				"fill": "backDark/0.5",
+				"blur": 6
+			},
+			{
+				"d": "M36 158 C64 150 96 160 128 152 C160 146 184 156 204 152 L204 214 C192 212 175 207 150 210 C110 216 70 208 36 214 Z",
+				"fill": {
+					"linear": [0, 150, 0, 214],
+					"stops": ["rot", "rotDark"]
+				},
+				"part": "decomposing"
+			},
+			{
+				"d": "M120 182 m-62 0 a62 26 0 1 0 124 0 a62 26 0 1 0 -124 0",
+				"fill": "glow/0.45",
+				"blur": 14,
+				"change": {
+					"param": "decay",
+					"opacity": [0.15, 0.85]
+				}
+			},
+			{
+				"d": "M60 190 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M90 176 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M140 196 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M176 178 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M196 198 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M112 204 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "rotDark/0.7",
+				"part": "decomposing"
+			},
+			{
+				"d": "M48 172 C56 162 72 162 80 168 C72 176 58 178 48 172 Z",
+				"fill": {
+					"linear": [48, 164, 80, 176],
+					"stops": ["leaf", "leafDark"]
+				},
+				"part": "decomposing",
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.35]
+				}
+			},
+			{
+				"d": "M150 166 C160 156 178 158 186 164 C176 172 160 174 150 166 Z",
+				"fill": {
+					"linear": [150, 158, 186, 172],
+					"stops": ["leaf", "leafDark"]
+				},
+				"part": "decomposing",
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.35]
+				}
+			},
+			{
+				"d": "M96 186 C104 178 122 178 128 184 C120 192 104 194 96 186 Z",
+				"fill": {
+					"linear": [96, 178, 128, 192],
+					"stops": ["leafDark", "rotDark"]
+				},
+				"part": "decomposing",
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.35]
+				}
+			},
+			{
+				"d": "M170 186 C176 178 190 180 196 186 C190 192 178 194 170 186 Z",
+				"fill": {
+					"linear": [170, 180, 196, 192],
+					"stops": ["leaf", "leafDark"]
+				},
+				"part": "decomposing",
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.35]
+				}
+			},
+			{
+				"d": "M50 172 C60 168 70 168 78 168 M152 166 C162 162 174 162 184 164 M98 186 C108 183 118 183 126 184 M172 186 C180 184 188 184 194 186",
+				"stroke": "leafDark",
+				"width": 2,
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.35]
+				}
+			},
+			{
+				"d": "M106 164 L132 170 M124 168 L128 161 M60 202 L84 197",
+				"stroke": "woodDark",
+				"width": 3,
+				"part": "decomposing"
+			},
+			{
+				"d": "M36 158 C64 150 96 160 128 152 C160 146 184 156 204 152 L204 214 C192 212 175 207 150 210 C110 216 70 208 36 214 Z",
+				"fill": "humus",
+				"change": {
+					"param": "decay",
+					"opacity": [0, 0.55]
+				}
+			},
+			{
+				"d": "M36 214 C70 208 110 216 150 210 C175 207 192 212 204 210 L204 258 L36 258 Z",
+				"fill": {
+					"linear": [0, 208, 0, 258],
+					"stops": ["humus", "humusDark"]
+				},
+				"part": "humus"
+			},
+			{
+				"d": "M36 194 C70 186 110 196 150 188 C175 184 192 190 204 188 L204 210 C192 212 175 207 150 210 C110 216 70 208 36 214 Z",
+				"fill": {
+					"linear": [0, 186, 0, 214],
+					"stops": ["crumb", "humus"]
+				},
+				"part": "humus",
+				"change": {
+					"param": "decay",
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M36 214 C70 208 110 216 150 210 C175 207 192 212 204 210 L204 258 L36 258 Z",
+				"fill": "humusDark",
+				"change": {
+					"param": "decay",
+					"opacity": [0, 0.45]
+				}
+			},
+			{
+				"d": "M52 230 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M78 250 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M124 222 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M150 248 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M176 226 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M196 250 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M134 240 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M98 252 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M160 232 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "crumb",
+				"part": "humus"
+			},
+			{
+				"d": "M66 222 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M110 246 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M188 232 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M140 226 m-1.5 0 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M48 244 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "humusDark",
+				"part": "humus"
+			},
+			{
+				"d": "M182 240 C182 234 192 232 196 238 C198 244 186 246 182 240 Z M58 247 C58 243 64 241 67 245 C68 249 60 251 58 247 Z",
+				"fill": {
+					"radial": [186, 236, 14],
+					"stops": [["#EAE4DC", 0], ["stone", 0.7]]
+				}
+			},
+			{
+				"d": "M38 216 C70 210 110 218 150 212 C175 209 192 214 202 212",
+				"stroke": "crumb/0.7",
+				"width": 2.5
+			},
+			{
+				"d": "M88 200 m-9 0 a9 5 0 1 0 18 0 a9 5 0 1 0 -18 0 M150 182 m-7 0 a7 4 0 1 0 14 0 a7 4 0 1 0 -14 0",
+				"fill": "humusDark/0.85",
+				"part": "air"
+			},
+			{
+				"d": "M80 198 C84 194 92 194 96 198 M144 181 C147 178 153 178 156 181",
+				"stroke": "air/0.7",
+				"width": 2,
+				"part": "air"
+			},
+			{
+				"d": "M58 198 C66 192 74 200 84 194 C90 190 96 194 100 190 M72 196 C74 202 70 206 74 212 M142 204 C150 196 160 204 170 198 M158 200 C160 206 156 210 160 216 M176 174 C182 170 190 176 196 172 M120 226 C124 234 118 240 122 248 M122 236 C128 238 130 242 134 242",
+				"stroke": "fungus/0.35",
+				"width": 5,
+				"blur": 3,
+				"part": "fungi"
+			},
+			{
+				"d": "M58 198 C66 192 74 200 84 194 C90 190 96 194 100 190 M72 196 C74 202 70 206 74 212 M142 204 C150 196 160 204 170 198 M158 200 C160 206 156 210 160 216 M176 174 C182 170 190 176 196 172 M120 226 C124 234 118 240 122 248 M122 236 C128 238 130 242 134 242",
+				"stroke": "fungus/0.9",
+				"width": 2,
+				"part": "fungi"
+			},
+			{
+				"d": "M84 194 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M158 200 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M122 236 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "fungus",
+				"part": "fungi"
+			},
+			{
+				"d": "M68 236 C80 226 94 246 108 236 C120 228 132 240 144 232",
+				"stroke": "wormDark",
+				"width": 9,
+				"part": "worm",
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.5,
+					"origin": [106, 236]
+				}
+			},
+			{
+				"d": "M68 236 C80 226 94 246 108 236 C120 228 132 240 144 232",
+				"stroke": "worm",
+				"width": 7,
+				"part": "worm",
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.5,
+					"origin": [106, 236]
+				}
+			},
+			{
+				"d": "M68 236 m-4.5 0 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M144 232 m-4.5 0 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0",
+				"fill": "worm",
+				"part": "worm",
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.5,
+					"origin": [106, 236]
+				}
+			},
+			{
+				"d": "M83 234.5 L89 236.6",
+				"stroke": "wormBand",
+				"width": 7.5,
+				"part": "worm",
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.5,
+					"origin": [106, 236]
+				}
+			},
+			{
+				"d": "M76 229 L78 235 M96 235 L98 241 M125 231 L127 237",
+				"stroke": "wormDark/0.6",
+				"width": 2,
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.5,
+					"origin": [106, 236]
+				}
+			},
+			{
+				"d": "M70 233 C80 224 92 242 106 233",
+				"stroke": "#FFFFFF/0.4",
+				"width": 2,
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.5,
+					"origin": [106, 236]
+				}
+			},
+			{
+				"d": "M160 198 C168 190 176 202 188 194",
+				"stroke": "wormDark",
+				"width": 7,
+				"part": "worm",
+				"motion": {
+					"kind": "sway",
+					"amount": 4,
+					"period": 2.8,
+					"origin": [174, 196]
+				}
+			},
+			{
+				"d": "M160 198 C168 190 176 202 188 194",
+				"stroke": "worm",
+				"width": 5,
+				"part": "worm",
+				"motion": {
+					"kind": "sway",
+					"amount": 4,
+					"period": 2.8,
+					"origin": [174, 196]
+				}
+			},
+			{
+				"d": "M160 198 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M188 194 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "worm",
+				"part": "worm",
+				"motion": {
+					"kind": "sway",
+					"amount": 4,
+					"period": 2.8,
+					"origin": [174, 196]
+				}
+			},
+			{
+				"d": "M162 195 C168 189 175 198 184 192",
+				"stroke": "#FFFFFF/0.4",
+				"width": 2,
+				"motion": {
+					"kind": "sway",
+					"amount": 4,
+					"period": 2.8,
+					"origin": [174, 196]
+				}
+			},
+			{
+				"d": "M36 158 C38 136 56 120 80 120 C96 104 124 100 142 110 C164 102 190 116 200 134 C204 142 204 148 204 152 C184 156 160 146 128 152 C96 160 64 150 36 158 Z",
+				"fill": {
+					"radial": [90, 110, 130],
+					"stops": ["fresh", "freshDark"]
+				},
+				"part": "fresh"
+			},
+			{
+				"d": "M36 158 C64 150 96 160 128 152 C160 146 184 156 204 152 L204 145 C184 149 160 139 128 145 C96 153 64 143 36 151 Z",
+				"fill": "freshDark/0.6",
+				"blur": 3
+			},
+			{
+				"d": "M60 140 L66 133 M74 146 L78 138 M150 138 L156 131 M170 142 L176 136 M100 142 L104 134 M186 146 L190 139 M48 150 L54 143 M128 144 L133 138",
+				"stroke": "freshDark",
+				"width": 2,
+				"part": "fresh"
+			},
+			{
+				"d": "M60 128 C72 118 90 116 100 110",
+				"stroke": "#FFFFFF/0.35",
+				"width": 3,
+				"blur": 1
+			},
+			{
+				"d": "M50 138 C52 122 68 112 84 116 C95 118 99 128 93 134 C83 142 63 144 50 138 Z",
+				"fill": {
+					"linear": [50, 112, 96, 142],
+					"stops": ["lettuce", "freshDark"]
+				},
+				"part": "fresh",
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M54 136 C66 128 78 123 90 121 M66 131 L64 124 M78 126 L78 119",
+				"stroke": "freshDark",
+				"width": 2,
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M110 132 C114 126 122 126 124 132 C126 138 118 140 116 136 M60 148 C64 144 70 144 72 148",
+				"stroke": "carrot",
+				"width": 3.5,
+				"part": "fresh",
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M100 94 C94 98 95 106 100 108 C97 114 99 121 106 121 C113 121 115 114 112 108 C117 106 118 98 112 94 C108 97 104 97 100 94 Z",
+				"fill": {
+					"radial": [102, 100, 18],
+					"stops": ["apple", "appleDark"]
+				},
+				"part": "fresh",
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M102 103 C104 99 108 99 110 103 L110 112 C108 116 104 116 102 112 Z",
+				"fill": "shell",
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M105 106 m-1.5 0 a1.5 2.5 0 1 0 3 0 a1.5 2.5 0 1 0 -3 0 M107.5 110 m-1.5 0 a1.5 2.5 0 1 0 3 0 a1.5 2.5 0 1 0 -3 0",
+				"fill": "woodDark",
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M106 95 C106 91 107 88 109 86",
+				"stroke": "woodDark",
+				"width": 2.5,
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M128 122 C132 108 144 100 156 102 C150 108 147 114 147 120 C153 112 163 109 172 113 C163 117 157 123 155 130 L134 130 C129 128 127 125 128 122 Z",
+				"fill": {
+					"linear": [128, 100, 172, 130],
+					"stops": ["peel", "peelDark"]
+				},
+				"part": "fresh",
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M154 101 L159 100 L157 105 Z M170 112 L174 112 L172 116 Z",
+				"fill": "woodDark",
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M138 120 m-1.5 0 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M146 125 m-1.5 0 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M160 116 m-1.2 0 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0",
+				"fill": "peelDark",
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M132 120 C136 112 142 106 150 104",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2,
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M168 134 C168 122 174 117 181 118 C188 119 192 126 191 134 L187 130 L183 135 L179 130 L175 135 L171 130 Z",
+				"fill": {
+					"radial": [176, 122, 18],
+					"stops": ["#FFFFFF", "shell"]
+				},
+				"part": "fresh",
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M168 134 L171 130 L175 135 L179 130 L183 135 L187 130 L191 134",
+				"stroke": "shellDark",
+				"width": 2,
+				"change": {
+					"param": "decay",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M84 140 m-1.5 0 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M88 144 m-1.5 0 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M92 139 m-1.2 0 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M140 140 m-1.5 0 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M144 136 m-1.2 0 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0",
+				"fill": "humusDark/0.8"
+			},
+			{
+				"d": "M36 158 C38 136 56 120 80 120 C96 104 124 100 142 110 C164 102 190 116 200 134 C204 142 204 148 204 152 C184 156 160 146 128 152 C96 160 64 150 36 158 Z",
+				"fill": "rotDark",
+				"change": {
+					"param": "decay",
+					"opacity": [0, 0.65]
+				}
+			},
+			{
+				"d": "M120 70 m-46 0 a46 26 0 1 0 92 0 a46 26 0 1 0 -92 0",
+				"fill": "steam/0.25",
+				"blur": 14,
+				"part": "steam",
+				"change": {
+					"param": "decay",
+					"opacity": [0.2, 1]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.06,
+					"period": 4,
+					"origin": [120, 70]
+				}
+			},
+			{
+				"d": "M96 100 C88 88 104 80 96 66 C90 56 100 48 98 40",
+				"stroke": "steam/0.75",
+				"width": 4,
+				"blur": 1,
+				"part": "steam",
+				"change": {
+					"param": "decay",
+					"opacity": [0.3, 1]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 5,
+					"period": 3.2
+				}
+			},
+			{
+				"d": "M122 96 C114 82 130 74 122 60 C116 50 126 42 124 32",
+				"stroke": "steam/0.75",
+				"width": 4,
+				"blur": 1,
+				"part": "steam",
+				"change": {
+					"param": "decay",
+					"opacity": [0.3, 1]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 5,
+					"period": 3.8
+				}
+			},
+			{
+				"d": "M148 100 C140 88 156 80 148 66 C142 58 150 52 148 46",
+				"stroke": "steam/0.75",
+				"width": 4,
+				"blur": 1,
+				"part": "steam",
+				"change": {
+					"param": "decay",
+					"opacity": [0.3, 1]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 5,
+					"period": 3.4
+				}
+			},
+			{
+				"d": "M38 64 L46 64 L46 256 L38 256 Z M194 64 L202 64 L202 256 L194 256 Z",
+				"fill": "backDark/0.35",
+				"blur": 4
+			},
+			{
+				"d": "M24 66 L36 66 L36 258 L24 258 Z M204 66 L216 66 L216 258 L204 258 Z",
+				"fill": "air/0.55",
+				"part": "air"
+			},
+			{
+				"d": "M22 68 Q22 64 26 64 L34 64 Q38 64 38 68 L38 87 Q38 91 34 91 L26 91 Q22 91 22 87 Z M22 101 Q22 97 26 97 L34 97 Q38 97 38 101 L38 120 Q38 124 34 124 L26 124 Q22 124 22 120 Z M22 134 Q22 130 26 130 L34 130 Q38 130 38 134 L38 153 Q38 157 34 157 L26 157 Q22 157 22 153 Z M22 167 Q22 163 26 163 L34 163 Q38 163 38 167 L38 186 Q38 190 34 190 L26 190 Q22 190 22 186 Z M22 200 Q22 196 26 196 L34 196 Q38 196 38 200 L38 219 Q38 223 34 223 L26 223 Q22 223 22 219 Z M22 233 Q22 229 26 229 L34 229 Q38 229 38 233 L38 252 Q38 256 34 256 L26 256 Q22 256 22 252 Z",
+				"fill": {
+					"linear": [22, 0, 38, 0],
+					"stops": ["woodLight", "wood"]
+				}
+			},
+			{
+				"d": "M202 68 Q202 64 206 64 L214 64 Q218 64 218 68 L218 87 Q218 91 214 91 L206 91 Q202 91 202 87 Z M202 101 Q202 97 206 97 L214 97 Q218 97 218 101 L218 120 Q218 124 214 124 L206 124 Q202 124 202 120 Z M202 134 Q202 130 206 130 L214 130 Q218 130 218 134 L218 153 Q218 157 214 157 L206 157 Q202 157 202 153 Z M202 167 Q202 163 206 163 L214 163 Q218 163 218 167 L218 186 Q218 190 214 190 L206 190 Q202 190 202 186 Z M202 200 Q202 196 206 196 L214 196 Q218 196 218 200 L218 219 Q218 223 214 223 L206 223 Q202 223 202 219 Z M202 233 Q202 229 206 229 L214 229 Q218 229 218 233 L218 252 Q218 256 214 256 L206 256 Q202 256 202 252 Z",
+				"fill": {
+					"linear": [202, 0, 218, 0],
+					"stops": ["wood", "woodDark"]
+				}
+			},
+			{
+				"d": "M27 77.5 a3 5 0 1 0 6 0 a3 5 0 1 0 -6 0 M27 110.5 a3 5 0 1 0 6 0 a3 5 0 1 0 -6 0 M27 143.5 a3 5 0 1 0 6 0 a3 5 0 1 0 -6 0 M27 176.5 a3 5 0 1 0 6 0 a3 5 0 1 0 -6 0 M27 209.5 a3 5 0 1 0 6 0 a3 5 0 1 0 -6 0 M27 242.5 a3 5 0 1 0 6 0 a3 5 0 1 0 -6 0 M207 77.5 a3 5 0 1 0 6 0 a3 5 0 1 0 -6 0 M207 110.5 a3 5 0 1 0 6 0 a3 5 0 1 0 -6 0 M207 143.5 a3 5 0 1 0 6 0 a3 5 0 1 0 -6 0 M207 176.5 a3 5 0 1 0 6 0 a3 5 0 1 0 -6 0 M207 209.5 a3 5 0 1 0 6 0 a3 5 0 1 0 -6 0 M207 242.5 a3 5 0 1 0 6 0 a3 5 0 1 0 -6 0",
+				"stroke": "woodDark/0.45",
+				"width": 2
+			},
+			{
+				"d": "M24.5 70 L24.5 86 M24.5 103 L24.5 119 M24.5 136 L24.5 152 M24.5 169 L24.5 185 M24.5 202 L24.5 218 M24.5 235 L24.5 251",
+				"stroke": "#FFFFFF/0.3",
+				"width": 2
+			},
+			{
+				"d": "M4 154 C12 148 18 162 26 158 C34 154 40 160 48 160",
+				"stroke": "air",
+				"width": 2.5,
+				"part": "air",
+				"motion": {
+					"kind": "bob",
+					"amount": 2,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M43 156 L49 160 L43 164",
+				"stroke": "air",
+				"width": 2.5,
+				"part": "air",
+				"motion": {
+					"kind": "bob",
+					"amount": 2,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M6 188 C14 182 20 196 28 192 C36 188 42 194 50 194",
+				"stroke": "air",
+				"width": 2.5,
+				"part": "air",
+				"motion": {
+					"kind": "bob",
+					"amount": 2,
+					"period": 3
+				}
+			},
+			{
+				"d": "M45 190 L51 194 L45 198",
+				"stroke": "air",
+				"width": 2.5,
+				"part": "air",
+				"motion": {
+					"kind": "bob",
+					"amount": 2,
+					"period": 3
+				}
+			},
+			{
+				"d": "M14 256 L226 256 Q229 256 229 259 L229 266 L11 266 L11 259 Q11 256 14 256 Z",
+				"fill": {
+					"linear": [0, 256, 0, 266],
+					"stops": ["wood", "woodDark"]
+				}
+			},
+			{
+				"d": "M14 257.5 L226 257.5",
+				"stroke": "woodLight",
+				"width": 2
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/compost-bin-cutaway-night.png",
+		"day": "renders/compost-bin-cutaway-day.png"
+	},
+	"checks": {
+		"look": 61,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 3,
+			"fit": 4,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The bin occupies only a modest central portion of the stage with small labels (Earthworm, Humus, Kitchen scraps) and a generic hills backdrop, and the cutaway interior is murky with the worms and fungi small, so the layers read weakly and the arrow, callout lines and hint of overlap near the base look slightly crude.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

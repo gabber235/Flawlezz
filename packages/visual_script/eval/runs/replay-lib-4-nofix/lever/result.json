@@ -1,0 +1,27 @@
+{
+  "id": "lever",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 15737,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 28,
+      "checkMs": 12,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 15777,
+      "lines": 37,
+      "errors": [
+        "Step 1: The link from \"load\" to \"effort\" runs through \"fulcrum\". Move \"fulcrum\" off the line between them, or bend the link.",
+        "Step 2: The link from \"load\" to \"effort\" runs through \"fulcrum\". Move \"fulcrum\" off the line between them, or bend the link."
+      ]
+    }
+  ]
+}

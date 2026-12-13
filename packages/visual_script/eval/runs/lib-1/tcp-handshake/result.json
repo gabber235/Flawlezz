@@ -1,0 +1,47 @@
+{
+  "id": "tcp-handshake",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "laptop server network",
+      "ms": 0.082,
+      "loadMs": 14,
+      "hits": [
+        "mycorrhizal-soil-slab",
+        "water-tower",
+        "neuron",
+        "telephone-switchboard"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 12985,
+      "outputTokens": 2570,
+      "compileMs": 77,
+      "checkMs": 29,
+      "layoutMs": 150,
+      "firstFrameMs": 15,
+      "totalMs": 13256,
+      "lines": 42,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The laptop, server and single thin TCP line are small icons in a mostly empty stage with a generic city skyline that has no link to a network handshake, and the final frame shows no SYN/SYN-ACK/ACK packets or labels, so the topic is only conveyed by tiny text.",
+    "ms": 3267
+  }
+}

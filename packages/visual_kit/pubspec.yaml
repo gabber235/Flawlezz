@@ -1,0 +1,44 @@
+name: visual_kit
+description: The stage, steps, grabbable objects and layout check that Flawlezz visuals are built from.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_parsing: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  fonts:
+    - family: Fredoka
+      fonts:
+        - asset: fonts/Fredoka-Medium.ttf
+          weight: 500
+        - asset: fonts/Fredoka-SemiBold.ttf
+          weight: 600
+    - family: Lexend
+      fonts:
+        - asset: fonts/Lexend-Regular.ttf
+          weight: 400
+        - asset: fonts/Lexend-Medium.ttf
+          weight: 500
+    # Fallbacks, subset from Noto (see fonts/README.md).
+    - family: NotoSansFallback
+      fonts:
+        - asset: fonts/NotoSans-Medium-Fallback.ttf
+    - family: NotoSansMath
+      fonts:
+        - asset: fonts/NotoSansMath-Fallback.otf
+    - family: NotoSansKR
+      fonts:
+        - asset: fonts/NotoSansKR-Hangul.otf

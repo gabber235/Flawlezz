@@ -1,0 +1,708 @@
+{
+	"id": "honeycomb-frame",
+	"version": 1,
+	"kind": "subject",
+	"title": "Beehive honeycomb frame",
+	"description": "A wooden hive frame filled with hexagonal wax cells. Neighbouring cells hold eggs, curled larvae, capped brood, pollen, nectar and capped honey, and two worker bees cling to the comb. For bee life cycles, metamorphosis, pollination, efficient hexagon geometry and how bees make and store food.",
+	"tags": [
+		"honeycomb",
+		"beehive",
+		"hive frame",
+		"honey bee",
+		"worker bee",
+		"bee life cycle",
+		"egg",
+		"larva",
+		"pupa",
+		"brood",
+		"metamorphosis",
+		"pollen",
+		"nectar",
+		"honey",
+		"pollination",
+		"beeswax",
+		"hexagon",
+		"tessellation",
+		"insect",
+		"beekeeping",
+		"food production"
+	],
+	"kinds": ["cycles and processes", "anatomy and structure"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: cycles and processes, anatomy and structure"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('comb', 'honeycomb-frame', at: P(0, 0), size: 3.5, spots: [Spot('larva', label: 'Larva')], params: [Param('filled', 0.6)])\n// parts: egg, larva, brood, honey, nectar, pollen, bee. anchors: top, bottom, left, right. param filled 0..1 (caps more honey and brood cells)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Life on a honeycomb frame',\n  steps: ['The comb', 'Egg and larva', 'Capped brood', 'Food stores', 'Capping honey'],\n  inputs: [Input('filled', 'Cells capped', 0.8, min: 0, max: 1)],\n  look: 'sky',\n);\n\nScene frame(Frame f) {\n  final filled = f.step < 4 ? 0.2 : f.number('filled');\n  final spots = <Spot>[\n    if (f.step == 0) Spot('bee', label: 'Worker bee'),\n    if (f.step == 1) Spot('egg', label: 'Egg', tone: 'accent'),\n    if (f.step == 1) Spot('larva', label: 'Larva', tone: 'accent'),\n    if (f.step == 2) Spot('brood', label: 'Capped brood', tone: 'accent'),\n    if (f.step == 3) Spot('pollen', label: 'Pollen', tone: 'accent'),\n    if (f.step == 3) Spot('nectar', label: 'Nectar'),\n    if (f.step == 4) Spot('honey', label: 'Capped honey', tone: 'good'),\n  ];\n  return Scene(\n    caption: [\n      'Worker bees build the comb from wax: six-sided cells share every wall, so little wax holds a lot.',\n      'The queen lays one egg in a cell. After three days it hatches into a larva that workers feed.',\n      'After about six days of feeding, workers seal the larva under a wax cap and it becomes a pupa.',\n      'Around the brood, bees pack pollen for protein and nectar for energy.',\n      'Once nectar has dried into honey, bees seal it under wax caps to keep for winter.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('comb', 'honeycomb-frame', at: P(0, 0), size: 3.5, spots: spots, params: [Param('filled', filled)]),\n      ]),\n    ],\n    values: [\n      Value('Stage', ['Comb', 'Egg, 3 days', 'Pupa, 12 days', 'Food stores', 'Honey'][f.step]),\n      if (f.step == 4) Value('Capped', (filled * 100).round(), unit: '%'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [340, 250],
+		"ground": false,
+		"palette": {
+			"wood": ["#D9A066", "#B07A45"],
+			"woodDark": ["#9A6435", "#6E4423"],
+			"woodLight": ["#EBC08A", "#CC955C"],
+			"wax": ["#F5CF6E", "#D9A845"],
+			"waxLight": ["#FFE7A3", "#F2C764"],
+			"waxDark": ["#D9A441", "#A87526"],
+			"cell": ["#C98A2E", "#8A561F"],
+			"cellDeep": ["#8F561C", "#4F2C12"],
+			"cellFloor": ["#E0A848", "#B07A2E"],
+			"honeyCap": ["#FFF0BE", "#F7D98A"],
+			"honeyCapDark": ["#EAC877", "#C99A48"],
+			"nectar": ["#FFB830", "#FFAA1F"],
+			"nectarDark": ["#D9791A", "#B35A10"],
+			"pollenOrange": ["#FF9A3C", "#F2822A"],
+			"pollenOrangeDark": ["#D9671F", "#B04E14"],
+			"pollenYellow": ["#FFD84A", "#F5C52E"],
+			"pollenYellowDark": ["#D9A520", "#B88412"],
+			"broodCap": ["#E3B47A", "#C9965C"],
+			"broodCapDark": ["#B7834A", "#8E5E30"],
+			"broodGlow": ["#FFB24D", "#FF9F3A"],
+			"egg": ["#FFFDF4", "#FFF8E6"],
+			"eggShade": ["#E8DCC0", "#D6C6A2"],
+			"larva": ["#FFF6E4", "#FFF1D6"],
+			"jelly": ["#FFFBEA", "#FFF4D0"],
+			"beeGold": ["#FFC93C", "#F5B524"],
+			"beeGoldDark": ["#D98E14", "#B06E0C"],
+			"beeBand": ["#3B2516", "#2A190E"],
+			"beeFuzz": ["#C9843A", "#B06F2A"],
+			"beeFuzzDark": ["#7A4A1E", "#5A3414"],
+			"beeHead": ["#4A2E1C", "#35200F"],
+			"wing": ["#F4FBFF", "#DDEBFF"],
+			"shadow": ["#5A3A1A", "#0E0820"]
+		},
+		"parts": {
+			"honey": {
+				"label": "Capped honey",
+				"at": [142, 44]
+			},
+			"nectar": {
+				"label": "Nectar",
+				"at": [159, 74]
+			},
+			"pollen": {
+				"label": "Pollen cell",
+				"at": [108, 104]
+			},
+			"brood": {
+				"label": "Capped brood",
+				"at": [125, 134]
+			},
+			"larva": {
+				"label": "Larva",
+				"at": [159, 134]
+			},
+			"egg": {
+				"label": "Egg",
+				"at": [176, 164]
+			},
+			"bee": {
+				"label": "Worker bee",
+				"at": [240, 98]
+			}
+		},
+		"anchors": {
+			"top": [170, 6],
+			"bottom": [170, 238],
+			"left": [0, 16],
+			"right": [340, 16]
+		},
+		"params": {
+			"filled": {
+				"min": 0,
+				"max": 1,
+				"value": 0.3,
+				"about": "how full the comb is: more honey and brood cells sealed under wax caps"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M10 14 L332 14 L332 244 L10 244 Z",
+				"fill": "shadow/0.35",
+				"blur": 8
+			},
+			{
+				"d": "M28 26 L312 26 L312 222 L28 222 Z",
+				"fill": {
+					"linear": [28, 26, 312, 222],
+					"stops": ["waxLight", "wax", "waxDark"]
+				}
+			},
+			{
+				"d": "M40 28 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M74 28 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M108 28 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M142 28 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M176 28 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M210 28 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M244 28 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M278 28 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M312 28 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M57 58 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M91 58 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M125 58 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M159 58 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M193 58 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M227 58 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M261 58 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M295 58 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M40 88 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M74 88 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M108 88 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M142 88 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M176 88 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M210 88 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M244 88 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M278 88 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M312 88 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M57 118 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M91 118 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M125 118 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M159 118 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M193 118 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M227 118 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M261 118 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M295 118 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M40 148 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M74 148 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M108 148 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M142 148 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M176 148 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M210 148 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M244 148 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M278 148 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M312 148 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M57 178 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M91 178 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M125 178 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M159 178 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M193 178 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M227 178 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M261 178 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z M295 178 l14 8 l0 16 l-14 8 l-14 -8 l0 -16 Z",
+				"fill": {
+					"linear": [0, 26, 0, 222],
+					"stops": ["cell", "cellDeep"]
+				}
+			},
+			{
+				"d": "M41 31.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M75 31.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M109 31.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M143 31.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M177 31.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M211 31.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M245 31.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M279 31.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M313 31.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M58 61.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M92 61.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M126 61.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M160 61.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M194 61.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M228 61.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M262 61.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M296 61.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M41 91.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M75 91.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M109 91.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M143 91.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M177 91.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M211 91.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M245 91.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M279 91.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M313 91.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M58 121.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M92 121.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M126 121.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M160 121.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M194 121.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M228 121.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M262 121.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M296 121.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M41 151.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M75 151.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M109 151.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M143 151.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M177 151.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M211 151.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M245 151.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M279 151.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M313 151.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M58 181.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M92 181.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M126 181.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M160 181.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M194 181.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M228 181.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M262 181.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M296 181.5 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z",
+				"fill": {
+					"linear": [0, 26, 0, 222],
+					"stops": ["cellFloor", "cell"]
+				}
+			},
+			{
+				"d": "M70 170 a90 45 0 1 0 180 0 a90 45 0 1 0 -180 0",
+				"fill": "broodGlow/0.22",
+				"blur": 16,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 4,
+					"origin": [160, 170]
+				}
+			},
+			{
+				"d": "M40 29 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M74 29 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M108 29 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M142 29 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M176 29 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M210 29 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M244 29 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M278 29 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M312 29 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z",
+				"fill": {
+					"linear": [0, 29, 0, 59],
+					"stops": ["honeyCap", "honeyCapDark"]
+				},
+				"part": "honey"
+			},
+			{
+				"d": "M57 59 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M91 59 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M261 59 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M295 59 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z",
+				"fill": {
+					"linear": [0, 59, 0, 89],
+					"stops": ["honeyCap", "honeyCapDark"]
+				},
+				"part": "honey"
+			},
+			{
+				"d": "M30 38 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M64 38 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M98 38 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M132 38 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M166 38 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M200 38 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M234 38 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M268 38 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M302 38 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M47 68 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M81 68 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M251 68 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M285 68 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1,
+				"part": "honey"
+			},
+			{
+				"d": "M125 60 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M159 60 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M193 60 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M227 60 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z",
+				"fill": {
+					"linear": [0, 60, 0, 88],
+					"stops": ["nectar", "nectarDark"]
+				},
+				"part": "nectar"
+			},
+			{
+				"d": "M40 90 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M278 90 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z M312 90 l12 7 l0 14 l-12 7 l-12 -7 l0 -14 Z",
+				"fill": {
+					"linear": [0, 90, 0, 118],
+					"stops": ["nectar", "nectarDark"]
+				},
+				"part": "nectar"
+			},
+			{
+				"d": "M117 68 a4 2 0 1 0 8 0 a4 2 0 1 0 -8 0 M151 68 a4 2 0 1 0 8 0 a4 2 0 1 0 -8 0 M185 68 a4 2 0 1 0 8 0 a4 2 0 1 0 -8 0 M219 68 a4 2 0 1 0 8 0 a4 2 0 1 0 -8 0 M32 98 a4 2 0 1 0 8 0 a4 2 0 1 0 -8 0 M270 98 a4 2 0 1 0 8 0 a4 2 0 1 0 -8 0 M304 98 a4 2 0 1 0 8 0 a4 2 0 1 0 -8 0",
+				"fill": "#FFFFFF/0.7",
+				"part": "nectar"
+			},
+			{
+				"d": "M125 59 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M227 59 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z",
+				"fill": {
+					"linear": [0, 59, 0, 89],
+					"stops": ["honeyCap", "honeyCapDark"]
+				},
+				"part": "honey",
+				"change": {
+					"param": "filled",
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M40 89 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M278 89 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M312 89 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z",
+				"fill": {
+					"linear": [0, 89, 0, 119],
+					"stops": ["honeyCap", "honeyCapDark"]
+				},
+				"part": "honey",
+				"change": {
+					"param": "filled",
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M74 91 l11 6.5 l0 13 l-11 6.5 l-11 -6.5 l0 -13 Z M142 91 l11 6.5 l0 13 l-11 6.5 l-11 -6.5 l0 -13 Z M244 91 l11 6.5 l0 13 l-11 6.5 l-11 -6.5 l0 -13 Z",
+				"fill": {
+					"linear": [0, 91, 0, 117],
+					"stops": ["pollenOrange", "pollenOrangeDark"]
+				},
+				"part": "pollen"
+			},
+			{
+				"d": "M108 91 l11 6.5 l0 13 l-11 6.5 l-11 -6.5 l0 -13 Z M210 91 l11 6.5 l0 13 l-11 6.5 l-11 -6.5 l0 -13 Z",
+				"fill": {
+					"linear": [0, 91, 0, 117],
+					"stops": ["pollenYellow", "pollenYellowDark"]
+				},
+				"part": "pollen"
+			},
+			{
+				"d": "M295 121 l11 6.5 l0 13 l-11 6.5 l-11 -6.5 l0 -13 Z",
+				"fill": {
+					"linear": [0, 121, 0, 147],
+					"stops": ["pollenOrange", "pollenOrangeDark"]
+				},
+				"part": "pollen"
+			},
+			{
+				"d": "M66.5 100 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M75.5 103 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M70.5 109 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M100.5 100 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M109.5 103 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M104.5 109 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M134.5 100 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M143.5 103 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M138.5 109 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M202.5 100 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M211.5 103 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M206.5 109 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M236.5 100 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M245.5 103 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M240.5 109 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M287.5 130 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M296.5 133 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M291.5 139 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "#FFFFFF/0.35",
+				"part": "pollen"
+			},
+			{
+				"d": "M91 119 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M125 119 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M193 119 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M227 119 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z",
+				"fill": {
+					"linear": [0, 119, 0, 149],
+					"stops": ["broodCap", "broodCapDark"]
+				},
+				"part": "brood"
+			},
+			{
+				"d": "M74 149 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M142 149 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M244 149 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z",
+				"fill": {
+					"linear": [0, 149, 0, 179],
+					"stops": ["broodCap", "broodCapDark"]
+				},
+				"part": "brood"
+			},
+			{
+				"d": "M57 179 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M91 179 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M193 179 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z M261 179 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z",
+				"fill": {
+					"linear": [0, 179, 0, 209],
+					"stops": ["broodCap", "broodCapDark"]
+				},
+				"part": "brood"
+			},
+			{
+				"d": "M81 128 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M115 128 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M183 128 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M217 128 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M64 158 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M132 158 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M234 158 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M47 188 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M81 188 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M183 188 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0 M251 188 a5 2.5 0 1 0 10 0 a5 2.5 0 1 0 -10 0",
+				"fill": "#FFFFFF/0.35",
+				"blur": 1.5,
+				"part": "brood"
+			},
+			{
+				"d": "M149 140 a10 4 0 1 0 20 0 a10 4 0 1 0 -20 0 M98 170 a10 4 0 1 0 20 0 a10 4 0 1 0 -20 0 M200 170 a10 4 0 1 0 20 0 a10 4 0 1 0 -20 0 M217 200 a10 4 0 1 0 20 0 a10 4 0 1 0 -20 0",
+				"fill": "jelly/0.55",
+				"part": "larva"
+			},
+			{
+				"d": "M153 130 A7.5 7.5 0 1 0 165 130 M102 160 A7.5 7.5 0 1 0 114 160 M204 160 A7.5 7.5 0 1 0 216 160 M221 190 A7.5 7.5 0 1 0 233 190",
+				"stroke": "larva",
+				"width": 5,
+				"part": "larva"
+			},
+			{
+				"d": "M152.5 134 A6.5 6.5 0 0 0 157 140.5 M101.5 164 A6.5 6.5 0 0 0 106 170.5 M203.5 164 A6.5 6.5 0 0 0 208 170.5 M220.5 194 A6.5 6.5 0 0 0 225 200.5",
+				"stroke": "#FFFFFF/0.75",
+				"width": 2,
+				"part": "larva"
+			},
+			{
+				"d": "M169 164 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M118 194 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M152 194 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": "egg/0.45",
+				"blur": 3,
+				"part": "egg"
+			},
+			{
+				"d": "M176 157 C180.5 157 180.5 171 176 171 C171.5 171 171.5 157 176 157 Z",
+				"fill": {
+					"radial": [174.5, 161, 8],
+					"stops": ["egg", "eggShade"]
+				},
+				"part": "egg"
+			},
+			{
+				"d": "M125 187 C129.5 187 129.5 201 125 201 C120.5 201 120.5 187 125 187 Z",
+				"fill": {
+					"radial": [123.5, 191, 8],
+					"stops": ["egg", "eggShade"]
+				},
+				"part": "egg"
+			},
+			{
+				"d": "M159 187 C163.5 187 163.5 201 159 201 C154.5 201 154.5 187 159 187 Z",
+				"fill": {
+					"radial": [157.5, 191, 8],
+					"stops": ["egg", "eggShade"]
+				},
+				"part": "egg"
+			},
+			{
+				"d": "M210 149 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z",
+				"fill": {
+					"linear": [0, 149, 0, 179],
+					"stops": ["broodCap", "broodCapDark"]
+				},
+				"part": "brood",
+				"change": {
+					"param": "filled",
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M227 179 l13 7.5 l0 15 l-13 7.5 l-13 -7.5 l0 -15 Z",
+				"fill": {
+					"linear": [0, 179, 0, 209],
+					"stops": ["broodCap", "broodCapDark"]
+				},
+				"part": "brood",
+				"change": {
+					"param": "filled",
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M28 26 L312 26 L312 34 L28 34 Z M28 26 L36 26 L36 222 L28 222 Z",
+				"fill": "shadow/0.35",
+				"blur": 4
+			},
+			{
+				"d": "M12 26 L28 26 L28 230 L12 230 Z",
+				"fill": {
+					"linear": [12, 0, 28, 0],
+					"stops": ["woodLight", "woodDark"]
+				}
+			},
+			{
+				"d": "M312 26 L328 26 L328 230 L312 230 Z",
+				"fill": {
+					"linear": [312, 0, 328, 0],
+					"stops": ["woodLight", "woodDark"]
+				}
+			},
+			{
+				"d": "M12 222 L328 222 L328 236 Q328 238 326 238 L14 238 Q12 238 12 236 Z",
+				"fill": {
+					"linear": [0, 222, 0, 238],
+					"stops": ["wood", "woodDark"]
+				}
+			},
+			{
+				"d": "M4 6 L336 6 Q340 6 340 10 L340 22 Q340 26 336 26 L4 26 Q0 26 0 22 L0 10 Q0 6 4 6 Z",
+				"fill": {
+					"linear": [0, 6, 0, 26],
+					"stops": ["woodLight", "wood", "woodDark"]
+				}
+			},
+			{
+				"d": "M8 10 L332 10 M15 30 L15 226",
+				"stroke": "#FFFFFF/0.3",
+				"width": 2
+			},
+			{
+				"d": "M40 17 C100 14 160 20 220 16 C260 14 300 18 325 16 M20 60 C22 100 19 150 22 210 M320 50 C318 110 321 160 318 215 M60 231 C140 229 200 233 300 230",
+				"stroke": "woodDark/0.45",
+				"width": 2
+			},
+			{
+				"d": "M17.5 16 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M317.5 16 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M17.5 230 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M317.5 230 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "woodDark"
+			},
+			{
+				"d": "M214 106 a26 9 0 1 0 52 0 a26 9 0 1 0 -52 0",
+				"fill": "shadow/0.3",
+				"blur": 4,
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.4,
+					"origin": [240, 100]
+				}
+			},
+			{
+				"d": "M246 104 L240 112 M251 105 L251 114 M256 104 L262 112",
+				"stroke": "beeBand",
+				"width": 2.2,
+				"part": "bee",
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.4,
+					"origin": [240, 100]
+				}
+			},
+			{
+				"d": "M219 100 a13 9 0 1 0 26 0 a13 9 0 1 0 -26 0",
+				"fill": {
+					"radial": [228, 95, 16],
+					"stops": ["beeGold", "beeGoldDark"]
+				},
+				"part": "bee",
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.4,
+					"origin": [240, 100]
+				}
+			},
+			{
+				"d": "M233 91 C235.5 95 235.5 105 233 109 L237 108.3 C239.5 104 239.5 96 237 91.7 Z M229 91.2 C231.5 95 231.5 105 229 108.8 L225 107.6 C227.5 104 227.5 96 225 92.4 Z M222 94.3 C220 96 219 98 219 100 C219 102 220 104 222 105.7 C221 102 221 98 222 94.3 Z",
+				"fill": "beeBand",
+				"part": "bee",
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.4,
+					"origin": [240, 100]
+				}
+			},
+			{
+				"d": "M222 95 a6 2.5 0 1 0 12 0 a6 2.5 0 1 0 -12 0",
+				"fill": "#FFFFFF/0.45",
+				"blur": 1,
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.4,
+					"origin": [240, 100]
+				}
+			},
+			{
+				"d": "M241 98 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0",
+				"fill": {
+					"radial": [246, 94, 10],
+					"stops": ["beeFuzz", "beeFuzzDark"]
+				},
+				"part": "bee",
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.4,
+					"origin": [240, 100]
+				}
+			},
+			{
+				"d": "M244 95 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "#FFFFFF/0.3",
+				"blur": 1,
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.4,
+					"origin": [240, 100]
+				}
+			},
+			{
+				"d": "M253 97 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": {
+					"radial": [257, 94, 8],
+					"stops": ["beeFuzzDark", "beeHead"]
+				},
+				"part": "bee",
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.4,
+					"origin": [240, 100]
+				}
+			},
+			{
+				"d": "M258.8 95 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0",
+				"fill": "#FFFFFF/0.35",
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.4,
+					"origin": [240, 100]
+				}
+			},
+			{
+				"d": "M262 92 C265 86 268 84 271 84 M260 91 C261 85 263 82 265 81",
+				"stroke": "beeBand",
+				"width": 2,
+				"part": "bee",
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.4,
+					"origin": [240, 100]
+				}
+			},
+			{
+				"d": "M250 92 C248 76 240 70 235 73 C230 77 238 88 250 92 Z",
+				"fill": "wing/0.55",
+				"stroke": "#FFFFFF/0.6",
+				"width": 2,
+				"part": "bee",
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.4,
+					"origin": [240, 100]
+				}
+			},
+			{
+				"d": "M247 92 C240 78 226 74 222 80 C219 86 232 92 247 93 Z",
+				"fill": "wing/0.65",
+				"stroke": "#FFFFFF/0.6",
+				"width": 2,
+				"part": "bee",
+				"motion": {
+					"kind": "sway",
+					"amount": 3,
+					"period": 3.4,
+					"origin": [240, 100]
+				}
+			},
+			{
+				"d": "M48 176 a26 9 0 1 0 52 0 a26 9 0 1 0 -52 0",
+				"fill": "shadow/0.3",
+				"blur": 4,
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M68 174 L74 182 M63 175 L63 184 M58 174 L52 182",
+				"stroke": "beeBand",
+				"width": 2.2,
+				"part": "bee",
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M95 170 a13 9 0 1 0 -26 0 a13 9 0 1 0 26 0",
+				"fill": {
+					"radial": [86, 165, 16],
+					"stops": ["beeGold", "beeGoldDark"]
+				},
+				"part": "bee",
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M81 161 C78.5 165 78.5 175 81 179 L77 178.3 C74.5 174 74.5 166 77 161.7 Z M85 161.2 C82.5 165 82.5 175 85 178.8 L89 177.6 C86.5 174 86.5 166 89 162.4 Z M92 164.3 C94 166 95 168 95 170 C95 172 94 174 92 175.7 C93 172 93 168 92 164.3 Z",
+				"fill": "beeBand",
+				"part": "bee",
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M80 165 a6 2.5 0 1 0 12 0 a6 2.5 0 1 0 -12 0",
+				"fill": "#FFFFFF/0.45",
+				"blur": 1,
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M57 168 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0",
+				"fill": {
+					"radial": [62, 164, 10],
+					"stops": ["beeFuzz", "beeFuzzDark"]
+				},
+				"part": "bee",
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M64 165 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "#FFFFFF/0.3",
+				"blur": 1,
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M49 167 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": {
+					"radial": [53, 164, 8],
+					"stops": ["beeFuzzDark", "beeHead"]
+				},
+				"part": "bee",
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M50.8 165 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0",
+				"fill": "#FFFFFF/0.35",
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M52 162 C49 156 46 154 43 154 M54 161 C53 155 51 152 49 151",
+				"stroke": "beeBand",
+				"width": 2,
+				"part": "bee",
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M64 162 C66 146 74 140 79 143 C84 147 76 158 64 162 Z",
+				"fill": "wing/0.55",
+				"stroke": "#FFFFFF/0.6",
+				"width": 2,
+				"part": "bee",
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 2.6
+				}
+			},
+			{
+				"d": "M67 162 C74 148 88 144 92 150 C95 156 82 162 67 163 Z",
+				"fill": "wing/0.65",
+				"stroke": "#FFFFFF/0.6",
+				"width": 2,
+				"part": "bee",
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 2.6
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/honeycomb-frame-night.png",
+		"day": "renders/honeycomb-frame-day.png"
+	},
+	"checks": {
+		"look": 68,
+		"scores": {
+			"fill": 4,
+			"focus": 4,
+			"depth": 4,
+			"type": 3,
+			"fit": 5,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The outdoor hills-and-trees backdrop doesn't suit the inside of a hive, and the frame's cells crowd and clip at the edges with the bees overlapping the comb, while the small panel and bottom stage labels are too small for a phone held sideways.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

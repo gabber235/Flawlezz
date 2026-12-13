@@ -1,0 +1,42 @@
+{
+  "id": "moon-phases",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 33,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 8564,
+      "outputTokens": 1792,
+      "reasoningTokens": 1083,
+      "thinkMs": 6809,
+      "turns": 1,
+      "compileMs": 33,
+      "checkMs": 8,
+      "layoutMs": 146,
+      "firstFrameMs": 8,
+      "totalMs": 8759,
+      "lines": 38,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The Moon is a tiny dot beneath the Earth while a disconnected 'Left half lit' circle floats to the right, so the Sun–Earth–Moon geometry is confusing, the Moon nearly vanishes in the day render, and large parts of the stage are empty.",
+    "ms": 3153
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "supply-demand",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 8444,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 43,
+      "checkMs": 7,
+      "layoutMs": 90,
+      "firstFrameMs": 12,
+      "totalMs": 8596,
+      "lines": 48,
+      "errors": []
+    }
+  ]
+}

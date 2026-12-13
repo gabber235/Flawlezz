@@ -1,0 +1,21 @@
+{
+  "id": "animal-cell",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 14063,
+      "outputTokens": 0,
+      "compileMs": 122,
+      "checkMs": 11,
+      "layoutMs": 203,
+      "firstFrameMs": 45,
+      "totalMs": 14444,
+      "lines": 37,
+      "errors": [
+        "Step 1: Text \"Nucleus\" has a contrast of 3.7:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 2: Text \"Nucleus\" has a contrast of 4.2:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    }
+  ]
+}

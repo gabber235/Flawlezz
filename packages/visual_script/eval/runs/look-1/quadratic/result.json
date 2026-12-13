@@ -1,0 +1,32 @@
+{
+  "id": "quadratic",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 27738,
+      "outputTokens": 6322,
+      "compileMs": 225,
+      "checkMs": 616,
+      "layoutMs": 256,
+      "firstFrameMs": 25,
+      "totalMs": 28860,
+      "lines": 61,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "It is a plain graph on a generic backdrop with small labels and a flat clipped curve at y=10 that looks broken, so it lacks a hero illustration and atmospheric setting.",
+    "ms": 3725
+  }
+}

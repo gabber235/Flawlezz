@@ -1,0 +1,62 @@
+{
+  "id": "circuit",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "electric circuit battery bulb",
+      "ms": 0.073,
+      "loadMs": 14,
+      "hits": [
+        "telephone-switchboard",
+        "hourglass"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 19407,
+      "outputTokens": 4200,
+      "compileMs": 162,
+      "checkMs": 341,
+      "layoutMs": 206,
+      "firstFrameMs": 124,
+      "totalMs": 20240,
+      "lines": 44,
+      "errors": [
+        "Step 1: Text \"Resistance\" and text \"6 Ω\" overlap by 54 x 3 units. Move one of them."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 12951,
+      "outputTokens": 2243,
+      "compileMs": 107,
+      "checkMs": 21,
+      "layoutMs": 306,
+      "firstFrameMs": 22,
+      "totalMs": 13407,
+      "lines": 44,
+      "errors": [
+        "Step 1: Text \"Resistance\" and text \"6 Ω\" overlap by 54 x 3 units. Move one of them."
+      ]
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The circuit is a sparse triangle of thin lines with small components (tiny switch and resistor, battery partly overlapping the bench edge and left corner) and no single hero object, so the loop looks disconnected, with wires ending short of the switch and resistor and floating gaps between parts.",
+    "ms": 3566
+  }
+}

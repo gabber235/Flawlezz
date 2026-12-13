@@ -1,0 +1,33 @@
+{
+  "id": "projectile",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 29528,
+      "outputTokens": 6810,
+      "compileMs": 1137,
+      "checkMs": 606,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 31271,
+      "lines": 93,
+      "errors": [
+        "Step 1: The label \"Launch\" of dot \"ball\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 13530,
+      "outputTokens": 2823,
+      "compileMs": 294,
+      "checkMs": 513,
+      "layoutMs": 402,
+      "firstFrameMs": 900,
+      "totalMs": 15639,
+      "lines": 94,
+      "errors": []
+    }
+  ]
+}

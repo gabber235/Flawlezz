@@ -1,0 +1,997 @@
+{
+	"id": "town-street-plan",
+	"version": 1,
+	"kind": "subject",
+	"title": "Small town street plan",
+	"description": "An isometric small town on a grass block: a main road with a roundabout, a bridge over a canal, a train station, market, bakery, post office, school, church and a park with a fountain. Each place is a part and an anchor, so routes can be drawn between places. For directions in language lessons (left, right, opposite, behind), map reading, urban planning, wayfinding and route algorithms.",
+	"tags": [
+		"town",
+		"street plan",
+		"town map",
+		"directions",
+		"left and right",
+		"opposite",
+		"prepositions of place",
+		"asking the way",
+		"wayfinding",
+		"route",
+		"navigation",
+		"urban planning",
+		"train station",
+		"market",
+		"bakery",
+		"post office",
+		"school",
+		"park",
+		"fountain",
+		"church",
+		"bridge",
+		"canal",
+		"roundabout",
+		"isometric",
+		"shortest path"
+	],
+	"kinds": ["maps", "language structure"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: maps, language structure"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('t', 'town-street-plan', at: P(0, 0), size: 4, spots: [Spot('station', label: 'Train station')])\nLink('t.station', 't.bridge', style: 'dashed')  // one leg of a route\n// parts: station, market, bakery, post-office, school, park, fountain, church, bridge, roundabout, canal. anchors: north-end, south-end, west-end, east-end",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Asking the way in a small town',\n  steps: ['Leave the station', 'Over the bridge', 'At the roundabout', 'Arrive at the park'],\n  look: 'city',\n);\n\nScene frame(Frame f) {\n  final s = f.step;\n  String leg(int i) => s == i || (i == 2 && s == 3) ? 'accent' : (s > i ? 'good' : 'muted');\n  final spots = <Spot>[\n    if (s == 0) Spot('station', label: 'Train station', tone: 'accent'),\n    if (s == 0) Spot('bakery', label: 'Bakery'),\n    if (s == 1) Spot('bridge', label: 'Bridge', tone: 'accent'),\n    if (s == 1) Spot('market', label: 'Market'),\n    if (s == 2) Spot('roundabout', label: 'Roundabout', tone: 'accent'),\n    if (s == 2) Spot('church', label: 'Church'),\n    if (s == 3) Spot('park', label: 'Park', tone: 'good'),\n    if (s == 3) Spot('fountain', label: 'Fountain'),\n    if (s == 3) Spot('school', label: 'School'),\n  ];\n  final route = [['t.station', 't.bridge'], ['t.bridge', 't.roundabout'], ['t.roundabout', 't.park'], ['t.roundabout', 't.park']][s];\n  return Scene(\n    caption: [\n      'Come out of the train station and turn right onto the main road. The bakery is just opposite.',\n      'Go straight on over the bridge across the canal. The market is on your right.',\n      'At the roundabout, turn left. The church is now behind you.',\n      'Walk on a little: the park is on your right, opposite the school, with a fountain in the middle.',\n    ][s],\n    parts: [\n      Diagram(\n        things: [Subject('t', 'town-street-plan', at: P(0, 0), size: 4, spots: spots)],\n        links: [\n          Link('t.station', 't.bridge', style: 'dashed', tone: leg(0)),\n          Link('t.bridge', 't.roundabout', style: 'dashed', tone: leg(1)),\n          Link('t.roundabout', 't.park', style: 'dashed', tone: leg(2)),\n        ],\n        tokens: [Token('you', route[0], route[1], at: [0.5, 0.5, 0.05, 0.95][s], label: 'You', tone: 'accent')],\n      ),\n    ],\n    values: [\n      Value('Direction', ['Turn right', 'Straight on', 'Turn left', 'On your right'][s]),\n      Value('Landmark', ['Bakery opposite', 'Market on the right', 'Church behind you', 'Opposite the school'][s]),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [400, 300],
+		"ground": false,
+		"palette": {
+			"grass": ["#A8D98C", "#3E7A5E"],
+			"grassDark": ["#79B771", "#2A5A4C"],
+			"lawn": ["#8FD07A", "#4C9160"],
+			"soil": ["#D8B48C", "#5B4378"],
+			"soilDark": ["#B48D68", "#3E2C5C"],
+			"road": ["#E4DEEE", "#4C4677"],
+			"kerb": ["#BDB3D3", "#37315F"],
+			"mark": ["#FFFFFF", "#FFE6A0"],
+			"water": ["#86CFF5", "#4A86E8"],
+			"waterDark": ["#4F9EDB", "#2B4FB0"],
+			"stone": ["#F1E7D6", "#9C91C4"],
+			"stoneDark": ["#D2C2A8", "#6D62A0"],
+			"sand": ["#F0DDB5", "#7A6CA6"],
+			"gravel": ["#C2B4A6", "#4A4170"],
+			"rail": ["#7E7890", "#D0C8F0"],
+			"wood": ["#C98A4B", "#A66B3A"],
+			"woodDark": ["#8A5A2B", "#5E3B1D"],
+			"leaf": ["#66C46E", "#43A36E"],
+			"leafDark": ["#3B8F57", "#276E52"],
+			"churchWall": ["#F2ECF8", "#B3A7E0"],
+			"churchShade": ["#CFC4E6", "#7A6EB5"],
+			"slate": ["#8A84BE", "#6A62B0"],
+			"slateDark": ["#625C98", "#453E86"],
+			"stationWall": ["#EDBF8F", "#C4889A"],
+			"stationShade": ["#CE9662", "#8E5A78"],
+			"teal": ["#5DB8AC", "#3E9AA8"],
+			"tealDark": ["#3E8C84", "#2A6C80"],
+			"schoolWall": ["#F5C96E", "#E0A94A"],
+			"schoolShade": ["#D9A24A", "#A8742E"],
+			"bakeryWall": ["#FCE4D4", "#DDA9CC"],
+			"bakeryShade": ["#E8BFA4", "#A979A8"],
+			"roofRed": ["#EC7A62", "#D65A6E"],
+			"roofRedDark": ["#BC5249", "#97385A"],
+			"brick": ["#C8664F", "#B04E62"],
+			"brickDark": ["#9C4B3B", "#7E3548"],
+			"postWall": ["#FFE6A6", "#E8BC5E"],
+			"postShade": ["#EEC879", "#BC8C3C"],
+			"postBand": ["#4D7EE0", "#6A8BFF"],
+			"roofBlue": ["#7D9BE0", "#5A70D6"],
+			"awning": ["#FF8A6B", "#F06A6A"],
+			"awningAlt": ["#6FC7A0", "#4FB08E"],
+			"awningBlue": ["#78A8F0", "#5C86F0"],
+			"cream": ["#FFF7E8", "#F2E9FF"],
+			"window": ["#FFE3A0", "#FFD36B"],
+			"gold": ["#FFD36B", "#FFC23D"],
+			"apple": ["#F0584F", "#FF6B6B"],
+			"smoke": ["#FFFFFF", "#DCD4F5"],
+			"flag": ["#FF6B6B", "#FF7A8A"]
+		},
+		"parts": {
+			"station": {
+				"label": "Train station",
+				"at": [337, 166]
+			},
+			"market": {
+				"label": "Market",
+				"at": [262, 124]
+			},
+			"bakery": {
+				"label": "Bakery",
+				"at": [242, 218]
+			},
+			"post-office": {
+				"label": "Post office",
+				"at": [180, 234]
+			},
+			"school": {
+				"label": "School",
+				"at": [148, 196]
+			},
+			"park": {
+				"label": "Park",
+				"at": [113, 150]
+			},
+			"fountain": {
+				"label": "Fountain",
+				"at": [82, 138]
+			},
+			"church": {
+				"label": "Church",
+				"at": [195, 82]
+			},
+			"bridge": {
+				"label": "Bridge",
+				"at": [232, 176]
+			},
+			"roundabout": {
+				"label": "Roundabout",
+				"at": [172, 143]
+			},
+			"canal": {
+				"label": "Canal",
+				"at": [151, 226]
+			}
+		},
+		"anchors": {
+			"north-end": [266, 89],
+			"south-end": [77, 199],
+			"west-end": [105, 105],
+			"east-end": [295, 215]
+		},
+		"params": {},
+		"shapes": [
+			{
+				"d": "M16 178 L200 70 L388 178 L200 292 Z",
+				"fill": "#140B3A/0.22",
+				"blur": 12
+			},
+			{
+				"d": "M10 160 L200 270 L200 282 L10 172 Z",
+				"fill": {
+					"linear": [10, 160, 200, 282],
+					"stops": ["soil", "soilDark"]
+				}
+			},
+			{
+				"d": "M200 270 L390 160 L390 172 L200 282 Z",
+				"fill": "soilDark"
+			},
+			{
+				"d": "M128 228 L147 239 L147 251 L128 240 Z",
+				"fill": "waterDark",
+				"part": "canal"
+			},
+			{
+				"d": "M200 50 L390 160 L200 270 L10 160 Z",
+				"fill": {
+					"radial": [150, 100, 250],
+					"stops": ["grass", "grassDark"]
+				}
+			},
+			{
+				"d": "M12 160 L200 52 L388 160",
+				"stroke": "#FFFFFF/0.4",
+				"width": 2
+			},
+			{
+				"d": "M10 160 L200 270 L390 160",
+				"stroke": "grassDark",
+				"width": 2.5
+			},
+			{
+				"d": "M380 154 L388 159 L198 269 L190 264 Z",
+				"fill": "gravel"
+			},
+			{
+				"d": "M362.5 166 L368 169.4 M343.5 177 L349 180.4 M324.5 188 L330 191.4 M305.5 199 L311 202.4 M267.5 221 L273 224.4 M248.5 232 L254 235.4 M229.5 243 L235 246.4 M210.5 254 L216 257.4",
+				"stroke": "woodDark/0.8",
+				"width": 2
+			},
+			{
+				"d": "M382.4 155.6 L192.4 265.6 M386.2 157.8 L196.2 267.8",
+				"stroke": "rail",
+				"width": 2
+			},
+			{
+				"d": "M114 100 L304 210 L286 220 L96 110 Z",
+				"fill": {
+					"linear": [100, 100, 300, 220],
+					"stops": ["road", "kerb"]
+				}
+			},
+			{
+				"d": "M257 83 L276 94 L86 204 L67 193 Z",
+				"fill": {
+					"linear": [260, 85, 80, 200],
+					"stops": ["road", "kerb"]
+				}
+			},
+			{
+				"d": "M95.5 110.5 L152.5 143.5 M171.5 154.5 L285.5 220.5 M257 83 L171.5 132.5 M152.5 143.5 L67 193",
+				"stroke": "kerb",
+				"width": 2
+			},
+			{
+				"d": "M110.7 108.3 L118.3 112.7 M129.7 119.3 L137.3 123.7 M200 160 L207.6 164.4 M257 193 L264.6 197.4 M276 204 L283.6 208.4 M257 94 L249.4 98.4 M238 105 L230.4 109.4 M219 116 L211.4 120.4 M133.5 165.5 L125.9 169.9 M114.5 176.5 L106.9 180.9 M95.5 187.5 L87.9 191.9",
+				"stroke": "mark/0.85",
+				"width": 2
+			},
+			{
+				"d": "M318 118 L337 129 L147 239 L128 228 Z",
+				"fill": {
+					"linear": [318, 118, 147, 239],
+					"stops": ["water", "waterDark"]
+				},
+				"part": "canal"
+			},
+			{
+				"d": "M300 135 L290 141 M267 161 L259 166 M159 219 L151 224",
+				"stroke": "#FFFFFF/0.6",
+				"width": 2,
+				"part": "canal",
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.4,
+					"period": 3
+				}
+			},
+			{
+				"d": "M318 118 L128 228 M337 129 L147 239",
+				"stroke": "stone",
+				"width": 2.5
+			},
+			{
+				"d": "M141.5 143.5 a30 17 0 1 0 60 0 a30 17 0 1 0 -60 0",
+				"fill": "road",
+				"stroke": "kerb",
+				"width": 2,
+				"part": "roundabout"
+			},
+			{
+				"d": "M155.5 143.5 a16 9 0 1 0 32 0 a16 9 0 1 0 -32 0",
+				"fill": {
+					"radial": [166, 140, 18],
+					"stops": ["lawn", "leafDark"]
+				},
+				"stroke": "stone",
+				"width": 2,
+				"part": "roundabout"
+			},
+			{
+				"d": "M170 144 L173 144 L172.3 128 L170.7 128 Z",
+				"fill": {
+					"linear": [170, 128, 173, 144],
+					"stops": ["stone", "stoneDark"]
+				},
+				"part": "roundabout"
+			},
+			{
+				"d": "M170.7 128 L172.3 128 L171.5 124 Z",
+				"fill": "gold"
+			},
+			{
+				"d": "M92 119 L137 146 L69 185 L23 159 Z",
+				"fill": {
+					"linear": [60, 120, 90, 185],
+					"stops": ["lawn", "grassDark"]
+				},
+				"stroke": "leafDark",
+				"width": 3,
+				"part": "park"
+			},
+			{
+				"d": "M113 129 L45 169 M61 137 L107 163",
+				"stroke": "sand",
+				"width": 4,
+				"part": "park"
+			},
+			{
+				"d": "M270 104 L301 122 L234 160 L204 142 Z",
+				"fill": {
+					"linear": [204, 104, 301, 160],
+					"stops": ["stone", "sand"]
+				},
+				"part": "market"
+			},
+			{
+				"d": "M270 104 L301 122 L234 160 L204 142 Z",
+				"stroke": "stoneDark",
+				"width": 2
+			},
+			{
+				"d": "M208 174 L234 189 L234 196 L208 181 Z",
+				"fill": {
+					"linear": [208, 174, 234, 196],
+					"stops": ["stoneDark", "slateDark"]
+				},
+				"part": "bridge"
+			},
+			{
+				"d": "M213.2 184 Q221 178 228.8 193 Z",
+				"fill": "waterDark",
+				"part": "bridge"
+			},
+			{
+				"d": "M230 160 L257 176 L234 189 L208 174 Z",
+				"fill": {
+					"linear": [215, 160, 250, 189],
+					"stops": ["stone", "stoneDark"]
+				},
+				"part": "bridge"
+			},
+			{
+				"d": "M230 154 L257 170 M208 168 L234 183 M230 160 L230 154 M243.5 168 L243.5 162 M257 176 L257 170 M208 174 L208 168 M221 181.5 L221 175.5 M234 189 L234 183",
+				"stroke": "cream",
+				"width": 2,
+				"part": "bridge"
+			},
+			{
+				"d": "M208 72 L240 89 L218 104 L185 86 Z",
+				"fill": "#140B3A/0.18",
+				"blur": 4
+			},
+			{
+				"d": "M200 42 L230 59 L219 46 L189 29 Z",
+				"fill": "slateDark",
+				"part": "church"
+			},
+			{
+				"d": "M177 81 L208 98 L208 72 L177 55 Z",
+				"fill": {
+					"linear": [190, 55, 190, 98],
+					"stops": [["churchWall", 0], ["churchWall", 0.55], ["churchShade", 1]]
+				},
+				"part": "church"
+			},
+			{
+				"d": "M208 98 L230 85 L230 59 L208 72 Z",
+				"fill": {
+					"linear": [220, 59, 220, 98],
+					"stops": [["churchShade", 0], ["churchShade", 0.6], ["slate", 1]]
+				},
+				"part": "church"
+			},
+			{
+				"d": "M177 55 L208 72 L219 46 L189 29 Z",
+				"fill": {
+					"linear": [189, 29, 192, 72],
+					"stops": ["slate", "slateDark"]
+				},
+				"part": "church"
+			},
+			{
+				"d": "M208 72 L230 59 L219 46 Z",
+				"fill": "churchShade",
+				"part": "church"
+			},
+			{
+				"d": "M189 29 L219 46",
+				"stroke": "#FFFFFF/0.5",
+				"width": 2
+			},
+			{
+				"d": "M183.2 78.4 L186.3 80.1 L186.3 70.1 C186.3 66.5 183.2 64.8 183.2 68.4 Z M195.6 85.2 L198.7 86.9 L198.7 76.9 C198.7 73.3 195.6 71.6 195.6 75.2 Z",
+				"fill": "window",
+				"part": "church"
+			},
+			{
+				"d": "M189.4 87.8 L193.1 89.8 L193.1 79.8 C193.1 75.8 189.4 73.8 189.4 77.8 Z",
+				"fill": "woodDark",
+				"part": "church"
+			},
+			{
+				"d": "M213 95 L223 101 L223 51 L213 45 Z",
+				"fill": {
+					"linear": [218, 45, 218, 101],
+					"stops": [["churchWall", 0], ["churchWall", 0.55], ["churchShade", 1]]
+				},
+				"part": "church"
+			},
+			{
+				"d": "M223 101 L234 94 L234 44 L223 51 Z",
+				"fill": {
+					"linear": [228, 44, 228, 101],
+					"stops": [["churchShade", 0], ["churchShade", 0.6], ["slate", 1]]
+				},
+				"part": "church"
+			},
+			{
+				"d": "M216 58.8 L220 61.2 L220 55.2 C220 52 216 50 216 53 Z",
+				"fill": "gold",
+				"part": "church"
+			},
+			{
+				"d": "M213 45 L223 51 L224 8 Z",
+				"fill": {
+					"linear": [213, 8, 223, 51],
+					"stops": ["slate", "slateDark"]
+				},
+				"part": "church"
+			},
+			{
+				"d": "M223 51 L234 44 L224 8 Z",
+				"fill": "slateDark",
+				"part": "church"
+			},
+			{
+				"d": "M222 8 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "gold"
+			},
+			{
+				"d": "M253 120 L268 129 L268 121 L253 112 Z",
+				"fill": "wood",
+				"part": "market"
+			},
+			{
+				"d": "M268 129 L284 120 L284 112 L268 121 Z",
+				"fill": "woodDark",
+				"part": "market"
+			},
+			{
+				"d": "M268 104 L284 112 L268 121 L253 112 Z",
+				"fill": {
+					"linear": [253, 104, 284, 121],
+					"stops": ["sand", "wood"]
+				},
+				"part": "market"
+			},
+			{
+				"d": "M259.5 115 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M264.5 117.5 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M270.5 115 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "apple",
+				"part": "market"
+			},
+			{
+				"d": "M253 112 L253 100 M268 121 L268 109 M284 112 L284 102",
+				"stroke": "woodDark",
+				"width": 2
+			},
+			{
+				"d": "M268 88 L286 98 L268 109 L251 98 Z",
+				"fill": {
+					"linear": [255, 88, 280, 109],
+					"stops": ["awning", "roofRedDark"]
+				},
+				"part": "market"
+			},
+			{
+				"d": "M251 98 L268 109 L268 113 L251 102 Z",
+				"fill": "awning",
+				"part": "market"
+			},
+			{
+				"d": "M268 109 L286 98 L286 102 L268 113 Z",
+				"fill": "roofRedDark",
+				"part": "market"
+			},
+			{
+				"d": "M272.5 90.5 L255 101 M281.5 95.5 L264 106 M255 100 L255 104 M263.5 105 L263.5 109",
+				"stroke": "cream",
+				"width": 3
+			},
+			{
+				"d": "M223 138 L238 147 L238 139 L223 130 Z",
+				"fill": "wood",
+				"part": "market"
+			},
+			{
+				"d": "M238 147 L254 138 L254 130 L238 139 Z",
+				"fill": "woodDark",
+				"part": "market"
+			},
+			{
+				"d": "M238 122 L254 130 L238 139 L223 130 Z",
+				"fill": {
+					"linear": [223, 122, 254, 139],
+					"stops": ["sand", "wood"]
+				},
+				"part": "market"
+			},
+			{
+				"d": "M229.5 133 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M234.5 135.5 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M240.5 133 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "gold",
+				"part": "market"
+			},
+			{
+				"d": "M223 130 L223 118 M238 139 L238 127 M254 130 L254 120",
+				"stroke": "woodDark",
+				"width": 2
+			},
+			{
+				"d": "M238 106 L256 116 L238 127 L221 116 Z",
+				"fill": {
+					"linear": [225, 106, 250, 127],
+					"stops": ["awningAlt", "leafDark"]
+				},
+				"part": "market"
+			},
+			{
+				"d": "M221 116 L238 127 L238 131 L221 120 Z",
+				"fill": "awningAlt",
+				"part": "market"
+			},
+			{
+				"d": "M238 127 L256 116 L256 120 L238 131 Z",
+				"fill": "leafDark",
+				"part": "market"
+			},
+			{
+				"d": "M242.5 108.5 L225 119 M251.5 113.5 L234 124 M225 118 L225 122 M233.5 123 L233.5 127",
+				"stroke": "cream",
+				"width": 3
+			},
+			{
+				"d": "M86 133 a9 3.5 0 1 0 18 0 a9 3.5 0 1 0 -18 0 M112 149 a9 3.5 0 1 0 18 0 a9 3.5 0 1 0 -18 0 M40 160 a9 3.5 0 1 0 18 0 a9 3.5 0 1 0 -18 0 M60 184 a9 3.5 0 1 0 18 0 a9 3.5 0 1 0 -18 0",
+				"fill": "#140B3A/0.2",
+				"blur": 2
+			},
+			{
+				"d": "M88 131 L92 131 L92 119 L88 119 Z M114 147 L118 147 L118 135 L114 135 Z M42 158 L46 158 L46 146 L42 146 Z M62 182 L66 182 L66 170 L62 170 Z",
+				"fill": {
+					"linear": [0, 120, 0, 182],
+					"stops": ["wood", "woodDark"]
+				},
+				"part": "park"
+			},
+			{
+				"d": "M78 113 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+				"fill": {
+					"radial": [86, 108, 16],
+					"stops": ["leaf", "leafDark"]
+				},
+				"part": "park"
+			},
+			{
+				"d": "M104 129 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+				"fill": {
+					"radial": [112, 124, 16],
+					"stops": ["leaf", "leafDark"]
+				},
+				"part": "park"
+			},
+			{
+				"d": "M32 140 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+				"fill": {
+					"radial": [40, 135, 16],
+					"stops": ["leaf", "leafDark"]
+				},
+				"part": "park"
+			},
+			{
+				"d": "M67 145 L67 149 A15 7.5 0 0 0 97 149 L97 145 Z",
+				"fill": "stoneDark",
+				"part": "fountain"
+			},
+			{
+				"d": "M67 145 a15 7.5 0 1 0 30 0 a15 7.5 0 1 0 -30 0",
+				"fill": {
+					"linear": [67, 138, 97, 152],
+					"stops": ["cream", "stone"]
+				},
+				"part": "fountain"
+			},
+			{
+				"d": "M70 145 a12 5.6 0 1 0 24 0 a12 5.6 0 1 0 -24 0",
+				"fill": {
+					"linear": [70, 140, 94, 150],
+					"stops": ["water", "waterDark"]
+				},
+				"part": "fountain"
+			},
+			{
+				"d": "M80.5 146 L83.5 146 L83.5 133 L80.5 133 Z",
+				"fill": {
+					"linear": [80, 133, 84, 146],
+					"stops": ["stone", "stoneDark"]
+				},
+				"part": "fountain"
+			},
+			{
+				"d": "M76 133 a6 2.5 0 1 0 12 0 a6 2.5 0 1 0 -12 0",
+				"fill": "stone",
+				"part": "fountain"
+			},
+			{
+				"d": "M72 135 a10 8 0 1 0 20 0 a10 8 0 1 0 -20 0",
+				"fill": "water/0.35",
+				"blur": 5,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.12,
+					"period": 2.4,
+					"origin": [82, 135]
+				}
+			},
+			{
+				"d": "M82 132 C79 124 74 126 72 142 M82 132 C85 124 90 126 92 142 M82 132 L82 122",
+				"stroke": "water",
+				"width": 2,
+				"part": "fountain",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.06,
+					"period": 2.4,
+					"origin": [82, 140]
+				}
+			},
+			{
+				"d": "M52 164 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+				"fill": {
+					"radial": [60, 159, 16],
+					"stops": ["leaf", "leafDark"]
+				},
+				"part": "park"
+			},
+			{
+				"d": "M82 107 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M108 123 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M36 134 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M56 158 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": "#FFFFFF/0.28",
+				"blur": 2
+			},
+			{
+				"d": "M341 149 L370 165 L320 194 L291 177 Z",
+				"fill": "#140B3A/0.18",
+				"blur": 4
+			},
+			{
+				"d": "M333 123 L283 151 L297.5 139.5 L347.5 111 Z",
+				"fill": "tealDark",
+				"part": "station"
+			},
+			{
+				"d": "M283 173 L312 190 L312 168 L283 151 Z",
+				"fill": {
+					"linear": [297, 151, 297, 190],
+					"stops": [
+						["stationWall", 0],
+						["stationWall", 0.55],
+						["stationShade", 1]
+					]
+				},
+				"part": "station"
+			},
+			{
+				"d": "M312 190 L362 161 L362 139 L312 168 Z",
+				"fill": {
+					"linear": [337, 139, 337, 190],
+					"stops": [["stationShade", 0], ["stationShade", 0.6], ["woodDark", 1]]
+				},
+				"part": "station"
+			},
+			{
+				"d": "M362 139 L312 168 L297.5 139.5 L347.5 111 Z",
+				"fill": {
+					"linear": [330, 111, 340, 168],
+					"stops": ["teal", "tealDark"]
+				},
+				"part": "station"
+			},
+			{
+				"d": "M283 151 L312 168 L297.5 139.5 Z",
+				"fill": {
+					"linear": [297, 139, 297, 168],
+					"stops": ["stationWall", "stationShade"]
+				},
+				"part": "station"
+			},
+			{
+				"d": "M297.5 139.5 L347.5 111",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2
+			},
+			{
+				"d": "M293.5 155 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": "cream",
+				"stroke": "woodDark",
+				"width": 2,
+				"part": "station"
+			},
+			{
+				"d": "M318 181.5 L323 178.6 L323 171.6 C323 167.6 318 170.5 318 174.5 Z M330 174.6 L335 171.7 L335 164.7 C335 160.7 330 163.6 330 167.6 Z M342 167.6 L347 164.7 L347 157.7 C347 153.7 342 156.6 342 160.6 Z M354 160.6 L359 157.7 L359 150.7 C359 146.7 354 149.6 354 153.6 Z",
+				"fill": "window/0.55",
+				"blur": 4
+			},
+			{
+				"d": "M318 181.5 L323 178.6 L323 171.6 C323 167.6 318 170.5 318 174.5 Z M330 174.6 L335 171.7 L335 164.7 C335 160.7 330 163.6 330 167.6 Z M342 167.6 L347 164.7 L347 157.7 C347 153.7 342 156.6 342 160.6 Z M354 160.6 L359 157.7 L359 150.7 C359 146.7 354 149.6 354 153.6 Z",
+				"fill": "window",
+				"part": "station"
+			},
+			{
+				"d": "M293.2 179 L301.9 184 L301.9 171 C301.9 165 293.2 160 293.2 166 Z",
+				"fill": "woodDark",
+				"part": "station"
+			},
+			{
+				"d": "M162.4 177.2 L192.8 194.8 L143.4 223.4 L113 205.8 Z",
+				"fill": "#140B3A/0.18",
+				"blur": 4
+			},
+			{
+				"d": "M105 202 L135.4 219.4 L135.4 195.4 L105 178 Z",
+				"fill": {
+					"linear": [120, 178, 120, 219],
+					"stops": [["schoolWall", 0], ["schoolWall", 0.55], ["schoolShade", 1]]
+				},
+				"part": "school"
+			},
+			{
+				"d": "M135.4 219.4 L184.8 190.8 L184.8 166.8 L135.4 195.4 Z",
+				"fill": {
+					"linear": [160, 167, 160, 219],
+					"stops": [["schoolShade", 0], ["schoolShade", 0.6], ["woodDark", 1]]
+				},
+				"part": "school"
+			},
+			{
+				"d": "M154.4 149.2 L184.8 166.8 L135.4 195.4 L105 178 Z",
+				"fill": "stone",
+				"part": "school"
+			},
+			{
+				"d": "M153 152.7 L178.8 167.6 L136.8 192 L111 177.2 Z",
+				"fill": {
+					"linear": [130, 152, 160, 192],
+					"stops": ["stoneDark", "stone"]
+				},
+				"part": "school"
+			},
+			{
+				"d": "M140.3 211.5 L145.3 208.7 L145.3 202.7 L140.3 205.5 Z M151.2 205.2 L156.1 202.4 L156.1 196.4 L151.2 199.2 Z M162.1 199 L167 196.1 L167 190.1 L162.1 193 Z M173 192.7 L177.9 189.8 L177.9 183.8 L173 186.7 Z M140.3 202.5 L145.3 199.7 L145.3 193.7 L140.3 196.5 Z M151.2 196.2 L156.1 193.4 L156.1 187.4 L151.2 190.2 Z M162.1 190 L167 187.1 L167 181.1 L162.1 184 Z M173 183.7 L177.9 180.8 L177.9 174.8 L173 177.7 Z",
+				"fill": "window/0.5",
+				"blur": 3
+			},
+			{
+				"d": "M140.3 211.5 L145.3 208.7 L145.3 202.7 L140.3 205.5 Z M151.2 205.2 L156.1 202.4 L156.1 196.4 L151.2 199.2 Z M162.1 199 L167 196.1 L167 190.1 L162.1 193 Z M173 192.7 L177.9 189.8 L177.9 183.8 L173 186.7 Z M140.3 202.5 L145.3 199.7 L145.3 193.7 L140.3 196.5 Z M151.2 196.2 L156.1 193.4 L156.1 187.4 L151.2 190.2 Z M162.1 190 L167 187.1 L167 181.1 L162.1 184 Z M173 183.7 L177.9 180.8 L177.9 174.8 L173 177.7 Z M108.6 198.1 L113.5 200.9 L113.5 194.9 L108.6 192.1 Z M126.9 208.5 L131.8 211.3 L131.8 205.3 L126.9 202.5 Z M108.6 189.1 L113.5 191.9 L113.5 185.9 L108.6 183.1 Z M126.9 199.5 L131.8 202.3 L131.8 196.3 L126.9 193.5 Z",
+				"fill": "window",
+				"part": "school"
+			},
+			{
+				"d": "M117.8 209.3 L122.6 212.1 L122.6 201.1 L117.8 198.3 Z",
+				"fill": "woodDark",
+				"part": "school"
+			},
+			{
+				"d": "M156 155 L156 127",
+				"stroke": "woodDark",
+				"width": 2
+			},
+			{
+				"d": "M156 127 L171 131 L156 136 Z",
+				"fill": {
+					"linear": [156, 127, 171, 136],
+					"stops": ["flag", "roofRedDark"]
+				},
+				"part": "school",
+				"motion": {
+					"kind": "sway",
+					"amount": 6,
+					"period": 3,
+					"origin": [156, 131]
+				}
+			},
+			{
+				"d": "M206.5 198.7 L191.3 207.5 L191.3 211 L206.5 202.2 Z",
+				"fill": "woodDark",
+				"motion": {
+					"kind": "bob",
+					"amount": 1,
+					"period": 3.5
+				}
+			},
+			{
+				"d": "M205.7 194.1 L206.5 198.7 L191.3 207.5 L182.9 207.3 L182.9 202.7 L198.1 193.9 Z",
+				"fill": {
+					"linear": [183, 194, 206, 207],
+					"stops": ["wood", "woodDark"]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 1,
+					"period": 3.5
+				}
+			},
+			{
+				"d": "M191.5 199 L197 202.3",
+				"stroke": "cream",
+				"width": 2,
+				"motion": {
+					"kind": "bob",
+					"amount": 1,
+					"period": 3.5
+				}
+			},
+			{
+				"d": "M236.5 207 L263 222 L236.5 238 L210 222 Z",
+				"fill": "#140B3A/0.18",
+				"blur": 4
+			},
+			{
+				"d": "M228.5 183 L255 198 L241.75 186 L215.25 170.5 Z",
+				"fill": "roofRedDark",
+				"part": "bakery"
+			},
+			{
+				"d": "M202 218 L228.5 234 L228.5 214 L202 198 Z",
+				"fill": {
+					"linear": [215, 198, 215, 234],
+					"stops": [["bakeryWall", 0], ["bakeryWall", 0.55], ["bakeryShade", 1]]
+				},
+				"part": "bakery"
+			},
+			{
+				"d": "M228.5 234 L255 218 L255 198 L228.5 214 Z",
+				"fill": {
+					"linear": [242, 198, 242, 234],
+					"stops": [["bakeryShade", 0], ["bakeryShade", 0.6], ["brickDark", 1]]
+				},
+				"part": "bakery"
+			},
+			{
+				"d": "M202 198 L228.5 214 L241.75 186 L215.25 170.5 Z",
+				"fill": {
+					"linear": [215, 170, 212, 214],
+					"stops": ["roofRed", "roofRedDark"]
+				},
+				"part": "bakery"
+			},
+			{
+				"d": "M228.5 214 L255 198 L241.75 186 Z",
+				"fill": "bakeryShade",
+				"part": "bakery"
+			},
+			{
+				"d": "M215.25 170.5 L241.75 186",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2
+			},
+			{
+				"d": "M220 183 L226 186.5 L226 172 L220 168.5 Z",
+				"fill": "brick",
+				"part": "bakery"
+			},
+			{
+				"d": "M226 186.5 L230 184 L230 169.5 L226 172 Z",
+				"fill": "brickDark",
+				"part": "bakery"
+			},
+			{
+				"d": "M220 168.5 L226 172 L230 169.5 L224 166 Z",
+				"fill": "stoneDark"
+			},
+			{
+				"d": "M222 160 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M224.5 151 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M228.5 141 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0",
+				"fill": "smoke/0.75",
+				"blur": 1,
+				"motion": {
+					"kind": "bob",
+					"amount": 2.5,
+					"period": 4
+				}
+			},
+			{
+				"d": "M231.7 230 L241.75 224 L241.75 217 L231.7 223 Z",
+				"fill": "window",
+				"part": "bakery"
+			},
+			{
+				"d": "M245 224 L249.7 221 L249.7 210 L245 213 Z",
+				"fill": "woodDark",
+				"part": "bakery"
+			},
+			{
+				"d": "M228.5 221 L255 205 L260 210 L233 226 Z",
+				"fill": {
+					"linear": [228, 205, 260, 226],
+					"stops": ["awningAlt", "leafDark"]
+				},
+				"part": "bakery"
+			},
+			{
+				"d": "M235 217 L239.7 222 M241.75 213 L246.3 218 M248.4 209 L253 214",
+				"stroke": "cream",
+				"width": 3
+			},
+			{
+				"d": "M255 196 L262 200",
+				"stroke": "woodDark",
+				"width": 2
+			},
+			{
+				"d": "M258 203 a4.5 3 0 1 0 9 0 a4.5 3 0 1 0 -9 0",
+				"fill": {
+					"linear": [258, 200, 267, 206],
+					"stops": ["gold", "wood"]
+				},
+				"part": "bakery"
+			},
+			{
+				"d": "M198.5 229 L225 244 L198.5 260 L172 244 Z",
+				"fill": "#140B3A/0.18",
+				"blur": 4
+			},
+			{
+				"d": "M164 240 L190.5 256 L190.5 234 L164 218 Z",
+				"fill": {
+					"linear": [177, 218, 177, 256],
+					"stops": [["postWall", 0], ["postWall", 0.55], ["postShade", 1]]
+				},
+				"part": "post-office"
+			},
+			{
+				"d": "M190.5 256 L217 240 L217 218 L190.5 234 Z",
+				"fill": {
+					"linear": [204, 218, 204, 256],
+					"stops": [["postShade", 0], ["postShade", 0.6], ["woodDark", 1]]
+				},
+				"part": "post-office"
+			},
+			{
+				"d": "M190.5 203 L217 218 L190.5 234 L164 218 Z",
+				"fill": "stone",
+				"part": "post-office"
+			},
+			{
+				"d": "M190.5 206 L211.7 218.2 L190.5 230.4 L169.3 218.2 Z",
+				"fill": {
+					"linear": [180, 206, 200, 230],
+					"stops": ["roofBlue", "postBand"]
+				},
+				"part": "post-office"
+			},
+			{
+				"d": "M164 224 L190.5 240 L190.5 236 L164 220 Z M190.5 240 L217 224 L217 220 L190.5 236 Z",
+				"fill": "postBand",
+				"part": "post-office"
+			},
+			{
+				"d": "M172 240.8 L182.6 247.2 L182.6 239.2 L172 232.8 Z",
+				"fill": "cream",
+				"part": "post-office"
+			},
+			{
+				"d": "M172 232.8 L177.3 240 L182.6 239.2",
+				"stroke": "postBand",
+				"width": 2
+			},
+			{
+				"d": "M201 249.6 L206.4 246.4 L206.4 234.4 L201 237.6 Z",
+				"fill": "postBand",
+				"part": "post-office"
+			},
+			{
+				"d": "M193 249.4 L198.5 246.2 L198.5 239.2 L193 242.4 Z M209 239.8 L214.4 236.6 L214.4 229.6 L209 232.8 Z",
+				"fill": "window",
+				"part": "post-office"
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/town-street-plan-night.png",
+		"day": "renders/town-street-plan-day.png"
+	},
+	"checks": {
+		"look": 64,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 4,
+			"fit": 4,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The town block sits small and off-center with empty stage around it, the generic skyline backdrop is not specific to the topic, and the 'You' tag and park/fountain labels crowd and overlap the park area.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

@@ -1,0 +1,32 @@
+{
+  "id": "projectile",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16422,
+      "outputTokens": 3442,
+      "compileMs": 2232,
+      "checkMs": 831,
+      "layoutMs": 605,
+      "firstFrameMs": 504,
+      "totalMs": 20594,
+      "lines": 59,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The scene is a plain graph with a thin arc and a tiny ball and no launcher (cannon or thrower), so there is no hero object, and the lower third of the stage is empty ground while the labels 'Path' and 'Lands' are small and the ball is barely visible.",
+    "ms": 4507
+  }
+}

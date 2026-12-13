@@ -1,0 +1,32 @@
+{
+  "id": "bubble-sort",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 41286,
+      "outputTokens": 9498,
+      "compileMs": 309,
+      "checkMs": 24,
+      "layoutMs": 931,
+      "firstFrameMs": 67,
+      "totalMs": 42617,
+      "lines": 72,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a generic bar chart with a plain gradient backdrop and no hero object or bubble-themed illustration, so the topic is only conveyed by small, thin labels, and the final state leaves the two highlighted bars with the same weight as the rest.",
+    "ms": 3765
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "projectile",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 18,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 12732,
+      "outputTokens": 2921,
+      "reasoningTokens": 2011,
+      "thinkMs": 10311,
+      "turns": 1,
+      "compileMs": 987,
+      "checkMs": 563,
+      "layoutMs": 194,
+      "firstFrameMs": 299,
+      "totalMs": 14775,
+      "lines": 56,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The ball is only a tiny dot at the landing point and there is no launcher, cannon or hero object, so the scene reads as a generic chart with a thin arc and small axis labels rather than an illustration of a ball being launched.",
+    "ms": 2994
+  }
+}

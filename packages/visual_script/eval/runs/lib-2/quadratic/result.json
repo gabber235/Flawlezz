@@ -1,0 +1,44 @@
+{
+  "id": "quadratic",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "parabola graph vertex",
+      "ms": 0.067,
+      "loadMs": 38,
+      "hits": [
+        "maze-grid"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 32233,
+      "outputTokens": 7032,
+      "compileMs": 153,
+      "checkMs": 503,
+      "layoutMs": 125,
+      "firstFrameMs": 14,
+      "totalMs": 33028,
+      "lines": 74,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a plain thin-line graph on a generic gradient backdrop with small dots and small labels, lacking a hero illustration or atmospheric depth, and the x1 label sits cramped against the curve and axis.",
+    "ms": 3362
+  }
+}

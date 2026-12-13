@@ -1,0 +1,1698 @@
+[
+	{
+		"query": "Projectile motion: a ball launched from the ground at an angle the learner can change. Show the path through the air and where it lands. Steps: aim, flight, landing.",
+		"ms": 264.29103302001954,
+		"hits": [
+			{ "id": "hot-air-balloon", "score": 0.03252247488101534 },
+			{ "id": "maze-grid", "score": 0.029910714285714284 },
+			{ "id": "island-contour-relief", "score": 0.01639344262295082 },
+			{ "id": "glass-kettle-boiling", "score": 0.016129032258064516 },
+			{ "id": "jar-of-marbles", "score": 0.015873015873015872 },
+			{ "id": "water-molecule", "score": 0.015873015873015872 },
+			{ "id": "hourglass", "score": 0.015625 },
+			{ "id": "sourdough-starter-jar", "score": 0.015384615384615385 },
+			{ "id": "town-street-plan", "score": 0.015384615384615385 },
+			{ "id": "tower-of-hanoi", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "A simple circuit: a battery, a switch and a bulb in a loop. When the switch closes, current flows and the bulb lights. Let the learner change the resistance and show the current from Ohm's law.",
+		"ms": 258.5025779876709,
+		"hits": [
+			{ "id": "glass-kettle-boiling", "score": 0.032266458495966696 },
+			{ "id": "hourglass", "score": 0.031754032258064516 },
+			{ "id": "telephone-switchboard", "score": 0.01639344262295082 },
+			{ "id": "sourdough-starter-jar", "score": 0.016129032258064516 },
+			{ "id": "island-contour-relief", "score": 0.015873015873015872 },
+			{ "id": "balance-scale", "score": 0.015625 },
+			{ "id": "reaction-equation", "score": 0.015384615384615385 },
+			{ "id": "world-map-continents", "score": 0.015384615384615385 },
+			{ "id": "neuron", "score": 0.015151515151515152 },
+			{ "id": "cutaway-callouts", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "The TCP three way handshake between a laptop and a server: SYN, SYN-ACK, ACK, then the connection is open. One step per message.",
+		"ms": 260.9549662780762,
+		"hits": [
+			{ "id": "sorted-bookshelf", "score": 0.03125763125763126 },
+			{ "id": "town-street-plan", "score": 0.030886196246139225 },
+			{ "id": "fan-of-playing-cards", "score": 0.01639344262295082 },
+			{ "id": "stack-of-plates", "score": 0.016129032258064516 },
+			{ "id": "dictionary-entry-open", "score": 0.016129032258064516 },
+			{ "id": "neuron", "score": 0.015873015873015872 },
+			{ "id": "telephone-switchboard", "score": 0.015625 },
+			{ "id": "compost-bin-cutaway", "score": 0.015625 },
+			{ "id": "pictogram-bars", "score": 0.015384615384615385 },
+			{ "id": "tower-of-hanoi", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "The parts of an animal cell: membrane, nucleus, mitochondria, endoplasmic reticulum and Golgi apparatus. Each step points out one part and what it does.",
+		"ms": 246.50336987304686,
+		"hits": [
+			{ "id": "neuron", "score": 0.03278688524590164 },
+			{ "id": "cutaway-callouts", "score": 0.03225806451612903 },
+			{ "id": "human-ear", "score": 0.015873015873015872 },
+			{ "id": "pizza-fractions", "score": 0.015873015873015872 },
+			{ "id": "enzyme-and-substrate", "score": 0.015625 },
+			{ "id": "acoustic-guitar", "score": 0.015625 },
+			{ "id": "dna-double-helix", "score": 0.015384615384615385 },
+			{ "id": "salt-crystal-lattice", "score": 0.015384615384615385 },
+			{ "id": "human-eye", "score": 0.015151515151515152 },
+			{ "id": "flower-cross-section", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "How blood flows through the heart: body to right atrium, right ventricle, lungs, left atrium, left ventricle, back to the body. One step per stage of the flow.",
+		"ms": 260.60601412963865,
+		"hits": [
+			{ "id": "human-heart", "score": 0.03278688524590164 },
+			{ "id": "reaction-equation", "score": 0.031746031746031744 },
+			{ "id": "human-eye", "score": 0.03076923076923077 },
+			{ "id": "mouth-articulation-section", "score": 0.016129032258064516 },
+			{ "id": "acoustic-guitar", "score": 0.016129032258064516 },
+			{ "id": "volcano-cutaway", "score": 0.015625 },
+			{ "id": "town-street-plan", "score": 0.015625 },
+			{ "id": "cutaway-callouts", "score": 0.015151515151515152 },
+			{ "id": "flower-cross-section", "score": 0.014925373134328358 },
+			{ "id": "neuron", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "The water molecule: two hydrogen atoms bonded to one oxygen, the bent shape with its 104.5 degree angle, and the partial charges that make it polar.",
+		"ms": 258.16974006652833,
+		"hits": [
+			{ "id": "water-molecule", "score": 0.03278688524590164 },
+			{ "id": "salt-crystal-lattice", "score": 0.03200204813108039 },
+			{ "id": "caffeine-molecule", "score": 0.0315136476426799 },
+			{ "id": "dna-double-helix", "score": 0.029910714285714284 },
+			{ "id": "human-heart", "score": 0.029877369007803793 },
+			{ "id": "glass-kettle-boiling", "score": 0.015873015873015872 },
+			{ "id": "reaction-equation", "score": 0.015625 },
+			{ "id": "enzyme-and-substrate", "score": 0.015151515151515152 },
+			{ "id": "water-tower", "score": 0.014925373134328358 },
+			{ "id": "globe-on-stand", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "Burning methane: CH4 + 2 O2 becomes CO2 + 2 H2O. Show the molecules before, the bonds breaking, and the atoms rearranged into the products.",
+		"ms": 275.27463813781736,
+		"hits": [
+			{ "id": "reaction-equation", "score": 0.032266458495966696 },
+			{ "id": "enzyme-and-substrate", "score": 0.032266458495966696 },
+			{ "id": "water-molecule", "score": 0.03225806451612903 },
+			{ "id": "salt-crystal-lattice", "score": 0.031009615384615385 },
+			{ "id": "caffeine-molecule", "score": 0.015625 },
+			{ "id": "pictogram-bars", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015151515151515152 },
+			{ "id": "compost-bin-cutaway", "score": 0.014925373134328358 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.014705882352941176 },
+			{ "id": "hot-air-balloon", "score": 0.014492753623188406 }
+		]
+	},
+	{
+		"query": "A timeline of the Second World War in Europe from 1939 to 1945 with its turning points: the invasion of Poland, the fall of France, Barbarossa, Stalingrad, D-Day, the end of the war.",
+		"ms": 275.373938873291,
+		"hits": [
+			{ "id": "world-map-continents", "score": 0.03278688524590164 },
+			{ "id": "globe-on-stand", "score": 0.03225806451612903 },
+			{ "id": "maze-grid", "score": 0.03149801587301587 },
+			{ "id": "pendulum-clock-movement", "score": 0.015873015873015872 },
+			{ "id": "glass-kettle-boiling", "score": 0.015625 },
+			{ "id": "hourglass", "score": 0.015384615384615385 },
+			{ "id": "neuron", "score": 0.015384615384615385 },
+			{ "id": "island-contour-relief", "score": 0.015151515151515152 },
+			{ "id": "magnetic-compass", "score": 0.014925373134328358 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "The Silk Road as a route across a map: Xi'an, Dunhuang, Samarkand, Baghdad, Constantinople. Steps follow a caravan from east to west and say what was traded.",
+		"ms": 256.3153011932373,
+		"hits": [
+			{ "id": "laden-camel", "score": 0.03278688524590164 },
+			{ "id": "town-street-plan", "score": 0.031754032258064516 },
+			{ "id": "world-map-continents", "score": 0.03149801587301587 },
+			{ "id": "reaction-equation", "score": 0.016129032258064516 },
+			{ "id": "river-delta", "score": 0.015873015873015872 },
+			{ "id": "hot-air-balloon", "score": 0.015384615384615385 },
+			{ "id": "island-contour-relief", "score": 0.015384615384615385 },
+			{ "id": "globe-on-stand", "score": 0.015151515151515152 },
+			{ "id": "sourdough-starter-jar", "score": 0.014925373134328358 },
+			{ "id": "rosetta-stone", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "The graph of y = a x squared + b x + c. Let the learner change a. Show the vertex and where the curve crosses the x axis, and how a changes the shape.",
+		"ms": 303.98035487365723,
+		"hits": [
+			{ "id": "maze-grid", "score": 0.031754032258064516 },
+			{ "id": "island-contour-relief", "score": 0.01639344262295082 },
+			{ "id": "galton-board", "score": 0.01639344262295082 },
+			{ "id": "glass-kettle-boiling", "score": 0.016129032258064516 },
+			{ "id": "sorted-bookshelf", "score": 0.015873015873015872 },
+			{ "id": "globe-on-stand", "score": 0.015873015873015872 },
+			{ "id": "sourdough-starter-jar", "score": 0.015625 },
+			{ "id": "fan-of-playing-cards", "score": 0.015384615384615385 },
+			{ "id": "water-molecule", "score": 0.015384615384615385 },
+			{ "id": "pizza-fractions", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "The Pythagorean theorem: a right triangle with squares on its three sides, showing that the two smaller areas add up to the largest. Let the learner change the length of one leg.",
+		"ms": 230.84175723266603,
+		"hits": [
+			{ "id": "tower-of-hanoi", "score": 0.01639344262295082 },
+			{ "id": "galton-board", "score": 0.01639344262295082 },
+			{ "id": "pizza-fractions", "score": 0.016129032258064516 },
+			{ "id": "acoustic-guitar", "score": 0.016129032258064516 },
+			{ "id": "balance-scale", "score": 0.015873015873015872 },
+			{ "id": "pictogram-bars", "score": 0.015873015873015872 },
+			{ "id": "island-contour-relief", "score": 0.015625 },
+			{ "id": "world-map-continents", "score": 0.015625 },
+			{ "id": "jar-of-marbles", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 }
+		]
+	},
+	{
+		"query": "The sum of two dice: why 7 is the most likely sum. Build up the count of ways to get each sum from 2 to 12, step by step.",
+		"ms": 272.841046585083,
+		"hits": [
+			{ "id": "fan-of-playing-cards", "score": 0.03252247488101534 },
+			{ "id": "tower-of-hanoi", "score": 0.031746031746031744 },
+			{ "id": "pizza-fractions", "score": 0.030886196246139225 },
+			{ "id": "galton-board", "score": 0.016129032258064516 },
+			{ "id": "jar-of-marbles", "score": 0.015625 },
+			{ "id": "dictionary-entry-open", "score": 0.015625 },
+			{ "id": "letter-tile-rack", "score": 0.015384615384615385 },
+			{ "id": "balance-scale", "score": 0.015384615384615385 },
+			{ "id": "pictogram-bars", "score": 0.015151515151515152 },
+			{ "id": "stack-of-plates", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "Bubble sort on the numbers 5, 2, 8, 1, 9, 3. Each step compares or swaps one pair, so the largest values bubble to the end.",
+		"ms": 264.1675979309082,
+		"hits": [
+			{ "id": "sorted-bookshelf", "score": 0.032018442622950824 },
+			{ "id": "fan-of-playing-cards", "score": 0.03200204813108039 },
+			{ "id": "pictogram-bars", "score": 0.0315136476426799 },
+			{ "id": "dna-double-helix", "score": 0.01639344262295082 },
+			{ "id": "tower-of-hanoi", "score": 0.015873015873015872 },
+			{ "id": "maze-grid", "score": 0.015625 },
+			{ "id": "water-molecule", "score": 0.015384615384615385 },
+			{ "id": "stack-of-plates", "score": 0.015151515151515152 },
+			{ "id": "galton-board", "score": 0.014925373134328358 },
+			{ "id": "salt-crystal-lattice", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "Breadth first search on a small graph of 7 nodes starting from A. Each step visits the next node from the queue and shows the queue and the visited nodes.",
+		"ms": 258.6668767547607,
+		"hits": [
+			{ "id": "maze-grid", "score": 0.03278688524590164 },
+			{ "id": "sorted-bookshelf", "score": 0.03200204813108039 },
+			{ "id": "neuron", "score": 0.016129032258064516 },
+			{ "id": "town-street-plan", "score": 0.015873015873015872 },
+			{ "id": "fan-of-playing-cards", "score": 0.015625 },
+			{ "id": "human-heart", "score": 0.015625 },
+			{ "id": "tower-of-hanoi", "score": 0.015384615384615385 },
+			{ "id": "stack-of-plates", "score": 0.015384615384615385 },
+			{ "id": "letter-tile-rack", "score": 0.015151515151515152 },
+			{ "id": "island-contour-relief", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "Supply and demand: two curves and their equilibrium price and quantity. Let the learner shift demand and see the new equilibrium.",
+		"ms": 252.0716166229248,
+		"hits": [
+			{ "id": "balance-scale", "score": 0.03278688524590164 },
+			{ "id": "jar-of-marbles", "score": 0.016129032258064516 },
+			{ "id": "water-tower", "score": 0.016129032258064516 },
+			{ "id": "town-street-plan", "score": 0.015873015873015872 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.015873015873015872 },
+			{ "id": "island-contour-relief", "score": 0.015625 },
+			{ "id": "glass-kettle-boiling", "score": 0.015625 },
+			{ "id": "sourdough-starter-jar", "score": 0.015384615384615385 },
+			{ "id": "world-map-continents", "score": 0.015384615384615385 },
+			{ "id": "sorted-bookshelf", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "How Korean letters combine into syllable blocks: \ud55c is made of \u314e, \u314f and \u3134, and \uae00 of \u3131, \u3161 and \u3139. Show the letters coming together into each block.",
+		"ms": 235.24894744873046,
+		"hits": [
+			{ "id": "letter-tile-rack", "score": 0.03278688524590164 },
+			{ "id": "hanzi-character-scroll", "score": 0.016129032258064516 },
+			{ "id": "enzyme-and-substrate", "score": 0.016129032258064516 },
+			{ "id": "salt-crystal-lattice", "score": 0.015873015873015872 },
+			{ "id": "town-street-plan", "score": 0.015873015873015872 },
+			{ "id": "reaction-equation", "score": 0.015625 },
+			{ "id": "galton-board", "score": 0.015625 },
+			{ "id": "dictionary-entry-open", "score": 0.015384615384615385 },
+			{ "id": "river-delta", "score": 0.015384615384615385 },
+			{ "id": "fan-of-playing-cards", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "The structure of the sentence 'The cat chased the mouse': a tree from the sentence to the noun phrase and verb phrase down to each word.",
+		"ms": 251.75338093566896,
+		"hits": [
+			{ "id": "dictionary-entry-open", "score": 0.03278688524590164 },
+			{ "id": "letter-tile-rack", "score": 0.03149801587301587 },
+			{ "id": "cutaway-callouts", "score": 0.030117753623188408 },
+			{ "id": "town-street-plan", "score": 0.016129032258064516 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.016129032258064516 },
+			{ "id": "mouth-articulation-section", "score": 0.015873015873015872 },
+			{ "id": "reaction-equation", "score": 0.015384615384615385 },
+			{ "id": "stack-of-plates", "score": 0.015384615384615385 },
+			{ "id": "hanzi-character-scroll", "score": 0.015151515151515152 },
+			{ "id": "maze-grid", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "Pitch and frequency: the note A at 440 Hz and the A an octave higher at 880 Hz. Show both sound waves and let the learner change the frequency.",
+		"ms": 270.0115016784668,
+		"hits": [
+			{ "id": "tuning-fork", "score": 0.03278688524590164 },
+			{ "id": "acoustic-guitar", "score": 0.03225806451612903 },
+			{ "id": "human-ear", "score": 0.03125763125763126 },
+			{ "id": "loudspeaker-cutaway", "score": 0.03125 },
+			{ "id": "gramophone", "score": 0.015873015873015872 },
+			{ "id": "pendulum-clock-movement", "score": 0.015384615384615385 },
+			{ "id": "island-contour-relief", "score": 0.015151515151515152 },
+			{ "id": "sourdough-starter-jar", "score": 0.014925373134328358 },
+			{ "id": "human-heart", "score": 0.014705882352941176 },
+			{ "id": "hourglass", "score": 0.014492753623188406 }
+		]
+	},
+	{
+		"query": "The water cycle: evaporation from the sea, condensation into clouds, rain over the mountains, and rivers flowing back to the sea. One step per stage.",
+		"ms": 274.3503084716797,
+		"hits": [
+			{ "id": "glass-kettle-boiling", "score": 0.032266458495966696 },
+			{ "id": "island-contour-relief", "score": 0.032018442622950824 },
+			{ "id": "rain-gauge", "score": 0.03200204813108039 },
+			{ "id": "river-delta", "score": 0.031754032258064516 },
+			{ "id": "volcano-cutaway", "score": 0.03076923076923077 },
+			{ "id": "reaction-equation", "score": 0.015151515151515152 },
+			{ "id": "water-tower", "score": 0.014925373134328358 },
+			{ "id": "water-molecule", "score": 0.014705882352941176 },
+			{ "id": "world-map-continents", "score": 0.014492753623188406 },
+			{ "id": "tower-of-hanoi", "score": 0.014285714285714285 }
+		]
+	},
+	{
+		"query": "A git workflow: commits on main, a feature branch with two commits of its own, then merging the branch back into main.",
+		"ms": 245.28430293273925,
+		"hits": [
+			{ "id": "river-delta", "score": 0.032266458495966696 },
+			{ "id": "fan-of-playing-cards", "score": 0.01639344262295082 },
+			{ "id": "island-contour-relief", "score": 0.016129032258064516 },
+			{ "id": "enzyme-and-substrate", "score": 0.016129032258064516 },
+			{ "id": "neuron", "score": 0.015873015873015872 },
+			{ "id": "maze-grid", "score": 0.015625 },
+			{ "id": "balance-scale", "score": 0.015625 },
+			{ "id": "cutaway-callouts", "score": 0.015384615384615385 },
+			{ "id": "water-tower", "score": 0.015384615384615385 },
+			{ "id": "hourglass", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "Photosynthesis in a leaf: sunlight, water from the roots and carbon dioxide from the air go in; sugar and oxygen come out. One step per input, then the products.",
+		"ms": 245.67875228881837,
+		"hits": [
+			{ "id": "reaction-equation", "score": 0.03252247488101534 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.032266458495966696 },
+			{ "id": "compost-bin-cutaway", "score": 0.03055037313432836 },
+			{ "id": "sourdough-starter-jar", "score": 0.03036576949620428 },
+			{ "id": "water-molecule", "score": 0.030090497737556562 },
+			{ "id": "cutaway-callouts", "score": 0.016129032258064516 },
+			{ "id": "enzyme-and-substrate", "score": 0.015625 },
+			{ "id": "letter-tile-rack", "score": 0.015384615384615385 },
+			{ "id": "flower-cross-section", "score": 0.015151515151515152 },
+			{ "id": "maze-grid", "score": 0.014285714285714285 }
+		]
+	},
+	{
+		"query": "How the eye focuses light: rays from an object pass the cornea and lens and meet on the retina. Let the learner move the object near or far and show the lens getting thicker or thinner.",
+		"ms": 226.42937295532226,
+		"hits": [
+			{ "id": "human-eye", "score": 0.03278688524590164 },
+			{ "id": "neuron", "score": 0.03057889822595705 },
+			{ "id": "reaction-equation", "score": 0.016129032258064516 },
+			{ "id": "hourglass", "score": 0.016129032258064516 },
+			{ "id": "glass-kettle-boiling", "score": 0.015873015873015872 },
+			{ "id": "human-heart", "score": 0.015625 },
+			{ "id": "world-map-continents", "score": 0.015625 },
+			{ "id": "compost-bin-cutaway", "score": 0.015384615384615385 },
+			{ "id": "tower-of-hanoi", "score": 0.015384615384615385 },
+			{ "id": "sourdough-starter-jar", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "A lever: a plank on a fulcrum lifting a heavy load with a small effort. Let the learner move the fulcrum and show the effort needed from the law of the lever.",
+		"ms": 254.1782097015381,
+		"hits": [
+			{ "id": "balance-scale", "score": 0.03252247488101534 },
+			{ "id": "stack-of-plates", "score": 0.031024531024531024 },
+			{ "id": "piano-key-action", "score": 0.01639344262295082 },
+			{ "id": "pendulum-clock-movement", "score": 0.016129032258064516 },
+			{ "id": "sourdough-starter-jar", "score": 0.015873015873015872 },
+			{ "id": "letter-tile-rack", "score": 0.015625 },
+			{ "id": "hot-air-balloon", "score": 0.015625 },
+			{ "id": "tower-of-hanoi", "score": 0.015384615384615385 },
+			{ "id": "laden-camel", "score": 0.015384615384615385 },
+			{ "id": "water-tower", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "A DNS lookup: the browser asks a resolver, which asks a root server, a .com server and the site's own name server, then the address comes back. One step per question.",
+		"ms": 280.50349543762206,
+		"hits": [
+			{ "id": "mycorrhizal-soil-slab", "score": 0.03225806451612903 },
+			{ "id": "enzyme-and-substrate", "score": 0.030679156908665108 },
+			{ "id": "sorted-bookshelf", "score": 0.01639344262295082 },
+			{ "id": "tower-of-hanoi", "score": 0.015873015873015872 },
+			{ "id": "tooth-cross-section", "score": 0.015873015873015872 },
+			{ "id": "maze-grid", "score": 0.015625 },
+			{ "id": "letter-tile-rack", "score": 0.015625 },
+			{ "id": "dna-double-helix", "score": 0.015384615384615385 },
+			{ "id": "mouth-articulation-section", "score": 0.015384615384615385 },
+			{ "id": "town-street-plan", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "An epidemic over time: the numbers of susceptible, infected and recovered people over 100 days. Let the learner change the infection rate and show the peak of infections move.",
+		"ms": 265.76673004150393,
+		"hits": [
+			{ "id": "island-contour-relief", "score": 0.03200204813108039 },
+			{ "id": "hourglass", "score": 0.031099324975891997 },
+			{ "id": "tower-of-hanoi", "score": 0.029877369007803793 },
+			{ "id": "jar-of-marbles", "score": 0.01639344262295082 },
+			{ "id": "sourdough-starter-jar", "score": 0.016129032258064516 },
+			{ "id": "glass-kettle-boiling", "score": 0.015873015873015872 },
+			{ "id": "fan-of-playing-cards", "score": 0.015625 },
+			{ "id": "globe-on-stand", "score": 0.015625 },
+			{ "id": "pictogram-bars", "score": 0.015384615384615385 },
+			{ "id": "galton-board", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "The phases of the Moon: the Moon goes around the Earth while the Sun lights one half. Steps: new moon, first quarter, full moon, last quarter, showing what we see from Earth.",
+		"ms": 215.8824898071289,
+		"hits": [
+			{ "id": "human-heart", "score": 0.031754032258064516 },
+			{ "id": "volcano-cutaway", "score": 0.031746031746031744 },
+			{ "id": "globe-on-stand", "score": 0.01639344262295082 },
+			{ "id": "stack-of-plates", "score": 0.01639344262295082 },
+			{ "id": "maze-grid", "score": 0.016129032258064516 },
+			{ "id": "world-map-continents", "score": 0.015625 },
+			{ "id": "reaction-equation", "score": 0.015384615384615385 },
+			{ "id": "tooth-cross-section", "score": 0.015384615384615385 },
+			{ "id": "pizza-fractions", "score": 0.015151515151515152 },
+			{ "id": "island-contour-relief", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "Binary search for 37 in a sorted list of 15 numbers: each step checks the middle and throws away half. One step per check until it is found.",
+		"ms": 228.3922866973877,
+		"hits": [
+			{ "id": "sorted-bookshelf", "score": 0.03278688524590164 },
+			{ "id": "fan-of-playing-cards", "score": 0.03200204813108039 },
+			{ "id": "maze-grid", "score": 0.03200204813108039 },
+			{ "id": "tower-of-hanoi", "score": 0.015625 },
+			{ "id": "compost-bin-cutaway", "score": 0.015625 },
+			{ "id": "galton-board", "score": 0.015384615384615385 },
+			{ "id": "pin-tumbler-lock", "score": 0.015384615384615385 },
+			{ "id": "stack-of-plates", "score": 0.015151515151515152 },
+			{ "id": "letter-tile-rack", "score": 0.014925373134328358 },
+			{ "id": "reaction-equation", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "The French Revolution from 1789 to 1799: the storming of the Bastille, the declaration of rights, the end of the monarchy, the Terror and Napoleon taking power.",
+		"ms": 262.09239582824705,
+		"hits": [
+			{ "id": "pendulum-clock-movement", "score": 0.032018442622950824 },
+			{ "id": "rosetta-stone", "score": 0.01639344262295082 },
+			{ "id": "reaction-equation", "score": 0.016129032258064516 },
+			{ "id": "maze-grid", "score": 0.016129032258064516 },
+			{ "id": "galton-board", "score": 0.015873015873015872 },
+			{ "id": "glass-kettle-boiling", "score": 0.015873015873015872 },
+			{ "id": "town-street-plan", "score": 0.015625 },
+			{ "id": "hot-air-balloon", "score": 0.015384615384615385 },
+			{ "id": "dna-double-helix", "score": 0.015384615384615385 },
+			{ "id": "island-contour-relief", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "Conjugating the Spanish verb hablar in the present tense: the stem habl- stays and the ending changes with the person: hablo, hablas, habla, hablamos, habl\u00e1is, hablan.",
+		"ms": 275.1923046569824,
+		"hits": [
+			{ "id": "hourglass", "score": 0.032266458495966696 },
+			{ "id": "mouth-articulation-section", "score": 0.01639344262295082 },
+			{ "id": "dictionary-entry-open", "score": 0.016129032258064516 },
+			{ "id": "bicycle-drivetrain", "score": 0.016129032258064516 },
+			{ "id": "glass-kettle-boiling", "score": 0.015873015873015872 },
+			{ "id": "human-ear", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "reaction-equation", "score": 0.015384615384615385 },
+			{ "id": "tuning-fork", "score": 0.015384615384615385 },
+			{ "id": "water-molecule", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "The Doppler effect: an ambulance siren passes a listener. Waves bunch up in front and spread out behind, so the pitch sounds higher as it comes and lower as it goes. Let the learner change the speed.",
+		"ms": 294.12533407592775,
+		"hits": [
+			{ "id": "tuning-fork", "score": 0.03278688524590164 },
+			{ "id": "loudspeaker-cutaway", "score": 0.0315136476426799 },
+			{ "id": "hourglass", "score": 0.03055037313432836 },
+			{ "id": "human-ear", "score": 0.016129032258064516 },
+			{ "id": "acoustic-guitar", "score": 0.015873015873015872 },
+			{ "id": "gramophone", "score": 0.015873015873015872 },
+			{ "id": "sourdough-starter-jar", "score": 0.015625 },
+			{ "id": "piano-key-action", "score": 0.015384615384615385 },
+			{ "id": "pendulum-clock-movement", "score": 0.015151515151515152 },
+			{ "id": "island-contour-relief", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "Magellan's voyage around the world from 1519 to 1522: from Spain across the Atlantic, through the strait at the tip of South America, across the Pacific to the Philippines, and the return home.",
+		"ms": 302.3660881652832,
+		"hits": [
+			{ "id": "world-map-continents", "score": 0.03278688524590164 },
+			{ "id": "globe-on-stand", "score": 0.03149801587301587 },
+			{ "id": "magnetic-compass", "score": 0.016129032258064516 },
+			{ "id": "dna-double-helix", "score": 0.016129032258064516 },
+			{ "id": "river-delta", "score": 0.015873015873015872 },
+			{ "id": "maze-grid", "score": 0.015625 },
+			{ "id": "mouth-articulation-section", "score": 0.015384615384615385 },
+			{ "id": "galton-board", "score": 0.015384615384615385 },
+			{ "id": "island-contour-relief", "score": 0.015151515151515152 },
+			{ "id": "volcano-cutaway", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "how the heart pumps blood",
+		"ms": 308.72011743164063,
+		"hits": [
+			{ "id": "human-heart", "score": 0.03278688524590164 },
+			{ "id": "water-tower", "score": 0.03225806451612903 },
+			{ "id": "fan-of-playing-cards", "score": 0.031024531024531024 },
+			{ "id": "mouth-articulation-section", "score": 0.015873015873015872 },
+			{ "id": "enzyme-and-substrate", "score": 0.015625 },
+			{ "id": "tooth-cross-section", "score": 0.015625 },
+			{ "id": "volcano-cutaway", "score": 0.015384615384615385 },
+			{ "id": "globe-on-stand", "score": 0.015384615384615385 },
+			{ "id": "pendulum-clock-movement", "score": 0.014925373134328358 },
+			{ "id": "piano-key-action", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "cardiac cycle and valves",
+		"ms": 241.57633253479003,
+		"hits": [
+			{ "id": "human-heart", "score": 0.03278688524590164 },
+			{ "id": "volcano-cutaway", "score": 0.030798389007344232 },
+			{ "id": "mouth-articulation-section", "score": 0.016129032258064516 },
+			{ "id": "compost-bin-cutaway", "score": 0.016129032258064516 },
+			{ "id": "human-ear", "score": 0.015873015873015872 },
+			{ "id": "fan-of-playing-cards", "score": 0.015625 },
+			{ "id": "rain-gauge", "score": 0.015625 },
+			{ "id": "pendulum-clock-movement", "score": 0.015384615384615385 },
+			{ "id": "honeycomb-frame", "score": 0.015384615384615385 },
+			{ "id": "flower-cross-section", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "how we hear sounds",
+		"ms": 232.10310815429688,
+		"hits": [
+			{ "id": "human-ear", "score": 0.03278688524590164 },
+			{ "id": "tuning-fork", "score": 0.031754032258064516 },
+			{ "id": "loudspeaker-cutaway", "score": 0.031746031746031744 },
+			{ "id": "gramophone", "score": 0.031054405392392875 },
+			{ "id": "piano-key-action", "score": 0.030536130536130537 },
+			{ "id": "acoustic-guitar", "score": 0.015625 },
+			{ "id": "mouth-articulation-section", "score": 0.015384615384615385 },
+			{ "id": "human-eye", "score": 0.014705882352941176 },
+			{ "id": "human-heart", "score": 0.014492753623188406 },
+			{ "id": "dictionary-entry-open", "score": 0.014285714285714285 }
+		]
+	},
+	{
+		"query": "parts of the inner ear and cochlea",
+		"ms": 275.9164294128418,
+		"hits": [
+			{ "id": "human-ear", "score": 0.03278688524590164 },
+			{ "id": "cutaway-callouts", "score": 0.0304147465437788 },
+			{ "id": "acoustic-guitar", "score": 0.030309988518943745 },
+			{ "id": "mouth-articulation-section", "score": 0.016129032258064516 },
+			{ "id": "loudspeaker-cutaway", "score": 0.015873015873015872 },
+			{ "id": "pizza-fractions", "score": 0.015873015873015872 },
+			{ "id": "human-eye", "score": 0.015625 },
+			{ "id": "dictionary-entry-open", "score": 0.015625 },
+			{ "id": "tooth-cross-section", "score": 0.015384615384615385 },
+			{ "id": "human-heart", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "why some people need glasses: nearsightedness",
+		"ms": 282.38482490539553,
+		"hits": [
+			{ "id": "human-eye", "score": 0.03278688524590164 },
+			{ "id": "glass-kettle-boiling", "score": 0.03125763125763126 },
+			{ "id": "enzyme-and-substrate", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "acoustic-guitar", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "reaction-equation", "score": 0.015384615384615385 },
+			{ "id": "water-tower", "score": 0.015151515151515152 },
+			{ "id": "human-heart", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "how a nerve impulse travels along an axon",
+		"ms": 271.10913569641116,
+		"hits": [
+			{ "id": "neuron", "score": 0.03278688524590164 },
+			{ "id": "human-eye", "score": 0.0315136476426799 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.0315136476426799 },
+			{ "id": "human-ear", "score": 0.03149801587301587 },
+			{ "id": "tooth-cross-section", "score": 0.030158730158730156 },
+			{ "id": "loudspeaker-cutaway", "score": 0.015625 },
+			{ "id": "reaction-equation", "score": 0.015151515151515152 },
+			{ "id": "human-heart", "score": 0.014925373134328358 },
+			{ "id": "piano-key-action", "score": 0.014705882352941176 },
+			{ "id": "salt-crystal-lattice", "score": 0.014492753623188406 }
+		]
+	},
+	{
+		"query": "synapse and neurotransmitters",
+		"ms": 265.1623876800537,
+		"hits": [
+			{ "id": "neuron", "score": 0.03278688524590164 },
+			{ "id": "enzyme-and-substrate", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "human-eye", "score": 0.015873015873015872 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "reaction-equation", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "caffeine-molecule", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "human-ear", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "DNA replication and base pairing",
+		"ms": 262.29958277893064,
+		"hits": [
+			{ "id": "dna-double-helix", "score": 0.03278688524590164 },
+			{ "id": "tower-of-hanoi", "score": 0.03200204813108039 },
+			{ "id": "water-molecule", "score": 0.0315136476426799 },
+			{ "id": "enzyme-and-substrate", "score": 0.015873015873015872 },
+			{ "id": "caffeine-molecule", "score": 0.015625 },
+			{ "id": "glass-kettle-boiling", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015384615384615385 },
+			{ "id": "rosetta-stone", "score": 0.015151515151515152 },
+			{ "id": "fan-of-playing-cards", "score": 0.014925373134328358 },
+			{ "id": "sorted-bookshelf", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "the genetic code",
+		"ms": 255.54215168762207,
+		"hits": [
+			{ "id": "dna-double-helix", "score": 0.03278688524590164 },
+			{ "id": "rosetta-stone", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "hanzi-character-scroll", "score": 0.015873015873015872 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "fan-of-playing-cards", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "human-ear", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "sourdough-starter-jar", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "how enzymes speed up reactions, lock and key",
+		"ms": 240.17976235961913,
+		"hits": [
+			{ "id": "enzyme-and-substrate", "score": 0.03278688524590164 },
+			{ "id": "pin-tumbler-lock", "score": 0.03200204813108039 },
+			{ "id": "reaction-equation", "score": 0.031754032258064516 },
+			{ "id": "piano-key-action", "score": 0.031024531024531024 },
+			{ "id": "dna-double-helix", "score": 0.015625 },
+			{ "id": "salt-crystal-lattice", "score": 0.015384615384615385 },
+			{ "id": "fan-of-playing-cards", "score": 0.015384615384615385 },
+			{ "id": "caffeine-molecule", "score": 0.014925373134328358 },
+			{ "id": "honeycomb-frame", "score": 0.014705882352941176 },
+			{ "id": "water-molecule", "score": 0.014492753623188406 }
+		]
+	},
+	{
+		"query": "ionic bonding in table salt",
+		"ms": 251.54314328002928,
+		"hits": [
+			{ "id": "salt-crystal-lattice", "score": 0.03278688524590164 },
+			{ "id": "water-molecule", "score": 0.03225806451612903 },
+			{ "id": "enzyme-and-substrate", "score": 0.03125763125763126 },
+			{ "id": "glass-kettle-boiling", "score": 0.030536130536130537 },
+			{ "id": "reaction-equation", "score": 0.015873015873015872 },
+			{ "id": "caffeine-molecule", "score": 0.015625 },
+			{ "id": "globe-on-stand", "score": 0.015625 },
+			{ "id": "dna-double-helix", "score": 0.014925373134328358 },
+			{ "id": "neuron", "score": 0.014705882352941176 },
+			{ "id": "stack-of-plates", "score": 0.014492753623188406 }
+		]
+	},
+	{
+		"query": "why coffee keeps you awake",
+		"ms": 246.25482710266112,
+		"hits": [
+			{ "id": "caffeine-molecule", "score": 0.03278688524590164 },
+			{ "id": "glass-kettle-boiling", "score": 0.03225806451612903 },
+			{ "id": "pendulum-clock-movement", "score": 0.015873015873015872 },
+			{ "id": "stack-of-plates", "score": 0.015873015873015872 },
+			{ "id": "loudspeaker-cutaway", "score": 0.015625 },
+			{ "id": "globe-on-stand", "score": 0.015625 },
+			{ "id": "reaction-equation", "score": 0.015384615384615385 },
+			{ "id": "galton-board", "score": 0.015384615384615385 },
+			{ "id": "neuron", "score": 0.015151515151515152 },
+			{ "id": "enzyme-and-substrate", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "polarity of H2O and hydrogen bonds",
+		"ms": 204.26636164855958,
+		"hits": [
+			{ "id": "water-molecule", "score": 0.03278688524590164 },
+			{ "id": "salt-crystal-lattice", "score": 0.03225806451612903 },
+			{ "id": "enzyme-and-substrate", "score": 0.03149801587301587 },
+			{ "id": "glass-kettle-boiling", "score": 0.03125763125763126 },
+			{ "id": "globe-on-stand", "score": 0.015625 },
+			{ "id": "reaction-equation", "score": 0.015384615384615385 },
+			{ "id": "dna-double-helix", "score": 0.015151515151515152 },
+			{ "id": "human-heart", "score": 0.014925373134328358 },
+			{ "id": "caffeine-molecule", "score": 0.014705882352941176 },
+			{ "id": "water-tower", "score": 0.014492753623188406 }
+		]
+	},
+	{
+		"query": "how volcanoes erupt",
+		"ms": 273.6283466796875,
+		"hits": [
+			{ "id": "volcano-cutaway", "score": 0.03278688524590164 },
+			{ "id": "glass-kettle-boiling", "score": 0.030536130536130537 },
+			{ "id": "reaction-equation", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "loudspeaker-cutaway", "score": 0.015873015873015872 },
+			{ "id": "galton-board", "score": 0.015873015873015872 },
+			{ "id": "hot-air-balloon", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "enzyme-and-substrate", "score": 0.015384615384615385 },
+			{ "id": "stack-of-plates", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "magma rising through the crust",
+		"ms": 261.7768766021729,
+		"hits": [
+			{ "id": "volcano-cutaway", "score": 0.03278688524590164 },
+			{ "id": "glass-kettle-boiling", "score": 0.0315136476426799 },
+			{ "id": "water-tower", "score": 0.030330882352941176 },
+			{ "id": "hot-air-balloon", "score": 0.016129032258064516 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.015873015873015872 },
+			{ "id": "galton-board", "score": 0.015873015873015872 },
+			{ "id": "island-contour-relief", "score": 0.015625 },
+			{ "id": "reaction-equation", "score": 0.015384615384615385 },
+			{ "id": "sourdough-starter-jar", "score": 0.015151515151515152 },
+			{ "id": "loudspeaker-cutaway", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "pollination and plant reproduction",
+		"ms": 266.26214588928224,
+		"hits": [
+			{ "id": "flower-cross-section", "score": 0.03278688524590164 },
+			{ "id": "honeycomb-frame", "score": 0.03225806451612903 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.015873015873015872 },
+			{ "id": "globe-on-stand", "score": 0.015873015873015872 },
+			{ "id": "reaction-equation", "score": 0.015625 },
+			{ "id": "galton-board", "score": 0.015625 },
+			{ "id": "jar-of-marbles", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "maze-grid", "score": 0.015151515151515152 },
+			{ "id": "mouth-articulation-section", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "how bees raise their young and store honey",
+		"ms": 227.55502854919433,
+		"hits": [
+			{ "id": "honeycomb-frame", "score": 0.03278688524590164 },
+			{ "id": "flower-cross-section", "score": 0.016129032258064516 },
+			{ "id": "rosetta-stone", "score": 0.016129032258064516 },
+			{ "id": "sourdough-starter-jar", "score": 0.015873015873015872 },
+			{ "id": "loudspeaker-cutaway", "score": 0.015873015873015872 },
+			{ "id": "reaction-equation", "score": 0.015625 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.015625 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "globe-on-stand", "score": 0.015384615384615385 },
+			{ "id": "hot-air-balloon", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "decomposition and nutrients returning to soil",
+		"ms": 217.58184719848632,
+		"hits": [
+			{ "id": "mycorrhizal-soil-slab", "score": 0.03252247488101534 },
+			{ "id": "compost-bin-cutaway", "score": 0.03252247488101534 },
+			{ "id": "flower-cross-section", "score": 0.029910714285714284 },
+			{ "id": "honeycomb-frame", "score": 0.015873015873015872 },
+			{ "id": "globe-on-stand", "score": 0.015873015873015872 },
+			{ "id": "reaction-equation", "score": 0.015625 },
+			{ "id": "river-delta", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "volcano-cutaway", "score": 0.015151515151515152 },
+			{ "id": "enzyme-and-substrate", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "fermentation with wild yeast",
+		"ms": 276.15672259521483,
+		"hits": [
+			{ "id": "sourdough-starter-jar", "score": 0.03278688524590164 },
+			{ "id": "flower-cross-section", "score": 0.03055037313432836 },
+			{ "id": "glass-kettle-boiling", "score": 0.030536130536130537 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "honeycomb-frame", "score": 0.015873015873015872 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "compost-bin-cutaway", "score": 0.015625 },
+			{ "id": "jar-of-marbles", "score": 0.015384615384615385 },
+			{ "id": "reaction-equation", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "convection and the boiling point of water",
+		"ms": 222.93113862609863,
+		"hits": [
+			{ "id": "glass-kettle-boiling", "score": 0.03278688524590164 },
+			{ "id": "hot-air-balloon", "score": 0.03225806451612903 },
+			{ "id": "water-molecule", "score": 0.03149801587301587 },
+			{ "id": "water-tower", "score": 0.030798389007344232 },
+			{ "id": "volcano-cutaway", "score": 0.015625 },
+			{ "id": "sourdough-starter-jar", "score": 0.015384615384615385 },
+			{ "id": "rain-gauge", "score": 0.015384615384615385 },
+			{ "id": "salt-crystal-lattice", "score": 0.015151515151515152 },
+			{ "id": "island-contour-relief", "score": 0.014705882352941176 },
+			{ "id": "reaction-equation", "score": 0.014492753623188406 }
+		]
+	},
+	{
+		"query": "buoyancy: why warm air rises",
+		"ms": 256.37974211120604,
+		"hits": [
+			{ "id": "hot-air-balloon", "score": 0.03278688524590164 },
+			{ "id": "sourdough-starter-jar", "score": 0.03200204813108039 },
+			{ "id": "island-contour-relief", "score": 0.031024531024531024 },
+			{ "id": "glass-kettle-boiling", "score": 0.016129032258064516 },
+			{ "id": "water-tower", "score": 0.015625 },
+			{ "id": "compost-bin-cutaway", "score": 0.015625 },
+			{ "id": "reaction-equation", "score": 0.015384615384615385 },
+			{ "id": "tuning-fork", "score": 0.015384615384615385 },
+			{ "id": "sorted-bookshelf", "score": 0.014925373134328358 },
+			{ "id": "stack-of-plates", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "gear ratios on a bike",
+		"ms": 234.59087384033202,
+		"hits": [
+			{ "id": "bicycle-drivetrain", "score": 0.03278688524590164 },
+			{ "id": "pendulum-clock-movement", "score": 0.03225806451612903 },
+			{ "id": "town-street-plan", "score": 0.015873015873015872 },
+			{ "id": "globe-on-stand", "score": 0.015873015873015872 },
+			{ "id": "tower-of-hanoi", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "pin-tumbler-lock", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "fan-of-playing-cards", "score": 0.015151515151515152 },
+			{ "id": "acoustic-guitar", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "how a mechanical clock keeps time",
+		"ms": 269.4858430328369,
+		"hits": [
+			{ "id": "pendulum-clock-movement", "score": 0.03252247488101534 },
+			{ "id": "hourglass", "score": 0.032018442622950824 },
+			{ "id": "bicycle-drivetrain", "score": 0.03057889822595705 },
+			{ "id": "stack-of-plates", "score": 0.029877369007803793 },
+			{ "id": "piano-key-action", "score": 0.016129032258064516 },
+			{ "id": "pin-tumbler-lock", "score": 0.015873015873015872 },
+			{ "id": "globe-on-stand", "score": 0.015625 },
+			{ "id": "gramophone", "score": 0.015384615384615385 },
+			{ "id": "balance-scale", "score": 0.015151515151515152 },
+			{ "id": "tuning-fork", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "how a key opens a lock",
+		"ms": 266.7057434234619,
+		"hits": [
+			{ "id": "pin-tumbler-lock", "score": 0.03278688524590164 },
+			{ "id": "piano-key-action", "score": 0.03200204813108039 },
+			{ "id": "enzyme-and-substrate", "score": 0.03200204813108039 },
+			{ "id": "dictionary-entry-open", "score": 0.029877369007803793 },
+			{ "id": "pendulum-clock-movement", "score": 0.015625 },
+			{ "id": "fan-of-playing-cards", "score": 0.015625 },
+			{ "id": "loudspeaker-cutaway", "score": 0.015384615384615385 },
+			{ "id": "magnetic-compass", "score": 0.015151515151515152 },
+			{ "id": "stack-of-plates", "score": 0.014925373134328358 },
+			{ "id": "tuning-fork", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "what happens inside a piano when you press a key",
+		"ms": 216.18474028015137,
+		"hits": [
+			{ "id": "piano-key-action", "score": 0.03278688524590164 },
+			{ "id": "pin-tumbler-lock", "score": 0.03225806451612903 },
+			{ "id": "tuning-fork", "score": 0.015873015873015872 },
+			{ "id": "enzyme-and-substrate", "score": 0.015873015873015872 },
+			{ "id": "acoustic-guitar", "score": 0.015625 },
+			{ "id": "glass-kettle-boiling", "score": 0.015625 },
+			{ "id": "loudspeaker-cutaway", "score": 0.015384615384615385 },
+			{ "id": "fan-of-playing-cards", "score": 0.015384615384615385 },
+			{ "id": "pendulum-clock-movement", "score": 0.015151515151515152 },
+			{ "id": "gramophone", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "how speakers turn electricity into sound",
+		"ms": 251.8341121826172,
+		"hits": [
+			{ "id": "loudspeaker-cutaway", "score": 0.03278688524590164 },
+			{ "id": "tuning-fork", "score": 0.03200204813108039 },
+			{ "id": "gramophone", "score": 0.03200204813108039 },
+			{ "id": "human-ear", "score": 0.031009615384615385 },
+			{ "id": "piano-key-action", "score": 0.030776515151515152 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "acoustic-guitar", "score": 0.014925373134328358 },
+			{ "id": "water-molecule", "score": 0.014705882352941176 },
+			{ "id": "mouth-articulation-section", "score": 0.014492753623188406 },
+			{ "id": "reaction-equation", "score": 0.014285714285714285 }
+		]
+	},
+	{
+		"query": "resonance of a vibrating fork",
+		"ms": 279.50036689758304,
+		"hits": [
+			{ "id": "tuning-fork", "score": 0.03278688524590164 },
+			{ "id": "acoustic-guitar", "score": 0.031746031746031744 },
+			{ "id": "piano-key-action", "score": 0.031009615384615385 },
+			{ "id": "gramophone", "score": 0.016129032258064516 },
+			{ "id": "dna-double-helix", "score": 0.016129032258064516 },
+			{ "id": "stack-of-plates", "score": 0.015625 },
+			{ "id": "globe-on-stand", "score": 0.015384615384615385 },
+			{ "id": "loudspeaker-cutaway", "score": 0.015151515151515152 },
+			{ "id": "pendulum-clock-movement", "score": 0.014925373134328358 },
+			{ "id": "jar-of-marbles", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "how a guitar string makes a note",
+		"ms": 254.91832887268066,
+		"hits": [
+			{ "id": "acoustic-guitar", "score": 0.03278688524590164 },
+			{ "id": "piano-key-action", "score": 0.03200204813108039 },
+			{ "id": "human-ear", "score": 0.029910714285714284 },
+			{ "id": "tuning-fork", "score": 0.016129032258064516 },
+			{ "id": "honeycomb-frame", "score": 0.015873015873015872 },
+			{ "id": "loudspeaker-cutaway", "score": 0.015625 },
+			{ "id": "gramophone", "score": 0.015384615384615385 },
+			{ "id": "globe-on-stand", "score": 0.015384615384615385 },
+			{ "id": "pin-tumbler-lock", "score": 0.015151515151515152 },
+			{ "id": "mouth-articulation-section", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "the history of recorded music",
+		"ms": 272.06028005981443,
+		"hits": [
+			{ "id": "gramophone", "score": 0.03278688524590164 },
+			{ "id": "acoustic-guitar", "score": 0.031754032258064516 },
+			{ "id": "piano-key-action", "score": 0.0315136476426799 },
+			{ "id": "tuning-fork", "score": 0.030536130536130537 },
+			{ "id": "rosetta-stone", "score": 0.015873015873015872 },
+			{ "id": "rain-gauge", "score": 0.015873015873015872 },
+			{ "id": "telephone-switchboard", "score": 0.015625 },
+			{ "id": "loudspeaker-cutaway", "score": 0.014925373134328358 },
+			{ "id": "pendulum-clock-movement", "score": 0.014705882352941176 },
+			{ "id": "human-ear", "score": 0.014492753623188406 }
+		]
+	},
+	{
+		"query": "how the sounds p, t and k are made",
+		"ms": 218.11986528015137,
+		"hits": [
+			{ "id": "loudspeaker-cutaway", "score": 0.03225806451612903 },
+			{ "id": "tuning-fork", "score": 0.031746031746031744 },
+			{ "id": "gramophone", "score": 0.030886196246139225 },
+			{ "id": "human-ear", "score": 0.03076923076923077 },
+			{ "id": "mouth-articulation-section", "score": 0.01639344262295082 },
+			{ "id": "glass-kettle-boiling", "score": 0.015625 },
+			{ "id": "piano-key-action", "score": 0.015625 },
+			{ "id": "letter-tile-rack", "score": 0.015151515151515152 },
+			{ "id": "acoustic-guitar", "score": 0.014925373134328358 },
+			{ "id": "dictionary-entry-open", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "phonetics: places of articulation",
+		"ms": 248.4426091003418,
+		"hits": [
+			{ "id": "mouth-articulation-section", "score": 0.03278688524590164 },
+			{ "id": "town-street-plan", "score": 0.030798389007344232 },
+			{ "id": "hanzi-character-scroll", "score": 0.030621785881252923 },
+			{ "id": "dictionary-entry-open", "score": 0.016129032258064516 },
+			{ "id": "acoustic-guitar", "score": 0.015873015873015872 },
+			{ "id": "letter-tile-rack", "score": 0.015625 },
+			{ "id": "globe-on-stand", "score": 0.015625 },
+			{ "id": "human-ear", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "gramophone", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "radicals in Chinese characters",
+		"ms": 245.90216648864745,
+		"hits": [
+			{ "id": "hanzi-character-scroll", "score": 0.03278688524590164 },
+			{ "id": "letter-tile-rack", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "dictionary-entry-open", "score": 0.015873015873015872 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "fan-of-playing-cards", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "rosetta-stone", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "reaction-equation", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "how Egyptian hieroglyphs were deciphered",
+		"ms": 244.24019689941406,
+		"hits": [
+			{ "id": "rosetta-stone", "score": 0.03278688524590164 },
+			{ "id": "dictionary-entry-open", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "gramophone", "score": 0.015873015873015872 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "pin-tumbler-lock", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "hanzi-character-scroll", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "enzyme-and-substrate", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "looking up a word's meaning and origin",
+		"ms": 240.65192379760742,
+		"hits": [
+			{ "id": "dictionary-entry-open", "score": 0.03278688524590164 },
+			{ "id": "letter-tile-rack", "score": 0.03225806451612903 },
+			{ "id": "magnetic-compass", "score": 0.03057889822595705 },
+			{ "id": "hanzi-character-scroll", "score": 0.015873015873015872 },
+			{ "id": "globe-on-stand", "score": 0.015625 },
+			{ "id": "tuning-fork", "score": 0.015625 },
+			{ "id": "mouth-articulation-section", "score": 0.015384615384615385 },
+			{ "id": "pin-tumbler-lock", "score": 0.015384615384615385 },
+			{ "id": "rosetta-stone", "score": 0.015151515151515152 },
+			{ "id": "balance-scale", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "anagrams and spelling games",
+		"ms": 254.7291375427246,
+		"hits": [
+			{ "id": "letter-tile-rack", "score": 0.03278688524590164 },
+			{ "id": "galton-board", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "fan-of-playing-cards", "score": 0.015873015873015872 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "tower-of-hanoi", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "sorted-bookshelf", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "dictionary-entry-open", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "the bell curve and the normal distribution",
+		"ms": 248.3719377593994,
+		"hits": [
+			{ "id": "galton-board", "score": 0.03278688524590164 },
+			{ "id": "pictogram-bars", "score": 0.03225806451612903 },
+			{ "id": "fan-of-playing-cards", "score": 0.015873015873015872 },
+			{ "id": "globe-on-stand", "score": 0.015873015873015872 },
+			{ "id": "jar-of-marbles", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "balance-scale", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "human-ear", "score": 0.015151515151515152 },
+			{ "id": "sorted-bookshelf", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "probability of drawing a red marble",
+		"ms": 248.36840101623534,
+		"hits": [
+			{ "id": "jar-of-marbles", "score": 0.03278688524590164 },
+			{ "id": "galton-board", "score": 0.03225806451612903 },
+			{ "id": "fan-of-playing-cards", "score": 0.031746031746031744 },
+			{ "id": "sorted-bookshelf", "score": 0.015625 },
+			{ "id": "hanzi-character-scroll", "score": 0.015625 },
+			{ "id": "pizza-fractions", "score": 0.015384615384615385 },
+			{ "id": "caffeine-molecule", "score": 0.015384615384615385 },
+			{ "id": "letter-tile-rack", "score": 0.015151515151515152 },
+			{ "id": "maze-grid", "score": 0.014925373134328358 },
+			{ "id": "human-heart", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "estimating a proportion from a sample",
+		"ms": 241.73727865600586,
+		"hits": [
+			{ "id": "jar-of-marbles", "score": 0.03278688524590164 },
+			{ "id": "galton-board", "score": 0.016129032258064516 },
+			{ "id": "hourglass", "score": 0.016129032258064516 },
+			{ "id": "pictogram-bars", "score": 0.015873015873015872 },
+			{ "id": "globe-on-stand", "score": 0.015873015873015872 },
+			{ "id": "fan-of-playing-cards", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "balance-scale", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "pizza-fractions", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "adding fractions with unlike denominators",
+		"ms": 259.1862271118164,
+		"hits": [
+			{ "id": "pizza-fractions", "score": 0.03278688524590164 },
+			{ "id": "jar-of-marbles", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "fan-of-playing-cards", "score": 0.015873015873015872 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "reaction-equation", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "letter-tile-rack", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "sorted-bookshelf", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "measuring how much it rained",
+		"ms": 213.81460202026366,
+		"hits": [
+			{ "id": "rain-gauge", "score": 0.03278688524590164 },
+			{ "id": "balance-scale", "score": 0.03128054740957967 },
+			{ "id": "globe-on-stand", "score": 0.030798389007344232 },
+			{ "id": "galton-board", "score": 0.016129032258064516 },
+			{ "id": "water-tower", "score": 0.015873015873015872 },
+			{ "id": "island-contour-relief", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "jar-of-marbles", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "sourdough-starter-jar", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "solving equations by keeping both sides equal",
+		"ms": 257.1507143096924,
+		"hits": [
+			{ "id": "reaction-equation", "score": 0.03252247488101534 },
+			{ "id": "balance-scale", "score": 0.032266458495966696 },
+			{ "id": "pizza-fractions", "score": 0.03200204813108039 },
+			{ "id": "maze-grid", "score": 0.030117753623188408 },
+			{ "id": "pendulum-clock-movement", "score": 0.015625 },
+			{ "id": "town-street-plan", "score": 0.015384615384615385 },
+			{ "id": "stack-of-plates", "score": 0.015384615384615385 },
+			{ "id": "sourdough-starter-jar", "score": 0.015151515151515152 },
+			{ "id": "fan-of-playing-cards", "score": 0.014925373134328358 },
+			{ "id": "sorted-bookshelf", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "a sand timer measuring a minute",
+		"ms": 259.80644648742674,
+		"hits": [
+			{ "id": "hourglass", "score": 0.03278688524590164 },
+			{ "id": "rain-gauge", "score": 0.03149801587301587 },
+			{ "id": "balance-scale", "score": 0.031054405392392875 },
+			{ "id": "globe-on-stand", "score": 0.030536130536130537 },
+			{ "id": "jar-of-marbles", "score": 0.016129032258064516 },
+			{ "id": "pendulum-clock-movement", "score": 0.015873015873015872 },
+			{ "id": "laden-camel", "score": 0.015625 },
+			{ "id": "galton-board", "score": 0.015384615384615385 },
+			{ "id": "sourdough-starter-jar", "score": 0.014705882352941176 },
+			{ "id": "compost-bin-cutaway", "score": 0.014492753623188406 }
+		]
+	},
+	{
+		"query": "recursion: moving discs between pegs",
+		"ms": 263.5871820831299,
+		"hits": [
+			{ "id": "tower-of-hanoi", "score": 0.03278688524590164 },
+			{ "id": "stack-of-plates", "score": 0.03225806451612903 },
+			{ "id": "sorted-bookshelf", "score": 0.03125 },
+			{ "id": "galton-board", "score": 0.031024531024531024 },
+			{ "id": "fan-of-playing-cards", "score": 0.015873015873015872 },
+			{ "id": "letter-tile-rack", "score": 0.015384615384615385 },
+			{ "id": "acoustic-guitar", "score": 0.015384615384615385 },
+			{ "id": "maze-grid", "score": 0.014925373134328358 },
+			{ "id": "jar-of-marbles", "score": 0.014705882352941176 },
+			{ "id": "town-street-plan", "score": 0.014492753623188406 }
+		]
+	},
+	{
+		"query": "stack data structure, push and pop",
+		"ms": 219.973503036499,
+		"hits": [
+			{ "id": "stack-of-plates", "score": 0.03278688524590164 },
+			{ "id": "pictogram-bars", "score": 0.030621785881252923 },
+			{ "id": "tower-of-hanoi", "score": 0.016129032258064516 },
+			{ "id": "fan-of-playing-cards", "score": 0.015873015873015872 },
+			{ "id": "rain-gauge", "score": 0.015873015873015872 },
+			{ "id": "sorted-bookshelf", "score": 0.015625 },
+			{ "id": "cutaway-callouts", "score": 0.015625 },
+			{ "id": "letter-tile-rack", "score": 0.015384615384615385 },
+			{ "id": "loudspeaker-cutaway", "score": 0.015384615384615385 },
+			{ "id": "jar-of-marbles", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "insertion sort",
+		"ms": 232.42823202514649,
+		"hits": [
+			{ "id": "fan-of-playing-cards", "score": 0.03278688524590164 },
+			{ "id": "sorted-bookshelf", "score": 0.03225806451612903 },
+			{ "id": "stack-of-plates", "score": 0.015873015873015872 },
+			{ "id": "globe-on-stand", "score": 0.015873015873015872 },
+			{ "id": "tower-of-hanoi", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "maze-grid", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "town-street-plan", "score": 0.015151515151515152 },
+			{ "id": "letter-tile-rack", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "finding a way out with dead ends",
+		"ms": 251.55986532592775,
+		"hits": [
+			{ "id": "maze-grid", "score": 0.03278688524590164 },
+			{ "id": "town-street-plan", "score": 0.03225806451612903 },
+			{ "id": "cutaway-callouts", "score": 0.031009615384615385 },
+			{ "id": "enzyme-and-substrate", "score": 0.015873015873015872 },
+			{ "id": "stack-of-plates", "score": 0.015873015873015872 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.015625 },
+			{ "id": "pizza-fractions", "score": 0.015384615384615385 },
+			{ "id": "tower-of-hanoi", "score": 0.015151515151515152 },
+			{ "id": "pin-tumbler-lock", "score": 0.014925373134328358 },
+			{ "id": "compost-bin-cutaway", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "navigating with magnetic north",
+		"ms": 249.6487686920166,
+		"hits": [
+			{ "id": "magnetic-compass", "score": 0.03278688524590164 },
+			{ "id": "globe-on-stand", "score": 0.03225806451612903 },
+			{ "id": "world-map-continents", "score": 0.03149801587301587 },
+			{ "id": "town-street-plan", "score": 0.015873015873015872 },
+			{ "id": "tooth-cross-section", "score": 0.015625 },
+			{ "id": "island-contour-relief", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "maze-grid", "score": 0.015151515151515152 },
+			{ "id": "rosetta-stone", "score": 0.014925373134328358 },
+			{ "id": "gramophone", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "why we have seasons: the earth's tilt",
+		"ms": 257.93575440979004,
+		"hits": [
+			{ "id": "globe-on-stand", "score": 0.03278688524590164 },
+			{ "id": "world-map-continents", "score": 0.031754032258064516 },
+			{ "id": "magnetic-compass", "score": 0.031054405392392875 },
+			{ "id": "balance-scale", "score": 0.030536130536130537 },
+			{ "id": "island-contour-relief", "score": 0.015873015873015872 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "rain-gauge", "score": 0.015625 },
+			{ "id": "reaction-equation", "score": 0.015384615384615385 },
+			{ "id": "acoustic-guitar", "score": 0.014705882352941176 },
+			{ "id": "pin-tumbler-lock", "score": 0.014492753623188406 }
+		]
+	},
+	{
+		"query": "reading contour lines on a map",
+		"ms": 243.78549192810058,
+		"hits": [
+			{ "id": "island-contour-relief", "score": 0.03278688524590164 },
+			{ "id": "magnetic-compass", "score": 0.03200204813108039 },
+			{ "id": "world-map-continents", "score": 0.0315136476426799 },
+			{ "id": "town-street-plan", "score": 0.03149801587301587 },
+			{ "id": "pin-tumbler-lock", "score": 0.015625 },
+			{ "id": "river-delta", "score": 0.015384615384615385 },
+			{ "id": "globe-on-stand", "score": 0.015151515151515152 },
+			{ "id": "maze-grid", "score": 0.014925373134328358 },
+			{ "id": "water-tower", "score": 0.014705882352941176 },
+			{ "id": "mouth-articulation-section", "score": 0.014492753623188406 }
+		]
+	},
+	{
+		"query": "the seven continents and five oceans",
+		"ms": 226.390492767334,
+		"hits": [
+			{ "id": "world-map-continents", "score": 0.03278688524590164 },
+			{ "id": "globe-on-stand", "score": 0.03225806451612903 },
+			{ "id": "island-contour-relief", "score": 0.015873015873015872 },
+			{ "id": "fan-of-playing-cards", "score": 0.015873015873015872 },
+			{ "id": "river-delta", "score": 0.015625 },
+			{ "id": "jar-of-marbles", "score": 0.015625 },
+			{ "id": "magnetic-compass", "score": 0.015384615384615385 },
+			{ "id": "tower-of-hanoi", "score": 0.015384615384615385 },
+			{ "id": "water-molecule", "score": 0.015151515151515152 },
+			{ "id": "town-street-plan", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "how a river builds land at its mouth",
+		"ms": 240.74840425109863,
+		"hits": [
+			{ "id": "river-delta", "score": 0.03278688524590164 },
+			{ "id": "island-contour-relief", "score": 0.03200204813108039 },
+			{ "id": "mouth-articulation-section", "score": 0.03200204813108039 },
+			{ "id": "sourdough-starter-jar", "score": 0.015625 },
+			{ "id": "tooth-cross-section", "score": 0.015625 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.015384615384615385 },
+			{ "id": "dictionary-entry-open", "score": 0.015384615384615385 },
+			{ "id": "stack-of-plates", "score": 0.015151515151515152 },
+			{ "id": "town-street-plan", "score": 0.014925373134328358 },
+			{ "id": "enzyme-and-substrate", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "how a small town is laid out: roads, bridge, station",
+		"ms": 244.64618299865722,
+		"hits": [
+			{ "id": "town-street-plan", "score": 0.03278688524590164 },
+			{ "id": "water-tower", "score": 0.031746031746031744 },
+			{ "id": "island-contour-relief", "score": 0.016129032258064516 },
+			{ "id": "reaction-equation", "score": 0.016129032258064516 },
+			{ "id": "maze-grid", "score": 0.015625 },
+			{ "id": "laden-camel", "score": 0.015625 },
+			{ "id": "river-delta", "score": 0.015384615384615385 },
+			{ "id": "rain-gauge", "score": 0.015384615384615385 },
+			{ "id": "pictogram-bars", "score": 0.015151515151515152 },
+			{ "id": "cutaway-callouts", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "how water pressure reaches your tap",
+		"ms": 206.90945028686522,
+		"hits": [
+			{ "id": "water-tower", "score": 0.03278688524590164 },
+			{ "id": "glass-kettle-boiling", "score": 0.0315136476426799 },
+			{ "id": "rain-gauge", "score": 0.031009615384615385 },
+			{ "id": "tuning-fork", "score": 0.030621785881252923 },
+			{ "id": "water-molecule", "score": 0.03057889822595705 },
+			{ "id": "piano-key-action", "score": 0.015873015873015872 },
+			{ "id": "pin-tumbler-lock", "score": 0.015625 },
+			{ "id": "stack-of-plates", "score": 0.015151515151515152 },
+			{ "id": "island-contour-relief", "score": 0.014925373134328358 },
+			{ "id": "pendulum-clock-movement", "score": 0.014285714285714285 }
+		]
+	},
+	{
+		"query": "how operators connected telephone calls",
+		"ms": 235.19591229248047,
+		"hits": [
+			{ "id": "telephone-switchboard", "score": 0.03278688524590164 },
+			{ "id": "stack-of-plates", "score": 0.03149801587301587 },
+			{ "id": "letter-tile-rack", "score": 0.016129032258064516 },
+			{ "id": "cutaway-callouts", "score": 0.016129032258064516 },
+			{ "id": "gramophone", "score": 0.015873015873015872 },
+			{ "id": "globe-on-stand", "score": 0.015625 },
+			{ "id": "galton-board", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "town-street-plan", "score": 0.015151515151515152 },
+			{ "id": "water-tower", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "how fungi link trees underground",
+		"ms": 243.8807543334961,
+		"hits": [
+			{ "id": "mycorrhizal-soil-slab", "score": 0.03278688524590164 },
+			{ "id": "compost-bin-cutaway", "score": 0.03225806451612903 },
+			{ "id": "flower-cross-section", "score": 0.030117753623188408 },
+			{ "id": "maze-grid", "score": 0.015873015873015872 },
+			{ "id": "globe-on-stand", "score": 0.015873015873015872 },
+			{ "id": "reaction-equation", "score": 0.015625 },
+			{ "id": "honeycomb-frame", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "neuron", "score": 0.015151515151515152 },
+			{ "id": "enzyme-and-substrate", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "trade caravans crossing the desert",
+		"ms": 233.14714990234376,
+		"hits": [
+			{ "id": "laden-camel", "score": 0.03278688524590164 },
+			{ "id": "hot-air-balloon", "score": 0.016129032258064516 },
+			{ "id": "balance-scale", "score": 0.016129032258064516 },
+			{ "id": "maze-grid", "score": 0.015873015873015872 },
+			{ "id": "world-map-continents", "score": 0.015873015873015872 },
+			{ "id": "town-street-plan", "score": 0.015625 },
+			{ "id": "globe-on-stand", "score": 0.015625 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "river-delta", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "tooth decay and cavities",
+		"ms": 261.15301457214355,
+		"hits": [
+			{ "id": "tooth-cross-section", "score": 0.03278688524590164 },
+			{ "id": "compost-bin-cutaway", "score": 0.03200204813108039 },
+			{ "id": "mouth-articulation-section", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.015873015873015872 },
+			{ "id": "honeycomb-frame", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "salt-crystal-lattice", "score": 0.015151515151515152 },
+			{ "id": "enzyme-and-substrate", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "balancing a chemical equation",
+		"ms": 257.531874420166,
+		"hits": [
+			{ "id": "reaction-equation", "score": 0.03278688524590164 },
+			{ "id": "balance-scale", "score": 0.03225806451612903 },
+			{ "id": "enzyme-and-substrate", "score": 0.03057889822595705 },
+			{ "id": "water-molecule", "score": 0.015873015873015872 },
+			{ "id": "salt-crystal-lattice", "score": 0.015625 },
+			{ "id": "globe-on-stand", "score": 0.015625 },
+			{ "id": "caffeine-molecule", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "hot-air-balloon", "score": 0.015151515151515152 },
+			{ "id": "pendulum-clock-movement", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "label the parts of a cut-open machine",
+		"ms": 231.74174465942383,
+		"hits": [
+			{ "id": "cutaway-callouts", "score": 0.03278688524590164 },
+			{ "id": "flower-cross-section", "score": 0.030776515151515152 },
+			{ "id": "loudspeaker-cutaway", "score": 0.016129032258064516 },
+			{ "id": "pizza-fractions", "score": 0.016129032258064516 },
+			{ "id": "pin-tumbler-lock", "score": 0.015873015873015872 },
+			{ "id": "dictionary-entry-open", "score": 0.015873015873015872 },
+			{ "id": "volcano-cutaway", "score": 0.015625 },
+			{ "id": "gramophone", "score": 0.015384615384615385 },
+			{ "id": "galton-board", "score": 0.015384615384615385 },
+			{ "id": "magnetic-compass", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "compare a few quantities with picture bars",
+		"ms": 250.82098698425293,
+		"hits": [
+			{ "id": "pictogram-bars", "score": 0.03278688524590164 },
+			{ "id": "balance-scale", "score": 0.03200204813108039 },
+			{ "id": "jar-of-marbles", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.015873015873015872 },
+			{ "id": "sorted-bookshelf", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "fan-of-playing-cards", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "pizza-fractions", "score": 0.015151515151515152 },
+			{ "id": "island-contour-relief", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "how the ossicles pass vibrations on",
+		"ms": 236.28164575195314,
+		"hits": [
+			{ "id": "human-ear", "score": 0.03278688524590164 },
+			{ "id": "tuning-fork", "score": 0.031746031746031744 },
+			{ "id": "acoustic-guitar", "score": 0.03125 },
+			{ "id": "gramophone", "score": 0.029877369007803793 },
+			{ "id": "piano-key-action", "score": 0.016129032258064516 },
+			{ "id": "hourglass", "score": 0.016129032258064516 },
+			{ "id": "bicycle-drivetrain", "score": 0.015384615384615385 },
+			{ "id": "pendulum-clock-movement", "score": 0.015151515151515152 },
+			{ "id": "loudspeaker-cutaway", "score": 0.014925373134328358 },
+			{ "id": "mouth-articulation-section", "score": 0.014705882352941176 }
+		]
+	},
+	{
+		"query": "the causes of inflation",
+		"ms": 241.52729858398436,
+		"hits": [
+			{ "id": "globe-on-stand", "score": 0.031544957774465976 },
+			{ "id": "glass-kettle-boiling", "score": 0.03076923076923077 },
+			{ "id": "hot-air-balloon", "score": 0.01639344262295082 },
+			{ "id": "water-tower", "score": 0.016129032258064516 },
+			{ "id": "galton-board", "score": 0.016129032258064516 },
+			{ "id": "bicycle-drivetrain", "score": 0.015873015873015872 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "sourdough-starter-jar", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "pendulum-clock-movement", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "how a jet engine works",
+		"ms": 217.31403085327148,
+		"hits": [
+			{ "id": "caffeine-molecule", "score": 0.03131881575727918 },
+			{ "id": "volcano-cutaway", "score": 0.03057889822595705 },
+			{ "id": "glass-kettle-boiling", "score": 0.030536130536130537 },
+			{ "id": "hot-air-balloon", "score": 0.01639344262295082 },
+			{ "id": "reaction-equation", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "enzyme-and-substrate", "score": 0.015873015873015872 },
+			{ "id": "piano-key-action", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "pin-tumbler-lock", "score": 0.015384615384615385 }
+		]
+	},
+	{
+		"query": "the structure of a sonnet",
+		"ms": 239.20991632080077,
+		"hits": [
+			{ "id": "cutaway-callouts", "score": 0.03252247488101534 },
+			{ "id": "letter-tile-rack", "score": 0.01639344262295082 },
+			{ "id": "stack-of-plates", "score": 0.016129032258064516 },
+			{ "id": "reaction-equation", "score": 0.015873015873015872 },
+			{ "id": "caffeine-molecule", "score": 0.015873015873015872 },
+			{ "id": "town-street-plan", "score": 0.015625 },
+			{ "id": "salt-crystal-lattice", "score": 0.015625 },
+			{ "id": "hanzi-character-scroll", "score": 0.015384615384615385 },
+			{ "id": "globe-on-stand", "score": 0.015384615384615385 },
+			{ "id": "rosetta-stone", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "how vaccines train the immune system",
+		"ms": 226.03741522216797,
+		"hits": [
+			{ "id": "town-street-plan", "score": 0.03128054740957967 },
+			{ "id": "neuron", "score": 0.03076923076923077 },
+			{ "id": "enzyme-and-substrate", "score": 0.01639344262295082 },
+			{ "id": "pendulum-clock-movement", "score": 0.01639344262295082 },
+			{ "id": "human-heart", "score": 0.016129032258064516 },
+			{ "id": "reaction-equation", "score": 0.015873015873015872 },
+			{ "id": "hanzi-character-scroll", "score": 0.015873015873015872 },
+			{ "id": "human-eye", "score": 0.015625 },
+			{ "id": "rosetta-stone", "score": 0.015625 },
+			{ "id": "pin-tumbler-lock", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "derivatives as the slope of a tangent",
+		"ms": 252.04241215515137,
+		"hits": [
+			{ "id": "galton-board", "score": 0.032266458495966696 },
+			{ "id": "volcano-cutaway", "score": 0.01639344262295082 },
+			{ "id": "town-street-plan", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "sourdough-starter-jar", "score": 0.015873015873015872 },
+			{ "id": "pizza-fractions", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "fan-of-playing-cards", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "balance-scale", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "conjugating the French verb etre",
+		"ms": 256.07049404907224,
+		"hits": [
+			{ "id": "hourglass", "score": 0.01639344262295082 },
+			{ "id": "globe-on-stand", "score": 0.01639344262295082 },
+			{ "id": "dictionary-entry-open", "score": 0.016129032258064516 },
+			{ "id": "galton-board", "score": 0.016129032258064516 },
+			{ "id": "reaction-equation", "score": 0.015873015873015872 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "mouth-articulation-section", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "town-street-plan", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 }
+		]
+	},
+	{
+		"query": "black holes and event horizons",
+		"ms": 232.8808623046875,
+		"hits": [
+			{ "id": "glass-kettle-boiling", "score": 0.03177805800756621 },
+			{ "id": "piano-key-action", "score": 0.01639344262295082 },
+			{ "id": "hot-air-balloon", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "acoustic-guitar", "score": 0.015873015873015872 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "mouth-articulation-section", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "maze-grid", "score": 0.015384615384615385 },
+			{ "id": "sourdough-starter-jar", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "how a bill becomes law",
+		"ms": 268.16999851989743,
+		"hits": [
+			{ "id": "balance-scale", "score": 0.031544957774465976 },
+			{ "id": "reaction-equation", "score": 0.01639344262295082 },
+			{ "id": "enzyme-and-substrate", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "galton-board", "score": 0.015873015873015872 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "sorted-bookshelf", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "jar-of-marbles", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 }
+		]
+	},
+	{
+		"query": "training a neural network with backpropagation",
+		"ms": 222.09564764404297,
+		"hits": [
+			{ "id": "neuron", "score": 0.03278688524590164 },
+			{ "id": "town-street-plan", "score": 0.03200204813108039 },
+			{ "id": "pendulum-clock-movement", "score": 0.030621785881252923 },
+			{ "id": "maze-grid", "score": 0.015873015873015872 },
+			{ "id": "sorted-bookshelf", "score": 0.015625 },
+			{ "id": "mycorrhizal-soil-slab", "score": 0.015625 },
+			{ "id": "tower-of-hanoi", "score": 0.015384615384615385 },
+			{ "id": "water-tower", "score": 0.015384615384615385 },
+			{ "id": "jar-of-marbles", "score": 0.015151515151515152 },
+			{ "id": "sourdough-starter-jar", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "the stock market crash of 1929",
+		"ms": 251.33912367248536,
+		"hits": [
+			{ "id": "town-street-plan", "score": 0.032266458495966696 },
+			{ "id": "gramophone", "score": 0.01639344262295082 },
+			{ "id": "stack-of-plates", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "telephone-switchboard", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "pendulum-clock-movement", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "galton-board", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "charging an electric car battery",
+		"ms": 248.04103314208984,
+		"hits": [
+			{ "id": "water-molecule", "score": 0.031544957774465976 },
+			{ "id": "glass-kettle-boiling", "score": 0.03125763125763126 },
+			{ "id": "salt-crystal-lattice", "score": 0.01639344262295082 },
+			{ "id": "reaction-equation", "score": 0.016129032258064516 },
+			{ "id": "globe-on-stand", "score": 0.016129032258064516 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "island-contour-relief", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "water-tower", "score": 0.015384615384615385 },
+			{ "id": "hot-air-balloon", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "the planets orbiting the sun",
+		"ms": 249.10500260925292,
+		"hits": [
+			{ "id": "globe-on-stand", "score": 0.03278688524590164 },
+			{ "id": "world-map-continents", "score": 0.016129032258064516 },
+			{ "id": "galton-board", "score": 0.016129032258064516 },
+			{ "id": "town-street-plan", "score": 0.015873015873015872 },
+			{ "id": "volcano-cutaway", "score": 0.015873015873015872 },
+			{ "id": "pendulum-clock-movement", "score": 0.015625 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "reaction-equation", "score": 0.015384615384615385 },
+			{ "id": "glass-kettle-boiling", "score": 0.015384615384615385 },
+			{ "id": "pizza-fractions", "score": 0.015151515151515152 }
+		]
+	},
+	{
+		"query": "cell division in mitosis",
+		"ms": 262.4632509460449,
+		"hits": [
+			{ "id": "neuron", "score": 0.03225806451612903 },
+			{ "id": "pizza-fractions", "score": 0.03177805800756621 },
+			{ "id": "dna-double-helix", "score": 0.01639344262295082 },
+			{ "id": "enzyme-and-substrate", "score": 0.015873015873015872 },
+			{ "id": "salt-crystal-lattice", "score": 0.015873015873015872 },
+			{ "id": "flower-cross-section", "score": 0.015625 },
+			{ "id": "honeycomb-frame", "score": 0.015625 },
+			{ "id": "maze-grid", "score": 0.015384615384615385 },
+			{ "id": "compost-bin-cutaway", "score": 0.015151515151515152 },
+			{ "id": "volcano-cutaway", "score": 0.014925373134328358 }
+		]
+	},
+	{
+		"query": "how Roman aqueducts carried water",
+		"ms": 222.86464700317381,
+		"hits": [
+			{ "id": "water-tower", "score": 0.03278688524590164 },
+			{ "id": "rain-gauge", "score": 0.031746031746031744 },
+			{ "id": "water-molecule", "score": 0.030834914611005692 },
+			{ "id": "laden-camel", "score": 0.016129032258064516 },
+			{ "id": "human-heart", "score": 0.015625 },
+			{ "id": "glass-kettle-boiling", "score": 0.015625 },
+			{ "id": "pin-tumbler-lock", "score": 0.015384615384615385 },
+			{ "id": "salt-crystal-lattice", "score": 0.015384615384615385 },
+			{ "id": "pendulum-clock-movement", "score": 0.015151515151515152 },
+			{ "id": "piano-key-action", "score": 0.014925373134328358 }
+		]
+	}
+]

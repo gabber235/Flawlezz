@@ -1,0 +1,742 @@
+{
+	"id": "world-map-continents",
+	"version": 2,
+	"kind": "subject",
+	"title": "World map with continents",
+	"description": "A flat world map in a gentle equal-area projection. Each of the seven continents and five oceans can be pointed out, with the equator and the tropics drawn across it. Anchors at major regions let routes and flows run across the map. For geography, voyages of exploration and sea routes around the world, human migration, trade routes, climate zones and the languages of the world.",
+	"tags": [
+		"world map",
+		"map",
+		"continents",
+		"oceans",
+		"geography",
+		"equator",
+		"tropics",
+		"tropic of cancer",
+		"tropic of capricorn",
+		"climate zones",
+		"migration",
+		"trade routes",
+		"languages",
+		"africa",
+		"asia",
+		"europe",
+		"north america",
+		"south america",
+		"oceania",
+		"australia",
+		"antarctica",
+		"pacific",
+		"atlantic",
+		"indian ocean",
+		"arctic",
+		"southern ocean",
+		"globe",
+		"earth",
+		"voyages",
+		"voyage around the world",
+		"exploration",
+		"explorers",
+		"age of discovery",
+		"navigation",
+		"sea routes",
+		"circumnavigation"
+	],
+	"kinds": ["maps"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: maps"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		},
+		{
+			"version": 2,
+			"change": "description and tags name voyages of exploration, which the routes across the map already show"
+		}
+	],
+	"usage": "Subject('w', 'world-map-continents', at: P(0, 0), size: 4, spots: [Spot('africa', label: 'Africa'), Spot('equator', label: 'Equator')], params: [Param('zones', 1)])\n// parts: north-america, south-america, europe, africa, asia, oceania, antarctica, pacific, atlantic, indian, arctic, southern, equator, tropics\n// anchors: alaska, north-america-west, north-america-east, mexico, caribbean, brazil, andes, west-africa, north-africa, east-africa, southern-africa, britain, west-europe, russia, middle-east, india, china, japan, siberia, southeast-asia, australia, new-zealand, south-pole\n// routes: Link('w.china', 'w.west-europe'), Token('t', 'w.east-africa', 'w.middle-east')\n// param zones 0..1: shades the tropical belt between the tropics",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Continents, oceans and the first long journey',\n  steps: ['Seven continents', 'Five oceans', 'Equator and tropics', 'Out of Africa'],\n  look: 'map',\n);\n\nScene frame(Frame f) {\n  final s = f.step;\n  final spots = <Spot>[\n    if (s == 0) Spot('africa', label: 'Africa', tone: 'accent'),\n    if (s == 0) Spot('asia', label: 'Asia'),\n    if (s == 0) Spot('north-america', label: 'North America'),\n    if (s == 0) Spot('antarctica', label: 'Antarctica'),\n    if (s == 1) Spot('pacific', label: 'Pacific Ocean', tone: 'accent'),\n    if (s == 1) Spot('atlantic', label: 'Atlantic Ocean'),\n    if (s == 1) Spot('indian', label: 'Indian Ocean'),\n    if (s == 2) Spot('equator', label: 'Equator', tone: 'accent'),\n    if (s == 2) Spot('tropics', label: 'Tropics'),\n    if (s == 3) Spot('africa', label: 'Africa', tone: 'good'),\n  ];\n  final route = <Link>[\n    if (s == 3) Link('w.east-africa', 'w.middle-east', style: 'dashed', tone: 'accent'),\n    if (s == 3) Link('w.middle-east', 'w.india', style: 'dashed', tone: 'accent'),\n    if (s == 3) Link('w.india', 'w.southeast-asia', style: 'dashed', tone: 'accent'),\n    if (s == 3) Link('w.southeast-asia', 'w.australia', style: 'dashed', tone: 'other', bend: 0.2),\n    if (s == 3) Link('w.middle-east', 'w.west-europe', style: 'dashed', tone: 'accent', bend: -0.2),\n  ];\n  final walkers = <Token>[\n    if (s == 3) Token('p1', 'w.east-africa', 'w.middle-east', label: 'people', tone: 'accent'),\n    if (s == 3) Token('p2', 'w.southeast-asia', 'w.australia', label: 'boats', tone: 'other'),\n  ];\n  return Scene(\n    caption: [\n      'Seven continents: Africa, Asia, Europe, North and South America, Oceania and Antarctica. Asia is the largest.',\n      'Five oceans join into one world sea. The Pacific alone is bigger than all the land put together.',\n      'The equator splits north from south. Between the two tropics the sun stands overhead at some point each year, so it stays warm.',\n      'Modern humans spread out of East Africa about 60,000 years ago, along the coasts to Asia and over the sea to Australia.',\n    ][s],\n    parts: [\n      Diagram(\n        things: [\n          Subject('w', 'world-map-continents', at: P(0, 0), size: 4,\n              spots: spots, params: [Param('zones', s == 2 ? 1.0 : 0.0)]),\n        ],\n        links: route,\n        tokens: walkers,\n      ),\n    ],\n    values: [\n      [Value('Continents', 7), Value('Oceans', 5), Value('Tropics', '23.4° N and S'), Value('Left Africa', 'about 60,000 years ago')][s],\n    ],\n  );\n}\n",
+	"art": {
+		"box": [400, 230],
+		"ground": false,
+		"palette": {
+			"sea": ["#CDE9F7", "#2A2C78"],
+			"seaDeep": ["#9ED2EE", "#1C1D5A"],
+			"seaTint": ["#E8F6FF", "#5260C8"],
+			"shore": ["#FFFFFF", "#7C8CF0"],
+			"wave": ["#6FA8D6", "#8C97E8"],
+			"grid": ["#7FB2D8", "#5A63C0"],
+			"rim": ["#7BB4DA", "#6A75E0"],
+			"naL": ["#9CDDB0", "#6FCB97"],
+			"naD": ["#5DB58A", "#3C9873"],
+			"saL": ["#C6E68A", "#A6D86A"],
+			"saD": ["#8DC25A", "#6EA845"],
+			"euL": ["#AFC3F7", "#93A9F5"],
+			"euD": ["#7A93E0", "#5E73D2"],
+			"afL": ["#F8D27E", "#F5C25C"],
+			"afD": ["#E3A64A", "#CD8A34"],
+			"asL": ["#F6AE96", "#F2957D"],
+			"asD": ["#E07C67", "#C9604F"],
+			"ocL": ["#E9B4EE", "#DC98E6"],
+			"ocD": ["#C482D3", "#A963BF"],
+			"anL": ["#FFFFFF", "#E6ECFF"],
+			"anD": ["#D6E2F5", "#AEBBE8"],
+			"mount": ["#8A7BB8", "#6E5FA8"],
+			"snow": ["#FFFFFF", "#F2F0FF"],
+			"equator": ["#E89A2E", "#FFD36B"],
+			"tropic": ["#4E78B8", "#B7C2FF"],
+			"zone": ["#FFC870", "#FFB84A"]
+		},
+		"parts": {
+			"north-america": {
+				"label": "North America",
+				"at": [88, 58]
+			},
+			"south-america": {
+				"label": "South America",
+				"at": [140, 138]
+			},
+			"europe": {
+				"label": "Europe",
+				"at": [228, 50]
+			},
+			"africa": {
+				"label": "Africa",
+				"at": [222, 110]
+			},
+			"asia": {
+				"label": "Asia",
+				"at": [305, 55]
+			},
+			"oceania": {
+				"label": "Oceania",
+				"at": [340, 148]
+			},
+			"antarctica": {
+				"label": "Antarctica",
+				"at": [200, 212]
+			},
+			"pacific": {
+				"label": "Pacific Ocean",
+				"at": [60, 130]
+			},
+			"atlantic": {
+				"label": "Atlantic Ocean",
+				"at": [168, 100]
+			},
+			"indian": {
+				"label": "Indian Ocean",
+				"at": [285, 140]
+			},
+			"arctic": {
+				"label": "Arctic Ocean",
+				"at": [200, 16]
+			},
+			"southern": {
+				"label": "Southern Ocean",
+				"at": [260, 189]
+			},
+			"equator": {
+				"label": "Equator",
+				"at": [172, 118]
+			},
+			"tropics": {
+				"label": "Tropics",
+				"at": [40, 90]
+			}
+		},
+		"anchors": {
+			"alaska": [40, 42],
+			"north-america-west": [74, 70],
+			"north-america-east": [122, 70],
+			"mexico": [92, 92],
+			"caribbean": [122, 94],
+			"brazil": [150, 126],
+			"andes": [124, 152],
+			"west-africa": [194, 104],
+			"north-africa": [212, 86],
+			"east-africa": [238, 118],
+			"southern-africa": [224, 150],
+			"britain": [197, 51],
+			"west-europe": [205, 62],
+			"russia": [250, 44],
+			"middle-east": [248, 86],
+			"india": [281, 96],
+			"china": [316, 76],
+			"japan": [345, 70],
+			"siberia": [320, 36],
+			"southeast-asia": [312, 108],
+			"australia": [340, 148],
+			"new-zealand": [382, 164],
+			"south-pole": [200, 214]
+		},
+		"params": {
+			"zones": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "shades the warm tropical belt between the two tropics"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M60 4 L340 4 C392 4 400 60 400 115 C400 170 392 226 340 226 L60 226 C8 226 0 170 0 115 C0 60 8 4 60 4 Z",
+				"fill": {
+					"radial": [170, 90, 260],
+					"stops": ["sea", "seaDeep"]
+				}
+			},
+			{
+				"d": "M60 4 L340 4 C392 4 400 60 400 115 C400 170 392 226 340 226 L60 226 C8 226 0 170 0 115 C0 60 8 4 60 4 Z",
+				"stroke": "shore/0.35",
+				"width": 6,
+				"blur": 6
+			},
+			{
+				"d": "M200 6 V224 M262 6 Q276 115 262 224 M138 6 Q124 115 138 224 M322 8 Q352 115 322 222 M78 8 Q48 115 78 222",
+				"stroke": "grid/0.3",
+				"width": 2
+			},
+			{
+				"d": "M10 60 Q20 34 40 34 Q60 50 66 80 Q90 104 112 112 Q118 150 118 180 Q60 186 12 180 Q4 150 4 115 Q4 85 10 60 Z",
+				"fill": "seaTint/0.28",
+				"part": "pacific"
+			},
+			{
+				"d": "M340 82 Q360 62 388 56 Q397 90 397 120 Q396 160 388 180 L364 182 Q370 140 352 115 Q330 100 340 82 Z",
+				"fill": "seaTint/0.28",
+				"part": "pacific"
+			},
+			{
+				"d": "M150 52 Q170 42 190 46 Q186 70 184 88 Q178 104 198 118 Q208 140 214 176 L130 180 Q118 140 150 122 Q130 100 118 80 Q136 66 150 52 Z",
+				"fill": "seaTint/0.28",
+				"part": "atlantic"
+			},
+			{
+				"d": "M252 108 Q280 112 300 116 Q316 132 320 160 Q322 176 318 180 L232 180 Q228 160 244 140 Q252 124 252 108 Z",
+				"fill": "seaTint/0.28",
+				"part": "indian"
+			},
+			{
+				"d": "M40 22 Q60 8 120 6 L280 6 Q340 8 362 22 Q330 26 290 24 Q200 14 110 22 Q70 26 40 22 Z",
+				"fill": "seaTint/0.32",
+				"part": "arctic"
+			},
+			{
+				"d": "M30 186 Q200 180 370 186 Q376 194 366 200 Q200 194 36 200 Q26 194 30 186 Z",
+				"fill": "seaTint/0.3",
+				"part": "southern"
+			},
+			{
+				"d": "M40 150 q3 -3 6 0 q3 3 6 0",
+				"stroke": "wave/0.55",
+				"width": 2,
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 5,
+					"origin": [46, 150]
+				}
+			},
+			{
+				"d": "M82 140 q3 -3 6 0 q3 3 6 0",
+				"stroke": "wave/0.5",
+				"width": 2
+			},
+			{
+				"d": "M30 95 q3 -3 6 0 q3 3 6 0",
+				"stroke": "wave/0.5",
+				"width": 2
+			},
+			{
+				"d": "M160 150 q3 -3 6 0 q3 3 6 0",
+				"stroke": "wave/0.55",
+				"width": 2,
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 6,
+					"origin": [166, 150]
+				}
+			},
+			{
+				"d": "M166 72 q3 -3 6 0 q3 3 6 0",
+				"stroke": "wave/0.5",
+				"width": 2
+			},
+			{
+				"d": "M275 152 q3 -3 6 0 q3 3 6 0",
+				"stroke": "wave/0.55",
+				"width": 2,
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 5.5,
+					"origin": [281, 152]
+				}
+			},
+			{
+				"d": "M296 170 q3 -3 6 0 q3 3 6 0",
+				"stroke": "wave/0.5",
+				"width": 2
+			},
+			{
+				"d": "M370 100 q3 -3 6 0 q3 3 6 0",
+				"stroke": "wave/0.5",
+				"width": 2
+			},
+			{
+				"d": "M376 138 q3 -3 6 0 q3 3 6 0",
+				"stroke": "wave/0.5",
+				"width": 2
+			},
+			{
+				"d": "M27.5 45.5 Q27 40 32 36 Q37 32 55.5 32 Q74 32 87 31 Q100 30 109 33 Q118 36 127 41 Q136 46 139 51.5 Q142 57 137 60.5 Q132 64 127 67 Q122 70 121 73.5 Q120 77 118.5 82.5 Q117 88 114.5 84.5 Q112 81 108 82 Q104 83 101 85.5 Q98 88 99.5 91.5 Q101 95 105 94 Q109 93 111 96.5 Q113 100 115.5 103.5 Q118 107 115 105.5 Q112 104 107.5 101.5 Q103 99 96.5 96 Q90 93 87 91 Q84 89 80.5 84.5 Q77 80 73.5 75 Q70 70 69.5 65 Q69 60 63.5 54.5 Q58 49 50.5 47.5 Q43 46 35.5 48.5 Q28 51 27.5 45.5 Z",
+				"stroke": "shore/0.45",
+				"width": 6,
+				"blur": 5
+			},
+			{
+				"d": "M117.5 110 Q119 106 127 105 Q135 104 141.5 109 Q148 114 155.5 118.5 Q163 123 161.5 129.5 Q160 136 155 142.5 Q150 149 144.5 156 Q139 163 135.5 165.5 Q132 168 130.5 175.5 Q129 183 126 180.5 Q123 178 123 169 Q123 160 124 150 Q125 140 120 132 Q115 124 115.5 119 Q116 114 117.5 110 Z",
+				"stroke": "shore/0.45",
+				"width": 6,
+				"blur": 5
+			},
+			{
+				"d": "M182.5 95.5 Q183 90 186 85.5 Q189 81 192.5 80 Q196 79 203 78 Q210 77 215.5 79.5 Q221 82 227.5 82 Q234 82 236.5 87.5 Q239 93 242.5 98.5 Q246 104 250 104 Q254 104 248.5 113.5 Q243 123 242.5 129.5 Q242 136 238 143 Q234 150 230 154.5 Q226 159 222.5 158.5 Q219 158 215.5 149 Q212 140 212.5 135 Q213 130 211 125 Q209 120 208.5 116 Q208 112 203 111 Q198 110 194 110.5 Q190 111 186 106 Q182 101 182.5 95.5 Z",
+				"stroke": "shore/0.45",
+				"width": 6,
+				"blur": 5
+			},
+			{
+				"d": "M237 65.5 Q230 71 234 73.5 Q238 76 239 79 Q240 82 244 91 Q248 100 252 98 Q256 96 258.5 93.5 Q261 91 258.5 88 Q256 85 259 86.5 Q262 88 266 88 Q270 88 273 91 Q276 94 278.5 100.5 Q281 107 283 102.5 Q285 98 288.5 95 Q292 92 295.5 94.5 Q299 97 301 102.5 Q303 108 305.5 112 Q308 116 309 110 Q310 104 312 103.5 Q314 103 313.5 98 Q313 93 318 91 Q323 89 325.5 85 Q328 81 327.5 76.5 Q327 72 331.5 70 Q336 68 342 61.5 Q348 55 357 56 Q366 57 368.5 51.5 Q371 46 377 43 Q383 40 383 36.5 Q383 33 365 31 Q347 29 331 26.5 Q315 24 305 25 Q295 26 284 28 Q273 30 265.5 32 Q258 34 257 42 Q256 50 250 55 Q244 60 237 65.5 Z",
+				"stroke": "shore/0.45",
+				"width": 6,
+				"blur": 5
+			},
+			{
+				"d": "M194.5 65 Q190 66 190 70 Q190 74 193 75 Q196 76 199 73 Q202 70 203.5 68 Q205 66 208 65 Q211 64 215.5 68 Q220 72 218 69 Q216 66 220 70 Q224 74 226.5 71 Q229 68 235.5 65 Q242 62 247 61.5 Q252 61 257.5 56.5 Q263 52 263 44 Q263 36 252.5 36 Q242 36 236.5 33.5 Q231 31 223.5 32.5 Q216 34 210.5 39 Q205 44 207.5 48 Q210 52 207 53.5 Q204 55 200.5 57 Q197 59 195.5 60 Q194 61 196.5 62.5 Q199 64 194.5 65 Z",
+				"stroke": "shore/0.45",
+				"width": 6,
+				"blur": 5
+			},
+			{
+				"d": "M320.5 151.5 Q320 144 324 141 Q328 138 332.5 135 Q337 132 340.5 132 Q344 132 346.5 131.5 Q349 131 351 136 Q353 141 356.5 146 Q360 151 358.5 156.5 Q357 162 355 163.5 Q353 165 349 162.5 Q345 160 341 157.5 Q337 155 333 157 Q329 159 325 159 Q321 159 320.5 151.5 Z",
+				"stroke": "shore/0.45",
+				"width": 6,
+				"blur": 5
+			},
+			{
+				"d": "M44 204 Q60 197 90 199 Q118 200 128 193 Q132 190 134 194 Q136 199 160 198 Q200 195 240 199 Q280 202 310 197 Q340 194 358 203 Q366 210 350 217 Q300 223 200 223 Q100 223 52 217 Q36 211 44 204 Z",
+				"stroke": "shore/0.45",
+				"width": 6,
+				"blur": 5
+			},
+			{
+				"d": "M27.5 45.5 Q27 40 32 36 Q37 32 55.5 32 Q74 32 87 31 Q100 30 109 33 Q118 36 127 41 Q136 46 139 51.5 Q142 57 137 60.5 Q132 64 127 67 Q122 70 121 73.5 Q120 77 118.5 82.5 Q117 88 114.5 84.5 Q112 81 108 82 Q104 83 101 85.5 Q98 88 99.5 91.5 Q101 95 105 94 Q109 93 111 96.5 Q113 100 115.5 103.5 Q118 107 115 105.5 Q112 104 107.5 101.5 Q103 99 96.5 96 Q90 93 87 91 Q84 89 80.5 84.5 Q77 80 73.5 75 Q70 70 69.5 65 Q69 60 63.5 54.5 Q58 49 50.5 47.5 Q43 46 35.5 48.5 Q28 51 27.5 45.5 Z",
+				"fill": {
+					"linear": [30, 30, 140, 105],
+					"stops": ["naL", "naD"]
+				},
+				"stroke": "naD",
+				"width": 2,
+				"part": "north-america"
+			},
+			{
+				"d": "M149.5 43 Q153 46 156.5 43 Q160 40 169 36.5 Q178 33 174 26.5 Q170 20 160 19 Q150 18 139 21 Q128 24 134 28 Q140 32 143 36 Q146 40 149.5 43 Z",
+				"fill": {
+					"linear": [130, 18, 178, 46],
+					"stops": ["naL", "naD"]
+				},
+				"stroke": "naD",
+				"width": 2,
+				"part": "north-america"
+			},
+			{
+				"d": "M81 24 Q90 19 99 24 Q90 28 81 24 Z",
+				"fill": "naL",
+				"stroke": "naD",
+				"width": 2,
+				"part": "north-america"
+			},
+			{
+				"d": "M105 22 Q112 18 119 22 Q112 26 105 22 Z",
+				"fill": "naL",
+				"stroke": "naD",
+				"width": 2,
+				"part": "north-america"
+			},
+			{
+				"d": "M100 42 a8 6 0 1 0 16 0 a8 6 0 1 0 -16 0",
+				"fill": "sea",
+				"stroke": "naD/0.6",
+				"width": 2
+			},
+			{
+				"d": "M117.5 110 Q119 106 127 105 Q135 104 141.5 109 Q148 114 155.5 118.5 Q163 123 161.5 129.5 Q160 136 155 142.5 Q150 149 144.5 156 Q139 163 135.5 165.5 Q132 168 130.5 175.5 Q129 183 126 180.5 Q123 178 123 169 Q123 160 124 150 Q125 140 120 132 Q115 124 115.5 119 Q116 114 117.5 110 Z",
+				"fill": {
+					"linear": [115, 104, 163, 183],
+					"stops": ["saL", "saD"]
+				},
+				"stroke": "saD",
+				"width": 2,
+				"part": "south-america"
+			},
+			{
+				"d": "M182.5 95.5 Q183 90 186 85.5 Q189 81 192.5 80 Q196 79 203 78 Q210 77 215.5 79.5 Q221 82 227.5 82 Q234 82 236.5 87.5 Q239 93 242.5 98.5 Q246 104 250 104 Q254 104 248.5 113.5 Q243 123 242.5 129.5 Q242 136 238 143 Q234 150 230 154.5 Q226 159 222.5 158.5 Q219 158 215.5 149 Q212 140 212.5 135 Q213 130 211 125 Q209 120 208.5 116 Q208 112 203 111 Q198 110 194 110.5 Q190 111 186 106 Q182 101 182.5 95.5 Z",
+				"fill": {
+					"linear": [182, 77, 254, 159],
+					"stops": ["afL", "afD"]
+				},
+				"stroke": "afD",
+				"width": 2,
+				"part": "africa"
+			},
+			{
+				"d": "M247 134 Q252 134 251 141 Q249 148 246 146 Q243 143 245 138 Q245 134 247 134 Z",
+				"fill": "afL",
+				"stroke": "afD",
+				"width": 2,
+				"part": "africa"
+			},
+			{
+				"d": "M237 65.5 Q230 71 234 73.5 Q238 76 239 79 Q240 82 244 91 Q248 100 252 98 Q256 96 258.5 93.5 Q261 91 258.5 88 Q256 85 259 86.5 Q262 88 266 88 Q270 88 273 91 Q276 94 278.5 100.5 Q281 107 283 102.5 Q285 98 288.5 95 Q292 92 295.5 94.5 Q299 97 301 102.5 Q303 108 305.5 112 Q308 116 309 110 Q310 104 312 103.5 Q314 103 313.5 98 Q313 93 318 91 Q323 89 325.5 85 Q328 81 327.5 76.5 Q327 72 331.5 70 Q336 68 342 61.5 Q348 55 357 56 Q366 57 368.5 51.5 Q371 46 377 43 Q383 40 383 36.5 Q383 33 365 31 Q347 29 331 26.5 Q315 24 305 25 Q295 26 284 28 Q273 30 265.5 32 Q258 34 257 42 Q256 50 250 55 Q244 60 237 65.5 Z",
+				"fill": {
+					"linear": [230, 24, 383, 116],
+					"stops": ["asL", "asD"]
+				},
+				"stroke": "asD",
+				"width": 2,
+				"part": "asia"
+			},
+			{
+				"d": "M340 79 Q346 76 348 72 Q350 66 348 63 Q346 66 345 70 Q342 75 338 77 Q337 79 340 79 Z",
+				"fill": "asL",
+				"stroke": "asD",
+				"width": 2,
+				"part": "asia"
+			},
+			{
+				"d": "M298 109 Q304 112 310 121 Q309 124 305 120 Q299 114 298 109 Z",
+				"fill": "asL",
+				"stroke": "asD",
+				"width": 2,
+				"part": "asia"
+			},
+			{
+				"d": "M316 114 Q322 111 326 115 Q326 122 320 123 Q315 121 316 114 Z",
+				"fill": "asL",
+				"stroke": "asD",
+				"width": 2,
+				"part": "asia"
+			},
+			{
+				"d": "M310 126 Q318 125 324 128 Q318 130 310 127 Z",
+				"fill": "asL",
+				"stroke": "asD",
+				"width": 2,
+				"part": "asia"
+			},
+			{
+				"d": "M327 98 Q331 99 330 104 Q328 106 327 102 Q326 100 327 98 Z",
+				"fill": "asL",
+				"stroke": "asD",
+				"width": 2,
+				"part": "asia"
+			},
+			{
+				"d": "M283 106 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0",
+				"fill": "asL",
+				"part": "asia"
+			},
+			{
+				"d": "M194.5 65 Q190 66 190 70 Q190 74 193 75 Q196 76 199 73 Q202 70 203.5 68 Q205 66 208 65 Q211 64 215.5 68 Q220 72 218 69 Q216 66 220 70 Q224 74 226.5 71 Q229 68 235.5 65 Q242 62 247 61.5 Q252 61 257.5 56.5 Q263 52 263 44 Q263 36 252.5 36 Q242 36 236.5 33.5 Q231 31 223.5 32.5 Q216 34 210.5 39 Q205 44 207.5 48 Q210 52 207 53.5 Q204 55 200.5 57 Q197 59 195.5 60 Q194 61 196.5 62.5 Q199 64 194.5 65 Z",
+				"fill": {
+					"linear": [190, 31, 263, 76],
+					"stops": ["euL", "euD"]
+				},
+				"stroke": "euD",
+				"width": 2,
+				"part": "europe"
+			},
+			{
+				"d": "M194 55 Q199 56 200 52 Q200 47 196 46 Q191 47 193 51 Q192 54 194 55 Z",
+				"fill": "euL",
+				"stroke": "euD",
+				"width": 2,
+				"part": "europe"
+			},
+			{
+				"d": "M185.5 52 a2.5 3 0 1 0 5 0 a2.5 3 0 1 0 -5 0",
+				"fill": "euL",
+				"stroke": "euD",
+				"width": 2,
+				"part": "europe"
+			},
+			{
+				"d": "M178 42 a4 2.5 0 1 0 8 0 a4 2.5 0 1 0 -8 0",
+				"fill": "euL",
+				"stroke": "euD",
+				"width": 2,
+				"part": "europe"
+			},
+			{
+				"d": "M214 46 Q218 38 223 40 Q222 48 219 52 Q214 54 212 51 Q211 48 214 46 Z",
+				"fill": "sea",
+				"stroke": "euD/0.6",
+				"width": 2
+			},
+			{
+				"d": "M229 66 a7 3.5 0 1 0 14 0 a7 3.5 0 1 0 -14 0",
+				"fill": "sea",
+				"stroke": "euD/0.6",
+				"width": 2
+			},
+			{
+				"d": "M249 68 a3 6 0 1 0 6 0 a3 6 0 1 0 -6 0",
+				"fill": "sea",
+				"stroke": "asD/0.6",
+				"width": 2
+			},
+			{
+				"d": "M320.5 151.5 Q320 144 324 141 Q328 138 332.5 135 Q337 132 340.5 132 Q344 132 346.5 131.5 Q349 131 351 136 Q353 141 356.5 146 Q360 151 358.5 156.5 Q357 162 355 163.5 Q353 165 349 162.5 Q345 160 341 157.5 Q337 155 333 157 Q329 159 325 159 Q321 159 320.5 151.5 Z",
+				"fill": {
+					"linear": [320, 131, 360, 165],
+					"stops": ["ocL", "ocD"]
+				},
+				"stroke": "ocD",
+				"width": 2,
+				"part": "oceania"
+			},
+			{
+				"d": "M336 121 Q344 119 352 124 Q358 128 356 130 Q348 128 342 126 Q336 124 336 121 Z",
+				"fill": "ocL",
+				"stroke": "ocD",
+				"width": 2,
+				"part": "oceania"
+			},
+			{
+				"d": "M348.5 170 a2.5 2 0 1 0 5 0 a2.5 2 0 1 0 -5 0",
+				"fill": "ocL",
+				"stroke": "ocD",
+				"width": 2,
+				"part": "oceania"
+			},
+			{
+				"d": "M380 158 Q384 160 386 164 Q383 166 381 163 Q379 160 380 158 Z",
+				"fill": "ocL",
+				"stroke": "ocD",
+				"width": 2,
+				"part": "oceania"
+			},
+			{
+				"d": "M379 166 Q382 167 380 171 Q376 175 373 174 Q376 170 379 166 Z",
+				"fill": "ocL",
+				"stroke": "ocD",
+				"width": 2,
+				"part": "oceania"
+			},
+			{
+				"d": "M382.4 138 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0",
+				"fill": "ocL",
+				"part": "oceania"
+			},
+			{
+				"d": "M370.4 128 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0",
+				"fill": "ocL",
+				"part": "oceania"
+			},
+			{
+				"d": "M44 204 Q60 197 90 199 Q118 200 128 193 Q132 190 134 194 Q136 199 160 198 Q200 195 240 199 Q280 202 310 197 Q340 194 358 203 Q366 210 350 217 Q300 223 200 223 Q100 223 52 217 Q36 211 44 204 Z",
+				"fill": {
+					"linear": [40, 190, 360, 223],
+					"stops": ["anL", "anD"]
+				},
+				"stroke": "anD",
+				"width": 2,
+				"part": "antarctica"
+			},
+			{
+				"d": "M50 40 Q80 34 104 38 Q90 46 70 48 Q56 48 50 40 Z",
+				"fill": "#FFFFFF/0.25",
+				"blur": 4
+			},
+			{
+				"d": "M142 24 Q158 20 168 26 Q156 30 146 30 Q140 28 142 24 Z",
+				"fill": "#FFFFFF/0.25",
+				"blur": 3
+			},
+			{
+				"d": "M126 110 Q140 108 148 116 Q138 118 130 118 Q124 116 126 110 Z",
+				"fill": "#FFFFFF/0.25",
+				"blur": 3
+			},
+			{
+				"d": "M214 40 Q236 34 252 40 Q240 46 226 46 Q216 46 214 40 Z",
+				"fill": "#FFFFFF/0.25",
+				"blur": 3
+			},
+			{
+				"d": "M196 84 Q214 80 228 86 Q214 92 200 92 Q192 90 196 84 Z",
+				"fill": "#FFFFFF/0.25",
+				"blur": 4
+			},
+			{
+				"d": "M268 34 Q310 28 350 34 Q320 44 290 44 Q270 42 268 34 Z",
+				"fill": "#FFFFFF/0.25",
+				"blur": 4
+			},
+			{
+				"d": "M328 142 Q340 136 350 140 Q340 146 332 146 Q326 146 328 142 Z",
+				"fill": "#FFFFFF/0.25",
+				"blur": 3
+			},
+			{
+				"d": "M80 204 Q140 200 200 200 Q260 200 320 204 Q260 208 200 208 Q140 208 80 204 Z",
+				"fill": "#FFFFFF/0.4",
+				"blur": 3
+			},
+			{
+				"d": "M74 68 Q80 54 86 68 Z",
+				"fill": "mount/0.85",
+				"part": "north-america"
+			},
+			{
+				"d": "M77.6 62.4 Q80 59.4 82.4 62.4 Q80 63.4 77.6 62.4 Z",
+				"fill": "snow"
+			},
+			{
+				"d": "M80 60 Q86 46 92 60 Z",
+				"fill": "mount/0.85",
+				"part": "north-america"
+			},
+			{
+				"d": "M83.6 54.4 Q86 51.4 88.4 54.4 Q86 55.4 83.6 54.4 Z",
+				"fill": "snow"
+			},
+			{
+				"d": "M122 152 Q128 138 134 152 Z",
+				"fill": "mount/0.85",
+				"part": "south-america"
+			},
+			{
+				"d": "M125.6 146.4 Q128 143.4 130.4 146.4 Q128 147.4 125.6 146.4 Z",
+				"fill": "snow"
+			},
+			{
+				"d": "M123 166 Q129 152 135 166 Z",
+				"fill": "mount/0.85",
+				"part": "south-america"
+			},
+			{
+				"d": "M126.6 160.4 Q129 157.4 131.4 160.4 Q129 161.4 126.6 160.4 Z",
+				"fill": "snow"
+			},
+			{
+				"d": "M200 62 Q206 48 212 62 Z",
+				"fill": "mount/0.85",
+				"part": "europe"
+			},
+			{
+				"d": "M203.6 56.4 Q206 53.4 208.4 56.4 Q206 57.4 203.6 56.4 Z",
+				"fill": "snow"
+			},
+			{
+				"d": "M280 86 Q286 72 292 86 Z",
+				"fill": "mount/0.85",
+				"part": "asia"
+			},
+			{
+				"d": "M283.6 80.4 Q286 77.4 288.4 80.4 Q286 81.4 283.6 80.4 Z",
+				"fill": "snow"
+			},
+			{
+				"d": "M290 84 Q296 70 302 84 Z",
+				"fill": "mount/0.85",
+				"part": "asia"
+			},
+			{
+				"d": "M293.6 78.4 Q296 75.4 298.4 78.4 Q296 79.4 293.6 78.4 Z",
+				"fill": "snow"
+			},
+			{
+				"d": "M300 87 Q306 73 312 87 Z",
+				"fill": "mount/0.85",
+				"part": "asia"
+			},
+			{
+				"d": "M303.6 81.4 Q306 78.4 308.4 81.4 Q306 82.4 303.6 81.4 Z",
+				"fill": "snow"
+			},
+			{
+				"d": "M3 90 L397 90 L397 146 L3 146 Z",
+				"fill": "zone/0.24",
+				"blur": 4,
+				"change": {
+					"param": "zones",
+					"opacity": [0, 1],
+					"origin": [200, 118]
+				}
+			},
+			{
+				"d": "M6 90 H12 M18 90 H24 M30 90 H36 M42 90 H48 M54 90 H60 M66 90 H72 M78 90 H84 M90 90 H96 M102 90 H108 M114 90 H120 M126 90 H132 M138 90 H144 M150 90 H156 M162 90 H168 M174 90 H180 M186 90 H192 M198 90 H204 M210 90 H216 M222 90 H228 M234 90 H240 M246 90 H252 M258 90 H264 M270 90 H276 M282 90 H288 M294 90 H300 M306 90 H312 M318 90 H324 M330 90 H336 M342 90 H348 M354 90 H360 M366 90 H372 M378 90 H384 M390 90 H394",
+				"stroke": "tropic/0.8",
+				"width": 2,
+				"part": "tropics"
+			},
+			{
+				"d": "M6 146 H12 M18 146 H24 M30 146 H36 M42 146 H48 M54 146 H60 M66 146 H72 M78 146 H84 M90 146 H96 M102 146 H108 M114 146 H120 M126 146 H132 M138 146 H144 M150 146 H156 M162 146 H168 M174 146 H180 M186 146 H192 M198 146 H204 M210 146 H216 M222 146 H228 M234 146 H240 M246 146 H252 M258 146 H264 M270 146 H276 M282 146 H288 M294 146 H300 M306 146 H312 M318 146 H324 M330 146 H336 M342 146 H348 M354 146 H360 M366 146 H372 M378 146 H384 M390 146 H394",
+				"stroke": "tropic/0.8",
+				"width": 2,
+				"part": "tropics"
+			},
+			{
+				"d": "M4 118 H396",
+				"stroke": "equator/0.5",
+				"width": 6,
+				"blur": 3,
+				"part": "equator",
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 3,
+					"origin": [200, 118]
+				}
+			},
+			{
+				"d": "M4 118 H396",
+				"stroke": "equator",
+				"width": 2.2,
+				"part": "equator"
+			},
+			{
+				"d": "M60 4 L340 4 C392 4 400 60 400 115 C400 170 392 226 340 226 L60 226 C8 226 0 170 0 115 C0 60 8 4 60 4 Z",
+				"stroke": "rim",
+				"width": 3
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/world-map-continents-night.png",
+		"day": "renders/world-map-continents-day.png"
+	},
+	"checks": {
+		"look": 68,
+		"scores": {
+			"fill": 4,
+			"focus": 3,
+			"depth": 4,
+			"type": 3,
+			"fit": 5,
+			"setting": 4,
+			"polish": 3
+		},
+		"note": "The map fills the stage and reads clearly as a world map, but the focal point is weak (Africa is only lightly highlighted among equally weighted continents), the 'Africa' label and side card text are smallish, and the Antarctica slab and the dashed tropic lines crossing landmasses feel slightly clumsy.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

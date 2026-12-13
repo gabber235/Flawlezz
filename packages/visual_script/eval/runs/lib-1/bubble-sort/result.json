@@ -1,0 +1,46 @@
+{
+  "id": "bubble-sort",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "bubble sort bars",
+      "ms": 0.106,
+      "loadMs": 16,
+      "hits": [
+        "pictogram-bars",
+        "fan-of-playing-cards",
+        "sorted-bookshelf"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 22797,
+      "outputTokens": 5289,
+      "compileMs": 70,
+      "checkMs": 6,
+      "layoutMs": 287,
+      "firstFrameMs": 19,
+      "totalMs": 23179,
+      "lines": 51,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It is a generic bar chart of six equal-weight bars with small labels and a generic starry or sky backdrop, so there is no hero object or topic-specific illustration of bubbling or swapping.",
+    "ms": 3296
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "heart",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 15979,
+      "outputTokens": 3072,
+      "compileMs": 273,
+      "checkMs": 740,
+      "layoutMs": 851,
+      "firstFrameMs": 90,
+      "totalMs": 17933,
+      "lines": 55,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a flat flowchart of small boxes and thin arrows with only a tiny lung icon as illustration, no heart drawn, and a generic backdrop, so the topic is not recognisable as an illustrated heart.",
+    "ms": 4506
+  }
+}

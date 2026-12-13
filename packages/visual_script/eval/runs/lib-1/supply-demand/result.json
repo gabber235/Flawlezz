@@ -1,0 +1,44 @@
+{
+  "id": "supply-demand",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "supply demand curves",
+      "ms": 0.082,
+      "loadMs": 19,
+      "hits": [
+        "water-tower"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 19786,
+      "outputTokens": 3919,
+      "compileMs": 72,
+      "checkMs": 12,
+      "layoutMs": 106,
+      "firstFrameMs": 14,
+      "totalMs": 19990,
+      "lines": 52,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 25,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 1,
+      "type": 3,
+      "fit": 2,
+      "setting": 1,
+      "polish": 3
+    },
+    "note": "It is a plain line chart with thin curves and a small equilibrium dot on a generic gradient backdrop, with no illustrated subject or topical setting, and the 'Old demand' and 'Demand' labels sit crowded together on the same line.",
+    "ms": 3140
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "animal-cell",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 13621,
+      "outputTokens": 2934,
+      "compileMs": 98,
+      "checkMs": 11,
+      "layoutMs": 146,
+      "firstFrameMs": 54,
+      "totalMs": 13930,
+      "lines": 36,
+      "errors": []
+    }
+  ]
+}

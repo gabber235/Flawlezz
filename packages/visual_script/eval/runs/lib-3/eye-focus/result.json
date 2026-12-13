@@ -1,0 +1,44 @@
+{
+  "id": "eye-focus",
+  "set": "held-out",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 39,
+    "hits": [
+      {
+        "id": "human-eye",
+        "score": 0.624
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20574,
+      "outputTokens": 4112,
+      "compileMs": 38,
+      "checkMs": 3,
+      "layoutMs": 63,
+      "firstFrameMs": 16,
+      "totalMs": 20694,
+      "lines": 41,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 4,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The eye is small in the middle of a mostly empty stage with a generic starry/sky backdrop, and the faint thin rays, tiny dots, and the long dashed arrow from a distant object leave the scene feeling sparse and the eye's interior details hard to read.",
+    "ms": 3490
+  }
+}

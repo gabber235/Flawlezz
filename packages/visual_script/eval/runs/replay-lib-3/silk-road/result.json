@@ -1,0 +1,24 @@
+{
+  "id": "silk-road",
+  "set": "seen",
+  "usesLibrary": true,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 24930,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 67,
+      "checkMs": 34,
+      "layoutMs": 216,
+      "firstFrameMs": 18,
+      "totalMs": 25265,
+      "lines": 57,
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "git-branch",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "git branch merge",
+      "ms": 0.072,
+      "loadMs": 14,
+      "hits": [
+        "river-delta",
+        "neuron"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 11022,
+      "outputTokens": 1997,
+      "compileMs": 47,
+      "checkMs": 5,
+      "layoutMs": 76,
+      "firstFrameMs": 12,
+      "totalMs": 11162,
+      "lines": 38,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a generic diagram of small circles and thin lines on a plain gradient backdrop, with a small 'branch'/'merge' label text and no setting that suggests version control, so it lacks a hero subject and an atmospheric, topic-specific illustration.",
+    "ms": 3405
+  }
+}

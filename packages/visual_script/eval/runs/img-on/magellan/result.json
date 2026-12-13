@@ -1,0 +1,33 @@
+{
+  "id": "magellan",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 52,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 45656,
+      "outputTokens": 9676,
+      "compileMs": 90,
+      "checkMs": 379,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 46125,
+      "lines": 68,
+      "errors": [
+        "Step 1: The link from \"ph\" to \"cape\" runs through \"guam\". Move \"guam\" off the line between them, or bend the link.",
+        "Step 2: The link from \"ph\" to \"cape\" runs through \"guam\". Move \"guam\" off the line between them, or bend the link.",
+        "Step 3: The link from \"ph\" to \"cape\" runs through \"guam\". Move \"guam\" off the line between them, or bend the link.",
+        "Step 4: The link from \"ph\" to \"cape\" runs through \"guam\". Move \"guam\" off the line between them, or bend the link.",
+        "Step 5: The link from \"ph\" to \"cape\" runs through \"guam\". Move \"guam\" off the line between them, or bend the link.",
+        "Step 6: The link from \"ph\" to \"cape\" runs through \"guam\". Move \"guam\" off the line between them, or bend the link.",
+        "Step 7: The link from \"ph\" to \"cape\" runs through \"guam\". Move \"guam\" off the line between them, or bend the link."
+      ]
+    }
+  ]
+}

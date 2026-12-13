@@ -1,0 +1,51 @@
+{
+  "id": "octave",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 64,
+    "hits": [
+      {
+        "id": "tuning-fork",
+        "score": 0.403
+      },
+      {
+        "id": "acoustic-guitar",
+        "score": 0.324
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 7267,
+      "outputTokens": 1634,
+      "reasoningTokens": 897,
+      "thinkMs": 5539,
+      "turns": 1,
+      "compileMs": 226,
+      "checkMs": 18,
+      "layoutMs": 205,
+      "firstFrameMs": 31,
+      "totalMs": 7747,
+      "lines": 39,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The tuning fork is small and sits in the left third, the 880 Hz octave and both waves the topic asks for aren't shown, and the generic brick wall with a slider panel feels like a plain diagram rather than a full illustration.",
+    "ms": 3580
+  }
+}

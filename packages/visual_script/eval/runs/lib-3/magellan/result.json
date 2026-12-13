@@ -1,0 +1,72 @@
+{
+  "id": "magellan",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 105,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 37106,
+      "outputTokens": 8402,
+      "compileMs": 95,
+      "checkMs": 11,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 37212,
+      "lines": 67,
+      "errors": [
+        "Step 1: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 1: The label \"South Atlantic\" of the link from \"brazil\" to \"strait\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"Strait\" of the link from \"strait\" to \"pacific\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"Indian Ocean\" of the link from \"phil\" to \"cape\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 2: The label \"South Atlantic\" of the link from \"brazil\" to \"strait\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Strait\" of the link from \"strait\" to \"pacific\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Indian Ocean\" of the link from \"phil\" to \"cape\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 3: The label \"South Atlantic\" of the link from \"brazil\" to \"strait\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Strait\" of the link from \"strait\" to \"pacific\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Indian Ocean\" of the link from \"phil\" to \"cape\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 15063,
+      "outputTokens": 3406,
+      "compileMs": 56,
+      "checkMs": 5,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 15124,
+      "lines": 67,
+      "errors": [
+        "Step 1: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 2: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 3: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 4: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 5: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 6: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link."
+      ]
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 4,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The scene is a generic diagram of label boxes and thin arrows over a faint map backdrop, with no ships, coastlines or recognisable route, and the overlapping labels, crossing arrows and cramped castle make it look crude and not clearly about Magellan's voyage.",
+    "ms": 3892
+  }
+}

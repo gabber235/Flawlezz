@@ -1,0 +1,68 @@
+{
+  "id": "spanish-verbs",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 15574,
+      "outputTokens": 3326,
+      "compileMs": 64,
+      "checkMs": 340,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 15978,
+      "lines": 43,
+      "errors": [
+        "Step 1: The link from \"stem\" to \"e5\" runs through \"e4\". Move \"e4\" off the line between them, or bend the link.",
+        "Step 1: The link from \"e5\" to \"word\" runs through \"e4\". Move \"e4\" off the line between them, or bend the link.",
+        "Step 2: The link from \"stem\" to \"e5\" runs through \"e4\". Move \"e4\" off the line between them, or bend the link.",
+        "Step 2: The link from \"e5\" to \"word\" runs through \"e4\". Move \"e4\" off the line between them, or bend the link.",
+        "Step 3: The link from \"stem\" to \"e4\" runs through \"e3\". Move \"e3\" off the line between them, or bend the link.",
+        "Step 3: The link from \"e5\" to \"word\" runs through \"e4\". Move \"e4\" off the line between them, or bend the link.",
+        "Step 4: The link from \"stem\" to \"e5\" runs through \"e4\". Move \"e4\" off the line between them, or bend the link.",
+        "Step 4: The link from \"e5\" to \"word\" runs through \"e4\". Move \"e4\" off the line between them, or bend the link.",
+        "Step 6: The link from \"stem\" to \"e1\" runs through \"e2\". Move \"e2\" off the line between them, or bend the link.",
+        "Step 6: The link from \"stem\" to \"e4\" runs through \"e3\". Move \"e3\" off the line between them, or bend the link.",
+        "Step 6: The link from \"e5\" to \"word\" runs through \"e4\". Move \"e4\" off the line between them, or bend the link.",
+        "Step 7: The link from \"stem\" to \"e4\" runs through \"e3\". Move \"e3\" off the line between them, or bend the link."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 12547,
+      "outputTokens": 2563,
+      "compileMs": 51,
+      "checkMs": 11,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 12609,
+      "lines": 43,
+      "errors": [
+        "Step 1: The link from \"stem\" to \"e5\" runs through \"e4\". Move \"e4\" off the line between them, or bend the link.",
+        "Step 1: The link from \"e5\" to \"word\" runs through \"e4\". Move \"e4\" off the line between them, or bend the link.",
+        "Step 2: The link from \"stem\" to \"e5\" runs through \"e4\". Move \"e4\" off the line between them, or bend the link.",
+        "Step 2: The link from \"e5\" to \"word\" runs through \"e4\". Move \"e4\" off the line between them, or bend the link.",
+        "Step 4: The link from \"stem\" to \"e5\" runs through \"e4\". Move \"e4\" off the line between them, or bend the link.",
+        "Step 4: The link from \"e5\" to \"word\" runs through \"e4\". Move \"e4\" off the line between them, or bend the link."
+      ]
+    }
+  ],
+  "look": {
+    "total": 21,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 2,
+      "fit": 1,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The scene is a generic node-and-arrow diagram with tiny, overlapping labels (\"nosotros\" and \"vosotros\" collide with neighbouring chips) and nothing that illustrates speaking or the Spanish language, leaving the stage mostly empty.",
+    "ms": 3282
+  }
+}

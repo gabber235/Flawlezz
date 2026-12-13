@@ -1,0 +1,24 @@
+{
+  "id": "bubble-sort",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 21306,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 231,
+      "checkMs": 29,
+      "layoutMs": 544,
+      "firstFrameMs": 68,
+      "totalMs": 22178,
+      "lines": 81,
+      "errors": []
+    }
+  ]
+}

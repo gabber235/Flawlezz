@@ -1,0 +1,38 @@
+{
+  "id": "lever",
+  "set": "held-out",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 56,
+    "hits": [
+      {
+        "id": "balance-scale",
+        "score": 0.447
+      },
+      {
+        "id": "piano-key-action",
+        "score": 0.411
+      },
+      {
+        "id": "pendulum-clock-movement",
+        "score": 0.379
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 21524,
+      "outputTokens": 4495,
+      "compileMs": 65,
+      "checkMs": 8,
+      "layoutMs": 130,
+      "firstFrameMs": 42,
+      "totalMs": 21769,
+      "lines": 44,
+      "errors": []
+    }
+  ]
+}

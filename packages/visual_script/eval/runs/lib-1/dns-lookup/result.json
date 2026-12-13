@@ -1,0 +1,61 @@
+{
+  "id": "dns-lookup",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "DNS lookup servers",
+      "ms": 0.05,
+      "loadMs": 15,
+      "hits": []
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 15538,
+      "outputTokens": 3366,
+      "compileMs": 46,
+      "checkMs": 5,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 15589,
+      "lines": 47,
+      "errors": [
+        "Step 1: The link from \"resolver\" to \"site\" runs through \"com\". Move \"com\" off the line between them, or bend the link.",
+        "Step 2: The link from \"resolver\" to \"site\" runs through \"com\". Move \"com\" off the line between them, or bend the link.",
+        "Step 3: The link from \"resolver\" to \"site\" runs through \"com\". Move \"com\" off the line between them, or bend the link.",
+        "Step 4: The link from \"resolver\" to \"site\" runs through \"com\". Move \"com\" off the line between them, or bend the link.",
+        "Step 5: The link from \"resolver\" to \"site\" runs through \"com\". Move \"com\" off the line between them, or bend the link."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 7072,
+      "outputTokens": 1358,
+      "compileMs": 48,
+      "checkMs": 3,
+      "layoutMs": 134,
+      "firstFrameMs": 20,
+      "totalMs": 7277,
+      "lines": 47,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a generic diagram of identical server boxes and thin arrows with a city skyline unrelated to DNS, so there is no hero object, the stage is only moderately used, and the labels are small.",
+    "ms": 3084
+  }
+}

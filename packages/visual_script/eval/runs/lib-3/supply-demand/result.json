@@ -1,0 +1,39 @@
+{
+  "id": "supply-demand",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 35,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16577,
+      "outputTokens": 3637,
+      "compileMs": 52,
+      "checkMs": 10,
+      "layoutMs": 90,
+      "firstFrameMs": 14,
+      "totalMs": 16743,
+      "lines": 45,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It is a standard plain chart with thin lines, a small equilibrium dot and a generic gradient backdrop, so there is no hero illustration or topic-specific setting and the axis and curve labels are small.",
+    "ms": 3095
+  }
+}

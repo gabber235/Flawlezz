@@ -1,0 +1,29 @@
+{
+  "id": "french-revolution",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 15649,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 74,
+      "checkMs": 9,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 15732,
+      "lines": 46,
+      "errors": [
+        "Step 2: The label \"Suspects law\" of prop \"document\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Napoleon\" of prop \"cannon\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"Suspects law\" of prop \"document\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"Napoleon\" of prop \"cannon\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    }
+  ]
+}

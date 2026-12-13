@@ -1,0 +1,504 @@
+{
+	"id": "water-molecule",
+	"version": 1,
+	"kind": "subject",
+	"title": "Water molecule",
+	"description": "A ball and stick water molecule (H2O): a red oxygen and two white hydrogens at the bent 104.5 degree angle, with glowing lone pairs, an electron cloud and partial charge marks. For polarity, hydrogen bonding, states of matter and solubility.",
+	"tags": [
+		"water",
+		"H2O",
+		"molecule",
+		"polarity",
+		"polar molecule",
+		"dipole",
+		"hydrogen bond",
+		"bond angle",
+		"bent shape",
+		"lone pairs",
+		"partial charge",
+		"electronegativity",
+		"covalent bond",
+		"solubility",
+		"states of matter",
+		"chemistry"
+	],
+	"kinds": ["molecules"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: molecules"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('w', 'water-molecule', at: P(0, 0), size: 3, spots: [Spot('lonePairs', label: 'Lone pairs')], params: [Param('vibrate', 0.3)])\n// parts: oxygen, hydrogen1, hydrogen2, bond, lonePairs, charges. anchors: h1, h2 (hydrogen tips), lone1, lone2 (lone pair tips). param vibrate 0..1 (ghosted bend, heat). Hydrogen bond: Link('w.h2', 'w2.lone1', style: 'dashed')",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Why water is polar',\n  steps: ['One molecule', 'The bent shape', 'Partial charges', 'A hydrogen bond'],\n  inputs: [Input('heat', 'Temperature', 0.2, min: 0, max: 1)],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final s = f.step;\n  final heat = f.number('heat');\n  return Scene(\n    caption: [\n      'A water molecule is one oxygen atom joined to two hydrogen atoms by covalent bonds.',\n      'Two lone pairs on the oxygen push the hydrogens down, bending the molecule to 104.5 degrees.',\n      'Oxygen pulls the shared electrons closer, so it is slightly negative and the hydrogens slightly positive.',\n      'The positive hydrogen of one molecule is drawn to a lone pair of the next: a hydrogen bond.',\n    ][s],\n    parts: [\n      Diagram(\n        things: <Thing>[\n          Subject('w', 'water-molecule', at: P(0, 0), size: s == 3 ? 2.6 : 3.2, tone: 'main',\n              spots: [\n                if (s == 0) Spot('oxygen', label: 'Oxygen'),\n                if (s == 0) Spot('hydrogen1', label: 'Hydrogen'),\n                if (s == 1) Spot('lonePairs', label: 'Lone pairs', tone: 'accent'),\n                if (s == 1) Spot('bond', label: 'Covalent bond'),\n                if (s == 2) Spot('charges', label: 'Partial charges', tone: 'accent'),\n                if (s == 3) Spot('hydrogen2', label: 'Positive hydrogen', tone: 'accent'),\n              ],\n              params: [Param('vibrate', heat)]),\n          if (s == 3)\n            Subject('w2', 'water-molecule', at: P(3.4, 2.2), size: 2, tone: 'other',\n                spots: [Spot('lonePairs', label: 'Lone pair')],\n                params: [Param('vibrate', heat)]),\n        ],\n        links: [\n          if (s == 3) Link('w.h2', 'w2.lone1', label: 'hydrogen bond', style: 'dashed', tone: 'accent'),\n        ],\n      ),\n    ],\n    values: [\n      Value('Bond angle', 104.5, unit: '°'),\n      Value('Oxygen', s >= 2 ? 'slightly negative' : 'neutral atom'),\n      Value('Vibration', (heat * 100).round(), unit: '%'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [240, 210],
+		"ground": false,
+		"palette": {
+			"oxy": ["#FF6B6B", "#F0525E"],
+			"oxyLight": ["#FFB3A6", "#FF8C86"],
+			"oxyDark": ["#C93A45", "#A62742"],
+			"oxyRim": ["#A8323F", "#7E1E3A"],
+			"h": ["#F4F2FF", "#E6E2FA"],
+			"hLight": ["#FFFFFF", "#FFFFFF"],
+			"hDark": ["#C9C4E6", "#A9A2D6"],
+			"hRim": ["#9E97C9", "#7C74B8"],
+			"bondO": ["#E86A6E", "#D9536A"],
+			"bondH": ["#E4E0F5", "#CFC9EE"],
+			"bondDark": ["#8E86B8", "#5E5596"],
+			"lone": ["#9CCFFF", "#7ABBFF"],
+			"loneDark": ["#5A93E0", "#3D78D6"],
+			"electron": ["#3F7BE0", "#C4E6FF"],
+			"cloud": ["#C9D8FF", "#7E8CF0"],
+			"neg": ["#5A9BFF", "#4C8DFF"],
+			"negDark": ["#2F6AD0", "#2A5BC4"],
+			"pos": ["#FF9E6B", "#FF8A5C"],
+			"posDark": ["#E0663A", "#C9502E"],
+			"mark": "#FFFFFF"
+		},
+		"parts": {
+			"oxygen": {
+				"label": "Oxygen",
+				"at": [120, 100]
+			},
+			"hydrogen1": {
+				"label": "Hydrogen",
+				"at": [47, 156]
+			},
+			"hydrogen2": {
+				"label": "Hydrogen",
+				"at": [193, 156]
+			},
+			"bond": {
+				"label": "Covalent bond",
+				"at": [78, 132]
+			},
+			"lonePairs": {
+				"label": "Lone pairs",
+				"at": [78, 66]
+			},
+			"charges": {
+				"label": "Partial charges",
+				"at": [120, 30]
+			}
+		},
+		"anchors": {
+			"h1": [29.6, 169.5],
+			"h2": [210.4, 169.5],
+			"lone1": [56, 55],
+			"lone2": [184, 55]
+		},
+		"params": {
+			"vibrate": {
+				"min": 0,
+				"max": 1,
+				"value": 0.2,
+				"about": "vibration from heat: ghosted bending positions of the hydrogens"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M8 115 a112 92 0 1 0 224 0 a112 92 0 1 0 -224 0 Z",
+				"fill": "cloud/0.35",
+				"blur": 14,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.03,
+					"period": 4,
+					"origin": [120, 115]
+				}
+			},
+			{
+				"d": "M48 82 a72 56 0 1 0 144 0 a72 56 0 1 0 -144 0 Z",
+				"fill": "neg/0.22",
+				"blur": 16,
+				"part": "charges"
+			},
+			{
+				"d": "M13 156 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0 Z",
+				"fill": "pos/0.24",
+				"blur": 12,
+				"part": "charges"
+			},
+			{
+				"d": "M159 156 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0 Z",
+				"fill": "pos/0.24",
+				"blur": 12,
+				"part": "charges"
+			},
+			{
+				"d": "M103.6 88.5 C108.1 64.8 77.6 38.5 59.4 57.5 C47.7 81.1 82.8 100.8 103.6 88.5 Z",
+				"fill": {
+					"radial": [74, 58, 42],
+					"stops": ["lone", "loneDark"]
+				},
+				"opacity": 0.8,
+				"part": "lonePairs",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 3,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M136.4 88.5 C131.9 64.8 162.4 38.5 180.6 57.5 C192.3 81.1 157.2 100.8 136.4 88.5 Z",
+				"fill": {
+					"radial": [166, 58, 42],
+					"stops": ["lone", "loneDark"]
+				},
+				"opacity": 0.8,
+				"part": "lonePairs",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 3,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M103.6 88.5 C108.1 64.8 77.6 38.5 59.4 57.5 C47.7 81.1 82.8 100.8 103.6 88.5 Z M136.4 88.5 C131.9 64.8 162.4 38.5 180.6 57.5 C192.3 81.1 157.2 100.8 136.4 88.5 Z",
+				"stroke": "loneDark/0.6",
+				"width": 2,
+				"part": "lonePairs",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 3,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M71 60 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z M157 60 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z",
+				"fill": "#FFFFFF/0.45",
+				"blur": 3,
+				"part": "lonePairs",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 3,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M75.1 65.6 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z M67 77 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z M148.9 65.6 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z M157 77 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z",
+				"fill": "electron/0.5",
+				"blur": 4,
+				"part": "lonePairs",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 3,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M78.6 65.6 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 Z M70.5 77 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 Z M152.4 65.6 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 Z M160.5 77 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 Z",
+				"fill": "electron",
+				"part": "lonePairs",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 3,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M25 156 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z",
+				"fill": "hDark",
+				"change": {
+					"param": "vibrate",
+					"opacity": [0, 0.4],
+					"rotate": [0, 9],
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M25 156 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z",
+				"fill": "hDark",
+				"change": {
+					"param": "vibrate",
+					"opacity": [0, 0.4],
+					"rotate": [0, -9],
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M171 156 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z",
+				"fill": "hDark",
+				"change": {
+					"param": "vibrate",
+					"opacity": [0, 0.4],
+					"rotate": [0, 9],
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M171 156 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z",
+				"fill": "hDark",
+				"change": {
+					"param": "vibrate",
+					"opacity": [0, 0.4],
+					"rotate": [0, -9],
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M76 100 a44 44 0 1 0 88 0 a44 44 0 1 0 -88 0 Z",
+				"fill": "oxy/0.35",
+				"blur": 10
+			},
+			{
+				"d": "M115.7 94.5 L42.7 150.5 L51.3 161.5 L124.3 105.5 Z",
+				"fill": {
+					"linear": [120, 100, 47, 156],
+					"stops": [
+						["bondO", 0],
+						["bondO", 0.55],
+						["bondH", 0.55],
+						["bondH", 1]
+					]
+				},
+				"part": "bond",
+				"motion": {
+					"kind": "sway",
+					"amount": 2.5,
+					"period": 2.6,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M124.3 94.5 L197.3 150.5 L188.7 161.5 L115.7 105.5 Z",
+				"fill": {
+					"linear": [120, 100, 193, 156],
+					"stops": [
+						["bondO", 0],
+						["bondO", 0.55],
+						["bondH", 0.55],
+						["bondH", 1]
+					]
+				},
+				"part": "bond",
+				"motion": {
+					"kind": "sway",
+					"amount": 2.5,
+					"period": 2.6,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M122.8 103.6 L49.8 159.6 M117.2 103.6 L190.2 159.6",
+				"stroke": "bondDark/0.6",
+				"width": 2.5,
+				"part": "bond",
+				"motion": {
+					"kind": "sway",
+					"amount": 2.5,
+					"period": 2.6,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M117.9 97.2 L44.9 153.2 M122.1 97.2 L195.1 153.2",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2.5,
+				"part": "bond",
+				"motion": {
+					"kind": "sway",
+					"amount": 2.5,
+					"period": 2.6,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M25 156 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z",
+				"fill": {
+					"radial": [40, 148, 32],
+					"stops": ["hLight", "h", "hDark"]
+				},
+				"part": "hydrogen1",
+				"motion": {
+					"kind": "sway",
+					"amount": 2.5,
+					"period": 2.6,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M25 156 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z",
+				"stroke": "hRim",
+				"width": 2.5,
+				"part": "hydrogen1",
+				"motion": {
+					"kind": "sway",
+					"amount": 2.5,
+					"period": 2.6,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M32 147 a7 4.5 0 1 0 14 0 a7 4.5 0 1 0 -14 0 Z",
+				"fill": "#FFFFFF/0.9",
+				"blur": 2,
+				"part": "hydrogen1",
+				"motion": {
+					"kind": "sway",
+					"amount": 2.5,
+					"period": 2.6,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M171 156 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z",
+				"fill": {
+					"radial": [186, 148, 32],
+					"stops": ["hLight", "h", "hDark"]
+				},
+				"part": "hydrogen2",
+				"motion": {
+					"kind": "sway",
+					"amount": 2.5,
+					"period": 2.6,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M171 156 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z",
+				"stroke": "hRim",
+				"width": 2.5,
+				"part": "hydrogen2",
+				"motion": {
+					"kind": "sway",
+					"amount": 2.5,
+					"period": 2.6,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M178 147 a7 4.5 0 1 0 14 0 a7 4.5 0 1 0 -14 0 Z",
+				"fill": "#FFFFFF/0.9",
+				"blur": 2,
+				"part": "hydrogen2",
+				"motion": {
+					"kind": "sway",
+					"amount": 2.5,
+					"period": 2.6,
+					"origin": [120, 100]
+				}
+			},
+			{
+				"d": "M84 100 a36 36 0 1 0 72 0 a36 36 0 1 0 -72 0 Z",
+				"fill": {
+					"radial": [107, 86, 52],
+					"stops": ["oxyLight", ["oxy", 0.45], "oxyDark"]
+				},
+				"part": "oxygen"
+			},
+			{
+				"d": "M84 100 a36 36 0 1 0 72 0 a36 36 0 1 0 -72 0 Z",
+				"stroke": "oxyRim",
+				"width": 3,
+				"part": "oxygen"
+			},
+			{
+				"d": "M98.8 121.2 A30 30 0 0 0 141.2 121.2",
+				"stroke": "oxyLight/0.5",
+				"width": 3,
+				"part": "oxygen"
+			},
+			{
+				"d": "M94 84 a12 8 0 1 0 24 0 a12 8 0 1 0 -24 0 Z",
+				"fill": "#FFFFFF/0.5",
+				"blur": 3,
+				"part": "oxygen"
+			},
+			{
+				"d": "M96.5 80 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 Z",
+				"fill": "#FFFFFF/0.9",
+				"part": "oxygen"
+			},
+			{
+				"d": "M105 30 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z",
+				"fill": "neg/0.5",
+				"blur": 6,
+				"part": "charges"
+			},
+			{
+				"d": "M109 30 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 Z",
+				"fill": {
+					"radial": [116, 26, 15],
+					"stops": ["neg", "negDark"]
+				},
+				"part": "charges"
+			},
+			{
+				"d": "M109 30 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 Z",
+				"stroke": "#FFFFFF/0.6",
+				"width": 2,
+				"part": "charges"
+			},
+			{
+				"d": "M114 28.5 L126 28.5 Q127.5 30 126 31.5 L114 31.5 Q112.5 30 114 28.5 Z",
+				"fill": "mark",
+				"part": "charges"
+			},
+			{
+				"d": "M12 190 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 Z M200 190 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 Z",
+				"fill": "pos/0.5",
+				"blur": 6,
+				"part": "charges"
+			},
+			{
+				"d": "M16 190 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z",
+				"fill": {
+					"radial": [23, 186, 14],
+					"stops": ["pos", "posDark"]
+				},
+				"part": "charges"
+			},
+			{
+				"d": "M204 190 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z",
+				"fill": {
+					"radial": [211, 186, 14],
+					"stops": ["pos", "posDark"]
+				},
+				"part": "charges"
+			},
+			{
+				"d": "M16 190 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z M204 190 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z",
+				"stroke": "#FFFFFF/0.6",
+				"width": 2,
+				"part": "charges"
+			},
+			{
+				"d": "M20.5 188.5 L31.5 188.5 L31.5 191.5 L20.5 191.5 Z M24.5 184.5 L27.5 184.5 L27.5 195.5 L24.5 195.5 Z M208.5 188.5 L219.5 188.5 L219.5 191.5 L208.5 191.5 Z M212.5 184.5 L215.5 184.5 L215.5 195.5 L212.5 195.5 Z",
+				"fill": "mark",
+				"part": "charges"
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/water-molecule-night.png",
+		"day": "renders/water-molecule-day.png"
+	},
+	"checks": {
+		"look": 50,
+		"scores": {
+			"fill": 2,
+			"focus": 3,
+			"depth": 3,
+			"type": 3,
+			"fit": 4,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "Two small water molecules sit far apart on a mostly empty stage with a thin dashed bond line and modest-sized labels, so the scene feels sparse rather than a full illustration with a strong hero molecule.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

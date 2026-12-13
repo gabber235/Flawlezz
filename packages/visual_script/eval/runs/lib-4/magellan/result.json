@@ -1,0 +1,71 @@
+{
+  "id": "magellan",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 34,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 12591,
+      "outputTokens": 2676,
+      "reasoningTokens": 1697,
+      "thinkMs": 10565,
+      "turns": 1,
+      "compileMs": 47,
+      "checkMs": 24,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 12662,
+      "lines": 51,
+      "errors": [
+        "Step 1: Two things have the id \"ship\"; every id in a scene must be unique.",
+        "Step 1: The link from \"strait\" to \"pac\" runs through \"globe\". Move \"globe\" off the line between them, or bend the link.",
+        "Step 2: Two things have the id \"ship\"; every id in a scene must be unique.",
+        "Step 2: The link from \"strait\" to \"pac\" runs through \"globe\". Move \"globe\" off the line between them, or bend the link.",
+        "Step 3: Two things have the id \"ship\"; every id in a scene must be unique.",
+        "Step 3: The link from \"strait\" to \"pac\" runs through \"globe\". Move \"globe\" off the line between them, or bend the link.",
+        "Step 3: The link from \"brazil\" to \"strait\" runs through \"globe\". Move \"globe\" off the line between them, or bend the link.",
+        "Step 4: Two things have the id \"ship\"; every id in a scene must be unique.",
+        "Step 4: The link from \"strait\" to \"pac\" runs through \"globe\". Move \"globe\" off the line between them, or bend the link.",
+        "Step 5: Two things have the id \"ship\"; every id in a scene must be unique.",
+        "Step 5: The link from \"strait\" to \"pac\" runs through \"globe\". Move \"globe\" off the line between them, or bend the link.",
+        "Step 5: The link from \"brazil\" to \"strait\" runs through \"globe\". Move \"globe\" off the line between them, or bend the link."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 5277,
+      "outputTokens": 1377,
+      "reasoningTokens": 438,
+      "thinkMs": 3360,
+      "turns": 1,
+      "compileMs": 43,
+      "checkMs": 3,
+      "layoutMs": 164,
+      "firstFrameMs": 19,
+      "totalMs": 5506,
+      "lines": 50,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 29,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The scene is a sparse diagram of small label boxes and thin arrows on a faint generic map, with no clear hero, a tiny ship, and a route that crosses over the Strait and Brazil labels, so it reads as a flowchart rather than an illustrated voyage.",
+    "ms": 3417
+  }
+}

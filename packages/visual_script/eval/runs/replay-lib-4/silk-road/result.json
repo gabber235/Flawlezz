@@ -1,0 +1,30 @@
+{
+  "id": "silk-road",
+  "set": "seen",
+  "usesLibrary": true,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 10925,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 77,
+      "checkMs": 15,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 11017,
+      "lines": 47,
+      "errors": [
+        "Step 1: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link.",
+        "Step 2: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link.",
+        "Step 3: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link.",
+        "Step 4: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link.",
+        "Step 5: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link."
+      ]
+    }
+  ]
+}

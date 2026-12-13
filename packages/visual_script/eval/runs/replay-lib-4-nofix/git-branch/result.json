@@ -1,0 +1,26 @@
+{
+  "id": "git-branch",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 8226,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 75,
+      "checkMs": 5,
+      "layoutMs": 102,
+      "firstFrameMs": 9,
+      "totalMs": 8417,
+      "lines": 47,
+      "errors": [
+        "Step 4: Text \"C4\" and text \"merge\" overlap by 19 x 3 units. Move one of them."
+      ]
+    }
+  ]
+}

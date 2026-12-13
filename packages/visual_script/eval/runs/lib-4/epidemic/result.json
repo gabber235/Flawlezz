@@ -1,0 +1,42 @@
+{
+  "id": "epidemic",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 28,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 12042,
+      "outputTokens": 2539,
+      "reasoningTokens": 1526,
+      "thinkMs": 9887,
+      "turns": 1,
+      "compileMs": 89,
+      "checkMs": 1342,
+      "layoutMs": 276,
+      "firstFrameMs": 19,
+      "totalMs": 13768,
+      "lines": 62,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "It is a plain line chart of three curves with small axis text and a generic bokeh backdrop, with no illustration of people or an epidemic to make the topic recognisable or give a clear hero subject.",
+    "ms": 3375
+  }
+}

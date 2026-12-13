@@ -1,0 +1,55 @@
+{
+  "id": "lever",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 17,
+    "hits": [
+      {
+        "id": "balance-scale",
+        "score": 0.472
+      },
+      {
+        "id": "piano-key-action",
+        "score": 0.437
+      },
+      {
+        "id": "water-tower",
+        "score": 0.411
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 16178,
+      "outputTokens": 3595,
+      "reasoningTokens": 2882,
+      "thinkMs": 14862,
+      "turns": 1,
+      "compileMs": 30,
+      "checkMs": 4,
+      "layoutMs": 113,
+      "firstFrameMs": 33,
+      "totalMs": 16358,
+      "lines": 40,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The lever is a thin floating arc with no visible plank or fulcrum contact, a small figure and a box sit in a mostly empty generic gradient, so it reads as a loose diagram rather than a real lever illustration.",
+    "ms": 3252
+  }
+}

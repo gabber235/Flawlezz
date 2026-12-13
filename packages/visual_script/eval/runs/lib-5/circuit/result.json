@@ -1,0 +1,42 @@
+{
+  "id": "circuit",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 18,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 7487,
+      "outputTokens": 1695,
+      "reasoningTokens": 890,
+      "thinkMs": 5712,
+      "turns": 1,
+      "compileMs": 212,
+      "checkMs": 411,
+      "layoutMs": 139,
+      "firstFrameMs": 52,
+      "totalMs": 8301,
+      "lines": 47,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The circuit is a thin-line schematic of small components with a large empty middle, the resistor sits awkwardly in the bottom-left corner overlapping the flask silhouette and its label crowds the bench edge, and the loop is not clearly closed (battery-to-switch wire and resistor wire to the bulb look disconnected), so it reads as a generic diagram rather than a rich illustration.",
+    "ms": 4052
+  }
+}

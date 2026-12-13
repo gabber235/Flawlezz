@@ -1,0 +1,63 @@
+{
+  "id": "doppler",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "ambulance siren sound",
+      "ms": 0.097,
+      "loadMs": 14,
+      "hits": [
+        "gramophone",
+        "loudspeaker-cutaway",
+        "tuning-fork",
+        "piano-key-action"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 28248,
+      "outputTokens": 5606,
+      "compileMs": 45,
+      "checkMs": 23,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 28316,
+      "lines": 52,
+      "errors": [
+        "Step 2: The label \"Listener\" of dot \"ear\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Ambulance\" of dot \"amb\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9421,
+      "outputTokens": 1785,
+      "compileMs": 40,
+      "checkMs": 11,
+      "layoutMs": 74,
+      "firstFrameMs": 11,
+      "totalMs": 9557,
+      "lines": 52,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The ambulance is just a small yellow dot among thin concentric ovals on a plain graph, with no recognisable vehicle, road or listener figure, so the scene reads as a generic diagram rather than an illustration of the Doppler effect.",
+    "ms": 3105
+  }
+}

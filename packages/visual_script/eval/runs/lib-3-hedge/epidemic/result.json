@@ -1,0 +1,84 @@
+{
+  "id": "epidemic",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 217,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 17962,
+      "outputTokens": 4094,
+      "compileMs": 63,
+      "checkMs": 95,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 18120,
+      "lines": 72,
+      "errors": [
+        "Step 1: The label \"Day 0\" of dot \"now\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 19202,
+      "outputTokens": 4352,
+      "compileMs": 61,
+      "checkMs": 1338,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 20601,
+      "lines": 77,
+      "errors": [
+        "Step 1: The label \"Infected\" of line \"i\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"Recovered\" of line \"r\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Recovered\" of line \"r\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 11963,
+      "outputTokens": 2121,
+      "compileMs": 56,
+      "checkMs": 28,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 12047,
+      "lines": 73,
+      "errors": [
+        "Step 1: The scene has 5 values; show at most 4.",
+        "Step 1: The label \"Recovered\" of line \"r\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The scene has 5 values; show at most 4.",
+        "Step 3: The scene has 5 values; show at most 4.",
+        "Step 4: The scene has 5 values; show at most 4.",
+        "Step 5: The scene has 5 values; show at most 4.",
+        "Step 1 with beta = 0.10: The scene has 5 values; show at most 4.",
+        "Step 2 with beta = 0.10: The scene has 5 values; show at most 4.",
+        "Step 3 with beta = 0.10: The scene has 5 values; show at most 4.",
+        "Step 4 with beta = 0.10: The scene has 5 values; show at most 4.",
+        "Step 5 with beta = 0.10: The scene has 5 values; show at most 4.",
+        "Step 1 with beta = 0.60: The scene has 5 values; show at most 4."
+      ]
+    }
+  ],
+  "look": {
+    "total": 29,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The chart is a small, empty plot with a lone peak dot and cramped overlapping labels at the bottom-left, so the epidemic curves (which are not yet drawn) give no hero subject, and the generic city silhouettes and side stats panel add little topic-specific illustration.",
+    "ms": 3157
+  }
+}

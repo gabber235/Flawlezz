@@ -1,0 +1,66 @@
+{
+  "id": "lever",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 16,
+    "hits": [
+      {
+        "id": "balance-scale",
+        "score": 0.472
+      },
+      {
+        "id": "piano-key-action",
+        "score": 0.437
+      },
+      {
+        "id": "water-tower",
+        "score": 0.411
+      }
+    ]
+  },
+  "searches": [
+    {
+      "query": "lever fulcrum plank load",
+      "ms": 0.219,
+      "hits": [
+        "piano-key-action",
+        "balance-scale",
+        "laden-camel",
+        "pin-tumbler-lock"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 15519,
+      "outputTokens": 3078,
+      "reasoningTokens": 2257,
+      "thinkMs": 13591,
+      "turns": 2,
+      "compileMs": 40,
+      "checkMs": 13,
+      "layoutMs": 146,
+      "firstFrameMs": 44,
+      "totalMs": 15762,
+      "lines": 43,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 21,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 1,
+      "type": 3,
+      "fit": 2,
+      "setting": 1,
+      "polish": 2
+    },
+    "note": "The lever is just a thin line with a small dot and two arrows on a generic starfield/sky graph, with no illustrated plank, fulcrum or load, and the caption's '0 m' contradicts the 3.0 m load arm shown.",
+    "ms": 3038
+  }
+}

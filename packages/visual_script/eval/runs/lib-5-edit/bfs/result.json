@@ -1,0 +1,47 @@
+{
+  "id": "bfs",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 86,
+    "hits": [
+      {
+        "id": "maze-grid",
+        "score": 0.409
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 16256,
+      "outputTokens": 3947,
+      "reasoningTokens": 3002,
+      "thinkMs": 14102,
+      "turns": 1,
+      "compileMs": 185,
+      "checkMs": 669,
+      "layoutMs": 557,
+      "firstFrameMs": 70,
+      "totalMs": 17737,
+      "lines": 52,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a generic graph of identical teal circles and thin lines on a plain gradient backdrop, with no hero subject, no illustration tied to breadth first search, and a node layout with an uneven, sparse right side.",
+    "ms": 4124
+  }
+}

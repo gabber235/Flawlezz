@@ -1,0 +1,14 @@
+{
+  "total": 39,
+  "scores": {
+    "fill": 3,
+    "focus": 3,
+    "depth": 2,
+    "type": 3,
+    "fit": 2,
+    "setting": 2,
+    "polish": 3
+  },
+  "note": "The scene is a plain line chart of two sine waves on a generic gradient backdrop, with small axis and wave labels and no illustrated hero object (such as an instrument, speaker or tuning fork) to tie it to sound or pitch.",
+  "ms": 5457
+}

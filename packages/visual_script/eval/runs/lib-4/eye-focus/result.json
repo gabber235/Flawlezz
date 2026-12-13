@@ -1,0 +1,47 @@
+{
+  "id": "eye-focus",
+  "set": "held-out",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 22,
+    "hits": [
+      {
+        "id": "human-eye",
+        "score": 0.536
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 11015,
+      "outputTokens": 2366,
+      "reasoningTokens": 1700,
+      "thinkMs": 9304,
+      "turns": 1,
+      "compileMs": 34,
+      "checkMs": 6,
+      "layoutMs": 75,
+      "firstFrameMs": 23,
+      "totalMs": 11153,
+      "lines": 41,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 4,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The eye is small and sits in the right-center of a mostly empty stage, with the lens, rays and retina crammed into a tiny area, overlapping marks and a lot of unused space, and the backdrop is just generic soft bokeh blobs rather than anything suggesting the inside of a body or an optics bench.",
+    "ms": 3721
+  }
+}

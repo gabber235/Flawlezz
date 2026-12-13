@@ -1,0 +1,24 @@
+{
+  "id": "water-cycle",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 11893,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 167,
+      "checkMs": 15,
+      "layoutMs": 243,
+      "firstFrameMs": 21,
+      "totalMs": 12339,
+      "lines": 44,
+      "errors": []
+    }
+  ]
+}

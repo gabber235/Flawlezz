@@ -1,0 +1,42 @@
+{
+  "id": "quadratic",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 43,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 11974,
+      "outputTokens": 2851,
+      "reasoningTokens": 1905,
+      "thinkMs": 10028,
+      "turns": 1,
+      "compileMs": 61,
+      "checkMs": 345,
+      "layoutMs": 107,
+      "firstFrameMs": 13,
+      "totalMs": 12500,
+      "lines": 55,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The curve ends in an odd flat clipped plateau at the top right, the vertex and root dots are small with no clear hero, and the generic starry or sky backdrop and thin-line graph feel like a plain diagram rather than an illustrated scene.",
+    "ms": 3211
+  }
+}

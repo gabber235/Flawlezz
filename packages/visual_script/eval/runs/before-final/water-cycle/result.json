@@ -1,0 +1,33 @@
+{
+  "id": "water-cycle",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 19997,
+      "outputTokens": 4209,
+      "compileMs": 63,
+      "checkMs": 2,
+      "layoutMs": 78,
+      "firstFrameMs": 9,
+      "totalMs": 20149,
+      "lines": 58,
+      "errors": [
+        "Step 1: Text \"Sea\" has a contrast of 1.2:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9668,
+      "outputTokens": 1966,
+      "compileMs": 45,
+      "checkMs": 1,
+      "layoutMs": 74,
+      "firstFrameMs": 9,
+      "totalMs": 9797,
+      "lines": 58,
+      "errors": []
+    }
+  ]
+}

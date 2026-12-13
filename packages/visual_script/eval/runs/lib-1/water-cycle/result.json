@@ -1,0 +1,47 @@
+{
+  "id": "water-cycle",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "water cycle",
+      "ms": 0.086,
+      "loadMs": 13,
+      "hits": [
+        "rain-gauge",
+        "water-tower",
+        "water-molecule",
+        "compost-bin-cutaway"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 12554,
+      "outputTokens": 2115,
+      "compileMs": 40,
+      "checkMs": 8,
+      "layoutMs": 83,
+      "firstFrameMs": 10,
+      "totalMs": 12695,
+      "lines": 37,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The scene is a flat diagram of small icons and thin arrows with no clear hero subject, and the tiny sea-outline blob and small mountain leave much of the stage empty while labels stay small.",
+    "ms": 3284
+  }
+}

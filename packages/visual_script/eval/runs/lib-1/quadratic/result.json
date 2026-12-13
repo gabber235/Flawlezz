@@ -1,0 +1,44 @@
+{
+  "id": "quadratic",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "parabola quadratic graph",
+      "ms": 0.062,
+      "loadMs": 14,
+      "hits": [
+        "maze-grid"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 19745,
+      "outputTokens": 4095,
+      "compileMs": 69,
+      "checkMs": 11,
+      "layoutMs": 123,
+      "firstFrameMs": 17,
+      "totalMs": 19965,
+      "lines": 63,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "The scene is a plain graph with thin lines and small dots on a generic gradient backdrop, so it lacks a hero illustration, rich depth, and a topic-specific setting, and the axis tick labels and Root/Vertex labels are small for a phone held sideways.",
+    "ms": 3752
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "ww2-timeline",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 37,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 3030,
+      "outputTokens": 645,
+      "reasoningTokens": 0,
+      "thinkMs": 731,
+      "turns": 1,
+      "compileMs": 48,
+      "checkMs": 11,
+      "layoutMs": 191,
+      "firstFrameMs": 12,
+      "totalMs": 3292,
+      "lines": 39,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The timeline is a thin line with small dots and a small info card on a mostly empty stage, so there is no hero illustration and little to show this is WWII in Europe beyond the faint map shapes in the background.",
+    "ms": 3153
+  }
+}

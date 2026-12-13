@@ -1,0 +1,18 @@
+{
+  "id": "heart",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 12156,
+      "outputTokens": 2621,
+      "compileMs": 59,
+      "checkMs": 19,
+      "layoutMs": 162,
+      "firstFrameMs": 19,
+      "totalMs": 12415,
+      "lines": 53,
+      "errors": []
+    }
+  ]
+}

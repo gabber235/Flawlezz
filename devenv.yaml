@@ -11,6 +11,10 @@ inputs:
   # Fearlezz proves every change with the checks in fearlezz.toml.
   fearlezz:
     url: github:fearlezz-dev/fearlezz/v0.6.1
+  # Flutter for the visual kit packages (packages/visual_kit, packages/visual_script), which
+  # need a newer Flutter than the rolling set has.
+  nixpkgs-unstable:
+    url: github:NixOS/nixpkgs/nixos-unstable
 nixpkgs:
   # The 1Password CLI (`op`, devenv.nix) that the release pipeline signs with is the only unfree package.
   permitted_unfree_packages:

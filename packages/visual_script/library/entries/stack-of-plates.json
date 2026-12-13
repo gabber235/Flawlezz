@@ -1,0 +1,592 @@
+{
+	"id": "stack-of-plates",
+	"version": 1,
+	"kind": "subject",
+	"title": "Stack of plates",
+	"description": "A spring-loaded canteen plate dispenser, cut away to show the stack of plates, the spring under the platform and one top plate lifting off above a hand-sized gap. The count param sets how many plates are in the stack; the spring keeps the top at the rim. For stacks (last in, first out), push and pop, undo history, function calls and everyday ordering.",
+	"tags": [
+		"stack",
+		"plates",
+		"plate dispenser",
+		"canteen",
+		"last in first out",
+		"lifo",
+		"push",
+		"pop",
+		"top of stack",
+		"stack pointer",
+		"undo history",
+		"call stack",
+		"function calls",
+		"recursion",
+		"data structure",
+		"algorithms",
+		"spring",
+		"ordering"
+	],
+	"kinds": ["algorithms"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: algorithms"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('s', 'stack-of-plates', at: P(0, 0), size: 3, spots: [Spot('top', label: 'Top plate')], params: [Param('count', 5)])\n// parts: top, stack, spring, dispenser. anchors: lift (above the lifted plate), rim (where plates go in), base, side. param count 1..8 (plates in the stack; the spring keeps the top at the rim)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'A stack of plates: last in, first out',\n  steps: ['The stack', 'Push', 'Pop', 'The spring', 'Undo and calls'],\n  look: 'studio',\n);\n\nScene frame(Frame f) {\n  final n = [4, 5, 4, 3, 3][f.step];\n  String hi(bool on) => on ? 'accent' : 'muted';\n  return Scene(\n    caption: [\n      'Clean plates wait in a spring-loaded dispenser. Only the plate on top can be reached.',\n      'Push: a washed plate goes on top. It is now the first one anyone will take.',\n      'Pop: the next diner lifts off the top plate, the one that came in last. Last in, first out.',\n      'Another plate leaves and the spring lifts the rest, so the top always sits at the rim, like a stack pointer.',\n      'Undo history and function calls work the same way: the most recent item is the first to come back.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Subject('s', 'stack-of-plates', at: P(0, 0), size: 3.2, tone: 'main',\n              spots: [\n                if (f.step == 0) Spot('stack', label: 'Stack'),\n                if (f.step == 0) Spot('dispenser', label: 'Dispenser'),\n                if (f.step == 1 || f.step == 2) Spot('top', label: 'Top plate', tone: 'accent'),\n                if (f.step == 3) Spot('spring', label: 'Spring', tone: 'accent'),\n                if (f.step == 4) Spot('top', label: 'Undo this first', tone: 'accent'),\n                if (f.step == 4) Spot('stack', label: 'Older edits'),\n              ],\n              params: [Param('count', n.toDouble())]),\n          Node('push', 'Push', sub: 'add on top', at: P(-3, -1), shape: 'pill', tone: hi(f.step == 1)),\n          Node('pop', 'Pop', sub: 'take from top', at: P(3, -1), shape: 'pill', tone: hi(f.step == 2 || f.step == 4)),\n        ],\n        links: [Link('push', 's.rim', bend: 0.2), Link('s.lift', 'pop', bend: 0.2)],\n        tokens: [\n          if (f.step == 1) Token('plate', 'push', 's.rim', label: 'plate 5', tone: 'accent'),\n          if (f.step == 2) Token('plate', 's.lift', 'pop', label: 'plate 5', tone: 'accent'),\n        ],\n      ),\n    ],\n    values: [Value('Plates', n), Value('Next out', 'plate $n')],\n  );\n}\n",
+	"art": {
+		"box": [200, 284],
+		"ground": true,
+		"palette": {
+			"steel": ["#C9D3E6", "#7F86B8"],
+			"steelLight": ["#F1F4FB", "#B9BCEA"],
+			"steelDark": ["#8E98B5", "#4A4A86"],
+			"well": ["#4B4F7A", "#2A2560"],
+			"wellDeep": ["#2E3158", "#150F38"],
+			"plate": ["#FBFBFF", "#ECE8FF"],
+			"plateLight": ["#FFFFFF", "#FFFFFF"],
+			"plateShade": ["#CBD3E8", "#A69FD8"],
+			"rimBand": ["#F2A93B", "#FFC24D"],
+			"springLight": ["#F7D77E", "#FFE08A"],
+			"spring": ["#E3AE3C", "#FFC24D"],
+			"springDark": ["#A8741C", "#C98A1F"],
+			"liftGlow": ["#FFCB5C", "#FFD36B"],
+			"rubber": ["#3B3F66", "#1E1A40"]
+		},
+		"parts": {
+			"top": {
+				"label": "Top plate",
+				"at": [100, 41]
+			},
+			"stack": {
+				"label": "Stack",
+				"at": [150, 130]
+			},
+			"spring": {
+				"label": "Spring",
+				"at": [100, 222]
+			},
+			"dispenser": {
+				"label": "Dispenser",
+				"at": [160, 252]
+			}
+		},
+		"anchors": {
+			"lift": [100, 24],
+			"rim": [100, 96],
+			"base": [100, 270],
+			"side": [166, 170]
+		},
+		"params": {
+			"count": {
+				"min": 1,
+				"max": 8,
+				"value": 5,
+				"about": "number of plates in the stack; the platform and spring rise as plates leave"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M34 104 C34 92 166 92 166 104 L166 250 C166 262 148 268 100 268 C52 268 34 262 34 250 Z",
+				"fill": {
+					"linear": [34, 0, 166, 0],
+					"stops": ["steelLight", "steel", "steelDark"]
+				},
+				"part": "dispenser"
+			},
+			{
+				"d": "M34 104 C34 92 166 92 166 104",
+				"stroke": "steelLight",
+				"width": 4,
+				"part": "dispenser"
+			},
+			{
+				"d": "M44 106 C44 99 156 99 156 106 L156 240 L44 240 Z",
+				"fill": {
+					"linear": [0, 100, 0, 240],
+					"stops": ["well", "wellDeep"]
+				}
+			},
+			{
+				"d": "M46 178 C46 174 154 174 154 178 C154 181 146 183 136 184 L132 186 L68 186 L64 184 C54 183 46 181 46 178 Z",
+				"fill": {
+					"linear": [46, 174, 110, 189],
+					"stops": ["plateLight", "plate", "plateShade"]
+				},
+				"part": "stack"
+			},
+			{
+				"d": "M49 180 C72 183 128 183 151 180",
+				"stroke": "rimBand",
+				"width": 2,
+				"part": "stack"
+			},
+			{
+				"d": "M46 167 C46 163 154 163 154 167 C154 170 146 172 136 173 L132 175 L68 175 L64 173 C54 172 46 170 46 167 Z",
+				"fill": {
+					"linear": [46, 163, 110, 178],
+					"stops": ["plateLight", "plate", "plateShade"]
+				},
+				"part": "stack"
+			},
+			{
+				"d": "M49 169 C72 172 128 172 151 169",
+				"stroke": "rimBand",
+				"width": 2,
+				"part": "stack"
+			},
+			{
+				"d": "M46 156 C46 152 154 152 154 156 C154 159 146 161 136 162 L132 164 L68 164 L64 162 C54 161 46 159 46 156 Z",
+				"fill": {
+					"linear": [46, 152, 110, 167],
+					"stops": ["plateLight", "plate", "plateShade"]
+				},
+				"part": "stack"
+			},
+			{
+				"d": "M49 158 C72 161 128 161 151 158",
+				"stroke": "rimBand",
+				"width": 2,
+				"part": "stack"
+			},
+			{
+				"d": "M46 145 C46 141 154 141 154 145 C154 148 146 150 136 151 L132 153 L68 153 L64 151 C54 150 46 148 46 145 Z",
+				"fill": {
+					"linear": [46, 141, 110, 156],
+					"stops": ["plateLight", "plate", "plateShade"]
+				},
+				"part": "stack"
+			},
+			{
+				"d": "M49 147 C72 150 128 150 151 147",
+				"stroke": "rimBand",
+				"width": 2,
+				"part": "stack"
+			},
+			{
+				"d": "M46 134 C46 130 154 130 154 134 C154 137 146 139 136 140 L132 142 L68 142 L64 140 C54 139 46 137 46 134 Z",
+				"fill": {
+					"linear": [46, 130, 110, 145],
+					"stops": ["plateLight", "plate", "plateShade"]
+				},
+				"part": "stack"
+			},
+			{
+				"d": "M49 136 C72 139 128 139 151 136",
+				"stroke": "rimBand",
+				"width": 2,
+				"part": "stack"
+			},
+			{
+				"d": "M46 123 C46 119 154 119 154 123 C154 126 146 128 136 129 L132 131 L68 131 L64 129 C54 128 46 126 46 123 Z",
+				"fill": {
+					"linear": [46, 119, 110, 134],
+					"stops": ["plateLight", "plate", "plateShade"]
+				},
+				"part": "stack"
+			},
+			{
+				"d": "M49 125 C72 128 128 128 151 125",
+				"stroke": "rimBand",
+				"width": 2,
+				"part": "stack"
+			},
+			{
+				"d": "M46 112 C46 108 154 108 154 112 C154 115 146 117 136 118 L132 120 L68 120 L64 118 C54 117 46 115 46 112 Z",
+				"fill": {
+					"linear": [46, 108, 110, 123],
+					"stops": ["plateLight", "plate", "plateShade"]
+				},
+				"part": "stack"
+			},
+			{
+				"d": "M49 114 C72 117 128 117 151 114",
+				"stroke": "rimBand",
+				"width": 2,
+				"part": "stack"
+			},
+			{
+				"d": "M46 101 C46 97 154 97 154 101 C154 104 146 106 136 107 L132 109 L68 109 L64 107 C54 106 46 104 46 101 Z",
+				"fill": {
+					"linear": [46, 97, 110, 112],
+					"stops": ["plateLight", "plate", "plateShade"]
+				},
+				"part": "stack"
+			},
+			{
+				"d": "M49 103 C72 106 128 106 151 103",
+				"stroke": "rimBand",
+				"width": 2,
+				"part": "stack"
+			},
+			{
+				"d": "M46 99 C46 92 154 92 154 99 C154 106 46 106 46 99 Z",
+				"fill": {
+					"radial": [78, 94, 80],
+					"stops": ["plateLight", "plate", "plateShade"]
+				},
+				"part": "stack"
+			},
+			{
+				"d": "M52 99 C52 93.5 148 93.5 148 99 C148 104.5 52 104.5 52 99 Z",
+				"stroke": "rimBand",
+				"width": 2,
+				"part": "stack"
+			},
+			{
+				"d": "M68 99 C68 95 132 95 132 99 C132 103 68 103 68 99 Z",
+				"fill": "plateShade/0.55",
+				"part": "stack"
+			},
+			{
+				"d": "M62 95.5 C74 94 88 93.6 100 93.7",
+				"stroke": "#FFFFFF/0.85",
+				"width": 2,
+				"part": "stack"
+			},
+			{
+				"d": "M44 186 L156 186 L156 240 L44 240 Z",
+				"fill": {
+					"linear": [0, 186, 0, 240],
+					"stops": ["well", "wellDeep"]
+				}
+			},
+			{
+				"d": "M44 186 L156 186 L156 263 L44 263 Z",
+				"fill": {
+					"linear": [0, 186, 0, 263],
+					"stops": ["well", "wellDeep"]
+				},
+				"change": {
+					"param": "count",
+					"translate": [[0, -77], [0, 0]]
+				}
+			},
+			{
+				"d": "M70 235 C70 228.3 130 228.3 130 235 C130 241.7 70 241.7 70 235 Z",
+				"stroke": {
+					"linear": [70, 0, 130, 0],
+					"stops": ["springLight", "spring", "springDark"]
+				},
+				"width": 3.5,
+				"part": "spring",
+				"change": {
+					"param": "count",
+					"translate": [[0, -7.7], [0, 0]]
+				}
+			},
+			{
+				"d": "M70 227 C70 220.3 130 220.3 130 227 C130 233.7 70 233.7 70 227 Z",
+				"stroke": {
+					"linear": [70, 0, 130, 0],
+					"stops": ["springLight", "spring", "springDark"]
+				},
+				"width": 3.5,
+				"part": "spring",
+				"change": {
+					"param": "count",
+					"translate": [[0, -21], [0, 0]]
+				}
+			},
+			{
+				"d": "M70 219 C70 212.3 130 212.3 130 219 C130 225.7 70 225.7 70 219 Z",
+				"stroke": {
+					"linear": [70, 0, 130, 0],
+					"stops": ["springLight", "spring", "springDark"]
+				},
+				"width": 3.5,
+				"part": "spring",
+				"change": {
+					"param": "count",
+					"translate": [[0, -34], [0, 0]]
+				}
+			},
+			{
+				"d": "M70 211 C70 204.3 130 204.3 130 211 C130 217.7 70 217.7 70 211 Z",
+				"stroke": {
+					"linear": [70, 0, 130, 0],
+					"stops": ["springLight", "spring", "springDark"]
+				},
+				"width": 3.5,
+				"part": "spring",
+				"change": {
+					"param": "count",
+					"translate": [[0, -47], [0, 0]]
+				}
+			},
+			{
+				"d": "M70 203 C70 196.3 130 196.3 130 203 C130 209.7 70 209.7 70 203 Z",
+				"stroke": {
+					"linear": [70, 0, 130, 0],
+					"stops": ["springLight", "spring", "springDark"]
+				},
+				"width": 3.5,
+				"part": "spring",
+				"change": {
+					"param": "count",
+					"translate": [[0, -60], [0, 0]]
+				}
+			},
+			{
+				"d": "M70 195 C70 188.3 130 188.3 130 195 C130 201.7 70 201.7 70 195 Z",
+				"stroke": {
+					"linear": [70, 0, 130, 0],
+					"stops": ["springLight", "spring", "springDark"]
+				},
+				"width": 3.5,
+				"part": "spring",
+				"change": {
+					"param": "count",
+					"translate": [[0, -73], [0, 0]]
+				}
+			},
+			{
+				"d": "M46 190 C46 183 154 183 154 190 L154 194 C154 201 46 201 46 194 Z",
+				"fill": {
+					"linear": [46, 183, 154, 201],
+					"stops": ["steelLight", "steel", "steelDark"]
+				},
+				"part": "spring",
+				"change": {
+					"param": "count",
+					"translate": [[0, -77], [0, 0]]
+				}
+			},
+			{
+				"d": "M56 188 C70 185.5 100 184.8 122 185.2",
+				"stroke": "steelLight/0.9",
+				"width": 2,
+				"part": "spring",
+				"change": {
+					"param": "count",
+					"translate": [[0, -77], [0, 0]]
+				}
+			},
+			{
+				"d": "M34 104 C34 107 38 109 44 110 L44 240 L34 240 Z",
+				"fill": {
+					"linear": [34, 0, 44, 0],
+					"stops": ["steelLight", "steel"]
+				},
+				"part": "dispenser"
+			},
+			{
+				"d": "M166 104 C166 107 162 109 156 110 L156 240 L166 240 Z",
+				"fill": {
+					"linear": [156, 0, 166, 0],
+					"stops": ["steel", "steelDark"]
+				},
+				"part": "dispenser"
+			},
+			{
+				"d": "M44 111 L44 240",
+				"stroke": "wellDeep/0.5",
+				"width": 2
+			},
+			{
+				"d": "M156 111 L156 240",
+				"stroke": "wellDeep/0.5",
+				"width": 2
+			},
+			{
+				"d": "M37 114 L37 232",
+				"stroke": "#FFFFFF/0.5",
+				"width": 2
+			},
+			{
+				"d": "M34 104 C34 107 38 109 44 110",
+				"stroke": "steelLight",
+				"width": 4,
+				"part": "dispenser"
+			},
+			{
+				"d": "M166 104 C166 107 162 109 156 110",
+				"stroke": "steelLight",
+				"width": 4,
+				"part": "dispenser"
+			},
+			{
+				"d": "M100 274 m-62 0 a62 6 0 1 0 124 0 a62 6 0 1 0 -124 0",
+				"fill": "rubber/0.35",
+				"blur": 5
+			},
+			{
+				"d": "M34 238 L166 238 L166 252 C166 264 148 270 100 270 C52 270 34 264 34 252 Z",
+				"fill": {
+					"linear": [34, 238, 166, 270],
+					"stops": ["steelLight", "steel", "steelDark"]
+				},
+				"part": "dispenser"
+			},
+			{
+				"d": "M34 239.5 L166 239.5",
+				"stroke": "steelLight",
+				"width": 3,
+				"part": "dispenser"
+			},
+			{
+				"d": "M44 242.5 L156 242.5",
+				"stroke": "steelDark/0.5",
+				"width": 2
+			},
+			{
+				"d": "M44 247 C44 258 60 262 80 263",
+				"stroke": "#FFFFFF/0.4",
+				"width": 2
+			},
+			{
+				"d": "M88 250 L112 250 C115.5 250 115.5 256 112 256 L88 256 C84.5 256 84.5 250 88 250 Z",
+				"fill": "steelDark/0.75",
+				"part": "dispenser"
+			},
+			{
+				"d": "M52 275 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": {
+					"radial": [50, 272, 9],
+					"stops": ["steelDark", "rubber"]
+				},
+				"part": "dispenser"
+			},
+			{
+				"d": "M148 275 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+				"fill": {
+					"radial": [146, 272, 9],
+					"stops": ["steelDark", "rubber"]
+				},
+				"part": "dispenser"
+			},
+			{
+				"d": "M52 275 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "steelLight"
+			},
+			{
+				"d": "M148 275 m-2.5 0 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "steelLight"
+			},
+			{
+				"d": "M90 84 L100 76 L110 84",
+				"stroke": "liftGlow/0.85",
+				"width": 3,
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.4,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M92 71 L100 64 L108 71",
+				"stroke": "liftGlow/0.6",
+				"width": 3,
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.4,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M100 44 m-62 0 a62 22 0 1 0 124 0 a62 22 0 1 0 -124 0",
+				"fill": "liftGlow/0.35",
+				"blur": 14,
+				"part": "top",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.06,
+					"period": 3,
+					"origin": [100, 44]
+				}
+			},
+			{
+				"d": "M46 43 C46 39 154 39 154 43 C154 46 146 48 136 49 L132 51 L68 51 L64 49 C54 48 46 46 46 43 Z",
+				"fill": {
+					"linear": [46, 39, 110, 54],
+					"stops": ["plateLight", "plate", "plateShade"]
+				},
+				"part": "top",
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3
+				}
+			},
+			{
+				"d": "M49 45 C72 48 128 48 151 45",
+				"stroke": "rimBand",
+				"width": 2,
+				"part": "top",
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3
+				}
+			},
+			{
+				"d": "M46 41 C46 34 154 34 154 41 C154 48 46 48 46 41 Z",
+				"fill": {
+					"radial": [78, 36, 80],
+					"stops": ["plateLight", "plate", "plateShade"]
+				},
+				"part": "top",
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3
+				}
+			},
+			{
+				"d": "M52 41 C52 35.5 148 35.5 148 41 C148 46.5 52 46.5 52 41 Z",
+				"stroke": "rimBand",
+				"width": 2,
+				"part": "top",
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3
+				}
+			},
+			{
+				"d": "M68 41 C68 37 132 37 132 41 C132 45 68 45 68 41 Z",
+				"fill": "plateShade/0.55",
+				"part": "top",
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3
+				}
+			},
+			{
+				"d": "M62 37.5 C74 36 88 35.6 100 35.7",
+				"stroke": "#FFFFFF/0.9",
+				"width": 2,
+				"part": "top",
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/stack-of-plates-night.png",
+		"day": "renders/stack-of-plates-day.png"
+	},
+	"checks": {
+		"look": 64,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 4,
+			"fit": 4,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The dispenser sits small in the lower-left-center of a wide stage with a lot of empty space, the floating plate is a thin glowing ellipse that reads weakly, and the backgrounds (a generic starry night and a plain sky gradient) don't suggest a canteen setting.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

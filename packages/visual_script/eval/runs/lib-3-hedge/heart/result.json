@@ -1,0 +1,64 @@
+{
+  "id": "heart",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 56,
+    "hits": [
+      {
+        "id": "human-heart",
+        "score": 0.535
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 17123,
+      "outputTokens": 3996,
+      "compileMs": 147,
+      "checkMs": 53,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 17323,
+      "lines": 61,
+      "errors": [
+        "Step 2: The label \"aorta\" of the link from \"h.aortaTop\" to \"body\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"aorta\" of the link from \"h.aortaTop\" to \"body\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"aorta\" of the link from \"h.aortaTop\" to \"body\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 5: The label \"aorta\" of the link from \"h.aortaTop\" to \"body\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 6: The label \"arteries\" of the link from \"h.lungArteryRight\" to \"lungs\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 6: The label \"aorta\" of the link from \"h.aortaTop\" to \"body\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 23802,
+      "outputTokens": 5659,
+      "compileMs": 64,
+      "checkMs": 10,
+      "layoutMs": 460,
+      "firstFrameMs": 18,
+      "totalMs": 24354,
+      "lines": 60,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 54,
+    "scores": {
+      "fill": 3,
+      "focus": 4,
+      "depth": 3,
+      "type": 3,
+      "fit": 4,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The heart is small relative to the stage with lots of empty space, the labels and arrows are thin and small, and the flow arrows overlap and cross awkwardly (the veins arrow passes through the lungs arrow and the 'Aorta' label collides with the Lungs label), while the dark/pale background is a generic backdrop rather than an inside-the-body setting.",
+    "ms": 3969
+  }
+}

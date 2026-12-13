@@ -1,0 +1,24 @@
+{
+  "id": "ww2-timeline",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 29042,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 151,
+      "checkMs": 18,
+      "layoutMs": 269,
+      "firstFrameMs": 44,
+      "totalMs": 29524,
+      "lines": 53,
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "octave",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 16985,
+      "outputTokens": 0,
+      "compileMs": 47,
+      "checkMs": 29,
+      "layoutMs": 60,
+      "firstFrameMs": 11,
+      "totalMs": 17132,
+      "lines": 44,
+      "errors": []
+    }
+  ]
+}

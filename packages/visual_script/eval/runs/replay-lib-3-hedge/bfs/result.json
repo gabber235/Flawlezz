@@ -1,0 +1,24 @@
+{
+  "id": "bfs",
+  "set": "seen",
+  "usesLibrary": true,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 22792,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 64,
+      "checkMs": 11,
+      "layoutMs": 212,
+      "firstFrameMs": 13,
+      "totalMs": 23092,
+      "lines": 66,
+      "errors": []
+    }
+  ]
+}

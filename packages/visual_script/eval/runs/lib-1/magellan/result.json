@@ -1,0 +1,64 @@
+{
+  "id": "magellan",
+  "set": "held-out",
+  "usesLibrary": true,
+  "searches": [
+    {
+      "query": "sailing ship globe",
+      "ms": 0.094,
+      "loadMs": 15,
+      "hits": [
+        "globe-on-stand",
+        "world-map-continents"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 28262,
+      "outputTokens": 5555,
+      "compileMs": 71,
+      "checkMs": 5,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 28338,
+      "lines": 48,
+      "errors": [
+        "Step 1: The label \"Atlantic\" of the link from \"map.west-europe\" to \"map.brazil\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Strait\" of the link from \"map.brazil\" to \"map.andes\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Pacific\" of the link from \"map.andes\" to \"map.southeast-asia\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"Indian Ocean\" of the link from \"map.southeast-asia\" to \"map.southern-africa\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"Cape of Good Hope\" of the link from \"map.southern-africa\" to \"map.west-europe\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 7021,
+      "outputTokens": 1380,
+      "compileMs": 63,
+      "checkMs": 3,
+      "layoutMs": 192,
+      "firstFrameMs": 14,
+      "totalMs": 7293,
+      "lines": 46,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 4,
+      "fit": 2,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The scene is a generic world map with no visible route, ship, or Magellan-specific markers (the 'Ships 1' counter is the only hint), so it fails to illustrate the voyage and has no clear hero subject.",
+    "ms": 3261
+  }
+}

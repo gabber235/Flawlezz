@@ -1,0 +1,687 @@
+{
+	"id": "human-heart",
+	"version": 1,
+	"kind": "subject",
+	"title": "Human heart",
+	"description": "A semi-realistic front view of the human heart with a cut window into its four chambers, the great vessels on top, blue oxygen-poor and red oxygen-rich sides, and the valves, beating gently. For circulation, the cardiac cycle, exercise physiology, first aid and health lessons.",
+	"tags": [
+		"heart",
+		"human heart",
+		"anatomy",
+		"circulation",
+		"blood",
+		"cardiac cycle",
+		"heartbeat",
+		"pulse",
+		"atrium",
+		"ventricle",
+		"aorta",
+		"vena cava",
+		"pulmonary artery",
+		"pulmonary vein",
+		"valves",
+		"oxygen",
+		"biology",
+		"exercise",
+		"first aid",
+		"CPR",
+		"health"
+	],
+	"kinds": ["anatomy and structure", "networks and flows"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: anatomy and structure, networks and flows"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('h', 'human-heart', at: P(0, 0), size: 3.4, spots: [Spot('leftVentricle', label: 'Left ventricle')], params: [Param('beat', 1)])\n// parts: rightAtrium, leftAtrium, rightVentricle, leftVentricle, aorta, venaCava, pulmonaryArtery, valves\n// anchors: aortaTop, aortaDown, svcTop, ivcBottom, lungArteryLeft, lungArteryRight, lungVeins -> Link('h.aortaTop', 'body')\n// param beat 0..1: 0 ventricles relaxed and filling, 1 ventricles squeezing",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'One trip through the heart',\n  steps: ['Back from the body', 'Pumped to the lungs', 'Back from the lungs', 'Out to the body'],\n  look: 'body',\n);\n\nScene frame(Frame f) {\n  final s = f.step;\n  final rich = s >= 2;\n  final route = <List<String>>[\n    ['body', 'h.svcTop'],\n    ['h.lungArteryLeft', 'lungs'],\n    ['lungs', 'h.lungVeins'],\n    ['h.aortaTop', 'body'],\n  ][s];\n  final spots = <List<Spot>>[\n    [Spot('venaCava', label: 'Vena cava'), Spot('rightAtrium', label: 'Right atrium', tone: 'accent')],\n    [Spot('rightVentricle', label: 'Right ventricle', tone: 'accent'), Spot('pulmonaryArtery', label: 'Pulmonary artery')],\n    [Spot('leftAtrium', label: 'Left atrium', tone: 'accent'), Spot('valves', label: 'Valves')],\n    [Spot('leftVentricle', label: 'Left ventricle', tone: 'accent'), Spot('aorta', label: 'Aorta')],\n  ][s];\n  return Scene(\n    caption: [\n      'Oxygen-poor blood from the body flows in through the vena cava and fills the right atrium.',\n      'The right ventricle squeezes and sends that blood up the pulmonary artery to the lungs.',\n      'Oxygen-rich blood returns from the lungs to the left atrium and passes the mitral valve.',\n      'The thick left ventricle squeezes and drives the blood up the aorta to the whole body.',\n    ][s],\n    parts: [\n      Diagram(\n        things: [\n          Subject('h', 'human-heart', at: P(0, 0.4), size: 3.4, spots: spots, params: [Param('beat', s.isOdd ? 1.0 : 0.0)]),\n          Prop('lungs', 'lungs', label: 'Lungs', at: P(3.6, -1.4), size: 1.3, tone: s == 1 || s == 2 ? 'accent' : 'muted'),\n          Prop('body', 'person', label: 'Body', at: P(-3.6, 1.2), size: 1.3, tone: s == 0 || s == 3 ? 'accent' : 'muted'),\n        ],\n        links: [\n          Link('body', 'h.svcTop', tone: 'other', bend: 0.3),\n          Link('h.lungArteryLeft', 'lungs', tone: 'other', bend: -0.2),\n          Link('lungs', 'h.lungVeins', tone: 'bad', bend: -0.2),\n          Link('h.aortaTop', 'body', tone: 'bad', bend: 0.3),\n        ],\n        tokens: [Token('blood', route[0], route[1], label: rich ? 'O2' : 'CO2', tone: rich ? 'bad' : 'other')],\n      ),\n    ],\n    values: [\n      Value('Blood', rich ? 'oxygen-rich' : 'oxygen-poor'),\n      Value('Ventricles', s.isOdd ? 'squeezing' : 'filling'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [240, 300],
+		"ground": false,
+		"palette": {
+			"muscle": ["#D9726B", "#B9505A"],
+			"muscleLight": ["#F2A08E", "#D9727A"],
+			"muscleDark": ["#9E3F45", "#6E2638"],
+			"cut": ["#F6BBAE", "#CF7A84"],
+			"cutDark": ["#E08C80", "#A4505E"],
+			"artery": ["#E8434F", "#F0505E"],
+			"arteryLight": ["#FF8A80", "#FF7A84"],
+			"arteryDark": ["#A81E35", "#8E1530"],
+			"vein": ["#4F7FE0", "#5B8CF5"],
+			"veinLight": ["#9DBBFF", "#A3C0FF"],
+			"veinDark": ["#2A4BA8", "#24409A"],
+			"valve": ["#FFF1DE", "#FFE6CC"],
+			"valveDark": ["#C9A27E", "#B08A6A"],
+			"glow": ["#FF9A9A", "#FF6F8F"]
+		},
+		"parts": {
+			"rightAtrium": {
+				"label": "Right atrium",
+				"at": [82, 145]
+			},
+			"leftAtrium": {
+				"label": "Left atrium",
+				"at": [173, 142]
+			},
+			"rightVentricle": {
+				"label": "Right ventricle",
+				"at": [92, 214]
+			},
+			"leftVentricle": {
+				"label": "Left ventricle",
+				"at": [160, 220]
+			},
+			"aorta": {
+				"label": "Aorta",
+				"at": [168, 40]
+			},
+			"venaCava": {
+				"label": "Vena cava",
+				"at": [72, 60]
+			},
+			"pulmonaryArtery": {
+				"label": "Pulmonary artery",
+				"at": [116, 100]
+			},
+			"valves": {
+				"label": "Valves",
+				"at": [170, 180]
+			}
+		},
+		"anchors": {
+			"aortaTop": [168, 6],
+			"aortaDown": [206, 112],
+			"svcTop": [72, 18],
+			"ivcBottom": [69, 274],
+			"lungArteryLeft": [224, 84],
+			"lungArteryRight": [24, 80],
+			"lungVeins": [234, 137]
+		},
+		"params": {
+			"beat": {
+				"min": 0,
+				"max": 1,
+				"value": 0.5,
+				"about": "phase of the heartbeat: 0 ventricles relaxed and filling, 1 ventricles squeezing; also how strongly the heart glows"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M20 190 a110 110 0 1 0 220 0 a110 110 0 1 0 -220 0 Z",
+				"fill": "glow/0.35",
+				"blur": 30,
+				"change": {
+					"param": "beat",
+					"opacity": [0.35, 1]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.05,
+					"period": 0.9,
+					"origin": [130, 190]
+				}
+			},
+			{
+				"d": "M132 76 C110 70 72 70 26 80",
+				"stroke": {
+					"linear": [26, 0, 132, 0],
+					"stops": ["veinDark", "vein"]
+				},
+				"width": 13,
+				"part": "pulmonaryArtery"
+			},
+			{
+				"d": "M26 73.5 a3 6.5 0 1 0 0 13 a3 6.5 0 1 0 0 -13 Z",
+				"fill": "veinDark",
+				"part": "pulmonaryArtery"
+			},
+			{
+				"d": "M196 126 L230 118 M198 150 L232 156",
+				"stroke": {
+					"linear": [196, 0, 232, 0],
+					"stops": ["arteryDark", "artery"]
+				},
+				"width": 9
+			},
+			{
+				"d": "M230 113.5 a2.5 4.5 0 1 0 0 9 a2.5 4.5 0 1 0 0 -9 Z M232 151.5 a2.5 4.5 0 1 0 0 9 a2.5 4.5 0 1 0 0 -9 Z",
+				"fill": "arteryDark"
+			},
+			{
+				"d": "M152 48 L146 12 M168 40 L168 8 M184 46 L192 14",
+				"stroke": {
+					"linear": [140, 0, 196, 0],
+					"stops": ["arteryLight", "artery", "arteryDark"]
+				},
+				"width": 9,
+				"part": "aorta"
+			},
+			{
+				"d": "M141.5 12 a4.5 2.5 0 1 0 9 0 a4.5 2.5 0 1 0 -9 0 Z M163.5 8 a4.5 2.5 0 1 0 9 0 a4.5 2.5 0 1 0 -9 0 Z M187.5 14 a4.5 2.5 0 1 0 9 0 a4.5 2.5 0 1 0 -9 0 Z",
+				"fill": "arteryDark",
+				"part": "aorta"
+			},
+			{
+				"d": "M138 126 C136 72 146 40 168 38 C190 36 200 64 198 118",
+				"stroke": {
+					"linear": [126, 0, 210, 0],
+					"stops": ["arteryLight", "artery", "arteryDark"]
+				},
+				"width": 22,
+				"part": "aorta"
+			},
+			{
+				"d": "M131 102 C130 70 140 50 160 46",
+				"stroke": "#FFFFFF/0.4",
+				"width": 4,
+				"blur": 1
+			},
+			{
+				"d": "M150 52 C158 46 176 46 186 54",
+				"stroke": "arteryDark/0.45",
+				"width": 4
+			},
+			{
+				"d": "M60 24 C60 18 84 18 84 24 L84 128 L60 128 Z",
+				"fill": {
+					"linear": [60, 0, 84, 0],
+					"stops": ["veinLight", "vein", "veinDark"]
+				},
+				"part": "venaCava"
+			},
+			{
+				"d": "M60 24 C60 29 84 29 84 24 C84 19 60 19 60 24 Z",
+				"fill": "veinDark",
+				"part": "venaCava"
+			},
+			{
+				"d": "M66 34 L66 100",
+				"stroke": "#FFFFFF/0.35",
+				"width": 3,
+				"blur": 1
+			},
+			{
+				"d": "M58 196 L80 196 L80 268 C80 274 58 274 58 268 Z",
+				"fill": {
+					"linear": [58, 0, 80, 0],
+					"stops": ["veinLight", "vein", "veinDark"]
+				},
+				"part": "venaCava"
+			},
+			{
+				"d": "M58 268 C58 273 80 273 80 268 C80 263 58 263 58 268 Z",
+				"fill": "veinDark/0.8",
+				"part": "venaCava"
+			},
+			{
+				"d": "M63 236 L63 262",
+				"stroke": "#FFFFFF/0.3",
+				"width": 3,
+				"blur": 1
+			},
+			{
+				"d": "M60 110 C40 130 38 175 55 210 C75 250 120 280 152 288 C178 272 210 238 214 195 C220 150 214 116 190 104 C168 92 136 96 120 104 C100 94 78 96 60 110 Z",
+				"fill": "muscleDark/0.5",
+				"blur": 8,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M60 110 C40 130 38 175 55 210 C75 250 120 280 152 288 C178 272 210 238 214 195 C220 150 214 116 190 104 C168 92 136 96 120 104 C100 94 78 96 60 110 Z",
+				"fill": {
+					"radial": [96, 130, 190],
+					"stops": ["muscleLight", "muscle", "muscleDark"]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M152 288 C178 272 210 238 214 195 C220 150 214 116 190 104 C204 124 208 160 202 196 C196 236 176 266 152 288 Z",
+				"fill": "muscleDark/0.55",
+				"blur": 2,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M46 150 C46 128 58 112 76 106 C64 118 54 132 52 152 C50 160 46 160 46 150 Z",
+				"fill": "#FFFFFF/0.3",
+				"blur": 3,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M150 100 C164 96 180 98 190 104 C176 102 162 102 150 104 Z",
+				"fill": "#FFFFFF/0.25",
+				"blur": 2,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M56 152 C54 126 68 112 88 112 C104 112 112 116 120 118 C132 114 150 112 172 112 C196 114 208 134 204 160 C204 198 190 236 166 262 C158 271 150 278 146 278 C124 270 98 252 80 232 C62 212 52 184 56 152 Z",
+				"fill": {
+					"radial": [110, 170, 130],
+					"stops": ["cut", "cutDark"]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M56 152 C54 126 68 112 88 112 C104 112 112 116 120 118 C132 114 150 112 172 112 C196 114 208 134 204 160 C204 198 190 236 166 262 C158 271 150 278 146 278 C124 270 98 252 80 232 C62 212 52 184 56 152 Z",
+				"stroke": "muscleDark/0.35",
+				"width": 8,
+				"blur": 4,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M56 152 C54 126 68 112 88 112 C104 112 112 116 120 118 C132 114 150 112 172 112 C196 114 208 134 204 160 C204 198 190 236 166 262 C158 271 150 278 146 278 C124 270 98 252 80 232 C62 212 52 184 56 152 Z",
+				"stroke": "muscleDark/0.7",
+				"width": 3,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M135 124 C135 112 136 104 137 94",
+				"stroke": {
+					"linear": [125, 0, 147, 0],
+					"stops": ["arteryLight", "artery", "arteryDark"]
+				},
+				"width": 20,
+				"part": "aorta"
+			},
+			{
+				"d": "M62 146 C62 129 73 119 86 120 C98 121 103 133 102 147 C101 161 93 170 82 170 C70 170 62 162 62 146 Z",
+				"fill": {
+					"radial": [74, 134, 40],
+					"stops": ["veinLight", "vein", "veinDark"]
+				},
+				"part": "rightAtrium",
+				"change": {
+					"param": "beat",
+					"scale": [0.96, 1.04],
+					"origin": [82, 145]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M62 146 C62 129 73 119 86 120 C98 121 103 133 102 147 C101 161 93 170 82 170 C70 170 62 162 62 146 Z",
+				"stroke": "veinDark/0.6",
+				"width": 2.5,
+				"change": {
+					"param": "beat",
+					"scale": [0.96, 1.04],
+					"origin": [82, 145]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M70 138 C72 129 79 125 87 126 C80 129 75 135 73 144 Z",
+				"fill": "#FFFFFF/0.45",
+				"blur": 1.5,
+				"change": {
+					"param": "beat",
+					"scale": [0.96, 1.04],
+					"origin": [82, 145]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M150 138 C152 125 164 119 177 120 C190 121 198 131 197 144 C196 158 184 165 171 165 C157 165 148 151 150 138 Z",
+				"fill": {
+					"radial": [162, 132, 42],
+					"stops": ["arteryLight", "artery", "arteryDark"]
+				},
+				"part": "leftAtrium",
+				"change": {
+					"param": "beat",
+					"scale": [0.96, 1.04],
+					"origin": [173, 142]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M150 138 C152 125 164 119 177 120 C190 121 198 131 197 144 C196 158 184 165 171 165 C157 165 148 151 150 138 Z",
+				"stroke": "arteryDark/0.6",
+				"width": 2.5,
+				"change": {
+					"param": "beat",
+					"scale": [0.96, 1.04],
+					"origin": [173, 142]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M158 134 C161 126 168 123 176 124 C169 127 163 132 161 140 Z",
+				"fill": "#FFFFFF/0.45",
+				"blur": 1.5,
+				"change": {
+					"param": "beat",
+					"scale": [0.96, 1.04],
+					"origin": [173, 142]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M106 184 C106 164 106 144 107 128 L121 128 C121 146 121 164 121 184 Z",
+				"fill": {
+					"linear": [106, 0, 121, 0],
+					"stops": ["vein", "veinDark"]
+				},
+				"part": "rightVentricle",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M128 182 C128 162 128 142 129 120 L142 120 C142 142 142 162 143 182 Z",
+				"fill": {
+					"linear": [128, 0, 143, 0],
+					"stops": ["artery", "arteryDark"]
+				},
+				"part": "leftVentricle",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M66 190 C68 180 80 178 94 178 L110 178 C116 178 120 184 120 192 C120 214 120 232 122 250 C104 244 86 232 76 218 C68 206 64 198 66 190 Z",
+				"fill": {
+					"radial": [84, 196, 62],
+					"stops": ["veinLight", "vein", "veinDark"]
+				},
+				"part": "rightVentricle",
+				"change": {
+					"param": "beat",
+					"scale": [1, 0.9],
+					"origin": [94, 212]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M66 190 C68 180 80 178 94 178 L110 178 C116 178 120 184 120 192 C120 214 120 232 122 250 C104 244 86 232 76 218 C68 206 64 198 66 190 Z",
+				"stroke": "veinDark/0.6",
+				"width": 2.5,
+				"change": {
+					"param": "beat",
+					"scale": [1, 0.9],
+					"origin": [94, 212]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M74 196 C78 188 88 186 96 188 C86 192 80 198 78 208 Z",
+				"fill": "#FFFFFF/0.4",
+				"blur": 1.5,
+				"change": {
+					"param": "beat",
+					"scale": [1, 0.9],
+					"origin": [94, 212]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M130 186 C130 180 136 178 144 178 L176 178 C186 178 192 186 191 200 C189 222 176 242 160 258 C154 264 150 266 146 264 C138 256 132 244 130 228 C128 212 128 198 130 186 Z",
+				"fill": {
+					"radial": [146, 196, 72],
+					"stops": ["arteryLight", "artery", "arteryDark"]
+				},
+				"part": "leftVentricle",
+				"change": {
+					"param": "beat",
+					"scale": [1, 0.9],
+					"origin": [160, 216]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M130 186 C130 180 136 178 144 178 L176 178 C186 178 192 186 191 200 C189 222 176 242 160 258 C154 264 150 266 146 264 C138 256 132 244 130 228 C128 212 128 198 130 186 Z",
+				"stroke": "arteryDark/0.6",
+				"width": 2.5,
+				"change": {
+					"param": "beat",
+					"scale": [1, 0.9],
+					"origin": [160, 216]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M138 194 C142 186 152 184 162 186 C150 190 144 196 142 206 Z",
+				"fill": "#FFFFFF/0.4",
+				"blur": 1.5,
+				"change": {
+					"param": "beat",
+					"scale": [1, 0.9],
+					"origin": [160, 216]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M125 192 C125 216 126 236 128 254",
+				"stroke": "muscleLight/0.5",
+				"width": 2.5,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M78 186 L84 206 M92 186 L88 206 M162 186 L166 208 M178 186 L174 208",
+				"stroke": "valveDark/0.75",
+				"width": 2,
+				"part": "valves",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M66 174 C70 188 78 190 82 180 C86 190 96 190 100 174 C90 178 76 178 66 174 Z",
+				"fill": {
+					"linear": [0, 174, 0, 190],
+					"stops": ["valve", "valveDark"]
+				},
+				"stroke": "valveDark",
+				"width": 2,
+				"part": "valves",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M152 172 C156 186 164 188 168 178 C172 188 182 188 188 172 C178 176 162 176 152 172 Z",
+				"fill": {
+					"linear": [0, 172, 0, 188],
+					"stops": ["valve", "valveDark"]
+				},
+				"stroke": "valveDark",
+				"width": 2,
+				"part": "valves",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.025,
+					"period": 0.9,
+					"origin": [132, 190]
+				}
+			},
+			{
+				"d": "M127 123 C129 129 132 129 134 123 C136 129 139 129 142 123 C137 120 132 120 127 123 Z",
+				"fill": {
+					"linear": [0, 120, 0, 129],
+					"stops": ["valve", "valveDark"]
+				},
+				"stroke": "valveDark",
+				"width": 2,
+				"part": "valves"
+			},
+			{
+				"d": "M128 78 C152 70 184 72 222 84",
+				"stroke": {
+					"linear": [128, 0, 222, 0],
+					"stops": ["vein", "veinDark"]
+				},
+				"width": 13,
+				"part": "pulmonaryArtery"
+			},
+			{
+				"d": "M222 77.5 a3 6.5 0 1 0 0 13 a3 6.5 0 1 0 0 -13 Z",
+				"fill": "veinDark",
+				"part": "pulmonaryArtery"
+			},
+			{
+				"d": "M114 130 C112 100 118 84 132 76",
+				"stroke": {
+					"linear": [104, 0, 126, 0],
+					"stops": ["veinLight", "vein", "veinDark"]
+				},
+				"width": 18,
+				"part": "pulmonaryArtery"
+			},
+			{
+				"d": "M108 118 C107 100 112 88 122 82 M150 74 C166 71 182 72 200 76",
+				"stroke": "#FFFFFF/0.35",
+				"width": 3,
+				"blur": 1
+			},
+			{
+				"d": "M105 131 C108 137 111 137 114 131 C117 137 120 137 123 131 C118 128 110 128 105 131 Z",
+				"fill": {
+					"linear": [0, 128, 0, 137],
+					"stops": ["valve", "valveDark"]
+				},
+				"stroke": "valveDark",
+				"width": 2,
+				"part": "valves"
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/human-heart-night.png",
+		"day": "renders/human-heart-day.png"
+	},
+	"checks": {
+		"look": 57,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 3,
+			"fit": 4,
+			"setting": 3,
+			"polish": 2
+		},
+		"note": "The heart is recognisable but modest in size on a mostly empty stage, with a plain blurry-bokeh backdrop, small labels, and crossing flow arrows and vessels that overlap and tangle around the heart and the tiny body figure.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

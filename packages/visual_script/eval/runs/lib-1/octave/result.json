@@ -1,0 +1,47 @@
+{
+  "id": "octave",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "sound wave frequency",
+      "ms": 0.1,
+      "loadMs": 14,
+      "hits": [
+        "tuning-fork",
+        "gramophone",
+        "loudspeaker-cutaway",
+        "human-ear"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 17686,
+      "outputTokens": 3311,
+      "compileMs": 44,
+      "checkMs": 364,
+      "layoutMs": 117,
+      "firstFrameMs": 17,
+      "totalMs": 18228,
+      "lines": 42,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is two plain line graphs on a generic starry/gradient backdrop with small axis labels and dense, overlapping yellow waveform, lacking any illustrated hero object or topic-specific setting like an instrument or sound source.",
+    "ms": 3014
+  }
+}

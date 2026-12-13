@@ -1,0 +1,45 @@
+{
+  "id": "binary-search",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "binary search array",
+      "ms": 0.08,
+      "loadMs": 15,
+      "hits": [
+        "sorted-bookshelf",
+        "maze-grid"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 11759,
+      "outputTokens": 2325,
+      "compileMs": 45,
+      "checkMs": 7,
+      "layoutMs": 89,
+      "firstFrameMs": 10,
+      "totalMs": 11910,
+      "lines": 42,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "It is a generic bar chart with a barely highlighted middle bar on a plain gradient backdrop, so the binary-search idea of discarding halves is not shown and nothing is illustrated for the topic.",
+    "ms": 3388
+  }
+}

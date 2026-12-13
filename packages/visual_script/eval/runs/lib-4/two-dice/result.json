@@ -1,0 +1,42 @@
+{
+  "id": "two-dice",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 27,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 9420,
+      "outputTokens": 2229,
+      "reasoningTokens": 1466,
+      "thinkMs": 7491,
+      "turns": 1,
+      "compileMs": 85,
+      "checkMs": 372,
+      "layoutMs": 258,
+      "firstFrameMs": 20,
+      "totalMs": 10155,
+      "lines": 43,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 64,
+    "scores": {
+      "fill": 4,
+      "focus": 5,
+      "depth": 3,
+      "type": 4,
+      "fit": 3,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "The setting is a generic starry-night/sky gradient with no dice or table to tie it to the topic, and the plain bar chart reads as a generic histogram rather than an illustration of rolling two dice.",
+    "ms": 3244
+  }
+}

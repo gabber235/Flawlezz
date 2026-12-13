@@ -1,0 +1,33 @@
+{
+  "id": "tcp-handshake",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 11313,
+      "outputTokens": 2210,
+      "compileMs": 270,
+      "checkMs": 1024,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 12607,
+      "lines": 44,
+      "errors": [
+        "Step 3: Token label \"SYN-ACK\" has 7 characters; keep it to 6 or shorten it."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 7108,
+      "outputTokens": 1131,
+      "compileMs": 599,
+      "checkMs": 23,
+      "layoutMs": 833,
+      "firstFrameMs": 276,
+      "totalMs": 8839,
+      "lines": 44,
+      "errors": []
+    }
+  ]
+}

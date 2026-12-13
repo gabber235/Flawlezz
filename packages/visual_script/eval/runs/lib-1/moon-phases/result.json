@@ -1,0 +1,60 @@
+{
+  "id": "moon-phases",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "moon phases orbit",
+      "ms": 0.042,
+      "loadMs": 15,
+      "hits": []
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 17788,
+      "outputTokens": 2793,
+      "compileMs": 37,
+      "checkMs": 4,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 17829,
+      "lines": 33,
+      "errors": [
+        "Step 3: The link from \"sun\" to \"moon\" runs through \"earth\". Move \"earth\" off the line between them, or bend the link."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16102,
+      "outputTokens": 3240,
+      "compileMs": 35,
+      "checkMs": 1,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 16138,
+      "lines": 33,
+      "errors": [
+        "Step 3: The link from \"sun\" to \"moon\" runs through \"earth\". Move \"earth\" off the line between them, or bend the link.",
+        "Step 4: The link from \"sun\" to \"moon\" runs through \"earth\". Move \"earth\" off the line between them, or bend the link."
+      ]
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The Moon is a tiny dot crammed against the Earth at the left edge with its label nearly touching Earth's, leaving most of the stage empty and the Moon almost invisible (especially in the day render where it washes out), so the phase geometry isn't legible as an illustration of the topic.",
+    "ms": 3363
+  }
+}

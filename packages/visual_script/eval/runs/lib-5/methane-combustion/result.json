@@ -1,0 +1,42 @@
+{
+  "id": "methane-combustion",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 94,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 18268,
+      "outputTokens": 4273,
+      "reasoningTokens": 3084,
+      "thinkMs": 15337,
+      "turns": 1,
+      "compileMs": 97,
+      "checkMs": 346,
+      "layoutMs": 148,
+      "firstFrameMs": 21,
+      "totalMs": 18880,
+      "lines": 60,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The scene is just three small ball-and-stick molecules scattered on a generic brick-wall backdrop with a floating stat panel, leaving large empty areas, no clear hero, and the products shown don't match the topic's methane combustion (CO2 + 2 H2O is shown with a caption stating the wrong molecule layout and an awkward, unbalanced arrangement).",
+    "ms": 3996
+  }
+}

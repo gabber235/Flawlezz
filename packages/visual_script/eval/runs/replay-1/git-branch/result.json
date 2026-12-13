@@ -1,0 +1,18 @@
+{
+  "id": "git-branch",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 21786,
+      "outputTokens": 0,
+      "compileMs": 68,
+      "checkMs": 4,
+      "layoutMs": 100,
+      "firstFrameMs": 10,
+      "totalMs": 21968,
+      "lines": 48,
+      "errors": []
+    }
+  ]
+}

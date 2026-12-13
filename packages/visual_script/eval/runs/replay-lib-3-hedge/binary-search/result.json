@@ -1,0 +1,24 @@
+{
+  "id": "binary-search",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 16334,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 60,
+      "checkMs": 3,
+      "layoutMs": 112,
+      "firstFrameMs": 7,
+      "totalMs": 16516,
+      "lines": 49,
+      "errors": []
+    }
+  ]
+}

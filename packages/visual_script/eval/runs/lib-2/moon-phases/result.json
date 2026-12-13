@@ -1,0 +1,47 @@
+{
+  "id": "moon-phases",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "moon phases orbit sun earth",
+      "ms": 0.135,
+      "loadMs": 15,
+      "hits": [
+        "magnetic-compass",
+        "globe-on-stand",
+        "volcano-cutaway",
+        "world-map-continents"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 13012,
+      "outputTokens": 2414,
+      "compileMs": 58,
+      "checkMs": 3,
+      "layoutMs": 137,
+      "firstFrameMs": 12,
+      "totalMs": 13222,
+      "lines": 34,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The scene is a sparse diagram of small objects with large empty areas, the Moon is tiny and shown unlit and without its phase (in the day render it nearly vanishes), and the Earth looks like a ringed planet, so the lit-half teaching point isn't visible.",
+    "ms": 3539
+  }
+}

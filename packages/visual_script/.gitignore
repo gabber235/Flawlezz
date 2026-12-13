@@ -1,0 +1,16 @@
+# Eval runs keep their report, contact sheet, answers and results; the
+# per-request renders are only on disk.
+eval/runs/**/night.png
+eval/runs/**/day.png
+# Smoke runs while developing the harness.
+eval/runs/smoke/
+# Debugging probes.
+eval/runs/dbg/
+# Library candidates are work in progress; only entries that pass join.
+library/candidates/
+eval/runs/**/*.mcp.json
+# Renders are made from the entries on demand (eval/library_render_test.dart).
+library/renders/
+# Contact sheets stay on disk; only the latest run (lib-5) is kept in git.
+eval/runs/**/*.png
+!eval/runs/lib-5/*.png

@@ -1,0 +1,26 @@
+{
+  "id": "moon-phases",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 12521,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 29,
+      "checkMs": 2,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 12552,
+      "lines": 35,
+      "errors": [
+        "Step 1: Value \"Seen from Earth\" \"Dark: the lit side faces away from us\" has 37 characters; keep it to 24 or shorten it."
+      ]
+    }
+  ]
+}

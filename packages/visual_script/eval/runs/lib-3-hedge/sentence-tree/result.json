@@ -1,0 +1,39 @@
+{
+  "id": "sentence-tree",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 373,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 17265,
+      "outputTokens": 3917,
+      "compileMs": 55,
+      "checkMs": 5,
+      "layoutMs": 132,
+      "firstFrameMs": 9,
+      "totalMs": 17466,
+      "lines": 42,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It is a plain tree of small nodes and boxes on a generic gradient backdrop with no hero object, and the day theme is washed out and unrelated to the topic.",
+    "ms": 3139
+  }
+}

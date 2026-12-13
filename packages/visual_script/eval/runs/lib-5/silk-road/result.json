@@ -1,0 +1,51 @@
+{
+  "id": "silk-road",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 39,
+    "hits": [
+      {
+        "id": "laden-camel",
+        "score": 0.426
+      },
+      {
+        "id": "world-map-continents",
+        "score": 0.362
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 12894,
+      "outputTokens": 2787,
+      "reasoningTokens": 1916,
+      "thinkMs": 10400,
+      "turns": 1,
+      "compileMs": 108,
+      "checkMs": 17,
+      "layoutMs": 184,
+      "firstFrameMs": 25,
+      "totalMs": 13228,
+      "lines": 39,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The route is drawn as five small, evenly weighted buildings with tiny arrows across a mostly empty stage, and the camel with its silk bundle sits detached below as a separate small element, so the scene reads as a generic diagram rather than a full map-based illustration of the Silk Road.",
+    "ms": 3668
+  }
+}

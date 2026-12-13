@@ -1,0 +1,47 @@
+{
+  "id": "eye-focus",
+  "set": "held-out",
+  "usesLibrary": true,
+  "searches": [
+    {
+      "query": "human eye lens focus",
+      "ms": 0.116,
+      "loadMs": 15,
+      "hits": [
+        "human-eye",
+        "human-heart",
+        "human-ear",
+        "world-map-continents"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 23713,
+      "outputTokens": 4549,
+      "compileMs": 48,
+      "checkMs": 9,
+      "layoutMs": 84,
+      "firstFrameMs": 26,
+      "totalMs": 23880,
+      "lines": 50,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 4,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The eye is small in the middle of a mostly empty stage with a generic tiled-wall backdrop, thin ray lines and small labels, and the lens label's pointer line crosses the cornea awkwardly.",
+    "ms": 3093
+  }
+}

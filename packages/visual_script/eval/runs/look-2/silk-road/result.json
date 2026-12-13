@@ -1,0 +1,32 @@
+{
+  "id": "silk-road",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16606,
+      "outputTokens": 3322,
+      "compileMs": 61,
+      "checkMs": 307,
+      "layoutMs": 187,
+      "firstFrameMs": 18,
+      "totalMs": 17179,
+      "lines": 51,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "Small, evenly weighted icons (castles, stalls, a tree) sit sparsely on a mostly empty map with no clear hero, and the thin dashed arrows plus a generic faint landmass backdrop make the route feel flat rather than a rich illustrated Silk Road.",
+    "ms": 3857
+  }
+}

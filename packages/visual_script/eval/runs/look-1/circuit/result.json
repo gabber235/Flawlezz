@@ -1,0 +1,32 @@
+{
+  "id": "circuit",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 18326,
+      "outputTokens": 3944,
+      "compileMs": 521,
+      "checkMs": 863,
+      "layoutMs": 470,
+      "firstFrameMs": 188,
+      "totalMs": 20368,
+      "lines": 60,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The circuit is a thin-lined triangle with small dots and a tiny switch, the Ω symbol renders as a missing-glyph box in the title and panel, and the wires stop short of the battery and bulb, so it reads as a plain diagram rather than a crafted illustration.",
+    "ms": 5053
+  }
+}

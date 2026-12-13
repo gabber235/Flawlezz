@@ -1,0 +1,1004 @@
+{
+	"id": "letter-tile-rack",
+	"version": 1,
+	"kind": "subject",
+	"title": "Letter tiles on a rack",
+	"description": "A wooden rack holding eight cream letter tiles with point pips. Any tile can be lifted into a glowing row above to form a word, and divider marks can split that word into prefix, root and suffix. Each tile's letter is given by its Spot label. For spelling, morphemes, anagrams, word formation and counting arrangements.",
+	"tags": [
+		"letter tiles",
+		"tile rack",
+		"word game",
+		"spelling",
+		"letters",
+		"morphemes",
+		"prefix",
+		"root",
+		"suffix",
+		"word formation",
+		"anagrams",
+		"permutations",
+		"combinatorics",
+		"vocabulary",
+		"phonics"
+	],
+	"kinds": ["language structure", "algorithms"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: language structure, algorithms"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('r', 'letter-tile-rack', at: P(0, 0), size: 3.5, spots: [Spot('tile1', label: 'C'), Spot('lifted', label: 'CAT')], params: [Param('lift1', 1), Param('gap2', 1)])\n// parts: tile1..tile8 (label points sit at the rack position), rack, lifted (the row above). anchors: left, right, top, bottom.\n// params: lift1..lift8 0..1 raise a tile into the lifted row; gap1..gap7 0..1 show a divider after tile i (morpheme breaks). Letters come from Spot labels.",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Building words from morphemes',\n  steps: ['Tiles on the rack', 'Lift a word', 'Prefix, root, suffix', 'Drop the prefix'],\n  look: 'studio',\n);\n\nScene frame(Frame f) {\n  final s = f.step;\n  bool up(int i) => s == 1 || s == 2 ? true : s == 3 ? i >= 3 : false;\n  final lifted = <int>[for (var i = 1; i <= 8; i++) if (up(i)) i];\n  return Scene(\n    caption: [\n      'Eight letter tiles sit on the rack. Each tile carries one letter and a point value.',\n      'Lifting all eight tiles spells unlocked, one word built from smaller parts.',\n      'The word splits into three morphemes: the prefix un-, the root lock and the suffix -ed.',\n      'Drop the prefix and locked remains: the root carries the meaning, the suffix the past tense.',\n    ][s],\n    parts: [\n      Diagram(things: [\n        Subject('r', 'letter-tile-rack', at: P(0, 0), size: 3.5,\n            spots: [\n              if (s == 0) Spot('rack', label: 'U N L O C K E D'),\n              if (s == 0) Spot('tile1', label: 'U', tone: 'accent'),\n              if (s == 1) Spot('lifted', label: 'UNLOCKED', tone: 'accent'),\n              if (s == 2) Spot('lifted', label: 'UN | LOCK | ED', tone: 'accent'),\n              if (s == 3) Spot('lifted', label: 'LOCK | ED', tone: 'good'),\n              if (s == 3) Spot('tile1', label: 'UN back on rack', tone: 'muted'),\n            ],\n            params: [\n              for (var i = 1; i <= 8; i++) Param('lift$i', up(i) ? 1.0 : 0.0),\n              Param('gap2', s == 2 ? 1.0 : 0.0),\n              Param('gap6', s >= 2 ? 1.0 : 0.0),\n            ]),\n      ]),\n    ],\n    values: [\n      Value('Letters lifted', lifted.length),\n      Value('Word', ['none yet', 'unlocked', 'un + lock + ed', 'locked'][s]),\n      Value('Morphemes', [0, 1, 3, 2][s]),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [520, 260],
+		"ground": true,
+		"palette": {
+			"wood": ["#D9A066", "#B9783F"],
+			"woodLight": ["#F0C48A", "#D99A5A"],
+			"woodDark": ["#9A6234", "#6E4020"],
+			"tile": ["#F4E3BF", "#E8D2A4"],
+			"tileLight": ["#FFF8E8", "#FBEBCB"],
+			"tileEdge": ["#C9A877", "#A9864F"],
+			"tileShade": ["#B89463", "#8E6C3E"],
+			"pip": ["#B5835A", "#8E5E36"],
+			"mark": ["#FFB84D", "#FFC25E"],
+			"shadow": ["#3A2A4A", "#0E0A24"]
+		},
+		"parts": {
+			"tile1": {
+				"label": "Tile 1",
+				"at": [64, 177]
+			},
+			"tile2": {
+				"label": "Tile 2",
+				"at": [120, 177]
+			},
+			"tile3": {
+				"label": "Tile 3",
+				"at": [176, 177]
+			},
+			"tile4": {
+				"label": "Tile 4",
+				"at": [232, 177]
+			},
+			"tile5": {
+				"label": "Tile 5",
+				"at": [288, 177]
+			},
+			"tile6": {
+				"label": "Tile 6",
+				"at": [344, 177]
+			},
+			"tile7": {
+				"label": "Tile 7",
+				"at": [400, 177]
+			},
+			"tile8": {
+				"label": "Tile 8",
+				"at": [456, 177]
+			},
+			"rack": {
+				"label": "Rack",
+				"at": [260, 224]
+			},
+			"lifted": {
+				"label": "Lifted word",
+				"at": [260, 62]
+			}
+		},
+		"anchors": {
+			"left": [8, 214],
+			"right": [512, 214],
+			"top": [260, 22],
+			"bottom": [260, 242]
+		},
+		"params": {
+			"lift1": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "raise tile 1 into the lifted row"
+			},
+			"lift2": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "raise tile 2 into the lifted row"
+			},
+			"lift3": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "raise tile 3 into the lifted row"
+			},
+			"lift4": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "raise tile 4 into the lifted row"
+			},
+			"lift5": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "raise tile 5 into the lifted row"
+			},
+			"lift6": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "raise tile 6 into the lifted row"
+			},
+			"lift7": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "raise tile 7 into the lifted row"
+			},
+			"lift8": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "raise tile 8 into the lifted row"
+			},
+			"gap1": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "divider after tile 1 (morpheme break)"
+			},
+			"gap2": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "divider after tile 2 (morpheme break)"
+			},
+			"gap3": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "divider after tile 3 (morpheme break)"
+			},
+			"gap4": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "divider after tile 4 (morpheme break)"
+			},
+			"gap5": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "divider after tile 5 (morpheme break)"
+			},
+			"gap6": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "divider after tile 6 (morpheme break)"
+			},
+			"gap7": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "divider after tile 7 (morpheme break)"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M30 22 H490 Q506 22 506 38 V90 Q506 106 490 106 H30 Q14 106 14 90 V38 Q14 22 30 22 Z",
+				"fill": "@glow/0.12",
+				"blur": 16,
+				"part": "lifted",
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 4,
+					"origin": [260, 64]
+				}
+			},
+			{
+				"d": "M40 98 H480",
+				"stroke": "@glow/0.4",
+				"width": 2.5,
+				"part": "lifted"
+			},
+			{
+				"d": "M30 128 H490 Q502 128 503 140 L508 206 H12 L17 140 Q18 128 30 128 Z",
+				"fill": {
+					"linear": [0, 128, 0, 206],
+					"stops": ["woodLight", "wood"]
+				},
+				"part": "rack"
+			},
+			{
+				"d": "M440 128 H490 Q502 128 503 140 L508 206 H452 Z",
+				"fill": "woodDark/0.3",
+				"blur": 5
+			},
+			{
+				"d": "M40 146 C140 140 220 152 320 145 C390 140 450 148 488 143",
+				"stroke": "woodDark/0.3",
+				"width": 2
+			},
+			{
+				"d": "M30 176 C120 170 240 182 330 174 C400 168 460 178 498 172",
+				"stroke": "woodDark/0.25",
+				"width": 2
+			},
+			{
+				"d": "M32 132 H488",
+				"stroke": "#FFF1D6/0.6",
+				"width": 3,
+				"blur": 1
+			},
+			{
+				"d": "M44 204 H84 Q90 207 84 210 H44 Q38 207 44 204 Z",
+				"fill": "shadow/0.35",
+				"blur": 3,
+				"change": {
+					"param": "lift1",
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M44 148 H84 Q94 148 94 158 V204 Q94 214 84 214 H44 Q34 214 34 204 V158 Q34 148 44 148 Z",
+				"fill": "mark/0.55",
+				"blur": 12,
+				"change": {
+					"param": "lift1",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M48 160 H80 Q88 160 88 168 V200 Q88 208 80 208 H48 Q40 208 40 200 V168 Q40 160 48 160 Z",
+				"fill": "tileEdge",
+				"part": "tile1",
+				"change": {
+					"param": "lift1",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M48 154 H80 Q88 154 88 162 V192 Q88 200 80 200 H48 Q40 200 40 192 V162 Q40 154 48 154 Z",
+				"fill": {
+					"linear": [40, 154, 88, 200],
+					"stops": ["tileLight", "tile"]
+				},
+				"part": "tile1",
+				"change": {
+					"param": "lift1",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M51 160 H77 Q82 160 82 165 V189 Q82 194 77 194 H51 Q46 194 46 189 V165 Q46 160 51 160 Z",
+				"stroke": "tileShade/0.35",
+				"width": 2,
+				"part": "tile1",
+				"change": {
+					"param": "lift1",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M50 158 H70 Q74 158 74 160.5 Q74 163 70 163 H50 Q46 163 46 160.5 Q46 158 50 158 Z",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1,
+				"part": "tile1",
+				"change": {
+					"param": "lift1",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M75.5 191 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "pip",
+				"part": "tile1",
+				"change": {
+					"param": "lift1",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M100 204 H140 Q146 207 140 210 H100 Q94 207 100 204 Z",
+				"fill": "shadow/0.35",
+				"blur": 3,
+				"change": {
+					"param": "lift2",
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M100 148 H140 Q150 148 150 158 V204 Q150 214 140 214 H100 Q90 214 90 204 V158 Q90 148 100 148 Z",
+				"fill": "mark/0.55",
+				"blur": 12,
+				"change": {
+					"param": "lift2",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M104 160 H136 Q144 160 144 168 V200 Q144 208 136 208 H104 Q96 208 96 200 V168 Q96 160 104 160 Z",
+				"fill": "tileEdge",
+				"part": "tile2",
+				"change": {
+					"param": "lift2",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M104 154 H136 Q144 154 144 162 V192 Q144 200 136 200 H104 Q96 200 96 192 V162 Q96 154 104 154 Z",
+				"fill": {
+					"linear": [96, 154, 144, 200],
+					"stops": ["tileLight", "tile"]
+				},
+				"part": "tile2",
+				"change": {
+					"param": "lift2",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M107 160 H133 Q138 160 138 165 V189 Q138 194 133 194 H107 Q102 194 102 189 V165 Q102 160 107 160 Z",
+				"stroke": "tileShade/0.35",
+				"width": 2,
+				"part": "tile2",
+				"change": {
+					"param": "lift2",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M106 158 H126 Q130 158 130 160.5 Q130 163 126 163 H106 Q102 163 102 160.5 Q102 158 106 158 Z",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1,
+				"part": "tile2",
+				"change": {
+					"param": "lift2",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M131.5 191 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "pip",
+				"part": "tile2",
+				"change": {
+					"param": "lift2",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M156 204 H196 Q202 207 196 210 H156 Q150 207 156 204 Z",
+				"fill": "shadow/0.35",
+				"blur": 3,
+				"change": {
+					"param": "lift3",
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M156 148 H196 Q206 148 206 158 V204 Q206 214 196 214 H156 Q146 214 146 204 V158 Q146 148 156 148 Z",
+				"fill": "mark/0.55",
+				"blur": 12,
+				"change": {
+					"param": "lift3",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M160 160 H192 Q200 160 200 168 V200 Q200 208 192 208 H160 Q152 208 152 200 V168 Q152 160 160 160 Z",
+				"fill": "tileEdge",
+				"part": "tile3",
+				"change": {
+					"param": "lift3",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M160 154 H192 Q200 154 200 162 V192 Q200 200 192 200 H160 Q152 200 152 192 V162 Q152 154 160 154 Z",
+				"fill": {
+					"linear": [152, 154, 200, 200],
+					"stops": ["tileLight", "tile"]
+				},
+				"part": "tile3",
+				"change": {
+					"param": "lift3",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M163 160 H189 Q194 160 194 165 V189 Q194 194 189 194 H163 Q158 194 158 189 V165 Q158 160 163 160 Z",
+				"stroke": "tileShade/0.35",
+				"width": 2,
+				"part": "tile3",
+				"change": {
+					"param": "lift3",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M162 158 H182 Q186 158 186 160.5 Q186 163 182 163 H162 Q158 163 158 160.5 Q158 158 162 158 Z",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1,
+				"part": "tile3",
+				"change": {
+					"param": "lift3",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M187.5 191 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "pip",
+				"part": "tile3",
+				"change": {
+					"param": "lift3",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M212 204 H252 Q258 207 252 210 H212 Q206 207 212 204 Z",
+				"fill": "shadow/0.35",
+				"blur": 3,
+				"change": {
+					"param": "lift4",
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M212 148 H252 Q262 148 262 158 V204 Q262 214 252 214 H212 Q202 214 202 204 V158 Q202 148 212 148 Z",
+				"fill": "mark/0.55",
+				"blur": 12,
+				"change": {
+					"param": "lift4",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M216 160 H248 Q256 160 256 168 V200 Q256 208 248 208 H216 Q208 208 208 200 V168 Q208 160 216 160 Z",
+				"fill": "tileEdge",
+				"part": "tile4",
+				"change": {
+					"param": "lift4",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M216 154 H248 Q256 154 256 162 V192 Q256 200 248 200 H216 Q208 200 208 192 V162 Q208 154 216 154 Z",
+				"fill": {
+					"linear": [208, 154, 256, 200],
+					"stops": ["tileLight", "tile"]
+				},
+				"part": "tile4",
+				"change": {
+					"param": "lift4",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M219 160 H245 Q250 160 250 165 V189 Q250 194 245 194 H219 Q214 194 214 189 V165 Q214 160 219 160 Z",
+				"stroke": "tileShade/0.35",
+				"width": 2,
+				"part": "tile4",
+				"change": {
+					"param": "lift4",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M218 158 H238 Q242 158 242 160.5 Q242 163 238 163 H218 Q214 163 214 160.5 Q214 158 218 158 Z",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1,
+				"part": "tile4",
+				"change": {
+					"param": "lift4",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M243.5 191 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "pip",
+				"part": "tile4",
+				"change": {
+					"param": "lift4",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M268 204 H308 Q314 207 308 210 H268 Q262 207 268 204 Z",
+				"fill": "shadow/0.35",
+				"blur": 3,
+				"change": {
+					"param": "lift5",
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M268 148 H308 Q318 148 318 158 V204 Q318 214 308 214 H268 Q258 214 258 204 V158 Q258 148 268 148 Z",
+				"fill": "mark/0.55",
+				"blur": 12,
+				"change": {
+					"param": "lift5",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M272 160 H304 Q312 160 312 168 V200 Q312 208 304 208 H272 Q264 208 264 200 V168 Q264 160 272 160 Z",
+				"fill": "tileEdge",
+				"part": "tile5",
+				"change": {
+					"param": "lift5",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M272 154 H304 Q312 154 312 162 V192 Q312 200 304 200 H272 Q264 200 264 192 V162 Q264 154 272 154 Z",
+				"fill": {
+					"linear": [264, 154, 312, 200],
+					"stops": ["tileLight", "tile"]
+				},
+				"part": "tile5",
+				"change": {
+					"param": "lift5",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M275 160 H301 Q306 160 306 165 V189 Q306 194 301 194 H275 Q270 194 270 189 V165 Q270 160 275 160 Z",
+				"stroke": "tileShade/0.35",
+				"width": 2,
+				"part": "tile5",
+				"change": {
+					"param": "lift5",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M274 158 H294 Q298 158 298 160.5 Q298 163 294 163 H274 Q270 163 270 160.5 Q270 158 274 158 Z",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1,
+				"part": "tile5",
+				"change": {
+					"param": "lift5",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M299.5 191 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M292.5 191 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M299.5 184 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "pip",
+				"part": "tile5",
+				"change": {
+					"param": "lift5",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M324 204 H364 Q370 207 364 210 H324 Q318 207 324 204 Z",
+				"fill": "shadow/0.35",
+				"blur": 3,
+				"change": {
+					"param": "lift6",
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M324 148 H364 Q374 148 374 158 V204 Q374 214 364 214 H324 Q314 214 314 204 V158 Q314 148 324 148 Z",
+				"fill": "mark/0.55",
+				"blur": 12,
+				"change": {
+					"param": "lift6",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M328 160 H360 Q368 160 368 168 V200 Q368 208 360 208 H328 Q320 208 320 200 V168 Q320 160 328 160 Z",
+				"fill": "tileEdge",
+				"part": "tile6",
+				"change": {
+					"param": "lift6",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M328 154 H360 Q368 154 368 162 V192 Q368 200 360 200 H328 Q320 200 320 192 V162 Q320 154 328 154 Z",
+				"fill": {
+					"linear": [320, 154, 368, 200],
+					"stops": ["tileLight", "tile"]
+				},
+				"part": "tile6",
+				"change": {
+					"param": "lift6",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M331 160 H357 Q362 160 362 165 V189 Q362 194 357 194 H331 Q326 194 326 189 V165 Q326 160 331 160 Z",
+				"stroke": "tileShade/0.35",
+				"width": 2,
+				"part": "tile6",
+				"change": {
+					"param": "lift6",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M330 158 H350 Q354 158 354 160.5 Q354 163 350 163 H330 Q326 163 326 160.5 Q326 158 330 158 Z",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1,
+				"part": "tile6",
+				"change": {
+					"param": "lift6",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M355.5 191 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M348.5 191 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M355.5 184 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M348.5 184 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "pip",
+				"part": "tile6",
+				"change": {
+					"param": "lift6",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M380 204 H420 Q426 207 420 210 H380 Q374 207 380 204 Z",
+				"fill": "shadow/0.35",
+				"blur": 3,
+				"change": {
+					"param": "lift7",
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M380 148 H420 Q430 148 430 158 V204 Q430 214 420 214 H380 Q370 214 370 204 V158 Q370 148 380 148 Z",
+				"fill": "mark/0.55",
+				"blur": 12,
+				"change": {
+					"param": "lift7",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M384 160 H416 Q424 160 424 168 V200 Q424 208 416 208 H384 Q376 208 376 200 V168 Q376 160 384 160 Z",
+				"fill": "tileEdge",
+				"part": "tile7",
+				"change": {
+					"param": "lift7",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M384 154 H416 Q424 154 424 162 V192 Q424 200 416 200 H384 Q376 200 376 192 V162 Q376 154 384 154 Z",
+				"fill": {
+					"linear": [376, 154, 424, 200],
+					"stops": ["tileLight", "tile"]
+				},
+				"part": "tile7",
+				"change": {
+					"param": "lift7",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M387 160 H413 Q418 160 418 165 V189 Q418 194 413 194 H387 Q382 194 382 189 V165 Q382 160 387 160 Z",
+				"stroke": "tileShade/0.35",
+				"width": 2,
+				"part": "tile7",
+				"change": {
+					"param": "lift7",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M386 158 H406 Q410 158 410 160.5 Q410 163 406 163 H386 Q382 163 382 160.5 Q382 158 386 158 Z",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1,
+				"part": "tile7",
+				"change": {
+					"param": "lift7",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M411.5 191 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "pip",
+				"part": "tile7",
+				"change": {
+					"param": "lift7",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M436 204 H476 Q482 207 476 210 H436 Q430 207 436 204 Z",
+				"fill": "shadow/0.35",
+				"blur": 3,
+				"change": {
+					"param": "lift8",
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M436 148 H476 Q486 148 486 158 V204 Q486 214 476 214 H436 Q426 214 426 204 V158 Q426 148 436 148 Z",
+				"fill": "mark/0.55",
+				"blur": 12,
+				"change": {
+					"param": "lift8",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M440 160 H472 Q480 160 480 168 V200 Q480 208 472 208 H440 Q432 208 432 200 V168 Q432 160 440 160 Z",
+				"fill": "tileEdge",
+				"part": "tile8",
+				"change": {
+					"param": "lift8",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M440 154 H472 Q480 154 480 162 V192 Q480 200 472 200 H440 Q432 200 432 192 V162 Q432 154 440 154 Z",
+				"fill": {
+					"linear": [432, 154, 480, 200],
+					"stops": ["tileLight", "tile"]
+				},
+				"part": "tile8",
+				"change": {
+					"param": "lift8",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M443 160 H469 Q474 160 474 165 V189 Q474 194 469 194 H443 Q438 194 438 189 V165 Q438 160 443 160 Z",
+				"stroke": "tileShade/0.35",
+				"width": 2,
+				"part": "tile8",
+				"change": {
+					"param": "lift8",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M442 158 H462 Q466 158 466 160.5 Q466 163 462 163 H442 Q438 163 438 160.5 Q438 158 442 158 Z",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1,
+				"part": "tile8",
+				"change": {
+					"param": "lift8",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M467.5 191 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M460.5 191 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "pip",
+				"part": "tile8",
+				"change": {
+					"param": "lift8",
+					"translate": [[0, 0], [0, -118]]
+				}
+			},
+			{
+				"d": "M10 202 H510 Q518 202 516 210 L508 236 Q506 242 498 242 H22 Q14 242 12 236 L4 210 Q2 202 10 202 Z",
+				"fill": {
+					"linear": [0, 202, 0, 242],
+					"stops": ["wood", "woodDark"]
+				},
+				"part": "rack"
+			},
+			{
+				"d": "M10 202 H510 Q517 202 516 208 H4 Q3 202 10 202 Z",
+				"fill": "woodLight",
+				"part": "rack"
+			},
+			{
+				"d": "M30 215 C150 212 370 212 490 215",
+				"stroke": "#FFFFFF/0.25",
+				"width": 3,
+				"blur": 1
+			},
+			{
+				"d": "M24 226 H496",
+				"stroke": "woodDark/0.45",
+				"width": 2.5
+			},
+			{
+				"d": "M470 208 H516 L508 236 Q506 242 498 242 H478 Z",
+				"fill": "woodDark/0.3",
+				"blur": 4
+			},
+			{
+				"d": "M92 30 V88 M92 150 V198",
+				"stroke": "mark/0.5",
+				"width": 8,
+				"blur": 4,
+				"change": {
+					"param": "gap1",
+					"opacity": [0, 1],
+					"scale": [0.7, 1],
+					"origin": [92, 114]
+				}
+			},
+			{
+				"d": "M92 30 V88 M92 150 V198",
+				"stroke": "mark",
+				"width": 3.5,
+				"change": {
+					"param": "gap1",
+					"opacity": [0, 1],
+					"scale": [0.7, 1],
+					"origin": [92, 114]
+				}
+			},
+			{
+				"d": "M148 30 V88 M148 150 V198",
+				"stroke": "mark/0.5",
+				"width": 8,
+				"blur": 4,
+				"change": {
+					"param": "gap2",
+					"opacity": [0, 1],
+					"scale": [0.7, 1],
+					"origin": [148, 114]
+				}
+			},
+			{
+				"d": "M148 30 V88 M148 150 V198",
+				"stroke": "mark",
+				"width": 3.5,
+				"change": {
+					"param": "gap2",
+					"opacity": [0, 1],
+					"scale": [0.7, 1],
+					"origin": [148, 114]
+				}
+			},
+			{
+				"d": "M204 30 V88 M204 150 V198",
+				"stroke": "mark/0.5",
+				"width": 8,
+				"blur": 4,
+				"change": {
+					"param": "gap3",
+					"opacity": [0, 1],
+					"scale": [0.7, 1],
+					"origin": [204, 114]
+				}
+			},
+			{
+				"d": "M204 30 V88 M204 150 V198",
+				"stroke": "mark",
+				"width": 3.5,
+				"change": {
+					"param": "gap3",
+					"opacity": [0, 1],
+					"scale": [0.7, 1],
+					"origin": [204, 114]
+				}
+			},
+			{
+				"d": "M260 30 V88 M260 150 V198",
+				"stroke": "mark/0.5",
+				"width": 8,
+				"blur": 4,
+				"change": {
+					"param": "gap4",
+					"opacity": [0, 1],
+					"scale": [0.7, 1],
+					"origin": [260, 114]
+				}
+			},
+			{
+				"d": "M260 30 V88 M260 150 V198",
+				"stroke": "mark",
+				"width": 3.5,
+				"change": {
+					"param": "gap4",
+					"opacity": [0, 1],
+					"scale": [0.7, 1],
+					"origin": [260, 114]
+				}
+			},
+			{
+				"d": "M316 30 V88 M316 150 V198",
+				"stroke": "mark/0.5",
+				"width": 8,
+				"blur": 4,
+				"change": {
+					"param": "gap5",
+					"opacity": [0, 1],
+					"scale": [0.7, 1],
+					"origin": [316, 114]
+				}
+			},
+			{
+				"d": "M316 30 V88 M316 150 V198",
+				"stroke": "mark",
+				"width": 3.5,
+				"change": {
+					"param": "gap5",
+					"opacity": [0, 1],
+					"scale": [0.7, 1],
+					"origin": [316, 114]
+				}
+			},
+			{
+				"d": "M372 30 V88 M372 150 V198",
+				"stroke": "mark/0.5",
+				"width": 8,
+				"blur": 4,
+				"change": {
+					"param": "gap6",
+					"opacity": [0, 1],
+					"scale": [0.7, 1],
+					"origin": [372, 114]
+				}
+			},
+			{
+				"d": "M372 30 V88 M372 150 V198",
+				"stroke": "mark",
+				"width": 3.5,
+				"change": {
+					"param": "gap6",
+					"opacity": [0, 1],
+					"scale": [0.7, 1],
+					"origin": [372, 114]
+				}
+			},
+			{
+				"d": "M428 30 V88 M428 150 V198",
+				"stroke": "mark/0.5",
+				"width": 8,
+				"blur": 4,
+				"change": {
+					"param": "gap7",
+					"opacity": [0, 1],
+					"scale": [0.7, 1],
+					"origin": [428, 114]
+				}
+			},
+			{
+				"d": "M428 30 V88 M428 150 V198",
+				"stroke": "mark",
+				"width": 3.5,
+				"change": {
+					"param": "gap7",
+					"opacity": [0, 1],
+					"scale": [0.7, 1],
+					"origin": [428, 114]
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/letter-tile-rack-night.png",
+		"day": "renders/letter-tile-rack-day.png"
+	},
+	"checks": {
+		"look": 57,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 3,
+			"fit": 4,
+			"setting": 2,
+			"polish": 3
+		},
+		"note": "The backdrop is a generic starry-night/sky gradient with no connection to a word-building workshop, and the small annotation text, tiny pips, and a faint ghosted UN tile on the rack leave the scene feeling sparse and slightly unfinished.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

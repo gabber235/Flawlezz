@@ -1,0 +1,92 @@
+{
+  "id": "silk-road",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 519,
+    "hits": [
+      {
+        "id": "laden-camel",
+        "score": 0.473
+      },
+      {
+        "id": "world-map-continents",
+        "score": 0.338
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20480,
+      "outputTokens": 4214,
+      "compileMs": 64,
+      "checkMs": 12,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 20556,
+      "lines": 42,
+      "errors": [
+        "Step 1: The label \"Silk Road\" of the link from \"w.china\" to \"w.middle-east\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"to Europe\" of the link from \"w.middle-east\" to \"w.west-europe\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Silk Road\" of the link from \"w.china\" to \"w.middle-east\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"to Europe\" of the link from \"w.middle-east\" to \"w.west-europe\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Silk Road\" of the link from \"w.china\" to \"w.middle-east\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"to Europe\" of the link from \"w.middle-east\" to \"w.west-europe\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"Silk Road\" of the link from \"w.china\" to \"w.middle-east\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"to Europe\" of the link from \"w.middle-east\" to \"w.west-europe\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 5: The label \"Silk Road\" of the link from \"w.china\" to \"w.middle-east\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 5: The label \"to Europe\" of the link from \"w.middle-east\" to \"w.west-europe\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 27545,
+      "outputTokens": 5880,
+      "compileMs": 60,
+      "checkMs": 370,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 27975,
+      "lines": 46,
+      "errors": [
+        "Step 1: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link.",
+        "Step 2: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link.",
+        "Step 3: Things \"w\" and \"samarkand\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link.",
+        "Step 4: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link.",
+        "Step 5: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 7910,
+      "outputTokens": 1585,
+      "compileMs": 89,
+      "checkMs": 5,
+      "layoutMs": 187,
+      "firstFrameMs": 16,
+      "totalMs": 8207,
+      "lines": 44,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The map is a generic backdrop of faint landmasses with small pill labels and dashed arrows, the tiny camel is the only illustration, and the route nodes are not placed on recognisable geography, leaving much of the stage empty.",
+    "ms": 3585
+  }
+}

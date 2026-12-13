@@ -1,0 +1,69 @@
+{
+  "id": "circuit",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 50,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 15384,
+      "outputTokens": 3415,
+      "compileMs": 155,
+      "checkMs": 371,
+      "layoutMs": 171,
+      "firstFrameMs": 122,
+      "totalMs": 16203,
+      "lines": 50,
+      "errors": [
+        "Step 1: Text \"Resistance\" and text \"6 Ω\" overlap by 54 x 3 units. Move one of them."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16976,
+      "outputTokens": 3953,
+      "compileMs": 91,
+      "checkMs": 13,
+      "layoutMs": 185,
+      "firstFrameMs": 18,
+      "totalMs": 17283,
+      "lines": 49,
+      "errors": [
+        "Step 1: Text \"Resistance\" and text \"6 Ω\" overlap by 54 x 3 units. Move one of them."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9439,
+      "outputTokens": 1960,
+      "compileMs": 73,
+      "checkMs": 11,
+      "layoutMs": 143,
+      "firstFrameMs": 39,
+      "totalMs": 9705,
+      "lines": 48,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 50,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The circuit is a sparse diagram of thin lines and small dots with a generic brick backdrop, and the battery, switch and resistor are small, simple shapes, so only the glowing bulb draws the eye.",
+    "ms": 2979
+  }
+}

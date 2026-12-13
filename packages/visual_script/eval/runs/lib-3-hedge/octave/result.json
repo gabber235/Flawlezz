@@ -1,0 +1,84 @@
+{
+  "id": "octave",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 332,
+    "hits": [
+      {
+        "id": "tuning-fork",
+        "score": 0.416
+      },
+      {
+        "id": "acoustic-guitar",
+        "score": 0.366
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 15647,
+      "outputTokens": 3324,
+      "compileMs": 41,
+      "checkMs": 4,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 15692,
+      "lines": 32,
+      "errors": [
+        "Step 1: The label \"440 Hz\" of subject \"hero\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"440 Hz\" of subject \"hero\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20595,
+      "outputTokens": 4651,
+      "compileMs": 38,
+      "checkMs": 7,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 20640,
+      "lines": 48,
+      "errors": [
+        "Step 1: The label \"440 Hz\" of subject \"low\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"880 Hz\" of subject \"high\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"440 Hz\" of subject \"low\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"880 Hz\" of subject \"high\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"440 Hz\" of subject \"low\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"880 Hz\" of subject \"high\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 10306,
+      "outputTokens": 2169,
+      "compileMs": 44,
+      "checkMs": 3,
+      "layoutMs": 104,
+      "firstFrameMs": 14,
+      "totalMs": 10471,
+      "lines": 48,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The two small tuning forks sit in a mostly empty stage with a generic starry or gradient backdrop, and the wave rings are faint and tiny, so the waves and wavelength difference the topic teaches are barely visible, while the labels and panel text are small.",
+    "ms": 3413
+  }
+}

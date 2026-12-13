@@ -1,0 +1,44 @@
+{
+  "id": "bubble-sort",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 500,
+    "hits": [
+      {
+        "id": "sorted-bookshelf",
+        "score": 0.343
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 22702,
+      "outputTokens": 5575,
+      "compileMs": 55,
+      "checkMs": 300,
+      "layoutMs": 311,
+      "firstFrameMs": 20,
+      "totalMs": 23388,
+      "lines": 79,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "The scene is a generic bar chart of six equal-weight bars with a plain space or sky backdrop, so there is no hero object or illustration tied to bubble sorting and the numbers and labels are small.",
+    "ms": 3381
+  }
+}
