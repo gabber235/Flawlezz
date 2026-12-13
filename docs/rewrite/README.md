@@ -87,6 +87,15 @@ Measured on the Linux desktop and on macOS plus the iOS simulator; Android, Wind
 - The source is rewritten so loops and calls count against the 400 ms limit; runaway code, even inside a build, stops in under a second and the app keeps running.
 - A model wrote 5 widget visuals: 4 passed the self check at the first try but only 2 looked right (a clipped panel, a hidden label). The fifth used valid Dart the interpreter cannot type (`List.generate`). Next: a layout check that catches clipping and hidden labels, bridges for the cheap missing widgets, and a phone benchmark.
 
+### Visual harness: fast and reliable; look waits on the library
+
+- Kit in `packages/visual_kit`, tutor scripting and eval in `packages/visual_script`, catalogue in `widgetbook/` (branch `feat/rewrite-visual-kit`).
+- 31 requests (20 seen, 11 held out), Claude Haiku 5.5 on low reasoning through OpenRouter: 27 of 31 pass first try, 29 after one repair; median 11 to 12 s, worst 20 s to first frame, lookup and all checks included. About 50 lines of code per visual.
+- The kit fixes layout itself (labels move out on leader lines, things are pushed apart or shrunk, links bend around obstacles) instead of failing the visual. That removed every case over 30 s.
+- Search: EmbeddingGemma 300M (local, 197 MB, about 23 ms) finds the right library entry or "nothing fits" 88% of the time; word matching 73%, Gemini embedding 83%. The harness looks up before the model writes.
+- Look (vision judge, eval only): 43 seen, 39 held out, against 61 for the gallery concepts. Library entries score about 60 on their own. The model uses an entry when it is the literal subject (heart, eye, water molecule, up to 75) and draws plain diagrams when the entry is only a stand in.
+- Decided: stop here. Speed is solved; the library grows with literal subjects through the curator in phase 3.
+
 ### Speech to text: yes on desktop, Fluid Speech Pro; phones unproven
 
 - Last word shown a median of 0.29 s after it was spoken (worst 0.52 s), with 4 threads and cutting the turn at pauses, using about 3 cores while another job loaded the machine.
