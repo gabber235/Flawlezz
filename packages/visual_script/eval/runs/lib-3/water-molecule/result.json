@@ -1,0 +1,44 @@
+{
+  "id": "water-molecule",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 50,
+    "hits": [
+      {
+        "id": "water-molecule",
+        "score": 0.735
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 11282,
+      "outputTokens": 2625,
+      "compileMs": 52,
+      "checkMs": 3,
+      "layoutMs": 154,
+      "firstFrameMs": 11,
+      "totalMs": 11502,
+      "lines": 43,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 57,
+    "scores": {
+      "fill": 3,
+      "focus": 4,
+      "depth": 4,
+      "type": 3,
+      "fit": 4,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The molecule sits small in the middle of a generic tiled lab wall, with small labels and tiny partial-charge icons floating away from the atoms and a connector line crossing the oxygen, so the setting and layout feel weak.",
+    "ms": 3173
+  }
+}

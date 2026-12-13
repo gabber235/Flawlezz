@@ -1,0 +1,39 @@
+{
+  "id": "pythagoras",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 48,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 27482,
+      "outputTokens": 5636,
+      "compileMs": 107,
+      "checkMs": 12,
+      "layoutMs": 132,
+      "firstFrameMs": 43,
+      "totalMs": 27776,
+      "lines": 64,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The scene is a plain flat diagram with thin outlines on a generic gradient backdrop, and the overlapping square edges, the cramped 'right angle' label crossing the b² square, and the small axis text make it look unfinished rather than illustrated.",
+    "ms": 3320
+  }
+}

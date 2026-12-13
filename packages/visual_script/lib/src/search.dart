@@ -175,21 +175,22 @@ class LibraryIndex {
           'thing itself, its field), or build the scene from Prop, Node, '
           'Blob, Atom, Chart, Bars and Timeline as the guide shows.';
     }
-    final out = StringBuffer();
-    for (final h in hits) {
-      final d = h.doc;
-      out.writeln('## ${d.id} (${d.kind})');
-      out.writeln('${d.title}: ${d.description}');
-      if (d.kind == 'subject') {
-        if (d.parts.isNotEmpty) out.writeln('parts: ${d.parts.join(', ')}');
-        if (d.anchors.isNotEmpty) {
-          out.writeln('anchors: ${d.anchors.join(', ')}');
-        }
-        if (d.params.isNotEmpty) out.writeln('params: ${d.params.join(', ')}');
-      }
-      out.writeln('```dart\n${d.usage.trim()}\n```');
-      out.writeln();
-    }
-    return out.toString().trim();
+    return [for (final h in hits) entryCard(h.doc)].join('\n\n');
   }
+}
+
+/// How an entry is shown to the model: what it draws, its parts, anchors
+/// and params, and a usage line. Shared by the search tool and the lookup
+/// the harness does before the model writes.
+String entryCard(SearchDoc d) {
+  final out = StringBuffer()
+    ..writeln('## ${d.id} (${d.kind})')
+    ..writeln('${d.title}: ${d.description}');
+  if (d.kind == 'subject') {
+    if (d.parts.isNotEmpty) out.writeln('parts: ${d.parts.join(', ')}');
+    if (d.anchors.isNotEmpty) out.writeln('anchors: ${d.anchors.join(', ')}');
+    if (d.params.isNotEmpty) out.writeln('params: ${d.params.join(', ')}');
+  }
+  out.write('```dart\n${d.usage.trim()}\n```');
+  return out.toString();
 }

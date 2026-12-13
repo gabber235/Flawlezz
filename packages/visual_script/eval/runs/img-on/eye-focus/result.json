@@ -1,0 +1,30 @@
+{
+  "id": "eye-focus",
+  "set": "held-out",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 116,
+    "hits": [
+      {
+        "id": "human-eye",
+        "score": 0.624
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 21778,
+      "outputTokens": 4529,
+      "compileMs": 77,
+      "checkMs": 5,
+      "layoutMs": 103,
+      "firstFrameMs": 49,
+      "totalMs": 22012,
+      "lines": 43,
+      "errors": []
+    }
+  ]
+}

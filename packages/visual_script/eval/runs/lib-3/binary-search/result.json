@@ -1,0 +1,89 @@
+{
+  "id": "binary-search",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 38,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 18385,
+      "outputTokens": 3920,
+      "compileMs": 52,
+      "checkMs": 14,
+      "layoutMs": 84,
+      "firstFrameMs": 10,
+      "totalMs": 18545,
+      "lines": 38,
+      "errors": [
+        "Step 1: Text \"3\" and text \"index 0\" overlap by 8 x 3 units. Move one of them.",
+        "Step 1: Text \"index 0\" and text \"index 1\" overlap by 14 x 19 units. Move one of them.",
+        "Step 1: Text \"8\" and text \"index 1\" overlap by 9 x 3 units. Move one of them.",
+        "Step 1: Text \"index 1\" and text \"index 2\" overlap by 14 x 19 units. Move one of them.",
+        "Step 1: Text \"12\" and text \"index 2\" overlap by 16 x 3 units. Move one of them.",
+        "Step 1: Text \"index 2\" and text \"index 3\" overlap by 14 x 19 units. Move one of them.",
+        "Step 1: Text \"17\" and text \"index 3\" overlap by 16 x 3 units. Move one of them.",
+        "Step 1: Text \"index 3\" and text \"index 4\" overlap by 14 x 19 units. Move one of them.",
+        "Step 1: Text \"21\" and text \"index 4\" overlap by 16 x 3 units. Move one of them.",
+        "Step 1: Text \"index 4\" and text \"index 5\" overlap by 15 x 19 units. Move one of them.",
+        "Step 1: Text \"26\" and text \"index 5\" overlap by 17 x 3 units. Move one of them.",
+        "Step 1: Text \"index 5\" and text \"index 6\" overlap by 14 x 19 units. Move one of them.",
+        "Step 1: Text \"29\" and text \"index 6\" overlap by 16 x 3 units. Move one of them.",
+        "Step 1: Text \"index 6\" and text \"index 7\" overlap by 13 x 19 units. Move one of them.",
+        "Step 1: Text \"33\" and text \"index 7\" overlap by 16 x 3 units. Move one of them.",
+        "Step 1: Text \"index 7\" and text \"index 8\" overlap by 14 x 19 units. Move one of them.",
+        "Step 1: Text \"35\" and text \"index 8\" overlap by 16 x 3 units. Move one of them.",
+        "Step 1: Text \"index 8\" and text \"index 9\" overlap by 14 x 19 units. Move one of them.",
+        "Step 1: Text \"37\" and text \"index 9\" overlap by 16 x 3 units. Move one of them.",
+        "Step 1: Text \"index 9\" and text \"index 10\" overlap by 18 x 19 units. Move one of them.",
+        "Step 1: Text \"42\" and text \"index 10\" overlap by 17 x 3 units. Move one of them.",
+        "Step 1: Text \"index 10\" and text \"index 11\" overlap by 22 x 19 units. Move one of them.",
+        "Step 1: Text \"46\" and text \"index 11\" overlap by 18 x 3 units. Move one of them.",
+        "Step 1: Text \"index 11\" and text \"index 12\" overlap by 21 x 19 units. Move one of them.",
+        "Step 1: Text \"50\" and text \"index 12\" overlap by 18 x 3 units. Move one of them.",
+        "Step 1: Text \"index 12\" and text \"index 13\" overlap by 21 x 19 units. Move one of them.",
+        "Step 1: Text \"58\" and text \"index 13\" overlap by 17 x 3 units. Move one of them.",
+        "Step 1: Text \"index 13\" and text \"index 14\" overlap by 22 x 19 units. Move one of them.",
+        "Step 1: Text \"63\" and text \"index 14\" overlap by 16 x 3 units. Move one of them.",
+        "Step 1: Text \"index 0\" has a contrast of 1.6:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 1: Text \"index 14\" has a contrast of 1.2:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 2: Text \"index 0\" has a contrast of 1.5:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 3: Text \"index 3\" and text \"index 4\" overlap by 15 x 19 units. Move one of them.",
+        "Step 3: Text \"index 6\" and text \"index 7\" overlap by 14 x 19 units. Move one of them.",
+        "Step 3: Text \"index 9\" and text \"index 10\" overlap by 17 x 19 units. Move one of them.",
+        "Step 3: Text \"index 0\" has a contrast of 1.2:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 6266,
+      "outputTokens": 1204,
+      "compileMs": 39,
+      "checkMs": 3,
+      "layoutMs": 74,
+      "firstFrameMs": 8,
+      "totalMs": 6390,
+      "lines": 37,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a small row of tiny number chips floating in a mostly empty generic gradient backdrop, with no hero object and nothing that illustrates the search itself beyond a faint highlight on the found value.",
+    "ms": 3394
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "korean-blocks",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 44,
+    "hits": [
+      {
+        "id": "hanzi-character-scroll",
+        "score": 0.346
+      },
+      {
+        "id": "letter-tile-rack",
+        "score": 0.334
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20684,
+      "outputTokens": 4583,
+      "compileMs": 69,
+      "checkMs": 4,
+      "layoutMs": 81,
+      "firstFrameMs": 7,
+      "totalMs": 20845,
+      "lines": 51,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 2,
+      "fit": 3,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The six identical blank tiles up top and the tiny jamo labels connected by long crossing leader lines make the letters-to-block idea hard to read, with no clear hero object, a generic backdrop, and a leader line cutting through the tiles.",
+    "ms": 3471
+  }
+}

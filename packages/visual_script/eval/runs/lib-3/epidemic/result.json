@@ -1,0 +1,39 @@
+{
+  "id": "epidemic",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 51,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16407,
+      "outputTokens": 3262,
+      "compileMs": 92,
+      "checkMs": 1055,
+      "layoutMs": 143,
+      "firstFrameMs": 11,
+      "totalMs": 17708,
+      "lines": 74,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 29,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 1,
+      "type": 3,
+      "fit": 2,
+      "setting": 1,
+      "polish": 3
+    },
+    "note": "It is a plain line chart with thin curves and a generic gradient backdrop (starry night, soft sky by day), with no illustrated people, crowd or place to show the epidemic, so depth, fit and setting are weak.",
+    "ms": 3057
+  }
+}

@@ -20,6 +20,14 @@
 //   EVAL_LIBRARY 0 to run without the visual library and its search tool
 //   EVAL_SET     seen (requests.json), held-out (requests_held_out.json)
 //                or all (default)
+//   EVAL_LOOKUP_PYTHON  a python with numpy, onnxruntime and tokenizers:
+//                turns on the lookup before the model writes (lookup.dart)
+//   EVAL_LOOKUP_MODELS  folder holding embeddinggemma-300m-ONNX
+//   EVAL_HEDGE   number of first answers asked for at once (default 1):
+//                the first to arrive is checked, the next one only if it
+//                fails, and the repair only if all fail
+//   EVAL_LOOKUP_IMAGES  1 to attach the night render of each entry found
+//                (library/renders, made by library_render_test.dart)
 
 import 'dart:convert';
 import 'dart:io';
@@ -33,8 +41,12 @@ import 'package:visual_kit/board.dart' as b;
 import 'package:visual_kit/library_io.dart';
 import 'package:visual_kit/visual_kit.dart';
 
+import 'package:visual_script/src/search.dart';
+
+import 'claude.dart';
 import 'harness.dart';
 import 'judge.dart';
+import 'lookup.dart';
 
 final _env = Platform.environment;
 final _guideFile = _env['EVAL_GUIDE'] ?? 'guide.md';
@@ -48,6 +60,20 @@ final _judge = _env['EVAL_JUDGE'] != '0';
 final _useLibrary = _env['EVAL_LIBRARY'] != '0';
 final _library = _useLibrary ? loadLibrary('library/entries') : b.Library.empty;
 final _set = _env['EVAL_SET'] ?? 'all';
+final _lookupPython = _useLibrary ? _env['EVAL_LOOKUP_PYTHON'] : null;
+final _hedge = int.parse(_env['EVAL_HEDGE'] ?? '1');
+final _lookupImages = _env['EVAL_LOOKUP_IMAGES'] == '1';
+final _cards = {
+  for (final f in Directory('library/entries').listSync().whereType<File>())
+    if (f.path.endsWith('.json'))
+      for (final d in [
+        SearchDoc.fromJson(
+          jsonDecode(f.readAsStringSync()) as Map<String, Object?>,
+        ),
+      ])
+        d.id: d,
+};
+Lookup? _lookup;
 final _only = (_env['EVAL_ONLY'] ?? '')
     .split(',')
     .where((s) => s.isNotEmpty)
@@ -57,9 +83,28 @@ String _system(String guide) =>
     'You are the tutor of a learning app and write its teaching visuals in '
     'Dart. Follow this guide exactly.\n\n$guide';
 
-String _ask(String request) =>
-    '${_useLibrary ? 'First call search_library once, with 2 to 4 words naming the main thing to draw. If a result shows that thing or something close that can carry the lesson (a tuning fork for pitch, a balance for a lever, a globe for a voyage), make it the hero Subject and build the scene around it. Then w' : 'W'}rite a visual for: $request\n\n'
-    'Reply with only the complete Dart file in one ```dart code block.';
+String _ask(String request, LookupResult? found) {
+  final write =
+      'Write a visual for: $request\n\n'
+      'Reply with only the complete Dart file in one ```dart code block.';
+  if (!_useLibrary) return write;
+  if (found == null) {
+    return 'First call search_library once, with 2 to 4 words naming the main thing to draw. If a result shows that thing or something close that can carry the lesson (a tuning fork for pitch, a balance for a lever, a globe for a voyage), make it the hero Subject and build the scene around it. Then w${write.substring(1)}';
+  }
+  if (found.hits.isEmpty) {
+    return 'No library subject fits this request, so build it from the basic '
+        'parts. Call search_library only if the scene needs one specific '
+        'object drawn well.\n\n$write';
+  }
+  final cards = found.hits.map((h) => entryCard(_cards[h.id]!)).join('\n\n');
+  return 'The library has these drawn subjects for this request, best '
+      'first${_lookupImages ? ' (their pictures are attached in the same order)' : ''}:\n\n'
+      '$cards\n\n'
+      'Make the one that best carries the lesson the hero Subject and build '
+      'the scene around it, using its parts, anchors and params. You do not '
+      'need search_library unless the scene needs something else drawn.'
+      '\n\n$write';
+}
 
 /// The search tool as an MCP server for `claude -p`: compiled once per
 /// run, and given a log file per call so each search's time is known.
@@ -108,62 +153,32 @@ Future<Answer> _askModel(
   String system,
   String user, {
   String? searchLog,
+  List<String> images = const [],
 }) async {
   final mcp = searchLog != null && _useLibrary
       ? await _mcpConfig(searchLog)
       : null;
-  // Outside the repository, so the model sees only the guide.
-  final dir = await Directory.systemTemp.createTemp('visual-eval');
-  final sw = Stopwatch()..start();
-  try {
-    final r = await Process.run(
-      'claude',
-      [
-        '-p',
-        '--model',
-        _model,
-        '--effort',
-        _effort,
-        '--tools',
-        '',
-        '--no-session-persistence',
-        '--setting-sources',
-        'project',
-        '--strict-mcp-config',
-        if (mcp != null) ...[
-          '--mcp-config',
-          mcp,
-          '--allowedTools',
-          'mcp__library__search_library',
-        ],
-        '--system-prompt',
-        system,
-        '--output-format',
-        'json',
-        user,
-      ],
-      workingDirectory: dir.path,
-      environment: {'MAX_THINKING_TOKENS': _thinking},
-    );
-    final ms = sw.elapsedMilliseconds;
-    if (r.exitCode != 0) {
-      throw StateError('claude exited ${r.exitCode}: ${r.stderr}');
-    }
-    final j = jsonDecode(r.stdout as String) as Map<String, dynamic>;
-    final text = (j['result'] as String?) ?? '';
-    final models =
-        (j['modelUsage'] as Map<String, dynamic>?)?.keys.toList() ?? [];
-    final usage = j['usage'] as Map<String, dynamic>?;
-    final m = RegExp(r'```dart\s*\n([\s\S]*?)```').firstMatch(text);
-    return Answer(
-      (m?[1] ?? text).trim(),
-      ms,
-      models.isEmpty ? _model : models.join('+'),
-      (usage?['output_tokens'] as num?)?.toInt() ?? 0,
-    );
-  } finally {
-    await dir.delete(recursive: true);
-  }
+  final a = await askClaude(
+    user,
+    model: _model,
+    system: system,
+    images: images,
+    effort: _effort,
+    thinking: int.parse(_thinking),
+    mcpConfig: mcp,
+    allowedTools: [if (mcp != null) 'mcp__library__search_library'],
+  );
+  final m = RegExp(r'```dart\s*\n([\s\S]*?)```').firstMatch(a.text);
+  return Answer((m?[1] ?? a.text).trim(), a.ms, a.model, a.outputTokens);
+}
+
+/// Waits for the first of [pending] to arrive, and takes it out.
+Future<Answer> _next(List<Future<Answer>> pending) async {
+  final (f, a) = await Future.any([
+    for (final f in pending) f.then((a) => (f, a)),
+  ]);
+  pending.remove(f);
+  return a;
 }
 
 class _Result {
@@ -173,6 +188,10 @@ class _Result {
 
   /// Each search_library call: query, milliseconds, ids found.
   final searches = <Map<String, dynamic>>[];
+
+  /// What the lookup found before the model wrote, if it ran.
+  LookupResult? found;
+  int get lookupMs => found?.ms ?? 0;
   double get searchMs =>
       searches.fold(0.0, (t, s) => t + (s['ms'] as num).toDouble());
 
@@ -180,9 +199,17 @@ class _Result {
   /// back to the basic parts).
   bool get usesLibrary => attempts.last.code.contains('Subject(');
   LookScore? look;
-  bool get firstTry => attempts.first.ok;
+
+  /// How many attempts came before any repair (more than one when hedged).
+  int firstRound = 1;
+  bool get firstTry => attempts.take(firstRound).any((a) => a.ok);
+  bool get repaired => attempts.length > firstRound;
   bool get passed => attempts.last.ok;
-  int get totalMs => attempts.fold(0, (t, a) => t + a.totalMs);
+
+  /// Wall time from the lookup to the accepted visual, when answers were
+  /// asked for at once and so overlap; otherwise the parts add up.
+  int? wallMs;
+  int get totalMs => wallMs ?? attempts.fold(lookupMs, (t, a) => t + a.totalMs);
 }
 
 void main() {
@@ -198,6 +225,16 @@ void main() {
   final guide = File('eval/$_guideFile').readAsStringSync();
   final out = Directory('eval/runs/$_run')..createSync(recursive: true);
   final results = <_Result>[];
+
+  setUpAll(() async {
+    final python = _lookupPython;
+    if (python == null) return;
+    _lookup = await Lookup.start(
+      python: python,
+      models: _env['EVAL_LOOKUP_MODELS'] ?? 'models',
+      entries: 'library/entries',
+    );
+  });
 
   for (final req in requests) {
     final id = req['id'] as String;
@@ -215,6 +252,8 @@ void main() {
       final searchLog = File('${dir.path}/search.jsonl');
       if (searchLog.existsSync()) searchLog.deleteSync();
       Answer? answer;
+      final wall = Stopwatch()..start();
+      final pending = <Future<Answer>>[];
       if (_replay != null) {
         final old = File('eval/runs/$_replay/$id/attempt-1.dart');
         final json =
@@ -231,16 +270,35 @@ void main() {
         );
       } else {
         await tester.runAsync(() async {
-          answer = await _askModel(
-            _system(guide),
-            _ask(res.request),
-            searchLog: '${dir.path}/search.jsonl',
-          );
+          res.found = await _lookup?.find(res.request);
+          pending.addAll([
+            for (var i = 0; i < _hedge; i++)
+              _askModel(
+                _system(guide),
+                _ask(res.request, res.found),
+                searchLog: '${dir.path}/search.jsonl',
+                images: [
+                  if (_lookupImages)
+                    for (final h in res.found?.hits ?? const <LookupHit>[])
+                      'library/renders/${h.id}-night.png',
+                ],
+              ),
+          ]);
+          answer = await _next(pending);
         });
       }
       var a = await tryVisual(tester, answer!, library: _library);
       res.attempts.add(a);
       File('${dir.path}/attempt-1.dart').writeAsStringSync(a.code);
+      while (!a.ok && pending.isNotEmpty) {
+        await tester.runAsync(() async => answer = await _next(pending));
+        a = await tryVisual(tester, answer!, library: _library);
+        res.attempts.add(a);
+        res.firstRound++;
+        File(
+          '${dir.path}/attempt-${res.attempts.length}.dart',
+        ).writeAsStringSync(a.code);
+      }
       if (!a.ok && _repair && _replay == null) {
         await tester.runAsync(() async {
           answer = await _askModel(
@@ -251,7 +309,15 @@ void main() {
         });
         a = await tryVisual(tester, answer!, library: _library);
         res.attempts.add(a);
-        File('${dir.path}/attempt-2.dart').writeAsStringSync(a.code);
+        File(
+          '${dir.path}/attempt-${res.attempts.length}.dart',
+        ).writeAsStringSync(a.code);
+      }
+      if (_hedge > 1) res.wallMs = wall.elapsedMilliseconds;
+      // Answers not needed still run to the end; wait for them after the
+      // clock stops so they do not slow the next request.
+      if (pending.isNotEmpty) {
+        await tester.runAsync(() => Future.wait(pending));
       }
       if (searchLog.existsSync()) {
         res.searches.addAll([
@@ -294,6 +360,11 @@ void main() {
           'id': id,
           'set': res.set,
           'usesLibrary': res.usesLibrary,
+          if (res.found != null)
+            'lookup': {
+              'ms': res.found!.ms,
+              'hits': [for (final h in res.found!.hits) h.toJson()],
+            },
           'searches': res.searches,
           'attempts': [for (final x in res.attempts) x.toJson()],
           if (res.look != null) 'look': res.look!.toJson(),
@@ -304,6 +375,7 @@ void main() {
   }
 
   tearDownAll(() async {
+    await _lookup?.close();
     if (results.isEmpty) return;
     File('${out.path}/report.md').writeAsStringSync(_report(results, out.path));
     for (final set in ['seen', 'held-out']) {
@@ -344,6 +416,9 @@ String _summary(List<_Result> rs) {
   final searched = rs.where((r) => r.searches.isNotEmpty).toList();
   final searchMs = [for (final r in searched) r.searchMs];
   final lib = rs.where((r) => r.usesLibrary).toList();
+  final looked = rs.where((r) => r.found != null).toList();
+  final offered = looked.where((r) => r.found!.hits.isNotEmpty).toList();
+  final lookupMs = [for (final r in looked) r.lookupMs];
   final fallback = rs.where((r) => !r.usesLibrary).toList();
   String lookOf(List<_Result> x) {
     final l = [
@@ -361,6 +436,8 @@ String _summary(List<_Result> rs) {
     '- **Passing after one repair**: $passed of ${rs.length}',
     '- **Time to first frame**, search included (passing): median ${_s(_median(times))} s, worst ${times.isEmpty ? '-' : _s(times.reduce(math.max))} s; all requests: median ${_s(_median(allTimes))} s, worst ${allTimes.isEmpty ? '-' : _s(allTimes.reduce(math.max))} s',
     '- **Model call** (with its search turns): median ${_s(_median(modelTimes))} s, worst ${modelTimes.isEmpty ? '-' : _s(modelTimes.reduce(math.max))} s',
+    if (looked.isNotEmpty)
+      '- **Lookup** before the model (EmbeddingGemma): entries offered for ${offered.length} of ${rs.length}, used in ${offered.where((r) => r.usesLibrary).length} of those; ${_median(lookupMs)} ms median, ${lookupMs.reduce(math.max)} ms worst',
     if (_useLibrary)
       '- **Search**: ${searched.length} of ${rs.length} searched, ${searched.fold(0, (t, r) => t + r.searches.length)} searches; search tool time per request ${searchMs.isEmpty ? '-' : '${searchMs.reduce(math.max).toStringAsFixed(2)} ms at most'}',
     if (_useLibrary)
@@ -387,10 +464,10 @@ String _report(List<_Result> rs, String dir) {
     ..writeln('# Visual eval: $_run')
     ..writeln()
     ..writeln(
-      '- **Guide**: `$_guideFile`; **model**: ${models.join(', ')} (`claude -p --model $_model --effort $_effort`, thinking budget $_thinking)',
+      '- **Guide**: `$_guideFile`; **model**: ${models.join(', ')} (`claude -p --model $_model --effort $_effort`, thinking budget $_thinking)${_hedge > 1 ? '; $_hedge first answers asked for at once, times are wall time' : ''}',
     )
     ..writeln(
-      '- **Library**: ${_useLibrary ? '${_library.entries.length} entries, searched with the search_library tool' : 'off'}',
+      '- **Library**: ${_useLibrary ? '${_library.entries.length} entries, ${_lookupPython != null ? 'looked up before the model writes (EmbeddingGemma${_lookupImages ? ', with pictures' : ', text only'}), and ' : ''}searched with the search_library tool' : 'off'}',
     )
     ..writeln();
   for (final set in sets) {
@@ -413,18 +490,18 @@ String _report(List<_Result> rs, String dir) {
   }
   buf
     ..writeln(
-      'Time to first frame adds the model call (with any search turns), compile, self check, layout check of every step and the first frame, for each attempt.',
+      'Time to first frame adds the lookup, the model call (with any search turns), compile, self check, layout check of every step and the first frame, for each attempt.',
     )
     ..writeln()
     ..writeln('## Requests')
     ..writeln()
     ..writeln(
-      '| Request | Set | Library | Searches | First try | After repair | Look | Model s | Compile ms | Check ms | Layout ms | Frame ms | Total s | Lines |',
+      '| Request | Set | Library | Lookup | Searches | First try | After repair | Look | Model s | Compile ms | Check ms | Layout ms | Frame ms | Total s | Lines |',
     )
-    ..writeln('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+    ..writeln('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (final r in rs) {
     buf.writeln(
-      '| ${r.id} | ${r.set} | ${r.usesLibrary ? 'yes' : 'no'} | ${r.searches.map((q) => '"${q['query']}" (${(q['hits'] as List).take(2).join(', ')})').join('; ')} | ${r.firstTry ? 'pass' : 'fail'} | ${r.attempts.length > 1 ? (r.passed ? 'pass' : 'fail') : '-'} | ${r.look?.total ?? '-'} | '
+      '| ${r.id} | ${r.set} | ${r.usesLibrary ? 'yes' : 'no'} | ${r.found == null ? '-' : '${r.found!.hits.map((h) => '${h.id} ${h.score.toStringAsFixed(2)}').join(', ')} (${r.found!.ms} ms)'} | ${r.searches.map((q) => '"${q['query']}" (${(q['hits'] as List).take(2).join(', ')})').join('; ')} | ${r.firstTry ? 'pass' : 'fail'} | ${r.repaired ? (r.passed ? 'pass' : 'fail') : '-'} | ${r.look?.total ?? '-'} | '
       '${r.attempts.map((x) => _s(x.answer.ms)).join(' + ')} | ${r.attempts.map((x) => x.compileMs).join(' + ')} | '
       '${r.attempts.map((x) => x.checkMs).join(' + ')} | ${r.attempts.map((x) => x.layoutMs).join(' + ')} | '
       '${r.attempts.map((x) => x.frameMs).join(' + ')} | ${_s(r.totalMs)} | ${r.attempts.map((x) => x.lines).join(' / ')} |',

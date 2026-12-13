@@ -1,0 +1,78 @@
+{
+  "id": "ww2-timeline",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 50,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 29042,
+      "outputTokens": 5967,
+      "compileMs": 99,
+      "checkMs": 22,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 29163,
+      "lines": 53,
+      "errors": [
+        "Step 1: The event label \"Poland\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: Things \"nor\" and \"berlin\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: The label \"Soviet Union\" of blob \"su\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"Stalingrad\" of prop \"stal\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"Berlin\" of prop \"berlin\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Berlin\" of prop \"berlin\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Berlin\" of prop \"berlin\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The event label \"Poland\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 4: The event label \"France falls\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 4: The event label \"Barbarossa\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 4: The event label \"Stalingrad\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 4: Things \"nor\" and \"berlin\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16995,
+      "outputTokens": 3848,
+      "compileMs": 55,
+      "checkMs": 5,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 17055,
+      "lines": 53,
+      "errors": [
+        "Step 1: The event label \"Poland\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 1: The label \"Germany\" of blob \"de\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"Poland\" of blob \"pl\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"USSR\" of blob \"su\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"Berlin\" of prop \"berlin\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Berlin\" of prop \"berlin\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Berlin\" of prop \"berlin\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The event label \"Poland\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 4: The event label \"France falls\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 4: The event label \"Barbarossa\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 4: The event label \"Stalingrad\" has no free spot on the timeline. Use fewer events or shorter labels.",
+        "Step 4: The label \"Germany\" of blob \"de\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a handful of small blob outlines and icons scattered over a faint generic map, with no clear hero subject, tiny abstract shapes that don't read as France, Germany or Poland, and a timeline that is a thin line with small labels.",
+    "ms": 3493
+  }
+}

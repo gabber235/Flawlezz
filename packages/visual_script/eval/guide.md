@@ -34,7 +34,7 @@ The learner should recognise the topic from the picture before reading a word.
 
 ## Library subjects and layouts
 
-A shared library holds illustrated subjects (a heart, a volcano, a lighthouse) and scene layouts, drawn with care in advance. Search it with the `search_library` tool when you have it: one query of 2 to 4 words naming the main thing to draw. Results give each entry's parts, anchors, params and usage code. Use only names a search returned.
+A shared library holds illustrated subjects (a heart, a volcano, a lighthouse) and scene layouts, drawn with care in advance. The entries that fit a request are usually given with it, each with its parts, anchors, params and usage code. For anything else, search with the `search_library` tool when you have it: one query of 2 to 4 words naming the thing to draw. Use only names you were given or a search returned.
 
 - A **subject** goes in a Diagram like any thing: `Subject(id, 'entry-id', at: P(x, y), size: 3, label: '', tone: 'main', spots: [...], params: [...])`. Make it the hero (`size: 2.5` to `4`); put smaller things around it.
 - `Spot('part', label: 'Left ventricle', tone: 'accent')`: lights a part and labels it with a line to it. Point out the parts this step is about (1 to 4).

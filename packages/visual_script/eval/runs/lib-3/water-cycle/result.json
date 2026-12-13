@@ -1,0 +1,39 @@
+{
+  "id": "water-cycle",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 53,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 13117,
+      "outputTokens": 2948,
+      "compileMs": 48,
+      "checkMs": 5,
+      "layoutMs": 90,
+      "firstFrameMs": 13,
+      "totalMs": 13273,
+      "lines": 38,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The river is a tiny stub with a small dot at the mountain base, so the runoff stage the scene is meant to teach barely reads, and the rain arrow is a short stray mark that doesn't connect cloud to mountain, with the sea outline overlapping the mountain and the labels cramped and small.",
+    "ms": 3373
+  }
+}

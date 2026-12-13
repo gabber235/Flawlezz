@@ -1,0 +1,39 @@
+{
+  "id": "spanish-verbs",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 45,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16717,
+      "outputTokens": 3651,
+      "compileMs": 43,
+      "checkMs": 330,
+      "layoutMs": 201,
+      "firstFrameMs": 19,
+      "totalMs": 17310,
+      "lines": 43,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 1,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It is a generic box-and-arrow diagram on a plain gradient backdrop with no illustration of speaking or Spanish, small cards leave large empty areas, and the three boxes have similar weight so no hero stands out.",
+    "ms": 3325
+  }
+}

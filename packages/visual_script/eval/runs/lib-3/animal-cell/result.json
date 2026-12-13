@@ -1,0 +1,44 @@
+{
+  "id": "animal-cell",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 65,
+    "hits": [
+      {
+        "id": "neuron",
+        "score": 0.383
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 13009,
+      "outputTokens": 2957,
+      "compileMs": 48,
+      "checkMs": 12,
+      "layoutMs": 238,
+      "firstFrameMs": 25,
+      "totalMs": 13332,
+      "lines": 29,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The cell is a flat, generic blob with small organelles of similar weight, so there is no clear hero for the highlighted Golgi apparatus, which is tiny and its label crowds the mitochondrion below it.",
+    "ms": 2662
+  }
+}
