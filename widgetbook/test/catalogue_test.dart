@@ -2,9 +2,10 @@
 import 'package:flawlezz_widgetbook/main.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:visual_kit/test_fonts.dart';
 import 'package:visual_kit/visual_kit.dart';
 import 'package:widgetbook/widgetbook.dart';
+
+import 'fonts.dart';
 
 Iterable<(String, WidgetbookUseCase)> _useCases(List<WidgetbookNode> nodes, [String path = '']) sync* {
   for (final n in nodes) {
@@ -15,7 +16,7 @@ Iterable<(String, WidgetbookUseCase)> _useCases(List<WidgetbookNode> nodes, [Str
 }
 
 void main() {
-  setUpAll(() => loadStageFonts('../packages/visual_kit/fonts'));
+  setUpAll(loadCatalogueFonts);
 
   final cases = _useCases(catalogue()).toList();
 

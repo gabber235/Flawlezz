@@ -1,5 +1,6 @@
-// The Widgetbook catalogue of the visual kit: every part and both scenes, in
-// night and day, on a phone (sideways and upright) and a desktop.
+// The Widgetbook catalogue: the main screen design directions, and every part
+// and both scenes of the visual kit, in night and day, on a phone (sideways
+// and upright) and a desktop.
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -8,6 +9,10 @@ import 'package:visual_kit/scenes/tcp_slow_start.dart';
 import 'package:visual_kit/boards/examples.dart';
 import 'package:visual_kit/visual_kit.dart';
 import 'package:widgetbook/widgetbook.dart';
+
+import 'main_screen/margin.dart';
+import 'main_screen/pinned.dart';
+import 'main_screen/spotlight.dart';
 
 void main() => runApp(const KitBook());
 
@@ -65,6 +70,18 @@ class KitBook extends StatelessWidget {
 
 /// Every use case, by category and component.
 List<WidgetbookNode> catalogue() => [
+  WidgetbookCategory(
+    name: 'Main screen',
+    children: [
+      for (final (name, screen) in mainScreenDirections)
+        WidgetbookComponent(
+          name: name,
+          useCases: [
+            WidgetbookUseCase(name: 'Lesson running', builder: (_) => screen),
+          ],
+        ),
+    ],
+  ),
   WidgetbookCategory(
     name: 'Scenes',
     children: [
@@ -211,6 +228,13 @@ List<WidgetbookNode> catalogue() => [
       ),
     ],
   ),
+];
+
+/// The design directions for the main screen: the chat with a lesson running.
+const mainScreenDirections = <(String, Widget)>[
+  ('A. Margin', MarginScreen()),
+  ('B. Pinned stage', PinnedScreen()),
+  ('C. Spotlight', SpotlightScreen()),
 ];
 
 final _tcp = tcpSlowStart;

@@ -20,3 +20,14 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    # The serif of the Margin direction (fonts/OFL-IBMPlexSerif.txt).
+    - family: IBMPlexSerif
+      fonts:
+        - asset: fonts/IBMPlexSerif-Regular.ttf
+          weight: 400
+        - asset: fonts/IBMPlexSerif-Medium.ttf
+          weight: 500
+        - asset: fonts/IBMPlexSerif-Italic.ttf
+          weight: 400
+          style: italic
