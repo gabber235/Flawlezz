@@ -1,0 +1,24 @@
+{
+  "id": "spanish-verbs",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 16717,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 75,
+      "checkMs": 330,
+      "layoutMs": 224,
+      "firstFrameMs": 8,
+      "totalMs": 17354,
+      "lines": 43,
+      "errors": []
+    }
+  ]
+}

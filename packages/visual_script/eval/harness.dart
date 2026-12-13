@@ -16,11 +16,27 @@ const stageSize = Size(1280, 800);
 final _stageKey = GlobalKey(debugLabel: 'eval stage');
 
 class Answer {
-  Answer(this.code, this.ms, this.model, this.outputTokens);
+  Answer(
+    this.code,
+    this.ms,
+    this.model,
+    this.outputTokens, {
+    this.reasoningTokens = 0,
+    this.thinkMs = 0,
+    this.turns = 1,
+  });
   final String code;
   final int ms;
   final String model;
-  final int outputTokens;
+
+  /// Output tokens, thinking included, and the thinking alone.
+  final int outputTokens, reasoningTokens;
+
+  /// Time before the first written token: the model thinking.
+  final int thinkMs;
+
+  /// Model turns, more than one when it called a tool.
+  final int turns;
 }
 
 class Attempt {
@@ -40,6 +56,9 @@ class Attempt {
     'model': answer.model,
     'modelMs': answer.ms,
     'outputTokens': answer.outputTokens,
+    'reasoningTokens': answer.reasoningTokens,
+    'thinkMs': answer.thinkMs,
+    'turns': answer.turns,
     'compileMs': compileMs,
     'checkMs': checkMs,
     'layoutMs': layoutMs,

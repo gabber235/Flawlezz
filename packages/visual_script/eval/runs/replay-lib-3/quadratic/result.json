@@ -1,0 +1,34 @@
+{
+  "id": "quadratic",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 16316,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 105,
+      "checkMs": 368,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 16789,
+      "lines": 70,
+      "errors": [
+        "Step 1: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine.runEntry (package:dart_e...",
+        "Step 2: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine.runEntry (package:dart_e...",
+        "Step 3: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine.runEntry (package:dart_e...",
+        "Step 1 with a = -1: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine.runEntry (package:dart_e...",
+        "Step 2 with a = -1: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine.runEntry (package:dart_e...",
+        "Step 3 with a = -1: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine.runEntry (package:dart_e...",
+        "Step 1 with a = 1: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine.runEntry (package:dart_e...",
+        "Step 2 with a = 1: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine.runEntry (package:dart_e...",
+        "Step 3 with a = 1: frame threw: frame: dart_eval runtime exception: type 'int' is not a subtype of type 'double'\n#0      clampY (your file) (guest)\n#1      frame (your file) (guest)\n#0      TypedInterop.throwTypeError (package:dart_eval/src/eval/runtime/typed/typed_interop.dart:43:5)\n#1      TypedMachine._dispatchCold (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1882:26)\n#2      TypedMachine._dispatch (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:1638:15)\n#3      TypedMachine._drive (package:dart_eval/src/eval/runtime/typed/typed_machine.g.dart:171:16)\n#4      TypedMachine.runEntry (package:dart_e..."
+      ]
+    }
+  ]
+}

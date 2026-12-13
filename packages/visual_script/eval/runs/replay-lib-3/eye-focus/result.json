@@ -1,0 +1,24 @@
+{
+  "id": "eye-focus",
+  "set": "held-out",
+  "usesLibrary": true,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 20574,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 38,
+      "checkMs": 2,
+      "layoutMs": 58,
+      "firstFrameMs": 19,
+      "totalMs": 20691,
+      "lines": 41,
+      "errors": []
+    }
+  ]
+}

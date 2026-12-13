@@ -1,0 +1,24 @@
+{
+  "id": "dns-lookup",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 17122,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 66,
+      "checkMs": 31,
+      "layoutMs": 239,
+      "firstFrameMs": 9,
+      "totalMs": 17467,
+      "lines": 58,
+      "errors": []
+    }
+  ]
+}

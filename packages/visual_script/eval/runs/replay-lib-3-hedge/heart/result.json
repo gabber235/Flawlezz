@@ -1,0 +1,24 @@
+{
+  "id": "heart",
+  "set": "seen",
+  "usesLibrary": true,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 17123,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 109,
+      "checkMs": 330,
+      "layoutMs": 244,
+      "firstFrameMs": 14,
+      "totalMs": 17820,
+      "lines": 61,
+      "errors": []
+    }
+  ]
+}

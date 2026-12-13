@@ -8,11 +8,11 @@
 // Settings (environment):
 //   EVAL_RUN    name of the output folder (default: the guide's name)
 //   EVAL_GUIDE  guide file in eval/ (default guide.md)
-//   EVAL_MODEL  model alias for `claude -p` (default haiku)
+//   EVAL_MODEL  OpenRouter model id (default anthropic/claude-haiku-5.5);
+//               needs OPENROUTER_API_KEY, injected with secretspec
 //   EVAL_ONLY   comma separated request ids
 //   EVAL_REPAIR 0 to skip the repair round
-//   EVAL_EFFORT effort level for the model (default low)
-//   EVAL_THINKING thinking token budget (default 0, no thinking)
+//   EVAL_EFFORT reasoning effort for the model (default low)
 //   EVAL_JUDGE  0 to skip the look judge (a vision model scores the
 //               renders after the clock stops; see judge.dart)
 //   EVAL_REPLAY  an earlier run's name: reuse its first answers instead of
@@ -20,12 +20,12 @@
 //   EVAL_LIBRARY 0 to run without the visual library and its search tool
 //   EVAL_SET     seen (requests.json), held-out (requests_held_out.json)
 //                or all (default)
-//   EVAL_LOOKUP_PYTHON  a python with numpy, onnxruntime and tokenizers:
-//                turns on the lookup before the model writes (lookup.dart)
-//   EVAL_LOOKUP_MODELS  folder holding embeddinggemma-300m-ONNX
-//   EVAL_HEDGE   number of first answers asked for at once (default 1):
-//                the first to arrive is checked, the next one only if it
-//                fails, and the repair only if all fail
+//   EVAL_LOOKUP_MODELS  folder holding embeddinggemma-300m-ONNX: turns on the
+//                lookup before the model writes (lookup.dart). The dev shell
+//                sets it; `lookup-model` downloads the model there
+//   EVAL_LOOKUP_PYTHON  python with numpy, onnxruntime and tokenizers
+//                (default python3, which the dev shell provides)
+//   EVAL_LOOKUP=0 to run without the lookup
 //   EVAL_LOOKUP_IMAGES  1 to attach the night render of each entry found
 //                (library/renders, made by library_render_test.dart)
 
@@ -43,24 +43,25 @@ import 'package:visual_kit/visual_kit.dart';
 
 import 'package:visual_script/src/search.dart';
 
-import 'claude.dart';
 import 'harness.dart';
 import 'judge.dart';
 import 'lookup.dart';
+import 'openrouter.dart';
 
 final _env = Platform.environment;
 final _guideFile = _env['EVAL_GUIDE'] ?? 'guide.md';
-final _model = _env['EVAL_MODEL'] ?? 'haiku';
+final _model = _env['EVAL_MODEL'] ?? 'anthropic/claude-haiku-5.5';
 final _run = _env['EVAL_RUN'] ?? _guideFile.replaceAll('.md', '');
 final _repair = _env['EVAL_REPAIR'] != '0';
 final _effort = _env['EVAL_EFFORT'] ?? 'low';
-final _thinking = _env['EVAL_THINKING'] ?? '0';
 final _replay = _env['EVAL_REPLAY'];
 final _judge = _env['EVAL_JUDGE'] != '0';
 final _useLibrary = _env['EVAL_LIBRARY'] != '0';
 final _library = _useLibrary ? loadLibrary('library/entries') : b.Library.empty;
 final _set = _env['EVAL_SET'] ?? 'all';
-final _lookupPython = _useLibrary ? _env['EVAL_LOOKUP_PYTHON'] : null;
+final _lookupModels = _useLibrary && _env['EVAL_LOOKUP'] != '0'
+    ? _env['EVAL_LOOKUP_MODELS']
+    : null;
 final _hedge = int.parse(_env['EVAL_HEDGE'] ?? '1');
 final _lookupImages = _env['EVAL_LOOKUP_IMAGES'] == '1';
 final _cards = {
@@ -106,42 +107,38 @@ String _ask(String request, LookupResult? found) {
       '\n\n$write';
 }
 
-/// The search tool as an MCP server for `claude -p`: compiled once per
-/// run, and given a log file per call so each search's time is known.
-String? _mcpExe;
+final _index = LibraryIndex.load('library/entries');
 
-Future<String> _mcpConfig(String log) async {
-  if (_mcpExe == null) {
-    final exe = '${Directory.systemTemp.path}/visual-library-mcp';
-    final r = await Process.run('dart', [
-      'compile',
-      'exe',
-      'bin/library_mcp.dart',
-      '-o',
-      exe,
-    ]);
-    if (r.exitCode != 0) {
-      throw StateError('compiling the search tool: ${r.stderr}');
-    }
-    _mcpExe = exe;
-  }
-  final f = File('$log.mcp.json');
-  f.writeAsStringSync(
-    jsonEncode({
-      'mcpServers': {
-        'library': {
-          'type': 'stdio',
-          'command': _mcpExe,
-          'args': [
-            Directory('library/entries').absolute.path,
-            File(log).absolute.path,
-          ],
-        },
-      },
-    }),
-  );
-  return f.absolute.path;
-}
+/// The search_library tool, run in process; each call is appended to [log].
+ModelTool _searchTool(File log) => ModelTool(
+  'search_library',
+  'Search the shared library of illustrated subjects and scene layouts for '
+      'a visual. Give a few words: the main thing to draw and its field (for '
+      'example "heart blood anatomy" or "orbit planet"). Returns the best '
+      'entries with their parts and usage code.',
+  {
+    'type': 'object',
+    'properties': {
+      'query': {'type': 'string'},
+    },
+    'required': ['query'],
+  },
+  (args) async {
+    final query = args['query'] as String? ?? '';
+    final t = Stopwatch()..start();
+    final text = _index.answer(query);
+    final ms = t.elapsedMicroseconds / 1000;
+    log.writeAsStringSync(
+      '${jsonEncode({
+        'query': query,
+        'ms': ms,
+        'hits': [for (final h in _index.search(query)) h.doc.id],
+      })}\n',
+      mode: FileMode.append,
+    );
+    return text;
+  },
+);
 
 String _askRepair(String request, String code, List<String> errors) =>
     'You wrote this visual for: $request\n\n```dart\n$code\n```\n\n'
@@ -152,24 +149,27 @@ String _askRepair(String request, String code, List<String> errors) =>
 Future<Answer> _askModel(
   String system,
   String user, {
-  String? searchLog,
+  required File searchLog,
   List<String> images = const [],
 }) async {
-  final mcp = searchLog != null && _useLibrary
-      ? await _mcpConfig(searchLog)
-      : null;
-  final a = await askClaude(
+  final r = await askOpenRouter(
     user,
     model: _model,
     system: system,
     images: images,
     effort: _effort,
-    thinking: int.parse(_thinking),
-    mcpConfig: mcp,
-    allowedTools: [if (mcp != null) 'mcp__library__search_library'],
+    tools: [if (_useLibrary) _searchTool(searchLog)],
   );
-  final m = RegExp(r'```dart\s*\n([\s\S]*?)```').firstMatch(a.text);
-  return Answer((m?[1] ?? a.text).trim(), a.ms, a.model, a.outputTokens);
+  final m = RegExp(r'```dart\s*\n([\s\S]*?)```').firstMatch(r.text);
+  return Answer(
+    (m?[1] ?? r.text).trim(),
+    r.ms,
+    r.model,
+    r.outputTokens,
+    reasoningTokens: r.reasoningTokens,
+    thinkMs: r.thinkMs,
+    turns: r.turns,
+  );
 }
 
 /// Waits for the first of [pending] to arrive, and takes it out.
@@ -227,11 +227,11 @@ void main() {
   final results = <_Result>[];
 
   setUpAll(() async {
-    final python = _lookupPython;
-    if (python == null) return;
+    final models = _lookupModels;
+    if (models == null) return;
     _lookup = await Lookup.start(
-      python: python,
-      models: _env['EVAL_LOOKUP_MODELS'] ?? 'models',
+      python: _env['EVAL_LOOKUP_PYTHON'] ?? 'python3',
+      models: models,
       entries: 'library/entries',
     );
   });
@@ -276,7 +276,7 @@ void main() {
               _askModel(
                 _system(guide),
                 _ask(res.request, res.found),
-                searchLog: '${dir.path}/search.jsonl',
+                searchLog: searchLog,
                 images: [
                   if (_lookupImages)
                     for (final h in res.found?.hits ?? const <LookupHit>[])
@@ -304,7 +304,7 @@ void main() {
           answer = await _askModel(
             _system(guide),
             _askRepair(res.request, a.code, a.errors.take(8).toList()),
-            searchLog: '${dir.path}/search.jsonl',
+            searchLog: searchLog,
           );
         });
         a = await tryVisual(tester, answer!, library: _library);
@@ -413,6 +413,15 @@ String _summary(List<_Result> rs) {
     for (final r in rs)
       for (final a in r.attempts) a.answer.ms,
   ];
+  final answers = [
+    for (final r in rs)
+      for (final a in r.attempts) a.answer,
+  ];
+  final thinkMs = [for (final a in answers) a.thinkMs];
+  final writeMs = [for (final a in answers) a.ms - a.thinkMs];
+  final outTokens = [for (final a in answers) a.outputTokens];
+  final thinkTokens = [for (final a in answers) a.reasoningTokens];
+  String worst(List<int> v) => v.isEmpty ? '-' : '${v.reduce(math.max)}';
   final searched = rs.where((r) => r.searches.isNotEmpty).toList();
   final searchMs = [for (final r in searched) r.searchMs];
   final lib = rs.where((r) => r.usesLibrary).toList();
@@ -436,6 +445,7 @@ String _summary(List<_Result> rs) {
     '- **Passing after one repair**: $passed of ${rs.length}',
     '- **Time to first frame**, search included (passing): median ${_s(_median(times))} s, worst ${times.isEmpty ? '-' : _s(times.reduce(math.max))} s; all requests: median ${_s(_median(allTimes))} s, worst ${allTimes.isEmpty ? '-' : _s(allTimes.reduce(math.max))} s',
     '- **Model call** (with its search turns): median ${_s(_median(modelTimes))} s, worst ${modelTimes.isEmpty ? '-' : _s(modelTimes.reduce(math.max))} s',
+    '- **Model stages** (every answer): thinking median ${_s(_median(thinkMs))} s, worst ${thinkMs.isEmpty ? '-' : _s(thinkMs.reduce(math.max))} s; writing median ${_s(_median(writeMs))} s, worst ${writeMs.isEmpty ? '-' : _s(writeMs.reduce(math.max))} s; output tokens median ${_median(outTokens)}, worst ${worst(outTokens)}, of which thinking median ${_median(thinkTokens)}, worst ${worst(thinkTokens)}',
     if (looked.isNotEmpty)
       '- **Lookup** before the model (EmbeddingGemma): entries offered for ${offered.length} of ${rs.length}, used in ${offered.where((r) => r.usesLibrary).length} of those; ${_median(lookupMs)} ms median, ${lookupMs.reduce(math.max)} ms worst',
     if (_useLibrary)
@@ -464,10 +474,10 @@ String _report(List<_Result> rs, String dir) {
     ..writeln('# Visual eval: $_run')
     ..writeln()
     ..writeln(
-      '- **Guide**: `$_guideFile`; **model**: ${models.join(', ')} (`claude -p --model $_model --effort $_effort`, thinking budget $_thinking)${_hedge > 1 ? '; $_hedge first answers asked for at once, times are wall time' : ''}',
+      '- **Guide**: `$_guideFile`; **model**: ${models.join(', ')} (OpenRouter, reasoning effort $_effort)${_hedge > 1 ? '; $_hedge first answers asked for at once, times are wall time' : ''}',
     )
     ..writeln(
-      '- **Library**: ${_useLibrary ? '${_library.entries.length} entries, ${_lookupPython != null ? 'looked up before the model writes (EmbeddingGemma${_lookupImages ? ', with pictures' : ', text only'}), and ' : ''}searched with the search_library tool' : 'off'}',
+      '- **Library**: ${_useLibrary ? '${_library.entries.length} entries, ${_lookupModels != null ? 'looked up before the model writes (EmbeddingGemma${_lookupImages ? ', with pictures' : ', text only'}), and ' : ''}searched with the search_library tool' : 'off'}',
     )
     ..writeln();
   for (final set in sets) {

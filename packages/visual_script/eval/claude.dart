@@ -14,9 +14,7 @@ class ClaudeAnswer {
 }
 
 /// Asks [model] [text] with [images] (PNG paths) attached, and [system] as
-/// the system prompt when given. With [mcpConfig] the model may call the
-/// [allowedTools] of that MCP server. Throws a [StateError] if the CLI
-/// fails.
+/// the system prompt when given. Throws a [StateError] if the CLI fails.
 Future<ClaudeAnswer> askClaude(
   String text, {
   required String model,
@@ -25,8 +23,6 @@ Future<ClaudeAnswer> askClaude(
   String? effort,
   int thinking = 0,
   Duration? timeout,
-  String? mcpConfig,
-  List<String> allowedTools = const [],
 }) async {
   final sw = Stopwatch()..start();
   final content = <Map<String, Object?>>[
@@ -56,11 +52,6 @@ Future<ClaudeAnswer> askClaude(
         '--setting-sources',
         'project',
         '--strict-mcp-config',
-        if (mcpConfig != null) ...['--mcp-config', mcpConfig],
-        if (allowedTools.isNotEmpty) ...[
-          '--allowedTools',
-          allowedTools.join(','),
-        ],
         if (system != null) ...['--system-prompt', system],
         '--input-format',
         'stream-json',

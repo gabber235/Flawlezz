@@ -1,0 +1,24 @@
+{
+  "id": "magellan",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 37106,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 99,
+      "checkMs": 32,
+      "layoutMs": 236,
+      "firstFrameMs": 10,
+      "totalMs": 37483,
+      "lines": 67,
+      "errors": []
+    }
+  ]
+}
