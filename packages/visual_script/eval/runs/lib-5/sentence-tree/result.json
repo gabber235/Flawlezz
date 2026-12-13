@@ -1,0 +1,42 @@
+{
+  "id": "sentence-tree",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 24,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 15199,
+      "outputTokens": 3545,
+      "reasoningTokens": 2678,
+      "thinkMs": 13272,
+      "turns": 1,
+      "compileMs": 46,
+      "checkMs": 9,
+      "layoutMs": 110,
+      "firstFrameMs": 26,
+      "totalMs": 15390,
+      "lines": 42,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 4,
+      "fit": 3,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "The tree is a plain diagram of small boxes and thin arrows on a generic gradient backdrop with no clear hero element, so it lacks illustrated depth and a topic-specific setting.",
+    "ms": 3661
+  }
+}

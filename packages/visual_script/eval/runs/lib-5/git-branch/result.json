@@ -1,0 +1,42 @@
+{
+  "id": "git-branch",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 17,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 9207,
+      "outputTokens": 2036,
+      "reasoningTokens": 1142,
+      "thinkMs": 6912,
+      "turns": 1,
+      "compileMs": 49,
+      "checkMs": 8,
+      "layoutMs": 109,
+      "firstFrameMs": 11,
+      "totalMs": 9384,
+      "lines": 42,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a small, generic node-and-line diagram with no clear hero, tiny labels like 'branch' and 'merge', and a generic backdrop that doesn't evoke a git or code setting, leaving much of the stage empty.",
+    "ms": 3193
+  }
+}

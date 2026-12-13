@@ -22,8 +22,8 @@ Run it from the dev shell (`devenv shell`), which has Flutter, the lookup's Pyth
 
 ```sh
 cd packages/visual_script
-secretspec run --reason "visual eval model calls" -- env EVAL_RUN=lib-4 EVAL_LOOKUP_IMAGES=1 flutter test eval/run_eval_test.dart
-EVAL_RUN=replay EVAL_REPLAY=lib-4 EVAL_JUDGE=0 flutter test eval/run_eval_test.dart   # same answers, current kit, no model
+secretspec run --reason "visual eval model calls" -- env EVAL_RUN=lib-5 EVAL_LOOKUP_IMAGES=1 flutter test eval/run_eval_test.dart
+EVAL_RUN=replay EVAL_REPLAY=lib-5 EVAL_JUDGE=0 flutter test eval/run_eval_test.dart   # same answers, current kit, no model
 ```
 
 Settings: `EVAL_MODEL` (OpenRouter id, default `anthropic/claude-haiku-5.5`), `EVAL_EFFORT` (reasoning effort, default `low`), `EVAL_ONLY` (comma separated ids), `EVAL_SET` (`seen`, `held-out` or `all`), `EVAL_REPAIR=0`, `EVAL_LIBRARY=0`, `EVAL_LOOKUP=0`, `EVAL_LOOKUP_IMAGES=1`, `EVAL_JUDGE=0`. Each run writes `eval/runs/<run>/report.md`, the contact sheets, and per request the answers and `result.json` with the time and tokens of every stage (thinking and writing apart). The model gets the guide as its system prompt and `search_library` as its only tool. The look judge and the library builder still use `claude -p`.
@@ -63,12 +63,17 @@ The visual library (`library/`, 54 entries built offline by a strong model and c
 | **`lib-4`** (OpenRouter, kit fixes layout, lookup by subject) | held out | 8 | 11 | 12.1 s | 21.3 s | 47 | 36 | 1 of 11 |
 | `replay-lib-4-nofix` (same answers, kit before it fixed layout) | seen | 14 | | | | | | |
 | `replay-lib-4-nofix` (same answers, kit before it fixed layout) | held out | 4 | | | | | | |
+| **`lib-5`** (adapt the entry's scene, hero default, fill contrast) | seen | 19 | 19 | 11.0 s | 19.0 s | 47 | 43 | 5 of 20 |
+| **`lib-5`** (adapt the entry's scene, hero default, fill contrast) | held out | 8 | 10 | 12.0 s | 20.1 s | 43 | 39 | 1 of 11 |
+| `lib-5-edit` (the 8 requests with an entry, asked to edit the file) | both | 6 | 6 | | 26.5 s | | 42 | 3 of 8 |
 
 From `lib-3` on, the harness looks up the library before the model writes (`eval/lookup.dart`, `eval/lookup_server.py`): EmbeddingGemma 300M (q4 ONNX, 197 MB, about 50 ms a lookup with the round trip) finds the entries that fit the request, and their description, parts, usage and picture go in the first message. `search_library` (word search) stays as a tool for anything else. The method was chosen on a labelled set of 106 requests (`eval/retrieval.json`, `eval/retrieval/report.md`): 88% cross validated accuracy against 73% for the word search, Gemini embeddings 83%. Pictures of the entries add no measurable model time (`img-off`, `img-on`). Times in these rows count lookup, all attempts and all checks; the lookup needs `EVAL_LOOKUP_PYTHON` (numpy, onnxruntime, tokenizers) and `EVAL_LOOKUP_MODELS`.
 
 Where the time goes: the model call is about 1.5 s plus 4.3 ms per output token, and 60 to 85% of the output tokens of `claude-haiku-5-5` are thinking, which `claude -p` does not switch off (`MAX_THINKING_TOKENS=0`, `alwaysThinkingEnabled` and the disable flags all leave it on; the API accepts thinking disabled for this model at effort high or below). Every `lib-3` request over 30 s needed a repair; every answer that passed first time took under 29 s. 38 of the 46 failed attempts in `lib-3` and `lib-3-hedge` were layout complaints (labels with no free spot, overlaps, links through things).
 
 From `lib-4` on, the model is called through OpenRouter (`anthropic/claude-haiku-5.5`, reasoning effort low, `eval/openrouter.dart`), the kit fixes crowded layouts itself (labels move out on leader lines or chips or into smaller type, things too close shrink, links bend around things), and the lookup matches the request's subject (`eval/retrieval/report.md`, long requests). In `lib-4` the model call took a median 10.9 s: thinking (time to the first written token) a median 8.7 s and at worst 18.9 s for 4,382 thinking tokens, writing a median 2.1 s; output a median 2,377 tokens of which 1,521 thinking. Every request passed, the worst in 22.6 s; the lookup took 23 ms. On the same answers the kit before self fixing passes 18 of 31 first time against 26 of 31. Asking for two first answers at once (`lib-3-hedge`) did not pay off once the worst case was under 30 s, so it was dropped. The machine was shared with other work during `lib-4` (load 6 to 13 on 16 cores).
+
+From `lib-5` on, when the lookup finds an entry the model gets that entry's whole example scene as the code to start from and is asked to adapt it; a subject without `size` and `at` is drawn big in the middle with the other things in columns either side; a label the kit places on a filled area gets its full ink; and the lookup drops dates from the request (Magellan's world map now ranks first, at 0.307, still under the 0.318 threshold). Library use did not change (5 of 20 and 1 of 11): the model keeps an offered entry that is the thing itself (heart, eye, water molecule, tuning fork, camel) and rewrites from scratch when the entry is a stand in (a sorted bookshelf for a list of numbers, a maze for a graph, a balance for a lever, playing cards for bubble sort), so thinking and output tokens did not fall (thinking median 7.7 s, 1,607 tokens). Asking harder for an edit (`lib-5-edit`) kept the same choices, took longer and failed more. Scenes on a library subject scored a median 46 against 43 and 39 on basic parts; the best were the water molecule (75) and the heart (61).
 
 Visuals that use a library subject score higher than those that fall back to the basic parts (`lib-1`: 57 and 50 against 43 and 39; `lib-2`: 50 and 46 against 39 and 39). In `lib-2` one judge answer was unreadable, so two-dice has no score.
 

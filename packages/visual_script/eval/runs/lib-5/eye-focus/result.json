@@ -1,0 +1,47 @@
+{
+  "id": "eye-focus",
+  "set": "held-out",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 20,
+    "hits": [
+      {
+        "id": "human-eye",
+        "score": 0.536
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 9029,
+      "outputTokens": 1806,
+      "reasoningTokens": 1140,
+      "thinkMs": 7832,
+      "turns": 1,
+      "compileMs": 35,
+      "checkMs": 4,
+      "layoutMs": 116,
+      "firstFrameMs": 14,
+      "totalMs": 9198,
+      "lines": 37,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 4,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The eye is small in the middle of a mostly empty stage with a generic bokeh backdrop, and the lens and rays are tiny and cramped, with the Lens label line crossing the cornea and ray area.",
+    "ms": 3340
+  }
+}

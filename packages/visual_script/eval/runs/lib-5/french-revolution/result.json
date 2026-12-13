@@ -1,0 +1,42 @@
+{
+  "id": "french-revolution",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 18,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 11770,
+      "outputTokens": 2889,
+      "reasoningTokens": 2075,
+      "thinkMs": 9718,
+      "turns": 1,
+      "compileMs": 48,
+      "checkMs": 11,
+      "layoutMs": 160,
+      "firstFrameMs": 9,
+      "totalMs": 11998,
+      "lines": 43,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The generic star labeled 'Napoleon' is the hero but says nothing about the French Revolution, while the tiny timeline dots, cramped overlapping labels (Bastille/Rights, Republic/Terror) and the Revolution bar crowd the bottom strip of an otherwise empty stage.",
+    "ms": 3908
+  }
+}

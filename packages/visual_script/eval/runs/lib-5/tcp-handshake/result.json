@@ -1,0 +1,42 @@
+{
+  "id": "tcp-handshake",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 25,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 6754,
+      "outputTokens": 1553,
+      "reasoningTokens": 821,
+      "thinkMs": 4714,
+      "turns": 1,
+      "compileMs": 69,
+      "checkMs": 6,
+      "layoutMs": 126,
+      "firstFrameMs": 18,
+      "totalMs": 6973,
+      "lines": 43,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is just a small laptop and server joined by a thin line on a generic city skyline, with no packets or handshake steps shown, so it feels like generic boxes rather than an illustration of the TCP handshake, and the laptop label overlaps the skyline and the day render looks washed out.",
+    "ms": 3729
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "supply-demand",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 20,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 10911,
+      "outputTokens": 2658,
+      "reasoningTokens": 1858,
+      "thinkMs": 8972,
+      "turns": 1,
+      "compileMs": 60,
+      "checkMs": 8,
+      "layoutMs": 109,
+      "firstFrameMs": 16,
+      "totalMs": 11104,
+      "lines": 43,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 29,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 1,
+      "type": 3,
+      "fit": 2,
+      "setting": 1,
+      "polish": 3
+    },
+    "note": "It is a plain line chart on a generic starry or sky gradient backdrop with thin lines, a tiny equilibrium dot and no illustrated subject, so depth, fit and setting are weak (the night starfield is unrelated to economics).",
+    "ms": 3362
+  }
+}
