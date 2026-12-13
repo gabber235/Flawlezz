@@ -8,3 +8,4 @@ eval/runs/smoke/
 eval/runs/dbg/
 # Library candidates are work in progress; only entries that pass join.
 library/candidates/
+eval/runs/**/*.mcp.json

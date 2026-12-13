@@ -184,6 +184,23 @@ class SubjectArt {
         }, params),
       );
     }
+    // The drawing is fitted by its box, so shapes outside it would spill
+    // over other things.
+    final room = (Offset.zero & Size(box.dx, box.dy)).inflate(
+      .04 * (box.dx > box.dy ? box.dx : box.dy),
+    );
+    for (final (i, sh) in shapes.indexed) {
+      final b = sh.path.getBounds();
+      if (sh.blur == 0 && sh.change == null && !room.contains(b.topLeft) ||
+          sh.blur == 0 && sh.change == null && !room.contains(b.bottomRight)) {
+        throw FormatException(
+          'shapes[$i] reaches outside "box" ${box.dx.round()} x '
+          '${box.dy.round()} (its bounds are ${b.left.round()}, '
+          '${b.top.round()} to ${b.right.round()}, ${b.bottom.round()}); '
+          'keep every shape inside the box or make the box bigger',
+        );
+      }
+    }
     return SubjectArt(
       box: Size(box.dx, box.dy),
       palette: palette,

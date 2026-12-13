@@ -1,0 +1,644 @@
+[
+  {
+    "id": "compost-bin-cutaway",
+    "kind": "subject",
+    "kinds": [
+      "cycles and processes",
+      "anatomy and structure"
+    ],
+    "title": "Compost bin cutaway",
+    "brief": "A wooden slatted compost bin with the front cut away to show layers: fresh scraps on top, browning leaves, dark crumbly humus at the bottom, with worms, fungi threads and a little steam. Parts: fresh layer, decomposing layer, humus, worm, air gap, steam. Param 'decay' shifts the layer colours from green to dark brown. Serves nutrient cycles, decomposition, soil science and household recycling lessons."
+  },
+  {
+    "id": "glass-kettle-boiling",
+    "kind": "subject",
+    "kinds": [
+      "cycles and processes",
+      "molecules"
+    ],
+    "title": "Glass kettle boiling",
+    "brief": "A clear glass kettle on its base, water visible inside with convection swirls, bubbles rising from the heating plate and steam curling from the spout. Parts: heating element, bubbles, convection current, water line, spout, steam. Param 'heat' scales the bubble count and steam opacity. Serves phase changes, boiling point, convection, energy use and everyday kitchen vocabulary."
+  },
+  {
+    "id": "honeycomb-frame",
+    "kind": "subject",
+    "kinds": [
+      "cycles and processes",
+      "anatomy and structure"
+    ],
+    "title": "Beehive honeycomb frame",
+    "brief": "A wooden hive frame filled with hexagonal wax cells. Neighbouring cells hold an egg, a curled larva, capped brood, nectar and capped honey, and two bees cling to the comb. Parts: egg cell, larva cell, capped brood, honey store, pollen cell, worker bee. Param 'filled' caps more cells. Serves insect life cycles, pollination, efficient hexagon geometry and food production."
+  },
+  {
+    "id": "volcano-cutaway",
+    "kind": "subject",
+    "kinds": [
+      "cycles and processes",
+      "maps",
+      "anatomy and structure"
+    ],
+    "title": "Volcano cutaway",
+    "brief": "A cone volcano sliced in half, showing the magma chamber, the main vent, a side vent, rock layers of ash and lava, and an ash plume at the summit. Parts: magma chamber, vent, crater, lava flow, ash layers, ash cloud. Param 'eruption' grows the plume and lava glow. Serves the rock cycle, plate tectonics, natural hazards and the history of Pompeii."
+  },
+  {
+    "id": "sourdough-starter-jar",
+    "kind": "subject",
+    "kinds": [
+      "cycles and processes"
+    ],
+    "title": "Sourdough starter jar",
+    "brief": "A glass jar of bubbly sourdough starter with a rubber band marking its start level, a loose lid, and gas bubbles throughout the paste. Parts: starter, bubbles, rise mark, band, lid. Param 'rise' raises the paste level and grows the bubbles. Serves fermentation, yeast and bacteria, feeding schedules, baking and exponential growth lessons."
+  },
+  {
+    "id": "cycle-ring",
+    "kind": "layout",
+    "kinds": [
+      "cycles and processes"
+    ],
+    "title": "Cycle ring",
+    "brief": "Four to six stage slots evenly spaced on a circle around a central hero slot, with curved arrow paths between neighbours and a short caption slot under each stage. Slots: centre (size 2.5), stage1 to stage6 (size 1.2), caption per stage. Serves the water cycle, life cycles, the seasons, business cycles and recycling loops."
+  },
+  {
+    "id": "human-heart",
+    "kind": "subject",
+    "kinds": [
+      "anatomy and structure",
+      "networks and flows"
+    ],
+    "title": "Human heart",
+    "brief": "A front view of the heart, semi-realistic, with its four chambers visible through a cut window, the major vessels on top, blue deoxygenated and red oxygenated paths, and valves. Parts: left/right atrium, left/right ventricle, aorta, vena cava, pulmonary artery, valves. Anchors on each vessel for Link. Param 'beat' with a pulse motion. Serves circulation, exercise physiology, first aid and health lessons."
+  },
+  {
+    "id": "flower-cross-section",
+    "kind": "subject",
+    "kinds": [
+      "anatomy and structure",
+      "cycles and processes"
+    ],
+    "title": "Flower cross section",
+    "brief": "A large open flower cut lengthwise, showing petals, sepals, stamens with anthers and pollen, a pistil with stigma, style and ovary holding ovules, on a short stem. Parts: petal, sepal, anther, filament, stigma, style, ovary, ovule, nectary. Param 'pollen' shows pollen grains drifting. Serves plant reproduction, pollination, botany vocabulary and gardening."
+  },
+  {
+    "id": "tooth-cross-section",
+    "kind": "subject",
+    "kinds": [
+      "anatomy and structure"
+    ],
+    "title": "Tooth cross section",
+    "brief": "A molar cut in half and set in its gum and jawbone, showing enamel, dentin, pulp with nerve and blood vessel, root canals and cementum. Parts: enamel, dentin, pulp, nerve, root, gum, bone, crown. Param 'decay' spreads a dark cavity from the enamel inward. Serves dental health, tissue types, nerve signalling and everyday health vocabulary."
+  },
+  {
+    "id": "gothic-cathedral-section",
+    "kind": "subject",
+    "kinds": [
+      "anatomy and structure",
+      "mechanisms and motion"
+    ],
+    "title": "Gothic cathedral cross section",
+    "brief": "A cross section through a Gothic cathedral nave: pointed ribbed vault, tall clerestory windows with stained glass, side aisles, and flying buttresses with pinnacles carrying the load outward. Parts: rib vault, nave, aisle, flying buttress, pinnacle, stained glass, pier. Anchors at load points for force arrows. Serves medieval history, architecture, statics and load paths."
+  },
+  {
+    "id": "human-eye",
+    "kind": "subject",
+    "kinds": [
+      "anatomy and structure",
+      "mechanisms and motion"
+    ],
+    "title": "Human eye cross section",
+    "brief": "A side cross section of the eyeball with cornea, iris, pupil, lens, vitreous body, retina, fovea and optic nerve, and light rays entering and focusing on the retina. Parts: cornea, iris, lens, retina, fovea, optic nerve, ciliary muscle. Param 'focus' changes the lens thickness and where the rays meet. Serves vision, optics, short-sightedness and glasses."
+  },
+  {
+    "id": "cutaway-callouts",
+    "kind": "layout",
+    "kinds": [
+      "anatomy and structure"
+    ],
+    "title": "Cutaway with call outs",
+    "brief": "A large hero slot in the centre with three label slots stacked on each side, whose leader lines run to the hero's parts, plus a small inset slot in a corner for a zoomed detail or a scale reference. Slots: hero (size 3.5), left1 to left3, right1 to right3, inset (size 1.2). Serves any 'parts of X' lesson in biology, engineering, architecture or vocabulary."
+  },
+  {
+    "id": "bicycle-drivetrain",
+    "kind": "subject",
+    "kinds": [
+      "mechanisms and motion"
+    ],
+    "title": "Bicycle drivetrain",
+    "brief": "A close side view of a bike's drivetrain: pedal and crank, front chainring, chain, rear sprocket cassette, derailleur and rear wheel hub. Parts: pedal, crank, chainring, chain, sprocket, derailleur, hub. Param 'gear' changes the rear sprocket size, and the crank and wheel spin. Serves gear ratios, torque, energy transfer and everyday cycling."
+  },
+  {
+    "id": "pendulum-clock-movement",
+    "kind": "subject",
+    "kinds": [
+      "mechanisms and motion",
+      "timelines and journeys"
+    ],
+    "title": "Pendulum clock movement",
+    "brief": "An opened longcase clock showing the dial, the gear train behind it, the anchor escapement on the escape wheel, a swinging pendulum with its bob, and hanging drive weights. Parts: dial, gear train, escape wheel, anchor, pendulum, bob, weight. Param 'length' changes the pendulum length, with a sway motion. Serves harmonic motion, timekeeping history, energy storage and the scientific revolution."
+  },
+  {
+    "id": "trebuchet",
+    "kind": "subject",
+    "kinds": [
+      "mechanisms and motion",
+      "timelines and journeys"
+    ],
+    "title": "Trebuchet",
+    "brief": "A medieval counterweight trebuchet on a timber frame: a long throwing arm on an axle, a heavy counterweight box, a sling with a stone, and a guide trough. Parts: arm, pivot, counterweight, sling, projectile, frame. Param 'release' rotates the arm from cocked to thrown. Serves levers, potential energy, projectile motion and medieval siege history."
+  },
+  {
+    "id": "piano-key-action",
+    "kind": "subject",
+    "kinds": [
+      "mechanisms and motion",
+      "sound"
+    ],
+    "title": "Piano key action",
+    "brief": "A side cutaway of one grand piano key's mechanism: key lever, wippen, jack, felt hammer, string and damper. Parts: key, wippen, jack, hammer, string, damper. Param 'press' tilts the key, lifts the hammer to the string and raises the damper. Serves levers, how instruments make sound, music history and engineering of linkages."
+  },
+  {
+    "id": "pin-tumbler-lock",
+    "kind": "subject",
+    "kinds": [
+      "mechanisms and motion",
+      "algorithms"
+    ],
+    "title": "Pin tumbler lock",
+    "brief": "A cut-open cylinder lock seen from the side, with the plug, housing, five spring-loaded pin stacks of different heights, the shear line, and a key partly inserted. Parts: key, plug, housing, driver pin, key pin, spring, shear line. Param 'insert' slides the key in so the pins align at the shear line. Serves simple mechanisms, tolerance, security concepts and everyday technology."
+  },
+  {
+    "id": "mechanism-stage",
+    "kind": "layout",
+    "kinds": [
+      "mechanisms and motion"
+    ],
+    "title": "Mechanism with input and output",
+    "brief": "A central hero slot for the machine, an input slot on the left (a hand, motor or force), an output slot on the right (what moves or is produced), force arrow slots above and below the hero, and a small motion-path slot along the bottom. Slots: hero (size 3), input, output (size 1.2), force_top, force_bottom, path. Serves levers, engines, tools and any 'how it works' lesson."
+  },
+  {
+    "id": "neuron",
+    "kind": "subject",
+    "kinds": [
+      "networks and flows",
+      "anatomy and structure"
+    ],
+    "title": "Neuron",
+    "brief": "A single neuron drawn large: branching dendrites, cell body with nucleus, a long myelinated axon with nodes, and axon terminals ending at a synapse with a second cell's dendrite. Parts: dendrite, cell body, nucleus, axon, myelin, node, terminal, synapse. Param 'signal' moves a glowing impulse along the axon. Serves the nervous system, learning and memory, and analogies to neural networks in computing."
+  },
+  {
+    "id": "telephone-switchboard",
+    "kind": "subject",
+    "kinds": [
+      "networks and flows",
+      "timelines and journeys"
+    ],
+    "title": "Telephone switchboard",
+    "brief": "An early twentieth century manual switchboard: a wooden panel with rows of jacks and indicator lamps, patch cords with plugs looping between them, and a desk with keys and a headset. Parts: jack field, lamps, patch cord, plug, keys, headset. Param 'calls' lights more lamps and connects more cords. Serves the history of communication, circuit switching, routing and the jobs of the past."
+  },
+  {
+    "id": "water-tower",
+    "kind": "subject",
+    "kinds": [
+      "networks and flows",
+      "mechanisms and motion"
+    ],
+    "title": "Water tower",
+    "brief": "A town water tower on steel legs, the tank cut open to show the water level, with a pump inlet pipe rising from the ground and a supply main leaving toward houses. Parts: tank, water level, inlet pipe, pump, outlet main, overflow, ladder. Param 'level' sets the water height. Anchors on the inlet and outlet for Links. Serves water pressure, gravity, utility networks and urban infrastructure."
+  },
+  {
+    "id": "mycorrhizal-soil-slab",
+    "kind": "subject",
+    "kinds": [
+      "networks and flows",
+      "cycles and processes"
+    ],
+    "title": "Forest soil with fungal network",
+    "brief": "A slab of forest soil seen from the side, with the bases of two trunks above, root systems below, and fine white fungal threads linking the roots, plus mushrooms on the surface. Parts: root, fungal thread, mushroom, nutrient exchange point, leaf litter, soil layer. Param 'flow' animates glowing dots travelling along the threads. Serves ecosystems, symbiosis, nutrient flows and network analogies."
+  },
+  {
+    "id": "river-delta",
+    "kind": "subject",
+    "kinds": [
+      "networks and flows",
+      "maps"
+    ],
+    "title": "River delta",
+    "brief": "An aerial view of a river fanning into many branching channels across green and sandy land before meeting the sea, with sediment plumes in the water. Parts: main channel, distributary, sandbar, wetland, sediment plume, coastline. Param 'sediment' sets the plume size. Serves erosion and deposition, geography of the Nile or Mekong, branching flows and agriculture."
+  },
+  {
+    "id": "hub-and-spokes",
+    "kind": "layout",
+    "kinds": [
+      "networks and flows"
+    ],
+    "title": "Hub and spokes network",
+    "brief": "A central hub slot with six to eight node slots around it at varying distances, edge paths from the hub, two cross links between outer nodes, and a legend slot in a corner. Slots: hub (size 2), node1 to node8 (size 1), legend. Serves airline routes, the internet, trade networks, social networks, food webs and supply chains."
+  },
+  {
+    "id": "galton-board",
+    "kind": "subject",
+    "kinds": [
+      "charts and distributions",
+      "algorithms"
+    ],
+    "title": "Galton board",
+    "brief": "An upright wooden board with a funnel at the top, a triangle of pegs, and a row of vertical bins at the bottom filling with beads in a bell shape. Parts: funnel, pegs, bead, bins, bell curve outline. Param 'count' fills the bins up to a normal distribution, and the falling beads have a bob motion. Serves probability, the normal distribution, randomness and statistics basics."
+  },
+  {
+    "id": "jar-of-marbles",
+    "kind": "subject",
+    "kinds": [
+      "charts and distributions"
+    ],
+    "title": "Jar of coloured marbles",
+    "brief": "A clear glass jar filled with marbles of three colours, with a scoop pulling out a small sample beside it. Parts: jar, red marbles, blue marbles, yellow marbles, sample scoop, lid. Params 'share_red' and 'share_blue' set the colour proportions. Serves sampling, probability, proportions, polling and estimation."
+  },
+  {
+    "id": "pizza-fractions",
+    "kind": "subject",
+    "kinds": [
+      "charts and distributions"
+    ],
+    "title": "Pizza cut in slices",
+    "brief": "A round pizza seen from above on a wooden board, cut into equal slices, with toppings and one slice pulled slightly out. Parts: crust, slice, removed slice, toppings, board. Params 'slices' (2 to 12) and 'eaten' (how many slices are missing). Serves fractions, percentages, pie charts and sharing, and food vocabulary in language lessons."
+  },
+  {
+    "id": "balance-scale",
+    "kind": "subject",
+    "kinds": [
+      "charts and distributions",
+      "mechanisms and motion"
+    ],
+    "title": "Balance scale",
+    "brief": "A classic brass two-pan balance on a column, with a beam, a pointer and a scale arc, and two pans that can hold things. Parts: left pan, right pan, beam, pivot, pointer, scale. Param 'tilt' rotates the beam and drops one pan. Anchors on both pans to place items. Serves comparison, equations, weights and measures, trade history, and justice as a symbol."
+  },
+  {
+    "id": "rain-gauge",
+    "kind": "subject",
+    "kinds": [
+      "charts and distributions",
+      "cycles and processes"
+    ],
+    "title": "Rain gauge",
+    "brief": "A clear graduated cylinder rain gauge on a garden stake, with a funnel top, millimetre markings and collected water, and raindrops falling in. Parts: funnel, scale marks, water level, stake. Param 'level' sets the rainfall reading. Serves measurement, weather data, climate charts and recording observations."
+  },
+  {
+    "id": "pictogram-bars",
+    "kind": "layout",
+    "kinds": [
+      "charts and distributions"
+    ],
+    "title": "Illustrated bar chart",
+    "brief": "Three to six bar slots standing on a baseline with value labels on top and category labels underneath, a small hero slot top right that illustrates the topic, and a title slot. Slots: bar1 to bar6 (height from data), label per bar, hero (size 1.5), title. Serves comparisons of populations, prices, survey results and before and after data."
+  },
+  {
+    "id": "steam-locomotive",
+    "kind": "subject",
+    "kinds": [
+      "timelines and journeys",
+      "mechanisms and motion"
+    ],
+    "title": "Steam locomotive",
+    "brief": "A side view of a nineteenth century steam locomotive with tender: boiler, smokestack with smoke, firebox, cab, cylinder and piston rods, and large driving wheels. Parts: firebox, boiler, chimney, cylinder, piston rod, driving wheel, tender, cab. Param 'speed' spins the wheels and grows the smoke. Serves the industrial revolution, heat engines, the history of transport and travel."
+  },
+  {
+    "id": "laden-camel",
+    "kind": "subject",
+    "kinds": [
+      "timelines and journeys",
+      "maps"
+    ],
+    "title": "Camel carrying trade goods",
+    "brief": "A single dromedary in side view loaded with bolts of silk, spice sacks and water skins, standing on sand. Parts: hump, saddle, silk, spices, water skin, lead rope. Param 'load' adds packs. Serves the Silk Road and trans-Saharan trade, desert adaptations, and historical trade journeys."
+  },
+  {
+    "id": "hourglass",
+    "kind": "subject",
+    "kinds": [
+      "timelines and journeys",
+      "charts and distributions"
+    ],
+    "title": "Hourglass",
+    "brief": "A wooden-framed hourglass with two glass bulbs, a narrow neck, and sand falling in a thin stream. Parts: upper bulb, lower bulb, neck, sand stream, frame. Param 'elapsed' moves sand from top to bottom. Serves the passing of time, deadlines, rates, the history of timekeeping, and tenses in language lessons."
+  },
+  {
+    "id": "multistage-rocket",
+    "kind": "subject",
+    "kinds": [
+      "timelines and journeys",
+      "mechanisms and motion"
+    ],
+    "title": "Multistage rocket",
+    "brief": "A tall rocket in the style of the 1960s, with three stages, an exhaust plume, and a capsule at the tip. Parts: first stage, second stage, third stage, capsule, engines, fuel tanks, plume. Param 'separation' detaches and drops the stages in turn. Serves the space race, Newton's third law, orbits and staged project planning."
+  },
+  {
+    "id": "rock-strata-column",
+    "kind": "subject",
+    "kinds": [
+      "timelines and journeys",
+      "anatomy and structure"
+    ],
+    "title": "Rock strata with fossils",
+    "brief": "A cliff face of stacked sedimentary layers in distinct colours, with fossils embedded at different depths (a trilobite, an ammonite, a fish, a dinosaur bone, a mammal tooth), and a fault line. Parts: layer1 to layer6, trilobite, ammonite, fish, dinosaur bone, fault. Serves deep time, evolution, dating rocks, and the principle that lower layers are older."
+  },
+  {
+    "id": "timeline-road",
+    "kind": "layout",
+    "kinds": [
+      "timelines and journeys"
+    ],
+    "title": "Winding timeline road",
+    "brief": "A road or path winding from bottom left to top right, with five to seven milestone slots along it, each with a date label and a small subject slot, a traveller slot that can sit anywhere on the path, and a destination slot at the end. Slots: start, m1 to m7 (size 1), date per milestone, traveller, goal (size 1.8). Serves history timelines, biographies, project plans and personal learning journeys."
+  },
+  {
+    "id": "world-map-continents",
+    "kind": "subject",
+    "kinds": [
+      "maps"
+    ],
+    "title": "World map with continents",
+    "brief": "A flat world map in a gentle equal-area projection, with each continent as its own pointable part, plus ocean names, the equator and the tropics. Parts: North America, South America, Europe, Africa, Asia, Oceania, Antarctica, each ocean, equator. Anchors at major regions for routes. Serves geography, migration, trade, climate zones, and languages spoken around the world."
+  },
+  {
+    "id": "globe-on-stand",
+    "kind": "subject",
+    "kinds": [
+      "maps",
+      "cycles and processes"
+    ],
+    "title": "Tilted globe on stand",
+    "brief": "A desk globe on a brass meridian ring and wooden stand, tilted 23.5 degrees, with lines of latitude and longitude and visible continents. Parts: axis, north pole, equator, meridian ring, prime meridian, tropics. Param 'turn' spins the globe and param 'tilt' sets the axial tilt. Serves seasons, time zones, latitude and longitude, and day and night."
+  },
+  {
+    "id": "magnetic-compass",
+    "kind": "subject",
+    "kinds": [
+      "maps",
+      "mechanisms and motion"
+    ],
+    "title": "Magnetic compass",
+    "brief": "A brass orienteering compass seen from above, with a compass rose, degree ring, a red and white needle, and a lid with sighting mirror. Parts: needle, north mark, compass rose, bezel, sight line, mirror lid. Param 'heading' rotates the needle and bezel. Serves navigation, Earth's magnetism, directions vocabulary and the age of exploration."
+  },
+  {
+    "id": "island-contour-relief",
+    "kind": "subject",
+    "kinds": [
+      "maps"
+    ],
+    "title": "Island with contour lines",
+    "brief": "An island in oblique view whose hills are drawn with stacked contour bands, with two peaks, a valley river, a beach, a harbour and a small village. Parts: peak, contour line, ridge, valley, river, beach, harbour. Param 'sea_level' raises the water and floods the low contours. Serves reading topographic maps, elevation, sea level rise and landforms vocabulary."
+  },
+  {
+    "id": "town-street-plan",
+    "kind": "subject",
+    "kinds": [
+      "maps",
+      "language structure"
+    ],
+    "title": "Small town street plan",
+    "brief": "An isometric town of a few blocks with labelled places: train station, market, bakery, post office, school, park with fountain, church, bridge over a canal, and a roundabout. Each place is a part with an anchor so routes can be drawn. Serves directions in language lessons (left, right, opposite), urban planning, wayfinding and route algorithms."
+  },
+  {
+    "id": "map-route-pins",
+    "kind": "layout",
+    "kinds": [
+      "maps",
+      "timelines and journeys"
+    ],
+    "title": "Map with route and pins",
+    "brief": "A full-width map slot as background, three to six pin slots placed on it, a route path connecting the pins in order, a compass slot in a corner, and a side panel slot for a caption or distance. Slots: map (size 6), pin1 to pin6, route, compass (size 0.8), panel. Serves explorers' voyages, migrations, trade routes, travel plans and delivery routes."
+  },
+  {
+    "id": "water-molecule",
+    "kind": "subject",
+    "kinds": [
+      "molecules"
+    ],
+    "title": "Water molecule",
+    "brief": "A ball and stick water molecule with one red oxygen and two white hydrogens at the bent 104.5 degree angle, electron clouds, and partial charge marks. Parts: oxygen, hydrogen1, hydrogen2, bond, lone pairs, partial charges. Param 'vibrate' with a gentle sway. Anchors on each hydrogen and the lone pairs for hydrogen bonds. Serves polarity, hydrogen bonding, states of matter and solubility."
+  },
+  {
+    "id": "dna-double-helix",
+    "kind": "subject",
+    "kinds": [
+      "molecules",
+      "anatomy and structure"
+    ],
+    "title": "DNA double helix",
+    "brief": "A vertical twisted ladder of two sugar-phosphate backbones joined by base-pair rungs coloured by A, T, G and C, with the lower end opening. Parts: backbone, base pair, adenine, thymine, guanine, cytosine, replication fork. Param 'unzip' opens more of the strand. Serves genetics, heredity, replication, mutations and biotechnology."
+  },
+  {
+    "id": "salt-crystal-lattice",
+    "kind": "subject",
+    "kinds": [
+      "molecules",
+      "anatomy and structure"
+    ],
+    "title": "Salt crystal lattice",
+    "brief": "A cube of alternating sodium (small, purple) and chloride (large, green) ions in a three by three by three lattice, beside a tiny real salt grain for scale. Parts: sodium ion, chloride ion, ionic bond, unit cell, salt grain. Param 'dissolve' pulls the corner ions away into water. Serves ionic bonding, crystals, dissolving and food chemistry."
+  },
+  {
+    "id": "enzyme-and-substrate",
+    "kind": "subject",
+    "kinds": [
+      "molecules",
+      "mechanisms and motion"
+    ],
+    "title": "Enzyme and substrate",
+    "brief": "A rounded, ribbon-textured enzyme with a clearly shaped active site pocket, a matching substrate molecule nearby, and two product fragments. Parts: enzyme, active site, substrate, products. Param 'bind' moves the substrate into the pocket and then splits it. Serves metabolism, digestion, the lock and key model, catalysts and medicine."
+  },
+  {
+    "id": "caffeine-molecule",
+    "kind": "subject",
+    "kinds": [
+      "molecules"
+    ],
+    "title": "Caffeine molecule",
+    "brief": "A ball and stick model of caffeine, with its fused six and five rings, nitrogen atoms in blue, oxygens in red and methyl groups, floating above a small coffee cup. Parts: six ring, five ring, nitrogen, oxygen, methyl group, coffee cup. Serves organic structure, how stimulants work, everyday chemistry, and reading structural formulas."
+  },
+  {
+    "id": "reaction-equation",
+    "kind": "layout",
+    "kinds": [
+      "molecules",
+      "cycles and processes"
+    ],
+    "title": "Reaction: reactants to products",
+    "brief": "Two or three reactant slots on the left joined by plus signs, a long arrow in the middle with a condition slot above it (heat, light, enzyme), and two or three product slots on the right, with a count label slot under each molecule. Slots: r1 to r3, arrow, condition, p1 to p3, counts. Serves chemical reactions, photosynthesis, respiration, combustion and cooking chemistry."
+  },
+  {
+    "id": "tower-of-hanoi",
+    "kind": "subject",
+    "kinds": [
+      "algorithms"
+    ],
+    "title": "Tower of Hanoi",
+    "brief": "A wooden base with three upright pegs and five stacked discs of decreasing size in distinct colours. Parts: peg A, peg B, peg C, disc1 to disc5, base. Params 'n' (number of discs) and 'step' (move number) place the discs. Serves recursion, step counting, exponential growth and puzzle solving."
+  },
+  {
+    "id": "sorted-bookshelf",
+    "kind": "subject",
+    "kinds": [
+      "algorithms",
+      "charts and distributions"
+    ],
+    "title": "Bookshelf of books",
+    "brief": "A single long wooden shelf with eight to twelve books of varied heights and colours, each spine with a letter or number label, and a bookend at each end. Parts: book1 to book12, spine label, bookend, shelf. Param 'sorted' moves the books from shuffled to ordered by height. Anchors above each book for pointers. Serves sorting, binary search, library classification and alphabetical order."
+  },
+  {
+    "id": "maze-grid",
+    "kind": "subject",
+    "kinds": [
+      "algorithms",
+      "maps"
+    ],
+    "title": "Hedge maze",
+    "brief": "A square hedge maze seen from above at an angle, built on a grid, with an entrance gate, an exit with a flag, dead ends, and a fountain at a junction. Parts: entrance, exit, dead end, junction, fountain, path cells. Param 'explored' tints visited cells as a search spreads, with an optional path highlight. Serves pathfinding, breadth and depth first search, problem solving and planning."
+  },
+  {
+    "id": "stack-of-plates",
+    "kind": "subject",
+    "kinds": [
+      "algorithms"
+    ],
+    "title": "Stack of plates",
+    "brief": "A spring-loaded plate dispenser in a canteen with a stack of plates, a hand-sized gap on top, and one plate lifting off. Parts: top plate, stack, spring, dispenser. Param 'count' sets the number of plates. Serves stacks (last in, first out), undo history, function calls and everyday ordering."
+  },
+  {
+    "id": "fan-of-playing-cards",
+    "kind": "subject",
+    "kinds": [
+      "algorithms",
+      "charts and distributions"
+    ],
+    "title": "Fan of playing cards",
+    "brief": "Seven to ten playing cards held in a fan, each a pointable part with a clear value and suit, and one card lifted out of the fan. Parts: card1 to card10, lifted card. Param 'order' moves the cards from shuffled to sorted (insertion sort by value). Serves sorting algorithms, probability, combinatorics and counting."
+  },
+  {
+    "id": "decision-flowchart",
+    "kind": "layout",
+    "kinds": [
+      "algorithms"
+    ],
+    "title": "Decision flowchart",
+    "brief": "A vertical flowchart of slots: a start oval, two or three process boxes, a diamond decision with yes and no branches, a loop-back arrow to an earlier box, and an end oval, plus a side slot for a hero subject that illustrates the task. Slots: start, step1 to step3, decision, yes, no, loop, end, hero (size 1.5). Serves algorithms, recipes, troubleshooting guides and procedures."
+  },
+  {
+    "id": "mouth-articulation-section",
+    "kind": "subject",
+    "kinds": [
+      "language structure",
+      "sound",
+      "anatomy and structure"
+    ],
+    "title": "Mouth and throat side section",
+    "brief": "A side cross section of the head showing lips, teeth, alveolar ridge, hard palate, soft palate, tongue, nasal cavity, and vocal folds in the larynx. Parts: lips, teeth, alveolar ridge, hard palate, velum, tongue tip, tongue back, nasal cavity, vocal folds. Params 'tongue_height' and 'tongue_front' move the tongue, and param 'velum' opens the nasal passage. Serves pronunciation, phonetics, vowels and consonants, and singing."
+  },
+  {
+    "id": "dictionary-entry-open",
+    "kind": "subject",
+    "kinds": [
+      "language structure"
+    ],
+    "title": "Open dictionary with entry",
+    "brief": "An open printed dictionary with one entry enlarged on the right page: headword, pronunciation, part of speech, numbered meanings, an example sentence, etymology and related forms. Parts: headword, pronunciation, part of speech, meaning, example, etymology, derived forms. Serves vocabulary building, reading a dictionary, word origins and parts of speech."
+  },
+  {
+    "id": "letter-tile-rack",
+    "kind": "subject",
+    "kinds": [
+      "language structure",
+      "algorithms"
+    ],
+    "title": "Letter tiles on a rack",
+    "brief": "A wooden rack holding a row of square letter tiles with point values, with a few tiles lifted above it to form a word. Each tile is a part with a changeable letter, and gaps can separate prefix, root and suffix. Parts: tile1 to tile8, rack, lifted group. Serves spelling, morphemes, anagrams, word formation and combinatorics."
+  },
+  {
+    "id": "rosetta-stone",
+    "kind": "subject",
+    "kinds": [
+      "language structure",
+      "timelines and journeys"
+    ],
+    "title": "Rosetta Stone",
+    "brief": "The dark granodiorite stele with its broken top edge and three bands of inscription: hieroglyphs, Demotic and ancient Greek, with a cartouche highlighted. Parts: hieroglyphic band, demotic band, greek band, cartouche, broken edge. Serves decipherment, writing systems, translation, ancient Egypt and the history of linguistics."
+  },
+  {
+    "id": "hanzi-character-scroll",
+    "kind": "subject",
+    "kinds": [
+      "language structure"
+    ],
+    "title": "Chinese character on a scroll",
+    "brief": "A hanging paper scroll with one large brushed Chinese character (such as 好 or 明), its components coloured differently, with a red seal and a brush beside it. Parts: radical, phonetic component, stroke, seal, brush. Param 'strokes' reveals the strokes in order. Serves writing systems, logographs, stroke order, character components and calligraphy."
+  },
+  {
+    "id": "sentence-tree",
+    "kind": "layout",
+    "kinds": [
+      "language structure",
+      "algorithms"
+    ],
+    "title": "Sentence tree",
+    "brief": "A row of five to eight word slots along the bottom, with phrase node slots above them joined by tree branches to a sentence root at the top, a colour tag slot under each word for its part of speech, and a translation strip slot below. Slots: root, np, vp, pp, w1 to w8, tag per word, translation. Serves grammar, word order across languages, parsing and syntax trees in computing."
+  },
+  {
+    "id": "acoustic-guitar",
+    "kind": "subject",
+    "kinds": [
+      "sound",
+      "anatomy and structure"
+    ],
+    "title": "Acoustic guitar",
+    "brief": "A steel-string acoustic guitar standing upright: headstock with tuning pegs, neck with frets, body with soundhole and bridge, and six strings. Parts: tuning peg, nut, fret, string, soundhole, bridge, body. Param 'pluck' blurs one string into a vibration envelope, and param 'fret' shows a finger point on the neck. Serves vibration, pitch and string length, music theory and instrument vocabulary."
+  },
+  {
+    "id": "human-ear",
+    "kind": "subject",
+    "kinds": [
+      "sound",
+      "anatomy and structure"
+    ],
+    "title": "Human ear cross section",
+    "brief": "A cross section of the outer, middle and inner ear: pinna, ear canal, eardrum, the three ossicles, cochlea, semicircular canals, auditory nerve and Eustachian tube. Parts: pinna, ear canal, eardrum, hammer, anvil, stirrup, cochlea, semicircular canals, auditory nerve. Param 'sound' vibrates the eardrum. Serves hearing, balance, hearing loss, frequency and noise safety."
+  },
+  {
+    "id": "tuning-fork",
+    "kind": "subject",
+    "kinds": [
+      "sound",
+      "mechanisms and motion"
+    ],
+    "title": "Tuning fork with waves",
+    "brief": "A steel tuning fork on a wooden resonator box, with vibrating prongs and concentric pressure waves spreading out. Parts: prong, stem, resonator box, waves. Params 'pitch' changes the spacing of the wave rings and 'loudness' changes their strength. Serves frequency, wavelength, resonance and musical tuning."
+  },
+  {
+    "id": "loudspeaker-cutaway",
+    "kind": "subject",
+    "kinds": [
+      "sound",
+      "mechanisms and motion"
+    ],
+    "title": "Loudspeaker cutaway",
+    "brief": "A cone loudspeaker cut in half: paper cone, dust cap, surround, voice coil, permanent magnet, frame and input wires. Parts: cone, dust cap, surround, voice coil, magnet, frame, terminals. Param 'drive' moves the cone in and out with a pulse motion. Serves electromagnetism, signal to sound conversion, audio technology and amplification."
+  },
+  {
+    "id": "gramophone",
+    "kind": "subject",
+    "kinds": [
+      "sound",
+      "timelines and journeys"
+    ],
+    "title": "Gramophone",
+    "brief": "A wind-up gramophone with a flared brass horn, a wooden cabinet, a turntable with a shellac record, a tone arm with needle, and a crank. Parts: horn, tone arm, needle, record, groove, turntable, crank. Param 'play' spins the record. Serves the history of recording, analogue sound, vibration traced in grooves and twentieth century culture."
+  },
+  {
+    "id": "source-wave-listener",
+    "kind": "layout",
+    "kinds": [
+      "sound",
+      "networks and flows"
+    ],
+    "title": "Source, wave and listener",
+    "brief": "A source slot on the left, a wide band in the middle for a wave or medium, a receiver slot on the right, a waveform panel slot along the bottom to show the wave shape, and a label slot for frequency or loudness. Slots: source (size 2), medium, receiver (size 2), waveform, readout. Serves sound propagation, echoes, the Doppler effect, music and signal transmission."
+  }
+]

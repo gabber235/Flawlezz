@@ -853,6 +853,26 @@ class _Builder {
       }
     }
 
+    // Big things (a hero subject) can be larger than the margin around
+    // their place: keep each inside the part, shrinking only what is larger
+    // than the part itself.
+    for (final t in d.things) {
+      if (t is m.Blob) continue;
+      var r = rects[t.id]!;
+      final k = math.min(
+        1.0,
+        math.min(area.width * .96 / r.width, area.height * .96 / r.height),
+      );
+      if (k < 1) {
+        r = Rect.fromCenter(
+          center: r.center,
+          width: r.width * k,
+          height: r.height * k,
+        );
+      }
+      rects[t.id] = _keepIn(r, area);
+    }
+
     // Things grow to use the room they have: the scene should fill the stage
     // rather than sit small in the middle. The factor is the largest at
     // which no two things come closer than room for a link and its label,
