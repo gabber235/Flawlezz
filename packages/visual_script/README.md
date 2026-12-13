@@ -42,6 +42,21 @@ All with `claude-haiku-5-5` through `claude -p --model haiku --effort low`, thin
 | `look-1` | settings, rich props, bigger type | 18 | 20 | 20.4 s | 42.6 s | 55 | 39 |
 | `look-2` | diagrams grow further, hero heart example | 14 | 18 | 20.7 s | 39.5 s | 49 | 36 |
 
+### Library runs
+
+The visual library (`library/`, 54 entries built offline by a strong model and checked) with the `search_library` tool. The seen set is `eval/requests.json`; the held out set (`eval/requests_held_out.json`) was committed before the library was built and the builder never saw either set. Times include the search turn.
+
+| Run | Set | First try | After one repair | Median to first frame | Worst | Median lines | Look | Library used |
+|---|---|---|---|---|---|---|---|---|
+| `look-2` (no library) | seen | 14 | 18 | 20.7 s | 39.5 s | 49 | 36 | - |
+| `lib-0-held-out` (no library) | held out | 2 | 8 | 26.7 s | 37.0 s | 50 | 32 | - |
+| `lib-1` | seen | 13 | 17 | 20.0 s | 40.8 s | 48 | 43 | 2 of 20 |
+| `lib-1` | held out | 7 | 9 | 21.2 s | 36.3 s | 42 | 39 | 2 of 11 |
+| `lib-2` (prefer a close subject) | seen | 14 | 18 | 20.7 s | 34.8 s | 46 | 39 | 5 of 20 |
+| `lib-2` (prefer a close subject) | held out | 5 | 8 | 24.5 s | 37.9 s | 47 | 39 | 3 of 11 |
+
+Visuals that use a library subject score higher than those that fall back to the basic parts (`lib-1`: 57 and 50 against 43 and 39; `lib-2`: 50 and 46 against 39 and 39). In `lib-2` one judge answer was unreadable, so two-dice has no score.
+
 Look is the median score of the vision judge (`eval/judge.dart`, 0 to 100) over the night and day renders; the gallery concepts in `docs/rewrite/design/` score 61 (`eval/gallery/look.md`). The judge runs after the clock stops. One run differs from the next by a few points, so `look-1` and `look-2` are level.
 
 The replay runs measure the kit alone on fixed answers: the first answers of `after-1` passed 3 of 20 on the kit they were written for and 17 of 20 on the kit of `replay-2`.

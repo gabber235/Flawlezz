@@ -1,0 +1,47 @@
+{
+  "id": "animal-cell",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "animal cell organelles",
+      "ms": 0.103,
+      "loadMs": 17,
+      "hits": [
+        "laden-camel",
+        "neuron",
+        "salt-crystal-lattice",
+        "honeycomb-frame"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 10471,
+      "outputTokens": 1625,
+      "compileMs": 91,
+      "checkMs": 9,
+      "layoutMs": 297,
+      "firstFrameMs": 55,
+      "totalMs": 10923,
+      "lines": 28,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The cell fills the stage but its organelles are small, flat icons with equal weight and no hero subject, set against a generic blurry-bubble backdrop, so the highlighted part (Golgi) is not visually dominant.",
+    "ms": 3173
+  }
+}

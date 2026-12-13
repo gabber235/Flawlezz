@@ -1,0 +1,45 @@
+{
+  "id": "projectile",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "cannon ball projectile",
+      "ms": 0.077,
+      "loadMs": 13,
+      "hits": [
+        "caffeine-molecule",
+        "water-molecule"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 18861,
+      "outputTokens": 4029,
+      "compileMs": 981,
+      "checkMs": 385,
+      "layoutMs": 156,
+      "firstFrameMs": 290,
+      "totalMs": 20673,
+      "lines": 53,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The scene is a plain chart with a thin arc and a tiny ball and no cannon or launcher, so the subject is hard to recognise and the labels (Path, Landing, Ball) float loosely over the hills with the ball marooned at the ground line.",
+    "ms": 3517
+  }
+}

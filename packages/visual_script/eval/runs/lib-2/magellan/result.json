@@ -1,0 +1,88 @@
+{
+  "id": "magellan",
+  "set": "held-out",
+  "usesLibrary": true,
+  "searches": [
+    {
+      "query": "globe voyage ship",
+      "ms": 0.075,
+      "loadMs": 14,
+      "hits": [
+        "globe-on-stand",
+        "world-map-continents"
+      ]
+    },
+    {
+      "query": "world map continents",
+      "ms": 0.102,
+      "loadMs": 14,
+      "hits": [
+        "world-map-continents",
+        "globe-on-stand",
+        "island-contour-relief",
+        "river-delta"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20396,
+      "outputTokens": 4106,
+      "compileMs": 40,
+      "checkMs": 324,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 20760,
+      "lines": 44,
+      "errors": [
+        "Step 1: The label \"Atlantic\" of the link from \"w.west-europe\" to \"w.brazil\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"Strait\" of the link from \"w.brazil\" to \"w.andes\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"Pacific\" of the link from \"w.andes\" to \"w.southeast-asia\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"Indian Ocean\" of the link from \"w.southeast-asia\" to \"w.southern-africa\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"Home\" of the link from \"w.southern-africa\" to \"w.west-europe\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Atlantic\" of the link from \"w.west-europe\" to \"w.brazil\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Strait\" of the link from \"w.brazil\" to \"w.andes\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Pacific\" of the link from \"w.andes\" to \"w.southeast-asia\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Indian Ocean\" of the link from \"w.southeast-asia\" to \"w.southern-africa\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Home\" of the link from \"w.southern-africa\" to \"w.west-europe\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Atlantic\" of the link from \"w.west-europe\" to \"w.brazil\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Strait\" of the link from \"w.brazil\" to \"w.andes\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9687,
+      "outputTokens": 1708,
+      "compileMs": 36,
+      "checkMs": 4,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 9727,
+      "lines": 48,
+      "errors": [
+        "Step 1: The label \"Atlantic\" of the link from \"w.west-europe\" to \"w.brazil\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Strait\" of the link from \"w.brazil\" to \"w.andes\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Pacific\" of the link from \"w.andes\" to \"w.southeast-asia\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"Pacific\" of the link from \"w.andes\" to \"w.southeast-asia\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 5: The label \"Home\" of the link from \"w.southern-africa\" to \"w.west-europe\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The world map is a small capsule in the left half of the stage with tiny continents and a cramped 'Atlantic'/'Ship' label pair, no visible route or ship hero, so the voyage itself has no clear focal subject.",
+    "ms": 3208
+  }
+}

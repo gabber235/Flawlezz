@@ -82,6 +82,24 @@ Future<LookScore> judgeLook(
   String topic, {
   String model = 'sonnet',
 }) async {
+  // The judge's JSON is sometimes broken (an unescaped quote in its note):
+  // ask once more, then record no score rather than stop the run.
+  for (var i = 0; ; i++) {
+    try {
+      return await _judgeOnce(images, topic, model);
+    } on FormatException catch (e) {
+      if (i >= 1) {
+        return LookScore({}, 'unreadable judge answer: ${e.message}', 0);
+      }
+    }
+  }
+}
+
+Future<LookScore> _judgeOnce(
+  List<String> images,
+  String topic,
+  String model,
+) async {
   final answer = await askClaude(
     '$_rubric\n'
     '${lookCriteria.entries.map((e) => '- ${e.key}: ${e.value}').join('\n')}\n\n'

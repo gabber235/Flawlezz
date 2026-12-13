@@ -1,0 +1,47 @@
+{
+  "id": "pythagoras",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "right triangle squares",
+      "ms": 0.081,
+      "loadMs": 13,
+      "hits": [
+        "galton-board",
+        "town-street-plan",
+        "pictogram-bars",
+        "reaction-equation"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 18689,
+      "outputTokens": 3803,
+      "compileMs": 84,
+      "checkMs": 19,
+      "layoutMs": 391,
+      "firstFrameMs": 196,
+      "totalMs": 19379,
+      "lines": 42,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The scene is a plain thin-outline diagram on a generic gradient backdrop, with squares that are misdrawn and overlap (the leg square on the vertical side sits on the wrong side and the shapes crowd the origin), so it reads as a flat chart rather than a rich illustration.",
+    "ms": 3615
+  }
+}

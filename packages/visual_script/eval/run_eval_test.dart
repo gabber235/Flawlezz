@@ -58,7 +58,7 @@ String _system(String guide) =>
     'Dart. Follow this guide exactly.\n\n$guide';
 
 String _ask(String request) =>
-    '${_useLibrary ? 'First call search_library once, with 2 to 4 words naming the main thing to draw. Then w' : 'W'}rite a visual for: $request\n\n'
+    '${_useLibrary ? 'First call search_library once, with 2 to 4 words naming the main thing to draw. If a result shows that thing or something close that can carry the lesson (a tuning fork for pitch, a balance for a lever, a globe for a voyage), make it the hero Subject and build the scene around it. Then w' : 'W'}rite a visual for: $request\n\n'
     'Reply with only the complete Dart file in one ```dart code block.';
 
 /// The search tool as an MCP server for `claude -p`: compiled once per

@@ -41,7 +41,7 @@ A shared library holds illustrated subjects (a heart, a volcano, a lighthouse) a
 - `Param('heat', 0.8)`: sets one of its params (a level, an opening); tie it to an input or the step.
 - Links and tokens attach to a subject's anchors and parts with `'id.anchor'`: `Link('h.aorta', 'body')`, `Token('blood', 'h.aorta', 'body')`.
 - A **layout** is copied: take its usage code and put your own subjects, props and nodes in its slots.
-- When nothing fits, build the scene from the parts below as usual.
+- **Prefer a library subject as the hero** whenever one shows the main thing or something close that can carry the lesson; an illustrated subject beats boxes and dots. When nothing is close, build the scene from the parts below.
 
 ## Scene
 

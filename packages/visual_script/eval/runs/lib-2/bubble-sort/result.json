@@ -1,0 +1,47 @@
+{
+  "id": "bubble-sort",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "bubble sort numbers",
+      "ms": 0.078,
+      "loadMs": 15,
+      "hits": [
+        "fan-of-playing-cards",
+        "sorted-bookshelf",
+        "pictogram-bars",
+        "pizza-fractions"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 27432,
+      "outputTokens": 6414,
+      "compileMs": 62,
+      "checkMs": 8,
+      "layoutMs": 260,
+      "firstFrameMs": 20,
+      "totalMs": 27782,
+      "lines": 57,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "The scene is just six identical green bars on a generic starry or pastel backdrop with no hero object or topic-specific illustration, and the small value labels and tiny controls make it read as a plain chart rather than a crafted bubble-sort scene.",
+    "ms": 3829
+  }
+}
