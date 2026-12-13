@@ -11,3 +11,6 @@ library/candidates/
 eval/runs/**/*.mcp.json
 # Renders are made from the entries on demand (eval/library_render_test.dart).
 library/renders/
+# Contact sheets stay on disk; only the latest run (lib-5) is kept in git.
+eval/runs/**/*.png
+!eval/runs/lib-5/*.png
