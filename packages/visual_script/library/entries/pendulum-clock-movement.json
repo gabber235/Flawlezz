@@ -1,0 +1,1020 @@
+{
+ "id": "pendulum-clock-movement",
+ "version": 2,
+ "kind": "subject",
+ "title": "Pendulum clock movement",
+ "description": "An opened longcase clock with its dial, the brass gear train, the anchor escapement on the escape wheel, a swinging pendulum with its bob, and the hanging drive weights; a param sets the pendulum length. For harmonic motion and pendulum period, timekeeping history (Galileo, Huygens), stored energy and the scientific revolution.",
+ "tags": [
+  "pendulum",
+  "clock",
+  "longcase clock",
+  "grandfather clock",
+  "escapement",
+  "anchor escapement",
+  "escape wheel",
+  "gear train",
+  "gears",
+  "harmonic motion",
+  "period",
+  "oscillation",
+  "timekeeping",
+  "Huygens",
+  "Galileo",
+  "scientific revolution",
+  "potential energy",
+  "energy storage",
+  "weights",
+  "mechanism"
+ ],
+ "kinds": [
+  "mechanisms and motion",
+  "timelines and journeys"
+ ],
+ "origin": {
+  "by": "builder",
+  "model": "opus",
+  "seed": "kind: mechanisms and motion, timelines and journeys"
+ },
+ "history": [
+  {
+   "version": 1,
+   "change": "first version"
+  },
+  {
+   "version": 2,
+   "change": "example timeline uses three short, spread labels so every label has room; subject drawn bigger; added hood rim light, wood grain, base panel, finial and a glass sheen for depth"
+  },
+  {
+   "version": 2,
+   "change": "repaired after checks"
+  }
+ ],
+ "usage": "Subject('c', 'pendulum-clock-movement', at: P(0, 0), size: 4, spots: [Spot('escape_wheel', label: 'Escape wheel')], params: [Param('length', 0.6)])\n// parts: dial, gear_train, escape_wheel, anchor, pendulum, bob, weight. anchors: suspension, bob, dial, weight, base. param length 0..1 (pendulum short to long); the pendulum and anchor sway, the escape wheel turns",
+ "example": "import 'dart:math';\nimport 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How a pendulum clock keeps time',\n  steps: ['Falling weight', 'Gear train', 'Escapement', 'Pendulum length'],\n  inputs: [Input('length', 'Pendulum length', 1.0, min: 0.25, max: 1.5, unit: 'm')],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final len = f.number('length');\n  final period = 2 * pi * sqrt(len / 9.81);\n  final spots = [\n    [Spot('weight', label: 'Drive weight', tone: 'accent')],\n    [Spot('gear_train', label: 'Gear train', tone: 'accent'), Spot('dial', label: 'Dial')],\n    [Spot('escape_wheel', label: 'Escape wheel', tone: 'accent'), Spot('anchor', label: 'Anchor', tone: 'other')],\n    [Spot('pendulum', label: 'Pendulum', tone: 'accent'), Spot('bob', label: 'Bob')],\n  ][f.step];\n  String hi(int i) => f.step == i ? 'accent' : 'muted';\n  return Scene(\n    caption: [\n      'A raised weight stores the energy. As it sinks slowly on its cord, it drives the whole clock for about a week.',\n      'The gear train passes that pull on and steps the speed down, so the hands on the dial turn at the right rates.',\n      'The anchor rocks with the pendulum and lets the escape wheel slip one tooth per swing: that is the tick.',\n      'Only the length sets the swing time. About one metre gives one second per swing, as Galileo noticed and Huygens used in 1656.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('c', 'pendulum-clock-movement', at: P(0, 0), size: 4, spots: spots,\n            params: [Param('length', (len - 0.25) / 1.25)]),\n      ]),\n      Timeline(from: 1595, to: 1685, events: [\n        Event('gal', 1602, 'Galileo', tone: hi(3)),\n        Event('huy', 1656, 'Huygens', tone: f.step == 1 ? 'accent' : 'main'),\n        Event('anc', 1670, 'Anchor', tone: hi(2)),\n      ], now: [1680, 1656, 1670, 1602][f.step]),\n    ],\n    values: [\n      Value('Full swing', (period * 100).round() / 100, unit: 's'),\n      Value('Ticks per minute', (120 / period).round()),\n    ],\n  );\n}\n",
+ "art": {
+  "box": [
+   220,
+   420
+  ],
+  "ground": true,
+  "palette": {
+   "wood": [
+    "#B8743F",
+    "#8E4F2B"
+   ],
+   "woodLight": [
+    "#D99A5E",
+    "#B36B3A"
+   ],
+   "woodDark": [
+    "#7A4526",
+    "#4A2616"
+   ],
+   "back": [
+    "#6E4330",
+    "#33204A"
+   ],
+   "backDark": [
+    "#3F2419",
+    "#170F2B"
+   ],
+   "brass": [
+    "#F0BE55",
+    "#F2B640"
+   ],
+   "brassLight": [
+    "#FFE6A0",
+    "#FFE08A"
+   ],
+   "brassDark": [
+    "#B5822B",
+    "#94621C"
+   ],
+   "steel": [
+    "#A3AECB",
+    "#A9B3E0"
+   ],
+   "steelDark": [
+    "#5E6A8C",
+    "#4F5A90"
+   ],
+   "dial": [
+    "#FFF7E6",
+    "#F6E8C8"
+   ],
+   "dialShade": [
+    "#E6D3AA",
+    "#CDB685"
+   ],
+   "hands": [
+    "#3A2A3F",
+    "#2A1D36"
+   ],
+   "cord": [
+    "#D9C6A0",
+    "#C9B48C"
+   ],
+   "glass": [
+    "#FFFFFF",
+    "#D9D2FF"
+   ],
+   "glow": [
+    "#FFD36B",
+    "#FFC24A"
+   ]
+  },
+  "parts": {
+   "dial": {
+    "label": "Dial",
+    "at": [
+     110,
+     56
+    ]
+   },
+   "gear_train": {
+    "label": "Gear train",
+    "at": [
+     74,
+     196
+    ]
+   },
+   "escape_wheel": {
+    "label": "Escape wheel",
+    "at": [
+     110,
+     236
+    ]
+   },
+   "anchor": {
+    "label": "Anchor",
+    "at": [
+     110,
+     190
+    ]
+   },
+   "pendulum": {
+    "label": "Pendulum",
+    "at": [
+     110,
+     285
+    ]
+   },
+   "bob": {
+    "label": "Bob",
+    "at": [
+     110,
+     330
+    ]
+   },
+   "weight": {
+    "label": "Weight",
+    "at": [
+     63,
+     292
+    ]
+   }
+  },
+  "anchors": {
+   "suspension": [
+    110,
+    172
+   ],
+   "bob": [
+    110,
+    330
+   ],
+   "dial": [
+    110,
+    80
+   ],
+   "weight": [
+    63,
+    322
+   ],
+   "base": [
+    110,
+    416
+   ]
+  },
+  "params": {
+   "length": {
+    "min": 0,
+    "max": 1,
+    "value": 0.75,
+    "about": "pendulum length: short (fast swing) to long (slow swing)"
+   }
+  },
+  "shapes": [
+   {
+    "d": "M40 156 L180 156 L180 386 L40 386 Z",
+    "fill": {
+     "linear": [
+      40,
+      0,
+      180,
+      0
+     ],
+     "stops": [
+      "woodLight",
+      "wood",
+      "woodDark"
+     ]
+    }
+   },
+   {
+    "d": "M42 200 C46 240 44 300 46 360 M174 190 C176 250 172 310 176 370",
+    "stroke": "woodDark/0.3",
+    "width": 2
+   },
+   {
+    "d": "M180 164 L206 174 L206 368 L180 378 Z",
+    "fill": {
+     "linear": [
+      180,
+      0,
+      206,
+      0
+     ],
+     "stops": [
+      "woodDark",
+      "wood"
+     ]
+    }
+   },
+   {
+    "d": "M186 180 L200 185 L200 357 L186 362 Z",
+    "stroke": "woodDark",
+    "width": 2
+   },
+   {
+    "d": "M192.5 272 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": {
+     "radial": [
+      195,
+      270,
+      4
+     ],
+     "stops": [
+      "brassLight",
+      "brassDark"
+     ]
+    }
+   },
+   {
+    "d": "M32 386 L188 386 L188 410 L32 410 Z",
+    "fill": {
+     "linear": [
+      0,
+      386,
+      0,
+      410
+     ],
+     "stops": [
+      "wood",
+      "woodDark"
+     ]
+    }
+   },
+   {
+    "d": "M52 392 L168 392 Q172 392 172 396 L172 402 Q172 406 168 406 L52 406 Q48 406 48 402 L48 396 Q48 392 52 392 Z",
+    "stroke": "woodDark",
+    "width": 2
+   },
+   {
+    "d": "M54 394 L166 394 L166 397 L54 397 Z",
+    "fill": "#FFFFFF/0.18",
+    "blur": 1.5
+   },
+   {
+    "d": "M26 380 Q26 376 30 376 L190 376 Q194 376 194 380 L194 388 L26 388 Z",
+    "fill": {
+     "linear": [
+      0,
+      376,
+      0,
+      388
+     ],
+     "stops": [
+      "woodLight",
+      "woodDark"
+     ]
+    }
+   },
+   {
+    "d": "M36 410 L58 410 L55 418 L39 418 Z M162 410 L184 410 L181 418 L165 418 Z",
+    "fill": "woodDark"
+   },
+   {
+    "d": "M34 156 L34 62 C34 28 68 12 110 12 C152 12 186 28 186 62 L186 156 Z",
+    "fill": {
+     "linear": [
+      34,
+      12,
+      186,
+      156
+     ],
+     "stops": [
+      "woodLight",
+      "wood",
+      "woodDark"
+     ]
+    }
+   },
+   {
+    "d": "M26 66 C26 22 66 2 110 2 C154 2 194 22 194 66 L186 64 C186 30 152 14 110 14 C68 14 34 30 34 64 Z",
+    "fill": {
+     "linear": [
+      0,
+      2,
+      0,
+      66
+     ],
+     "stops": [
+      "woodLight",
+      "woodDark"
+     ]
+    }
+   },
+   {
+    "d": "M32 56 C36 24 70 8 110 8",
+    "stroke": "#FFFFFF/0.3",
+    "width": 2.5,
+    "blur": 1
+   },
+   {
+    "d": "M103 6 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0",
+    "fill": {
+     "radial": [
+      108,
+      3,
+      8
+     ],
+     "stops": [
+      "brassLight",
+      "brass",
+      "brassDark"
+     ]
+    }
+   },
+   {
+    "d": "M172 40 C181 48 186 55 186 62 L186 156 L174 156 L174 62 C174 54 173 47 172 40 Z",
+    "fill": "woodDark/0.55"
+   },
+   {
+    "d": "M42 64 C44 38 70 22 104 20 C78 28 56 44 50 68 Z",
+    "fill": "#FFFFFF/0.22",
+    "blur": 3
+   },
+   {
+    "d": "M28 150 L192 150 Q196 150 196 154 L196 162 L24 162 L24 154 Q24 150 28 150 Z",
+    "fill": {
+     "linear": [
+      0,
+      150,
+      0,
+      162
+     ],
+     "stops": [
+      "woodLight",
+      "woodDark"
+     ]
+    }
+   },
+   {
+    "d": "M44 164 L50 164 L50 376 L44 376 Z",
+    "fill": "#FFFFFF/0.16",
+    "blur": 2
+   },
+   {
+    "d": "M170 164 L178 164 L178 376 L170 376 Z",
+    "fill": "woodDark/0.5"
+   },
+   {
+    "d": "M58 166 L162 166 Q170 166 170 174 L170 368 Q170 376 162 376 L58 376 Q50 376 50 368 L50 174 Q50 166 58 166 Z",
+    "fill": {
+     "radial": [
+      110,
+      250,
+      170
+     ],
+     "stops": [
+      "back",
+      "backDark"
+     ]
+    }
+   },
+   {
+    "d": "M50 166 L170 166 L170 196 L50 196 Z",
+    "fill": {
+     "linear": [
+      0,
+      166,
+      0,
+      196
+     ],
+     "stops": [
+      "backDark/0.9",
+      "backDark/0"
+     ]
+    }
+   },
+   {
+    "d": "M54 300 a56 56 0 1 0 112 0 a56 56 0 1 0 -112 0",
+    "fill": "glow/0.16",
+    "blur": 22
+   },
+   {
+    "d": "M58 166 L162 166 Q170 166 170 174 L170 368 Q170 376 162 376 L58 376 Q50 376 50 368 L50 174 Q50 166 58 166 Z",
+    "stroke": "woodDark",
+    "width": 3
+   },
+   {
+    "d": "M48 80 a62 62 0 1 0 124 0 a62 62 0 1 0 -124 0",
+    "fill": "glow/0.3",
+    "blur": 14
+   },
+   {
+    "d": "M57 85 a56 56 0 1 0 112 0 a56 56 0 1 0 -112 0",
+    "fill": "woodDark/0.7",
+    "blur": 5
+   },
+   {
+    "d": "M54 80 a56 56 0 1 0 112 0 a56 56 0 1 0 -112 0",
+    "fill": {
+     "radial": [
+      92,
+      60,
+      76
+     ],
+     "stops": [
+      "brassLight",
+      "brass",
+      "brassDark"
+     ]
+    },
+    "part": "dial"
+   },
+   {
+    "d": "M64 80 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0",
+    "fill": {
+     "radial": [
+      96,
+      64,
+      60
+     ],
+     "stops": [
+      "dial",
+      "dialShade"
+     ]
+    },
+    "part": "dial"
+   },
+   {
+    "d": "M72 80 a38 38 0 1 0 76 0 a38 38 0 1 0 -76 0 M80 80 a30 30 0 1 0 60 0 a30 30 0 1 0 -60 0",
+    "stroke": "dialShade",
+    "width": 2,
+    "part": "dial"
+   },
+   {
+    "d": "M106.8 46 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 M124.8 50.6 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M137.2 63 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M140.8 80 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 M137.2 97 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M124.8 109.4 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M106.8 114 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 M90.8 109.4 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M78.4 97 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M72.8 80 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 M78.4 63 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M90.8 50.6 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0",
+    "fill": "hands",
+    "part": "dial"
+   },
+   {
+    "d": "M40 148 C40 128 50 118 62 120 C56 128 52 138 54 148 Z M180 148 C180 128 170 118 158 120 C164 128 168 138 166 148 Z",
+    "fill": {
+     "linear": [
+      0,
+      118,
+      0,
+      148
+     ],
+     "stops": [
+      "brassLight",
+      "brassDark"
+     ]
+    }
+   },
+   {
+    "d": "M108 84 L89 69 C87 67 89 64 92 66 L113 78 Z",
+    "fill": "hands",
+    "part": "dial"
+   },
+   {
+    "d": "M107 79 L141 61 C143 60 145 63 143 64 L112 84 Z",
+    "fill": "hands",
+    "part": "dial"
+   },
+   {
+    "d": "M105 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+    "fill": {
+     "radial": [
+      108,
+      78,
+      5
+     ],
+     "stops": [
+      "brassLight",
+      "brassDark"
+     ]
+    },
+    "part": "dial"
+   },
+   {
+    "d": "M72 62 C80 44 96 36 114 36 C98 44 86 54 80 72 Z",
+    "fill": "glass/0.5",
+    "blur": 2
+   },
+   {
+    "d": "M63 196 L63 262 M157 188 L157 290",
+    "stroke": "cord",
+    "width": 2
+   },
+   {
+    "d": "M57 262 L69 262 Q72 262 72 265 L72 319 Q72 322 69 322 L57 322 Q54 322 54 319 L54 265 Q54 262 57 262 Z",
+    "fill": {
+     "linear": [
+      54,
+      0,
+      72,
+      0
+     ],
+     "stops": [
+      "brassLight",
+      "brass",
+      "brassDark"
+     ]
+    },
+    "part": "weight"
+   },
+   {
+    "d": "M151 290 L163 290 Q166 290 166 293 L166 347 Q166 350 163 350 L151 350 Q148 350 148 347 L148 293 Q148 290 151 290 Z",
+    "fill": {
+     "linear": [
+      148,
+      0,
+      166,
+      0
+     ],
+     "stops": [
+      "brassLight",
+      "brass",
+      "brassDark"
+     ]
+    },
+    "part": "weight"
+   },
+   {
+    "d": "M54 272 L72 272 M54 312 L72 312 M148 300 L166 300 M148 340 L166 340",
+    "stroke": "brassDark/0.7",
+    "width": 2,
+    "part": "weight"
+   },
+   {
+    "d": "M59 262 C59 255 67 255 67 262 M153 290 C153 283 161 283 161 290",
+    "stroke": "brassDark",
+    "width": 2.5,
+    "part": "weight"
+   },
+   {
+    "d": "M57 266 L60 266 L60 318 L57 318 Z M151 294 L154 294 L154 346 L151 346 Z",
+    "fill": "#FFFFFF/0.4",
+    "blur": 1.5
+   },
+   {
+    "d": "M62 168 L158 168 Q164 168 164 174 L164 244 Q164 250 158 250 L62 250 Q56 250 56 244 L56 174 Q56 168 62 168 Z",
+    "fill": {
+     "linear": [
+      0,
+      168,
+      0,
+      250
+     ],
+     "stops": [
+      "brassDark/0.75",
+      "brassDark/0.4"
+     ]
+    }
+   },
+   {
+    "d": "M62 168 L158 168 Q164 168 164 174 L164 244 Q164 250 158 250 L62 250 Q56 250 56 244 L56 174 Q56 168 62 168 Z",
+    "stroke": "brassDark",
+    "width": 2
+   },
+   {
+    "d": "M59 174 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M155 174 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M59 244 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M155 244 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+    "fill": "brass"
+   },
+   {
+    "d": "M102 164 L118 164 L118 176 L102 176 Z",
+    "fill": {
+     "linear": [
+      102,
+      0,
+      118,
+      0
+     ],
+     "stops": [
+      "steel",
+      "steelDark"
+     ]
+    }
+   },
+   {
+    "d": "M108 172 L112 172 L112 330 L108 330 Z",
+    "fill": {
+     "linear": [
+      108,
+      0,
+      112,
+      0
+     ],
+     "stops": [
+      "steel",
+      "steelDark"
+     ]
+    },
+    "part": "pendulum",
+    "change": {
+     "param": "length",
+     "scale": [
+      0.7,
+      1.1
+     ],
+     "origin": [
+      110,
+      172
+     ]
+    },
+    "motion": {
+     "kind": "sway",
+     "amount": 5,
+     "period": 2,
+     "origin": [
+      110,
+      172
+     ]
+    }
+   },
+   {
+    "d": "M93 196 L98 196 M90.5 205.5 L94.8 208 M83.5 212.5 L86 216.8 M74 215 L74 220 M64.5 212.5 L62 216.8 M57.5 205.5 L53.2 208 M55 196 L50 196 M57.5 186.5 L53.2 184 M64.5 179.5 L62 175.2 M74 177 L74 172 M83.5 179.5 L86 175.2 M90.5 186.5 L94.8 184",
+    "stroke": "brassDark",
+    "width": 4.5,
+    "part": "gear_train"
+   },
+   {
+    "d": "M54 196 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0",
+    "fill": {
+     "radial": [
+      68,
+      190,
+      24
+     ],
+     "stops": [
+      "brassLight",
+      "brass",
+      "brassDark"
+     ]
+    },
+    "part": "gear_train"
+   },
+   {
+    "d": "M61 196 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
+    "stroke": "brassDark",
+    "width": 2,
+    "part": "gear_train"
+   },
+   {
+    "d": "M74 183 L74 209 M61 196 L87 196",
+    "stroke": "brassDark",
+    "width": 3,
+    "part": "gear_train"
+   },
+   {
+    "d": "M70 196 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+    "fill": "brassLight",
+    "part": "gear_train"
+   },
+   {
+    "d": "M159 188 L163 188 M157.3 194.5 L160.7 196.5 M152.5 199.3 L154.5 202.7 M146 201 L146 205 M139.5 199.3 L137.5 202.7 M134.7 194.5 L131.3 196.5 M133 188 L129 188 M134.7 181.5 L131.3 179.5 M139.5 176.7 L137.5 173.3 M146 175 L146 171 M152.5 176.7 L154.5 173.3 M157.3 181.5 L160.7 179.5",
+    "stroke": "brassDark",
+    "width": 4,
+    "part": "gear_train"
+   },
+   {
+    "d": "M132 188 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0",
+    "fill": {
+     "radial": [
+      141,
+      183,
+      18
+     ],
+     "stops": [
+      "brassLight",
+      "brass",
+      "brassDark"
+     ]
+    },
+    "part": "gear_train"
+   },
+   {
+    "d": "M146 179 L146 197 M137 188 L155 188",
+    "stroke": "brassDark",
+    "width": 2.5,
+    "part": "gear_train"
+   },
+   {
+    "d": "M142.5 188 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+    "fill": "brassLight",
+    "part": "gear_train"
+   },
+   {
+    "d": "M60 186 C64 180 70 178 76 179 C70 181 66 184 63 190 Z M136 180 C139 176 143 175 147 176 C143 177 140 179 138 183 Z",
+    "fill": "#FFFFFF/0.5",
+    "blur": 1.2
+   },
+   {
+    "d": "M125 224 L130.5 228.4 L123 231.5 L125.6 238 L117.5 237 L116.5 244 L110 239 L105.6 244.5 L102.5 237 L96 239.6 L97 231.5 L90 230.5 L95 224 L89.5 219.6 L97 216.5 L94.4 210 L102.5 211 L103.5 204 L110 209 L114.4 203.5 L117.5 211 L124 208.4 L123 216.5 L130 217.5 Z",
+    "fill": {
+     "radial": [
+      104,
+      218,
+      26
+     ],
+     "stops": [
+      "brassLight",
+      "brass",
+      "brassDark"
+     ]
+    },
+    "part": "escape_wheel",
+    "motion": {
+     "kind": "spin",
+     "amount": 1,
+     "period": 30,
+     "origin": [
+      110,
+      224
+     ]
+    }
+   },
+   {
+    "d": "M100 224 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0",
+    "fill": "backDark/0.7",
+    "part": "escape_wheel"
+   },
+   {
+    "d": "M100 224 L120 224 M110 214 L110 234",
+    "stroke": "brass",
+    "width": 3,
+    "part": "escape_wheel",
+    "motion": {
+     "kind": "spin",
+     "amount": 1,
+     "period": 30,
+     "origin": [
+      110,
+      224
+     ]
+    }
+   },
+   {
+    "d": "M106 224 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+    "fill": "brassLight",
+    "part": "escape_wheel"
+   },
+   {
+    "d": "M110 182 C100 182 92 192 90 204 L94 212 L99 210 C99 200 104 194 110 194 C116 194 121 200 121 210 L126 212 L130 204 C128 192 120 182 110 182 Z",
+    "fill": {
+     "linear": [
+      90,
+      182,
+      130,
+      212
+     ],
+     "stops": [
+      "steel",
+      "steelDark"
+     ]
+    },
+    "part": "anchor",
+    "motion": {
+     "kind": "sway",
+     "amount": 4,
+     "period": 2,
+     "origin": [
+      110,
+      186
+     ]
+    }
+   },
+   {
+    "d": "M96 200 C98 192 103 186 109 185 C104 189 100 194 99 201 Z",
+    "fill": "#FFFFFF/0.45",
+    "blur": 1,
+    "part": "anchor",
+    "motion": {
+     "kind": "sway",
+     "amount": 4,
+     "period": 2,
+     "origin": [
+      110,
+      186
+     ]
+    }
+   },
+   {
+    "d": "M106 186 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+    "fill": {
+     "radial": [
+      109,
+      185,
+      4
+     ],
+     "stops": [
+      "brassLight",
+      "brassDark"
+     ]
+    },
+    "part": "anchor"
+   },
+   {
+    "d": "M82 330 a28 28 0 1 0 56 0 a28 28 0 1 0 -56 0",
+    "fill": "glow/0.4",
+    "blur": 10,
+    "change": {
+     "param": "length",
+     "translate": [
+      [
+       0,
+       -47
+      ],
+      [
+       0,
+       16
+      ]
+     ]
+    },
+    "motion": {
+     "kind": "sway",
+     "amount": 5,
+     "period": 2,
+     "origin": [
+      110,
+      172
+     ]
+    }
+   },
+   {
+    "d": "M91 330 a19 19 0 1 0 38 0 a19 19 0 1 0 -38 0",
+    "fill": {
+     "radial": [
+      103,
+      322,
+      26
+     ],
+     "stops": [
+      "brassLight",
+      "brass",
+      "brassDark"
+     ]
+    },
+    "part": "bob",
+    "change": {
+     "param": "length",
+     "translate": [
+      [
+       0,
+       -47
+      ],
+      [
+       0,
+       16
+      ]
+     ]
+    },
+    "motion": {
+     "kind": "sway",
+     "amount": 5,
+     "period": 2,
+     "origin": [
+      110,
+      172
+     ]
+    }
+   },
+   {
+    "d": "M91 330 a19 19 0 1 0 38 0 a19 19 0 1 0 -38 0",
+    "stroke": "brassDark",
+    "width": 2,
+    "part": "bob",
+    "change": {
+     "param": "length",
+     "translate": [
+      [
+       0,
+       -47
+      ],
+      [
+       0,
+       16
+      ]
+     ]
+    },
+    "motion": {
+     "kind": "sway",
+     "amount": 5,
+     "period": 2,
+     "origin": [
+      110,
+      172
+     ]
+    }
+   },
+   {
+    "d": "M98 324 C100 317 106 313 113 313 C107 317 103 321 102 328 Z",
+    "fill": "#FFFFFF/0.55",
+    "blur": 1.5,
+    "part": "bob",
+    "change": {
+     "param": "length",
+     "translate": [
+      [
+       0,
+       -47
+      ],
+      [
+       0,
+       16
+      ]
+     ]
+    },
+    "motion": {
+     "kind": "sway",
+     "amount": 5,
+     "period": 2,
+     "origin": [
+      110,
+      172
+     ]
+    }
+   },
+   {
+    "d": "M107 349 L113 349 L113 355 L107 355 Z",
+    "fill": "steelDark",
+    "part": "bob",
+    "change": {
+     "param": "length",
+     "translate": [
+      [
+       0,
+       -47
+      ],
+      [
+       0,
+       16
+      ]
+     ]
+    },
+    "motion": {
+     "kind": "sway",
+     "amount": 5,
+     "period": 2,
+     "origin": [
+      110,
+      172
+     ]
+    }
+   },
+   {
+    "d": "M60 260 L78 260 L60 300 Z M60 310 L70 310 L60 332 Z",
+    "fill": "glass/0.12",
+    "blur": 2
+   },
+   {
+    "d": "M150 172 L160 172 L160 196 L140 236 Z",
+    "fill": "glass/0.1",
+    "blur": 3
+   }
+  ]
+ },
+ "renders": {
+  "night": "renders/pendulum-clock-movement-night.png",
+  "day": "renders/pendulum-clock-movement-day.png"
+ },
+ "checks": {
+  "look": 57,
+  "scores": {
+   "fill": 3,
+   "focus": 4,
+   "depth": 4,
+   "type": 3,
+   "fit": 4,
+   "setting": 2,
+   "polish": 3
+  },
+  "note": "The clock is a small hero in the middle of a mostly empty stage with a generic tile-wall backdrop, and the leader-line labels and timeline text are small, with the pendulum bob and weight details cramped inside the tiny case.",
+  "layout": "pass",
+  "date": "2026-12-13"
+ }
+}

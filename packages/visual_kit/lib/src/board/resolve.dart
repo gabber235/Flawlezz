@@ -656,7 +656,12 @@ class _Builder {
     ];
     var main = area;
     if (timelines.isNotEmpty && others.isNotEmpty) {
-      final h = math.min(area.height * .36, 170.0);
+      // Room for event labels above the line and year ticks below it, at
+      // the board's type size, even on a short stage.
+      final h = math.min(
+        math.max(area.height * .36, 116.0),
+        math.min(170.0, area.height * .5),
+      );
       main = Rect.fromLTRB(
         area.left,
         area.top,
