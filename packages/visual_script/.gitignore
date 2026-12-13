@@ -9,3 +9,5 @@ eval/runs/dbg/
 # Library candidates are work in progress; only entries that pass join.
 library/candidates/
 eval/runs/**/*.mcp.json
+# Renders are made from the entries on demand (eval/library_render_test.dart).
+library/renders/

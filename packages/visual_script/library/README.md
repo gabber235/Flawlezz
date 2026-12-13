@@ -3,7 +3,7 @@
 Illustrated subjects and scene layouts that a strong model builds offline, with no time limit, so the fast tutor model only has to search, pick, place and fill in data within the 30 second budget.
 
 - `entries/<id>.json`: one entry per file. The app reads these through `LibraryEntry.fromJson` (`packages/visual_kit/lib/src/library/entry.dart`).
-- `renders/<id>-day.png`, `renders/<id>-night.png`: the entry's example scene, small.
+- `renders/<id>-day.png`, `renders/<id>-night.png`: the entry's example scene, small. Not in git: they are derived from the entries, so `flutter test eval/library_render_test.dart` makes them on demand, and the checker writes them when an entry joins. In the product the backend renders and stores them next to the entries (object storage), keyed by id and version.
 - `candidates/`: entries the builder made that have not passed the checks yet (not committed).
 - `plan.json`: what the builder was asked to make.
 
