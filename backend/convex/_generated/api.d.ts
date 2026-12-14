@@ -25,7 +25,9 @@ import type * as recall from "../recall.js";
 import type * as scripted from "../scripted.js";
 import type * as seal from "../seal.js";
 import type * as tools from "../tools.js";
+import type * as trials from "../trials.js";
 import type * as tutor from "../tutor.js";
+import type * as usage from "../usage.js";
 
 import type {
   ApiFromModules,
@@ -51,7 +53,9 @@ declare const fullApi: ApiFromModules<{
   scripted: typeof scripted;
   seal: typeof seal;
   tools: typeof tools;
+  trials: typeof trials;
   tutor: typeof tutor;
+  usage: typeof usage;
 }>;
 
 /**

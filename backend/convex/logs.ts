@@ -21,6 +21,7 @@ import {
 } from "./_generated/server.js";
 import { signedIn } from "./auth.ts";
 import { required } from "./env.ts";
+import { reportedCost } from "./usage.ts";
 
 const day = 24 * 60 * 60 * 1000;
 
@@ -81,11 +82,40 @@ export const onCallUsage: UsageHandler = async (ctx, args) => {
 	const raw = waiting.get(callKey(args));
 	waiting.delete(callKey(args));
 	try {
+		await meter(ctx, args);
+	} catch (error) {
+		console.error("Could not record a model call's usage", error);
+	}
+	try {
 		await logCall(ctx, args, raw);
 	} catch (error) {
 		console.error("Could not log a model call", error);
 	}
 };
+
+/** Records the call's tokens and cost, and charges a trial lesson's call to the trial. */
+async function meter(
+	ctx: Parameters<UsageHandler>[0],
+	args: Parameters<UsageHandler>[1],
+) {
+	const { userId, threadId } = args;
+	if (!(userId && threadId)) return;
+	const lesson: { trial?: boolean } | null = await ctx.runQuery(
+		internal.lessons.byThread,
+		{ threadId },
+	);
+	await ctx.runMutation(internal.usage.record, {
+		userId,
+		threadId,
+		kind: "tutor",
+		provider: args.provider,
+		model: args.model,
+		inputTokens: args.usage.inputTokens ?? 0,
+		outputTokens: args.usage.outputTokens ?? 0,
+		costUsd: reportedCost(args.providerMetadata),
+		trial: Boolean(lesson?.trial),
+	});
+}
 
 async function logCall(
 	ctx: Parameters<UsageHandler>[0],

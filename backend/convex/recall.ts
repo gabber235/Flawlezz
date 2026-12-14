@@ -18,10 +18,12 @@ import {
 	internalMutation,
 	internalQuery,
 } from "./_generated/server.js";
+import { required } from "./env.ts";
 import { openKey } from "./keys.ts";
 import { embedModel, judgeModel } from "./models.ts";
 import type { Provider } from "./schema.ts";
 import { scriptedEmbed, scriptedJudge } from "./scripted.ts";
+import { reportedCost } from "./usage.ts";
 
 type Ctx = Pick<ActionCtx, "runQuery" | "runMutation">;
 type Found = { _id: Id<"notes">; key: string; text: string };
@@ -29,29 +31,78 @@ type Embedder = NonNullable<ReturnType<typeof embedModel>>;
 type Stored = Found & { embedding?: ArrayBuffer; embedModel?: string };
 type Recalled = { turn: string; kept: Id<"notes">[]; text: string };
 
+/** Records a helper call's tokens and cost, charged to the lesson's trial if it has one. */
+type Meter = (
+	kind: "judge" | "embed",
+	model: string,
+	usage: {
+		inputTokens?: number | undefined;
+		outputTokens?: number | undefined;
+	},
+	providerMetadata?: unknown,
+) => Promise<void>;
+
 /** Memory's helper models for a lesson, or null when the learner turned helpers off. */
-export type Helpers = { judge: LanguageModelV4; embed: Embedder | null };
+export type Helpers = {
+	judge: LanguageModelV4;
+	embed: Embedder | null;
+	meter: Meter;
+};
 
 export async function helpersFor(
 	ctx: Ctx,
-	lesson: { userId: string; provider: Provider },
+	lesson: {
+		userId: string;
+		threadId: string;
+		provider: Provider;
+		trial?: boolean;
+	},
 ): Promise<Helpers | null> {
-	// Helpers run on the key that pays for the lesson. On the learner's own key they can turn
-	// them off; a hosted trial lesson will use our key here, with helpers always on.
-	const profile: { helpers: boolean } = await ctx.runQuery(
-		internal.profile.ofUser,
-		{ userId: lesson.userId },
-	);
-	if (!profile.helpers) return null;
+	const trial = Boolean(lesson.trial);
+	const meter: Meter = async (kind, model, usage, providerMetadata) => {
+		await ctx.runMutation(internal.usage.record, {
+			userId: lesson.userId,
+			threadId: lesson.threadId,
+			kind,
+			provider: lesson.provider,
+			model,
+			inputTokens: usage.inputTokens ?? 0,
+			outputTokens: usage.outputTokens ?? 0,
+			costUsd: reportedCost(providerMetadata),
+			trial,
+		});
+	};
 	if (process.env.TUTOR_SCRIPT === "1") {
-		return { judge: scriptedJudge([1, 2, 3]), embed: scriptedEmbed };
+		return trial || (await helpersOn(ctx, lesson.userId))
+			? { judge: scriptedJudge([1, 2, 3]), embed: scriptedEmbed, meter }
+			: null;
 	}
+	// Helpers run on the key that pays for the lesson: on a trial our key, always on; on the
+	// learner's own key theirs, and they can turn them off.
+	if (trial) {
+		const key = required("HOSTED_OPENROUTER_API_KEY");
+		return {
+			judge: judgeModel("openrouter", key),
+			embed: embedModel("openrouter", key),
+			meter,
+		};
+	}
+	if (!(await helpersOn(ctx, lesson.userId))) return null;
 	const key = await openKey(ctx, lesson.userId, lesson.provider);
 	if (key === null) return null;
 	return {
 		judge: judgeModel(lesson.provider, key),
 		embed: embedModel(lesson.provider, key),
+		meter,
 	};
+}
+
+async function helpersOn(ctx: Ctx, userId: string): Promise<boolean> {
+	const profile: { helpers: boolean } = await ctx.runQuery(
+		internal.profile.ofUser,
+		{ userId },
+	);
+	return profile.helpers;
 }
 
 /** A vector scaled to length 1, as bytes, so a dot product is the cosine. */
@@ -82,6 +133,7 @@ async function byMeaning(
 	userId: string,
 	query: string,
 	embed: Embedder,
+	meter: Meter,
 ): Promise<Found[]> {
 	const notes: Stored[] = await ctx.runQuery(internal.notes.forMeaning, {
 		userId,
@@ -90,10 +142,11 @@ async function byMeaning(
 	const stale = notes
 		.filter((n) => !n.embedding || n.embedModel !== embed.id)
 		.slice(0, embedBatch);
-	const { embeddings } = await embedMany({
+	const { embeddings, usage } = await embedMany({
 		model: embed.model,
 		values: [query, ...stale.map((n) => n.text)],
 	});
+	await meter("embed", embed.id, { inputTokens: usage.tokens });
 	const vectors = new Map<string, Float32Array>();
 	await Promise.all(
 		stale.map(async (n, i) => {
@@ -144,7 +197,9 @@ export async function searchNotes(
 		}),
 	];
 	if (helpers?.embed) {
-		lists.push(await byMeaning(ctx, userId, query, helpers.embed));
+		lists.push(
+			await byMeaning(ctx, userId, query, helpers.embed, helpers.meter),
+		);
 	}
 	const scores = new Map<string, { note: Found; score: number }>();
 	for (const list of lists) {
@@ -165,12 +220,12 @@ const maxKept = 3;
 const maxCandidates = 8;
 
 async function judge(
-	model: LanguageModelV4,
+	{ judge: model, meter }: Helpers,
 	message: string,
 	before: string,
 	candidates: Found[],
 ): Promise<Found[]> {
-	const { output } = await generateText({
+	const { output, usage, providerMetadata, response } = await generateText({
 		model,
 		output: Output.object({
 			schema: z.object({ keep: z.array(z.number().int()) }),
@@ -184,6 +239,7 @@ async function judge(
 			.filter(Boolean)
 			.join("\n\n"),
 	});
+	await meter("judge", response.modelId, usage, providerMetadata);
 	return [...new Set(output.keep)]
 		.filter((i) => i >= 1 && i <= candidates.length)
 		.slice(0, maxKept)
@@ -297,7 +353,7 @@ async function recallTurn(
 	);
 	const kept = candidates.length
 		? await judge(
-				helpers.judge,
+				helpers,
 				text,
 				before
 					.slice(-4)
