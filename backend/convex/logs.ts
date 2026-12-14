@@ -174,7 +174,7 @@ export const add = internalMutation({
 });
 
 // R2 speaks the S3 API. Each log becomes one object, named so an account's logs share a prefix.
-function r2() {
+export function r2() {
 	const client = new AwsClient({
 		accessKeyId: required("R2_ACCESS_KEY_ID"),
 		secretAccessKey: required("R2_SECRET_ACCESS_KEY"),
@@ -195,7 +195,7 @@ function r2() {
 }
 
 // Account ids are Convex ids, so keys need no escaping.
-const prefixOf = (userId: string) => `logs/${userId}/`;
+export const prefixOf = (userId: string) => `logs/${userId}/`;
 const objectKey = (log: {
 	userId: string;
 	_id: string;
@@ -298,7 +298,7 @@ export const archive = internalAction({
 });
 
 /** Every R2 key under a prefix, page by page. */
-async function listKeys(
+export async function listKeys(
 	send: ReturnType<typeof r2>["send"],
 	prefix: string,
 ): Promise<string[]> {
@@ -334,7 +334,7 @@ export const forget = internalAction({
 	args: { userId: v.string() },
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		for (;;) {
+		while (true) {
 			const rows: LogRow[] = await ctx.runQuery(internal.logs.ofUser, args);
 			await dropAll(
 				ctx,
@@ -350,4 +350,40 @@ export const forget = internalAction({
 		}
 		return null;
 	},
+});
+
+/** An account's logs still in Convex, newest first. */
+export const recentFor = internalQuery({
+	args: { userId: v.string() },
+	returns: v.array(
+		v.object({
+			logId: v.id("logs"),
+			at: v.number(),
+			threadId: v.string(),
+			model: v.string(),
+			inputTokens: v.number(),
+			outputTokens: v.number(),
+		}),
+	),
+	handler: async (ctx, args) => {
+		const rows = await ctx.db
+			.query("logs")
+			.withIndex("by_user", (q) => q.eq("userId", args.userId))
+			.order("desc")
+			.take(100);
+		return rows.map((r) => ({
+			logId: r._id,
+			at: r._creationTime,
+			threadId: r.threadId,
+			model: r.model,
+			inputTokens: r.inputTokens,
+			outputTokens: r.outputTokens,
+		}));
+	},
+});
+
+export const fileOf = internalQuery({
+	args: { logId: v.id("logs") },
+	returns: v.union(v.id("_storage"), v.null()),
+	handler: async (ctx, args) => (await ctx.db.get(args.logId))?.file ?? null,
 });

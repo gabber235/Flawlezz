@@ -172,6 +172,7 @@ export const listInvites = internalQuery({
 			budgetUsd: v.number(),
 			days: v.number(),
 			note: v.union(v.string(), v.null()),
+			createdBy: v.string(),
 			state: v.union(
 				v.literal("open"),
 				v.literal("redeemed"),
@@ -188,6 +189,7 @@ export const listInvites = internalQuery({
 			budgetUsd: i.budgetUsd,
 			days: i.days,
 			note: i.note ?? null,
+			createdBy: i.createdBy,
 			state: i.revoked
 				? ("revoked" as const)
 				: i.redeemedBy

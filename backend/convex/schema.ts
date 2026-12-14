@@ -135,6 +135,17 @@ export default defineSchema({
 		revlog: v.any(),
 	}).index("by_idea", ["ideaId"]),
 
+	// Every call to the MCP server's admin tools, with who made it.
+	mcpCalls: defineTable({
+		userId: v.string(),
+		email: v.string(),
+		tool: v.string(),
+		args: v.string(),
+		ok: v.boolean(),
+		error: v.optional(v.string()),
+		ms: v.number(),
+	}),
+
 	// Learners who opted out of logging. Everyone else is logged, as said at sign up.
 	logOptOuts: defineTable({ userId: v.string() }).index("by_user", ["userId"]),
 });

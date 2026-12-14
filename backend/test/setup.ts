@@ -4,9 +4,10 @@ import { convexTest } from "convex-test";
 import { components } from "../convex/_generated/api.js";
 import schema from "../convex/schema.ts";
 
-function globModules(dir: string, prefix: string) {
+function globModules(dir: string, prefix: string, skip?: string) {
 	const modules: Record<string, () => Promise<unknown>> = {};
 	for (const file of new Bun.Glob("**/*.{ts,js}").scanSync(dir)) {
+		if (skip && file.startsWith(skip)) continue;
 		if (!(file.endsWith(".d.ts") || file.includes(".test."))) {
 			modules[`${prefix}${file}`] = () => import(dir + file);
 		}
@@ -14,9 +15,12 @@ function globModules(dir: string, prefix: string) {
 	return modules;
 }
 
-export const modules = globModules(
-	new URL("../convex/", import.meta.url).pathname,
-	"../convex/",
+// Better Auth is installed in convex/betterAuth, as its own component.
+const convexDir = new URL("../convex/", import.meta.url).pathname;
+export const modules = globModules(convexDir, "../convex/", "betterAuth/");
+const authModules = globModules(
+	`${convexDir}betterAuth/`,
+	"../convex/betterAuth/",
 );
 
 const componentDir = (pkg: string) =>
@@ -25,22 +29,20 @@ const componentDir = (pkg: string) =>
 		"src/component/",
 	);
 const agentDir = componentDir("@convex-dev/agent");
-const authDir = componentDir("@convex-dev/better-auth");
 
 /** A fresh backend with the Agent and Better Auth components. */
 export async function testBackend() {
 	const t = convexTest(schema, modules);
-	for (const [name, dir] of [
-		["agent", agentDir],
-		["betterAuth", authDir],
-	] as const) {
-		const componentSchema = (await import(`${dir}schema.ts`)).default;
-		t.registerComponent(
-			name,
-			componentSchema,
-			globModules(dir, "./component/"),
-		);
-	}
+	t.registerComponent(
+		"agent",
+		(await import(`${agentDir}schema.ts`)).default,
+		globModules(agentDir, "./component/"),
+	);
+	t.registerComponent(
+		"betterAuth",
+		(await import("../convex/betterAuth/schema.ts")).default,
+		authModules,
+	);
 	return t;
 }
 
