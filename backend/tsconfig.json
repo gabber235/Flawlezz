@@ -5,5 +5,5 @@
 	"compilerOptions": {
 		"exactOptionalPropertyTypes": false
 	},
-	"include": ["convex", "test"]
+	"include": ["convex", "test", "eval"]
 }
