@@ -1,0 +1,16 @@
+{
+	"name": "@flawlezz/backend",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "convex dev"
+	},
+	"dependencies": {
+		"@convex-dev/better-auth": "0.13.1",
+		"better-auth": "1.7.30",
+		"convex": "1.51.2"
+	},
+	"devDependencies": {
+		"convex-test": "0.0.76"
+	}
+}

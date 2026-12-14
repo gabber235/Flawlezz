@@ -15,7 +15,8 @@
 			"!spikes",
 			"!shell/gen",
 			"!CHANGELOG.md",
-			"!packages/visual_script/eval/runs"
+			"!packages/visual_script/eval/runs",
+			"!backend/convex/_generated"
 		]
 	},
 	"linter": {
