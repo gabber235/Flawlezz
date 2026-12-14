@@ -173,6 +173,7 @@ const objectKey = (log: {
 }) =>
 	`${prefixOf(log.userId)}${new Date(log._creationTime).toISOString().slice(0, 10)}/${log._id}.json`;
 
+type LogRow = typeof logRow.type;
 const logRow = v.object({
 	_id: v.id("logs"),
 	_creationTime: v.number(),
@@ -241,7 +242,9 @@ export const archive = internalAction({
 	returns: v.null(),
 	handler: async (ctx) => {
 		const before = Date.now() - liveDays() * day;
-		const rows = await ctx.runQuery(internal.logs.olderThan, { before });
+		const rows: LogRow[] = await ctx.runQuery(internal.logs.olderThan, {
+			before,
+		});
 		const { send } = r2();
 		for (const row of rows) {
 			const blob = await ctx.storage.get(row.file);
@@ -302,7 +305,7 @@ export const forget = internalAction({
 	returns: v.null(),
 	handler: async (ctx, args) => {
 		for (;;) {
-			const rows = await ctx.runQuery(internal.logs.ofUser, args);
+			const rows: LogRow[] = await ctx.runQuery(internal.logs.ofUser, args);
 			await dropAll(
 				ctx,
 				rows.map((r) => r._id),

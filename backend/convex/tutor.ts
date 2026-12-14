@@ -2,6 +2,7 @@
 
 import type { LanguageModelV4 } from "@ai-sdk/provider";
 import { Agent, mockModel } from "@convex-dev/agent";
+import { stepCountIs } from "ai";
 import { ConvexError } from "convex/values";
 import { components, internal } from "./_generated/api.js";
 import type { DataModel } from "./_generated/dataModel.js";
@@ -9,20 +10,13 @@ import type { ActionCtx } from "./_generated/server.js";
 import { openKey } from "./keys.ts";
 import { onCallUsage, onRawCall } from "./logs.ts";
 import { tutorModel } from "./models.ts";
+import { profileSection } from "./profile.ts";
 import { tutorInstructions } from "./prompt.ts";
+import { placeNotes } from "./recall.ts";
+import { scriptedTutor } from "./scripted.ts";
+import { tutorTools } from "./tools.ts";
 
-/**
- * A scripted reply, streamed a word at a time. A deployment with TUTOR_SCRIPT=1 answers every
- * turn with it instead of a real model, so tests and local runs need no key.
- */
-export const scriptedReply =
-	"Before we start: if a router keeps one entry per sender and a sender crashes without a word, what happens to its entry?";
-
-const scripted = () =>
-	mockModel({
-		content: [{ type: "text", text: scriptedReply }],
-		chunkDelayInMs: 20,
-	});
+export { scriptedReply } from "./scripted.ts";
 
 // Every turn picks its model in prepareCall below. The Agent needs a default; this one fails,
 // so a turn that skipped the pick can never answer with something else.
@@ -34,6 +28,10 @@ export const tutor = new Agent(components.agent, {
 	name: "Tutor",
 	instructions: tutorInstructions,
 	languageModel: mockModel({ doGenerate: noModel, doStream: noModel }),
+	tools: tutorTools,
+	// A turn may call a few tools before it answers.
+	stopWhen: stepCountIs(6),
+	contextHandler: placeNotes,
 	rawRequestResponseHandler: onRawCall,
 	usageHandler: onCallUsage,
 });
@@ -43,7 +41,7 @@ async function modelFor(
 	threadId: string,
 ): Promise<LanguageModelV4> {
 	if (process.env.TUTOR_SCRIPT === "1") {
-		return scripted();
+		return scriptedTutor();
 	}
 	const lesson = await ctx.runQuery(internal.lessons.byThread, { threadId });
 	if (!lesson) {
@@ -61,7 +59,17 @@ async function modelFor(
  * transaction, and the Agent runs it again after a crash or a deploy.
  */
 export const reply = tutor.generateAction<object, DataModel>({
-	prepareCall: async (ctx, { threadId }) => ({
-		model: await modelFor(ctx, threadId),
-	}),
+	prepareCall: async (
+		ctx,
+		{ threadId, userId },
+	): Promise<{ model: LanguageModelV4; instructions: string }> => {
+		const shown: { goal: string | null; examDate: string | null } | null =
+			userId ? await ctx.runQuery(internal.profile.ofUser, { userId }) : null;
+		const profile: string = shown ? profileSection(shown) : "";
+		return {
+			model: await modelFor(ctx, threadId),
+			// The profile goes last: it changes rarely, and only the end of the instructions.
+			instructions: [tutorInstructions, profile].filter(Boolean).join("\n\n"),
+		};
+	},
 });

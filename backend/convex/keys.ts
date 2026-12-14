@@ -100,7 +100,7 @@ export const sealed = internalQuery({
 
 /** Opens a learner's key for a model call, in an action. Never returned to an app. */
 export async function openKey(
-	ctx: ActionCtx,
+	ctx: Pick<ActionCtx, "runQuery">,
 	userId: string,
 	p: Provider,
 ): Promise<string | null> {
