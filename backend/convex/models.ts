@@ -3,7 +3,7 @@
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
-import type { LanguageModelV4 } from "@ai-sdk/provider";
+import type { EmbeddingModelV4, LanguageModelV4 } from "@ai-sdk/provider";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import type { Provider } from "./schema.ts";
 
@@ -28,5 +28,63 @@ export function tutorModel(
 			return createGoogleGenerativeAI({ apiKey })(id);
 		case "openrouter":
 			return createOpenRouter({ apiKey })(id);
+	}
+}
+
+/**
+ * Memory's helper models: a cheap judge that picks which recalled notes fit, and an embedding
+ * model for meaning search. Anthropic has no embedding model, so its learners get word search
+ * only.
+ */
+export const helperModels = {
+	anthropic: { judge: "claude-haiku-5-5", embed: null },
+	openai: { judge: "gpt-6.1-terra", embed: "text-embedding-3-small" },
+	google: { judge: "gemini-3.8-flash", embed: "gemini-embedding-2" },
+	openrouter: { judge: "anthropic/claude-haiku-5.5", embed: "baai/bge-m3" },
+} as const satisfies Record<Provider, { judge: string; embed: string | null }>;
+
+export function judgeModel(
+	provider: Provider,
+	apiKey: string,
+): LanguageModelV4 {
+	const id = helperModels[provider].judge;
+	switch (provider) {
+		case "anthropic":
+			return createAnthropic({ apiKey })(id);
+		case "openai":
+			return createOpenAI({ apiKey })(id);
+		case "google":
+			return createGoogleGenerativeAI({ apiKey })(id);
+		case "openrouter":
+			return createOpenRouter({ apiKey })(id);
+	}
+}
+
+/** The embedding model and its id, or null for a provider without one. */
+export function embedModel(
+	provider: Provider,
+	apiKey: string,
+): { id: string; model: EmbeddingModelV4 } | null {
+	switch (provider) {
+		case "anthropic":
+			return null;
+		case "openai": {
+			const id = helperModels.openai.embed;
+			return { id, model: createOpenAI({ apiKey }).embeddingModel(id) };
+		}
+		case "google": {
+			const id = helperModels.google.embed;
+			return {
+				id,
+				model: createGoogleGenerativeAI({ apiKey }).embeddingModel(id),
+			};
+		}
+		case "openrouter": {
+			const id = helperModels.openrouter.embed;
+			return {
+				id,
+				model: createOpenRouter({ apiKey }).textEmbeddingModel(id),
+			};
+		}
 	}
 }

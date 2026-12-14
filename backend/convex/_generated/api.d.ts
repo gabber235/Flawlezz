@@ -13,12 +13,18 @@ import type * as crons from "../crons.js";
 import type * as email from "../email.js";
 import type * as env from "../env.js";
 import type * as http from "../http.js";
+import type * as ideas from "../ideas.js";
 import type * as keys from "../keys.js";
 import type * as lessons from "../lessons.js";
 import type * as logs from "../logs.js";
 import type * as models from "../models.js";
+import type * as notes from "../notes.js";
+import type * as profile from "../profile.js";
 import type * as prompt from "../prompt.js";
+import type * as recall from "../recall.js";
+import type * as scripted from "../scripted.js";
 import type * as seal from "../seal.js";
+import type * as tools from "../tools.js";
 import type * as tutor from "../tutor.js";
 
 import type {
@@ -33,12 +39,18 @@ declare const fullApi: ApiFromModules<{
   email: typeof email;
   env: typeof env;
   http: typeof http;
+  ideas: typeof ideas;
   keys: typeof keys;
   lessons: typeof lessons;
   logs: typeof logs;
   models: typeof models;
+  notes: typeof notes;
+  profile: typeof profile;
   prompt: typeof prompt;
+  recall: typeof recall;
+  scripted: typeof scripted;
   seal: typeof seal;
+  tools: typeof tools;
   tutor: typeof tutor;
 }>;
 

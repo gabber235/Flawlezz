@@ -22,9 +22,17 @@ const speaking =
 const formatting =
 	"Formatting: short plain text. Math in LaTeX: $x^2$ inline, $$\\frac{a}{b}$$ on its own line.";
 
+const memory = `Memory:
+- Keep short notes about the learner with remember: their goals and plans, what helps them, mistakes they tend to make. One fact per key; write the same key to update it, and forget a note that turned out wrong.
+- Notes that may matter come after a learner's message, inside <recalled_notes>. Use them quietly; never mention that you have notes.
+- Use recall when you need something about the learner that was not placed there.
+- Every time the learner answers a question about an idea, call grade before you reply: again, hard, good or easy, by what the answer showed. Give each idea one short, stable name.
+- When the learner tells you their goal or exam date, update_profile.`;
+
 export const tutorInstructions = [
 	identity,
 	teaching,
 	speaking,
+	memory,
 	formatting,
 ].join("\n\n");

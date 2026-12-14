@@ -63,10 +63,16 @@ export const send = mutation({
 		if (!text) {
 			throw new ConvexError("Say something first");
 		}
-		const { messageId } = await tutor.saveMessage(ctx, {
+		const { messageId }: { messageId: string } = await tutor.saveMessage(ctx, {
 			threadId: lesson.threadId,
 			userId: lesson.userId,
-			prompt: text,
+			// The tag names this turn, so recall can place its notes after this message in
+			// every later turn (convex/recall.ts). Providers ignore an option they don't know.
+			message: {
+				role: "user",
+				content: text,
+				providerOptions: { flawlezz: { turn: crypto.randomUUID() } },
+			},
 			skipEmbeddings: true,
 			generate: internal.tutor.reply,
 		});
