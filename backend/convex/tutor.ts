@@ -7,6 +7,7 @@ import { components, internal } from "./_generated/api.js";
 import type { DataModel } from "./_generated/dataModel.js";
 import type { ActionCtx } from "./_generated/server.js";
 import { openKey } from "./keys.ts";
+import { onCallUsage, onRawCall } from "./logs.ts";
 import { tutorModel } from "./models.ts";
 import { tutorInstructions } from "./prompt.ts";
 
@@ -33,6 +34,8 @@ export const tutor = new Agent(components.agent, {
 	name: "Tutor",
 	instructions: tutorInstructions,
 	languageModel: mockModel({ doGenerate: noModel, doStream: noModel }),
+	rawRequestResponseHandler: onRawCall,
+	usageHandler: onCallUsage,
 });
 
 async function modelFor(

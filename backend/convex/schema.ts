@@ -30,4 +30,19 @@ export default defineSchema({
 		threadId: v.string(),
 		provider,
 	}).index("by_thread", ["threadId"]),
+
+	// One model call of a lesson. The row holds what a list needs; the file holds the call as
+	// sent and received. The nightly archive moves rows older than LOGS_LIVE_DAYS to R2.
+	logs: defineTable({
+		userId: v.string(),
+		threadId: v.string(),
+		provider: v.string(),
+		model: v.string(),
+		inputTokens: v.number(),
+		outputTokens: v.number(),
+		file: v.id("_storage"),
+	}).index("by_user", ["userId"]),
+
+	// Learners who opted out of logging. Everyone else is logged, as said at sign up.
+	logOptOuts: defineTable({ userId: v.string() }).index("by_user", ["userId"]),
 });
