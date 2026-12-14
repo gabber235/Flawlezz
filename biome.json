@@ -16,7 +16,8 @@
 			"!shell/gen",
 			"!CHANGELOG.md",
 			"!packages/visual_script/eval/runs",
-			"!backend/convex/_generated"
+			"!backend/convex/_generated",
+			"!backend/convex/betterAuth/_generated"
 		]
 	},
 	"linter": {

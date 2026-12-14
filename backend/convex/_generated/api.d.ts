@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as admin from "../admin.js";
 import type * as auth from "../auth.js";
 import type * as crons from "../crons.js";
 import type * as email from "../email.js";
@@ -17,6 +18,8 @@ import type * as ideas from "../ideas.js";
 import type * as keys from "../keys.js";
 import type * as lessons from "../lessons.js";
 import type * as logs from "../logs.js";
+import type * as mcp from "../mcp.js";
+import type * as mcpPages from "../mcpPages.js";
 import type * as models from "../models.js";
 import type * as notes from "../notes.js";
 import type * as profile from "../profile.js";
@@ -36,6 +39,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  admin: typeof admin;
   auth: typeof auth;
   crons: typeof crons;
   email: typeof email;
@@ -45,6 +49,8 @@ declare const fullApi: ApiFromModules<{
   keys: typeof keys;
   lessons: typeof lessons;
   logs: typeof logs;
+  mcp: typeof mcp;
+  mcpPages: typeof mcpPages;
   models: typeof models;
   notes: typeof notes;
   profile: typeof profile;
@@ -85,6 +91,6 @@ export declare const internal: FilterApi<
 >;
 
 export declare const components: {
-  betterAuth: import("@convex-dev/better-auth/_generated/component.js").ComponentApi<"betterAuth">;
+  betterAuth: import("../betterAuth/_generated/component.js").ComponentApi<"betterAuth">;
   agent: import("@convex-dev/agent/_generated/component.js").ComponentApi<"agent">;
 };

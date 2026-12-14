@@ -1,19 +1,24 @@
 // Sign in: a 6 digit email code, Apple and Google. No passwords and no guest accounts; the first
 // sign in creates the account.
 
+import { mcp } from "@better-auth/mcp";
 import { createClient, type GenericCtx } from "@convex-dev/better-auth";
 import { convex } from "@convex-dev/better-auth/plugins";
-import { betterAuth } from "better-auth";
-import { bearer, emailOTP } from "better-auth/plugins";
+import { type BetterAuthOptions, betterAuth } from "better-auth";
+import { bearer, emailOTP, jwt } from "better-auth/plugins";
 import { ConvexError } from "convex/values";
 import { components } from "./_generated/api.js";
 import type { DataModel } from "./_generated/dataModel.js";
 import { query } from "./_generated/server.js";
 import authConfig from "./auth.config.ts";
+import authSchema from "./betterAuth/schema.ts";
 import { sendCode } from "./email.ts";
 import { required } from "./env.ts";
 
-export const authComponent = createClient<DataModel>(components.betterAuth);
+export const authComponent = createClient<DataModel, typeof authSchema>(
+	components.betterAuth,
+	{ local: { schema: authSchema } },
+);
 
 /** Comma separated client ids: the iOS bundle id, Android and web ids share one provider. */
 const clientIds = (name: string) =>
@@ -44,11 +49,37 @@ function socialProviders() {
 	};
 }
 
-export const createAuth = (ctx: GenericCtx<DataModel>) =>
-	betterAuth({
+type Settings = { secret: string; site: string };
+
+/** The deployment's settings; a missing one fails loudly. */
+const deployment = (): Settings => ({
+	secret: required("BETTER_AUTH_SECRET"),
+	site: required("CONVEX_SITE_URL"),
+});
+
+/**
+ * Stand ins for code that reads the options only for their tables: the component's adapter,
+ * when Convex loads it, and schema generation.
+ */
+export const tablesOnly: Settings = {
+	secret: "tables-only",
+	site: "http://127.0.0.1:3211",
+};
+
+/** The MCP server's address: the resource its OAuth tokens are bound to. */
+export const mcpResource = (site = deployment().site) => `${site}/mcp`;
+
+export const createAuthOptions = (
+	ctx: GenericCtx<DataModel>,
+	{ secret, site }: Settings = deployment(),
+) =>
+	({
 		database: authComponent.adapter(ctx),
-		secret: required("BETTER_AUTH_SECRET"),
-		baseURL: required("CONVEX_SITE_URL"),
+		secret,
+		baseURL: site,
+		// The JWT plugin's own token route would hand session JWTs to the browser, signed with
+		// the key that signs MCP access tokens; apps get Convex tokens from /convex/token.
+		disabledPaths: ["/token"],
 		socialProviders: socialProviders(),
 		// Better Auth limits requests only in production by default, and in memory, which a
 		// Convex function does not keep. On always, stored in the component's table, so code
@@ -63,8 +94,28 @@ export const createAuth = (ctx: GenericCtx<DataModel>) =>
 			// bearer() lets a native app keep its session token without cookies.
 			bearer(),
 			convex({ authConfig }),
+			// Signs MCP access tokens. Its session JWT header stays off for the same reason as
+			// the /token route above.
+			jwt({ disableSettingJwtHeader: true }),
+			// The MCP server's OAuth 2.1 provider. Clients register themselves (dynamic client
+			// registration), so anyone can register one; only an admin who signs in and
+			// approves gets a token, and the MCP server checks every call's user is an admin.
+			mcp({
+				resource: mcpResource(site),
+				loginPage: `${site}/mcp/sign-in`,
+				consentPage: `${site}/mcp/consent`,
+				allowDynamicClientRegistration: true,
+				allowUnauthenticatedClientRegistration: true,
+				// MCP clients on a computer register an http://localhost callback without saying
+				// they are native apps; a loopback callback makes them one.
+				clientRegistrationDefaultApplicationType: "infer",
+				refreshTokenReuseInterval: 0,
+			}),
 		],
-	});
+	}) satisfies BetterAuthOptions;
+
+export const createAuth = (ctx: GenericCtx<DataModel>) =>
+	betterAuth(createAuthOptions(ctx));
 
 /** The signed in person, or null. */
 export const me = query({
