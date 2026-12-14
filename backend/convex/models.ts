@@ -17,8 +17,8 @@ export const defaultModels = {
 export function tutorModel(
 	provider: Provider,
 	apiKey: string,
+	id: string = defaultModels[provider],
 ): LanguageModelV4 {
-	const id = defaultModels[provider];
 	switch (provider) {
 		case "anthropic":
 			return createAnthropic({ apiKey })(id);

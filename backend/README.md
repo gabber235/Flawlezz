@@ -40,6 +40,24 @@ Set once on the deployment with `bunx convex env set NAME value`:
 | `LOGS_LIVE_DAYS`                              | Days a log stays in Convex before the archive moves it; 28 when unset                                   |
 | `APPLE_CLIENT_SECRET`, `GOOGLE_CLIENT_SECRET` | Only for a browser redirect flow; native id token sign in does not need them                            |
 
+## Evals
+
+[eval/](eval) plays simulated learners against the real tutor and has two judges score every lesson. Each lesson runs on its own in-process backend with the tutor, its tools and memory as deployed, on `OPENROUTER_API_KEY`.
+
+- **Learners** ([eval/learners.ts](eval/learners.ts)): 40 hand written cards over many subjects and five languages: who the learner is, what they really know and get wrong, how they write (some as raw speech transcripts) and how each lesson opens. Cards with two openings are returning learners, to test memory across lessons. Six cards form the fast set. Once lessons are logged, cards will be seeded from them.
+- **Simulated learner** ([eval/learner.ts](eval/learner.ts)): Sonnet 5.5 plays the card, keeps its mistakes and habits, and ends the lesson when that learner would.
+- **Judges** ([eval/judge.ts](eval/judge.ts)): Opus 5.5 and GPT Astra 6.3 each read the transcript with every tool call, the ground truth and the memory at the end. They score tone, probing, content, tools and notes from 1 to 5, and list hard fails with quotes: asking the learner to rate their own knowledge, praise or talking down, a wrong fact.
+- **Gate**: a run fails on a hard fail both judges found in the same lesson, or when a dimension's mean drops more than 0.5 below the set's baseline in `eval/baseline.json` (written by `--save-baseline`; none yet). A hard fail only one judge found is printed as a warning.
+
+```sh
+secretspec run -- bun eval/run.ts fast                     # after a prompt, tool or memory change (about $2)
+secretspec run -- bun eval/run.ts full                     # before a model switch (about $12)
+secretspec run -- bun eval/run.ts full --model openai/gpt-6.2-sol   # a candidate tutor model, by OpenRouter id
+secretspec run -- bun eval/run.ts fast --save-baseline     # keep this run's means as the set's baseline
+```
+
+Every run is saved with its transcripts and verdicts in `eval/runs/` (not committed). `--only a,b` plays some cards; `--parallel n` sets how many play at once (3). OpenRouter holds credit for each call's largest possible answer, so a low balance fails calls before the money is spent.
+
 ## Tests
 
 - `bun test` runs [test/keys.test.ts](test/keys.test.ts), [test/lessons.test.ts](test/lessons.test.ts), [test/memory.test.ts](test/memory.test.ts), [test/trials.test.ts](test/trials.test.ts), [test/admin.test.ts](test/admin.test.ts) and [test/logs.test.ts](test/logs.test.ts) (with R2 faked) on convex-test with both components and real sessions ([test/setup.ts](test/setup.ts)), no deployment needed.
