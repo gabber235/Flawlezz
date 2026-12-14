@@ -88,6 +88,19 @@ step("keys the app sees", await client.query(api.keys.list, {}), [
 	{ hint: "WXYZ", provider: "anthropic" },
 ]);
 
+// Signing out ends the session: the Convex token the app still holds stops working at once.
+const signOut = await auth("/sign-out", {
+	method: "POST",
+	headers: { Authorization: `Bearer ${session}` },
+	body: "{}",
+});
+step("sign out", signOut.status, 200);
+const afterSignOut = await client.query(api.keys.list, {}).then(
+	() => "still reachable",
+	(e: Error) => e.message.match(/Sign in first/)?.[0] ?? e.message,
+);
+step("keys with the old token", afterSignOut, "Sign in first");
+
 // Code requests are limited to 3 a minute per client, counting the one at the start.
 const flood = `flood${Date.now()}@example.test`;
 const statuses: number[] = [];

@@ -1,0 +1,9 @@
+{
+	// The root settings, except exactOptionalPropertyTypes: the Convex Agent and Better Auth
+	// types are written without it.
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		"exactOptionalPropertyTypes": false
+	},
+	"include": ["convex", "test"]
+}

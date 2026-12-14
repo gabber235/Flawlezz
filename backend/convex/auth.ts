@@ -5,6 +5,7 @@ import { createClient, type GenericCtx } from "@convex-dev/better-auth";
 import { convex } from "@convex-dev/better-auth/plugins";
 import { betterAuth } from "better-auth";
 import { bearer, emailOTP } from "better-auth/plugins";
+import { ConvexError } from "convex/values";
 import { components } from "./_generated/api.js";
 import type { DataModel } from "./_generated/dataModel.js";
 import { query } from "./_generated/server.js";
@@ -73,3 +74,15 @@ export const me = query({
 		return user ? { id: user._id, email: user.email, name: user.name } : null;
 	},
 });
+
+/**
+ * The signed in learner's id, or an error asking them to sign in. The session must still be
+ * live: a Convex token outlives sign out by up to 15 minutes, the session does not.
+ */
+export async function signedIn(ctx: GenericCtx<DataModel>): Promise<string> {
+	const user = await authComponent.safeGetAuthUser(ctx);
+	if (!user) {
+		throw new ConvexError("Sign in first");
+	}
+	return user._id;
+}

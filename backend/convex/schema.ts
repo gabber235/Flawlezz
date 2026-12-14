@@ -8,6 +8,7 @@ export const provider = v.union(
 	v.literal("google"),
 	v.literal("openrouter"),
 );
+export type Provider = typeof provider.type;
 
 // People, sessions and sign in methods live in the Better Auth component's own tables. Our
 // tables refer to a person by the Better Auth user id, which is the subject of their Convex
@@ -21,4 +22,12 @@ export default defineSchema({
 		sealed: v.string(),
 		hint: v.string(),
 	}).index("by_user_provider", ["userId", "provider"]),
+
+	// A lesson is one Agent thread, owned by one learner, answered on the key of the provider
+	// chosen when it started.
+	lessons: defineTable({
+		userId: v.string(),
+		threadId: v.string(),
+		provider,
+	}).index("by_thread", ["threadId"]),
 });
