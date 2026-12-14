@@ -7,9 +7,10 @@ import { ConvexError } from "convex/values";
 import { components, internal } from "./_generated/api.js";
 import type { DataModel } from "./_generated/dataModel.js";
 import type { ActionCtx } from "./_generated/server.js";
+import { required } from "./env.ts";
 import { openKey } from "./keys.ts";
 import { onCallUsage, onRawCall } from "./logs.ts";
-import { tutorModel } from "./models.ts";
+import { trialModel, tutorModel } from "./models.ts";
 import { profileSection } from "./profile.ts";
 import { tutorInstructions } from "./prompt.ts";
 import { placeNotes } from "./recall.ts";
@@ -40,12 +41,22 @@ async function modelFor(
 	ctx: ActionCtx,
 	threadId: string,
 ): Promise<LanguageModelV4> {
-	if (process.env.TUTOR_SCRIPT === "1") {
-		return scriptedTutor();
-	}
 	const lesson = await ctx.runQuery(internal.lessons.byThread, { threadId });
 	if (!lesson) {
 		throw new ConvexError("No such lesson");
+	}
+	if (lesson.trial) {
+		// Checked before every turn: a trial that ended or spent its budget answers no more.
+		const blocked = await ctx.runQuery(internal.trials.activeTrial, {
+			userId: lesson.userId,
+		});
+		if (blocked) throw new ConvexError(blocked);
+	}
+	if (process.env.TUTOR_SCRIPT === "1") {
+		return scriptedTutor();
+	}
+	if (lesson.trial) {
+		return trialModel(required("HOSTED_OPENROUTER_API_KEY"));
 	}
 	const key = await openKey(ctx, lesson.userId, lesson.provider);
 	if (key === null) {

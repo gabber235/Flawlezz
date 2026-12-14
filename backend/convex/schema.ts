@@ -29,7 +29,48 @@ export default defineSchema({
 		userId: v.string(),
 		threadId: v.string(),
 		provider,
-	}).index("by_thread", ["threadId"]),
+		// A trial lesson runs on our hosted key and is charged to the learner's trial.
+		trial: v.optional(v.boolean()),
+	})
+		.index("by_thread", ["threadId"])
+		.index("by_user", ["userId"]),
+
+	// An invite to a free trial on our key. Only the code's hash is kept; the code is shown
+	// once, when it is made.
+	invites: defineTable({
+		codeHash: v.string(),
+		budgetUsd: v.number(),
+		days: v.number(),
+		note: v.optional(v.string()),
+		createdBy: v.string(),
+		redeemedBy: v.optional(v.string()),
+		redeemedAt: v.optional(v.number()),
+		revoked: v.optional(v.boolean()),
+	}).index("by_code", ["codeHash"]),
+
+	// A learner's free trial: lessons on our key until the budget is spent or it ends.
+	trials: defineTable({
+		userId: v.string(),
+		inviteId: v.id("invites"),
+		budgetUsd: v.number(),
+		spentUsd: v.number(),
+		endsAt: v.number(),
+		ended: v.optional(v.boolean()),
+	}).index("by_user", ["userId"]),
+
+	// Every model call's tokens and, where the provider reports it, its cost. Kept for budgets
+	// and usage whether or not the learner opted out of logs: it holds no lesson content.
+	usage: defineTable({
+		userId: v.string(),
+		threadId: v.optional(v.string()),
+		kind: v.union(v.literal("tutor"), v.literal("judge"), v.literal("embed")),
+		provider: v.string(),
+		model: v.string(),
+		inputTokens: v.number(),
+		outputTokens: v.number(),
+		costUsd: v.optional(v.number()),
+		trial: v.boolean(),
+	}).index("by_user", ["userId"]),
 
 	// One model call of a lesson. The row holds what a list needs; the file holds the call as
 	// sent and received. The nightly archive moves rows older than LOGS_LIVE_DAYS to R2.

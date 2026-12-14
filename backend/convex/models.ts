@@ -27,9 +27,21 @@ export function tutorModel(
 		case "google":
 			return createGoogleGenerativeAI({ apiKey })(id);
 		case "openrouter":
-			return createOpenRouter({ apiKey })(id);
+			return openRouterChat(apiKey, id);
 	}
 }
+
+// OpenRouter reports each call's cost when asked; usage.ts records it.
+const openRouterChat = (apiKey: string, id: string) =>
+	createOpenRouter({ apiKey })(id, { usage: { include: true } });
+
+/**
+ * The hosted trial's model, on our OpenRouter key (HOSTED_OPENROUTER_API_KEY). The evals pick
+ * it; it starts on Claude Sonnet 5.5.
+ */
+export const trialModelId = "anthropic/claude-sonnet-5.5";
+export const trialModel = (apiKey: string): LanguageModelV4 =>
+	openRouterChat(apiKey, trialModelId);
 
 /**
  * Memory's helper models: a cheap judge that picks which recalled notes fit, and an embedding
@@ -56,7 +68,7 @@ export function judgeModel(
 		case "google":
 			return createGoogleGenerativeAI({ apiKey })(id);
 		case "openrouter":
-			return createOpenRouter({ apiKey })(id);
+			return openRouterChat(apiKey, id);
 	}
 }
 

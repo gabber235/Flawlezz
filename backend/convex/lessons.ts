@@ -12,7 +12,8 @@ import {
 } from "./_generated/server.js";
 import { signedIn } from "./auth.ts";
 import { keyRow } from "./keys.ts";
-import { provider } from "./schema.ts";
+import { type Provider, provider } from "./schema.ts";
+import { trialBlock, trialOf } from "./trials.ts";
 import { tutor } from "./tutor.ts";
 
 const lessonOf = (ctx: QueryCtx, threadId: string) =>
@@ -31,15 +32,25 @@ async function ownLesson(ctx: QueryCtx, threadId: string) {
 	return lesson;
 }
 
-/** Starts a lesson answered on the learner's key for `provider`; returns its thread id. */
+/**
+ * Starts a lesson answered on the learner's key for `provider`, or on our key for "trial";
+ * returns its thread id.
+ */
 export const start = mutation({
-	args: { provider },
+	args: { provider: v.union(provider, v.literal("trial")) },
 	returns: v.string(),
 	handler: async (ctx, args) => {
 		const userId = await signedIn(ctx);
-		if (
+		const trial = args.provider === "trial";
+		// A trial lesson runs on OpenRouter with our key.
+		const on: Provider =
+			args.provider === "trial" ? "openrouter" : args.provider;
+		if (trial) {
+			const blocked = trialBlock(await trialOf(ctx.db, userId), Date.now());
+			if (blocked) throw new ConvexError(blocked);
+		} else if (
 			process.env.TUTOR_SCRIPT !== "1" &&
-			!(await keyRow(ctx.db, userId, args.provider))
+			!(await keyRow(ctx.db, userId, on))
 		) {
 			throw new ConvexError("Connect a model first");
 		}
@@ -47,7 +58,8 @@ export const start = mutation({
 		await ctx.db.insert("lessons", {
 			userId,
 			threadId,
-			provider: args.provider,
+			provider: on,
+			...(trial ? { trial: true } : {}),
 		});
 		return threadId;
 	},
@@ -62,6 +74,13 @@ export const send = mutation({
 		const text = args.text.trim();
 		if (!text) {
 			throw new ConvexError("Say something first");
+		}
+		if (lesson.trial) {
+			const blocked = trialBlock(
+				await trialOf(ctx.db, lesson.userId),
+				Date.now(),
+			);
+			if (blocked) throw new ConvexError(blocked);
 		}
 		const { messageId }: { messageId: string } = await tutor.saveMessage(ctx, {
 			threadId: lesson.threadId,
