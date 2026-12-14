@@ -9,11 +9,13 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as crons from "../crons.js";
 import type * as email from "../email.js";
 import type * as env from "../env.js";
 import type * as http from "../http.js";
 import type * as keys from "../keys.js";
 import type * as lessons from "../lessons.js";
+import type * as logs from "../logs.js";
 import type * as models from "../models.js";
 import type * as prompt from "../prompt.js";
 import type * as seal from "../seal.js";
@@ -27,11 +29,13 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  crons: typeof crons;
   email: typeof email;
   env: typeof env;
   http: typeof http;
   keys: typeof keys;
   lessons: typeof lessons;
+  logs: typeof logs;
   models: typeof models;
   prompt: typeof prompt;
   seal: typeof seal;
