@@ -4,27 +4,20 @@
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api.js";
 import {
+	type ActionCtx,
 	action,
 	type DatabaseReader,
-	internalAction,
 	internalMutation,
 	internalQuery,
 	mutation,
 	query,
 } from "./_generated/server.js";
+import { signedIn } from "./auth.ts";
 import { required } from "./env.ts";
-import { provider } from "./schema.ts";
+import { type Provider, provider } from "./schema.ts";
 import { seal, unseal } from "./seal.ts";
 
-async function signedIn(ctx: {
-	auth: { getUserIdentity(): Promise<{ subject: string } | null> };
-}): Promise<string> {
-	const identity = await ctx.auth.getUserIdentity();
-	if (!identity) throw new ConvexError("Sign in first");
-	return identity.subject;
-}
-
-const keyRow = (db: DatabaseReader, userId: string, p: typeof provider.type) =>
+export const keyRow = (db: DatabaseReader, userId: string, p: Provider) =>
 	db
 		.query("modelKeys")
 		.withIndex("by_user_provider", (q) =>
@@ -79,11 +72,10 @@ export const list = query({
 	args: {},
 	returns: v.array(v.object({ provider, hint: v.string() })),
 	handler: async (ctx) => {
-		const identity = await ctx.auth.getUserIdentity();
-		if (!identity) return [];
+		const userId = await signedIn(ctx);
 		const rows = await ctx.db
 			.query("modelKeys")
-			.withIndex("by_user_provider", (q) => q.eq("userId", identity.subject))
+			.withIndex("by_user_provider", (q) => q.eq("userId", userId))
 			.collect();
 		return rows.map((r) => ({ provider: r.provider, hint: r.hint }));
 	},
@@ -106,18 +98,18 @@ export const sealed = internalQuery({
 		(await keyRow(ctx.db, args.userId, args.provider))?.sealed ?? null,
 });
 
-/** Opens a learner's key for a model call. Internal: never reachable from an app. */
-export const open = internalAction({
-	args: { userId: v.string(), provider },
-	returns: v.union(v.string(), v.null()),
-	handler: async (ctx, args): Promise<string | null> => {
-		const sealedKey = await ctx.runQuery(internal.keys.sealed, args);
-		if (sealedKey === null) return null;
-		return unseal(
-			required("KEYS_SECRET"),
-			args.userId,
-			args.provider,
-			sealedKey,
-		);
-	},
-});
+/** Opens a learner's key for a model call, in an action. Never returned to an app. */
+export async function openKey(
+	ctx: ActionCtx,
+	userId: string,
+	p: Provider,
+): Promise<string | null> {
+	const sealedKey = await ctx.runQuery(internal.keys.sealed, {
+		userId,
+		provider: p,
+	});
+	if (sealedKey === null) {
+		return null;
+	}
+	return unseal(required("KEYS_SECRET"), userId, p, sealedKey);
+}

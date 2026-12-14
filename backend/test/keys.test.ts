@@ -1,17 +1,7 @@
 import { beforeAll, describe, expect, test } from "bun:test";
-import { convexTest } from "convex-test";
-import { api, internal } from "../convex/_generated/api.js";
-import schema from "../convex/schema.ts";
+import { api } from "../convex/_generated/api.js";
 import { seal, unseal } from "../convex/seal.ts";
-
-// convex-test finds the functions through a module map; Vite builds it with import.meta.glob,
-// under Bun a glob over the folder does the same.
-const root = new URL("../convex/", import.meta.url).pathname;
-const modules: Record<string, () => Promise<unknown>> = {};
-for (const file of new Bun.Glob("**/*.{ts,js}").scanSync(root)) {
-	if (!file.endsWith(".d.ts"))
-		modules[`../convex/${file}`] = () => import(root + file);
-}
+import { signIn, testBackend } from "./setup.ts";
 
 const secret = btoa(
 	String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))),
@@ -24,8 +14,8 @@ beforeAll(() => {
 
 describe("model keys", () => {
 	test("an app sees the provider and last four characters, never the key", async () => {
-		const t = convexTest(schema, modules);
-		const ada = t.withIdentity({ subject: "user-ada" });
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
 		await ada.action(api.keys.save, {
 			provider: "anthropic",
 			key: anthropicKey,
@@ -39,29 +29,9 @@ describe("model keys", () => {
 		expect(row?.sealed).not.toContain("learner-own-key");
 	});
 
-	test("the backend opens the key for its owner", async () => {
-		const t = convexTest(schema, modules);
-		await t
-			.withIdentity({ subject: "user-ada" })
-			.action(api.keys.save, { provider: "anthropic", key: anthropicKey });
-
-		expect(
-			await t.action(internal.keys.open, {
-				userId: "user-ada",
-				provider: "anthropic",
-			}),
-		).toBe(anthropicKey);
-		expect(
-			await t.action(internal.keys.open, {
-				userId: "user-bo",
-				provider: "anthropic",
-			}),
-		).toBeNull();
-	});
-
 	test("saving again replaces the key; remove deletes it", async () => {
-		const t = convexTest(schema, modules);
-		const ada = t.withIdentity({ subject: "user-ada" });
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
 		await ada.action(api.keys.save, {
 			provider: "openai",
 			key: "sk-first-key-1111",
@@ -79,32 +49,51 @@ describe("model keys", () => {
 	});
 
 	test("each learner sees only their own keys", async () => {
-		const t = convexTest(schema, modules);
-		await t
-			.withIdentity({ subject: "user-ada" })
-			.action(api.keys.save, { provider: "google", key: "AIza-ada-key-0000" });
-
-		expect(
-			await t.withIdentity({ subject: "user-bo" }).query(api.keys.list, {}),
-		).toEqual([]);
-		await t.withIdentity({ subject: "user-bo" }).mutation(api.keys.remove, {
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		const { as: bo } = await signIn(t, "bo@example.test");
+		await ada.action(api.keys.save, {
 			provider: "google",
+			key: "AIza-ada-key-0000",
 		});
-		expect(
-			await t.withIdentity({ subject: "user-ada" }).query(api.keys.list, {}),
-		).toHaveLength(1);
+
+		expect(await bo.query(api.keys.list, {})).toEqual([]);
+		await bo.mutation(api.keys.remove, { provider: "google" });
+		expect(await ada.query(api.keys.list, {})).toHaveLength(1);
 	});
 
 	test("saving needs a signed in learner and something key shaped", async () => {
-		const t = convexTest(schema, modules);
+		const t = await testBackend();
 		await expect(
 			t.action(api.keys.save, { provider: "anthropic", key: anthropicKey }),
 		).rejects.toThrow("Sign in first");
+		const { as: ada } = await signIn(t, "ada@example.test");
 		await expect(
-			t
-				.withIdentity({ subject: "user-ada" })
-				.action(api.keys.save, { provider: "anthropic", key: "my key here" }),
+			ada.action(api.keys.save, { provider: "anthropic", key: "my key here" }),
 		).rejects.toThrow("does not look like an API key");
+	});
+
+	test("after sign out the old token no longer reaches the keys", async () => {
+		const t = await testBackend();
+		const ada = await signIn(t, "ada@example.test");
+		await ada.as.action(api.keys.save, {
+			provider: "anthropic",
+			key: anthropicKey,
+		});
+		await ada.signOut();
+
+		await expect(ada.as.query(api.keys.list, {})).rejects.toThrow(
+			"Sign in first",
+		);
+		await expect(
+			ada.as.mutation(api.keys.remove, { provider: "anthropic" }),
+		).rejects.toThrow("Sign in first");
+		await expect(
+			ada.as.action(api.keys.save, {
+				provider: "anthropic",
+				key: "sk-ant-api03-someone-else",
+			}),
+		).rejects.toThrow("Sign in first");
 	});
 });
 

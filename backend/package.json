@@ -6,9 +6,19 @@
 		"dev": "convex dev"
 	},
 	"dependencies": {
+		"@ai-sdk/anthropic": "^4.0.120",
+		"@ai-sdk/google": "^4.0.139",
+		"@ai-sdk/openai": "^4.0.134",
+		"@ai-sdk/provider": "^4.0.40",
+		"@ai-sdk/provider-utils": "^5.0.92",
+		"@convex-dev/agent": "0.7.12",
 		"@convex-dev/better-auth": "0.13.1",
+		"@openrouter/ai-sdk-provider": "^3.1.0",
+		"ai": "^7.1.5",
 		"better-auth": "1.7.30",
-		"convex": "1.51.2"
+		"convex": "1.51.2",
+		"convex-helpers": "^0.1.139",
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"convex-test": "0.0.76"

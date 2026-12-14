@@ -37,8 +37,6 @@
 		"screen/src",
 		"screen/vite.config.ts",
 		"screen/playwright.config.ts",
-		"screen/look",
-		"backend/convex",
-		"backend/test"
+		"screen/look"
 	]
 }
