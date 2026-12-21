@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:learner_ui/connection.dart';
 import 'package:learner_ui/home.dart';
+import 'package:learner_ui/history.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
@@ -24,8 +25,8 @@ class HomeSession extends StatefulWidget {
   final HomeVisit visit;
   final DateTime Function() now;
   final Future<void> Function(HomeVisit visit) save;
-  final Future<void> Function(String id) onStarted;
-  final ValueChanged<String?> onLesson;
+  final Future<void> Function(ActiveLesson lesson) onStarted;
+  final ValueChanged<ActiveLesson?> onLesson;
   final ValueChanged<bool> leave;
 
   @override
@@ -43,6 +44,8 @@ class _HomeSessionState extends State<HomeSession> {
   String? thread, notice;
   bool busy = false, closing = false, interrupted = false, received = false;
   bool hidden = false;
+  _History? history;
+  bool savingLesson = false;
   Future<void> queue = Future.value();
   ({int after, String text})? sent;
   bool get active => mounted && !closing;
@@ -263,12 +266,78 @@ class _HomeSessionState extends State<HomeSession> {
       await widget.save(visit);
       rethrow;
     }
-    await widget.onStarted(id);
-    if (mounted) await _exit(() => widget.onLesson(id));
+    await _enter((threadId: id, provider: visit.provider, tutorFirst: true));
+  }
+
+  Future<void> _enter(ActiveLesson lesson) async {
+    await widget.onStarted(lesson);
+    if (mounted) await _exit(() => widget.onLesson(lesson));
+  }
+
+  void _loadHistory(_History current) {
+    if (busy) return;
+    history = current;
+    current.error = null;
+    _run(() async {
+      final count = current.rows.length;
+      try {
+        // The server paginates before filtering threads without activity.
+        do {
+          final page = await widget.lessons.list(current.cursor);
+          if (!active || history != current) return;
+          if (page.next != null && !current.cursors.add(page.next!)) {
+            throw AuthFailure.unavailable;
+          }
+          for (final lesson in page.lessons) {
+            current.rows.putIfAbsent(lesson.threadId, () => lesson);
+          }
+          current.cursor = page.next;
+        } while (current.rows.length == count && current.cursor != null);
+      } on Exception catch (error) {
+        if (error == AuthFailure.expired) rethrow;
+        current.error = 'Recent lessons are unavailable.';
+      }
+    });
+  }
+
+  void _continueLesson(RecentLesson row) {
+    if (busy) return;
+    savingLesson = true;
+    _run(() async {
+      try {
+        // Even a lesson still waiting for its opening reply can be listed.
+        await _enter((
+          threadId: row.threadId,
+          provider: row.provider,
+          tutorFirst: true,
+        ));
+      } on AuthFailure catch (failure) {
+        if (failure != AuthFailure.storage) rethrow;
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(failure.message)));
+        }
+      } finally {
+        savingLesson = false;
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (history case final current?) {
+      return LessonHistory(
+        lessons: current.rows.values.toList(),
+        back: savingLesson ? null : () => setState(() => history = null),
+        resume: busy ? null : _continueLesson,
+        loading: busy,
+        error: current.error,
+        more: !busy && (current.cursor != null || current.error != null)
+            ? () => _loadHistory(current)
+            : null,
+      );
+    }
     final pending = visit.pending != null;
     final shown = proposal?.id;
     final manualOnly = proposal != null && shown == null;
@@ -297,9 +366,21 @@ class _HomeSessionState extends State<HomeSession> {
       manual: !busy && (interrupted || manualOnly) && !pending
           ? () => _run(() => _exit(() => widget.onLesson(null)))
           : null,
+      history: busy || pending
+          ? null
+          : () {
+              FocusScope.of(context).unfocus();
+              _loadHistory(_History());
+            },
       connections: busy
           ? null
           : () => _run(() => _exit(() => widget.leave(false))),
     );
   }
+}
+
+class _History {
+  final rows = <String, RecentLesson>{};
+  final cursors = <String>{};
+  String? cursor, error;
 }

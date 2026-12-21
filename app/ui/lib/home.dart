@@ -13,6 +13,7 @@ class HomeStage extends StatefulWidget {
     required this.send,
     required this.start,
     required this.connections,
+    this.history,
     this.notice,
     this.retry,
     this.manual,
@@ -24,7 +25,7 @@ class HomeStage extends StatefulWidget {
   final TextEditingController draft;
   final Proposal? proposal;
   final ValueChanged<String>? send;
-  final VoidCallback? start, connections, retry, manual;
+  final VoidCallback? start, history, connections, retry, manual;
   final String? notice;
   final bool retryStart;
 
@@ -190,21 +191,30 @@ class _HomeStageState extends State<HomeStage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
                           widget.payment,
                           style: TextStyle(color: p.inkSoft),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                      TextButton(
-                        onPressed: widget.connections,
-                        child: const Text('Connections'),
-                      ),
-                    ],
+                        Wrap(
+                          children: [
+                            TextButton(
+                              onPressed: widget.history,
+                              child: const Text('History'),
+                            ),
+                            TextButton(
+                              onPressed: widget.connections,
+                              child: const Text('Connections'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                   Expanded(
                     child: SingleChildScrollView(

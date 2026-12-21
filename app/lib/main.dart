@@ -312,15 +312,12 @@ class _GateState extends State<_Gate> {
           visit: visit,
           now: widget.now,
           save: (current) => widget.auth.rememberHome(id, current),
-          onStarted: (thread) => widget.auth.rememberLesson(id, (
-            threadId: thread,
-            tutorFirst: true,
-            provider: visit.provider,
-          )),
-          onLesson: (thread) => setState(() {
-            tutorFirst = animate = thread != null;
-            threadId = thread;
-            provider = visit.provider;
+          onStarted: (lesson) => widget.auth.rememberLesson(id, lesson),
+          onLesson: (lesson) => setState(() {
+            tutorFirst = lesson?.tutorFirst ?? false;
+            animate = lesson != null;
+            threadId = lesson?.threadId;
+            provider = lesson?.provider ?? visit.provider;
             home = null;
           }),
           leave: (expired) {
