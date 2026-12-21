@@ -5,8 +5,10 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:learner_ui/connection.dart' show Provider;
 
+import 'visit.dart';
+
 typedef Account = ({String id, String email});
-typedef ActiveLesson = ({String threadId, String provider});
+typedef ActiveLesson = ({String threadId, String provider, bool tutorFirst});
 
 enum AuthFailure implements Exception {
   expired('Your session expired. Sign in again.'),
@@ -41,6 +43,51 @@ class Auth {
 
   String get _lessonKey => 'flawlezz.lesson.${site.origin}';
 
+  String get _homeKey => 'flawlezz.home.${site.origin}';
+
+  Future<void> rememberHome(String accountId, HomeVisit visit) async {
+    try {
+      await storage.write(
+        key: _homeKey,
+        value: jsonEncode({
+          'deployment': deployment.origin,
+          'account': accountId,
+          ...visit.encode(),
+        }),
+      );
+    } on Exception {
+      throw AuthFailure.storage;
+    }
+  }
+
+  Future<HomeVisit?> homeVisit(String accountId) async {
+    try {
+      final raw = await storage.read(key: _homeKey);
+      if (raw == null) return null;
+      final data = jsonDecode(raw);
+      if (data is Map &&
+          data['deployment'] == deployment.origin &&
+          data['account'] == accountId) {
+        final visit = HomeVisit.decode(data);
+        if (visit != null) return visit;
+      }
+    } on FormatException {
+      // Never infer a payer from a damaged record.
+    } on Exception {
+      throw AuthFailure.storage;
+    }
+    await forgetHome();
+    return null;
+  }
+
+  Future<void> forgetHome() async {
+    try {
+      await storage.delete(key: _homeKey);
+    } on Exception {
+      throw AuthFailure.storage;
+    }
+  }
+
   Future<void> rememberLesson(String accountId, ActiveLesson lesson) async {
     try {
       await storage.write(
@@ -50,6 +97,7 @@ class Auth {
           'account': accountId,
           'threadId': lesson.threadId,
           'provider': lesson.provider,
+          'tutorFirst': lesson.tutorFirst,
         }),
       );
     } on Exception {
@@ -66,7 +114,8 @@ class Auth {
     }
     if (raw == null) return null;
     try {
-      if (jsonDecode(raw)
+      final row = jsonDecode(raw);
+      if (row
           case {
             'deployment': String origin,
             'account': String owner,
@@ -78,7 +127,11 @@ class Auth {
               threadId.trim().isNotEmpty &&
               (provider == 'trial' ||
                   Provider.values.asNameMap().containsKey(provider))) {
-        return (threadId: threadId, provider: provider);
+        return (
+          threadId: threadId,
+          provider: provider,
+          tutorFirst: row['tutorFirst'] == true,
+        );
       }
     } on FormatException {
       // Discard damaged records just like a record from another account.
@@ -180,6 +233,7 @@ class Auth {
 
   Future<void> _clear() async {
     await forgetLesson();
+    await forgetHome();
     try {
       await storage.delete(key: _key);
     } on Exception {
@@ -192,7 +246,7 @@ class Auth {
   Future<String> jwt() async {
     final session = await _read();
     if (session == null) {
-      await forgetLesson();
+      await _clear();
       throw AuthFailure.expired;
     }
     final response = await _request('convex/token', bearer: session);
@@ -240,6 +294,8 @@ class Auth {
 
 /// Only known application errors cross the transport boundary.
 enum Rejection implements Exception { invite, trial, key }
+
+enum HomeFailure implements Exception { changed }
 
 enum LessonFailure implements Exception { inaccessible }
 
@@ -292,6 +348,8 @@ class Convex {
         switch (reason) {
           case 'Sign in first':
             return auth.expire();
+          case 'Proposal changed':
+            throw HomeFailure.changed;
           case 'This lesson is not yours':
             throw LessonFailure.inaccessible;
           case 'You have no trial':

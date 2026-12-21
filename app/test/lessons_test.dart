@@ -18,6 +18,8 @@ Auth fixture(Future<http.Response> Function(http.Request) handler) => Auth(
 class _Handle extends Fake implements AuthHandle {}
 
 class _Socket extends Fake implements ConvexClient {
+  _Socket({this.home = false});
+  final bool home;
   late AuthTokenFetcher token;
   final queries = <Map<String, dynamic>, StreamController<QueryResult>>{};
   bool closed = false;
@@ -37,9 +39,14 @@ class _Socket extends Fake implements ConvexClient {
     String name, [
     Map<String, dynamic> args = const {},
   ]) {
-    expect(name, 'lessons:messages');
+    expect(
+      name,
+      home ? anyOf('home:messages', 'home:next') : 'lessons:messages',
+    );
     expect(args['threadId'], 'thread');
-    final stream = args['streamArgs'] as Map<String, dynamic>;
+    final stream = name == 'home:next'
+        ? <String, dynamic>{'kind': 'next'}
+        : args['streamArgs'] as Map<String, dynamic>;
     final updates = queries[stream] = StreamController<QueryResult>();
     return ConvexSubscription(
       stream: updates.stream,
@@ -67,6 +74,95 @@ void main() {
     () => FlutterSecureStorage.setMockInitialValues({
       'flawlezz.session.https://example.test': 'session',
     }),
+  );
+
+  test(
+    'home mutations and both live queries use one authenticated visit',
+    () async {
+      final socket = _Socket(home: true);
+      final writes = <Object>[];
+      final auth = fixture((request) async {
+        if (request.url.path == '/api/auth/convex/token') {
+          return http.Response('{"token":"jwt"}', 200);
+        }
+        expect(request.url.path, '/api/mutation');
+        expect(request.headers['Authorization'], 'Bearer jwt');
+        final body = jsonDecode(request.body);
+        writes.add([body['path'], body['args']]);
+        final value = switch (body['path']) {
+          'home:open' => {'threadId': 'thread', 'fresh': true},
+          'home:send' => 'message',
+          'home:startLesson' => {'threadId': 'lesson'},
+          _ => fail('Unexpected mutation'),
+        };
+        return http.Response(
+          jsonEncode({'status': 'success', 'value': value}),
+          200,
+        );
+      });
+      final client = Lessons.withClient(auth, (_) => socket);
+      final thread = await client.openHome('trial', 'visit1234');
+      final plans = <Proposal?>[];
+      final rows = <List<Turn>>[];
+      final sub = client.watchHome(thread, plans.add).listen(rows.add);
+      await flush();
+      final next = socket.queryFor('next');
+      next.add(QuerySuccess(null));
+      socket
+          .queryFor('list')
+          .add(
+            QuerySuccess({
+              'page': [
+                {
+                  'role': 'assistant',
+                  'order': 0,
+                  'stepOrder': 1,
+                  'parts': [
+                    {'type': 'text', 'text': 'Hi'},
+                  ],
+                },
+              ],
+              'streams': {'messages': []},
+            }),
+          );
+      next.add(
+        QuerySuccess({
+          'proposalId': 'pick1',
+          'pick': {
+            'title': 'Plots',
+            'why': 'See the spread',
+            'minutes': 12.0,
+            'scope': 'Two samples',
+          },
+          'alternatives': [
+            {'title': 'Averages', 'why': 'Compare groups'},
+          ],
+        }),
+      );
+      await flush();
+      expect(rows.single.single.text, 'Hi');
+      expect(plans.first, isNull);
+      expect(plans.last!.alternatives.single.title, 'Averages');
+      expect(plans.last!.scope, 'Two samples');
+      await client.sendHome(thread, 'Stats');
+      expect(await client.startLesson(thread, plans.last!.id!), 'lesson');
+      await sub.cancel();
+      expect(socket.closed, isTrue);
+      expect(writes, [
+        [
+          'home:open',
+          {'provider': 'trial', 'visitKey': 'visit1234'},
+        ],
+        [
+          'home:send',
+          {'threadId': 'thread', 'text': 'Stats'},
+        ],
+        [
+          'home:startLesson',
+          {'threadId': 'thread', 'proposalId': 'pick1'},
+        ],
+      ]);
+    },
   );
 
   test(

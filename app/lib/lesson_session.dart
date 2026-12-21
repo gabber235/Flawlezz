@@ -17,6 +17,7 @@ class LessonSession extends StatefulWidget {
     required this.onStarted,
     this.threadId,
     this.openingTopic,
+    this.tutorFirst = false,
   }) : assert(threadId == null || openingTopic == null);
 
   final Future<void> Function(String threadId) onStarted;
@@ -26,6 +27,7 @@ class LessonSession extends StatefulWidget {
 
   /// A confirmed topic pre-fills the request. Only Send starts the lesson.
   final String? openingTopic;
+  final bool tutorFirst;
   final void Function({required bool expired, String? rejectedDraft}) onLeave;
 
   @override
@@ -219,7 +221,9 @@ class _LessonSessionState extends State<LessonSession> {
     for (final turn in turns) {
       if (turn.speaker == Speaker.learner) {
         rows.add((order: turn.order, request: turn.text, reply: ''));
-      } else if (rows.isNotEmpty) {
+      } else if (rows.isEmpty) {
+        rows.add((order: turn.order, request: '', reply: turn.text));
+      } else {
         final last = rows.removeLast();
         rows.add((
           order: last.order,
@@ -244,7 +248,8 @@ class _LessonSessionState extends State<LessonSession> {
             'Your message hasn’t appeared. Check the lesson before sending again.';
       }
     }
-    if ((pending != null && !uncertain) ||
+    if ((widget.tutorFirst && rows.isEmpty) ||
+        (pending != null && !uncertain) ||
         rows.lastOrNull?.reply == '' ||
         turns.any((t) => t.streaming)) {
       _waitForReply();
@@ -263,6 +268,7 @@ class _LessonSessionState extends State<LessonSession> {
         ? const Scaffold(body: Center(child: CircularProgressIndicator()))
         : LessonStage(
             payment: paymentLabel(widget.provider),
+            tutorFirst: widget.tutorFirst,
             exchanges: exchanges,
             phase: write != null ? LessonPhase.sending : phase,
             draft: draft,
