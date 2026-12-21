@@ -22,8 +22,9 @@ void main() {
 }
 
 class Learner extends StatelessWidget {
-  const Learner({required this.auth, super.key});
+  const Learner({required this.auth, this.lessons, super.key});
   final Auth? auth;
+  final Lessons? lessons;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -45,18 +46,19 @@ class Learner extends StatelessWidget {
               ),
             ],
           )
-        : _Gate(auth!),
+        : _Gate(auth!, lessons ?? Lessons(auth!)),
   );
 }
 
 class _Gate extends StatefulWidget {
-  const _Gate(this.auth);
+  const _Gate(this.auth, this.lessons);
+  final Lessons lessons;
   final Auth auth;
   @override
   State<_Gate> createState() => _GateState();
 }
 
-enum _Step { restoring, email, code, signedIn }
+enum _Step { restoring, email, code, signedIn, leaving, expired }
 
 class _GateState extends State<_Gate> {
   final email = TextEditingController();
@@ -64,7 +66,8 @@ class _GateState extends State<_Gate> {
   _Step step = _Step.restoring;
   bool busy = false;
   String? error;
-  String? account;
+  Account? account;
+  String? threadId;
   late final models = ModelConnections(widget.auth);
   Connections? connections;
   String? provider;
@@ -110,8 +113,16 @@ class _GateState extends State<_Gate> {
 
   Future<void> _restore() async {
     account = await widget.auth.restore();
-    step = account == null ? _Step.email : _Step.signedIn;
-    if (account != null && mounted) {
+    if (account == null) {
+      step = _Step.email;
+      return;
+    }
+    final lesson = await widget.auth.activeLesson(account!.id);
+    if (!mounted) return;
+    step = _Step.signedIn;
+    provider = lesson?.provider;
+    threadId = lesson?.threadId;
+    if (lesson == null) {
       setState(() {});
       await _load();
     }
@@ -165,6 +176,16 @@ class _GateState extends State<_Gate> {
     await _restore();
   }
 
+  // Keep the exit pending if the keychain is locked. Retry must finish
+  // clearing the reference before we can offer a new lesson.
+  Future<void> _finishLeave() async {
+    if (step == _Step.expired) await widget.auth.expire();
+    await widget.auth.forgetLesson();
+    if (!mounted) return;
+    setState(() => step = _Step.signedIn);
+    await _load();
+  }
+
   Future<void> _signOut() async {
     await widget.auth.signOut();
     _reset();
@@ -173,6 +194,7 @@ class _GateState extends State<_Gate> {
   void _reset() {
     connections = null;
     provider = null;
+    threadId = null;
     rejectedDraft = null;
     account = null;
     step = _Step.email;
@@ -199,28 +221,26 @@ class _GateState extends State<_Gate> {
     if (step == _Step.signedIn) {
       if (provider case final selected?) {
         return LessonSession(
-          lessons: Lessons(widget.auth),
+          lessons: widget.lessons,
           provider: selected,
+          threadId: threadId,
           openingTopic: rejectedDraft,
+          onStarted: (id) => widget.auth.rememberLesson(account!.id, (
+            threadId: id,
+            provider: selected,
+          )),
           onLeave: ({required expired, rejectedDraft}) {
-            if (expired) {
-              setState(() {
-                _reset();
-                error = AuthFailure.expired.message;
-              });
-            } else {
-              setState(() {
-                provider = null;
-                this.rejectedDraft = rejectedDraft;
-              });
-              _run(_load);
-            }
+            step = expired ? _Step.expired : _Step.leaving;
+            provider = null;
+            threadId = null;
+            this.rejectedDraft = rejectedDraft;
+            _run(_finishLeave);
           },
         );
       }
       return ConnectionScreen(
         openLesson: (selected) => setState(() => provider = selected),
-        account: account!,
+        account: account!.email,
         connections: connections,
         error: error,
         busy: busy,
@@ -243,7 +263,8 @@ class _GateState extends State<_Gate> {
           )
         else ...[
           FilledButton(
-            onPressed: () => _run(_restore),
+            onPressed: () =>
+                _run(step == _Step.restoring ? _restore : _finishLeave),
             child: const Text('Try again'),
           ),
           OutlinedButton(

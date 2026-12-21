@@ -69,6 +69,7 @@ void main() {
     WidgetTester t, {
     bool resume = false,
     bool wide = false,
+    Future<void> Function(String)? onStarted,
   }) async {
     lessons = _Lessons();
     left = null;
@@ -87,6 +88,7 @@ void main() {
             provider: 'trial',
             threadId: resume ? 'thread' : null,
             openingTopic: resume ? null : 'Shadows',
+            onStarted: onStarted ?? (_) async {},
             onLeave: ({required expired, rejectedDraft}) {
               left = expired;
               carried = rejectedDraft;
@@ -232,6 +234,29 @@ void main() {
     );
   }
 
+  testWidgets(
+    'locked storage holds the first send and retries the same reference',
+    (t) async {
+      var attempts = 0;
+      await open(
+        t,
+        onStarted: (thread) async {
+          expect(thread, 'thread');
+          if (++attempts == 1) throw AuthFailure.storage;
+        },
+      );
+      await tap(t, find.byTooltip('Send request'));
+      expect(find.text(AuthFailure.storage.message), findsOneWidget);
+      expect(lessons.sends, isEmpty);
+      await tap(t, find.byTooltip('Send request'));
+      expect(attempts, 2);
+      expect(lessons.starts, ['trial']);
+      expect(lessons.sends, ['Shadows']);
+      lessons.controller.add([request(0, 'Shadows'), reply(0, 'Ready')]);
+      await t.pumpAndSettle();
+    },
+  );
+
   testWidgets('a stalled reply can reconnect without sending again', (t) async {
     await open(t);
     await tap(t, find.byTooltip('Send request'));
@@ -244,6 +269,31 @@ void main() {
     expect(find.text('Ready'), findsOneWidget);
     expect(lessons.sends, ['Shadows']);
   });
+
+  testWidgets(
+    'hours in background preserve the draft and refresh only the feed',
+    (t) async {
+      await open(t, resume: true);
+      lessons.controller.add([request(0, 'Shadows'), reply(0, 'Ready')]);
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField), 'Still thinking');
+      final change = t.binding.handleAppLifecycleStateChanged;
+      change(AppLifecycleState.inactive);
+      change(AppLifecycleState.hidden);
+      change(AppLifecycleState.paused);
+      await t.pump(const Duration(hours: 8));
+      change(AppLifecycleState.hidden);
+      change(AppLifecycleState.inactive);
+      change(AppLifecycleState.resumed);
+      await t.pump();
+      lessons.controller.add([request(0, 'Shadows'), reply(0, 'Ready')]);
+      await t.pumpAndSettle();
+      expect(find.text('Still thinking'), findsOneWidget);
+      expect(lessons.watches, ['thread', 'thread']);
+      expect(lessons.starts, isEmpty);
+      expect(lessons.sends, isEmpty);
+    },
+  );
 
   testWidgets('expiry drains the socket before account handoff', (t) async {
     await open(t, resume: true);

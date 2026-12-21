@@ -263,6 +263,25 @@ void main() {
     },
   );
 
+  test(
+    'missing or foreign thread is terminal, distinct from offline',
+    () async {
+      final socket = _Socket();
+      final auth = fixture((_) async => http.Response('{"token":"jwt"}', 200));
+      final turns = Lessons.withClient(auth, (_) => socket).watch('thread');
+      final done = expectLater(
+        turns,
+        emitsInOrder([emitsError(LessonFailure.inaccessible), emitsDone]),
+      );
+      await flush();
+      socket
+          .queryFor('list')
+          .add(const QueryError('private', data: 'This lesson is not yours'));
+      await done;
+      expect(socket.closed, isTrue);
+    },
+  );
+
   test('expired session ends the feed before any query is sent', () async {
     final socket = _Socket();
     final auth = fixture((_) async => http.Response('{}', 401));
