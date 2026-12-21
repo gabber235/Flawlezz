@@ -1,4 +1,4 @@
-# Proves every pull request and every push to main with the checks in fearlezz.toml, on Namespace
+# Proves every pull request and every push to main with the checks in fearlezz.toml, on GitHub-hosted
 # runners: one leg per platform (fearlezz.toml [platform.*]), combined by the gate, which is the
 # check to require on main. CI sends the proof to the Fearlezz proof host (the Fearlezz GitHub App
 # is installed on the repository), whose page shows every changed picture before and after, where
@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   plan:
-    runs-on: namespace-profile-default
+    runs-on: ubuntu-latest
     outputs:
       legs: ${{ steps.plan.outputs.legs }}
     steps:
@@ -53,26 +53,18 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      # On Linux the Nix store lives on the runner profile's cache volume, so the devenv shell
-      # builds once; it must be mounted before Nix is installed. macOS keeps /nix on its own
-      # volume, which the cache cannot mount over (the system root is read only).
-      # The sandbox tests keep their image store there too, so Docker Hub, which limits anonymous
-      # pulls per address, is asked once rather than on every run.
-      - if: runner.os == 'Linux'
-        uses: namespacelabs/nscloud-cache-action@v1
-        with:
-          cache: nix
-          path: ~/.cache/flawlezz-sandbox-tests
+      # Only the Linux sandbox tests need nested virtualization. Grant this job's
+      # user access to KVM on the ephemeral runner, and fail if it is unavailable.
+      - if: runner.os == 'Linux' && contains(matrix.checks, 'tests/sandbox')
+        name: Enable KVM for the sandbox tests
+        run: |
+          test -c /dev/kvm
+          sudo chown "$(id -u)" /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
       # Fearlezz compares the pictures with ffmpeg outside the devenv shell. It brings its own on
       # Linux only, and asks a Mac runner to have one before it starts.
       - if: runner.os == 'macOS'
         run: brew install --quiet ffmpeg
-      # The Mac runner turns its display off after ten idle minutes. WebKit's video capture of a
-      # window then crashes WindowServer (a Metal abort in its capture pass), and no browser starts
-      # for the rest of the look check, which waits on each test until the job times out. Keep the
-      # display on for the job; remove once the Namespace Mac image no longer sleeps its display.
-      - if: runner.os == 'macOS'
-        run: sudo pmset -a displaysleep 0 sleep 0
       # A runner that cannot start VMs says why; the sandbox's VM runs skip with that reason.
       - if: matrix.no_vm
         env:
@@ -85,8 +77,10 @@ jobs:
 
   gate:
     needs: [plan, leg]
-    if: always()
-    runs-on: namespace-profile-default
+    # Report failures and empty plans, but release the PR's concurrency slot
+    # when a newer run cancels this one, even if the gate is still queued.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
