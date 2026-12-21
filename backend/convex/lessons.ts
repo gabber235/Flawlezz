@@ -6,13 +6,14 @@ import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api.js";
 import {
 	internalQuery,
+	type MutationCtx,
 	mutation,
 	type QueryCtx,
 	query,
 } from "./_generated/server.js";
 import { signedIn } from "./auth.ts";
 import { payerFor } from "./conversations.ts";
-import { provider } from "./schema.ts";
+import { type Provider, provider } from "./schema.ts";
 import { trialBlock, trialOf } from "./trials.ts";
 import { tutor } from "./tutor.ts";
 
@@ -33,6 +34,45 @@ async function ownLesson(ctx: QueryCtx, threadId: string) {
 }
 
 /**
+ * Makes a lesson for `userId` paid by `payer`. With `opening`, the app's note of what the lesson
+ * is about, the tutor speaks first: the note is the first turn's prompt, hidden from the
+ * learner, and its reply is scheduled in the same transaction. Without it the lesson waits for
+ * the learner's first message.
+ */
+export async function createLesson(
+	ctx: MutationCtx,
+	userId: string,
+	payer: { provider: Provider; trial: boolean },
+	opening?: string,
+): Promise<string> {
+	const { threadId } = await tutor.createThread(ctx, { userId });
+	let openingMessageId: string | undefined;
+	if (opening !== undefined) {
+		const saved: { messageId: string } = await tutor.saveMessage(ctx, {
+			threadId,
+			userId,
+			// Tagged like a learner's message, so recall places the notes that fit the step.
+			message: {
+				role: "user",
+				content: opening,
+				providerOptions: { flawlezz: { turn: crypto.randomUUID() } },
+			},
+			skipEmbeddings: true,
+			generate: internal.tutor.reply,
+		});
+		openingMessageId = saved.messageId;
+	}
+	await ctx.db.insert("lessons", {
+		userId,
+		threadId,
+		provider: payer.provider,
+		...(payer.trial ? { trial: true } : {}),
+		...(openingMessageId ? { openingMessageId } : {}),
+	});
+	return threadId;
+}
+
+/**
  * Starts a lesson answered on the learner's key for `provider`, or on our key for "trial";
  * returns its thread id.
  */
@@ -41,19 +81,8 @@ export const start = mutation({
 	returns: v.string(),
 	handler: async (ctx, args) => {
 		const userId = await signedIn(ctx);
-		const { provider: on, trial } = await payerFor(
-			ctx.db,
-			userId,
-			args.provider,
-		);
-		const { threadId } = await tutor.createThread(ctx, { userId });
-		await ctx.db.insert("lessons", {
-			userId,
-			threadId,
-			provider: on,
-			...(trial ? { trial: true } : {}),
-		});
-		return threadId;
+		const payer = await payerFor(ctx.db, userId, args.provider);
+		return await createLesson(ctx, userId, payer);
 	},
 });
 
@@ -91,7 +120,11 @@ export const send = mutation({
 	},
 });
 
-/** A page of the lesson's messages plus, through streamArgs, the reply still being written. */
+/**
+ * A page of the lesson's messages plus, through streamArgs, the reply still being written. A
+ * lesson started from the home screen begins with the tutor's message: nothing of the learner's
+ * comes before it.
+ */
 export const messages = query({
 	args: {
 		threadId: v.string(),
@@ -108,7 +141,12 @@ export const messages = query({
 			threadId: lesson.threadId,
 			streamArgs: args.streamArgs,
 		});
-		return { ...page, streams };
+		// A lesson started from the home screen opens on the app's note: the learner never sees it.
+		return {
+			...page,
+			page: page.page.filter((m) => m.id !== lesson.openingMessageId),
+			streams,
+		};
 	},
 });
 

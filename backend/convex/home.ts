@@ -1,7 +1,7 @@
 // The home chat: where the learner lands between lessons. Each visit the app opens on purpose
 // is a fresh thread; the tutor opens it from a note of what it knows about the learner, then
-// proposes a next step and plans with them. The learner starts a lesson themselves, with
-// lessons.start; nothing here starts one or grades anything.
+// proposes a next step and plans with them. The learner starts the proposed lesson themselves,
+// with startLesson; the tutor never starts one, and nothing here grades anything.
 
 import { listUIMessages, syncStreams, vStreamArgs } from "@convex-dev/agent";
 import { paginationOptsValidator } from "convex/server";
@@ -16,6 +16,7 @@ import {
 } from "./_generated/server.js";
 import { signedIn } from "./auth.ts";
 import { checkTrial, payerFor } from "./conversations.ts";
+import { createLesson } from "./lessons.ts";
 import { profileSection } from "./profile.ts";
 import { provider } from "./schema.ts";
 import { tutor } from "./tutor.ts";
@@ -301,35 +302,108 @@ export const messages = query({
 });
 
 const step = { title: v.string(), why: v.string() };
-const proposal = v.object({
-	pick: v.object({ ...step, minutes: v.optional(v.number()) }),
-	alternatives: v.array(v.object(step)),
+const pick = v.object({
+	...step,
+	minutes: v.optional(v.number()),
+	scope: v.optional(v.string()),
 });
+type Pick = typeof pick.type;
 
 /**
  * What the tutor last proposed in this visit, or null before it proposed anything: one pick
- * and at most two alternatives, for the app to show with a Start button. Start is
- * lessons.start; the learner presses it, the tutor never does.
+ * and at most two alternatives, for the app to show with a Start button. `proposalId` names
+ * this proposal; it changes each time the tutor proposes again. Start is startLesson with it;
+ * the learner presses it, the tutor never does.
  */
 export const next = query({
 	args: { threadId: v.string() },
-	returns: v.union(proposal, v.null()),
-	handler: async (ctx, args) =>
-		(await ownVisit(ctx, args.threadId)).proposal ?? null,
+	returns: v.union(
+		v.object({
+			proposalId: v.string(),
+			pick,
+			alternatives: v.array(v.object(step)),
+		}),
+		v.null(),
+	),
+	handler: async (ctx, args) => {
+		const { proposal } = await ownVisit(ctx, args.threadId);
+		if (!proposal) return null;
+		const { id, ...shown } = proposal;
+		return { proposalId: id, ...shown };
+	},
 });
 
 export const propose = internalMutation({
-	args: { threadId: v.string(), proposal },
+	args: {
+		threadId: v.string(),
+		proposal: v.object({ pick, alternatives: v.array(v.object(step)) }),
+	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
 		const visit: Doc<"homeVisits"> | null = await visitOf(ctx, args.threadId);
 		if (!visit) throw new ConvexError("No such home visit");
 		await ctx.db.patch(visit._id, {
 			proposal: {
+				id: crypto.randomUUID(),
 				pick: args.proposal.pick,
 				alternatives: args.proposal.alternatives.slice(0, 2),
 			},
 		});
 		return null;
+	},
+});
+
+/**
+ * The app's note a lesson started from the home screen opens on: the step the learner agreed
+ * to, as the tutor proposed it. It holds only that step, not the home chat, and it speaks for
+ * the app, never as the learner.
+ */
+export function lessonOpening(step: Pick): string {
+	return [
+		"(Note from the app, not from the learner: they pressed Start on the step you agreed on the home screen. Open the lesson on it now, in one short line, then your first question.)",
+		`Step: ${step.title}`,
+		`Why now: ${step.why}`,
+		...(step.minutes
+			? [`Time: about ${step.minutes} minutes; keep the lesson to it.`]
+			: []),
+		...(step.scope ? [`Scope: ${step.scope}`] : []),
+	].join("\n");
+}
+
+/**
+ * Starts the lesson the tutor proposed in this visit, when the learner presses Start. The
+ * tutor opens it on the agreed pick, so the learner need not say anything first. It runs on the
+ * visit's own key or trial. Pressing Start again on the same proposal, as on a double tap or a
+ * retry after a lost response, returns the same lesson: no second message, reply or charge.
+ * A proposal the tutor has since replaced, and one it never made, is refused with
+ * "Proposal changed": the app shows the new one and the learner presses Start again.
+ */
+export const startLesson = mutation({
+	args: { threadId: v.string(), proposalId: v.string() },
+	returns: v.object({ threadId: v.string() }),
+	handler: async (ctx, args) => {
+		const visit = await ownVisit(ctx, args.threadId);
+		// A Start that already went through stands, even if the tutor proposed again since.
+		const started = visit.starts?.find((s) => s.proposalId === args.proposalId);
+		if (started) return { threadId: started.threadId };
+		const { proposal } = visit;
+		if (!proposal || proposal.id !== args.proposalId) {
+			throw new ConvexError("Proposal changed");
+		}
+		const payer = await payerFor(
+			ctx.db,
+			visit.userId,
+			visit.trial ? "trial" : visit.provider,
+		);
+		const threadId = await createLesson(
+			ctx,
+			visit.userId,
+			payer,
+			lessonOpening(proposal.pick),
+		);
+		await ctx.db.patch(visit._id, {
+			starts: [...(visit.starts ?? []), { proposalId: proposal.id, threadId }],
+		});
+		return { threadId };
 	},
 });

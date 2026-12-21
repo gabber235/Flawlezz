@@ -126,6 +126,13 @@ export const proposeNext = createTool({
 				.max(180)
 				.optional()
 				.describe("About how long it takes"),
+			scope: z
+				.string()
+				.max(300)
+				.optional()
+				.describe(
+					"What the lesson covers and leaves out, in one sentence, when you agreed on it",
+				),
 		}),
 		alternatives: z.array(z.object(step)).max(2).default([]),
 	}),
