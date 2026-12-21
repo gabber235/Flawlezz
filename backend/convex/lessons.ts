@@ -1,7 +1,10 @@
-// Lessons: start one, say something in it, and read it back with the live reply.
+// Lessons: start one, say something in it, read it back with the live reply, and list them.
 
 import { listUIMessages, syncStreams, vStreamArgs } from "@convex-dev/agent";
-import { paginationOptsValidator } from "convex/server";
+import {
+	paginationOptsValidator,
+	paginationResultValidator,
+} from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api.js";
 import {
@@ -95,6 +98,10 @@ export const send = mutation({
 			skipEmbeddings: true,
 			generate: internal.tutor.reply,
 		});
+		await ctx.db.patch(lesson._id, {
+			lastActivityAt: Date.now(),
+			...(lesson.preview === undefined ? { preview: previewOf(text) } : {}),
+		});
 		return messageId;
 	},
 });
@@ -117,6 +124,95 @@ export const messages = query({
 			streamArgs: args.streamArgs,
 		});
 		return { ...page, streams };
+	},
+});
+
+const PREVIEW_CHARS = 80;
+
+/** One line of what the learner said, cut at a word near PREVIEW_CHARS. */
+export function previewOf(text: string): string {
+	const line = text.replace(/\s+/g, " ").trim();
+	if (line.length <= PREVIEW_CHARS) return line;
+	const cut = line.slice(0, PREVIEW_CHARS);
+	const space = cut.lastIndexOf(" ");
+	return `${(space > PREVIEW_CHARS / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
+
+const lessonSummary = v.object({
+	threadId: v.string(),
+	provider: v.union(provider, v.literal("trial")),
+	lastActivityAt: v.number(),
+	preview: v.union(v.string(), v.null()),
+});
+type LessonSummary = typeof lessonSummary.type;
+
+/**
+ * What a lesson from before lastActivityAt existed says about itself, read from its thread:
+ * when the learner last spoke and their first words, or null if nobody spoke in it.
+ */
+async function fromThread(
+	ctx: QueryCtx,
+	threadId: string,
+): Promise<{ lastActivityAt: number; preview: string | null } | null> {
+	const read = (order: "asc" | "desc", numItems: number) =>
+		ctx.runQuery(components.agent.messages.listMessagesByThreadId, {
+			threadId,
+			order,
+			excludeToolMessages: true,
+			paginationOpts: { numItems, cursor: null },
+		});
+	const latest = (await read("desc", 10)).page;
+	if (latest.length === 0) return null;
+	const spoke = latest.find((m) => m.message?.role === "user") ?? latest[0];
+	const [first] = (await read("asc", 1)).page;
+	return {
+		lastActivityAt: spoke?._creationTime ?? 0,
+		preview:
+			first?.message?.role === "user" && first.text
+				? previewOf(first.text)
+				: null,
+	};
+}
+
+/**
+ * The signed-in learner's lessons, most recent learner activity first, to resume one on any
+ * device. Lessons nobody spoke in are left out. Lessons from before lastActivityAt was kept
+ * come after the rest, newest start first, with their times read from the thread. Pages may
+ * come back short, even empty, while isDone is false: keep loading.
+ */
+export const list = query({
+	args: { paginationOpts: paginationOptsValidator },
+	returns: paginationResultValidator(lessonSummary),
+	handler: async (ctx, args) => {
+		const userId = await signedIn(ctx);
+		const result = await ctx.db
+			.query("lessons")
+			.withIndex("by_user_activity", (q) => q.eq("userId", userId))
+			.order("desc")
+			.paginate(args.paginationOpts);
+		const page = await Promise.all(
+			result.page.map(async (lesson): Promise<LessonSummary | null> => {
+				const shown =
+					lesson.lastActivityAt === undefined
+						? await fromThread(ctx, lesson.threadId)
+						: {
+								lastActivityAt: lesson.lastActivityAt,
+								preview: lesson.preview ?? null,
+							};
+				return (
+					shown && {
+						threadId: lesson.threadId,
+						provider: lesson.trial ? "trial" : lesson.provider,
+						...shown,
+					}
+				);
+			}),
+		);
+		return {
+			page: page.filter((l) => l !== null),
+			isDone: result.isDone,
+			continueCursor: result.continueCursor,
+		};
 	},
 });
 

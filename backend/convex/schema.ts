@@ -31,9 +31,15 @@ export default defineSchema({
 		provider,
 		// A trial lesson runs on our hosted key and is charged to the learner's trial.
 		trial: v.optional(v.boolean()),
+		// When the learner last said something, set by lessons.send. A lesson nobody spoke in
+		// has none, as does one from before this field: lessons.list reads its thread instead.
+		lastActivityAt: v.optional(v.number()),
+		// The learner's first message, cut short, so a list can show what the lesson is about.
+		preview: v.optional(v.string()),
 	})
 		.index("by_thread", ["threadId"])
-		.index("by_user", ["userId"]),
+		.index("by_user", ["userId"])
+		.index("by_user_activity", ["userId", "lastActivityAt"]),
 
 	// An invite to a free trial on our key. Only the code's hash is kept; the code is shown
 	// once, when it is made.
