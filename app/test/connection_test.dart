@@ -9,6 +9,7 @@ import 'package:learner/main.dart';
 import 'package:material_ui/material_ui.dart';
 
 const session = {'flawlezz.session.https://example.test': 'session'};
+const minimumKey = 'test1234';
 
 class Server {
   late final auth = Auth(
@@ -74,7 +75,7 @@ class Server {
         return success(null);
       case 'keys:save':
         saves++;
-        expect(args, {'provider': 'google', 'key': 'fixture-1234'});
+        expect(args, {'provider': 'google', 'key': minimumKey});
         keys = [
           {'provider': 'google', 'hint': '1234'},
         ];
@@ -132,7 +133,7 @@ void main() {
       await t.enterText(find.byType(TextField), 'short');
       await tap(t, 'Save key');
       expect(server.saves, 0);
-      await t.enterText(find.byType(TextField), ' fixture-1234 ');
+      await t.enterText(find.byType(TextField), ' $minimumKey ');
       await tap(t, 'Keep lesson logs');
       expect(server.logging, isFalse);
       await tap(t, 'Save key');
@@ -167,7 +168,7 @@ void main() {
       };
       await start(t);
       expect(find.text('Your trial budget is used up.'), findsOneWidget);
-      await t.enterText(find.byType(TextField), 'fixture-1234');
+      await t.enterText(find.byType(TextField), minimumKey);
       await tap(t, 'Invite');
       expect(
         t.widget<TextField>(find.byType(TextField)).controller!.text,
@@ -203,7 +204,7 @@ void main() {
   testWidgets('expired bearer cannot submit a key', (t) async {
     await start(t);
     server.expireToken = true;
-    await t.enterText(find.byType(TextField), 'fixture-1234');
+    await t.enterText(find.byType(TextField), minimumKey);
     await tap(t, 'Save key');
     expect(server.saves, 0);
     expect(find.text('Send code'), findsOneWidget);
