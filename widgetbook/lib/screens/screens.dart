@@ -3,6 +3,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:widgetbook/widgetbook.dart';
 
+import 'connection.dart';
 import 'first_run.dart';
 import 'map.dart';
 import 'settings.dart';
@@ -12,6 +13,16 @@ import 'sign_in.dart';
 typedef AppScreen = ({String name, List<(String, Widget Function())> frames});
 
 final List<AppScreen> screens = [
+  (
+    name: 'Model connection',
+    frames: [
+      for (final frame in ConnectionFrame.values)
+        (
+          frame.name,
+          () => Builder(builder: (context) => connectionFrame(context, frame)),
+        ),
+    ],
+  ),
   (
     name: 'Sign in',
     frames: [
