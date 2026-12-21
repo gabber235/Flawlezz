@@ -3,6 +3,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:widgetbook/widgetbook.dart';
 
+import '../tutor_home/home.dart';
 import 'first_run.dart';
 import 'map.dart';
 import 'settings.dart';
@@ -11,6 +12,13 @@ import 'settings.dart';
 typedef AppScreen = ({String name, List<(String, Widget Function())> frames});
 
 final List<AppScreen> screens = [
+  (
+    name: 'Tutor home',
+    frames: [
+      for (final fixture in HomeFixture.values)
+        (fixture.label, () => TutorHome(fixture, key: ValueKey(fixture))),
+    ],
+  ),
   (
     name: 'Map',
     frames: [
