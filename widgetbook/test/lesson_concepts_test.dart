@@ -4,6 +4,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flawlezz_widgetbook/lesson_concepts/typed_demo.dart';
 import 'package:flawlezz_widgetbook/main.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +15,9 @@ import 'package:visual_kit/visual_kit.dart';
 
 /// The kit's stage fonts and the concepts' own, from disk.
 Future<void> _loadFonts() async {
+  final icons = FontLoader('MaterialIcons')
+    ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+  await icons.load();
   await loadStageFonts('../packages/visual_kit/fonts');
   for (final family in [
     'BricolageGrotesque',
@@ -48,6 +52,8 @@ void main() {
 
   // Every frame, by concept: its name and how to build it.
   final frames = <(String, String, Widget Function())>[
+    ('Typed', 'Probe', () => const TypedDemo()),
+    ('Typed', 'Interrupted', () => const TypedDemo(interrupt: true)),
     for (final concept in lessonConcepts)
       for (final beat in Beat.values)
         (concept.name, beatNames[beat]!, () => concept.frame(beat)),

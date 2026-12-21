@@ -11,6 +11,7 @@ import 'state_notebook.dart';
 import 'state_tape.dart';
 import 'tape.dart';
 import 'trail.dart';
+import 'typed_demo.dart';
 
 export 'moment.dart' show Beat, beatNames;
 export 'state_lesson.dart' show Turn, turnNames;
@@ -47,6 +48,19 @@ final List<StateConcept> stateConcepts = [
 WidgetbookCategory lessonConceptsCategory() => WidgetbookCategory(
   name: 'Lesson concepts',
   children: [
+    WidgetbookComponent(
+      name: 'Typed lesson',
+      useCases: [
+        WidgetbookUseCase(
+          name: 'First probe',
+          builder: (_) => const TypedDemo(),
+        ),
+        WidgetbookUseCase(
+          name: 'Interrupted reply',
+          builder: (_) => const TypedDemo(interrupt: true),
+        ),
+      ],
+    ),
     for (final concept in lessonConcepts)
       WidgetbookComponent(
         name: concept.name,
