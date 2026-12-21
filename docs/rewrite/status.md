@@ -2,7 +2,7 @@
 
 Updated 21 December 2026 · [Product decisions and full roadmap](README.md)
 
-**Milestone** — With the old desktop app closed, sign in on a phone, connect a model, answer a real question, leave during the reply and pick up the same lesson on another device. The answer should appear once, including after reconnecting.
+**Milestone** — With the old desktop app closed, sign in on a phone and connect a model. Ask the tutor for a shorter version of its suggestion, press Start, answer a question and leave during the reply. Pick up the same lesson on another device. The answer should appear once, including after reconnecting.
 
 ## Now
 
@@ -14,7 +14,8 @@ Updated 21 December 2026 · [Product decisions and full roadmap](README.md)
 | [Typed lesson · #73](https://github.com/gabber235/Flawlezz/pull/73) | 657 Widgetbook tests passed. On a 320-pixel phone layout the learner could revisit turn 13 while turn 17 streamed and return to the latest reply. | The app implementation is underway on top of #77. Verify the full interaction from choosing a provider through receiving a reply. |
 | [Recent lessons · #71](https://github.com/gabber235/Flawlezz/pull/71) | 41 backend tests passed, including ownership, ordering, pagination and retaining the first message of an older lesson. | The app must follow the cursor even after an empty page until the server reports completion. Test with two clients. |
 | [Rewrite CI · #72](https://github.com/gabber235/Flawlezz/pull/72) | Local backend and Flutter checks passed. | Confirm GitHub-hosted checks independently of the Namespace proof workflow. |
-| Convex Cloud | Local authentication works. | Confirm development access, deployment identity, email, storage and trial configuration. |
+| Tutor home | The v1 opening chat and separate lesson flow informed the [returning learner decision](README.md#product). | Try the Widgetbook proposal and verify the backend keeps home history separate from lessons. |
+| Convex Cloud | The merged backend runs in an EU development deployment. Signed-out identity returns no user. Key reads and admin access require authentication. | Configure email delivery, storage and hosted trials. Verify an authenticated cloud lesson. |
 
 Review each PR separately. Dependent changes can build on an open PR before landing on `rewrite/flutter`.
 
@@ -31,7 +32,7 @@ Review each PR separately. Dependent changes can build on an open PR before land
 ## Blockers and decisions
 
 - Namespace proof jobs timed out waiting for a runner. Verify the integration and account status before rerunning. Independent checks leave the original proof requirement intact.
-- Cloud development access still needs confirmation. Local scripted lessons can exercise the client without model spend.
+- Cloud sign-in needs a Resend sender and credential. Keep logged codes confined to local tests.
 - The Mac has Flutter and Xcode. T3 reported no simulator devices and a missing agent-device installation. Use the simulator for this milestone. Real microphone and phone performance remain unmeasured.
 - Paid evaluations are paused. Revisit tutor tone, memory, date handling and output limits with real traces when available and permitted. No passing baseline has been established.
 - The first interaction uses typing while voice is in development. Preserve the stage and notebook design. Keep the existing app available until the replacement supports daily study.

@@ -4,7 +4,7 @@
 
 The rewrite: a Flutter app on every device, talking to one hosted backend on Convex. The app on `main` is frozen as of 12 December 2026; it is still used day to day, but nothing changes in it. This branch replaces it, and the old folders go at launch.
 
-Every decision below was made by the owner in the planning rounds of 12 December 2026.
+The original planning rounds took place on 12 December 2026. The tutor home decision was added on 21 December.
 
 ## The core rule
 
@@ -12,6 +12,9 @@ Every decision below was made by the owner in the planning rounds of 12 December
 
 ## Product
 
+- **Tutor home:** A new visit opens a fresh conversation with the tutor. Earlier conversations remain available in history. The tutor draws on the learner's goals, memory and recent work to suggest one concrete next step, explain why it fits and offer up to two alternatives. A new learner can just say what they want to learn.
+- **Before a lesson:** The learner can ask a quick question, change the plan, correct a memory or adjust how the tutor teaches. Bring decisions that need the learner's approval into this conversation. Keep routine review of old conversations and memory maintenance out of the way. Home exchanges stay separate from lessons and never count as graded answers.
+- **Start:** The learner can negotiate a suggestion before committing. For example, “I only have five minutes” changes the proposal. Pressing Start takes the agreed plan into a separate lesson with an animated transition. A reconnect must preserve the conversation and avoid repeating the greeting or creating a second lesson.
 - **Lessons stay as they are.** Their length and the natural breaks between them are right.
 - **The tutor acts across time.** It schedules things for itself and reaches out with notifications, on a rhythm the learner agreed or by its own judgement when the learner allows it.
 - **The tutor adapts freely,** without asking first, and everything can be undone. It follows what the learner likes and dislikes.
