@@ -7,8 +7,9 @@
 // It sets only what is absent:
 // - BETTER_AUTH_SECRET and KEYS_SECRET, as fresh random values. KEYS_SECRET seals every saved
 //   model key, so it is never replaced: a new one would make the saved keys unreadable.
-// - AUTH_LOG_CODES=1 when no Resend key is set, so sign in codes go to the deployment's log
-//   and no email is sent.
+// - On a local deployment only, AUTH_LOG_CODES=1 when no Resend key is set, so sign in codes
+//   go to its log and no email is sent. A cloud deployment never logs codes: without Resend it
+//   is reported as having no email sender.
 // Everything else (R2, the hosted trial key, admin emails, Apple and Google) is reported, not
 // set: each needs a decision or a secret only the developer has. No value is ever printed.
 import {
@@ -20,7 +21,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { convex, resolveTarget, settingNames } from "./target.ts";
+import { convex, emailSender, resolveTarget, settingNames } from "./target.ts";
 
 const apply = Bun.argv.includes("--apply");
 const target = resolveTarget();
@@ -36,7 +37,10 @@ if (!names.has("BETTER_AUTH_SECRET")) {
 if (!names.has("KEYS_SECRET")) {
 	plan.KEYS_SECRET = { value: random(), why: "random, seals own model keys" };
 }
-if (!(names.has("RESEND_API_KEY") || names.has("AUTH_LOG_CODES"))) {
+if (
+	target.kind === "local" &&
+	!(names.has("RESEND_API_KEY") || names.has("AUTH_LOG_CODES"))
+) {
 	plan.AUTH_LOG_CODES = {
 		value: "1",
 		why: "sign in codes go to the log, no email",
@@ -57,6 +61,13 @@ const left = [
 	["GOOGLE_CLIENT_IDS", "Google sign in"],
 ].filter(([name]) => !names.has(name as string));
 for (const [name, why] of left) console.log(`  not set ${name} (${why})`);
+const email = emailSender(
+	target.kind,
+	new Set([...names, ...Object.keys(plan)]),
+);
+if (email.problem) {
+	console.log(`  email: ${email.problem}`);
+}
 
 if (Object.keys(plan).length === 0) {
 	console.log("Nothing to set.");

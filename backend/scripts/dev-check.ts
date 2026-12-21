@@ -3,18 +3,26 @@
 //   bun scripts/dev-check.ts            # settings, HTTP routes, and sign in when codes go to the log
 //   bun scripts/dev-check.ts --no-sign-in
 //
-// 1. Settings: the required ones are set and each optional group is whole. Names only.
+// 1. Settings: the required ones are set, each optional group is whole, and there is an email
+//    sender (Resend on the cloud; AUTH_LOG_CODES there fails). Names only.
 // 2. HTTP: Better Auth answers, MCP discovery names the right issuer, /mcp refuses a caller
 //    without a token, and a signed out client gets no user.
-// 3. Sign in (only when AUTH_LOG_CODES=1 and no Resend key, so no email goes out): runs
-//    test/sign-in.e2e.ts, reading the code from `convex logs`. It makes a throwaway
+// 3. Sign in (only on a local deployment with AUTH_LOG_CODES=1 and no Resend key, so no email
+//    goes out and no code reaches a cloud log): runs test/sign-in.e2e.ts, reading the code
+//    from `convex logs`. It makes a throwaway
 //    @example.test account. Sign in is rate limited per IP, so wait a minute between runs.
 // No model is called: lesson turns cost money and are checked with test/lesson.e2e.ts.
 import { join } from "node:path";
 import process from "node:process";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api.js";
-import { backendDir, resolveTarget, settingNames } from "./target.ts";
+import {
+	backendDir,
+	cliEnvironment,
+	emailSender,
+	resolveTarget,
+	settingNames,
+} from "./target.ts";
 
 const target = resolveTarget();
 let failed = 0;
@@ -32,12 +40,12 @@ const names = await settingNames(target);
 for (const name of ["BETTER_AUTH_SECRET", "KEYS_SECRET"]) {
 	check(`${name} set`, names.has(name));
 }
-const resend = names.has("RESEND_API_KEY") && names.has("AUTH_EMAIL_FROM");
-const logCodes = !resend && names.has("AUTH_LOG_CODES");
+const email = emailSender(target.kind, names);
 check(
 	"email sender",
-	resend || logCodes,
-	resend ? "Resend (real email)" : logCodes ? "codes in the log" : "none",
+	!email.problem,
+	email.problem ??
+		(email.sender === "resend" ? "Resend (real email)" : "codes in the log"),
 );
 const groups: Record<string, string[]> = {
 	"log archive": [
@@ -89,14 +97,14 @@ check("signed out client has no user", me === null, JSON.stringify(me));
 // 3. Sign in
 if (Bun.argv.includes("--no-sign-in")) {
 	note("sign in", "skipped (--no-sign-in)");
-} else if (logCodes) {
+} else if (target.kind === "local" && email.sender === "log") {
 	const log = join(
 		Bun.env.TMPDIR ?? "/tmp",
 		`flawlezz-dev-check-${Date.now()}.log`,
 	);
-	const tail = Bun.spawn(["bunx", "convex", "logs"], {
+	const tail = Bun.spawn(["bunx", "convex", "logs", ...target.cliArgs], {
 		cwd: backendDir,
-		env: { ...process.env, ...target.cliEnv },
+		env: cliEnvironment(process.env, target),
 		stdout: Bun.file(log),
 		stderr: "ignore",
 	});
@@ -117,7 +125,12 @@ if (Bun.argv.includes("--no-sign-in")) {
 	await Bun.file(log).delete();
 	check("sign in end to end", code === 0);
 } else {
-	note("sign in", "skipped: codes would go out as real email");
+	note(
+		"sign in",
+		target.kind === "local"
+			? "skipped: codes would go out as real email"
+			: "skipped: a cloud deployment never logs codes, and real email is not sent",
+	);
 }
 
 if (failed > 0) {

@@ -42,7 +42,7 @@ Set once on the deployment with `bunx convex env set NAME value`:
 
 ## Dev deployment
 
-Two scripts set up and check a dev deployment, local or on Convex Cloud. They read the deployment from `CONVEX_DEPLOY_KEY` when it is set, otherwise from `.env.local` (written by `bunx convex dev`), and stop before any Convex command when either names a production or preview deployment ([scripts/target.ts](scripts/target.ts)). Neither prints a setting's value, calls a model or sends email.
+Two scripts set up and check a dev deployment, local or on Convex Cloud. Neither prints a setting's value, calls a model or sends email.
 
 ```sh
 bun scripts/dev-setup.ts            # what it would set (dry run)
@@ -50,9 +50,33 @@ bun scripts/dev-setup.ts --apply    # set it
 bun scripts/dev-check.ts            # check it (--no-sign-in skips the sign in)
 ```
 
-- **Setup** ([scripts/dev-setup.ts](scripts/dev-setup.ts)) sets only settings that are absent, so it never replaces one: fresh random `BETTER_AUTH_SECRET` and `KEYS_SECRET`, and `AUTH_LOG_CODES=1` when no Resend key is set. It lists what it leaves for the developer: the R2 archive (give a dev deployment its own bucket, not production's), `HOSTED_OPENROUTER_API_KEY`, `ADMIN_EMAILS`, Apple and Google.
-- **Check** ([scripts/dev-check.ts](scripts/dev-check.ts)): the required settings are set and each group is whole; Better Auth answers; MCP discovery names the deployment's site; `/mcp` refuses a caller without a token; a signed out client has no user. When codes go to the log, it also runs [test/sign-in.e2e.ts](test/sign-in.e2e.ts) on the deployment, reading the code from `convex logs`; that makes a throwaway `@example.test` account. Sign in is rate limited per IP, so wait a minute between runs.
-- **Cloud**: on a cloud dev deployment run the same commands after `bunx convex dev --once` has pushed the code, with `.env.local` from `bunx convex dev` or a dev deploy key: `secretspec run --reason "check the dev deployment" -- bun scripts/dev-check.ts` reads `CONVEX_DEPLOY_KEY` from 1Password. A deployment outside the default region needs `CONVEX_URL` and `CONVEX_SITE_URL` set too.
+- **Target** ([scripts/target.ts](scripts/target.ts)): `CONVEX_DEPLOY_KEY` when set, otherwise `.env.local` (written by `bunx convex dev`). Only a local deployment or a cloud dev deployment passes. Every Convex selection variable in the shell (`CONVEX_DEPLOYMENT`, a deploy key, self-hosted settings) is dropped before the CLI runs, and a cloud target from `.env.local` is passed as `--deployment <name>`, so nothing else can redirect the CLI. A self-hosted setting in `.env.local` stops the scripts. Local URLs must be loopback; cloud URLs must be the deployment's own, `<name>[.<region>].convex.cloud` and `.convex.site` in the same region. With a deploy key, `.env.local` URLs count only when that file names the same deployment; otherwise set `CONVEX_URL` and `CONVEX_SITE_URL` for a deployment outside the default region.
+- **Setup** ([scripts/dev-setup.ts](scripts/dev-setup.ts)) sets only settings that are absent, so it never replaces one: fresh random `BETTER_AUTH_SECRET` and `KEYS_SECRET`, and, on a local deployment only, `AUTH_LOG_CODES=1` when no Resend key is set. It lists what it leaves for the developer: the email sender, the R2 archive (give a dev deployment its own bucket, not production's), `HOSTED_OPENROUTER_API_KEY`, `ADMIN_EMAILS`, Apple and Google.
+- **Check** ([scripts/dev-check.ts](scripts/dev-check.ts)): the required settings are set and each group is whole; there is an email sender (on the cloud only Resend counts, and `AUTH_LOG_CODES` there fails the check); Better Auth answers; MCP discovery names the deployment's site; `/mcp` refuses a caller without a token; a signed out client has no user. On a local deployment with codes in the log it also runs [test/sign-in.e2e.ts](test/sign-in.e2e.ts), reading the code from `convex logs`; that makes a throwaway `@example.test` account. Sign in is rate limited per IP, so wait a minute between runs. It never runs sign in on the cloud.
+- **Cloud**: the `flutter` dev deployment is `moonlit-swan-742` in eu-west-1. With a CLI login, point `.env.local` at it (`CONVEX_DEPLOYMENT=dev:moonlit-swan-742`, `CONVEX_URL=https://moonlit-swan-742.eu-west-1.convex.cloud`, `CONVEX_SITE_URL=https://moonlit-swan-742.eu-west-1.convex.site`) and run the same commands. With a dev deploy key in 1Password instead: `secretspec run --reason "check the dev deployment" -- bun scripts/dev-check.ts`.
+
+### Email for a cloud dev deployment
+
+A cloud deployment sends codes only through Resend. The developer keeps the two settings in 1Password through SecretSpec (`RESEND_API_KEY`, `AUTH_EMAIL_FROM` in [secretspec.toml](../secretspec.toml)). `secretspec set` asks for the value at a prompt, so it stays out of the shell history:
+
+```sh
+export SECRETSPEC_PROVIDER=onepassword://Seamlezz   # the devenv shell sets this already
+secretspec set RESEND_API_KEY --reason "store the Flawlezz Resend key"
+secretspec set AUTH_EMAIL_FROM --reason "store the Flawlezz code sender"
+```
+
+Then pipe each one to the dev deployment, named explicitly, with every ambient selection variable dropped, so no value is printed or lands on another deployment:
+
+```sh
+for name in RESEND_API_KEY AUTH_EMAIL_FROM; do
+  secretspec get "$name" --reason "set $name on the dev deployment" |
+    env -u CONVEX_DEPLOYMENT -u CONVEX_DEPLOY_KEY -u CONVEX_SELF_HOSTED_URL -u CONVEX_SELF_HOSTED_ADMIN_KEY \
+      bunx convex env set "$name" --deployment moonlit-swan-742
+done
+bun scripts/dev-check.ts --no-sign-in   # email sender: Resend
+```
+
+Once Resend is set, sign in on that deployment sends real email; the check does not run sign in there.
 
 ## Evals
 
