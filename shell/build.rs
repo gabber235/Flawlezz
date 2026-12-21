@@ -32,9 +32,16 @@ fn build_fluid_speech() -> Built {
     let out_dir = env::var("OUT_DIR").map_err(|error| format!("cargo sets OUT_DIR: {error}"))?;
     let scratch = Path::new(&out_dir).join("fluid-speech");
     let swift = xcrun(&["--sdk", "macosx", "--find", "swift"])?;
+    // SwiftPM inherits CC from the Nix shell. Its wrapper injects Nix libc++
+    // headers into FluidAudio's FastClusterWrapper even after SDKROOT is cleared.
+    // Keep the native dependencies on the same Xcode toolchain as Swift.
+    let clang = xcrun(&["--sdk", "macosx", "--find", "clang"])?;
+    let clangxx = xcrun(&["--sdk", "macosx", "--find", "clang++"])?;
     let status = Command::new(&swift)
         .env_remove("DEVELOPER_DIR")
         .env_remove("SDKROOT")
+        .env("CC", clang)
+        .env("CXX", clangxx)
         .args([
             "build",
             "-c",
