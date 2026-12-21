@@ -1,5 +1,7 @@
 # Flawlezz 2
 
+[Current milestone and blockers](status.md)
+
 The rewrite: a Flutter app on every device, talking to one hosted backend on Convex. The app on `main` is frozen as of 12 December 2026; it is still used day to day, but nothing changes in it. This branch replaces it, and the old folders go at launch.
 
 Every decision below was made by the owner in the planning rounds of 12 December 2026.
