@@ -1,11 +1,63 @@
 import 'package:flawlezz_widgetbook/lesson_concepts/typed_demo.dart';
+import 'package:flawlezz_widgetbook/lesson_concepts/typed_stage.dart';
 import 'package:flawlezz_widgetbook/main.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:visual_kit/visual_kit.dart';
 
 void main() {
+  testWidgets('17 turns on a narrow phone stay navigable during streaming', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    Future<void> stream(String latest) => tester.pumpWidget(
+      StageTheme(
+        palette: StagePalette.day,
+        child: MaterialApp(
+          home: TypedStage(
+            title: 'Soft state',
+            caption: 'Scripted example',
+            turns: List.generate(
+              17,
+              (index) => (
+                request: 'Answer ${index + 1}',
+                reply: index == 16 ? latest : 'Probe ${index + 1}',
+              ),
+            ),
+            phase: ReplyPhase.writing,
+            onAnswer: (_) => fail('Cannot answer while streaming'),
+            onReconnect: () {},
+            onRestart: () {},
+          ),
+        ),
+      ),
+    );
+
+    await stream('Partial');
+    expect(find.text('17').hitTestable(), findsOneWidget);
+    for (final number in ['15', '14', '13']) {
+      final target = find.widgetWithText(TextButton, number);
+      final size = tester.getSize(target);
+      expect(size.shortestSide, greaterThanOrEqualTo(48));
+      await tester.tap(target);
+      await tester.pump();
+      expect(find.text('Probe $number'), findsOneWidget);
+    }
+    await stream('Partial reply continued');
+    expect(find.text('Probe 13'), findsOneWidget);
+    expect(find.text('13').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Back to latest'));
+    await tester.pump();
+    expect(find.text('Partial reply continued'), findsOneWidget);
+    expect(find.text('17').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final size in [phoneUpright, phoneSideways, desktop]) {
     Future<void> start(WidgetTester tester, {bool interrupt = false}) async {
       tester.view

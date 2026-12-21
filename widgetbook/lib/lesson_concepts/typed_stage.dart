@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'look.dart';
@@ -84,45 +86,69 @@ class _TypedStageState extends State<TypedStage> {
                 if (widget.turns.length == 1)
                   const SizedBox(height: 18)
                 else if (box.maxHeight >= 230 && (!compact || !_open))
-                  Row(
-                    children: [
-                      Text('Turn', style: body(15, look.soft)),
-                      for (var index = 0; index < widget.turns.length; index++)
-                        Expanded(
-                          child: TextButton(
-                            onPressed: () => _select(index, wide),
-                            child: Semantics(
-                              selected: current == index,
-                              child: Row(
-                                children: [
-                                  Text(
-                                    '${index + 1}',
-                                    style: body(
-                                      16,
-                                      current == index
-                                          ? look.topicInk(0)
-                                          : look.soft,
-                                      w: 700,
-                                    ),
+                  LayoutBuilder(
+                    builder: (context, tape) {
+                      final count = math.min(
+                        widget.turns.length,
+                        math.max(1, (tape.maxWidth - 48) ~/ 80),
+                      );
+                      final first = (current - count ~/ 2).clamp(
+                        0,
+                        widget.turns.length - count,
+                      );
+                      return Row(
+                        children: [
+                          Text('Turn', style: body(15, look.soft)),
+                          for (
+                            var index = first;
+                            index < first + count;
+                            index++
+                          )
+                            Expanded(
+                              child: TextButton(
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(48, 48),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
                                   ),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Container(
-                                      height: 5,
-                                      decoration: BoxDecoration(
-                                        color: index == current
-                                            ? look.topic(0)
-                                            : look.line,
-                                        borderRadius: BorderRadius.circular(4),
+                                ),
+                                onPressed: () => _select(index, wide),
+                                child: Semantics(
+                                  selected: current == index,
+                                  child: Row(
+                                    children: [
+                                      Text(
+                                        '${index + 1}',
+                                        style: body(
+                                          16,
+                                          current == index
+                                              ? look.topicInk(0)
+                                              : look.soft,
+                                          w: 700,
+                                        ),
                                       ),
-                                    ),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Container(
+                                          height: 5,
+                                          decoration: BoxDecoration(
+                                            color: index == current
+                                                ? look.topic(0)
+                                                : look.line,
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                    ],
+                        ],
+                      );
+                    },
                   ),
                 if (_open && !wide)
                   Expanded(child: notebook)
