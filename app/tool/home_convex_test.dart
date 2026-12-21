@@ -1,0 +1,229 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:learner/auth.dart';
+import 'package:learner/main.dart';
+import 'package:learner_ui/home.dart';
+import 'package:learner_ui/lesson.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'local_convex.dart';
+
+const _reply =
+    'Before we start: if a router keeps one entry per sender and a sender crashes without a word, what happens to its entry?';
+
+class _LocalBinding extends AutomatedTestWidgetsFlutterBinding {
+  @override
+  bool get overrideHttpClient => false;
+}
+
+// Cover the Dartvex WebSocket as well as HTTP, regardless of proxy settings.
+class _Loopback extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) =>
+      super.createHttpClient(context)
+        ..findProxy = ((_) => 'DIRECT')
+        ..connectionFactory = (uri, _, _) {
+          if (uri.host != '127.0.0.1') {
+            throw StateError('Only loopback connections are permitted.');
+          }
+          return Socket.startConnect(InternetAddress.loopbackIPv4, uri.port);
+        };
+}
+
+// Count actual writes, including retries that the server might deduplicate.
+class _Traffic extends http.BaseClient {
+  _Traffic(this.local);
+  final LocalConvex local;
+  final _client = http.Client();
+  final writes = <String>[];
+  final visits = <String>[];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    final origin = request.url.origin;
+    if (origin != local.site.origin && origin != local.deployment.origin) {
+      throw StateError('Unexpected HTTP destination.');
+    }
+    if (request.url.path == '/api/mutation') {
+      final body = jsonDecode((request as http.Request).body);
+      writes.add(body['path']);
+      if (writes.last == 'home:open') visits.add(body['args']['visitKey']);
+    }
+    return _client.send(request);
+  }
+
+  @override
+  void close() => _client.close();
+}
+
+void main() {
+  _LocalBinding();
+  late LocalConvex local;
+  late Auth auth;
+  late _Traffic traffic;
+
+  setUpAll(() async {
+    HttpOverrides.global = _Loopback();
+    addTearDown(() => HttpOverrides.global = null);
+    local = LocalConvex();
+    addTearDown(local.close);
+    await local.start();
+    // This opt-in widget test deliberately lives outside test/.
+    // ignore: invalid_use_of_visible_for_testing_member
+    FlutterSecureStorage.setMockInitialValues({});
+    traffic = _Traffic(local);
+    addTearDown(traffic.close);
+    auth = Auth(traffic, site: local.site, deployment: local.deployment);
+    await local.signIn(auth);
+  });
+
+  testWidgets('one Start, tutor-first replies, restart and visit expiry', (
+    t,
+  ) async {
+    var now = DateTime.utc(2026, 1, 1);
+    Future<void> restart() async {
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(Learner(auth: auth, now: () => now));
+    }
+
+    // Socket I/O needs real time. Only the visit clock skips ahead.
+    Future<void> tick() async {
+      const step = Duration(milliseconds: 50);
+      await t.runAsync(() => Future<void>.delayed(step));
+      await t.pump(step);
+    }
+
+    Future<void> until(String label, bool Function() done) async {
+      for (var i = 0; i < 400; i++) {
+        await tick();
+        if (done()) return;
+      }
+      fail('Timed out waiting for $label.');
+    }
+
+    Future<void> see(String label) =>
+        until(label, () => find.text(label).evaluate().isNotEmpty);
+    Future<void> tap(String label) async {
+      await see(label);
+      final button = find.text(label).last;
+      await t.ensureVisible(button);
+      await t.tap(button);
+      await tick();
+    }
+
+    Future<void> type(String text) async {
+      await t.enterText(find.byType(TextField), text);
+      await tick();
+    }
+
+    Future<void> away(int minutes) async {
+      final change = t.binding.handleAppLifecycleStateChanged;
+      change(AppLifecycleState.inactive);
+      change(AppLifecycleState.hidden);
+      change(AppLifecycleState.paused);
+      await tick();
+      now = now.add(Duration(minutes: minutes));
+      change(AppLifecycleState.hidden);
+      change(AppLifecycleState.inactive);
+      change(AppLifecycleState.resumed);
+      await tick();
+    }
+
+    Future<void> home(int count) async {
+      await until('home with $count complete replies', () {
+        final stage = find.byType(HomeStage);
+        if (stage.evaluate().isEmpty) return false;
+        final view = t.widget<HomeStage>(stage);
+        for (final row in view.turns.where((e) => e.streaming)) {
+          expect(_reply, startsWith(row.text));
+        }
+        return view.send != null &&
+            view.turns.where((e) => e.text == _reply).length == count;
+      });
+      expect(find.text(_reply), findsNWidgets(count));
+    }
+
+    Future<void> lesson(int count) async {
+      await until('lesson with $count complete replies', () {
+        final stage = find.byType(LessonStage);
+        if (stage.evaluate().isEmpty) return false;
+        final view = t.widget<LessonStage>(stage);
+        for (final row in view.exchanges) {
+          expect(_reply, startsWith(row.reply));
+        }
+        return view.phase == LessonPhase.ready &&
+            view.exchanges.length == count &&
+            view.exchanges.every((e) => e.reply == _reply);
+      });
+      expect(find.text(_reply), findsOneWidget);
+      final exchanges = t
+          .widget<LessonStage>(find.byType(LessonStage))
+          .exchanges;
+      expect(exchanges.first.request, isEmpty);
+      if (count == 2) expect(exchanges.last.request, 'It stays until timeout');
+    }
+
+    await restart();
+    await see('Save key');
+    await type('fixture-dummy-1234');
+    await tap('Save key');
+    await tap('My Anthropic key');
+    await home(1);
+    await type('Review routers');
+    await tap('Send');
+    await home(2);
+    await t.runAsync(local.propose);
+    await see('Router entries');
+    await tap('Start');
+    await lesson(1);
+    await type('It stays until timeout');
+    await t.tap(find.byTooltip('Send answer'));
+    await lesson(2);
+    await away(80);
+    await lesson(2);
+    await restart();
+    await lesson(2);
+    expect(traffic.writes, [
+      'home:open',
+      'home:send',
+      'home:startLesson',
+      'lessons:send',
+    ]);
+
+    await t.tap(find.byTooltip('Leave lesson'));
+    await home(2);
+    expect(find.text('Start'), findsNothing);
+    await type('draft');
+    await away(3);
+    await home(2);
+    expect(find.text('draft'), findsOneWidget);
+    await restart();
+    await home(2);
+    expect(traffic.visits.toSet(), hasLength(1));
+    await away(60);
+    await home(1);
+    expect(traffic.visits.toSet(), hasLength(2));
+    expect(traffic.writes.where((p) => p != 'home:open'), [
+      'home:send',
+      'home:startLesson',
+      'lessons:send',
+    ]);
+    await t.runAsync(() async {
+      final visits = await local.rows('homeVisits');
+      expect(visits.length, 2);
+      expect(visits.expand((v) => v['starts'] as List? ?? []).length, 1);
+      expect((await local.rows('lessons')).length, 1);
+    });
+    await tap('Connections');
+    await see('Model connected');
+    await tap('Sign out');
+    await see('Send code');
+    expect((await auth.storage.readAll()).isEmpty, isTrue);
+    // Cancel HTTP keep-alive timers before the widget binding checks for leaks.
+    traffic.close();
+  }, timeout: const Timeout(Duration(minutes: 3)));
+}
