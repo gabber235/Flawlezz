@@ -18,17 +18,15 @@ no_proof = ["*.md", "docs/**", "experiments/**", "spikes/**"]
 clone = ["node_modules", "engine/node_modules", "screen/node_modules", "protocol/node_modules"]
 clone_when = ["bun.lock"]
 
-# CI proves on Namespace runners (.github/workflows/proof.yml), one leg per platform. A Mac runner
-# costs many times a Linux one, so every check runs on Linux unless it builds code only a Mac
-# builds (the shell, the sandbox's Mac side, the app the release ships), which names the Mac in
-# `on`. The Linux leg also boots the sandbox's VMs with KVM, which no Mac runner can.
+# GitHub-hosted runners run the proof in .github/workflows/proof.yml. Linux is the
+# default and boots the sandbox VMs with KVM. Mac-specific checks opt in with `on`.
 [platform.mac]
-runs-on = "namespace-profile-flawlezz-mac"
+runs-on = "macos-latest"
 os = "macos"
-matrix = { no_vm = "the Namespace Mac runner is a VM without nested virtualization" }
+matrix = { no_vm = "the GitHub-hosted Mac runner is a VM without nested virtualization" }
 
 [platform.linux]
-runs-on = "namespace-profile-flawlezz-linux"
+runs-on = "ubuntu-latest"
 os = "linux"
 default = true
 
