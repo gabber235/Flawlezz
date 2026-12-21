@@ -37,9 +37,11 @@ default = true
 [check.tsc]
 run = "tsc -p ."
 
-# The Convex backend has its own settings (backend/tsconfig.json).
+# The Convex backend has its own settings (backend/tsconfig.json). It is a check of its own, not
+# a copy of the piece's tsc, so it names its stage: the same as tsc.
 [check."tsc/backend"]
 run = "tsc -p backend"
+stage = "working"
 
 # Biome reads only the application code: it skips what git ignores (biome.json turns on its git
 # ignore file, which keeps it out of .devenv and build output), the reference folders, Tauri's
