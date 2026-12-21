@@ -40,6 +40,20 @@ Set once on the deployment with `bunx convex env set NAME value`:
 | `LOGS_LIVE_DAYS`                              | Days a log stays in Convex before the archive moves it; 28 when unset                                   |
 | `APPLE_CLIENT_SECRET`, `GOOGLE_CLIENT_SECRET` | Only for a browser redirect flow; native id token sign in does not need them                            |
 
+## Dev deployment
+
+Two scripts set up and check a dev deployment, local or on Convex Cloud. They read the deployment from `CONVEX_DEPLOY_KEY` when it is set, otherwise from `.env.local` (written by `bunx convex dev`), and stop before any Convex command when either names a production or preview deployment ([scripts/target.ts](scripts/target.ts)). Neither prints a setting's value, calls a model or sends email.
+
+```sh
+bun scripts/dev-setup.ts            # what it would set (dry run)
+bun scripts/dev-setup.ts --apply    # set it
+bun scripts/dev-check.ts            # check it (--no-sign-in skips the sign in)
+```
+
+- **Setup** ([scripts/dev-setup.ts](scripts/dev-setup.ts)) sets only settings that are absent, so it never replaces one: fresh random `BETTER_AUTH_SECRET` and `KEYS_SECRET`, and `AUTH_LOG_CODES=1` when no Resend key is set. It lists what it leaves for the developer: the R2 archive (give a dev deployment its own bucket, not production's), `HOSTED_OPENROUTER_API_KEY`, `ADMIN_EMAILS`, Apple and Google.
+- **Check** ([scripts/dev-check.ts](scripts/dev-check.ts)): the required settings are set and each group is whole; Better Auth answers; MCP discovery names the deployment's site; `/mcp` refuses a caller without a token; a signed out client has no user. When codes go to the log, it also runs [test/sign-in.e2e.ts](test/sign-in.e2e.ts) on the deployment, reading the code from `convex logs`; that makes a throwaway `@example.test` account. Sign in is rate limited per IP, so wait a minute between runs.
+- **Cloud**: on a cloud dev deployment run the same commands after `bunx convex dev --once` has pushed the code, with `.env.local` from `bunx convex dev` or a dev deploy key: `secretspec run --reason "check the dev deployment" -- bun scripts/dev-check.ts` reads `CONVEX_DEPLOY_KEY` from 1Password. A deployment outside the default region needs `CONVEX_URL` and `CONVEX_SITE_URL` set too.
+
 ## Evals
 
 [eval/](eval) plays simulated learners against the real tutor and has two judges score every lesson. Each lesson runs on its own in-process backend with the tutor, its tools and memory as deployed, on `OPENROUTER_API_KEY`.
@@ -60,7 +74,7 @@ Every run is saved with its transcripts and verdicts in `eval/runs/` (not commit
 
 ## Tests
 
-- `bun test` runs [test/keys.test.ts](test/keys.test.ts), [test/lessons.test.ts](test/lessons.test.ts), [test/memory.test.ts](test/memory.test.ts), [test/trials.test.ts](test/trials.test.ts), [test/admin.test.ts](test/admin.test.ts) and [test/logs.test.ts](test/logs.test.ts) (with R2 faked) on convex-test with both components and real sessions ([test/setup.ts](test/setup.ts)), no deployment needed.
+- `bun test` runs [test/keys.test.ts](test/keys.test.ts), [test/lessons.test.ts](test/lessons.test.ts), [test/memory.test.ts](test/memory.test.ts), [test/trials.test.ts](test/trials.test.ts), [test/admin.test.ts](test/admin.test.ts), [test/logs.test.ts](test/logs.test.ts) (with R2 faked) and [test/target.test.ts](test/target.test.ts) (the dev scripts' production guard) on convex-test with both components and real sessions ([test/setup.ts](test/setup.ts)), no deployment needed.
 - [test/sign-in.e2e.ts](test/sign-in.e2e.ts) signs in with an email code against a running local deployment: start it with `--tail-logs always > LOG` and `AUTH_LOG_CODES=1`, then `bun test/sign-in.e2e.ts LOG`.
 - [test/lesson.e2e.ts](test/lesson.e2e.ts) runs a real lesson turn on a real key: `bun test/lesson.e2e.ts LOG openrouter OPENROUTER_API_KEY`, with the key in the environment (for example through `secretspec run`). It follows the reply's stream the way the app will. To try the archive locally, point the `R2_` settings at any S3 compatible server (SeaweedFS works), then `convex run logs:archive` with `LOGS_LIVE_DAYS=0`.
 - [test/memory.e2e.ts](test/memory.e2e.ts) runs three real turns with notes, then prints the notes, profile and graded ideas: `bun test/memory.e2e.ts LOG openrouter OPENROUTER_API_KEY`.

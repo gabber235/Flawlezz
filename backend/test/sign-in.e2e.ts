@@ -1,11 +1,14 @@
-// End to end against a running local deployment: sign in with an email code, then save and
-// list an own key. Start the deployment with `bunx convex dev --tail-logs always > LOG` and
-// AUTH_LOG_CODES=1, then: bun test/sign-in.e2e.ts LOG
+// End to end against a running deployment: sign in with an email code, then save and list an
+// own key. Start a local deployment with `bunx convex dev --tail-logs always > LOG` and
+// AUTH_LOG_CODES=1, then: bun test/sign-in.e2e.ts LOG. CONVEX_URL and CONVEX_SITE_URL point it
+// at another dev deployment; scripts/dev-check.ts does that with the log from `convex logs`.
+
+import process from "node:process";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api.js";
 
-const url = "http://127.0.0.1:3210";
-const site = "http://127.0.0.1:3211";
+const url = process.env.CONVEX_URL ?? "http://127.0.0.1:3210";
+const site = process.env.CONVEX_SITE_URL ?? "http://127.0.0.1:3211";
 const log = Bun.argv[2];
 if (!log) throw new Error("Pass the path of the convex dev log");
 
