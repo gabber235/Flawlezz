@@ -1,7 +1,10 @@
-// Lessons: start one, say something in it, and read it back with the live reply.
+// Lessons: start one, say something in it, read it back with the live reply, and list them.
 
 import { listUIMessages, syncStreams, vStreamArgs } from "@convex-dev/agent";
-import { paginationOptsValidator } from "convex/server";
+import {
+	paginationOptsValidator,
+	paginationResultValidator,
+} from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api.js";
 import {
@@ -116,6 +119,11 @@ export const send = mutation({
 			skipEmbeddings: true,
 			generate: internal.tutor.reply,
 		});
+		// The preview is the learner's first message: this one in a new lesson, an earlier one
+		// in a lesson from before previews were kept, so read it back from the thread.
+		const preview =
+			lesson.preview ?? (await firstWords(ctx, lesson.threadId)) ?? undefined;
+		await ctx.db.patch(lesson._id, { lastActivityAt: Date.now(), preview });
 		return messageId;
 	},
 });
@@ -146,6 +154,108 @@ export const messages = query({
 			...page,
 			page: page.page.filter((m) => m.id !== lesson.openingMessageId),
 			streams,
+		};
+	},
+});
+
+const PREVIEW_CHARS = 80;
+
+/**
+ * One line of what the learner said, at most PREVIEW_CHARS code points with the ellipsis, cut
+ * at a word when one is near. It counts code points, so a cut never splits a surrogate pair.
+ */
+export function previewOf(text: string): string {
+	const chars = Array.from(text.replace(/\s+/g, " ").trim());
+	if (chars.length <= PREVIEW_CHARS) return chars.join("");
+	const cut = chars.slice(0, PREVIEW_CHARS - 1);
+	const space = cut.lastIndexOf(" ");
+	const kept = space > PREVIEW_CHARS / 2 ? cut.slice(0, space) : cut;
+	return `${kept.join("").trimEnd()}…`;
+}
+
+const readThread = (
+	ctx: QueryCtx,
+	threadId: string,
+	order: "asc" | "desc",
+	numItems: number,
+) =>
+	ctx.runQuery(components.agent.messages.listMessagesByThreadId, {
+		threadId,
+		order,
+		excludeToolMessages: true,
+		paginationOpts: { numItems, cursor: null },
+	});
+
+/** The preview of the learner's first message in the thread, or null if they said nothing. */
+async function firstWords(ctx: QueryCtx, threadId: string) {
+	const { page } = await readThread(ctx, threadId, "asc", 10);
+	const first = page.find((m) => m.message?.role === "user" && m.text);
+	return first?.text ? previewOf(first.text) : null;
+}
+
+const lessonSummary = v.object({
+	threadId: v.string(),
+	provider: v.union(provider, v.literal("trial")),
+	lastActivityAt: v.number(),
+	preview: v.union(v.string(), v.null()),
+});
+type LessonSummary = typeof lessonSummary.type;
+
+/**
+ * What a lesson from before lastActivityAt existed says about itself, read from its thread:
+ * when the learner last spoke and their first words, or null if nobody spoke in it.
+ */
+async function fromThread(
+	ctx: QueryCtx,
+	threadId: string,
+): Promise<{ lastActivityAt: number; preview: string | null } | null> {
+	const latest = (await readThread(ctx, threadId, "desc", 10)).page;
+	if (latest.length === 0) return null;
+	const spoke = latest.find((m) => m.message?.role === "user") ?? latest[0];
+	return {
+		lastActivityAt: spoke?._creationTime ?? 0,
+		preview: await firstWords(ctx, threadId),
+	};
+}
+
+/**
+ * The signed-in learner's lessons, most recent learner activity first, to resume one on any
+ * device. Lessons nobody spoke in are left out. Lessons from before lastActivityAt was kept
+ * come after the rest, newest start first, with their times read from the thread. Pages may
+ * come back short, even empty, while isDone is false: keep loading.
+ */
+export const list = query({
+	args: { paginationOpts: paginationOptsValidator },
+	returns: paginationResultValidator(lessonSummary),
+	handler: async (ctx, args) => {
+		const userId = await signedIn(ctx);
+		const result = await ctx.db
+			.query("lessons")
+			.withIndex("by_user_activity", (q) => q.eq("userId", userId))
+			.order("desc")
+			.paginate(args.paginationOpts);
+		const page = await Promise.all(
+			result.page.map(async (lesson): Promise<LessonSummary | null> => {
+				const shown =
+					lesson.lastActivityAt === undefined
+						? await fromThread(ctx, lesson.threadId)
+						: {
+								lastActivityAt: lesson.lastActivityAt,
+								preview: lesson.preview ?? null,
+							};
+				return (
+					shown && {
+						threadId: lesson.threadId,
+						provider: lesson.trial ? "trial" : lesson.provider,
+						...shown,
+					}
+				);
+			}),
+		);
+		return {
+			page: page.filter((l) => l !== null),
+			isDone: result.isDone,
+			continueCursor: result.continueCursor,
 		};
 	},
 });
