@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { api, internal } from "../convex/_generated/api.js";
+import { cut } from "../convex/home.ts";
 import {
 	scriptedPrompts,
 	scriptedReply,
@@ -373,5 +374,26 @@ describe("home chat", () => {
 		expect(new Set(usage.map((u) => u.userId))).toEqual(
 			new Set([ada.userId, bo.userId]),
 		);
+	});
+	test("a long message in the note is cut whole, never inside an emoji", async () => {
+		// The emoji's two UTF-16 units sit at 298 and 299, where a cut by units would split it.
+		const long = `${"a".repeat(298)}😀${"b".repeat(10)}`;
+		const short = cut(long);
+		expect(short).toBe(`${"a".repeat(298)}😀…`);
+		expect(Array.from(short)).toHaveLength(300);
+		expect(short.isWellFormed()).toBe(true);
+		expect(cut("  one\n two  ")).toBe("one two");
+
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		const lesson = await ada.mutation(api.lessons.start, {
+			provider: "openrouter",
+		});
+		await ada.mutation(api.lessons.send, { threadId: lesson, text: long });
+		await settle(t);
+		await open(t, ada, "visit-0001");
+		const note = lastPrompt()[1]?.text ?? "";
+		expect(note).toContain(`Learner: ${short}`);
+		expect(note.isWellFormed()).toBe(true);
 	});
 });

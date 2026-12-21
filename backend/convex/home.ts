@@ -49,10 +49,16 @@ function ago(ms: number): string {
 	return `${Math.round(ms / day)} days`;
 }
 
-const cut = (text: string) => {
-	const one = text.replace(/\s+/g, " ").trim();
-	return one.length > most.chars ? `${one.slice(0, most.chars - 1)}…` : one;
-};
+/**
+ * One line of a message, at most `most.chars` code points with the ellipsis. It counts code
+ * points, so a cut never splits a surrogate pair (an emoji, say) into half a character.
+ */
+export function cut(text: string): string {
+	const chars = Array.from(text.replace(/\s+/g, " ").trim());
+	return chars.length > most.chars
+		? `${chars.slice(0, most.chars - 1).join("")}…`
+		: chars.join("");
+}
 
 /** The end of a thread, oldest first, as "Learner:" and "You:" lines, without `skip`. */
 async function endOf(ctx: QueryCtx, threadId: string, skip?: string) {
