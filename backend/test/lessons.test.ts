@@ -103,6 +103,23 @@ describe("lessons", () => {
 			return threadId;
 		}
 
+		/** Makes lessons look like rows written before lastActivityAt and preview existed. */
+		async function legacy(t: Backend, threadIds: string[]) {
+			await t.run(async (ctx) => {
+				for (const threadId of threadIds) {
+					const row = await ctx.db
+						.query("lessons")
+						.withIndex("by_thread", (q) => q.eq("threadId", threadId))
+						.unique();
+					if (!row) throw new Error(`No lesson ${threadId}`);
+					await ctx.db.patch(row._id, {
+						lastActivityAt: undefined,
+						preview: undefined,
+					});
+				}
+			});
+		}
+
 		/** Lets the scheduled replies finish so none outlive the test. */
 		async function settle(t: Backend) {
 			await Bun.sleep(10);
@@ -222,20 +239,8 @@ describe("lessons", () => {
 			const old = await lesson(ada, "An old lesson");
 			const oldEmpty = await lesson(ada, null);
 			await settle(t);
-			// Make them look like rows written before lastActivityAt and preview existed.
-			const sentAt = await t.run(async (ctx) => {
-				for (const threadId of [older, old, oldEmpty]) {
-					const row = await ctx.db
-						.query("lessons")
-						.withIndex("by_thread", (q) => q.eq("threadId", threadId))
-						.unique();
-					await ctx.db.patch(row!._id, {
-						lastActivityAt: undefined,
-						preview: undefined,
-					});
-				}
-				return Date.now();
-			});
+			await legacy(t, [older, old, oldEmpty]);
+			const sentAt = Date.now();
 			const fresh = await lesson(ada, "A lesson from today");
 			await settle(t);
 
@@ -253,14 +258,79 @@ describe("lessons", () => {
 			}
 		});
 
+		test("speaking in an old lesson keeps its first words as the preview", async () => {
+			process.env.TUTOR_SCRIPT = "1";
+			const t = await testBackend();
+			const { as: ada } = await signIn(t, "ada@example.test");
+			const old = await lesson(ada, "How does BGP pick a path?");
+			await settle(t);
+			await legacy(t, [old]);
+			const fresh = await lesson(ada, "A lesson from today");
+			await ada.mutation(api.lessons.send, { threadId: old, text: "yes" });
+			await settle(t);
+
+			const { page: lessons } = await ada.query(api.lessons.list, {
+				paginationOpts: page,
+			});
+			expect(lessons.map((l) => [l.threadId, l.preview])).toEqual([
+				[old, "How does BGP pick a path?"],
+				[fresh, "A lesson from today"],
+			]);
+		});
+
+		test("an empty start between pages leaves an empty page, then the old lesson", async () => {
+			process.env.TUTOR_SCRIPT = "1";
+			const t = await testBackend();
+			const { as: ada } = await signIn(t, "ada@example.test");
+			const old = await lesson(ada, "An old lesson");
+			await settle(t);
+			await legacy(t, [old]);
+			// Newer than the old lesson, so it is read first among rows without activity.
+			await lesson(ada, null);
+			const fresh = await lesson(ada, "A lesson from today");
+			await settle(t);
+
+			const pages: { threadIds: string[]; isDone: boolean }[] = [];
+			let cursor: string | null = null;
+			let done = false;
+			while (!done) {
+				const result: FunctionReturnType<typeof api.lessons.list> =
+					await ada.query(api.lessons.list, {
+						paginationOpts: { numItems: 1, cursor },
+					});
+				pages.push({
+					threadIds: result.page.map((l) => l.threadId),
+					isDone: result.isDone,
+				});
+				cursor = result.continueCursor;
+				done = result.isDone;
+			}
+			expect(pages.slice(0, 3)).toEqual([
+				{ threadIds: [fresh], isDone: false },
+				{ threadIds: [], isDone: false },
+				{ threadIds: [old], isDone: expect.any(Boolean) },
+			]);
+			expect(pages.slice(3).flatMap((p) => p.threadIds)).toEqual([]);
+		});
+
 		test("a preview is one short line", () => {
 			expect(previewOf("  two\n\nlines  ")).toBe("two lines");
 			const long = previewOf(
 				"I would like to understand exactly how a link state routing protocol floods its updates",
 			);
-			expect(long.length).toBeLessThanOrEqual(81);
+			expect(Array.from(long).length).toBeLessThanOrEqual(80);
 			expect(long).toEndWith("…");
 			expect(long).not.toContain(" …");
+		});
+
+		test("a preview never splits a character outside the basic plane", () => {
+			for (const offset of [0, 1]) {
+				const text = `${"a".repeat(offset)}${"𝛑".repeat(100)}`;
+				const cut = previewOf(text);
+				expect(cut.isWellFormed()).toBe(true);
+				expect(Array.from(cut).length).toBe(80);
+				expect(cut).toEndWith("𝛑…");
+			}
 		});
 	});
 });

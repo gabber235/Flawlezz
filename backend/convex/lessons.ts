@@ -1,5 +1,6 @@
 // Lessons: start one, say something in it, read it back with the live reply, and list them.
 
+import process from "node:process";
 import { listUIMessages, syncStreams, vStreamArgs } from "@convex-dev/agent";
 import {
 	paginationOptsValidator,
@@ -98,10 +99,11 @@ export const send = mutation({
 			skipEmbeddings: true,
 			generate: internal.tutor.reply,
 		});
-		await ctx.db.patch(lesson._id, {
-			lastActivityAt: Date.now(),
-			...(lesson.preview === undefined ? { preview: previewOf(text) } : {}),
-		});
+		// The preview is the learner's first message: this one in a new lesson, an earlier one
+		// in a lesson from before previews were kept, so read it back from the thread.
+		const preview =
+			lesson.preview ?? (await firstWords(ctx, lesson.threadId)) ?? undefined;
+		await ctx.db.patch(lesson._id, { lastActivityAt: Date.now(), preview });
 		return messageId;
 	},
 });
@@ -129,13 +131,37 @@ export const messages = query({
 
 const PREVIEW_CHARS = 80;
 
-/** One line of what the learner said, cut at a word near PREVIEW_CHARS. */
+/**
+ * One line of what the learner said, at most PREVIEW_CHARS code points with the ellipsis, cut
+ * at a word when one is near. It counts code points, so a cut never splits a surrogate pair.
+ */
 export function previewOf(text: string): string {
-	const line = text.replace(/\s+/g, " ").trim();
-	if (line.length <= PREVIEW_CHARS) return line;
-	const cut = line.slice(0, PREVIEW_CHARS);
+	const chars = Array.from(text.replace(/\s+/g, " ").trim());
+	if (chars.length <= PREVIEW_CHARS) return chars.join("");
+	const cut = chars.slice(0, PREVIEW_CHARS - 1);
 	const space = cut.lastIndexOf(" ");
-	return `${(space > PREVIEW_CHARS / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
+	const kept = space > PREVIEW_CHARS / 2 ? cut.slice(0, space) : cut;
+	return `${kept.join("").trimEnd()}…`;
+}
+
+const readThread = (
+	ctx: QueryCtx,
+	threadId: string,
+	order: "asc" | "desc",
+	numItems: number,
+) =>
+	ctx.runQuery(components.agent.messages.listMessagesByThreadId, {
+		threadId,
+		order,
+		excludeToolMessages: true,
+		paginationOpts: { numItems, cursor: null },
+	});
+
+/** The preview of the learner's first message in the thread, or null if they said nothing. */
+async function firstWords(ctx: QueryCtx, threadId: string) {
+	const { page } = await readThread(ctx, threadId, "asc", 10);
+	const first = page.find((m) => m.message?.role === "user" && m.text);
+	return first?.text ? previewOf(first.text) : null;
 }
 
 const lessonSummary = v.object({
@@ -154,23 +180,12 @@ async function fromThread(
 	ctx: QueryCtx,
 	threadId: string,
 ): Promise<{ lastActivityAt: number; preview: string | null } | null> {
-	const read = (order: "asc" | "desc", numItems: number) =>
-		ctx.runQuery(components.agent.messages.listMessagesByThreadId, {
-			threadId,
-			order,
-			excludeToolMessages: true,
-			paginationOpts: { numItems, cursor: null },
-		});
-	const latest = (await read("desc", 10)).page;
+	const latest = (await readThread(ctx, threadId, "desc", 10)).page;
 	if (latest.length === 0) return null;
 	const spoke = latest.find((m) => m.message?.role === "user") ?? latest[0];
-	const [first] = (await read("asc", 1)).page;
 	return {
 		lastActivityAt: spoke?._creationTime ?? 0,
-		preview:
-			first?.message?.role === "user" && first.text
-				? previewOf(first.text)
-				: null,
+		preview: await firstWords(ctx, threadId),
 	};
 }
 
