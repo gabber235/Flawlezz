@@ -71,16 +71,7 @@
 			auto: false,
 			hold: null,
 		};
-		const paint = () => {
-			segs.forEach((s, k) => {
-				s.classList.toggle("past", k < st.i);
-				if (k < st.i) s.firstChild.style.width = "100%";
-				if (k > st.i) s.firstChild.style.width = "0";
-			});
-			if (st.finished) segs[st.i].firstChild.style.width = "100%";
-			btn("prev").disabled = st.i === 0;
-			const last = st.i === parts.length - 1;
-			btn("next").disabled = last;
+		const paintPlay = (last) => {
 			const p = btn("play");
 			if (st.finished && last) {
 				p.innerHTML = icon.again;
@@ -92,6 +83,18 @@
 				p.innerHTML = icon.pause;
 				p.setAttribute("aria-label", "Pause");
 			}
+		};
+		const paint = () => {
+			segs.forEach((s, k) => {
+				s.classList.toggle("past", k < st.i);
+				if (k < st.i) s.firstChild.style.width = "100%";
+				if (k > st.i) s.firstChild.style.width = "0";
+			});
+			if (st.finished) segs[st.i].firstChild.style.width = "100%";
+			btn("prev").disabled = st.i === 0;
+			const last = st.i === parts.length - 1;
+			btn("next").disabled = last;
+			paintPlay(last);
 			btn("next").classList.toggle("ready", st.finished && !last && !st.auto);
 			el.querySelector(".fz-name").textContent = parts[st.i];
 		};
@@ -107,6 +110,13 @@
 			paint();
 			go(st.i, fast);
 		};
+		const togglePlay = () => {
+			if (st.finished)
+				return to(st.i === parts.length - 1 ? 0 : st.i + 1, false);
+			st.paused = !st.paused;
+			pause(st.paused);
+			paint();
+		};
 		el.addEventListener("click", (e) => {
 			const seg = e.target.closest(".fz-seg");
 			if (seg) return to(+seg.dataset.i, true);
@@ -114,11 +124,7 @@
 			if (a === "prev") to(st.i - 1, true);
 			if (a === "next") to(st.i + 1, true);
 			if (a === "play") {
-				if (st.finished)
-					return to(st.i === parts.length - 1 ? 0 : st.i + 1, false);
-				st.paused = !st.paused;
-				pause(st.paused);
-				paint();
+				togglePlay();
 			}
 		});
 		stage.tabIndex = stage.tabIndex >= 0 ? stage.tabIndex : 0;
