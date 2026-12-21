@@ -1,7 +1,7 @@
 name: learner
 description: Flawlezz learner app.
 resolution: workspace
-publish_to: 'none'
+publish_to: "none"
 version: 0.1.0+1
 
 environment:
