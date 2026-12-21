@@ -30,7 +30,7 @@ Set once on the deployment with `bunx convex env set NAME value`:
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `BETTER_AUTH_SECRET`                          | Random secret that signs sessions                                                                       |
 | `KEYS_SECRET`                                 | 32 random bytes, base64: the key that seals own model keys. Losing it loses every saved key             |
-| `RESEND_API_KEY`, `AUTH_EMAIL_FROM`           | Sends sign in codes. Locally `AUTH_LOG_CODES=1` writes them to the log instead                          |
+| `RESEND_API_KEY`, `AUTH_EMAIL_FROM`           | Sends sign in codes. Locally `AUTH_LOG_CODES=1` writes them to the log instead (see Sign in codes)      |
 | `APPLE_CLIENT_IDS`, `GOOGLE_CLIENT_IDS`       | Comma separated client ids (iOS bundle id, Android, web). Each provider turns on once set               |
 | `TUTOR_SCRIPT`                                | `1` answers every turn with a scripted reply instead of a model, for tests and local runs without a key |
 | `R2_ENDPOINT`, `R2_BUCKET`                    | The archive bucket: `https://<account>.r2.cloudflarestorage.com` and its name                           |
@@ -76,7 +76,13 @@ done
 bun scripts/dev-check.ts --no-sign-in   # email sender: Resend
 ```
 
+`secretspec get` prints the value with no trailing newline, and `convex env set` drops one trailing newline from what it reads, so the deployment keeps the exact value (checked on a local deployment with a dummy value). `convex env get` adds a newline when it prints.
+
 Once Resend is set, sign in on that deployment sends real email; the check does not run sign in there.
+
+### Sign in codes
+
+[convex/email.ts](convex/email.ts) sends a code through Resend whenever `RESEND_API_KEY` and `AUTH_EMAIL_FROM` are set. Without them it writes the code to the log only when `AUTH_LOG_CODES` is exactly `1` *and* the deployment is confirmed local: both `CONVEX_CLOUD_URL` and `CONVEX_SITE_URL`, which the Convex runtime sets, must be plain http on a loopback address. A cloud URL, a missing one or one it cannot read refuses the code instead of logging it. Request headers play no part. A deployment admin can override those two URLs for a custom domain, which is no more than the same admin could do with any other setting.
 
 ## Evals
 
@@ -98,7 +104,7 @@ Every run is saved with its transcripts and verdicts in `eval/runs/` (not commit
 
 ## Tests
 
-- `bun test` runs [test/keys.test.ts](test/keys.test.ts), [test/lessons.test.ts](test/lessons.test.ts), [test/memory.test.ts](test/memory.test.ts), [test/trials.test.ts](test/trials.test.ts), [test/admin.test.ts](test/admin.test.ts), [test/logs.test.ts](test/logs.test.ts) (with R2 faked) and [test/target.test.ts](test/target.test.ts) (the dev scripts' production guard) on convex-test with both components and real sessions ([test/setup.ts](test/setup.ts)), no deployment needed.
+- `bun test` runs [test/keys.test.ts](test/keys.test.ts), [test/lessons.test.ts](test/lessons.test.ts), [test/memory.test.ts](test/memory.test.ts), [test/trials.test.ts](test/trials.test.ts), [test/admin.test.ts](test/admin.test.ts), [test/logs.test.ts](test/logs.test.ts) (with R2 faked) [test/target.test.ts](test/target.test.ts) (the dev scripts' production guard) and [test/email.test.ts](test/email.test.ts) (codes reach the log only on a local deployment) on convex-test with both components and real sessions ([test/setup.ts](test/setup.ts)), no deployment needed.
 - [test/sign-in.e2e.ts](test/sign-in.e2e.ts) signs in with an email code against a running local deployment: start it with `--tail-logs always > LOG` and `AUTH_LOG_CODES=1`, then `bun test/sign-in.e2e.ts LOG`.
 - [test/lesson.e2e.ts](test/lesson.e2e.ts) runs a real lesson turn on a real key: `bun test/lesson.e2e.ts LOG openrouter OPENROUTER_API_KEY`, with the key in the environment (for example through `secretspec run`). It follows the reply's stream the way the app will. To try the archive locally, point the `R2_` settings at any S3 compatible server (SeaweedFS works), then `convex run logs:archive` with `LOGS_LIVE_DAYS=0`.
 - [test/memory.e2e.ts](test/memory.e2e.ts) runs three real turns with notes, then prints the notes, profile and graded ideas: `bun test/memory.e2e.ts LOG openrouter OPENROUTER_API_KEY`.
