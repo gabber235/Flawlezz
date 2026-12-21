@@ -1,0 +1,13 @@
+name: learner_ui
+description: Shared learner screens for the native app and Widgetbook.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  visual_kit:

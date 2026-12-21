@@ -6,6 +6,8 @@ environment:
   sdk: ^3.10.0
 
 workspace:
+  - app
+  - app/ui
   - packages/visual_kit
   - packages/visual_script
   - widgetbook

@@ -6,11 +6,28 @@ import 'package:widgetbook/widgetbook.dart';
 import 'first_run.dart';
 import 'map.dart';
 import 'settings.dart';
+import 'sign_in.dart';
 
 /// A screen: its name, and each of its frames by name.
 typedef AppScreen = ({String name, List<(String, Widget Function())> frames});
 
 final List<AppScreen> screens = [
+  (
+    name: 'Sign in',
+    frames: [
+      ('a Email', () => const SignInFrame()),
+      ('b Sending', () => const SignInFrame(busy: true)),
+      ('c Code', () => const SignInFrame(sent: true)),
+      (
+        'd Expired',
+        () => const SignInFrame(
+          sent: true,
+          error:
+              'That code is invalid or expired. Try again or request a new code.',
+        ),
+      ),
+    ],
+  ),
   (
     name: 'Map',
     frames: [
