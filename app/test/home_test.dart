@@ -443,6 +443,31 @@ void main() {
   });
 
   testWidgets(
+    'History survives a short switch but an hour away opens a visible fresh home',
+    (t) async {
+      server.pages.add(([first], false, 'more'));
+      await choose(t);
+      await tap(t, 'History');
+      await hide(t);
+      now = now.add(const Duration(minutes: 59));
+      await resume(t);
+      expect(find.text('Dot plots'), findsOneWidget);
+      expect(find.text('Show older lessons'), findsOneWidget);
+      expect(tutor.opens, hasLength(1));
+      expect(server.cursors, [null]);
+
+      await hide(t);
+      now = now.add(const Duration(hours: 1));
+      await resume(t);
+      expect(find.text('Recent lessons'), findsNothing);
+      expect(find.text(greeting.text), findsOneWidget);
+      expect(tutor.opens, hasLength(2));
+      expect(tutor.opens.last, isNot(tutor.opens.first));
+      expect(server.cursors, [null]);
+    },
+  );
+
+  testWidgets(
     'foreground time is ignored, short background preserves draft, exact hour resets',
     (t) async {
       await choose(t);

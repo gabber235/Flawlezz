@@ -126,7 +126,11 @@ class _HomeSessionState extends State<HomeSession> {
       if (visit.expired(at)) {
         await _stop();
         if (!active) return;
-        visit = HomeVisit.fresh(visit.provider, at);
+        // Show the new visit before requesting its greeting.
+        setState(() {
+          history = null;
+          visit = HomeVisit.fresh(visit.provider, at);
+        });
         draft.clear();
         turns = [];
         sent = null;
