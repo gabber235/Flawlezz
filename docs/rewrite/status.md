@@ -6,21 +6,21 @@ Updated 21 December 2026 · [Product decisions and full roadmap](README.md)
 
 ## Now
 
-| Work | Evidence needed for review |
-| --- | --- |
-| Flutter app and email sign-in | Run the app, sign in, reopen it, sign out and verify the next account sees none of the previous account's data. |
-| Lesson interaction in Widgetbook | Type an answer, follow a streaming reply and look back at earlier turns on phone and desktop. Show the real text-only state before rich visuals arrive. |
-| Recent lessons in Convex | A second device can discover the learner's lessons without a locally saved thread ID. Test ordering, pagination and isolation. |
-| Convex Cloud development | Verify the deployment identity, email, storage and trial configuration. Record which checks only ran locally. |
-| CI for the rewrite | Run backend and Flutter checks on GitHub-hosted Linux alongside the existing proof workflow. |
+| Work | Verified so far | Still to check |
+| --- | --- | --- |
+| [Flutter sign-in · #74](https://github.com/gabber235/Flawlezz/pull/74) | Linux build passed. The Dart client verified a code against local Convex, restored the account in a fresh client, signed out and cleared a revoked credential after a 401. | The test used a logged code and mock storage. Check email delivery, native Keychain and account switching on the simulator. |
+| Model connection | In development on top of #74. | Offer an invite or personal key, restore the connection and show the logging choice before the first lesson. |
+| [Typed lesson · #73](https://github.com/gabber235/Flawlezz/pull/73) | 657 Widgetbook tests passed. On a 320-pixel phone layout the learner could revisit turn 13 while turn 17 streamed and return to the latest reply. | Replace scripted replies and simulated reconnects with real Convex events. |
+| [Recent lessons · #71](https://github.com/gabber235/Flawlezz/pull/71) | 41 backend tests passed, including ownership, ordering, pagination and retaining the first message of an older lesson. | The app must follow the cursor even after an empty page until the server reports completion. Test with two clients. |
+| [Rewrite CI · #72](https://github.com/gabber235/Flawlezz/pull/72) | Local backend and Flutter checks passed. | Confirm GitHub-hosted checks independently of the Namespace proof workflow. |
+| Convex Cloud | Local authentication works. | Confirm development access, deployment identity, email, storage and trial configuration. |
 
-Each implementation has a separate PR targeting `rewrite/flutter`. Keep review and merge separate. Update this page at handoffs with the PR, what someone actually tried and what remains uncertain.
+Review each PR separately. Dependent changes can build on an open PR before landing on `rewrite/flutter`.
 
 ## Next
 
-1. After sign-in, offer an invite or a personal provider key. Show the logging choice before a real lesson.
-2. Connect the lesson presentation to Convex. Keep the draft and open notebook on the device. Convex owns saved turns, access and the in-flight reply. Reconcile a reconnect with saved messages before offering a retry.
-3. Exercise the milestone on the Mac's iOS simulator and a desktop client. Check an expired session and an exhausted trial. Measure delay to the first visible words separately from the time to finish a turn.
+1. Connect the lesson presentation to Convex. Keep the draft and open notebook on the device. Convex owns saved turns, access and the in-flight reply. Reconcile a reconnect with saved messages before offering a retry.
+2. Exercise the milestone on the Mac's iOS simulator and a desktop client. Check an expired session and an exhausted trial. Measure delay to the first visible words separately from the time to finish a turn.
 
 ## What we have proved
 
