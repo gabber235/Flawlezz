@@ -39,14 +39,15 @@ async function ownLesson(ctx: QueryCtx, threadId: string) {
 /**
  * Makes a lesson for `userId` paid by `payer`. With `opening`, the app's note of what the lesson
  * is about, the tutor speaks first: the note is the first turn's prompt, hidden from the
- * learner, and its reply is scheduled in the same transaction. Without it the lesson waits for
- * the learner's first message.
+ * learner, and its reply is scheduled in the same transaction. Such a lesson is listed from the
+ * start under `opening.title`, the step the learner agreed to; lessons.send keeps that preview.
+ * Without it the lesson waits for the learner's first message.
  */
 export async function createLesson(
 	ctx: MutationCtx,
 	userId: string,
 	payer: { provider: Provider; trial: boolean },
-	opening?: string,
+	opening?: { note: string; title: string },
 ): Promise<string> {
 	const { threadId } = await tutor.createThread(ctx, { userId });
 	let openingMessageId: string | undefined;
@@ -57,7 +58,7 @@ export async function createLesson(
 			// Tagged like a learner's message, so recall places the notes that fit the step.
 			message: {
 				role: "user",
-				content: opening,
+				content: opening.note,
 				providerOptions: { flawlezz: { turn: crypto.randomUUID() } },
 			},
 			skipEmbeddings: true,
@@ -70,7 +71,13 @@ export async function createLesson(
 		threadId,
 		provider: payer.provider,
 		...(payer.trial ? { trial: true } : {}),
-		...(openingMessageId ? { openingMessageId } : {}),
+		...(opening && openingMessageId
+			? {
+					openingMessageId,
+					lastActivityAt: Date.now(),
+					preview: previewOf(opening.title),
+				}
+			: {}),
 	});
 	return threadId;
 }
@@ -122,7 +129,9 @@ export const send = mutation({
 		// The preview is the learner's first message: this one in a new lesson, an earlier one
 		// in a lesson from before previews were kept, so read it back from the thread.
 		const preview =
-			lesson.preview ?? (await firstWords(ctx, lesson.threadId)) ?? undefined;
+			lesson.preview ??
+			(await firstWords(ctx, lesson.threadId, lesson.openingMessageId)) ??
+			undefined;
 		await ctx.db.patch(lesson._id, { lastActivityAt: Date.now(), preview });
 		return messageId;
 	},
@@ -186,10 +195,15 @@ const readThread = (
 		paginationOpts: { numItems, cursor: null },
 	});
 
-/** The preview of the learner's first message in the thread, or null if they said nothing. */
-async function firstWords(ctx: QueryCtx, threadId: string) {
+/**
+ * The preview of the learner's first message in the thread, or null if they said nothing. The
+ * app's hidden opening note, `opening`, is the thread's first user message but not the learner's.
+ */
+async function firstWords(ctx: QueryCtx, threadId: string, opening?: string) {
 	const { page } = await readThread(ctx, threadId, "asc", 10);
-	const first = page.find((m) => m.message?.role === "user" && m.text);
+	const first = page.find(
+		(m) => m._id !== opening && m.message?.role === "user" && m.text,
+	);
 	return first?.text ? previewOf(first.text) : null;
 }
 
@@ -208,13 +222,16 @@ type LessonSummary = typeof lessonSummary.type;
 async function fromThread(
 	ctx: QueryCtx,
 	threadId: string,
+	opening?: string,
 ): Promise<{ lastActivityAt: number; preview: string | null } | null> {
-	const latest = (await readThread(ctx, threadId, "desc", 10)).page;
+	const latest = (await readThread(ctx, threadId, "desc", 10)).page.filter(
+		(m) => m._id !== opening,
+	);
 	if (latest.length === 0) return null;
 	const spoke = latest.find((m) => m.message?.role === "user") ?? latest[0];
 	return {
 		lastActivityAt: spoke?._creationTime ?? 0,
-		preview: await firstWords(ctx, threadId),
+		preview: await firstWords(ctx, threadId, opening),
 	};
 }
 
@@ -238,7 +255,7 @@ export const list = query({
 			result.page.map(async (lesson): Promise<LessonSummary | null> => {
 				const shown =
 					lesson.lastActivityAt === undefined
-						? await fromThread(ctx, lesson.threadId)
+						? await fromThread(ctx, lesson.threadId, lesson.openingMessageId)
 						: {
 								lastActivityAt: lesson.lastActivityAt,
 								preview: lesson.preview ?? null,
