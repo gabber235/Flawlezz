@@ -77,7 +77,9 @@ jobs:
 
   gate:
     needs: [plan, leg]
-    if: always()
+    # Report failures and empty plans, but release the PR's concurrency slot
+    # when a newer run cancels this one, even if the gate is still queued.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
