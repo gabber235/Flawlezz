@@ -3,7 +3,7 @@ import 'package:visual_kit/visual_kit.dart' show StagePalette;
 
 typedef Exchange = ({int order, String request, String reply});
 
-enum LessonPhase { ready, sending, connecting, writing, interrupted }
+enum LessonPhase { ready, sending, connecting, writing, interrupted, blocked }
 
 class LessonStage extends StatefulWidget {
   const LessonStage({
@@ -215,7 +215,19 @@ class _LessonStageState extends State<LessonStage> {
             liveRegion: true,
             child: Text(widget.notice!, style: TextStyle(color: colors.ink)),
           ),
-        if (widget.phase == LessonPhase.ready)
+        if (widget.phase == LessonPhase.blocked) ...[
+          TextField(
+            readOnly: true,
+            controller: widget.draft,
+            maxLines: 2,
+            decoration: const InputDecoration(labelText: 'Unsent draft'),
+          ),
+          FilledButton(
+            onPressed: widget.leave,
+            child: const Text('Choose a connection'),
+          ),
+          const Text('Your draft will open in a new lesson.'),
+        ] else if (widget.phase == LessonPhase.ready)
           Container(
             decoration: paper,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),

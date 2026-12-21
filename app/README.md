@@ -15,7 +15,7 @@ The app exchanges a six-digit code for Better Auth’s `set-auth-token`, stores 
 
 After sign-in the app loads saved provider hints, the latest trial and the lesson logging preference. The logging switch saves immediately. A personal key is sent to Convex for encrypted storage. Saving it checks its shape only. An invite starts a budgeted trial. Neither path calls a model.
 
-Choose an active trial or saved key to open a blank lesson. Only **Send request** creates a thread and sends the first message. Open **Notebook** to revisit an exchange, then **Back to latest** to continue. Reconnect reads the same thread. If a send response is lost, the app checks for the message before restoring an unsent draft. Drafts stay in memory until you leave.
+Choose an active trial or saved key to open a blank lesson. Only **Send request** creates a thread and sends the first message. Open **Notebook** to revisit an exchange, then **Back to latest** to continue. Reconnect reads the same thread. If a send response is lost, the app checks for the message before restoring an unsent draft. If a trial ends, runs out or a key is missing, choose a connection to carry the rejected draft into a new lesson. Review and send it explicitly. Drafts stay in memory and clear on ordinary leave or sign-out.
 
 `LessonSession` accepts an optional `openingTopic` to prefill the request, or a `threadId` to watch an existing lesson with its original provider. The app does neither automatically. The notebook covers the latest page returned by `Lessons.watch`. Leaving stops the subscription and waits for pending writes before returning to connections. A reply already scheduled on the server may still finish.
 

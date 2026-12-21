@@ -24,7 +24,7 @@ class LessonSession extends StatefulWidget {
 
   /// A confirmed topic pre-fills the request. Only Send starts the lesson.
   final String? openingTopic;
-  final void Function({required bool expired}) onLeave;
+  final void Function({required bool expired, String? rejectedDraft}) onLeave;
 
   @override
   State<LessonSession> createState() => _LessonSessionState();
@@ -69,7 +69,14 @@ class _LessonSessionState extends State<LessonSession> {
     // A late 401 can clear storage. Retire both JWT users before sign-in.
     await feed?.cancel();
     await write;
-    if (mounted) widget.onLeave(expired: expired);
+    if (mounted) {
+      widget.onLeave(
+        expired: expired,
+        rejectedDraft: !expired && phase == LessonPhase.blocked
+            ? draft.text
+            : null,
+      );
+    }
   }
 
   void _send() {
@@ -104,6 +111,15 @@ class _LessonSessionState extends State<LessonSession> {
       } else if (pending != null && phase != LessonPhase.interrupted) {
         _waitForReply();
       }
+    } on LessonRejection catch (reason) {
+      if (!active) return;
+      timeout?.cancel();
+      pending = null;
+      // This write was refused. Retire the feed so later snapshots cannot
+      // enable another send on the same connection.
+      phase = LessonPhase.blocked;
+      notice = reason.message;
+      await feed?.cancel();
     } on Exception catch (error) {
       if (error == AuthFailure.expired) {
         unawaited(_leave(sessionExpired: true));

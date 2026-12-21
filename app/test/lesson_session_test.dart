@@ -14,6 +14,7 @@ class _Lessons extends Fake implements Lessons {
   final sends = <String>[];
   final watches = <String>[];
   late StreamController<List<Turn>> controller;
+  LessonRejection? rejection;
   bool loseResponse = false;
   Completer<void>? cancel;
   Completer<String>? starting;
@@ -28,6 +29,7 @@ class _Lessons extends Fake implements Lessons {
   Future<void> send(String threadId, String text) async {
     expect(threadId, 'thread');
     sends.add(text);
+    if (rejection case final reason?) throw reason;
     if (loseResponse) throw AuthFailure.unavailable;
   }
 
@@ -62,6 +64,7 @@ void main() {
   setUpAll(() => loadStageFonts('../packages/visual_kit/fonts'));
   late _Lessons lessons;
   bool? left;
+  String? carried;
   Future<void> open(
     WidgetTester t, {
     bool resume = false,
@@ -69,6 +72,7 @@ void main() {
   }) async {
     lessons = _Lessons();
     left = null;
+    carried = null;
     t.view
       ..physicalSize = wide ? const Size(1200, 750) : const Size(320, 568)
       ..devicePixelRatio = 1;
@@ -83,7 +87,10 @@ void main() {
             provider: 'trial',
             threadId: resume ? 'thread' : null,
             openingTopic: resume ? null : 'Shadows',
-            onLeave: ({required expired}) => left = expired,
+            onLeave: ({required expired, rejectedDraft}) {
+              left = expired;
+              carried = rejectedDraft;
+            },
           ),
         ),
       ),
@@ -193,6 +200,34 @@ void main() {
           );
         }
         expect(lessons.sends, ['Same']);
+      },
+    );
+  }
+
+  for (final reason in [LessonRejection.ended, LessonRejection.exhausted]) {
+    testWidgets(
+      'mid-lesson rejection keeps the answer and stops watching ($reason)',
+      (t) async {
+        await open(t, resume: true);
+        lessons.controller.add([request(0, 'First'), reply(0, 'Next?')]);
+        await t.pumpAndSettle();
+        lessons.rejection = reason;
+        await t.enterText(find.byType(TextField), 'My answer');
+        await t.pump();
+        await tap(t, find.byTooltip('Send answer'));
+        expect(find.text(reason.message), findsOneWidget);
+        expect(find.text('My answer'), findsOneWidget);
+        expect(find.byTooltip('Send answer'), findsNothing);
+        expect(find.text('Reconnect'), findsNothing);
+        expect(lessons.controller.hasListener, isFalse);
+        await t.ensureVisible(find.text('Choose a connection'));
+        await t.tap(find.text('Choose a connection'));
+        await t.pump();
+        expect(left, false);
+        expect(carried, 'My answer');
+        expect(lessons.starts, isEmpty);
+        expect(lessons.watches, ['thread']);
+        expect(lessons.sends, ['My answer']);
       },
     );
   }

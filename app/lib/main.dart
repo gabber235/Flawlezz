@@ -68,6 +68,7 @@ class _GateState extends State<_Gate> {
   late final models = ModelConnections(widget.auth);
   Connections? connections;
   String? provider;
+  String? rejectedDraft;
 
   @override
   void initState() {
@@ -172,6 +173,7 @@ class _GateState extends State<_Gate> {
   void _reset() {
     connections = null;
     provider = null;
+    rejectedDraft = null;
     account = null;
     step = _Step.email;
   }
@@ -199,14 +201,18 @@ class _GateState extends State<_Gate> {
         return LessonSession(
           lessons: Lessons(widget.auth),
           provider: selected,
-          onLeave: ({required expired}) {
+          openingTopic: rejectedDraft,
+          onLeave: ({required expired, rejectedDraft}) {
             if (expired) {
               setState(() {
                 _reset();
                 error = AuthFailure.expired.message;
               });
             } else {
-              setState(() => provider = null);
+              setState(() {
+                provider = null;
+                this.rejectedDraft = rejectedDraft;
+              });
               _run(_load);
             }
           },

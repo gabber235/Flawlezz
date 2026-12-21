@@ -3,7 +3,7 @@ import 'package:learner_ui/sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/visual_kit.dart' show StagePalette;
 
-enum LessonFrame { request, writing, interrupted, ready, recovered }
+enum LessonFrame { request, writing, interrupted, ready, recovered, exhausted }
 
 class LessonPreview extends StatefulWidget {
   const LessonPreview(this.frame, {super.key});
@@ -15,7 +15,9 @@ class LessonPreview extends StatefulWidget {
 
 class _LessonPreviewState extends State<LessonPreview> {
   late final draft = TextEditingController(
-    text: widget.frame == LessonFrame.recovered
+    text:
+        widget.frame == LessonFrame.recovered ||
+            widget.frame == LessonFrame.exhausted
         ? 'The shadow would be shorter.'
         : '',
   );
@@ -29,6 +31,7 @@ class _LessonPreviewState extends State<LessonPreview> {
   @override
   Widget build(BuildContext context) {
     final phase = switch (widget.frame) {
+      LessonFrame.exhausted => LessonPhase.blocked,
       LessonFrame.writing => LessonPhase.writing,
       LessonFrame.interrupted => LessonPhase.interrupted,
       _ => LessonPhase.ready,
@@ -51,7 +54,7 @@ class _LessonPreviewState extends State<LessonPreview> {
             (
               order: 1,
               request: 'The lengths of their shadows.',
-              reply: phase == LessonPhase.ready
+              reply: phase == LessonPhase.ready || phase == LessonPhase.blocked
                   ? 'The stick casts a shadow half a metre long. The tree’s shadow reaches six metres.\n\nHow tall is the tree?'
                   : 'The stick casts a shadow half a metre long. The tree’s shadow',
             ),
@@ -60,6 +63,7 @@ class _LessonPreviewState extends State<LessonPreview> {
         notice: switch (widget.frame) {
           LessonFrame.interrupted =>
             'Updates stopped. Reconnect to check the reply without sending again.',
+          LessonFrame.exhausted => 'Your trial budget is used up.',
           LessonFrame.recovered =>
             'Your message hasn’t appeared. Check the lesson before sending again.',
           _ => null,
