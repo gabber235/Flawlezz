@@ -63,11 +63,7 @@ async function modelFor(
 		throw new ConvexError("Connect a model first");
 	}
 	// The evals try a candidate model before a switch (backend/eval); unset, the default.
-	return tutorModel(
-		lesson.provider,
-		key,
-		process.env.TUTOR_MODEL || undefined,
-	);
+	return tutorModel(lesson.provider, key, process.env.TUTOR_MODEL || undefined);
 }
 
 /**
