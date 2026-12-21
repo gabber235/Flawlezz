@@ -11,8 +11,8 @@ import {
 	query,
 } from "./_generated/server.js";
 import { signedIn } from "./auth.ts";
-import { keyRow } from "./keys.ts";
-import { type Provider, provider } from "./schema.ts";
+import { payerFor } from "./conversations.ts";
+import { provider } from "./schema.ts";
 import { trialBlock, trialOf } from "./trials.ts";
 import { tutor } from "./tutor.ts";
 
@@ -41,19 +41,11 @@ export const start = mutation({
 	returns: v.string(),
 	handler: async (ctx, args) => {
 		const userId = await signedIn(ctx);
-		const trial = args.provider === "trial";
-		// A trial lesson runs on OpenRouter with our key.
-		const on: Provider =
-			args.provider === "trial" ? "openrouter" : args.provider;
-		if (trial) {
-			const blocked = trialBlock(await trialOf(ctx.db, userId), Date.now());
-			if (blocked) throw new ConvexError(blocked);
-		} else if (
-			process.env.TUTOR_SCRIPT !== "1" &&
-			!(await keyRow(ctx.db, userId, on))
-		) {
-			throw new ConvexError("Connect a model first");
-		}
+		const { provider: on, trial } = await payerFor(
+			ctx.db,
+			userId,
+			args.provider,
+		);
 		const { threadId } = await tutor.createThread(ctx, { userId });
 		await ctx.db.insert("lessons", {
 			userId,

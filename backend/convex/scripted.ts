@@ -1,6 +1,10 @@
 // Stand ins for the models, for tests and local runs without a key (TUTOR_SCRIPT=1).
 
-import type { EmbeddingModelV4, LanguageModelV4 } from "@ai-sdk/provider";
+import type {
+	EmbeddingModelV4,
+	LanguageModelV4,
+	LanguageModelV4Content,
+} from "@ai-sdk/provider";
 import { mockModel } from "@convex-dev/agent";
 
 /** A reply streamed a word at a time, the same every turn. */
@@ -10,14 +14,26 @@ export const scriptedReply =
 /** Every prompt the scripted tutor was sent, newest last, so tests can see the context. */
 export const scriptedPrompts: unknown[] = [];
 
+/** The names of the tools each of those prompts offered, in the same order. */
+export const scriptedTools: string[][] = [];
+
+/**
+ * Steps the next scripted turn plays instead of the reply, one model call each, such as a tool
+ * call and then text. A test sets it; the turn that uses it clears it.
+ */
+export const scriptedSteps: { next?: LanguageModelV4Content[][] } = {};
+
 export const scriptedTutor = (): LanguageModelV4 => {
+	const steps = scriptedSteps.next;
+	scriptedSteps.next = undefined;
 	const model = mockModel({
-		content: [{ type: "text", text: scriptedReply }],
+		contentSteps: steps ?? [[{ type: "text", text: scriptedReply }]],
 		chunkDelayInMs: 20,
 	});
 	const stream = model.doStream.bind(model);
 	model.doStream = (options) => {
 		scriptedPrompts.push(options.prompt);
+		scriptedTools.push((options.tools ?? []).map((t) => t.name));
 		return stream(options);
 	};
 	return model;

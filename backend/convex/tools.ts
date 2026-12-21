@@ -1,19 +1,23 @@
-// The tutor's memory tools: notes, recall, the learner's profile and grades of what they know.
+// The tutor's tools: notes, recall, the learner's profile and grades of what they know, and in
+// the home chat the next step it proposes.
 
 import { createTool, type ToolCtx } from "@convex-dev/agent";
 import { ConvexError } from "convex/values";
 import { z } from "zod";
 import { internal } from "./_generated/api.js";
-import type { Doc } from "./_generated/dataModel.js";
+import type { Conversation } from "./conversations.ts";
 import { grades } from "./ideas.ts";
 import { helpersFor, searchNotes } from "./recall.ts";
 
-async function lessonOf(ctx: ToolCtx): Promise<Doc<"lessons">> {
-	const lesson: Doc<"lessons"> | null = ctx.threadId
-		? await ctx.runQuery(internal.lessons.byThread, { threadId: ctx.threadId })
+/** The lesson or home visit the tool runs in. */
+async function lessonOf(ctx: ToolCtx): Promise<Conversation> {
+	const found: Conversation | null = ctx.threadId
+		? await ctx.runQuery(internal.conversations.byThread, {
+				threadId: ctx.threadId,
+			})
 		: null;
-	if (!lesson) throw new ConvexError("This tool runs inside a lesson");
-	return lesson;
+	if (!found) throw new ConvexError("This tool runs inside a lesson");
+	return found;
 }
 
 export const remember = createTool({
@@ -67,7 +71,9 @@ export const grade = createTool({
 		grade: z.enum(grades),
 	}),
 	execute: async (ctx, { idea, grade }): Promise<string> => {
-		const { userId } = await lessonOf(ctx);
+		const { userId, place } = await lessonOf(ctx);
+		// The home chat is not offered this tool; this holds even if a model calls it anyway.
+		if (place !== "lesson") return "Grades are given in lessons only.";
 		const { dueInDays }: { dueInDays: number } = await ctx.runMutation(
 			internal.ideas.gradeFor,
 			{
@@ -94,10 +100,56 @@ export const updateProfile = createTool({
 	},
 });
 
+const step = {
+	title: z
+		.string()
+		.max(120)
+		.describe(
+			"What the learner would do, in a few words, such as 'Subnet masks'",
+		),
+	why: z
+		.string()
+		.max(300)
+		.describe("Why this now, in one sentence built on what you know of them"),
+};
+
+export const proposeNext = createTool({
+	description:
+		"Propose the learner's next step on the home screen: one clear pick and at most two smaller alternatives. The app shows them with a Start button the learner presses themselves. Proposing again replaces the last proposal.",
+	inputSchema: z.object({
+		pick: z.object({
+			...step,
+			minutes: z
+				.number()
+				.int()
+				.min(1)
+				.max(180)
+				.optional()
+				.describe("About how long it takes"),
+		}),
+		alternatives: z.array(z.object(step)).max(2).default([]),
+	}),
+	execute: async (ctx, proposal): Promise<string> => {
+		const { threadId, place } = await lessonOf(ctx);
+		if (place !== "home") return "Next steps are proposed on the home screen.";
+		await ctx.runMutation(internal.home.propose, { threadId, proposal });
+		return "Shown with a Start button.";
+	},
+});
+
 export const tutorTools = {
 	remember,
 	forget,
 	recall,
 	grade,
 	update_profile: updateProfile,
+};
+
+/** The home chat's tools: the lesson's, without grade, and with propose_next. */
+export const homeTools = {
+	remember,
+	forget,
+	recall,
+	update_profile: updateProfile,
+	propose_next: proposeNext,
 };
