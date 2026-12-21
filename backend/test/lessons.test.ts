@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import process from "node:process";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../convex/_generated/api.js";
 import { previewOf } from "../convex/lessons.ts";
