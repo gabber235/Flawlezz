@@ -190,6 +190,32 @@ void main() {
     },
   );
 
+  testWidgets('choosing a payer opens an empty draft without a mutation', (
+    t,
+  ) async {
+    server.keys = [
+      {'provider': 'openai', 'hint': '1234'},
+    ];
+    server.trial = {
+      'active': true,
+      'budgetUsd': 10,
+      'spentUsd': 2,
+      'endsAt': 1800000000000,
+    };
+    await start(t);
+    for (final label in ['Hosted trial', 'My OpenAI key']) {
+      final tokens = server.tokens;
+      await tap(t, label);
+      expect(find.text('Your request'), findsOneWidget);
+      await t.enterText(find.byType(TextField), 'Draft');
+      expect(server.tokens, tokens);
+      await t.tap(find.byTooltip('Leave lesson'));
+      await t.pumpAndSettle();
+      expect(find.text('Model connected'), findsOneWidget);
+      expect(find.text('Draft'), findsNothing);
+    }
+  });
+
   for (final status in [401, 560, 200]) {
     testWidgets('invalid Convex session ($status) returns to email', (t) async {
       await start(t);

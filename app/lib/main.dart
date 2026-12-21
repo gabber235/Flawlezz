@@ -6,6 +6,8 @@ import 'package:visual_kit/visual_kit.dart' show StagePalette, StageTheme;
 
 import 'auth.dart';
 import 'connections.dart';
+import 'lesson_session.dart';
+import 'lessons.dart';
 
 void main() {
   final site = Auth.origin(const String.fromEnvironment('CONVEX_SITE_URL'));
@@ -65,6 +67,7 @@ class _GateState extends State<_Gate> {
   String? account;
   late final models = ModelConnections(widget.auth);
   Connections? connections;
+  String? provider;
 
   @override
   void initState() {
@@ -168,6 +171,7 @@ class _GateState extends State<_Gate> {
 
   void _reset() {
     connections = null;
+    provider = null;
     account = null;
     step = _Step.email;
   }
@@ -191,7 +195,25 @@ class _GateState extends State<_Gate> {
       );
     }
     if (step == _Step.signedIn) {
+      if (provider case final selected?) {
+        return LessonSession(
+          lessons: Lessons(widget.auth),
+          provider: selected,
+          onLeave: ({required expired}) {
+            if (expired) {
+              setState(() {
+                _reset();
+                error = AuthFailure.expired.message;
+              });
+            } else {
+              setState(() => provider = null);
+              _run(_load);
+            }
+          },
+        );
+      }
       return ConnectionScreen(
+        openLesson: (selected) => setState(() => provider = selected),
         account: account!,
         connections: connections,
         error: error,

@@ -1,0 +1,224 @@
+import 'dart:async';
+
+import 'package:learner_ui/connection.dart';
+import 'package:learner_ui/lesson.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'auth.dart';
+import 'lessons.dart';
+
+/// One authenticated lesson. Supply a threadId to resume without starting one.
+class LessonSession extends StatefulWidget {
+  const LessonSession({
+    super.key,
+    required this.lessons,
+    required this.provider,
+    required this.onLeave,
+    this.threadId,
+    this.openingTopic,
+  }) : assert(threadId == null || openingTopic == null);
+
+  final Lessons lessons;
+  final String provider;
+  final String? threadId;
+
+  /// A confirmed topic pre-fills the request. Only Send starts the lesson.
+  final String? openingTopic;
+  final void Function({required bool expired}) onLeave;
+
+  @override
+  State<LessonSession> createState() => _LessonSessionState();
+}
+
+class _LessonSessionState extends State<LessonSession> {
+  late final draft = TextEditingController(text: widget.openingTopic);
+  late String? thread = widget.threadId;
+  StreamSubscription<List<Turn>>? feed;
+  Future<void>? write;
+  Timer? timeout;
+  List<Exchange> exchanges = [];
+  LessonPhase phase = LessonPhase.ready;
+  String? notice;
+  bool closing = false;
+  bool expired = false;
+  bool get active => mounted && !closing;
+
+  // Match a new learner row, even when two answers have identical text.
+  ({int after, String text})? pending;
+  bool uncertain = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (thread != null) _watch();
+  }
+
+  @override
+  void dispose() {
+    timeout?.cancel();
+    feed?.cancel();
+    draft.dispose();
+    super.dispose();
+  }
+
+  Future<void> _leave({bool sessionExpired = false}) async {
+    expired |= sessionExpired;
+    if (!active) return;
+    setState(() => closing = true);
+    timeout?.cancel();
+    // A late 401 can clear storage. Retire both JWT users before sign-in.
+    await feed?.cancel();
+    await write;
+    if (mounted) widget.onLeave(expired: expired);
+  }
+
+  void _send() {
+    final text = draft.text.trim();
+    if (!active ||
+        write != null ||
+        phase != LessonPhase.ready ||
+        text.isEmpty) {
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {
+      notice = null;
+      phase = LessonPhase.sending;
+    });
+    write = _submit(text).whenComplete(() {
+      write = null;
+      if (active) setState(() {});
+    });
+  }
+
+  Future<void> _submit(String text) async {
+    try {
+      thread ??= await widget.lessons.start(widget.provider);
+      if (!active) return;
+      uncertain = false;
+      pending = (after: exchanges.lastOrNull?.order ?? -1, text: text);
+      await widget.lessons.send(thread!, text);
+      if (!active) return;
+      if (feed == null) {
+        await _watch();
+      } else if (pending != null && phase != LessonPhase.interrupted) {
+        _waitForReply();
+      }
+    } on Exception catch (error) {
+      if (error == AuthFailure.expired) {
+        unawaited(_leave(sessionExpired: true));
+      } else if (active && thread == null) {
+        setState(() {
+          phase = LessonPhase.ready;
+          notice =
+              'Couldn’t start a lesson. Check your connection and try again.';
+        });
+      } else if (active && pending != null) {
+        // Only a new snapshot can tell us whether this write landed.
+        uncertain = true;
+        await _watch();
+      }
+    }
+  }
+
+  Future<void> _watch() async {
+    timeout?.cancel();
+    setState(() {
+      phase = LessonPhase.connecting;
+      notice = null;
+    });
+    await feed?.cancel();
+    if (!active) return;
+    timeout = Timer(const Duration(seconds: 20), _interrupt);
+    feed = widget.lessons
+        .watch(thread!)
+        .listen(
+          _snapshot,
+          onError: (Object error) {
+            if (error == AuthFailure.expired) {
+              unawaited(_leave(sessionExpired: true));
+            } else {
+              _interrupt();
+            }
+          },
+          onDone: _interrupt,
+        );
+  }
+
+  void _interrupt() {
+    if (!active) return;
+    timeout?.cancel();
+    setState(() {
+      phase = LessonPhase.interrupted;
+      notice =
+          'Updates stopped. Reconnect to check the reply without sending again.';
+    });
+  }
+
+  void _waitForReply() {
+    timeout?.cancel();
+    setState(() => phase = LessonPhase.writing);
+    timeout = Timer(const Duration(seconds: 60), _interrupt);
+  }
+
+  void _snapshot(List<Turn> turns) {
+    if (!active) return;
+    timeout?.cancel();
+    final rows = <Exchange>[];
+    for (final turn in turns) {
+      if (turn.speaker == Speaker.learner) {
+        rows.add((order: turn.order, request: turn.text, reply: ''));
+      } else if (rows.isNotEmpty) {
+        final last = rows.removeLast();
+        rows.add((
+          order: last.order,
+          request: last.request,
+          reply: [
+            if (last.reply.isNotEmpty) last.reply,
+            turn.text,
+          ].join('\n\n'),
+        ));
+      }
+    }
+    exchanges = rows;
+    notice = null;
+    if (pending case final sent?) {
+      if (rows.any((e) => e.order > sent.after && e.request == sent.text)) {
+        // A delayed write can arrive after the draft became editable again.
+        if (draft.text.trim() == sent.text) draft.clear();
+        pending = null;
+        uncertain = false;
+      } else if (uncertain) {
+        notice =
+            'Your message hasn’t appeared. Check the lesson before sending again.';
+      }
+    }
+    if ((pending != null && !uncertain) ||
+        rows.lastOrNull?.reply == '' ||
+        turns.any((t) => t.streaming)) {
+      _waitForReply();
+    } else {
+      setState(() => phase = LessonPhase.ready);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: false,
+    onPopInvokedWithResult: (popped, _) {
+      if (!popped) _leave();
+    },
+    child: closing
+        ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+        : LessonStage(
+            payment: paymentLabel(widget.provider),
+            exchanges: exchanges,
+            phase: write != null ? LessonPhase.sending : phase,
+            draft: draft,
+            send: _send,
+            reconnect: _watch,
+            leave: _leave,
+            notice: notice,
+          ),
+  );
+}

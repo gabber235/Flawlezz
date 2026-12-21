@@ -5,6 +5,7 @@ import 'package:widgetbook/widgetbook.dart';
 
 import 'connection.dart';
 import 'first_run.dart';
+import 'lesson.dart';
 import 'map.dart';
 import 'settings.dart';
 import 'sign_in.dart';
@@ -13,6 +14,13 @@ import 'sign_in.dart';
 typedef AppScreen = ({String name, List<(String, Widget Function())> frames});
 
 final List<AppScreen> screens = [
+  (
+    name: 'Typed lesson',
+    frames: [
+      for (final frame in LessonFrame.values)
+        (frame.name, () => LessonPreview(frame, key: ValueKey(frame))),
+    ],
+  ),
   (
     name: 'Model connection',
     frames: [

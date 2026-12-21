@@ -13,6 +13,10 @@ enum Provider {
   final String label;
 }
 
+String paymentLabel(String provider) => provider == 'trial'
+    ? 'Hosted trial'
+    : 'My ${Provider.values.byName(provider).label} key';
+
 typedef Trial = ({bool active, num budget, num spent, DateTime endsAt});
 
 class Connections {
@@ -39,6 +43,7 @@ class ConnectionScreen extends StatefulWidget {
     required this.keep,
     required this.retry,
     required this.signOut,
+    required this.openLesson,
     this.busy = false,
     this.error,
     this.startWithInvite = false,
@@ -51,6 +56,7 @@ class ConnectionScreen extends StatefulWidget {
   final ValueChanged<String> redeem;
   final ValueChanged<bool> keep;
   final VoidCallback retry, signOut;
+  final ValueChanged<String> openLesson;
   final bool busy, startWithInvite;
   final String? error;
 
@@ -212,6 +218,18 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
               ),
             ),
           ] else ...[
+            const Text('Choose how to pay for this lesson'),
+            const SizedBox(height: 8),
+            for (final name in data.providers)
+              FilledButton(
+                onPressed: busy ? null : () => widget.openLesson(name),
+                child: Text(paymentLabel(name)),
+              ),
+            const Text(
+              'Usage starts when you send your first request.',
+              style: small,
+            ),
+            const SizedBox(height: 16),
             if (trial != null && trial.active) ...[
               Text(
                 'Hosted trial until ${MaterialLocalizations.of(context).formatMediumDate(trial.endsAt)}',

@@ -53,6 +53,7 @@ Widget connectionFrame(BuildContext context, ConnectionFrame frame) {
       keep: (_) {},
       retry: () {},
       signOut: () {},
+      openLesson: (_) {},
     ),
   );
 }
