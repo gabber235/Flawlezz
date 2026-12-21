@@ -13,6 +13,7 @@ The original planning rounds took place on 12 December 2026. The tutor home deci
 ## Product
 
 - **Tutor home:** A new visit opens a fresh conversation with the tutor. Earlier conversations remain available in history. The tutor draws on the learner's goals, memory and recent work to suggest one concrete next step, explain why it fits and offer up to two alternatives. A new learner can just say what they want to learn.
+- **Returning to the app:** An active lesson always reopens where the learner left it, even after hours away. When the learner leaves from home, keep that conversation for a quick switch and open a fresh one after an hour away. Count time in the background only. Reading or typing in the foreground never resets a conversation.
 - **Before a lesson:** The learner can ask a quick question, change the plan, correct a memory or adjust how the tutor teaches. Bring decisions that need the learner's approval into this conversation. Keep routine review of old conversations and memory maintenance out of the way. Home exchanges stay separate from lessons and never count as graded answers.
 - **Start:** The learner can negotiate a suggestion before committing. For example, “I only have five minutes” changes the proposal. Pressing Start takes the agreed plan into a separate lesson with an animated transition. A reconnect must preserve the conversation and avoid repeating the greeting or creating a second lesson.
 - **Lessons stay as they are.** Their length and the natural breaks between them are right.

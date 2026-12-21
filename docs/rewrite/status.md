@@ -11,17 +11,17 @@ Updated 21 December 2026 · [Product decisions and full roadmap](README.md)
 | [Flutter sign-in · #74](https://github.com/gabber235/Flawlezz/pull/74) | Linux build passed. The Dart client verified a code against local Convex, restored the account in a fresh client, signed out and cleared a revoked credential after a 401. | The test used a logged code and mock storage. Check email delivery, native Keychain and account switching on the simulator. |
 | [Model connection · #75](https://github.com/gabber235/Flawlezz/pull/75) | The Dart client saved a dummy key, redeemed a valid invite, rejected an invalid one and restored logging preferences against local Convex. A second account could not see the first account's data. | This builds on #74. Secure storage was mocked. A real provider still needs to accept a key during a lesson. |
 | [Lesson client · #77](https://github.com/gabber235/Flawlezz/pull/77) | 16 app tests passed. With a scripted tutor on local Convex, the Dart client recovered from a mid-reply disconnect and resumed the thread without duplicate turns. | This builds on #75. The feed reads the latest 100 message rows. Trial selection used a mock. |
-| [Typed lesson · #73](https://github.com/gabber235/Flawlezz/pull/73) | 657 Widgetbook tests passed. On a 320-pixel phone layout the learner could revisit turn 13 while turn 17 streamed and return to the latest reply. | The app implementation is underway on top of #77. Verify the full interaction from choosing a provider through receiving a reply. |
+| [Lesson stage · #78](https://github.com/gabber235/Flawlezz/pull/78) | The app completed two turns against scripted local Convex. 30 app tests and 84 Widgetbook cases passed after trial error handling was added. The [prototype](https://github.com/gabber235/Flawlezz/pull/73) covers 17 turns on a narrow phone. | Check recovery on the simulator and a real trial. Drafts are currently held in memory. |
 | [Recent lessons · #71](https://github.com/gabber235/Flawlezz/pull/71) | 41 backend tests passed, including ownership, ordering, pagination and retaining the first message of an older lesson. | The app must follow the cursor even after an empty page until the server reports completion. Test with two clients. |
 | [Rewrite CI · #72](https://github.com/gabber235/Flawlezz/pull/72) | Local backend and Flutter checks passed. | Confirm GitHub-hosted checks independently of the Namespace proof workflow. |
-| Tutor home | The v1 opening chat and separate lesson flow informed the [returning learner decision](README.md#product). | Try the Widgetbook proposal and verify the backend keeps home history separate from lessons. |
+| [Tutor home · #80](https://github.com/gabber235/Flawlezz/pull/80) | The scripted Widgetbook conversation revises a 20-minute suggestion to five minutes and opens a separate stage on Start. All 667 tests passed. | Connect real history and memory. Verify that only home starts fresh after an hour away and that an active lesson always resumes. |
 | Convex Cloud | The merged backend runs in an EU development deployment. Signed-out identity returns no user. Key reads and admin access require authentication. | Configure email delivery, storage and hosted trials. Verify an authenticated cloud lesson. |
 
 Review each PR separately. Dependent changes can build on an open PR before landing on `rewrite/flutter`.
 
 ## Next
 
-1. Connect the lesson presentation to Convex. Keep the draft and open notebook on the device. Convex owns saved turns, access and the in-flight reply. Reconcile a reconnect with saved messages before offering a retry.
+1. Connect the home conversation to the lesson stage. One deliberate Start should open the agreed lesson once, without asking the learner to send the same request again.
 2. Exercise the milestone on the Mac's iOS simulator and a desktop client. Check an expired session and an exhausted trial. Measure delay to the first visible words separately from the time to finish a turn.
 
 ## What we have proved
