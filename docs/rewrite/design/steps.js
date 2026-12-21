@@ -40,8 +40,10 @@
 		prev: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 5.5a1 1 0 0 1 0 1.6L10.4 12l5.1 4.9a1 1 0 1 1-1.4 1.4l-5.8-5.6a1 1 0 0 1 0-1.4l5.8-5.6a1 1 0 0 1 1.4-.2z"/></svg>',
 		next: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.5a1 1 0 0 0 0 1.6l5.1 4.9-5.1 4.9a1 1 0 1 0 1.4 1.4l5.8-5.6a1 1 0 0 0 0-1.4L9.9 5.7a1 1 0 0 0-1.4-.2z"/></svg>',
 		play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.9l10.2-6.4a1 1 0 0 0 0-1.8L9.5 4.7A1 1 0 0 0 8 5.6z"/></svg>',
-		pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.6"/><rect x="13.5" y="5" width="4" height="14" rx="1.6"/></svg>',
-		again: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M5 4v4h4"/></svg>',
+		pause:
+			'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.6"/><rect x="13.5" y="5" width="4" height="14" rx="1.6"/></svg>',
+		again:
+			'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M5 4v4h4"/></svg>',
 	};
 	let styled = false;
 	function mount(stage, { parts, go, pause }) {
@@ -51,7 +53,8 @@
 			document.head.appendChild(s);
 			styled = true;
 		}
-		if (getComputedStyle(stage).position === "static") stage.style.position = "relative";
+		if (getComputedStyle(stage).position === "static")
+			stage.style.position = "relative";
 		const el = document.createElement("div");
 		el.className = "fz-steps";
 		el.setAttribute("role", "group");
@@ -61,7 +64,13 @@
 		stage.appendChild(el);
 		const segs = [...el.querySelectorAll(".fz-seg")];
 		const btn = (a) => el.querySelector(`[data-a="${a}"]`);
-		const st = { i: 0, paused: false, finished: false, auto: false, hold: null };
+		const st = {
+			i: 0,
+			paused: false,
+			finished: false,
+			auto: false,
+			hold: null,
+		};
 		const paint = () => {
 			segs.forEach((s, k) => {
 				s.classList.toggle("past", k < st.i);
@@ -73,9 +82,16 @@
 			const last = st.i === parts.length - 1;
 			btn("next").disabled = last;
 			const p = btn("play");
-			if (st.finished && last) { p.innerHTML = icon.again; p.setAttribute("aria-label", "Play again"); }
-			else if (st.paused || st.finished) { p.innerHTML = icon.play; p.setAttribute("aria-label", st.finished ? "Next part" : "Play"); }
-			else { p.innerHTML = icon.pause; p.setAttribute("aria-label", "Pause"); }
+			if (st.finished && last) {
+				p.innerHTML = icon.again;
+				p.setAttribute("aria-label", "Play again");
+			} else if (st.paused || st.finished) {
+				p.innerHTML = icon.play;
+				p.setAttribute("aria-label", st.finished ? "Next part" : "Play");
+			} else {
+				p.innerHTML = icon.pause;
+				p.setAttribute("aria-label", "Pause");
+			}
 			btn("next").classList.toggle("ready", st.finished && !last && !st.auto);
 			el.querySelector(".fz-name").textContent = parts[st.i];
 		};
@@ -83,7 +99,10 @@
 			clearTimeout(st.hold);
 			st.i = Math.max(0, Math.min(parts.length - 1, i));
 			st.finished = false;
-			if (st.paused) { st.paused = false; pause(false); }
+			if (st.paused) {
+				st.paused = false;
+				pause(false);
+			}
 			segs[st.i].firstChild.style.width = "0";
 			paint();
 			go(st.i, fast);
@@ -95,7 +114,8 @@
 			if (a === "prev") to(st.i - 1, true);
 			if (a === "next") to(st.i + 1, true);
 			if (a === "play") {
-				if (st.finished) return to(st.i === parts.length - 1 ? 0 : st.i + 1, false);
+				if (st.finished)
+					return to(st.i === parts.length - 1 ? 0 : st.i + 1, false);
 				st.paused = !st.paused;
 				pause(st.paused);
 				paint();
@@ -103,21 +123,38 @@
 		});
 		stage.tabIndex = stage.tabIndex >= 0 ? stage.tabIndex : 0;
 		stage.addEventListener("keydown", (e) => {
-			if (e.key === " ") { e.preventDefault(); btn("play").click(); }
+			if (e.key === " ") {
+				e.preventDefault();
+				btn("play").click();
+			}
 			if (e.key === "ArrowRight") btn("next").click();
 			if (e.key === "ArrowLeft") btn("prev").click();
 		});
 		const api = {
-			progress(f) { if (!st.finished) segs[st.i].firstChild.style.width = `${Math.round(Math.min(1, f) * 100)}%`; },
+			progress(f) {
+				if (!st.finished)
+					segs[st.i].firstChild.style.width =
+						`${Math.round(Math.min(1, f) * 100)}%`;
+			},
 			done() {
 				st.finished = true;
 				paint();
-				if (st.auto && st.i < parts.length - 1) st.hold = setTimeout(() => to(st.i + 1, false), 2600);
+				if (st.auto && st.i < parts.length - 1)
+					st.hold = setTimeout(() => to(st.i + 1, false), 2600);
 			},
-			get index() { return st.i; },
-			get paused() { return st.paused; },
-			set auto(v) { st.auto = v; paint(); },
-			start() { to(0, false); },
+			get index() {
+				return st.i;
+			},
+			get paused() {
+				return st.paused;
+			},
+			set auto(v) {
+				st.auto = v;
+				paint();
+			},
+			start() {
+				to(0, false);
+			},
 		};
 		paint();
 		return api;

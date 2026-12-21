@@ -45,9 +45,14 @@ stage = "working"
 
 # Biome reads only the application code: it skips what git ignores (biome.json turns on its git
 # ignore file, which keeps it out of .devenv and build output), the reference folders, Tauri's
-# generated files and the changelog release-please writes in its own style on every release.
+# generated files, the changelog release-please writes in its own style on every release, the
+# code Convex generates for the backend and its auth component, and the visual eval's recorded
+# runs (output kept as evidence, not code).
 [settings.biome.files]
-includes = ["**", "!.claude", "!.agents", "!.codex", "!.cursor", "!experiments", "!spikes", "!shell/gen", "!CHANGELOG.md"]
+includes = [
+  "**", "!.claude", "!.agents", "!.codex", "!.cursor", "!experiments", "!spikes", "!shell/gen", "!CHANGELOG.md",
+  "!packages/visual_script/eval/runs", "!backend/convex/_generated", "!backend/convex/betterAuth/_generated",
+]
 
 # Rust: the rust piece runs fmt, clippy and tests in each Cargo project (shell, sandbox). The
 # shell compiles only once the engine binary and the screen it bundles exist, which `shell-deps`
