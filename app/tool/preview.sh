@@ -74,7 +74,7 @@ case "$target" in
   macos)
     bundle=app/build/macos/Build/Products/Release/Flawlezz.app
     code=$bundle/Contents/Frameworks/App.framework/Versions/A/App
-    runs_on="macOS; signed ad hoc, not notarized"
+    runs_on="macOS 13 or newer; signed ad hoc, not notarized"
     ;;
   windows)
     bundle=app/build/windows/$arch/runner/Release
