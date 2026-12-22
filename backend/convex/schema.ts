@@ -31,7 +31,55 @@ export default defineSchema({
 		provider,
 		// A trial lesson runs on our hosted key and is charged to the learner's trial.
 		trial: v.optional(v.boolean()),
+		// A lesson started from a home proposal opens on the app's note of the agreed step, which
+		// is the first turn's prompt and which the learner never sees (see home.startLesson).
+		openingMessageId: v.optional(v.string()),
+		// When the learner last said something, set by lessons.send, or when they pressed Start on
+		// a home proposal. A lesson nobody spoke in has none, as does one from before this field:
+		// lessons.list reads its thread instead.
+		lastActivityAt: v.optional(v.number()),
+		// The learner's first message, cut short, or the agreed step's title for a lesson started
+		// from home, so a list can show what the lesson is about.
+		preview: v.optional(v.string()),
 	})
+		.index("by_thread", ["threadId"])
+		.index("by_user", ["userId"])
+		.index("by_user_activity", ["userId", "lastActivityAt"]),
+
+	// One visit to the home chat: a fresh Agent thread each time the learner comes to the home
+	// screen on purpose, where the tutor proposes what to do next and plans with them. A visit
+	// is never a lesson: it is not listed with lessons and the tutor grades nothing in it. The
+	// app names the visit with `visitKey`, so a reconnect finds the same visit instead of a new
+	// one. `openingMessageId` is the app's note the visit started from, which the learner never
+	// sees.
+	homeVisits: defineTable({
+		userId: v.string(),
+		visitKey: v.string(),
+		threadId: v.string(),
+		provider,
+		trial: v.optional(v.boolean()),
+		openingMessageId: v.string(),
+		// What the tutor last proposed with propose_next; proposing again replaces it, under a
+		// new `id`, so a Start the learner pressed on an older one is told it changed.
+		proposal: v.optional(
+			v.object({
+				id: v.string(),
+				pick: v.object({
+					title: v.string(),
+					why: v.string(),
+					minutes: v.optional(v.number()),
+					scope: v.optional(v.string()),
+				}),
+				alternatives: v.array(v.object({ title: v.string(), why: v.string() })),
+			}),
+		),
+		// The lessons started from this visit's proposals, one per proposal, so pressing Start
+		// again (a double tap or a retry) returns the same lesson.
+		starts: v.optional(
+			v.array(v.object({ proposalId: v.string(), threadId: v.string() })),
+		),
+	})
+		.index("by_user_visit", ["userId", "visitKey"])
 		.index("by_thread", ["threadId"])
 		.index("by_user", ["userId"]),
 

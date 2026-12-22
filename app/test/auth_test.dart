@@ -1,0 +1,158 @@
+import 'dart:convert';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:learner/auth.dart';
+import 'package:learner/main.dart';
+import 'package:material_ui/material_ui.dart';
+
+Auth fixture(Future<http.Response> Function(http.Request) handler) => Auth(
+  MockClient(handler),
+  site: Uri.parse('https://example.test'),
+  deployment: Uri.parse('https://api.example.test'),
+);
+
+void main() {
+  const key = 'flawlezz.session.https://example.test';
+  setUp(() => FlutterSecureStorage.setMockInitialValues({key: 'fixture'}));
+
+  testWidgets(
+    'email, wrong code, retry, verified handoff, restart and sign out',
+    (tester) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final requests = <String>[];
+      final auth = fixture((request) async {
+        requests.add(request.url.path);
+        expect(request.followRedirects, isFalse);
+        expect(
+          request.url.host,
+          request.url.path == '/api/query'
+              ? 'api.example.test'
+              : 'example.test',
+        );
+        switch (request.url.path) {
+          case '/api/auth/email-otp/send-verification-otp':
+            expect(jsonDecode(request.body), {
+              'email': 'sam@example.test',
+              'type': 'sign-in',
+            });
+            return http.Response('{}', 200);
+          case '/api/auth/sign-in/email-otp':
+            if (jsonDecode(request.body)['otp'] == '111111') {
+              return http.Response('{}', 400);
+            }
+            expect(jsonDecode(request.body), {
+              'email': 'sam@example.test',
+              'otp': '012345',
+            });
+            return http.Response(
+              '{}',
+              200,
+              headers: {'set-auth-token': 'fixture'},
+            );
+          case '/api/auth/convex/token':
+            expect(request.method, 'GET');
+            expect(request.headers['Authorization'], 'Bearer fixture');
+            return http.Response('{"token":"short-lived"}', 200);
+          case '/api/query':
+            expect(request.headers['Authorization'], 'Bearer short-lived');
+            switch (jsonDecode(request.body)['path']) {
+              case 'keys:list':
+                return http.Response('{"status":"success","value":[]}', 200);
+              case 'trials:mine':
+                return http.Response('{"status":"success","value":null}', 200);
+              case 'logs:kept':
+                return http.Response('{"status":"success","value":true}', 200);
+              case 'auth:me':
+                break;
+              default:
+                fail('Unexpected query');
+            }
+            return http.Response(
+              '{"status":"success","value":{"id":"sam","email":"sam@example.test"}}',
+              200,
+            );
+          case '/api/auth/sign-out':
+            expect(request.method, 'POST');
+            expect(request.headers['Authorization'], 'Bearer fixture');
+            return http.Response('{}', 200);
+          default:
+            fail('Unexpected request');
+        }
+      });
+      Future<void> tap(String label) async {
+        await tester.ensureVisible(find.text(label));
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+      }
+
+      await tester.pumpWidget(Learner(auth: auth));
+      await tester.pumpAndSettle();
+      await tap('Send code');
+      expect(requests, isEmpty);
+      await tester.enterText(find.byType(TextField), ' sam@example.test ');
+      await tap('Send code');
+      await tester.enterText(find.byType(TextField), '111111');
+      await tap('Sign in');
+      expect(find.text(AuthFailure.invalidCode.message), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '012 345');
+      await tap('Sign in');
+      expect(find.text('Connect a model'), findsOneWidget);
+      expect(await auth.storage.readAll(), {key: 'fixture'});
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(Learner(auth: auth));
+      await tester.pumpAndSettle();
+      expect(find.text('Signed in as sam@example.test'), findsOneWidget);
+      await tap('Sign out');
+      expect(find.text('Send code'), findsOneWidget);
+      expect(requests.last, '/api/auth/sign-out');
+      expect(await auth.storage.readAll(), isEmpty);
+    },
+  );
+
+  test('expired session or missing learner clears storage', () async {
+    final expired = fixture((_) async => http.Response('{}', 401));
+    expect(await expired.restore(), isNull);
+    expect(await expired.storage.readAll(), isEmpty);
+    FlutterSecureStorage.setMockInitialValues({key: 'fixture'});
+    final revoked = fixture(
+      (request) async => http.Response(
+        request.url.path == '/api/query'
+            ? '{"status":"success","value":null}'
+            : '{"token":"jwt"}',
+        200,
+      ),
+    );
+    expect(await revoked.restore(), isNull);
+    expect(await revoked.storage.readAll(), isEmpty);
+  });
+
+  test('temporary failures preserve the session for retry', () async {
+    final auth = fixture((_) async => http.Response('private response', 503));
+    await expectLater(auth.restore(), throwsA(AuthFailure.unavailable));
+    await expectLater(auth.signOut(), throwsA(AuthFailure.unavailable));
+    expect(await auth.storage.readAll(), {key: 'fixture'});
+  });
+
+  test('rate limits do not expose server responses', () async {
+    final auth = fixture((_) async => http.Response('private response', 429));
+    await expectLater(
+      auth.sendCode('sam@example.test'),
+      throwsA(AuthFailure.limited),
+    );
+  });
+
+  test('rejects insecure or ambiguous deployments', () {
+    for (final value in [
+      '',
+      'http://example.test',
+      'https://user@example.test',
+      'https://example.test/path',
+    ]) {
+      expect(Auth.origin(value), isNull);
+    }
+    expect(Auth.origin('https://example.test'), isNotNull);
+  });
+}

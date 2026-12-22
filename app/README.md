@@ -1,0 +1,28 @@
+# Flawlezz learner
+
+Run from this directory with the two public origins of the same Convex deployment:
+
+```sh
+flutter pub get
+flutter run -d linux --dart-define=CONVEX_URL=http://127.0.0.1:3210 --dart-define=CONVEX_SITE_URL=http://127.0.0.1:3211
+```
+
+Replace `linux` with `macos`, `windows` or an iOS simulator ID. Loopback HTTP is for debug builds only. For a hosted deployment use the HTTPS `.convex.cloud` and `.convex.site` origins respectively. Never put secrets in build defines. See [backend setup](../backend/README.md) for email delivery or local `AUTH_LOG_CODES`.
+
+Linux needs libsecret development files visible to pkg-config and an unlocked Secret Service keyring. Apple builds use Keychain (the non-shared macOS keychain); Windows uses the secure storage plugin’s native store.
+
+The app exchanges a six-digit code for Better Auth’s `set-auth-token`, stores this bearer per site in secure storage, and checks `auth:me` with a fresh Convex JWT on sign-in and restart. Sign-out revokes the session before clearing the device. If the server can’t be reached, retry sign-out when online.
+
+After sign-in the app loads saved provider hints, the latest trial and the lesson logging preference. The logging switch saves immediately. A personal key is sent to Convex for encrypted storage. Saving it checks its shape only. An invite starts a budgeted trial. Neither path calls a model.
+
+Choose a hosted trial or personal key to open home. A new greeting uses that connection, as do home replies and lessons. The app remembers the choice for this account, site and deployment. If that payer is unavailable, choose again. The app never switches to another key automatically.
+
+Home subscribes to `home:messages` and `home:next` together. Send free text or tap an alternative to ask for a revised proposal. **Start** calls `home:startLesson` with the home thread and proposal ID. The app saves the pair before sending, so **Retry Start** checks the same lesson after a lost response or restart. A changed proposal requires another confirmation. The tutor opens the lesson. If home is unavailable, **Enter a lesson directly** opens a blank draft and **Send request** starts a manual lesson.
+
+Open **Notebook** to revisit an exchange, then **Back to latest** to continue. Reconnect reads the same thread. If a send response is lost, the app checks for the message before restoring an unsent draft. If a trial ends, runs out or a key is missing, choose a connection to carry the rejected draft into a new lesson. Review and send it explicitly. Drafts stay in memory and clear on ordinary leave or sign-out.
+
+`LessonSession` accepts an optional `openingTopic` to prefill the request, or a `threadId` to watch an existing lesson with its original provider. After a thread starts, secure storage holds its ID and original provider scoped to the site, deployment and account ID. On restart the app checks `auth:me` before opening that thread, even after hours away. Returning from the background refreshes the subscription and keeps the draft in memory. Neither path starts a lesson or sends a message. Leaving, signing out, revocation or loss of thread access clears the reference. Temporary network failures allow reconnect. The notebook covers the latest page returned by `Lessons.watch`. Leaving stops the subscription and waits for pending writes before returning to the same home conversation or asking for a connection. A reply already scheduled on the server may still finish.
+
+The app checks for an active lesson before touching home. Home saves its random visit key before `home:open` and records when the app first hides. Returning or restarting under an hour away uses the same key. At an hour away it generates a new key and clears the draft. If the OS kills the process without a hide event, the last open or resume time is the fallback. No conversation text is stored in secure storage.
+
+Run `flutter test` here for injected HTTP and storage fixtures. In Widgetbook, open **Screens → Sign in**, **Screens → Model connection**, **Screens → Tutor home** and **Screens → Typed lesson** for the shared forms. Run `flutter test test/catalogue_test.dart --plain-name 'Tutor home'` there for phone and desktop fixtures in both themes.

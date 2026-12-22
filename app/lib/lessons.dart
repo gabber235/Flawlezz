@@ -1,0 +1,365 @@
+import 'dart:async';
+
+import 'package:dartvex/dartvex.dart';
+import 'package:flutter/foundation.dart';
+import 'package:learner_ui/connection.dart' show Provider;
+import 'package:learner_ui/conversation.dart';
+import 'package:learner_ui/history.dart';
+
+import 'auth.dart';
+
+export 'package:learner_ui/conversation.dart';
+
+typedef LessonPage = ({List<RecentLesson> lessons, String? next});
+
+class Lessons {
+  Lessons(Auth auth) : this.withClient(auth, ConvexClient.new);
+
+  @visibleForTesting
+  Lessons.withClient(this._auth, this._connect);
+
+  final ConvexClient Function(String) _connect;
+
+  final Auth _auth;
+
+  Future<LessonPage> list(String? cursor) async {
+    final client = Convex(_auth, await _auth.jwt());
+    final result = await client.query('lessons:list', {
+      'paginationOpts': {'numItems': 20, 'cursor': cursor},
+    });
+    if (result case {
+      'page': List rows,
+      'isDone': bool done,
+      'continueCursor': String next,
+    }) {
+      final lessons = <RecentLesson>[];
+      for (final row in rows) {
+        if (row
+            case {
+              'threadId': String id,
+              'provider': String provider,
+              'lastActivityAt': num time,
+              'preview': String? preview,
+            }
+            when id.trim().isNotEmpty &&
+                (provider == 'trial' ||
+                    Provider.values.asNameMap().containsKey(provider)) &&
+                time.abs() <= 8640000000000000) {
+          lessons.add((
+            threadId: id,
+            provider: provider,
+            lastActivityAt: DateTime.fromMillisecondsSinceEpoch(time.toInt()),
+            preview: preview,
+          ));
+        } else {
+          throw AuthFailure.unavailable;
+        }
+      }
+      return (lessons: lessons, next: done ? null : next);
+    }
+    throw AuthFailure.unavailable;
+  }
+
+  Future<String> openHome(String provider, String visitKey) =>
+      _thread('home:open', {'provider': provider, 'visitKey': visitKey});
+
+  Future<String> startLesson(String threadId, String proposalId) => _thread(
+    'home:startLesson',
+    {'threadId': threadId, 'proposalId': proposalId},
+  );
+
+  Future<String> _thread(String path, Map<String, Object> args) async {
+    final client = Convex(_auth, await _auth.jwt());
+    if (await client.mutation(path, args) case {
+      'threadId': String id,
+    } when id.isNotEmpty) {
+      return id;
+    }
+    throw AuthFailure.unavailable;
+  }
+
+  Future<void> sendHome(String threadId, String text) async {
+    await _mutation('home:send', {'threadId': threadId, 'text': text});
+  }
+
+  Stream<List<Turn>> watchHome(
+    String threadId,
+    ValueChanged<Proposal?> onNext,
+  ) => _Feed(_auth, threadId, _connect, onNext: onNext).turns;
+
+  /// Use a value from Connections.providers, including 'trial'.
+  Future<String> start(String provider) =>
+      _mutation('lessons:start', {'provider': provider});
+
+  /// A lost response can mean the message was saved. Check the subscription
+  /// before offering another send. HTTP keeps writes out of socket replay.
+  Future<void> send(String threadId, String text) async {
+    await _mutation('lessons:send', {'threadId': threadId, 'text': text});
+  }
+
+  Future<String> _mutation(String path, Map<String, Object> args) async {
+    final client = Convex(_auth, await _auth.jwt());
+    final id = await client.mutation(path, args);
+    if (id is String && id.isNotEmpty) return id;
+    throw AuthFailure.unavailable;
+  }
+
+  /// The latest page in reading order. Listen again to resume a thread.
+  /// Await cancellation before switching accounts to retire the socket and JWT.
+  Stream<List<Turn>> watch(String threadId) =>
+      _Feed(_auth, threadId, _connect).turns;
+}
+
+class _Feed {
+  _Feed(this._auth, this._threadId, this._connect, {this.onNext});
+
+  final ValueChanged<Proposal?>? onNext;
+  _Query? _next;
+
+  final Auth _auth;
+  final String _threadId;
+  final ConvexClient Function(String) _connect;
+  late final _client = _connect(_auth.deployment.origin);
+  Future<String>? _refresh;
+  late final _output = StreamController<List<Turn>>(
+    onListen: _start,
+    onCancel: _dispose,
+  );
+  Stream<List<Turn>> get turns => _output.stream.distinct(listEquals);
+
+  _Query? _list;
+  final _live = <String, _Reply>{};
+  final _saved = <(int, int), Turn>{};
+  bool _closed = false;
+
+  Future<String?> _token({required bool forceRefresh}) async {
+    // Auth stores only the session. Ask Dartvex to go straight to a fresh JWT.
+    if (!forceRefresh || _closed) return null;
+    try {
+      return await (_refresh ??= _auth.jwt());
+    } on AuthFailure catch (failure) {
+      if (failure == AuthFailure.expired) _fail(failure);
+      rethrow;
+    } finally {
+      _refresh = null;
+    }
+  }
+
+  Future<void> _start() async {
+    try {
+      await _client.setAuthWithRefresh(
+        fetchToken: _token,
+        onAuthChange: (authenticated) {
+          if (!authenticated && _list != null) _fail(AuthFailure.unavailable);
+        },
+      );
+      if (_closed || _output.isClosed) return;
+      if (onNext case final update?) {
+        _next = _listen('home:next', {
+          'threadId': _threadId,
+        }, (value) => update(_proposal(value)));
+      }
+      _list = _subscribe({'kind': 'list', 'startOrder': 0}, _snapshot);
+    } catch (error) {
+      _fail(error);
+    }
+  }
+
+  _Query _subscribe(Map<String, Object> args, void Function(Map value) update) {
+    return _listen(onNext == null ? 'lessons:messages' : 'home:messages', {
+      'threadId': _threadId,
+      'paginationOpts': {'numItems': 100, 'cursor': null},
+      'streamArgs': args,
+    }, (value) => update(value as Map));
+  }
+
+  _Query _listen(
+    String path,
+    Map<String, dynamic> args,
+    void Function(Object?) update,
+  ) {
+    final query = _client.subscribe(path, args);
+    final listener = query.stream.listen((result) {
+      if (_closed || _output.isClosed) return;
+      try {
+        switch (result) {
+          case QuerySuccess(:final value):
+            update(value);
+          case QueryError(:final data):
+            _fail(switch (data) {
+              'Sign in first' => AuthFailure.expired,
+              'This lesson is not yours' => LessonFailure.inaccessible,
+              _ => AuthFailure.unavailable,
+            });
+          case QueryLoading():
+            break;
+        }
+      } catch (error) {
+        _fail(error);
+      }
+    }, onError: _fail);
+    listener.onDone(() {
+      if (!_closed) _fail(AuthFailure.unavailable);
+    });
+    return _Query(query, listener);
+  }
+
+  void _snapshot(Map value) {
+    _saved.clear();
+    for (final row in value['page'] as List) {
+      final speaker = switch (row['role']) {
+        'user' => Speaker.learner,
+        'assistant' => Speaker.tutor,
+        _ => null,
+      };
+      if (speaker == null || row['status'] == 'pending') continue;
+      final text = [
+        for (final part in row['parts'] as List)
+          if (part case {'type': 'text', 'text': String text}) text,
+      ].join('\n');
+      if (text.isEmpty) continue;
+      final (order, step) = _position(row);
+      _saved[(order, step)] = (
+        order: order,
+        step: step,
+        speaker: speaker,
+        text: text,
+        streaming: false,
+      );
+    }
+
+    final active = <String>{};
+    for (final stream in value['streams']['messages'] as List) {
+      final position = _position(stream);
+      if (stream['saved'] != null || _saved.containsKey(position)) continue;
+      final id = stream['streamId'] as String;
+      active.add(id);
+      if (_live.containsKey(id)) continue;
+      final reply = _live[id] = _Reply(position);
+      _follow(id, reply);
+    }
+    for (final id in _live.keys.toSet().difference(active)) {
+      _live.remove(id)!.listener.cancel();
+    }
+    _emit();
+  }
+
+  static (int, int) _position(Map row) =>
+      ((row['order'] as num).toInt(), (row['stepOrder'] as num).toInt());
+
+  void _follow(String id, _Reply reply) {
+    reply.listener = _subscribe(
+      {
+        'kind': 'deltas',
+        'cursors': [
+          {'streamId': id, 'cursor': reply.cursor},
+        ],
+      },
+      (value) {
+        final previous = reply.cursor;
+        for (final delta in value['streams']['deltas'] as List) {
+          if (delta['streamId'] != id || delta['start'] < reply.cursor) {
+            continue;
+          }
+          if (delta['start'] != reply.cursor) throw AuthFailure.unavailable;
+          for (final part in delta['parts'] as List) {
+            if (part case {'type': 'text-delta', 'delta': String text}) {
+              reply.text.write(text);
+            }
+          }
+          reply.cursor = (delta['end'] as num).toInt();
+        }
+        if (reply.cursor == previous) return;
+        reply.listener.cancel();
+        _follow(id, reply);
+        _emit();
+      },
+    );
+  }
+
+  void _emit() {
+    final turns = {..._saved};
+    for (final reply in _live.values) {
+      if (reply.text.isEmpty) continue;
+      final (order, step) = reply.position;
+      turns[reply.position] = (
+        speaker: Speaker.tutor,
+        text: reply.text.toString(),
+        streaming: true,
+        order: order,
+        step: step,
+      );
+    }
+    final sorted = turns.values.toList()
+      ..sort(
+        (a, b) => a.order == b.order
+            ? a.step.compareTo(b.step)
+            : a.order.compareTo(b.order),
+      );
+    _output.add(List.unmodifiable(sorted));
+  }
+
+  void _fail(Object error) {
+    if (_closed || _output.isClosed) return;
+    _output.addError(
+      error is AuthFailure || error is LessonFailure
+          ? error
+          : AuthFailure.unavailable,
+    );
+    _output.close();
+  }
+
+  Future<void> _dispose() async {
+    _closed = true;
+    await _list?.cancel();
+    await _next?.cancel();
+    for (final reply in _live.values) {
+      await reply.listener.cancel();
+    }
+    await _client.close();
+    // An outstanding 401 can still clear secure storage. Finish that before
+    // the next account writes its session.
+    try {
+      await _refresh;
+    } on Exception {
+      // The token fetch already reports failures to Dartvex.
+    }
+  }
+}
+
+class _Reply {
+  _Reply(this.position);
+  final (int, int) position;
+  late _Query listener;
+  int cursor = 0;
+  final text = StringBuffer();
+}
+
+class _Query {
+  _Query(this.query, this.listener);
+  final ConvexSubscription query;
+  final StreamSubscription<QueryResult> listener;
+
+  Future<void> cancel() {
+    final done = listener.cancel();
+    query.cancel();
+    return done;
+  }
+}
+
+Proposal? _proposal(Object? value) {
+  if (value == null) return null;
+  Option option(Map row) =>
+      (title: row['title'] as String, why: row['why'] as String);
+  if (value case {'pick': Map pick, 'alternatives': List others}) {
+    final id = value['proposalId'] as String?;
+    return (
+      id: id == '' ? null : id,
+      pick: option(pick),
+      scope: pick['scope'] as String?,
+      minutes: pick['minutes'] as num?,
+      alternatives: others.cast<Map>().map(option).toList(),
+    );
+  }
+  throw AuthFailure.unavailable;
+}
