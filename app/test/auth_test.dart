@@ -71,7 +71,7 @@ void main() {
                 fail('Unexpected query');
             }
             return http.Response(
-              '{"status":"success","value":{"email":"sam@example.test"}}',
+              '{"status":"success","value":{"id":"sam","email":"sam@example.test"}}',
               200,
             );
           case '/api/auth/sign-out':

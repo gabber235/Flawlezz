@@ -3,6 +3,10 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:learner_ui/connection.dart' show Provider;
+
+typedef Account = ({String id, String email});
+typedef ActiveLesson = ({String threadId, String provider});
 
 enum AuthFailure implements Exception {
   expired('Your session expired. Sign in again.'),
@@ -34,6 +38,62 @@ class Auth {
   final Uri site, deployment;
   final FlutterSecureStorage storage;
   String get _key => 'flawlezz.session.${site.origin}';
+
+  String get _lessonKey => 'flawlezz.lesson.${site.origin}';
+
+  Future<void> rememberLesson(String accountId, ActiveLesson lesson) async {
+    try {
+      await storage.write(
+        key: _lessonKey,
+        value: jsonEncode({
+          'deployment': deployment.origin,
+          'account': accountId,
+          'threadId': lesson.threadId,
+          'provider': lesson.provider,
+        }),
+      );
+    } on Exception {
+      throw AuthFailure.storage;
+    }
+  }
+
+  Future<ActiveLesson?> activeLesson(String accountId) async {
+    final String? raw;
+    try {
+      raw = await storage.read(key: _lessonKey);
+    } on Exception {
+      throw AuthFailure.storage;
+    }
+    if (raw == null) return null;
+    try {
+      if (jsonDecode(raw)
+          case {
+            'deployment': String origin,
+            'account': String owner,
+            'threadId': String threadId,
+            'provider': String provider,
+          }
+          when origin == deployment.origin &&
+              owner == accountId &&
+              threadId.trim().isNotEmpty &&
+              (provider == 'trial' ||
+                  Provider.values.asNameMap().containsKey(provider))) {
+        return (threadId: threadId, provider: provider);
+      }
+    } on FormatException {
+      // Discard damaged records just like a record from another account.
+    }
+    await forgetLesson();
+    return null;
+  }
+
+  Future<void> forgetLesson() async {
+    try {
+      await storage.delete(key: _lessonKey);
+    } on Exception {
+      throw AuthFailure.storage;
+    }
+  }
 
   static Uri? origin(String value) {
     final uri = Uri.tryParse(value);
@@ -119,6 +179,7 @@ class Auth {
   }
 
   Future<void> _clear() async {
+    await forgetLesson();
     try {
       await storage.delete(key: _key);
     } on Exception {
@@ -130,7 +191,10 @@ class Auth {
   /// future stream reconnects. Never store this token alongside the session.
   Future<String> jwt() async {
     final session = await _read();
-    if (session == null) throw AuthFailure.expired;
+    if (session == null) {
+      await forgetLesson();
+      throw AuthFailure.expired;
+    }
     final response = await _request('convex/token', bearer: session);
     if (response.statusCode == 401) return expire();
     if (jsonDecode(response.body) case {
@@ -146,14 +210,16 @@ class Auth {
     throw AuthFailure.expired;
   }
 
-  Future<String?> restore() async {
+  Future<Account?> restore() async {
     try {
       final me = await Convex(this, await jwt()).query('auth:me');
       if (me == null) {
         await _clear();
         return null;
       }
-      if (me case {'email': String email}) return email;
+      if (me case {'id': String id, 'email': String email} when id.isNotEmpty) {
+        return (id: id, email: email);
+      }
       throw AuthFailure.unavailable;
     } on AuthFailure catch (failure) {
       if (failure == AuthFailure.expired) return null;
@@ -174,6 +240,8 @@ class Auth {
 
 /// Only known application errors cross the transport boundary.
 enum Rejection implements Exception { invite, trial, key }
+
+enum LessonFailure implements Exception { inaccessible }
 
 enum LessonRejection implements Exception {
   missingTrial('You have no active trial.'),
@@ -224,6 +292,8 @@ class Convex {
         switch (reason) {
           case 'Sign in first':
             return auth.expire();
+          case 'This lesson is not yours':
+            throw LessonFailure.inaccessible;
           case 'You have no trial':
             throw LessonRejection.missingTrial;
           case 'Your trial has ended':

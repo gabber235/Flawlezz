@@ -108,11 +108,11 @@ class _LessonFeed {
           case QuerySuccess(:final value):
             update(value as Map);
           case QueryError(:final data):
-            _fail(
-              data == 'Sign in first'
-                  ? AuthFailure.expired
-                  : AuthFailure.unavailable,
-            );
+            _fail(switch (data) {
+              'Sign in first' => AuthFailure.expired,
+              'This lesson is not yours' => LessonFailure.inaccessible,
+              _ => AuthFailure.unavailable,
+            });
           case QueryLoading():
             break;
         }
@@ -223,7 +223,11 @@ class _LessonFeed {
 
   void _fail(Object error) {
     if (_closed || _output.isClosed) return;
-    _output.addError(error is AuthFailure ? error : AuthFailure.unavailable);
+    _output.addError(
+      error is AuthFailure || error is LessonFailure
+          ? error
+          : AuthFailure.unavailable,
+    );
     _output.close();
   }
 

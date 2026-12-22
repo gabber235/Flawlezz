@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -6,10 +7,36 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:learner/auth.dart';
 import 'package:learner/main.dart';
+import 'package:learner/lessons.dart';
+import 'package:learner/lesson_session.dart';
 import 'package:material_ui/material_ui.dart';
 
 const session = {'flawlezz.session.https://example.test': 'session'};
 const minimumKey = 'test1234';
+
+class LessonFixture extends Fake implements Lessons {
+  final calls = <String>[];
+  late StreamController<List<Turn>> feed;
+
+  @override
+  Future<String> start(String provider) async {
+    calls.add('start $provider');
+    return 'thread';
+  }
+
+  @override
+  Future<void> send(String threadId, String text) async {
+    calls.add('send $threadId $text');
+  }
+
+  @override
+  Stream<List<Turn>> watch(String threadId) {
+    calls.add('watch $threadId');
+    feed = StreamController(onCancel: () async {});
+    feed.add([]);
+    return feed.stream;
+  }
+}
 
 class Server {
   late final auth = Auth(
@@ -17,6 +44,7 @@ class Server {
     site: Uri.https('example.test'),
     deployment: Uri.https('api.example.test'),
   );
+  String id = 'sam';
   int tokens = 0;
   bool logging = true;
   bool offline = false;
@@ -68,7 +96,7 @@ class Server {
         starts.add(args['provider']);
         return error(lessonError!, 560);
       case 'auth:me':
-        return success({'email': 'sam@example.test'});
+        return success({'id': id, 'email': 'sam@example.test'});
       case 'keys:list':
         return offline ? http.Response('private details', 503) : success(keys);
       case 'trials:mine':
@@ -111,9 +139,9 @@ void main() {
     server = Server();
   });
 
-  Future<void> start(WidgetTester t) async {
+  Future<void> start(WidgetTester t, [Lessons? lessons]) async {
     await t.pumpWidget(const SizedBox());
-    await t.pumpWidget(Learner(auth: server.auth));
+    await t.pumpWidget(Learner(auth: server.auth, lessons: lessons));
     await t.pumpAndSettle();
   }
 
@@ -122,6 +150,113 @@ void main() {
     await t.ensureVisible(target);
     await t.tap(target);
     await t.pumpAndSettle();
+  }
+
+  const lesson = (threadId: 'thread', provider: 'openai');
+
+  testWidgets('restart only watches the original lesson until explicit exit', (
+    t,
+  ) async {
+    final lessons = LessonFixture();
+    server.keys = [
+      {'provider': 'openai', 'hint': '1234'},
+    ];
+    await start(t, lessons);
+    await tap(t, 'My OpenAI key');
+    await t.enterText(find.byType(TextField), 'private topic');
+    await t.pump();
+    await t.tap(find.byTooltip('Send request'));
+    await t.pumpAndSettle();
+    expect(lessons.calls, [
+      'start openai',
+      'send thread private topic',
+      'watch thread',
+    ]);
+    expect(await server.auth.activeLesson('sam'), lesson);
+    expect(
+      (await server.auth.storage.readAll()).toString(),
+      isNot(contains('private topic')),
+    );
+
+    server = Server()..offline = true;
+    final restarted = LessonFixture();
+    await start(t, restarted);
+    expect(server.tokens, 1);
+    expect(restarted.calls, ['watch thread']);
+    expect(
+      t.widget<LessonSession>(find.byType(LessonSession)).provider,
+      'openai',
+    );
+    expect(find.text('private topic'), findsNothing);
+    server.offline = false;
+    await t.tap(find.byTooltip('Leave lesson'));
+    await t.pumpAndSettle();
+    expect(await server.auth.storage.readAll(), session);
+    await start(t, restarted);
+    expect(find.byType(LessonSession), findsNothing);
+    expect(restarted.calls, ['watch thread']);
+  });
+
+  testWidgets('only a verified matching identity may watch', (t) async {
+    final lessons = LessonFixture();
+    await server.auth.rememberLesson('sam', lesson);
+    server.id = 'different-id-same-email';
+    await start(t, lessons);
+    expect(lessons.calls, isEmpty);
+    expect(await server.auth.storage.readAll(), session);
+    await server.auth.rememberLesson(server.id, lesson);
+    server.expireToken = true;
+    await start(t, lessons);
+    expect(lessons.calls, isEmpty);
+    expect(await server.auth.storage.readAll(), isEmpty);
+    expect(find.text('Send code'), findsOneWidget);
+  });
+
+  test(
+    'another deployment, invalid provider and sign-out discard references',
+    () async {
+      final auth = server.auth;
+      await auth.rememberLesson('sam', lesson);
+      final other = Auth(
+        auth.client,
+        site: auth.site,
+        deployment: Uri.https('other.test'),
+      );
+      expect(await other.activeLesson('sam'), isNull);
+      await auth.rememberLesson('sam', (
+        threadId: 'thread',
+        provider: 'unknown',
+      ));
+      expect(await auth.activeLesson('sam'), isNull);
+      await auth.rememberLesson('sam', lesson);
+      await auth.signOut();
+      expect(await auth.storage.readAll(), isEmpty);
+    },
+  );
+
+  for (final expired in [true, false]) {
+    testWidgets(
+      'temporary failure keeps the thread until access is denied (expired=$expired)',
+      (t) async {
+        final lessons = LessonFixture();
+        await server.auth.rememberLesson('sam', lesson);
+        await start(t, lessons);
+        lessons.feed.addError(AuthFailure.unavailable);
+        await t.pumpAndSettle();
+        expect(await server.auth.activeLesson('sam'), lesson);
+        await tap(t, 'Reconnect');
+        lessons.feed.addError(
+          expired ? AuthFailure.expired : LessonFailure.inaccessible,
+        );
+        await t.pumpAndSettle();
+        expect(find.byType(LessonSession), findsNothing);
+        expect(lessons.calls, ['watch thread', 'watch thread']);
+        expect(
+          await server.auth.storage.readAll(),
+          expired ? isEmpty : session,
+        );
+      },
+    );
   }
 
   testWidgets(

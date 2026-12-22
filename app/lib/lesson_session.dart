@@ -14,10 +14,12 @@ class LessonSession extends StatefulWidget {
     required this.lessons,
     required this.provider,
     required this.onLeave,
+    required this.onStarted,
     this.threadId,
     this.openingTopic,
   }) : assert(threadId == null || openingTopic == null);
 
+  final Future<void> Function(String threadId) onStarted;
   final Lessons lessons;
   final String provider;
   final String? threadId;
@@ -39,6 +41,8 @@ class _LessonSessionState extends State<LessonSession> {
   List<Exchange> exchanges = [];
   LessonPhase phase = LessonPhase.ready;
   String? notice;
+  late final AppLifecycleListener lifecycle;
+  bool hidden = false;
   bool closing = false;
   bool expired = false;
   bool get active => mounted && !closing;
@@ -50,11 +54,29 @@ class _LessonSessionState extends State<LessonSession> {
   @override
   void initState() {
     super.initState();
+    lifecycle = AppLifecycleListener(
+      onHide: () => hidden = true,
+      onResume: _resume,
+    );
     if (thread != null) _watch();
+  }
+
+  Future<void> _resume() async {
+    if (!hidden) return;
+    hidden = false;
+    await write;
+    if (!active ||
+        feed == null ||
+        phase == LessonPhase.blocked ||
+        phase == LessonPhase.connecting) {
+      return;
+    }
+    await _watch();
   }
 
   @override
   void dispose() {
+    lifecycle.dispose();
     timeout?.cancel();
     feed?.cancel();
     draft.dispose();
@@ -102,6 +124,10 @@ class _LessonSessionState extends State<LessonSession> {
     try {
       thread ??= await widget.lessons.start(widget.provider);
       if (!active) return;
+      if (feed == null) {
+        await widget.onStarted(thread!);
+        if (!active) return;
+      }
       uncertain = false;
       pending = (after: exchanges.lastOrNull?.order ?? -1, text: text);
       await widget.lessons.send(thread!, text);
@@ -123,6 +149,13 @@ class _LessonSessionState extends State<LessonSession> {
     } on Exception catch (error) {
       if (error == AuthFailure.expired) {
         unawaited(_leave(sessionExpired: true));
+      } else if (error == LessonFailure.inaccessible) {
+        unawaited(_leave());
+      } else if (active && error == AuthFailure.storage && pending == null) {
+        setState(() {
+          phase = LessonPhase.ready;
+          notice = AuthFailure.storage.message;
+        });
       } else if (active && thread == null) {
         setState(() {
           phase = LessonPhase.ready;
@@ -153,6 +186,8 @@ class _LessonSessionState extends State<LessonSession> {
           onError: (Object error) {
             if (error == AuthFailure.expired) {
               unawaited(_leave(sessionExpired: true));
+            } else if (error == LessonFailure.inaccessible) {
+              unawaited(_leave());
             } else {
               _interrupt();
             }
