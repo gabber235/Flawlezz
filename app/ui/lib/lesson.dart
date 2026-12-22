@@ -293,6 +293,7 @@ class _LessonStageState extends State<LessonStage> {
     return QuestionPanel(
       question: question,
       draft: widget.draft,
+      editNumber: answering.requestFocus,
       enabled: widget.phase == LessonPhase.ready,
     );
   }

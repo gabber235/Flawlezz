@@ -99,10 +99,12 @@ class QuestionPanel extends StatelessWidget {
     required this.question,
     required this.draft,
     required this.enabled,
+    this.editNumber,
     super.key,
   });
   final StudyQuestion question;
   final TextEditingController draft;
+  final VoidCallback? editNumber;
 
   /// Whether the answer can still change. The draft shows either way.
   final bool enabled;
@@ -145,6 +147,7 @@ class QuestionPanel extends StatelessWidget {
               key: key,
               unit: question.unit,
               draft: draft,
+              edit: editNumber,
               enabled: enabled,
             ),
           },

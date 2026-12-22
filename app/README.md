@@ -33,7 +33,7 @@ Open **Library** on Home and choose **Add material**. Paste your notes or choose
 
 ## Answer a question
 
-Choose an option, drag the steps into order or use their arrow buttons, or type a value and adjust it with the number controls. A selection fills in the answer line. Add your reasoning or replace the answer with your own words before sending. Revisit past questions in the Notebook without changing your current draft.
+Choose an option, drag the steps into order or use their arrow buttons, or tap the blank above the ruler to type a value and adjust it with the number controls. A selection fills in the answer line. Add your reasoning or replace the answer with your own words before sending. Revisit past questions in the Notebook without changing your current draft.
 
 Home and lessons typeset completed dollar-delimited equations. Wide formulas scroll horizontally. On desktop, Enter sends an answer and Shift+Enter adds a line. Escape closes the notebook or returns to the latest turn.
 

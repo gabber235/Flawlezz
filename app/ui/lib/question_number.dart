@@ -83,10 +83,12 @@ class QuestionNumber extends StatefulWidget {
     required this.unit,
     required this.draft,
     required this.enabled,
+    required this.edit,
   });
   final String? unit;
   final TextEditingController draft;
   final bool enabled;
+  final VoidCallback? edit;
 
   @override
   State<QuestionNumber> createState() => _QuestionNumberState();
@@ -123,6 +125,7 @@ class _QuestionNumberState extends State<QuestionNumber> {
       final number = answer == null ? null : _readNumber(answer, widget.unit);
       final more = widget.enabled ? _next(number, 1) : null;
       final less = widget.enabled ? _next(number, -1) : null;
+      final edit = widget.enabled ? widget.edit : null;
       VoidCallback? put(String? next) =>
           next == null ? null : () => slot.put(next);
       return Column(
@@ -136,7 +139,19 @@ class _QuestionNumberState extends State<QuestionNumber> {
             decreasedValue: less,
             onIncrease: put(more),
             onDecrease: put(less),
-            child: ExcludeSemantics(child: _figure(context, number)),
+            onTap: edit,
+            child: ExcludeSemantics(
+              child: MouseRegion(
+                cursor: edit == null
+                    ? MouseCursor.defer
+                    : SystemMouseCursors.text,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: edit,
+                  child: _figure(context, number),
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: 10),
           Row(
