@@ -2,11 +2,15 @@ import 'dart:async';
 
 import 'package:dartvex/dartvex.dart';
 import 'package:flutter/foundation.dart';
+import 'package:learner_ui/connection.dart' show Provider;
 import 'package:learner_ui/conversation.dart';
+import 'package:learner_ui/history.dart';
 
 import 'auth.dart';
 
 export 'package:learner_ui/conversation.dart';
+
+typedef LessonPage = ({List<RecentLesson> lessons, String? next});
 
 class Lessons {
   Lessons(Auth auth) : this.withClient(auth, ConvexClient.new);
@@ -17,6 +21,44 @@ class Lessons {
   final ConvexClient Function(String) _connect;
 
   final Auth _auth;
+
+  Future<LessonPage> list(String? cursor) async {
+    final client = Convex(_auth, await _auth.jwt());
+    final result = await client.query('lessons:list', {
+      'paginationOpts': {'numItems': 20, 'cursor': cursor},
+    });
+    if (result case {
+      'page': List rows,
+      'isDone': bool done,
+      'continueCursor': String next,
+    }) {
+      final lessons = <RecentLesson>[];
+      for (final row in rows) {
+        if (row
+            case {
+              'threadId': String id,
+              'provider': String provider,
+              'lastActivityAt': num time,
+              'preview': String? preview,
+            }
+            when id.trim().isNotEmpty &&
+                (provider == 'trial' ||
+                    Provider.values.asNameMap().containsKey(provider)) &&
+                time.abs() <= 8640000000000000) {
+          lessons.add((
+            threadId: id,
+            provider: provider,
+            lastActivityAt: DateTime.fromMillisecondsSinceEpoch(time.toInt()),
+            preview: preview,
+          ));
+        } else {
+          throw AuthFailure.unavailable;
+        }
+      }
+      return (lessons: lessons, next: done ? null : next);
+    }
+    throw AuthFailure.unavailable;
+  }
 
   Future<String> openHome(String provider, String visitKey) =>
       _thread('home:open', {'provider': provider, 'visitKey': visitKey});

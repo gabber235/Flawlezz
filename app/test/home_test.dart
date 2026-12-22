@@ -26,6 +26,10 @@ const plan = (
 );
 
 class Tutor extends LessonFixture {
+  late Lessons client;
+  @override
+  Future<LessonPage> list(String? cursor) => client.list(cursor);
+
   final opens = <(String, String)>[];
   final starts = <(String, String)>[];
   final sends = <String>[];
@@ -95,7 +99,7 @@ void main() {
       ..keys = [
         {'provider': 'openai', 'hint': '1234'},
       ];
-    tutor = Tutor();
+    tutor = Tutor()..client = Lessons(server.auth);
   });
 
   Future<void> tap(WidgetTester t, String label) async {
@@ -134,6 +138,160 @@ void main() {
     change(AppLifecycleState.resumed);
     await t.pumpAndSettle();
   }
+
+  final first = {
+    'threadId': 'original',
+    'preview': 'Dot plots',
+    'provider': 'trial',
+    'lastActivityAt': 1767225600000.0,
+  };
+
+  for (final size in [const Size(320, 568), const Size(1280, 800)]) {
+    testWidgets(
+      'History resumes with the original payer and returns home at $size',
+      (t) async {
+        await t.binding.setSurfaceSize(size);
+        addTearDown(() => t.binding.setSurfaceSize(null));
+        server.pages.addAll([
+          ([], false, 'a'),
+          ([first], false, 'b'),
+          ([first], false, 'c'),
+          ([], false, 'd'),
+          (
+            [
+              {...first, 'threadId': 'other', 'preview': null},
+            ],
+            true,
+            'end',
+          ),
+        ]);
+        await choose(t);
+        expect(server.cursors, isEmpty);
+        await tap(t, 'History');
+        expect(find.text(greeting.text), findsNothing);
+        expect(find.text('Hosted trial'), findsOneWidget);
+        await tap(t, 'Show older lessons');
+        expect(server.cursors, [null, 'a', 'b', 'c', 'd']);
+        expect(find.text('Dot plots'), findsOneWidget);
+        expect(find.text('Untitled lesson'), findsOneWidget);
+        expect(find.text('Show older lessons'), findsNothing);
+        await tap(t, 'Dot plots');
+        expect(tutor.home.hasListener, isFalse);
+        expect(tutor.calls, ['watch original']);
+        expect(tutor.starts, isEmpty);
+        expect(tutor.sends, isEmpty);
+        expect(find.text('Hosted trial'), findsOneWidget);
+        expect(await server.auth.activeLesson('sam'), (
+          provider: 'trial',
+          threadId: 'original',
+          tutorFirst: true,
+        ));
+        await restart(t);
+        expect(tutor.calls, ['watch original', 'watch original']);
+        await t.tap(find.byTooltip('Leave lesson'));
+        await t.pumpAndSettle();
+        expect(tutor.opens, [tutor.opens.first, tutor.opens.first]);
+        expect(find.text(greeting.text), findsOneWidget);
+        expect(await server.auth.activeLesson('sam'), isNull);
+      },
+    );
+  }
+
+  testWidgets(
+    'missing list endpoint recovers in place and preserves the home draft',
+    (t) async {
+      await choose(t);
+      await t.enterText(find.byType(TextField), 'unfinished');
+      await tap(t, 'History');
+      expect(find.text('Recent lessons are unavailable.'), findsOneWidget);
+      server.pages.add(([], true, 'end'));
+      await tap(t, 'Try again');
+      expect(find.textContaining('Start a lesson from Home'), findsOneWidget);
+      await tap(t, 'Home');
+      expect(find.text('unfinished'), findsOneWidget);
+      expect(tutor.opens, hasLength(1));
+    },
+  );
+
+  testWidgets('failed continuation keeps rows and retries the same cursor', (
+    t,
+  ) async {
+    server.pages.add(([first], false, 'more'));
+    await choose(t);
+    await tap(t, 'History');
+    await tap(t, 'Show older lessons');
+    expect(find.text('Dot plots'), findsOneWidget);
+    server.pages.add(([], true, 'end'));
+    await tap(t, 'Try again');
+    expect(server.cursors, [null, 'more', 'more']);
+    expect(find.text('Dot plots'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text(greeting.text), findsOneWidget);
+  });
+
+  testWidgets('expiry during pagination removes all history and visit data', (
+    t,
+  ) async {
+    server.pages.add(([first], false, 'more'));
+    await choose(t);
+    await tap(t, 'History');
+    server.reject = 560;
+    await tap(t, 'Show older lessons');
+    expect(find.text('Send code'), findsOneWidget);
+    expect(find.text('Dot plots'), findsNothing);
+    expect(tutor.home.hasListener, isFalse);
+    expect(await server.auth.storage.readAll(), isEmpty);
+  });
+
+  testWidgets('a different account cannot restore the selected lesson', (
+    t,
+  ) async {
+    server.pages.add(([first], true, 'end'));
+    await choose(t);
+    await tap(t, 'History');
+    await tap(t, 'Dot plots');
+    server.id = 'alex';
+    await restart(t);
+    expect(tutor.calls, ['watch original']);
+    expect(find.text('My OpenAI key'), findsOneWidget);
+    expect(await server.auth.activeLesson('alex'), isNull);
+  });
+
+  testWidgets(
+    'a repeated cursor stops and can recover without duplicating rows',
+    (t) async {
+      server.pages.addAll([
+        ([first], false, 'a'),
+        ([], false, 'a'),
+        ([first], true, 'end'),
+      ]);
+      await choose(t);
+      await tap(t, 'History');
+      await tap(t, 'Show older lessons');
+      expect(server.cursors, [null, 'a']);
+      await tap(t, 'Try again');
+      expect(find.text('Dot plots'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'an inaccessible thread clears the resume reference and returns home',
+    (t) async {
+      server.pages.add(([first], true, 'end'));
+      await choose(t);
+      await tap(t, 'History');
+      await tap(t, 'Dot plots');
+      tutor.feed.addError(LessonFailure.inaccessible);
+      await t.pumpAndSettle();
+      expect(tutor.calls, ['watch original']);
+      expect(await server.auth.activeLesson('sam'), isNull);
+      expect(tutor.opens.toSet(), hasLength(1));
+      expect(find.text(greeting.text), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'tutor opens, learner revises, Start only watches the committed lesson',
@@ -283,6 +441,31 @@ void main() {
     expect(find.text('Start'), findsNothing);
     expect((await server.auth.homeVisit('sam'))!.pending, isNull);
   });
+
+  testWidgets(
+    'History survives a short switch but an hour away opens a visible fresh home',
+    (t) async {
+      server.pages.add(([first], false, 'more'));
+      await choose(t);
+      await tap(t, 'History');
+      await hide(t);
+      now = now.add(const Duration(minutes: 59));
+      await resume(t);
+      expect(find.text('Dot plots'), findsOneWidget);
+      expect(find.text('Show older lessons'), findsOneWidget);
+      expect(tutor.opens, hasLength(1));
+      expect(server.cursors, [null]);
+
+      await hide(t);
+      now = now.add(const Duration(hours: 1));
+      await resume(t);
+      expect(find.text('Recent lessons'), findsNothing);
+      expect(find.text(greeting.text), findsOneWidget);
+      expect(tutor.opens, hasLength(2));
+      expect(tutor.opens.last, isNot(tutor.opens.first));
+      expect(server.cursors, [null]);
+    },
+  );
 
   testWidgets(
     'foreground time is ignored, short background preserves draft, exact hour resets',

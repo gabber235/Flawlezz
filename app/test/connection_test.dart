@@ -47,6 +47,8 @@ class Server {
     site: Uri.https('example.test'),
     deployment: Uri.https('api.example.test'),
   );
+  final pages = <(List<Map<String, Object?>>, bool, String)>[];
+  final cursors = <String?>[];
   String id = 'sam';
   int tokens = 0;
   bool logging = true;
@@ -85,7 +87,9 @@ class Server {
       'logs:keep' => '/api/mutation',
       _ => '/api/query',
     });
-    if (request.url.path == '/api/query') expect(args, isEmpty);
+    if (request.url.path == '/api/query' && path != 'lessons:list') {
+      expect(args, isEmpty);
+    }
     http.Response success(Object? value) =>
         http.Response(jsonEncode({'status': 'success', 'value': value}), 200);
     http.Response error(String data, int status) => http.Response(
@@ -98,6 +102,15 @@ class Server {
     );
     if (reject != null) return error('Sign in first', reject!);
     switch (path) {
+      case 'lessons:list':
+        final cursor = args['paginationOpts']['cursor'] as String?;
+        expect(args, {
+          'paginationOpts': {'numItems': 20, 'cursor': cursor},
+        });
+        cursors.add(cursor);
+        if (pages.isEmpty) return http.Response('unknown function', 404);
+        final (rows, done, next) = pages.removeAt(0);
+        return success({'page': rows, 'isDone': done, 'continueCursor': next});
       case 'home:open':
         return http.Response('unavailable', 503);
       case 'lessons:start':

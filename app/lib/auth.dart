@@ -315,7 +315,8 @@ class Convex {
   final Auth auth;
   final String _jwt;
 
-  Future<Object?> query(String path) => _call('query', path, {});
+  Future<Object?> query(String path, [Map<String, Object> args = const {}]) =>
+      _call('query', path, args);
   Future<Object?> action(String path, Map<String, Object> args) =>
       _call('action', path, args);
   Future<Object?> mutation(String path, Map<String, Object> args) =>

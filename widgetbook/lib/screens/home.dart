@@ -1,11 +1,19 @@
 import 'package:learner_ui/conversation.dart';
 import 'package:learner_ui/home.dart';
+import 'package:learner_ui/history.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:learner_ui/sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/visual_kit.dart' show StagePalette;
 
-enum HomeFrame { greeting, plan, unavailable }
+enum HomeFrame {
+  greeting,
+  plan,
+  unavailable,
+  history,
+  emptyHistory,
+  historyUnavailable,
+}
 
 class HomePreview extends StatefulWidget {
   const HomePreview(this.frame, {super.key});
@@ -17,8 +25,32 @@ class HomePreview extends StatefulWidget {
 
 class _HomePreviewState extends State<HomePreview> {
   final draft = TextEditingController();
+  final lessonDraft = TextEditingController();
   late bool offline = widget.frame == HomeFrame.unavailable;
   bool lesson = false;
+  late bool history = widget.frame.index >= HomeFrame.history.index;
+  late bool failed = widget.frame == HomeFrame.historyUnavailable;
+  RecentLesson? selected;
+  final recent = <RecentLesson>[
+    (
+      threadId: 'plots',
+      preview: 'Dot plots',
+      provider: 'openai',
+      lastActivityAt: DateTime(2026, 3, 10),
+    ),
+    (
+      threadId: 'means',
+      preview: 'How do I compare the average heights of two groups of trees?',
+      provider: 'trial',
+      lastActivityAt: DateTime(2026, 3, 8),
+    ),
+    (
+      threadId: 'other',
+      preview: null,
+      provider: 'trial',
+      lastActivityAt: DateTime(2026, 2, 28),
+    ),
+  ];
   static const averages = (
     title: 'Sample averages',
     why: 'Compare two groups before combining them.',
@@ -43,6 +75,7 @@ class _HomePreviewState extends State<HomePreview> {
 
   @override
   void dispose() {
+    lessonDraft.dispose();
     draft.dispose();
     super.dispose();
   }
@@ -74,26 +107,49 @@ class _HomePreviewState extends State<HomePreview> {
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: learnerTheme(StagePalette.of(context)),
-    home: lesson
+    home: history
+        ? LessonHistory(
+            lessons: failed || widget.frame == HomeFrame.emptyHistory
+                ? []
+                : recent,
+            error: failed ? 'Recent lessons are unavailable.' : null,
+            more: failed ? () => setState(() => failed = false) : null,
+            back: () => setState(() => history = false),
+            resume: (row) => setState(() {
+              selected = row;
+              history = false;
+              lesson = true;
+            }),
+          )
+        : lesson
         ? LessonEntrance(
             child: LessonStage(
-              payment: 'Hosted trial',
-              exchanges: offline
+              payment: selected?.provider == 'openai'
+                  ? 'My OpenAI key'
+                  : 'Hosted trial',
+              exchanges: offline && selected == null
                   ? []
                   : [
                       (
                         order: 0,
                         request: '',
-                        reply: topic == plots
+                        reply:
+                            (selected == null
+                                ? topic == plots
+                                : selected!.threadId == 'plots')
                             ? 'How would you plot three trees of the same height?'
                             : 'Two trees are four and six metres tall. What is their average height?',
                       ),
                     ],
               phase: LessonPhase.ready,
-              draft: draft,
+              draft: lessonDraft,
               send: () {},
               reconnect: () {},
-              leave: () => setState(() => lesson = false),
+              leave: () => setState(() {
+                lessonDraft.clear();
+                lesson = false;
+                selected = null;
+              }),
             ),
           )
         : HomeStage(
@@ -111,6 +167,7 @@ class _HomePreviewState extends State<HomePreview> {
                   ),
             send: offline ? null : send,
             start: () => setState(() => lesson = true),
+            history: () => setState(() => history = true),
             connections: null,
             notice: offline
                 ? 'Home is unavailable. Reconnect or enter a lesson directly.'
