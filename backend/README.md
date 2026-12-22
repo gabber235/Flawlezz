@@ -82,7 +82,7 @@ Once Resend is set, sign in on that deployment sends real email; the check does 
 
 ### Sign in codes
 
-[convex/email.ts](convex/email.ts) sends a code through Resend whenever `RESEND_API_KEY` and `AUTH_EMAIL_FROM` are set. Without them it writes the code to the log only when `AUTH_LOG_CODES` is exactly `1` *and* the deployment is confirmed local: both `CONVEX_CLOUD_URL` and `CONVEX_SITE_URL`, which the Convex runtime sets, must be plain http on a loopback address. A cloud URL, a missing one or one it cannot read refuses the code instead of logging it. Request headers play no part. A deployment admin can override those two URLs for a custom domain, which is no more than the same admin could do with any other setting.
+[convex/email.ts](convex/email.ts) sends a code through Resend whenever `RESEND_API_KEY` and `AUTH_EMAIL_FROM` are set. Without them it writes the code to the log only when `AUTH_LOG_CODES` is exactly `1` _and_ the deployment is confirmed local: both `CONVEX_CLOUD_URL` and `CONVEX_SITE_URL`, which the Convex runtime sets, must be plain http on a loopback address. A cloud URL, a missing one or one it cannot read refuses the code instead of logging it. Request headers play no part. A deployment admin can override those two URLs for a custom domain, which is no more than the same admin could do with any other setting.
 
 ## Evals
 
