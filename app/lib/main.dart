@@ -342,6 +342,7 @@ class _GateState extends State<_Gate> {
         busy: busy,
         retry: () => _run(_load),
         signOut: () => _run(_signOut),
+        remove: (provider) => _update(() => models.remove(provider)),
         save: (provider, key) => _update(() => models.save(provider, key)),
         redeem: (code) => _update(() => models.redeem(code)),
         keep: (on) => _update(() => models.keep(on)),
