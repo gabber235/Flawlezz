@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210">
+<title>A gold envelope flying through the night sky</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E2B86"/><stop offset="1" stop-color="#4B47D6"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#FFC53D" stop-opacity=".42"/><stop offset="1" stop-color="#FFC53D" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD76A"/><stop offset="1" stop-color="#F3A823"/></linearGradient>
+</defs>
+<rect width="480" height="210" fill="url(#sky)"/>
+<g fill="#fff"><circle cx="52" cy="38" r="1.6"/><circle cx="118" cy="70" r="1.1" opacity=".7"/><circle cx="168" cy="26" r="1.8"/><circle cx="236" cy="52" r="1.1" opacity=".7"/><circle cx="398" cy="30" r="1.7"/><circle cx="446" cy="82" r="1.2" opacity=".8"/><circle cx="30" cy="104" r="1.1" opacity=".6"/><circle cx="286" cy="20" r="1.2" opacity=".8"/></g>
+<path d="M0 158C70 118 128 126 196 150S330 118 480 146V210H0Z" fill="#29267A"/>
+<path d="M0 182C90 146 190 188 280 172S420 160 480 178V210H0Z" fill="#211E68"/>
+<g fill="#1B1950"><path d="M58 178l13-32 13 32Z"/><path d="M78 182l10-25 10 25Z"/><path d="M412 180l12-30 12 30Z"/></g>
+<path d="M0 198C130 178 300 208 480 192V210H0Z" fill="#1B1950"/>
+<circle cx="322" cy="86" r="100" fill="url(#glow)"/>
+<path d="M-4 146C70 150 134 132 160 96S140 34 118 62s34 66 154 34" fill="none" stroke="#B9B4FF" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 8"/>
+<g transform="translate(272 62) rotate(-11)"><rect width="104" height="70" rx="10" fill="url(#gold)"/><path d="M4 66L40 35M100 66L64 35" stroke="#D98E12" stroke-width="2.5" stroke-linecap="round"/><path d="M4 8L46 44Q52 49 58 44L100 8Q97 0 92 0H12Q7 0 4 8Z" fill="#FFE08A"/><path d="M4 8L46 44Q52 49 58 44L100 8" fill="none" stroke="#211F63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
