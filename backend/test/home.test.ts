@@ -200,6 +200,7 @@ describe("home chat", () => {
 
 		expect(scriptedTools[0]).toContain("propose_next");
 		expect(await ada.query(api.home.next, { threadId })).toEqual({
+			proposalId: expect.any(String),
 			pick: { title: "Subnet masks", why: "It builds on routing", minutes: 15 },
 			alternatives: [{ title: "Review routing tables", why: "Due" }],
 		});

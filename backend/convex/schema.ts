@@ -31,6 +31,9 @@ export default defineSchema({
 		provider,
 		// A trial lesson runs on our hosted key and is charged to the learner's trial.
 		trial: v.optional(v.boolean()),
+		// A lesson started from a home proposal opens on the app's note of the agreed step, which
+		// is the first turn's prompt and which the learner never sees (see home.startLesson).
+		openingMessageId: v.optional(v.string()),
 	})
 		.index("by_thread", ["threadId"])
 		.index("by_user", ["userId"]),
@@ -48,16 +51,24 @@ export default defineSchema({
 		provider,
 		trial: v.optional(v.boolean()),
 		openingMessageId: v.string(),
-		// What the tutor last proposed with propose_next; proposing again replaces it.
+		// What the tutor last proposed with propose_next; proposing again replaces it, under a
+		// new `id`, so a Start the learner pressed on an older one is told it changed.
 		proposal: v.optional(
 			v.object({
+				id: v.string(),
 				pick: v.object({
 					title: v.string(),
 					why: v.string(),
 					minutes: v.optional(v.number()),
+					scope: v.optional(v.string()),
 				}),
 				alternatives: v.array(v.object({ title: v.string(), why: v.string() })),
 			}),
+		),
+		// The lessons started from this visit's proposals, one per proposal, so pressing Start
+		// again (a double tap or a retry) returns the same lesson.
+		starts: v.optional(
+			v.array(v.object({ proposalId: v.string(), threadId: v.string() })),
 		),
 	})
 		.index("by_user_visit", ["userId", "visitKey"])
