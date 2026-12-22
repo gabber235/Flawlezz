@@ -3,13 +3,10 @@
 	"private": true,
 	"type": "module",
 	"workspaces": [
-		"protocol",
-		"engine",
-		"screen",
 		"backend"
 	],
 	"scripts": {
-		"typecheck": "tsc -p ."
+		"typecheck": "tsc -p backend"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.8",

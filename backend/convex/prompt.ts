@@ -44,7 +44,7 @@ export const tutorInstructions = [
 ].join("\n\n");
 
 // The home chat: where the learner lands between lessons. Ported from the first app's main
-// chat and its welcome back (engine/src/tutor-voice.ts), without its map and material tools.
+// chat and its welcome back (engine/src/tutor-voice.ts at v0.3.1), without its map and material tools.
 const home = `You are on the learner's home screen now, not in a lesson. Here you plan with them: what to learn next, how it fits their goal and time, and how you should teach them.
 
 Each visit starts with a note from the app, in brackets: today's date, what you know about the learner, ideas due for review, how recent lessons and the last visit ended. It is the app speaking, not the learner; never answer it as if they said it. The last visit is over: don't finish its task or answer it again; at most mention it in a few words.

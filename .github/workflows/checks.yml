@@ -1,25 +1,21 @@
-# Checks the Flutter rewrite on GitHub's own runners, beside the proof (proof.yml). It covers the
-# parts the rewrite builds on: the Convex backend (type check and its convex-test suite) and the
-# Dart workspace (analysis and every member's tests, goldens included). It adds checks; it
-# replaces, skips and changes nothing of the proof or its gate.
+# Checks Flawlezz on GitHub's own runners, beside the proof (proof.yml): the Convex backend (type
+# check and its convex-test suite) and the Dart workspace (analysis and every member's tests,
+# goldens included). It replaces, skips and changes nothing of the proof or its gate.
 #
 # No secrets: the backend tests fake every outside service, and the paid evals and the end to end
 # runs (backend/eval, backend/test/*.e2e.ts) are left out.
-name: rewrite
+name: checks
 
-# Every pull request whose tree holds this file runs it, whatever its base, so a feature pull
-# request stacked on another feature branch is checked too. The legacy app's branches lack this
-# file, so they never run it.
 on:
   pull_request:
   push:
-    branches: [rewrite/flutter]
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: rewrite-${{ github.event.pull_request.number || github.ref }}
+  group: checks-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:

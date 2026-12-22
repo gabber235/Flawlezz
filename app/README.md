@@ -29,15 +29,15 @@ Run `flutter test` here for injected HTTP and storage fixtures. In Widgetbook, o
 
 ## Opt-in Flutter and local Convex regression
 
-Run from the repository root on Linux or macOS with Git, tar, Bun, Node 22+, Flutter and a [Convex local backend binary](https://github.com/convex/convex-backend/releases/tag/precompiled-2026-12-17-eff3605) for your platform. The binary must support `keygen admin-key` and `--disable-beacon`. Use a trusted local Git ref containing the scripted tutor and atomic Start with the same locked dependencies as your checkout. The example uses the merged rewrite branch.
+Run from the repository root on Linux or macOS with Git, tar, Bun, Node 22+, Flutter and a [Convex local backend binary](https://github.com/convex/convex-backend/releases/tag/precompiled-2026-12-17-eff3605) for your platform. The binary must support `keygen admin-key` and `--disable-beacon`. Use a trusted local Git ref containing the scripted tutor and atomic Start with the same locked dependencies as your checkout. The example uses the merged `main` branch.
 
 ```sh
-git fetch origin rewrite/flutter
+git fetch origin main
 bun install --frozen-lockfile --ignore-scripts
 flutter pub get
 cd app
 export CONVEX_LOCAL_BACKEND="$HOME/.cache/convex/binaries/precompiled-2026-12-17-eff3605/convex-local-backend"
-flutter test --no-pub --dart-define=BACKEND_REF=origin/rewrite/flutter tool/home_convex_test.dart
+flutter test --no-pub --dart-define=BACKEND_REF=origin/main tool/home_convex_test.dart
 ```
 
 Set `CONVEX_LOCAL_BACKEND` to the extracted executable if it lives elsewhere. With dependencies and the ref cached, only the last three commands are needed. Ordinary `flutter test` stays offline.

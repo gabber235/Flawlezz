@@ -2,7 +2,7 @@
 
 [Current milestone and blockers](status.md)
 
-The rewrite: a Flutter app on every device, talking to one hosted backend on Convex. The app on `main` is frozen as of 12 December 2026; it is still used day to day, but nothing changes in it. This branch replaces it, and the old folders go at launch.
+The rewrite: a Flutter app on every device, talking to one hosted backend on Convex. It replaced the first app on `main` on 22 December 2026. The first app was frozen on 12 December and stays available as [v0.3.1](https://github.com/gabber235/Flawlezz/tree/v0.3.1).
 
 The original planning rounds took place on 12 December 2026. The tutor home decision was added on 21 December.
 

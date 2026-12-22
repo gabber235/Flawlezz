@@ -1,5 +1,7 @@
 # Voice contract
 
+> This describes the first Flawlezz app, last released as [v0.3.1](https://github.com/gabber235/Flawlezz/tree/v0.3.1). Its code is no longer on `main`. See [the rewrite](rewrite/README.md) for the current app.
+
 How the shell, the screen and the engine share voice. Decided with the owner: voice works on macOS, Windows and Linux; the learner picks the recognizer, like web search; Apple speech on the Mac needs no download; other ways run everywhere.
 
 ## Flow

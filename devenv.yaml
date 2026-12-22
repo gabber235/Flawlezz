@@ -2,20 +2,13 @@
 inputs:
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/rolling
-  # Rust toolchains with extra targets, for the iPhone build.
-  rust-overlay:
-    url: github:oxalica/rust-overlay
-    inputs:
-      nixpkgs:
-        follows: nixpkgs
   # Fearlezz proves every change with the checks in fearlezz.toml.
   fearlezz:
     url: github:fearlezz-dev/fearlezz/v0.6.1
-  # Flutter for the visual kit packages (packages/visual_kit, packages/visual_script), which
-  # need a newer Flutter than the rolling set has.
+  # Flutter, newer than the rolling set has.
   nixpkgs-unstable:
     url: github:NixOS/nixpkgs/nixos-unstable
 nixpkgs:
-  # The 1Password CLI (`op`, devenv.nix) that the release pipeline signs with is the only unfree package.
+  # The 1Password CLI (`op`, devenv.nix) that SecretSpec reads secrets with is the only unfree package.
   permitted_unfree_packages:
     - 1password-cli
