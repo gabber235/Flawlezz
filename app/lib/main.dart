@@ -1,7 +1,9 @@
 import 'package:http/http.dart' as http;
 import 'package:learner_ui/connection.dart';
 import 'package:learner_ui/home.dart';
+import 'package:learner_ui/sample.dart';
 import 'package:learner_ui/sign_in.dart';
+import 'package:learner_ui/study.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/visual_kit.dart' show StagePalette, StageTheme;
 
@@ -48,14 +50,29 @@ class Learner extends StatelessWidget {
       child: child!,
     ),
     home: auth == null
-        ? const EntryStage(
-            children: [
-              Text(
-                'Flawlezz needs a server. Set CONVEX_URL and CONVEX_SITE_URL to valid server origins and rebuild.',
-              ),
-            ],
-          )
+        ? const _OfflineEntry()
         : _Gate(auth!, lessons ?? Lessons(auth!), now),
+  );
+}
+
+class _OfflineEntry extends StatelessWidget {
+  const _OfflineEntry();
+
+  @override
+  Widget build(BuildContext context) => EntryStage(
+    illustrated: true,
+    children: [
+      Text(
+        'Measure a tree with its shadow',
+        style: Study.of(context).title(34),
+      ),
+      const SizedBox(height: 12),
+      const Text(
+        'This build has no server connection. Try three questions about shadows and ratios. Your answers stay on this device until you leave the lesson.',
+      ),
+      const SizedBox(height: 20),
+      const SampleButton(),
+    ],
   );
 }
 
@@ -308,6 +325,7 @@ class _GateState extends State<_Gate> {
       if (home case final visit?) {
         final id = account!.id;
         return HomeSession(
+          auth: widget.auth,
           lessons: widget.lessons,
           visit: visit,
           now: widget.now,
@@ -339,14 +357,25 @@ class _GateState extends State<_Gate> {
         busy: busy,
         retry: () => _run(_load),
         signOut: () => _run(_signOut),
+        remove: (provider) => _update(() => models.remove(provider)),
         save: (provider, key) => _update(() => models.save(provider, key)),
         redeem: (code) => _update(() => models.redeem(code)),
         keep: (on) => _update(() => models.keep(on)),
       );
     }
     return EntryStage(
+      illustrated: error != null,
       children: [
-        if (error != null) Semantics(liveRegion: true, child: Text(error!)),
+        if (error != null) ...[
+          Text(
+            step == _Step.restoring
+                ? 'Can’t open your account'
+                : 'Can’t close your lesson',
+            style: Study.of(context).title(32),
+          ),
+          const SizedBox(height: 12),
+          Semantics(liveRegion: true, child: Text(error!)),
+        ],
         const SizedBox(height: 16),
         if (busy)
           const Center(
@@ -360,10 +389,13 @@ class _GateState extends State<_Gate> {
                 _run(step == _Step.restoring ? _restore : _finishLeave),
             child: const Text('Try again'),
           ),
+          const SizedBox(height: 12),
           OutlinedButton(
             onPressed: () => _run(_signOut),
             child: const Text('Sign out'),
           ),
+          const SizedBox(height: 12),
+          const SampleButton(),
         ],
       ],
     );

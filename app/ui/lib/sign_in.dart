@@ -2,55 +2,90 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:visual_kit/visual_kit.dart' show StagePalette;
 
-ThemeData learnerTheme(StagePalette palette) => ThemeData(
-  brightness: palette.isNight ? Brightness.dark : Brightness.light,
-  colorSchemeSeed: palette.indigo,
-  fontFamily: 'packages/visual_kit/Lexend',
-);
+import 'observatory.dart';
+import 'sample.dart';
+import 'study.dart';
+
+ThemeData learnerTheme(StagePalette palette) => Study(palette.isNight).theme;
 
 class EntryStage extends StatelessWidget {
-  const EntryStage({required this.children, super.key});
+  const EntryStage({
+    required this.children,
+    this.illustrated = false,
+    super.key,
+  });
   final List<Widget> children;
+  final bool illustrated;
 
   @override
   Widget build(BuildContext context) {
-    final palette = StagePalette.of(context);
+    final s = Study.of(context);
     return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [palette.skyTop, palette.skyBottom],
-          ),
-        ),
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, bounds) => SingleChildScrollView(
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, bounds) {
+            final wide = illustrated && bounds.maxWidth >= 880;
+            final landscape = ClipRRect(
+              borderRadius: BorderRadius.circular(wide ? 40 : 24),
+              child: const Observatory(),
+            );
+            final form = ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 414),
+              child: DefaultTextStyle(
+                style: TextStyle(
+                  color: s.ink,
+                  fontSize: 17,
+                  height: 1.4,
+                  fontFamily: Study.reading,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (illustrated) ...[
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: Wordmark(),
+                      ),
+                      if (!wide &&
+                          bounds.maxHeight > 550 &&
+                          MediaQuery.viewInsetsOf(context).bottom == 0) ...[
+                        const SizedBox(height: 22),
+                        landscape,
+                      ],
+                      SizedBox(height: wide ? 44 : 26),
+                    ],
+                    ...children,
+                  ],
+                ),
+              ),
+            );
+            return SingleChildScrollView(
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: bounds.maxHeight),
                 child: Center(
                   child: Container(
-                    constraints: const BoxConstraints(maxWidth: 430),
-                    padding: const EdgeInsets.all(24),
-                    child: DefaultTextStyle(
-                      style: TextStyle(
-                        color: palette.ink,
-                        fontSize: 16,
-                        height: 1.5,
-                        fontFamily: 'packages/visual_kit/Lexend',
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        mainAxisSize: MainAxisSize.min,
-                        children: children,
-                      ),
+                    constraints: const BoxConstraints(maxWidth: 1190),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: wide ? 48 : 24,
+                      vertical: 24,
                     ),
+                    child: wide
+                        ? Row(
+                            children: [
+                              Expanded(flex: 5, child: landscape),
+                              SizedBox(
+                                width: bounds.maxWidth.clamp(880, 1200) * .065,
+                              ),
+                              Flexible(flex: 4, child: form),
+                            ],
+                          )
+                        : form,
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
@@ -76,30 +111,22 @@ class SignIn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = StagePalette.of(context);
+    final s = Study.of(context);
     return EntryStage(
+      illustrated: true,
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: CustomPaint(size: const Size(88, 52), painter: _Mail(palette)),
-        ),
-        const SizedBox(height: 18),
         Text(
-          sent ? 'Check your email' : 'Sign in to Flawlezz',
-          style: const TextStyle(
-            fontFamily: 'packages/visual_kit/Fredoka',
-            fontSize: 36,
-            height: 1.1,
-            fontWeight: FontWeight.w600,
-          ),
+          sent ? 'Check your email' : 'Sign in to learn',
+          style: s.title(36),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Text(
           sent
               ? 'Enter the six-digit code we sent to ${email.text}.'
-              : 'We’ll email you a six-digit code. If you’re new, signing in creates your account.',
+              : 'We’ll email you a six-digit code. New here? We’ll create your account when you sign in.',
+          style: TextStyle(color: s.muted),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 26),
         TextField(
           key: ValueKey(sent),
           controller: sent ? code : email,
@@ -121,14 +148,23 @@ class SignIn extends StatelessWidget {
               : null,
           onSubmitted: (_) => submit(),
           textInputAction: TextInputAction.done,
-          style: TextStyle(color: palette.ink, letterSpacing: sent ? 6 : 0),
+          style: TextStyle(
+            color: s.ink,
+            fontSize: sent ? 21 : 18,
+            letterSpacing: sent ? 7 : 0,
+          ),
           decoration: InputDecoration(
             labelText: sent ? 'Sign-in code' : 'Email address',
-            filled: true,
-            fillColor: palette.isNight ? palette.skyBottom : Colors.white,
-            border: const OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(14)),
+            prefixIcon: Icon(
+              sent ? Icons.password_rounded : Icons.mail_outline_rounded,
             ),
+            filled: true,
+            fillColor: s.sheet,
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: s.muted.withValues(alpha: .5)),
+            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
           ),
         ),
         if (error != null) ...[
@@ -137,24 +173,30 @@ class SignIn extends StatelessWidget {
             liveRegion: true,
             child: Text(
               error!,
-              style: TextStyle(color: palette.ink, fontWeight: FontWeight.w500),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: palette.gold,
-            foregroundColor: palette.onGold,
-            minimumSize: const Size.fromHeight(52),
-          ),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
           onPressed: busy ? null : submit,
           child: busy
-              ? CircularProgressIndicator.adaptive(
-                  semanticsLabel: 'Working',
-                  strokeWidth: 2,
+              ? const SizedBox.square(
+                  dimension: 24,
+                  child: CircularProgressIndicator(
+                    semanticsLabel: 'Working',
+                    strokeWidth: 2,
+                  ),
                 )
-              : Text(sent ? 'Sign in' : 'Send code'),
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(child: Text(sent ? 'Sign in' : 'Send code')),
+                    const SizedBox(width: 10),
+                    const Icon(Icons.arrow_forward_rounded, size: 20),
+                  ],
+                ),
         ),
         if (sent)
           Wrap(
@@ -162,61 +204,36 @@ class SignIn extends StatelessWidget {
             children: [
               TextButton(
                 onPressed: busy ? null : changeEmail,
-                style: TextButton.styleFrom(foregroundColor: palette.ink),
                 child: const Text('Change email'),
               ),
               TextButton(
                 onPressed: busy ? null : resend,
-                style: TextButton.styleFrom(foregroundColor: palette.ink),
                 child: const Text('Send a new code'),
               ),
             ],
           )
         else ...[
-          const SizedBox(height: 20),
-          const Text(
-            'Flawlezz logs lesson details to improve the tutor. You can opt out. We only save audio if you choose to.',
-            style: TextStyle(fontSize: 14),
+          const SizedBox(height: 22),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(Icons.shield_outlined, size: 18, color: s.muted),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'We log lesson details to improve the tutor. You can turn this off in Connections. Audio needs separate permission.',
+                  style: TextStyle(fontSize: 14.5, color: s.muted),
+                ),
+              ),
+            ],
           ),
+          const SizedBox(height: 10),
+          SampleButton(enabled: !busy),
         ],
       ],
     );
   }
-}
-
-class _Mail extends CustomPainter {
-  const _Mail(this.palette);
-  final StagePalette palette;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final thread = Paint()
-      ..color = palette.ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    canvas.drawPath(
-      Path()
-        ..moveTo(3, 37)
-        ..cubicTo(38, 38, 13, 1, 10, 22)
-        ..quadraticBezierTo(10, 36, 57, 21),
-      thread,
-    );
-    canvas.translate(33, 15);
-    canvas.rotate(-0.2);
-    canvas.drawRRect(
-      RRect.fromLTRBR(0, 0, 48, 34, const Radius.circular(6)),
-      Paint()..color = palette.gold,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(4, 5)
-        ..lineTo(24, 20)
-        ..lineTo(44, 5),
-      thread..color = palette.onGold,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Mail oldDelegate) => oldDelegate.palette != palette;
 }

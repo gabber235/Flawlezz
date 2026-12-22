@@ -60,6 +60,13 @@ class ModelConnections {
     });
   }
 
+  /// Deletes the saved key. Removing one that is already gone succeeds.
+  Future<void> remove(Provider provider) async {
+    await (await _client()).mutation('keys:remove', {
+      'provider': provider.name,
+    });
+  }
+
   Future<void> redeem(String code) async {
     await (await _client()).mutation('trials:redeem', {'code': code});
   }

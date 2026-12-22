@@ -123,6 +123,7 @@ describe("home chat", () => {
 		const { as: ada } = await signIn(t, "ada@example.test");
 
 		const first = await open(t, ada, "visit-0001");
+		const calls = scriptedPrompts.length;
 		const again = await open(t, ada, "visit-0001");
 		const [x, y] = await Promise.all([
 			ada.mutation(api.home.open, {
@@ -142,7 +143,7 @@ describe("home chat", () => {
 		expect(await visitsOf(t)).toHaveLength(1);
 		// The first choice of key stays.
 		expect((await visitsOf(t))[0]?.provider).toBe("openrouter");
-		expect(scriptedPrompts).toHaveLength(1);
+		expect(scriptedPrompts).toHaveLength(calls);
 		expect(await said(ada, first.threadId)).toEqual([
 			["assistant", scriptedReply],
 		]);
@@ -340,8 +341,10 @@ describe("home chat", () => {
 		const before = (await ada.as.query(api.trials.mine, {}))?.spentUsd;
 		await open(t, ada.as, "visit-0001");
 
+		// The greeting is two model calls, the proposal and then the words, and both are charged.
 		const usage = await t.run((ctx) => ctx.db.query("usage").collect());
 		expect(usage.map((u) => [u.kind, u.trial, u.threadId])).toEqual([
+			["tutor", true, threadId],
 			["tutor", true, threadId],
 		]);
 		const trial = await ada.as.query(api.trials.mine, {});
@@ -368,7 +371,9 @@ describe("home chat", () => {
 		await open(t, bo.as, "visit-0001");
 
 		const logs = await t.run((ctx) => ctx.db.query("logs").collect());
+		// One log per model call of her greeting, and none of the learner who opted out.
 		expect(logs.map((l) => [l.userId, l.threadId])).toEqual([
+			[ada.userId, kept.threadId],
 			[ada.userId, kept.threadId],
 		]);
 		const usage = await t.run((ctx) => ctx.db.query("usage").collect());

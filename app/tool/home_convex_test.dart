@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:learner/auth.dart';
 import 'package:learner/main.dart';
+import 'package:learner_ui/conversation.dart';
 import 'package:learner_ui/home.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,13 +73,13 @@ void main() {
     local = LocalConvex();
     addTearDown(local.close);
     await local.start();
+    await local.watchCodes();
     // This opt-in widget test deliberately lives outside test/.
     // ignore: invalid_use_of_visible_for_testing_member
     FlutterSecureStorage.setMockInitialValues({});
     traffic = _Traffic(local);
     addTearDown(traffic.close);
     auth = Auth(traffic, site: local.site, deployment: local.deployment);
-    await local.signIn(auth);
   });
 
   testWidgets('one Start, tutor-first replies, restart and visit expiry', (
@@ -168,15 +169,33 @@ void main() {
     }
 
     await restart();
+    await see('Send code');
+    await type(LocalConvex.email);
+    await tap('Send code');
+    await see('Check your email');
+    final code = await t.runAsync(
+      () => local.signInCode.timeout(const Duration(seconds: 30)),
+    );
+    if (code == null) fail('No local sign-in code arrived.');
+    await type(code);
+    await tap('Sign in');
     await see('Save key');
     await type('fixture-dummy-1234');
     await tap('Save key');
     await tap('My Anthropic key');
     await home(1);
-    await type('Review routers');
+    Proposal? plan() => t.widget<HomeStage>(find.byType(HomeStage)).proposal;
+    await until('opening proposal', () => plan()?.minutes == 20);
+    final original = plan()!.id;
+    expect(original, isNotEmpty);
+    await type('Make it 5 minutes');
     await tap('Send');
     await home(2);
-    await t.runAsync(local.propose);
+    await until('revised proposal', () => plan()?.minutes == 5);
+    expect(plan()!.id, isNotNull);
+    expect(plan()!.id, isNot(original));
+    expect(plan()!.scope, 'One router and one crashed sender');
+    await see('5 min');
     await see('Router entries');
     await tap('Start');
     await lesson(1);
@@ -218,6 +237,40 @@ void main() {
       expect(visits.expand((v) => v['starts'] as List? ?? []).length, 1);
       expect((await local.rows('lessons')).length, 1);
     });
+    // Check that the tutor's settings survive a fresh read without opening
+    // another visit or dropping the home draft.
+    Future<void> memory() async {
+      final button = find.byTooltip('Memory');
+      await until('memory shortcut', () => button.evaluate().isNotEmpty);
+      await t.tap(button);
+      await see('What your tutor remembers');
+    }
+
+    await type('Keep this draft');
+    await memory();
+    await tap('Add a goal');
+    const goal = 'Understand how routers recover after a crash';
+    await type(goal);
+    await tap('Save goal');
+    await see('Change goal');
+    await tap('Home');
+    await see('Keep this draft');
+    await memory();
+    await see(goal);
+    await tap('Home');
+    await tap('History');
+    await tap('Router entries');
+    await lesson(2);
+    expect(
+      traffic.writes.where((path) => path == 'lessons:send'),
+      hasLength(1),
+    );
+    expect(
+      traffic.writes.where((path) => path == 'home:startLesson'),
+      hasLength(1),
+    );
+    await t.tap(find.byTooltip('Leave lesson'));
+    await home(1);
     await tap('Connections');
     await see('Model connected');
     await tap('Sign out');

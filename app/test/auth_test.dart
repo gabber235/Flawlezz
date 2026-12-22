@@ -144,6 +144,25 @@ void main() {
     expect(await revoked.storage.readAll(), isEmpty);
   });
 
+  testWidgets(
+    'a failed restore allows offline study without losing the session',
+    (tester) async {
+      final auth = fixture((_) async => http.Response('private response', 503));
+      await tester.pumpWidget(Learner(auth: auth));
+      await tester.pumpAndSettle();
+      expect(find.text('Can’t open your account'), findsOneWidget);
+      final offline = find.text('Try an offline lesson');
+      await tester.ensureVisible(offline);
+      await tester.tap(offline);
+      await tester.pumpAndSettle();
+      expect(find.text('Offline lesson'), findsOneWidget);
+      await tester.tap(find.byTooltip('Leave lesson'));
+      await tester.pumpAndSettle();
+      expect(find.text('Try again'), findsOneWidget);
+      expect(await auth.storage.readAll(), {key: 'fixture'});
+    },
+  );
+
   test('temporary failures preserve the session for retry', () async {
     final auth = fixture((_) async => http.Response('private response', 503));
     await expectLater(auth.restore(), throwsA(AuthFailure.unavailable));

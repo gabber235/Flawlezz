@@ -153,7 +153,7 @@ TextStyle _type(String family, double size, Color color, double w, double h) =>
       // Not inherited: inside a stage the kit's package would be put in
       // front of the family name.
       inherit: false,
-      fontFamily: family,
+      fontFamily: 'packages/learner_ui/$family',
       fontFamilyFallback: _fallback,
       fontSize: size,
       color: color,

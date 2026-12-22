@@ -19,6 +19,13 @@ apply_standard_settings(${BINARY_NAME})
 # Add preprocessor definitions for the application ID.
 add_definitions(-DAPPLICATION_ID="${APPLICATION_ID}")
 
+# Workaround: libflutter_linux_gtk.so exports its own _Unwind_* functions. Loaded before libgcc_s
+# they mix with libgcc's, no catch in a plugin runs, and an exception (secure storage without a
+# keyring) aborts the app. Naming libgcc_s first makes everything use its unwinder. Remove once
+# Flutter's library no longer exports _Unwind_* (nm -D libflutter_linux_gtk.so).
+target_link_options(${BINARY_NAME} PRIVATE
+  "LINKER:--push-state,--no-as-needed,-lgcc_s,--pop-state")
+
 # Add dependency libraries. Add any application-specific dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)

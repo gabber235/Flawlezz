@@ -14,7 +14,11 @@ enum ConnectionFrame {
   offline,
 }
 
-Widget connectionFrame(BuildContext context, ConnectionFrame frame) {
+Widget connectionFrame(
+  BuildContext context,
+  ConnectionFrame frame, {
+  ValueChanged<String>? choose,
+}) {
   final trial = frame == ConnectionFrame.trial;
   return MaterialApp(
     debugShowCheckedModeBanner: false,
@@ -53,7 +57,7 @@ Widget connectionFrame(BuildContext context, ConnectionFrame frame) {
       keep: (_) {},
       retry: () {},
       signOut: () {},
-      chooseProvider: (_) {},
+      chooseProvider: choose ?? (_) {},
     ),
   );
 }

@@ -75,12 +75,14 @@ export async function payerFor(
 	return { provider: chosen, trial: false };
 }
 
-/** Refuses a message in a trial conversation once the trial ended or spent its budget. */
-export async function checkTrial(
+/**
+ * Refuses a turn in a conversation nobody can pay for now: its key is gone, or its trial ended
+ * or spent its budget. Checked before anything is saved, so a message is never kept without
+ * the reply it would wait for.
+ */
+export async function checkPayer(
 	db: DatabaseReader,
-	c: { userId: string; trial?: boolean },
+	c: { userId: string; provider: Provider; trial?: boolean },
 ): Promise<void> {
-	if (!c.trial) return;
-	const blocked = trialBlock(await trialOf(db, c.userId), Date.now());
-	if (blocked) throw new ConvexError(blocked);
+	await payerFor(db, c.userId, c.trial ? "trial" : c.provider);
 }

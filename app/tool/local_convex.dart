@@ -3,8 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:learner/auth.dart';
-
 /// Own the entire deployment. Never accept a URL, admin key or existing database.
 class LocalConvex {
   final _scratch = Directory.systemTemp.createTempSync('learner-convex-');
@@ -15,7 +13,7 @@ class LocalConvex {
   static const _cli = 'node_modules/.bin/convex';
   // Keep optional CLI services and action fetches off the public network too.
   static const _disabled = 'http://127.0.0.1:1';
-  static const _email = 'learner@example.test';
+  static const email = 'learner@example.test';
 
   static List<int> _random(int count) {
     final random = Random.secure();
@@ -192,54 +190,27 @@ class LocalConvex {
     }
   }
 
-  Future<void> signIn(Auth auth) async {
-    final logs = await _spawn(_cli, ['logs', '--history', '10']);
-    final code = logs.stdout
+  late final Future<String> signInCode;
+
+  Future<void> watchCodes() async {
+    final logs = await _spawn(_cli, ['logs', '--history', '100']);
+    signInCode = logs.stdout
         .transform(utf8.decoder)
         .transform(const LineSplitter())
         .map(
           RegExp(
-            'sign in code for ${RegExp.escape(_email)}: ([0-9]{6})',
+            'sign in code for ${RegExp.escape(email)}: ([0-9]{6})',
           ).firstMatch,
         )
         .where((m) => m != null)
         .map((m) => m!.group(1)!)
-        .first;
-    try {
-      await auth.sendCode(_email);
-      await auth.verify(
-        _email,
-        await code.timeout(const Duration(seconds: 15)),
-      );
-    } finally {
-      logs.kill();
-    }
+        .first
+        .whenComplete(() => logs.kill());
   }
 
   Future<List> rows(String table) async =>
       jsonDecode(await _run(_cli, ['data', table, '--format', 'jsonArray']))
           as List;
-
-  Future<void> propose() async {
-    final visit = (await rows('homeVisits')).single;
-    await _run(_cli, [
-      'run',
-      'home:propose',
-      jsonEncode({
-        'threadId': visit['threadId'],
-        'proposal': {
-          'pick': {
-            'title': 'Router entries',
-            'why': 'Trace the timeout',
-            'minutes': 12,
-          },
-          'alternatives': [
-            {'title': 'Packets', 'why': 'Follow one packet'},
-          ],
-        },
-      }),
-    ]);
-  }
 
   Future<void> close() async {
     for (final child in _children.reversed) {

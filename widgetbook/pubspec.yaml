@@ -22,14 +22,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  fonts:
-    # The lesson concepts' type, each cut down to Latin (fonts/README.md).
-    - family: BricolageGrotesque
-      fonts:
-        - asset: fonts/BricolageGrotesque.ttf
-    - family: AtkinsonHyperlegibleNext
-      fonts:
-        - asset: fonts/AtkinsonHyperlegibleNext.ttf
-    - family: ShantellSans
-      fonts:
-        - asset: fonts/ShantellSans.ttf

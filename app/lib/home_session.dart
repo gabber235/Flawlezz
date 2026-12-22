@@ -7,12 +7,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
 import 'lessons.dart';
+import 'memory.dart';
 import 'visit.dart';
 
 class HomeSession extends StatefulWidget {
   const HomeSession({
     super.key,
     required this.lessons,
+    required this.auth,
     required this.visit,
     required this.save,
     required this.now,
@@ -22,6 +24,7 @@ class HomeSession extends StatefulWidget {
   });
 
   final Lessons lessons;
+  final Auth auth;
   final HomeVisit visit;
   final DateTime Function() now;
   final Future<void> Function(HomeVisit visit) save;
@@ -45,7 +48,9 @@ class _HomeSessionState extends State<HomeSession> {
   bool busy = false, closing = false, interrupted = false, received = false;
   bool hidden = false;
   _History? history;
+  bool memory = false;
   bool savingLesson = false;
+  bool retryReply = false;
   Future<void> queue = Future.value();
   ({int after, String text})? sent;
   bool get active => mounted && !closing;
@@ -156,6 +161,7 @@ class _HomeSessionState extends State<HomeSession> {
     await _stop();
     if (!active) return;
     setState(() {
+      retryReply = false;
       received = false;
       interrupted = false;
       proposal = null;
@@ -182,6 +188,8 @@ class _HomeSessionState extends State<HomeSession> {
           onError: (Object error) {
             if (error == AuthFailure.expired) {
               _run(() => _exit(() => widget.leave(true)));
+            } else if (error == ReplyFailure.refused) {
+              _failedReply();
             } else {
               _interrupt();
             }
@@ -192,7 +200,30 @@ class _HomeSessionState extends State<HomeSession> {
 
   void _arm() {
     timeout?.cancel();
-    timeout = Timer(const Duration(seconds: 60), _interrupt);
+    timeout = Timer(const Duration(seconds: 60), () {
+      if (received && sent == null && waiting) {
+        _failedReply();
+      } else {
+        _interrupt();
+      }
+    });
+  }
+
+  void _failedReply() {
+    retryReply = true;
+    _interrupt(
+      'Your tutor hasn’t replied. Check your connection or model key, then try again.',
+    );
+  }
+
+  Future<void> _reconnect() async {
+    if (retryReply && thread != null) {
+      await _stop();
+      if (!active) return;
+      await widget.lessons.retryReply(thread!, home: true);
+      if (!active) return;
+    }
+    await _open();
   }
 
   void _interrupt([String? message]) {
@@ -227,7 +258,12 @@ class _HomeSessionState extends State<HomeSession> {
       }
       received = true;
       timeout?.cancel();
-      if (waiting) _arm();
+      if (waiting) {
+        _arm();
+      } else if (retryReply) {
+        retryReply = interrupted = false;
+        notice = null;
+      }
     });
   }
 
@@ -330,6 +366,14 @@ class _HomeSessionState extends State<HomeSession> {
 
   @override
   Widget build(BuildContext context) {
+    if (memory) {
+      return MemoryScreen(
+        auth: widget.auth,
+        now: widget.now,
+        back: () => setState(() => memory = false),
+        onExpired: () => _run(() => _exit(() => widget.leave(true))),
+      );
+    }
     if (history case final current?) {
       return LessonHistory(
         lessons: current.rows.values.toList(),
@@ -366,10 +410,19 @@ class _HomeSessionState extends State<HomeSession> {
           ? 'Checking lesson…'
           : notice ?? (waiting ? 'Tutor is writing…' : null),
       retryStart: pending,
-      retry: !busy && interrupted ? () => _run(pending ? _start : _open) : null,
+      retryReply: retryReply,
+      retry: !busy && interrupted
+          ? () => _run(pending ? _start : _reconnect)
+          : null,
       manual: !busy && (interrupted || manualOnly) && !pending
           ? () => _run(() => _exit(() => widget.onLesson(null)))
           : null,
+      memory: busy || pending
+          ? null
+          : () {
+              FocusScope.of(context).unfocus();
+              setState(() => memory = true);
+            },
       history: busy || pending
           ? null
           : () {

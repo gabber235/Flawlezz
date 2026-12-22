@@ -1,14 +1,17 @@
 // End to end against a running local deployment with the scripted tutor: sign in, open a
-// home visit, have the tutor propose a 5 minute step, press Start twice at once and once more
-// as a retry, and see one lesson the tutor opened with one reply. The scripted tutor cannot
-// call tools, so the proposal is put in as the tutor's propose_next would, with the internal
-// home:propose through `convex run` (admin access to the local deployment, no public setup).
+// home visit where the tutor proposes a 20 minute step, ask for 5 minutes, press Start on the
+// revised plan twice at once and once more as a retry, and see one lesson the tutor opened with
+// one reply. The scripted tutor proposes with propose_next, the way a real model does.
 // Start the deployment with TUTOR_SCRIPT=1 and AUTH_LOG_CODES=1 and
 // `bunx convex dev --tail-logs always > LOG`, then: bun test/start.e2e.ts LOG. CONVEX_URL and
 // CONVEX_SITE_URL pick another deployment than the default ports.
 import { ConvexClient } from "convex/browser";
 import { api } from "../convex/_generated/api.js";
-import { scriptedReply } from "../convex/scripted.ts";
+import {
+	scriptedProposal,
+	scriptedReply,
+	scriptedRevision,
+} from "../convex/scripted.ts";
 
 const url = process.env.CONVEX_URL ?? "http://127.0.0.1:3210";
 const site = process.env.CONVEX_SITE_URL ?? "http://127.0.0.1:3211";
@@ -56,10 +59,11 @@ client.setAuth(async () => token);
 type Shown = { role: string; text: string; status: string };
 const page = { numItems: 20, cursor: null };
 
-/** A query's messages once the tutor's first reply is saved. */
+/** A query's messages once `replies` replies of the tutor are saved. */
 const replied = (
 	query: typeof api.home.messages | typeof api.lessons.messages,
 	threadId: string,
+	replies = 1,
 ) =>
 	new Promise<Shown[]>((resolve, reject) => {
 		const timer = setTimeout(
@@ -75,7 +79,9 @@ const replied = (
 					reject(new Error(`reply failed: ${JSON.stringify(shown)}`));
 				}
 				if (
-					shown.some((m) => m.role === "assistant" && m.status === "success")
+					shown.filter(
+						(m) => m.role === "assistant" && m.status === "success" && m.text,
+					).length >= replies
 				) {
 					clearTimeout(timer);
 					stop();
@@ -91,51 +97,38 @@ const visit = await client.mutation(api.home.open, {
 });
 await replied(api.home.messages, visit.threadId);
 
-// What the tutor's propose_next would keep after agreeing on 5 minutes instead of 20.
-const proposal = {
-	pick: {
-		title: "Subnet masks",
-		why: "It builds on routing",
-		minutes: 5,
-		scope: "Reading a /24 mask only",
-	},
-	alternatives: [],
-};
-const run = Bun.spawnSync(
-	[
-		"bunx",
-		"convex",
-		"run",
-		"home:propose",
-		JSON.stringify({ threadId: visit.threadId, proposal }),
-	],
-	{ stderr: "inherit" },
-);
-if (run.exitCode !== 0) throw new Error("convex run home:propose failed");
-const next = await client.query(api.home.next, { threadId: visit.threadId });
+const first = await client.query(api.home.next, { threadId: visit.threadId });
 step(
-	"the proposal shows with an id",
-	[
-		next?.pick.title,
-		next?.pick.why,
-		next?.pick.minutes,
-		next?.pick.scope,
-		!!next?.proposalId,
-	],
-	[...Object.values(proposal.pick), true],
+	"the tutor proposes a step as the visit opens",
+	[first?.pick.title, first?.pick.minutes],
+	[scriptedProposal.pick.title, scriptedProposal.pick.minutes],
 );
+
+await client.mutation(api.home.send, {
+	threadId: visit.threadId,
+	text: "Make it 5 minutes",
+});
+await replied(api.home.messages, visit.threadId, 2);
+const next = await client.query(api.home.next, { threadId: visit.threadId });
+const { pick } = scriptedRevision(5);
+step(
+	"asking for 5 minutes gets a revised proposal",
+	[next?.pick.title, next?.pick.minutes, next?.pick.scope],
+	[pick.title, pick.minutes, pick.scope],
+);
+step("under a new id", next?.proposalId === first?.proposalId, false);
 const proposalId = next?.proposalId ?? "";
 
 await client
 	.mutation(api.home.startLesson, {
 		threadId: visit.threadId,
-		proposalId: "not-this-one",
+		proposalId: first?.proposalId ?? "",
 	})
 	.then(
-		() => step("an unknown proposal is refused", "started", "refused"),
+		() => step("the replaced proposal is refused", "started", "refused"),
 		(e: Error) =>
 			step(
-				"an unknown proposal is refused",
+				"the replaced proposal is refused",
 				e.message.includes("Proposal changed"),
 				true,
 			),

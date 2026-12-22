@@ -6,9 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:learner/auth.dart';
+import 'package:learner/connections.dart';
 import 'package:learner/main.dart';
 import 'package:learner/lessons.dart';
 import 'package:learner/lesson_session.dart';
+import 'package:learner_ui/connection.dart';
 import 'package:material_ui/material_ui.dart';
 
 const session = {'flawlezz.session.https://example.test': 'session'};
@@ -82,6 +84,7 @@ class Server {
     expect(request.url.path, switch (path) {
       'keys:save' => '/api/action',
       'home:open' ||
+      'keys:remove' ||
       'lessons:start' ||
       'trials:redeem' ||
       'logs:keep' => '/api/mutation',
@@ -133,6 +136,10 @@ class Server {
         keys = [
           {'provider': 'google', 'hint': '1234'},
         ];
+        return success(null);
+      case 'keys:remove':
+        expect(args.keys, ['provider']);
+        keys.removeWhere((row) => (row as Map)['provider'] == args['provider']);
         return success(null);
       case 'trials:redeem':
         redemptions++;
@@ -453,5 +460,165 @@ void main() {
     expect(find.text('Try again'), findsOneWidget);
     await tap(t, 'Sign out');
     expect(find.text('Send code'), findsOneWidget);
+  });
+
+  test(
+    'removing a key deletes only that provider, and twice is safe',
+    () async {
+      server.keys = [
+        {'provider': 'google', 'hint': '1234'},
+        {'provider': 'openai', 'hint': '5678'},
+      ];
+      final models = ModelConnections(server.auth);
+      await models.remove(Provider.google);
+      await models.remove(Provider.google);
+      expect((await models.load()).keys, {Provider.openai: '5678'});
+    },
+  );
+
+  testWidgets('removing the last key returns to setup', (t) async {
+    server.keys = [
+      {'provider': 'openai', 'hint': '5678'},
+    ];
+    await start(t);
+    await tap(t, 'Remove');
+    await tap(t, 'Remove key');
+    expect(server.keys, isEmpty);
+    expect(find.text('Connect a model'), findsOneWidget);
+    expect(find.text('Save key'), findsOneWidget);
+  });
+
+  group('connection settings', () {
+    late List<String> calls;
+    setUp(() => calls = []);
+
+    Future<void> show(
+      WidgetTester t,
+      Connections? connections, {
+      bool busy = false,
+      bool removable = true,
+    }) async {
+      await t.pumpWidget(
+        MaterialApp(
+          home: ConnectionScreen(
+            account: 'sam@example.test',
+            connections: connections,
+            busy: busy,
+            save: (provider, key) => calls.add('save ${provider.name} $key'),
+            remove: removable
+                ? (provider) => calls.add('remove ${provider.name}')
+                : null,
+            redeem: (_) => calls.add('redeem'),
+            keep: (_) => calls.add('keep'),
+            retry: () => calls.add('retry'),
+            signOut: () => calls.add('sign out'),
+            chooseProvider: (name) => calls.add('choose $name'),
+          ),
+        ),
+      );
+      if (!busy) await t.pumpAndSettle();
+    }
+
+    const saved = Connections(
+      logging: true,
+      keys: {Provider.google: '1234', Provider.openai: '5678'},
+    );
+
+    Future<void> tapNamed(WidgetTester t, String label) async {
+      final target = find.bySemanticsLabel(label);
+      await t.ensureVisible(target);
+      await t.tap(target);
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('a key is removed only after confirming', (t) async {
+      await show(t, saved);
+      await tapNamed(t, 'Remove OpenAI key');
+      expect(find.text('Remove your OpenAI key?'), findsOneWidget);
+      await tap(t, 'Keep key');
+      expect(calls, isEmpty);
+      await tapNamed(t, 'Remove OpenAI key');
+      await tap(t, 'Remove key');
+      expect(calls, ['remove openai']);
+      await show(t, const Connections(logging: true));
+      expect(find.text('Connect a model'), findsOneWidget);
+    });
+
+    testWidgets('replacing starts on that provider with an empty field', (
+      t,
+    ) async {
+      await show(t, saved);
+      await tapNamed(t, 'Replace OpenAI key');
+      expect(
+        t.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
+      await t.enterText(find.byType(TextField), minimumKey);
+      await tap(t, 'Replace OpenAI key');
+      expect(calls, ['save openai $minimumKey']);
+    });
+
+    testWidgets('a shown key is masked again for another provider', (t) async {
+      await show(t, const Connections(logging: true));
+      bool masked() => t.widget<TextField>(find.byType(TextField)).obscureText;
+      expect(masked(), isTrue);
+      await t.tap(find.byTooltip('Show key'));
+      await t.pump();
+      expect(masked(), isFalse);
+      await tap(t, 'OpenRouter');
+      expect(masked(), isTrue);
+    });
+
+    testWidgets('nothing can be pressed while a change is saving', (t) async {
+      await show(t, saved, busy: true);
+      for (final label in ['My Google key', 'Replace', 'Remove', 'Sign out']) {
+        final target = find.text(label).first;
+        await t.ensureVisible(target);
+        await t.tap(target, warnIfMissed: false);
+        await t.pump();
+      }
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(calls, isEmpty);
+    });
+
+    testWidgets('removal is not offered without a way to do it', (t) async {
+      await show(t, saved, removable: false);
+      expect(find.text('Remove'), findsNothing);
+      expect(find.text('Replace'), findsNWidgets(2));
+    });
+
+    for (final (size, scale) in const [
+      (Size(320, 568), 2.0),
+      (Size(812, 375), 1.0),
+      (Size(900, 600), 2.0),
+      (Size(1440, 900), 1.0),
+    ]) {
+      testWidgets('fits $size at text scale $scale', (t) async {
+        t.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1;
+        t.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(t.view.reset);
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        for (final connections in [
+          null,
+          const Connections(logging: true),
+          Connections(
+            logging: false,
+            keys: saved.keys,
+            trial: (
+              active: true,
+              budget: 10,
+              spent: 2,
+              endsAt: DateTime(2027, 1, 16),
+            ),
+          ),
+        ]) {
+          await show(t, connections);
+          expect(t.takeException(), isNull);
+          await t.ensureVisible(find.text('Sign out'));
+        }
+      });
+    }
   });
 }

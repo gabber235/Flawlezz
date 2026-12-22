@@ -8,6 +8,7 @@ import 'first_run.dart';
 import 'home.dart';
 import 'lesson.dart';
 import 'map.dart';
+import 'memory.dart';
 import 'settings.dart';
 import 'sign_in.dart';
 
@@ -20,6 +21,13 @@ final List<AppScreen> screens = [
     frames: [
       for (final frame in HomeFrame.values)
         (frame.name, () => HomePreview(frame, key: ValueKey(frame))),
+    ],
+  ),
+  (
+    name: 'Tutor memory',
+    frames: [
+      for (final frame in MemoryFrame.values)
+        (frame.name, () => MemoryPreview(frame, key: ValueKey(frame))),
     ],
   ),
   (

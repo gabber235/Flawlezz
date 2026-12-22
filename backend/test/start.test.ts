@@ -160,6 +160,63 @@ describe("starting a lesson from the home screen", () => {
 		]);
 	});
 
+	test("the scripted tutor proposes, shortens its plan when asked and starts what was agreed", async () => {
+		// No steps are set here: this is what a local run with TUTOR_SCRIPT=1 plays.
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		const { threadId: visit } = await ada.mutation(api.home.open, {
+			visitKey: "visit-0001",
+			provider: "openrouter",
+		});
+		await settle(t);
+		const shown = () => ada.query(api.home.next, { threadId: visit });
+		const say = async (text: string) => {
+			await ada.mutation(api.home.send, { threadId: visit, text });
+			await settle(t);
+		};
+
+		const first = await shown();
+		expect(first).toEqual({
+			proposalId: expect.any(String),
+			pick: {
+				title: "Router entries",
+				why: "Trace the timeout",
+				minutes: 20,
+			},
+			alternatives: [{ title: "Packets", why: "Follow one packet" }],
+		});
+		await say("Why this one?");
+		expect(await shown()).toEqual(first);
+		await say("Make it 5 minutes");
+		const revised = await shown();
+		expect(revised).toEqual({
+			proposalId: expect.any(String),
+			pick: {
+				title: "Router entries",
+				why: "Trace the timeout",
+				minutes: 5,
+				scope: "One router and one crashed sender",
+			},
+			alternatives: [],
+		});
+
+		await expect(
+			ada.mutation(api.home.startLesson, {
+				threadId: visit,
+				proposalId: first?.proposalId ?? "",
+			}),
+		).rejects.toThrow("Proposal changed");
+		const { threadId } = await ada.mutation(api.home.startLesson, {
+			threadId: visit,
+			proposalId: revised?.proposalId ?? "",
+		});
+		await settle(t);
+
+		expect(await said(ada, threadId)).toEqual([["assistant", scriptedReply]]);
+		expect(lastPrompt()[1]?.text).toContain("Time: about 5 minutes");
+		expect(await lessonsOf(t)).toHaveLength(1);
+	});
+
 	test("double taps and retries of one Start make one lesson and one reply", async () => {
 		const t = await testBackend();
 		const { as: ada } = await signIn(t, "ada@example.test");
@@ -343,6 +400,45 @@ describe("starting a lesson from the home screen", () => {
 				proposalId,
 			}),
 		).toEqual({ threadId });
+	});
+
+	test("a trial that ran out starts nothing until it is extended, then the same proposal starts", async () => {
+		const t = await testBackend();
+		const ada = await signIn(t, "ada@example.test");
+		const { code } = await t.action(internal.trials.createInvite, {
+			budgetUsd: 50,
+			days: 14,
+			createdBy: "admin",
+		});
+		await ada.as.mutation(api.trials.redeem, { code });
+		const { visit, proposalId } = await visitProposing(
+			t,
+			ada.as,
+			"Subnets",
+			{},
+			"trial",
+		);
+		const trialId = await t.run(async (ctx) => {
+			const trial = await ctx.db.query("trials").first();
+			if (!trial) throw new Error("No trial");
+			await ctx.db.patch(trial._id, { endsAt: Date.now() - 1 });
+			return trial._id;
+		});
+		const start = () =>
+			ada.as.mutation(api.home.startLesson, { threadId: visit, proposalId });
+
+		await expect(start()).rejects.toThrow("Your trial has ended");
+		await expect(
+			ada.as.mutation(api.home.send, { threadId: visit, text: "Shorter?" }),
+		).rejects.toThrow("Your trial has ended");
+		expect(await lessonsOf(t)).toEqual([]);
+
+		await t.mutation(internal.trials.changeTrial, { trialId, extendDays: 7 });
+		const { threadId } = await start();
+		await settle(t);
+		expect(await said(ada.as, threadId)).toEqual([
+			["assistant", scriptedReply],
+		]);
 	});
 
 	test("a visit whose key is gone starts no lesson", async () => {

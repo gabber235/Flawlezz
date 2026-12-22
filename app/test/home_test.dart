@@ -33,6 +33,13 @@ class Tutor extends LessonFixture {
   final opens = <(String, String)>[];
   final starts = <(String, String)>[];
   final sends = <String>[];
+  final retries = <String>[];
+  @override
+  Future<void> retryReply(String threadId, {required bool home}) async {
+    expect(home, isTrue);
+    retries.add(threadId);
+  }
+
   late ValueChanged<Proposal?> next;
   late StreamController<List<Turn>> home;
   Exception? failure;
@@ -299,6 +306,7 @@ void main() {
       await choose(t);
       expect(find.text(greeting.text), findsOneWidget);
       await t.enterText(find.byType(TextField), 'Stats');
+      await t.pump();
       await tap(t, 'Send');
       tutor.next(plan);
       await t.pumpAndSettle();
@@ -335,6 +343,50 @@ void main() {
       expect(tutor.watches, 1);
     },
   );
+
+  testWidgets('retry the greeting only by request and keep the original home', (
+    t,
+  ) async {
+    await choose(t);
+    tutor.home.add([]);
+    tutor.home.addError(ReplyFailure.refused);
+    await t.pumpAndSettle();
+    expect(tutor.retries, isEmpty);
+    await tap(t, 'Retry reply');
+    expect(tutor.retries, ['home']);
+    expect(tutor.sends, isEmpty);
+    expect(tutor.opens, hasLength(1));
+    expect(find.text(greeting.text), findsOneWidget);
+  });
+
+  testWidgets('shortening a lesson asks first and preserves an unsent draft', (
+    t,
+  ) async {
+    await choose(t);
+    tutor.next(plan);
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'My own plan');
+    await t.pump();
+    await tap(t, 'Only 5 minutes?');
+    expect(tutor.sends, isEmpty);
+    expect(find.text('My own plan'), findsOneWidget);
+    await t.enterText(find.byType(TextField), '');
+    await t.pump();
+    await tap(t, 'Only 5 minutes?');
+    expect(tutor.sends, ['I only have 5 minutes. Can we shorten this?']);
+    expect(tutor.starts, isEmpty);
+    tutor.next((
+      id: 'short',
+      pick: plan.pick,
+      minutes: 5,
+      scope: null,
+      alternatives: [],
+    ));
+    await t.pumpAndSettle();
+    expect(find.text('Only 5 minutes?'), findsNothing);
+    await tap(t, 'Start');
+    expect(tutor.starts, [('home', 'short')]);
+  });
 
   testWidgets(
     'restart retries only the original pending pair after an ambiguous Start',
