@@ -30,8 +30,10 @@ in
     (pkgs.python3.withPackages (ps: [ ps.numpy ps.onnxruntime ps.tokenizers ]))
   ]
   # Flutter for the app, Widgetbook and the visual kit. Linux only for now: the Mac keeps the
-  # Flutter it builds the iPhone app with.
-  ++ lib.optionals pkgs.stdenv.isLinux [ unstable.flutter ]
+  # Flutter it builds the iPhone app with. The app's secure storage links against libsecret.
+  ++ lib.optionals pkgs.stdenv.isLinux [
+    (unstable.flutter.override { extraPkgConfigPackages = [ unstable.libsecret ]; })
+  ]
   # CocoaPods installs the pods of the iPhone and Mac apps.
   ++ lib.optionals pkgs.stdenv.isDarwin [ pkgs.cocoapods ];
 

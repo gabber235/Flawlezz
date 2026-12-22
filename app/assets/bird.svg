@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
+<title>Flawlezz folded bird</title>
+<path fill="#146760" d="M0 0H128V128H0Z"/>
+<g transform="translate(14 16)">
+<path fill="#55cbb6" d="M61 43 53 12 42 33 48 57Z"/>
+<path fill="#f5803b" d="M2 61 48 57 65 72 22 72Z"/>
+<path fill="#e8573c" d="M48 57 65 72 18 87Z"/>
+<path fill="#ffb331" d="M18 8 61 43 65 72 48 57Z"/>
+<path fill="#ffdc6a" d="M18 8 61 43 48 57Z"/>
+<path fill="#f68230" d="M61 43 77 21 89 29 65 72Z"/>
+<path fill="#ffcb45" d="M77 21 89 29 61 43Z"/>
+<path fill="#ff7154" d="M89 29 99 38 86 36Z"/>
+<circle cx="79" cy="30" r="2.4" fill="#35213b"/>
+</g></svg>

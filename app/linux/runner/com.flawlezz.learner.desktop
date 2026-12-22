@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Flawlezz
+Exec=learner
+TryExec=learner
+Icon=com.flawlezz.learner
+Categories=Education;
+StartupWMClass=com.flawlezz.learner
