@@ -16,7 +16,9 @@ enum AuthFailure implements Exception {
     'That code is invalid or expired. Try again or request a new code.',
   ),
   invalidEmail('Check your email address and try again.'),
-  codeNotSent('We couldn’t send your code. Try again in a minute.'),
+  codeNotSent(
+    'We couldn’t send your code. Wait a minute, then tap Send code again.',
+  ),
   limited('Too many attempts. Wait a minute and try again.'),
   storage(
     'Couldn’t access secure storage. Unlock your keychain and try again.',
