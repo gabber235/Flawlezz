@@ -12,12 +12,13 @@ import { embedMany, generateText, type ModelMessage, Output } from "ai";
 import { v } from "convex/values";
 import { z } from "zod";
 import { internal } from "./_generated/api.js";
-import type { Doc, Id } from "./_generated/dataModel.js";
+import type { Id } from "./_generated/dataModel.js";
 import {
 	type ActionCtx,
 	internalMutation,
 	internalQuery,
 } from "./_generated/server.js";
+import type { Conversation } from "./conversations.ts";
 import { required } from "./env.ts";
 import { openKey } from "./keys.ts";
 import { embedModel, judgeModel } from "./models.ts";
@@ -254,7 +255,7 @@ const notesBlock = (notes: Found[]) =>
 		"</recalled_notes>",
 	].join("\n");
 
-/** The tag lessons.send puts on a learner message, naming its turn. */
+/** The tag lessons.send and home.send put on a learner message, naming its turn. */
 const turnOf = (m: ModelMessage | undefined): string | undefined => {
 	const turn = (m?.providerOptions?.flawlezz as { turn?: unknown } | undefined)
 		?.turn;
@@ -335,8 +336,8 @@ async function recallTurn(
 	before: ModelMessage[],
 	shown: ReadonlySet<string>,
 ): Promise<Recalled | undefined> {
-	const lesson: Doc<"lessons"> | null = await ctx.runQuery(
-		internal.lessons.byThread,
+	const lesson: Conversation | null = await ctx.runQuery(
+		internal.conversations.byThread,
 		{ threadId },
 	);
 	if (!lesson) return undefined;

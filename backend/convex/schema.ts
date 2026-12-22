@@ -35,6 +35,35 @@ export default defineSchema({
 		.index("by_thread", ["threadId"])
 		.index("by_user", ["userId"]),
 
+	// One visit to the home chat: a fresh Agent thread each time the learner comes to the home
+	// screen on purpose, where the tutor proposes what to do next and plans with them. A visit
+	// is never a lesson: it is not listed with lessons and the tutor grades nothing in it. The
+	// app names the visit with `visitKey`, so a reconnect finds the same visit instead of a new
+	// one. `openingMessageId` is the app's note the visit started from, which the learner never
+	// sees.
+	homeVisits: defineTable({
+		userId: v.string(),
+		visitKey: v.string(),
+		threadId: v.string(),
+		provider,
+		trial: v.optional(v.boolean()),
+		openingMessageId: v.string(),
+		// What the tutor last proposed with propose_next; proposing again replaces it.
+		proposal: v.optional(
+			v.object({
+				pick: v.object({
+					title: v.string(),
+					why: v.string(),
+					minutes: v.optional(v.number()),
+				}),
+				alternatives: v.array(v.object({ title: v.string(), why: v.string() })),
+			}),
+		),
+	})
+		.index("by_user_visit", ["userId", "visitKey"])
+		.index("by_thread", ["threadId"])
+		.index("by_user", ["userId"]),
+
 	// An invite to a free trial on our key. Only the code's hash is kept; the code is shown
 	// once, when it is made.
 	invites: defineTable({
