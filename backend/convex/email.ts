@@ -3,6 +3,8 @@
 // Codes go to the log only when the deployment is confirmed local: anywhere else they would
 // sit in a log that everyone with dashboard access reads, so AUTH_LOG_CODES there is refused.
 
+import { codeEmail } from "./emailCode.ts";
+
 type Env = Record<string, string | undefined>;
 
 const loopback = new Set(["127.0.0.1", "localhost", "[::1]"]);
@@ -42,8 +44,7 @@ export async function sendCode(
 			body: JSON.stringify({
 				from,
 				to: email,
-				subject: `${code} is your Flawlezz code`,
-				text: `Your Flawlezz sign in code is ${code}. It works for 5 minutes.`,
+				...codeEmail(code),
 			}),
 		});
 		if (!response.ok) {
