@@ -1,0 +1,137 @@
+// What the learner may see of a conversation with the tutor, in a lesson or the home chat.
+
+import {
+	listUIMessages,
+	type StreamArgs,
+	syncStreams,
+	type UIMessage,
+} from "@convex-dev/agent";
+import { getToolName, isToolUIPart } from "ai";
+import type { PaginationOptions } from "convex/server";
+import { components } from "./_generated/api.js";
+import type { QueryCtx } from "./_generated/server.js";
+import { activityOf, type Question, questionIn } from "./tools.ts";
+
+/** A question as plain text, for an app that does not draw questions. */
+export const spelledOut = (q: Question) =>
+	q.kind === "number"
+		? `${q.prompt}${q.unit ? ` (${q.unit})` : ""}`
+		: [q.prompt, ...q.options.map((o) => `- ${o}`)].join("\n");
+
+/**
+ * What the learner may see of a turn: its words, the question it put on screen once the turn is
+ * saved, and which kinds of tools it used. Tool inputs, results and ids, the model's reasoning
+ * and provider data stay on the server: they hold the tutor's private notes.
+ */
+export function shownTurn(m: UIMessage) {
+	const said = m.parts.flatMap((p) =>
+		p.type === "text" && p.text
+			? [{ type: "text" as const, text: p.text }]
+			: [],
+	);
+	const tools = m.parts.filter(isToolUIPart);
+	const activity = new Set(
+		tools.flatMap((p) => activityOf(getToolName(p)) ?? []),
+	);
+	const question =
+		m.status === "success"
+			? tools
+					.flatMap(
+						(p) =>
+							(p.state === "output-available" &&
+								questionIn({ toolName: getToolName(p), output: p.output })) ||
+							[],
+					)
+					.at(-1)
+			: undefined;
+	return {
+		id: m.id,
+		key: m.key,
+		order: m.order,
+		stepOrder: m.stepOrder,
+		role: m.role,
+		status: m.status,
+		_creationTime: m._creationTime,
+		text: said.map((p) => p.text).join("\n"),
+		parts: question
+			? [...said, { type: "text" as const, text: spelledOut(question) }]
+			: said,
+		...(question ? { question } : {}),
+		...(activity.size ? { activity: [...activity] } : {}),
+	};
+}
+
+/** What the learner may see of a piece of a reply being written, as in shownTurn. */
+function shownChunk(chunk: {
+	type: string;
+	[field: string]: unknown;
+}): { type: string; [field: string]: unknown }[] {
+	switch (chunk.type) {
+		case "text-start":
+		case "text-end":
+			return [{ type: chunk.type, id: chunk.id }];
+		case "text-delta":
+			return [{ type: chunk.type, id: chunk.id, delta: chunk.delta }];
+		// A provider that does not stream a call's input sends only the second.
+		case "tool-input-start":
+		case "tool-input-available": {
+			const activity = activityOf(chunk.toolName);
+			return activity ? [{ type: "data-activity", data: activity }] : [];
+		}
+		default:
+			return [];
+	}
+}
+
+function shownStreams(streams: Awaited<ReturnType<typeof syncStreams>>) {
+	if (streams?.kind === "list") {
+		return {
+			kind: streams.kind,
+			messages: streams.messages.map(
+				({ streamId, status, order, stepOrder, saved, format }) => ({
+					streamId,
+					status,
+					order,
+					stepOrder,
+					saved,
+					format,
+				}),
+			),
+		};
+	}
+	// A delta left empty still moves the reader's cursor.
+	return (
+		streams && {
+			kind: streams.kind,
+			deltas: streams.deltas.map((d) => ({
+				...d,
+				parts: d.parts.flatMap(shownChunk),
+			})),
+		}
+	);
+}
+
+/**
+ * A page of a conversation plus, through streamArgs, the reply still being written, both cut to
+ * what the learner may see. The app's opening note is left out: the learner never said it.
+ */
+export async function shownMessages(
+	ctx: QueryCtx,
+	conversation: { threadId: string; openingMessageId?: string },
+	args: { paginationOpts: PaginationOptions; streamArgs?: StreamArgs },
+) {
+	const { threadId, openingMessageId } = conversation;
+	const page = await listUIMessages(ctx, components.agent, {
+		threadId,
+		paginationOpts: args.paginationOpts,
+	});
+	const streams = await syncStreams(ctx, components.agent, {
+		threadId,
+		streamArgs: args.streamArgs,
+	});
+	return {
+		...page,
+		page: page.page.filter((m) => m.id !== openingMessageId).map(shownTurn),
+		streams: shownStreams(streams),
+	};
+}

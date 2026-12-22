@@ -1,12 +1,13 @@
 // Lessons: start one, say something in it, read it back with the live reply, and list them.
 
-import { listUIMessages, syncStreams, vStreamArgs } from "@convex-dev/agent";
+import { vStreamArgs } from "@convex-dev/agent";
 import {
 	paginationOptsValidator,
 	paginationResultValidator,
 } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api.js";
+import type { Doc } from "./_generated/dataModel.js";
 import {
 	internalQuery,
 	type MutationCtx,
@@ -17,6 +18,7 @@ import {
 import { signedIn } from "./auth.ts";
 import { checkPayer, payerFor } from "./conversations.ts";
 import { type Provider, provider } from "./schema.ts";
+import { shownMessages } from "./shown.ts";
 import { answerAgain, tutor } from "./tutor.ts";
 
 const lessonOf = (ctx: QueryCtx, threadId: string) =>
@@ -39,14 +41,19 @@ async function ownLesson(ctx: QueryCtx, threadId: string) {
  * Makes a lesson for `userId` paid by `payer`. With `opening`, the app's note of what the lesson
  * is about, the tutor speaks first: the note is the first turn's prompt, hidden from the
  * learner, and its reply is scheduled in the same transaction. Such a lesson is listed from the
- * start under `opening.title`, the step the learner agreed to; lessons.send keeps that preview.
- * Without it the lesson waits for the learner's first message.
+ * start under `opening.title`, the step the learner agreed to or the material they study;
+ * lessons.send keeps that preview. `opening.launch` marks a lesson on a material. Without
+ * `opening` the lesson waits for the learner's first message.
  */
 export async function createLesson(
 	ctx: MutationCtx,
 	userId: string,
 	payer: { provider: Provider; trial: boolean },
-	opening?: { note: string; title: string },
+	opening?: {
+		note: string;
+		title: string;
+		launch?: NonNullable<Doc<"lessons">["launch"]>;
+	},
 ): Promise<string> {
 	const { threadId } = await tutor.createThread(ctx, { userId });
 	let openingMessageId: string | undefined;
@@ -54,11 +61,14 @@ export async function createLesson(
 		const saved: { messageId: string } = await tutor.saveMessage(ctx, {
 			threadId,
 			userId,
-			// Tagged like a learner's message, so recall places the notes that fit the step.
+			// Tagged like a learner's message, so recall places the notes that fit the step. A
+			// material's note is not: recall would search with, embed and judge its whole text.
 			message: {
 				role: "user",
 				content: opening.note,
-				providerOptions: { flawlezz: { turn: crypto.randomUUID() } },
+				...(opening.launch
+					? {}
+					: { providerOptions: { flawlezz: { turn: crypto.randomUUID() } } }),
 			},
 			skipEmbeddings: true,
 			generate: internal.tutor.reply,
@@ -75,6 +85,7 @@ export async function createLesson(
 					openingMessageId,
 					lastActivityAt: Date.now(),
 					preview: previewOf(opening.title),
+					...(opening.launch ? { launch: opening.launch } : {}),
 				}
 			: {}),
 	});
@@ -143,9 +154,11 @@ export const retry = mutation({
 });
 
 /**
- * A page of the lesson's messages plus, through streamArgs, the reply still being written. A
- * lesson started from the home screen begins with the tutor's message: nothing of the learner's
- * comes before it.
+ * A page of the lesson's messages plus, through streamArgs, the reply still being written, both
+ * cut to what the learner may see. Each turn of the tutor is one row, however many tools it
+ * used. A row with a `question` may have no text of its own; its `parts` also spell the question
+ * out, and `text` does not. A lesson started from the home screen begins with the tutor's
+ * message: nothing of the learner's comes before it.
  */
 export const messages = query({
 	args: {
@@ -155,20 +168,7 @@ export const messages = query({
 	},
 	handler: async (ctx, args) => {
 		const lesson = await ownLesson(ctx, args.threadId);
-		const page = await listUIMessages(ctx, components.agent, {
-			threadId: lesson.threadId,
-			paginationOpts: args.paginationOpts,
-		});
-		const streams = await syncStreams(ctx, components.agent, {
-			threadId: lesson.threadId,
-			streamArgs: args.streamArgs,
-		});
-		// A lesson started from the home screen opens on the app's note: the learner never sees it.
-		return {
-			...page,
-			page: page.page.filter((m) => m.id !== lesson.openingMessageId),
-			streams,
-		};
+		return await shownMessages(ctx, lesson, args);
 	},
 });
 

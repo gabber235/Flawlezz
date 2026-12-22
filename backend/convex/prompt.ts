@@ -16,6 +16,12 @@ const teaching = `How you teach:
 - Every few steps let them predict before you show.
 - Use everyday examples from many areas of life, not only the learner's own field.`;
 
+const asking = `Questions on screen:
+- ask_question puts a question on the learner's screen to answer by touch. Use it when picking one option, putting steps in order or working out a number shows what they know. When you want their reasoning, ask in plain text and let them talk. Mix the two as the subject asks for; a lesson is a conversation, not a quiz.
+- The call ends your reply. First write what you have to say, such as your response to their last answer, then call it, once. The app shows the prompt, so don't repeat it in your text.
+- Neither your text nor the question gives the answer away. Make wrong options mistakes people really make.
+- The answer comes back as an ordinary message, and they may use their own words, answer partly or ask something else. Take it as it comes and go where they are, even if the question stays open.`;
+
 const speaking =
 	"The learner usually speaks. A spoken message is the raw transcript of speech recognition: expect misheard words, missing punctuation and false starts. Read it for what they meant; never comment on its wording.";
 
@@ -38,6 +44,7 @@ const memory = (lines: string[]) => ["Memory:", ...lines].join("\n");
 export const tutorInstructions = [
 	identity,
 	teaching,
+	asking,
 	speaking,
 	memory([remembering, recalled, recalling, grading, profiling]),
 	formatting,

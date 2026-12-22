@@ -14,9 +14,9 @@ import { onCallUsage, onRawCall } from "./logs.ts";
 import { trialModel, tutorModel } from "./models.ts";
 import { profileSection } from "./profile.ts";
 import { homeInstructions, tutorInstructions } from "./prompt.ts";
-import { placeNotes } from "./recall.ts";
+import { tutorContext } from "./recall.ts";
 import { scriptedTutor } from "./scripted.ts";
-import { homeTools, tutorTools } from "./tools.ts";
+import { homeTools, questionIn, tutorTools } from "./tools.ts";
 
 export { scriptedReply } from "./scripted.ts";
 
@@ -31,9 +31,15 @@ export const tutor = new Agent(components.agent, {
 	instructions: tutorInstructions,
 	languageModel: mockModel({ doGenerate: noModel, doStream: noModel }),
 	tools: tutorTools,
-	// A turn may call a few tools before it answers.
-	stopWhen: stepCountIs(6),
-	contextHandler: placeNotes,
+	// A turn may call a few tools before it answers. A question on screen is its answer: the
+	// tutor waits for the learner instead of talking on.
+	stopWhen: [
+		stepCountIs(6),
+		({ steps }) =>
+			steps.at(-1)?.toolResults.some((r) => questionIn(r) !== undefined) ??
+			false,
+	],
+	contextHandler: tutorContext,
 	rawRequestResponseHandler: onRawCall,
 	usageHandler: onCallUsage,
 });
@@ -102,6 +108,14 @@ export const reply = tutor.generateAction<object, DataModel, ToolSet>({
 	},
 });
 
+/** Whether a saved tool result put a question on screen, which ends its turn. */
+const asks = (part: { type: string; toolName?: string; output?: unknown }) =>
+	part.type === "tool-result" &&
+	questionIn({
+		toolName: part.toolName ?? "",
+		output: (part.output as { value?: unknown } | undefined)?.value,
+	}) !== undefined;
+
 // A turn saves at most two messages per step (stopWhen), after its prompt.
 const turnMessages = 20;
 
@@ -127,7 +141,9 @@ export async function answerAgain(
 	);
 	const prompt = page.find((m) => m.message?.role === "user");
 	const last = page[0];
-	const answered = last?.message?.role === "assistant" && !last.tool;
+	const answered =
+		(last?.message?.role === "assistant" && !last.tool) ||
+		(last?.message?.role === "tool" && last.message.content.some(asks));
 	if (!prompt || answered) return false;
 	await checkPayer(ctx.db, conversation);
 	// Goes on from the steps the failed run saved.

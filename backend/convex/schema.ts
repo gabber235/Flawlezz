@@ -31,20 +31,46 @@ export default defineSchema({
 		provider,
 		// A trial lesson runs on our hosted key and is charged to the learner's trial.
 		trial: v.optional(v.boolean()),
-		// A lesson started from a home proposal opens on the app's note of the agreed step, which
-		// is the first turn's prompt and which the learner never sees (see home.startLesson).
+		// A lesson started from a home proposal or a material opens on the app's note of what it is
+		// about, which is the first turn's prompt and which the learner never sees (see
+		// home.startLesson and materials.study).
 		openingMessageId: v.optional(v.string()),
+		// The press of Study this that started the lesson, so a retry finds it again. The material
+		// may since be removed: the opening note holds the lesson's own copy.
+		launch: v.optional(
+			v.object({ key: v.string(), materialId: v.id("materials") }),
+		),
 		// When the learner last said something, set by lessons.send, or when they pressed Start on
-		// a home proposal. A lesson nobody spoke in has none, as does one from before this field:
-		// lessons.list reads its thread instead.
+		// a home proposal or Study this on a material. A lesson nobody spoke in has none, as does
+		// one from before this field: lessons.list reads its thread instead.
 		lastActivityAt: v.optional(v.number()),
-		// The learner's first message, cut short, or the agreed step's title for a lesson started
-		// from home, so a list can show what the lesson is about.
+		// The learner's first message, cut short, or the title of the agreed step or material for a
+		// lesson started from one, so a list can show what the lesson is about.
 		preview: v.optional(v.string()),
 	})
 		.index("by_thread", ["threadId"])
 		.index("by_user", ["userId"])
-		.index("by_user_activity", ["userId", "lastActivityAt"]),
+		.index("by_user_activity", ["userId", "lastActivityAt"])
+		.index("by_user_launch", ["userId", "launch.key"]),
+
+	// A text the learner saved in their Library to study (convex/materials.ts). `chars` is its
+	// length in code points; neither it nor the text changes after it is saved. The app names the
+	// save with `saveKey`, so a retry finds the same material instead of adding it twice.
+	materials: defineTable({
+		userId: v.string(),
+		saveKey: v.string(),
+		title: v.string(),
+		chars: v.number(),
+	})
+		.index("by_user", ["userId"])
+		.index("by_user_save", ["userId", "saveKey"]),
+
+	// Each material's text, one row per material, apart from it so that listing a Library and
+	// adding up its size read no texts.
+	materialTexts: defineTable({
+		materialId: v.id("materials"),
+		text: v.string(),
+	}).index("by_material", ["materialId"]),
 
 	// One visit to the home chat: a fresh Agent thread each time the learner comes to the home
 	// screen on purpose, where the tutor proposes what to do next and plans with them. A visit

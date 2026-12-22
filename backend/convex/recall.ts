@@ -5,13 +5,16 @@
 // twice. Based on earlier research: notes after the message beat notes in the instructions,
 // approximate vector search missed most true matches, and changing the start of the prompt
 // breaks the provider's cache.
+//
+// The same context handler keeps a lesson's study material in view: the Agent sends only a
+// thread's latest messages, and the material stands in the first one.
 
 import type { LanguageModelV4 } from "@ai-sdk/provider";
 import type { ContextHandler } from "@convex-dev/agent";
 import { embedMany, generateText, type ModelMessage, Output } from "ai";
 import { v } from "convex/values";
 import { z } from "zod";
-import { internal } from "./_generated/api.js";
+import { components, internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
 import {
 	type ActionCtx,
@@ -279,6 +282,53 @@ function withNotes(m: ModelMessage, text: string): ModelMessage {
 	return { ...m, content: [...parts, { type: "text", text }] };
 }
 
+/**
+ * The app's hidden note a lesson or home visit opened on, or null for one the learner opened.
+ * `material` tells whether it holds the text the lesson studies (see materials.study).
+ */
+export const openingOf = internalQuery({
+	args: { threadId: v.string() },
+	returns: v.union(
+		v.object({ text: v.string(), material: v.boolean() }),
+		v.null(),
+	),
+	handler: async (ctx, { threadId }) => {
+		const lesson = await ctx.db
+			.query("lessons")
+			.withIndex("by_thread", (q) => q.eq("threadId", threadId))
+			.unique();
+		const opened =
+			lesson ??
+			(await ctx.db
+				.query("homeVisits")
+				.withIndex("by_thread", (q) => q.eq("threadId", threadId))
+				.unique());
+		if (!opened?.openingMessageId) return null;
+		const [note] = await ctx.runQuery(
+			components.agent.messages.getMessagesByIds,
+			{ messageIds: [opened.openingMessageId], threadId },
+		);
+		return note?.message
+			? {
+					text: textOf(note.message as ModelMessage),
+					material: Boolean(lesson?.launch),
+				}
+			: null;
+	},
+});
+
+/** A material's opening note, sent again once the lesson has outgrown the messages it began with. */
+const reopened = (note: string): ModelMessage => ({
+	role: "user",
+	content: [
+		{ type: "text", text: note },
+		{
+			type: "text",
+			text: "(Note from the app: that is how this lesson opened. It has gone on since, and its first messages are left out here. Carry on from the messages below.)",
+		},
+	],
+});
+
 const record = v.object({
 	turn: v.string(),
 	kept: v.array(v.id("notes")),
@@ -376,9 +426,9 @@ async function recallTurn(
 /**
  * The tutor's context handler: recalls notes for the new message and places every turn's
  * notes after its message. A recall that fails leaves the turn without notes; the reply goes
- * on.
+ * on. A lesson on a material keeps the note that holds it, once, however long it gets.
  */
-export const placeNotes: ContextHandler = async (ctx, args) => {
+export const tutorContext: ContextHandler = async (ctx, args) => {
 	const { allMessages, inputPrompt, threadId } = args;
 	if (!threadId) return allMessages;
 	const turns = [
@@ -389,6 +439,10 @@ export const placeNotes: ContextHandler = async (ctx, args) => {
 		turns,
 	});
 	const records = new Map(saved.map((r) => [r.turn, r]));
+	const opening: { text: string; material: boolean } | null =
+		await ctx.runQuery(internal.recall.openingOf, { threadId });
+	const isOpening = (m: ModelMessage) =>
+		opening !== null && m.role === "user" && textOf(m) === opening.text;
 	const prompt = inputPrompt.at(-1);
 	const turn = turnOf(prompt);
 	if (prompt && turn && !records.has(turn)) {
@@ -399,7 +453,10 @@ export const placeNotes: ContextHandler = async (ctx, args) => {
 				threadId,
 				turn,
 				prompt,
-				allMessages.slice(0, allMessages.indexOf(prompt)),
+				// The judge reads what was said; the app's note is not the learner speaking.
+				allMessages
+					.slice(0, allMessages.indexOf(prompt))
+					.filter((m) => !isOpening(m)),
 				shown,
 			);
 			if (made) records.set(turn, made);
@@ -407,8 +464,11 @@ export const placeNotes: ContextHandler = async (ctx, args) => {
 			console.error("Could not recall notes", error);
 		}
 	}
-	return allMessages.map((m) => {
+	const placed = allMessages.map((m) => {
 		const text = records.get(turnOf(m) ?? "")?.text;
 		return text ? withNotes(m, text) : m;
 	});
+	return opening?.material && !allMessages.some(isOpening)
+		? [reopened(opening.text), ...placed]
+		: placed;
 };
