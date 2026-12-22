@@ -1,0 +1,26 @@
+name: learner
+description: Flawlezz learner app.
+resolution: workspace
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  dartvex: ^0.4.2
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  http: ^1.6.0
+  learner_ui:
+  material_ui: ^1.1.0
+  visual_kit:
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
