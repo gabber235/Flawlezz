@@ -18,17 +18,15 @@ no_proof = ["*.md", "docs/**", "experiments/**", "spikes/**"]
 clone = ["node_modules", "engine/node_modules", "screen/node_modules", "protocol/node_modules"]
 clone_when = ["bun.lock"]
 
-# CI proves on Namespace runners (.github/workflows/proof.yml), one leg per platform. A Mac runner
-# costs many times a Linux one, so every check runs on Linux unless it builds code only a Mac
-# builds (the shell, the sandbox's Mac side, the app the release ships), which names the Mac in
-# `on`. The Linux leg also boots the sandbox's VMs with KVM, which no Mac runner can.
+# GitHub-hosted runners run the proof in .github/workflows/proof.yml. Linux is the
+# default and boots the sandbox VMs with KVM. Mac-specific checks opt in with `on`.
 [platform.mac]
-runs-on = "namespace-profile-flawlezz-mac"
+runs-on = "macos-latest"
 os = "macos"
-matrix = { no_vm = "the Namespace Mac runner is a VM without nested virtualization" }
+matrix = { no_vm = "the GitHub-hosted Mac runner is a VM without nested virtualization" }
 
 [platform.linux]
-runs-on = "namespace-profile-flawlezz-linux"
+runs-on = "ubuntu-latest"
 os = "linux"
 default = true
 
@@ -37,15 +35,22 @@ default = true
 [check.tsc]
 run = "tsc -p ."
 
-# The Convex backend has its own settings (backend/tsconfig.json).
+# The Convex backend has its own settings (backend/tsconfig.json). It is a check of its own, not
+# a copy of the piece's tsc, so it names its stage: the same as tsc.
 [check."tsc/backend"]
 run = "tsc -p backend"
+stage = "working"
 
 # Biome reads only the application code: it skips what git ignores (biome.json turns on its git
 # ignore file, which keeps it out of .devenv and build output), the reference folders, Tauri's
-# generated files and the changelog release-please writes in its own style on every release.
+# generated files, the changelog release-please writes in its own style on every release, the
+# code Convex generates for the backend and its auth component, and the visual eval's recorded
+# runs (output kept as evidence, not code).
 [settings.biome.files]
-includes = ["**", "!.claude", "!.agents", "!.codex", "!.cursor", "!experiments", "!spikes", "!shell/gen", "!CHANGELOG.md"]
+includes = [
+  "**", "!.claude", "!.agents", "!.codex", "!.cursor", "!experiments", "!spikes", "!shell/gen", "!CHANGELOG.md",
+  "!packages/visual_script/eval/runs", "!backend/convex/_generated", "!backend/convex/betterAuth/_generated",
+]
 
 # Rust: the rust piece runs fmt, clippy and tests in each Cargo project (shell, sandbox). The
 # shell compiles only once the engine binary and the screen it bundles exist, which `shell-deps`
