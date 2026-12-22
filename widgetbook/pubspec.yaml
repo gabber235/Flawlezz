@@ -10,6 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  learner_ui:
+  material_ui: ^1.1.0
   visual_kit:
   widgetbook: ^3.25.0
 
