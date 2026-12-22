@@ -370,7 +370,12 @@ void main() {
     await t.pump();
     expect(find.text('Deleting…'), findsOneWidget);
     await t.tap(find.byTooltip('Edit Pace'));
-    await t.tap(find.text('Home'));
+    final home = find.ancestor(
+      of: find.text('Home'),
+      matching: find.bySubtype<TextButton>(),
+    );
+    expect(t.widget<TextButton>(home).onPressed, isNull);
+    await t.binding.handlePopRoute();
     await t.pump();
     expect(find.byType(TextField), findsNothing);
     expect(exits, 0);
