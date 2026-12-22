@@ -101,7 +101,7 @@ async function meter(
 	const { userId, threadId } = args;
 	if (!(userId && threadId)) return;
 	const lesson: { trial?: boolean } | null = await ctx.runQuery(
-		internal.lessons.byThread,
+		internal.conversations.byThread,
 		{ threadId },
 	);
 	await ctx.runMutation(internal.usage.record, {

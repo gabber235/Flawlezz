@@ -2,20 +2,21 @@
 
 import type { LanguageModelV4 } from "@ai-sdk/provider";
 import { Agent, mockModel } from "@convex-dev/agent";
-import { stepCountIs } from "ai";
+import { stepCountIs, type ToolSet } from "ai";
 import { ConvexError } from "convex/values";
 import { components, internal } from "./_generated/api.js";
 import type { DataModel } from "./_generated/dataModel.js";
 import type { ActionCtx } from "./_generated/server.js";
+import type { Conversation } from "./conversations.ts";
 import { required } from "./env.ts";
 import { openKey } from "./keys.ts";
 import { onCallUsage, onRawCall } from "./logs.ts";
 import { trialModel, tutorModel } from "./models.ts";
 import { profileSection } from "./profile.ts";
-import { tutorInstructions } from "./prompt.ts";
+import { homeInstructions, tutorInstructions } from "./prompt.ts";
 import { placeNotes } from "./recall.ts";
 import { scriptedTutor } from "./scripted.ts";
-import { tutorTools } from "./tools.ts";
+import { homeTools, tutorTools } from "./tools.ts";
 
 export { scriptedReply } from "./scripted.ts";
 
@@ -39,12 +40,8 @@ export const tutor = new Agent(components.agent, {
 
 async function modelFor(
 	ctx: ActionCtx,
-	threadId: string,
+	lesson: Conversation,
 ): Promise<LanguageModelV4> {
-	const lesson = await ctx.runQuery(internal.lessons.byThread, { threadId });
-	if (!lesson) {
-		throw new ConvexError("No such lesson");
-	}
 	if (lesson.trial) {
 		// Checked before every turn: a trial that ended or spent its budget answers no more.
 		const blocked = await ctx.runQuery(internal.trials.activeTrial, {
@@ -68,20 +65,39 @@ async function modelFor(
 
 /**
  * A turn's reply, run as a durable job: the prompt's save schedules it in the same
- * transaction, and the Agent runs it again after a crash or a deploy.
+ * transaction, and the Agent runs it again after a crash or a deploy. The instructions and
+ * tools are picked per turn too: a lesson's, or the home chat's.
  */
-export const reply = tutor.generateAction<object, DataModel>({
+export const reply = tutor.generateAction<object, DataModel, ToolSet>({
 	prepareCall: async (
 		ctx,
-		{ threadId, userId },
-	): Promise<{ model: LanguageModelV4; instructions: string }> => {
-		const shown: { goal: string | null; examDate: string | null } | null =
-			userId ? await ctx.runQuery(internal.profile.ofUser, { userId }) : null;
-		const profile: string = shown ? profileSection(shown) : "";
+		{ threadId },
+	): Promise<{
+		model: LanguageModelV4;
+		instructions: string;
+		tools: ToolSet;
+	}> => {
+		const found: Conversation | null = await ctx.runQuery(
+			internal.conversations.byThread,
+			{ threadId },
+		);
+		if (!found) {
+			throw new ConvexError("No such lesson");
+		}
+		const shown: { goal: string | null; examDate: string | null } =
+			await ctx.runQuery(internal.profile.ofUser, { userId: found.userId });
+		const home = found.place === "home";
 		return {
-			model: await modelFor(ctx, threadId),
+			model: await modelFor(ctx, found),
 			// The profile goes last: it changes rarely, and only the end of the instructions.
-			instructions: [tutorInstructions, profile].filter(Boolean).join("\n\n"),
+			instructions: [
+				home ? homeInstructions : tutorInstructions,
+				profileSection(shown),
+			]
+				.filter(Boolean)
+				.join("\n\n"),
+			// The home chat plans and remembers but never grades: grades come from lessons.
+			tools: home ? homeTools : tutorTools,
 		};
 	},
 });
