@@ -25,6 +25,16 @@ Home subscribes to `home:messages` and `home:next` together. Send free text or t
 
 **History** reopens a saved lesson with its original provider. **Memory** lets you edit notes, your goal and exam date, inspect the ideas you have practised and choose whether extra model calls find relevant notes. Returning from either view keeps the current home draft.
 
+## Study from your Library
+
+Open **Library** on Home and choose **Add material**. Paste your notes or choose a UTF-8 `.txt`, `.md` or `.markdown` file up to 1 MiB. Check the title and text before you save. The app reads the file on this device. Only the title and reviewed text are saved to your account. A title can have 120 characters and a text can have 40,000. The Library can hold 100 texts and one million characters in total.
+
+**Study this** starts a lesson with the connection shown on the page. The full text goes to your AI provider on every turn, which can increase costs. Removing a book from the Library leaves a copy in lessons you already started. Model logs can also contain the text. You can turn off new logs in Connections.
+
+## Answer a question
+
+Choose an option, drag the steps into order or use their arrow buttons, or type a value and adjust it with the number controls. A selection fills in the answer line. Add your reasoning or replace the answer with your own words before sending. Revisit past questions in the Notebook without changing your current draft.
+
 Home and lessons typeset completed dollar-delimited equations. Wide formulas scroll horizontally. On desktop, Enter sends an answer and Shift+Enter adds a line. Escape closes the notebook or returns to the latest turn.
 
 Open **Notebook** to revisit an exchange, then **Back to latest** to continue. Reconnect reads the same thread. If the tutor failed or stopped responding, an explicit retry can ask the server to finish the saved turn. A reply already running or complete is left alone. If a send response is lost, the app checks for the message before restoring an unsent draft. If a trial ends, runs out or a key is missing, choose a connection to carry the rejected draft into a new lesson. Review and send it explicitly. Drafts stay in memory and clear on ordinary leave or sign-out.
@@ -33,7 +43,7 @@ Open **Notebook** to revisit an exchange, then **Back to latest** to continue. R
 
 The app checks for an active lesson before touching home. Home saves its random visit key before `home:open` and records when the app first hides. Returning or restarting under an hour away uses the same key. At an hour away it generates a new key and clears the draft. If the OS kills the process without a hide event, the last open or resume time is the fallback. No conversation text is stored in secure storage.
 
-Run `flutter test` here for injected HTTP and storage fixtures. In Widgetbook, open **Screens → Sign in**, **Screens → Model connection**, **Screens → Tutor home**, **Screens → Tutor memory** and **Screens → Typed lesson** for the shared forms. Run `flutter test test/catalogue_test.dart --plain-name 'Tutor home'` there for phone and desktop fixtures in both themes.
+Run `flutter test` here for injected HTTP and storage fixtures. In Widgetbook, open **Screens → Sign in**, **Screens → Model connection**, **Screens → Tutor home**, **Screens → Tutor memory**, **Screens → Study library** and **Screens → Typed lesson** for the shared forms. Run `flutter test test/catalogue_test.dart --plain-name 'Tutor home'` there for phone and desktop fixtures in both themes.
 
 ## Desktop preview
 
@@ -55,4 +65,4 @@ flutter test --no-pub --dart-define=BACKEND_REF=HEAD tool/home_convex_test.dart
 
 Set `CONVEX_LOCAL_BACKEND` to the extracted executable if it lives elsewhere. With dependencies and the ref cached, only the last three commands are needed. Ordinary `flutter test` stays offline.
 
-The test exports backend source into a temporary directory, starts a new loopback instance with a private home and database, and reads a log-only code in memory. It uses mock secure storage, a dummy key and `TUTOR_SCRIPT=1`. The test signs in through the form, saves a dummy key and negotiates a 20-minute plan down to five through the normal tutor tool. It checks one Start and one answer across resume, restart and History, the one-hour home boundary, a saved goal, draft retention and sign-out. Teardown stops the backend and deletes its data.
+The test exports backend source into a temporary directory, starts a new loopback instance with a private home and database, and reads a log-only code in memory. It uses mock secure storage, a dummy key and `TUTOR_SCRIPT=1`. The test signs in through the form, saves a dummy key and negotiates a 20-minute plan down to five through the normal tutor tool. It checks one Start and one answer across resume, restart and History, the one-hour home boundary, a saved goal, draft retention and sign-out. It also drops successful save and start responses, checks that retries produce one book and one lesson, answers a choice, restores a number question with no surrounding text and reopens the lesson after deleting the book. Teardown stops the backend and deletes its data.

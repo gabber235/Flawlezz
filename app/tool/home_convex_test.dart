@@ -249,9 +249,7 @@ void main() {
     // Check that the tutor's settings survive a fresh read without opening
     // another visit or dropping the home draft.
     Future<void> memory() async {
-      final button = find.byTooltip('Memory');
-      await until('memory shortcut', () => button.evaluate().isNotEmpty);
-      await t.tap(button);
+      await tap('Memory');
       await see('What your tutor remembers');
     }
 
@@ -283,7 +281,7 @@ void main() {
     // Simulate losing a successful response on both writes. A deliberate
     // retry must find the same text and the same lesson, even over HTTP.
     Future<void> library() async {
-      await t.tap(find.byTooltip('Library'));
+      await tap('Library');
       await see('Add material');
     }
 

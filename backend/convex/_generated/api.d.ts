@@ -13,6 +13,8 @@ import type * as auth from "../auth.js";
 import type * as conversations from "../conversations.js";
 import type * as crons from "../crons.js";
 import type * as email from "../email.js";
+import type * as emailCode from "../emailCode.js";
+import type * as emailPicture from "../emailPicture.js";
 import type * as env from "../env.js";
 import type * as home from "../home.js";
 import type * as http from "../http.js";
@@ -48,6 +50,8 @@ declare const fullApi: ApiFromModules<{
   conversations: typeof conversations;
   crons: typeof crons;
   email: typeof email;
+  emailCode: typeof emailCode;
+  emailPicture: typeof emailPicture;
   env: typeof env;
   home: typeof home;
   http: typeof http;

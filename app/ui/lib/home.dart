@@ -268,21 +268,17 @@ class _HomeStageState extends State<HomeStage> {
           else
             Flexible(
               flex: label.length,
-              child: Tooltip(
-                message: label,
-                excludeFromSemantics: true,
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.symmetric(horizontal: stacked ? 2 : 8),
-                    foregroundColor: s.ink,
-                  ),
-                  onPressed: action,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: width < 360 ? 13 : 15),
-                  ),
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.symmetric(horizontal: stacked ? 2 : 8),
+                  foregroundColor: s.ink,
+                ),
+                onPressed: action,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: width < 360 ? 13 : 15),
                 ),
               ),
             ),
