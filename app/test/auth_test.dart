@@ -112,6 +112,21 @@ void main() {
     },
   );
 
+  testWidgets('a code that was not sent keeps the learner on the email step', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final auth = fixture((_) async => http.Response('private response', 502));
+    await tester.pumpWidget(Learner(auth: auth));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'sam@example.test');
+    await tester.ensureVisible(find.text('Send code'));
+    await tester.tap(find.text('Send code'));
+    await tester.pumpAndSettle();
+    expect(find.text(AuthFailure.codeNotSent.message), findsOneWidget);
+    expect(find.text('Send code'), findsOneWidget);
+  });
+
   test('expired session or missing learner clears storage', () async {
     final expired = fixture((_) async => http.Response('{}', 401));
     expect(await expired.restore(), isNull);
