@@ -5,6 +5,7 @@ import { mcp } from "@better-auth/mcp";
 import { createClient, type GenericCtx } from "@convex-dev/better-auth";
 import { convex } from "@convex-dev/better-auth/plugins";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { bearer, emailOTP, jwt } from "better-auth/plugins";
 import { ConvexError } from "convex/values";
 import { components } from "./_generated/api.js";
@@ -69,11 +70,39 @@ export const tablesOnly: Settings = {
 /** The MCP server's address: the resource its OAuth tokens are bound to. */
 export const mcpResource = (site = deployment().site) => `${site}/mcp`;
 
+/**
+ * Sends sign in codes and fails the request when one was not sent. Better Auth logs an error
+ * from `sendVerificationOTP` and still answers success, so the hook after the endpoint reports
+ * it. Holds one request's outcome: make one per request.
+ */
+function codeSender() {
+	let failed = false;
+	return {
+		send: async ({ email, otp }: { email: string; otp: string }) => {
+			try {
+				await sendCode(email, otp);
+			} catch (error) {
+				failed = true;
+				throw error;
+			}
+		},
+		report: createAuthMiddleware(async () => {
+			if (failed) {
+				throw new APIError("BAD_GATEWAY", {
+					code: "CODE_NOT_SENT",
+					message: "The code could not be sent. Try again in a minute.",
+				});
+			}
+		}),
+	};
+}
+
 export const createAuthOptions = (
 	ctx: GenericCtx<DataModel>,
 	{ secret, site }: Settings = deployment(),
-) =>
-	({
+) => {
+	const codes = codeSender();
+	return {
 		database: authComponent.adapter(ctx),
 		secret,
 		baseURL: site,
@@ -85,11 +114,12 @@ export const createAuthOptions = (
 		// Convex function does not keep. On always, stored in the component's table, so code
 		// requests (3 a minute) and sign in attempts stay limited.
 		rateLimit: { enabled: true, storage: "database" },
+		hooks: { after: codes.report },
 		plugins: [
 			emailOTP({
 				otpLength: 6,
 				storeOTP: "hashed",
-				sendVerificationOTP: ({ email, otp }) => sendCode(email, otp),
+				sendVerificationOTP: codes.send,
 			}),
 			// bearer() lets a native app keep its session token without cookies.
 			bearer(),
@@ -112,7 +142,8 @@ export const createAuthOptions = (
 				refreshTokenReuseInterval: 0,
 			}),
 		],
-	}) satisfies BetterAuthOptions;
+	} satisfies BetterAuthOptions;
+};
 
 export const createAuth = (ctx: GenericCtx<DataModel>) =>
 	betterAuth(createAuthOptions(ctx));

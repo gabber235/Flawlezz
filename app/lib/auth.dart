@@ -16,6 +16,9 @@ enum AuthFailure implements Exception {
     'That code is invalid or expired. Try again or request a new code.',
   ),
   invalidEmail('Check your email address and try again.'),
+  codeNotSent(
+    'We couldn’t send your code. Wait a minute, then tap Send code again.',
+  ),
   limited('Too many attempts. Wait a minute and try again.'),
   storage(
     'Couldn’t access secure storage. Unlock your keychain and try again.',
@@ -189,6 +192,10 @@ class Auth {
     if (response.statusCode == 400 &&
         path == 'email-otp/send-verification-otp') {
       throw AuthFailure.invalidEmail;
+    }
+    if (response.statusCode == 502 &&
+        path == 'email-otp/send-verification-otp') {
+      throw AuthFailure.codeNotSent;
     }
     if (response.statusCode != 200 &&
         !(bearer != null && response.statusCode == 401)) {
