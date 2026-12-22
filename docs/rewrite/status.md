@@ -6,13 +6,15 @@ Updated 22 December 2026 · [Product decisions and full roadmap](README.md)
 
 ## Now
 
-**0.4.0+1 is a development preview.** The [learner app](../../app/README.md) includes an offline sample with hints, a typed lesson notebook, equation rendering, editable tutor memory, model key management and recovery of unanswered turns. The desktop packaging script targets the EU development deployment. Linux starts with a temporary keyring and offers recovery without one. The local Nix build depends on the build machine. Windows and macOS packaging still need a native run.
+**0.5.0+2 is a development preview.** The Library accepts pasted text and UTF-8 text or Markdown files. A lesson can ask a choice, an ordering or a numeric question, and free text is always available. The [learner app](../../app/README.md) includes an offline sample with hints, a typed lesson notebook, equation rendering, editable tutor memory, model key management and recovery of unanswered turns. The desktop packaging script targets the EU development deployment. Linux starts with a temporary keyring and offers recovery without one. The local Nix build depends on the build machine. Both the universal Mac archive and the iOS simulator app built on Apple silicon. The Mac preview requires macOS 13 or later. It has an ad hoc signature and is not notarized. Windows packaging still needs a native run.
 
-The [local regression](../../app/tool/home_convex_test.dart) signs in through Flutter with a local code, shortens a 20-minute suggestion to five through the scripted tutor, starts once and sends one answer. It checks an 80-minute absence, a restart, the one-hour home boundary, a goal saved and read back, draft retention, reopening the lesson from History and sign-out. This uses mock secure storage. It does not exercise email delivery or a paid provider.
+**Linux desktop check.** With a temporary GNOME keyring, a local code and a scripted tutor, the debug app imported Markdown through the GTK picker and started a lesson. After killing and reopening the app, the same unanswered question appeared without a sign-in prompt. The Notebook showed the answer once. History reopened the lesson. Signing out and restarting returned to the sign-in screen. The Nix build locates GTK's settings at build time because the picker aborted without them.
 
-The table below records earlier merged work. The preview still needs a backend rollout for reply recovery and an authenticated cloud check.
+The [local regression](../../app/tool/home_convex_test.dart) signs in through Flutter with a local code, shortens a 20-minute suggestion to five through the scripted tutor, starts once and sends one answer. It checks an 80-minute absence, a restart, the one-hour home boundary, a goal saved and read back, draft retention, reopening the lesson from History and sign-out. It also checks an interrupted save and lesson start, all three interactive question types, deleting a text and reopening its lesson from History. This uses mock secure storage. It does not exercise email delivery or a paid provider.
 
-**One real lesson passed on 22 December 2026.** The Flutter widgets ran against a local backend with Claude Sonnet 5.5 through OpenRouter. The learner signed in with a logged code, shortened a 20-minute plan to 5 minutes, pressed Start and gave four answers. The lesson resumed after a restart with nothing sent twice. The next visit named what was still missing and proposed it. The lesson and both home visits cost about $0.14. It ran in the Flutter test harness on Linux with mock secure storage, so native storage and a real device are still unproven.
+The table below records earlier merged work. The EU development deployment now has the lesson retry, Library and question APIs. Both Resend settings are present. The signed-out health checks passed, including denial of Library access. Email delivery and an authenticated cloud lesson are still unverified.
+
+**One real lesson passed on 22 December 2026.** The Flutter widgets ran against a local backend with Claude Sonnet 5.5 through OpenRouter. The learner signed in with a logged code, shortened a 20-minute plan to 5 minutes, pressed Start and gave four answers. The lesson resumed after a restart with nothing sent twice. The next visit named what was still missing and proposed it. The lesson and both home visits cost about $0.14. It ran in the Flutter test harness on Linux with mock secure storage, so that run did not exercise native storage or a phone.
 
 | Work                                                                                                                                       | Verified so far                                                                                                                                                                                                                                                                  | Still to check                                                                                                              |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -31,7 +33,7 @@ The table below records earlier merged work. The preview still needs a backend r
 
 ## Next
 
-1. Deploy the new backend to EU development, configure email delivery and verify cloud sign-in.
+1. Verify email delivery, cloud sign-in and a lesson on the EU development backend.
 2. Exercise the milestone on the Mac's iOS simulator and a desktop client. Check an expired session and an exhausted trial. Measure delay to the first visible words separately from the time to finish a turn.
 
 ## What we have proved
@@ -41,7 +43,7 @@ The table below records earlier merged work. The preview still needs a backend r
 
 ## Blockers and decisions
 
-- Cloud sign-in needs a Resend sender and credential. Keep logged codes confined to local tests.
+- Keep logged codes confined to local tests. The EU development backend has no R2 archive, Apple or Google sign-in configuration, or MCP administrator list.
 - The Mac has Flutter and Xcode. T3 reported no simulator devices and a missing agent-device installation. Use the simulator for this milestone. Real microphone and phone performance remain unmeasured.
 - Paid evaluations are paused. Revisit tutor tone, memory, date handling and output limits with real traces when available and permitted. No passing baseline has been established.
 - The first interaction uses typing while voice is in development. Preserve the stage and notebook design. The first app stays available as v0.3.1 until the replacement supports daily study.

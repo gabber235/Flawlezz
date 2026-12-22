@@ -29,6 +29,7 @@ class LessonPage extends StatefulWidget {
     required this.compact,
     required this.answering,
     this.illustration,
+    this.question,
   });
   final Exchange turn;
 
@@ -41,7 +42,7 @@ class LessonPage extends StatefulWidget {
 
   /// Has focus while the learner writes an answer.
   final FocusNode answering;
-  final Widget? illustration;
+  final Widget? illustration, question;
 
   @override
   State<LessonPage> createState() => _LessonPageState();
@@ -146,14 +147,35 @@ class _LessonPageState extends State<LessonPage> {
                     ? 36
                     : 27,
               );
-        final reply = widget.illustration == null
+        final art = widget.illustration;
+        final panel = widget.question;
+        final contextBlock = art == null
             ? text
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [art, const SizedBox(height: 18), text],
+              );
+        // On a laptop the illustration used to push every choice below the
+        // fold. Give the diagram and the question their own columns.
+        final spread = roomy && words == null && art != null && panel != null;
+        final reply = panel == null
+            ? contextBlock
+            : spread
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  widget.illustration!,
-                  const SizedBox(height: 18),
-                  text,
+                  Expanded(child: contextBlock),
+                  SizedBox(width: widget.compact ? 24 : 48),
+                  Expanded(child: panel),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  contextBlock,
+                  if (turn.reply.isNotEmpty || art != null)
+                    const SizedBox(height: 18),
+                  panel,
                 ],
               );
         return Stack(
@@ -180,7 +202,11 @@ class _LessonPageState extends State<LessonPage> {
                       child: Center(
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
-                            maxWidth: margin && words != null ? 880 : 640,
+                            maxWidth: spread
+                                ? 1000
+                                : margin && words != null
+                                ? 880
+                                : 640,
                           ),
                           child: margin && words != null
                               ? Row(

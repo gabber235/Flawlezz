@@ -150,11 +150,15 @@ class _Row extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (turn.reply.isNotEmpty) ...[
+                  if (turn.reply.isNotEmpty || turn.question != null) ...[
                     const SizedBox(height: 5),
                     Text.rich(
                       tutorSpan(
-                        turn.reply.replaceAll(RegExp(r'\s+'), ' '),
+                        [
+                          if (turn.reply.isNotEmpty) turn.reply,
+                          if (turn.question case final question?)
+                            question.prompt,
+                        ].join(' ').replaceAll(RegExp(r'\s+'), ' '),
                         base.copyWith(
                           fontSize: 15.5,
                           height: 1.4,

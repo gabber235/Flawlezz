@@ -12,9 +12,9 @@
 // fail only one judge found is a warning to read. Every run is saved in eval/runs/.
 
 import type { LanguageModelV4 } from "@ai-sdk/provider";
-import { listMessages, type MessageDoc } from "@convex-dev/agent";
+import type { MessageDoc } from "@convex-dev/agent";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
-import { api, components } from "../convex/_generated/api.js";
+import { api } from "../convex/_generated/api.js";
 import { defaultModels } from "../convex/models.ts";
 import { signIn, testBackend } from "../test/setup.ts";
 import {
@@ -26,6 +26,7 @@ import {
 } from "./judge.ts";
 import { type Line, learnerModelId, learnerSays } from "./learner.ts";
 import { fastSet, type Learner, learners } from "./learners.ts";
+import { messagesOf, replyTo } from "./reply.ts";
 
 const args = Bun.argv.slice(2);
 const flag = (name: string) => {
@@ -60,47 +61,6 @@ const withCost = (id: string): LanguageModelV4 =>
 	openRouter(id, { usage: { include: true } });
 const learnerModel = withCost(learnerModelId);
 const judges = judgeIds.map((id) => ({ id, model: withCost(id) }));
-
-type Backend = Awaited<ReturnType<typeof testBackend>>;
-
-/** Waits for the tutor's reply to the last message and returns its text. */
-async function replyTo(t: Backend, threadId: string): Promise<string> {
-	for (let i = 0; i < 600; i++) {
-		await Bun.sleep(50);
-		await t.finishInProgressScheduledFunctions();
-		const docs = await messagesOf(t, threadId);
-		const lastUser = docs.findLastIndex((d) => d.message?.role === "user");
-		const after = docs.slice(lastUser + 1);
-		const failed = after.find((d) => d.status === "failed");
-		if (failed) throw new Error(`The tutor failed: ${failed.error ?? "?"}`);
-		const answer = after.findLast(
-			(d) =>
-				d.message?.role === "assistant" && d.status === "success" && d.text,
-		);
-		if (answer && !(await pending(t))) return answer.text ?? "";
-	}
-	throw new Error("No reply within 30 seconds of checks");
-}
-
-const pending = (t: Backend) =>
-	t.run(
-		async (ctx) =>
-			(
-				await ctx.db.system
-					.query("_scheduled_functions")
-					.filter((q) => q.eq(q.field("state.kind"), "pending"))
-					.collect()
-			).length > 0,
-	);
-
-const messagesOf = (t: Backend, threadId: string): Promise<MessageDoc[]> =>
-	t.run(async (ctx) => {
-		const { page } = await listMessages(ctx, components.agent, {
-			threadId,
-			paginationOpts: { numItems: 1000, cursor: null },
-		});
-		return page.sort((a, b) => a.order - b.order || a.stepOrder - b.stepOrder);
-	});
 
 const short = (value: unknown) => {
 	const text = typeof value === "string" ? value : JSON.stringify(value);
@@ -174,7 +134,7 @@ async function play(card: Learner): Promise<Played> {
 			while (say) {
 				await me.as.mutation(api.lessons.send, { threadId, text: say });
 				lines.push({ who: "learner", text: say });
-				lines.push({ who: "tutor", text: await replyTo(t, threadId) });
+				lines.push({ who: "tutor", text: await replyTo(t, me.as, threadId) });
 				if (lines.length >= card.turns * 2) break;
 				const next = await learnerSays(learnerModel, card, lesson, lines);
 				costUsd.learner += next.costUsd;

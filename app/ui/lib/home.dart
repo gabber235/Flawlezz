@@ -18,6 +18,7 @@ class HomeStage extends StatefulWidget {
     required this.connections,
     this.history,
     this.memory,
+    this.library,
     this.notice,
     this.retry,
     this.manual,
@@ -30,7 +31,13 @@ class HomeStage extends StatefulWidget {
   final TextEditingController draft;
   final Proposal? proposal;
   final ValueChanged<String>? send;
-  final VoidCallback? start, history, memory, connections, retry, manual;
+  final VoidCallback? start,
+      history,
+      memory,
+      library,
+      connections,
+      retry,
+      manual;
   final String? notice;
   final bool retryStart, retryReply;
 
@@ -91,7 +98,8 @@ class _HomeStageState extends State<HomeStage> {
                               children: [
                                 for (final (index, turn)
                                     in widget.turns.indexed)
-                                  _turn(s, turn, index == 0, wide, compact),
+                                  if (turn.text.isNotEmpty)
+                                    _turn(s, turn, index == 0, wide, compact),
                                 if (widget.notice case final notice?)
                                   Semantics(
                                     liveRegion: true,
@@ -213,65 +221,82 @@ class _HomeStageState extends State<HomeStage> {
   }
 
   Widget _header(Study s, bool compact, double width) {
-    final full = width >= 940 && !compact;
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: compact ? 0 : 10),
-      child: SizedBox(
-        width: double.infinity,
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (full) const Wordmark() else const FoldedBird(size: 34),
-                SizedBox(width: full ? 18 : 6),
-                Flexible(
-                  child: Text(
-                    widget.payment,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: s.muted, fontSize: 14),
-                  ),
-                ),
-              ],
-            ),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                for (final (icon, label, action) in [
-                  (Icons.history_rounded, 'History', widget.history),
-                  (Icons.auto_stories_outlined, 'Memory', widget.memory),
-                  (Icons.tune_rounded, 'Connections', widget.connections),
-                ])
-                  if (full)
-                    TextButton.icon(
-                      icon: Icon(icon),
-                      label: Text(label),
-                      onPressed: action,
-                    )
-                  else if (label == 'Memory' ||
-                      MediaQuery.textScalerOf(context).scale(14) > 18)
-                    IconButton(
-                      tooltip: label,
-                      onPressed: action,
-                      icon: Icon(icon, size: 22),
-                    )
-                  else
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        foregroundColor: s.ink,
-                      ),
-                      onPressed: action,
-                      child: Text(label, style: const TextStyle(fontSize: 14)),
-                    ),
-              ],
-            ),
-          ],
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final stacked = width < 650 && !compact;
+    final labels = scale <= 1.15 && (!compact || width > 620);
+    final full = width >= 940 && labels;
+    final identity = Row(
+      children: [
+        if (full || (stacked && width >= 360 && scale <= 1.2))
+          const Wordmark()
+        else
+          const FoldedBird(size: 34),
+        SizedBox(width: full ? 18 : 8),
+        Expanded(
+          child: Text(
+            widget.payment,
+            textAlign: stacked ? TextAlign.end : TextAlign.start,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: s.muted, fontSize: 14),
+          ),
         ),
-      ),
+      ],
+    );
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        for (final (icon, label, action) in [
+          (Icons.local_library_outlined, 'Library', widget.library),
+          (Icons.history_rounded, 'History', widget.history),
+          (Icons.auto_stories_outlined, 'Memory', widget.memory),
+          (Icons.tune_rounded, 'Connections', widget.connections),
+        ])
+          if (full)
+            TextButton.icon(
+              icon: Icon(icon),
+              label: Text(label),
+              onPressed: action,
+            )
+          else if (!labels)
+            IconButton(
+              tooltip: label,
+              onPressed: action,
+              icon: Icon(icon, size: 22),
+            )
+          else
+            Flexible(
+              flex: label.length,
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.symmetric(horizontal: stacked ? 2 : 8),
+                  foregroundColor: s.ink,
+                ),
+                onPressed: action,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: width < 360 ? 13 : 15),
+                ),
+              ),
+            ),
+      ],
+    );
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: compact ? 0 : 8),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [identity, actions],
+            )
+          : Row(
+              children: [
+                Expanded(child: identity),
+                actions,
+              ],
+            ),
     );
   }
 

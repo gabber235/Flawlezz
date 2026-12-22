@@ -74,7 +74,7 @@ case "$target" in
   macos)
     bundle=app/build/macos/Build/Products/Release/Flawlezz.app
     code=$bundle/Contents/Frameworks/App.framework/Versions/A/App
-    runs_on="macOS; signed ad hoc, not notarized"
+    runs_on="macOS 13 or newer; signed ad hoc, not notarized"
     ;;
   windows)
     bundle=app/build/windows/$arch/runner/Release
@@ -110,9 +110,15 @@ case "$target" in
     ;;
   windows)
     archive=$name.zip
-    # Windows' own tar writes zip files; Git's does not.
-    (cd "$bundle/.." && "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -a -c -f "$archive" -s ",^Release,$name," Release)
-    mv "$bundle/../$archive" "$out/$archive"
+    # Windows tar can write ZIPs but cannot rename entries with -s. Stage the
+    # versioned directory beside the build so the Flutter output stays intact.
+    stage=$(mktemp -d "$root/$bundle/../preview.XXXXXXXX")
+    trap 'rm -rf -- "$stage"' EXIT
+    cp -R "$bundle" "$stage/$name"
+    tar_exe="$(cygpath "$SYSTEMROOT")/System32/tar.exe"
+    (cd "$stage" && "$tar_exe" -a -cf "$archive" "$name" &&
+      "$tar_exe" -tf "$archive" | tr -d '\r' | grep -Fx "$name/learner.exe" >/dev/null)
+    mv "$stage/$archive" "$out/$archive"
     ;;
 esac
 

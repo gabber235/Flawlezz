@@ -208,9 +208,11 @@ class LocalConvex {
         .whenComplete(() => logs.kill());
   }
 
-  Future<List> rows(String table) async =>
-      jsonDecode(await _run(_cli, ['data', table, '--format', 'jsonArray']))
-          as List;
+  Future<List> rows(String table) async {
+    final output = await _run(_cli, ['data', table, '--format', 'jsonArray']);
+    // The CLI exits successfully without writing JSON for an empty table.
+    return output.trim().isEmpty ? [] : jsonDecode(output) as List;
+  }
 
   Future<void> close() async {
     for (final child in _children.reversed) {

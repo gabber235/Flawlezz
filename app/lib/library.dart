@@ -1,0 +1,236 @@
+import 'dart:convert';
+
+import 'package:file_selector/file_selector.dart';
+import 'package:learner_ui/connection.dart' show paymentLabel;
+import 'package:learner_ui/library.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'auth.dart';
+
+const _plainText = XTypeGroup(
+  label: 'Text or Markdown',
+  extensions: ['txt', 'md', 'markdown'],
+  uniformTypeIdentifiers: ['public.plain-text', 'net.daringfireball.markdown'],
+  mimeTypes: ['text/plain', 'text/markdown'],
+);
+
+Future<SourceFile?> pickSource() async {
+  final file = await openFile(acceptedTypeGroups: [_plainText]);
+  return file == null ? null : readSource(file);
+}
+
+/// Decode locally. No file path or bytes are uploaded by opening the picker.
+Future<SourceFile> readSource(XFile file) async {
+  if (!_plainText.extensions!.contains(
+        file.name.split('.').last.toLowerCase(),
+      ) ||
+      !file.name.contains('.')) {
+    throw const LibraryFailure('Choose a .txt or Markdown file.');
+  }
+  const cap = 1024 * 1024;
+  const tooBig = LibraryFailure(
+    'Choose a file up to 1 MB, or paste an excerpt.',
+  );
+  if (await file.length() > cap) throw tooBig;
+  final bytes = <int>[];
+  await for (final part in file.openRead()) {
+    if (bytes.length + part.length > cap) throw tooBig;
+    bytes.addAll(part);
+  }
+  try {
+    if (bytes.contains(0)) throw const FormatException();
+    return (name: file.name, text: utf8.decode(bytes));
+  } on FormatException {
+    throw const LibraryFailure(
+      'Save the file as UTF-8 text or paste its contents.',
+    );
+  }
+}
+
+SavedSource _source(Object? row) => switch (row) {
+  {
+    'id': String id,
+    'title': String title,
+    'chars': num chars,
+    'createdAt': num time,
+  }
+      when id.isNotEmpty &&
+          title.trim().isNotEmpty &&
+          chars.isFinite &&
+          chars > 0 &&
+          time.abs() <= 8640000000000000 =>
+    (
+      id: id,
+      title: title,
+      characters: chars.toInt(),
+      addedAt: DateTime.fromMillisecondsSinceEpoch(time.toInt()),
+    ),
+  _ => throw AuthFailure.unavailable,
+};
+
+class LibraryScreen extends StatefulWidget {
+  const LibraryScreen({
+    super.key,
+    required this.auth,
+    required this.provider,
+    required this.back,
+    required this.enter,
+    required this.onExpired,
+  });
+  final Auth auth;
+  final String provider;
+  final VoidCallback back, onExpired;
+  final Future<void> Function(ActiveLesson) enter;
+
+  @override
+  State<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends State<LibraryScreen> {
+  List<SavedSource>? sources;
+  SourceLimits limits = (title: 120, text: 40000, sources: 100, total: 1000000);
+  String? error;
+  bool expired = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<T> _call<T>(Future<T> Function(Convex) action) async {
+    try {
+      final token = await widget.auth.jwt();
+      if (!mounted || expired) throw AuthFailure.expired;
+      return await action(Convex(widget.auth, token));
+    } on AuthFailure catch (failure) {
+      if (mounted && !expired && failure == AuthFailure.expired) {
+        expired = true;
+        setState(() => sources = null);
+        widget.onExpired();
+      }
+      throw LibraryFailure(failure.message);
+    } on LessonRejection catch (reason) {
+      throw LibraryFailure(reason.message);
+    } on MaterialFailure catch (reason) {
+      throw LibraryFailure(reason.message);
+    }
+  }
+
+  Future<void> _load() async {
+    setState(() => error = null);
+    try {
+      final result = await _call((client) => client.query('materials:list'));
+      if (!mounted || expired) return;
+      if (result
+          case {
+            'materials': List rows,
+            'limits': {
+              'titleChars': num title,
+              'textChars': num text,
+              'count': num count,
+              'totalChars': num total,
+            },
+          }
+          when title.isFinite &&
+              title > 0 &&
+              text.isFinite &&
+              text > 0 &&
+              count.isFinite &&
+              count > 0 &&
+              total.isFinite &&
+              total > 0) {
+        final loaded = rows.map(_source).toList();
+        setState(() {
+          limits = (
+            title: title.toInt(),
+            text: text.toInt(),
+            sources: count.toInt(),
+            total: total.toInt(),
+          );
+          sources = loaded;
+        });
+      } else {
+        throw AuthFailure.unavailable;
+      }
+    } on Exception catch (e) {
+      if (mounted && !expired) {
+        setState(
+          () => error = e is LibraryFailure
+              ? e.message
+              : 'Couldn’t open your Library. Check your connection and try again.',
+        );
+      }
+    }
+  }
+
+  Future<String> _read(SavedSource source) => _call((client) async {
+    final row = await client.query('materials:get', {'id': source.id});
+    if (row == null) throw LibraryFailure(MaterialFailure.removed.message);
+    if (row case {
+      'id': String id,
+      'text': String text,
+    } when id == source.id && text.isNotEmpty) {
+      return text;
+    }
+    throw AuthFailure.unavailable;
+  });
+
+  Future<SavedSource> _save(SourceDraft draft, String key) => _call((
+    client,
+  ) async {
+    final row = _source(
+      await client.mutation('materials:create', {
+        'title': draft.title,
+        'text': draft.text,
+        'saveKey': key,
+      }),
+    );
+    if (mounted && !expired) {
+      setState(() => sources = [row, ...sources!.where((s) => s.id != row.id)]);
+    }
+    return row;
+  });
+
+  Future<void> _delete(SavedSource source) => _call((client) async {
+    await client.mutation('materials:remove', {'id': source.id});
+    if (mounted && !expired) {
+      setState(
+        () => sources = sources!.where((s) => s.id != source.id).toList(),
+      );
+    }
+  });
+
+  Future<void> _study(SavedSource source, String key) => _call((client) async {
+    final result = await client.mutation('materials:study', {
+      'id': source.id,
+      'provider': widget.provider,
+      'launchKey': key,
+    });
+    if (!mounted || expired) return;
+    if (result case {'threadId': String thread} when thread.isNotEmpty) {
+      await widget.enter((
+        threadId: thread,
+        provider: widget.provider,
+        tutorFirst: true,
+      ));
+    } else {
+      throw AuthFailure.unavailable;
+    }
+  });
+
+  @override
+  Widget build(BuildContext context) => LibraryStage(
+    payment: paymentLabel(widget.provider),
+    sources: sources,
+    limits: limits,
+    error: error,
+    retry: _load,
+    back: widget.back,
+    read: _read,
+    pick: pickSource,
+    save: _save,
+    delete: _delete,
+    study: _study,
+  );
+}

@@ -15,6 +15,8 @@ const greeting = (
   text: 'What are you studying?',
   order: 0,
   step: 1,
+  activity: null,
+  question: null,
   streaming: false,
 );
 const plan = (
@@ -75,6 +77,8 @@ class Tutor extends LessonFixture {
         text: text,
         order: sends.length,
         step: 0,
+        activity: null,
+        question: null,
         streaming: false,
       ),
       (
@@ -82,6 +86,8 @@ class Tutor extends LessonFixture {
         text: 'Try this.',
         order: sends.length,
         step: 1,
+        activity: null,
+        question: null,
         streaming: false,
       ),
     ]);

@@ -7,9 +7,15 @@ import 'lesson_key.dart';
 import 'lesson_notebook.dart';
 import 'lesson_page.dart';
 import 'lesson_sheet.dart';
+import 'question.dart';
 import 'study.dart';
 
-typedef Exchange = ({int order, String request, String reply});
+typedef Exchange = ({
+  int order,
+  String request,
+  String reply,
+  StudyQuestion? question,
+});
 
 enum LessonPhase { ready, sending, connecting, writing, interrupted, blocked }
 
@@ -26,6 +32,7 @@ class LessonStage extends StatefulWidget {
     required this.reconnect,
     required this.leave,
     this.notice,
+    this.activity,
     this.tutorFirst = false,
     this.illustration,
     this.finished = false,
@@ -36,7 +43,7 @@ class LessonStage extends StatefulWidget {
   final LessonPhase phase;
   final TextEditingController draft;
   final VoidCallback send, reconnect, leave;
-  final String? notice;
+  final String? notice, activity;
   final bool tutorFirst;
   final Widget? Function(Exchange turn)? illustration;
   final bool finished;
@@ -230,6 +237,7 @@ class _LessonStageState extends State<LessonStage> {
                     compact: compact,
                     answering: answering,
                     illustration: widget.illustration?.call(turn),
+                    question: _question(turn),
                   ),
           ),
           ConstrainedBox(
@@ -263,6 +271,30 @@ class _LessonStageState extends State<LessonStage> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget? _question(Exchange turn) {
+    final question = turn.question;
+    if (question == null) return null;
+    if (reviewing) {
+      // A past question should never edit or echo the current answer.
+      return TutorText(
+        [
+          question.prompt,
+          for (final option in question.options) '• $option',
+          if (question.unit case final unit?) 'Unit: $unit',
+        ].join('\n'),
+        complete: true,
+        size: 19,
+        question: 25,
+      );
+    }
+    return QuestionPanel(
+      question: question,
+      draft: widget.draft,
+      editNumber: answering.requestFocus,
+      enabled: widget.phase == LessonPhase.ready,
     );
   }
 
@@ -350,7 +382,10 @@ class _LessonStageState extends State<LessonStage> {
         ),
         LessonPhase.sending => _status(study, 'Sending…'),
         LessonPhase.connecting => _status(study, 'Checking lesson…'),
-        LessonPhase.writing => _status(study, 'Tutor is writing…'),
+        LessonPhase.writing => _status(
+          study,
+          widget.activity ?? 'Tutor is writing…',
+        ),
       },
     ],
   );

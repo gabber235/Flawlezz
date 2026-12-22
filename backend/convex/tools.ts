@@ -1,5 +1,5 @@
-// The tutor's tools: notes, recall, the learner's profile and grades of what they know, and in
-// the home chat the next step it proposes.
+// The tutor's tools: notes, recall, the learner's profile, and in lessons grades of what they
+// know and questions to answer on screen, in the home chat the next step it proposes.
 
 import { createTool, type ToolCtx } from "@convex-dev/agent";
 import { ConvexError } from "convex/values";
@@ -100,6 +100,90 @@ export const updateProfile = createTool({
 	},
 });
 
+const prompt = z.string().trim().min(1).max(600);
+const options = z
+	.array(z.string().trim().min(1).max(200))
+	.min(2)
+	.max(6)
+	.refine((all) => new Set(all).size === all.length);
+
+/** A question as the learner sees it. It has no place for the right answer. */
+const question = z.discriminatedUnion("kind", [
+	z.object({ kind: z.literal("choice"), prompt, options }),
+	z.object({ kind: z.literal("order"), prompt, options }),
+	z.object({
+		kind: z.literal("number"),
+		prompt,
+		unit: z
+			.string()
+			.trim()
+			.max(20)
+			.optional()
+			.transform((unit) => unit || undefined),
+	}),
+]);
+export type Question = z.infer<typeof question>;
+
+/** The question a tool's result put on screen, or undefined for any other result. */
+export const questionIn = (result: {
+	toolName: string;
+	output: unknown;
+}): Question | undefined =>
+	result.toolName === "ask_question"
+		? question.safeParse(result.output).data
+		: undefined;
+
+/** The items in a random order that is never the given one. */
+function mixed(items: string[]): string[] {
+	const drawn = items
+		.map((item) => ({ item, at: Math.random() }))
+		.sort((a, b) => a.at - b.at)
+		.map(({ item }) => item);
+	return drawn.every((item, i) => item === items[i])
+		? drawn.toReversed()
+		: drawn;
+}
+
+// Its result is the question exactly as shown: lessons.messages reads it from there, and the
+// tutor sees the order the learner was given. A question ends the turn (convex/tutor.ts).
+export const askQuestion = createTool({
+	description:
+		"Put one question on the learner's screen that they can answer by touch: choice (pick one option), order (put items in the right order) or number (give a value). It ends your reply, so write what you want to say before it. The learner can still answer in their own words.",
+	// One flat object, because providers refuse a union as a tool's input.
+	inputSchema: z
+		.object({
+			kind: z.enum(["choice", "order", "number"]),
+			prompt: z
+				.string()
+				.describe(
+					"The question as the learner reads it, in their language, without the answer or a hint at it",
+				),
+			options: z
+				.array(z.string())
+				.optional()
+				.describe(
+					"For choice and order: 2 to 6 different short texts, without letters or numbers in front. For order, list them in the right order; the app mixes them.",
+				),
+			unit: z
+				.string()
+				.optional()
+				.describe("For number: the unit the answer is in, such as 'ms'"),
+		})
+		.refine((asked) => question.safeParse(asked).success, {
+			message:
+				"A question needs a prompt of at most 600 characters. choice and order need 2 to 6 different options of at most 200 characters; a unit is at most 20.",
+		}),
+	execute: async (ctx, asked): Promise<Question | string> => {
+		const { place } = await lessonOf(ctx);
+		if (place !== "lesson")
+			return "Questions are put on screen in lessons only.";
+		const shown = question.parse(asked);
+		return shown.kind === "order"
+			? { ...shown, options: mixed(shown.options) }
+			: shown;
+	},
+});
+
 const step = {
 	title: z
 		.string()
@@ -150,9 +234,10 @@ export const tutorTools = {
 	recall,
 	grade,
 	update_profile: updateProfile,
+	ask_question: askQuestion,
 };
 
-/** The home chat's tools: the lesson's, without grade, and with propose_next. */
+/** The home chat's tools: the lesson's, without grade and questions, and with propose_next. */
 export const homeTools = {
 	remember,
 	forget,
@@ -160,3 +245,21 @@ export const homeTools = {
 	update_profile: updateProfile,
 	propose_next: proposeNext,
 };
+
+/** What the app may tell the learner about each tool at work: never what went in or came out. */
+const activities = {
+	remember: "noting",
+	forget: "forgetting",
+	recall: "recalling",
+	grade: "grading",
+	update_profile: "updating_profile",
+	ask_question: "asking",
+	propose_next: "proposing",
+} as const satisfies Record<
+	keyof typeof tutorTools | keyof typeof homeTools,
+	string
+>;
+export type Activity = (typeof activities)[keyof typeof activities];
+
+export const activityOf = (toolName: unknown): Activity | undefined =>
+	new Map<unknown, Activity>(Object.entries(activities)).get(toolName);

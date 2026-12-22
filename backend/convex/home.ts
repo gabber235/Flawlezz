@@ -3,7 +3,7 @@
 // proposes a next step and plans with them. The learner starts the proposed lesson themselves,
 // with startLesson; the tutor never starts one, and nothing here grades anything.
 
-import { listUIMessages, syncStreams, vStreamArgs } from "@convex-dev/agent";
+import { listUIMessages, vStreamArgs } from "@convex-dev/agent";
 import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api.js";
@@ -19,6 +19,7 @@ import { checkPayer, payerFor } from "./conversations.ts";
 import { createLesson } from "./lessons.ts";
 import { profileSection } from "./profile.ts";
 import { provider } from "./schema.ts";
+import { shownMessages, shownTurn, spelledOut } from "./shown.ts";
 import { answerAgain, tutor } from "./tutor.ts";
 
 const visitOf = (ctx: QueryCtx, threadId: string) =>
@@ -61,33 +62,31 @@ export function cut(text: string): string {
 		: chars.join("");
 }
 
-/** The end of a thread, oldest first, as "Learner:" and "You:" lines, without `skip`. */
+// Saved rows read to find how a conversation ended: a turn is one row per tool step and more.
+const endRows = 40;
+
+/**
+ * The end of a thread, oldest first, as "Learner:" and "You:" lines, without `skip`. A question
+ * the tutor put on screen is a line of its own.
+ */
 async function endOf(ctx: QueryCtx, threadId: string, skip?: string) {
-	const { page } = await ctx.runQuery(
-		components.agent.messages.listMessagesByThreadId,
-		{
-			threadId,
-			order: "desc",
-			excludeToolMessages: true,
-			paginationOpts: { numItems: most.lines + 1, cursor: null },
-		},
-	);
-	const said = page.filter(
-		(m) =>
-			m._id !== skip &&
-			m.text?.trim() &&
-			(m.message?.role === "user" || m.message?.role === "assistant"),
-	);
-	return {
-		at: said[0]?._creationTime,
-		lines: said
-			.slice(0, most.lines)
-			.reverse()
-			.map(
-				(m) =>
-					`${m.message?.role === "user" ? "Learner" : "You"}: ${cut(m.text ?? "")}`,
-			),
-	};
+	const { page } = await listUIMessages(ctx, components.agent, {
+		threadId,
+		paginationOpts: { numItems: endRows, cursor: null },
+	});
+	const said = page
+		.filter((m) => m.id !== skip)
+		.map(shownTurn)
+		.flatMap(({ role, text, question, _creationTime: at }) => [
+			...(text.trim()
+				? [{ at, line: `${role === "user" ? "Learner" : "You"}: ${cut(text)}` }]
+				: []),
+			...(question
+				? [{ at, line: `You asked on screen: ${cut(spelledOut(question))}` }]
+				: []),
+		])
+		.slice(-most.lines);
+	return { at: said.at(-1)?.at, lines: said.map((s) => s.line) };
 }
 
 /**
@@ -297,19 +296,7 @@ export const messages = query({
 	},
 	handler: async (ctx, args) => {
 		const visit = await ownVisit(ctx, args.threadId);
-		const page = await listUIMessages(ctx, components.agent, {
-			threadId: visit.threadId,
-			paginationOpts: args.paginationOpts,
-		});
-		const streams = await syncStreams(ctx, components.agent, {
-			threadId: visit.threadId,
-			streamArgs: args.streamArgs,
-		});
-		return {
-			...page,
-			page: page.page.filter((m) => m.id !== visit.openingMessageId),
-			streams,
-		};
+		return await shownMessages(ctx, visit, args);
 	},
 });
 

@@ -7,6 +7,7 @@ import 'connection.dart';
 import 'first_run.dart';
 import 'home.dart';
 import 'lesson.dart';
+import 'library.dart';
 import 'map.dart';
 import 'memory.dart';
 import 'settings.dart';
@@ -21,6 +22,13 @@ final List<AppScreen> screens = [
     frames: [
       for (final frame in HomeFrame.values)
         (frame.name, () => HomePreview(frame, key: ValueKey(frame))),
+    ],
+  ),
+  (
+    name: 'Study library',
+    frames: [
+      for (final frame in LibraryFrame.values)
+        (frame.name, () => LibraryPreview(frame, key: ValueKey(frame))),
     ],
   ),
   (

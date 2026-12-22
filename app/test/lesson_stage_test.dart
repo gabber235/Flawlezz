@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learner_ui/lesson.dart';
+import 'package:learner_ui/question.dart';
 import 'package:learner_ui/study.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/test_fonts.dart';
@@ -76,7 +77,7 @@ void main() {
   });
 
   Exchange turn(int order, String reply, {String request = 'Why?'}) =>
-      (order: order, request: request, reply: reply);
+      (order: order, request: request, question: null, reply: reply);
 
   ScrollPosition page(WidgetTester t, String text) =>
       Scrollable.of(t.element(find.text(text))).position;
@@ -91,6 +92,34 @@ void main() {
     });
     return size!;
   }
+
+  testWidgets('tapping the number lets me type and adjust one answer', (
+    t,
+  ) async {
+    await show(
+      t,
+      exchanges: const [
+        (
+          order: 0,
+          request: '',
+          reply: '',
+          question: StudyQuestion(kind: 'number', prompt: 'When?', unit: 's'),
+        ),
+      ],
+    );
+    await t.pumpAndSettle();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await t.pumpAndSettle();
+    await t.tap(find.bySemanticsLabel('Number in your answer'));
+    await t.pumpAndSettle();
+    expect(t.testTextInput.isVisible, isTrue);
+    t.testTextInput.enterText('41');
+    await t.pump();
+    await t.tap(find.byTooltip('Raise the number'));
+    await t.pumpAndSettle();
+    expect(draft.text, '42 s');
+    expect(sent, 0);
+  });
 
   testWidgets('a closing question stands out once the reply is complete', (
     t,

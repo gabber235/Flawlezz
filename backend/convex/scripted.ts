@@ -40,24 +40,75 @@ export const scriptedRevision = (minutes: number) => ({
 	alternatives: [],
 });
 
+/** The questions the scripted tutor asks in a lesson, by kind, as its tool calls give them. */
+export const scriptedQuestions = {
+	choice: {
+		kind: "choice",
+		prompt: "A sender crashes without a word. What removes its entry?",
+		options: ["A timeout", "The sender", "The next packet"],
+	},
+	order: {
+		kind: "order",
+		prompt: "Put the life of a router entry in order.",
+		options: ["A packet arrives", "The entry is made", "The entry expires"],
+	},
+	number: {
+		kind: "number",
+		prompt:
+			"An entry lasts 30 s after its last packet. That packet came at 12 s. When does the entry expire?",
+		unit: "s",
+	},
+} as const;
+
+/** What the scripted tutor says before a question; before a number it says nothing. */
+export const scriptedLeadIn = "The entry stays for now.";
+
+/** What the learner just said, or undefined when the turn goes on after a tool's result. */
+function justSaid(prompt: LanguageModelV4Prompt): string | undefined {
+	const last = prompt.at(-1);
+	if (last?.role !== "user") return undefined;
+	// What the learner said comes first; recalled notes may follow it.
+	const said = last.content[0];
+	return said?.type === "text" ? said.text : "";
+}
+
+/**
+ * The step in which the scripted tutor asks a question on screen, when the learner asks for one
+ * by its kind ("give me an order question"), or null.
+ */
+function questionFor(
+	prompt: LanguageModelV4Prompt,
+): LanguageModelV4Content[] | null {
+	const kind = justSaid(prompt)
+		?.match(/\b(choice|order|number) question\b/i)?.[1]
+		?.toLowerCase() as keyof typeof scriptedQuestions | undefined;
+	if (!kind) return null;
+	const call = toolCall("ask_question", scriptedQuestions[kind]);
+	return kind === "number"
+		? [call]
+		: [{ type: "text", text: scriptedLeadIn }, call];
+}
+
+const toolCall = (toolName: string, input: object): LanguageModelV4Content => ({
+	type: "tool-call",
+	toolCallId: crypto.randomUUID(),
+	toolName,
+	input: JSON.stringify(input),
+});
+
 /**
  * What the scripted tutor proposes in answer to `prompt`, or null when it only talks: a step as
  * the visit opens, then the same step at the length a learner's message names ("make it 5
  * minutes"). It reads nothing but the prompt, so a turn that runs again proposes the same.
  */
 function proposalFor(prompt: LanguageModelV4Prompt) {
-	const last = prompt.at(-1);
-	// After a tool's result the turn goes on to its reply.
-	if (last?.role !== "user") return null;
+	const said = justSaid(prompt);
+	if (said === undefined) return null;
 	// The app's opening note is the first user message of a visit.
 	if (prompt.filter((m) => m.role === "user").length === 1) {
 		return scriptedProposal;
 	}
-	// What the learner said comes first; recalled notes may follow it.
-	const said = last.content[0];
-	const minutes = Number(
-		said?.type === "text" && said.text.match(/\b(\d{1,3})\s*min/i)?.[1],
-	);
+	const minutes = Number(said.match(/\b(\d{1,3})\s*min/i)?.[1]);
 	return minutes >= 1 && minutes <= 180 ? scriptedRevision(minutes) : null;
 }
 
@@ -65,8 +116,9 @@ const streaming = (contentSteps: LanguageModelV4Content[][]) =>
 	mockModel({ contentSteps, chunkDelayInMs: 20 });
 
 /**
- * Stands in for the tutor's model only: a proposal is a propose_next call like a real model's,
- * and the Agent runs the tool. Every turn ends on `scriptedReply`.
+ * Stands in for the tutor's model only: a proposal is a propose_next call and a question an
+ * ask_question call like a real model's, and the Agent runs the tool. A turn that asks no
+ * question on screen ends on `scriptedReply`.
  */
 export const scriptedTutor = (): LanguageModelV4 => {
 	const steps = scriptedSteps.next;
@@ -81,15 +133,13 @@ export const scriptedTutor = (): LanguageModelV4 => {
 		const proposal = tools.includes("propose_next")
 			? proposalFor(options.prompt)
 			: null;
+		const question = tools.includes("ask_question")
+			? questionFor(options.prompt)
+			: null;
 		return streaming([
-			[
+			question ?? [
 				proposal
-					? {
-							type: "tool-call",
-							toolCallId: crypto.randomUUID(),
-							toolName: "propose_next",
-							input: JSON.stringify(proposal),
-						}
+					? toolCall("propose_next", proposal)
 					: { type: "text", text: scriptedReply },
 			],
 		]).doStream(options);
@@ -97,11 +147,21 @@ export const scriptedTutor = (): LanguageModelV4 => {
 	return model;
 };
 
+/** Every prompt the scripted judge was sent, newest last. */
+export const scriptedJudgePrompts: LanguageModelV4Prompt[] = [];
+
 /** A judge that keeps the candidates numbered in `keep`. */
-export const scriptedJudge = (keep: number[]): LanguageModelV4 =>
-	mockModel({
+export const scriptedJudge = (keep: number[]): LanguageModelV4 => {
+	const model = mockModel({
 		content: [{ type: "text", text: JSON.stringify({ keep }) }],
 	});
+	const answer = model.doGenerate.bind(model);
+	model.doGenerate = (options) => {
+		scriptedJudgePrompts.push(options.prompt);
+		return answer(options);
+	};
+	return model;
+};
 
 const dims = 64;
 const words = (text: string) => text.toLowerCase().match(/\p{L}+/gu) ?? [];

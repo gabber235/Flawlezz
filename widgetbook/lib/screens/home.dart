@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/visual_kit.dart' show StagePalette;
 
 import 'connection.dart';
+import 'library.dart';
 import 'memory.dart';
 
 enum HomeFrame {
@@ -32,7 +33,7 @@ class _HomePreviewState extends State<HomePreview> {
   late bool offline = widget.frame == HomeFrame.unavailable;
   bool lesson = false;
   bool short = false;
-  bool memory = false, settings = false;
+  bool memory = false, library = false, settings = false;
   late bool history = widget.frame.index >= HomeFrame.history.index;
   late bool failed = widget.frame == HomeFrame.historyUnavailable;
   RecentLesson? selected;
@@ -72,6 +73,8 @@ class _HomePreviewState extends State<HomePreview> {
         text: topic == null
             ? 'What are you studying?'
             : 'Shall we compare the two samples you collected?',
+        activity: null,
+        question: null,
         streaming: false,
         order: 0,
         step: 1,
@@ -97,6 +100,8 @@ class _HomePreviewState extends State<HomePreview> {
         text: value,
         order: order,
         step: 0,
+        activity: null,
+        question: null,
         streaming: false,
       ));
       turns.add((
@@ -106,6 +111,8 @@ class _HomePreviewState extends State<HomePreview> {
             : 'Let’s use the heights of two groups of trees.',
         order: order,
         step: 1,
+        activity: null,
+        question: null,
         streaming: false,
       ));
     });
@@ -115,7 +122,12 @@ class _HomePreviewState extends State<HomePreview> {
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: learnerTheme(StagePalette.of(context)),
-    home: memory
+    home: library
+        ? LibraryPreview(
+            LibraryFrame.filled,
+            back: () => setState(() => library = false),
+          )
+        : memory
         ? MemoryPreview(
             MemoryFrame.filled,
             back: () => setState(() => memory = false),
@@ -152,6 +164,7 @@ class _HomePreviewState extends State<HomePreview> {
                       (
                         order: 0,
                         request: '',
+                        question: null,
                         reply:
                             (selected == null
                                 ? topic == plots
@@ -189,6 +202,7 @@ class _HomePreviewState extends State<HomePreview> {
             send: offline ? null : send,
             start: () => setState(() => lesson = true),
             history: () => setState(() => history = true),
+            library: () => setState(() => library = true),
             memory: () => setState(() => memory = true),
             connections: () => setState(() => settings = true),
             notice: offline
@@ -201,6 +215,8 @@ class _HomePreviewState extends State<HomePreview> {
                     turns.add((
                       speaker: Speaker.tutor,
                       text: 'What are you studying?',
+                      activity: null,
+                      question: null,
                       streaming: false,
                       order: 0,
                       step: 1,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'lesson.dart';
+import 'question.dart';
 import 'study.dart';
 
 class SampleButton extends StatelessWidget {
@@ -53,7 +54,28 @@ class _SampleLessonState extends State<SampleLesson> {
   ];
   static const answers = [2, 12, 1.5];
   final draft = TextEditingController();
-  final turns = <Exchange>[(order: 0, request: '', reply: questions.first)];
+  final turns = <Exchange>[_turn(0, '', questions.first, 0)];
+
+  static Exchange _turn(int order, String request, String text, int step) {
+    final split = text.lastIndexOf('\n\n');
+    if (step == answers.length || split < 0) {
+      return (order: order, request: request, reply: text, question: null);
+    }
+    return (
+      order: order,
+      request: request,
+      reply: text.substring(0, split),
+      question: StudyQuestion(
+        kind: step == 0 ? 'choice' : 'number',
+        prompt: text.substring(split + 2),
+        options: step == 0
+            ? const ['Half as tall', 'Twice as tall', 'Six times as tall']
+            : const [],
+        unit: step == 0 ? null : 'm',
+      ),
+    );
+  }
+
   int step = 0;
   bool hinted = false;
 
@@ -71,7 +93,9 @@ class _SampleLessonState extends State<SampleLesson> {
         .replaceAll(',', '.')
         .replaceFirst(RegExp(r'\s*(?:m|metres?|meters?|times|x|×)?[.!]?$'), '');
     final number = switch (value) {
-      'twice' || 'two' => 2,
+      'twice' || 'two' || 'twice as tall' => 2,
+      'half as tall' => 0.5,
+      'six times as tall' => 6,
       'twelve' => 12,
       '1½' || '1 1/2' || '3/2' => 1.5,
       _ => num.tryParse(value),
@@ -91,7 +115,7 @@ class _SampleLessonState extends State<SampleLesson> {
         step++;
         reply = '$explanation\n\n${questions[step]}';
       }
-      turns.add((order: turns.length, request: text, reply: reply));
+      turns.add(_turn(turns.length, text, reply, step));
       draft.clear();
     });
   }

@@ -9,6 +9,7 @@ import 'package:learner/main.dart';
 import 'package:learner_ui/conversation.dart';
 import 'package:learner_ui/home.dart';
 import 'package:learner_ui/lesson.dart';
+import 'package:learner_ui/question.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'local_convex.dart';
@@ -42,6 +43,7 @@ class _Traffic extends http.BaseClient {
   final _client = http.Client();
   final writes = <String>[];
   final visits = <String>[];
+  final loseFirst = {'materials:create', 'materials:study'};
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) {
@@ -52,6 +54,13 @@ class _Traffic extends http.BaseClient {
     if (request.url.path == '/api/mutation') {
       final body = jsonDecode((request as http.Request).body);
       writes.add(body['path']);
+      if (loseFirst.remove(writes.last)) {
+        return _client.send(request).then((response) async {
+          expect(response.statusCode, 200);
+          await response.stream.drain<void>();
+          return http.StreamedResponse(const Stream.empty(), 503);
+        });
+      }
       if (writes.last == 'home:open') visits.add(body['args']['visitKey']);
     }
     return _client.send(request);
@@ -240,9 +249,7 @@ void main() {
     // Check that the tutor's settings survive a fresh read without opening
     // another visit or dropping the home draft.
     Future<void> memory() async {
-      final button = find.byTooltip('Memory');
-      await until('memory shortcut', () => button.evaluate().isNotEmpty);
-      await t.tap(button);
+      await tap('Memory');
       await see('What your tutor remembers');
     }
 
@@ -269,6 +276,101 @@ void main() {
       traffic.writes.where((path) => path == 'home:startLesson'),
       hasLength(1),
     );
+    await t.tap(find.byTooltip('Leave lesson'));
+    await home(1);
+    // Simulate losing a successful response on both writes. A deliberate
+    // retry must find the same text and the same lesson, even over HTTP.
+    Future<void> library() async {
+      await tap('Library');
+      await see('Add material');
+    }
+
+    const title = 'Network notes';
+    const source = 'Routers forget inactive senders after a timeout.';
+    await library();
+    await tap('Add material');
+    await t.enterText(find.byType(TextField).first, title);
+    await t.enterText(find.byType(TextField).last, source);
+    await tap('Review');
+    await tap('Save to library');
+    await see(AuthFailure.unavailable.message);
+    await tap('Save to library');
+    await see('Study this');
+    await tap('Library');
+    await tap('Home');
+    await home(1);
+    await library();
+    await tap(title);
+    await see(source);
+    await tap('Study this');
+    await see(AuthFailure.unavailable.message);
+    await tap('Study this');
+    await lesson(1);
+    await t.runAsync(() async {
+      expect(await local.rows('materials'), hasLength(1));
+      expect(await local.rows('materialTexts'), hasLength(1));
+      expect(await local.rows('lessons'), hasLength(2));
+    });
+    Future<void> question(String kind) async {
+      await until('interactive $kind question', () {
+        final stage = find.byType(LessonStage);
+        if (stage.evaluate().isEmpty) return false;
+        final view = t.widget<LessonStage>(stage);
+        return view.phase == LessonPhase.ready &&
+            view.exchanges.lastOrNull?.question?.kind == kind;
+      });
+      expect(find.byType(QuestionPanel), findsOneWidget);
+    }
+
+    Future<void> ask(String kind) async {
+      await type('Give me a $kind question');
+      await t.tap(find.byTooltip('Send answer'));
+      await question(kind);
+    }
+
+    await ask('choice');
+    await restart();
+    await question('choice');
+    await tap('A timeout');
+    expect(
+      t.widget<TextField>(find.byType(TextField)).controller!.text,
+      'A timeout',
+    );
+    expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(2));
+    await t.tap(find.byTooltip('Send answer'));
+    await until('answer recorded once', () {
+      final view = t.widget<LessonStage>(find.byType(LessonStage));
+      return view.phase == LessonPhase.ready &&
+          view.exchanges.last.reply == _reply &&
+          view.exchanges.where((e) => e.request == 'A timeout').length == 1;
+    });
+    await ask('order');
+    await ask('number');
+    await restart();
+    await question('number');
+    expect(
+      t.widget<LessonStage>(find.byType(LessonStage)).exchanges.last.reply,
+      isEmpty,
+    );
+    expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(5));
+    await t.tap(find.byTooltip('Leave lesson'));
+    await home(1);
+    await library();
+    await tap(title);
+    await see(source);
+    await tap('Delete material');
+    await see('Delete this material?');
+    await tap('Delete material');
+    await see('Add material');
+    await t.runAsync(() async {
+      expect(await local.rows('materials'), isEmpty);
+      expect(await local.rows('materialTexts'), isEmpty);
+    });
+    await tap('Home');
+    await home(1);
+    await tap('History');
+    await tap(title);
+    await question('number');
     await t.tap(find.byTooltip('Leave lesson'));
     await home(1);
     await tap('Connections');

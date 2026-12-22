@@ -4,6 +4,19 @@ import 'package:learner_ui/lesson.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('a laptop shows every answer beside the illustration', (t) async {
+    t.view
+      ..physicalSize = const Size(1280, 720)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const Learner(auth: null));
+    await t.tap(find.text('Try an offline lesson'));
+    await t.pumpAndSettle();
+    final last = find.text('Six times as tall');
+    expect(last.hitTestable(), findsOneWidget);
+    expect(t.getTopLeft(last).dx, greaterThan(640));
+  });
+
   testWidgets('a second miss works through the step before moving on', (
     t,
   ) async {
@@ -46,7 +59,12 @@ void main() {
       expect(find.text('Offline lesson'), findsOneWidget);
       await answer('3');
       expect(find.textContaining('2 divided by 1'), findsOneWidget);
-      await answer('twice');
+      await tap(find.text('Twice as tall'));
+      expect(
+        t.widget<TextField>(find.byType(TextField)).controller!.text,
+        'Twice as tall',
+      );
+      await tap(find.byTooltip('Send answer'));
       expect(find.textContaining('how tall is the tree'), findsOneWidget);
       await answer('12 metres');
       expect(
