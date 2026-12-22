@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:visual_kit/visual_kit.dart' show StagePalette;
 
 import 'conversation.dart';
+import 'equations.dart';
+import 'lesson_key.dart';
+import 'observatory.dart';
+import 'study.dart';
 
 class HomeStage extends StatefulWidget {
   const HomeStage({
@@ -14,10 +17,12 @@ class HomeStage extends StatefulWidget {
     required this.start,
     required this.connections,
     this.history,
+    this.memory,
     this.notice,
     this.retry,
     this.manual,
     this.retryStart = false,
+    this.retryReply = false,
   });
 
   final String payment;
@@ -25,9 +30,9 @@ class HomeStage extends StatefulWidget {
   final TextEditingController draft;
   final Proposal? proposal;
   final ValueChanged<String>? send;
-  final VoidCallback? start, history, connections, retry, manual;
+  final VoidCallback? start, history, memory, connections, retry, manual;
   final String? notice;
-  final bool retryStart;
+  final bool retryStart, retryReply;
 
   @override
   State<HomeStage> createState() => _HomeStageState();
@@ -39,6 +44,8 @@ class _HomeStageState extends State<HomeStage> {
   @override
   void didUpdateWidget(HomeStage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Keep the opening question in view when its plan arrives below it.
+    if (widget.turns.length <= 1 && widget.notice == null) return;
     if ((widget.turns != oldWidget.turns ||
             widget.proposal != oldWidget.proposal ||
             widget.notice != oldWidget.notice) &&
@@ -55,236 +62,455 @@ class _HomeStageState extends State<HomeStage> {
     super.dispose();
   }
 
-  List<Widget> _conversation(StagePalette p, Color paper, TextStyle display) {
-    final send = widget.send;
-    return [
-      for (final (index, turn) in widget.turns.indexed)
-        if (turn.speaker == Speaker.learner)
-          Align(
-            alignment: Alignment.centerRight,
-            child: Container(
-              margin: const EdgeInsets.only(left: 32, top: 8, bottom: 16),
-              decoration: BoxDecoration(
-                color: p.lilac.withValues(alpha: .25),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: Text(
-                turn.text,
-                style: TextStyle(fontSize: 17, color: p.ink),
-              ),
-            ),
-          )
-        else
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              turn.text,
-              style: index == 0 && turn.text.length < 160
-                  ? display
-                  : TextStyle(fontSize: 18, height: 1.45, color: p.ink),
-            ),
-          ),
-      if (widget.proposal case final plan?) ...[
-        Container(
-          margin: const EdgeInsets.symmetric(vertical: 10),
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Color.alphaBlend(p.mint.withValues(alpha: .13), paper),
-            borderRadius: BorderRadius.circular(22),
-            boxShadow: [
-              BoxShadow(
-                color: p.mint.withValues(alpha: .35),
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Up next',
-                style: TextStyle(color: p.mintInk, fontWeight: FontWeight.w600),
-              ),
-              Text(plan.pick.title, style: display),
-              const SizedBox(height: 8),
-              Text(
-                plan.pick.why,
-                style: TextStyle(color: p.ink, fontSize: 17, height: 1.4),
-              ),
-              if (plan.scope case final scope?)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(scope, style: TextStyle(color: p.inkSoft)),
-                ),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 16,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (plan.id != null)
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: p.ink,
-                        foregroundColor: paper,
-                        minimumSize: const Size(112, 48),
-                      ),
-                      onPressed: widget.start,
-                      child: const Text('Start'),
-                    ),
-                  if (plan.minutes case final duration?)
-                    Text(
-                      '${duration.toString().replaceFirst(RegExp(r'\.0$'), '')} min',
-                      style: TextStyle(color: p.inkSoft),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        for (final other in plan.alternatives)
-          TextButton(
-            style: TextButton.styleFrom(alignment: Alignment.centerLeft),
-            onPressed: send == null || widget.draft.text.isNotEmpty
-                ? null
-                : () => send('Let’s try ${other.title} instead.'),
-            child: Text.rich(
-              TextSpan(
-                text: other.title,
-                style: const TextStyle(decoration: TextDecoration.underline),
-                children: [
-                  TextSpan(
-                    text: '\n${other.why}',
-                    style: TextStyle(
-                      decoration: TextDecoration.none,
-                      color: p.inkSoft,
-                      fontWeight: FontWeight.normal,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
-    final p = StagePalette.of(context);
-    final paper = p.isNight ? p.skyBottom : Colors.white;
-    final display = TextStyle(
-      fontFamily: 'packages/visual_kit/Fredoka',
-      fontWeight: FontWeight.w600,
-      fontSize: 26,
-      color: p.ink,
-      height: 1.15,
-    );
-    final send = widget.send;
+    final s = Study.of(context);
     return Scaffold(
-      backgroundColor: p.isNight ? p.skyTop : p.skyBottom,
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                children: [
-                  SizedBox(
-                    width: double.infinity,
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          widget.payment,
-                          style: TextStyle(color: p.inkSoft),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final wide = box.maxWidth >= 940;
+            final compact = box.maxHeight < 460;
+            final inset = wide ? 40.0 : 18.0;
+            return Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: wide ? 1130 : 700),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: inset),
+                  child: Column(
+                    children: [
+                      if (box.maxHeight > 240)
+                        _header(s, compact, box.maxWidth),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, space) {
+                            final first = widget.turns.length <= 1;
+                            final conversation = Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (final (index, turn)
+                                    in widget.turns.indexed)
+                                  _turn(s, turn, index == 0, wide, compact),
+                                if (widget.notice case final notice?)
+                                  Semantics(
+                                    liveRegion: true,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 14,
+                                      ),
+                                      child: Text(
+                                        notice,
+                                        style: TextStyle(
+                                          fontSize: 17,
+                                          color: s.muted,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                if (widget.retry != null)
+                                  FilledButton(
+                                    onPressed: widget.retry,
+                                    child: Text(
+                                      widget.retryStart
+                                          ? 'Retry Start'
+                                          : widget.retryReply
+                                          ? 'Retry reply'
+                                          : 'Reconnect',
+                                    ),
+                                  ),
+                                if (widget.manual != null)
+                                  TextButton(
+                                    onPressed: widget.manual,
+                                    child: const Text(
+                                      'Enter a lesson directly',
+                                    ),
+                                  ),
+                              ],
+                            );
+                            final plan = widget.proposal;
+                            final art = ClipRRect(
+                              borderRadius: BorderRadius.circular(24),
+                              child: const Observatory(),
+                            );
+                            final content = Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (!wide &&
+                                    first &&
+                                    plan == null &&
+                                    !compact &&
+                                    !widget.retryStart) ...[
+                                  Center(
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 440,
+                                      ),
+                                      child: art,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 26),
+                                ],
+                                conversation,
+                                if (plan != null)
+                                  _plan(
+                                    s,
+                                    plan,
+                                    first && !wide && space.maxHeight > 520
+                                        ? art
+                                        : null,
+                                  ),
+                              ],
+                            );
+                            return SingleChildScrollView(
+                              controller: scroll,
+                              keyboardDismissBehavior:
+                                  ScrollViewKeyboardDismissBehavior.onDrag,
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: space.maxHeight,
+                                ),
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: compact ? 6 : 20,
+                                  ),
+                                  child: wide && first && !compact
+                                      ? Row(
+                                          children: [
+                                            Expanded(child: art),
+                                            const SizedBox(width: 56),
+                                            Expanded(child: content),
+                                          ],
+                                        )
+                                      : Align(
+                                          alignment: first
+                                              ? Alignment.center
+                                              : Alignment.topCenter,
+                                          child: ConstrainedBox(
+                                            constraints: const BoxConstraints(
+                                              maxWidth: 700,
+                                            ),
+                                            child: content,
+                                          ),
+                                        ),
+                                ),
+                              ),
+                            );
+                          },
                         ),
+                      ),
+                      if (!widget.retryStart) _composer(s, compact),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _header(Study s, bool compact, double width) {
+    final full = width >= 940 && !compact;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: compact ? 0 : 10),
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (full) const Wordmark() else const FoldedBird(size: 34),
+                SizedBox(width: full ? 18 : 6),
+                Flexible(
+                  child: Text(
+                    widget.payment,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: s.muted, fontSize: 14),
+                  ),
+                ),
+              ],
+            ),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final (icon, label, action) in [
+                  (Icons.history_rounded, 'History', widget.history),
+                  (Icons.auto_stories_outlined, 'Memory', widget.memory),
+                  (Icons.tune_rounded, 'Connections', widget.connections),
+                ])
+                  if (full)
+                    TextButton.icon(
+                      icon: Icon(icon),
+                      label: Text(label),
+                      onPressed: action,
+                    )
+                  else if (label == 'Memory' ||
+                      MediaQuery.textScalerOf(context).scale(14) > 18)
+                    IconButton(
+                      tooltip: label,
+                      onPressed: action,
+                      icon: Icon(icon, size: 22),
+                    )
+                  else
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        foregroundColor: s.ink,
+                      ),
+                      onPressed: action,
+                      child: Text(label, style: const TextStyle(fontSize: 14)),
+                    ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _turn(Study s, Turn turn, bool first, bool wide, bool compact) {
+    if (turn.speaker == Speaker.learner) {
+      return Align(
+        alignment: Alignment.centerRight,
+        child: Container(
+          margin: const EdgeInsets.only(left: 30, top: 8, bottom: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: s.blush,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Text(
+            turn.text,
+            style: TextStyle(
+              fontFamily: Study.hand,
+              fontSize: 17,
+              color: s.ink,
+            ),
+          ),
+        ),
+      );
+    }
+    final style = first && turn.text.length < 150
+        ? s.title(
+            compact
+                ? 23
+                : wide
+                ? 36
+                : 29,
+          )
+        : TextStyle(color: s.ink, fontSize: wide ? 21 : 19, height: 1.42);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: turn.streaming || !turn.text.contains(r'$')
+          ? Text(turn.text, style: style)
+          : Text.rich(tutorSpan(turn.text, style)),
+    );
+  }
+
+  Widget _plan(Study s, Proposal plan, Widget? art) {
+    final send = widget.send;
+    return ValueListenableBuilder(
+      valueListenable: widget.draft,
+      builder: (context, value, _) {
+        final canSuggest = send != null && value.text.trim().isEmpty;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: s.sheet,
+                border: Border.all(color: s.line),
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(color: s.line, offset: const Offset(0, 4)),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (art != null)
+                    SizedBox(
+                      height: 172,
+                      child: ClipRect(
+                        child: FittedBox(
+                          fit: BoxFit.cover,
+                          alignment: const Alignment(0, -.4),
+                          child: SizedBox(width: 400, height: 225, child: art),
+                        ),
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(19, 17, 19, 18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                         Wrap(
+                          spacing: 16,
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            TextButton(
-                              onPressed: widget.history,
-                              child: const Text('History'),
+                            Text(
+                              'Suggested lesson',
+                              style: TextStyle(
+                                color: s.accent,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                            TextButton(
-                              onPressed: widget.connections,
-                              child: const Text('Connections'),
-                            ),
+                            if (plan.minutes case final duration?)
+                              Text(
+                                '${duration.toString().replaceFirst(RegExp(r'\.0$'), '')} min',
+                                style: TextStyle(color: s.muted, fontSize: 15),
+                              ),
                           ],
                         ),
+                        const SizedBox(height: 6),
+                        Text(plan.pick.title, style: s.title(26)),
+                        const SizedBox(height: 6),
+                        Text(
+                          plan.pick.why,
+                          style: TextStyle(
+                            color: s.ink,
+                            fontSize: 17,
+                            height: 1.32,
+                          ),
+                        ),
+                        if (plan.scope case final scope?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Text(
+                              scope,
+                              style: TextStyle(color: s.muted, fontSize: 15),
+                            ),
+                          ),
+                        if (plan.id != null) ...[
+                          const SizedBox(height: 16),
+                          Wrap(
+                            spacing: 12,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              LessonKey(
+                                label: 'Start',
+                                icon: Icons.play_arrow_rounded,
+                                tone: KeyTone.accent,
+                                onPressed: widget.start,
+                              ),
+                              if ((plan.minutes ?? 0) > 5)
+                                TextButton(
+                                  onPressed: canSuggest
+                                      ? () => send(
+                                          'I only have 5 minutes. Can we shorten this?',
+                                        )
+                                      : null,
+                                  child: const Text('Only 5 minutes?'),
+                                ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      controller: scroll,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ..._conversation(p, paper, display),
-                          if (widget.notice case final notice?)
-                            Semantics(
-                              liveRegion: true,
-                              child: Text(
-                                notice,
-                                style: TextStyle(color: p.inkSoft),
-                              ),
-                            ),
-                          if (widget.retry != null)
-                            FilledButton(
-                              onPressed: widget.retry,
-                              child: Text(
-                                widget.retryStart ? 'Retry Start' : 'Reconnect',
-                              ),
-                            ),
-                          if (widget.manual != null)
-                            OutlinedButton(
-                              onPressed: widget.manual,
-                              child: const Text('Enter a lesson directly'),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (!widget.retryStart)
-                    Container(
-                      margin: const EdgeInsets.symmetric(vertical: 10),
-                      padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
-                      decoration: BoxDecoration(
-                        color: paper,
-                        borderRadius: BorderRadius.circular(26),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: widget.draft,
-                              minLines: 1,
-                              maxLines: 2,
-                              onChanged: (_) => setState(() {}),
-                              onSubmitted: send,
-                              textInputAction: TextInputAction.send,
-                              decoration: const InputDecoration.collapsed(
-                                hintText: 'Message your tutor…',
-                              ),
-                            ),
-                          ),
-                          FilledButton(
-                            onPressed: send == null
-                                ? null
-                                : () => send(widget.draft.text),
-                            child: const Text('Send'),
-                          ),
-                        ],
-                      ),
-                    ),
                 ],
               ),
             ),
+            if (plan.alternatives.isNotEmpty) const SizedBox(height: 14),
+            for (final other in plan.alternatives)
+              TextButton(
+                style: TextButton.styleFrom(
+                  alignment: Alignment.centerLeft,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 10,
+                    horizontal: 6,
+                  ),
+                ),
+                onPressed: canSuggest
+                    ? () => send('Let’s try ${other.title} instead.')
+                    : null,
+                child: Row(
+                  children: [
+                    const Icon(Icons.alt_route_rounded, size: 22),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          text: other.title,
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: '\n${other.why}',
+                              style: TextStyle(
+                                fontSize: 15,
+                                height: 1.35,
+                                color: s.muted,
+                                fontWeight: FontWeight.normal,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _composer(Study s, bool compact) {
+    final send = widget.send;
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 700),
+      margin: EdgeInsets.only(top: 6, bottom: compact ? 4 : 18),
+      padding: const EdgeInsets.fromLTRB(18, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: s.sheet,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: s.muted.withValues(alpha: .45)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: widget.draft,
+              minLines: 1,
+              maxLines: compact ? 1 : 3,
+              textInputAction: TextInputAction.send,
+              onSubmitted: send,
+              style: TextStyle(color: s.ink, fontSize: 17),
+              decoration: InputDecoration.collapsed(
+                hintText: 'Message your tutor…',
+                hintStyle: TextStyle(color: s.muted),
+              ),
+            ),
           ),
-        ),
+          const SizedBox(width: 6),
+          ValueListenableBuilder(
+            valueListenable: widget.draft,
+            builder: (context, value, _) => FilledButton(
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+              ),
+              onPressed: send == null || value.text.trim().isEmpty
+                  ? null
+                  : () => send(value.text),
+              child: const Text('Send'),
+            ),
+          ),
+        ],
       ),
     );
   }

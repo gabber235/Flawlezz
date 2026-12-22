@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:visual_kit/visual_kit.dart' show StagePalette;
 
 import 'connection.dart';
+import 'observatory.dart';
+import 'study.dart';
 
 typedef RecentLesson = ({
   String threadId,
@@ -28,18 +29,13 @@ class LessonHistory extends StatelessWidget {
   final String? error;
 
   Widget _item(BuildContext context, int index) {
-    final p = StagePalette.of(context);
+    final p = Study.of(context);
     if (index == 0) {
       return Padding(
-        padding: const EdgeInsets.all(16),
-        child: Text(
-          'Recent lessons',
-          style: TextStyle(
-            fontFamily: 'packages/visual_kit/Fredoka',
-            fontWeight: FontWeight.w600,
-            fontSize: 28,
-            color: p.ink,
-          ),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 22),
+        child: Semantics(
+          header: true,
+          child: Text('Recent lessons', style: p.title(34)),
         ),
       );
     }
@@ -53,8 +49,15 @@ class LessonHistory extends StatelessWidget {
             else ...[
               if (error != null)
                 Semantics(liveRegion: true, child: Text(error!))
-              else if (lessons.isEmpty)
-                const Text('Start a lesson from Home to find it here.'),
+              else if (lessons.isEmpty) ...[
+                const FoldedBird(size: 72),
+                const SizedBox(height: 16),
+                Text(
+                  'Start a lesson from Home to find it here.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: p.muted, fontSize: 18),
+                ),
+              ],
               if (more != null)
                 TextButton(
                   onPressed: more,
@@ -71,39 +74,55 @@ class LessonHistory extends StatelessWidget {
     final lesson = lessons[index - 1];
     final title = lesson.preview?.trim() ?? '';
     final date = lesson.lastActivityAt.toLocal();
-    return InkWell(
+    return Padding(
       key: ValueKey(lesson.threadId),
-      onTap: resume == null ? null : () => resume!(lesson),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title.isEmpty ? 'Untitled lesson' : title,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: p.ink,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 16,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: Material(
+        color: p.sheet,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: p.line),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: resume == null ? null : () => resume!(lesson),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
+            child: Row(
               children: [
-                Text(
-                  '${dates.formatShortDate(date)}  ${TimeOfDay.fromDateTime(date).format(context)}',
-                  style: TextStyle(color: p.inkSoft),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title.isEmpty ? 'Untitled lesson' : title,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: p.title(21),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 4,
+                        children: [
+                          Text(
+                            '${dates.formatShortDate(date)}  ${TimeOfDay.fromDateTime(date).format(context)}',
+                            style: TextStyle(color: p.muted, fontSize: 15),
+                          ),
+                          Text(
+                            paymentLabel(lesson.provider),
+                            style: TextStyle(color: p.accent, fontSize: 15),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-                Text(
-                  paymentLabel(lesson.provider),
-                  style: TextStyle(color: p.mintInk),
-                ),
+                const SizedBox(width: 8),
+                Icon(Icons.chevron_right_rounded, color: p.accent),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -111,14 +130,14 @@ class LessonHistory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = StagePalette.of(context);
+    final p = Study.of(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (popped, _) {
         if (!popped) back?.call();
       },
       child: Scaffold(
-        backgroundColor: p.isNight ? p.skyTop : p.skyBottom,
+        backgroundColor: p.paper,
         body: SafeArea(
           child: Align(
             alignment: Alignment.topCenter,

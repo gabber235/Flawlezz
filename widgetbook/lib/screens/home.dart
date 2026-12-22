@@ -6,6 +6,9 @@ import 'package:learner_ui/sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/visual_kit.dart' show StagePalette;
 
+import 'connection.dart';
+import 'memory.dart';
+
 enum HomeFrame {
   greeting,
   plan,
@@ -28,6 +31,8 @@ class _HomePreviewState extends State<HomePreview> {
   final lessonDraft = TextEditingController();
   late bool offline = widget.frame == HomeFrame.unavailable;
   bool lesson = false;
+  bool short = false;
+  bool memory = false, settings = false;
   late bool history = widget.frame.index >= HomeFrame.history.index;
   late bool failed = widget.frame == HomeFrame.historyUnavailable;
   RecentLesson? selected;
@@ -85,7 +90,8 @@ class _HomePreviewState extends State<HomePreview> {
     setState(() {
       draft.clear();
       final order = turns.length;
-      topic = value.contains(plots.title) ? plots : averages;
+      short = value.contains('5 minutes');
+      if (!short) topic = value.contains(plots.title) ? plots : averages;
       turns.add((
         speaker: Speaker.learner,
         text: value,
@@ -95,7 +101,9 @@ class _HomePreviewState extends State<HomePreview> {
       ));
       turns.add((
         speaker: Speaker.tutor,
-        text: 'Let’s use the heights of two groups of trees.',
+        text: short
+            ? 'Let’s use one pair of trees and skip the second sample.'
+            : 'Let’s use the heights of two groups of trees.',
         order: order,
         step: 1,
         streaming: false,
@@ -107,7 +115,18 @@ class _HomePreviewState extends State<HomePreview> {
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: learnerTheme(StagePalette.of(context)),
-    home: history
+    home: memory
+        ? MemoryPreview(
+            MemoryFrame.filled,
+            back: () => setState(() => memory = false),
+          )
+        : settings
+        ? connectionFrame(
+            context,
+            ConnectionFrame.trial,
+            choose: (_) => setState(() => settings = false),
+          )
+        : history
         ? LessonHistory(
             lessons: failed || widget.frame == HomeFrame.emptyHistory
                 ? []
@@ -161,14 +180,17 @@ class _HomePreviewState extends State<HomePreview> {
                 : (
                     id: 'fixture',
                     pick: topic!,
-                    scope: 'Two samples',
-                    minutes: 15,
-                    alternatives: [topic == averages ? plots : averages],
+                    scope: short ? 'One pair of trees' : 'Two samples',
+                    minutes: short ? 5 : 15,
+                    alternatives: [
+                      if (!short) topic == averages ? plots : averages,
+                    ],
                   ),
             send: offline ? null : send,
             start: () => setState(() => lesson = true),
             history: () => setState(() => history = true),
-            connections: null,
+            memory: () => setState(() => memory = true),
+            connections: () => setState(() => settings = true),
             notice: offline
                 ? 'Home is unavailable. Reconnect or enter a lesson directly.'
                 : null,

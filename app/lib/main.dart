@@ -311,6 +311,7 @@ class _GateState extends State<_Gate> {
       if (home case final visit?) {
         final id = account!.id;
         return HomeSession(
+          auth: widget.auth,
           lessons: widget.lessons,
           visit: visit,
           now: widget.now,
