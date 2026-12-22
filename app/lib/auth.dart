@@ -175,6 +175,16 @@ class Auth {
 /// Only known application errors cross the transport boundary.
 enum Rejection implements Exception { invite, trial, key }
 
+enum LessonRejection implements Exception {
+  missingTrial('You have no active trial.'),
+  ended('Your trial has ended.'),
+  exhausted('Your trial budget is used up.'),
+  missingKey('This key is no longer connected.');
+
+  const LessonRejection(this.message);
+  final String message;
+}
+
 /// One short-lived batch of calls with the same identity.
 class Convex {
   Convex(this.auth, this._jwt);
@@ -214,6 +224,14 @@ class Convex {
         switch (reason) {
           case 'Sign in first':
             return auth.expire();
+          case 'You have no trial':
+            throw LessonRejection.missingTrial;
+          case 'Your trial has ended':
+            throw LessonRejection.ended;
+          case 'Your trial budget is used up':
+            throw LessonRejection.exhausted;
+          case 'Connect a model first':
+            throw LessonRejection.missingKey;
           case 'That invite code does not work':
             throw Rejection.invite;
           case 'You already have a trial':

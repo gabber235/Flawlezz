@@ -24,6 +24,8 @@ class Server {
   int? reject;
   int redemptions = 0;
   int saves = 0;
+  String? lessonError;
+  final starts = <String>[];
   List<Object> keys = [];
   Map<String, Object>? trial;
 
@@ -46,7 +48,7 @@ class Server {
     expect(body['format'], 'json');
     expect(request.url.path, switch (path) {
       'keys:save' => '/api/action',
-      'trials:redeem' || 'logs:keep' => '/api/mutation',
+      'lessons:start' || 'trials:redeem' || 'logs:keep' => '/api/mutation',
       _ => '/api/query',
     });
     if (request.url.path == '/api/query') expect(args, isEmpty);
@@ -62,6 +64,9 @@ class Server {
     );
     if (reject != null) return error('Sign in first', reject!);
     switch (path) {
+      case 'lessons:start':
+        starts.add(args['provider']);
+        return error(lessonError!, 560);
       case 'auth:me':
         return success({'email': 'sam@example.test'});
       case 'keys:list':
@@ -189,6 +194,71 @@ void main() {
       expect(find.text('Model connected'), findsOneWidget);
     },
   );
+
+  testWidgets('choosing a payer opens an empty draft without a mutation', (
+    t,
+  ) async {
+    server.keys = [
+      {'provider': 'openai', 'hint': '1234'},
+    ];
+    server.trial = {
+      'active': true,
+      'budgetUsd': 10,
+      'spentUsd': 2,
+      'endsAt': 1800000000000,
+    };
+    await start(t);
+    for (final label in ['Hosted trial', 'My OpenAI key']) {
+      final tokens = server.tokens;
+      await tap(t, label);
+      expect(find.text('Your request'), findsOneWidget);
+      await t.enterText(find.byType(TextField), 'Draft');
+      expect(server.tokens, tokens);
+      await t.tap(find.byTooltip('Leave lesson'));
+      await t.pumpAndSettle();
+      expect(find.text('Model connected'), findsOneWidget);
+      expect(find.text('Draft'), findsNothing);
+    }
+  });
+
+  for (final (error, message) in [
+    ('Your trial has ended', 'Your trial has ended.'),
+    ('Your trial budget is used up', 'Your trial budget is used up.'),
+    ('You have no trial', 'You have no active trial.'),
+    ('Connect a model first', 'This key is no longer connected.'),
+  ]) {
+    testWidgets(
+      'start rejection preserves draft through explicit connection choice ($error)',
+      (t) async {
+        final key = error == 'Connect a model first';
+        server.lessonError = error;
+        server.keys = [
+          {'provider': 'openai', 'hint': '1234'},
+        ];
+        server.trial = {
+          'active': true,
+          'budgetUsd': 10,
+          'spentUsd': 2,
+          'endsAt': 1800000000000,
+        };
+        await start(t);
+        await tap(t, key ? 'My OpenAI key' : 'Hosted trial');
+        await t.enterText(find.byType(TextField), 'Study trees');
+        await t.pump();
+        await t.tap(find.byTooltip('Send request'));
+        await t.pumpAndSettle();
+        expect(find.text(message), findsOneWidget);
+        expect(find.text('Study trees'), findsOneWidget);
+        expect(find.byTooltip('Send request'), findsNothing);
+        expect(find.text('Reconnect'), findsNothing);
+        await tap(t, 'Choose a connection');
+        await tap(t, key ? 'Hosted trial' : 'My OpenAI key');
+        expect(find.text('Study trees'), findsOneWidget);
+        expect(find.byTooltip('Send request'), findsOneWidget);
+        expect(server.starts, [key ? 'openai' : 'trial']);
+      },
+    );
+  }
 
   for (final status in [401, 560, 200]) {
     testWidgets('invalid Convex session ($status) returns to email', (t) async {
