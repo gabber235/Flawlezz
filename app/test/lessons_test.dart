@@ -395,6 +395,68 @@ void main() {
   );
 
   test(
+    'activity stays private and questions replace their text fallback',
+    () async {
+      final socket = _Socket();
+      final auth = fixture((_) async => http.Response('{"token":"jwt"}', 200));
+      final snapshots = <List<Turn>>[];
+      final sub = Lessons.withClient(
+        auth,
+        (_) => socket,
+      ).watch('thread').listen(snapshots.add);
+      addTearDown(sub.cancel);
+      await flush();
+      final list = socket.queryFor('list');
+      void snapshot(Map<String, Object> row) => list.add(
+        QuerySuccess({
+          'page': [
+            {
+              'role': 'assistant',
+              'order': 1,
+              'stepOrder': 1,
+              'parts': [
+                {'type': 'text', 'text': 'How many? (m)'},
+              ],
+              ...row,
+            },
+          ],
+          'streams': {'messages': []},
+        }),
+      );
+      snapshot({
+        'status': 'pending',
+        'activity': ['recalling', 'private details'],
+      });
+      await flush();
+      expect(snapshots.last.single.activity, 'Looking back at your notes…');
+      expect(snapshots.last.single.streaming, isTrue);
+      expect(snapshots.last.single.text, isEmpty);
+      for (var n = 0; n < 2; n++) {
+        snapshot({
+          'status': 'success',
+          'text': '',
+          'question': {'kind': 'number', 'prompt': 'How many?', 'unit': 'm'},
+        });
+      }
+      await flush();
+      expect(snapshots, hasLength(2));
+      final turn = snapshots.last.single;
+      expect(turn.text, isEmpty);
+      expect(turn.streaming, isFalse);
+      expect(turn.question?.prompt, 'How many?');
+      expect(turn.question?.unit, 'm');
+      snapshot({
+        'status': 'success',
+        'text': '',
+        'question': {'kind': 'unknown'},
+      });
+      await flush();
+      expect(snapshots.last.single.text, 'How many? (m)');
+      expect(snapshots.last.single.question, isNull);
+    },
+  );
+
+  test(
     'account switch cancels live queries and waits for pending refresh',
     () async {
       final socket = _Socket();

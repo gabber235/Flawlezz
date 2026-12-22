@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
 import 'lessons.dart';
+import 'library.dart';
 import 'memory.dart';
 import 'visit.dart';
 
@@ -48,7 +49,7 @@ class _HomeSessionState extends State<HomeSession> {
   bool busy = false, closing = false, interrupted = false, received = false;
   bool hidden = false;
   _History? history;
-  bool memory = false;
+  bool memory = false, library = false;
   bool savingLesson = false;
   bool retryReply = false;
   Future<void> queue = Future.value();
@@ -366,6 +367,15 @@ class _HomeSessionState extends State<HomeSession> {
 
   @override
   Widget build(BuildContext context) {
+    if (library) {
+      return LibraryScreen(
+        auth: widget.auth,
+        provider: visit.provider,
+        enter: _enter,
+        back: () => setState(() => library = false),
+        onExpired: () => _run(() => _exit(() => widget.leave(true))),
+      );
+    }
     if (memory) {
       return MemoryScreen(
         auth: widget.auth,
@@ -408,7 +418,13 @@ class _HomeSessionState extends State<HomeSession> {
           : null,
       notice: busy && pending
           ? 'Checking lesson…'
-          : notice ?? (waiting ? 'Tutor is writing…' : null),
+          : notice ??
+                (waiting
+                    ? (turns.lastOrNull?.streaming == true
+                              ? turns.last.activity
+                              : null) ??
+                          'Tutor is writing…'
+                    : null),
       retryStart: pending,
       retryReply: retryReply,
       retry: !busy && interrupted
@@ -417,6 +433,12 @@ class _HomeSessionState extends State<HomeSession> {
       manual: !busy && (interrupted || manualOnly) && !pending
           ? () => _run(() => _exit(() => widget.onLesson(null)))
           : null,
+      library: busy || pending
+          ? null
+          : () {
+              FocusScope.of(context).unfocus();
+              setState(() => library = true);
+            },
       memory: busy || pending
           ? null
           : () {

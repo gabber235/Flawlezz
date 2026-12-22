@@ -302,6 +302,16 @@ class Auth {
 /// Only known application errors cross the transport boundary.
 enum Rejection implements Exception { invite, trial, key }
 
+enum MaterialFailure implements Exception {
+  full('Your Library is full. Remove a text before adding another.'),
+  removed(
+    'This text is no longer in your Library. Go back and reopen the Library.',
+  );
+
+  const MaterialFailure(this.message);
+  final String message;
+}
+
 enum HomeFailure implements Exception { changed }
 
 enum LessonFailure implements Exception { inaccessible }
@@ -356,6 +366,10 @@ class Convex {
         switch (reason) {
           case 'Sign in first':
             return auth.expire();
+          case 'Your Library is full: remove a material first':
+            throw MaterialFailure.full;
+          case 'This material is not in your Library':
+            throw MaterialFailure.removed;
           case 'Proposal changed':
             throw HomeFailure.changed;
           case 'This lesson is not yours':

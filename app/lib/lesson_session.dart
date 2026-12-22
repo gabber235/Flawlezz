@@ -41,6 +41,7 @@ class _LessonSessionState extends State<LessonSession> {
   Future<void>? write;
   Timer? timeout;
   List<Exchange> exchanges = [];
+  String? activity;
   LessonPhase phase = LessonPhase.ready;
   String? notice;
   late final AppLifecycleListener lifecycle;
@@ -282,23 +283,35 @@ class _LessonSessionState extends State<LessonSession> {
     final rows = <Exchange>[];
     for (final turn in turns) {
       if (turn.speaker == Speaker.learner) {
-        rows.add((order: turn.order, request: turn.text, reply: ''));
+        rows.add((
+          order: turn.order,
+          request: turn.text,
+          reply: '',
+          question: null,
+        ));
       } else if (rows.isEmpty) {
-        rows.add((order: turn.order, request: '', reply: turn.text));
+        rows.add((
+          order: turn.order,
+          request: '',
+          reply: turn.text,
+          question: turn.question,
+        ));
       } else {
         final last = rows.removeLast();
         rows.add((
           order: last.order,
           request: last.request,
+          question: turn.question ?? last.question,
           reply: [
             if (last.reply.isNotEmpty) last.reply,
-            turn.text,
+            if (turn.text.isNotEmpty) turn.text,
           ].join('\n\n'),
         ));
       }
     }
     retryReply = false;
     exchanges = rows;
+    activity = turns.lastOrNull?.activity;
     notice = null;
     if (pending case final sent?) {
       if (rows.any((e) => e.order > sent.after && e.request == sent.text)) {
@@ -313,7 +326,7 @@ class _LessonSessionState extends State<LessonSession> {
     }
     if ((widget.tutorFirst && rows.isEmpty) ||
         (pending != null && !uncertain) ||
-        rows.lastOrNull?.reply == '' ||
+        (rows.lastOrNull?.reply == '' && rows.lastOrNull?.question == null) ||
         turns.any((t) => t.streaming)) {
       _waitForReply();
     } else {
@@ -331,6 +344,7 @@ class _LessonSessionState extends State<LessonSession> {
           payment: paymentLabel(widget.provider),
           tutorFirst: widget.tutorFirst,
           exchanges: exchanges,
+          activity: activity,
           phase: write != null ? LessonPhase.sending : phase,
           draft: draft,
           send: _send,

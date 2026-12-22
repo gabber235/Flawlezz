@@ -12,7 +12,7 @@ import 'study.dart';
 
 /// Strokes the part of [path] between [from] and [to] (0 to 1) with a width
 /// that breathes, as a soft pen's does.
-void _ink(
+void drawInk(
   Canvas canvas,
   Path path,
   Color color,
@@ -241,7 +241,7 @@ class _ScenePainter extends CustomPainter {
       ..drawPath(_shade, Paint()..color = study.blush)
       ..drawPath(_sun, Paint()..color = study.gold)
       ..drawPath(_cover, Paint()..color = study.accent);
-    _ink(canvas, _cover, study.ink, 2.3);
+    drawInk(canvas, _cover, study.ink, 2.3);
     // The paper block sits a little off its outline, like a two colour print.
     for (final page in [_left, _right]) {
       canvas.drawPath(
@@ -249,9 +249,9 @@ class _ScenePainter extends CustomPainter {
         Paint()..color = study.line,
       );
       canvas.drawPath(page, Paint()..color = study.paper);
-      _ink(canvas, page, study.ink, 2.3);
+      drawInk(canvas, page, study.ink, 2.3);
     }
-    _ink(canvas, _line, study.ink, 2.7, to: drawn);
+    drawInk(canvas, _line, study.ink, 2.7, to: drawn);
     _pencil(canvas, study, _tip(_line, drawn), 1);
   }
 
@@ -331,7 +331,14 @@ class _WritingPainter extends CustomPainter {
     final v = stroke.value;
     final lifting = v < lift;
     final to = lifting ? 1.0 : (v - lift) / (1 - lift);
-    _ink(canvas, line, study.accent, 2.4, from: lifting ? v / lift : 0, to: to);
+    drawInk(
+      canvas,
+      line,
+      study.accent,
+      2.4,
+      from: lifting ? v / lift : 0,
+      to: to,
+    );
     final tip = lifting
         ? Offset.lerp(_tip(line, 1), _tip(line, 0), v / lift)! -
               Offset(0, 5 * math.sin(v / lift * math.pi))
@@ -371,7 +378,7 @@ class _StrokePainter extends CustomPainter {
     final middle = (across ? size.height : size.width) / 2;
     if (length <= width * 2) return;
     final steps = math.max(3, length ~/ 36);
-    _ink(
+    drawInk(
       canvas,
       _through([
         for (var i = 0; i <= steps; i++)
@@ -419,7 +426,7 @@ class _ThreadPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final x = size.width / 2;
     final knot = Offset(x, TurnThread.knot);
-    void thread(Offset a, Offset b, double sway) => _ink(
+    void thread(Offset a, Offset b, double sway) => drawInk(
       canvas,
       Path()
         ..moveTo(a.dx, a.dy)

@@ -2,13 +2,14 @@ name: learner
 description: Flawlezz learner app.
 resolution: workspace
 publish_to: "none"
-version: 0.4.0+1
+version: 0.5.0+2
 
 environment:
   sdk: ^3.10.0
 
 dependencies:
   dartvex: ^0.4.2
+  file_selector: ^1.1.0
   flutter:
     sdk: flutter
   flutter_secure_storage: ^11.2.0

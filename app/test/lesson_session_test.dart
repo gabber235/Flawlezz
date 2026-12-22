@@ -57,6 +57,8 @@ Turn request(int order, String text) => (
   order: order,
   step: 0,
   text: text,
+  activity: null,
+  question: null,
   streaming: false,
   speaker: Speaker.learner,
 );
@@ -64,6 +66,8 @@ Turn reply(int order, String text, {bool live = false, int step = 1}) => (
   order: order,
   step: step,
   text: text,
+  activity: null,
+  question: null,
   streaming: live,
   speaker: Speaker.tutor,
 );

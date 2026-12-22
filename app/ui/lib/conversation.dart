@@ -1,9 +1,13 @@
+import 'question.dart';
+
 enum Speaker { learner, tutor }
 
 typedef Turn = ({
   Speaker speaker,
   String text,
   bool streaming,
+  StudyQuestion? question,
+  String? activity,
   int order,
   int step,
 });

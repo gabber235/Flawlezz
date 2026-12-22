@@ -46,7 +46,12 @@ void main() {
       expect(find.text('Offline lesson'), findsOneWidget);
       await answer('3');
       expect(find.textContaining('2 divided by 1'), findsOneWidget);
-      await answer('twice');
+      await tap(find.text('Twice as tall'));
+      expect(
+        t.widget<TextField>(find.byType(TextField)).controller!.text,
+        'Twice as tall',
+      );
+      await tap(find.byTooltip('Send answer'));
       expect(find.textContaining('how tall is the tree'), findsOneWidget);
       await answer('12 metres');
       expect(

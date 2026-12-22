@@ -29,6 +29,7 @@ class LessonPage extends StatefulWidget {
     required this.compact,
     required this.answering,
     this.illustration,
+    this.question,
   });
   final Exchange turn;
 
@@ -41,7 +42,7 @@ class LessonPage extends StatefulWidget {
 
   /// Has focus while the learner writes an answer.
   final FocusNode answering;
-  final Widget? illustration;
+  final Widget? illustration, question;
 
   @override
   State<LessonPage> createState() => _LessonPageState();
@@ -146,14 +147,20 @@ class _LessonPageState extends State<LessonPage> {
                     ? 36
                     : 27,
               );
-        final reply = widget.illustration == null
+        final reply = widget.illustration == null && widget.question == null
             ? text
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  widget.illustration!,
-                  const SizedBox(height: 18),
+                  if (widget.illustration case final art?) ...[
+                    art,
+                    const SizedBox(height: 18),
+                  ],
                   text,
+                  if (widget.question case final panel?) ...[
+                    if (turn.reply.isNotEmpty) const SizedBox(height: 18),
+                    panel,
+                  ],
                 ],
               );
         return Stack(

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:learner_ui/connection.dart' show Provider;
 import 'package:learner_ui/conversation.dart';
 import 'package:learner_ui/history.dart';
+import 'package:learner_ui/question.dart';
 
 import 'auth.dart';
 
@@ -142,6 +143,7 @@ class _Feed {
 
   _Query? _list;
   final _live = <String, _Reply>{};
+  final _pending = <(int, int), String>{};
   final _saved = <(int, int), Turn>{};
   bool _closed = false;
 
@@ -219,6 +221,7 @@ class _Feed {
 
   void _snapshot(Map value) {
     _saved.clear();
+    _pending.clear();
     final page = value['page'] as List;
     for (final row in page) {
       final speaker = switch (row['role']) {
@@ -226,16 +229,31 @@ class _Feed {
         'assistant' => Speaker.tutor,
         _ => null,
       };
-      if (speaker == null ||
-          row['status'] == 'pending' ||
-          row['status'] == 'failed') {
+      if (speaker == null || row['status'] == 'failed') continue;
+      final activity = row['activity'] is List
+          ? (row['activity'] as List).map(_activity).nonNulls.lastOrNull
+          : null;
+      if (row['status'] == 'pending') {
+        if (activity != null) {
+          _pending[_position(row)] = activity;
+        }
         continue;
       }
-      final text = [
-        for (final part in row['parts'] as List)
-          if (part case {'type': 'text', 'text': String text}) text,
-      ].join('\n');
-      if (text.isEmpty) continue;
+      // Older clients get the question spelled out in parts. Only use that
+      // fallback when the structured question cannot be drawn.
+      final question =
+          speaker == Speaker.tutor &&
+              row['status'] == 'success' &&
+              row['text'] is String
+          ? StudyQuestion.tryParse(row['question'])
+          : null;
+      final text = question != null
+          ? row['text'] as String
+          : [
+              for (final part in row['parts'] as List)
+                if (part case {'type': 'text', 'text': String text}) text,
+            ].join('\n');
+      if (text.isEmpty && question == null) continue;
       final (order, step) = _position(row);
       _saved[(order, step)] = (
         order: order,
@@ -243,6 +261,8 @@ class _Feed {
         speaker: speaker,
         text: text,
         streaming: false,
+        question: question,
+        activity: activity,
       );
     }
 
@@ -291,6 +311,12 @@ class _Feed {
           for (final part in delta['parts'] as List) {
             if (part case {'type': 'text-delta', 'delta': String text}) {
               reply.text.write(text);
+              reply.activity = null;
+            } else if (part case {
+              'type': 'data-activity',
+              'data': final value,
+            }) {
+              reply.activity = _activity(value) ?? reply.activity;
             }
           }
           reply.cursor = (delta['end'] as num).toInt();
@@ -306,14 +332,31 @@ class _Feed {
   void _emit() {
     final turns = {..._saved};
     for (final reply in _live.values) {
-      if (reply.text.isEmpty) continue;
+      if (reply.text.isEmpty && reply.activity == null) continue;
       final (order, step) = reply.position;
       turns[reply.position] = (
         speaker: Speaker.tutor,
         text: reply.text.toString(),
         streaming: true,
+        question: null,
+        activity: reply.activity,
         order: order,
         step: step,
+      );
+    }
+    for (final entry in _pending.entries) {
+      final (order, step) = entry.key;
+      turns.putIfAbsent(
+        entry.key,
+        () => (
+          speaker: Speaker.tutor,
+          text: '',
+          streaming: true,
+          order: order,
+          step: step,
+          question: null,
+          activity: entry.value,
+        ),
       );
     }
     final sorted = turns.values.toList()
@@ -353,7 +396,20 @@ class _Feed {
   }
 }
 
+// Never turn arbitrary stream data or private tool arguments into UI text.
+String? _activity(Object? value) => switch (value) {
+  'noting' => 'Saving a note…',
+  'forgetting' => 'Removing a note…',
+  'recalling' => 'Looking back at your notes…',
+  'grading' => 'Checking your answer…',
+  'updating_profile' => 'Updating your study plan…',
+  'proposing' => 'Planning your next lesson…',
+  'asking' => 'Preparing a question…',
+  _ => null,
+};
+
 class _Reply {
+  String? activity;
   _Reply(this.position);
   final (int, int) position;
   late _Query listener;

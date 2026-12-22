@@ -76,7 +76,7 @@ void main() {
   });
 
   Exchange turn(int order, String reply, {String request = 'Why?'}) =>
-      (order: order, request: request, reply: reply);
+      (order: order, request: request, question: null, reply: reply);
 
   ScrollPosition page(WidgetTester t, String text) =>
       Scrollable.of(t.element(find.text(text))).position;
