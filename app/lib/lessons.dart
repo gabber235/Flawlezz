@@ -12,6 +12,8 @@ export 'package:learner_ui/conversation.dart';
 
 typedef LessonPage = ({List<RecentLesson> lessons, String? next});
 
+enum ReplyFailure implements Exception { refused }
+
 class Lessons {
   Lessons(Auth auth) : this.withClient(auth, ConvexClient.new);
 
@@ -76,6 +78,17 @@ class Lessons {
       return id;
     }
     throw AuthFailure.unavailable;
+  }
+
+  /// Only called by an explicit retry. The server checks whether the saved
+  /// prompt still needs a reply, including while another client is answering.
+  Future<void> retryReply(String threadId, {required bool home}) async {
+    final client = Convex(_auth, await _auth.jwt());
+    final result = await client.mutation(
+      home ? 'home:retry' : 'lessons:retry',
+      {'threadId': threadId},
+    );
+    if (result is! bool) throw AuthFailure.unavailable;
   }
 
   Future<void> sendHome(String threadId, String text) async {
@@ -206,13 +219,18 @@ class _Feed {
 
   void _snapshot(Map value) {
     _saved.clear();
-    for (final row in value['page'] as List) {
+    final page = value['page'] as List;
+    for (final row in page) {
       final speaker = switch (row['role']) {
         'user' => Speaker.learner,
         'assistant' => Speaker.tutor,
         _ => null,
       };
-      if (speaker == null || row['status'] == 'pending') continue;
+      if (speaker == null ||
+          row['status'] == 'pending' ||
+          row['status'] == 'failed') {
+        continue;
+      }
       final text = [
         for (final part in row['parts'] as List)
           if (part case {'type': 'text', 'text': String text}) text,
@@ -242,6 +260,14 @@ class _Feed {
       _live.remove(id)!.listener.cancel();
     }
     _emit();
+    // Convex returns newest first. A failed attempt can stay in history after
+    // a later successful reply. Only the current failure needs attention.
+    if (page.firstOrNull case {
+      'role': 'assistant',
+      'status': 'failed',
+    } when active.isEmpty) {
+      _output.addError(ReplyFailure.refused);
+    }
   }
 
   static (int, int) _position(Map row) =>

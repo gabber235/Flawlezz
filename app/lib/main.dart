@@ -1,6 +1,7 @@
 import 'package:http/http.dart' as http;
 import 'package:learner_ui/connection.dart';
 import 'package:learner_ui/home.dart';
+import 'package:learner_ui/sample.dart';
 import 'package:learner_ui/sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/visual_kit.dart' show StagePalette, StageTheme;
@@ -49,7 +50,9 @@ class Learner extends StatelessWidget {
     ),
     home: auth == null
         ? const EntryStage(
+            illustrated: true,
             children: [
+              SampleButton(),
               Text(
                 'Flawlezz needs a server. Set CONVEX_URL and CONVEX_SITE_URL to valid server origins and rebuild.',
               ),
@@ -364,6 +367,7 @@ class _GateState extends State<_Gate> {
             onPressed: () => _run(_signOut),
             child: const Text('Sign out'),
           ),
+          const SampleButton(),
         ],
       ],
     );

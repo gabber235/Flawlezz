@@ -1,6 +1,6 @@
 # Fonts
 
-The type of the lesson concepts (`lib/lesson_concepts/look.dart`). All three are variable in weight and under the SIL Open Font License 1.1 (the `OFL-*.txt` files).
+Shared by the learner and the Widgetbook lesson concepts. All three are variable in weight and under the SIL Open Font License 1.1 (the `OFL-*.txt` files).
 
 - **Bricolage Grotesque**: the tutor's line where it is set large. Optical size fixed at 28, width at 100.
 - **Atkinson Hyperlegible Next**: everything read at text size.

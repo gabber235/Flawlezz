@@ -213,6 +213,86 @@ void main() {
   );
 
   test(
+    'retry asks only for the existing unanswered turn with a fresh token',
+    () async {
+      final writes = <String>[];
+      final client = Lessons(
+        fixture((request) async {
+          if (request.url.path == '/api/auth/convex/token') {
+            return http.Response('{"token":"jwt"}', 200);
+          }
+          expect(request.url.path, '/api/mutation');
+          expect(request.headers['Authorization'], 'Bearer jwt');
+          final body = jsonDecode(request.body);
+          writes.add(body['path']);
+          expect(body['args'], {'threadId': 'original'});
+          return http.Response('{"status":"success","value":false}', 200);
+        }),
+      );
+      await client.retryReply('original', home: true);
+      await client.retryReply('original', home: false);
+      expect(writes, ['home:retry', 'lessons:retry']);
+    },
+  );
+
+  test(
+    'a refused reply reports once and stays out of a recovered transcript',
+    () async {
+      final socket = _Socket();
+      final auth = fixture((_) async => http.Response('{"token":"jwt"}', 200));
+      final rows = <List<Turn>>[];
+      final errors = <Object>[];
+      final subscription = Lessons.withClient(
+        auth,
+        (_) => socket,
+      ).watch('thread').listen(rows.add, onError: errors.add);
+      await flush();
+      final list = socket.queryFor('list');
+      for (final recovered in [false, true]) {
+        list.add(
+          QuerySuccess({
+            'page': [
+              if (recovered)
+                {
+                  'role': 'assistant',
+                  'order': 0,
+                  'stepOrder': 2,
+                  'status': 'success',
+                  'parts': [
+                    {'type': 'text', 'text': 'Ready'},
+                  ],
+                },
+              {
+                'role': 'assistant',
+                'order': 0,
+                'stepOrder': 1,
+                'status': 'failed',
+                'parts': [
+                  {'type': 'text', 'text': 'internal detail'},
+                ],
+              },
+              {
+                'role': 'user',
+                'order': 0,
+                'stepOrder': 0,
+                'parts': [
+                  {'type': 'text', 'text': 'Hello'},
+                ],
+              },
+            ],
+            'streams': {'messages': []},
+          }),
+        );
+        await flush();
+        expect(errors, [ReplyFailure.refused]);
+      }
+      expect(rows.first.single.text, 'Hello');
+      expect(rows.last.map((turn) => turn.text), ['Hello', 'Ready']);
+      await subscription.cancel();
+    },
+  );
+
+  test(
     'replayed snapshots and batches reconcile by order and step, hiding tools',
     () async {
       final socket = _Socket();

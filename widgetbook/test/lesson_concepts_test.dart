@@ -1,6 +1,7 @@
 // Every frame of every lesson concept and every screen renders in both themes on a phone held
 // upright, a phone held sideways and a desktop, without overflow. With
 // SHOT_DIR set, each render is also written there as a PNG for review.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -14,16 +15,32 @@ import 'package:visual_kit/visual_kit.dart';
 
 /// The kit's stage fonts and the concepts' own, from disk.
 Future<void> _loadFonts() async {
+  final icons = FontLoader('MaterialIcons')
+    ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+  await icons.load();
+  final manifest =
+      jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
+  for (final entry in manifest) {
+    final family = entry['family'] as String;
+    if (!family.startsWith('packages/flutter_math_fork/')) continue;
+    final loader = FontLoader(family);
+    for (final font in entry['fonts'] as List) {
+      loader.addFont(rootBundle.load(font['asset'] as String));
+    }
+    await loader.load();
+  }
   await loadStageFonts('../packages/visual_kit/fonts');
   for (final family in [
     'BricolageGrotesque',
     'AtkinsonHyperlegibleNext',
     'ShantellSans',
   ]) {
-    final loader = FontLoader(family)
+    final loader = FontLoader('packages/learner_ui/$family')
       ..addFont(
         Future.value(
-          ByteData.sublistView(File('fonts/$family.ttf').readAsBytesSync()),
+          ByteData.sublistView(
+            File('../app/ui/fonts/$family.ttf').readAsBytesSync(),
+          ),
         ),
       );
     await loader.load();
@@ -36,6 +53,7 @@ String _slug(String s) => s
     .replaceAll(RegExp(r'^-|-$'), '');
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(_loadFonts);
   final shots = Platform.environment['SHOT_DIR'];
 
@@ -80,17 +98,34 @@ void main() {
           await tester.pump(const Duration(milliseconds: 600));
           await tester.pump(const Duration(milliseconds: 600));
           expect(tester.takeException(), isNull);
-          if (shots == null) return;
-          final boundary =
-              key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-          await tester.runAsync(() async {
-            final image = await boundary.toImage(pixelRatio: 2);
-            final png = await image.toByteData(format: ui.ImageByteFormat.png);
-            await File(
-              '$shots/${_slug(concept)}-${_slug(frame)}'
-              '-${_slug(size.name)}-$mode.png',
-            ).writeAsBytes(png!.buffer.asUint8List());
-          });
+          Future<void> capture(String name) async {
+            if (shots == null) return;
+            final boundary =
+                key.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
+            await tester.runAsync(() async {
+              final image = await boundary.toImage(pixelRatio: 2);
+              try {
+                final png = await image.toByteData(
+                  format: ui.ImageByteFormat.png,
+                );
+                await File(
+                  '$shots/${_slug(concept)}-${_slug(name)}'
+                  '-${_slug(size.name)}-$mode.png',
+                ).writeAsBytes(png!.buffer.asUint8List());
+              } finally {
+                image.dispose();
+              }
+            });
+          }
+
+          await capture(frame);
+          if (concept == 'Typed lesson' && frame == 'ready') {
+            await tester.tap(find.text('Notebook'));
+            await tester.pumpAndSettle();
+            expect(find.text('Turn 1'), findsOneWidget);
+            await capture('notebook');
+          }
         });
       }
     }

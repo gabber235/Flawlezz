@@ -52,6 +52,7 @@ class _LessonSessionState extends State<LessonSession> {
   // Match a new learner row, even when two answers have identical text.
   ({int after, String text})? pending;
   bool uncertain = false;
+  bool retryReply = false;
 
   @override
   void initState() {
@@ -96,7 +97,10 @@ class _LessonSessionState extends State<LessonSession> {
     if (mounted) {
       widget.onLeave(
         expired: expired,
-        rejectedDraft: !expired && phase == LessonPhase.blocked
+        rejectedDraft:
+            !expired &&
+                phase == LessonPhase.blocked &&
+                draft.text.trim().isNotEmpty
             ? draft.text
             : null,
       );
@@ -172,7 +176,46 @@ class _LessonSessionState extends State<LessonSession> {
     }
   }
 
+  void _reconnect() {
+    if (!active || write != null || phase != LessonPhase.interrupted) return;
+    if (!retryReply) {
+      unawaited(_watch());
+      return;
+    }
+    write = _retry().whenComplete(() {
+      write = null;
+      if (active) setState(() {});
+    });
+  }
+
+  Future<void> _retry() async {
+    setState(() {
+      phase = LessonPhase.connecting;
+      notice = null;
+    });
+    try {
+      await feed?.cancel();
+      if (!active) return;
+      await widget.lessons.retryReply(thread!, home: false);
+      if (active) await _watch();
+    } on LessonRejection catch (reason) {
+      if (active) {
+        setState(() {
+          phase = LessonPhase.blocked;
+          notice = reason.message;
+        });
+      }
+    } on Exception catch (error) {
+      if (error == AuthFailure.expired || error == LessonFailure.inaccessible) {
+        unawaited(_leave(sessionExpired: error == AuthFailure.expired));
+      } else {
+        _failedReply();
+      }
+    }
+  }
+
   Future<void> _watch() async {
+    retryReply = false;
     timeout?.cancel();
     setState(() {
       phase = LessonPhase.connecting;
@@ -190,6 +233,8 @@ class _LessonSessionState extends State<LessonSession> {
               unawaited(_leave(sessionExpired: true));
             } else if (error == LessonFailure.inaccessible) {
               unawaited(_leave());
+            } else if (error == ReplyFailure.refused) {
+              _failedReply();
             } else {
               _interrupt();
             }
@@ -208,10 +253,27 @@ class _LessonSessionState extends State<LessonSession> {
     });
   }
 
+  void _failedReply() {
+    if (!active) return;
+    timeout?.cancel();
+    setState(() {
+      phase = LessonPhase.interrupted;
+      retryReply = true;
+      notice =
+          'Your tutor hasn’t replied. Reconnect to try again without sending another message.';
+    });
+  }
+
   void _waitForReply() {
     timeout?.cancel();
     setState(() => phase = LessonPhase.writing);
-    timeout = Timer(const Duration(seconds: 60), _interrupt);
+    timeout = Timer(const Duration(seconds: 60), () {
+      if (pending == null) {
+        _failedReply();
+      } else {
+        _interrupt();
+      }
+    });
   }
 
   void _snapshot(List<Turn> turns) {
@@ -235,6 +297,7 @@ class _LessonSessionState extends State<LessonSession> {
         ));
       }
     }
+    retryReply = false;
     exchanges = rows;
     notice = null;
     if (pending case final sent?) {
@@ -259,23 +322,20 @@ class _LessonSessionState extends State<LessonSession> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: false,
-    onPopInvokedWithResult: (popped, _) {
-      if (!popped) _leave();
-    },
-    child: closing
-        ? const Scaffold(body: Center(child: CircularProgressIndicator()))
-        : LessonStage(
-            payment: paymentLabel(widget.provider),
-            tutorFirst: widget.tutorFirst,
-            exchanges: exchanges,
-            phase: write != null ? LessonPhase.sending : phase,
-            draft: draft,
-            send: _send,
-            reconnect: _watch,
-            leave: _leave,
-            notice: notice,
-          ),
-  );
+  Widget build(BuildContext context) => closing
+      ? const PopScope(
+          canPop: false,
+          child: Scaffold(body: Center(child: CircularProgressIndicator())),
+        )
+      : LessonStage(
+          payment: paymentLabel(widget.provider),
+          tutorFirst: widget.tutorFirst,
+          exchanges: exchanges,
+          phase: write != null ? LessonPhase.sending : phase,
+          draft: draft,
+          send: _send,
+          reconnect: _reconnect,
+          leave: _leave,
+          notice: notice,
+        );
 }

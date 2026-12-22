@@ -13,6 +13,14 @@ class _Lessons extends Fake implements Lessons {
   final starts = <String>[];
   final sends = <String>[];
   final watches = <String>[];
+  final retries = <String>[];
+  @override
+  Future<void> retryReply(String threadId, {required bool home}) async {
+    expect(home, isFalse);
+    retries.add(threadId);
+    if (rejection case final reason?) throw reason;
+  }
+
   late StreamController<List<Turn>> controller;
   LessonRejection? rejection;
   bool loseResponse = false;
@@ -126,6 +134,7 @@ void main() {
       expect(find.text('Part'), findsOneWidget);
       await tap(t, find.text('Reconnect'));
       expect(old.hasListener, isFalse);
+      expect(lessons.retries, isEmpty);
       expect(lessons.watches, ['thread', 'thread']);
       expect(lessons.sends, ['Shadows']);
       final saved = [
@@ -257,18 +266,56 @@ void main() {
     },
   );
 
+  testWidgets('system back closes the notebook before leaving a lesson', (
+    t,
+  ) async {
+    await open(t, resume: true);
+    lessons.controller.add([request(0, 'Question'), reply(0, 'Answer')]);
+    await t.pumpAndSettle();
+    await tap(t, find.text('Notebook'));
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(left, isNull);
+    expect(find.text('Answer'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pump();
+    expect(left, isFalse);
+  });
+
   testWidgets('a stalled reply can reconnect without sending again', (t) async {
     await open(t);
     await tap(t, find.byTooltip('Send request'));
     lessons.controller.add([request(0, 'Shadows')]);
     await t.pump();
     await t.pump(const Duration(seconds: 61));
+    expect(lessons.retries, isEmpty);
     await tap(t, find.text('Reconnect'));
+    expect(lessons.retries, ['thread']);
     lessons.controller.add([request(0, 'Shadows'), reply(0, 'Ready')]);
     await t.pumpAndSettle();
     expect(find.text('Ready'), findsOneWidget);
     expect(lessons.sends, ['Shadows']);
   });
+
+  testWidgets(
+    'a failed reply is recoverable immediately and a spent trial never resends',
+    (t) async {
+      await open(t, resume: true);
+      lessons.controller.add([request(0, 'Already sent')]);
+      lessons.controller.addError(ReplyFailure.refused);
+      await t.pumpAndSettle();
+      expect(lessons.retries, isEmpty);
+      lessons.rejection = LessonRejection.exhausted;
+      await tap(t, find.text('Reconnect'));
+      expect(lessons.retries, ['thread']);
+      expect(lessons.sends, isEmpty);
+      expect(find.text(LessonRejection.exhausted.message), findsOneWidget);
+      await t.tap(find.byTooltip('Leave lesson'));
+      await t.pump();
+      expect(left, isFalse);
+      expect(carried, isNull);
+    },
+  );
 
   testWidgets(
     'hours in background preserve the draft and refresh only the feed',
