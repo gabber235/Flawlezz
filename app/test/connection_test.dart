@@ -16,6 +16,9 @@ const minimumKey = 'test1234';
 
 class LessonFixture extends Fake implements Lessons {
   final calls = <String>[];
+  @override
+  Future<String> openHome(String provider, String visitKey) async =>
+      throw AuthFailure.unavailable;
   late StreamController<List<Turn>> feed;
 
   @override
@@ -76,7 +79,10 @@ class Server {
     expect(body['format'], 'json');
     expect(request.url.path, switch (path) {
       'keys:save' => '/api/action',
-      'lessons:start' || 'trials:redeem' || 'logs:keep' => '/api/mutation',
+      'home:open' ||
+      'lessons:start' ||
+      'trials:redeem' ||
+      'logs:keep' => '/api/mutation',
       _ => '/api/query',
     });
     if (request.url.path == '/api/query') expect(args, isEmpty);
@@ -92,6 +98,8 @@ class Server {
     );
     if (reject != null) return error('Sign in first', reject!);
     switch (path) {
+      case 'home:open':
+        return http.Response('unavailable', 503);
       case 'lessons:start':
         starts.add(args['provider']);
         return error(lessonError!, 560);
@@ -152,7 +160,7 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  const lesson = (threadId: 'thread', provider: 'openai');
+  const lesson = (threadId: 'thread', provider: 'openai', tutorFirst: false);
 
   testWidgets('restart only watches the original lesson until explicit exit', (
     t,
@@ -163,6 +171,7 @@ void main() {
     ];
     await start(t, lessons);
     await tap(t, 'My OpenAI key');
+    await tap(t, 'Enter a lesson directly');
     await t.enterText(find.byType(TextField), 'private topic');
     await t.pump();
     await t.tap(find.byTooltip('Send request'));
@@ -191,7 +200,8 @@ void main() {
     server.offline = false;
     await t.tap(find.byTooltip('Leave lesson'));
     await t.pumpAndSettle();
-    expect(await server.auth.storage.readAll(), session);
+    expect(await server.auth.activeLesson('sam'), isNull);
+    expect((await server.auth.homeVisit('sam'))?.provider, 'openai');
     await start(t, restarted);
     expect(find.byType(LessonSession), findsNothing);
     expect(restarted.calls, ['watch thread']);
@@ -226,6 +236,7 @@ void main() {
       await auth.rememberLesson('sam', (
         threadId: 'thread',
         provider: 'unknown',
+        tutorFirst: false,
       ));
       expect(await auth.activeLesson('sam'), isNull);
       await auth.rememberLesson('sam', lesson);
@@ -330,7 +341,7 @@ void main() {
     },
   );
 
-  testWidgets('choosing a payer opens an empty draft without a mutation', (
+  testWidgets('unavailable home offers a manual draft with the chosen payer', (
     t,
   ) async {
     server.keys = [
@@ -344,13 +355,15 @@ void main() {
     };
     await start(t);
     for (final label in ['Hosted trial', 'My OpenAI key']) {
-      final tokens = server.tokens;
       await tap(t, label);
+      await tap(t, 'Enter a lesson directly');
+      final tokens = server.tokens;
       expect(find.text('Your request'), findsOneWidget);
       await t.enterText(find.byType(TextField), 'Draft');
       expect(server.tokens, tokens);
       await t.tap(find.byTooltip('Leave lesson'));
       await t.pumpAndSettle();
+      await tap(t, 'Connections');
       expect(find.text('Model connected'), findsOneWidget);
       expect(find.text('Draft'), findsNothing);
     }
@@ -378,6 +391,7 @@ void main() {
         };
         await start(t);
         await tap(t, key ? 'My OpenAI key' : 'Hosted trial');
+        await tap(t, 'Enter a lesson directly');
         await t.enterText(find.byType(TextField), 'Study trees');
         await t.pump();
         await t.tap(find.byTooltip('Send request'));

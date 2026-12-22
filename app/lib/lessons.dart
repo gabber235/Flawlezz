@@ -2,18 +2,11 @@ import 'dart:async';
 
 import 'package:dartvex/dartvex.dart';
 import 'package:flutter/foundation.dart';
+import 'package:learner_ui/conversation.dart';
 
 import 'auth.dart';
 
-enum Speaker { learner, tutor }
-
-typedef Turn = ({
-  Speaker speaker,
-  String text,
-  bool streaming,
-  int order,
-  int step,
-});
+export 'package:learner_ui/conversation.dart';
 
 class Lessons {
   Lessons(Auth auth) : this.withClient(auth, ConvexClient.new);
@@ -24,6 +17,33 @@ class Lessons {
   final ConvexClient Function(String) _connect;
 
   final Auth _auth;
+
+  Future<String> openHome(String provider, String visitKey) =>
+      _thread('home:open', {'provider': provider, 'visitKey': visitKey});
+
+  Future<String> startLesson(String threadId, String proposalId) => _thread(
+    'home:startLesson',
+    {'threadId': threadId, 'proposalId': proposalId},
+  );
+
+  Future<String> _thread(String path, Map<String, Object> args) async {
+    final client = Convex(_auth, await _auth.jwt());
+    if (await client.mutation(path, args) case {
+      'threadId': String id,
+    } when id.isNotEmpty) {
+      return id;
+    }
+    throw AuthFailure.unavailable;
+  }
+
+  Future<void> sendHome(String threadId, String text) async {
+    await _mutation('home:send', {'threadId': threadId, 'text': text});
+  }
+
+  Stream<List<Turn>> watchHome(
+    String threadId,
+    ValueChanged<Proposal?> onNext,
+  ) => _Feed(_auth, threadId, _connect, onNext: onNext).turns;
 
   /// Use a value from Connections.providers, including 'trial'.
   Future<String> start(String provider) =>
@@ -45,11 +65,14 @@ class Lessons {
   /// The latest page in reading order. Listen again to resume a thread.
   /// Await cancellation before switching accounts to retire the socket and JWT.
   Stream<List<Turn>> watch(String threadId) =>
-      _LessonFeed(_auth, threadId, _connect).turns;
+      _Feed(_auth, threadId, _connect).turns;
 }
 
-class _LessonFeed {
-  _LessonFeed(this._auth, this._threadId, this._connect);
+class _Feed {
+  _Feed(this._auth, this._threadId, this._connect, {this.onNext});
+
+  final ValueChanged<Proposal?>? onNext;
+  _Query? _next;
 
   final Auth _auth;
   final String _threadId;
@@ -89,6 +112,11 @@ class _LessonFeed {
         },
       );
       if (_closed || _output.isClosed) return;
+      if (onNext case final update?) {
+        _next = _listen('home:next', {
+          'threadId': _threadId,
+        }, (value) => update(_proposal(value)));
+      }
       _list = _subscribe({'kind': 'list', 'startOrder': 0}, _snapshot);
     } catch (error) {
       _fail(error);
@@ -96,17 +124,25 @@ class _LessonFeed {
   }
 
   _Query _subscribe(Map<String, Object> args, void Function(Map value) update) {
-    final query = _client.subscribe('lessons:messages', {
+    return _listen(onNext == null ? 'lessons:messages' : 'home:messages', {
       'threadId': _threadId,
       'paginationOpts': {'numItems': 100, 'cursor': null},
       'streamArgs': args,
-    });
+    }, (value) => update(value as Map));
+  }
+
+  _Query _listen(
+    String path,
+    Map<String, dynamic> args,
+    void Function(Object?) update,
+  ) {
+    final query = _client.subscribe(path, args);
     final listener = query.stream.listen((result) {
       if (_closed || _output.isClosed) return;
       try {
         switch (result) {
           case QuerySuccess(:final value):
-            update(value as Map);
+            update(value);
           case QueryError(:final data):
             _fail(switch (data) {
               'Sign in first' => AuthFailure.expired,
@@ -234,6 +270,7 @@ class _LessonFeed {
   Future<void> _dispose() async {
     _closed = true;
     await _list?.cancel();
+    await _next?.cancel();
     for (final reply in _live.values) {
       await reply.listener.cancel();
     }
@@ -266,4 +303,21 @@ class _Query {
     query.cancel();
     return done;
   }
+}
+
+Proposal? _proposal(Object? value) {
+  if (value == null) return null;
+  Option option(Map row) =>
+      (title: row['title'] as String, why: row['why'] as String);
+  if (value case {'pick': Map pick, 'alternatives': List others}) {
+    final id = value['proposalId'] as String?;
+    return (
+      id: id == '' ? null : id,
+      pick: option(pick),
+      scope: pick['scope'] as String?,
+      minutes: pick['minutes'] as num?,
+      alternatives: others.cast<Map>().map(option).toList(),
+    );
+  }
+  throw AuthFailure.unavailable;
 }

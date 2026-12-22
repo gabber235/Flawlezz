@@ -25,7 +25,7 @@ class Connections {
   final Map<Provider, String> keys;
   final Trial? trial;
 
-  // Values accepted by lessons:start. Choosing who pays belongs to lesson start.
+  // Values accepted by lessons:start. Home and lessons share the explicit choice.
   Iterable<String> get providers sync* {
     if (trial?.active == true) yield 'trial';
     for (final provider in keys.keys) {
@@ -43,7 +43,7 @@ class ConnectionScreen extends StatefulWidget {
     required this.keep,
     required this.retry,
     required this.signOut,
-    required this.openLesson,
+    required this.chooseProvider,
     this.busy = false,
     this.error,
     this.startWithInvite = false,
@@ -56,7 +56,7 @@ class ConnectionScreen extends StatefulWidget {
   final ValueChanged<String> redeem;
   final ValueChanged<bool> keep;
   final VoidCallback retry, signOut;
-  final ValueChanged<String> openLesson;
+  final ValueChanged<String> chooseProvider;
   final bool busy, startWithInvite;
   final String? error;
 
@@ -218,15 +218,15 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
               ),
             ),
           ] else ...[
-            const Text('Choose how to pay for this lesson'),
+            const Text('Choose how to pay for your tutor'),
             const SizedBox(height: 8),
             for (final name in data.providers)
               FilledButton(
-                onPressed: busy ? null : () => widget.openLesson(name),
+                onPressed: busy ? null : () => widget.chooseProvider(name),
                 child: Text(paymentLabel(name)),
               ),
             const Text(
-              'Usage starts when you send your first request.',
+              'Opening a new chat uses this connection for the greeting. We’ll remember your choice for future chats and lessons.',
               style: small,
             ),
             const SizedBox(height: 16),

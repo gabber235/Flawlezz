@@ -16,6 +16,7 @@ class LessonStage extends StatefulWidget {
     required this.reconnect,
     required this.leave,
     this.notice,
+    this.tutorFirst = false,
   });
 
   final String payment;
@@ -24,6 +25,7 @@ class LessonStage extends StatefulWidget {
   final TextEditingController draft;
   final VoidCallback send, reconnect, leave;
   final String? notice;
+  final bool tutorFirst;
 
   @override
   State<LessonStage> createState() => _LessonStageState();
@@ -113,6 +115,7 @@ class _LessonStageState extends State<LessonStage> {
                                     child: _Page(
                                       key: ValueKey(current?.order),
                                       current: current,
+                                      tutorFirst: widget.tutorFirst,
                                       wide: wide,
                                       compact: compact,
                                     ),
@@ -185,12 +188,13 @@ class _LessonStageState extends State<LessonStage> {
                   style: TextStyle(color: colors.inkSoft),
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  turn.request,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: colors.lilacInk),
-                ),
+                if (turn.request.isNotEmpty)
+                  Text(
+                    turn.request,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: colors.lilacInk),
+                  ),
                 Text(
                   turn.reply,
                   maxLines: 3,
@@ -286,11 +290,12 @@ class _Page extends StatelessWidget {
   const _Page({
     super.key,
     required this.current,
+    required this.tutorFirst,
     required this.wide,
     required this.compact,
   });
   final Exchange? current;
-  final bool wide, compact;
+  final bool wide, compact, tutorFirst;
 
   @override
   Widget build(BuildContext context) {
@@ -310,7 +315,7 @@ class _Page extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (current case final turn?) ...[
+                if (current case final turn? when turn.request.isNotEmpty) ...[
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -335,7 +340,9 @@ class _Page extends StatelessWidget {
                 ],
                 Text(
                   current == null
-                      ? 'What would you like to learn?'
+                      ? tutorFirst
+                            ? 'Opening your lesson…'
+                            : 'What would you like to learn?'
                       : current!.reply.isEmpty
                       ? '…'
                       : current!.reply,

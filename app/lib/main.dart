@@ -1,13 +1,16 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:learner_ui/connection.dart';
-import 'package:learner_ui/sign_in.dart';
 import 'package:http/http.dart' as http;
+import 'package:learner_ui/connection.dart';
+import 'package:learner_ui/home.dart';
+import 'package:learner_ui/sign_in.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/visual_kit.dart' show StagePalette, StageTheme;
 
 import 'auth.dart';
 import 'connections.dart';
+import 'home_session.dart';
 import 'lesson_session.dart';
 import 'lessons.dart';
+import 'visit.dart';
 
 void main() {
   final site = Auth.origin(const String.fromEnvironment('CONVEX_SITE_URL'));
@@ -22,9 +25,15 @@ void main() {
 }
 
 class Learner extends StatelessWidget {
-  const Learner({required this.auth, this.lessons, super.key});
+  const Learner({
+    required this.auth,
+    this.lessons,
+    this.now = DateTime.now,
+    super.key,
+  });
   final Auth? auth;
   final Lessons? lessons;
+  final DateTime Function() now;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -46,12 +55,13 @@ class Learner extends StatelessWidget {
               ),
             ],
           )
-        : _Gate(auth!, lessons ?? Lessons(auth!)),
+        : _Gate(auth!, lessons ?? Lessons(auth!), now),
   );
 }
 
 class _Gate extends StatefulWidget {
-  const _Gate(this.auth, this.lessons);
+  const _Gate(this.auth, this.lessons, this.now);
+  final DateTime Function() now;
   final Lessons lessons;
   final Auth auth;
   @override
@@ -72,6 +82,9 @@ class _GateState extends State<_Gate> {
   Connections? connections;
   String? provider;
   String? rejectedDraft;
+  HomeVisit? home;
+  bool animate = false;
+  bool tutorFirst = false;
 
   @override
   void initState() {
@@ -120,12 +133,46 @@ class _GateState extends State<_Gate> {
     final lesson = await widget.auth.activeLesson(account!.id);
     if (!mounted) return;
     step = _Step.signedIn;
+    tutorFirst = lesson?.tutorFirst ?? false;
     provider = lesson?.provider;
     threadId = lesson?.threadId;
     if (lesson == null) {
+      final saved = await widget.auth.homeVisit(account!.id);
+      if (!mounted) return;
+      if (saved?.pending != null) {
+        home = saved;
+        return;
+      }
       setState(() {});
       await _load();
+      if (saved != null && connections!.providers.contains(saved.provider)) {
+        home = saved.expired(widget.now())
+            ? HomeVisit.fresh(saved.provider, widget.now())
+            : saved;
+      }
     }
+  }
+
+  void _choose(String selected) {
+    _run(() async {
+      final previous = await widget.auth.homeVisit(account!.id);
+      if (previous?.pending != null) {
+        home = previous;
+        return;
+      }
+      final chosen =
+          previous != null &&
+              previous.provider == selected &&
+              !previous.expired(widget.now())
+          ? previous
+          : HomeVisit.fresh(selected, widget.now());
+      if (rejectedDraft != null) {
+        await widget.auth.rememberHome(account!.id, chosen);
+        provider = selected;
+      } else {
+        home = chosen;
+      }
+    });
   }
 
   Future<void> _load() async {
@@ -180,10 +227,24 @@ class _GateState extends State<_Gate> {
   // clearing the reference before we can offer a new lesson.
   Future<void> _finishLeave() async {
     if (step == _Step.expired) await widget.auth.expire();
+    final saved = await widget.auth.homeVisit(account!.id);
+    // Returning to the same conversation should neither reopen the lesson nor
+    // charge for another greeting. The next proposal gets its own ID.
+    if (saved != null) {
+      saved.usedProposal = saved.pending?.proposalId ?? saved.usedProposal;
+      saved.pending = null;
+      saved.awaySince = widget.now();
+      await widget.auth.rememberHome(account!.id, saved);
+    }
     await widget.auth.forgetLesson();
     if (!mounted) return;
     setState(() => step = _Step.signedIn);
     await _load();
+    if (saved != null &&
+        rejectedDraft == null &&
+        connections!.providers.contains(saved.provider)) {
+      home = saved;
+    }
   }
 
   Future<void> _signOut() async {
@@ -196,6 +257,8 @@ class _GateState extends State<_Gate> {
     provider = null;
     threadId = null;
     rejectedDraft = null;
+    home = null;
+    animate = false;
     account = null;
     step = _Step.email;
   }
@@ -220,26 +283,59 @@ class _GateState extends State<_Gate> {
     }
     if (step == _Step.signedIn) {
       if (provider case final selected?) {
-        return LessonSession(
+        final session = LessonSession(
           lessons: widget.lessons,
           provider: selected,
           threadId: threadId,
           openingTopic: rejectedDraft,
+          tutorFirst: tutorFirst,
           onStarted: (id) => widget.auth.rememberLesson(account!.id, (
             threadId: id,
+            tutorFirst: false,
             provider: selected,
           )),
           onLeave: ({required expired, rejectedDraft}) {
             step = expired ? _Step.expired : _Step.leaving;
+            tutorFirst = animate = false;
             provider = null;
             threadId = null;
             this.rejectedDraft = rejectedDraft;
             _run(_finishLeave);
           },
         );
+        return animate ? LessonEntrance(child: session) : session;
+      }
+      if (home case final visit?) {
+        final id = account!.id;
+        return HomeSession(
+          lessons: widget.lessons,
+          visit: visit,
+          now: widget.now,
+          save: (current) => widget.auth.rememberHome(id, current),
+          onStarted: (thread) => widget.auth.rememberLesson(id, (
+            threadId: thread,
+            tutorFirst: true,
+            provider: visit.provider,
+          )),
+          onLesson: (thread) => setState(() {
+            tutorFirst = animate = thread != null;
+            threadId = thread;
+            provider = visit.provider;
+            home = null;
+          }),
+          leave: (expired) {
+            home = null;
+            if (expired) {
+              step = _Step.expired;
+              _run(_finishLeave);
+            } else {
+              _run(_load);
+            }
+          },
+        );
       }
       return ConnectionScreen(
-        openLesson: (selected) => setState(() => provider = selected),
+        chooseProvider: _choose,
         account: account!.email,
         connections: connections,
         error: error,
