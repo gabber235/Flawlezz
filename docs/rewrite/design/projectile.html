@@ -48,7 +48,7 @@ body{margin:0;padding:24px;background:#f6f4ff;font-family:Lexend,sans-serif}
 <div class="turn" role="note"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M22 70a40 40 0 0 1 58-44" fill="none" stroke="#b9b4ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7" opacity=".7"/><g class="ph"><rect x="40" y="18" width="40" height="84" rx="10" fill="#e9e7ff"/><rect x="45" y="27" width="30" height="64" rx="5" fill="#3d3ac4"/><path d="M50 80q10-26 20-30" fill="none" stroke="#ffc53d" stroke-width="3" stroke-linecap="round"/><circle cx="70" cy="50" r="4" fill="#ffc53d"/><rect x="54" y="95" width="12" height="3" rx="1.5" fill="#a9a5ee"/></g></svg><p>Turn your phone sideways to throw</p></div>
 </div>
 <script src="steps.js"></script>
-<script>{
+<script type="module">
 const $=id=>document.getElementById(id);
 const stage=$("stage"),svg=$("s"),cap=$("cap");
 const G=9.8,VMIN=10,VMAX=28,TS=1.25;
@@ -70,7 +70,7 @@ function arcD(a,s,tEnd){const T=flight(a,s),e=Math.min(tEnd??T,T),n=56;let d="";
 function setCap(t){if(t!==lastCap){lastCap=t;cap.textContent=t}}
 
 /* deterministic noise so the scenery does not jump on resize */
-let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 function scenery(){
   seed=7;
@@ -164,7 +164,7 @@ ${barrel("gBarrel","#b9b4ff",'opacity=".35"')}
 }
 
 function layout(){
-  const cw=stage.clientWidth,ch=stage.clientHeight,narrow=cw<640;
+  const cw=stage.clientWidth,ch=stage.clientHeight;
   W=Math.max(cw,600);k=W/cw;H=ch*k;
   svg.setAttribute("viewBox",`0 0 ${r1(W)} ${r1(H)}`);
   const barEl=stage.querySelector(".fz-steps"),reserve=((barEl?barEl.offsetHeight:96)+26)*k;
@@ -174,11 +174,31 @@ function layout(){
   SC=Math.min((W*.93-X0)/Rm,(G0-Math.min(capB,H*.23))/(Rm*(stage.clientHeight<480?.4:.5)));
   ARM=Math.min(W*.24,fs(230),(G0-H*.3));
   svg.innerHTML=scenery()+skeleton();
-  E={};svg.querySelectorAll("[id]").forEach(n=>E[n.id]=n);
+  E={};svg.querySelectorAll("[id]").forEach(n=>{E[n.id]=n});
   bind();drawFlags();drawArcs();
 }
 
 /* the aim: arrow, box, ghost box, labels, launcher */
+function drawRangePreview(s,a,gh,pr){
+  /* the limit: the furthest any angle can reach at this speed */
+  const lm=X(Math.round(s)**2/G),flip=lm>W-fs(150);
+  E.lmPool.setAttribute("cx",lm);E.lmPool.setAttribute("cy",G0);
+  E.lmLine.setAttribute("x1",lm);E.lmLine.setAttribute("x2",lm);E.lmLine.setAttribute("y1",G0);E.lmLine.setAttribute("y2",G0-fs(30));
+  E.lmGem.setAttribute("d",`M${lm} ${G0-fs(6)}l${fs(6)} ${fs(6)}l${-fs(6)} ${fs(6)}l${-fs(6)} ${-fs(6)}z`);
+  E.lmText.textContent=`furthest at ${Math.round(s)} m/s`;E.lmText.setAttribute("x",lm+(flip?-fs(10):fs(10)));E.lmText.setAttribute("y",G0+fs(42));E.lmText.setAttribute("text-anchor",flip?"end":"start");
+  /* dotted preview while aiming */
+  const show=dragging||focused;E.pv.style.display=E.pvG.style.display=show?"":"none";
+  if(show){E.pv.setAttribute("d",arcD(a,Math.round(s)));E.pvG.setAttribute("d",gh?arcD(pr,Math.round(s)):"")}
+  E.hit.setAttribute("aria-valuetext",`${a} degrees at ${Math.round(s)} metres per second`);
+}
+
+function updateLanding(t,now){
+  const {T,TG,gh,a,pr,s}=shot;
+  if(!shot.l1&&t>=T){shot.l1=1;landed(a,clk)}
+  if(gh&&!shot.l2&&t>=TG){shot.l2=1;landed(pr,clk)}
+  if(t>=T&&(!gh||t>=TG)&&!shot.done){shot.done=1;shot.endAt=now}
+  if(shot.done&&(reduce||now-shot.endAt>500)){arcs.push({a,s});if(gh)arcs.push({a:pr,s});arcs=arcs.slice(-6);const own=shot.part;shot=null;drawArcs();shotEnded(own)}
+}
 function drawAim(){
   const a=Math.round(th),s=v,pr=90-a,gh=a!==45,r=ARM*s/VMAX;
   const c=Math.cos(rad(th)),sn=Math.sin(rad(th));
@@ -205,32 +225,20 @@ function drawAim(){
   const lr=r+fs(48);E.tAng.textContent=`${a}°`;E.tAng.setAttribute("x",X0+lr*c);E.tAng.setAttribute("y",G0-lr*sn+fs(4));
   E.tSpd.textContent=`${Math.round(s)} m/s`;E.tSpd.setAttribute("x",X0+lr*c);E.tSpd.setAttribute("y",G0-lr*sn+fs(20));
   const gl=r+fs(24);E.tAngG.textContent=gh?`${pr}°`:"";E.tAngG.setAttribute("x",X0+gl*Math.cos(rad(90-th)));E.tAngG.setAttribute("y",G0-gl*Math.sin(rad(90-th))+fs(5));
-  /* the limit: the furthest any angle can reach at this speed */
-  const lm=X(Math.round(s)**2/G),flip=lm>W-fs(150);
-  E.lmPool.setAttribute("cx",lm);E.lmPool.setAttribute("cy",G0);
-  E.lmLine.setAttribute("x1",lm);E.lmLine.setAttribute("x2",lm);E.lmLine.setAttribute("y1",G0);E.lmLine.setAttribute("y2",G0-fs(30));
-  E.lmGem.setAttribute("d",`M${lm} ${G0-fs(6)}l${fs(6)} ${fs(6)}l${-fs(6)} ${fs(6)}l${-fs(6)} ${-fs(6)}z`);
-  E.lmText.textContent=`furthest at ${Math.round(s)} m/s`;E.lmText.setAttribute("x",lm+(flip?-fs(10):fs(10)));E.lmText.setAttribute("y",G0+fs(42));E.lmText.setAttribute("text-anchor",flip?"end":"start");
-  /* dotted preview while aiming */
-  const show=dragging||focused;E.pv.style.display=E.pvG.style.display=show?"":"none";
-  if(show){E.pv.setAttribute("d",arcD(a,Math.round(s)));E.pvG.setAttribute("d",gh?arcD(pr,Math.round(s)):"")}
-  E.hit.setAttribute("aria-valuetext",`${a} degrees at ${Math.round(s)} metres per second`);
+drawRangePreview(s,a,gh,pr);
 }
 
 /* the flight */
 function drawShot(now){
   if(!shot){E.ball.setAttribute("opacity",0);E.gBall.setAttribute("opacity",0);E.sh.setAttribute("opacity",0);E.shG.setAttribute("opacity",0);E.trail.setAttribute("d","");E.trailGlow.setAttribute("d","");E.trailG.setAttribute("d","");return}
   const t=reduce?1e9:(now-shot.t0)/1000*TS,{a,s,pr,gh,T,TG,R}=shot;
-  const put=(ball,sh,trail,glow,ang,TT,on)=>{if(!on){ball.setAttribute("opacity",0);sh.setAttribute("opacity",0);trail.setAttribute("d","");glow&&glow.setAttribute("d","");return}
-    const tt=Math.min(t,TT),[x,y]=pos(ang,s,tt),d=arcD(ang,s,tt);trail.setAttribute("d",d);glow&&glow.setAttribute("d",d);
+  const put=(ball,sh,trail,glow,ang,TT,on)=>{if(!on){ball.setAttribute("opacity",0);sh.setAttribute("opacity",0);trail.setAttribute("d","");glow?.setAttribute("d","");return}
+    const tt=Math.min(t,TT),[x,y]=pos(ang,s,tt),d=arcD(ang,s,tt);trail.setAttribute("d",d);glow?.setAttribute("d",d);
     const flying=t<TT;ball.setAttribute("opacity",flying?1:0);ball.setAttribute("transform",`translate(${r1(X(x))} ${r1(Y(Math.max(0,y)))})`);
     const hf=Math.min(1,y/(VMAX*VMAX/(2*G)));sh.setAttribute("cx",X(x));sh.setAttribute("cy",G0+fs(2));sh.setAttribute("rx",(1.6-hf)*1.4*SC);sh.setAttribute("ry",(1.6-hf)*.35*SC);sh.setAttribute("opacity",flying?.45-.25*hf:0)};
   put(E.ball,E.sh,E.trail,E.trailGlow,a,T,true);put(E.gBall,E.shG,E.trailG,null,pr,TG,gh);
   if(gh)E.gBall.setAttribute("opacity",t<TG?.85:0);
-  if(!shot.l1&&t>=T){shot.l1=1;landed(a,clk)}
-  if(gh&&!shot.l2&&t>=TG){shot.l2=1;landed(pr,clk)}
-  if(t>=T&&(!gh||t>=TG)&&!shot.done){shot.done=1;shot.endAt=now}
-  if(shot.done&&(reduce||now-shot.endAt>500)){arcs.push({a,s});if(gh)arcs.push({a:pr,s});arcs=arcs.slice(-6);const own=shot.part;shot=null;drawArcs();shotEnded(own)}
+updateLanding(t,now);
 }
 function landed(ang,now){
   const{a,s,pr,gh,R}=shot,first=!(shot.l1&&shot.l2)&&gh;
@@ -257,10 +265,11 @@ function addFlag(R,ang,now,quiet){
 function drawFlags(){
   if(!E.flags)return;const now=clk,best=Math.max(...flags.map(f=>f.R));
   let px=-1e9,lv=0;
+  const angleLabel=ang=>ang.length>1?ang.slice(0,-1).join(", ")+" and "+ang.at(-1):ang[0];
   E.flags.innerHTML=[...flags].sort((p,q)=>p.R-q.R).map(f=>{
     const x=X(f.R);lv=x-px<fs(78)?(lv+1)%2:0;px=x;
     const h=fs(44)+lv*fs(40),b=f.R===best,flip=x>W-fs(120),sg=flip?-1:1,an=flip?"end":"start";
-    const ang=[...f.angles].sort((p,q)=>p-q).map(a=>a+"°"),list=ang.length>1?ang.slice(0,-1).join(", ")+" and "+ang.at(-1):ang[0];
+    const ang=[...f.angles].sort((p,q)=>p-q).map(a=>a+"°"),list=angleLabel(ang);
     return `<g transform="translate(${r1(x)} ${r1(G0)})" opacity="${b?1:.5}">${b?`<ellipse rx="${fs(30)}" ry="${fs(7)}" fill="url(#mintPool)"/>`:""}<g class="${now-f.born<900?"rise":""}">
 <line y2="${-h}" stroke="#d9fff1" stroke-width="${fs(2)}" stroke-linecap="round"/>
 <path class="${now-f.ping<900?"ping":""}" d="M0 ${-h}h${sg*fs(28)}l${-sg*fs(7)} ${fs(8)}l${sg*fs(7)} ${fs(8)}H0z" fill="#1fbf94"/>
@@ -330,6 +339,6 @@ function bind(){
 bar=FlawlezzSteps.mount(stage,{parts:tour.map(p=>p.name),go,pause(v){paused=v;stage.classList.toggle("paused",v)}});
 new ResizeObserver(layout).observe(stage);layout();
 requestAnimationFrame(frame);bar.start();
-}</script>
+</script>
 </body>
 </html>
