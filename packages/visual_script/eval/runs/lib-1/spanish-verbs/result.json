@@ -1,0 +1,42 @@
+{
+  "id": "spanish-verbs",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "Spanish verb conjugation",
+      "ms": 0.045,
+      "loadMs": 13,
+      "hits": []
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16037,
+      "outputTokens": 3161,
+      "compileMs": 47,
+      "checkMs": 6,
+      "layoutMs": 88,
+      "firstFrameMs": 9,
+      "totalMs": 16187,
+      "lines": 36,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It is a generic hub-and-spoke diagram of small boxes and thin arrows on a plain backdrop with nothing that illustrates speaking or the verb, and the small ending labels sit on thin lines in a lot of empty space.",
+    "ms": 3338
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "water-molecule",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 553,
+    "hits": [
+      {
+        "id": "water-molecule",
+        "score": 0.735
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9498,
+      "outputTokens": 2048,
+      "compileMs": 98,
+      "checkMs": 5,
+      "layoutMs": 155,
+      "firstFrameMs": 16,
+      "totalMs": 9772,
+      "lines": 38,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 61,
+    "scores": {
+      "fill": 3,
+      "focus": 4,
+      "depth": 4,
+      "type": 4,
+      "fit": 4,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The molecule is fairly small on a mostly empty stage with a generic tiled-wall backdrop, and the tiny partial-charge icons sit awkwardly far from the atoms with a long leader line, so the setting and layout feel weak for a water molecule topic.",
+    "ms": 3434
+  }
+}

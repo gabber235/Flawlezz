@@ -1,0 +1,54 @@
+{
+  "id": "circuit",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 48,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 22387,
+      "outputTokens": 4552,
+      "compileMs": 82,
+      "checkMs": 25,
+      "layoutMs": 204,
+      "firstFrameMs": 62,
+      "totalMs": 22760,
+      "lines": 56,
+      "errors": [
+        "Step 1: Text \"Resistance\" and text \"6 Ω\" overlap by 54 x 3 units. Move one of them."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 10527,
+      "outputTokens": 2249,
+      "compileMs": 98,
+      "checkMs": 4,
+      "layoutMs": 109,
+      "firstFrameMs": 15,
+      "totalMs": 10753,
+      "lines": 55,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The circuit is drawn as thin lines with small dots and a modest bulb, with an awkward battery/wire junction and a nearly invisible switch, so it reads as a generic diagram rather than a rich bench illustration.",
+    "ms": 3256
+  }
+}

@@ -1,0 +1,112 @@
+{
+	"id": "reaction-equation",
+	"version": 1,
+	"kind": "layout",
+	"title": "Reaction: reactants to products",
+	"description": "A chemical equation laid out as a scene. Reactant molecules sit on the left joined by plus signs, a long arrow runs through the middle with the condition (heat, light, enzyme, spark) above it, the product molecules sit on the right, and a count label sits under each molecule. For chemical reactions, balancing equations, combustion, photosynthesis, respiration and cooking chemistry.",
+	"tags": [
+		"chemical reaction",
+		"chemical equation",
+		"reactants",
+		"products",
+		"balancing equations",
+		"conservation of mass",
+		"combustion",
+		"photosynthesis",
+		"respiration",
+		"molecules",
+		"catalyst",
+		"enzyme",
+		"cooking chemistry",
+		"chemistry"
+	],
+	"kinds": ["molecules", "cycles and processes"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: molecules, cycles and processes"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "// reactants left, arrow with condition above, products right, a count under each\nDiagram(things: [\n  /* r1 at P(-7, 0), r2 at P(-3.5, 0), r3 at P(-10.5, 0): Atoms with bonds, or a Prop */\n  Node('plus1', '+', shape: 'round', at: P(-5.1, 0), tone: 'muted'),\n  Node('a0', '', shape: 'round', at: P(-1.6, 0), tone: 'muted'),\n  Node('a1', '', shape: 'round', at: P(1.6, 0), tone: 'muted'),\n  Prop('cond', 'flame', label: 'Heat', at: P(0, -1.4), size: 0.9),\n  /* p1 at P(3.5, 0), p2 at P(7, 0), p3 at P(10.5, 0) */\n  Node('plus2', '+', shape: 'round', at: P(5.45, 0), tone: 'muted'),\n  Node('n1', '1 methane', shape: 'pill', at: P(-7, 1.9), tone: 'muted'), // one count per molecule, y 1.9\n], links: [Link('a0', 'a1', style: 'arrow')])",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Burning methane',\n  steps: ['Reactants', 'The spark', 'Products', 'Balanced'],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final r = f.step == 0 ? 'accent' : 'main';\n  final p = f.step == 2 ? 'accent' : 'main';\n  final c = f.step == 3 ? 'good' : 'muted';\n  final hot = f.step >= 1;\n  return Scene(\n    caption: [\n      'Methane, the gas in a kitchen hob, meets oxygen from the air. Each methane needs two oxygen molecules.',\n      'A spark gives the energy to break the first bonds; then the reaction keeps itself going and releases heat.',\n      'The atoms regroup into carbon dioxide and water vapour, which leave the flame as hot gas.',\n      'Count the atoms: 1 carbon, 4 hydrogen and 4 oxygen go in, and the same come out. Nothing is lost.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Atom('c1', 'C', at: P(-7, 0), tone: r),\n          Atom('h1', 'H', at: P(-7, -0.95), tone: r),\n          Atom('h2', 'H', at: P(-7, 0.95), tone: r),\n          Atom('h3', 'H', at: P(-7.95, 0), tone: r),\n          Atom('h4', 'H', at: P(-6.05, 0), tone: r),\n          Node('plus1', '+', shape: 'round', at: P(-5.1, 0), tone: 'muted'),\n          Atom('o1', 'O', at: P(-3.95, 0), tone: r),\n          Atom('o2', 'O', at: P(-3.05, 0), tone: r),\n          Node('a0', '', shape: 'round', at: P(-1.6, 0), tone: 'muted'),\n          Node('a1', '', shape: 'round', at: P(1.6, 0), tone: 'muted'),\n          Prop('cond', 'flame', label: 'Spark', at: P(0, -1.4), size: 0.9, tone: f.step == 1 ? 'accent' : 'muted'),\n          Atom('o3', 'O', at: P(2.6, 0), tone: p),\n          Atom('c2', 'C', at: P(3.5, 0), tone: p),\n          Atom('o4', 'O', at: P(4.4, 0), tone: p),\n          Node('plus2', '+', shape: 'round', at: P(5.45, 0), tone: 'muted'),\n          Atom('o5', 'O', at: P(7, -0.3), tone: p),\n          Atom('h5', 'H', at: P(6.3, 0.4), tone: p),\n          Atom('h6', 'H', at: P(7.7, 0.4), tone: p),\n          Node('n1', '1 methane', shape: 'pill', at: P(-7, 1.9), tone: c),\n          Node('n2', '2 oxygen', shape: 'pill', at: P(-3.5, 1.9), tone: c),\n          Node('n3', '1 carbon dioxide', shape: 'pill', at: P(3.5, 1.9), tone: c),\n          Node('n4', '2 water', shape: 'pill', at: P(7, 1.9), tone: c),\n        ],\n        links: [\n          Link('c1', 'h1', style: 'bond'),\n          Link('c1', 'h2', style: 'bond'),\n          Link('c1', 'h3', style: 'bond'),\n          Link('c1', 'h4', style: 'bond'),\n          Link('o1', 'o2', style: 'double'),\n          Link('a0', 'a1', style: 'arrow', tone: f.step == 1 ? 'accent' : 'muted'),\n          Link('o3', 'c2', style: 'double'),\n          Link('c2', 'o4', style: 'double'),\n          Link('o5', 'h5', style: 'bond'),\n          Link('o5', 'h6', style: 'bond'),\n        ],\n        tokens: [\n          if (hot) Token('heat', 'a0', 'a1', label: 'energy', tone: 'bad'),\n        ],\n      ),\n    ],\n    values: [\n      Value('Atoms in', 9),\n      Value('Atoms out', f.step >= 2 ? 9 : 0),\n      Value('Energy', hot ? 'released as heat' : 'stored in bonds'),\n    ],\n  );\n}\n",
+	"slots": [
+		{
+			"name": "r1",
+			"about": "first reactant: a molecule of Atoms and bonds, or a Prop (leaf, drop, flask)",
+			"at": [-7, 0],
+			"size": 1.8
+		},
+		{
+			"name": "r2",
+			"about": "second reactant, after the first plus sign at x -5.1",
+			"at": [-3.5, 0],
+			"size": 1.6
+		},
+		{
+			"name": "r3",
+			"about": "optional third reactant, further left, with a plus sign at x -8.8",
+			"at": [-10.5, 0],
+			"size": 1.6
+		},
+		{
+			"name": "arrow",
+			"about": "the long reaction arrow: a Link between two small nodes at x -1.6 and 1.6; a Token on it can carry energy",
+			"at": [0, 0],
+			"size": 3.2
+		},
+		{
+			"name": "condition",
+			"about": "what drives the reaction, above the arrow: flame (heat, spark), sun (light), gear or leaf (enzyme, catalyst)",
+			"at": [0, -1.4],
+			"size": 0.9
+		},
+		{
+			"name": "p1",
+			"about": "first product",
+			"at": [3.5, 0],
+			"size": 1.6
+		},
+		{
+			"name": "p2",
+			"about": "second product, after the plus sign at x 5.45",
+			"at": [7, 0],
+			"size": 1.6
+		},
+		{
+			"name": "p3",
+			"about": "optional third product, further right, with a plus sign at x 8.8",
+			"at": [10.5, 0],
+			"size": 1.6
+		},
+		{
+			"name": "counts",
+			"about": "one pill Node under each molecule with its count (2 water, 6 CO2); the x of its molecule, y 1.9",
+			"at": [0, 1.9],
+			"size": 0.6
+		}
+	],
+	"renders": {
+		"night": "renders/reaction-equation-night.png",
+		"day": "renders/reaction-equation-day.png"
+	},
+	"checks": {
+		"look": 54,
+		"scores": {
+			"fill": 3,
+			"focus": 3,
+			"depth": 3,
+			"type": 3,
+			"fit": 4,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The equation is a thin horizontal strip of small atoms and tiny labels across a mostly empty stage, with a faint generic tiled-lab backdrop and a cramped, awkward spark/arrow between the oxygen and carbon dioxide instead of a clear long arrow.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

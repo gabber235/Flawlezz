@@ -1,0 +1,54 @@
+{
+  "id": "moon-phases",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 48,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16011,
+      "outputTokens": 3441,
+      "compileMs": 42,
+      "checkMs": 7,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 16060,
+      "lines": 39,
+      "errors": [
+        "Step 1: The link from \"sun\" to \"earth\" runs through \"moon\". Move \"moon\" off the line between them, or bend the link."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 19726,
+      "outputTokens": 3983,
+      "compileMs": 34,
+      "checkMs": 5,
+      "layoutMs": 129,
+      "firstFrameMs": 10,
+      "totalMs": 19904,
+      "lines": 39,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 50,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 4,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The Sun, Earth and Moon are small, widely spaced objects on a mostly empty stage (with the Moon tiny and its orbit not drawn), so the scene reads as a sparse diagram rather than a full illustration, and the 'Seen from Earth' callout floats disconnected from the Moon it describes.",
+    "ms": 3555
+  }
+}

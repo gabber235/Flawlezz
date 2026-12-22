@@ -1,0 +1,47 @@
+{
+  "id": "two-dice",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "two dice sum",
+      "ms": 0.097,
+      "loadMs": 13,
+      "hits": [
+        "balance-scale",
+        "sorted-bookshelf",
+        "enzyme-and-substrate",
+        "caffeine-molecule"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 15634,
+      "outputTokens": 3173,
+      "compileMs": 76,
+      "checkMs": 8,
+      "layoutMs": 395,
+      "firstFrameMs": 21,
+      "totalMs": 16134,
+      "lines": 54,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 50,
+    "scores": {
+      "fill": 3,
+      "focus": 4,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It is a plain bar chart on a generic gradient backdrop with no dice or other illustration of the topic, and the small count labels and axis numbers are hard to read on a phone.",
+    "ms": 3185
+  }
+}

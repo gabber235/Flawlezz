@@ -1,0 +1,33 @@
+{
+  "id": "two-dice",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "two dice sum",
+      "ms": 0.084,
+      "loadMs": 14,
+      "hits": [
+        "balance-scale",
+        "sorted-bookshelf",
+        "enzyme-and-substrate",
+        "caffeine-molecule"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 17227,
+      "outputTokens": 3559,
+      "compileMs": 100,
+      "checkMs": 25,
+      "layoutMs": 426,
+      "firstFrameMs": 16,
+      "totalMs": 17794,
+      "lines": 41,
+      "errors": []
+    }
+  ]
+}

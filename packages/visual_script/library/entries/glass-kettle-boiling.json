@@ -1,0 +1,492 @@
+{
+	"id": "glass-kettle-boiling",
+	"version": 1,
+	"kind": "subject",
+	"title": "Glass kettle boiling",
+	"description": "A clear glass kettle on its power base. Through the glass you see the water, convection swirls, vapour bubbles rising from the glowing heating element, and steam curling from the spout. For phase changes, boiling point, convection, energy use and everyday kitchen vocabulary.",
+	"tags": [
+		"kettle",
+		"glass kettle",
+		"boiling",
+		"boiling point",
+		"water",
+		"steam",
+		"vapour",
+		"bubbles",
+		"convection",
+		"phase change",
+		"evaporation",
+		"condensation",
+		"heating element",
+		"energy",
+		"kitchen",
+		"states of matter",
+		"temperature"
+	],
+	"kinds": ["cycles and processes", "molecules"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: cycles and processes, molecules"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('k', 'glass-kettle-boiling', at: P(0, 0), size: 3, spots: [Spot('bubbles', label: 'Vapour bubbles')], params: [Param('heat', 0.8)])\n// parts: element, bubbles, convection, waterline, spout, steam, base. anchors: top, spout, steamTop, element, base. param heat 0..1 (bubble count, element glow, steam opacity)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Boiling water in a kettle',\n  steps: ['Switch on', 'Convection', 'Bubbles form', 'Rolling boil', 'Steam'],\n  inputs: [Input('heat', 'Power', 0.9, min: 0.3, max: 1)],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final power = f.number('heat');\n  final heat = <double>[0.15, 0.4, 0.65, 1.0, 1.0][f.step] * power;\n  final temp = <int>[20, 55, 85, 100, 100][f.step];\n  final spots = <List<Spot>>[\n    [Spot('element', label: 'Heating element', tone: 'accent')],\n    [Spot('convection', label: 'Convection current', tone: 'accent')],\n    [Spot('bubbles', label: 'Vapour bubbles', tone: 'accent'), Spot('element', label: 'Heating element')],\n    [Spot('bubbles', label: 'Bubbles', tone: 'accent'), Spot('waterline', label: 'Water line')],\n    [Spot('spout', label: 'Spout'), Spot('steam', label: 'Steam', tone: 'accent')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'The element under the water turns electrical energy into heat; the water at the bottom warms first.',\n      'Warm water is less dense, so it rises in the middle while cooler water sinks at the sides: a convection current.',\n      'At the hot plate small pockets of water turn to vapour and form bubbles, which shrink as they rise into cooler water.',\n      'At 100 °C all the water is hot enough: vapour bubbles reach the surface. This is the boiling point.',\n      'The vapour leaves through the spout and condenses into the tiny droplets we see as steam.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('k', 'glass-kettle-boiling', at: P(0, 0), size: 3.2, spots: spots, params: [Param('heat', heat)]),\n      ]),\n    ],\n    values: [\n      Value('Water', temp, unit: '°C'),\n      Value('State', f.step >= 3 ? 'boiling' : 'liquid'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [240, 260],
+		"ground": true,
+		"palette": {
+			"glass": ["#D6ECF7", "#9CC4EE"],
+			"glassEdge": ["#7FA6C4", "#C9E2FF"],
+			"water": ["#8DD0F2", "#4C9BE6"],
+			"waterDeep": ["#3F8ED3", "#2E5BC2"],
+			"waterTop": ["#E8F7FF", "#BFE6FF"],
+			"bubble": ["#FFFFFF", "#E2F2FF"],
+			"bubbleRim": ["#9BCFEF", "#9FD3FF"],
+			"convection": ["#FF8F5E", "#FFA36B"],
+			"elementHot": ["#FF6B3D", "#FF7A45"],
+			"elementGlow": ["#FFB06B", "#FF9A55"],
+			"steel": ["#D3D8E2", "#A3AACB"],
+			"steelDark": ["#7E8696", "#535A80"],
+			"baseTop": ["#4A4F63", "#3A3D62"],
+			"baseDark": ["#2B2E3C", "#1E1F3D"],
+			"handle": ["#454A60", "#33365E"],
+			"steam": ["#FFFFFF", "#E8EEFF"]
+		},
+		"parts": {
+			"element": {
+				"label": "Heating element",
+				"at": [120, 207]
+			},
+			"bubbles": {
+				"label": "Bubbles",
+				"at": [110, 186]
+			},
+			"convection": {
+				"label": "Convection current",
+				"at": [64, 150]
+			},
+			"waterline": {
+				"label": "Water line",
+				"at": [150, 104]
+			},
+			"spout": {
+				"label": "Spout",
+				"at": [32, 72]
+			},
+			"steam": {
+				"label": "Steam",
+				"at": [16, 26]
+			},
+			"base": {
+				"label": "Power base",
+				"at": [120, 240]
+			}
+		},
+		"anchors": {
+			"top": [120, 30],
+			"spout": [18, 62],
+			"steamTop": [18, 6],
+			"element": [120, 207],
+			"base": [120, 252]
+		},
+		"params": {
+			"heat": {
+				"min": 0,
+				"max": 1,
+				"value": 0.6,
+				"about": "heating power: element glow, number of bubbles, strength of convection and steam opacity"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M120 252 m-90 0 a90 6 0 1 0 180 0 a90 6 0 1 0 -180 0",
+				"fill": "baseDark/0.25",
+				"blur": 6
+			},
+			{
+				"d": "M40 222 L200 222 C206 222 208 226 207 232 L203 246 C202 250 198 252 192 252 L48 252 C42 252 38 250 37 246 L33 232 C32 226 34 222 40 222 Z",
+				"fill": {
+					"linear": [0, 222, 0, 252],
+					"stops": ["baseTop", "baseDark"]
+				},
+				"part": "base"
+			},
+			{
+				"d": "M42 224 L198 224 C202 224 204 226 204 229 L36 229 C36 226 38 224 42 224 Z",
+				"fill": "#FFFFFF/0.18",
+				"part": "base"
+			},
+			{
+				"d": "M120 239 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "elementGlow/0.7",
+				"blur": 4,
+				"change": {
+					"param": "heat",
+					"opacity": [0.1, 1]
+				}
+			},
+			{
+				"d": "M120 239 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "elementHot",
+				"part": "base",
+				"change": {
+					"param": "heat",
+					"opacity": [0.35, 1]
+				}
+			},
+			{
+				"d": "M64 58 L176 58 C182 58 186 62 187 68 L194 206 C195 216 188 222 178 222 L62 222 C52 222 45 216 46 206 L53 68 C54 62 58 58 64 58 Z",
+				"fill": {
+					"linear": [46, 0, 194, 0],
+					"stops": ["glass/0.45", "glass/0.16", "glass/0.4"]
+				}
+			},
+			{
+				"d": "M57 104 L183 104 L188 204 C188 211 184 214 177 214 L63 214 C56 214 52 211 52 204 Z",
+				"fill": {
+					"linear": [0, 104, 0, 214],
+					"stops": ["water/0.75", "waterDeep/0.85"]
+				}
+			},
+			{
+				"d": "M57 104 L183 104 L184 120 L56 120 Z",
+				"fill": "waterTop/0.3",
+				"blur": 3
+			},
+			{
+				"d": "M120 200 m-56 0 a56 16 0 1 0 112 0 a56 16 0 1 0 -112 0",
+				"fill": "elementGlow/0.45",
+				"blur": 12,
+				"change": {
+					"param": "heat",
+					"opacity": [0, 1],
+					"scale": [0.6, 1.1],
+					"origin": [120, 206]
+				}
+			},
+			{
+				"d": "M112 196 C108 160 110 130 100 118 C86 108 70 116 66 140 C62 166 70 192 96 200",
+				"stroke": "convection/0.75",
+				"width": 3,
+				"part": "convection",
+				"change": {
+					"param": "heat",
+					"opacity": [0.25, 1]
+				}
+			},
+			{
+				"d": "M128 196 C132 160 130 130 140 118 C154 108 170 116 174 140 C178 166 170 192 144 200",
+				"stroke": "convection/0.75",
+				"width": 3,
+				"part": "convection",
+				"change": {
+					"param": "heat",
+					"opacity": [0.25, 1]
+				}
+			},
+			{
+				"d": "M58 146 L64 156 L70 146 M170 146 L176 156 L182 146 M104 150 L110 140 L116 150 M124 150 L130 140 L136 150",
+				"stroke": "convection",
+				"width": 3,
+				"part": "convection",
+				"change": {
+					"param": "heat",
+					"opacity": [0.25, 1]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 2.4,
+					"origin": [120, 150]
+				}
+			},
+			{
+				"d": "M47 210 L193 210 L194 214 C194 219 189 222 182 222 L58 222 C51 222 46 219 46 214 Z",
+				"fill": {
+					"linear": [0, 210, 0, 222],
+					"stops": ["steel", "steelDark"]
+				}
+			},
+			{
+				"d": "M62 203 L178 203 C181 203 183 205 183 208 L183 210 L57 210 L57 208 C57 205 59 203 62 203 Z",
+				"fill": {
+					"linear": [0, 203, 0, 210],
+					"stops": ["steel", "steelDark"]
+				},
+				"part": "element"
+			},
+			{
+				"d": "M70 206.5 L170 206.5",
+				"stroke": "elementHot",
+				"width": 3,
+				"part": "element",
+				"change": {
+					"param": "heat",
+					"opacity": [0.2, 1]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.15,
+					"period": 1.4
+				}
+			},
+			{
+				"d": "M76 196 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M105 186 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M136 192 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M155 176 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M90 162 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "bubble/0.5",
+				"stroke": "bubbleRim/0.9",
+				"width": 2,
+				"part": "bubbles",
+				"change": {
+					"param": "heat",
+					"opacity": [0.15, 1]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 2.5,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M77.3 194.7 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 M106.6 184.3 a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0 M137.3 190.7 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 M156.6 174.3 a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0 M92 160 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "#FFFFFF/0.85",
+				"part": "bubbles",
+				"change": {
+					"param": "heat",
+					"opacity": [0.15, 1]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 2.5,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M119 148 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M68 140 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M145 130 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M102 124 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M166 150 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": "bubble/0.5",
+				"stroke": "bubbleRim/0.9",
+				"width": 2,
+				"part": "bubbles",
+				"change": {
+					"param": "heat",
+					"opacity": [0, 1],
+					"scale": [0.2, 1],
+					"origin": [120, 140]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 1.2
+				}
+			},
+			{
+				"d": "M120.6 146.3 a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0 M69.3 138.7 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 M146.6 128.3 a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0 M103.3 122.7 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 M167.3 148.7 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0",
+				"fill": "#FFFFFF/0.85",
+				"part": "bubbles",
+				"change": {
+					"param": "heat",
+					"opacity": [0, 1],
+					"scale": [0.2, 1],
+					"origin": [120, 140]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 1.2
+				}
+			},
+			{
+				"d": "M84.5 116 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M132 114 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M115 172 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M61 178 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M175 118 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "bubble/0.6",
+				"stroke": "bubbleRim/0.9",
+				"width": 2,
+				"part": "bubbles",
+				"change": {
+					"param": "heat",
+					"opacity": [-0.6, 1]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3.5,
+					"period": 0.9
+				}
+			},
+			{
+				"d": "M72 104 C72 98 82 98 82 104 Z M102 104 C102 99 110 99 110 104 Z M130 104 C130 97 142 97 142 104 Z M160 104 C160 99 168 99 168 104 Z",
+				"fill": "bubble/0.75",
+				"stroke": "bubbleRim/0.8",
+				"width": 2,
+				"part": "bubbles",
+				"change": {
+					"param": "heat",
+					"opacity": [-0.8, 1]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 1.5,
+					"period": 0.7
+				}
+			},
+			{
+				"d": "M57 104 C80 100 100 108 120 104 C140 100 160 108 183 104",
+				"stroke": "waterTop",
+				"width": 3,
+				"part": "waterline",
+				"motion": {
+					"kind": "bob",
+					"amount": 1,
+					"period": 2.2
+				}
+			},
+			{
+				"d": "M60 74 C58 110 56 160 58 196 L66 196 C64 160 64 110 68 74 Z",
+				"fill": "#FFFFFF/0.4",
+				"blur": 2
+			},
+			{
+				"d": "M76 76 C75 90 75 100 75 108 L79 108 C79 100 79 90 80 76 Z",
+				"fill": "#FFFFFF/0.3",
+				"blur": 1.5
+			},
+			{
+				"d": "M180 72 L186 200",
+				"stroke": "glassEdge/0.55",
+				"width": 4,
+				"blur": 1
+			},
+			{
+				"d": "M64 58 L176 58 C182 58 186 62 187 68 L194 206 C195 216 188 222 178 222 L62 222 C52 222 45 216 46 206 L53 68 C54 62 58 58 64 58 Z",
+				"stroke": "glassEdge/0.9",
+				"width": 3
+			},
+			{
+				"d": "M182 72 C214 72 226 90 226 130 C226 172 214 196 192 200 L192 184 C204 180 210 164 210 130 C210 100 204 88 184 88 Z",
+				"fill": {
+					"linear": [182, 72, 226, 200],
+					"stops": ["handle", "baseDark"]
+				}
+			},
+			{
+				"d": "M200 80 C214 88 219 104 219 128",
+				"stroke": "#FFFFFF/0.25",
+				"width": 3
+			},
+			{
+				"d": "M55 68 L28 60 C22 59 18 62 20 67 L54 100 Z",
+				"fill": {
+					"linear": [20, 60, 55, 100],
+					"stops": ["glass/0.55", "glass/0.25"]
+				},
+				"stroke": "glassEdge/0.9",
+				"width": 2.5,
+				"part": "spout"
+			},
+			{
+				"d": "M27 64 L48 72",
+				"stroke": "#FFFFFF/0.5",
+				"width": 2,
+				"part": "spout"
+			},
+			{
+				"d": "M58 56 C58 53 61 51 64 51 L176 51 C179 51 182 53 182 56 L182 64 L58 64 Z",
+				"fill": {
+					"linear": [0, 51, 0, 64],
+					"stops": ["steel", "steelDark"]
+				}
+			},
+			{
+				"d": "M68 51 C74 38 166 38 172 51 Z",
+				"fill": {
+					"radial": [100, 38, 80],
+					"stops": ["steel", "steelDark"]
+				}
+			},
+			{
+				"d": "M84 46 C96 41 112 40 124 41",
+				"stroke": "#FFFFFF/0.5",
+				"width": 2.5
+			},
+			{
+				"d": "M110 39 C110 28 130 28 130 39 Z",
+				"fill": {
+					"linear": [110, 28, 130, 39],
+					"stops": ["handle", "baseDark"]
+				}
+			},
+			{
+				"d": "M16 26 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M24 46 m-9 0 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
+				"fill": "steam/0.5",
+				"blur": 7,
+				"part": "steam",
+				"change": {
+					"param": "heat",
+					"opacity": [0.05, 0.9]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 6,
+					"period": 3.2,
+					"origin": [20, 60]
+				}
+			},
+			{
+				"d": "M20 58 C8 48 28 40 18 28 C8 16 22 10 18 3",
+				"stroke": "steam/0.85",
+				"width": 5,
+				"blur": 2,
+				"part": "steam",
+				"change": {
+					"param": "heat",
+					"opacity": [0.05, 0.9]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 8,
+					"period": 2.6,
+					"origin": [20, 60]
+				}
+			},
+			{
+				"d": "M26 56 C34 46 24 38 32 28",
+				"stroke": "steam/0.7",
+				"width": 3.5,
+				"blur": 1.5,
+				"part": "steam",
+				"change": {
+					"param": "heat",
+					"opacity": [0, 0.8]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 10,
+					"period": 2.1,
+					"origin": [22, 60]
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/glass-kettle-boiling-night.png",
+		"day": "renders/glass-kettle-boiling-day.png"
+	},
+	"checks": {
+		"look": 79,
+		"scores": {
+			"fill": 4,
+			"focus": 5,
+			"depth": 4,
+			"type": 4,
+			"fit": 5,
+			"setting": 3,
+			"polish": 4
+		},
+		"note": "The backdrop is a generic tiled wall with faint lab flasks rather than a kitchen, and the steam wisp at the spout is very faint, especially in the day render, so the setting and steam feel less atmospheric than the kettle itself.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

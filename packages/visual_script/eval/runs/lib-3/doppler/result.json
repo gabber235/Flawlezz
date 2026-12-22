@@ -1,0 +1,60 @@
+{
+  "id": "doppler",
+  "set": "held-out",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 47,
+    "hits": [
+      {
+        "id": "tuning-fork",
+        "score": 0.385
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 19158,
+      "outputTokens": 4421,
+      "compileMs": 44,
+      "checkMs": 16,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 19218,
+      "lines": 56,
+      "errors": [
+        "Step 2: Things \"siren\" and \"ear\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: The label \"sound\" of the link from \"siren\" to \"ear\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 8792,
+      "outputTokens": 1700,
+      "compileMs": 44,
+      "checkMs": 2,
+      "layoutMs": 91,
+      "firstFrameMs": 14,
+      "totalMs": 8943,
+      "lines": 56,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The siren is drawn as a small tuning fork on a wooden box rather than an ambulance, with no visible wave fronts bunching or stretching, so the scene doesn't convey the Doppler effect and leaves the stage largely empty with a stray vertical line and an unclear dashed arrow.",
+    "ms": 3170
+  }
+}

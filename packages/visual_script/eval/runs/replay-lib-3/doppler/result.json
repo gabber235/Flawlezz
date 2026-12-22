@@ -1,0 +1,24 @@
+{
+  "id": "doppler",
+  "set": "held-out",
+  "usesLibrary": true,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 19158,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 34,
+      "checkMs": 3,
+      "layoutMs": 85,
+      "firstFrameMs": 12,
+      "totalMs": 19292,
+      "lines": 56,
+      "errors": []
+    }
+  ]
+}

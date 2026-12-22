@@ -1,0 +1,32 @@
+{
+  "id": "animal-cell",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 8978,
+      "outputTokens": 1946,
+      "compileMs": 67,
+      "checkMs": 283,
+      "layoutMs": 207,
+      "firstFrameMs": 20,
+      "totalMs": 9555,
+      "lines": 31,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The organelles are small and spread thinly inside a plain blob with no hero object, and the Endoplasmic reticulum is just a floating label pill with no drawn structure, while the cell membrane label sits outside the shape with nothing pointing to it.",
+    "ms": 3277
+  }
+}

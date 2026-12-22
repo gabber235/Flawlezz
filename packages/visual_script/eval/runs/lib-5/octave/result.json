@@ -1,0 +1,51 @@
+{
+  "id": "octave",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 15,
+    "hits": [
+      {
+        "id": "tuning-fork",
+        "score": 0.403
+      },
+      {
+        "id": "acoustic-guitar",
+        "score": 0.324
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 8400,
+      "outputTokens": 1874,
+      "reasoningTokens": 940,
+      "thinkMs": 6040,
+      "turns": 1,
+      "compileMs": 477,
+      "checkMs": 683,
+      "layoutMs": 267,
+      "firstFrameMs": 25,
+      "totalMs": 9852,
+      "lines": 49,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The two small tuning forks sit in a large empty stage with a generic tile-wall backdrop, and the tiny concentric rings and small labels make the sound waves feel under-illustrated and underscaled.",
+    "ms": 3164
+  }
+}

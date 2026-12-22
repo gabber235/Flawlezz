@@ -1,0 +1,35 @@
+{
+  "id": "ww2-timeline",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 18190,
+      "outputTokens": 4175,
+      "compileMs": 72,
+      "checkMs": 13,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 18275,
+      "lines": 63,
+      "errors": [
+        "Step 3: The event label \"Operation Barbarossa\" has no free spot on the timeline. Use fewer events or shorter labels."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 10079,
+      "outputTokens": 2157,
+      "compileMs": 57,
+      "checkMs": 6,
+      "layoutMs": 211,
+      "firstFrameMs": 26,
+      "totalMs": 10379,
+      "lines": 63,
+      "errors": [
+        "Step 1: Text \"V-E Day\" has a contrast of 4.5:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    }
+  ]
+}

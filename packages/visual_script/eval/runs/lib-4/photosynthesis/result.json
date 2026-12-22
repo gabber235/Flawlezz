@@ -1,0 +1,42 @@
+{
+  "id": "photosynthesis",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 25,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 4247,
+      "outputTokens": 1135,
+      "reasoningTokens": 0,
+      "thinkMs": 698,
+      "turns": 1,
+      "compileMs": 57,
+      "checkMs": 7,
+      "layoutMs": 94,
+      "firstFrameMs": 10,
+      "totalMs": 4415,
+      "lines": 47,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 50,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The leaf is a plain flat green shape with thin arrows and small dot markers, so the scene reads as a generic labeled diagram rather than a rich illustration, and the small labels (CO2, water, sugar, oxygen) are tiny for a sideways phone.",
+    "ms": 3378
+  }
+}

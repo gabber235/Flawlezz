@@ -1,0 +1,78 @@
+{
+  "id": "lever",
+  "set": "held-out",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 232,
+    "hits": [
+      {
+        "id": "balance-scale",
+        "score": 0.447
+      },
+      {
+        "id": "piano-key-action",
+        "score": 0.411
+      },
+      {
+        "id": "pendulum-clock-movement",
+        "score": 0.379
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 27765,
+      "outputTokens": 6223,
+      "compileMs": 41,
+      "checkMs": 6,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 27812,
+      "lines": 53,
+      "errors": [
+        "Step 1: The scene has 5 values; show at most 4.",
+        "Step 2: The scene has 5 values; show at most 4.",
+        "Step 3: The scene has 5 values; show at most 4.",
+        "Step 1 with load = 100: The scene has 5 values; show at most 4.",
+        "Step 2 with load = 100: The scene has 5 values; show at most 4.",
+        "Step 3 with load = 100: The scene has 5 values; show at most 4.",
+        "Step 1 with load = 600: The scene has 5 values; show at most 4.",
+        "Step 2 with load = 600: The scene has 5 values; show at most 4.",
+        "Step 3 with load = 600: The scene has 5 values; show at most 4.",
+        "Step 1 with fulcrum = 1: The scene has 5 values; show at most 4.",
+        "Step 2 with fulcrum = 1: The scene has 5 values; show at most 4.",
+        "Step 3 with fulcrum = 1: The scene has 5 values; show at most 4."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 30587,
+      "outputTokens": 6626,
+      "compileMs": 26,
+      "checkMs": 4,
+      "layoutMs": 110,
+      "firstFrameMs": 11,
+      "totalMs": 30738,
+      "lines": 55,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The illustration is a balance scale rather than a plank-on-fulcrum lever, so it doesn't show the fulcrum moving or the heavy load being lifted, and it sits small in a generic brick-wall backdrop with the arrows and labels floating disconnected from the pans and the displayed 25 N/40 N values contradicting each other.",
+    "ms": 3704
+  }
+}

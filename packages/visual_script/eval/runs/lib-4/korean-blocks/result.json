@@ -1,0 +1,71 @@
+{
+  "id": "korean-blocks",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 24,
+    "hits": [
+      {
+        "id": "letter-tile-rack",
+        "score": 0.357
+      },
+      {
+        "id": "hanzi-character-scroll",
+        "score": 0.33
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 11306,
+      "outputTokens": 2668,
+      "reasoningTokens": 1932,
+      "thinkMs": 9646,
+      "turns": 1,
+      "compileMs": 63,
+      "checkMs": 6,
+      "layoutMs": 115,
+      "firstFrameMs": 11,
+      "totalMs": 11501,
+      "lines": 46,
+      "errors": [
+        "Step 1: Text \"Block\" and text \"한\" overlap by 33 x 3 units. Move one of them.",
+        "Step 2: Text \"Block\" and text \"글\" overlap by 33 x 3 units. Move one of them.",
+        "Step 3: Text \"Block\" and text \"한글\" overlap by 40 x 3 units. Move one of them."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 5693,
+      "outputTokens": 1299,
+      "reasoningTokens": 588,
+      "thinkMs": 4250,
+      "turns": 1,
+      "compileMs": 61,
+      "checkMs": 3,
+      "layoutMs": 96,
+      "firstFrameMs": 16,
+      "totalMs": 5869,
+      "lines": 45,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 2,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The scene is a row of small identical blocks with tiny dots and hairline leader lines to very small jamo labels, which are cramped and disconnected from the blocks, so the actual letter-to-syllable combining isn't shown and the generic night/sky backdrop says nothing about Korean writing.",
+    "ms": 3693
+  }
+}

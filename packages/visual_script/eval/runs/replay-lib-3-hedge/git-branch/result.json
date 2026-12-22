@@ -1,0 +1,27 @@
+{
+  "id": "git-branch",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 11667,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 295,
+      "checkMs": 26,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 11988,
+      "lines": 42,
+      "errors": [
+        "Step 3: Things \"m2\" and \"f1\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"m3\" and \"f2\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    }
+  ]
+}

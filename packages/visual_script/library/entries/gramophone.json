@@ -1,0 +1,555 @@
+{
+	"id": "gramophone",
+	"version": 2,
+	"kind": "subject",
+	"title": "Gramophone",
+	"description": "A wind-up gramophone with a flared brass horn, a wooden cabinet, a felt turntable carrying a shellac record, a tone arm with soundbox and needle, and a side crank. The record and crank turn and sound waves leave the horn as 'play' rises. For the history of recording, analogue sound, vibration traced in grooves and twentieth century culture.",
+	"tags": [
+		"gramophone",
+		"phonograph",
+		"record player",
+		"shellac record",
+		"78 rpm",
+		"groove",
+		"needle",
+		"horn",
+		"analogue sound",
+		"recording",
+		"vibration",
+		"sound wave",
+		"Berliner",
+		"Edison",
+		"history of music",
+		"twentieth century",
+		"invention"
+	],
+	"kinds": ["sound", "timelines and journeys"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: sound, timelines and journeys"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		},
+		{
+			"version": 2,
+			"change": "example timeline reduced to three well spaced events so every label has room; subject drawn larger; added lid shadow, lid sheen, brass name plate and a horn rim glow while playing for more depth"
+		},
+		{
+			"version": 2,
+			"change": "repaired after checks"
+		}
+	],
+	"usage": "Subject('g', 'gramophone', at: P(0, 0), size: 3, spots: [Spot('needle', label: 'Needle')], params: [Param('play', 1)])\n// parts: horn, tonearm, needle (with soundbox), record, groove, turntable, crank, cabinet. anchors: mouth, base, top. param play 0..1 (record and crank turn, sound waves show)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How a gramophone plays sound',\n  steps: ['The gramophone', 'Sound in a groove', 'Needle and horn', 'Wind it and play'],\n  inputs: [Input('play', 'Turn the record', 0.6, min: 0, max: 1)],\n  look: 'stars',\n);\n\nScene frame(Frame f) {\n  final play = f.step == 3 ? f.number('play') : 0.0;\n  final spots = <List<Spot>>[\n    [Spot('horn', label: 'Brass horn'), Spot('record', label: 'Shellac record')],\n    [Spot('groove', label: 'Wavy groove', tone: 'accent')],\n    [Spot('needle', label: 'Needle', tone: 'accent'), Spot('horn', label: 'Horn')],\n    [Spot('crank', label: 'Crank', tone: 'accent'), Spot('turntable', label: 'Turntable')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'A wind-up gramophone: a spring motor turns the record, and a brass horn makes the sound loud enough to fill a room.',\n      'The sound was cut into the record as one spiral groove whose wiggles copy the shape of the sound wave.',\n      'The needle rides the groove and shakes; a thin diaphragm passes the shaking to the air, and the horn spreads it out.',\n      'Winding the crank tightens the spring. Turn the record at about 78 turns a minute and music plays without electricity.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('g', 'gramophone', at: P(0, 0), size: 3.8, spots: spots, params: [Param('play', play)]),\n      ]),\n      Timeline(from: 1880, to: 1955, events: [\n        Event('berliner', 1887, 'Gramophone', tone: 'accent'),\n        Event('electric', 1925, 'Microphones'),\n        Event('lp', 1948, 'Vinyl LP'),\n      ], now: [1887, 1900, 1910, 1915][f.step]),\n    ],\n    values: [Value('Record', play > 0 ? '78 rpm' : 'stopped')],\n  );\n}\n",
+	"art": {
+		"box": [270, 264],
+		"ground": true,
+		"palette": {
+			"wood": ["#B8743F", "#8E5630"],
+			"woodLight": ["#D9995C", "#B57444"],
+			"woodDark": ["#7A4524", "#552E17"],
+			"brass": ["#E8B04A", "#DE9C2E"],
+			"brassLight": ["#FFE29A", "#FFD978"],
+			"brassDark": ["#A8701E", "#7E5114"],
+			"hornInside": ["#5A3410", "#3A1F08"],
+			"nickel": ["#D6D2E2", "#B4ADCC"],
+			"nickelLight": ["#F6F4FA", "#E6E1F4"],
+			"nickelDark": ["#8F88A6", "#686184"],
+			"shellac": ["#2E2838", "#191424"],
+			"shellacSheen": ["#5E5470", "#4A4064"],
+			"grooveLine": ["#4C4360", "#3C3354"],
+			"labelRed": ["#D9534F", "#C93F4C"],
+			"labelLight": ["#F49A7A", "#EE8670"],
+			"felt": ["#8C3B4E", "#7A2C46"],
+			"feltDark": ["#5E2334", "#441828"],
+			"wave": ["#E2A33A", "#FFD36B"]
+		},
+		"parts": {
+			"horn": {
+				"label": "Horn",
+				"at": [128, 70]
+			},
+			"tonearm": {
+				"label": "Tone arm",
+				"at": [192, 117]
+			},
+			"needle": {
+				"label": "Needle",
+				"at": [166, 150]
+			},
+			"record": {
+				"label": "Record",
+				"at": [78, 141]
+			},
+			"groove": {
+				"label": "Groove",
+				"at": [110, 156]
+			},
+			"turntable": {
+				"label": "Turntable",
+				"at": [122, 169]
+			},
+			"crank": {
+				"label": "Crank",
+				"at": [238, 171]
+			},
+			"cabinet": {
+				"label": "Cabinet",
+				"at": [122, 208]
+			}
+		},
+		"anchors": {
+			"mouth": [44, 62],
+			"base": [122, 258],
+			"top": [85, 8]
+		},
+		"params": {
+			"play": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "playing: turns the record and crank, shows sound waves from the horn"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M14 62 a36 52 0 1 0 72 0 a36 52 0 1 0 -72 0",
+				"fill": "wave/0.45",
+				"blur": 14,
+				"change": {
+					"param": "play",
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M28 234 L216 234 Q222 234 222 240 L222 246 Q222 252 216 252 L28 252 Q22 252 22 246 L22 240 Q22 234 28 234 Z",
+				"fill": {
+					"linear": [0, 234, 0, 252],
+					"stops": ["wood", "woodDark"]
+				},
+				"part": "cabinet"
+			},
+			{
+				"d": "M28 236 L216 236",
+				"stroke": "woodLight/0.6",
+				"width": 2
+			},
+			{
+				"d": "M34 252 L50 252 L48 260 L36 260 Z M194 252 L210 252 L208 260 L196 260 Z",
+				"fill": "woodDark"
+			},
+			{
+				"d": "M30 172 L214 172 L214 234 L30 234 Z",
+				"fill": {
+					"linear": [0, 172, 0, 234],
+					"stops": ["wood", "woodDark"]
+				},
+				"part": "cabinet"
+			},
+			{
+				"d": "M200 172 L214 172 L214 234 L200 234 Z",
+				"fill": "woodDark/0.45"
+			},
+			{
+				"d": "M30 172 L40 172 L40 234 L30 234 Z",
+				"fill": "woodLight/0.35"
+			},
+			{
+				"d": "M30 178 L214 178 L214 188 L30 188 Z",
+				"fill": "#000000/0.18",
+				"blur": 3
+			},
+			{
+				"d": "M50 188 L194 188 Q198 188 198 192 L198 220 Q198 224 194 224 L50 224 Q46 224 46 220 L46 192 Q46 188 50 188 Z",
+				"fill": "woodDark/0.35",
+				"stroke": "woodLight/0.5",
+				"width": 2,
+				"part": "cabinet"
+			},
+			{
+				"d": "M60 200 C90 196 120 204 150 199 C165 197 178 201 186 199 M58 212 C88 208 118 216 146 211 C162 208 176 213 188 211",
+				"stroke": "woodDark/0.4",
+				"width": 2
+			},
+			{
+				"d": "M37 182 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M201 182 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M37 226 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M201 226 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": {
+					"radial": [120, 190, 120],
+					"stops": ["brassLight", "brass"]
+				}
+			},
+			{
+				"d": "M108 199 L136 199 Q139 199 139 202 L139 207 Q139 210 136 210 L108 210 Q105 210 105 207 L105 202 Q105 199 108 199 Z",
+				"fill": {
+					"linear": [105, 199, 139, 210],
+					"stops": ["brassLight", "brass", "brassDark"]
+				},
+				"stroke": "brassDark",
+				"width": 2
+			},
+			{
+				"d": "M44 128 L200 128 L218 168 L26 168 Z",
+				"fill": {
+					"linear": [0, 128, 0, 168],
+					"stops": ["woodLight", "wood"]
+				},
+				"part": "cabinet"
+			},
+			{
+				"d": "M46 130 L112 130 L92 166 L30 166 Z",
+				"fill": "#FFFFFF/0.12",
+				"blur": 4
+			},
+			{
+				"d": "M46 130 L198 130",
+				"stroke": "#FFFFFF/0.25",
+				"width": 2
+			},
+			{
+				"d": "M26 168 L218 168 Q220 168 220 170 L220 176 Q220 178 218 178 L26 178 Q24 178 24 176 L24 170 Q24 168 26 168 Z",
+				"fill": {
+					"linear": [0, 168, 0, 178],
+					"stops": ["woodLight", "woodDark"]
+				},
+				"part": "cabinet"
+			},
+			{
+				"d": "M48 156 a76 18 0 1 0 152 0 a76 18 0 1 0 -152 0",
+				"fill": "#000000/0.25",
+				"blur": 4
+			},
+			{
+				"d": "M50 148 L50 153 A72 18 0 0 0 194 153 L194 148 A72 18 0 0 1 50 148 Z",
+				"fill": {
+					"linear": [50, 0, 194, 0],
+					"stops": ["nickelDark", "nickelLight", "nickelDark"]
+				},
+				"part": "turntable"
+			},
+			{
+				"d": "M50 148 a72 18 0 1 0 144 0 a72 18 0 1 0 -144 0",
+				"fill": {
+					"radial": [100, 140, 90],
+					"stops": ["felt", "feltDark"]
+				},
+				"part": "turntable"
+			},
+			{
+				"d": "M50 148 A72 18 0 0 1 194 148",
+				"stroke": "nickel",
+				"width": 2
+			},
+			{
+				"d": "M58 146 L58 148 A64 15 0 0 0 186 148 L186 146 A64 15 0 0 1 58 146 Z",
+				"fill": "shellac",
+				"part": "record"
+			},
+			{
+				"d": "M58 146 a64 15 0 1 0 128 0 a64 15 0 1 0 -128 0",
+				"fill": {
+					"radial": [100, 138, 80],
+					"stops": ["shellacSheen", "shellac"]
+				},
+				"part": "record"
+			},
+			{
+				"d": "M66 146 a56 13 0 1 0 112 0 a56 13 0 1 0 -112 0 M74 146 a48 11.2 0 1 0 96 0 a48 11.2 0 1 0 -96 0 M82 146 a40 9.4 0 1 0 80 0 a40 9.4 0 1 0 -80 0 M90 146 a32 7.6 0 1 0 64 0 a32 7.6 0 1 0 -64 0",
+				"stroke": "grooveLine",
+				"width": 2,
+				"part": "groove"
+			},
+			{
+				"d": "M84 155 Q88 158 92 155.6 T100 156.6 T108 156.8 T116 157.6 T124 157.4 T132 157.6 T140 156.8 T148 156.6 T156 155.6 T164 155",
+				"stroke": "wave/0.85",
+				"width": 2,
+				"part": "groove"
+			},
+			{
+				"d": "M72 141 C84 135 100 133 114 132.5",
+				"stroke": "#FFFFFF/0.22",
+				"width": 3
+			},
+			{
+				"d": "M134 159.5 C150 159 166 156 176 151",
+				"stroke": "#FFFFFF/0.12",
+				"width": 3
+			},
+			{
+				"d": "M109 148 A13 9 0 0 1 117 136 M135 144 A13 9 0 0 1 127 156",
+				"stroke": "#FFFFFF/0.3",
+				"width": 3,
+				"change": {
+					"param": "play",
+					"rotate": [0, 600],
+					"origin": [122, 146]
+				}
+			},
+			{
+				"d": "M106 146 a16 4.2 0 1 0 32 0 a16 4.2 0 1 0 -32 0",
+				"fill": {
+					"radial": [116, 144, 16],
+					"stops": ["labelLight", "labelRed"]
+				},
+				"part": "record"
+			},
+			{
+				"d": "M112 146 a10 2.6 0 1 0 20 0 a10 2.6 0 1 0 -20 0",
+				"stroke": "labelLight/0.7",
+				"width": 2
+			},
+			{
+				"d": "M120.5 139 L123.5 139 L123.5 146 L120.5 146 Z",
+				"fill": "nickel"
+			},
+			{
+				"d": "M120.5 139 a1.5 0.8 0 1 0 3 0 a1.5 0.8 0 1 0 -3 0",
+				"fill": "#FFFFFF/0.7"
+			},
+			{
+				"d": "M194 131 a10 4 0 1 0 20 0 a10 4 0 1 0 -20 0",
+				"fill": "nickelDark",
+				"part": "tonearm"
+			},
+			{
+				"d": "M200 110 L208 110 L208.5 131 L199.5 131 Z",
+				"fill": {
+					"linear": [199, 0, 209, 0],
+					"stops": ["nickelLight", "nickelDark"]
+				},
+				"part": "tonearm"
+			},
+			{
+				"d": "M85 7 C110 50 160 92 200 104 L206 116 C160 110 100 118 47 117 Z",
+				"fill": {
+					"linear": [120, 40, 140, 120],
+					"stops": [["brassLight", 0], ["brass", 0.45], ["brassDark", 1]]
+				},
+				"part": "horn"
+			},
+			{
+				"d": "M47 117 C100 118 160 110 206 116 L203 108 C160 102 110 108 60 104 Z",
+				"fill": "brassDark/0.4",
+				"blur": 2
+			},
+			{
+				"d": "M203 108 C175 95 140 60 92 18 M203 110 C160 98 120 82 85 68 M204 113 C160 110 110 114 59 113",
+				"stroke": "brassDark/0.55",
+				"width": 2,
+				"part": "horn"
+			},
+			{
+				"d": "M98 24 C122 60 160 88 196 102",
+				"stroke": "#FFFFFF/0.4",
+				"width": 4,
+				"blur": 1.5
+			},
+			{
+				"d": "M100 62 C126 80 152 92 182 102",
+				"stroke": "#FFFFFF/0.16",
+				"width": 6,
+				"blur": 3
+			},
+			{
+				"d": "M84.9 7.1 A58 20 -71 1 0 47.1 116.9 A58 20 -71 1 0 84.9 7.1 Z",
+				"stroke": "wave/0.7",
+				"width": 5,
+				"blur": 6,
+				"change": {
+					"param": "play",
+					"opacity": [0, 0.9]
+				}
+			},
+			{
+				"d": "M84.9 7.1 A58 20 -71 1 0 47.1 116.9 A58 20 -71 1 0 84.9 7.1 Z",
+				"fill": {
+					"linear": [40, 40, 100, 80],
+					"stops": ["brassLight", "brass"]
+				},
+				"stroke": "brassLight",
+				"width": 2.5,
+				"part": "horn"
+			},
+			{
+				"d": "M83 12.8 A52 16 -71 1 0 49 111.2 A52 16 -71 1 0 83 12.8 Z",
+				"fill": {
+					"radial": [74, 64, 44],
+					"stops": [["hornInside", 0], ["brassDark", 0.6], ["brass", 1]]
+				},
+				"part": "horn"
+			},
+			{
+				"d": "M196 110 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0",
+				"fill": {
+					"radial": [201, 106, 10],
+					"stops": ["brassLight", "brassDark"]
+				},
+				"part": "tonearm"
+			},
+			{
+				"d": "M179 125 C188 119 196 114 204 110",
+				"stroke": "brassDark",
+				"width": 8,
+				"part": "tonearm"
+			},
+			{
+				"d": "M179 125 C188 119 196 114 204 110",
+				"stroke": "brass",
+				"width": 5,
+				"part": "tonearm"
+			},
+			{
+				"d": "M181 122.5 C189 117 196 112.5 202 109",
+				"stroke": "brassLight",
+				"width": 2
+			},
+			{
+				"d": "M163 128 a10 12.5 0 1 0 20 0 a10 12.5 0 1 0 -20 0",
+				"fill": "nickelDark",
+				"part": "needle"
+			},
+			{
+				"d": "M161 127 a10 12.5 0 1 0 20 0 a10 12.5 0 1 0 -20 0",
+				"fill": {
+					"radial": [166, 121, 14],
+					"stops": ["nickelLight", "nickel", "nickelDark"]
+				},
+				"part": "needle"
+			},
+			{
+				"d": "M164.5 127 a6.5 8.5 0 1 0 13 0 a6.5 8.5 0 1 0 -13 0",
+				"fill": {
+					"radial": [169, 123, 9],
+					"stops": ["#FFFFFF/0.9", "nickel"]
+				},
+				"stroke": "nickelDark/0.6",
+				"width": 2,
+				"part": "needle"
+			},
+			{
+				"d": "M169 127 a2 2.4 0 1 0 4 0 a2 2.4 0 1 0 -4 0",
+				"fill": "nickelDark"
+			},
+			{
+				"d": "M166 138 L173 138 L171.5 143 L167.5 143 Z",
+				"fill": "nickelDark",
+				"part": "needle"
+			},
+			{
+				"d": "M169.5 142 L166 151",
+				"stroke": "nickelLight",
+				"width": 2.5,
+				"part": "needle"
+			},
+			{
+				"d": "M163 151 a3 1.4 0 1 0 6 0 a3 1.4 0 1 0 -6 0",
+				"fill": "wave/0.8",
+				"blur": 2,
+				"change": {
+					"param": "play",
+					"opacity": [0.2, 1]
+				}
+			},
+			{
+				"d": "M211 200 a3 9 0 1 0 6 0 a3 9 0 1 0 -6 0",
+				"fill": {
+					"linear": [0, 191, 0, 209],
+					"stops": ["brassLight", "brassDark"]
+				},
+				"part": "crank"
+			},
+			{
+				"d": "M214 196 L230 196 Q232 196 232 198 L232 202 Q232 204 230 204 L214 204 Z",
+				"fill": {
+					"linear": [0, 196, 0, 204],
+					"stops": ["nickelLight", "nickelDark"]
+				},
+				"part": "crank"
+			},
+			{
+				"d": "M230 200 L236 176",
+				"stroke": "nickelDark",
+				"width": 5,
+				"part": "crank",
+				"change": {
+					"param": "play",
+					"rotate": [0, 300],
+					"origin": [230, 200]
+				}
+			},
+			{
+				"d": "M232 164 Q232 160 236 160 L240 160 Q244 160 244 164 L244 178 Q244 182 240 182 L236 182 Q232 182 232 178 Z",
+				"fill": {
+					"linear": [232, 0, 244, 0],
+					"stops": ["woodLight", "woodDark"]
+				},
+				"part": "crank",
+				"change": {
+					"param": "play",
+					"rotate": [0, 300],
+					"origin": [230, 200]
+				}
+			},
+			{
+				"d": "M226 200 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": {
+					"radial": [229, 198, 5],
+					"stops": ["brassLight", "brass"]
+				},
+				"part": "crank"
+			},
+			{
+				"d": "M30 40 Q18 64 28 92",
+				"stroke": "wave",
+				"width": 3,
+				"change": {
+					"param": "play",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.08,
+					"period": 1.2,
+					"origin": [44, 64]
+				}
+			},
+			{
+				"d": "M18 28 Q2 64 14 104",
+				"stroke": "wave/0.7",
+				"width": 3,
+				"change": {
+					"param": "play",
+					"opacity": [0, 0.8]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.1,
+					"period": 1.2,
+					"origin": [44, 64]
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/gramophone-night.png",
+		"day": "renders/gramophone-day.png"
+	},
+	"checks": {
+		"look": 64,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 3,
+			"fit": 5,
+			"setting": 2,
+			"polish": 4
+		},
+		"note": "The gramophone is a recognisable, well-shaded hero, but it fills only the left-center of the stage, the backdrop is a generic starry or pastel gradient with no link to recording or music, and the labels and timeline text are small.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

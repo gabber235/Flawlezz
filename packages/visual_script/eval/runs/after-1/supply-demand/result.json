@@ -1,0 +1,34 @@
+{
+  "id": "supply-demand",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 29222,
+      "outputTokens": 6667,
+      "compileMs": 73,
+      "checkMs": 16,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 29311,
+      "lines": 96,
+      "errors": [
+        "Step 2: The label \"Demand\" of line \"demand\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Demand\" of line \"demand\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 12477,
+      "outputTokens": 2695,
+      "compileMs": 74,
+      "checkMs": 11,
+      "layoutMs": 164,
+      "firstFrameMs": 33,
+      "totalMs": 12759,
+      "lines": 94,
+      "errors": []
+    }
+  ]
+}

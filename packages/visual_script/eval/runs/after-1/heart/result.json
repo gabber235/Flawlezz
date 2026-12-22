@@ -1,0 +1,34 @@
+{
+  "id": "heart",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 18830,
+      "outputTokens": 4297,
+      "compileMs": 111,
+      "checkMs": 0,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 18941,
+      "lines": 66,
+      "errors": [
+        "Step name \"Right atrium to right ventricle\" has 31 characters; keep step names to 28.",
+        "Step name \"Left atrium to left ventricle\" has 29 characters; keep step names to 28."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 11852,
+      "outputTokens": 2732,
+      "compileMs": 91,
+      "checkMs": 16,
+      "layoutMs": 248,
+      "firstFrameMs": 33,
+      "totalMs": 12240,
+      "lines": 66,
+      "errors": []
+    }
+  ]
+}

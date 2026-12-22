@@ -1,0 +1,618 @@
+{
+	"id": "bicycle-drivetrain",
+	"version": 2,
+	"kind": "subject",
+	"title": "Bicycle drivetrain",
+	"description": "A close drive-side view of a bike's drivetrain: pedal and crank, a gold chainring, the chain, the rear sprocket cassette, the derailleur and the rear wheel hub. A gear param changes the rear sprocket size while the crank and wheel spin. For gear ratios, torque, energy transfer, mechanical advantage and everyday cycling.",
+	"tags": [
+		"bicycle",
+		"bike",
+		"drivetrain",
+		"gears",
+		"gear ratio",
+		"chain",
+		"chainring",
+		"sprocket",
+		"cassette",
+		"derailleur",
+		"pedal",
+		"crank",
+		"hub",
+		"torque",
+		"mechanical advantage",
+		"energy transfer",
+		"cycling",
+		"rotation"
+	],
+	"kinds": ["mechanisms and motion"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: mechanisms and motion"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		},
+		{
+			"version": 2,
+			"change": "shorter value label in the example; ground shadow, tire and chainring shading, hub and pedal glows, wheel spin matched to the gear ratio, bigger in the example"
+		},
+		{
+			"version": 2,
+			"change": "repaired after checks"
+		}
+	],
+	"usage": "Subject('d', 'bicycle-drivetrain', at: P(0, 0), size: 3.5, spots: [Spot('chainring', label: 'Chainring')], params: [Param('gear', 21)])\n// parts: pedal, crank, chainring, chain, sprocket, derailleur, hub, wheel. anchors: pedal, chainring, hub, wheel, front. param gear 11..34 (rear sprocket teeth; small = hard and fast, big = easy and slow)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How bike gears trade force for speed',\n  steps: ['Pedal and crank', 'Chain', 'Rear sprocket', 'Change gear'],\n  inputs: [Input('teeth', 'Rear sprocket', 21, min: 11, max: 34, unit: ' teeth')],\n  look: 'sky',\n);\n\nScene frame(Frame f) {\n  final teeth = f.step < 3 ? 21 : f.integer('teeth');\n  final ratio = 44 / teeth;\n  final spots = <List<Spot>>[\n    [Spot('pedal', label: 'Pedal', tone: 'accent'), Spot('crank', label: 'Crank')],\n    [Spot('chainring', label: 'Chainring, 44 teeth'), Spot('chain', label: 'Chain', tone: 'accent')],\n    [Spot('sprocket', label: 'Rear sprocket', tone: 'accent'), Spot('hub', label: 'Hub')],\n    [Spot('sprocket', label: '$teeth teeth', tone: 'accent'), Spot('derailleur', label: 'Derailleur')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'Your foot pushes the pedal; the crank turns that push into a turning force, a torque, on the chainring.',\n      'The chainring pulls the chain along its top run, carrying the energy back toward the rear wheel.',\n      'The chain turns the rear sprocket, which is fixed to the hub, so the wheel turns with it.',\n      'A smaller sprocket turns more often per pedal turn: faster but harder. A larger one is easier to push but slower.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('d', 'bicycle-drivetrain', at: P(0, 0), size: 4,\n            spots: spots, params: [Param('gear', teeth.toDouble())]),\n      ]),\n    ],\n    values: [\n      Value('Gear', '44:$teeth'),\n      Value('Wheel turns/pedal', (ratio * 100).round() / 100),\n      Value('Effort', teeth >= 25 ? 'easy, slow' : teeth <= 15 ? 'hard, fast' : 'medium'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [390, 245],
+		"ground": false,
+		"palette": {
+			"tire": ["#3A3550", "#2C2745"],
+			"tireDark": ["#24203A", "#17142A"],
+			"rim": ["#D9DEE8", "#B8C0D9"],
+			"spoke": ["#B3BBCF", "#8E97B8"],
+			"frame": ["#3FB8AF", "#2FAFA8"],
+			"frameDark": ["#2A8580", "#1C6A6C"],
+			"frameLight": ["#8BE0D6", "#72D8CE"],
+			"steel": ["#E6EAF2", "#CCD3E8"],
+			"steelDark": ["#8E96AE", "#6A7398"],
+			"ring": ["#F6C977", "#F2B54E"],
+			"ringDark": ["#C98F3E", "#A8702A"],
+			"chain": ["#5B5570", "#4E4670"],
+			"chainDark": ["#36314A", "#221E38"],
+			"chainLight": ["#C2BCD8", "#A9A1D0"],
+			"graphite": ["#4B4F66", "#3C3F5C"],
+			"graphiteDark": ["#2C2F42", "#1C1E33"],
+			"crank": ["#3E3B56", "#2C2948"],
+			"crankLight": ["#7D79A3", "#6C67A0"],
+			"pedal": ["#FFB13B", "#FFA62B"],
+			"pedalDark": ["#E08A1E", "#C46F14"],
+			"shadow": ["#2A2550", "#0C0A1E"]
+		},
+		"parts": {
+			"pedal": {
+				"label": "Pedal",
+				"at": [290, 200]
+			},
+			"crank": {
+				"label": "Crank",
+				"at": [290, 168]
+			},
+			"chainring": {
+				"label": "Chainring",
+				"at": [322, 112]
+			},
+			"chain": {
+				"label": "Chain",
+				"at": [205, 90]
+			},
+			"sprocket": {
+				"label": "Rear sprocket",
+				"at": [110, 115]
+			},
+			"derailleur": {
+				"label": "Derailleur",
+				"at": [106, 150]
+			},
+			"hub": {
+				"label": "Hub",
+				"at": [120, 125]
+			},
+			"wheel": {
+				"label": "Rear wheel",
+				"at": [22, 125]
+			}
+		},
+		"anchors": {
+			"pedal": [290, 200],
+			"chainring": [290, 140],
+			"hub": [120, 125],
+			"wheel": [20, 125],
+			"front": [380, 76]
+		},
+		"params": {
+			"gear": {
+				"min": 11,
+				"max": 34,
+				"value": 21,
+				"about": "rear sprocket teeth: small sprocket is a hard, fast gear; big sprocket is an easy, slow gear"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M30 236 a160 6 0 1 0 320 0 a160 6 0 1 0 -320 0",
+				"fill": "shadow/0.35",
+				"blur": 6
+			},
+			{
+				"d": "M20 125 a100 100 0 1 0 200 0 a100 100 0 1 0 -200 0",
+				"stroke": {
+					"linear": [20, 25, 220, 225],
+					"stops": ["tire", "tireDark"]
+				},
+				"width": 11,
+				"part": "wheel"
+			},
+			{
+				"d": "M216.8 160.2 A103 103 0 0 1 68.5 214.2",
+				"stroke": "tireDark/0.8",
+				"width": 4,
+				"part": "wheel"
+			},
+			{
+				"d": "M33.4 75 A100 100 0 0 1 120 25",
+				"stroke": "#FFFFFF/0.22",
+				"width": 3,
+				"part": "wheel"
+			},
+			{
+				"d": "M28 125 a92 92 0 1 0 184 0 a92 92 0 1 0 -184 0",
+				"stroke": {
+					"linear": [28, 33, 212, 217],
+					"stops": ["rim", "steelDark"]
+				},
+				"width": 5,
+				"part": "wheel"
+			},
+			{
+				"d": "M210 125 L30 125 M197.9 170 L42.1 80 M165 202.9 L75 47.1 M120 215 L120 35 M75 202.9 L165 47.1 M42.1 170 L197.9 80",
+				"stroke": "spoke/0.85",
+				"width": 2,
+				"part": "wheel",
+				"motion": {
+					"kind": "spin",
+					"period": 1.9,
+					"origin": [120, 125]
+				}
+			},
+			{
+				"d": "M104 125 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0",
+				"fill": {
+					"radial": [114, 119, 18],
+					"stops": ["graphite", "graphiteDark"]
+				},
+				"part": "hub"
+			},
+			{
+				"d": "M120 125 L258 35",
+				"stroke": {
+					"linear": [120, 35, 258, 125],
+					"stops": ["frame", "frameDark"]
+				},
+				"width": 11
+			},
+			{
+				"d": "M118.4 122.5 L256.4 32.5",
+				"stroke": "frameLight/0.7",
+				"width": 3
+			},
+			{
+				"d": "M290 140 L262 12",
+				"stroke": {
+					"linear": [256, 0, 296, 0],
+					"stops": ["frameLight", "frame", "frameDark"]
+				},
+				"width": 12
+			},
+			{
+				"d": "M290 140 L378 78",
+				"stroke": {
+					"linear": [0, 72, 0, 146],
+					"stops": ["frame", "frameDark"]
+				},
+				"width": 13
+			},
+			{
+				"d": "M288.3 137.5 L376.3 75.5",
+				"stroke": "frameLight/0.7",
+				"width": 3
+			},
+			{
+				"d": "M120 125 L290 140",
+				"stroke": {
+					"linear": [0, 118, 0, 146],
+					"stops": ["frame", "frameDark"]
+				},
+				"width": 12
+			},
+			{
+				"d": "M120.3 121.5 L290.3 136.5",
+				"stroke": "frameLight/0.65",
+				"width": 3
+			},
+			{
+				"d": "M107 125 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
+				"fill": "frameDark"
+			},
+			{
+				"d": "M274 140 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0",
+				"fill": "frameDark"
+			},
+			{
+				"d": "M80 125 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0",
+				"fill": "steel/0.25",
+				"blur": 10
+			},
+			{
+				"d": "M86 125 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0",
+				"fill": {
+					"radial": [108, 112, 42],
+					"stops": ["graphite", "graphiteDark"]
+				}
+			},
+			{
+				"d": "M88 125 a32 32 0 1 0 64 0 a32 32 0 1 0 -64 0 M92 125 a28 28 0 1 0 56 0 a28 28 0 1 0 -56 0 M96 125 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0 M100 125 a20 20 0 1 0 40 0 a20 20 0 1 0 -40 0 M104 125 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0 M107 125 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
+				"stroke": "steelDark/0.6",
+				"width": 2.5
+			},
+			{
+				"d": "M106.5 172 a7.5 7.5 0 1 0 15 0 a7.5 7.5 0 1 0 -15 0 M118.5 204 a7.5 7.5 0 1 0 15 0 a7.5 7.5 0 1 0 -15 0",
+				"fill": {
+					"radial": [114, 180, 30],
+					"stops": ["graphite", "graphiteDark"]
+				},
+				"stroke": "graphiteDark",
+				"width": 2,
+				"part": "derailleur"
+			},
+			{
+				"d": "M232 140 a58 58 0 1 0 116 0 a58 58 0 1 0 -116 0",
+				"fill": "ring/0.35",
+				"blur": 16
+			},
+			{
+				"d": "M338 140 L346 140 M334.4 158.4 L341.7 161.5 M323.9 173.9 L329.6 179.6 M308.4 184.4 L311.5 191.7 M290 188 L290 196 M271.6 184.4 L268.5 191.7 M256.1 173.9 L250.4 179.6 M245.6 158.4 L238.3 161.5 M242 140 L234 140 M245.6 121.6 L238.3 118.5 M256.1 106.1 L250.4 100.4 M271.6 95.6 L268.5 88.3 M290 92 L290 84 M308.4 95.6 L311.5 88.3 M323.9 106.1 L329.6 100.4 M334.4 121.6 L341.7 118.5",
+				"stroke": "ringDark",
+				"width": 6,
+				"part": "chainring",
+				"motion": {
+					"kind": "spin",
+					"period": 4,
+					"origin": [290, 140]
+				}
+			},
+			{
+				"d": "M240 140 a50 50 0 1 0 100 0 a50 50 0 1 0 -100 0",
+				"fill": {
+					"radial": [274, 120, 66],
+					"stops": ["ring", "ringDark"]
+				},
+				"part": "chainring"
+			},
+			{
+				"d": "M331.6 164 A48 48 0 0 1 266 181.6",
+				"stroke": "ringDark/0.7",
+				"width": 4,
+				"part": "chainring"
+			},
+			{
+				"d": "M248 140 a42 42 0 1 0 84 0 a42 42 0 1 0 -84 0",
+				"stroke": "ringDark/0.6",
+				"width": 2.5,
+				"part": "chainring"
+			},
+			{
+				"d": "M246.8 124.3 A46 46 0 0 1 274.3 96.8",
+				"stroke": "#FFFFFF/0.45",
+				"width": 3,
+				"part": "chainring"
+			},
+			{
+				"d": "M257 140 a33 33 0 1 0 66 0 a33 33 0 1 0 -66 0",
+				"fill": {
+					"radial": [280, 130, 40],
+					"stops": ["graphite", "graphiteDark"]
+				},
+				"part": "chainring"
+			},
+			{
+				"d": "M290 140 L290 102 M290 140 L326.1 128.3 M290 140 L312.3 170.7 M290 140 L267.7 170.7 M290 140 L253.9 128.3",
+				"stroke": "crankLight",
+				"width": 8,
+				"part": "crank",
+				"motion": {
+					"kind": "spin",
+					"period": 4,
+					"origin": [290, 140]
+				}
+			},
+			{
+				"d": "M287 102 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M323.1 128.3 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M309.3 170.7 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M264.7 170.7 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M250.9 128.3 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "steel",
+				"part": "chainring",
+				"motion": {
+					"kind": "spin",
+					"period": 4,
+					"origin": [290, 140]
+				}
+			},
+			{
+				"d": "M290 90 A50 50 0 0 1 290 190 L126 211.5 A7.5 7.5 0 0 1 118.5 204 L106.5 172 A7.5 7.5 0 0 1 121.5 172 L120 125",
+				"stroke": "chainDark",
+				"width": 7,
+				"part": "chain"
+			},
+			{
+				"d": "M290 90 A50 50 0 0 1 290 190 L126 211.5 A7.5 7.5 0 0 1 118.5 204 L106.5 172 A7.5 7.5 0 0 1 121.5 172 L120 125",
+				"stroke": "chain",
+				"width": 4.5,
+				"part": "chain"
+			},
+			{
+				"d": "M290 90 A50 50 0 0 1 290 190 L126 211.5",
+				"stroke": "chainLight/0.45",
+				"width": 2,
+				"part": "chain"
+			},
+			{
+				"d": "M150 125 L157 125 M147.7 136.5 L154.2 139.2 M141.2 146.2 L146.2 151.2 M131.5 152.7 L134.2 159.2 M120 155 L120 162 M108.5 152.7 L105.8 159.2 M98.8 146.2 L93.8 151.2 M92.3 136.5 L85.8 139.2 M90 125 L83 125 M92.3 113.5 L85.8 110.8 M98.8 103.8 L93.8 98.8 M108.5 97.3 L105.8 90.8 M120 95 L120 88 M131.5 97.3 L134.2 90.8 M141.2 103.8 L146.2 98.8 M147.7 113.5 L154.2 110.8",
+				"stroke": "steelDark",
+				"width": 5,
+				"part": "sprocket",
+				"change": {
+					"param": "gear",
+					"scale": [0.324, 1],
+					"origin": [120, 125]
+				},
+				"motion": {
+					"kind": "spin",
+					"period": 1.9,
+					"origin": [120, 125]
+				}
+			},
+			{
+				"d": "M87 125 a33 33 0 1 0 66 0 a33 33 0 1 0 -66 0",
+				"fill": {
+					"radial": [108, 112, 44],
+					"stops": ["steel", "steelDark"]
+				},
+				"part": "sprocket",
+				"change": {
+					"param": "gear",
+					"scale": [0.324, 1],
+					"origin": [120, 125]
+				}
+			},
+			{
+				"d": "M116 103 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M136.9 118.2 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M128.9 142.8 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M103.1 142.8 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M95.1 118.2 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": "graphiteDark/0.7",
+				"part": "sprocket",
+				"change": {
+					"param": "gear",
+					"scale": [0.324, 1],
+					"origin": [120, 125]
+				},
+				"motion": {
+					"kind": "spin",
+					"period": 1.9,
+					"origin": [120, 125]
+				}
+			},
+			{
+				"d": "M92.7 115.1 A29 29 0 0 1 110.1 97.7",
+				"stroke": "#FFFFFF/0.5",
+				"width": 3,
+				"part": "sprocket",
+				"change": {
+					"param": "gear",
+					"scale": [0.324, 1],
+					"origin": [120, 125]
+				}
+			},
+			{
+				"d": "M120 90 A35 35 0 0 0 120 160",
+				"stroke": "chainDark",
+				"width": 7,
+				"part": "chain",
+				"change": {
+					"param": "gear",
+					"scale": [0.324, 1],
+					"origin": [120, 125]
+				}
+			},
+			{
+				"d": "M120 90 A35 35 0 0 0 120 160",
+				"stroke": "chain",
+				"width": 4.5,
+				"part": "chain",
+				"change": {
+					"param": "gear",
+					"scale": [0.324, 1],
+					"origin": [120, 125]
+				}
+			},
+			{
+				"d": "M290 90 L120 90",
+				"stroke": "chainDark",
+				"width": 7,
+				"part": "chain",
+				"change": {
+					"param": "gear",
+					"rotate": [-7.9, 0],
+					"origin": [290, 90]
+				}
+			},
+			{
+				"d": "M290 90 L120 90",
+				"stroke": "chain",
+				"width": 4.5,
+				"part": "chain",
+				"change": {
+					"param": "gear",
+					"rotate": [-7.9, 0],
+					"origin": [290, 90]
+				}
+			},
+			{
+				"d": "M268 90 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M248 90 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M228 90 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M208 90 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M188 90 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M168 90 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M148 90 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M128 90 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "chainLight",
+				"part": "chain",
+				"change": {
+					"param": "gear",
+					"rotate": [-7.9, 0],
+					"origin": [290, 90]
+				}
+			},
+			{
+				"d": "M110.5 125 a9.5 9.5 0 1 0 19 0 a9.5 9.5 0 1 0 -19 0",
+				"fill": {
+					"radial": [116, 120, 13],
+					"stops": ["steel", "steelDark"]
+				},
+				"part": "hub"
+			},
+			{
+				"d": "M116 125 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": "graphite",
+				"part": "hub"
+			},
+			{
+				"d": "M119.2 170.1 L131.2 202.1 A5.5 5.5 0 0 1 120.9 205.9 L108.9 173.9 A5.5 5.5 0 0 1 119.2 170.1 Z",
+				"fill": {
+					"linear": [108, 170, 132, 206],
+					"stops": ["graphite", "graphiteDark"]
+				},
+				"part": "derailleur"
+			},
+			{
+				"d": "M111.4 172 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 M123.4 204 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0",
+				"fill": "steel",
+				"part": "derailleur"
+			},
+			{
+				"d": "M98 132 C97 127 102 125 106 126 L121 131 C125 132 127 136 126 140 L120 164 C119 169 115 171 111 169 L97 162 C93 160 92 156 93 152 Z",
+				"fill": {
+					"linear": [93, 126, 126, 170],
+					"stops": ["graphite", "graphiteDark"]
+				},
+				"part": "derailleur"
+			},
+			{
+				"d": "M102 128.5 L120 133.5",
+				"stroke": "#FFFFFF/0.3",
+				"width": 2,
+				"part": "derailleur"
+			},
+			{
+				"d": "M103.5 134 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M115.5 137 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "steelDark",
+				"part": "derailleur"
+			},
+			{
+				"d": "M107 166 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "graphiteDark",
+				"part": "derailleur"
+			},
+			{
+				"d": "M281 140 C281 132 299 132 299 140 L296 198 C296 205 284 205 284 198 Z",
+				"fill": {
+					"linear": [281, 0, 299, 0],
+					"stops": ["crankLight", "crank"]
+				},
+				"part": "crank",
+				"motion": {
+					"kind": "spin",
+					"period": 4,
+					"origin": [290, 140]
+				}
+			},
+			{
+				"d": "M285.5 144 L287 194",
+				"stroke": "#FFFFFF/0.25",
+				"width": 2,
+				"part": "crank",
+				"motion": {
+					"kind": "spin",
+					"period": 4,
+					"origin": [290, 140]
+				}
+			},
+			{
+				"d": "M266 200 a24 14 0 1 0 48 0 a24 14 0 1 0 -48 0",
+				"fill": "pedal/0.35",
+				"blur": 8,
+				"motion": {
+					"kind": "spin",
+					"period": 4,
+					"origin": [290, 140]
+				}
+			},
+			{
+				"d": "M272 194 C272 191 274 190 277 190 L303 190 C306 190 308 191 308 194 L308 206 C308 209 306 210 303 210 L277 210 C274 210 272 209 272 206 Z",
+				"fill": {
+					"linear": [0, 190, 0, 210],
+					"stops": ["pedal", "pedalDark"]
+				},
+				"part": "pedal",
+				"motion": {
+					"kind": "spin",
+					"period": 4,
+					"origin": [290, 140]
+				}
+			},
+			{
+				"d": "M280 196 L280 205 M290 196 L290 205 M300 196 L300 205",
+				"stroke": "pedalDark",
+				"width": 2,
+				"part": "pedal",
+				"motion": {
+					"kind": "spin",
+					"period": 4,
+					"origin": [290, 140]
+				}
+			},
+			{
+				"d": "M276 193 L304 193",
+				"stroke": "#FFFFFF/0.5",
+				"width": 2,
+				"part": "pedal",
+				"motion": {
+					"kind": "spin",
+					"period": 4,
+					"origin": [290, 140]
+				}
+			},
+			{
+				"d": "M277 140 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0",
+				"fill": {
+					"radial": [285, 134, 18],
+					"stops": ["crankLight", "crank"]
+				},
+				"part": "crank"
+			},
+			{
+				"d": "M285 140 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "steel",
+				"part": "crank"
+			},
+			{
+				"d": "M280.5 134 A11 11 0 0 1 290 129",
+				"stroke": "#FFFFFF/0.4",
+				"width": 2,
+				"part": "crank"
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/bicycle-drivetrain-night.png",
+		"day": "renders/bicycle-drivetrain-day.png"
+	},
+	"checks": {
+		"look": 64,
+		"scores": {
+			"fill": 4,
+			"focus": 4,
+			"depth": 4,
+			"type": 4,
+			"fit": 3,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The drivetrain is anatomically confused (the derailleur is clumsily placed and the chain loops oddly around the wheel hub and an oversized chainring), and the generic hills backdrop does little to say 'bicycle', so the subject reads less clearly than the polished gallery pieces.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

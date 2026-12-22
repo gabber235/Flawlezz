@@ -1,0 +1,893 @@
+{
+	"id": "fan-of-playing-cards",
+	"version": 1,
+	"kind": "subject",
+	"title": "Fan of playing cards",
+	"description": "Ten playing cards, ace to ten in mixed suits, held in a fan, plus a seven of hearts lifted out above it. Each card shows its value as a count of pips. The order param slides the fan from shuffled to sorted. For insertion sort and other sorting algorithms, probability, combinatorics and counting.",
+	"tags": [
+		"playing cards",
+		"cards",
+		"hand of cards",
+		"fan",
+		"deck",
+		"suits",
+		"sorting",
+		"insertion sort",
+		"sort",
+		"algorithm",
+		"key",
+		"probability",
+		"combinatorics",
+		"permutations",
+		"counting",
+		"shuffle",
+		"chance"
+	],
+	"kinds": ["algorithms", "charts and distributions"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: algorithms, charts and distributions"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('hand', 'fan-of-playing-cards', at: P(0, 0), size: 3.5, spots: [Spot('lifted', label: 'Key card'), Spot('card3', label: 'Three')], params: [Param('order', 1)])\n// parts: card1..card10 (value = number of pips, card1 is the ace; odd values black, even red), lifted (seven of hearts above the fan). anchors: pivot, top, left, right. param order 0 shuffled .. 1 sorted ace to ten. Card label points sit at the sorted places, so spot single cards when order is 1.",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Insertion sort with a hand of cards',\n  steps: ['Shuffled hand', 'Lift one card', 'Hand sorted', 'Insert the lifted card'],\n  look: 'studio',\n);\n\nScene frame(Frame f) {\n  final order = f.step < 2 ? 0.0 : 1.0;\n  return Scene(\n    caption: [\n      'Ten cards, ace to ten, held in a shuffled fan. Insertion sort works the way most people sort a hand.',\n      'Take one card out of the hand and read its value: this card is the key.',\n      'Slide each key left past every bigger card. Once every card has had its turn, the fan reads ace to ten.',\n      'The lifted seven goes after the seven of clubs and before the eight: smaller cards on its left, bigger on its right.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('hand', 'fan-of-playing-cards', at: P(0, 0), size: 3.6,\n            tone: f.step == 2 ? 'good' : 'main',\n            spots: [\n              if (f.step == 1) Spot('lifted', label: 'Key card', tone: 'accent'),\n              if (f.step == 2) Spot('card1', label: 'Ace', tone: 'good'),\n              if (f.step == 2) Spot('card10', label: 'Ten', tone: 'good'),\n              if (f.step == 3) Spot('lifted', label: 'Seven of hearts', tone: 'accent'),\n              if (f.step == 3) Spot('card7', label: 'Not bigger'),\n              if (f.step == 3) Spot('card8', label: 'Bigger', tone: 'other'),\n            ],\n            params: [Param('order', order)]),\n      ]),\n    ],\n    values: [\n      Value('Hand', f.step < 2 ? 'shuffled' : 'sorted'),\n      Value('Key card', f.step == 0 ? 'none yet' : '7 of hearts'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [340, 326],
+		"ground": false,
+		"palette": {
+			"face": ["#FFFBF2", "#F4EBDD"],
+			"faceShade": ["#EBDDC6", "#CBB89E"],
+			"edge": ["#C8B08C", "#9C86B8"],
+			"red": ["#E2475A", "#F05A6E"],
+			"redDark": ["#B02A40", "#C23652"],
+			"ink": ["#2E2A4A", "#2A2550"],
+			"inkDark": ["#18152E", "#141130"],
+			"shadow": ["#3A2E5C", "#0A0820"],
+			"glow": ["#FFD36B", "#FFC94A"],
+			"glowEdge": ["#F2B544", "#FFD36B"]
+		},
+		"parts": {
+			"card1": {
+				"label": "Ace",
+				"at": [42, 258]
+			},
+			"card2": {
+				"label": "Two",
+				"at": [58, 225]
+			},
+			"card3": {
+				"label": "Three",
+				"at": [83, 197]
+			},
+			"card4": {
+				"label": "Four",
+				"at": [115, 177]
+			},
+			"card5": {
+				"label": "Five",
+				"at": [151, 166]
+			},
+			"card6": {
+				"label": "Six",
+				"at": [189, 166]
+			},
+			"card7": {
+				"label": "Seven",
+				"at": [225, 177]
+			},
+			"card8": {
+				"label": "Eight",
+				"at": [257, 197]
+			},
+			"card9": {
+				"label": "Nine",
+				"at": [282, 225]
+			},
+			"card10": {
+				"label": "Ten",
+				"at": [298, 258]
+			},
+			"lifted": {
+				"label": "Lifted card",
+				"at": [170, 74]
+			}
+		},
+		"anchors": {
+			"pivot": [170, 296],
+			"top": [170, 14],
+			"left": [27, 254],
+			"right": [313, 254]
+		},
+		"params": {
+			"order": {
+				"min": 0,
+				"max": 1,
+				"value": 1,
+				"about": "0 shuffled fan, 1 sorted ace to ten left to right (insertion sort result)"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M20 230 a150 90 0 1 0 300 0 a150 90 0 1 0 -300 0",
+				"fill": "glow/0.12",
+				"blur": 30
+			},
+			{
+				"d": "M100 306 a70 12 0 1 0 140 0 a70 12 0 1 0 -140 0",
+				"fill": "shadow/0.35",
+				"blur": 10
+			},
+			{
+				"d": "M146 146 a24 5 0 1 0 48 0 a24 5 0 1 0 -48 0",
+				"fill": "shadow/0.3",
+				"blur": 5,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.08,
+					"period": 3.2
+				}
+			},
+			{
+				"d": "M156 153 L188 153 Q195 153 195 160 L195 266 Q195 273 188 273 L156 273 Q149 273 149 266 L149 160 Q149 153 156 153 Z",
+				"fill": "shadow/0.3",
+				"blur": 3,
+				"change": {
+					"param": "order",
+					"rotate": [8, -72],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"fill": {
+					"linear": [147, 150, 193, 270],
+					"stops": ["face", "faceShade"]
+				},
+				"part": "card1",
+				"change": {
+					"param": "order",
+					"rotate": [8, -72],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"stroke": "edge",
+				"width": 2,
+				"part": "card1",
+				"change": {
+					"param": "order",
+					"rotate": [8, -72],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M152 156 Q152 153 156 153 L176 153 Q164 160 152 190 Z",
+				"fill": "#FFFFFF/0.5",
+				"blur": 2,
+				"change": {
+					"param": "order",
+					"rotate": [8, -72],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M170 215.5 C158.6 225.1 161 235 170 229 C179 235 181.4 225.1 170 215.5 Z M170 227.5 L174.2 236.5 L165.8 236.5 Z",
+				"fill": "ink/0.2",
+				"change": {
+					"param": "order",
+					"rotate": [8, -72],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M170 161.6 C160.9 169.3 162.8 177.2 170 172.4 C177.2 177.2 179.1 169.3 170 161.6 Z M170 171.2 L173.4 178.4 L166.6 178.4 Z",
+				"fill": {
+					"linear": [160, 160, 180, 180],
+					"stops": ["ink", "inkDark"]
+				},
+				"part": "card1",
+				"change": {
+					"param": "order",
+					"rotate": [8, -72],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M156 153 L188 153 Q195 153 195 160 L195 266 Q195 273 188 273 L156 273 Q149 273 149 266 L149 160 Q149 153 156 153 Z",
+				"fill": "shadow/0.3",
+				"blur": 3,
+				"change": {
+					"param": "order",
+					"rotate": [-56, -56],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"fill": {
+					"linear": [147, 150, 193, 270],
+					"stops": ["face", "faceShade"]
+				},
+				"part": "card2",
+				"change": {
+					"param": "order",
+					"rotate": [-56, -56],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"stroke": "edge",
+				"width": 2,
+				"part": "card2",
+				"change": {
+					"param": "order",
+					"rotate": [-56, -56],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M152 156 Q152 153 156 153 L176 153 Q164 160 152 190 Z",
+				"fill": "#FFFFFF/0.5",
+				"blur": 2,
+				"change": {
+					"param": "order",
+					"rotate": [-56, -56],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M170 235 C158.6 226 161 214.6 170 221.5 C179 214.6 181.4 226 170 235 Z",
+				"fill": "red/0.2",
+				"change": {
+					"param": "order",
+					"rotate": [-56, -56],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M166 163 C162.2 160 163 156.2 166 158.5 C169 156.2 169.8 160 166 163 Z M174 163 C170.2 160 171 156.2 174 158.5 C177 156.2 177.8 160 174 163 Z",
+				"fill": {
+					"linear": [155, 155, 185, 190],
+					"stops": ["red", "redDark"]
+				},
+				"part": "card2",
+				"change": {
+					"param": "order",
+					"rotate": [-56, -56],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M156 153 L188 153 Q195 153 195 160 L195 266 Q195 273 188 273 L156 273 Q149 273 149 266 L149 160 Q149 153 156 153 Z",
+				"fill": "shadow/0.3",
+				"blur": 3,
+				"change": {
+					"param": "order",
+					"rotate": [56, -40],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"fill": {
+					"linear": [147, 150, 193, 270],
+					"stops": ["face", "faceShade"]
+				},
+				"part": "card3",
+				"change": {
+					"param": "order",
+					"rotate": [56, -40],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"stroke": "edge",
+				"width": 2,
+				"part": "card3",
+				"change": {
+					"param": "order",
+					"rotate": [56, -40],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M152 156 Q152 153 156 153 L176 153 Q164 160 152 190 Z",
+				"fill": "#FFFFFF/0.5",
+				"blur": 2,
+				"change": {
+					"param": "order",
+					"rotate": [56, -40],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M165.5 221.2 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M160.4 228.1 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M170.6 228.1 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M170 227.5 L173.6 236.5 L166.4 236.5 Z",
+				"fill": "ink/0.2",
+				"change": {
+					"param": "order",
+					"rotate": [56, -40],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M160.5 158.4 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M158.8 160.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M162.2 160.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M162 160.5 L163.2 163.5 L160.8 163.5 Z M168.5 158.4 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M166.8 160.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M170.2 160.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M170 160.5 L171.2 163.5 L168.8 163.5 Z M176.5 158.4 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M174.8 160.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M178.2 160.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M178 160.5 L179.2 163.5 L176.8 163.5 Z",
+				"fill": {
+					"linear": [155, 155, 185, 190],
+					"stops": ["ink", "inkDark"]
+				},
+				"part": "card3",
+				"change": {
+					"param": "order",
+					"rotate": [56, -40],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M156 153 L188 153 Q195 153 195 160 L195 266 Q195 273 188 273 L156 273 Q149 273 149 266 L149 160 Q149 153 156 153 Z",
+				"fill": "shadow/0.3",
+				"blur": 3,
+				"change": {
+					"param": "order",
+					"rotate": [-24, -24],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"fill": {
+					"linear": [147, 150, 193, 270],
+					"stops": ["face", "faceShade"]
+				},
+				"part": "card4",
+				"change": {
+					"param": "order",
+					"rotate": [-24, -24],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"stroke": "edge",
+				"width": 2,
+				"part": "card4",
+				"change": {
+					"param": "order",
+					"rotate": [-24, -24],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M152 156 Q152 153 156 153 L176 153 Q164 160 152 190 Z",
+				"fill": "#FFFFFF/0.5",
+				"blur": 2,
+				"change": {
+					"param": "order",
+					"rotate": [-24, -24],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M170 215.5 L177.8 226 L170 236.5 L162.2 226 Z",
+				"fill": "red/0.2",
+				"change": {
+					"param": "order",
+					"rotate": [-24, -24],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M166 156.5 L168.6 160 L166 163.5 L163.4 160 Z M174 156.5 L176.6 160 L174 163.5 L171.4 160 Z M166 167.5 L168.6 171 L166 174.5 L163.4 171 Z M174 167.5 L176.6 171 L174 174.5 L171.4 171 Z",
+				"fill": {
+					"linear": [155, 155, 185, 190],
+					"stops": ["red", "redDark"]
+				},
+				"part": "card4",
+				"change": {
+					"param": "order",
+					"rotate": [-24, -24],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M156 153 L188 153 Q195 153 195 160 L195 266 Q195 273 188 273 L156 273 Q149 273 149 266 L149 160 Q149 153 156 153 Z",
+				"fill": "shadow/0.3",
+				"blur": 3,
+				"change": {
+					"param": "order",
+					"rotate": [24, -8],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"fill": {
+					"linear": [147, 150, 193, 270],
+					"stops": ["face", "faceShade"]
+				},
+				"part": "card5",
+				"change": {
+					"param": "order",
+					"rotate": [24, -8],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"stroke": "edge",
+				"width": 2,
+				"part": "card5",
+				"change": {
+					"param": "order",
+					"rotate": [24, -8],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M152 156 Q152 153 156 153 L176 153 Q164 160 152 190 Z",
+				"fill": "#FFFFFF/0.5",
+				"blur": 2,
+				"change": {
+					"param": "order",
+					"rotate": [24, -8],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M170 215.5 C158.6 225.1 161 235 170 229 C179 235 181.4 225.1 170 215.5 Z M170 227.5 L174.2 236.5 L165.8 236.5 Z",
+				"fill": "ink/0.2",
+				"change": {
+					"param": "order",
+					"rotate": [24, -8],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M162 156.5 C158.2 159.7 159 163 162 161 C165 163 165.8 159.7 162 156.5 Z M162 160.5 L163.4 163.5 L160.6 163.5 Z M170 156.5 C166.2 159.7 167 163 170 161 C173 163 173.8 159.7 170 156.5 Z M170 160.5 L171.4 163.5 L168.6 163.5 Z M178 156.5 C174.2 159.7 175 163 178 161 C181 163 181.8 159.7 178 156.5 Z M178 160.5 L179.4 163.5 L176.6 163.5 Z M166 167.5 C162.2 170.7 163 174 166 172 C169 174 169.8 170.7 166 167.5 Z M166 171.5 L167.4 174.5 L164.6 174.5 Z M174 167.5 C170.2 170.7 171 174 174 172 C177 174 177.8 170.7 174 167.5 Z M174 171.5 L175.4 174.5 L172.6 174.5 Z",
+				"fill": {
+					"linear": [155, 155, 185, 190],
+					"stops": ["ink", "inkDark"]
+				},
+				"part": "card5",
+				"change": {
+					"param": "order",
+					"rotate": [24, -8],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M156 153 L188 153 Q195 153 195 160 L195 266 Q195 273 188 273 L156 273 Q149 273 149 266 L149 160 Q149 153 156 153 Z",
+				"fill": "shadow/0.3",
+				"blur": 3,
+				"change": {
+					"param": "order",
+					"rotate": [72, 8],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"fill": {
+					"linear": [147, 150, 193, 270],
+					"stops": ["face", "faceShade"]
+				},
+				"part": "card6",
+				"change": {
+					"param": "order",
+					"rotate": [72, 8],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"stroke": "edge",
+				"width": 2,
+				"part": "card6",
+				"change": {
+					"param": "order",
+					"rotate": [72, 8],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M152 156 Q152 153 156 153 L176 153 Q164 160 152 190 Z",
+				"fill": "#FFFFFF/0.5",
+				"blur": 2,
+				"change": {
+					"param": "order",
+					"rotate": [72, 8],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M170 235 C158.6 226 161 214.6 170 221.5 C179 214.6 181.4 226 170 235 Z",
+				"fill": "red/0.2",
+				"change": {
+					"param": "order",
+					"rotate": [72, 8],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M162 163 C158.2 160 159 156.2 162 158.5 C165 156.2 165.8 160 162 163 Z M170 163 C166.2 160 167 156.2 170 158.5 C173 156.2 173.8 160 170 163 Z M178 163 C174.2 160 175 156.2 178 158.5 C181 156.2 181.8 160 178 163 Z M162 174 C158.2 171 159 167.2 162 169.5 C165 167.2 165.8 171 162 174 Z M170 174 C166.2 171 167 167.2 170 169.5 C173 167.2 173.8 171 170 174 Z M178 174 C174.2 171 175 167.2 178 169.5 C181 167.2 181.8 171 178 174 Z",
+				"fill": {
+					"linear": [155, 155, 185, 190],
+					"stops": ["red", "redDark"]
+				},
+				"part": "card6",
+				"change": {
+					"param": "order",
+					"rotate": [72, 8],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M156 153 L188 153 Q195 153 195 160 L195 266 Q195 273 188 273 L156 273 Q149 273 149 266 L149 160 Q149 153 156 153 Z",
+				"fill": "shadow/0.3",
+				"blur": 3,
+				"change": {
+					"param": "order",
+					"rotate": [-72, 24],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"fill": {
+					"linear": [147, 150, 193, 270],
+					"stops": ["face", "faceShade"]
+				},
+				"part": "card7",
+				"change": {
+					"param": "order",
+					"rotate": [-72, 24],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"stroke": "edge",
+				"width": 2,
+				"part": "card7",
+				"change": {
+					"param": "order",
+					"rotate": [-72, 24],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M152 156 Q152 153 156 153 L176 153 Q164 160 152 190 Z",
+				"fill": "#FFFFFF/0.5",
+				"blur": 2,
+				"change": {
+					"param": "order",
+					"rotate": [-72, 24],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M165.5 221.2 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M160.4 228.1 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M170.6 228.1 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M170 227.5 L173.6 236.5 L166.4 236.5 Z",
+				"fill": "ink/0.2",
+				"change": {
+					"param": "order",
+					"rotate": [-72, 24],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M160.5 158.4 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M158.8 160.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M162.2 160.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M162 160.5 L163.2 163.5 L160.8 163.5 Z M168.5 158.4 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M166.8 160.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M170.2 160.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M170 160.5 L171.2 163.5 L168.8 163.5 Z M176.5 158.4 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M174.8 160.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M178.2 160.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M178 160.5 L179.2 163.5 L176.8 163.5 Z M160.5 169.4 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M158.8 171.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M162.2 171.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M162 171.5 L163.2 174.5 L160.8 174.5 Z M168.5 169.4 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M166.8 171.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M170.2 171.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M170 171.5 L171.2 174.5 L168.8 174.5 Z M176.5 169.4 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M174.8 171.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M178.2 171.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M178 171.5 L179.2 174.5 L176.8 174.5 Z M168.5 180.4 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M166.8 182.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M170.2 182.7 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M170 182.5 L171.2 185.5 L168.8 185.5 Z",
+				"fill": {
+					"linear": [155, 155, 185, 190],
+					"stops": ["ink", "inkDark"]
+				},
+				"part": "card7",
+				"change": {
+					"param": "order",
+					"rotate": [-72, 24],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M156 153 L188 153 Q195 153 195 160 L195 266 Q195 273 188 273 L156 273 Q149 273 149 266 L149 160 Q149 153 156 153 Z",
+				"fill": "shadow/0.3",
+				"blur": 3,
+				"change": {
+					"param": "order",
+					"rotate": [40, 40],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"fill": {
+					"linear": [147, 150, 193, 270],
+					"stops": ["face", "faceShade"]
+				},
+				"part": "card8",
+				"change": {
+					"param": "order",
+					"rotate": [40, 40],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"stroke": "edge",
+				"width": 2,
+				"part": "card8",
+				"change": {
+					"param": "order",
+					"rotate": [40, 40],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M152 156 Q152 153 156 153 L176 153 Q164 160 152 190 Z",
+				"fill": "#FFFFFF/0.5",
+				"blur": 2,
+				"change": {
+					"param": "order",
+					"rotate": [40, 40],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M170 215.5 L177.8 226 L170 236.5 L162.2 226 Z",
+				"fill": "red/0.2",
+				"change": {
+					"param": "order",
+					"rotate": [40, 40],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M162 156.5 L164.6 160 L162 163.5 L159.4 160 Z M170 156.5 L172.6 160 L170 163.5 L167.4 160 Z M178 156.5 L180.6 160 L178 163.5 L175.4 160 Z M162 167.5 L164.6 171 L162 174.5 L159.4 171 Z M170 167.5 L172.6 171 L170 174.5 L167.4 171 Z M178 167.5 L180.6 171 L178 174.5 L175.4 171 Z M166 178.5 L168.6 182 L166 185.5 L163.4 182 Z M174 178.5 L176.6 182 L174 185.5 L171.4 182 Z",
+				"fill": {
+					"linear": [155, 155, 185, 190],
+					"stops": ["red", "redDark"]
+				},
+				"part": "card8",
+				"change": {
+					"param": "order",
+					"rotate": [40, 40],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M156 153 L188 153 Q195 153 195 160 L195 266 Q195 273 188 273 L156 273 Q149 273 149 266 L149 160 Q149 153 156 153 Z",
+				"fill": "shadow/0.3",
+				"blur": 3,
+				"change": {
+					"param": "order",
+					"rotate": [-40, 56],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"fill": {
+					"linear": [147, 150, 193, 270],
+					"stops": ["face", "faceShade"]
+				},
+				"part": "card9",
+				"change": {
+					"param": "order",
+					"rotate": [-40, 56],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"stroke": "edge",
+				"width": 2,
+				"part": "card9",
+				"change": {
+					"param": "order",
+					"rotate": [-40, 56],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M152 156 Q152 153 156 153 L176 153 Q164 160 152 190 Z",
+				"fill": "#FFFFFF/0.5",
+				"blur": 2,
+				"change": {
+					"param": "order",
+					"rotate": [-40, 56],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M170 215.5 C158.6 225.1 161 235 170 229 C179 235 181.4 225.1 170 215.5 Z M170 227.5 L174.2 236.5 L165.8 236.5 Z",
+				"fill": "ink/0.2",
+				"change": {
+					"param": "order",
+					"rotate": [-40, 56],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M162 156.5 C158.2 159.7 159 163 162 161 C165 163 165.8 159.7 162 156.5 Z M162 160.5 L163.4 163.5 L160.6 163.5 Z M170 156.5 C166.2 159.7 167 163 170 161 C173 163 173.8 159.7 170 156.5 Z M170 160.5 L171.4 163.5 L168.6 163.5 Z M178 156.5 C174.2 159.7 175 163 178 161 C181 163 181.8 159.7 178 156.5 Z M178 160.5 L179.4 163.5 L176.6 163.5 Z M162 167.5 C158.2 170.7 159 174 162 172 C165 174 165.8 170.7 162 167.5 Z M162 171.5 L163.4 174.5 L160.6 174.5 Z M170 167.5 C166.2 170.7 167 174 170 172 C173 174 173.8 170.7 170 167.5 Z M170 171.5 L171.4 174.5 L168.6 174.5 Z M178 167.5 C174.2 170.7 175 174 178 172 C181 174 181.8 170.7 178 167.5 Z M178 171.5 L179.4 174.5 L176.6 174.5 Z M163 178.5 C159.2 181.7 160 185 163 183 C166 185 166.8 181.7 163 178.5 Z M163 182.5 L164.4 185.5 L161.6 185.5 Z M170 178.5 C166.2 181.7 167 185 170 183 C173 185 173.8 181.7 170 178.5 Z M170 182.5 L171.4 185.5 L168.6 185.5 Z M177 178.5 C173.2 181.7 174 185 177 183 C180 185 180.8 181.7 177 178.5 Z M177 182.5 L178.4 185.5 L175.6 185.5 Z",
+				"fill": {
+					"linear": [155, 155, 185, 190],
+					"stops": ["ink", "inkDark"]
+				},
+				"part": "card9",
+				"change": {
+					"param": "order",
+					"rotate": [-40, 56],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M156 153 L188 153 Q195 153 195 160 L195 266 Q195 273 188 273 L156 273 Q149 273 149 266 L149 160 Q149 153 156 153 Z",
+				"fill": "shadow/0.3",
+				"blur": 3,
+				"change": {
+					"param": "order",
+					"rotate": [-8, 72],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"fill": {
+					"linear": [147, 150, 193, 270],
+					"stops": ["face", "faceShade"]
+				},
+				"part": "card10",
+				"change": {
+					"param": "order",
+					"rotate": [-8, 72],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M154 150 L186 150 Q193 150 193 157 L193 263 Q193 270 186 270 L154 270 Q147 270 147 263 L147 157 Q147 150 154 150 Z",
+				"stroke": "edge",
+				"width": 2,
+				"part": "card10",
+				"change": {
+					"param": "order",
+					"rotate": [-8, 72],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M152 156 Q152 153 156 153 L176 153 Q164 160 152 190 Z",
+				"fill": "#FFFFFF/0.5",
+				"blur": 2,
+				"change": {
+					"param": "order",
+					"rotate": [-8, 72],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M170 235 C158.6 226 161 214.6 170 221.5 C179 214.6 181.4 226 170 235 Z",
+				"fill": "red/0.2",
+				"change": {
+					"param": "order",
+					"rotate": [-8, 72],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M158 163 C154.2 160 155 156.2 158 158.5 C161 156.2 161.8 160 158 163 Z M166 163 C162.2 160 163 156.2 166 158.5 C169 156.2 169.8 160 166 163 Z M174 163 C170.2 160 171 156.2 174 158.5 C177 156.2 177.8 160 174 163 Z M182 163 C178.2 160 179 156.2 182 158.5 C185 156.2 185.8 160 182 163 Z M162 174 C158.2 171 159 167.2 162 169.5 C165 167.2 165.8 171 162 174 Z M170 174 C166.2 171 167 167.2 170 169.5 C173 167.2 173.8 171 170 174 Z M178 174 C174.2 171 175 167.2 178 169.5 C181 167.2 181.8 171 178 174 Z M163 185 C159.2 182 160 178.2 163 180.5 C166 178.2 166.8 182 163 185 Z M170 185 C166.2 182 167 178.2 170 180.5 C173 178.2 173.8 182 170 185 Z M177 185 C173.2 182 174 178.2 177 180.5 C180 178.2 180.8 182 177 185 Z",
+				"fill": {
+					"linear": [155, 155, 185, 190],
+					"stops": ["red", "redDark"]
+				},
+				"part": "card10",
+				"change": {
+					"param": "order",
+					"rotate": [-8, 72],
+					"origin": [170, 300]
+				}
+			},
+			{
+				"d": "M130 74 a40 70 0 1 0 80 0 a40 70 0 1 0 -80 0",
+				"fill": "glow/0.45",
+				"blur": 16,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.06,
+					"period": 3.2
+				}
+			},
+			{
+				"d": "M156 17 L188 17 Q195 17 195 24 L195 130 Q195 137 188 137 L156 137 Q149 137 149 130 L149 24 Q149 17 156 17 Z",
+				"fill": "shadow/0.3",
+				"blur": 3,
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3.2
+				}
+			},
+			{
+				"d": "M154 14 L186 14 Q193 14 193 21 L193 127 Q193 134 186 134 L154 134 Q147 134 147 127 L147 21 Q147 14 154 14 Z",
+				"fill": {
+					"linear": [147, 14, 193, 134],
+					"stops": ["face", "faceShade"]
+				},
+				"part": "lifted",
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3.2
+				}
+			},
+			{
+				"d": "M154 14 L186 14 Q193 14 193 21 L193 127 Q193 134 186 134 L154 134 Q147 134 147 127 L147 21 Q147 14 154 14 Z",
+				"stroke": "glowEdge",
+				"width": 2.5,
+				"part": "lifted",
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3.2
+				}
+			},
+			{
+				"d": "M152 20 Q152 17 156 17 L176 17 Q164 24 152 54 Z",
+				"fill": "#FFFFFF/0.5",
+				"blur": 2,
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3.2
+				}
+			},
+			{
+				"d": "M170 99 C158.6 90 161 78.6 170 85.5 C179 78.6 181.4 90 170 99 Z",
+				"fill": "red/0.22",
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3.2
+				}
+			},
+			{
+				"d": "M162 27 C158.2 24 159 20.2 162 22.5 C165 20.2 165.8 24 162 27 Z M170 27 C166.2 24 167 20.2 170 22.5 C173 20.2 173.8 24 170 27 Z M178 27 C174.2 24 175 20.2 178 22.5 C181 20.2 181.8 24 178 27 Z M162 38 C158.2 35 159 31.2 162 33.5 C165 31.2 165.8 35 162 38 Z M170 38 C166.2 35 167 31.2 170 33.5 C173 31.2 173.8 35 170 38 Z M178 38 C174.2 35 175 31.2 178 33.5 C181 31.2 181.8 35 178 38 Z M170 49 C166.2 46 167 42.2 170 44.5 C173 42.2 173.8 46 170 49 Z",
+				"fill": {
+					"linear": [155, 19, 185, 54],
+					"stops": ["red", "redDark"]
+				},
+				"part": "lifted",
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3.2
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/fan-of-playing-cards-night.png",
+		"day": "renders/fan-of-playing-cards-day.png"
+	},
+	"checks": {
+		"look": 50,
+		"scores": {
+			"fill": 3,
+			"focus": 3,
+			"depth": 3,
+			"type": 3,
+			"fit": 4,
+			"setting": 2,
+			"polish": 3
+		},
+		"note": "The fan of cards sits small in the lower-left with a lot of empty stage, the lifted card is a thin narrow strip with tiny pips, and the plain gradient backdrop does little to suggest a card table, while the thin callout labels and small text feel cramped.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

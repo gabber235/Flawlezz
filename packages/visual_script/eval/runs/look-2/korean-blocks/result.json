@@ -1,0 +1,32 @@
+{
+  "id": "korean-blocks",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 22050,
+      "outputTokens": 5007,
+      "compileMs": 72,
+      "checkMs": 13,
+      "layoutMs": 112,
+      "firstFrameMs": 10,
+      "totalMs": 22257,
+      "lines": 48,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 25,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 2,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The scene is two small blobs of tiny dots with small labels on a mostly empty generic starry backdrop, and the Korean glyphs render as missing-character boxes, so the syllable blocks 한 and 글 are never actually shown or assembled.",
+    "ms": 3173
+  }
+}

@@ -1,0 +1,190 @@
+import 'package:learner_ui/conversation.dart';
+import 'package:learner_ui/home.dart';
+import 'package:learner_ui/history.dart';
+import 'package:learner_ui/lesson.dart';
+import 'package:learner_ui/sign_in.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:visual_kit/visual_kit.dart' show StagePalette;
+
+enum HomeFrame {
+  greeting,
+  plan,
+  unavailable,
+  history,
+  emptyHistory,
+  historyUnavailable,
+}
+
+class HomePreview extends StatefulWidget {
+  const HomePreview(this.frame, {super.key});
+  final HomeFrame frame;
+
+  @override
+  State<HomePreview> createState() => _HomePreviewState();
+}
+
+class _HomePreviewState extends State<HomePreview> {
+  final draft = TextEditingController();
+  final lessonDraft = TextEditingController();
+  late bool offline = widget.frame == HomeFrame.unavailable;
+  bool lesson = false;
+  late bool history = widget.frame.index >= HomeFrame.history.index;
+  late bool failed = widget.frame == HomeFrame.historyUnavailable;
+  RecentLesson? selected;
+  final recent = <RecentLesson>[
+    (
+      threadId: 'plots',
+      preview: 'Dot plots',
+      provider: 'openai',
+      lastActivityAt: DateTime(2026, 3, 10),
+    ),
+    (
+      threadId: 'means',
+      preview: 'How do I compare the average heights of two groups of trees?',
+      provider: 'trial',
+      lastActivityAt: DateTime(2026, 3, 8),
+    ),
+    (
+      threadId: 'other',
+      preview: null,
+      provider: 'trial',
+      lastActivityAt: DateTime(2026, 2, 28),
+    ),
+  ];
+  static const averages = (
+    title: 'Sample averages',
+    why: 'Compare two groups before combining them.',
+  );
+  static const plots = (
+    title: 'Dot plots',
+    why: 'See how the same average can hide a different spread.',
+  );
+  late Option? topic = widget.frame == HomeFrame.plan ? averages : null;
+  late final turns = <Turn>[
+    if (!offline)
+      (
+        speaker: Speaker.tutor,
+        text: topic == null
+            ? 'What are you studying?'
+            : 'Shall we compare the two samples you collected?',
+        streaming: false,
+        order: 0,
+        step: 1,
+      ),
+  ];
+
+  @override
+  void dispose() {
+    lessonDraft.dispose();
+    draft.dispose();
+    super.dispose();
+  }
+
+  void send(String value) {
+    if (value.trim().isEmpty) return;
+    setState(() {
+      draft.clear();
+      final order = turns.length;
+      topic = value.contains(plots.title) ? plots : averages;
+      turns.add((
+        speaker: Speaker.learner,
+        text: value,
+        order: order,
+        step: 0,
+        streaming: false,
+      ));
+      turns.add((
+        speaker: Speaker.tutor,
+        text: 'Let’s use the heights of two groups of trees.',
+        order: order,
+        step: 1,
+        streaming: false,
+      ));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: learnerTheme(StagePalette.of(context)),
+    home: history
+        ? LessonHistory(
+            lessons: failed || widget.frame == HomeFrame.emptyHistory
+                ? []
+                : recent,
+            error: failed ? 'Recent lessons are unavailable.' : null,
+            more: failed ? () => setState(() => failed = false) : null,
+            back: () => setState(() => history = false),
+            resume: (row) => setState(() {
+              selected = row;
+              history = false;
+              lesson = true;
+            }),
+          )
+        : lesson
+        ? LessonEntrance(
+            child: LessonStage(
+              payment: selected?.provider == 'openai'
+                  ? 'My OpenAI key'
+                  : 'Hosted trial',
+              exchanges: offline && selected == null
+                  ? []
+                  : [
+                      (
+                        order: 0,
+                        request: '',
+                        reply:
+                            (selected == null
+                                ? topic == plots
+                                : selected!.threadId == 'plots')
+                            ? 'How would you plot three trees of the same height?'
+                            : 'Two trees are four and six metres tall. What is their average height?',
+                      ),
+                    ],
+              phase: LessonPhase.ready,
+              draft: lessonDraft,
+              send: () {},
+              reconnect: () {},
+              leave: () => setState(() {
+                lessonDraft.clear();
+                lesson = false;
+                selected = null;
+              }),
+            ),
+          )
+        : HomeStage(
+            payment: 'Hosted trial',
+            turns: List.of(turns),
+            draft: draft,
+            proposal: topic == null
+                ? null
+                : (
+                    id: 'fixture',
+                    pick: topic!,
+                    scope: 'Two samples',
+                    minutes: 15,
+                    alternatives: [topic == averages ? plots : averages],
+                  ),
+            send: offline ? null : send,
+            start: () => setState(() => lesson = true),
+            history: () => setState(() => history = true),
+            connections: null,
+            notice: offline
+                ? 'Home is unavailable. Reconnect or enter a lesson directly.'
+                : null,
+            manual: offline ? () => setState(() => lesson = true) : null,
+            retry: offline
+                ? () => setState(() {
+                    offline = false;
+                    turns.add((
+                      speaker: Speaker.tutor,
+                      text: 'What are you studying?',
+                      streaming: false,
+                      order: 0,
+                      step: 1,
+                    ));
+                  })
+                : null,
+          ),
+  );
+}

@@ -1,0 +1,67 @@
+{
+  "id": "octave",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 46,
+    "hits": [
+      {
+        "id": "tuning-fork",
+        "score": 0.416
+      },
+      {
+        "id": "acoustic-guitar",
+        "score": 0.366
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 21493,
+      "outputTokens": 4954,
+      "compileMs": 40,
+      "checkMs": 33,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 21566,
+      "lines": 49,
+      "errors": [
+        "Step 1: The label \"Tuning fork\" of subject \"t\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"Tuning fork\" of subject \"t\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"880 Hz\" of line \"wave\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"440 Hz\" of line \"wave\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Tuning fork\" of subject \"t\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9514,
+      "outputTokens": 1541,
+      "compileMs": 41,
+      "checkMs": 21,
+      "layoutMs": 105,
+      "firstFrameMs": 14,
+      "totalMs": 9695,
+      "lines": 49,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The tuning fork is small and tucked at the left, the chart and stats panel use thin lines and small labels, and the generic starry or pastel backdrop does little to suggest sound, so the scene feels like a standard diagram and only one 440 Hz wave is shown without the 880 Hz comparison.",
+    "ms": 3621
+  }
+}

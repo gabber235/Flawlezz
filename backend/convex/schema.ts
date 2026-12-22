@@ -1,0 +1,199 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+/** The model providers a learner can bring their own key for. */
+export const provider = v.union(
+	v.literal("anthropic"),
+	v.literal("openai"),
+	v.literal("google"),
+	v.literal("openrouter"),
+);
+export type Provider = typeof provider.type;
+
+// People, sessions and sign in methods live in the Better Auth component's own tables. Our
+// tables refer to a person by the Better Auth user id, which is the subject of their Convex
+// identity.
+export default defineSchema({
+	// A learner's own model key, sealed with AES-GCM under the deployment's KEYS_SECRET. Only
+	// the backend opens it, to call the model; no function returns it to an app.
+	modelKeys: defineTable({
+		userId: v.string(),
+		provider,
+		sealed: v.string(),
+		hint: v.string(),
+	}).index("by_user_provider", ["userId", "provider"]),
+
+	// A lesson is one Agent thread, owned by one learner, answered on the key of the provider
+	// chosen when it started.
+	lessons: defineTable({
+		userId: v.string(),
+		threadId: v.string(),
+		provider,
+		// A trial lesson runs on our hosted key and is charged to the learner's trial.
+		trial: v.optional(v.boolean()),
+		// A lesson started from a home proposal opens on the app's note of the agreed step, which
+		// is the first turn's prompt and which the learner never sees (see home.startLesson).
+		openingMessageId: v.optional(v.string()),
+		// When the learner last said something, set by lessons.send, or when they pressed Start on
+		// a home proposal. A lesson nobody spoke in has none, as does one from before this field:
+		// lessons.list reads its thread instead.
+		lastActivityAt: v.optional(v.number()),
+		// The learner's first message, cut short, or the agreed step's title for a lesson started
+		// from home, so a list can show what the lesson is about.
+		preview: v.optional(v.string()),
+	})
+		.index("by_thread", ["threadId"])
+		.index("by_user", ["userId"])
+		.index("by_user_activity", ["userId", "lastActivityAt"]),
+
+	// One visit to the home chat: a fresh Agent thread each time the learner comes to the home
+	// screen on purpose, where the tutor proposes what to do next and plans with them. A visit
+	// is never a lesson: it is not listed with lessons and the tutor grades nothing in it. The
+	// app names the visit with `visitKey`, so a reconnect finds the same visit instead of a new
+	// one. `openingMessageId` is the app's note the visit started from, which the learner never
+	// sees.
+	homeVisits: defineTable({
+		userId: v.string(),
+		visitKey: v.string(),
+		threadId: v.string(),
+		provider,
+		trial: v.optional(v.boolean()),
+		openingMessageId: v.string(),
+		// What the tutor last proposed with propose_next; proposing again replaces it, under a
+		// new `id`, so a Start the learner pressed on an older one is told it changed.
+		proposal: v.optional(
+			v.object({
+				id: v.string(),
+				pick: v.object({
+					title: v.string(),
+					why: v.string(),
+					minutes: v.optional(v.number()),
+					scope: v.optional(v.string()),
+				}),
+				alternatives: v.array(v.object({ title: v.string(), why: v.string() })),
+			}),
+		),
+		// The lessons started from this visit's proposals, one per proposal, so pressing Start
+		// again (a double tap or a retry) returns the same lesson.
+		starts: v.optional(
+			v.array(v.object({ proposalId: v.string(), threadId: v.string() })),
+		),
+	})
+		.index("by_user_visit", ["userId", "visitKey"])
+		.index("by_thread", ["threadId"])
+		.index("by_user", ["userId"]),
+
+	// An invite to a free trial on our key. Only the code's hash is kept; the code is shown
+	// once, when it is made.
+	invites: defineTable({
+		codeHash: v.string(),
+		budgetUsd: v.number(),
+		days: v.number(),
+		note: v.optional(v.string()),
+		createdBy: v.string(),
+		redeemedBy: v.optional(v.string()),
+		redeemedAt: v.optional(v.number()),
+		revoked: v.optional(v.boolean()),
+	}).index("by_code", ["codeHash"]),
+
+	// A learner's free trial: lessons on our key until the budget is spent or it ends.
+	trials: defineTable({
+		userId: v.string(),
+		inviteId: v.id("invites"),
+		budgetUsd: v.number(),
+		spentUsd: v.number(),
+		endsAt: v.number(),
+		ended: v.optional(v.boolean()),
+	}).index("by_user", ["userId"]),
+
+	// Every model call's tokens and, where the provider reports it, its cost. Kept for budgets
+	// and usage whether or not the learner opted out of logs: it holds no lesson content.
+	usage: defineTable({
+		userId: v.string(),
+		threadId: v.optional(v.string()),
+		kind: v.union(v.literal("tutor"), v.literal("judge"), v.literal("embed")),
+		provider: v.string(),
+		model: v.string(),
+		inputTokens: v.number(),
+		outputTokens: v.number(),
+		costUsd: v.optional(v.number()),
+		trial: v.boolean(),
+	}).index("by_user", ["userId"]),
+
+	// One model call of a lesson. The row holds what a list needs; the file holds the call as
+	// sent and received. The nightly archive moves rows older than LOGS_LIVE_DAYS to R2.
+	logs: defineTable({
+		userId: v.string(),
+		threadId: v.string(),
+		provider: v.string(),
+		model: v.string(),
+		inputTokens: v.number(),
+		outputTokens: v.number(),
+		file: v.id("_storage"),
+	}).index("by_user", ["userId"]),
+
+	// What the tutor keeps about a learner: facts, plans, preferences and teaching rules, one
+	// per key. A note found again by meaning carries its embedding and the model that made it;
+	// notes from another model are embedded again when meaning search needs them.
+	notes: defineTable({
+		userId: v.string(),
+		key: v.string(),
+		text: v.string(),
+		embedding: v.optional(v.bytes()),
+		embedModel: v.optional(v.string()),
+	})
+		.index("by_user_key", ["userId", "key"])
+		.searchIndex("by_text", { searchField: "text", filterFields: ["userId"] }),
+
+	// The notes recalled for one learner message, kept so every later turn puts the same text
+	// after that message again: the context stays the same from turn to turn, and a note still
+	// in context is not recalled twice. `turn` tags the message (see lessons.send).
+	recalls: defineTable({
+		threadId: v.string(),
+		turn: v.string(),
+		candidates: v.array(v.id("notes")),
+		kept: v.array(v.id("notes")),
+		text: v.string(),
+	}).index("by_thread_turn", ["threadId", "turn"]),
+
+	// A short profile that stays in the tutor's instructions, and the memory helpers switch:
+	// with helpers off a lesson on the learner's own key makes no embedding or judge calls.
+	profiles: defineTable({
+		userId: v.string(),
+		goal: v.optional(v.string()),
+		examDate: v.optional(v.string()),
+		helpersOff: v.optional(v.boolean()),
+	}).index("by_user", ["userId"]),
+
+	// How well a learner knows one idea, as an FSRS card fed by the tutor's grades. `card` is
+	// the scheduler's card with its dates as milliseconds; `due` repeats its due date to index.
+	ideas: defineTable({
+		userId: v.string(),
+		name: v.string(),
+		card: v.any(),
+		due: v.number(),
+	})
+		.index("by_user_name", ["userId", "name"])
+		.index("by_user_due", ["userId", "due"]),
+
+	// Every grade, as the scheduler's review log, so FSRS can be fitted to a learner later.
+	reviews: defineTable({
+		userId: v.string(),
+		ideaId: v.id("ideas"),
+		revlog: v.any(),
+	}).index("by_idea", ["ideaId"]),
+
+	// Every call to the MCP server's admin tools, with who made it.
+	mcpCalls: defineTable({
+		userId: v.string(),
+		email: v.string(),
+		tool: v.string(),
+		args: v.string(),
+		ok: v.boolean(),
+		error: v.optional(v.string()),
+		ms: v.number(),
+	}),
+
+	// Learners who opted out of logging. Everyone else is logged, as said at sign up.
+	logOptOuts: defineTable({ userId: v.string() }).index("by_user", ["userId"]),
+});

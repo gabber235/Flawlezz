@@ -1,0 +1,14 @@
+{
+  "total": 25,
+  "scores": {
+    "fill": 2,
+    "focus": 2,
+    "depth": 2,
+    "type": 2,
+    "fit": 2,
+    "setting": 2,
+    "polish": 2
+  },
+  "note": "The scene is a sparse diagram of three tiny components joined by thin lines on a generic gradient backdrop, with no hero object, tiny labels, missing-glyph boxes where the ohm symbol should be, and a nearly invisible bulb and switch that do not read as a real circuit illustration.",
+  "ms": 5028
+}

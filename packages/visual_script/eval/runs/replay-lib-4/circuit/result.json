@@ -1,0 +1,24 @@
+{
+  "id": "circuit",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 11952,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 143,
+      "checkMs": 358,
+      "layoutMs": 140,
+      "firstFrameMs": 77,
+      "totalMs": 12670,
+      "lines": 52,
+      "errors": []
+    }
+  ]
+}

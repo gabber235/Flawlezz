@@ -1,0 +1,24 @@
+{
+  "id": "projectile",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 11437,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 979,
+      "checkMs": 495,
+      "layoutMs": 253,
+      "firstFrameMs": 286,
+      "totalMs": 13450,
+      "lines": 56,
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "methane-combustion",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 29548,
+      "outputTokens": 6950,
+      "compileMs": 105,
+      "checkMs": 14,
+      "layoutMs": 103,
+      "firstFrameMs": 13,
+      "totalMs": 29783,
+      "lines": 59,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is small flat ball-and-stick molecules floating in a mostly empty stage with a generic tiled lab wall, so there is no hero subject, little depth, and the headline text and the bonds-broken/formed panel are small.",
+    "ms": 3579
+  }
+}

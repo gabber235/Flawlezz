@@ -1,0 +1,33 @@
+{
+  "id": "animal-cell",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 13536,
+      "outputTokens": 2478,
+      "compileMs": 141,
+      "checkMs": 11,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 13688,
+      "lines": 38,
+      "errors": [
+        "Step 4: The label \"vesicles\" of the link from \"er\" to \"golgi\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 6741,
+      "outputTokens": 1302,
+      "compileMs": 88,
+      "checkMs": 7,
+      "layoutMs": 190,
+      "firstFrameMs": 32,
+      "totalMs": 7058,
+      "lines": 38,
+      "errors": []
+    }
+  ]
+}

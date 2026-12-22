@@ -1,0 +1,47 @@
+{
+  "id": "bfs",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "graph nodes network",
+      "ms": 0.129,
+      "loadMs": 14,
+      "hits": [
+        "neuron",
+        "maze-grid",
+        "mycorrhizal-soil-slab",
+        "water-tower"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 18500,
+      "outputTokens": 4139,
+      "compileMs": 94,
+      "checkMs": 25,
+      "layoutMs": 209,
+      "firstFrameMs": 21,
+      "totalMs": 18849,
+      "lines": 56,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It is a generic tree diagram of small tiles and thin lines on a plain gradient backdrop, with no hero subject, little use of the stage, and nothing that ties it to breadth first search beyond the small queue panel.",
+    "ms": 3602
+  }
+}

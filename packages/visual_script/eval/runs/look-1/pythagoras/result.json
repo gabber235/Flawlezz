@@ -1,0 +1,32 @@
+{
+  "id": "pythagoras",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20803,
+      "outputTokens": 4415,
+      "compileMs": 127,
+      "checkMs": 18,
+      "layoutMs": 251,
+      "firstFrameMs": 59,
+      "totalMs": 21258,
+      "lines": 59,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 29,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The triangle itself is barely visible and the squares are mismatched, overlapping rectangles and a skewed parallelogram on a generic graph-paper backdrop, so it reads as a plain diagram rather than an illustrated Pythagorean scene.",
+    "ms": 3915
+  }
+}

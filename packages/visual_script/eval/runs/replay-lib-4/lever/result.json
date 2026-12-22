@@ -1,0 +1,24 @@
+{
+  "id": "lever",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 15737,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 31,
+      "checkMs": 2,
+      "layoutMs": 53,
+      "firstFrameMs": 8,
+      "totalMs": 15831,
+      "lines": 37,
+      "errors": []
+    }
+  ]
+}

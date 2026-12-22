@@ -1,0 +1,47 @@
+{
+  "id": "octave",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 14508,
+      "outputTokens": 2968,
+      "compileMs": 142,
+      "checkMs": 75,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 14725,
+      "lines": 43,
+      "errors": [
+        "Step 2: The label \"A 880 Hz\" of line \"a880\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 11509,
+      "outputTokens": 2134,
+      "compileMs": 135,
+      "checkMs": 59,
+      "layoutMs": 194,
+      "firstFrameMs": 27,
+      "totalMs": 11924,
+      "lines": 49,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a plain line graph of a single sine wave on a generic starry/pastel backdrop with small axis text and a side panel, lacking any illustrated subject tied to sound or pitch, and it shows only one wave rather than both 440 Hz and 880 Hz.",
+    "ms": 3963
+  }
+}

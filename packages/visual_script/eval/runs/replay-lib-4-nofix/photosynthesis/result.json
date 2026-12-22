@@ -1,0 +1,32 @@
+{
+  "id": "photosynthesis",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 4247,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 63,
+      "checkMs": 7,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 4317,
+      "lines": 47,
+      "errors": [
+        "Step 1: Things \"leaf\" and \"roots\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"leaf\" and \"roots\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: The label \"water\" of the link from \"roots\" to \"leaf\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: Things \"leaf\" and \"roots\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: The label \"water\" of the link from \"roots\" to \"leaf\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: Things \"leaf\" and \"roots\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 4: The label \"water\" of the link from \"roots\" to \"leaf\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    }
+  ]
+}

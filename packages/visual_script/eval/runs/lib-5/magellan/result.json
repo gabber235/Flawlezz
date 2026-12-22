@@ -1,0 +1,42 @@
+{
+  "id": "magellan",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 21,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 15625,
+      "outputTokens": 3469,
+      "reasoningTokens": 2306,
+      "thinkMs": 12139,
+      "turns": 1,
+      "compileMs": 46,
+      "checkMs": 6,
+      "layoutMs": 188,
+      "firstFrameMs": 10,
+      "totalMs": 15875,
+      "lines": 67,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 29,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The scene is a generic node-and-line diagram of small pill labels on a faint, indistinct map backdrop with no ships, recognisable coastlines or hero object, and the route lines cross awkwardly (e.g. the Victoria line cuts through the Brazil/Strait links) while the Cape of Good Hope sits oddly placed near South America.",
+    "ms": 3560
+  }
+}

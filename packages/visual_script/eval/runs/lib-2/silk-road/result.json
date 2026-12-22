@@ -1,0 +1,45 @@
+{
+  "id": "silk-road",
+  "set": "seen",
+  "usesLibrary": true,
+  "searches": [
+    {
+      "query": "silk road caravan",
+      "ms": 0.072,
+      "loadMs": 14,
+      "hits": [
+        "laden-camel",
+        "town-street-plan"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 17865,
+      "outputTokens": 3664,
+      "compileMs": 233,
+      "checkMs": 27,
+      "layoutMs": 396,
+      "firstFrameMs": 34,
+      "totalMs": 18555,
+      "lines": 43,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 50,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The map is faint, abstract landmass shapes with small route labels and thin arrows, and the camel hero sits apart from the route so the scene reads as a loose diagram rather than a full illustrated map of the Silk Road.",
+    "ms": 3584
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "photosynthesis",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "leaf photosynthesis",
+      "ms": 0.077,
+      "loadMs": 16,
+      "hits": [
+        "reaction-equation",
+        "mycorrhizal-soil-slab"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 14467,
+      "outputTokens": 2986,
+      "compileMs": 59,
+      "checkMs": 8,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 14534,
+      "lines": 43,
+      "errors": [
+        "Step 1: The label \"water\" of the link from \"drop\" to \"leaf\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"water\" of the link from \"drop\" to \"leaf\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"water\" of the link from \"drop\" to \"leaf\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"water\" of the link from \"drop\" to \"leaf\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 6440,
+      "outputTokens": 1302,
+      "compileMs": 48,
+      "checkMs": 3,
+      "layoutMs": 89,
+      "firstFrameMs": 12,
+      "totalMs": 6592,
+      "lines": 43,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The leaf is a plain flat green shape with no veins or plant context, and the generic hills-and-trees backdrop doesn't suggest the inside of a leaf, so the scene reads as a simple labelled diagram with small text and thin arrows.",
+    "ms": 3255
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "water-molecule",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 19,
+    "hits": [
+      {
+        "id": "water-molecule",
+        "score": 0.579
+      },
+      {
+        "id": "caffeine-molecule",
+        "score": 0.343
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 5910,
+      "outputTokens": 1416,
+      "reasoningTokens": 755,
+      "thinkMs": 4514,
+      "turns": 1,
+      "compileMs": 91,
+      "checkMs": 16,
+      "layoutMs": 240,
+      "firstFrameMs": 21,
+      "totalMs": 6278,
+      "lines": 42,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 68,
+    "scores": {
+      "fill": 3,
+      "focus": 4,
+      "depth": 4,
+      "type": 4,
+      "fit": 4,
+      "setting": 3,
+      "polish": 4
+    },
+    "note": "The molecule sits small in the middle-left with a lot of empty stage around it, and the generic tiled-wall backdrop, tiny partial-charge markers and the faint, thin connecting line to the label make the scene feel less like a full illustration of water.",
+    "ms": 3663
+  }
+}

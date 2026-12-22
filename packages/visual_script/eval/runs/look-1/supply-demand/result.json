@@ -1,0 +1,32 @@
+{
+  "id": "supply-demand",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20119,
+      "outputTokens": 4085,
+      "compileMs": 215,
+      "checkMs": 43,
+      "layoutMs": 182,
+      "firstFrameMs": 39,
+      "totalMs": 20598,
+      "lines": 58,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 29,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 1,
+      "type": 3,
+      "fit": 2,
+      "setting": 1,
+      "polish": 3
+    },
+    "note": "It is a plain line chart with thin curves, small dots and a generic gradient backdrop, so there is no hero object, no illustration of a market and no sense of depth or setting.",
+    "ms": 3706
+  }
+}

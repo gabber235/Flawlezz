@@ -1,0 +1,37 @@
+{
+  "id": "quadratic",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 67991,
+      "outputTokens": 15097,
+      "compileMs": 156,
+      "checkMs": 244,
+      "layoutMs": 214,
+      "firstFrameMs": 21,
+      "totalMs": 68626,
+      "lines": 98,
+      "errors": [
+        "Step 1: Text \"x\" has a contrast of 4.4:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 1: Text \"y\" has a contrast of 4.1:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 4: Text \"x\" has a contrast of 4.5:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 4: Text \"y\" has a contrast of 4.2:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 4: Text \"a = 1\" has a contrast of 4.2:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 10794,
+      "outputTokens": 2625,
+      "compileMs": 89,
+      "checkMs": 33,
+      "layoutMs": 118,
+      "firstFrameMs": 12,
+      "totalMs": 11046,
+      "lines": 98,
+      "errors": []
+    }
+  ]
+}

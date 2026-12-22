@@ -1,0 +1,51 @@
+{
+  "id": "water-molecule",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 106,
+    "hits": [
+      {
+        "id": "water-molecule",
+        "score": 0.579
+      },
+      {
+        "id": "caffeine-molecule",
+        "score": 0.343
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 3265,
+      "outputTokens": 743,
+      "reasoningTokens": 0,
+      "thinkMs": 1000,
+      "turns": 1,
+      "compileMs": 153,
+      "checkMs": 15,
+      "layoutMs": 311,
+      "firstFrameMs": 37,
+      "totalMs": 3781,
+      "lines": 39,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 75,
+    "scores": {
+      "fill": 4,
+      "focus": 5,
+      "depth": 4,
+      "type": 4,
+      "fit": 4,
+      "setting": 3,
+      "polish": 4
+    },
+    "note": "The lab-wall tile backdrop is generic and only faintly suggests a bench, and the small partial-charge markers and the side panel's small labels are comparatively weak against the large, glowing molecule.",
+    "ms": 3606
+  }
+}

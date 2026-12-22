@@ -1,0 +1,24 @@
+{
+  "id": "epidemic",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 17962,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 47,
+      "checkMs": 75,
+      "layoutMs": 146,
+      "firstFrameMs": 14,
+      "totalMs": 18244,
+      "lines": 72,
+      "errors": []
+    }
+  ]
+}

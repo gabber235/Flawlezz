@@ -1,0 +1,79 @@
+{
+  "id": "spanish-verbs",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 21,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 8767,
+      "outputTokens": 2111,
+      "reasoningTokens": 1285,
+      "thinkMs": 6608,
+      "turns": 1,
+      "compileMs": 47,
+      "checkMs": 21,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 8835,
+      "lines": 51,
+      "errors": [
+        "Step 1: Things \"e2\" and \"e5\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"e2\" and \"e5\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"e2\" and \"e5\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 4: Things \"e2\" and \"e5\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 5: Things \"e2\" and \"e5\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 6: Things \"e2\" and \"e5\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 7: Things \"e2\" and \"e5\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 7033,
+      "outputTokens": 1691,
+      "reasoningTokens": 859,
+      "thinkMs": 5323,
+      "turns": 1,
+      "compileMs": 39,
+      "checkMs": 15,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 7087,
+      "lines": 51,
+      "errors": [
+        "Step 1: Things \"e0\" and \"e1\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"e3\" and \"e4\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"e4\" and \"e5\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"e0\" and \"e1\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"e3\" and \"e4\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"e4\" and \"e5\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"e0\" and \"e1\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"e3\" and \"e4\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"e4\" and \"e5\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 4: Things \"e0\" and \"e1\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 4: Things \"e3\" and \"e4\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 4: Things \"e4\" and \"e5\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a generic hub-and-spoke diagram of small bubbles and thin arrows on a plain starry/sky gradient, with no illustration of speaking or the verb and with small labels, so it lacks depth, topic fit and setting.",
+    "ms": 3067
+  }
+}

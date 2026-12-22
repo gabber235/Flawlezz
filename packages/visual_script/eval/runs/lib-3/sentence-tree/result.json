@@ -1,0 +1,39 @@
+{
+  "id": "sentence-tree",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 38,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 25924,
+      "outputTokens": 6021,
+      "compileMs": 63,
+      "checkMs": 327,
+      "layoutMs": 101,
+      "firstFrameMs": 9,
+      "totalMs": 26424,
+      "lines": 52,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 4,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The tree is a set of equal-weight small boxes joined by thin lines on a generic gradient backdrop with no hero subject, and the NP object node crowds the VP link and sits awkwardly off the tree's symmetry.",
+    "ms": 3007
+  }
+}

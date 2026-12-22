@@ -1,0 +1,51 @@
+{
+  "id": "sentence-tree",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20465,
+      "outputTokens": 4699,
+      "compileMs": 81,
+      "checkMs": 7,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 20553,
+      "lines": 61,
+      "errors": [
+        "Step 2: Things \"NP\" and \"N1\" overlap. Move them further apart.",
+        "Step 2: Things \"NP2\" and \"N2\" overlap. Move them further apart.",
+        "Step 2: Things \"N1\" and \"Det2\" overlap. Move them further apart.",
+        "Step 3: Things \"NP\" and \"N1\" overlap. Move them further apart.",
+        "Step 3: Things \"NP2\" and \"Det2\" overlap. Move them further apart.",
+        "Step 3: Things \"NP2\" and \"N2\" overlap. Move them further apart.",
+        "Step 3: Things \"Det1\" and \"w1\" overlap. Move them further apart.",
+        "Step 3: Things \"Det1\" and \"w2\" overlap. Move them further apart.",
+        "Step 3: Things \"N1\" and \"Det2\" overlap. Move them further apart.",
+        "Step 3: Things \"Det2\" and \"w4\" overlap. Move them further apart.",
+        "Step 3: Things \"Det2\" and \"w5\" overlap. Move them further apart."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 21036,
+      "outputTokens": 4595,
+      "compileMs": 72,
+      "checkMs": 12,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 21120,
+      "lines": 61,
+      "errors": [
+        "Step 2: Things \"NP2\" and \"Det2\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"NP2\" and \"Det2\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"Det1\" and \"w1\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"N1\" and \"w2\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"V\" and \"w3\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"Det2\" and \"w4\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"N2\" and \"w5\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    }
+  ]
+}

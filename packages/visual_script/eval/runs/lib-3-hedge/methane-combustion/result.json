@@ -1,0 +1,48 @@
+{
+  "id": "methane-combustion",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 89,
+    "hits": [
+      {
+        "id": "reaction-equation",
+        "score": 0.483
+      },
+      {
+        "id": "water-molecule",
+        "score": 0.366
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 28043,
+      "outputTokens": 6418,
+      "compileMs": 928,
+      "checkMs": 271,
+      "layoutMs": 428,
+      "firstFrameMs": 283,
+      "totalMs": 29953,
+      "lines": 62,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The three small molecules float sparsely on a generic faint brick-tile backdrop with flat thin-lined atoms and no glow, flame or heat cue, so the scene feels like a plain diagram rather than a rich illustration of combustion.",
+    "ms": 4299
+  }
+}

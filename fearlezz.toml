@@ -1,12 +1,12 @@
 # The proof every change to Flawlezz needs. `fearlezz --plan` shows where each check stands;
 # the agent skill (`fearlezz setup sync` writes it) explains the rest.
 #
-# Every check runs inside `devenv shell` (the devenv piece), so it gets the toolchain and the
-# devenv scripts (`sandbox-build`, `shell-deps`) without anything installed by hand.
+# Every check runs inside `devenv shell` (the devenv piece), so it gets the toolchain without
+# anything installed by hand. The Flutter workspace and the backend tests run beside this proof,
+# in .github/workflows/checks.yml.
 
-# `commits` holds commit and pull request titles to Conventional Commits, which release-please
-# makes versions and release notes from; `github` puts each release on its GitHub release.
-use = ["devenv", "typescript", "biome", "react", "bun", "rust", "safety", "agents", "playwright", "commits", "github"]
+# `commits` holds commit and pull request titles to Conventional Commits.
+use = ["devenv", "typescript", "biome", "bun", "safety", "agents", "commits"]
 
 # Prose and reference material need no proof: an edit to them alone reruns no check.
 # experiments/ and spikes/ are reference, not code the application builds on (CONTRIBUTING.md).
@@ -15,82 +15,29 @@ no_proof = ["*.md", "docs/**", "experiments/**", "spikes/**"]
 # The node_modules of the main checkout are cloned into a fresh worktree while the lockfile
 # matches, so a check never waits on an install.
 [env]
-clone = ["node_modules", "engine/node_modules", "screen/node_modules", "protocol/node_modules"]
+clone = ["node_modules", "backend/node_modules"]
 clone_when = ["bun.lock"]
 
-# GitHub-hosted runners run the proof in .github/workflows/proof.yml. Linux is the
-# default and boots the sandbox VMs with KVM. Mac-specific checks opt in with `on`.
-[platform.mac]
-runs-on = "macos-latest"
-os = "macos"
-matrix = { no_vm = "the GitHub-hosted Mac runner is a VM without nested virtualization" }
-
+# GitHub-hosted runners run the proof in .github/workflows/proof.yml.
 [platform.linux]
 runs-on = "ubuntu-latest"
 os = "linux"
 default = true
 
-# TypeScript: Biome, the type checker and Bun's test runner (the bun piece). The project's
-# tsconfig.json already sets noEmit and the files to check.
+# TypeScript: Biome, the type checker and Bun's test runner (the bun piece). The Convex backend
+# holds all of it and has its own settings, which extend the root tsconfig.json.
 [check.tsc]
-run = "tsc -p ."
+run = "tsc -p backend"
 
 # Biome reads only the application code: it skips what git ignores (biome.json turns on its git
-# ignore file, which keeps it out of .devenv and build output), the reference folders, Tauri's
-# generated files, the changelog release-please writes in its own style on every release, the
-# code Convex generates for the backend and its auth component, and the visual eval's recorded
-# runs (output kept as evidence, not code).
+# ignore file, which keeps it out of .devenv and build output), the reference folders, the first
+# app's changelog, the code Convex generates for the backend and its auth component, and the
+# visual eval's recorded runs (output kept as evidence, not code).
 [settings.biome.files]
 includes = [
-  "**", "!.claude", "!.agents", "!.codex", "!.cursor", "!experiments", "!spikes", "!shell/gen", "!CHANGELOG.md",
+  "**", "!.claude", "!.agents", "!.codex", "!.cursor", "!experiments", "!spikes", "!CHANGELOG.md",
   "!packages/visual_script/eval/runs", "!backend/convex/_generated", "!backend/convex/betterAuth/_generated",
 ]
-
-# Rust: the rust piece runs fmt, clippy and tests in each Cargo project (shell, sandbox). The
-# shell compiles only once the engine binary and the screen it bundles exist, which `shell-deps`
-# builds (the runner first, since the engine embeds its manifest).
-[check."clippy/shell"]
-run = "shell-deps && cargo clippy --all-targets --quiet --message-format=json"
-on = ["mac"]
-
-[check."tests/shell"]
-run = "shell-deps && cargo test --quiet"
-on = ["mac"]
-
-# The sandbox's Mac side (the hypervisor) compiles only on a Mac; its tests run on both legs.
-[check."clippy/sandbox"]
-on = ["mac"]
-
-# The sandbox tests start real micro VMs with the guest `sandbox-build` makes: with the Mac's
-# hypervisor on a developer's Mac, and with KVM on CI's Linux leg. CI's Mac runner is itself a VM
-# that cannot start another, so its leg names why in FLAWLEZZ_SANDBOX_NO_VM and only the VM
-# runs skip there (sandbox/tests/vm.rs).
-[check."tests/sandbox"]
-run = "sandbox-build && cargo test --quiet"
-on = ["mac", "linux"]
-env = ["FLAWLEZZ_SANDBOX_NO_VM"]
-
-# Pictures of the screen: Playwright plays a learner through the built screen in WebKit (Apple's
-# web engine, as in the Mac and iPhone apps) against the stage, a real engine with a scripted
-# tutor (engine/src/stage). Each toHaveScreenshot is a still Fearlezz compares with the base.
-# Playwright is a dependency of the screen package, so it runs from there. It runs on Linux, with
-# nixpkgs' WebKit (devenv.nix): Linux draws fonts a little differently from the Mac, but a picture
-# is only ever compared with the base's, taken on the same runner.
-[check.playwright]
-run = "cd screen && bunx playwright test --update-snapshots=all"
-
-# The app, zipped, and the runner files it downloads, on the GitHub release of v{version}.
-# release-please bumps the version in the shell's Cargo.toml; its dry run builds the zip, so a
-# release pull request proves the app packages. CI signs with the identity from secretspec.toml
-# before `fearlezz run --release` (.github/workflows/release.yml).
-# Its dry run (the check release/github) builds and zips the Mac app, which only a Mac can.
-[check."release/github"]
-on = ["mac"]
-
-[release.github]
-version = "shell/Cargo.toml"
-files = ["dist/*"]
-dry = "package-app"
 
 # Claude Code asks before nothing: the agents piece of Fearlezz 0.6.1 still adds an ask list
 # (git push, curl) that prompts on every push. Fearlezz main drops it (fearlezz#120); remove this

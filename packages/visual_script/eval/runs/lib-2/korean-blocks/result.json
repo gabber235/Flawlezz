@@ -1,0 +1,61 @@
+{
+  "id": "korean-blocks",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "hangul syllable blocks",
+      "ms": 0.097,
+      "loadMs": 16,
+      "hits": [
+        "enzyme-and-substrate",
+        "town-street-plan"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 25114,
+      "outputTokens": 4980,
+      "compileMs": 106,
+      "checkMs": 19,
+      "layoutMs": 131,
+      "firstFrameMs": 21,
+      "totalMs": 25391,
+      "lines": 39,
+      "errors": [
+        "Step 3: Text \"Block 1\" and text \"한\" overlap by 33 x 7 units. Move one of them.",
+        "Step 4: Text \"Block 2\" and text \"글\" overlap by 33 x 7 units. Move one of them."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9283,
+      "outputTokens": 1814,
+      "compileMs": 53,
+      "checkMs": 1,
+      "layoutMs": 101,
+      "firstFrameMs": 11,
+      "totalMs": 9449,
+      "lines": 38,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The scene is a few small keycap-like tiles in two dashed boxes with a large empty lower half, a generic backdrop, and no real illustration of how letters merge into a syllable block.",
+    "ms": 3174
+  }
+}

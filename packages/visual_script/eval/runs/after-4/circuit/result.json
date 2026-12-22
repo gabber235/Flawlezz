@@ -1,0 +1,18 @@
+{
+  "id": "circuit",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 19915,
+      "outputTokens": 4332,
+      "compileMs": 133,
+      "checkMs": 408,
+      "layoutMs": 96,
+      "firstFrameMs": 49,
+      "totalMs": 20601,
+      "lines": 63,
+      "errors": []
+    }
+  ]
+}

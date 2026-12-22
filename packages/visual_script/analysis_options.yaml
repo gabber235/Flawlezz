@@ -1,0 +1,6 @@
+analyzer:
+  exclude:
+    - build/**
+    # Model-written visuals from eval runs: data, compiled by dart_eval.
+    - eval/runs/**
+include: package:flutter_lints/flutter.yaml

@@ -1,0 +1,47 @@
+{
+  "id": "bfs",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 24,
+    "hits": [
+      {
+        "id": "maze-grid",
+        "score": 0.409
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 12517,
+      "outputTokens": 3127,
+      "reasoningTokens": 2181,
+      "thinkMs": 10281,
+      "turns": 1,
+      "compileMs": 65,
+      "checkMs": 379,
+      "layoutMs": 236,
+      "firstFrameMs": 11,
+      "totalMs": 13208,
+      "lines": 65,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It is a generic tree diagram of small circles and thin lines on a plain gradient backdrop, with no illustration tied to graph search, and the nodes carry equal weight with a small info panel and tiny controls.",
+    "ms": 3381
+  }
+}

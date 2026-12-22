@@ -1,0 +1,18 @@
+{
+  "id": "tcp-handshake",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 10157,
+      "outputTokens": 2160,
+      "compileMs": 83,
+      "checkMs": 15,
+      "layoutMs": 104,
+      "firstFrameMs": 13,
+      "totalMs": 10372,
+      "lines": 43,
+      "errors": []
+    }
+  ]
+}

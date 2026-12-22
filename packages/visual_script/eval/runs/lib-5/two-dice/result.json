@@ -1,0 +1,42 @@
+{
+  "id": "two-dice",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 19,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 8883,
+      "outputTokens": 1880,
+      "reasoningTokens": 1167,
+      "thinkMs": 7208,
+      "turns": 1,
+      "compileMs": 59,
+      "checkMs": 310,
+      "layoutMs": 150,
+      "firstFrameMs": 14,
+      "totalMs": 9416,
+      "lines": 42,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 54,
+    "scores": {
+      "fill": 3,
+      "focus": 4,
+      "depth": 3,
+      "type": 4,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It is a plain bar chart on a generic gradient backdrop with no dice or other illustration of the topic, so the fit and setting are weak and the bars leave the top right and middle of the stage empty.",
+    "ms": 3079
+  }
+}

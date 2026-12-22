@@ -1,0 +1,36 @@
+{
+  "id": "ww2-timeline",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 41920,
+      "outputTokens": 9150,
+      "compileMs": 105,
+      "checkMs": 417,
+      "layoutMs": 185,
+      "firstFrameMs": 15,
+      "totalMs": 42642,
+      "lines": 68,
+      "errors": [
+        "Step 1: Text \"1945\" has a contrast of 4.3:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 1: Text \"D-Day\" has a contrast of 4.4:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 6: Text \"1944\" has a contrast of 4.4:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 6: Text \"1945\" has a contrast of 4.4:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 12394,
+      "outputTokens": 2651,
+      "compileMs": 96,
+      "checkMs": 8,
+      "layoutMs": 148,
+      "firstFrameMs": 14,
+      "totalMs": 12660,
+      "lines": 70,
+      "errors": []
+    }
+  ]
+}

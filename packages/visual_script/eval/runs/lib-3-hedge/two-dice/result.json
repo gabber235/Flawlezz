@@ -1,0 +1,39 @@
+{
+  "id": "two-dice",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 548,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 11618,
+      "outputTokens": 2257,
+      "compileMs": 79,
+      "checkMs": 7,
+      "layoutMs": 172,
+      "firstFrameMs": 15,
+      "totalMs": 11891,
+      "lines": 48,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 57,
+    "scores": {
+      "fill": 4,
+      "focus": 4,
+      "depth": 3,
+      "type": 4,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It is a plain bar chart on a generic gradient backdrop with no dice or other illustration of the topic, so the subject is not conveyed by the picture itself.",
+    "ms": 2770
+  }
+}

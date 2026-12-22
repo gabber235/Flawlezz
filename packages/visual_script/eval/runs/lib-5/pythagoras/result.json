@@ -1,0 +1,42 @@
+{
+  "id": "pythagoras",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 22,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 11969,
+      "outputTokens": 2806,
+      "reasoningTokens": 1876,
+      "thinkMs": 9295,
+      "turns": 1,
+      "compileMs": 89,
+      "checkMs": 30,
+      "layoutMs": 113,
+      "firstFrameMs": 12,
+      "totalMs": 12213,
+      "lines": 58,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 1,
+      "polish": 2
+    },
+    "note": "The backdrop is a generic gradient (stars in night, plain sky in day) unrelated to the topic, and the squares are thin flat outlines with the c² square drawn as a skewed shape that overlaps the triangle edge and has misaligned, tiny labels.",
+    "ms": 3468
+  }
+}

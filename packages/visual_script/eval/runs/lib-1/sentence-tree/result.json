@@ -1,0 +1,65 @@
+{
+  "id": "sentence-tree",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "sentence tree diagram",
+      "ms": 0.102,
+      "loadMs": 14,
+      "hits": [
+        "dictionary-entry-open",
+        "cutaway-callouts",
+        "mycorrhizal-soil-slab"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 17701,
+      "outputTokens": 3463,
+      "compileMs": 58,
+      "checkMs": 9,
+      "layoutMs": 101,
+      "firstFrameMs": 10,
+      "totalMs": 17879,
+      "lines": 56,
+      "errors": [
+        "Step 4: Text \"The\" and text \"determiner\" overlap by 26 x 3 units. Move one of them.",
+        "Step 4: Text \"cat\" and text \"noun\" overlap by 23 x 3 units. Move one of them.",
+        "Step 4: Text \"chased\" and text \"verb\" overlap by 33 x 3 units. Move one of them.",
+        "Step 4: Text \"the\" and text \"determiner\" overlap by 23 x 3 units. Move one of them.",
+        "Step 4: Text \"mouse\" and text \"noun\" overlap by 36 x 3 units. Move one of them."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 8802,
+      "outputTokens": 1936,
+      "compileMs": 45,
+      "checkMs": 4,
+      "layoutMs": 98,
+      "firstFrameMs": 7,
+      "totalMs": 8956,
+      "lines": 56,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 4,
+      "fit": 3,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The tree is a generic diagram of equal-weight bubbles on a plain gradient backdrop with no clear hero element or topic-specific setting, and the word bubbles are oddly sized with the lower-right nodes cramped and the left side of the stage left empty.",
+    "ms": 3221
+  }
+}

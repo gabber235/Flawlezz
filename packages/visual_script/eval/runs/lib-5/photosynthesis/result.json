@@ -1,0 +1,42 @@
+{
+  "id": "photosynthesis",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 22,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 9629,
+      "outputTokens": 2283,
+      "reasoningTokens": 1170,
+      "thinkMs": 7512,
+      "turns": 1,
+      "compileMs": 51,
+      "checkMs": 4,
+      "layoutMs": 83,
+      "firstFrameMs": 8,
+      "totalMs": 9775,
+      "lines": 50,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The leaf is a plain flat green shape with thin arrows and small labels in a generic hills backdrop, with no roots, stem or leaf detail, and the cloud overlaps the 'Air (CO2)' label and crowds the Water label, so it reads as a generic diagram rather than an illustrated leaf.",
+    "ms": 3849
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "korean-blocks",
+  "set": "seen",
+  "usesLibrary": true,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 11306,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 95,
+      "checkMs": 7,
+      "layoutMs": 89,
+      "firstFrameMs": 13,
+      "totalMs": 11510,
+      "lines": 46,
+      "errors": [
+        "Step 1: Text \"Block\" and text \"한\" overlap by 33 x 7 units. Move one of them.",
+        "Step 2: Text \"Block\" and text \"글\" overlap by 33 x 7 units. Move one of them.",
+        "Step 3: Text \"Block\" and text \"한글\" overlap by 40 x 7 units. Move one of them."
+      ]
+    }
+  ]
+}

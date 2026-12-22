@@ -1,0 +1,26 @@
+{
+  "id": "spanish-verbs",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 3720,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 35,
+      "checkMs": 0,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 3755,
+      "lines": 51,
+      "errors": [
+        "compile: CompileError: Member \"id\" is not defined for type Node at \"n.id\" (file your file)"
+      ]
+    }
+  ]
+}

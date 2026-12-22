@@ -1,0 +1,28 @@
+{
+  "id": "pythagoras",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 54518,
+      "outputTokens": 0,
+      "compileMs": 491,
+      "checkMs": 39,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 55048,
+      "lines": 87,
+      "errors": [
+        "Step 1: frame threw: frame: A list is built without its element type, so it is List<dynamic> where List<P> is needed. Write the type on every list literal (<P>[...]) and on .map(...).toList() results (List<P>.from(...) or a for loop that adds to a <P>[] list).",
+        "Step 2: frame threw: frame: A list is built without its element type, so it is List<dynamic> where List<P> is needed. Write the type on every list literal (<P>[...]) and on .map(...).toList() results (List<P>.from(...) or a for loop that adds to a <P>[] list).",
+        "Step 3: frame threw: frame: A list is built without its element type, so it is List<dynamic> where List<P> is needed. Write the type on every list literal (<P>[...]) and on .map(...).toList() results (List<P>.from(...) or a for loop that adds to a <P>[] list).",
+        "Step 1 with a = 1: frame threw: frame: A list is built without its element type, so it is List<dynamic> where List<P> is needed. Write the type on every list literal (<P>[...]) and on .map(...).toList() results (List<P>.from(...) or a for loop that adds to a <P>[] list).",
+        "Step 2 with a = 1: frame threw: frame: A list is built without its element type, so it is List<dynamic> where List<P> is needed. Write the type on every list literal (<P>[...]) and on .map(...).toList() results (List<P>.from(...) or a for loop that adds to a <P>[] list).",
+        "Step 3 with a = 1: frame threw: frame: A list is built without its element type, so it is List<dynamic> where List<P> is needed. Write the type on every list literal (<P>[...]) and on .map(...).toList() results (List<P>.from(...) or a for loop that adds to a <P>[] list).",
+        "Step 1 with a = 8: frame threw: frame: A list is built without its element type, so it is List<dynamic> where List<P> is needed. Write the type on every list literal (<P>[...]) and on .map(...).toList() results (List<P>.from(...) or a for loop that adds to a <P>[] list).",
+        "Step 2 with a = 8: frame threw: frame: A list is built without its element type, so it is List<dynamic> where List<P> is needed. Write the type on every list literal (<P>[...]) and on .map(...).toList() results (List<P>.from(...) or a for loop that adds to a <P>[] list).",
+        "Step 3 with a = 8: frame threw: frame: A list is built without its element type, so it is List<dynamic> where List<P> is needed. Write the type on every list literal (<P>[...]) and on .map(...).toList() results (List<P>.from(...) or a for loop that adds to a <P>[] list)."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "sentence-tree",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 20465,
+      "outputTokens": 0,
+      "compileMs": 95,
+      "checkMs": 9,
+      "layoutMs": 157,
+      "firstFrameMs": 20,
+      "totalMs": 20746,
+      "lines": 61,
+      "errors": []
+    }
+  ]
+}

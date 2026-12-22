@@ -1,0 +1,47 @@
+{
+  "id": "bubble-sort",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 45,
+    "hits": [
+      {
+        "id": "fan-of-playing-cards",
+        "score": 0.332
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 19080,
+      "outputTokens": 4876,
+      "reasoningTokens": 3898,
+      "thinkMs": 16781,
+      "turns": 1,
+      "compileMs": 678,
+      "checkMs": 75,
+      "layoutMs": 1227,
+      "firstFrameMs": 192,
+      "totalMs": 21252,
+      "lines": 75,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 50,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "The scene is a generic bar chart on a plain starry or sky gradient with small value labels, so it reads as any sorting chart rather than an illustrated bubble sort scene with a hero subject and a fitting setting.",
+    "ms": 4668
+  }
+}

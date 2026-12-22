@@ -1,0 +1,68 @@
+{
+  "id": "epidemic",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 19,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 9558,
+      "outputTokens": 2221,
+      "reasoningTokens": 1280,
+      "thinkMs": 6988,
+      "turns": 1,
+      "compileMs": 69,
+      "checkMs": 147,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 9774,
+      "lines": 60,
+      "errors": [
+        "Step 1: Line \"s\" needs at least 2 points.",
+        "Step 1: Line \"i\" needs at least 2 points.",
+        "Step 1: Line \"r\" needs at least 2 points.",
+        "Step 1 with beta = 0.10: Line \"s\" needs at least 2 points.",
+        "Step 1 with beta = 0.10: Line \"i\" needs at least 2 points.",
+        "Step 1 with beta = 0.10: Line \"r\" needs at least 2 points.",
+        "Step 1 with beta = 0.60: Line \"s\" needs at least 2 points.",
+        "Step 1 with beta = 0.60: Line \"i\" needs at least 2 points.",
+        "Step 1 with beta = 0.60: Line \"r\" needs at least 2 points."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 5479,
+      "outputTokens": 1401,
+      "reasoningTokens": 415,
+      "thinkMs": 3218,
+      "turns": 1,
+      "compileMs": 43,
+      "checkMs": 18,
+      "layoutMs": 144,
+      "firstFrameMs": 14,
+      "totalMs": 5698,
+      "lines": 62,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "It is a standard line chart with thin curves and small labels over a generic city-skyline backdrop, with no illustrated epidemic subject (people, crowd, or spreading infection) and the building silhouettes unrelated to the data.",
+    "ms": 3290
+  }
+}

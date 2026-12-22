@@ -1,0 +1,35 @@
+{
+  "id": "octave",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 24249,
+      "outputTokens": 4962,
+      "compileMs": 65,
+      "checkMs": 48,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 24362,
+      "lines": 59,
+      "errors": [
+        "Step 2: The label \"Low note\" of line \"low\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"In phase\" of dot \"sync0\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"Low note\" of line \"low\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 8856,
+      "outputTokens": 1813,
+      "compileMs": 70,
+      "checkMs": 20,
+      "layoutMs": 98,
+      "firstFrameMs": 13,
+      "totalMs": 9057,
+      "lines": 58,
+      "errors": []
+    }
+  ]
+}

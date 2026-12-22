@@ -1,0 +1,42 @@
+{
+  "id": "water-cycle",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 20,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 10057,
+      "outputTokens": 2494,
+      "reasoningTokens": 1607,
+      "thinkMs": 7726,
+      "turns": 1,
+      "compileMs": 63,
+      "checkMs": 7,
+      "layoutMs": 93,
+      "firstFrameMs": 10,
+      "totalMs": 10230,
+      "lines": 47,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The scene has no single hero subject, and the sea is a flat outlined blob with the river as a small pill label, while the 'Cloud' and 'rain' labels collide with the cloud and arrow (and in the day render a stray background cloud sits behind the label), so it reads as a loose diagram rather than a polished illustration.",
+    "ms": 3588
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "silk-road",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "silk road route",
+      "ms": 0.076,
+      "loadMs": 14,
+      "hits": [
+        "laden-camel",
+        "town-street-plan",
+        "maze-grid"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 17876,
+      "outputTokens": 3522,
+      "compileMs": 55,
+      "checkMs": 7,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 17938,
+      "lines": 44,
+      "errors": [
+        "Step 2: Value \"Goods\" \"Water and jade are traded\" has 25 characters; keep it to 24 or shorten it.",
+        "Step 3: Value \"Goods\" \"Silk is traded for silver\" has 25 characters; keep it to 24 or shorten it.",
+        "Step 4: The label \"Constantinople\" of prop \"con\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 5: Value \"Goods\" \"Eastern goods reach Europe\" has 26 characters; keep it to 24 or shorten it."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 10760,
+      "outputTokens": 1798,
+      "compileMs": 44,
+      "checkMs": 5,
+      "layoutMs": 152,
+      "firstFrameMs": 31,
+      "totalMs": 10992,
+      "lines": 48,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 4
+    },
+    "note": "The five identical small castle icons are spread thinly across a mostly empty map with only faint landmass shapes and tiny dashed arrows, so there is no hero subject, no real terrain or caravan, and the route reads as a generic diagram.",
+    "ms": 3364
+  }
+}

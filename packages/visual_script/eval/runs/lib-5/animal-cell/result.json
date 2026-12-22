@@ -1,0 +1,47 @@
+{
+  "id": "animal-cell",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 137,
+    "hits": [
+      {
+        "id": "neuron",
+        "score": 0.371
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 5911,
+      "outputTokens": 1394,
+      "reasoningTokens": 706,
+      "thinkMs": 4800,
+      "turns": 1,
+      "compileMs": 220,
+      "checkMs": 26,
+      "layoutMs": 426,
+      "firstFrameMs": 149,
+      "totalMs": 6732,
+      "lines": 30,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The Golgi apparatus, the topic's hero, is small and overlaps the edge of the endoplasmic reticulum blob with a cramped label, while the nucleus and mitochondrion are equally prominent and the backdrop is a generic blurry bokeh unrelated to the inside of a cell.",
+    "ms": 4219
+  }
+}

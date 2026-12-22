@@ -1,0 +1,26 @@
+{
+  "id": "pythagoras",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 19779,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 61,
+      "checkMs": 11,
+      "layoutMs": 128,
+      "firstFrameMs": 31,
+      "totalMs": 20010,
+      "lines": 62,
+      "errors": [
+        "Step 2: Text \"C\" has a contrast of 4.2:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    }
+  ]
+}

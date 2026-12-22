@@ -1,0 +1,44 @@
+{
+  "id": "bubble-sort",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 42125,
+      "outputTokens": 9587,
+      "compileMs": 114,
+      "checkMs": 390,
+      "layoutMs": 487,
+      "firstFrameMs": 19,
+      "totalMs": 43135,
+      "lines": 73,
+      "errors": [
+        "Step 1: Text \"8\" has a contrast of 4.4:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 1: Text \"9\" has a contrast of 4.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 2: Text \"8\" has a contrast of 4.2:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 3: Text \"8\" has a contrast of 3.9:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 4: Text \"9\" has a contrast of 3.7:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 5: Text \"8\" has a contrast of 4.1:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 5: Text \"3\" has a contrast of 4.4:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 5: Text \"9\" has a contrast of 3.8:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 6: Text \"9\" has a contrast of 3.9:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 7: Text \"5\" has a contrast of 4.4:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 9: Text \"8\" has a contrast of 3.8:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 12: Text \"5\" has a contrast of 4.2:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 23609,
+      "outputTokens": 5024,
+      "compileMs": 109,
+      "checkMs": 5,
+      "layoutMs": 413,
+      "firstFrameMs": 14,
+      "totalMs": 24150,
+      "lines": 76,
+      "errors": []
+    }
+  ]
+}

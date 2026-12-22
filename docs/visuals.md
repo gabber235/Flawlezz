@@ -1,5 +1,7 @@
 # Visuals
 
+> This describes the first Flawlezz app, last released as [v0.3.1](https://github.com/gabber235/Flawlezz/tree/v0.3.1). Its code is no longer on `main`. See [the rewrite](rewrite/README.md) for the current app.
+
 Interactive visuals help far more than one-way teaching. Background research and the checklist for a teaching widget are in [research/interactive-visuals.md](research/interactive-visuals.md).
 
 ## What we want

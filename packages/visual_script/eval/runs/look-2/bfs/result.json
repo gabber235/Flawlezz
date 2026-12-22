@@ -1,0 +1,32 @@
+{
+  "id": "bfs",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 21358,
+      "outputTokens": 5029,
+      "compileMs": 78,
+      "checkMs": 20,
+      "layoutMs": 255,
+      "firstFrameMs": 20,
+      "totalMs": 21731,
+      "lines": 80,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The graph is a small cluster of tiny boxes and thin lines on the left, with a small queue label and info card floating in a mostly empty stage and a generic starry or gradient backdrop that has nothing to do with graph traversal.",
+    "ms": 3005
+  }
+}

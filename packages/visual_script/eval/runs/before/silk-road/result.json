@@ -1,0 +1,39 @@
+{
+  "id": "silk-road",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 39390,
+      "outputTokens": 8376,
+      "compileMs": 90,
+      "checkMs": 430,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 39910,
+      "lines": 61,
+      "errors": [
+        "Step 1: Value label \"Approx. km from Xi'an\" has 21 characters; keep it to 20 or shorten it.",
+        "Step 2: Value label \"Approx. km from Xi'an\" has 21 characters; keep it to 20 or shorten it.",
+        "Step 3: Value label \"Approx. km from Xi'an\" has 21 characters; keep it to 20 or shorten it.",
+        "Step 4: Value label \"Approx. km from Xi'an\" has 21 characters; keep it to 20 or shorten it.",
+        "Step 5: Value label \"Approx. km from Xi'an\" has 21 characters; keep it to 20 or shorten it."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 8054,
+      "outputTokens": 1887,
+      "compileMs": 70,
+      "checkMs": 3,
+      "layoutMs": 175,
+      "firstFrameMs": 17,
+      "totalMs": 8319,
+      "lines": 61,
+      "errors": [
+        "Step 1: Text \"Caravan route: east to west\" has a contrast of 4.2:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    }
+  ]
+}

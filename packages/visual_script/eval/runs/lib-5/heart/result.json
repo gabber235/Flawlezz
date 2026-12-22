@@ -1,0 +1,47 @@
+{
+  "id": "heart",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 118,
+    "hits": [
+      {
+        "id": "human-heart",
+        "score": 0.49
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 4243,
+      "outputTokens": 1168,
+      "reasoningTokens": 0,
+      "thinkMs": 1047,
+      "turns": 1,
+      "compileMs": 212,
+      "checkMs": 18,
+      "layoutMs": 247,
+      "firstFrameMs": 19,
+      "totalMs": 4739,
+      "lines": 50,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 61,
+    "scores": {
+      "fill": 3,
+      "focus": 4,
+      "depth": 4,
+      "type": 3,
+      "fit": 4,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The heart is only moderately sized, with the lungs, body figure and flow arrows drawn small and thin around it, and the aorta label and arrow paths overlap the vessels, so the scene feels sparse and slightly cluttered, with a generic backdrop that doesn't suggest the inside of a body.",
+    "ms": 3826
+  }
+}

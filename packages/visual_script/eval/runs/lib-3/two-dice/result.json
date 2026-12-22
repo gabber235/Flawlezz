@@ -1,0 +1,39 @@
+{
+  "id": "two-dice",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 55,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 21518,
+      "outputTokens": 4334,
+      "compileMs": 128,
+      "checkMs": 357,
+      "layoutMs": 466,
+      "firstFrameMs": 16,
+      "totalMs": 22485,
+      "lines": 56,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 50,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 4,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "The scene is a plain bar chart with a small '6 + 6' card on a generic gradient backdrop, with no dice or other illustration of the topic and a large empty area on the right and in the middle.",
+    "ms": 2992
+  }
+}

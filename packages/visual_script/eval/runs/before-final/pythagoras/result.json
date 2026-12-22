@@ -1,0 +1,34 @@
+{
+  "id": "pythagoras",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 38273,
+      "outputTokens": 8369,
+      "compileMs": 290,
+      "checkMs": 6,
+      "layoutMs": 130,
+      "firstFrameMs": 60,
+      "totalMs": 38759,
+      "lines": 95,
+      "errors": [
+        "Step 2: Text \"a²\" has a contrast of 1.3:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 2: Text \"b²\" has a contrast of 1.0:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16149,
+      "outputTokens": 3705,
+      "compileMs": 86,
+      "checkMs": 3,
+      "layoutMs": 117,
+      "firstFrameMs": 34,
+      "totalMs": 16389,
+      "lines": 97,
+      "errors": []
+    }
+  ]
+}

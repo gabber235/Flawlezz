@@ -1,0 +1,38 @@
+{
+  "id": "octave",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 50,
+    "hits": [
+      {
+        "id": "tuning-fork",
+        "score": 0.416
+      },
+      {
+        "id": "acoustic-guitar",
+        "score": 0.366
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 23406,
+      "outputTokens": 5173,
+      "compileMs": 219,
+      "checkMs": 239,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 23864,
+      "lines": 51,
+      "errors": [
+        "Step 1: Things \"lo\" and \"hi\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 2: Things \"lo\" and \"hi\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: Things \"lo\" and \"hi\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    }
+  ]
+}

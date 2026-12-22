@@ -1,0 +1,32 @@
+{
+  "id": "quadratic",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 35469,
+      "outputTokens": 7564,
+      "compileMs": 84,
+      "checkMs": 700,
+      "layoutMs": 160,
+      "firstFrameMs": 649,
+      "totalMs": 37062,
+      "lines": 59,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It is a plain graph of thin lines and small dots on a generic gradient backdrop (starry night, soft sky by day) with small axis labels, so there is no hero object and nothing beyond the parabola to tie it to the topic.",
+    "ms": 3102
+  }
+}

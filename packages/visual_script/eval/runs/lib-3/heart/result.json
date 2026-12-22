@@ -1,0 +1,44 @@
+{
+  "id": "heart",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 45,
+    "hits": [
+      {
+        "id": "human-heart",
+        "score": 0.535
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 21820,
+      "outputTokens": 5264,
+      "compileMs": 65,
+      "checkMs": 13,
+      "layoutMs": 227,
+      "firstFrameMs": 21,
+      "totalMs": 22146,
+      "lines": 56,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 54,
+    "scores": {
+      "fill": 3,
+      "focus": 4,
+      "depth": 3,
+      "type": 3,
+      "fit": 4,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The backdrop is a generic dark/pink field with blurred blobs rather than an inside-the-body setting, and the heart is modest in size with small labels, thin arrows that cross the heart, and a figure and lungs that feel tiny and disconnected from it.",
+    "ms": 3879
+  }
+}

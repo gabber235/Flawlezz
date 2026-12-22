@@ -1,0 +1,26 @@
+{
+  "id": "dns-lookup",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 11447,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 51,
+      "checkMs": 6,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 11504,
+      "lines": 62,
+      "errors": [
+        "Step 7: Token \"msg\" travels from \"ns\" to \"browser\", but no link joins them. Add Link('ns', 'browser')."
+      ]
+    }
+  ]
+}

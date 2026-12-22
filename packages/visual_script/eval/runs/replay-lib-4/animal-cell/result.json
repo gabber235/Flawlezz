@@ -1,0 +1,24 @@
+{
+  "id": "animal-cell",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 6513,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 371,
+      "checkMs": 11,
+      "layoutMs": 238,
+      "firstFrameMs": 28,
+      "totalMs": 7161,
+      "lines": 37,
+      "errors": []
+    }
+  ]
+}

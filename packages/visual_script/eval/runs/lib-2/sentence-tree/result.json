@@ -1,0 +1,64 @@
+{
+  "id": "sentence-tree",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "sentence parse tree",
+      "ms": 0.102,
+      "loadMs": 13,
+      "hits": [
+        "dictionary-entry-open",
+        "mycorrhizal-soil-slab"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16603,
+      "outputTokens": 3330,
+      "compileMs": 59,
+      "checkMs": 13,
+      "layoutMs": 155,
+      "firstFrameMs": 19,
+      "totalMs": 16849,
+      "lines": 45,
+      "errors": [
+        "Step 1: Text \"The\" and text \"determiner\" overlap by 26 x 3 units. Move one of them.",
+        "Step 1: Text \"cat\" and text \"noun\" overlap by 23 x 3 units. Move one of them.",
+        "Step 1: Text \"chased\" and text \"verb\" overlap by 33 x 3 units. Move one of them.",
+        "Step 1: Text \"the\" and text \"determiner\" overlap by 23 x 3 units. Move one of them.",
+        "Step 1: Text \"mouse\" and text \"noun\" overlap by 36 x 3 units. Move one of them."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9721,
+      "outputTokens": 1702,
+      "compileMs": 52,
+      "checkMs": 3,
+      "layoutMs": 133,
+      "firstFrameMs": 9,
+      "totalMs": 9918,
+      "lines": 45,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 1,
+      "polish": 4
+    },
+    "note": "It is a plain tree diagram of small pill-shaped labels and thin lines on a generic gradient backdrop, with no hero illustration or topic-specific setting, leaving large empty areas and small text.",
+    "ms": 3066
+  }
+}

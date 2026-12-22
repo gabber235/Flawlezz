@@ -1,0 +1,374 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+import 'package:learner_ui/connection.dart' show Provider;
+
+import 'visit.dart';
+
+typedef Account = ({String id, String email});
+typedef ActiveLesson = ({String threadId, String provider, bool tutorFirst});
+
+enum AuthFailure implements Exception {
+  expired('Your session expired. Sign in again.'),
+  invalidCode(
+    'That code is invalid or expired. Try again or request a new code.',
+  ),
+  invalidEmail('Check your email address and try again.'),
+  limited('Too many attempts. Wait a minute and try again.'),
+  storage(
+    'Couldn’t access secure storage. Unlock your keychain and try again.',
+  ),
+  unavailable('Couldn’t reach Flawlezz. Check your connection and try again.');
+
+  const AuthFailure(this.message);
+  final String message;
+}
+
+class Auth {
+  Auth(
+    this.client, {
+    required this.site,
+    required this.deployment,
+    this.storage = const FlutterSecureStorage(
+      mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+    ),
+  });
+
+  final http.Client client;
+  final Uri site, deployment;
+  final FlutterSecureStorage storage;
+  String get _key => 'flawlezz.session.${site.origin}';
+
+  String get _lessonKey => 'flawlezz.lesson.${site.origin}';
+
+  String get _homeKey => 'flawlezz.home.${site.origin}';
+
+  Future<void> rememberHome(String accountId, HomeVisit visit) async {
+    try {
+      await storage.write(
+        key: _homeKey,
+        value: jsonEncode({
+          'deployment': deployment.origin,
+          'account': accountId,
+          ...visit.encode(),
+        }),
+      );
+    } on Exception {
+      throw AuthFailure.storage;
+    }
+  }
+
+  Future<HomeVisit?> homeVisit(String accountId) async {
+    try {
+      final raw = await storage.read(key: _homeKey);
+      if (raw == null) return null;
+      final data = jsonDecode(raw);
+      if (data is Map &&
+          data['deployment'] == deployment.origin &&
+          data['account'] == accountId) {
+        final visit = HomeVisit.decode(data);
+        if (visit != null) return visit;
+      }
+    } on FormatException {
+      // Never infer a payer from a damaged record.
+    } on Exception {
+      throw AuthFailure.storage;
+    }
+    await forgetHome();
+    return null;
+  }
+
+  Future<void> forgetHome() async {
+    try {
+      await storage.delete(key: _homeKey);
+    } on Exception {
+      throw AuthFailure.storage;
+    }
+  }
+
+  Future<void> rememberLesson(String accountId, ActiveLesson lesson) async {
+    try {
+      await storage.write(
+        key: _lessonKey,
+        value: jsonEncode({
+          'deployment': deployment.origin,
+          'account': accountId,
+          'threadId': lesson.threadId,
+          'provider': lesson.provider,
+          'tutorFirst': lesson.tutorFirst,
+        }),
+      );
+    } on Exception {
+      throw AuthFailure.storage;
+    }
+  }
+
+  Future<ActiveLesson?> activeLesson(String accountId) async {
+    final String? raw;
+    try {
+      raw = await storage.read(key: _lessonKey);
+    } on Exception {
+      throw AuthFailure.storage;
+    }
+    if (raw == null) return null;
+    try {
+      final row = jsonDecode(raw);
+      if (row
+          case {
+            'deployment': String origin,
+            'account': String owner,
+            'threadId': String threadId,
+            'provider': String provider,
+          }
+          when origin == deployment.origin &&
+              owner == accountId &&
+              threadId.trim().isNotEmpty &&
+              (provider == 'trial' ||
+                  Provider.values.asNameMap().containsKey(provider))) {
+        return (
+          threadId: threadId,
+          provider: provider,
+          tutorFirst: row['tutorFirst'] == true,
+        );
+      }
+    } on FormatException {
+      // Discard damaged records just like a record from another account.
+    }
+    await forgetLesson();
+    return null;
+  }
+
+  Future<void> forgetLesson() async {
+    try {
+      await storage.delete(key: _lessonKey);
+    } on Exception {
+      throw AuthFailure.storage;
+    }
+  }
+
+  static Uri? origin(String value) {
+    final uri = Uri.tryParse(value);
+    if (uri == null ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        (uri.path.isNotEmpty && uri.path != '/')) {
+      return null;
+    }
+    if (uri.scheme == 'https' ||
+        (kDebugMode &&
+            uri.scheme == 'http' &&
+            const ['localhost', '127.0.0.1', '::1'].contains(uri.host))) {
+      return uri;
+    }
+    return null;
+  }
+
+  Future<http.Response> _request(
+    String path, {
+    Map<String, Object>? body,
+    String? bearer,
+  }) async {
+    final url = site.resolve('/api/auth/$path');
+    final request = http.Request(body == null ? 'GET' : 'POST', url)
+      ..followRedirects = false;
+    request.headers['Content-Type'] = 'application/json';
+    if (bearer != null) request.headers['Authorization'] = 'Bearer $bearer';
+    if (body != null) request.body = jsonEncode(body);
+    final response = await client
+        .send(request)
+        .then(http.Response.fromStream)
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode == 429) throw AuthFailure.limited;
+    if (response.statusCode == 400 && path == 'sign-in/email-otp') {
+      throw AuthFailure.invalidCode;
+    }
+    if (response.statusCode == 400 &&
+        path == 'email-otp/send-verification-otp') {
+      throw AuthFailure.invalidEmail;
+    }
+    if (response.statusCode != 200 &&
+        !(bearer != null && response.statusCode == 401)) {
+      throw AuthFailure.unavailable;
+    }
+    return response;
+  }
+
+  Future<void> sendCode(String email) async {
+    await _request(
+      'email-otp/send-verification-otp',
+      body: {'email': email, 'type': 'sign-in'},
+    );
+  }
+
+  Future<void> verify(String email, String code) async {
+    final response = await _request(
+      'sign-in/email-otp',
+      body: {'email': email, 'otp': code},
+    );
+    final token = response.headers['set-auth-token'];
+    if (token == null || token.isEmpty) throw AuthFailure.unavailable;
+    try {
+      await storage.write(key: _key, value: token);
+    } on Exception {
+      try {
+        await _revoke(token);
+      } on Exception {
+        throw AuthFailure.storage;
+      }
+      throw AuthFailure.storage;
+    }
+  }
+
+  Future<String?> _read() async {
+    try {
+      return await storage.read(key: _key);
+    } on Exception {
+      throw AuthFailure.storage;
+    }
+  }
+
+  Future<void> _clear() async {
+    await forgetLesson();
+    await forgetHome();
+    try {
+      await storage.delete(key: _key);
+    } on Exception {
+      throw AuthFailure.storage;
+    }
+  }
+
+  /// Exchange the stored session for a fresh deployment token, including on
+  /// future stream reconnects. Never store this token alongside the session.
+  Future<String> jwt() async {
+    final session = await _read();
+    if (session == null) {
+      await _clear();
+      throw AuthFailure.expired;
+    }
+    final response = await _request('convex/token', bearer: session);
+    if (response.statusCode == 401) return expire();
+    if (jsonDecode(response.body) case {
+      'token': String token,
+    } when token.isNotEmpty) {
+      return token;
+    }
+    throw AuthFailure.unavailable;
+  }
+
+  Future<Never> expire() async {
+    await _clear();
+    throw AuthFailure.expired;
+  }
+
+  Future<Account?> restore() async {
+    try {
+      final me = await Convex(this, await jwt()).query('auth:me');
+      if (me == null) {
+        await _clear();
+        return null;
+      }
+      if (me case {'id': String id, 'email': String email} when id.isNotEmpty) {
+        return (id: id, email: email);
+      }
+      throw AuthFailure.unavailable;
+    } on AuthFailure catch (failure) {
+      if (failure == AuthFailure.expired) return null;
+      rethrow;
+    }
+  }
+
+  Future<void> _revoke(String session) async {
+    await _request('sign-out', bearer: session, body: {});
+  }
+
+  Future<void> signOut() async {
+    final session = await _read();
+    if (session != null) await _revoke(session);
+    await _clear();
+  }
+}
+
+/// Only known application errors cross the transport boundary.
+enum Rejection implements Exception { invite, trial, key }
+
+enum HomeFailure implements Exception { changed }
+
+enum LessonFailure implements Exception { inaccessible }
+
+enum LessonRejection implements Exception {
+  missingTrial('You have no active trial.'),
+  ended('Your trial has ended.'),
+  exhausted('Your trial budget is used up.'),
+  missingKey('This key is no longer connected.');
+
+  const LessonRejection(this.message);
+  final String message;
+}
+
+/// One short-lived batch of calls with the same identity.
+class Convex {
+  Convex(this.auth, this._jwt);
+  final Auth auth;
+  final String _jwt;
+
+  Future<Object?> query(String path, [Map<String, Object> args = const {}]) =>
+      _call('query', path, args);
+  Future<Object?> action(String path, Map<String, Object> args) =>
+      _call('action', path, args);
+  Future<Object?> mutation(String path, Map<String, Object> args) =>
+      _call('mutation', path, args);
+
+  Future<Object?> _call(
+    String kind,
+    String path,
+    Map<String, Object> args,
+  ) async {
+    final request = http.Request('POST', auth.deployment.resolve('/api/$kind'))
+      ..followRedirects = false
+      ..headers['Content-Type'] = 'application/json'
+      ..headers['Authorization'] = 'Bearer $_jwt'
+      ..body = jsonEncode({'path': path, 'args': args, 'format': 'json'});
+    final response = await auth.client
+        .send(request)
+        .then(http.Response.fromStream)
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401) return auth.expire();
+    if (response.statusCode == 429) throw AuthFailure.limited;
+    if (response.statusCode != 200 && response.statusCode != 560) {
+      throw AuthFailure.unavailable;
+    }
+    switch (jsonDecode(utf8.decode(response.bodyBytes))) {
+      case {'status': 'success', 'value': final value}
+          when response.statusCode == 200:
+        return value;
+      case {'status': 'error', 'errorData': final reason}:
+        switch (reason) {
+          case 'Sign in first':
+            return auth.expire();
+          case 'Proposal changed':
+            throw HomeFailure.changed;
+          case 'This lesson is not yours':
+            throw LessonFailure.inaccessible;
+          case 'You have no trial':
+            throw LessonRejection.missingTrial;
+          case 'Your trial has ended':
+            throw LessonRejection.ended;
+          case 'Your trial budget is used up':
+            throw LessonRejection.exhausted;
+          case 'Connect a model first':
+            throw LessonRejection.missingKey;
+          case 'That invite code does not work':
+            throw Rejection.invite;
+          case 'You already have a trial':
+            throw Rejection.trial;
+          case 'That does not look like an API key':
+            throw Rejection.key;
+        }
+    }
+    throw AuthFailure.unavailable;
+  }
+}

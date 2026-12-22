@@ -1,0 +1,20 @@
+{
+  "id": "projectile",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 15794,
+      "outputTokens": 0,
+      "compileMs": 970,
+      "checkMs": 443,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 17207,
+      "lines": 61,
+      "errors": [
+        "Step 1: The label \"Ball\" of dot \"ball\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    }
+  ]
+}

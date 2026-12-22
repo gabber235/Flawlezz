@@ -3,13 +3,8 @@ data/
 dist/
 .devenv*
 .DS_Store
-target/
-shell/binaries/
-# Generated schemas; the Xcode project under shell/gen/apple is kept, as Tauri advises.
-shell/gen/schemas/
-shell/gen/apple/build/
-shell/gen/apple/Externals/
-shell/gen/apple/assets/
-screen/look/.stills/
-screen/look/.out/
-screen/test-results/
+# Flutter and Dart
+.dart_tool/
+**/build/
+pubspec_overrides.yaml
+**/test/failures/

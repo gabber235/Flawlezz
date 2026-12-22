@@ -1,0 +1,39 @@
+{
+  "id": "tcp-handshake",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 42,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 11013,
+      "outputTokens": 2482,
+      "compileMs": 88,
+      "checkMs": 6,
+      "layoutMs": 153,
+      "firstFrameMs": 24,
+      "totalMs": 11284,
+      "lines": 44,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The laptop and server are small icons joined by a single thin arrow in a mostly empty middle, with a generic city skyline that has no link to networking and a handshake shown as a plain line rather than a vivid illustration of SYN, SYN-ACK and ACK packets.",
+    "ms": 3552
+  }
+}

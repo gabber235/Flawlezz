@@ -1,0 +1,24 @@
+{
+  "id": "bfs",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 14509,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 81,
+      "checkMs": 460,
+      "layoutMs": 284,
+      "firstFrameMs": 21,
+      "totalMs": 15355,
+      "lines": 52,
+      "errors": []
+    }
+  ]
+}

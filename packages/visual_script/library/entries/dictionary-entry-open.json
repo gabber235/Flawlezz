@@ -1,0 +1,487 @@
+{
+	"id": "dictionary-entry-open",
+	"version": 1,
+	"kind": "subject",
+	"title": "Open dictionary with entry",
+	"description": "An open printed dictionary. The left page holds columns of entries with one highlighted, and the right page shows that entry enlarged: headword split into syllables, pronunciation, part of speech, numbered meanings, an example sentence, etymology and related forms. For vocabulary building, reading a dictionary, word origins and parts of speech.",
+	"tags": [
+		"dictionary",
+		"dictionary entry",
+		"headword",
+		"pronunciation",
+		"part of speech",
+		"meaning",
+		"definition",
+		"example sentence",
+		"etymology",
+		"word origin",
+		"derived forms",
+		"word family",
+		"syllables",
+		"vocabulary",
+		"book",
+		"reference",
+		"language"
+	],
+	"kinds": ["language structure"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: language structure"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('d', 'dictionary-entry-open', at: P(0, 0), size: 3.6, spots: [Spot('headword', label: 'Headword'), Spot('etymology', label: 'Origin')])\n// parts: headword, pronunciation, pos, meaning, example, etymology, derived. anchors: entry, left, spine, top, bottom (parts are anchors too)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Reading a dictionary entry',\n  steps: ['Headword', 'Sound and word class', 'Meanings and example', 'Where it comes from', 'Word family'],\n  look: 'studio',\n);\n\nScene frame(Frame f) {\n  final s = f.step;\n  return Scene(\n    caption: [\n      'Entries are in alphabetical order. The headword is shown in bold, and dots mark its syllables: lu·mi·nous.',\n      'The pronunciation sits between slashes, /ˈluː.mɪ.nəs/, with a stress mark. The italic label gives the part of speech: adjective.',\n      'Each numbered meaning is a separate sense. Sense 1, giving off light, has an example: the luminous dial of a watch.',\n      'The etymology, in brackets, traces the word back to the Latin lumen, meaning light.',\n      'Related forms share the same root: luminosity is a noun and luminously is an adverb.',\n    ][s],\n    parts: [\n      Diagram(\n        things: <Thing>[\n          Subject('d', 'dictionary-entry-open', at: P(0, 0), size: 3.6, tone: 'main', spots: <Spot>[\n            if (s == 0) Spot('headword', label: 'Headword: lu·mi·nous', tone: 'accent'),\n            if (s == 1) Spot('pronunciation', label: 'Pronunciation', tone: 'accent'),\n            if (s == 1) Spot('pos', label: 'Part of speech', tone: 'other'),\n            if (s == 2) Spot('meaning', label: 'Numbered meanings', tone: 'accent'),\n            if (s == 2) Spot('example', label: 'Example sentence', tone: 'good'),\n            if (s == 3) Spot('etymology', label: 'Etymology', tone: 'accent'),\n            if (s == 4) Spot('derived', label: 'Related forms', tone: 'accent'),\n          ]),\n          if (s == 3) Prop('root', 'scroll', label: 'Latin lumen: light', at: P(3.2, 1.0), size: 1.1, tone: 'other'),\n          if (s == 4) Node('w1', 'luminosity', sub: 'noun', shape: 'pill', at: P(3.2, 0.4), tone: 'good'),\n          if (s == 4) Node('w2', 'luminously', sub: 'adverb', shape: 'pill', at: P(3.2, 1.6), tone: 'good'),\n        ],\n        links: <Link>[\n          if (s == 3) Link('root', 'd.etymology', tone: 'accent', bend: 0.2),\n          if (s == 4) Link('d.derived', 'w1', tone: 'muted', bend: -0.2),\n          if (s == 4) Link('d.derived', 'w2', tone: 'muted', bend: 0.2),\n        ],\n      ),\n    ],\n    values: [\n      Value('Word', 'luminous'),\n      Value('Part shown', ['headword', 'pronunciation', 'meanings', 'etymology', 'derived forms'][s]),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [360, 240],
+		"ground": true,
+		"palette": {
+			"cover": ["#B5473F", "#8E2F3A"],
+			"coverDark": ["#7A2A2E", "#5A1A26"],
+			"coverLight": ["#D9736A", "#B84A55"],
+			"paper": ["#FBF3E1", "#F2E4C4"],
+			"paperLight": ["#FFFBF0", "#FBF1DA"],
+			"paperShade": ["#E8D9B8", "#D4BF94"],
+			"pageEdge": ["#EADCBC", "#CDB88E"],
+			"pageEdgeDark": ["#C9B48C", "#A48B60"],
+			"ink": ["#3D3350", "#2E2440"],
+			"head": ["#2F2A6B", "#2A2366"],
+			"headLight": ["#5A4FB0", "#4D40A8"],
+			"pron": ["#2A9D8F", "#1F8A7E"],
+			"pronLight": ["#5CC4B6", "#3FB3A4"],
+			"pos": ["#8A5CC8", "#7646BC"],
+			"posLight": ["#B08DE6", "#9A6FDC"],
+			"num": ["#F08A5D", "#E46F45"],
+			"numLight": ["#FFB38E", "#FF9A6B"],
+			"example": ["#4F9A5E", "#3C8A4E"],
+			"exampleLight": ["#9FD8A6", "#7FCB8A"],
+			"ety": ["#B7792F", "#A0651F"],
+			"etyLight": ["#E6B566", "#D9A04A"],
+			"derived": ["#3F86C9", "#2F70B8"],
+			"derivedLight": ["#7DB4E8", "#5E9EE0"],
+			"highlight": ["#FFD84D", "#FFCC33"],
+			"ribbon": ["#E0574F", "#C83E4A"],
+			"ribbonDark": ["#A83A3A", "#8E2A36"],
+			"glow": ["#FFE8A8", "#FFD97A"]
+		},
+		"parts": {
+			"headword": {
+				"label": "Headword",
+				"at": [235, 58]
+			},
+			"pronunciation": {
+				"label": "Pronunciation",
+				"at": [299, 58]
+			},
+			"pos": {
+				"label": "Part of speech",
+				"at": [217, 75]
+			},
+			"meaning": {
+				"label": "Meaning",
+				"at": [266, 98]
+			},
+			"example": {
+				"label": "Example",
+				"at": [270, 117]
+			},
+			"etymology": {
+				"label": "Etymology",
+				"at": [252, 164]
+			},
+			"derived": {
+				"label": "Derived forms",
+				"at": [268, 186]
+			}
+		},
+		"anchors": {
+			"entry": [262, 120],
+			"left": [100, 120],
+			"spine": [180, 130],
+			"top": [180, 40],
+			"bottom": [180, 228]
+		},
+		"params": {},
+		"shapes": [
+			{
+				"d": "M180 232 m-170 0 a170 7 0 1 0 340 0 a170 7 0 1 0 -340 0",
+				"fill": "#000000/0.18",
+				"blur": 6
+			},
+			{
+				"d": "M180 50 C140 40 70 38 12 44 L10 226 C70 218 140 220 180 230 C220 220 290 218 350 226 L348 44 C290 38 220 40 180 50 Z",
+				"fill": {
+					"linear": [0, 40, 0, 230],
+					"stops": ["cover", "coverDark"]
+				}
+			},
+			{
+				"d": "M14 46 C70 40 140 42 180 52 C220 42 290 40 346 46",
+				"stroke": "coverLight/0.7",
+				"width": 2
+			},
+			{
+				"d": "M180 46 C148 34 78 32 20 40 L18 220 C78 212 148 214 180 226 Z",
+				"fill": {
+					"linear": [18, 0, 180, 0],
+					"stops": ["pageEdge", "pageEdgeDark"]
+				}
+			},
+			{
+				"d": "M180 46 C212 34 282 32 340 40 L342 220 C282 212 212 214 180 226 Z",
+				"fill": {
+					"linear": [180, 0, 342, 0],
+					"stops": ["pageEdgeDark", "pageEdge"]
+				}
+			},
+			{
+				"d": "M21 216 C78 208 148 210 180 222 C212 210 282 208 340 216",
+				"stroke": "pageEdgeDark/0.7",
+				"width": 2
+			},
+			{
+				"d": "M180 44 C150 30 80 28 26 36 L24 212 C80 204 150 206 180 218 Z",
+				"fill": {
+					"linear": [24, 0, 180, 0],
+					"stops": [["paperLight", 0], ["paper", 0.75], ["paperShade", 1]]
+				}
+			},
+			{
+				"d": "M180 44 C210 30 280 28 334 36 L336 212 C280 204 210 206 180 218 Z",
+				"fill": {
+					"linear": [180, 0, 336, 0],
+					"stops": [["paperShade", 0], ["paper", 0.2], ["paperLight", 1]]
+				}
+			},
+			{
+				"d": "M166 44 C172 46 178 50 180 54 L180 214 C176 210 172 208 164 208 Z",
+				"fill": "ink/0.16",
+				"blur": 5
+			},
+			{
+				"d": "M194 44 C188 46 182 50 180 54 L180 214 C184 210 188 208 196 208 Z",
+				"fill": "ink/0.12",
+				"blur": 5
+			},
+			{
+				"d": "M40 40 C80 32 120 32 150 38 C120 40 80 42 44 48 Z",
+				"fill": "#FFFFFF/0.5",
+				"blur": 4
+			},
+			{
+				"d": "M26 36 L24 212 M334 36 L336 212",
+				"stroke": "pageEdgeDark/0.5",
+				"width": 2
+			},
+			{
+				"d": "M40 47 L70 47 M140 47 L166 47",
+				"stroke": "ink/0.5",
+				"width": 2.4
+			},
+			{
+				"d": "M104 98 L168 98 L168 108 L104 108 Z",
+				"fill": "highlight/0.55",
+				"blur": 1
+			},
+			{
+				"d": "M102 54 L102 198",
+				"stroke": "ink/0.15",
+				"width": 2
+			},
+			{
+				"d": "M62 58 L98 58 M44 67 L98 67 M44 76 L90 76 M62 85 L98 85 M44 94 L98 94 M44 103 L96 103 M44 112 L80 112 M62 121 L98 121 M44 130 L98 130 M44 139 L92 139 M44 148 L70 148 M62 157 L98 157 M44 166 L98 166 M44 175 L86 175 M62 184 L98 184 M44 193 L94 193",
+				"stroke": "ink/0.32",
+				"width": 2.4
+			},
+			{
+				"d": "M40 58 L56 58 M40 85 L54 85 M40 121 L58 121 M40 157 L52 157 M40 184 L57 184",
+				"stroke": "ink/0.75",
+				"width": 3.2
+			},
+			{
+				"d": "M110 58 L166 58 M128 67 L166 67 M110 76 L166 76 M110 85 L150 85 M110 94 L162 94 M126 103 L166 103 M110 112 L166 112 M110 121 L158 121 M110 130 L140 130 M128 139 L166 139 M110 148 L166 148 M110 157 L160 157 M110 166 L148 166 M126 175 L166 175 M110 184 L166 184 M110 193 L152 193",
+				"stroke": "ink/0.32",
+				"width": 2.4
+			},
+			{
+				"d": "M106 67 L124 67 M106 139 L124 139 M106 175 L122 175",
+				"stroke": "ink/0.75",
+				"width": 3.2
+			},
+			{
+				"d": "M106 103 L122 103",
+				"stroke": "head",
+				"width": 3.4
+			},
+			{
+				"d": "M200 44 L324 44 Q330 44 330 50 L330 194 Q330 200 324 200 L200 200 Q194 200 194 194 L194 50 Q194 44 200 44 Z",
+				"fill": "glow/0.28",
+				"blur": 10,
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.2,
+					"period": 4
+				}
+			},
+			{
+				"d": "M200 48 L272 48 L272 68 L200 68 Z",
+				"fill": "glow/0.7",
+				"blur": 7
+			},
+			{
+				"d": "M206 52 L218 52 Q222 52 222 56 L222 60 Q222 64 218 64 L206 64 Q202 64 202 60 L202 56 Q202 52 206 52 Z",
+				"fill": {
+					"linear": [0, 52, 0, 64],
+					"stops": ["headLight", "head"]
+				},
+				"part": "headword"
+			},
+			{
+				"d": "M232 52 L242 52 Q246 52 246 56 L246 60 Q246 64 242 64 L232 64 Q228 64 228 60 L228 56 Q228 52 232 52 Z",
+				"fill": {
+					"linear": [0, 52, 0, 64],
+					"stops": ["headLight", "head"]
+				},
+				"part": "headword"
+			},
+			{
+				"d": "M256 52 L264 52 Q268 52 268 56 L268 60 Q268 64 264 64 L256 64 Q252 64 252 60 L252 56 Q252 52 256 52 Z",
+				"fill": {
+					"linear": [0, 52, 0, 64],
+					"stops": ["headLight", "head"]
+				},
+				"part": "headword"
+			},
+			{
+				"d": "M225 58 m-1.8 0 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M249 58 m-1.8 0 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0",
+				"fill": "head",
+				"part": "headword"
+			},
+			{
+				"d": "M206 55 L219 55 M232 55 L243 55 M256 55 L265 55",
+				"stroke": "#FFFFFF/0.35",
+				"width": 2
+			},
+			{
+				"d": "M276 65 L281 51 M317 65 L322 51",
+				"stroke": "pron",
+				"width": 2.5,
+				"part": "pronunciation"
+			},
+			{
+				"d": "M287 55 L311 55 Q314 55 314 58 Q314 61 311 61 L287 61 Q284 61 284 58 Q284 55 287 55 Z",
+				"fill": {
+					"linear": [0, 55, 0, 61],
+					"stops": ["pronLight", "pron"]
+				},
+				"part": "pronunciation"
+			},
+			{
+				"d": "M288 47 L290 52",
+				"stroke": "pron",
+				"width": 2.2,
+				"part": "pronunciation"
+			},
+			{
+				"d": "M207 70 L232 70 L228 80 L203 80 Z",
+				"fill": {
+					"linear": [0, 70, 0, 80],
+					"stops": ["posLight", "pos"]
+				},
+				"part": "pos"
+			},
+			{
+				"d": "M209 75 L227 75",
+				"stroke": "#FFFFFF/0.75",
+				"width": 2,
+				"part": "pos"
+			},
+			{
+				"d": "M238 75 L264 75",
+				"stroke": "ink/0.3",
+				"width": 2.4
+			},
+			{
+				"d": "M202 86 L322 86",
+				"stroke": "ink/0.12",
+				"width": 2
+			},
+			{
+				"d": "M208 94 m-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0",
+				"fill": {
+					"radial": [206, 92, 7],
+					"stops": ["numLight", "num"]
+				},
+				"part": "meaning"
+			},
+			{
+				"d": "M208 91 L208 97",
+				"stroke": "#FFFFFF/0.9",
+				"width": 2
+			},
+			{
+				"d": "M219 94 L322 94 M219 102 L296 102",
+				"stroke": "ink/0.75",
+				"width": 3,
+				"part": "meaning"
+			},
+			{
+				"d": "M220 107 L318 107 Q322 107 322 111 L322 123 Q322 127 318 127 L220 127 Q216 127 216 123 L216 111 Q216 107 220 107 Z",
+				"fill": "exampleLight/0.25",
+				"part": "example"
+			},
+			{
+				"d": "M221 110 L221 124",
+				"stroke": "example",
+				"width": 2.5,
+				"part": "example"
+			},
+			{
+				"d": "M228 113 L316 113 M228 121 L282 121",
+				"stroke": "example/0.75",
+				"width": 2.6,
+				"part": "example"
+			},
+			{
+				"d": "M256 113 L276 113",
+				"stroke": "example",
+				"width": 3.2,
+				"part": "example"
+			},
+			{
+				"d": "M208 137 m-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0",
+				"fill": {
+					"radial": [206, 135, 7],
+					"stops": ["numLight", "num"]
+				},
+				"part": "meaning"
+			},
+			{
+				"d": "M206.5 134 L206.5 140 M209.5 134 L209.5 140",
+				"stroke": "#FFFFFF/0.9",
+				"width": 2
+			},
+			{
+				"d": "M219 137 L318 137 M219 145 L268 145",
+				"stroke": "ink/0.75",
+				"width": 3,
+				"part": "meaning"
+			},
+			{
+				"d": "M202 152 L304 152 Q308 152 308 156 L308 172 Q308 176 304 176 L202 176 Q198 176 198 172 L198 156 Q198 152 202 152 Z",
+				"fill": "etyLight/0.2",
+				"part": "etymology"
+			},
+			{
+				"d": "M207 155 L202 155 L202 173 L207 173 M299 155 L304 155 L304 173 L299 173",
+				"stroke": "ety",
+				"width": 2.5,
+				"part": "etymology"
+			},
+			{
+				"d": "M213 161 L235 161 Q238 161 238 164 Q238 167 235 167 L213 167 Q210 167 210 164 Q210 161 213 161 Z",
+				"fill": {
+					"linear": [0, 161, 0, 167],
+					"stops": ["etyLight", "ety"]
+				},
+				"part": "etymology"
+			},
+			{
+				"d": "M243 164 L256 164 M252 160 L256 164 L252 168",
+				"stroke": "ety",
+				"width": 2.2,
+				"part": "etymology"
+			},
+			{
+				"d": "M264 161 L292 161 Q295 161 295 164 Q295 167 292 167 L264 167 Q261 167 261 164 Q261 161 264 161 Z",
+				"fill": "ink/0.55",
+				"part": "etymology"
+			},
+			{
+				"d": "M206 181 L210 186 L206 191 L202 186 Z",
+				"fill": "derived",
+				"part": "derived"
+			},
+			{
+				"d": "M219 181 L241 181 Q246 181 246 186 Q246 191 241 191 L219 191 Q214 191 214 186 Q214 181 219 181 Z",
+				"fill": {
+					"linear": [0, 181, 0, 191],
+					"stops": ["derivedLight", "derived"]
+				},
+				"part": "derived"
+			},
+			{
+				"d": "M257 181 L279 181 Q284 181 284 186 Q284 191 279 191 L257 191 Q252 191 252 186 Q252 181 257 181 Z",
+				"fill": {
+					"linear": [0, 181, 0, 191],
+					"stops": ["derivedLight", "derived"]
+				},
+				"part": "derived"
+			},
+			{
+				"d": "M295 181 L317 181 Q322 181 322 186 Q322 191 317 191 L295 191 Q290 191 290 186 Q290 181 295 181 Z",
+				"fill": {
+					"linear": [0, 181, 0, 191],
+					"stops": ["derivedLight", "derived"]
+				},
+				"part": "derived"
+			},
+			{
+				"d": "M220 186 L238 186 M258 186 L276 186 M296 186 L314 186",
+				"stroke": "#FFFFFF/0.7",
+				"width": 2
+			},
+			{
+				"d": "M333 64 L339 64 Q342 64 342 67 L342 77 Q342 80 339 80 L333 80 Z M333 144 L339 144 Q342 144 342 147 L342 157 Q342 160 339 160 L333 160 Z",
+				"fill": {
+					"linear": [333, 0, 342, 0],
+					"stops": ["coverLight", "cover"]
+				}
+			},
+			{
+				"d": "M333 104 L339 104 Q342 104 342 107 L342 117 Q342 120 339 120 L333 120 Z",
+				"fill": {
+					"linear": [333, 0, 342, 0],
+					"stops": ["highlight", "etyLight"]
+				}
+			},
+			{
+				"d": "M183 40 L190 40 L190 234 L186.5 229 L183 234 Z",
+				"fill": {
+					"linear": [183, 0, 190, 0],
+					"stops": ["ribbon", "ribbonDark"]
+				},
+				"motion": {
+					"kind": "sway",
+					"amount": 1.5,
+					"period": 5,
+					"origin": [186, 40]
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/dictionary-entry-open-night.png",
+		"day": "renders/dictionary-entry-open-day.png"
+	},
+	"checks": {
+		"look": 61,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 3,
+			"fit": 4,
+			"setting": 2,
+			"polish": 4
+		},
+		"note": "The dictionary is recognisable but sits small on the left with its right-page content reduced to abstract bars, and the starry night and plain day backdrops have nothing to do with a dictionary, leaving the stage mostly empty and the labels small.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

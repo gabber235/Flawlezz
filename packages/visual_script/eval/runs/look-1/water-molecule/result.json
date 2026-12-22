@@ -1,0 +1,32 @@
+{
+  "id": "water-molecule",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16771,
+      "outputTokens": 3241,
+      "compileMs": 115,
+      "checkMs": 14,
+      "layoutMs": 167,
+      "firstFrameMs": 24,
+      "totalMs": 17091,
+      "lines": 42,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The molecule is small and thin-lined in the middle of a mostly empty stage, with the partial-charge badges showing missing-glyph boxes instead of delta symbols and floating loosely away from the atoms, over a generic tiled-wall backdrop.",
+    "ms": 3465
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "photosynthesis",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 48,
+    "hits": [
+      {
+        "id": "reaction-equation",
+        "score": 0.363
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16627,
+      "outputTokens": 3676,
+      "compileMs": 58,
+      "checkMs": 10,
+      "layoutMs": 72,
+      "firstFrameMs": 10,
+      "totalMs": 16777,
+      "lines": 39,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The scene is sparse with small, scattered elements (tiny sugar and oxygen marks, a generic leaf shape) in lots of empty space, and the large white carbon dioxide cloud overlaps the tree and hill edge while the generic hills backdrop adds little to the photosynthesis story.",
+    "ms": 3684
+  }
+}

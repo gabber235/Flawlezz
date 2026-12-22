@@ -1,0 +1,47 @@
+{
+  "id": "binary-search",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 25,
+    "hits": [
+      {
+        "id": "sorted-bookshelf",
+        "score": 0.36
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 10988,
+      "outputTokens": 2388,
+      "reasoningTokens": 1707,
+      "thinkMs": 9293,
+      "turns": 1,
+      "compileMs": 44,
+      "checkMs": 6,
+      "layoutMs": 159,
+      "firstFrameMs": 21,
+      "totalMs": 11218,
+      "lines": 46,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "It's a generic bar chart on a plain gradient backdrop, with the highlighted bar only slightly distinct and small number labels, so it reads as a chart rather than an illustrated scene for binary search.",
+    "ms": 3222
+  }
+}

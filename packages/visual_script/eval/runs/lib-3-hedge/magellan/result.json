@@ -1,0 +1,104 @@
+{
+  "id": "magellan",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 213,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 27545,
+      "outputTokens": 5782,
+      "compileMs": 44,
+      "checkMs": 6,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 27595,
+      "lines": 49,
+      "errors": [
+        "Step 1: The link from \"sev\" to \"rio\" runs through \"fleet\". Move \"fleet\" off the line between them, or bend the link.",
+        "Step 1: The link from \"cape\" to \"sev\" runs through \"rio\". Move \"rio\" off the line between them, or bend the link.",
+        "Step 1: The link from \"cape\" to \"sev\" runs through \"fleet\". Move \"fleet\" off the line between them, or bend the link.",
+        "Step 1: Things \"sev\" and \"fleet\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"rio\" and \"str\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: Things \"str\" and \"cape\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: The link from \"str\" to \"phl\" runs through \"rio\". Move \"rio\" off the line between them, or bend the link.",
+        "Step 1: The link from \"cape\" to \"sev\" runs through \"str\". Move \"str\" off the line between them, or bend the link.",
+        "Step 1: The label \"Home\" of the link from \"cape\" to \"sev\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The link from \"sev\" to \"rio\" runs through \"fleet\". Move \"fleet\" off the line between them, or bend the link.",
+        "Step 2: The link from \"str\" to \"phl\" runs through \"rio\". Move \"rio\" off the line between them, or bend the link.",
+        "Step 2: The link from \"cape\" to \"sev\" runs through \"rio\". Move \"rio\" off the line between them, or bend the link."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 38007,
+      "outputTokens": 8362,
+      "compileMs": 45,
+      "checkMs": 7,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 38059,
+      "lines": 68,
+      "errors": [
+        "Step 1: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 1: The link from \"strait\" to \"guam\" runs through \"brazil\". Move \"brazil\" off the line between them, or bend the link.",
+        "Step 1: The link from \"guam\" to \"cebu\" runs through \"tidore\". Move \"tidore\" off the line between them, or bend the link.",
+        "Step 1: The link from \"tidore\" to \"cape\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 1: The label \"Rio de Janeiro\" of prop \"brazil\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 3: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 3: The link from \"strait\" to \"guam\" runs through \"brazil\". Move \"brazil\" off the line between them, or bend the link.",
+        "Step 3: The link from \"guam\" to \"cebu\" runs through \"tidore\". Move \"tidore\" off the line between them, or bend the link.",
+        "Step 3: The link from \"tidore\" to \"cape\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 3: The label \"Rio de Janeiro\" of prop \"brazil\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 16346,
+      "outputTokens": 3238,
+      "compileMs": 40,
+      "checkMs": 6,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 16392,
+      "lines": 68,
+      "errors": [
+        "Step 1: Things \"guam\" and \"tidore\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 1: The link from \"strait\" to \"guam\" runs through \"brazil\". Move \"brazil\" off the line between them, or bend the link.",
+        "Step 1: The link from \"guam\" to \"cebu\" runs through \"tidore\". Move \"tidore\" off the line between them, or bend the link.",
+        "Step 1: The link from \"tidore\" to \"cape\" runs through \"cebu\". Move \"cebu\" off the line between them, or bend the link.",
+        "Step 1: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 2: The link from \"strait\" to \"guam\" runs through \"brazil\". Move \"brazil\" off the line between them, or bend the link.",
+        "Step 2: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link.",
+        "Step 3: Things \"guam\" and \"tidore\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 3: The link from \"strait\" to \"guam\" runs through \"brazil\". Move \"brazil\" off the line between them, or bend the link.",
+        "Step 3: The link from \"guam\" to \"cebu\" runs through \"tidore\". Move \"tidore\" off the line between them, or bend the link.",
+        "Step 3: The link from \"tidore\" to \"cape\" runs through \"cebu\". Move \"cebu\" off the line between them, or bend the link.",
+        "Step 3: The link from \"cape\" to \"spain\" runs through \"strait\". Move \"strait\" off the line between them, or bend the link."
+      ]
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The scene is a loose scatter of label pills, flags and crossing arrows over a faint map with no hero subject (no ship or clear globe route), and the arrows overlap the labels and each other, so the voyage is hard to read.",
+    "ms": 3121
+  }
+}

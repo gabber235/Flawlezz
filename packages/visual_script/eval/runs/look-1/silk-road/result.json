@@ -1,0 +1,32 @@
+{
+  "id": "silk-road",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20409,
+      "outputTokens": 4020,
+      "compileMs": 186,
+      "checkMs": 661,
+      "layoutMs": 521,
+      "firstFrameMs": 118,
+      "totalMs": 21895,
+      "lines": 50,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The scene is a sparse scatter of identical small market stalls and a castle on a mostly empty map with no visible route line, rivers or terrain, so nothing dominates and it reads as a generic diagram rather than a Silk Road map.",
+    "ms": 3854
+  }
+}

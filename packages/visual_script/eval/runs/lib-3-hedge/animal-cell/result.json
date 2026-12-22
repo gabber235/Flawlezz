@@ -1,0 +1,56 @@
+{
+  "id": "animal-cell",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 73,
+    "hits": [
+      {
+        "id": "neuron",
+        "score": 0.383
+      }
+    ]
+  },
+  "searches": [
+    {
+      "query": "endoplasmic reticulum cell",
+      "ms": 0.088,
+      "loadMs": 15,
+      "hits": [
+        "neuron",
+        "salt-crystal-lattice",
+        "honeycomb-frame",
+        "maze-grid"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 10953,
+      "outputTokens": 2416,
+      "compileMs": 66,
+      "checkMs": 10,
+      "layoutMs": 290,
+      "firstFrameMs": 26,
+      "totalMs": 11345,
+      "lines": 28,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 3,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The organelles are small, flat and scattered with the endoplasmic reticulum shown only as a text pill (no actual drawing), the Golgi is tiny, and the generic cell backdrop gives no clear hero subject or atmospheric setting.",
+    "ms": 3393
+  }
+}

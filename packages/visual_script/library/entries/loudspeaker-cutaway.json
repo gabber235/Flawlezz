@@ -1,0 +1,644 @@
+{
+	"id": "loudspeaker-cutaway",
+	"version": 2,
+	"kind": "subject",
+	"title": "Loudspeaker cutaway",
+	"description": "A cone loudspeaker cut in half, showing the paper cone, dust cap, rubber surround, copper voice coil in the gap of a permanent magnet, the metal frame and the input terminals with their wires. The drive param pushes the cone out and pulls it in, and sound waves leave the front. Use it for electromagnetism, the motor effect, turning an electrical signal into sound, audio technology and amplification.",
+	"tags": [
+		"loudspeaker",
+		"speaker",
+		"cutaway",
+		"cone",
+		"voice coil",
+		"permanent magnet",
+		"electromagnet",
+		"electromagnetism",
+		"motor effect",
+		"sound",
+		"sound waves",
+		"audio",
+		"signal",
+		"amplifier",
+		"amplification",
+		"transducer",
+		"vibration",
+		"physics"
+	],
+	"kinds": ["sound", "mechanisms and motion"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: sound, mechanisms and motion"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		},
+		{
+			"version": 2,
+			"change": "example: removed the crowded link label, spread the scene and made the speaker bigger; art: outlines and rims on magnet, frame and cone for depth"
+		},
+		{
+			"version": 2,
+			"change": "repaired after checks"
+		}
+	],
+	"usage": "Subject('spk', 'loudspeaker-cutaway', at: P(0, 0), size: 3.8, spots: [Spot('voice_coil', label: 'Voice coil')], params: [Param('drive', 0.9)])\n// parts: cone, dust_cap, surround, voice_coil, magnet, frame, terminals. anchors: input (wire ends, left), output (in front of the cone, right), back, front. param drive 0..1: 0 cone pulled in, 0.5 at rest, 1 pushed out; sound waves grow with it",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How a loudspeaker makes sound',\n  steps: ['Signal in', 'Coil in a magnet', 'Push and pull', 'Sound out'],\n  inputs: [Input('drive', 'Signal', 0.9, min: 0, max: 1)],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final drive = f.step == 0 ? 0.5 : f.step == 1 ? 0.7 : f.number('drive');\n  final spots = [\n    [Spot('terminals', label: 'Terminals', tone: 'accent'), Spot('voice_coil', label: 'Voice coil')],\n    [Spot('voice_coil', label: 'Voice coil', tone: 'accent'), Spot('magnet', label: 'Permanent magnet')],\n    [Spot('cone', label: 'Cone', tone: 'accent'), Spot('surround', label: 'Surround')],\n    [Spot('cone', label: 'Cone', tone: 'accent')],\n  ][f.step];\n  return Scene(\n    caption: [\n      'The amplifier sends an alternating current through the terminals and up to the voice coil.',\n      'The current turns the voice coil into an electromagnet that sits in the field of a permanent magnet.',\n      'When the current flips direction the coil is pushed and pulled, and the cone moves out and in with it.',\n      'The moving cone squeezes and stretches the air, and those pressure waves reach the ear as sound.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Prop('amp', 'chip', label: 'Amplifier', at: P(-3.8, 1.6), size: 1, tone: f.step == 0 ? 'accent' : 'muted'),\n          Subject('spk', 'loudspeaker-cutaway', at: P(0, 0), size: 3.8, spots: spots, params: [Param('drive', drive)]),\n          Prop('ear', 'person', label: 'Listener', at: P(4.6, 0.3), size: 1.2, tone: f.step == 3 ? 'accent' : 'muted'),\n        ],\n        links: [\n          Link('amp', 'spk.input', label: 'signal', tone: f.step == 0 ? 'accent' : 'muted'),\n          if (f.step == 3) Link('spk.output', 'ear', style: 'dashed', tone: 'accent'),\n        ],\n        tokens: [\n          if (f.step <= 1) Token('sig', 'amp', 'spk.input', label: 'AC', tone: 'accent'),\n          if (f.step == 3) Token('wave', 'spk.output', 'ear', tone: 'accent'),\n        ],\n      ),\n    ],\n    values: [\n      Value('Current', drive > 0.55 ? 'forward' : drive < 0.45 ? 'reversed' : 'none'),\n      Value('Cone', drive > 0.55 ? 'pushed out' : drive < 0.45 ? 'pulled in' : 'at rest'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [276, 240],
+		"ground": false,
+		"palette": {
+			"paper": ["#F6E6CB", "#E2C69D"],
+			"paperDark": ["#C9A47A", "#A07C55"],
+			"cap": ["#9A8BDE", "#8273D8"],
+			"capDark": ["#4F4194", "#3A2D7A"],
+			"surround": ["#4A4466", "#2E2A4C"],
+			"surroundLight": ["#8A83AC", "#6C6498"],
+			"steel": ["#C9CDE0", "#A3A9CC"],
+			"steelDark": ["#7F86A8", "#5A6090"],
+			"steelLight": ["#F4F5FB", "#D9DCF0"],
+			"magnet": ["#F07A6A", "#EE6355"],
+			"magnetDark": ["#B8443F", "#8E2E36"],
+			"copper": ["#F0A35A", "#F5AE62"],
+			"copperDark": ["#B8692E", "#9E5522"],
+			"frame": ["#9AA0C8", "#7880B4"],
+			"frameDark": ["#5D6492", "#444B80"],
+			"spider": ["#E3C48E", "#C9A66B"],
+			"block": ["#4A4068", "#2C2548"],
+			"gold": ["#E5B04A", "#FFC85A"],
+			"wireRed": ["#E5534B", "#FF6B60"],
+			"wireDark": ["#3B3550", "#9A93C2"],
+			"field": ["#8FD3FF", "#7FD0FF"],
+			"wave": ["#7C6BC4", "#FFD36B"]
+		},
+		"parts": {
+			"cone": {
+				"label": "Cone",
+				"at": [165, 92]
+			},
+			"dust_cap": {
+				"label": "Dust cap",
+				"at": [140, 120]
+			},
+			"surround": {
+				"label": "Surround",
+				"at": [196, 20]
+			},
+			"voice_coil": {
+				"label": "Voice coil",
+				"at": [90, 103]
+			},
+			"magnet": {
+				"label": "Permanent magnet",
+				"at": [57, 80]
+			},
+			"frame": {
+				"label": "Frame",
+				"at": [160, 44]
+			},
+			"terminals": {
+				"label": "Terminals",
+				"at": [117, 189]
+			}
+		},
+		"anchors": {
+			"input": [16, 227],
+			"output": [264, 120],
+			"back": [24, 120],
+			"front": [214, 120]
+		},
+		"params": {
+			"drive": {
+				"min": 0,
+				"max": 1,
+				"value": 0.5,
+				"about": "signal on the coil: 0 cone pulled in, 0.5 at rest, 1 pushed out; sound waves grow with it"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M150 120 m-110 0 a110 112 0 1 0 220 0 a110 112 0 1 0 -220 0",
+				"fill": "field/0.10",
+				"blur": 24
+			},
+			{
+				"d": "M62 120 m-44 0 a44 70 0 1 0 88 0 a44 70 0 1 0 -88 0",
+				"fill": "block/0.25",
+				"blur": 14
+			},
+			{
+				"d": "M126 186 C142 172 134 150 112 134",
+				"stroke": "copper",
+				"width": 2,
+				"part": "terminals"
+			},
+			{
+				"d": "M30 58 L40 58 L40 182 L30 182 Q24 182 24 176 L24 64 Q24 58 30 58 Z",
+				"fill": {
+					"linear": [24, 58, 40, 182],
+					"stops": ["steelLight", "steelDark"]
+				},
+				"part": "magnet"
+			},
+			{
+				"d": "M30 58 L40 58 L40 182 L30 182 Q24 182 24 176 L24 64 Q24 58 30 58 Z",
+				"stroke": "steelDark",
+				"width": 2
+			},
+			{
+				"d": "M28 66 L28 172",
+				"stroke": "#FFFFFF/0.55",
+				"width": 2,
+				"blur": 0.8
+			},
+			{
+				"d": "M44 62 L70 62 Q74 62 74 66 L74 94 Q74 98 70 98 L44 98 Q40 98 40 94 L40 66 Q40 62 44 62 Z",
+				"fill": {
+					"linear": [40, 62, 74, 98],
+					"stops": ["magnet", "magnetDark"]
+				},
+				"part": "magnet"
+			},
+			{
+				"d": "M44 142 L70 142 Q74 142 74 146 L74 174 Q74 178 70 178 L44 178 Q40 178 40 174 L40 146 Q40 142 44 142 Z",
+				"fill": {
+					"linear": [40, 142, 74, 178],
+					"stops": ["magnet", "magnetDark"]
+				},
+				"part": "magnet"
+			},
+			{
+				"d": "M44 62 L70 62 Q74 62 74 66 L74 94 Q74 98 70 98 L44 98 Q40 98 40 94 L40 66 Q40 62 44 62 Z M44 142 L70 142 Q74 142 74 146 L74 174 Q74 178 70 178 L44 178 Q40 178 40 174 L40 146 Q40 142 44 142 Z",
+				"stroke": "magnetDark",
+				"width": 2
+			},
+			{
+				"d": "M47 67 L67 67 M47 147 L67 147",
+				"stroke": "#FFFFFF/0.4",
+				"width": 3,
+				"blur": 1
+			},
+			{
+				"d": "M74 60 L96 60 Q100 60 100 64 L100 98 L74 98 Z",
+				"fill": {
+					"linear": [74, 60, 100, 98],
+					"stops": ["steelLight", "steelDark"]
+				},
+				"part": "magnet"
+			},
+			{
+				"d": "M74 142 L100 142 L100 176 Q100 180 96 180 L74 180 Z",
+				"fill": {
+					"linear": [74, 142, 100, 180],
+					"stops": ["steel", "steelDark"]
+				},
+				"part": "magnet"
+			},
+			{
+				"d": "M74 60 L96 60 Q100 60 100 64 L100 98 L74 98 Z M74 142 L100 142 L100 176 Q100 180 96 180 L74 180 Z",
+				"stroke": "steelDark",
+				"width": 2
+			},
+			{
+				"d": "M40 111 L98 111 Q102 111 102 115 L102 125 Q102 129 98 129 L40 129 Z",
+				"fill": {
+					"linear": [0, 111, 0, 129],
+					"stops": ["steelLight", "steelDark"]
+				},
+				"part": "magnet"
+			},
+			{
+				"d": "M44 114 L96 114",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2,
+				"blur": 0.8
+			},
+			{
+				"d": "M74 98 L104 98 L104 111 L74 111 Z",
+				"fill": "field/0.45",
+				"blur": 6
+			},
+			{
+				"d": "M74 129 L104 129 L104 142 L74 142 Z",
+				"fill": "field/0.45",
+				"blur": 6
+			},
+			{
+				"d": "M100 60 L122 60 L198 12 L214 12 L214 24 L204 24 L126 72 L100 72 Z",
+				"fill": {
+					"linear": [100, 12, 214, 72],
+					"stops": ["frame", "frameDark"]
+				},
+				"part": "frame"
+			},
+			{
+				"d": "M100 180 L122 180 L198 228 L214 228 L214 216 L204 216 L126 168 L100 168 Z",
+				"fill": {
+					"linear": [100, 168, 214, 228],
+					"stops": ["frame", "frameDark"]
+				},
+				"part": "frame"
+			},
+			{
+				"d": "M126 72 L204 24 M126 168 L204 216",
+				"stroke": "frameDark",
+				"width": 2.5
+			},
+			{
+				"d": "M122 62 L198 14 M204 14 L212 14",
+				"stroke": "steelLight/0.6",
+				"width": 2
+			},
+			{
+				"d": "M118 107 L113 101 L121 95 L113 89 L121 83 L113 77 L118 72",
+				"stroke": "spider",
+				"width": 2.5
+			},
+			{
+				"d": "M118 133 L113 139 L121 145 L113 151 L121 157 L113 163 L118 168",
+				"stroke": "spider",
+				"width": 2.5
+			},
+			{
+				"d": "M124 108 C148 86 168 56 188 32 L188 208 C168 184 148 154 124 132 Z",
+				"fill": {
+					"linear": [124, 0, 188, 0],
+					"stops": ["paperDark", "paper"]
+				},
+				"part": "cone",
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.02,
+					"period": 0.5,
+					"origin": [124, 120]
+				}
+			},
+			{
+				"d": "M124 120 L188 120 L188 208 C168 184 148 154 124 132 Z",
+				"fill": "paperDark/0.25",
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.02,
+					"period": 0.5,
+					"origin": [124, 120]
+				}
+			},
+			{
+				"d": "M172 120 m-14 0 a14 56 0 1 0 28 0 a14 56 0 1 0 -28 0",
+				"fill": "paper/0.6",
+				"blur": 12,
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.02,
+					"period": 0.5,
+					"origin": [124, 120]
+				}
+			},
+			{
+				"d": "M150 84 C142 102 142 138 150 156 M172 54 C160 90 160 150 172 186",
+				"stroke": "paperDark/0.5",
+				"width": 2,
+				"part": "cone",
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.02,
+					"period": 0.5,
+					"origin": [124, 120]
+				}
+			},
+			{
+				"d": "M188 34 L188 206",
+				"stroke": "paperDark/0.6",
+				"width": 3,
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.02,
+					"period": 0.5,
+					"origin": [124, 120]
+				}
+			},
+			{
+				"d": "M124 108 C148 86 168 56 188 32",
+				"stroke": "paperDark",
+				"width": 5,
+				"part": "cone",
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.02,
+					"period": 0.5,
+					"origin": [124, 120]
+				}
+			},
+			{
+				"d": "M124 132 C148 154 168 184 188 208",
+				"stroke": "paperDark",
+				"width": 5,
+				"part": "cone",
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.02,
+					"period": 0.5,
+					"origin": [124, 120]
+				}
+			},
+			{
+				"d": "M134 102 C150 88 166 66 180 46",
+				"stroke": "#FFFFFF/0.45",
+				"width": 3,
+				"blur": 1.5,
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.02,
+					"period": 0.5,
+					"origin": [124, 120]
+				}
+			},
+			{
+				"d": "M76 107 L124 107 L124 110 L76 110 Z",
+				"fill": "paperDark",
+				"part": "voice_coil",
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				}
+			},
+			{
+				"d": "M76 130 L124 130 L124 133 L76 133 Z",
+				"fill": "paperDark",
+				"part": "voice_coil",
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				}
+			},
+			{
+				"d": "M82 99 L98 99 Q101 99 101 102 L101 104 Q101 107 98 107 L82 107 Q79 107 79 104 L79 102 Q79 99 82 99 Z",
+				"fill": {
+					"linear": [0, 99, 0, 107],
+					"stops": ["copper", "copperDark"]
+				},
+				"part": "voice_coil",
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				}
+			},
+			{
+				"d": "M82 133 L98 133 Q101 133 101 136 L101 138 Q101 141 98 141 L82 141 Q79 141 79 138 L79 136 Q79 133 82 133 Z",
+				"fill": {
+					"linear": [0, 133, 0, 141],
+					"stops": ["copper", "copperDark"]
+				},
+				"part": "voice_coil",
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				}
+			},
+			{
+				"d": "M83 99 L83 107 M87 99 L87 107 M91 99 L91 107 M95 99 L95 107 M83 133 L83 141 M87 133 L87 141 M91 133 L91 141 M95 133 L95 141",
+				"stroke": "copperDark/0.7",
+				"width": 2,
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				}
+			},
+			{
+				"d": "M81 100.5 L99 100.5 M81 134.5 L99 134.5",
+				"stroke": "#FFFFFF/0.35",
+				"width": 2,
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				}
+			},
+			{
+				"d": "M124 108 C140 108 148 114 148 120 C148 126 140 132 124 132 Z",
+				"fill": {
+					"radial": [132, 112, 24],
+					"stops": ["cap", "capDark"]
+				},
+				"part": "dust_cap",
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.02,
+					"period": 0.5,
+					"origin": [124, 120]
+				}
+			},
+			{
+				"d": "M124 108 C140 108 148 114 148 120 C148 126 140 132 124 132",
+				"stroke": "capDark",
+				"width": 2,
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.02,
+					"period": 0.5,
+					"origin": [124, 120]
+				}
+			},
+			{
+				"d": "M129 112 C137 112 141 115 143 118",
+				"stroke": "#FFFFFF/0.5",
+				"width": 2.5,
+				"blur": 0.8,
+				"change": {
+					"param": "drive",
+					"translate": [[-5, 0], [5, 0]]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.02,
+					"period": 0.5,
+					"origin": [124, 120]
+				}
+			},
+			{
+				"d": "M188 32 C186 18 202 12 206 22",
+				"stroke": "surround",
+				"width": 7,
+				"part": "surround",
+				"change": {
+					"param": "drive",
+					"translate": [[-2.5, 0], [2.5, 0]]
+				}
+			},
+			{
+				"d": "M188 208 C186 222 202 228 206 218",
+				"stroke": "surround",
+				"width": 7,
+				"part": "surround",
+				"change": {
+					"param": "drive",
+					"translate": [[-2.5, 0], [2.5, 0]]
+				}
+			},
+			{
+				"d": "M190 27 C191 19 198 16 202 18 M190 213 C191 221 198 224 202 222",
+				"stroke": "surroundLight/0.8",
+				"width": 2,
+				"change": {
+					"param": "drive",
+					"translate": [[-2.5, 0], [2.5, 0]]
+				}
+			},
+			{
+				"d": "M108 182 L126 182 Q130 182 130 186 L130 192 Q130 196 126 196 L108 196 Q104 196 104 192 L104 186 Q104 182 108 182 Z",
+				"fill": {
+					"linear": [104, 182, 130, 196],
+					"stops": ["frameDark", "block"]
+				},
+				"part": "terminals"
+			},
+			{
+				"d": "M111 189 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": {
+					"radial": [110, 188, 5],
+					"stops": ["#FFF3C4", "gold"]
+				},
+				"part": "terminals"
+			},
+			{
+				"d": "M123 189 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": {
+					"radial": [122, 188, 5],
+					"stops": ["#FFF3C4", "gold"]
+				},
+				"part": "terminals"
+			},
+			{
+				"d": "M111 193 C110 214 70 224 18 222",
+				"stroke": "wireRed",
+				"width": 4,
+				"part": "terminals"
+			},
+			{
+				"d": "M123 193 C123 222 80 234 18 232",
+				"stroke": "wireDark",
+				"width": 4,
+				"part": "terminals"
+			},
+			{
+				"d": "M12 222 L19 222 M12 232 L19 232",
+				"stroke": "copper",
+				"width": 3
+			},
+			{
+				"d": "M244 120 m-22 0 a22 60 0 1 0 44 0 a22 60 0 1 0 -44 0",
+				"fill": "wave/0.18",
+				"blur": 16,
+				"change": {
+					"param": "drive",
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M224 84 C234 104 234 136 224 156",
+				"stroke": "wave",
+				"width": 4,
+				"change": {
+					"param": "drive",
+					"opacity": [0.15, 1]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.06,
+					"period": 0.5,
+					"origin": [200, 120]
+				}
+			},
+			{
+				"d": "M238 70 C252 96 252 144 238 170",
+				"stroke": "wave/0.75",
+				"width": 4,
+				"change": {
+					"param": "drive",
+					"opacity": [0.1, 1]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.06,
+					"period": 0.5,
+					"origin": [200, 120]
+				}
+			},
+			{
+				"d": "M252 58 C270 90 270 150 252 182",
+				"stroke": "wave/0.5",
+				"width": 4,
+				"change": {
+					"param": "drive",
+					"opacity": [0.05, 1]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.06,
+					"period": 0.5,
+					"origin": [200, 120]
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/loudspeaker-cutaway-night.png",
+		"day": "renders/loudspeaker-cutaway-day.png"
+	},
+	"checks": {
+		"look": 75,
+		"scores": {
+			"fill": 4,
+			"focus": 4,
+			"depth": 4,
+			"type": 4,
+			"fit": 5,
+			"setting": 3,
+			"polish": 4
+		},
+		"note": "The setting is a generic tiled lab wall with faint flasks that doesn't relate to speakers or audio, and the small amplifier and wire detail in the corner feels minor compared with the speaker.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

@@ -1,0 +1,42 @@
+{
+  "id": "moon-phases",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 19,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 8205,
+      "outputTokens": 1615,
+      "reasoningTokens": 1076,
+      "thinkMs": 7311,
+      "turns": 1,
+      "compileMs": 43,
+      "checkMs": 3,
+      "layoutMs": 145,
+      "firstFrameMs": 11,
+      "totalMs": 8407,
+      "lines": 27,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The Moon is a tiny, fully lit disc with no visible phase, orbit path or light rays, so the scene doesn't actually show the last quarter, and in the day render the Moon nearly disappears into the pale background.",
+    "ms": 3840
+  }
+}

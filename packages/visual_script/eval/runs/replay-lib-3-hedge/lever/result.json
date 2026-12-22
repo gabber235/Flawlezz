@@ -1,0 +1,37 @@
+{
+  "id": "lever",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 27765,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 81,
+      "checkMs": 5,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 27851,
+      "lines": 53,
+      "errors": [
+        "Step 1: The scene has 5 values; show at most 4.",
+        "Step 2: The scene has 5 values; show at most 4.",
+        "Step 3: The scene has 5 values; show at most 4.",
+        "Step 1 with load = 100: The scene has 5 values; show at most 4.",
+        "Step 2 with load = 100: The scene has 5 values; show at most 4.",
+        "Step 3 with load = 100: The scene has 5 values; show at most 4.",
+        "Step 1 with load = 600: The scene has 5 values; show at most 4.",
+        "Step 2 with load = 600: The scene has 5 values; show at most 4.",
+        "Step 3 with load = 600: The scene has 5 values; show at most 4.",
+        "Step 1 with fulcrum = 1: The scene has 5 values; show at most 4.",
+        "Step 2 with fulcrum = 1: The scene has 5 values; show at most 4.",
+        "Step 3 with fulcrum = 1: The scene has 5 values; show at most 4."
+      ]
+    }
+  ]
+}

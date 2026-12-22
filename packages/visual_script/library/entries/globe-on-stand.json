@@ -1,0 +1,570 @@
+{
+	"id": "globe-on-stand",
+	"version": 2,
+	"kind": "subject",
+	"title": "Tilted globe on stand",
+	"description": "A desk globe on a brass meridian ring and turned wooden stand, its axis tilted 23.5 degrees, with latitude and longitude lines, the equator, the tropics, the prime meridian and visible continents. Param turn spins it from Europe and Africa toward the Americas; tilt sets the axial tilt. For seasons, time zones, latitude and longitude, and day and night.",
+	"tags": [
+		"globe",
+		"earth",
+		"desk globe",
+		"axial tilt",
+		"axis",
+		"seasons",
+		"equator",
+		"tropics",
+		"latitude",
+		"longitude",
+		"prime meridian",
+		"time zones",
+		"day and night",
+		"rotation",
+		"north pole",
+		"geography",
+		"continents",
+		"meridian ring",
+		"voyage around the world",
+		"exploration",
+		"explorers",
+		"age of discovery",
+		"circumnavigation"
+	],
+	"kinds": ["maps", "cycles and processes"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: maps, cycles and processes"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		},
+		{
+			"version": 2,
+			"change": "tags for voyages and exploration, which the map shows but no tag named"
+		}
+	],
+	"usage": "Subject('g', 'globe-on-stand', at: P(0, 0), size: 3, spots: [Spot('equator', label: 'Equator')], params: [Param('tilt', 23.5), Param('turn', 0)])\n// parts: axis, north-pole, equator, tropics, prime-meridian, meridian-ring, stand. anchors: north, south, left, right, base. params: tilt 0..30 degrees (axis, grid, poles), turn 0..1 (0 Europe and Africa face, 1 the Americas)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Why Earth has seasons and days',\n  steps: ['A model Earth', 'The tilted axis', 'Equator and tropics', 'One turn a day'],\n  inputs: [Input('turn', 'Turn the globe', 0.3, min: 0, max: 1)],\n  look: 'space',\n);\n\nScene frame(Frame f) {\n  final turn = f.step == 3 ? f.number('turn') : 0.0;\n  final spots = <Spot>[\n    if (f.step == 0) Spot('meridian-ring', label: 'Meridian ring'),\n    if (f.step == 0) Spot('stand', label: 'Stand'),\n    if (f.step == 1) Spot('axis', label: 'Axis', tone: 'accent'),\n    if (f.step == 1) Spot('north-pole', label: 'North Pole'),\n    if (f.step == 2) Spot('equator', label: 'Equator', tone: 'accent'),\n    if (f.step == 2) Spot('tropics', label: 'Tropics'),\n    if (f.step == 3) Spot('prime-meridian', label: 'Prime meridian', tone: 'accent'),\n  ];\n  return Scene(\n    caption: [\n      'A desk globe is a small model of Earth, held in a brass meridian ring on a wooden stand.',\n      'Earth spins around an axis that leans 23.5 degrees from upright, always toward the same star.',\n      'Because of the tilt, the overhead sun drifts between the two tropics over a year: that makes the seasons.',\n      'Turning the globe is time passing: each place moves from sunlight toward night, one turn a day.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Prop('sun', 'sun', label: 'Sun', at: P(-4, 0), size: 1.2, tone: f.step >= 2 ? 'accent' : 'muted'),\n          Subject('g', 'globe-on-stand', at: P(1, 0), size: 3.2, spots: spots,\n              params: [Param('tilt', 23.5), Param('turn', turn)]),\n        ],\n        links: [Link('sun', 'g.left', label: 'sunlight', style: 'dashed', tone: f.step >= 2 ? 'accent' : 'muted')],\n      ),\n    ],\n    values: [\n      Value('Axial tilt', '23.5°'),\n      Value('Time passed', (turn * 6).round(), unit: 'h'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [240, 300],
+		"ground": true,
+		"palette": {
+			"ocean": ["#4FA3E0", "#3B7FD6"],
+			"oceanLight": ["#8FD0F5", "#6FB4F2"],
+			"oceanDark": ["#1F5FA8", "#1B3A8C"],
+			"land": ["#7CC47A", "#5FB36E"],
+			"landLight": ["#B6E39A", "#93D98C"],
+			"landDark": ["#4E9A5C", "#3E8A55"],
+			"brass": ["#E8B54A", "#F2C14E"],
+			"brassLight": ["#FFE3A0", "#FFE7A8"],
+			"brassDark": ["#A8731F", "#9A6418"],
+			"wood": ["#B9784A", "#9C5E38"],
+			"woodLight": ["#D9A273", "#C2875A"],
+			"woodDark": ["#7A4A2A", "#5A331C"],
+			"grid": ["#EAF6FF", "#CFE2FF"],
+			"equator": ["#FFD36B", "#FFD36B"],
+			"tropic": ["#FF9A7A", "#FF8C7A"],
+			"prime": ["#FFE58A", "#FFE58A"],
+			"ice": ["#FFFFFF", "#EEF4FF"],
+			"glow": ["#9FD4FF", "#7FA8FF"]
+		},
+		"parts": {
+			"axis": {
+				"label": "Axis",
+				"at": [83, 204]
+			},
+			"north-pole": {
+				"label": "North Pole",
+				"at": [150, 50]
+			},
+			"equator": {
+				"label": "Equator",
+				"at": [171, 153]
+			},
+			"tropics": {
+				"label": "Tropics",
+				"at": [72, 74]
+			},
+			"prime-meridian": {
+				"label": "Prime meridian",
+				"at": [102, 112]
+			},
+			"meridian-ring": {
+				"label": "Meridian ring",
+				"at": [196, 76]
+			},
+			"stand": {
+				"label": "Stand",
+				"at": [120, 268]
+			}
+		},
+		"anchors": {
+			"north": [150, 50],
+			"south": [90, 190],
+			"left": [31, 120],
+			"right": [209, 120],
+			"base": [120, 284]
+		},
+		"params": {
+			"tilt": {
+				"min": 0,
+				"max": 30,
+				"value": 23.5,
+				"about": "axial tilt in degrees: turns the axis, poles and grid lines (continents are drawn for 23.5)"
+			},
+			"turn": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "spins the globe eastward: 0 shows Europe and Africa with the prime meridian, 1 shows the Americas (about a quarter turn, 6 hours)"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M20 120 A100 100 0 1 0 220 120 A100 100 0 1 0 20 120 Z",
+				"fill": "glow/0.35",
+				"blur": 20,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.04,
+					"period": 5,
+					"origin": [120, 120]
+				}
+			},
+			{
+				"d": "M58 268 L58 278 A62 13 0 0 0 182 278 L182 268 A62 13 0 0 1 58 268 Z",
+				"fill": {
+					"linear": [58, 0, 182, 0],
+					"stops": [["woodDark", 0], ["wood", 0.35], ["woodDark", 1]]
+				},
+				"part": "stand"
+			},
+			{
+				"d": "M58 268 A62 13 0 1 0 182 268 A62 13 0 1 0 58 268 Z",
+				"fill": {
+					"linear": [0, 255, 0, 281],
+					"stops": ["woodLight", "wood"]
+				},
+				"part": "stand"
+			},
+			{
+				"d": "M66 266 A54 9 0 0 1 174 266",
+				"stroke": "woodLight/0.8",
+				"width": 2
+			},
+			{
+				"d": "M62 276 A60 12 0 0 0 178 276",
+				"stroke": "woodDark/0.7",
+				"width": 2
+			},
+			{
+				"d": "M90 258 L90 264 A30 7 0 0 0 150 264 L150 258 A30 7 0 0 1 90 258 Z",
+				"fill": {
+					"linear": [90, 0, 150, 0],
+					"stops": [["woodDark", 0], ["wood", 0.35], ["woodDark", 1]]
+				},
+				"part": "stand"
+			},
+			{
+				"d": "M90 258 A30 7 0 1 0 150 258 A30 7 0 1 0 90 258 Z",
+				"fill": {
+					"linear": [0, 251, 0, 265],
+					"stops": ["woodLight", "wood"]
+				},
+				"part": "stand"
+			},
+			{
+				"d": "M112 212 C112 222 106 228 106 236 C106 244 113 248 113 258 L127 258 C127 248 134 244 134 236 C134 228 128 222 128 212 Z",
+				"fill": {
+					"linear": [106, 0, 134, 0],
+					"stops": [["woodLight", 0], ["wood", 0.5], ["woodDark", 1]]
+				},
+				"part": "stand"
+			},
+			{
+				"d": "M114 216 C113 226 109 230 109 236",
+				"stroke": "woodLight/0.7",
+				"width": 2.5
+			},
+			{
+				"d": "M104 236 A16 5 0 1 0 136 236 A16 5 0 1 0 104 236 Z",
+				"fill": {
+					"linear": [104, 0, 136, 0],
+					"stops": ["brassLight", "brass", "brassDark"]
+				},
+				"part": "stand"
+			},
+			{
+				"d": "M106 206 C106 200 134 200 134 206 L132 216 C126 219 114 219 108 216 Z",
+				"fill": {
+					"linear": [106, 0, 134, 0],
+					"stops": ["brassLight", "brass", "brassDark"]
+				},
+				"part": "stand"
+			},
+			{
+				"d": "M120 22 L120 214",
+				"stroke": "brassDark",
+				"width": 4,
+				"part": "axis",
+				"change": {
+					"param": "tilt",
+					"rotate": [0, 30],
+					"origin": [120, 120]
+				}
+			},
+			{
+				"d": "M119 22 L119 214",
+				"stroke": "brassLight/0.7",
+				"width": 2,
+				"change": {
+					"param": "tilt",
+					"rotate": [0, 30],
+					"origin": [120, 120]
+				}
+			},
+			{
+				"d": "M32 120 A88 88 0 1 0 208 120 A88 88 0 1 0 32 120 Z",
+				"stroke": "brassDark",
+				"width": 11
+			},
+			{
+				"d": "M32 120 A88 88 0 1 0 208 120 A88 88 0 1 0 32 120 Z",
+				"stroke": {
+					"linear": [40, 40, 200, 200],
+					"stops": ["brassLight", "brass", "brassDark"]
+				},
+				"width": 8,
+				"part": "meridian-ring"
+			},
+			{
+				"d": "M36 120 A84 84 0 1 0 204 120 A84 84 0 1 0 36 120 Z",
+				"stroke": "brassDark/0.5",
+				"width": 2
+			},
+			{
+				"d": "M43.8 76 A88 88 0 0 1 89.9 37.3",
+				"stroke": "#FFFFFF/0.55",
+				"width": 2.5
+			},
+			{
+				"d": "M203.1 97.7 L206.9 96.7 M180.8 59.2 L183.6 56.4 M142.3 36.9 L143.3 33.1 M97.7 36.9 L96.7 33.1 M59.2 59.2 L56.4 56.4 M36.9 97.7 L33.1 96.7 M36.9 142.3 L33.1 143.3 M59.2 180.8 L56.4 183.6 M97.7 203.1 L96.7 206.9 M142.3 203.1 L143.3 206.9 M180.8 180.8 L183.6 183.6 M203.1 142.3 L206.9 143.3",
+				"stroke": "brassDark/0.8",
+				"width": 2
+			},
+			{
+				"d": "M114 32 A6 6 0 1 0 126 32 A6 6 0 1 0 114 32 Z",
+				"fill": {
+					"radial": [118, 30, 7],
+					"stops": ["brassLight", "brass", "brassDark"]
+				},
+				"part": "axis",
+				"change": {
+					"param": "tilt",
+					"rotate": [0, 30],
+					"origin": [120, 120]
+				}
+			},
+			{
+				"d": "M114 208 A6 6 0 1 0 126 208 A6 6 0 1 0 114 208 Z",
+				"fill": {
+					"radial": [118, 206, 7],
+					"stops": ["brassLight", "brass", "brassDark"]
+				},
+				"part": "axis",
+				"change": {
+					"param": "tilt",
+					"rotate": [0, 30],
+					"origin": [120, 120]
+				}
+			},
+			{
+				"d": "M116 22 A4 4 0 1 0 124 22 A4 4 0 1 0 116 22 Z",
+				"fill": {
+					"radial": [118, 20, 5],
+					"stops": ["brassLight", "brassDark"]
+				},
+				"part": "axis",
+				"change": {
+					"param": "tilt",
+					"rotate": [0, 30],
+					"origin": [120, 120]
+				}
+			},
+			{
+				"d": "M40 120 A80 80 0 1 0 200 120 A80 80 0 1 0 40 120 Z",
+				"fill": "oceanDark/0.5",
+				"blur": 3
+			},
+			{
+				"d": "M42 120 A78 78 0 1 0 198 120 A78 78 0 1 0 42 120 Z",
+				"fill": {
+					"radial": [96, 90, 110],
+					"stops": [["oceanLight", 0], ["ocean", 0.5], ["oceanDark", 1]]
+				}
+			},
+			{
+				"d": "M111.1 72.7 Q116.5 70.7 125 73.2 Q133.4 75.6 143.5 83.7 Q153.6 91.8 156.4 105.8 Q159.1 119.7 163.1 122.2 Q167.1 124.6 157.4 131.9 Q147.6 139.2 137.1 149.3 Q126.5 159.4 117.3 160.4 Q108.1 161.4 107.8 150.1 Q107.5 138.8 110.6 131.7 Q113.7 124.5 114.2 118.2 Q114.6 111.8 106.4 107.6 Q98.2 103.3 94.4 95.2 Q90.6 87 98.1 80.9 Q105.6 74.7 111.1 72.7 Z",
+				"fill": {
+					"radial": [110, 85, 110],
+					"stops": ["landLight", "land", "landDark"]
+				},
+				"stroke": "landDark/0.6",
+				"width": 2,
+				"change": {
+					"param": "turn",
+					"translate": [[0, 0], [14.7, 6.4]],
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M119.5 70.2 Q117.2 69.8 118.4 66.4 Q119.5 62.9 123.3 62 Q127.1 61.1 133.4 61.1 Q139.6 61.1 140.9 58.3 Q142.2 55.4 146.9 55.5 Q151.6 55.5 153.3 56.5 Q155 57.5 161.1 60.5 Q167.2 63.4 172.3 68.1 Q177.4 72.8 177.9 82.3 Q178.3 91.8 176.9 100.4 Q175.4 108.9 172.6 113.8 Q169.8 118.7 165.2 118.8 Q160.6 118.9 158.5 106.6 Q156.4 94.2 154.3 86.8 Q152.1 79.4 148.8 80.1 Q145.4 80.8 143 78.1 Q140.5 75.4 138.6 72.4 Q136.7 69.3 129.2 69.9 Q121.7 70.5 119.5 70.2 Z",
+				"fill": {
+					"radial": [110, 85, 110],
+					"stops": ["landLight", "land", "landDark"]
+				},
+				"stroke": "landDark/0.6",
+				"width": 2,
+				"change": {
+					"param": "turn",
+					"translate": [[0, 0], [14.7, 6.4]],
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M129 58.5 Q130 54 133.5 55 Q135 58 133 60.5 Q130 61.5 129 58.5 Z",
+				"fill": "land",
+				"stroke": "landDark/0.6",
+				"width": 2,
+				"change": {
+					"param": "turn",
+					"translate": [[0, 0], [14.7, 6.4]],
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M146 152 Q150 156 147.5 164 Q144 166 143.5 160 Q143 154 146 152 Z",
+				"fill": "land",
+				"stroke": "landDark/0.6",
+				"width": 2,
+				"change": {
+					"param": "turn",
+					"translate": [[0, 0], [14.7, 6.4]],
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M127.7 46.5 Q133.4 46.5 141 50.4 Q148.6 54.2 152.5 58.9 Q156.3 63.6 160.4 71 Q164.5 78.4 159.1 77.6 Q153.7 76.7 147.7 79.2 Q141.6 81.6 137.3 86 Q132.9 90.4 128.4 85.9 Q123.9 81.4 117.4 84.5 Q110.8 87.6 115.4 91 Q120 94.3 122.7 101.1 Q125.3 107.8 123.5 108.5 Q121.7 109.2 116.5 101.9 Q111.2 94.5 106.6 89.1 Q102 83.7 100.9 75.4 Q99.7 67 100.6 62.7 Q101.5 58.4 105.6 55.1 Q109.6 51.8 112.1 49.9 Q114.5 48 118.3 47.3 Q122 46.5 127.7 46.5 Z",
+				"fill": {
+					"radial": [110, 85, 110],
+					"stops": ["landLight", "land", "landDark"]
+				},
+				"stroke": "landDark/0.6",
+				"width": 2,
+				"change": {
+					"param": "turn",
+					"translate": [[-14.7, -6.4], [0, 0]],
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M127.7 113.9 Q134.3 110.3 141.2 116.2 Q148 122.1 157.9 135.1 Q167.7 148 158.2 156.6 Q148.7 165.1 137.1 167.7 Q125.4 170.2 115.1 175.5 Q104.7 180.8 105.9 174.4 Q107.1 167.9 114.8 157.3 Q122.4 146.7 119.3 136.2 Q116.2 125.6 118.7 121.6 Q121.1 117.5 127.7 113.9 Z",
+				"fill": {
+					"radial": [110, 85, 110],
+					"stops": ["landLight", "land", "landDark"]
+				},
+				"stroke": "landDark/0.6",
+				"width": 2,
+				"change": {
+					"param": "turn",
+					"translate": [[-14.7, -6.4], [0, 0]],
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M159.8 60.8 Q165.5 66.5 166.3 64.5 Q167 62.5 163 59.3 Q159 56 156.5 55.5 Q154 55 159.8 60.8 Z",
+				"fill": "ice",
+				"stroke": "grid/0.6",
+				"width": 2,
+				"change": {
+					"param": "turn",
+					"translate": [[-14.7, -6.4], [0, 0]],
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M124 95 Q130 93 137 96 Q131 98 124 95 Z",
+				"fill": "land",
+				"stroke": "landDark/0.6",
+				"width": 2,
+				"change": {
+					"param": "turn",
+					"translate": [[-14.7, -6.4], [0, 0]],
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M64.8 66 A55.2 11 0 0 0 175.2 66 M88.9 49.9 A31.1 6.2 0 0 0 151.1 49.9 M64.8 174 A55.2 11 0 0 0 175.2 174 M88.9 190.1 A31.1 6.2 0 0 0 151.1 190.1",
+				"stroke": "grid/0.35",
+				"width": 2,
+				"change": {
+					"param": "tilt",
+					"rotate": [0, 30],
+					"origin": [120, 120]
+				}
+			},
+			{
+				"d": "M120 44 L120 196 M120 44 A39 76 0 0 1 120 196 M120 44 A39 76 0 0 0 120 196 M120 44 A67.5 76 0 0 1 120 196 M120 44 A67.5 76 0 0 0 120 196",
+				"stroke": "grid/0.3",
+				"width": 2,
+				"change": {
+					"param": "tilt",
+					"rotate": [0, 30],
+					"origin": [120, 120]
+				}
+			},
+			{
+				"d": "M48.5 89.5 A71.5 14.3 0 0 0 191.5 89.5 M48.5 150.5 A71.5 14.3 0 0 0 191.5 150.5",
+				"stroke": "tropic",
+				"width": 2.2,
+				"part": "tropics",
+				"change": {
+					"param": "tilt",
+					"rotate": [0, 30],
+					"origin": [120, 120]
+				}
+			},
+			{
+				"d": "M42 120 A78 15.6 0 0 0 198 120",
+				"stroke": "equator/0.5",
+				"width": 6,
+				"blur": 3,
+				"change": {
+					"param": "tilt",
+					"rotate": [0, 30],
+					"origin": [120, 120]
+				}
+			},
+			{
+				"d": "M42 120 A78 15.6 0 0 0 198 120",
+				"stroke": "equator",
+				"width": 3,
+				"part": "equator",
+				"change": {
+					"param": "tilt",
+					"rotate": [0, 30],
+					"origin": [120, 120]
+				}
+			},
+			{
+				"d": "M150.3 50.3 A20 76 23.5 0 0 89.7 189.7",
+				"stroke": "prime",
+				"width": 2.5,
+				"part": "prime-meridian",
+				"change": {
+					"param": "turn",
+					"translate": [[0, 0], [14.7, 6.4]],
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M98 50 A22 5 0 0 0 142 50 Q140 43 120 42 Q100 43 98 50 Z",
+				"fill": {
+					"linear": [0, 42, 0, 55],
+					"stops": ["ice", "grid"]
+				},
+				"part": "north-pole",
+				"change": {
+					"param": "tilt",
+					"rotate": [0, 30],
+					"origin": [120, 120]
+				}
+			},
+			{
+				"d": "M96 188 A24 5 0 0 0 144 188 Q134 196 120 197 Q106 196 96 188 Z",
+				"fill": "ice/0.85",
+				"change": {
+					"param": "tilt",
+					"rotate": [0, 30],
+					"origin": [120, 120]
+				}
+			},
+			{
+				"d": "M42 120 A78 78 0 1 0 198 120 A78 78 0 1 0 42 120 Z",
+				"fill": {
+					"radial": [92, 86, 118],
+					"stops": [
+						["oceanDark/0", 0],
+						["oceanDark/0", 0.5],
+						["oceanDark/0.55", 1]
+					]
+				}
+			},
+			{
+				"d": "M70 78 Q84 56 108 50 Q92 62 82 86 Q74 90 70 78 Z",
+				"fill": "#FFFFFF/0.35",
+				"blur": 4
+			},
+			{
+				"d": "M84 66 Q88 60 94 60 Q90 64 87 70 Q84 70 84 66 Z",
+				"fill": "#FFFFFF/0.6",
+				"blur": 1.5
+			},
+			{
+				"d": "M42 120 A78 78 0 1 0 198 120 A78 78 0 1 0 42 120 Z",
+				"stroke": "oceanDark/0.6",
+				"width": 2.5
+			},
+			{
+				"d": "M112 44 A8 8 0 1 0 128 44 A8 8 0 1 0 112 44 Z",
+				"fill": "equator/0.55",
+				"blur": 4,
+				"part": "north-pole",
+				"change": {
+					"param": "tilt",
+					"rotate": [0, 30],
+					"origin": [120, 120]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 2.4
+				}
+			},
+			{
+				"d": "M116.5 44 A3.5 3.5 0 1 0 123.5 44 A3.5 3.5 0 1 0 116.5 44 Z",
+				"fill": {
+					"radial": [119, 43, 4],
+					"stops": ["brassLight", "brass"]
+				},
+				"part": "north-pole",
+				"change": {
+					"param": "tilt",
+					"rotate": [0, 30],
+					"origin": [120, 120]
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/globe-on-stand-night.png",
+		"day": "renders/globe-on-stand-day.png"
+	},
+	"checks": {
+		"look": 64,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 4,
+			"fit": 4,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The globe is only moderately sized in a largely empty stage with a small sun and a thin dashed line, and the continents are hard to read, which weakens recognition and leaves the setting generic (plain space/gradient, with a stray purple arc in the corner).",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

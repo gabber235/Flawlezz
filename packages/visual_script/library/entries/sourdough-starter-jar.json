@@ -1,0 +1,623 @@
+{
+	"id": "sourdough-starter-jar",
+	"version": 1,
+	"kind": "subject",
+	"title": "Sourdough starter jar",
+	"description": "A glass jar of bubbly sourdough starter with a rubber band marking its starting level, a tape mark at double height and a loose lid. The 'rise' param lifts the paste and grows its gas bubbles. For lessons on fermentation, wild yeast and lactic acid bacteria, feeding schedules, baking and exponential growth.",
+	"tags": [
+		"sourdough",
+		"starter",
+		"levain",
+		"jar",
+		"fermentation",
+		"yeast",
+		"bacteria",
+		"lactobacillus",
+		"microbes",
+		"carbon dioxide",
+		"gas bubbles",
+		"bread",
+		"baking",
+		"feeding schedule",
+		"rise",
+		"exponential growth",
+		"kitchen science"
+	],
+	"kinds": ["cycles and processes"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: cycles and processes"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('jar', 'sourdough-starter-jar', at: P(0, 0), size: 3, spots: [Spot('bubbles', label: 'CO2 bubbles')], params: [Param('rise', 0.6)])\n// parts: starter, bubbles, riseMark, band, lid. anchors: top, bottom, left, right, gas. param rise 0..1 (0 = just fed at the band, 1 = doubled at the tape mark)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'How a sourdough starter rises',\n  steps: ['Just fed', 'Microbes at work', 'Rising', 'Doubled'],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final rise = [0.0, 0.2, 0.6, 1.0][f.step];\n  return Scene(\n    caption: [\n      'Fresh flour and water are stirred in, and a rubber band marks the starting level.',\n      'Wild yeast and lactic acid bacteria eat sugars from the flour and give off carbon dioxide.',\n      'The gas is trapped in the sticky paste, so the starter swells up the jar. The loose lid lets extra gas out.',\n      'At its peak the starter has about doubled: the best moment to bake with it or feed it again.',\n    ][f.step],\n    parts: [\n      Diagram(\n        things: [\n          Subject('jar', 'sourdough-starter-jar', at: P(0, 0), size: 3.2,\n              spots: [\n                if (f.step == 0) Spot('band', label: 'Start level'),\n                if (f.step == 0) Spot('starter', label: 'Flour and water'),\n                if (f.step == 1) Spot('bubbles', label: 'CO2 bubbles', tone: 'accent'),\n                if (f.step == 2) Spot('starter', label: 'Swelling starter', tone: 'accent'),\n                if (f.step == 2) Spot('lid', label: 'Loose lid'),\n                if (f.step == 3) Spot('riseMark', label: 'Doubled', tone: 'good'),\n                if (f.step == 3) Spot('band', label: 'Start level'),\n              ],\n              params: [Param('rise', rise)]),\n          Prop('flour', 'box', label: 'Flour', at: P(-3, 1.2), size: 1, tone: f.step == 0 ? 'accent' : 'muted'),\n          Prop('loaf', 'leaf', label: 'Ready to bake', at: P(3, 1.2), size: 0.9, tone: f.step == 3 ? 'good' : 'muted'),\n        ],\n        links: [\n          if (f.step == 0) Link('flour', 'jar.top', label: 'feed', bend: 0.3),\n          if (f.step == 3) Link('jar.right', 'loaf', style: 'dashed'),\n        ],\n      ),\n    ],\n    values: [\n      Value('Volume', (100 + 100 * rise).round(), unit: '%'),\n      Value('Gas', ['none yet', 'starting', 'building', 'at peak'][f.step]),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [200, 260],
+		"ground": true,
+		"palette": {
+			"glass": ["#D7ECF2", "#7E9CC4"],
+			"glassDeep": ["#9CC3D2", "#4E6A9A"],
+			"glassEdge": ["#7FA9BB", "#A9C4EA"],
+			"starterLight": ["#FFF7E6", "#F6E6C2"],
+			"starter": ["#F1DFBC", "#DCC292"],
+			"starterDark": ["#D7BC8D", "#B08F5E"],
+			"bubble": ["#C2A36F", "#8F6E43"],
+			"warm": ["#FFE2A0", "#FFC966"],
+			"band": ["#EE6A52", "#F0705A"],
+			"bandDark": ["#C24732", "#A8392A"],
+			"tape": ["#F6E7BE", "#E9D39C"],
+			"tapeDark": ["#DCC791", "#BFA46C"],
+			"marker": ["#3F72BE", "#86B0F5"],
+			"lid": ["#E7A86C", "#D68D52"],
+			"lidDark": ["#B4703F", "#8A5231"],
+			"gas": ["#FFFFFF", "#D3DEFF"]
+		},
+		"parts": {
+			"starter": {
+				"label": "Starter",
+				"at": [100, 200]
+			},
+			"bubbles": {
+				"label": "Bubbles",
+				"at": [132, 204]
+			},
+			"riseMark": {
+				"label": "Rise mark",
+				"at": [50, 89]
+			},
+			"band": {
+				"label": "Band",
+				"at": [150, 169]
+			},
+			"lid": {
+				"label": "Lid",
+				"at": [102, 30]
+			}
+		},
+		"anchors": {
+			"top": [100, 22],
+			"bottom": [100, 246],
+			"left": [36, 160],
+			"right": [164, 160],
+			"gas": [44, 24]
+		},
+		"params": {
+			"rise": {
+				"min": 0,
+				"max": 1,
+				"value": 0.4,
+				"about": "how far the starter has risen: 0 just fed at the band, 1 doubled at the tape mark; bubbles grow with it"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M52 52 L148 52 C156 52 158 58 160 64 C163 70 164 74 164 84 L164 226 C164 238 156 244 144 244 L56 244 C44 244 36 238 36 226 L36 84 C36 74 37 70 40 64 C42 58 44 52 52 52 Z",
+				"fill": {
+					"linear": [36, 0, 164, 0],
+					"stops": ["glass/0.5", "glass/0.25", "glassDeep/0.5"]
+				}
+			},
+			{
+				"d": "M150 90 L150 226",
+				"stroke": "glassDeep/0.35",
+				"width": 6,
+				"blur": 2
+			},
+			{
+				"d": "M42 168 L158 168 L158 224 C158 233 152 238 143 238 L57 238 C48 238 42 233 42 224 Z",
+				"fill": {
+					"linear": [42, 0, 158, 0],
+					"stops": ["starterLight", "starter", "starterDark"]
+				},
+				"part": "starter"
+			},
+			{
+				"d": "M42 168 L158 168 L158 198 L42 198 Z",
+				"fill": {
+					"linear": [42, 0, 158, 0],
+					"stops": ["starterLight", "starter", "starterDark"]
+				},
+				"part": "starter",
+				"change": {
+					"param": "rise",
+					"translate": [[0, 0], [0, -24]]
+				}
+			},
+			{
+				"d": "M42 168 L158 168 L158 198 L42 198 Z",
+				"fill": {
+					"linear": [42, 0, 158, 0],
+					"stops": ["starterLight", "starter", "starterDark"]
+				},
+				"part": "starter",
+				"change": {
+					"param": "rise",
+					"translate": [[0, 0], [0, -48]]
+				}
+			},
+			{
+				"d": "M42 168 L158 168 L158 198 L42 198 Z",
+				"fill": {
+					"linear": [42, 0, 158, 0],
+					"stops": ["starterLight", "starter", "starterDark"]
+				},
+				"part": "starter",
+				"change": {
+					"param": "rise",
+					"translate": [[0, 0], [0, -72]]
+				}
+			},
+			{
+				"d": "M42 174 C42 163 58 158 78 160 C92 156 108 156 122 160 C142 158 158 163 158 174 L158 182 L42 182 Z",
+				"fill": {
+					"linear": [42, 0, 158, 0],
+					"stops": ["starterLight", "starter", "starterDark"]
+				},
+				"part": "starter",
+				"change": {
+					"param": "rise",
+					"translate": [[0, 0], [0, -72]]
+				}
+			},
+			{
+				"d": "M44 172 C44 164 58 160 78 162 C92 158 108 158 122 162 C142 160 156 164 156 172 C130 168 70 168 44 172 Z",
+				"fill": {
+					"linear": [0, 158, 0, 172],
+					"stops": ["starterLight", "starterLight/0.3"]
+				},
+				"change": {
+					"param": "rise",
+					"translate": [[0, 0], [0, -72]]
+				}
+			},
+			{
+				"d": "M70 165 a3 1.6 0 1 0 6 0 a3 1.6 0 1 0 -6 0 M104 162 a2.5 1.3 0 1 0 5 0 a2.5 1.3 0 1 0 -5 0 M128 165 a3 1.5 0 1 0 6 0 a3 1.5 0 1 0 -6 0",
+				"fill": "bubble",
+				"part": "bubbles",
+				"change": {
+					"param": "rise",
+					"translate": [[0, 0], [0, -72]]
+				}
+			},
+			{
+				"d": "M54 168 C60 162 76 160 90 162",
+				"stroke": "#FFFFFF/0.55",
+				"width": 3,
+				"change": {
+					"param": "rise",
+					"translate": [[0, 0], [0, -72]]
+				}
+			},
+			{
+				"d": "M60 200 a40 26 0 1 0 80 0 a40 26 0 1 0 -80 0",
+				"fill": "warm/0.45",
+				"blur": 12,
+				"change": {
+					"param": "rise",
+					"opacity": [0.2, 0.8],
+					"translate": [[0, 0], [0, -36]]
+				}
+			},
+			{
+				"d": "M57 214 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "bubble",
+				"part": "bubbles",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [62, 214]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.12,
+					"period": 2.6,
+					"origin": [62, 214]
+				}
+			},
+			{
+				"d": "M58.4 212.2 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0",
+				"fill": "#FFFFFF/0.7",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [62, 214]
+				}
+			},
+			{
+				"d": "M80.5 196 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "bubble",
+				"part": "bubbles",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [84, 196]
+				}
+			},
+			{
+				"d": "M81.6 194.8 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0",
+				"fill": "#FFFFFF/0.7",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [84, 196]
+				}
+			},
+			{
+				"d": "M103.5 222 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0",
+				"fill": "bubble",
+				"part": "bubbles",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [108, 222]
+				}
+			},
+			{
+				"d": "M104.8 220.4 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0",
+				"fill": "#FFFFFF/0.7",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [108, 222]
+				}
+			},
+			{
+				"d": "M126.5 204 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0",
+				"fill": "bubble",
+				"part": "bubbles",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [132, 204]
+				},
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.1,
+					"period": 3.2,
+					"origin": [132, 204]
+				}
+			},
+			{
+				"d": "M128.2 202.1 a1.9 1.9 0 1 0 3.8 0 a1.9 1.9 0 1 0 -3.8 0",
+				"fill": "#FFFFFF/0.7",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [132, 204]
+				}
+			},
+			{
+				"d": "M143 226 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "bubble",
+				"part": "bubbles",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [146, 226]
+				}
+			},
+			{
+				"d": "M144 225 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0",
+				"fill": "#FFFFFF/0.7",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [146, 226]
+				}
+			},
+			{
+				"d": "M69 230 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "bubble",
+				"part": "bubbles",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [72, 230]
+				}
+			},
+			{
+				"d": "M71 229 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0",
+				"fill": "#FFFFFF/0.7",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [72, 230]
+				}
+			},
+			{
+				"d": "M117 188 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "bubble",
+				"part": "bubbles",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [120, 188]
+				}
+			},
+			{
+				"d": "M119 187 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0",
+				"fill": "#FFFFFF/0.7",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [120, 188]
+				}
+			},
+			{
+				"d": "M93.5 208 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "bubble",
+				"part": "bubbles",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [96, 208]
+				}
+			},
+			{
+				"d": "M51 190 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "bubble",
+				"part": "bubbles",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [54, 190]
+				}
+			},
+			{
+				"d": "M53 189 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0",
+				"fill": "#FFFFFF/0.7",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [54, 190]
+				}
+			},
+			{
+				"d": "M136.5 184 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "bubble",
+				"part": "bubbles",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [140, 184]
+				}
+			},
+			{
+				"d": "M137.6 182.8 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0",
+				"fill": "#FFFFFF/0.7",
+				"change": {
+					"param": "rise",
+					"scale": [0.7, 1.35],
+					"origin": [140, 184]
+				}
+			},
+			{
+				"d": "M66 184 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M125 190 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M97.5 178 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0",
+				"fill": "bubble",
+				"part": "bubbles",
+				"change": {
+					"param": "rise",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [0, -24]]
+				}
+			},
+			{
+				"d": "M67.2 182.6 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 M126 189 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0",
+				"fill": "#FFFFFF/0.7",
+				"change": {
+					"param": "rise",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [0, -24]]
+				}
+			},
+			{
+				"d": "M54.5 186 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M107.5 182 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M141 192 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "bubble",
+				"part": "bubbles",
+				"change": {
+					"param": "rise",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [0, -48]]
+				}
+			},
+			{
+				"d": "M55.6 184.8 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M108.8 180.4 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0",
+				"fill": "#FFFFFF/0.7",
+				"change": {
+					"param": "rise",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [0, -48]]
+				}
+			},
+			{
+				"d": "M77 188 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M130.5 180 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M101 194 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "bubble",
+				"part": "bubbles",
+				"change": {
+					"param": "rise",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [0, -72]]
+				}
+			},
+			{
+				"d": "M78.4 186.2 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M131.6 178.8 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0",
+				"fill": "#FFFFFF/0.7",
+				"change": {
+					"param": "rise",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [0, -72]]
+				}
+			},
+			{
+				"d": "M52 52 L148 52 C156 52 158 58 160 64 C163 70 164 74 164 84 L164 226 C164 238 156 244 144 244 L56 244 C44 244 36 238 36 226 L36 84 C36 74 37 70 40 64 C42 58 44 52 52 52 Z",
+				"fill": "glass/0.12",
+				"stroke": "glassEdge",
+				"width": 3
+			},
+			{
+				"d": "M157 86 L157 226 C157 232 153 236 146 238",
+				"stroke": "glassDeep/0.5",
+				"width": 4
+			},
+			{
+				"d": "M46 92 C44 130 44 180 47 222",
+				"stroke": "#FFFFFF/0.6",
+				"width": 5,
+				"blur": 1
+			},
+			{
+				"d": "M55 96 L55 140",
+				"stroke": "#FFFFFF/0.35",
+				"width": 3
+			},
+			{
+				"d": "M46 66 C48 60 52 56 60 55",
+				"stroke": "#FFFFFF/0.55",
+				"width": 3
+			},
+			{
+				"d": "M46 238 C60 246 140 246 154 238",
+				"stroke": "glassEdge/0.6",
+				"width": 3
+			},
+			{
+				"d": "M35 162 C70 170 130 170 165 162 L165 169 C130 177 70 177 35 169 Z",
+				"fill": {
+					"linear": [0, 162, 0, 177],
+					"stops": ["band", "bandDark"]
+				},
+				"part": "band"
+			},
+			{
+				"d": "M42 165 C75 171 125 171 158 165",
+				"stroke": "#FFFFFF/0.4",
+				"width": 2,
+				"part": "band"
+			},
+			{
+				"d": "M32 84 L70 82 L71 95 L33 97 Z",
+				"fill": {
+					"linear": [0, 82, 0, 97],
+					"stops": ["tape", "tapeDark"]
+				},
+				"part": "riseMark"
+			},
+			{
+				"d": "M36 90 L67 88",
+				"stroke": "marker",
+				"width": 2.5,
+				"part": "riseMark"
+			},
+			{
+				"d": "M76 89 L84 89 M90 89 L98 89 M104 89 L112 89 M118 89 L126 89 M132 89 L140 89 M146 89 L154 89",
+				"stroke": "marker/0.5",
+				"width": 2,
+				"part": "riseMark"
+			},
+			{
+				"d": "M50 40 L150 40 C154 40 156 42 156 45 L156 54 L44 54 L44 45 C44 42 46 40 50 40 Z",
+				"fill": {
+					"linear": [0, 40, 0, 54],
+					"stops": ["glass/0.7", "glassDeep/0.6"]
+				},
+				"stroke": "glassEdge",
+				"width": 2.5
+			},
+			{
+				"d": "M47 46 L153 48 M47 50 L153 52",
+				"stroke": "glassEdge/0.6",
+				"width": 2
+			},
+			{
+				"d": "M46 34 C40 30 44 26 38 20 C34 16 38 12 34 8",
+				"stroke": "gas/0.6",
+				"width": 2.5,
+				"blur": 1,
+				"change": {
+					"param": "rise",
+					"opacity": [0, 0.8]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.4,
+					"period": 2.2
+				}
+			},
+			{
+				"d": "M48 30 C48 26 51 24 56 24 L148 24 C153 24 156 26 156 30 L156 42 L48 42 Z",
+				"fill": {
+					"linear": [0, 24, 0, 42],
+					"stops": ["lid", "lidDark"]
+				},
+				"part": "lid",
+				"change": {
+					"param": "rise",
+					"rotate": [2, 6],
+					"translate": [[0, 0], [0, -3]],
+					"origin": [156, 42]
+				}
+			},
+			{
+				"d": "M56 27.5 L142 27.5",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2.5,
+				"part": "lid",
+				"change": {
+					"param": "rise",
+					"rotate": [2, 6],
+					"translate": [[0, 0], [0, -3]],
+					"origin": [156, 42]
+				}
+			},
+			{
+				"d": "M60 33 L60 40 M72 33 L72 40 M84 33 L84 40 M96 33 L96 40 M108 33 L108 40 M120 33 L120 40 M132 33 L132 40 M144 33 L144 40",
+				"stroke": "lidDark/0.7",
+				"width": 2,
+				"part": "lid",
+				"change": {
+					"param": "rise",
+					"rotate": [2, 6],
+					"translate": [[0, 0], [0, -3]],
+					"origin": [156, 42]
+				}
+			},
+			{
+				"d": "M48 42 L156 42",
+				"stroke": "lidDark",
+				"width": 2.5,
+				"part": "lid",
+				"change": {
+					"param": "rise",
+					"rotate": [2, 6],
+					"translate": [[0, 0], [0, -3]],
+					"origin": [156, 42]
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/sourdough-starter-jar-night.png",
+		"day": "renders/sourdough-starter-jar-day.png"
+	},
+	"checks": {
+		"look": 71,
+		"scores": {
+			"fill": 3,
+			"focus": 4,
+			"depth": 4,
+			"type": 4,
+			"fit": 5,
+			"setting": 3,
+			"polish": 4
+		},
+		"note": "The jar occupies only the middle third of the stage with a generic tiled-wall backdrop and sparse props (a flour cube, a leaf, faint flasks), so the scene feels small and the setting is not very kitchen-specific.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

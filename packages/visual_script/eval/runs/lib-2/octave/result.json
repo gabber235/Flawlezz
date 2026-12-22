@@ -1,0 +1,47 @@
+{
+  "id": "octave",
+  "set": "seen",
+  "usesLibrary": true,
+  "searches": [
+    {
+      "query": "tuning fork sound",
+      "ms": 0.14,
+      "loadMs": 19,
+      "hits": [
+        "tuning-fork",
+        "acoustic-guitar",
+        "dna-double-helix",
+        "gramophone"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 19326,
+      "outputTokens": 3911,
+      "compileMs": 50,
+      "checkMs": 6,
+      "layoutMs": 84,
+      "firstFrameMs": 14,
+      "totalMs": 19480,
+      "lines": 46,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "Two small tuning forks sit far apart on a mostly empty stage with faint thin sound-wave rings, so there is no dominant hero and the wave/wavelength concept is barely shown, while the small labels and the leader line crossing the right fork's base look cramped.",
+    "ms": 3140
+  }
+}

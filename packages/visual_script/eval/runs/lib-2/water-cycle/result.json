@@ -1,0 +1,47 @@
+{
+  "id": "water-cycle",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "water cycle",
+      "ms": 0.084,
+      "loadMs": 16,
+      "hits": [
+        "rain-gauge",
+        "water-tower",
+        "water-molecule",
+        "compost-bin-cutaway"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 13770,
+      "outputTokens": 2430,
+      "compileMs": 42,
+      "checkMs": 5,
+      "layoutMs": 88,
+      "firstFrameMs": 17,
+      "totalMs": 13922,
+      "lines": 41,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 3,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The scene has no single hero subject, and the thin vapour/rain arrows, the tiny river line with a stray yellow dot overlapping the sea edge and mountain base, and small labels make the water cycle hard to read.",
+    "ms": 3184
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "projectile",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 11437,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 970,
+      "checkMs": 452,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 12859,
+      "lines": 56,
+      "errors": [
+        "Step 1: The label \"Ball\" of dot \"ball\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    }
+  ]
+}

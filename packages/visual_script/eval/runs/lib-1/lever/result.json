@@ -1,0 +1,46 @@
+{
+  "id": "lever",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "lever fulcrum plank",
+      "ms": 0.08,
+      "loadMs": 16,
+      "hits": [
+        "piano-key-action",
+        "balance-scale",
+        "telephone-switchboard"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 21091,
+      "outputTokens": 4430,
+      "compileMs": 40,
+      "checkMs": 6,
+      "layoutMs": 57,
+      "firstFrameMs": 25,
+      "totalMs": 21219,
+      "lines": 46,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 29,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 1,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The lever is a thin line on a plain chart grid with a tiny fulcrum dot and no illustrated plank, load or fulcrum, so it reads as a generic diagram rather than a real lever scene (and the plank's tilt leaves the load and effort arrows floating off its ends).",
+    "ms": 3793
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "water-molecule",
+  "set": "seen",
+  "usesLibrary": true,
+  "searches": [
+    {
+      "query": "water molecule",
+      "ms": 0.077,
+      "loadMs": 14,
+      "hits": [
+        "water-molecule",
+        "caffeine-molecule",
+        "water-tower",
+        "dna-double-helix"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 10971,
+      "outputTokens": 1924,
+      "compileMs": 60,
+      "checkMs": 5,
+      "layoutMs": 212,
+      "firstFrameMs": 13,
+      "totalMs": 11261,
+      "lines": 32,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 61,
+    "scores": {
+      "fill": 3,
+      "focus": 4,
+      "depth": 4,
+      "type": 3,
+      "fit": 4,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The molecule occupies only the middle of the stage with lots of empty brick wall around it, and the small labels, the 'Uneven charge' tag colliding with the faint negative marker, and the tiny charge icons feel cramped and undersized for a phone held sideways.",
+    "ms": 3246
+  }
+}

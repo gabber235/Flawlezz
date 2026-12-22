@@ -1,0 +1,42 @@
+{
+  "id": "projectile",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 19,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 11437,
+      "outputTokens": 2588,
+      "reasoningTokens": 1685,
+      "thinkMs": 9103,
+      "turns": 1,
+      "compileMs": 912,
+      "checkMs": 442,
+      "layoutMs": 275,
+      "firstFrameMs": 219,
+      "totalMs": 13285,
+      "lines": 56,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 4,
+      "fit": 2,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The scene is a plain chart with a thin arc and a tiny ball in a mostly empty plot, with no launcher, no hero object and no sense of depth, so it reads as a generic graph rather than an illustrated projectile scene.",
+    "ms": 3082
+  }
+}

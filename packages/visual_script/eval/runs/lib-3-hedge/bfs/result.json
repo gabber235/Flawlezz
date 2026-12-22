@@ -1,0 +1,66 @@
+{
+  "id": "bfs",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 448,
+    "hits": [
+      {
+        "id": "maze-grid",
+        "score": 0.429
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 22792,
+      "outputTokens": 5121,
+      "compileMs": 65,
+      "checkMs": 17,
+      "layoutMs": 193,
+      "firstFrameMs": 12,
+      "totalMs": 23079,
+      "lines": 66,
+      "errors": [
+        "Step 1: Text \"B\" and text \"queue\" overlap by 10 x 3 units. Move one of them.",
+        "Step 1: Text \"C\" and text \"queue\" overlap by 10 x 3 units. Move one of them.",
+        "Step 1: Text \"queue\" has a contrast of 1.3:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 2: Text \"D\" and text \"queue\" overlap by 11 x 3 units. Move one of them.",
+        "Step 3: Text \"E\" and text \"queue\" overlap by 9 x 3 units. Move one of them.",
+        "Step 4: Text \"F\" and text \"queue\" overlap by 9 x 3 units. Move one of them.",
+        "Step 5: Text \"queue\" has a contrast of 1.2:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 6: Text \"G\" and text \"queue\" overlap by 11 x 3 units. Move one of them."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 24398,
+      "outputTokens": 5762,
+      "compileMs": 131,
+      "checkMs": 447,
+      "layoutMs": 234,
+      "firstFrameMs": 14,
+      "totalMs": 25224,
+      "lines": 87,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 43,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 3,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 4
+    },
+    "note": "The scene is a generic small-node tree diagram on a plain starry or sky backdrop with no clear hero object or topic-specific illustration, and the nodes occupy only part of the stage with sparse empty space at the bottom and right.",
+    "ms": 3302
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "supply-demand",
+  "set": "seen",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 400,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 18157,
+      "outputTokens": 4193,
+      "compileMs": 63,
+      "checkMs": 15,
+      "layoutMs": 92,
+      "firstFrameMs": 13,
+      "totalMs": 18340,
+      "lines": 53,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 39,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "It is a generic chart with thin lines and a plain starry or sky gradient backdrop that has no link to markets, so the scene lacks a hero illustration and real depth, and the small axis labels and tick numbers are hard to read on a phone.",
+    "ms": 3258
+  }
+}

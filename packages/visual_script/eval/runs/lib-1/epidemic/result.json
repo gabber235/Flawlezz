@@ -1,0 +1,47 @@
+{
+  "id": "epidemic",
+  "set": "held-out",
+  "usesLibrary": false,
+  "searches": [
+    {
+      "query": "epidemic spread curve",
+      "ms": 0.089,
+      "loadMs": 14,
+      "hits": [
+        "galton-board",
+        "tuning-fork",
+        "river-delta",
+        "tooth-cross-section"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 12213,
+      "outputTokens": 2539,
+      "compileMs": 56,
+      "checkMs": 23,
+      "layoutMs": 122,
+      "firstFrameMs": 20,
+      "totalMs": 12434,
+      "lines": 57,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "It is a plain line chart with three similar thin curves over a generic city skyline that does not relate to the epidemic, so there is no hero subject, and the small axis and curve labels (with Infected/Susceptible labels sitting loosely near the curves) give it little illustrated character.",
+    "ms": 3502
+  }
+}

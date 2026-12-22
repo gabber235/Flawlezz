@@ -1,0 +1,60 @@
+{
+  "id": "spanish-verbs",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 26,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 3720,
+      "outputTokens": 846,
+      "reasoningTokens": 0,
+      "thinkMs": 688,
+      "turns": 1,
+      "compileMs": 55,
+      "checkMs": 0,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 3775,
+      "lines": 51,
+      "errors": [
+        "compile: CompileError: Member \"id\" is not defined for type Node at \"n.id\" (file your file)"
+      ]
+    },
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 7910,
+      "outputTokens": 2041,
+      "reasoningTokens": 1271,
+      "thinkMs": 6314,
+      "turns": 1,
+      "compileMs": 43,
+      "checkMs": 4,
+      "layoutMs": 119,
+      "firstFrameMs": 7,
+      "totalMs": 8083,
+      "lines": 44,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 18,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 1,
+      "type": 2,
+      "fit": 1,
+      "setting": 1,
+      "polish": 3
+    },
+    "note": "It is a generic stem-to-ending tree diagram with small boxes, thin arrows and tiny labels on a plain backdrop, with nothing illustrated that relates to speaking or Spanish and with floating labels like -áis and -amos sitting awkwardly near the arrows.",
+    "ms": 3254
+  }
+}

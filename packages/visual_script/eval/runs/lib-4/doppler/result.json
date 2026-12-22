@@ -1,0 +1,42 @@
+{
+  "id": "doppler",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 16,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 21040,
+      "outputTokens": 4495,
+      "reasoningTokens": 3629,
+      "thinkMs": 18879,
+      "turns": 1,
+      "compileMs": 50,
+      "checkMs": 25,
+      "layoutMs": 112,
+      "firstFrameMs": 16,
+      "totalMs": 21243,
+      "lines": 52,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The scene is a generic graph with dots standing in for the ambulance and listener (no recognisable ambulance), the wave rings are crowded into a clumsy fan at the front with a cut-off bottom edge, and the backdrop is a generic hill landscape that doesn't suit the topic.",
+    "ms": 3804
+  }
+}

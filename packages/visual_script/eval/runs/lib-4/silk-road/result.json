@@ -1,0 +1,73 @@
+{
+  "id": "silk-road",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 23,
+    "hits": [
+      {
+        "id": "laden-camel",
+        "score": 0.426
+      },
+      {
+        "id": "world-map-continents",
+        "score": 0.34
+      }
+    ]
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 10925,
+      "outputTokens": 2377,
+      "reasoningTokens": 1521,
+      "thinkMs": 8692,
+      "turns": 1,
+      "compileMs": 75,
+      "checkMs": 17,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 11017,
+      "lines": 47,
+      "errors": [
+        "Step 1: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link.",
+        "Step 2: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link.",
+        "Step 3: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link.",
+        "Step 4: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link.",
+        "Step 5: The link from \"samarkand\" to \"baghdad\" runs through \"w\". Move \"w\" off the line between them, or bend the link."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 7055,
+      "outputTokens": 1678,
+      "reasoningTokens": 818,
+      "thinkMs": 5460,
+      "turns": 1,
+      "compileMs": 64,
+      "checkMs": 11,
+      "layoutMs": 207,
+      "firstFrameMs": 52,
+      "totalMs": 7389,
+      "lines": 47,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 36,
+    "scores": {
+      "fill": 2,
+      "focus": 2,
+      "depth": 2,
+      "type": 3,
+      "fit": 2,
+      "setting": 3,
+      "polish": 3
+    },
+    "note": "The scene is mostly small pill labels and a dashed line scattered over a faint backdrop, with the route barely drawn, no caravan or terrain illustrated, and a tiny world-map inset as the only picture, so it reads as a generic diagram rather than a Silk Road map.",
+    "ms": 3492
+  }
+}

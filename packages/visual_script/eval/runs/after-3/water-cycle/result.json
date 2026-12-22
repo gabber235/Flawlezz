@@ -1,0 +1,18 @@
+{
+  "id": "water-cycle",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 12117,
+      "outputTokens": 2743,
+      "compileMs": 52,
+      "checkMs": 5,
+      "layoutMs": 87,
+      "firstFrameMs": 11,
+      "totalMs": 12272,
+      "lines": 41,
+      "errors": []
+    }
+  ]
+}

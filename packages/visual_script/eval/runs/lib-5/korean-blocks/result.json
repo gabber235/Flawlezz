@@ -1,0 +1,83 @@
+{
+  "id": "korean-blocks",
+  "set": "seen",
+  "usesLibrary": true,
+  "lookup": {
+    "ms": 24,
+    "hits": [
+      {
+        "id": "letter-tile-rack",
+        "score": 0.357
+      },
+      {
+        "id": "hanzi-character-scroll",
+        "score": 0.33
+      }
+    ]
+  },
+  "searches": [
+    {
+      "query": "letter tile rack",
+      "ms": 27.377,
+      "hits": [
+        "letter-tile-rack",
+        "river-delta"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 10269,
+      "outputTokens": 2456,
+      "reasoningTokens": 1728,
+      "thinkMs": 8873,
+      "turns": 1,
+      "compileMs": 48,
+      "checkMs": 8,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 10325,
+      "lines": 37,
+      "errors": [
+        "Step 1: Value \"Parts\" \"consonant, vowel, consonant\" has 27 characters; keep it to 24 or shorten it."
+      ]
+    },
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 6520,
+      "outputTokens": 1047,
+      "reasoningTokens": 273,
+      "thinkMs": 6039,
+      "turns": 2,
+      "compileMs": 40,
+      "checkMs": 4,
+      "layoutMs": 93,
+      "firstFrameMs": 10,
+      "totalMs": 6667,
+      "lines": 37,
+      "errors": [
+        "Step 2: Text \"Block\" and text \"한\" overlap by 33 x 3 units. Move one of them.",
+        "Step 2: Text \"Parts\" and text \"ㅎ + ㅏ + ㄴ\" overlap by 38 x 3 units. Move one of them.",
+        "Step 3: Text \"Block\" and text \"글\" overlap by 33 x 3 units. Move one of them.",
+        "Step 3: Text \"Parts\" and text \"ㄱ + ㅡ + ㄹ\" overlap by 38 x 3 units. Move one of them."
+      ]
+    }
+  ],
+  "look": {
+    "total": 32,
+    "scores": {
+      "fill": 2,
+      "focus": 3,
+      "depth": 3,
+      "type": 2,
+      "fit": 2,
+      "setting": 2,
+      "polish": 2
+    },
+    "note": "The scene is a generic row of identical tiles on a shelf with hair-thin leader lines to tiny jamo labels that are cramped and crossing, so the letters never visibly combine into a 한 block and the scene could be about anything.",
+    "ms": 3113
+  }
+}

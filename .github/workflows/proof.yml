@@ -53,23 +53,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      # Only the Linux sandbox tests need nested virtualization. Grant this job's
-      # user access to KVM on the ephemeral runner, and fail if it is unavailable.
-      - if: runner.os == 'Linux' && contains(matrix.checks, 'tests/sandbox')
-        name: Enable KVM for the sandbox tests
-        run: |
-          test -c /dev/kvm
-          sudo chown "$(id -u)" /dev/kvm
-          test -r /dev/kvm && test -w /dev/kvm
-      # Fearlezz compares the pictures with ffmpeg outside the devenv shell. It brings its own on
-      # Linux only, and asks a Mac runner to have one before it starts.
-      - if: runner.os == 'macOS'
-        run: brew install --quiet ffmpeg
-      # A runner that cannot start VMs says why; the sandbox's VM runs skip with that reason.
-      - if: matrix.no_vm
-        env:
-          NO_VM: ${{ matrix.no_vm }}
-        run: echo "FLAWLEZZ_SANDBOX_NO_VM=$NO_VM" >> "$GITHUB_ENV"
       - uses: fearlezz-dev/fearlezz@v0.6.1
         with:
           devenv: true

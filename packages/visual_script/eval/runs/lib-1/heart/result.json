@@ -1,0 +1,73 @@
+{
+  "id": "heart",
+  "set": "seen",
+  "usesLibrary": true,
+  "searches": [
+    {
+      "query": "heart blood flow",
+      "ms": 0.089,
+      "loadMs": 14,
+      "hits": [
+        "human-heart",
+        "hourglass",
+        "mycorrhizal-soil-slab",
+        "volcano-cutaway"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5",
+      "modelMs": 20244,
+      "outputTokens": 4319,
+      "compileMs": 71,
+      "checkMs": 15,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 20330,
+      "lines": 59,
+      "errors": [
+        "Step 1: The label \"pulmonary artery\" of the link from \"h.lungArteryLeft\" to \"lungs\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"pulmonary veins\" of the link from \"lungs\" to \"h.lungVeins\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 1: The label \"aorta\" of the link from \"h.aortaTop\" to \"body\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"pulmonary artery\" of the link from \"h.lungArteryLeft\" to \"lungs\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 2: The label \"aorta\" of the link from \"h.aortaTop\" to \"body\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"pulmonary artery\" of the link from \"h.lungArteryLeft\" to \"lungs\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 3: The label \"aorta\" of the link from \"h.aortaTop\" to \"body\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"pulmonary artery\" of the link from \"h.lungArteryLeft\" to \"lungs\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"aorta\" of the link from \"h.aortaTop\" to \"body\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 4: The label \"pulmonary veins\" of the link from \"lungs\" to \"h.lungVeins\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 5: The label \"pulmonary artery\" of the link from \"h.lungArteryLeft\" to \"lungs\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart.",
+        "Step 5: The label \"aorta\" of the link from \"h.aortaTop\" to \"body\" has no free spot and covers other things or lines. Give the scene more room: fewer things, shorter labels or things further apart."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5",
+      "modelMs": 9929,
+      "outputTokens": 2149,
+      "compileMs": 62,
+      "checkMs": 7,
+      "layoutMs": 277,
+      "firstFrameMs": 40,
+      "totalMs": 10315,
+      "lines": 59,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 57,
+    "scores": {
+      "fill": 3,
+      "focus": 4,
+      "depth": 4,
+      "type": 3,
+      "fit": 4,
+      "setting": 2,
+      "polish": 3
+    },
+    "note": "The heart occupies only the center with small thin-line arrows, a tiny body figure and small lungs scattered around it, and the background is a generic blurred-bokeh backdrop rather than an inside-the-body setting, with small labels and a cramped, hard-to-follow flow path.",
+    "ms": 3393
+  }
+}

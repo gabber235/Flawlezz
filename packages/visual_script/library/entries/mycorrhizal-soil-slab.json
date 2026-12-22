@@ -1,0 +1,786 @@
+{
+	"id": "mycorrhizal-soil-slab",
+	"version": 1,
+	"kind": "subject",
+	"title": "Forest soil with fungal network",
+	"description": "A side view of a slab of forest soil. Two tree trunk bases stand above, their roots spread below, and fine white fungal threads link the roots, with mushrooms on the surface. Glowing dots can travel along the threads. For ecosystems, mycorrhizal symbiosis, nutrient and carbon flows, soil layers and network analogies (the wood wide web).",
+	"tags": [
+		"mycorrhiza",
+		"mycorrhizal network",
+		"fungi",
+		"fungal threads",
+		"hyphae",
+		"mycelium",
+		"roots",
+		"soil",
+		"soil layers",
+		"forest",
+		"trees",
+		"mushroom",
+		"symbiosis",
+		"mutualism",
+		"nutrient cycle",
+		"carbon flow",
+		"ecosystem",
+		"decomposition",
+		"leaf litter",
+		"wood wide web",
+		"network"
+	],
+	"kinds": ["networks and flows", "cycles and processes"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: networks and flows, cycles and processes"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		}
+	],
+	"usage": "Subject('s', 'mycorrhizal-soil-slab', at: P(0, 0), size: 3.5, spots: [Spot('thread', label: 'Fungal thread')], params: [Param('flow', 0.5)])\n// parts: root, thread, mushroom, exchange, litter, soil. anchors: leftTree, rightTree, leftRoots, rightRoots, network, surface. param flow 0..1 (glowing dots move along the threads: 0 at the start, 1 arrived)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'The fungal network under a forest',\n  steps: ['Forest floor', 'Roots and threads', 'Trade at the roots', 'Tree to tree'],\n  look: 'sky',\n);\n\nScene frame(Frame f) {\n  final flow = [0.0, 0.3, 0.6, 1.0][f.step];\n  return Scene(\n    caption: [\n      'A slab of forest soil: fallen leaves on top, dark humus below, then paler subsoil full of roots.',\n      'Fine fungal threads wrap the root tips and run far through the soil; mushrooms are their fruit.',\n      'Where thread meets root they trade: the tree pays in sugar, the fungus brings water, nitrogen and phosphorus.',\n      'One network links both trees, so sugar and nutrients can pass from one tree to the other.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Prop('sun', 'sun', label: 'Sunlight', at: P(-3.4, -1.8), size: 0.8, tone: f.step >= 2 ? 'accent' : 'muted'),\n        Subject('slab', 'mycorrhizal-soil-slab', at: P(0, 0), size: 3.6,\n            spots: [\n              if (f.step == 0) Spot('litter', label: 'Leaf litter'),\n              if (f.step == 0) Spot('soil', label: 'Soil layers'),\n              if (f.step == 1) Spot('thread', label: 'Fungal thread', tone: 'accent'),\n              if (f.step == 1) Spot('mushroom', label: 'Mushroom'),\n              if (f.step == 2) Spot('exchange', label: 'Exchange point', tone: 'accent'),\n              if (f.step == 2) Spot('root', label: 'Root'),\n              if (f.step == 3) Spot('thread', label: 'Shared network', tone: 'accent'),\n            ],\n            params: [Param('flow', flow)]),\n      ]),\n    ],\n    values: [\n      Value('Sugar to fungus', f.step >= 2 ? 'flowing' : 'none'),\n      Value('Nutrients to roots', f.step >= 2 ? 'flowing' : 'none'),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [400, 300],
+		"ground": false,
+		"palette": {
+			"bark": ["#8A5A3C", "#6E4530"],
+			"barkDark": ["#5C3A26", "#40271A"],
+			"barkLight": ["#B9845A", "#956240"],
+			"litter": ["#B8703C", "#99582C"],
+			"litterDark": ["#7E4624", "#5E3119"],
+			"leafGold": ["#E8A94A", "#D88E2E"],
+			"leafRed": ["#C85A3A", "#B0402C"],
+			"humus": ["#6B4630", "#4C2E22"],
+			"humusDark": ["#45291C", "#2C1812"],
+			"subsoil": ["#B08458", "#82573A"],
+			"subsoilDark": ["#86603F", "#5A3B28"],
+			"stone": ["#C9BBAA", "#9A8C84"],
+			"stoneDark": ["#8E8072", "#5E5450"],
+			"root": ["#DDB98E", "#C29A70"],
+			"rootDark": ["#9E7650", "#76523A"],
+			"rootLight": ["#F4E0C2", "#E0C29C"],
+			"hypha": ["#FBF8EE", "#F1EBFF"],
+			"hyphaGlow": ["#FFFFFF", "#C9BBFF"],
+			"spark": ["#FFC94D", "#FFD36B"],
+			"sparkCore": ["#FFF6C8", "#FFF8D8"],
+			"nutrient": ["#5ED6A0", "#6FF0BE"],
+			"nutrientCore": ["#E6FFF2", "#ECFFF6"],
+			"capRed": ["#D9614A", "#E0533F"],
+			"capDark": ["#A8402F", "#86282A"],
+			"capTan": ["#E3A85E", "#D8923E"],
+			"capTanDark": ["#B87A36", "#8E5426"],
+			"stem": ["#F4EAD6", "#E6D9C2"],
+			"stemDark": ["#CDBB9C", "#A8957A"]
+		},
+		"parts": {
+			"root": {
+				"label": "Root",
+				"at": [111, 200]
+			},
+			"thread": {
+				"label": "Fungal thread",
+				"at": [242, 190]
+			},
+			"mushroom": {
+				"label": "Mushroom",
+				"at": [204, 30]
+			},
+			"exchange": {
+				"label": "Nutrient exchange point",
+				"at": [178, 146]
+			},
+			"litter": {
+				"label": "Leaf litter",
+				"at": [40, 82]
+			},
+			"soil": {
+				"label": "Soil layer",
+				"at": [320, 262]
+			}
+		},
+		"anchors": {
+			"leftTree": [110, 6],
+			"rightTree": [300, 6],
+			"leftRoots": [113, 236],
+			"rightRoots": [300, 226],
+			"network": [208, 148],
+			"surface": [270, 68]
+		},
+		"params": {
+			"flow": {
+				"min": 0,
+				"max": 1,
+				"value": 0.5,
+				"about": "progress of the glowing dots along the fungal threads: 0 at the start, 1 arrived (gold is sugar from the trees, mint is nutrients to the roots)"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M18 84 C64 76 104 72 154 76 C204 80 244 72 294 74 C334 76 364 78 390 82 L390 286 C390 294 384 298 376 298 L32 298 C24 298 18 294 18 286 Z",
+				"fill": "#1E120C/0.35",
+				"blur": 10
+			},
+			{
+				"d": "M14 78 C60 70 100 66 150 70 C200 74 240 66 290 68 C330 70 360 72 386 76 L386 280 C386 288 380 292 372 292 L28 292 C20 292 14 288 14 280 Z",
+				"fill": {
+					"linear": [0, 160, 0, 292],
+					"stops": ["subsoil", "subsoilDark"]
+				},
+				"part": "soil"
+			},
+			{
+				"d": "M14 214 C70 206 120 222 190 212 C260 202 320 220 386 210 M14 258 C80 250 150 266 220 256 C290 246 340 262 386 254",
+				"stroke": "subsoilDark/0.35",
+				"width": 3,
+				"part": "soil"
+			},
+			{
+				"d": "M14 78 C60 70 100 66 150 70 C200 74 240 66 290 68 C330 70 360 72 386 76 L386 168 C340 178 300 160 250 170 C200 180 150 162 100 172 C60 180 34 166 14 172 Z",
+				"fill": {
+					"linear": [0, 70, 0, 178],
+					"stops": ["humus", "humusDark"]
+				},
+				"part": "soil"
+			},
+			{
+				"d": "M14 172 C34 166 60 180 100 172 C150 162 200 180 250 170 C300 160 340 178 386 168",
+				"stroke": "humusDark/0.5",
+				"width": 8,
+				"blur": 5
+			},
+			{
+				"d": "M14 78 L14 280 C14 288 20 292 28 292 L372 292 C380 292 386 288 386 280 L386 76",
+				"stroke": "subsoilDark",
+				"width": 3
+			},
+			{
+				"d": "M19 96 L19 274",
+				"stroke": "#FFFFFF/0.18",
+				"width": 3,
+				"blur": 1
+			},
+			{
+				"d": "M34 112 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M66 152 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M48 100 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M244 112 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M270 140 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M334 104 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M352 156 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M188 100 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "humusDark/0.8"
+			},
+			{
+				"d": "M44 128 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M138 140 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M260 100 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M328 130 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M298 270 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M148 280 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M376 240 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "#FFFFFF/0.18"
+			},
+			{
+				"d": "M38 236 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M128 278 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M268 252 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M318 282 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M368 200 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M184 198 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "subsoilDark/0.7"
+			},
+			{
+				"d": "M78 262 C78 255 85 253 92 253 C99 253 106 255 106 262 C106 269 99 271 92 271 C85 271 78 269 78 262 Z",
+				"fill": {
+					"radial": [88, 258, 16],
+					"stops": ["stone", "stoneDark"]
+				}
+			},
+			{
+				"d": "M84 258 C87 256 91 255 94 256",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2.5
+			},
+			{
+				"d": "M196 270 C196 262 205 259 214 259 C223 259 232 262 232 270 C232 278 223 281 214 281 C205 281 196 278 196 270 Z",
+				"fill": {
+					"radial": [208, 265, 20],
+					"stops": ["stone", "stoneDark"]
+				}
+			},
+			{
+				"d": "M204 265 C208 262 213 261 218 262",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2.5
+			},
+			{
+				"d": "M326 206 C326 201 331 199 336 199 C341 199 346 201 346 206 C346 211 341 213 336 213 C331 213 326 211 326 206 Z",
+				"fill": {
+					"radial": [333, 203, 12],
+					"stops": ["stone", "stoneDark"]
+				}
+			},
+			{
+				"d": "M330 203 C332 201 335 201 338 201",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2
+			},
+			{
+				"d": "M22 200 C22 196 26 194 30 194 C34 194 38 196 38 200 C38 204 34 206 30 206 C26 206 22 204 22 200 Z",
+				"fill": {
+					"radial": [28, 198, 10],
+					"stops": ["stone", "stoneDark"]
+				}
+			},
+			{
+				"d": "M94 74 C98 110 104 150 108 200 C109 214 111 226 113 236 C115 226 117 212 119 198 C122 150 126 110 130 74 Z",
+				"fill": {
+					"linear": [94, 0, 130, 0],
+					"stops": ["root", "rootDark"]
+				},
+				"part": "root"
+			},
+			{
+				"d": "M286 72 C288 110 292 150 296 196 C297 208 299 218 300 226 C302 218 304 206 305 194 C308 150 312 110 314 72 Z",
+				"fill": {
+					"linear": [286, 0, 314, 0],
+					"stops": ["root", "rootDark"]
+				},
+				"part": "root"
+			},
+			{
+				"d": "M100 84 C103 120 107 160 110 200 M292 82 C294 120 297 160 299 196",
+				"stroke": "rootLight/0.8",
+				"width": 2.5
+			},
+			{
+				"d": "M100 90 C80 100 60 112 40 140 M124 92 C144 106 160 122 178 146 M106 150 C90 170 74 190 58 222 M116 170 C132 190 150 212 166 246 M290 88 C272 100 256 120 238 150 M310 88 C332 100 350 114 370 138 M298 150 C280 172 262 196 246 230 M304 160 C322 182 338 204 352 236",
+				"stroke": "rootDark",
+				"width": 8,
+				"part": "root"
+			},
+			{
+				"d": "M100 90 C80 100 60 112 40 140 M124 92 C144 106 160 122 178 146 M106 150 C90 170 74 190 58 222 M116 170 C132 190 150 212 166 246 M290 88 C272 100 256 120 238 150 M310 88 C332 100 350 114 370 138 M298 150 C280 172 262 196 246 230 M304 160 C322 182 338 204 352 236",
+				"stroke": {
+					"linear": [0, 80, 0, 250],
+					"stops": ["root", "rootDark"]
+				},
+				"width": 5,
+				"part": "root"
+			},
+			{
+				"d": "M98 89 C80 98 62 110 44 134 M126 91 C146 104 162 120 176 140 M292 87 C274 98 258 118 242 144 M308 87 C330 98 348 112 366 132",
+				"stroke": "rootLight/0.6",
+				"width": 2
+			},
+			{
+				"d": "M40 140 C34 150 32 160 30 170 M178 146 C184 156 186 166 184 178 M58 222 C52 232 50 242 52 254 M166 246 C172 256 178 262 186 266 M238 150 C232 160 230 170 232 182 M370 138 C376 150 378 160 376 172 M246 230 C240 240 238 250 240 262 M352 236 C356 246 360 254 366 260 M70 108 C66 118 62 124 56 128 M152 115 C156 124 160 130 168 132 M264 112 C260 122 256 128 248 130 M341 108 C346 118 350 122 358 124 M82 182 C76 186 70 190 64 190 M141 203 C147 202 153 204 159 208 M271 186 C265 188 259 188 253 186 M330 194 C336 194 342 198 346 204",
+				"stroke": "rootDark",
+				"width": 5,
+				"part": "root"
+			},
+			{
+				"d": "M40 140 C34 150 32 160 30 170 M178 146 C184 156 186 166 184 178 M58 222 C52 232 50 242 52 254 M166 246 C172 256 178 262 186 266 M238 150 C232 160 230 170 232 182 M370 138 C376 150 378 160 376 172 M246 230 C240 240 238 250 240 262 M352 236 C356 246 360 254 366 260 M70 108 C66 118 62 124 56 128 M152 115 C156 124 160 130 168 132 M264 112 C260 122 256 128 248 130 M341 108 C346 118 350 122 358 124 M82 182 C76 186 70 190 64 190 M141 203 C147 202 153 204 159 208 M271 186 C265 188 259 188 253 186 M330 194 C336 194 342 198 346 204",
+				"stroke": "root",
+				"width": 3,
+				"part": "root"
+			},
+			{
+				"d": "M178 146 C198 140 218 156 238 150 M166 246 C192 232 220 246 246 230 M238 150 C248 176 236 204 246 230 M58 222 C94 238 130 230 166 246 M246 230 C282 244 318 226 352 236 M208 148 C200 124 212 100 204 76 M370 138 C362 116 372 96 360 76 M178 146 C170 180 180 210 166 246 M40 140 C46 170 50 196 58 222",
+				"stroke": "hyphaGlow/0.35",
+				"width": 7,
+				"blur": 4,
+				"part": "thread"
+			},
+			{
+				"d": "M30 170 C40 186 34 204 46 214 M184 178 C196 192 188 206 200 220 M232 182 C222 196 230 210 220 222 M376 172 C366 192 362 212 352 236 M52 254 C80 262 110 250 140 262 M186 266 C210 254 226 262 240 262 M240 262 C270 270 300 256 330 266 C344 270 356 264 366 260 M152 115 C168 106 190 112 204 100 M248 130 C232 120 216 124 204 100 M358 124 C366 112 360 100 372 92 M56 128 C44 120 34 124 24 114 M216 172 C206 186 196 194 184 178",
+				"stroke": "hypha/0.55",
+				"width": 2,
+				"part": "thread"
+			},
+			{
+				"d": "M178 146 C198 140 218 156 238 150 M166 246 C192 232 220 246 246 230 M238 150 C248 176 236 204 246 230 M58 222 C94 238 130 230 166 246 M246 230 C282 244 318 226 352 236 M208 148 C200 124 212 100 204 76 M370 138 C362 116 372 96 360 76 M178 146 C170 180 180 210 166 246 M40 140 C46 170 50 196 58 222",
+				"stroke": "hypha",
+				"width": 2.6,
+				"part": "thread"
+			},
+			{
+				"d": "M200 145 L196 136 M222 152 L228 160 M120 236 L116 246 M300 234 L304 244 M244 200 L254 204 M206 112 L216 108 M176 200 L166 196 M48 180 L40 184",
+				"stroke": "hypha/0.7",
+				"width": 2,
+				"part": "thread"
+			},
+			{
+				"d": "M166 146 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M226 150 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M154 246 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M234 230 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M46 222 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M340 236 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M358 138 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M28 140 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+				"fill": "spark/0.45",
+				"blur": 8,
+				"part": "exchange",
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.35,
+					"period": 2.2
+				}
+			},
+			{
+				"d": "M172 146 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M232 150 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M160 246 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M240 230 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M52 222 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M346 236 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M364 138 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M34 140 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "hypha/0.95",
+				"part": "exchange"
+			},
+			{
+				"d": "M175 146 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M235 150 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M163 246 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M243 230 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M55 222 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M349 236 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M367 138 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M37 140 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "spark",
+				"part": "exchange"
+			},
+			{
+				"d": "M172 146 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "spark/0.75",
+				"blur": 3,
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [30, 2]]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 1.2
+				}
+			},
+			{
+				"d": "M175 146 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "sparkCore",
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [30, 2]]
+				}
+			},
+			{
+				"d": "M202 148 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "spark/0.75",
+				"blur": 3,
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [30, 2]]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 1.4
+				}
+			},
+			{
+				"d": "M205 148 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "sparkCore",
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [30, 2]]
+				}
+			},
+			{
+				"d": "M232 150 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "spark/0.75",
+				"blur": 3,
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [4, 40]]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 1.3
+				}
+			},
+			{
+				"d": "M235 150 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "sparkCore",
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [4, 40]]
+				}
+			},
+			{
+				"d": "M236 190 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "spark/0.75",
+				"blur": 3,
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [4, 40]]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 1.1
+				}
+			},
+			{
+				"d": "M239 190 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "sparkCore",
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [4, 40]]
+				}
+			},
+			{
+				"d": "M240 230 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "spark/0.75",
+				"blur": 3,
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [54, 4]]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 1.5
+				}
+			},
+			{
+				"d": "M243 230 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "sparkCore",
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [54, 4]]
+				}
+			},
+			{
+				"d": "M294 234 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "spark/0.75",
+				"blur": 3,
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [52, 2]]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 1.2
+				}
+			},
+			{
+				"d": "M297 234 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "sparkCore",
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [52, 2]]
+				}
+			},
+			{
+				"d": "M202 148 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "spark/0.75",
+				"blur": 3,
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [-2, -36]]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 1.6
+				}
+			},
+			{
+				"d": "M205 148 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "sparkCore",
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [-2, -36]]
+				}
+			},
+			{
+				"d": "M200 112 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "spark/0.75",
+				"blur": 3,
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [-2, -36]]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 1.3
+				}
+			},
+			{
+				"d": "M203 112 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "sparkCore",
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [-2, -36]]
+				}
+			},
+			{
+				"d": "M240 230 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "nutrient/0.75",
+				"blur": 3,
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [-40, 9]]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 1.4
+				}
+			},
+			{
+				"d": "M243 230 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "nutrientCore",
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [-40, 9]]
+				}
+			},
+			{
+				"d": "M200 239 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "nutrient/0.75",
+				"blur": 3,
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [-40, 7]]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 1.2
+				}
+			},
+			{
+				"d": "M203 239 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "nutrientCore",
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [-40, 7]]
+				}
+			},
+			{
+				"d": "M160 246 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "nutrient/0.75",
+				"blur": 3,
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [-54, -12]]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 1.5
+				}
+			},
+			{
+				"d": "M163 246 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "nutrientCore",
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [-54, -12]]
+				}
+			},
+			{
+				"d": "M106 234 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0",
+				"fill": "nutrient/0.75",
+				"blur": 3,
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [-54, -12]]
+				},
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.3,
+					"period": 1.1
+				}
+			},
+			{
+				"d": "M109 234 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "nutrientCore",
+				"change": {
+					"param": "flow",
+					"translate": [[0, 0], [-54, -12]]
+				}
+			},
+			{
+				"d": "M14 78 C60 70 100 66 150 70 C200 74 240 66 290 68 C330 70 360 72 386 76 L386 88 C350 92 320 84 280 90 C240 96 200 86 160 92 C120 98 80 86 40 92 C28 94 20 92 14 90 Z",
+				"fill": {
+					"linear": [0, 66, 0, 94],
+					"stops": ["litter", "litterDark"]
+				},
+				"part": "litter"
+			},
+			{
+				"d": "M30 84 L40 82 M70 86 L82 84 M200 84 L212 86 M250 82 L262 84 M320 86 L330 83 M140 86 L150 88 M360 82 L372 84",
+				"stroke": "leafGold/0.55",
+				"width": 2.5,
+				"part": "litter"
+			},
+			{
+				"d": "M60 78 C80 72 140 72 160 78 C140 84 80 84 60 78 Z",
+				"fill": "#1E120C/0.35",
+				"blur": 5
+			},
+			{
+				"d": "M258 74 C276 69 324 69 344 74 C324 80 276 80 258 74 Z",
+				"fill": "#1E120C/0.35",
+				"blur": 5
+			},
+			{
+				"d": "M86 0 L134 0 C134 30 138 52 150 66 C156 72 160 76 166 78 C130 82 90 82 54 80 C62 76 68 72 74 64 C84 50 86 28 86 0 Z",
+				"fill": {
+					"linear": [54, 0, 166, 0],
+					"stops": ["barkLight", "bark", "barkDark"]
+				}
+			},
+			{
+				"d": "M100 4 C98 24 100 44 96 62 M116 2 C118 22 116 42 120 60 M126 10 C128 30 128 46 134 62 M108 30 C108 40 106 48 108 56",
+				"stroke": "barkDark/0.6",
+				"width": 2.5
+			},
+			{
+				"d": "M92 2 C92 26 90 46 82 62",
+				"stroke": "barkLight/0.8",
+				"width": 3,
+				"blur": 1
+			},
+			{
+				"d": "M282 0 L318 0 C318 28 322 48 332 62 C338 70 344 74 350 76 C318 79 284 79 252 76 C258 72 264 68 270 60 C278 48 282 28 282 0 Z",
+				"fill": {
+					"linear": [252, 0, 350, 0],
+					"stops": ["barkLight", "bark", "barkDark"]
+				}
+			},
+			{
+				"d": "M292 4 C290 24 292 42 288 58 M306 2 C308 22 306 40 310 56 M314 10 C316 28 318 44 324 60",
+				"stroke": "barkDark/0.6",
+				"width": 2.5
+			},
+			{
+				"d": "M287 2 C287 24 285 42 278 58",
+				"stroke": "barkLight/0.8",
+				"width": 3,
+				"blur": 1
+			},
+			{
+				"d": "M25 76 C29 70 37 69 43 73 C38 78 31 79 25 76 Z M178 76 C183 72 190 71 196 74 C191 78 184 79 178 76 Z M369 78 C373 72 381 71 386 75 C382 80 374 81 369 78 Z M140 74 C144 68 152 68 157 71 C153 76 145 77 140 74 Z",
+				"fill": {
+					"linear": [0, 66, 0, 80],
+					"stops": ["leafGold", "litter"]
+				},
+				"part": "litter"
+			},
+			{
+				"d": "M163 72 C167 66 175 65 181 69 C176 74 169 75 163 72 Z M254 70 C258 64 266 64 271 67 C267 72 259 73 254 70 Z M322 74 C326 68 334 68 339 71 C335 76 327 77 322 74 Z",
+				"fill": {
+					"linear": [0, 64, 0, 76],
+					"stops": ["leafRed", "litterDark"]
+				},
+				"part": "litter"
+			},
+			{
+				"d": "M231 70 C235 64 243 63 249 67 C244 72 237 73 231 70 Z M50 74 C55 68 63 68 68 72 C63 77 56 78 50 74 Z",
+				"fill": {
+					"linear": [0, 63, 0, 78],
+					"stops": ["litter", "litterDark"]
+				},
+				"part": "litter"
+			},
+			{
+				"d": "M27 76 L41 73 M165 72 L179 69 M180 76 L194 74 M142 74 L155 71 M256 70 L269 67 M324 74 L337 71 M371 78 L384 75",
+				"stroke": "litterDark/0.45",
+				"width": 2
+			},
+			{
+				"d": "M178 40 a26 26 0 1 0 52 0 a26 26 0 1 0 -52 0",
+				"fill": "capRed/0.25",
+				"blur": 12
+			},
+			{
+				"d": "M197 74 C196 62 198 52 200 44 L208 44 C210 52 212 62 211 74 Z",
+				"fill": {
+					"linear": [197, 0, 211, 0],
+					"stops": ["stem", "stemDark"]
+				},
+				"part": "mushroom"
+			},
+			{
+				"d": "M201 70 C200 60 201 52 202 47",
+				"stroke": "#FFFFFF/0.5",
+				"width": 2
+			},
+			{
+				"d": "M184 46 C192 51 216 51 224 46 C218 53 190 53 184 46 Z",
+				"fill": "stemDark",
+				"part": "mushroom"
+			},
+			{
+				"d": "M182 46 C182 30 192 22 204 22 C216 22 226 30 226 46 C214 50 194 50 182 46 Z",
+				"fill": {
+					"radial": [196, 30, 32],
+					"stops": ["capRed", "capDark"]
+				},
+				"part": "mushroom"
+			},
+			{
+				"d": "M193 32 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M207.5 30 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 M215 38 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M188 40 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "stem/0.9",
+				"part": "mushroom"
+			},
+			{
+				"d": "M189 32 C192 27 198 25 204 25",
+				"stroke": "#FFFFFF/0.5",
+				"width": 3,
+				"blur": 1
+			},
+			{
+				"d": "M219 70 C218 64 219 58 220 54 L225 54 C226 58 227 64 226 70 Z",
+				"fill": {
+					"linear": [219, 0, 226, 0],
+					"stops": ["stem", "stemDark"]
+				},
+				"part": "mushroom"
+			},
+			{
+				"d": "M212 55 C216 58 229 58 233 55 C229 59 216 59 212 55 Z",
+				"fill": "stemDark",
+				"part": "mushroom"
+			},
+			{
+				"d": "M212 55 C212 47 217 43 222.5 43 C228 43 233 47 233 55 C226 57 219 57 212 55 Z",
+				"fill": {
+					"radial": [218, 47, 16],
+					"stops": ["capRed", "capDark"]
+				},
+				"part": "mushroom"
+			},
+			{
+				"d": "M220 48 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+				"fill": "stem/0.9"
+			},
+			{
+				"d": "M356 74 C355 66 357 58 358 52 L363 52 C364 58 366 66 365 74 Z",
+				"fill": {
+					"linear": [355, 0, 366, 0],
+					"stops": ["stem", "stemDark"]
+				},
+				"part": "mushroom"
+			},
+			{
+				"d": "M347 54 C353 58 368 58 374 54 C368 60 353 60 347 54 Z",
+				"fill": "stemDark",
+				"part": "mushroom"
+			},
+			{
+				"d": "M346 54 C346 44 352 38 360.5 38 C369 38 375 44 375 54 C366 57 355 57 346 54 Z",
+				"fill": {
+					"radial": [354, 43, 22],
+					"stops": ["capTan", "capTanDark"]
+				},
+				"part": "mushroom"
+			},
+			{
+				"d": "M351 46 C353 42 357 40 361 40",
+				"stroke": "#FFFFFF/0.45",
+				"width": 2.5,
+				"blur": 1
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/mycorrhizal-soil-slab-night.png",
+		"day": "renders/mycorrhizal-soil-slab-day.png"
+	},
+	"checks": {
+		"look": 54,
+		"scores": {
+			"fill": 2,
+			"focus": 3,
+			"depth": 4,
+			"type": 3,
+			"fit": 4,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The soil slab occupies only a small central portion of the stage, leaving large empty sky and ground areas, while the sunlight icon is detached and the fine glowing threads and labels are small and thin for a phone held sideways.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

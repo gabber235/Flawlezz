@@ -1,0 +1,35 @@
+name: flawlezz_widgetbook
+description: The catalogue of every visual kit part and scene, in light and dark, on phone and desktop sizes.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  learner_ui:
+  material_ui: ^1.1.0
+  visual_kit:
+  widgetbook: ^3.25.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    # The lesson concepts' type, each cut down to Latin (fonts/README.md).
+    - family: BricolageGrotesque
+      fonts:
+        - asset: fonts/BricolageGrotesque.ttf
+    - family: AtkinsonHyperlegibleNext
+      fonts:
+        - asset: fonts/AtkinsonHyperlegibleNext.ttf
+    - family: ShantellSans
+      fonts:
+        - asset: fonts/ShantellSans.ttf

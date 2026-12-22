@@ -1,0 +1,24 @@
+{
+  "id": "korean-blocks",
+  "set": "seen",
+  "usesLibrary": true,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 20684,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 74,
+      "checkMs": 5,
+      "layoutMs": 101,
+      "firstFrameMs": 19,
+      "totalMs": 20883,
+      "lines": 51,
+      "errors": []
+    }
+  ]
+}

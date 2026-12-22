@@ -1,0 +1,24 @@
+{
+  "id": "pythagoras",
+  "set": "seen",
+  "usesLibrary": false,
+  "searches": [],
+  "attempts": [
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5 (replayed)",
+      "modelMs": 11614,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "thinkMs": 0,
+      "turns": 1,
+      "compileMs": 55,
+      "checkMs": 4,
+      "layoutMs": 86,
+      "firstFrameMs": 15,
+      "totalMs": 11774,
+      "lines": 46,
+      "errors": []
+    }
+  ]
+}

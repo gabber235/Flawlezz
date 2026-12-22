@@ -1,5 +1,7 @@
 # Application
 
+> This describes the first Flawlezz app, last released as [v0.3.1](https://github.com/gabber235/Flawlezz/tree/v0.3.1). Its code is no longer on `main`. See [the rewrite](rewrite/README.md) for the current app.
+
 How the application is put together. The build itself, with every decision in the owner's words, is in [the app build record](drive/app-build.md).
 
 ## Decided

@@ -1,0 +1,61 @@
+{
+  "id": "doppler",
+  "set": "held-out",
+  "usesLibrary": false,
+  "lookup": {
+    "ms": 19,
+    "hits": []
+  },
+  "searches": [],
+  "attempts": [
+    {
+      "ok": false,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 14218,
+      "outputTokens": 2934,
+      "reasoningTokens": 2220,
+      "thinkMs": 12398,
+      "turns": 1,
+      "compileMs": 41,
+      "checkMs": 7,
+      "layoutMs": 95,
+      "firstFrameMs": 9,
+      "totalMs": 14370,
+      "lines": 42,
+      "errors": [
+        "Step 1: Text \"Ambulance\" has a contrast of 1.5:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area.",
+        "Step 2: Text \"Ambulance\" has a contrast of 1.4:1 against what is behind it; it needs 4.5:1. Use the palette ink for its role, or move it onto a calmer area."
+      ]
+    },
+    {
+      "ok": true,
+      "model": "anthropic/claude-haiku-5.5",
+      "modelMs": 5545,
+      "outputTokens": 1221,
+      "reasoningTokens": 532,
+      "thinkMs": 4074,
+      "turns": 1,
+      "compileMs": 42,
+      "checkMs": 5,
+      "layoutMs": 62,
+      "firstFrameMs": 9,
+      "totalMs": 5663,
+      "lines": 41,
+      "errors": []
+    }
+  ],
+  "look": {
+    "total": 46,
+    "scores": {
+      "fill": 3,
+      "focus": 3,
+      "depth": 3,
+      "type": 4,
+      "fit": 2,
+      "setting": 3,
+      "polish": 2
+    },
+    "note": "The ambulance is just a small rounded rectangle buried in a giant blob of concentric circles that clips the left edge area and reads as a generic purple disc rather than a recognisable ambulance with sound waves, so the subject is unrecognisable and the scene feels crude.",
+    "ms": 3228
+  }
+}

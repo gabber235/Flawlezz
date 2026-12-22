@@ -1,0 +1,914 @@
+{
+	"id": "salt-crystal-lattice",
+	"version": 2,
+	"kind": "subject",
+	"title": "Salt crystal lattice",
+	"description": "A 3 by 3 by 3 cube of alternating small purple sodium ions and large green chloride ions held by ionic bonds, drawn in depth inside a glassy unit cell, with a tiny real salt grain beside it for scale. Its param 'dissolve' pulls the eight corner ions out into water, each wrapped in a shell of water molecules. For ionic bonding, crystal structure, unit cells, dissolving and food chemistry.",
+	"tags": [
+		"salt",
+		"sodium chloride",
+		"NaCl",
+		"table salt",
+		"crystal",
+		"lattice",
+		"crystal lattice",
+		"ionic lattice",
+		"ion",
+		"ions",
+		"sodium ion",
+		"chloride ion",
+		"ionic bond",
+		"ionic bonding",
+		"unit cell",
+		"cubic crystal",
+		"dissolving",
+		"solubility",
+		"solution",
+		"hydration",
+		"hydration shell",
+		"water",
+		"chemistry",
+		"food chemistry",
+		"salt grain",
+		"scale"
+	],
+	"kinds": ["molecules", "anatomy and structure"],
+	"origin": {
+		"by": "builder",
+		"model": "opus",
+		"seed": "kind: molecules, anatomy and structure"
+	},
+	"history": [
+		{
+			"version": 1,
+			"change": "first version"
+		},
+		{
+			"version": 2,
+			"change": "redrawn: new projection so no ions coincide, back to front layers with depth shading, larger lattice filling the box, cube glass faces and ground shadow, corner bonds fade as ions leave, hydration shells as a 'water-shell' part, grain moved clear of the crystal"
+		},
+		{
+			"version": 2,
+			"change": "repaired after checks"
+		}
+	],
+	"usage": "Subject('salt', 'salt-crystal-lattice', at: P(0, 0), size: 4, spots: [Spot('chloride-ion', label: 'Chloride ion Cl-')], params: [Param('dissolve', 0)])\n// parts: sodium-ion, chloride-ion, ionic-bond, unit-cell, water-shell, salt-grain. anchors: center, top, corner, grain, water. param dissolve 0..1 (corner ions drift out, wrapped in water)",
+	"example": "import 'package:visual/visual.dart';\n\nVisual visual() => Visual(\n  title: 'Inside a grain of salt',\n  steps: ['A grain of salt', 'Two kinds of ion', 'Ionic bonds', 'The unit cell', 'Dissolving in water'],\n  inputs: [Input('dissolve', 'Pull of the water', 0.8, min: 0, max: 1)],\n  look: 'lab',\n);\n\nScene frame(Frame f) {\n  final d = f.step == 4 ? f.number('dissolve') : 0.0;\n  return Scene(\n    caption: [\n      'A grain of table salt is a crystal: billions of billions of ions stacked in one repeating cube pattern.',\n      'Small sodium ions (Na+) alternate with larger chloride ions (Cl-) in every direction.',\n      'Each ion is held by the electric pull of its oppositely charged neighbours: an ionic bond.',\n      'This cube is the unit cell; repeating it in all directions builds the whole grain.',\n      'Water tugs at the corner ions first, since they are held by the fewest neighbours.',\n    ][f.step],\n    parts: [\n      Diagram(things: [\n        Subject('salt', 'salt-crystal-lattice', at: P(0, 0), size: 4,\n            spots: [\n              if (f.step == 0) Spot('salt-grain', label: 'Real salt grain'),\n              if (f.step == 1) Spot('sodium-ion', label: 'Sodium ion Na+', tone: 'other'),\n              if (f.step == 1) Spot('chloride-ion', label: 'Chloride ion Cl-', tone: 'good'),\n              if (f.step == 2) Spot('ionic-bond', label: 'Ionic bond', tone: 'accent'),\n              if (f.step == 3) Spot('unit-cell', label: 'Unit cell', tone: 'accent'),\n              if (f.step == 4) Spot('water-shell', label: 'Water around an ion', tone: 'accent'),\n            ],\n            params: [Param('dissolve', d)]),\n      ]),\n    ],\n    values: [\n      Value('Na : Cl', '1 : 1'),\n      Value('Ions still bound', 27 - (8 * d).round()),\n    ],\n  );\n}\n",
+	"art": {
+		"box": [360, 330],
+		"ground": false,
+		"palette": {
+			"na": ["#9B7BF5", "#8F6CF2"],
+			"naLight": ["#E0D6FF", "#D2C2FF"],
+			"naDark": ["#5A3DB5", "#4A2CA0"],
+			"naDeep": ["#4A3299", "#33207A"],
+			"cl": ["#5ACF88", "#4BC97C"],
+			"clLight": ["#D2F9DF", "#BDF6D0"],
+			"clDark": ["#27864D", "#1D6E3E"],
+			"clDeep": ["#1F6E40", "#14522E"],
+			"bond": ["#8E7FC4", "#9C8EE0"],
+			"bondGlow": ["#FFB938", "#FFC94D"],
+			"cellEdge": ["#A493E6", "#B7A6FF"],
+			"glass": ["#EDE8FF", "#B9A6FF"],
+			"glassTop": ["#F7F4FF", "#D3C6FF"],
+			"glassSide": ["#DCD3FB", "#9E88EE"],
+			"glow": ["#E4DBFF", "#A98FFF"],
+			"water": ["#86D0F3", "#5DBCF2"],
+			"waterDeep": ["#4AA3DC", "#2A72C4"],
+			"waterDot": ["#3E96D6", "#8FD6FF"],
+			"grain": ["#FFFFFF", "#F2F5FF"],
+			"grainSide": ["#D9E0EE", "#B5BEDA"],
+			"grainDark": ["#B3BED3", "#8A94B8"],
+			"shadow": ["#5B4E8F", "#0B0824"]
+		},
+		"parts": {
+			"sodium-ion": {
+				"label": "Sodium ion",
+				"at": [56, 154]
+			},
+			"chloride-ion": {
+				"label": "Chloride ion",
+				"at": [248, 172]
+			},
+			"ionic-bond": {
+				"label": "Ionic bond",
+				"at": [92, 162]
+			},
+			"unit-cell": {
+				"label": "Unit cell",
+				"at": [296, 120]
+			},
+			"water-shell": {
+				"label": "Water shell",
+				"at": [38, 238]
+			},
+			"salt-grain": {
+				"label": "Salt grain",
+				"at": [326, 293]
+			}
+		},
+		"anchors": {
+			"center": [176, 156],
+			"top": [152, 30],
+			"corner": [56, 228],
+			"grain": [326, 316],
+			"water": [20, 160]
+		},
+		"params": {
+			"dissolve": {
+				"min": 0,
+				"max": 1,
+				"value": 0,
+				"about": "water pulls the eight corner ions out of the lattice, each wrapped in a water shell"
+			}
+		},
+		"shapes": [
+			{
+				"d": "M6 160 a170 150 0 1 0 340 0 a170 150 0 1 0 -340 0",
+				"fill": {
+					"radial": [176, 150, 180],
+					"stops": ["water/0.45", "waterDeep/0.08"]
+				},
+				"blur": 10,
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1]
+				}
+			},
+			{
+				"d": "M46 296 a130 16 0 1 0 260 0 a130 16 0 1 0 -260 0",
+				"fill": "shadow/0.35",
+				"blur": 10
+			},
+			{
+				"d": "M56 228 L200 260 L296 232 L296 84 L152 52 L56 80 Z",
+				"fill": "glow/0.4",
+				"blur": 22,
+				"motion": {
+					"kind": "pulse",
+					"amount": 0.03,
+					"period": 4,
+					"origin": [176, 156]
+				}
+			},
+			{
+				"d": "M56 228 L200 260 L200 112 L56 80 Z",
+				"fill": {
+					"linear": [56, 80, 200, 260],
+					"stops": ["glass/0.3", "glass/0.08"]
+				},
+				"part": "unit-cell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M56 80 L200 112 L296 84 L152 52 Z",
+				"fill": {
+					"linear": [56, 52, 296, 112],
+					"stops": ["glassTop/0.45", "glassTop/0.15"]
+				},
+				"part": "unit-cell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M200 260 L296 232 L296 84 L200 112 Z",
+				"fill": {
+					"linear": [200, 84, 296, 260],
+					"stops": ["glassSide/0.32", "glassSide/0.1"]
+				},
+				"part": "unit-cell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [1, 0.3]
+				}
+			},
+			{
+				"d": "M152 200 L56 228 M152 200 L296 232 M152 200 L152 52",
+				"stroke": "cellEdge/0.35",
+				"width": 4,
+				"part": "unit-cell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M56 228 L200 260 L200 112 L56 80 Z M56 80 L152 52 L296 84 L200 112 M200 260 L296 232 L296 84",
+				"stroke": "cellEdge/0.6",
+				"width": 6,
+				"part": "unit-cell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [1, 0.15]
+				}
+			},
+			{
+				"d": "M30 140 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M326 150 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M318 30 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M18 290 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+				"fill": "glassTop/0.8",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1]
+				},
+				"motion": {
+					"kind": "bob",
+					"amount": 3,
+					"period": 3
+				}
+			},
+			{
+				"d": "M152 126 L224 142 L296 158 M224 216 L224 142 L224 68",
+				"stroke": "bond/0.75",
+				"width": 2.5
+			},
+			{
+				"d": "M152 200 L224 216 L296 232 M152 52 L224 68 L296 84 M152 200 L152 126 L152 52 M296 232 L296 158 L296 84",
+				"stroke": "bond/0.75",
+				"width": 2.5,
+				"change": {
+					"param": "dissolve",
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M127 200 a25 25 0 1 0 50 0 a25 25 0 1 0 -50 0",
+				"stroke": "water/0.7",
+				"width": 4,
+				"blur": 1.5,
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-13, 25]],
+					"origin": [152, 200]
+				}
+			},
+			{
+				"d": "M173.5 200 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M161 221.7 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M136 221.7 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M123.5 200 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M136 178.3 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M161 178.3 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "waterDot",
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-13, 25]],
+					"origin": [152, 200]
+				}
+			},
+			{
+				"d": "M135 200 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0",
+				"fill": {
+					"radial": [146, 193, 22],
+					"stops": ["cl", "clDark", "clDeep"]
+				},
+				"part": "chloride-ion",
+				"change": {
+					"param": "dissolve",
+					"translate": [[0, 0], [-13, 25]],
+					"origin": [152, 200]
+				}
+			},
+			{
+				"d": "M215 216 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
+				"fill": {
+					"radial": [221, 212, 12],
+					"stops": ["na", "naDark", "naDeep"]
+				},
+				"part": "sodium-ion"
+			},
+			{
+				"d": "M271 232 a25 25 0 1 0 50 0 a25 25 0 1 0 -50 0",
+				"stroke": "water/0.7",
+				"width": 4,
+				"blur": 1.5,
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [24, 15]],
+					"origin": [296, 232]
+				}
+			},
+			{
+				"d": "M317.5 232 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M305 253.7 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M280 253.7 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M267.5 232 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M280 210.3 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M305 210.3 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "waterDot",
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [24, 15]],
+					"origin": [296, 232]
+				}
+			},
+			{
+				"d": "M279 232 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0",
+				"fill": {
+					"radial": [290, 225, 22],
+					"stops": ["cl", "clDark", "clDeep"]
+				},
+				"part": "chloride-ion",
+				"change": {
+					"param": "dissolve",
+					"translate": [[0, 0], [24, 15]],
+					"origin": [296, 232]
+				}
+			},
+			{
+				"d": "M143 126 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
+				"fill": {
+					"radial": [149, 122, 12],
+					"stops": ["na", "naDark", "naDeep"]
+				},
+				"part": "sodium-ion"
+			},
+			{
+				"d": "M207 142 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0",
+				"fill": {
+					"radial": [218, 135, 22],
+					"stops": ["cl", "clDark", "clDeep"]
+				},
+				"part": "chloride-ion"
+			},
+			{
+				"d": "M287 158 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
+				"fill": {
+					"radial": [293, 154, 12],
+					"stops": ["na", "naDark", "naDeep"]
+				},
+				"part": "sodium-ion"
+			},
+			{
+				"d": "M127 52 a25 25 0 1 0 50 0 a25 25 0 1 0 -50 0",
+				"stroke": "water/0.7",
+				"width": 4,
+				"blur": 1.5,
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-5, -22]],
+					"origin": [152, 52]
+				}
+			},
+			{
+				"d": "M173.5 52 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M161 73.7 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M136 73.7 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M123.5 52 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M136 30.3 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M161 30.3 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "waterDot",
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-5, -22]],
+					"origin": [152, 52]
+				}
+			},
+			{
+				"d": "M135 52 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0",
+				"fill": {
+					"radial": [146, 45, 22],
+					"stops": ["cl", "clDark", "clDeep"]
+				},
+				"part": "chloride-ion",
+				"change": {
+					"param": "dissolve",
+					"translate": [[0, 0], [-5, -22]],
+					"origin": [152, 52]
+				}
+			},
+			{
+				"d": "M215 68 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
+				"fill": {
+					"radial": [221, 64, 12],
+					"stops": ["na", "naDark", "naDeep"]
+				},
+				"part": "sodium-ion"
+			},
+			{
+				"d": "M271 84 a25 25 0 1 0 50 0 a25 25 0 1 0 -50 0",
+				"stroke": "water/0.7",
+				"width": 4,
+				"blur": 1.5,
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [24, -14]],
+					"origin": [296, 84]
+				}
+			},
+			{
+				"d": "M317.5 84 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M305 105.7 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M280 105.7 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M267.5 84 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M280 62.3 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M305 62.3 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "waterDot",
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [24, -14]],
+					"origin": [296, 84]
+				}
+			},
+			{
+				"d": "M279 84 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0",
+				"fill": {
+					"radial": [290, 77, 22],
+					"stops": ["cl", "clDark", "clDeep"]
+				},
+				"part": "chloride-ion",
+				"change": {
+					"param": "dissolve",
+					"translate": [[0, 0], [24, -14]],
+					"origin": [296, 84]
+				}
+			},
+			{
+				"d": "M224 216 L176 230 M152 126 L104 140 M224 142 L176 156 M296 158 L248 172 M224 68 L176 82",
+				"stroke": "bond",
+				"width": 3
+			},
+			{
+				"d": "M152 200 L104 214 M296 232 L248 246 M152 52 L104 66 M296 84 L248 98",
+				"stroke": "bond",
+				"width": 3,
+				"change": {
+					"param": "dissolve",
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M104 214 L176 230 L248 246 M104 140 L176 156 L248 172 M104 66 L176 82 L248 98 M104 214 L104 140 L104 66 M176 230 L176 156 L176 82 M248 246 L248 172 L248 98",
+				"stroke": "bond",
+				"width": 3
+			},
+			{
+				"d": "M93 214 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+				"fill": {
+					"radial": [100, 210, 14],
+					"stops": ["naLight", "na", "naDark"]
+				},
+				"part": "sodium-ion"
+			},
+			{
+				"d": "M97.6 210 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 0.6
+			},
+			{
+				"d": "M157 230 a19 19 0 1 0 38 0 a19 19 0 1 0 -38 0",
+				"fill": {
+					"radial": [169, 222, 25],
+					"stops": ["clLight", "cl", "clDark"]
+				},
+				"part": "chloride-ion"
+			},
+			{
+				"d": "M165 222 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1
+			},
+			{
+				"d": "M237 246 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+				"fill": {
+					"radial": [244, 242, 14],
+					"stops": ["naLight", "na", "naDark"]
+				},
+				"part": "sodium-ion"
+			},
+			{
+				"d": "M241.6 242 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 0.6
+			},
+			{
+				"d": "M85 140 a19 19 0 1 0 38 0 a19 19 0 1 0 -38 0",
+				"fill": {
+					"radial": [97, 132, 25],
+					"stops": ["clLight", "cl", "clDark"]
+				},
+				"part": "chloride-ion"
+			},
+			{
+				"d": "M93 132 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1
+			},
+			{
+				"d": "M165 156 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+				"fill": {
+					"radial": [172, 152, 14],
+					"stops": ["naLight", "na", "naDark"]
+				},
+				"part": "sodium-ion"
+			},
+			{
+				"d": "M169.6 152 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 0.6
+			},
+			{
+				"d": "M229 172 a19 19 0 1 0 38 0 a19 19 0 1 0 -38 0",
+				"fill": {
+					"radial": [241, 164, 25],
+					"stops": ["clLight", "cl", "clDark"]
+				},
+				"part": "chloride-ion"
+			},
+			{
+				"d": "M237 164 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1
+			},
+			{
+				"d": "M93 66 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+				"fill": {
+					"radial": [100, 62, 14],
+					"stops": ["naLight", "na", "naDark"]
+				},
+				"part": "sodium-ion"
+			},
+			{
+				"d": "M97.6 62 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 0.6
+			},
+			{
+				"d": "M157 82 a19 19 0 1 0 38 0 a19 19 0 1 0 -38 0",
+				"fill": {
+					"radial": [169, 74, 25],
+					"stops": ["clLight", "cl", "clDark"]
+				},
+				"part": "chloride-ion"
+			},
+			{
+				"d": "M165 74 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1
+			},
+			{
+				"d": "M237 98 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0",
+				"fill": {
+					"radial": [244, 94, 14],
+					"stops": ["naLight", "na", "naDark"]
+				},
+				"part": "sodium-ion"
+			},
+			{
+				"d": "M241.6 94 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 0.6
+			},
+			{
+				"d": "M176 230 L128 244 M104 140 L56 154 M176 156 L128 170 M248 172 L200 186 M176 82 L128 96",
+				"stroke": "bond",
+				"width": 3.5
+			},
+			{
+				"d": "M104 214 L56 228 M248 246 L200 260 M104 66 L56 80 M248 98 L200 112",
+				"stroke": "bond",
+				"width": 3.5,
+				"change": {
+					"param": "dissolve",
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M56 154 L128 170 L200 186 M128 244 L128 170 L128 96",
+				"stroke": "bond",
+				"width": 3.5
+			},
+			{
+				"d": "M56 228 L128 244 L200 260 M56 80 L128 96 L200 112 M56 228 L56 154 L56 80 M200 260 L200 186 L200 112",
+				"stroke": "bond",
+				"width": 3.5,
+				"change": {
+					"param": "dissolve",
+					"opacity": [1, 0]
+				}
+			},
+			{
+				"d": "M56 154 L128 170",
+				"stroke": "bondGlow/0.5",
+				"width": 6,
+				"blur": 1,
+				"part": "ionic-bond"
+			},
+			{
+				"d": "M26 228 a30 30 0 1 0 60 0 a30 30 0 1 0 -60 0",
+				"stroke": "water/0.7",
+				"width": 4,
+				"blur": 1.5,
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-22, 13]],
+					"origin": [56, 228]
+				}
+			},
+			{
+				"d": "M82.5 228 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M67.5 254 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M37.5 254 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M22.5 228 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M37.5 202 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M67.5 202 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "waterDot",
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-22, 13]],
+					"origin": [56, 228]
+				}
+			},
+			{
+				"d": "M34 228 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0",
+				"fill": {
+					"radial": [48, 219, 29],
+					"stops": ["clLight", "cl", "clDark"]
+				},
+				"part": "chloride-ion",
+				"change": {
+					"param": "dissolve",
+					"translate": [[0, 0], [-22, 13]],
+					"origin": [56, 228]
+				}
+			},
+			{
+				"d": "M43 219 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1,
+				"change": {
+					"param": "dissolve",
+					"translate": [[0, 0], [-22, 13]],
+					"origin": [56, 228]
+				}
+			},
+			{
+				"d": "M116 244 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+				"fill": {
+					"radial": [124, 239, 16],
+					"stops": ["naLight", "na", "naDark"]
+				},
+				"part": "sodium-ion"
+			},
+			{
+				"d": "M121.2 239 a2.8 2.8 0 1 0 5.6 0 a2.8 2.8 0 1 0 -5.6 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 0.6
+			},
+			{
+				"d": "M170 260 a30 30 0 1 0 60 0 a30 30 0 1 0 -60 0",
+				"stroke": "water/0.7",
+				"width": 4,
+				"blur": 1.5,
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [6, 27]],
+					"origin": [200, 260]
+				}
+			},
+			{
+				"d": "M226.5 260 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M211.5 286 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M181.5 286 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M166.5 260 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M181.5 234 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M211.5 234 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "waterDot",
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [6, 27]],
+					"origin": [200, 260]
+				}
+			},
+			{
+				"d": "M178 260 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0",
+				"fill": {
+					"radial": [192, 251, 29],
+					"stops": ["clLight", "cl", "clDark"]
+				},
+				"part": "chloride-ion",
+				"change": {
+					"param": "dissolve",
+					"translate": [[0, 0], [6, 27]],
+					"origin": [200, 260]
+				}
+			},
+			{
+				"d": "M187 251 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1,
+				"change": {
+					"param": "dissolve",
+					"translate": [[0, 0], [6, 27]],
+					"origin": [200, 260]
+				}
+			},
+			{
+				"d": "M44 154 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+				"fill": {
+					"radial": [52, 149, 16],
+					"stops": ["naLight", "na", "naDark"]
+				},
+				"part": "sodium-ion"
+			},
+			{
+				"d": "M49.2 149 a2.8 2.8 0 1 0 5.6 0 a2.8 2.8 0 1 0 -5.6 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 0.6
+			},
+			{
+				"d": "M106 170 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0",
+				"fill": {
+					"radial": [120, 161, 29],
+					"stops": ["clLight", "cl", "clDark"]
+				},
+				"part": "chloride-ion"
+			},
+			{
+				"d": "M115 161 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1
+			},
+			{
+				"d": "M188 186 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+				"fill": {
+					"radial": [196, 181, 16],
+					"stops": ["naLight", "na", "naDark"]
+				},
+				"part": "sodium-ion"
+			},
+			{
+				"d": "M193.2 181 a2.8 2.8 0 1 0 5.6 0 a2.8 2.8 0 1 0 -5.6 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 0.6
+			},
+			{
+				"d": "M26 80 a30 30 0 1 0 60 0 a30 30 0 1 0 -60 0",
+				"stroke": "water/0.7",
+				"width": 4,
+				"blur": 1.5,
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-22, -14]],
+					"origin": [56, 80]
+				}
+			},
+			{
+				"d": "M82.5 80 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M67.5 106 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M37.5 106 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M22.5 80 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M37.5 54 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M67.5 54 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "waterDot",
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [-22, -14]],
+					"origin": [56, 80]
+				}
+			},
+			{
+				"d": "M34 80 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0",
+				"fill": {
+					"radial": [48, 71, 29],
+					"stops": ["clLight", "cl", "clDark"]
+				},
+				"part": "chloride-ion",
+				"change": {
+					"param": "dissolve",
+					"translate": [[0, 0], [-22, -14]],
+					"origin": [56, 80]
+				}
+			},
+			{
+				"d": "M43 71 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1,
+				"change": {
+					"param": "dissolve",
+					"translate": [[0, 0], [-22, -14]],
+					"origin": [56, 80]
+				}
+			},
+			{
+				"d": "M116 96 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0",
+				"fill": {
+					"radial": [124, 91, 16],
+					"stops": ["naLight", "na", "naDark"]
+				},
+				"part": "sodium-ion"
+			},
+			{
+				"d": "M121.2 91 a2.8 2.8 0 1 0 5.6 0 a2.8 2.8 0 1 0 -5.6 0",
+				"fill": "#FFFFFF/0.6",
+				"blur": 0.6
+			},
+			{
+				"d": "M170 112 a30 30 0 1 0 60 0 a30 30 0 1 0 -60 0",
+				"stroke": "water/0.7",
+				"width": 4,
+				"blur": 1.5,
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [13, -25]],
+					"origin": [200, 112]
+				}
+			},
+			{
+				"d": "M226.5 112 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M211.5 138 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M181.5 138 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M166.5 112 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M181.5 86 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M211.5 86 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
+				"fill": "waterDot",
+				"part": "water-shell",
+				"change": {
+					"param": "dissolve",
+					"opacity": [0, 1],
+					"translate": [[0, 0], [13, -25]],
+					"origin": [200, 112]
+				}
+			},
+			{
+				"d": "M178 112 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0",
+				"fill": {
+					"radial": [192, 103, 29],
+					"stops": ["clLight", "cl", "clDark"]
+				},
+				"part": "chloride-ion",
+				"change": {
+					"param": "dissolve",
+					"translate": [[0, 0], [13, -25]],
+					"origin": [200, 112]
+				}
+			},
+			{
+				"d": "M187 103 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0",
+				"fill": "#FFFFFF/0.55",
+				"blur": 1,
+				"change": {
+					"param": "dissolve",
+					"translate": [[0, 0], [13, -25]],
+					"origin": [200, 112]
+				}
+			},
+			{
+				"d": "M308 300 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0",
+				"fill": "glow/0.6",
+				"blur": 6,
+				"part": "salt-grain"
+			},
+			{
+				"d": "M312 315 a14 3.5 0 1 0 28 0 a14 3.5 0 1 0 -28 0",
+				"fill": "shadow/0.35",
+				"blur": 2
+			},
+			{
+				"d": "M313 293 L326 300 L326 315 L313 308 Z",
+				"fill": {
+					"linear": [313, 293, 326, 315],
+					"stops": ["grainSide", "grainDark"]
+				},
+				"part": "salt-grain"
+			},
+			{
+				"d": "M326 300 L339 293 L339 308 L326 315 Z",
+				"fill": {
+					"linear": [326, 293, 339, 315],
+					"stops": ["grainDark", "grainSide"]
+				},
+				"part": "salt-grain"
+			},
+			{
+				"d": "M326 286 L339 293 L326 300 L313 293 Z",
+				"fill": {
+					"linear": [313, 286, 339, 300],
+					"stops": ["grain", "grainSide"]
+				},
+				"part": "salt-grain"
+			},
+			{
+				"d": "M333 278 L334.5 282.5 L339 284 L334.5 285.5 L333 290 L331.5 285.5 L327 284 L331.5 282.5 Z",
+				"fill": "#FFFFFF/0.9",
+				"motion": {
+					"kind": "flicker",
+					"amount": 0.5,
+					"period": 2.4
+				}
+			}
+		]
+	},
+	"renders": {
+		"night": "renders/salt-crystal-lattice-night.png",
+		"day": "renders/salt-crystal-lattice-day.png"
+	},
+	"checks": {
+		"look": 64,
+		"scores": {
+			"fill": 4,
+			"focus": 3,
+			"depth": 4,
+			"type": 4,
+			"fit": 4,
+			"setting": 3,
+			"polish": 3
+		},
+		"note": "The lattice is cluttered and hard to read as a clean 3x3x3 cube, with corner ions and water-shell dots overlapping inside the glassy cell and the tiny salt grain barely visible, while the generic tiled-wall backdrop is only loosely tied to the topic.",
+		"layout": "pass",
+		"date": "2026-12-13"
+	}
+}

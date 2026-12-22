@@ -1,0 +1,14 @@
+{
+  "total": 25,
+  "scores": {
+    "fill": 2,
+    "focus": 2,
+    "depth": 2,
+    "type": 2,
+    "fit": 2,
+    "setting": 2,
+    "polish": 2
+  },
+  "note": "It is a plain graph with small dots, thin outlines and tiny labels on a generic gradient backdrop, and the squares are drawn wrongly (the c² square is a skewed parallelogram, the b² and a² squares overlap the axes and labels like 'c', 'b', 'a' float detached from the triangle sides), so the triangle itself is barely visible and the theorem is not clearly shown.",
+  "ms": 4857
+}

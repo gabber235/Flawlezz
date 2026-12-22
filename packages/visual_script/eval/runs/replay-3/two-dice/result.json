@@ -1,0 +1,18 @@
+{
+  "id": "two-dice",
+  "attempts": [
+    {
+      "ok": true,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 14205,
+      "outputTokens": 0,
+      "compileMs": 75,
+      "checkMs": 20,
+      "layoutMs": 342,
+      "firstFrameMs": 12,
+      "totalMs": 14654,
+      "lines": 57,
+      "errors": []
+    }
+  ]
+}

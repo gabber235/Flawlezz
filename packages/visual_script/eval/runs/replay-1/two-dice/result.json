@@ -1,0 +1,21 @@
+{
+  "id": "two-dice",
+  "attempts": [
+    {
+      "ok": false,
+      "model": "claude-haiku-5-5 (replayed)",
+      "modelMs": 23007,
+      "outputTokens": 0,
+      "compileMs": 215,
+      "checkMs": 480,
+      "layoutMs": 0,
+      "firstFrameMs": 0,
+      "totalMs": 23702,
+      "lines": 83,
+      "errors": [
+        "Step 1: Things \"c14\" and \"c24\" overlap. Move them further apart (their \"at\" values are too close).",
+        "Step 7: Things \"c14\" and \"c24\" overlap. Move them further apart (their \"at\" values are too close)."
+      ]
+    }
+  ]
+}
