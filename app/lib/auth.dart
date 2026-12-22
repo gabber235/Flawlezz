@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 enum AuthFailure implements Exception {
+  expired('Your session expired. Sign in again.'),
   invalidCode(
     'That code is invalid or expired. Try again or request a new code.',
   ),
@@ -57,16 +58,12 @@ class Auth {
     String path, {
     Map<String, Object>? body,
     String? bearer,
-    String? jwt,
   }) async {
-    final url = jwt == null
-        ? site.resolve('/api/auth/$path')
-        : deployment.resolve('/api/query');
+    final url = site.resolve('/api/auth/$path');
     final request = http.Request(body == null ? 'GET' : 'POST', url)
       ..followRedirects = false;
     request.headers['Content-Type'] = 'application/json';
     if (bearer != null) request.headers['Authorization'] = 'Bearer $bearer';
-    if (jwt != null) request.headers['Authorization'] = 'Bearer $jwt';
     if (body != null) request.body = jsonEncode(body);
     final response = await client
         .send(request)
@@ -129,32 +126,39 @@ class Auth {
     }
   }
 
-  Future<String?> restore() async {
+  /// Exchange the stored session for a fresh deployment token, including on
+  /// future stream reconnects. Never store this token alongside the session.
+  Future<String> jwt() async {
     final session = await _read();
-    if (session == null) return null;
+    if (session == null) throw AuthFailure.expired;
     final response = await _request('convex/token', bearer: session);
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      if (data is! Map || data['token'] is! String || data['token'] == '') {
-        throw AuthFailure.unavailable;
-      }
-      final token = data['token'] as String;
-      final me = await _request(
-        'auth:me',
-        jwt: token,
-        body: {'path': 'auth:me', 'args': {}, 'format': 'json'},
-      );
-      switch (jsonDecode(me.body)) {
-        case {'status': 'success', 'value': {'email': String email}}:
-          return email;
-        case {'status': 'success', 'value': null}:
-          break;
-        default:
-          throw AuthFailure.unavailable;
-      }
+    if (response.statusCode == 401) return expire();
+    if (jsonDecode(response.body) case {
+      'token': String token,
+    } when token.isNotEmpty) {
+      return token;
     }
+    throw AuthFailure.unavailable;
+  }
+
+  Future<Never> expire() async {
     await _clear();
-    return null;
+    throw AuthFailure.expired;
+  }
+
+  Future<String?> restore() async {
+    try {
+      final me = await Convex(this, await jwt()).query('auth:me');
+      if (me == null) {
+        await _clear();
+        return null;
+      }
+      if (me case {'email': String email}) return email;
+      throw AuthFailure.unavailable;
+    } on AuthFailure catch (failure) {
+      if (failure == AuthFailure.expired) return null;
+      rethrow;
+    }
   }
 
   Future<void> _revoke(String session) async {
@@ -165,5 +169,59 @@ class Auth {
     final session = await _read();
     if (session != null) await _revoke(session);
     await _clear();
+  }
+}
+
+/// Only known application errors cross the transport boundary.
+enum Rejection implements Exception { invite, trial, key }
+
+/// One short-lived batch of calls with the same identity.
+class Convex {
+  Convex(this.auth, this._jwt);
+  final Auth auth;
+  final String _jwt;
+
+  Future<Object?> query(String path) => _call('query', path, {});
+  Future<Object?> action(String path, Map<String, Object> args) =>
+      _call('action', path, args);
+  Future<Object?> mutation(String path, Map<String, Object> args) =>
+      _call('mutation', path, args);
+
+  Future<Object?> _call(
+    String kind,
+    String path,
+    Map<String, Object> args,
+  ) async {
+    final request = http.Request('POST', auth.deployment.resolve('/api/$kind'))
+      ..followRedirects = false
+      ..headers['Content-Type'] = 'application/json'
+      ..headers['Authorization'] = 'Bearer $_jwt'
+      ..body = jsonEncode({'path': path, 'args': args, 'format': 'json'});
+    final response = await auth.client
+        .send(request)
+        .then(http.Response.fromStream)
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401) return auth.expire();
+    if (response.statusCode == 429) throw AuthFailure.limited;
+    if (response.statusCode != 200 && response.statusCode != 560) {
+      throw AuthFailure.unavailable;
+    }
+    switch (jsonDecode(utf8.decode(response.bodyBytes))) {
+      case {'status': 'success', 'value': final value}
+          when response.statusCode == 200:
+        return value;
+      case {'status': 'error', 'errorData': final reason}:
+        switch (reason) {
+          case 'Sign in first':
+            return auth.expire();
+          case 'That invite code does not work':
+            throw Rejection.invite;
+          case 'You already have a trial':
+            throw Rejection.trial;
+          case 'That does not look like an API key':
+            throw Rejection.key;
+        }
+    }
+    throw AuthFailure.unavailable;
   }
 }

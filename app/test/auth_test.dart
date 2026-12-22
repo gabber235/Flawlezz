@@ -58,7 +58,18 @@ void main() {
             return http.Response('{"token":"short-lived"}', 200);
           case '/api/query':
             expect(request.headers['Authorization'], 'Bearer short-lived');
-            expect(jsonDecode(request.body)['path'], 'auth:me');
+            switch (jsonDecode(request.body)['path']) {
+              case 'keys:list':
+                return http.Response('{"status":"success","value":[]}', 200);
+              case 'trials:mine':
+                return http.Response('{"status":"success","value":null}', 200);
+              case 'logs:kept':
+                return http.Response('{"status":"success","value":true}', 200);
+              case 'auth:me':
+                break;
+              default:
+                fail('Unexpected query');
+            }
             return http.Response(
               '{"status":"success","value":{"email":"sam@example.test"}}',
               200,
@@ -72,6 +83,7 @@ void main() {
         }
       });
       Future<void> tap(String label) async {
+        await tester.ensureVisible(find.text(label));
         await tester.tap(find.text(label));
         await tester.pumpAndSettle();
       }

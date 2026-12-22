@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:learner_ui/connection.dart';
 import 'package:learner_ui/sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:visual_kit/visual_kit.dart' show StagePalette, StageTheme;
 
 import 'auth.dart';
+import 'connections.dart';
 
 void main() {
   final site = Auth.origin(const String.fromEnvironment('CONVEX_SITE_URL'));
@@ -52,7 +54,7 @@ class _Gate extends StatefulWidget {
   State<_Gate> createState() => _GateState();
 }
 
-enum _Step { restoring, email, code, connected }
+enum _Step { restoring, email, code, signedIn }
 
 class _GateState extends State<_Gate> {
   final email = TextEditingController();
@@ -61,6 +63,8 @@ class _GateState extends State<_Gate> {
   bool busy = false;
   String? error;
   String? account;
+  late final models = ModelConnections(widget.auth);
+  Connections? connections;
 
   @override
   void initState() {
@@ -84,7 +88,15 @@ class _GateState extends State<_Gate> {
     try {
       await action();
     } on AuthFailure catch (failure) {
+      if (failure == AuthFailure.expired) _reset();
       error = failure.message;
+    } on Rejection catch (reason) {
+      error = switch (reason) {
+        Rejection.invite => 'Check the invite code or ask for a new one.',
+        Rejection.trial =>
+          'You already have a trial. Refresh your connections.',
+        Rejection.key => 'Check your API key and enter it again.',
+      };
     } on Exception {
       error = AuthFailure.unavailable.message;
     } finally {
@@ -94,8 +106,31 @@ class _GateState extends State<_Gate> {
 
   Future<void> _restore() async {
     account = await widget.auth.restore();
-    step = account == null ? _Step.email : _Step.connected;
+    step = account == null ? _Step.email : _Step.signedIn;
+    if (account != null && mounted) {
+      setState(() {});
+      await _load();
+    }
   }
+
+  Future<void> _load() async {
+    connections = null;
+    connections = await models.load();
+  }
+
+  // After a timeout the write may already have landed. Retry only the read.
+  Future<void> _update(Future<void> Function() write) => _run(() async {
+    try {
+      await write();
+    } on Rejection catch (reason) {
+      if (reason == Rejection.trial) connections = null;
+      rethrow;
+    } on Exception {
+      connections = null;
+      rethrow;
+    }
+    await _load();
+  });
 
   Future<void> _send() async {
     email.text = email.text.trim();
@@ -128,6 +163,11 @@ class _GateState extends State<_Gate> {
 
   Future<void> _signOut() async {
     await widget.auth.signOut();
+    _reset();
+  }
+
+  void _reset() {
+    connections = null;
     account = null;
     step = _Step.email;
   }
@@ -150,36 +190,39 @@ class _GateState extends State<_Gate> {
         }),
       );
     }
+    if (step == _Step.signedIn) {
+      return ConnectionScreen(
+        account: account!,
+        connections: connections,
+        error: error,
+        busy: busy,
+        retry: () => _run(_load),
+        signOut: () => _run(_signOut),
+        save: (provider, key) => _update(() => models.save(provider, key)),
+        redeem: (code) => _update(() => models.redeem(code)),
+        keep: (on) => _update(() => models.keep(on)),
+      );
+    }
     return EntryStage(
       children: [
-        if (step == _Step.connected) ...[
-          const Text(
-            'Connect a model',
-            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w600),
-          ),
-          Text('Signed in as $account'),
-          const Text('Model connection isn’t available in this build.'),
-        ],
         if (error != null) Semantics(liveRegion: true, child: Text(error!)),
         const SizedBox(height: 16),
         if (busy)
-          Center(
+          const Center(
             child: CircularProgressIndicator(
-              semanticsLabel: step == _Step.restoring
-                  ? 'Checking your session'
-                  : 'Signing out',
+              semanticsLabel: 'Checking your session',
             ),
           )
-        else if (step == _Step.restoring)
+        else ...[
           FilledButton(
             onPressed: () => _run(_restore),
             child: const Text('Try again'),
           ),
-        if (!busy)
           OutlinedButton(
             onPressed: () => _run(_signOut),
             child: const Text('Sign out'),
           ),
+        ],
       ],
     );
   }
