@@ -34,9 +34,17 @@ export default defineSchema({
 		// A lesson started from a home proposal opens on the app's note of the agreed step, which
 		// is the first turn's prompt and which the learner never sees (see home.startLesson).
 		openingMessageId: v.optional(v.string()),
+		// When the learner last said something, set by lessons.send, or when they pressed Start on
+		// a home proposal. A lesson nobody spoke in has none, as does one from before this field:
+		// lessons.list reads its thread instead.
+		lastActivityAt: v.optional(v.number()),
+		// The learner's first message, cut short, or the agreed step's title for a lesson started
+		// from home, so a list can show what the lesson is about.
+		preview: v.optional(v.string()),
 	})
 		.index("by_thread", ["threadId"])
-		.index("by_user", ["userId"]),
+		.index("by_user", ["userId"])
+		.index("by_user_activity", ["userId", "lastActivityAt"]),
 
 	// One visit to the home chat: a fresh Agent thread each time the learner comes to the home
 	// screen on purpose, where the tutor proposes what to do next and plans with them. A visit

@@ -152,7 +152,8 @@ export async function openingNote(
 	const ended = await Promise.all(
 		lessons.map(async (l) => ({
 			started: l._creationTime,
-			...(await endOf(ctx, l.threadId)),
+			// A lesson started from home opens on the app's note, which the learner never said.
+			...(await endOf(ctx, l.threadId, l.openingMessageId)),
 		})),
 	);
 	const spoken = ended.filter((l) => l.lines.length);
@@ -395,12 +396,10 @@ export const startLesson = mutation({
 			visit.userId,
 			visit.trial ? "trial" : visit.provider,
 		);
-		const threadId = await createLesson(
-			ctx,
-			visit.userId,
-			payer,
-			lessonOpening(proposal.pick),
-		);
+		const threadId = await createLesson(ctx, visit.userId, payer, {
+			note: lessonOpening(proposal.pick),
+			title: proposal.pick.title,
+		});
 		await ctx.db.patch(visit._id, {
 			starts: [...(visit.starts ?? []), { proposalId: proposal.id, threadId }],
 		});
