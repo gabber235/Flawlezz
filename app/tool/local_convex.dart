@@ -220,27 +220,6 @@ class LocalConvex {
       jsonDecode(await _run(_cli, ['data', table, '--format', 'jsonArray']))
           as List;
 
-  Future<void> propose() async {
-    final visit = (await rows('homeVisits')).single;
-    await _run(_cli, [
-      'run',
-      'home:propose',
-      jsonEncode({
-        'threadId': visit['threadId'],
-        'proposal': {
-          'pick': {
-            'title': 'Router entries',
-            'why': 'Trace the timeout',
-            'minutes': 12,
-          },
-          'alternatives': [
-            {'title': 'Packets', 'why': 'Follow one packet'},
-          ],
-        },
-      }),
-    ]);
-  }
-
   Future<void> close() async {
     for (final child in _children.reversed) {
       child.kill();

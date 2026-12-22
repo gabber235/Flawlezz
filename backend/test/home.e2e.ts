@@ -6,7 +6,7 @@
 // default ports.
 import { ConvexClient } from "convex/browser";
 import { api } from "../convex/_generated/api.js";
-import { scriptedReply } from "../convex/scripted.ts";
+import { scriptedProposal, scriptedReply } from "../convex/scripted.ts";
 
 const url = process.env.CONVEX_URL ?? "http://127.0.0.1:3210";
 const site = process.env.CONVEX_SITE_URL ?? "http://127.0.0.1:3211";
@@ -75,7 +75,9 @@ const greeted = (threadId: string) =>
 					reject(new Error(`reply failed: ${JSON.stringify(shown)}`));
 				}
 				if (
-					shown.some((m) => m.role === "assistant" && m.status === "success")
+					shown.some(
+						(m) => m.role === "assistant" && m.status === "success" && m.text,
+					)
 				) {
 					clearTimeout(timer);
 					stop();
@@ -120,6 +122,19 @@ const after = await client.query(api.home.messages, {
 step("a reconnect greets no second time", after.page.length, 1);
 
 const next = await client.query(api.home.next, { threadId: first.threadId });
-step("the scripted tutor proposes nothing (it cannot call tools)", next, null);
+step(
+	"the greeting proposed a step with propose_next",
+	[next?.pick.title, next?.pick.minutes, next?.alternatives.length],
+	[
+		scriptedProposal.pick.title,
+		scriptedProposal.pick.minutes,
+		scriptedProposal.alternatives.length,
+	],
+);
+step(
+	"an answered visit has nothing to retry",
+	await client.mutation(api.home.retry, { threadId: first.threadId }),
+	false,
+);
 console.log(`thread ${first.threadId}`);
 await client.close();

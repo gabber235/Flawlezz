@@ -4,6 +4,7 @@ import type {
 	EmbeddingModelV4,
 	LanguageModelV4,
 	LanguageModelV4Content,
+	LanguageModelV4Prompt,
 } from "@ai-sdk/provider";
 import { mockModel } from "@convex-dev/agent";
 
@@ -23,18 +24,75 @@ export const scriptedTools: string[][] = [];
  */
 export const scriptedSteps: { next?: LanguageModelV4Content[][] } = {};
 
+/** The step the scripted tutor proposes as a home visit opens. */
+export const scriptedProposal = {
+	pick: { title: "Router entries", why: "Trace the timeout", minutes: 20 },
+	alternatives: [{ title: "Packets", why: "Follow one packet" }],
+};
+
+/** The same step cut to the `minutes` the learner asked for. */
+export const scriptedRevision = (minutes: number) => ({
+	pick: {
+		...scriptedProposal.pick,
+		minutes,
+		scope: "One router and one crashed sender",
+	},
+	alternatives: [],
+});
+
+/**
+ * What the scripted tutor proposes in answer to `prompt`, or null when it only talks: a step as
+ * the visit opens, then the same step at the length a learner's message names ("make it 5
+ * minutes"). It reads nothing but the prompt, so a turn that runs again proposes the same.
+ */
+function proposalFor(prompt: LanguageModelV4Prompt) {
+	const last = prompt.at(-1);
+	// After a tool's result the turn goes on to its reply.
+	if (last?.role !== "user") return null;
+	// The app's opening note is the first user message of a visit.
+	if (prompt.filter((m) => m.role === "user").length === 1) {
+		return scriptedProposal;
+	}
+	// What the learner said comes first; recalled notes may follow it.
+	const said = last.content[0];
+	const minutes = Number(
+		said?.type === "text" && said.text.match(/\b(\d{1,3})\s*min/i)?.[1],
+	);
+	return minutes >= 1 && minutes <= 180 ? scriptedRevision(minutes) : null;
+}
+
+const streaming = (contentSteps: LanguageModelV4Content[][]) =>
+	mockModel({ contentSteps, chunkDelayInMs: 20 });
+
+/**
+ * Stands in for the tutor's model only: a proposal is a propose_next call like a real model's,
+ * and the Agent runs the tool. Every turn ends on `scriptedReply`.
+ */
 export const scriptedTutor = (): LanguageModelV4 => {
 	const steps = scriptedSteps.next;
 	scriptedSteps.next = undefined;
-	const model = mockModel({
-		contentSteps: steps ?? [[{ type: "text", text: scriptedReply }]],
-		chunkDelayInMs: 20,
-	});
-	const stream = model.doStream.bind(model);
+	const played = steps && streaming(steps);
+	const model = streaming([]);
 	model.doStream = (options) => {
+		const tools = (options.tools ?? []).map((t) => t.name);
 		scriptedPrompts.push(options.prompt);
-		scriptedTools.push((options.tools ?? []).map((t) => t.name));
-		return stream(options);
+		scriptedTools.push(tools);
+		if (played) return played.doStream(options);
+		const proposal = tools.includes("propose_next")
+			? proposalFor(options.prompt)
+			: null;
+		return streaming([
+			[
+				proposal
+					? {
+							type: "tool-call",
+							toolCallId: crypto.randomUUID(),
+							toolName: "propose_next",
+							input: JSON.stringify(proposal),
+						}
+					: { type: "text", text: scriptedReply },
+			],
+		]).doStream(options);
 	};
 	return model;
 };
