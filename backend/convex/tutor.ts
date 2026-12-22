@@ -6,8 +6,8 @@ import { stepCountIs, type ToolSet } from "ai";
 import { ConvexError } from "convex/values";
 import { components, internal } from "./_generated/api.js";
 import type { DataModel } from "./_generated/dataModel.js";
-import type { ActionCtx } from "./_generated/server.js";
-import type { Conversation } from "./conversations.ts";
+import type { ActionCtx, MutationCtx } from "./_generated/server.js";
+import { type Conversation, checkPayer } from "./conversations.ts";
 import { required } from "./env.ts";
 import { openKey } from "./keys.ts";
 import { onCallUsage, onRawCall } from "./logs.ts";
@@ -101,3 +101,46 @@ export const reply = tutor.generateAction<object, DataModel, ToolSet>({
 		};
 	},
 });
+
+// A turn saves at most two messages per step (stopWhen), after its prompt.
+const turnMessages = 20;
+
+/**
+ * Runs the reply to the conversation's last prompt again if it failed. The Agent repeats a
+ * short outage by itself; a refusal (a trial that ended, a key that is gone or wrong) stays
+ * unanswered until the learner fixed it and asks again. True when a reply is on its way, also
+ * one still being written, so asking twice answers once.
+ */
+export async function answerAgain(
+	ctx: MutationCtx,
+	conversation: Omit<Conversation, "place">,
+): Promise<boolean> {
+	const { threadId, userId } = conversation;
+	const { page } = await ctx.runQuery(
+		components.agent.messages.listMessagesByThreadId,
+		{
+			threadId,
+			order: "desc",
+			statuses: ["success"],
+			paginationOpts: { numItems: turnMessages, cursor: null },
+		},
+	);
+	const prompt = page.find((m) => m.message?.role === "user");
+	const last = page[0];
+	const answered = last?.message?.role === "assistant" && !last.tool;
+	if (!prompt || answered) return false;
+	await checkPayer(ctx.db, conversation);
+	// Goes on from the steps the failed run saved.
+	if (await tutor.retryGeneration(ctx, { threadId })) return true;
+	// The Agent gives up on a turn the provider refused for good, such as a wrong key, and after
+	// its last retry. The learner may have fixed the cause, so the prompt gets a new turn.
+	await tutor.saveMessages(ctx, {
+		threadId,
+		userId,
+		messages: [],
+		promptMessageId: prompt._id,
+		skipEmbeddings: true,
+		generate: internal.tutor.reply,
+	});
+	return true;
+}

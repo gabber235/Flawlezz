@@ -15,11 +15,11 @@ import {
 	query,
 } from "./_generated/server.js";
 import { signedIn } from "./auth.ts";
-import { checkTrial, payerFor } from "./conversations.ts";
+import { checkPayer, payerFor } from "./conversations.ts";
 import { createLesson } from "./lessons.ts";
 import { profileSection } from "./profile.ts";
 import { provider } from "./schema.ts";
-import { tutor } from "./tutor.ts";
+import { answerAgain, tutor } from "./tutor.ts";
 
 const visitOf = (ctx: QueryCtx, threadId: string) =>
 	ctx.db
@@ -257,7 +257,7 @@ export const send = mutation({
 		if (!text) {
 			throw new ConvexError("Say something first");
 		}
-		await checkTrial(ctx.db, visit);
+		await checkPayer(ctx.db, visit);
 		const { messageId }: { messageId: string } = await tutor.saveMessage(ctx, {
 			threadId: visit.threadId,
 			userId: visit.userId,
@@ -272,6 +272,17 @@ export const send = mutation({
 		});
 		return messageId;
 	},
+});
+
+/**
+ * Has the tutor answer again when its last reply in this visit failed, the greeting included,
+ * as lessons.retry does.
+ */
+export const retry = mutation({
+	args: { threadId: v.string() },
+	returns: v.boolean(),
+	handler: async (ctx, args): Promise<boolean> =>
+		answerAgain(ctx, await ownVisit(ctx, args.threadId)),
 });
 
 /**
