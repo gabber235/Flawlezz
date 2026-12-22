@@ -49,7 +49,7 @@ Run `flutter test` here for injected HTTP and storage fixtures. In Widgetbook, o
 
 From the repository root run `app/tool/preview.sh` inside the development shell, or `devenv shell -- app/tool/preview.sh` from outside it on Linux. It builds for the current desktop OS using the two public EU development origins. It does not deploy the backend or publish a release. The manual [preview workflow](../.github/workflows/preview.yml) builds Linux, macOS and Windows artifacts for 14 days.
 
-The archive, build details and SHA-256 checksums go in `app/build/preview/`. Check the details for the commit, tree status and platform requirements. A Linux archive marked `-nix` uses the build machine’s Nix store. Extract it and run `learner` inside the extracted folder. The macOS and Windows archives are for testing and have no distribution signature. The version and build number come from [pubspec.yaml](pubspec.yaml).
+The archive, build details and SHA-256 checksums go in `app/build/preview/`. Check the details for the commit, tree status and platform requirements. A Linux archive marked `-nix` uses the build machine’s Nix store. Extract it and run `learner` inside the extracted folder. The universal macOS preview requires macOS 13 or later to match the bundled Objective-C framework. The macOS and Windows archives are for testing and have no distribution signature. The version and build number come from [pubspec.yaml](pubspec.yaml).
 
 ## Opt-in Flutter and local Convex regression
 

@@ -147,20 +147,35 @@ class _LessonPageState extends State<LessonPage> {
                     ? 36
                     : 27,
               );
-        final reply = widget.illustration == null && widget.question == null
+        final art = widget.illustration;
+        final panel = widget.question;
+        final contextBlock = art == null
             ? text
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [art, const SizedBox(height: 18), text],
+              );
+        // On a laptop the illustration used to push every choice below the
+        // fold. Give the diagram and the question their own columns.
+        final spread = roomy && words == null && art != null && panel != null;
+        final reply = panel == null
+            ? contextBlock
+            : spread
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (widget.illustration case final art?) ...[
-                    art,
+                  Expanded(child: contextBlock),
+                  SizedBox(width: widget.compact ? 24 : 48),
+                  Expanded(child: panel),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  contextBlock,
+                  if (turn.reply.isNotEmpty || art != null)
                     const SizedBox(height: 18),
-                  ],
-                  text,
-                  if (widget.question case final panel?) ...[
-                    if (turn.reply.isNotEmpty) const SizedBox(height: 18),
-                    panel,
-                  ],
+                  panel,
                 ],
               );
         return Stack(
@@ -187,7 +202,11 @@ class _LessonPageState extends State<LessonPage> {
                       child: Center(
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
-                            maxWidth: margin && words != null ? 880 : 640,
+                            maxWidth: spread
+                                ? 1000
+                                : margin && words != null
+                                ? 880
+                                : 640,
                           ),
                           child: margin && words != null
                               ? Row(
