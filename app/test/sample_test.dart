@@ -8,6 +8,8 @@ void main() {
     t,
   ) async {
     await t.pumpWidget(const Learner(auth: null));
+    expect(find.text('Measure a tree with its shadow'), findsOneWidget);
+    await t.ensureVisible(find.text('Try an offline lesson'));
     await t.tap(find.text('Try an offline lesson'));
     await t.pumpAndSettle();
     for (final wrong in ['6', '3']) {

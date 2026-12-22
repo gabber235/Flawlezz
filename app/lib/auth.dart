@@ -21,7 +21,7 @@ enum AuthFailure implements Exception {
   ),
   limited('Too many attempts. Wait a minute and try again.'),
   storage(
-    'Couldn’t access secure storage. Unlock your keychain and try again.',
+    'Flawlezz needs secure storage to sign in. Unlock your device’s keyring or keychain, then try again.',
   ),
   unavailable('Couldn’t reach Flawlezz. Check your connection and try again.');
 
