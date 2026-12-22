@@ -1,0 +1,276 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:dartvex/dartvex.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:learner/auth.dart';
+import 'package:learner/lessons.dart';
+
+Auth fixture(Future<http.Response> Function(http.Request) handler) => Auth(
+  MockClient(handler),
+  site: Uri.parse('https://example.test'),
+  deployment: Uri.parse('https://api.example.test'),
+);
+
+class _Handle extends Fake implements AuthHandle {}
+
+class _Socket extends Fake implements ConvexClient {
+  late AuthTokenFetcher token;
+  final queries = <Map<String, dynamic>, StreamController<QueryResult>>{};
+  bool closed = false;
+
+  @override
+  Future<AuthHandle> setAuthWithRefresh({
+    required AuthTokenFetcher fetchToken,
+    void Function(bool)? onAuthChange,
+  }) async {
+    token = fetchToken;
+    await fetchToken(forceRefresh: true);
+    return _Handle();
+  }
+
+  @override
+  ConvexSubscription subscribe(
+    String name, [
+    Map<String, dynamic> args = const {},
+  ]) {
+    expect(name, 'lessons:messages');
+    expect(args['threadId'], 'thread');
+    final stream = args['streamArgs'] as Map<String, dynamic>;
+    final updates = queries[stream] = StreamController<QueryResult>();
+    return ConvexSubscription(
+      stream: updates.stream,
+      onCancel: () async {
+        queries.remove(stream);
+        await updates.close();
+      },
+    );
+  }
+
+  StreamController<QueryResult> queryFor(String kind) =>
+      queries.entries.singleWhere((entry) => entry.key['kind'] == kind).value;
+
+  @override
+  Future<void> close() async {
+    expect(queries, isEmpty);
+    closed = true;
+  }
+}
+
+Future<void> flush() => Future<void>.delayed(Duration.zero);
+
+void main() {
+  setUp(
+    () => FlutterSecureStorage.setMockInitialValues({
+      'flawlezz.session.https://example.test': 'session',
+    }),
+  );
+
+  test(
+    'start on a key or trial and never replay a send after a lost response',
+    () async {
+      final writes = <Object>[];
+      var tokens = 0;
+      final lessons = Lessons(
+        fixture((request) async {
+          if (request.url.path == '/api/auth/convex/token') {
+            expect(request.headers['Authorization'], 'Bearer session');
+            return http.Response('{"token":"jwt${++tokens}"}', 200);
+          }
+          expect(request.url.path, '/api/mutation');
+          expect(
+            request.headers['Authorization'],
+            'Bearer jwt${writes.length + 1}',
+          );
+          final body = jsonDecode(request.body);
+          writes.add([body['path'], body['args']]);
+          if (body['path'] == 'lessons:send') {
+            throw http.ClientException('lost response');
+          }
+          return http.Response('{"status":"success","value":"thread"}', 200);
+        }),
+      );
+      expect(await lessons.start('openai'), 'thread');
+      expect(await lessons.start('trial'), 'thread');
+      await expectLater(
+        lessons.send('thread', 'hello'),
+        throwsA(isA<http.ClientException>()),
+      );
+      expect(writes, [
+        [
+          'lessons:start',
+          {'provider': 'openai'},
+        ],
+        [
+          'lessons:start',
+          {'provider': 'trial'},
+        ],
+        [
+          'lessons:send',
+          {'threadId': 'thread', 'text': 'hello'},
+        ],
+      ]);
+    },
+  );
+
+  test(
+    'replayed snapshots and batches reconcile by order and step, hiding tools',
+    () async {
+      final socket = _Socket();
+      var tokens = 0;
+      final auth = fixture(
+        (_) async => http.Response('{"token":"jwt${++tokens}"}', 200),
+      );
+      final turns = <List<Turn>>[];
+      final listener = Lessons.withClient(
+        auth,
+        (_) => socket,
+      ).watch('thread').listen(turns.add);
+      await flush();
+      expect(await socket.token(forceRefresh: true), 'jwt2');
+      final list = socket.queryFor('list');
+      QuerySuccess snapshot({bool saved = false}) => QuerySuccess({
+        'page': [
+          {
+            'role': 'user',
+            'order': 1,
+            'stepOrder': 0,
+            'parts': [
+              {'type': 'text', 'text': 'next'},
+            ],
+          },
+          {
+            'role': 'assistant',
+            'order': 0,
+            'stepOrder': 1,
+            'status': saved ? 'success' : 'pending',
+            'parts': [
+              {'type': 'tool-recall', 'text': 'private'},
+              {'type': 'text', 'text': 'Hello!'},
+            ],
+          },
+          {
+            'role': 'user',
+            'order': 0,
+            'stepOrder': 0,
+            'parts': [
+              {'type': 'text', 'text': 'first'},
+            ],
+          },
+          {
+            'role': 'tool',
+            'order': 0,
+            'stepOrder': 2,
+            'parts': [
+              {'type': 'text', 'text': 'hidden'},
+            ],
+          },
+        ],
+        'streams': {
+          'messages': [
+            {'streamId': 's', 'order': 0, 'stepOrder': 1},
+          ],
+        },
+      });
+      list.add(snapshot());
+      await flush();
+      expect(turns.single.map((t) => t.text), ['first', 'next']);
+      Map delta(int start, String text) => {
+        'streamId': 's',
+        'start': start,
+        'end': start + 1,
+        'parts': [
+          {'type': 'tool-input-delta', 'delta': 'secret'},
+          {'type': 'text-delta', 'delta': text},
+        ],
+      };
+      void batch(List<Map> parts) => socket
+          .queryFor('deltas')
+          .add(
+            QuerySuccess({
+              'streams': {'deltas': parts},
+            }),
+          );
+      batch([delta(0, 'Hel')]);
+      await flush();
+      expect(turns.last[1].streaming, isTrue);
+      expect(turns.last[1].text, 'Hel');
+      expect(socket.queries.keys.last['cursors'], [
+        {'streamId': 's', 'cursor': 1},
+      ]);
+      list.add(snapshot());
+      batch([delta(0, 'Hel'), delta(1, 'lo')]);
+      await flush();
+      expect(turns.last[1].text, 'Hello');
+      list.add(snapshot(saved: true));
+      list.add(snapshot(saved: true));
+      await flush();
+      expect(turns.length, 4);
+      expect(turns.last.map((t) => t.text), ['first', 'Hello!', 'next']);
+      expect(turns.last[1].speaker, Speaker.tutor);
+      expect(turns.last[1].streaming, isFalse);
+      expect(socket.queries.length, 1);
+      await listener.cancel();
+      expect(socket.closed, isTrue);
+    },
+  );
+
+  test(
+    'account switch cancels live queries and waits for pending refresh',
+    () async {
+      final socket = _Socket();
+      final pending = Completer<http.Response>();
+      var calls = 0;
+      final auth = fixture(
+        (_) async => ++calls == 1
+            ? http.Response('{"token":"first"}', 200)
+            : pending.future,
+      );
+      final listener = Lessons.withClient(
+        auth,
+        (_) => socket,
+      ).watch('thread').listen((_) {});
+      await flush();
+      socket
+          .queryFor('list')
+          .add(
+            const QuerySuccess({
+              'page': [],
+              'streams': {
+                'messages': [
+                  {'streamId': 's', 'order': 0, 'stepOrder': 1},
+                ],
+              },
+            }),
+          );
+      await flush();
+      expect(socket.queries.length, 2);
+      final refresh = socket.token(forceRefresh: true);
+      await flush();
+      var cancelled = false;
+      final done = listener.cancel().then((_) => cancelled = true);
+      await flush();
+      expect(socket.closed, isTrue);
+      expect(cancelled, isFalse);
+      pending.complete(http.Response('{"token":"second"}', 200));
+      await refresh;
+      await done;
+      expect(await socket.token(forceRefresh: true), isNull);
+      expect(calls, 2);
+    },
+  );
+
+  test('expired session ends the feed before any query is sent', () async {
+    final socket = _Socket();
+    final auth = fixture((_) async => http.Response('{}', 401));
+    final turns = Lessons.withClient(auth, (_) => socket).watch('thread');
+    await expectLater(
+      turns,
+      emitsInOrder([emitsError(AuthFailure.expired), emitsDone]),
+    );
+    expect(socket.closed, isTrue);
+  });
+}
