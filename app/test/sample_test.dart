@@ -4,6 +4,26 @@ import 'package:learner_ui/lesson.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('a second miss works through the step before moving on', (
+    t,
+  ) async {
+    await t.pumpWidget(const Learner(auth: null));
+    await t.tap(find.text('Try an offline lesson'));
+    await t.pumpAndSettle();
+    for (final wrong in ['6', '3']) {
+      await t.enterText(find.byType(TextField), wrong);
+      await t.testTextInput.receiveAction(TextInputAction.send);
+      await t.pumpAndSettle();
+    }
+    expect(find.textContaining('2 ÷ 1 = 2'), findsOneWidget);
+    expect(find.textContaining('how tall is the tree'), findsOneWidget);
+    expect(find.textContaining('Exactly'), findsNothing);
+    await t.enterText(find.byType(TextField), '8');
+    await t.testTextInput.receiveAction(TextInputAction.send);
+    await t.pumpAndSettle();
+    expect(find.textContaining('6 times 2'), findsOneWidget);
+  });
+
   testWidgets(
     'a complete offline lesson with hints, notebook and a clean restart',
     (t) async {

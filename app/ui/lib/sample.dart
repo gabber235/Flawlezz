@@ -30,12 +30,21 @@ class SampleLesson extends StatefulWidget {
 class _SampleLessonState extends State<SampleLesson> {
   static const questions = [
     'A 2-metre pole casts a 1-metre shadow. The tree beside it casts a 6-metre shadow.\n\nHow many times as tall as its shadow is the pole?',
-    'Exactly. The pole is twice as tall as its shadow. The sunlight hits both at the same angle.\n\nIf the tree’s shadow is 6 metres long, how tall is the tree in metres?',
-    'Yes, 12 metres. The heights and shadows form similar triangles.\n\n'
+    'The sunlight hits both at the same angle.\n\nIf the tree’s shadow is 6 metres long, how tall is the tree in metres?',
+    'The heights and shadows form similar triangles.\n\n'
         r'$$\frac{2}{1} = \frac{12}{6}$$'
         '\n\nAt that same moment, how long is a 3-metre signpost’s shadow in metres?',
-    'Exactly, 1.5 metres. You used the same ratio in reverse.\n\n'
-        'To measure a tree yourself, compare its shadow with one from an object of known height. Measure both at the same time on level ground.',
+    'To measure a tree yourself, compare its shadow with one from an object of known height. Measure both at the same time on level ground.',
+  ];
+  static const feedback = [
+    'Exactly. The pole is twice as tall as its shadow.',
+    'Yes, 12 metres.',
+    'Exactly, 1.5 metres. You used the same ratio in reverse.',
+  ];
+  static const solutions = [
+    'Two 1-metre lengths fit along the pole. That gives 2 ÷ 1 = 2, so the pole is twice as tall as its shadow.',
+    'Double the shadow length to get the height. The tree is 6 × 2 = 12 metres tall.',
+    'To go from height to shadow, divide by two. The signpost casts a shadow of 3 ÷ 2 = 1.5 metres.',
   ];
   static const hints = [
     'Divide the pole’s height by its shadow length.\n\nWhat is 2 divided by 1?',
@@ -46,6 +55,7 @@ class _SampleLessonState extends State<SampleLesson> {
   final draft = TextEditingController();
   final turns = <Exchange>[(order: 0, request: '', reply: questions.first)];
   int step = 0;
+  bool hinted = false;
 
   @override
   void dispose() {
@@ -67,11 +77,20 @@ class _SampleLessonState extends State<SampleLesson> {
       _ => num.tryParse(value),
     };
     setState(() {
-      final reply = number == answers[step]
-          ? questions[++step]
-          : number == null
-          ? 'Try a number, like 4 or 0.5.\n\n${hints[step]}'
-          : hints[step];
+      final String reply;
+      if (number == null || !number.isFinite) {
+        reply = 'Try a number, like 4 or 0.5.\n\n${hints[step]}';
+      } else if (number != answers[step] && !hinted) {
+        hinted = true;
+        reply = hints[step];
+      } else {
+        final explanation = number == answers[step]
+            ? feedback[step]
+            : solutions[step];
+        hinted = false;
+        step++;
+        reply = '$explanation\n\n${questions[step]}';
+      }
       turns.add((order: turns.length, request: text, reply: reply));
       draft.clear();
     });
