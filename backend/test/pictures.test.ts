@@ -15,8 +15,8 @@ type Learner = Awaited<ReturnType<typeof signIn>>["as"];
 const post = (to: Pick<Learner, "fetch">, body: Uint8Array<ArrayBuffer>) =>
 	to.fetch("/pictures", { method: "POST", body });
 
-const uploaded = async (to: Learner) =>
-	(await (await post(to, jpeg)).json()).picture;
+const upload = async (to: Learner) => (await post(to, jpeg)).json();
+const uploaded = async (to: Learner) => (await upload(to)).picture;
 
 const settle = async (t: Awaited<ReturnType<typeof testBackend>>) => {
 	await Bun.sleep(10);
@@ -51,10 +51,11 @@ describe("pictures", () => {
 		const threadId = await ada.mutation(api.lessons.start, {
 			provider: "anthropic",
 		});
+		const { picture, url } = await upload(ada);
 		await ada.mutation(api.lessons.send, {
 			threadId,
 			text: "What is going on here?",
-			picture: await uploaded(ada),
+			picture,
 		});
 		await settle(t);
 
@@ -64,7 +65,8 @@ describe("pictures", () => {
 		});
 		const [said, answer] = messages;
 		expect(said?.text).toBe("What is going on here?");
-		expect(said?.picture).toStartWith("https://");
+		// The app knows its own message by this address.
+		expect(said?.picture).toBe(url);
 		expect(answer?.text).toBe(scriptedReply);
 		expect(answer).not.toHaveProperty("picture");
 
@@ -120,9 +122,29 @@ describe("pictures", () => {
 
 		await expect(send(bob, his)).rejects.toThrow("This picture is gone");
 		await send(ada, mine);
-		// A retry after a lost answer.
-		await send(ada, mine);
 		await expect(send(ada, another)).rejects.toThrow("This picture is gone");
+	});
+
+	test("sending a picture again after a lost answer finds the same message", async () => {
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		const threadId = await ada.mutation(api.lessons.start, {
+			provider: "anthropic",
+		});
+		const said = { threadId, text: "Look", picture: await uploaded(ada) };
+		const first = await ada.mutation(api.lessons.send, said);
+		expect(await ada.mutation(api.lessons.send, said)).toBe(first);
+		await settle(t);
+		expect(await ada.mutation(api.lessons.send, said)).toBe(first);
+		await settle(t);
+		const { page: messages } = await ada.query(api.lessons.messages, {
+			threadId,
+			paginationOpts: page,
+		});
+		expect(messages.map((m: { role: string }) => m.role)).toEqual([
+			"user",
+			"assistant",
+		]);
 	});
 
 	test("only a signed in learner uploads, and only a picture", async () => {

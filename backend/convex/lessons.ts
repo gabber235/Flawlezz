@@ -17,7 +17,7 @@ import {
 } from "./_generated/server.js";
 import { signedIn } from "./auth.ts";
 import { checkPayer, payerFor } from "./conversations.ts";
-import { learnerMessage } from "./pictures.ts";
+import { sayOnce } from "./pictures.ts";
 import { type Provider, provider } from "./schema.ts";
 import { shownMessages } from "./shown.ts";
 import { answerAgain, tutor } from "./tutor.ts";
@@ -121,14 +121,15 @@ export const send = mutation({
 	handler: async (ctx, args) => {
 		const lesson = await ownLesson(ctx, args.threadId);
 		await checkPayer(ctx.db, lesson);
-		const message = await learnerMessage(ctx, lesson, args);
-		const { messageId }: { messageId: string } = await tutor.saveMessage(ctx, {
-			threadId: lesson.threadId,
-			userId: lesson.userId,
-			message,
-			skipEmbeddings: true,
-			generate: internal.tutor.reply,
-		});
+		const messageId = await sayOnce(ctx, lesson, args, (message) =>
+			tutor.saveMessage(ctx, {
+				threadId: lesson.threadId,
+				userId: lesson.userId,
+				message,
+				skipEmbeddings: true,
+				generate: internal.tutor.reply,
+			}),
+		);
 		// The preview is the learner's first message: this one in a new lesson, an earlier one
 		// in a lesson from before previews were kept, so read it back from the thread.
 		const preview =

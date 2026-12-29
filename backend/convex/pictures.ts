@@ -36,7 +36,8 @@ const refuse = (status: number, reason: string) =>
 
 /**
  * POST /pictures with the JPEG or PNG as the body and the app's Convex token: keeps it for the
- * signed in learner and answers `{ picture }`, the id to send it with.
+ * signed in learner and answers `{ picture, url }`: the id to send it with, and
+ * the address its message will show.
  */
 export const upload = httpAction(async (ctx, request) => {
 	let userId: string;
@@ -60,7 +61,7 @@ export const upload = httpAction(async (ctx, request) => {
 		{ userId, file, type },
 	);
 	return picture
-		? Response.json({ picture })
+		? Response.json({ picture, url: await ctx.storage.getUrl(file) })
 		: refuse(429, "Too many pictures were uploaded and not sent");
 });
 
@@ -84,12 +85,34 @@ export const add = internalMutation({
 });
 
 /**
+ * Saves what a learner said through `save` and returns the message's id. An upload is sent once:
+ * the app sends it again only when it never heard back, so that finds the message there is.
+ */
+export async function sayOnce(
+	ctx: MutationCtx,
+	conversation: { userId: string; threadId: string },
+	said: { text: string; picture?: Id<"pictures"> },
+	save: (
+		message: Awaited<ReturnType<typeof learnerMessage>>,
+	) => Promise<{ messageId: string }>,
+): Promise<string> {
+	const message = await learnerMessage(ctx, conversation, said);
+	if (!said.picture) return (await save(message)).messageId;
+	const before = await ctx.db.get(said.picture);
+	if (before?.messageId) return before.messageId;
+	const { messageId } = await save(message);
+	const { threadId } = conversation;
+	await ctx.db.patch(said.picture, { threadId, messageId });
+	return messageId;
+}
+
+/**
  * What a learner said as the tutor's Agent saves it, with the picture they showed. The tag names
  * the turn, so recall can place its notes after this message in every later turn
  * (convex/recall.ts); without words there is nothing to recall by. Providers ignore an option
  * they don't know.
  */
-export async function learnerMessage(
+async function learnerMessage(
 	ctx: MutationCtx,
 	conversation: { userId: string; threadId: string },
 	said: { text: string; picture?: Id<"pictures"> },
@@ -102,7 +125,7 @@ export async function learnerMessage(
 	}
 	const picture = await ctx.db.get(said.picture);
 	const { userId, threadId } = conversation;
-	// A picture belongs to one conversation. Sending it there again is a retry.
+	// A picture belongs to one conversation.
 	if (
 		picture?.userId !== userId ||
 		(picture.threadId ?? threadId) !== threadId
@@ -111,7 +134,6 @@ export async function learnerMessage(
 	}
 	const url = await ctx.storage.getUrl(picture.file);
 	if (!url) throw new ConvexError("This picture is gone");
-	await ctx.db.patch(picture._id, { threadId });
 	return {
 		role: "user" as const,
 		content: [

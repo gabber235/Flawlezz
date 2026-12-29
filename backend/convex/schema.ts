@@ -95,7 +95,9 @@ export default defineSchema({
 		userId: v.string(),
 		file: v.id("_storage"),
 		type: v.string(),
+		// Both are set when it is sent, which happens once.
 		threadId: v.optional(v.string()),
+		messageId: v.optional(v.string()),
 	})
 		.index("by_user_thread", ["userId", "threadId"])
 		.index("by_thread", ["threadId"]),

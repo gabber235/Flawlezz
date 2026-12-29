@@ -17,7 +17,7 @@ import {
 import { signedIn } from "./auth.ts";
 import { checkPayer, payerFor } from "./conversations.ts";
 import { createLesson } from "./lessons.ts";
-import { learnerMessage } from "./pictures.ts";
+import { sayOnce } from "./pictures.ts";
 import { profileSection } from "./profile.ts";
 import { provider } from "./schema.ts";
 import { shownMessages, shownTurn, spelledOut } from "./shown.ts";
@@ -259,14 +259,15 @@ export const send = mutation({
 	handler: async (ctx, args) => {
 		const visit = await ownVisit(ctx, args.threadId);
 		await checkPayer(ctx.db, visit);
-		const message = await learnerMessage(ctx, visit, args);
-		const { messageId }: { messageId: string } = await tutor.saveMessage(ctx, {
-			threadId: visit.threadId,
-			userId: visit.userId,
-			message,
-			skipEmbeddings: true,
-			generate: internal.tutor.reply,
-		});
+		const messageId = await sayOnce(ctx, visit, args, (message) =>
+			tutor.saveMessage(ctx, {
+				threadId: visit.threadId,
+				userId: visit.userId,
+				message,
+				skipEmbeddings: true,
+				generate: internal.tutor.reply,
+			}),
+		);
 		return messageId;
 	},
 });
