@@ -6,6 +6,7 @@ import 'keys.dart';
 import 'lesson_canvas.dart';
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
+import 'copyable.dart';
 import 'lesson_notebook.dart';
 import 'lesson_page.dart';
 import 'lesson_sheet.dart';
@@ -341,60 +342,63 @@ class _LessonStageState extends State<LessonStage> {
               : null,
           words: wrapping
               ? const SizedBox.shrink()
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (turn.picture case final shown?) ...[
-                      LearnerPicture(
-                        shown,
-                        width: phone ? 104 : 176,
-                        height: phone ? 78 : 132,
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    if (turn.request.isNotEmpty) ...[
-                      Text(
-                        turn.request,
-                        style: TextStyle(
-                          fontFamily: Study.hand,
-                          color: const Color(0xff9aeacb),
-                          fontSize: phone ? 16 : 19,
+              : Copyable(
+                  text: () => tutorWords(turn),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (turn.picture case final shown?) ...[
+                        LearnerPicture(
+                          shown,
+                          width: phone ? 104 : 176,
+                          height: phone ? 78 : 132,
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    if (turn.reply.isNotEmpty)
-                      TutorText(
-                        turn.reply,
-                        complete: !writing,
-                        size: phone ? 16 : 19,
-                        question: phone ? 21 : 29,
-                      )
-                    else if (writing && question == null)
-                      WritingPencil(width: phone ? 84 : 120),
-                    if (question != null) ...[
-                      if (turn.reply.isNotEmpty) const SizedBox(height: 8),
-                      if (question.diagram case final drawing?)
-                        Semantics(
-                          label: drawing.description,
-                          child: TutorText(
+                        const SizedBox(height: 8),
+                      ],
+                      if (turn.request.isNotEmpty) ...[
+                        Text(
+                          turn.request,
+                          style: TextStyle(
+                            fontFamily: Study.hand,
+                            color: const Color(0xff9aeacb),
+                            fontSize: phone ? 16 : 19,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      if (turn.reply.isNotEmpty)
+                        TutorText(
+                          turn.reply,
+                          complete: !writing,
+                          size: phone ? 16 : 19,
+                          question: phone ? 21 : 29,
+                        )
+                      else if (writing && question == null)
+                        WritingPencil(width: phone ? 84 : 120),
+                      if (question != null) ...[
+                        if (turn.reply.isNotEmpty) const SizedBox(height: 8),
+                        if (question.diagram case final drawing?)
+                          Semantics(
+                            label: drawing.description,
+                            child: TutorText(
+                              question.prompt,
+                              complete: true,
+                              size: phone ? 16 : 20,
+                              question: phone ? 21 : 29,
+                            ),
+                          )
+                        else if (question.kind == 'number' && !reviewing)
+                          TutorText(
                             question.prompt,
                             complete: true,
                             size: phone ? 16 : 20,
                             question: phone ? 21 : 29,
-                          ),
-                        )
-                      else if (question.kind == 'number' && !reviewing)
-                        TutorText(
-                          question.prompt,
-                          complete: true,
-                          size: phone ? 16 : 20,
-                          question: phone ? 21 : 29,
-                        )
-                      else
-                        _question(turn)!,
+                          )
+                        else
+                          _question(turn)!,
+                      ],
                     ],
-                  ],
+                  ),
                 ),
           child: CanvasScene(
             voice: voice,

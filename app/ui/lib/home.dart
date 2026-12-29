@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'conversation.dart';
 import 'connection.dart';
+import 'copyable.dart';
 import 'home_navigation.dart';
 import 'tutor_reply.dart';
 import 'home_palette.dart';
@@ -700,7 +701,10 @@ class _HomeStageState extends State<HomeStage>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (latest && !mine) SizedBox.shrink(key: _perch),
-          if (mine) _Arrival(child: body) else body,
+          Copyable(
+            text: () => mine ? turn.text : spokenReply(turn.text),
+            child: mine ? _Arrival(child: body) : body,
+          ),
           if (latest &&
               !mine &&
               !turn.streaming &&

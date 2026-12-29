@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'copyable.dart';
 import 'equations.dart';
 import 'home_palette.dart';
 import 'lesson.dart' show Answered, Exchange;
@@ -8,6 +9,7 @@ import 'lesson_key.dart';
 import 'picture.dart';
 import 'study.dart';
 import 'sources.dart';
+import 'voice_text.dart';
 
 /// Every turn of the lesson on one thread, opened at the one on stage.
 class LessonNotebook extends StatefulWidget {
@@ -150,56 +152,59 @@ class _Row extends StatelessWidget {
           padding: const EdgeInsetsDirectional.only(start: 40, bottom: 10),
           child: Semantics(
             selected: current,
-            child: TextButton(
-              onPressed: choose,
-              style: TextButton.styleFrom(
-                alignment: AlignmentDirectional.centerStart,
-                padding: const EdgeInsets.fromLTRB(12, 15, 12, 14),
-                backgroundColor: current
-                    ? study.lavender.withValues(alpha: .14)
-                    : null,
-                foregroundColor: study.ink,
-                overlayColor: study.lavender,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+            child: Copyable(
+              text: () => tutorWords(turn),
+              child: TextButton(
+                onPressed: choose,
+                style: TextButton.styleFrom(
+                  alignment: AlignmentDirectional.centerStart,
+                  padding: const EdgeInsets.fromLTRB(12, 15, 12, 14),
+                  backgroundColor: current
+                      ? study.lavender.withValues(alpha: .14)
+                      : null,
+                  foregroundColor: study.ink,
+                  overlayColor: study.lavender,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (current && !(first && last))
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(
-                        last ? 'Current' : 'Reviewing',
-                        style: base.copyWith(
-                          fontSize: 14,
-                          color: study.secondary,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (current && !(first && last))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          last ? 'Current' : 'Reviewing',
+                          style: base.copyWith(
+                            fontSize: 14,
+                            color: study.secondary,
+                          ),
                         ),
                       ),
-                    ),
-                  // How the learner opened the lesson.
-                  if (first && turn.answered) ...[
-                    _said(study, base, turn),
-                    const SizedBox(height: 7),
+                    // How the learner opened the lesson.
+                    if (first && turn.answered) ...[
+                      _said(study, base, turn),
+                      const SizedBox(height: 7),
+                    ],
+                    if (asked.isNotEmpty)
+                      Text.rich(
+                        tutorSpan(
+                          asked,
+                          study.title(17).copyWith(height: 1.3),
+                          compact: true,
+                        ),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      )
+                    else if (!first && turn.answered)
+                      _said(study, base, turn),
+                    if (answer case final answer? when answer.answered) ...[
+                      const SizedBox(height: 6),
+                      _said(study, base, answer),
+                    ],
                   ],
-                  if (asked.isNotEmpty)
-                    Text.rich(
-                      tutorSpan(
-                        asked,
-                        study.title(17).copyWith(height: 1.3),
-                        compact: true,
-                      ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    )
-                  else if (!first && turn.answered)
-                    _said(study, base, turn),
-                  if (answer case final answer? when answer.answered) ...[
-                    const SizedBox(height: 6),
-                    _said(study, base, answer),
-                  ],
-                ],
+                ),
               ),
             ),
           ),
@@ -231,6 +236,15 @@ class _Row extends StatelessWidget {
     ),
   );
 }
+
+/// All the tutor said in a turn, its question included, as plain text.
+String tutorWords(Exchange turn) => [
+  if (turn.reply.isNotEmpty) spokenText(turn.reply),
+  if (turn.question case final question?) ...[
+    spokenText(question.prompt),
+    for (final option in question.options) spokenText(option),
+  ],
+].join('\n\n');
 
 /// What a turn is remembered by: its question, or else how it starts.
 String askedIn(Exchange turn) {

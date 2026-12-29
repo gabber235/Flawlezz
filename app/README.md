@@ -71,6 +71,10 @@ A lost connection comes back by itself, after 2 seconds at first and at most 30.
 
 Adjust the size of all text in the app. Your setting is saved on this device. Use **Text size** in the Notebook menu on Home, or Cmd on a Mac and Ctrl elsewhere with plus, minus or zero. On a lesson’s canvas those keys zoom the drawing and the writing instead.
 
+## Copy what the tutor said
+
+Right-click a message on Home, the tutor’s words in a lesson or a turn in the Notebook, and choose **Copy**. On a phone, press and hold. Formulas are copied as readable text.
+
 ## Study from your Library
 
 Open **Library** on Home and choose **Add material**. Paste your notes, choose a PDF up to 100 MiB, or choose a UTF-8 `.txt`, `.md` or `.markdown` file up to 1 MiB. Check the title and text before you save. The app reads the file on this device. Only the title and reviewed text are saved to your account. A title can have 120 characters and a text can have 40,000. The Library can hold 100 texts and one million characters in total.
