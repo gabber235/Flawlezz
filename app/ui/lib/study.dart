@@ -1,5 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Whether a lesson can be set in larger type and still show a question whole.
+bool readsLarge(BuildContext context) {
+  final size = MediaQuery.sizeOf(context);
+  return size.width >= 620 && size.height >= 700;
+}
+
 /// The paper around a lesson. Illustrations keep their own stage palette.
 @immutable
 class Study {

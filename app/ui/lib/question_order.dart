@@ -246,7 +246,7 @@ class _ItemState extends State<_Item> {
           tutorSpan(
             widget.text,
             DefaultTextStyle.of(context).style.copyWith(
-              fontSize: 18,
+              fontSize: readsLarge(context) ? 20 : 18,
               height: 1.35,
               color: free ? study.ink : study.muted,
             ),

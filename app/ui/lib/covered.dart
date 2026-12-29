@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'lingering.dart';
+
 /// A page with, for a while, another page over it. [under] stays mounted at
 /// the same line, with any open details and unsent text. Only the visible page
 /// animates or takes focus.
@@ -22,21 +24,19 @@ class Covered extends StatelessWidget {
         (context.dependOnInheritedWidgetOfExactType<_Under>()?.covered ??
             false);
     final still = MediaQuery.disableAnimationsOf(context);
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: covered ? 1 : 0),
-      duration: still ? Duration.zero : const Duration(milliseconds: 410),
-      curve: Curves.easeInOutCubic,
-      child: ExcludeFocus(
-        excluding: covered,
-        child: IgnorePointer(
-          ignoring: covered,
-          child: ExcludeSemantics(
-            excluding: covered,
-            child: _Under(covered: hidden, child: under),
-          ),
+    final page = ExcludeFocus(
+      excluding: covered,
+      child: IgnorePointer(
+        ignoring: covered,
+        child: ExcludeSemantics(
+          excluding: covered,
+          child: _Under(covered: hidden, child: under),
         ),
       ),
-      builder: (context, amount, under) => Stack(
+    );
+    return Lingering(
+      child: over,
+      builder: (context, amount, over) => Stack(
         fit: StackFit.expand,
         children: [
           Offstage(
@@ -48,7 +48,7 @@ class Covered extends StatelessWidget {
               child: Transform.scale(
                 scale: still ? 1 : 1 + .023 * amount,
                 alignment: Alignment.topRight,
-                child: under,
+                child: page,
               ),
             ),
           ),

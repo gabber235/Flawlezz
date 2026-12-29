@@ -91,7 +91,7 @@ class _Slip extends StatelessWidget {
   Widget build(BuildContext context) {
     final study = Study.of(context);
     final style = DefaultTextStyle.of(context).style.copyWith(
-      fontSize: 18,
+      fontSize: readsLarge(context) ? 20 : 18,
       height: 1.35,
       color: chosen
           ? study.accent

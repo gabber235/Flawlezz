@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'composition/network/art.dart' show mat, cream, mint;
+import 'lingering.dart';
 import 'observatory.dart';
 import 'voice.dart';
 import 'voice_controls.dart';
@@ -91,12 +92,39 @@ class CanvasWriting extends StatefulWidget {
 
   static bool _phone(Rect area) => area.width < 620;
 
-  /// The middle of the first line, before the learner moves anything.
-  static Offset home(Rect area) =>
-      Offset(area.center.dx, _phone(area) ? 4 : 14);
+  /// The bird, and the gap that keeps its sparks away from the words.
+  static ({double bird, double gap}) _side(Rect area) =>
+      _phone(area) ? (bird: 38, gap: 10) : (bird: 65, gap: 26);
 
-  static double widthIn(Rect area) =>
-      math.min(area.width - (_phone(area) ? 20 : 80), 820.0);
+  /// Keeps the end of a line clear of the scroll bar.
+  static const _end = 10.0;
+
+  /// The middle of the first line, before the learner moves anything. Where
+  /// there is room the words stand right above the answer, with the bird in
+  /// the margin.
+  static Offset home(Rect area) {
+    final (:bird, :gap) = _side(area);
+    final spare = (area.width - widthIn(area)) / 2 - 24;
+    return Offset(
+      area.center.dx - math.min((bird + gap - _end) / 2, math.max(0, spare)),
+      topIn(Size(area.width, area.bottom)),
+    );
+  }
+
+  /// The space above the first line on a [board] of this size.
+  static double topIn(Size board) => board.height < 480
+      ? 6
+      : board.width < 620
+      ? 16
+      : 30;
+
+  static double widthIn(Rect area) {
+    final (:bird, :gap) = _side(area);
+    return math.min(
+      area.width - (_phone(area) ? 20 : 80),
+      bird + gap + CanvasScene.measure + _end,
+    );
+  }
 
   @override
   State<CanvasWriting> createState() => _CanvasWritingState();
@@ -137,10 +165,10 @@ class _CanvasWritingState extends State<CanvasWriting> {
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
-    final phone = CanvasWriting._phone(widget.area);
+    final (:bird, :gap) = CanvasWriting._side(widget.area);
     final width = CanvasWriting.widthIn(widget.area);
     final top = widget.position(CanvasWriting.home(widget.area));
-    final height = math.max(widget.height, phone ? 38.0 : 65.0);
+    final height = math.max(widget.height, bird);
     return Stack(
       children: [
         Positioned(
@@ -163,10 +191,10 @@ class _CanvasWritingState extends State<CanvasWriting> {
                       behavior: HitTestBehavior.opaque,
                       onPanUpdate: (event) => widget.move(event.delta),
                       onDoubleTap: () => widget.move(null),
-                      child: LessonBird(size: phone ? 38 : 65),
+                      child: LessonBird(size: bird),
                     ),
                   ),
-                  SizedBox(width: phone ? 8 : 18),
+                  SizedBox(width: gap),
                   Expanded(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(maxHeight: widget.height),
@@ -191,7 +219,9 @@ class _CanvasWritingState extends State<CanvasWriting> {
                           thumbVisibility: more,
                           child: SingleChildScrollView(
                             controller: scroll,
-                            padding: const EdgeInsets.only(right: 10),
+                            padding: const EdgeInsets.only(
+                              right: CanvasWriting._end,
+                            ),
                             child: TweenAnimationBuilder<double>(
                               key: ValueKey(widget.lesson.order),
                               tween: Tween(begin: still ? 1 : 0, end: 1),
@@ -265,6 +295,9 @@ class CanvasScene extends StatefulWidget {
     this.wrapping = false,
     this.bare = false,
   });
+
+  /// The widest an answer gets, and the words above it with it.
+  static const measure = 720.0;
 
   /// The reply is a button of its own, with nothing to hold.
   final bool bare;
@@ -354,7 +387,7 @@ class _CanvasSceneState extends State<CanvasScene> {
                     child: Center(
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxWidth: 720,
+                          maxWidth: CanvasScene.measure,
                           maxHeight: VoicePinned.room(
                             voice,
                             math.max(
@@ -434,42 +467,41 @@ class _CanvasSceneState extends State<CanvasScene> {
                     ),
                   ),
                 ),
-                if (history != null) ...[
-                  Positioned.fill(
-                    child: ModalBarrier(
-                      color: const Color(0x990c2427),
-                      semanticsLabel: 'Close notebook',
-                      onDismiss: closeHistory,
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: 540,
-                          maxHeight: box.maxHeight * .85,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Stack(
+                Positioned.fill(
+                  child: Lingering(
+                    arrive: const Duration(milliseconds: 260),
+                    leave: const Duration(milliseconds: 200),
+                    child: history == null
+                        ? null
+                        : _Notebook(close: closeHistory, child: history),
+                    builder: (context, amount, notebook) => notebook == null
+                        ? const SizedBox.shrink()
+                        : Stack(
+                            fit: StackFit.expand,
                             children: [
-                              history,
-                              Positioned(
-                                top: 6,
-                                right: 8,
-                                child: IconButton(
-                                  tooltip: 'Close notebook',
-                                  onPressed: closeHistory,
-                                  icon: const Icon(Icons.close_rounded),
+                              IgnorePointer(
+                                ignoring: history == null,
+                                child: ModalBarrier(
+                                  color: const Color(
+                                    0xff0c2427,
+                                  ).withValues(alpha: .6 * amount),
+                                  semanticsLabel: 'Close notebook',
+                                  onDismiss: closeHistory,
+                                ),
+                              ),
+                              // It comes from its key in the corner.
+                              Opacity(
+                                opacity: amount,
+                                child: Transform.scale(
+                                  scale: .94 + .06 * amount,
+                                  alignment: const Alignment(.6, -1),
+                                  child: notebook,
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                      ),
-                    ),
                   ),
-                ],
+                ),
               ],
             );
           },
@@ -477,4 +509,39 @@ class _CanvasSceneState extends State<CanvasScene> {
       ),
     );
   }
+}
+
+class _Notebook extends StatelessWidget {
+  const _Notebook({required this.close, required this.child});
+  final VoidCallback close;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 540,
+          maxHeight: box.maxHeight * .85,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Stack(
+            children: [
+              child,
+              Positioned(
+                top: 6,
+                right: 8,
+                child: IconButton(
+                  tooltip: 'Close notebook',
+                  onPressed: close,
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

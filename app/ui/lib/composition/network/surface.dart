@@ -630,7 +630,7 @@ class _DeskSurfaceState extends State<DeskSurface> implements DeskEditHost {
               child: CanvasWriting(
                 lesson: LessonCanvas.of(context)!,
                 height: height,
-                clear: widget.area.top,
+                clear: widget.area.top - CanvasWriting.home(widget.area).dy,
                 drawn:
                     !take.sketch ||
                     take.ink.isNotEmpty ||
