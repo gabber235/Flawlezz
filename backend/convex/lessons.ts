@@ -142,6 +142,7 @@ export const send = mutation({
 		threadId: v.string(),
 		text: v.string(),
 		picture: v.optional(v.id("pictures")),
+		recordings: v.optional(v.array(v.id("recordings"))),
 		material: v.optional(v.id("materials")),
 	},
 	returns: v.string(),

@@ -1,4 +1,5 @@
-// Usage: tokens and cost of every model call: the tutor's, memory's helpers' and web searches'.
+// Usage: tokens and cost of every model call: the tutor's, memory's helpers', web searches' and live
+// speech's.
 // A trial lesson's calls are charged to the learner's trial.
 
 import { v } from "convex/values";
@@ -36,6 +37,7 @@ const kind = v.union(
 	v.literal("judge"),
 	v.literal("embed"),
 	v.literal("search"),
+	v.literal("speech"),
 );
 
 export const record = internalMutation({

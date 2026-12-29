@@ -128,6 +128,15 @@ export default defineSchema({
 		.index("by_user_thread", ["userId", "threadId"])
 		.index("by_thread", ["threadId"]),
 
+	// What a learner said aloud, for the tutor to hear (convex/recordings.ts). `turn` tags the
+	// message it goes with; without one it was not sent yet. Deleted within minutes either way.
+	recordings: defineTable({
+		userId: v.string(),
+		file: v.id("_storage"),
+		type: v.string(),
+		turn: v.optional(v.string()),
+	}).index("by_user_turn", ["userId", "turn"]),
+
 	// One visit to the home chat: a fresh Agent thread each time the learner comes to the home
 	// screen on purpose, where the tutor proposes what to do next and plans with them. A visit
 	// is never a lesson: it is not listed with lessons and the tutor grades nothing in it. The
@@ -203,6 +212,7 @@ export default defineSchema({
 			v.literal("judge"),
 			v.literal("embed"),
 			v.literal("search"),
+			v.literal("speech"),
 		),
 		provider: v.string(),
 		model: v.string(),

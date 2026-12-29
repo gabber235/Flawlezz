@@ -5,11 +5,7 @@ import process from "node:process";
 import type { LanguageModelV4Content } from "@ai-sdk/provider";
 import { generateText } from "ai";
 import { api } from "../convex/_generated/api.js";
-import {
-	type defaultModels,
-	tutorModel,
-	webSearcher,
-} from "../convex/models.ts";
+import { defaultModels, tutorModel, webSearcher } from "../convex/models.ts";
 import {
 	scriptedPrompts,
 	scriptedSteps,
@@ -209,7 +205,7 @@ test("every provider is offered the search tool with its closed choices", async 
 		requests.length = 0;
 		answer = () => new Response("{}", { status: 400 });
 		await generateText({
-			model: tutorModel(provider, "test-key"),
+			model: tutorModel(provider, "test-key", defaultModels[provider]),
 			prompt: "Hello",
 			maxRetries: 0,
 			tools: { search_sources: searchForTurn() },

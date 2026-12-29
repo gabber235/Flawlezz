@@ -25,6 +25,7 @@ import type { Conversation } from "./conversations.ts";
 import { required } from "./env.ts";
 import { openKey } from "./keys.ts";
 import { embedModel, judgeModel } from "./models.ts";
+import { turnOf, withVoice } from "./recordings.ts";
 import type { Provider } from "./schema.ts";
 import { scriptedEmbed, scriptedJudge } from "./scripted.ts";
 import { reportedCost } from "./usage.ts";
@@ -258,13 +259,6 @@ const notesBlock = (notes: Found[]) =>
 		"</recalled_notes>",
 	].join("\n");
 
-/** The tag lessons.send and home.send put on a learner message, naming its turn. */
-const turnOf = (m: ModelMessage | undefined): string | undefined => {
-	const turn = (m?.providerOptions?.flawlezz as { turn?: unknown } | undefined)
-		?.turn;
-	return m?.role === "user" && typeof turn === "string" ? turn : undefined;
-};
-
 const textOf = (m: ModelMessage): string =>
 	typeof m.content === "string"
 		? m.content
@@ -423,6 +417,24 @@ async function recallTurn(
 	});
 }
 
+/** The learner's new message as they said it. Without the recording their words still count. */
+async function heardIn(
+	ctx: Pick<ActionCtx, "runQuery" | "storage">,
+	threadId: string,
+	message: ModelMessage,
+): Promise<ModelMessage> {
+	try {
+		const conversation: Conversation | null = await ctx.runQuery(
+			internal.conversations.byThread,
+			{ threadId },
+		);
+		return conversation ? await withVoice(ctx, conversation, message) : message;
+	} catch (error) {
+		console.error("Could not play the recording to the tutor", error);
+		return message;
+	}
+}
+
 /**
  * The tutor's context handler: recalls notes for the new message and places every turn's
  * notes after its message. A recall that fails leaves the turn without notes; the reply goes
@@ -464,9 +476,11 @@ export const tutorContext: ContextHandler = async (ctx, args) => {
 			console.error("Could not recall notes", error);
 		}
 	}
+	const spoken = prompt && (await heardIn(ctx, threadId, prompt));
 	const placed = allMessages.map((m) => {
 		const text = records.get(turnOf(m) ?? "")?.text;
-		return text ? withNotes(m, text) : m;
+		const said = spoken && m === prompt ? spoken : m;
+		return text ? withNotes(said, text) : said;
 	});
 	return opening?.material && !allMessages.some(isOpening)
 		? [reopened(opening.text), ...placed]

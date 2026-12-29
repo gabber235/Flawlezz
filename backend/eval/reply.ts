@@ -36,13 +36,19 @@ export async function replyTo(
 	throw new Error("No reply within 30 seconds of checks");
 }
 
+/** Whether work for this turn is still to run. A cleanup planned for later is not. */
 const pending = (t: Backend) =>
 	t.run(
 		async (ctx) =>
 			(
 				await ctx.db.system
 					.query("_scheduled_functions")
-					.filter((q) => q.eq(q.field("state.kind"), "pending"))
+					.filter((q) =>
+						q.and(
+							q.eq(q.field("state.kind"), "pending"),
+							q.lt(q.field("scheduledTime"), Date.now() + 60_000),
+						),
+					)
 					.collect()
 			).length > 0,
 	);

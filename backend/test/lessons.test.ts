@@ -98,9 +98,9 @@ describe("lessons", () => {
 		await ada.mutation(api.lessons.send, { threadId, text: "Routers" });
 		expect(await finished()).toEqual([false]);
 
-		await expect(
-			bo.mutation(api.lessons.finish, { threadId }),
-		).rejects.toThrow("not yours");
+		await expect(bo.mutation(api.lessons.finish, { threadId })).rejects.toThrow(
+			"not yours",
+		);
 		await ada.mutation(api.lessons.finish, { threadId });
 		await ada.mutation(api.lessons.finish, { threadId });
 		expect(await finished()).toEqual([true]);

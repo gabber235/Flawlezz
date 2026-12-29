@@ -6,11 +6,13 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
 import {
-	httpAction,
+	type ActionCtx,
 	internalMutation,
 	type MutationCtx,
 } from "./_generated/server.js";
 import { signedIn } from "./auth.ts";
+import { refuse } from "./pages.ts";
+import { hearIn } from "./recordings.ts";
 
 export const pictureLimits = {
 	// Every provider takes a picture this large, also after base64 made it a third larger.
@@ -31,15 +33,15 @@ export function pictureType(bytes: Uint8Array): string | null {
 	return null;
 }
 
-const refuse = (status: number, reason: string) =>
-	Response.json({ error: reason }, { status });
-
 /**
  * POST /pictures with the JPEG or PNG as the body and the app's Convex token: keeps it for the
  * signed in learner and answers `{ picture, url }`: the id to send it with, and
  * the address its message will show.
  */
-export const upload = httpAction(async (ctx, request) => {
+export async function upload(
+	ctx: ActionCtx,
+	request: Request,
+): Promise<Response> {
 	let userId: string;
 	try {
 		userId = await signedIn(ctx);
@@ -63,7 +65,7 @@ export const upload = httpAction(async (ctx, request) => {
 	return picture
 		? Response.json({ picture, url: await ctx.storage.getUrl(file) })
 		: refuse(429, "Too many pictures were uploaded and not sent");
-});
+}
 
 /** Records an upload, or deletes it and returns null when too many wait unsent. */
 export const add = internalMutation({
@@ -91,16 +93,22 @@ export const add = internalMutation({
 export async function sayOnce(
 	ctx: MutationCtx,
 	conversation: { userId: string; threadId: string },
-	said: { text: string; picture?: Id<"pictures"> },
+	said: {
+		text: string;
+		picture?: Id<"pictures">;
+		/** What the learner said aloud of `text`, for the tutor to hear. */
+		recordings?: Id<"recordings">[];
+	},
 	save: (
 		message: Awaited<ReturnType<typeof learnerMessage>>,
 	) => Promise<{ messageId: string }>,
 ): Promise<string> {
 	const message = await learnerMessage(ctx, conversation, said);
-	if (!said.picture) return (await save(message)).messageId;
-	const before = await ctx.db.get(said.picture);
-	if (before?.messageId) return before.messageId;
+	const before = said.picture && (await ctx.db.get(said.picture));
+	if (before && before.messageId) return before.messageId;
 	const { messageId } = await save(message);
+	await hearIn(ctx, conversation.userId, message, said.recordings);
+	if (!said.picture) return messageId;
 	const { threadId } = conversation;
 	await ctx.db.patch(said.picture, { threadId, messageId });
 	return messageId;

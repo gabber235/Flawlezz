@@ -15,7 +15,7 @@ import { type Conversation, checkPayer } from "./conversations.ts";
 import { required } from "./env.ts";
 import { openKey } from "./keys.ts";
 import { onCallUsage, onRawCall } from "./logs.ts";
-import { trialModel, tutorModel } from "./models.ts";
+import { trialModel, tutorModel, tutorModelId } from "./models.ts";
 import { profileSection } from "./profile.ts";
 import { homeInstructions, tutorInstructions } from "./prompt.ts";
 import { tutorContext } from "./recall.ts";
@@ -77,8 +77,7 @@ async function modelFor(
 	if (key === null) {
 		throw new ConvexError("Connect a model first");
 	}
-	// The evals try a candidate model before a switch (backend/eval); unset, the default.
-	return tutorModel(lesson.provider, key, process.env.TUTOR_MODEL || undefined);
+	return tutorModel(lesson.provider, key, tutorModelId(lesson));
 }
 
 /**

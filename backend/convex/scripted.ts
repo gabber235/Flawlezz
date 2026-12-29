@@ -201,3 +201,7 @@ export const scriptedEmbed: { id: string; model: EmbeddingModelV4 } = {
 		}),
 	},
 };
+
+/** What the scripted ear hears: how long it was, so a test sees which piece was sent. */
+export const scriptedHeard = (wav: Uint8Array) =>
+	`${((wav.byteLength - 44) / 32_000).toFixed(1)} seconds of speech`;

@@ -117,6 +117,18 @@ async function meter(
 	});
 }
 
+/**
+ * Leaves the learner's voice out of a log: a recording is for the one turn it was sent in. The
+ * words it held are in the log as text.
+ */
+export function withoutSound(name: string, value: unknown): unknown {
+	const part = value as { mediaType?: unknown } | null;
+	return name === "input_audio" ||
+		(typeof part?.mediaType === "string" && part.mediaType.startsWith("audio/"))
+		? "(a recording, not kept)"
+		: value;
+}
+
 async function logCall(
 	ctx: Parameters<UsageHandler>[0],
 	args: Parameters<UsageHandler>[1],
@@ -143,7 +155,9 @@ async function logCall(
 		},
 	};
 	const file = await ctx.storage.store(
-		new Blob([JSON.stringify(record)], { type: "application/json" }),
+		new Blob([JSON.stringify(record, withoutSound)], {
+			type: "application/json",
+		}),
 	);
 	await ctx.runMutation(internal.logs.add, {
 		userId,
