@@ -4,6 +4,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'escape_back.dart';
 import 'form_slide.dart';
@@ -269,6 +270,17 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     } else {
       widget.save(provider, value);
     }
+  }
+
+  /// Without a browser to open, the address is on the clipboard instead.
+  Future<void> _openKeyPage() async {
+    final page = Uri.parse('https://${provider.keyPage}');
+    try {
+      if (await launchUrl(page, mode: LaunchMode.externalApplication)) return;
+    } on Exception {
+      // As above.
+    }
+    if (mounted) await _copyKeyPage();
   }
 
   Future<void> _copyKeyPage() async {
@@ -762,7 +774,27 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 12,
                 children: [
-                  Text('Create a key at ${provider.keyPage}', style: small),
+                  TextButton.icon(
+                    style: _quiet(study, inset: 0),
+                    onPressed: busy ? null : _openKeyPage,
+                    iconAlignment: IconAlignment.end,
+                    icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                    label: Text.rich(
+                      TextSpan(
+                        text: 'Create a key at ',
+                        style: small,
+                        children: [
+                          TextSpan(
+                            text: provider.keyPage,
+                            style: TextStyle(
+                              color: study.accent,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   TextButton(
                     style: _quiet(study, inset: 0),
                     onPressed: busy ? null : _copyKeyPage,

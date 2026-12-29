@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -926,6 +927,46 @@ void main() {
       await t.enterText(find.byType(TextField), minimumKey);
       await tap(t, 'Replace OpenAI key');
       expect(calls, ['save openai $minimumKey']);
+    });
+
+    testWidgets('the key page opens, or is copied without a browser', (
+      t,
+    ) async {
+      final opened = <String>[], copied = <String>[];
+      var browser = true;
+      t.binding.defaultBinaryMessenger
+        ..setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/url_launcher'),
+          (call) async {
+            opened.add((call.arguments as Map)['url'] as String);
+            return browser;
+          },
+        )
+        ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        });
+      await show(t, const Connections(logging: true));
+      final page = 'https://${Provider.anthropic.keyPage}';
+      final link = find.textContaining('Create a key at', findRichText: true);
+      await t.ensureVisible(link.first);
+      await t.pump();
+      Future<void> press() async {
+        await t.tap(link.first);
+        for (var i = 0; i < 4; i++) {
+          await t.pump();
+        }
+      }
+
+      await press();
+      expect(opened, [page]);
+      expect(copied, isEmpty);
+      browser = false;
+      await press();
+      expect(copied, [page]);
+      expect(find.text('Link copied'), findsOneWidget);
     });
 
     testWidgets('a shown key is masked again for another provider', (t) async {
