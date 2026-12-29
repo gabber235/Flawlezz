@@ -1,7 +1,7 @@
 // Deleting a lesson: gone for the learner at once, and everything it held after that.
 
 import { beforeEach, expect, test } from "bun:test";
-import { components, api } from "../convex/_generated/api.js";
+import { api, components, internal } from "../convex/_generated/api.js";
 import { openingNote } from "../convex/home.ts";
 import { signIn, testBackend } from "./setup.ts";
 
@@ -99,6 +99,25 @@ test("a deleted lesson is gone with all it held, and the others stay", async () 
 		await t.run((ctx) => openingNote(ctx, userId, Date.now())),
 	).not.toContain("Zorblatts");
 
+	await settle(t);
+	// A reply under way kept a recall after that. The last look finds it.
+	const late = await t.run(async (ctx) => {
+		await ctx.db.insert("recalls", {
+			threadId,
+			turn: "late",
+			candidates: [],
+			kept: [],
+			text: "Zorblatts",
+		});
+		const jobs = await ctx.db.system.query("_scheduled_functions").collect();
+		return jobs.filter(
+			(j) => j.state.kind === "pending" && j.name.includes("lessons"),
+		);
+	});
+	expect(late.map((j) => j.args[0])).toEqual([
+		{ lessonId: expect.any(String), threadId, again: true },
+	]);
+	await t.mutation(internal.lessons.clear, late[0]?.args[0]);
 	await settle(t);
 	expect(await held(t, threadId)).toEqual({
 		lessons: 1,

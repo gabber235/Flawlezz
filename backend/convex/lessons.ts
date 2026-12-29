@@ -254,9 +254,20 @@ export const remove = mutation({
 	},
 });
 
-/** Deletes what a removed lesson held, a little at a time: a drawing alone can be 900 KB. */
+/** Convex ends an action after ten minutes. */
+const actionLimit = 11 * 60 * 1000;
+
+/**
+ * Deletes what a removed lesson held, a little at a time: a drawing alone can be 900 KB. A reply
+ * that was under way can still save something it began, so `again` looks once more when no
+ * action from before can be running.
+ */
 export const clear = internalMutation({
-	args: { lessonId: v.id("lessons"), threadId: v.string() },
+	args: {
+		lessonId: v.id("lessons"),
+		threadId: v.string(),
+		again: v.optional(v.boolean()),
+	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
 		const { lessonId, threadId } = args;
@@ -289,6 +300,12 @@ export const clear = internalMutation({
 			await ctx.scheduler.runAfter(0, internal.lessons.clear, args);
 		} else {
 			await tutor.deleteThreadAsync(ctx, { threadId });
+			if (!args.again) {
+				await ctx.scheduler.runAfter(actionLimit, internal.lessons.clear, {
+					...args,
+					again: true,
+				});
+			}
 		}
 		return null;
 	},
