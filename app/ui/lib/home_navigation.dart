@@ -6,6 +6,7 @@ import 'connection.dart';
 import 'home_palette.dart';
 import 'observatory.dart';
 import 'study.dart';
+import 'text_size.dart';
 
 /// Both menus stay anchored to their labels. Only choosing a different
 /// connection asks to leave the current conversation.
@@ -138,6 +139,7 @@ class _HomeNavigationState extends State<HomeNavigation> {
               icon: Icons.lightbulb_outline_rounded,
               onTap: memory,
             ),
+            if (TextSize.maybeOf(context) case final size?) _Sizes(size),
           ],
         ),
       ],
@@ -341,6 +343,86 @@ class _Entry extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The size of all text. The menu stays open, so sizes can be tried.
+class _Sizes extends StatelessWidget {
+  const _Sizes(this.size);
+  final TextSize size;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Study.of(context);
+    Widget step(String name, IconData icon, VoidCallback? go) => Tooltip(
+      message: name,
+      child: IconButton(
+        onPressed: go,
+        icon: Icon(icon, size: 19),
+        style: IconButton.styleFrom(
+          foregroundColor: s.ink,
+          disabledForegroundColor: s.secondary.withValues(alpha: .45),
+          minimumSize: const Size(44, 44),
+          padding: EdgeInsets.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: s.rim)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+              child: Text('Text size', style: _small(s)),
+            ),
+            Row(
+              children: [
+                step(
+                  'Make text smaller',
+                  Icons.remove_rounded,
+                  size.smallest ? null : size.smaller,
+                ),
+                Expanded(
+                  child: Tooltip(
+                    message: 'Reset text size to 100%',
+                    child: TextButton(
+                      onPressed: size.reset,
+                      style: TextButton.styleFrom(
+                        foregroundColor: s.ink,
+                        minimumSize: const Size(44, 44),
+                        padding: EdgeInsets.zero,
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '${(size.value * 100).round()}%',
+                          style: const TextStyle(
+                            fontFamily: Study.reading,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                step(
+                  'Make text larger',
+                  Icons.add_rounded,
+                  size.largest ? null : size.larger,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

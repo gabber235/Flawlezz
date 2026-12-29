@@ -20,6 +20,7 @@ import 'lesson_session.dart';
 import 'lessons.dart';
 import 'network_lesson.dart';
 import 'scene_draft.dart';
+import 'text_size.dart';
 import 'visit.dart';
 
 void main() {
@@ -59,7 +60,7 @@ class Learner extends StatelessWidget {
       palette: Theme.of(context).brightness == Brightness.dark
           ? StagePalette.night
           : StagePalette.day,
-      child: child!,
+      child: KeptTextSize(storage: auth?.storage, child: child!),
     ),
     home: auth == null
         ? const _OfflineEntry()

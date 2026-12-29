@@ -20,7 +20,7 @@ The sample starts with a drawing of the pole and both shadows at the same scale.
 
 During a signed-in lesson, ask the tutor to draw a diagram. When it uses the drawing tool, its lines and labels appear together. Drag a label or use **Undo** to remove the tutor’s drawing. A new diagram keeps any earlier drawing with work on it. For packet routing, choose **Drawing actions → New network** on a sketch or accept a network the tutor offers.
 
-Drawings of a signed-in lesson are kept in secure storage on this device and saved with your account, so they are there on your other devices too. A drawing you made offline is sent when you go on with it or open the lesson again. If a drawing changed on two devices, you keep both. Signing out removes drawings from the device, except those your account doesn’t have yet. The tutor receives only what you send. To include one note, tap it and choose **Add note to reply**. Edit the draft before sending. On a computer, typing anywhere on the board continues the answer. Control or Command with Z, 0, plus or minus undoes, fits and zooms. A network offered by the tutor can share the same canvas with your sketches.
+Drawings of a signed-in lesson are kept in secure storage on this device and saved with your account, so they are there on your other devices too. A drawing you made offline is sent by itself once there is a connection, or when you open the lesson again. If it is too large for your account, the canvas says so and it stays on this device. If a drawing changed on two devices, you keep both. Signing out removes drawings from the device, except those your account doesn’t have yet. The tutor receives only what you send. To include one note, tap it and choose **Add note to reply**. Edit the draft before sending. On a computer, typing anywhere on the board continues the answer. Control or Command with Z, 0, plus or minus undoes, fits and zooms. A network offered by the tutor can share the same canvas with your sketches.
 
 ## Try the lesson workbench
 
@@ -66,6 +66,10 @@ While the tutor writes, **Stop** takes the place of **Send**. What was already w
 When a provider refuses, the app says why: the key, the credit, the model, too many requests or an outage. For the first three, **Manage connections** opens right there and keeps your draft. The backend sends the kind of refusal only, never the provider's own text. A trial shows only the last two.
 
 A lost connection comes back by itself, after 2 seconds at first and at most 30. You can keep writing meanwhile. A refused access token is replaced once before the app asks you to sign in again.
+
+## Change the text size
+
+Adjust the size of all text in the app. Your setting is saved on this device. Use **Text size** in the Notebook menu on Home, or Cmd on a Mac and Ctrl elsewhere with plus, minus or zero. On a lesson’s canvas those keys zoom the drawing and the writing instead.
 
 ## Study from your Library
 
