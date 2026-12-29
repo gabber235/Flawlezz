@@ -4,9 +4,9 @@ Choose **Try a sample lesson** on the sign-in screen to measure a tree from its 
 
 ## Speak and listen
 
-Speaking works on macOS and in the browser. On macOS the words you see are written down on your device. In the browser a transcription service of your provider writes them down while you speak, which needs an OpenAI or OpenRouter key or hosted credit; with an Anthropic or Google key you type.
+Speaking works on macOS, Windows, Linux and in the browser. In an installed app the words you see are written down on your device. In the browser a transcription service of your provider writes them down while you speak, which needs an OpenAI or OpenRouter key or hosted credit; with an Anthropic or Google key you type.
 
-Choose **Talk to the tutor** on Home or **Think aloud** in a lesson. On macOS 15 or later, Fluid Speech Pro listens across supported languages automatically. The first use may need a [model download](#speech-model-on-macos), which shows how far it is, and time to prepare. If preparation takes a while, the microphone stays off until you tap again. Allow microphone access when macOS asks.
+Choose **Talk to the tutor** on Home or **Think aloud** in a lesson. Fluid Speech Pro listens across supported languages automatically; on a Mac that needs macOS 15 or later. The first use may need a [model download](#speech-model-on-macos), 2.7 GB on [Windows and Linux](#speech-on-windows-and-linux), which shows how far it is, and time to prepare. If preparation takes a while, the microphone stays off until you tap again. Allow microphone access when macOS asks.
 
 Take your time: silence never sends anything. **Over to you**, or Enter, stops the microphone and sends everything you said, including the last words. **Pause** keeps the words so that you can edit them, keep talking or choose **Send**. Turning to another app or page also stops the microphone and keeps the last words you said. The words of an answer you have not sent wait in its lesson on this device, also after you close Flawlezz. In an English reply, formulas are read aloud in words. **Discard** restores the text from before dictation. The reply to a spoken answer is read aloud by itself, also the opening of a lesson you planned by voice. **Stop** turns that off until you leave the screen or choose **Read replies aloud**. The app chooses a system voice based on the tutor’s text. 
 
@@ -144,6 +144,17 @@ flutter build web --no-web-resources-cdn \
 
 Serve `build/web`. A microphone needs https or localhost, and only a debug build accepts a backend on localhost. PDFs are read by the copy of [PDF.js](https://mozilla.github.io/pdf.js/) in `web/pdfjs`. Tried in Chromium only.
 
+## Speech on Windows and Linux
+
+These use Fluid Speech Pro too, in full precision and through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) on the processor. The first time the app downloads 2.7 GB from Hugging Face and checks it against the sizes and hashes in [speech_model.dart](lib/speech_model.dart). An interrupted download continues on the next attempt. The model takes almost 3 GB of memory while in use and leaves after ten minutes of silence.
+
+- **Linux** records with `parecord` and finds microphones with `pactl`, both from PulseAudio’s tools, which also work with PipeWire. Reading aloud uses `spd-say` from Speech Dispatcher.
+- **Windows** needs microphone access for desktop apps in its privacy settings. Reading aloud uses the installed Windows voices.
+
+`lib/sherpa.dart` copies the memory layout of the engine’s interface, so the engine’s version is pinned exactly. Compare that file with the engine’s `c-api.h` before moving to another version. To recognize a WAV file with the real model, see [local_speech_test.dart](tool/local_speech_test.dart).
+
+Both apps have been tried without a real microphone only: Linux with a recording played into a virtual one, Windows with recognition of a file on the build server.
+
 ## Speech model on macOS
 
 Dictation on macOS 15 or later uses Fluid Speech Pro, which recognizes 25 European languages. Xcode fetches [FluidAudio](https://github.com/altic-dev/FluidAudio), the library that runs it, at the revision pinned in the Runner project. [Package.resolved](macos/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved) pins what FluidAudio depends on.
@@ -156,7 +167,7 @@ To skip the download on a development Mac, copy the model folder to this path. T
 ~/Library/Containers/com.flawlezz.learner/Data/Library/Application Support/Flawlezz/voice/fluid-speech-pro-coreml
 ```
 
-**Credits.** Fluid Speech Pro by FluidVoice. Built on NVIDIA Parakeet TDT 0.6B v3 and Moondream Parakeet Ultra. The [model](https://huggingface.co/FluidVoice-Labs/fluid-speech-pro-coreml) is used unchanged under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). FluidAudio uses the Apache License 2.0. **About Flawlezz** shows these credits from [Credits.rtf](macos/Runner/Credits.rtf).
+**Credits.** Fluid Speech Pro by FluidVoice. Built on NVIDIA Parakeet TDT 0.6B v3 and Moondream Parakeet Ultra. The [model](https://huggingface.co/FluidVoice-Labs/fluid-speech-pro-coreml) is used unchanged under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). FluidAudio uses the Apache License 2.0. **About Flawlezz** shows these credits on a Mac, from [Credits.rtf](macos/Runner/Credits.rtf), and **Connections → Licenses** shows them everywhere, from [credits.dart](lib/credits.dart).
 
 ## Opt-in Flutter and local Convex regression
 

@@ -2,5 +2,5 @@
 /// its own for it.
 library;
 
-export 'device_speech_none.dart'
+export 'device_speech_local.dart'
     if (dart.library.js_interop) 'device_speech_web.dart';

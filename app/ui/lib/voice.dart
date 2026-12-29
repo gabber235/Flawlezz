@@ -42,6 +42,8 @@ typedef VoiceListener = void Function(VoiceEvent event);
 /// app. It keeps to what `VoiceChannel.swift` promises: the same methods, the
 /// same events through [listen], and a [PlatformException] for a refusal.
 abstract interface class VoiceHost {
+  /// Whether speech goes to a service to be written down.
+  bool get online;
   Future<void> call(String method, Map<Object?, Object?> arguments);
   void listen(void Function(MethodCall event) receive);
 }
@@ -146,10 +148,11 @@ class VoiceDevice {
 
   /// Whether this kind of computer has speech at all.
   static bool get supported =>
-      online || (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS);
+      _host != null ||
+      (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS);
 
   /// Whether speech is written down by a service instead of on this device.
-  static bool get online => _host != null;
+  static bool get online => _host?.online ?? false;
   static VoiceHost? _host;
 
   /// Gives this device a microphone and reading voice. Call it once, before the
@@ -173,10 +176,13 @@ class VoiceDevice {
   /// [prepare] downloads it. Null when nothing is coming in.
   final download = ValueNotifier<double?>(null);
 
+  /// How many bytes [download] is about in all, when that is known.
+  int? downloadSize;
+
   /// Gives up on [prepare]. Nothing is listening yet, so nothing can go wrong
   /// that the learner should know about.
   void abandon() {
-    if (_session == null) unawaited(_attempt('cancel'));
+    if (_session == null) unawaited(_attempt('cancel', {'preparation': true}));
   }
 
   /// Completes with whether the microphone is on for this session.
@@ -265,6 +271,7 @@ class VoiceDevice {
     if (call.method == 'progress' && data is Map) {
       if (data['fraction'] case final double part) {
         // All of it is here, and what follows is getting it ready.
+        downloadSize = data['size'] as int?;
         download.value = part < 1 ? part : null;
       }
       return;
@@ -314,10 +321,15 @@ class VoiceController extends ChangeNotifier {
   /// What was said for the draft, for the tutor to hear.
   final SpokenAnswer answer;
 
-  /// How much of speech recognition has arrived, in whole percents, while this
-  /// waits for it.
-  int? get downloaded => switch (_device.download.value) {
-    final part? when _phase == VoicePhase.preparing => (part * 100).floor(),
+  /// How much of speech recognition has arrived, such as "12% of 2.7 GB",
+  /// while this waits for it.
+  String? get downloaded => switch (_device.download.value) {
+    final part? when _phase == VoicePhase.preparing =>
+      '${(part * 100).floor()}%'
+          '${switch (_device.downloadSize) {
+            final size? => ' of ${(size / 1e9).toStringAsFixed(1)} GB',
+            null => '',
+          }}',
     _ => null,
   };
 

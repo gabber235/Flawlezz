@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:learner/online_speech.dart';
+import 'package:learner/app_speech.dart';
 import 'package:learner_ui/voice.dart';
 
 const second = speechRate;
@@ -61,7 +61,7 @@ void main() {
   Future<String> Function(Uint8List wav) answer = (_) async => '';
   String? payer;
   VoiceDevice.install(
-    OnlineSpeech(
+    AppSpeech(
       microphone: microphone,
       voice: _Voice(),
       write: (wav, who) {

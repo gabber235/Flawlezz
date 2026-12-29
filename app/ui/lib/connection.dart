@@ -1037,15 +1037,28 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
           'Signed in as ${widget.account}',
           style: TextStyle(color: study.muted, fontSize: 15),
         ),
-        TextButton(
-          style: _quiet(study, inset: 0),
-          onPressed: widget.busy
-              ? null
-              : () {
-                  FocusScope.of(context).unfocus();
-                  widget.signOut();
-                },
-          child: const Text('Sign out'),
+        Wrap(
+          spacing: 20,
+          children: [
+            TextButton(
+              style: _quiet(study, inset: 0),
+              onPressed: () => showLicensePage(
+                context: context,
+                applicationName: 'Flawlezz',
+              ),
+              child: const Text('Licenses'),
+            ),
+            TextButton(
+              style: _quiet(study, inset: 0),
+              onPressed: widget.busy
+                  ? null
+                  : () {
+                      FocusScope.of(context).unfocus();
+                      widget.signOut();
+                    },
+              child: const Text('Sign out'),
+            ),
+          ],
         ),
       ],
     ),

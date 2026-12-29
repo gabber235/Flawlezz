@@ -304,9 +304,9 @@ class VoiceStatus extends StatelessWidget {
       VoicePhase.idle => voice.message!,
       VoicePhase.preparing when voice.downloaded != null =>
         roomy
-            ? 'Downloading speech recognition: ${voice.downloaded}%. '
+            ? 'Downloading speech recognition: ${voice.downloaded}. '
                   'This happens once. Keep typing.'
-            : 'Downloading once: ${voice.downloaded}%. Type on.',
+            : 'Downloading once: ${voice.downloaded}. Type on.',
       VoicePhase.preparing when voice.warming =>
         roomy
             ? 'Getting ready to listen. You can keep typing.'
@@ -393,16 +393,17 @@ class VoiceStatus extends StatelessWidget {
   }
 }
 
-String _whereAudioGoes(VoiceController voice) =>
-    switch ((VoiceDevice.online, voice.answer.hears)) {
-      (true, true) =>
-        'Audio goes online as you speak and to the tutor when you send.',
-      (true, false) =>
-        'Audio goes online as you speak. The tutor gets only your words.',
-      (false, true) =>
-        'Audio stays on your Mac until you send it to the tutor.',
-      (false, false) => 'Audio stays on this device and isn’t saved.',
-    };
+String _whereAudioGoes(VoiceController voice) => switch ((
+  VoiceDevice.online,
+  voice.answer.hears,
+)) {
+  (true, true) =>
+    'Audio goes online as you speak and to the tutor when you send.',
+  (true, false) =>
+    'Audio goes online as you speak. The tutor gets only your words.',
+  (false, true) => 'Audio stays on this device until you send it to the tutor.',
+  (false, false) => 'Audio stays on this device and isn’t saved.',
+};
 
 /// Keeps the newest dictated words in view in a field that uses the given
 /// controller. Words added in the middle of a draft leave its place alone.

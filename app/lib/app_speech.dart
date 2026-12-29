@@ -13,7 +13,17 @@ enum MicrophoneFailure implements Exception {
     'Allow microphone access for this site in your browser, then try again.',
   ),
   missing('No microphone found. Connect a microphone and try again.'),
-  unsupported('This browser can’t record sound. Try a newer browser.');
+  unsupported('This browser can’t record sound. Try a newer browser.'),
+  denied(
+    'Windows is blocking microphone access. In Settings > Privacy & security > '
+    'Microphone, turn on “Let desktop apps access your microphone” and try '
+    'again.',
+  ),
+  recorder(
+    'Flawlezz needs parecord to record your voice. Install pulseaudio-utils '
+    'and try again.',
+  ),
+  silent('The microphone couldn’t start. Try again or type your answer.');
 
   const MicrophoneFailure(this.message);
   final String message;
@@ -38,22 +48,40 @@ abstract interface class Microphone {
 }
 
 abstract interface class ReadingVoice {
-  /// Reads [text] and calls [done] at its end, or when it could not.
-  void speak(String text, VoidCallback done);
+  /// Starts reading [text] and calls [done] at its end. Throws a
+  /// [PlatformException] when it cannot start.
+  FutureOr<void> speak(String text, VoidCallback done);
   void stop();
 }
 
 typedef WriteDown = Future<String> Function(Uint8List wav, String payer);
 
-/// Speech for a device that cannot recognize it itself: its own microphone and
-/// reading voice, with [write] turning sound into words online.
-class OnlineSpeech implements VoiceHost {
-  OnlineSpeech({
+/// Speech where the system itself offers none to the app: a microphone, a
+/// reading voice, and [write] turning sound into words, [online] or on this
+/// device.
+class AppSpeech implements VoiceHost {
+  AppSpeech({
     required this.microphone,
     required this.voice,
     required this.write,
+    this.online = true,
+    this.prepare,
+    this.giveUp,
+    this.size,
+    this.pace = LiveWords.usualPace,
   });
 
+  @override
+  final bool online;
+
+  /// Gets ready to write speech down and reports which part is here, from 0 to
+  /// 1. Throws a [PlatformException] when it cannot.
+  final Future<void> Function(void Function(double part) progress)? prepare;
+
+  /// Stops what [prepare] is fetching, which is [size] bytes in all.
+  final VoidCallback? giveUp;
+  final int? size;
+  final Duration pace;
   final Microphone microphone;
   final ReadingVoice voice;
   final WriteDown write;
@@ -74,6 +102,12 @@ class OnlineSpeech implements VoiceHost {
   @override
   Future<void> call(String method, Map<Object?, Object?> arguments) async {
     switch (method) {
+      case 'prepare':
+        await prepare?.call(
+          (part) => _receive?.call(
+            MethodCall('progress', {'fraction': part, 'size': ?size}),
+          ),
+        );
       case 'start':
         await _start(
           arguments['id']! as int,
@@ -83,8 +117,10 @@ class OnlineSpeech implements VoiceHost {
       case 'stop':
         await _turn?.finish(after: _lastSyllable);
       case 'speak':
-        _speak(arguments['id']! as int, arguments['text']! as String);
+        await _speak(arguments['id']! as int, arguments['text']! as String);
       case 'cancel':
+        // Not when only a reading ends: the download may go on behind it.
+        if (arguments['preparation'] == true) giveUp?.call();
         await _cancel();
       default:
         break;
@@ -99,6 +135,7 @@ class OnlineSpeech implements VoiceHost {
       LiveWords(
         (wav) => write(wav, payer),
         (text) => _send('transcript', id, {'text': text}),
+        pace: pace,
       ),
     );
     final OpenMicrophone open;
@@ -129,26 +166,33 @@ class OnlineSpeech implements VoiceHost {
     await turn.microphone?.close();
   }
 
-  void _speak(int id, String text) {
+  Future<void> _speak(int id, String text) async {
     _reading = id;
-    voice.speak(text, () {
-      if (_reading != id) return;
-      _reading = null;
-      _send('ended', id);
-    });
+    try {
+      await voice.speak(text, () {
+        if (_reading != id) return;
+        _reading = null;
+        _send('ended', id);
+      });
+    } on PlatformException {
+      if (_reading == id) _reading = null;
+      rethrow;
+    }
   }
 }
 
 class _Turn {
   _Turn(this.host, this.id, this.words) {
     words.failed = () => finish(
-      reason:
-          'Listening stopped. We couldn’t reach the speech service. Your words '
-          'so far are in the draft. Nothing was sent to the tutor.',
+      reason: host.online
+          ? 'Listening stopped. We couldn’t reach the speech service. Your '
+                'words so far are in the draft. Nothing was sent to the tutor.'
+          : 'Speech recognition stopped. Your words are still in the answer '
+                'field. Nothing was sent to your tutor.',
     );
   }
 
-  final OnlineSpeech host;
+  final AppSpeech host;
   final int id;
   final LiveWords words;
   OpenMicrophone? microphone;
@@ -195,7 +239,7 @@ class _Turn {
 /// words can still change. At a pause a part becomes final, which keeps each
 /// piece short however long someone talks.
 class LiveWords {
-  LiveWords(this._write, this._report, {this.pace = _pace});
+  LiveWords(this._write, this._report, {this.pace = usualPace});
 
   final Future<String> Function(Uint8List wav) _write;
   final void Function(String text) _report;
@@ -205,7 +249,7 @@ class LiveWords {
 
   /// The least time between two requests.
   final Duration pace;
-  static const _pace = Duration(milliseconds: 700);
+  static const usualPace = Duration(milliseconds: 700);
 
   static const _frame = speechRate ~/ 20;
 
@@ -393,8 +437,31 @@ class LiveWords {
       : (Int16List(speechRate)..setAll(0, part));
 }
 
-/// [samples] at [speechRate] as a WAV file.
-Uint8List speechWav(Int16List samples) {
+/// What the server takes in one recording (backend/convex/recordings.ts).
+const _mostBytes = 5 << 20;
+
+/// The recording of [pieces] for the tutor, for a device that cannot make it
+/// smaller. A long one keeps every second sample, still clear enough for
+/// speech. Null when it is too long even so; the words then go alone.
+VoiceSound? spokenWav(List<Int16List> pieces) {
+  final length = pieces.fold(0, (sum, piece) => sum + piece.length);
+  final step = length * 2 > _mostBytes - 44 ? 2 : 1;
+  if (length == 0 || length * 2 ~/ step > _mostBytes - 44) return null;
+  final kept = Int16List(length ~/ step);
+  var at = 0, held = 0, count = 0;
+  for (final piece in pieces) {
+    for (final sample in piece) {
+      held += sample;
+      if (++count < step) continue;
+      if (at < kept.length) kept[at++] = held ~/ step;
+      held = count = 0;
+    }
+  }
+  return (bytes: speechWav(kept, rate: speechRate ~/ step), type: 'audio/wav');
+}
+
+/// [samples] as a WAV file.
+Uint8List speechWav(Int16List samples, {int rate = speechRate}) {
   final file = Uint8List(44 + samples.length * 2);
   final head = ByteData.sublistView(file);
   void word(int at, String text) => file.setAll(at, text.codeUnits);
@@ -405,8 +472,8 @@ Uint8List speechWav(Int16List samples) {
     ..setUint32(16, 16, Endian.little)
     ..setUint16(20, 1, Endian.little)
     ..setUint16(22, 1, Endian.little)
-    ..setUint32(24, speechRate, Endian.little)
-    ..setUint32(28, speechRate * 2, Endian.little)
+    ..setUint32(24, rate, Endian.little)
+    ..setUint32(28, rate * 2, Endian.little)
     ..setUint16(32, 2, Endian.little)
     ..setUint16(34, 16, Endian.little);
   word(36, 'data');

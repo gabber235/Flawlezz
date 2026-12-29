@@ -15,7 +15,7 @@ Say what you want to learn and why. Your tutor adapts each short lesson to how y
 - **Memory.** It tracks how well each idea has stuck and brings it back when it is due.
 - **The model you choose.** Bring your own key for Anthropic, OpenAI, Google or OpenRouter, or use an invite.
 
-Voice on Windows, Linux and iPhone, a hosted browser version, tutor-generated illustrations, more document formats and the map are still in development.
+Voice on iPhone and Android, a hosted browser version, tutor-generated illustrations, more document formats and the map are still in development.
 
 ## Design and development
 

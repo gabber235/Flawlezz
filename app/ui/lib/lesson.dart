@@ -145,7 +145,8 @@ class _LessonStageState extends State<LessonStage> {
   final answering = FocusNode();
   final _line = GlobalKey();
   bool wrapping = false;
-  late final voice = VoiceController(null, widget.spoken)..addListener(_speechChanged);
+  late final voice = VoiceController(null, widget.spoken)
+    ..addListener(_speechChanged);
   late final lifecycle = AppLifecycleListener(
     onInactive: voice.loseFocus,
     onHide: voice.hide,

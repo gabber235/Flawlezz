@@ -17,6 +17,7 @@ import 'package:visual_kit/visual_kit.dart' show StagePalette, StageTheme;
 
 import 'auth.dart';
 import 'connections.dart';
+import 'credits.dart';
 import 'device_speech.dart';
 import 'home_session.dart';
 import 'lesson_session.dart';
@@ -28,6 +29,7 @@ import 'text_size.dart';
 import 'visit.dart';
 
 void main() {
+  addCredits();
   final site = Auth.origin(const String.fromEnvironment('CONVEX_SITE_URL'));
   final deployment = Auth.origin(const String.fromEnvironment('CONVEX_URL'));
   final auth = site == null || deployment == null

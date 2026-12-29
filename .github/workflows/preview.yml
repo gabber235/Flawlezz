@@ -57,6 +57,26 @@ jobs:
       - name: Build and pack
         shell: bash
         run: app/tool/preview.sh
+      # The packed engine writes down real speech, with the model the app downloads. A Mac has its
+      # own engine, which needs its Neural Engine.
+      - name: Check that the app writes down speech
+        if: matrix.target != 'macos'
+        shell: bash
+        run: |
+          cd app
+          samples=https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve
+          curl -sSfL -o "$RUNNER_TEMP/speech.wav" \
+            "$samples/1b9656b62082e659d631466eedad15e7fa75b2e0/test_wavs/en.wav"
+          echo "148b936b43ce7c546a866e64da059f0458aee2d65e617f16e9d94f06e8d99ed6  $RUNNER_TEMP/speech.wav" |
+            tr '\\' '/' | sha256sum -c -
+          if [ "$RUNNER_OS" = Windows ]; then
+            engine=build/windows/x64/runner/Release
+            export PATH="$PWD/$engine:$PATH"
+          else
+            engine=build/linux/x64/release/bundle/lib
+          fi
+          SPEECH_ENGINE="$PWD/$engine" SPEECH_SOUND="$RUNNER_TEMP/speech.wav" \
+            flutter test --no-pub -r expanded tool/local_speech_test.dart test/device_speech_test.dart
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: flawlezz-preview-${{ matrix.target }}

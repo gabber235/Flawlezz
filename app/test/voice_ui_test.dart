@@ -288,9 +288,9 @@ void main() {
     await t.pump();
     expect(find.textContaining('recognition: 42%.'), findsOneWidget);
     await t.pump(const Duration(seconds: 2));
-    await speech.download(.9);
+    await speech.download(.9, size: 2700000000);
     await t.pump();
-    expect(find.textContaining('recognition: 90%.'), findsOneWidget);
+    expect(find.textContaining('recognition: 90% of 2.7 GB.'), findsOneWidget);
     await speech.download(1);
     await t.pump();
     expect(find.textContaining('Getting ready to listen'), findsOneWidget);

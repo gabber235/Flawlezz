@@ -8,9 +8,9 @@ import 'package:flutter/foundation.dart';
 import 'package:learner_ui/voice.dart';
 import 'package:web/web.dart' as web;
 
-import 'online_speech.dart';
+import 'app_speech.dart';
 
-VoiceHost? deviceSpeech(WriteDown write) => OnlineSpeech(
+VoiceHost? deviceSpeech(WriteDown write) => AppSpeech(
   microphone: _BrowserMicrophone(),
   voice: _BrowserVoice(),
   write: write,

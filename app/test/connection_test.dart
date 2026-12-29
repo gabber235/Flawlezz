@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:learner/auth.dart';
 import 'package:learner/connections.dart';
+import 'package:learner/credits.dart';
 import 'package:learner/main.dart';
 import 'package:learner/lessons.dart';
 import 'package:learner/lesson_session.dart';
@@ -990,6 +992,19 @@ void main() {
       expect(masked(), isFalse);
       await tap(t, 'OpenRouter');
       expect(masked(), isTrue);
+    });
+
+    testWidgets('credits the speech model with the licenses', (t) async {
+      addCredits();
+      addTearDown(LicenseRegistry.reset);
+      await show(t, saved);
+      await t.ensureVisible(find.text('Licenses'));
+      await tap(t, 'Licenses');
+      await t.runAsync(() => Future<void>.delayed(Duration.zero));
+      await t.pumpAndSettle();
+      await tap(t, 'Fluid Speech Pro');
+      expect(find.textContaining('by FluidVoice'), findsOneWidget);
+      expect(find.textContaining('CC BY 4.0'), findsOneWidget);
     });
 
     testWidgets('nothing can be pressed while a change is saving', (t) async {
