@@ -97,7 +97,7 @@ In a lesson, **Attach my drawing** adds everything on the open desk page, whiche
 
 ## Answer a question
 
-Type a number in the answer line, choose an option or arrange the steps by dragging them or using their arrow buttons. A selection fills in the answer line. Add your reasoning or replace the answer with your own words before sending. Revisit past questions in the Notebook without changing your current draft.
+Questions are open. Reason in the answer line, or type a number where one is asked for. Revisit past questions in the Notebook without changing your current draft.
 
 Home and lessons typeset completed dollar-delimited equations. Wide formulas scroll horizontally. On desktop, Enter sends an answer and Shift+Enter adds a line. Escape closes the notebook or returns to the latest turn.
 
@@ -156,4 +156,4 @@ flutter test --no-pub --dart-define=BACKEND_REF=HEAD tool/home_convex_test.dart
 
 Set `CONVEX_LOCAL_BACKEND` to the extracted executable if it lives elsewhere. With dependencies and the ref cached, only the last three commands are needed. Ordinary `flutter test` stays offline.
 
-The test exports backend source into a temporary directory, starts a new loopback instance with a private home and database, and reads a log-only code in memory. It uses mock secure storage, a dummy key and `TUTOR_SCRIPT=1`. The test signs in through the form, saves a dummy key and negotiates a 20-minute plan down to five through the normal tutor tool. It checks one Start and one answer across resume, restart and History, the one-hour home boundary, a saved goal, draft retention and sign-out. It also drops successful save and start responses, checks that retries produce one book and one lesson, answers a choice, restores a number question with no surrounding text, reopens the lesson after deleting the book and finishes it. Teardown stops the backend and deletes its data.
+The test exports backend source into a temporary directory, starts a new loopback instance with a private home and database, and reads a log-only code in memory. It uses mock secure storage, a dummy key and `TUTOR_SCRIPT=1`. The test signs in through the form, saves a dummy key and negotiates a 20-minute plan down to five through the normal tutor tool. It checks one Start and one answer across resume, restart and History, the one-hour home boundary, a saved goal, draft retention and sign-out. It also drops successful save and start responses, checks that retries produce one book and one lesson, restores a number question with no surrounding text, reopens the lesson after deleting the book and finishes it. Teardown stops the backend and deletes its data.

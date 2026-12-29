@@ -1,6 +1,6 @@
 # How Flawlezz teaches
 
-Updated 24 December 2026. These are the teaching decisions for the [current product](product.md). They guide lesson design, tutor instructions and evaluation. The [backend prompt](../backend/convex/prompt.ts) describes the behavior implemented so far.
+Updated 29 December 2026. These are the teaching decisions for the [current product](product.md). They guide lesson design, tutor instructions and evaluation. The [backend prompt](../backend/convex/prompt.ts) describes the behavior implemented so far.
 
 ## One outcome at a time
 
@@ -49,7 +49,7 @@ Give the learner room to [experiment independently](product.md#independent-exper
 
 ### Questions and support
 
-Speak to a capable adult in their language. Respond to the work in a calm, direct voice. Ask one open, concrete question at a time, with the information, units and conventions needed to answer it. Invite the learner to predict, explain, calculate, draw or act. Avoid yes/no tests, answer menus, forced alternatives and self-ratings. Use multiple choice only on explicit request. Arranging given steps is appropriate when ordering is itself the skill.
+Speak to a capable adult in their language. Respond to the work in a calm, direct voice. Ask one open, concrete question at a time, with the information, units and conventions needed to answer it. Invite the learner to predict, explain, calculate, draw or act. Avoid yes/no tests, answer menus, forced alternatives and self-ratings. **Never offer answers to pick from or steps to arrange, also on request.** Reasoning towards the answer is the learning, and a list of answers does that work for the learner. Neither the tutor's tools nor the app can show one.
 
 Work in the learner's zone of proximal development. Let them attempt the problem. When a hint would help, give the smallest useful one and withdraw support as soon as possible. If the underlying idea is new, teach it. An explicit request for an explanation deserves one. Avoid an endless series of easier questions.
 

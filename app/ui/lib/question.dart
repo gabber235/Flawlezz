@@ -1,28 +1,24 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'composition/network/book.dart';
 import 'composition/network/diagram.dart';
 import 'equations.dart';
-import 'question_choice.dart';
 import 'question_number.dart';
-import 'question_order.dart';
 import 'study.dart';
 
-/// A choice, ordering, numeric answer or invitation to investigate a network.
+/// A number to work out, or an invitation to investigate a network or drawing.
+/// Everything else the tutor asks is plain text. There are no answers to pick
+/// from: reasoning towards one is the learning.
 @immutable
 class StudyQuestion {
   const StudyQuestion({
     required this.kind,
     required this.prompt,
-    this.options = const [],
     this.unit,
     this.setup,
     this.diagram,
   }) : assert(
-         kind == 'choice' ||
-             kind == 'order' ||
-             kind == 'number' ||
+         kind == 'number' ||
              (kind == 'diagram' && diagram != null) ||
              (kind == 'network' && setup != null),
        );
@@ -31,14 +27,11 @@ class StudyQuestion {
   final NetworkSetup? setup;
   final TutorDiagram? diagram;
 
-  /// What there is to pick or to order. Each is one line, and no two are equal.
-  final List<String> options;
-
   /// What a number is counted in, such as "km".
   final String? unit;
 
   // The tutor's ask_question tool (backend/convex/tools.ts) has the same limits.
-  static const maxPrompt = 600, maxOption = 200, maxOptions = 6, maxUnit = 20;
+  static const maxPrompt = 600, maxUnit = 20;
 
   /// Reads an untrusted map, or returns null when it is not a question that
   /// can be shown whole. Fields that the kind has no use for are dropped, so
@@ -71,26 +64,6 @@ class StudyQuestion {
           prompt: prompt,
           unit: line.isEmpty ? null : line,
         );
-      case 'choice' || 'order':
-        final raw = source['options'];
-        if (raw is! List || raw.length < 2 || raw.length > maxOptions) {
-          return null;
-        }
-        final options = <String>[];
-        for (final item in raw) {
-          final option = item is String ? _line(item) : '';
-          if (option.isEmpty ||
-              option.length > maxOption ||
-              options.contains(option)) {
-            return null;
-          }
-          options.add(option);
-        }
-        return StudyQuestion(
-          kind: kind as String,
-          prompt: prompt,
-          options: List.unmodifiable(options),
-        );
       default:
         return null;
     }
@@ -106,12 +79,10 @@ class StudyQuestion {
       other.prompt == prompt &&
       other.unit == unit &&
       other.setup == setup &&
-      other.diagram == diagram &&
-      listEquals(other.options, options);
+      other.diagram == diagram;
 
   @override
-  int get hashCode =>
-      Object.hash(kind, prompt, unit, setup, diagram, Object.hashAll(options));
+  int get hashCode => Object.hash(kind, prompt, unit, setup, diagram);
 }
 
 /// A question on the lesson page. It only ever writes to [draft], as the
@@ -155,18 +126,6 @@ class QuestionPanel extends StatelessWidget {
           SizedBox(height: box.maxWidth < 480 ? 18 : 24),
           switch (question.kind) {
             'network' || 'diagram' => const SizedBox.shrink(),
-            'choice' => QuestionChoice(
-              key: key,
-              options: question.options,
-              draft: draft,
-              enabled: enabled,
-            ),
-            'order' => QuestionOrder(
-              key: key,
-              options: question.options,
-              draft: draft,
-              enabled: enabled,
-            ),
             _ => QuestionNumber(
               key: key,
               unit: question.unit,

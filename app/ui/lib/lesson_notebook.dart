@@ -249,10 +249,7 @@ class _Row extends StatelessWidget {
 /// All the tutor said in a turn, its question included, as plain text.
 String tutorWords(Exchange turn) => [
   if (turn.reply.isNotEmpty) spokenText(turn.reply),
-  if (turn.question case final question?) ...[
-    spokenText(question.prompt),
-    for (final option in question.options) spokenText(option),
-  ],
+  if (turn.question case final question?) spokenText(question.prompt),
 ].join('\n\n');
 
 /// What a turn is remembered by: its question, or else how it starts.

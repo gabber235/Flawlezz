@@ -427,23 +427,19 @@ void main() {
       await question(kind);
     }
 
-    await ask('choice');
+    await ask('number');
     await restart();
-    await question('choice');
-    await tap('A timeout');
-    expect(
-      t.widget<TextField>(find.byType(TextField)).controller!.text,
-      'A timeout',
-    );
+    await question('number');
+    await type('42');
+    expect(t.widget<TextField>(find.byType(TextField)).controller!.text, '42');
     expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(3));
     await press('Send answer');
     await until('answer recorded once', () {
       final view = t.widget<LessonStage>(find.byType(LessonStage));
       return view.phase == LessonPhase.ready &&
           view.exchanges.last.reply == _reply &&
-          view.exchanges.where((e) => e.request == 'A timeout').length == 1;
+          view.exchanges.where((e) => e.request == '42').length == 1;
     });
-    await ask('order');
     await ask('number');
     await restart();
     await question('number');
@@ -451,7 +447,7 @@ void main() {
       t.widget<LessonStage>(find.byType(LessonStage)).exchanges.last.reply,
       isEmpty,
     );
-    expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(6));
+    expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(5));
     await press('Leave lesson');
     await home(1);
     await library();

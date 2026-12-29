@@ -330,10 +330,7 @@ class _LessonStageState extends State<LessonStage> {
       accent: _voiceAccent(study),
       text: [
         if (turn.reply.isNotEmpty) spokenText(turn.reply),
-        if (question != null) ...[
-          spokenText(question.prompt),
-          for (final option in question.options) spokenText(option),
-        ],
+        if (question != null) spokenText(question.prompt),
       ].join('\n\n'),
     );
   }
@@ -367,11 +364,6 @@ class _LessonStageState extends State<LessonStage> {
         child: LessonCanvas(
           title: widget.title ?? 'Lesson',
           payment: widget.payment,
-          choosing:
-              !reviewing &&
-              question != null &&
-              question.setup == null &&
-              question.options.isNotEmpty,
           wrapUp: _wrapUp,
           keepGoing: wrapping ? _keepGoing : null,
           type: _writable && !reviewing && !open && !wrapping ? _type : null,
@@ -844,7 +836,6 @@ class _LessonStageState extends State<LessonStage> {
       return TutorText(
         [
           question.prompt,
-          for (final option in question.options) '• $option',
           if (question.unit case final unit?) 'Unit: $unit',
         ].join('\n'),
         complete: true,

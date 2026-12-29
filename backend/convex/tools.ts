@@ -111,27 +111,22 @@ export const updateProfile = createTool({
 });
 
 const prompt = z.string().trim().min(1).max(600);
-const options = z
-	.array(z.string().trim().min(1).max(200))
-	.min(2)
-	.max(6)
-	.refine((all) => new Set(all).size === all.length);
-
 /** A question as the learner sees it. It has no place for the right answer. */
-const question = z.discriminatedUnion("kind", [
-	z.object({ kind: z.literal("choice"), prompt, options }),
-	z.object({ kind: z.literal("order"), prompt, options }),
-	z.object({
-		kind: z.literal("number"),
-		prompt,
-		unit: z
-			.string()
-			.trim()
-			.max(20)
-			.optional()
-			.transform((unit) => unit || undefined),
-	}),
-]);
+const question = z.object({
+	kind: z.literal("number"),
+	prompt,
+	unit: z
+		.string()
+		.trim()
+		.max(20)
+		.optional()
+		.transform((unit) => unit || undefined),
+});
+// Lessons saved before 30 December 2026 can hold a question with answers to pick from or to put
+// in order. The learner reasons for themselves, so only its words are left, as an open question.
+const older = z
+	.object({ kind: z.enum(["choice", "order"]), prompt })
+	.transform(({ prompt }) => ({ kind: "open" as const, prompt }));
 const networkInput = z.object({
 	prompt,
 	setup: z.enum(["explore", "relay", "outage", "backup"]),
@@ -170,6 +165,7 @@ const diagram = drawingInput
 	);
 export type Question =
 	| z.infer<typeof question>
+	| z.infer<typeof older>
 	| z.infer<typeof network>
 	| z.infer<typeof diagram>;
 
@@ -205,61 +201,44 @@ export const questionIn = (result: {
 	output: unknown;
 }): Question | undefined =>
 	result.toolName === "ask_question"
-		? question.safeParse(result.output).data
+		? (question.safeParse(result.output).data ??
+			older.safeParse(result.output).data)
 		: result.toolName === "network_desk"
 			? network.safeParse(result.output).data
 			: result.toolName === "draw_diagram"
 				? diagram.safeParse(result.output).data
 				: undefined;
 
-/** The items in a random order that is never the given one. */
-function mixed(items: string[]): string[] {
-	const drawn = items
-		.map((item) => ({ item, at: Math.random() }))
-		.sort((a, b) => a.at - b.at)
-		.map(({ item }) => item);
-	return drawn.every((item, i) => item === items[i])
-		? drawn.toReversed()
-		: drawn;
-}
-
-// Its result is the question exactly as shown: lessons.messages reads it from there, and the
-// tutor sees the order the learner was given. A question ends the turn (convex/tutor.ts).
+// Its result is the question exactly as shown: lessons.messages reads it from there. A question
+// ends the turn (convex/tutor.ts). There is no way to offer answers: reasoning towards one is the
+// learning (docs/teaching.md).
 export const askQuestion = createTool({
 	description:
-		"Ask for a number the learner works out, or an order when arranging supplied items is the skill. Use choice only for explicit learner requests for multiple-choice practice. For recall, predictions and explanations, ask an open question in plain text without this tool. This tool ends the turn.",
-	// One flat object, because providers refuse a union as a tool's input.
+		"Ask for a number the learner works out. Ask everything else as an open question in plain text, without this tool. This tool ends the turn.",
 	inputSchema: z
 		.object({
-			kind: z.enum(["choice", "order", "number"]),
 			prompt: z
 				.string()
 				.describe(
 					"The question as the learner reads it, in their language, without the answer or a hint at it",
 				),
-			options: z
-				.array(z.string())
-				.optional()
-				.describe(
-					"For choice and order: 2 to 6 different short texts, without letters or numbers in front. For order, list them in the right order; the app mixes them.",
-				),
 			unit: z
 				.string()
 				.optional()
-				.describe("For number: the unit the answer is in, such as 'ms'"),
+				.describe("The unit the answer is in, such as 'ms'"),
 		})
-		.refine((asked) => question.safeParse(asked).success, {
-			message:
-				"A question needs a prompt of at most 600 characters. choice and order need 2 to 6 different options of at most 200 characters; a unit is at most 20.",
-		}),
+		.refine(
+			(asked) => question.safeParse({ ...asked, kind: "number" }).success,
+			{
+				message:
+					"A question needs a prompt of at most 600 characters, and a unit is at most 20.",
+			},
+		),
 	execute: async (ctx, asked): Promise<Question | string> => {
 		const { place } = await lessonOf(ctx);
 		if (place !== "lesson")
 			return "Questions are put on screen in lessons only.";
-		const shown = question.parse(asked);
-		return shown.kind === "order"
-			? { ...shown, options: mixed(shown.options) }
-			: shown;
+		return question.parse({ ...asked, kind: "number" });
 	},
 });
 

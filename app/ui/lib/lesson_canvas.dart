@@ -24,7 +24,6 @@ class LessonCanvas extends InheritedWidget {
     required this.words,
     required this.title,
     required this.payment,
-    required this.choosing,
     required this.type,
     required this.notebook,
     required this.dismiss,
@@ -38,10 +37,6 @@ class LessonCanvas extends InheritedWidget {
   /// What the learner sent, and the tutor's [words] about it.
   final Widget sent, words;
   final String title, payment;
-
-  /// The question has parts to pick or arrange. All of them stay in reach,
-  /// also over a drawing.
-  final bool choosing;
 
   /// Adds a typed character to the answer and moves the focus there.
   final ValueChanged<String>? type;

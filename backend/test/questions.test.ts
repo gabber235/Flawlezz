@@ -6,19 +6,21 @@ import type { LanguageModelV4Content } from "@ai-sdk/provider";
 import type { StreamArgs } from "@convex-dev/agent";
 import { api, internal } from "../convex/_generated/api.js";
 import {
-	scriptedLeadIn,
 	scriptedPrompts,
 	scriptedQuestions,
 	scriptedReply,
 	scriptedSteps,
 	scriptedTools,
 } from "../convex/scripted.ts";
+import { spelledOut } from "../convex/shown.ts";
+import { questionIn } from "../convex/tools.ts";
 import { replyTo } from "../eval/reply.ts";
 import { signIn, testBackend } from "./setup.ts";
 
 type Backend = Awaited<ReturnType<typeof testBackend>>;
 type Learner = Awaited<ReturnType<typeof signIn>>["as"];
 
+const leadIn = "The entry stays for now.";
 const page = { numItems: 20, cursor: null };
 
 beforeEach(() => {
@@ -152,15 +154,21 @@ describe("a question on screen", () => {
 	test("ends the turn, is one row with the tutor's words, and is answered in plain words", async () => {
 		const t = await testBackend();
 		const { as: ada } = await signIn(t, "ada@example.test");
-		const threadId = await lessonAfter(t, ada, "Give me a choice question");
+		scriptedSteps.next = [
+			[
+				{ type: "text", text: leadIn },
+				call("ask_question", scriptedQuestions.number),
+			],
+		];
+		const threadId = await lessonAfter(t, ada, "Ask me something");
 
 		const { page: rows } = await read(ada, threadId);
 		expect(rows).toHaveLength(2);
 		expect(rows.at(-1)).toMatchObject({
 			role: "assistant",
 			status: "success",
-			text: scriptedLeadIn,
-			question: scriptedQuestions.choice,
+			text: leadIn,
+			question: scriptedQuestions.number,
 			activity: ["asking"],
 		});
 		// The tutor waits instead of talking on, and a retry has nothing left to answer.
@@ -171,20 +179,20 @@ describe("a question on screen", () => {
 
 		await ada.mutation(api.lessons.send, {
 			threadId,
-			text: "A timeout, I think, but why would it?",
+			text: "42 s, I think, but why would it?",
 		});
 		await settle(t);
 		const after = (await read(ada, threadId)).page;
 		expect(after.map((m) => m.text)).toEqual([
-			"Give me a choice question",
-			scriptedLeadIn,
-			"A timeout, I think, but why would it?",
+			"Ask me something",
+			leadIn,
+			"42 s, I think, but why would it?",
 			scriptedReply,
 		]);
 		// The question stays in the lesson, and the tutor still knows what it asked.
 		expect(after[1]?.question).toEqual(rows[1]?.question);
 		expect(JSON.stringify(scriptedPrompts.at(-1))).toContain(
-			scriptedQuestions.choice.prompt,
+			scriptedQuestions.number.prompt,
 		);
 	});
 
@@ -203,28 +211,34 @@ describe("a question on screen", () => {
 		});
 	});
 
-	test("never shows the right order, and shows the same order on every read", async () => {
+	test("never offers answers to pick from or to put in order", async () => {
 		const t = await testBackend();
 		const { as: ada } = await signIn(t, "ada@example.test");
-		const given = ["One", "Two"];
-		for (let i = 0; i < 6; i++) {
+		for (const kind of ["choice", "order"]) {
 			scriptedSteps.next = [
 				[
 					call("ask_question", {
-						kind: "order",
-						prompt: "Sort",
-						options: given,
+						kind,
+						prompt: "What removes the entry?",
+						options: ["A timeout", "The sender"],
 					}),
 				],
 			];
-			const threadId = await lessonAfter(t, ada, "Go on");
-			const shown = (await read(ada, threadId)).page.at(-1)?.question;
-			expect(shown).toEqual({
-				kind: "order",
-				prompt: "Sort",
-				options: given.toReversed(),
+			const threadId = await lessonAfter(t, ada, "Multiple choice, please");
+			const shown = JSON.stringify(await read(ada, threadId));
+			expect(shown).toContain("What removes the entry?");
+			expect(shown).not.toContain("A timeout");
+		}
+	});
+
+	test("saved with answers before, it comes back as its words only", () => {
+		for (const kind of ["choice", "order"]) {
+			const old = questionIn({
+				toolName: "ask_question",
+				output: { kind, prompt: "What removes it?", options: ["Time", "Luck"] },
 			});
-			expect((await read(ada, threadId)).page.at(-1)?.question).toEqual(shown);
+			expect(old).toEqual({ kind: "open", prompt: "What removes it?" });
+			expect(old && spelledOut(old)).toBe("What removes it?");
 		}
 	});
 
@@ -232,17 +246,11 @@ describe("a question on screen", () => {
 		const t = await testBackend();
 		const { as: ada } = await signIn(t, "ada@example.test");
 		scriptedSteps.next = [
+			[call("ask_question", { prompt: "How long?", unit: "x".repeat(21) })],
 			[
 				call("ask_question", {
-					kind: "choice",
-					prompt: "Which?",
-					options: ["Same", " Same "],
-				}),
-			],
-			[
-				call("ask_question", {
-					...scriptedQuestions.choice,
-					answer: "A timeout is right",
+					...scriptedQuestions.number,
+					answer: "42 is right",
 				}),
 			],
 		];
@@ -251,7 +259,7 @@ describe("a question on screen", () => {
 		const result = await read(ada, threadId);
 		expect(result.page).toHaveLength(2);
 		expect(result.page.at(-1)).toMatchObject({
-			question: scriptedQuestions.choice,
+			question: scriptedQuestions.number,
 		});
 		expect(scriptedPrompts).toHaveLength(2);
 		expect(JSON.stringify(result)).not.toContain("is right");
@@ -277,7 +285,7 @@ describe("a question on screen", () => {
 		});
 		await ada.mutation(api.lessons.send, {
 			threadId,
-			text: "Give me an order question",
+			text: "Give me a number question",
 		});
 		await endsAt(Date.now() - 1);
 		await settle(t);
@@ -289,7 +297,7 @@ describe("a question on screen", () => {
 		await settle(t);
 		const asked = (await read(ada, threadId)).page.filter((m) => m.question);
 		expect(asked.map((m) => m.question?.prompt)).toEqual([
-			scriptedQuestions.order.prompt,
+			scriptedQuestions.number.prompt,
 		]);
 		expect(await ada.mutation(api.lessons.retry, { threadId })).toBe(false);
 	});
@@ -298,7 +306,7 @@ describe("a question on screen", () => {
 		const t = await testBackend();
 		const { as: ada } = await signIn(t, "ada@example.test");
 		scriptedSteps.next = [
-			[call("ask_question", scriptedQuestions.choice)],
+			[call("ask_question", scriptedQuestions.number)],
 			[{ type: "text", text: "Shall we plan?" }],
 		];
 		const { threadId } = await ada.mutation(api.home.open, {
@@ -324,15 +332,10 @@ describe("a question on screen reaches those who read the lesson later", () => {
 	test("the next home visit knows the question a lesson ended on, as it was shown", async () => {
 		const t = await testBackend();
 		const { as: ada } = await signIn(t, "ada@example.test");
-		// The options outgrow what the note keeps of one line, so words and question each get one.
 		scriptedSteps.next = [
 			[
 				{ type: "text", text: "It stays. ".repeat(60) },
-				call("ask_question", {
-					kind: "order",
-					prompt: "Sort",
-					options: ["One", "Two"],
-				}),
+				call("ask_question", { prompt: "How long?", unit: "s" }),
 			],
 		];
 		await lessonAfter(t, ada, "Go on");
@@ -343,7 +346,7 @@ describe("a question on screen reaches those who read the lesson later", () => {
 		await settle(t);
 		expect(noteOf()).toContain("Learner: Go on");
 		expect(noteOf()).toContain("You: It stays.");
-		expect(noteOf()).toContain("You asked on screen: Sort - Two - One");
+		expect(noteOf()).toContain("You asked on screen: How long? (s)");
 	});
 
 	test("a lesson that ended on a question without words, after many tool steps, is not lost", async () => {
@@ -379,14 +382,7 @@ describe("a question on screen reaches those who read the lesson later", () => {
 		expect(await answerTo("Give me a number question")).toBe(
 			`${scriptedQuestions.number.prompt} (s)`,
 		);
-		expect(await answerTo("Give me a choice question")).toBe(
-			[
-				scriptedLeadIn,
-				scriptedQuestions.choice.prompt,
-				...scriptedQuestions.choice.options.map((o) => `- ${o}`),
-			].join("\n"),
-		);
-		expect(await answerTo("A timeout")).toBe(scriptedReply);
+		expect(await answerTo("42")).toBe(scriptedReply);
 	});
 });
 

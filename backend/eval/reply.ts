@@ -9,7 +9,7 @@ type Learner = Awaited<ReturnType<typeof signIn>>["as"];
 
 /**
  * Waits for the tutor's reply to the last message and returns it as the learner sees it: its
- * words, and the question it put on screen with the options as shown.
+ * words, and the question it put on screen.
  */
 export async function replyTo(
 	t: Backend,

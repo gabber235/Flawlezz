@@ -42,16 +42,6 @@ export const scriptedRevision = (minutes: number) => ({
 
 /** The questions the scripted tutor asks in a lesson, by kind, as its tool calls give them. */
 export const scriptedQuestions = {
-	choice: {
-		kind: "choice",
-		prompt: "A sender crashes without a word. What removes its entry?",
-		options: ["A timeout", "The sender", "The next packet"],
-	},
-	order: {
-		kind: "order",
-		prompt: "Put the life of a router entry in order.",
-		options: ["A packet arrives", "The entry is made", "The entry expires"],
-	},
 	number: {
 		kind: "number",
 		prompt:
@@ -59,9 +49,6 @@ export const scriptedQuestions = {
 		unit: "s",
 	},
 } as const;
-
-/** What the scripted tutor says before a question; before a number it says nothing. */
-export const scriptedLeadIn = "The entry stays for now.";
 
 /** What the learner just said, or undefined when the turn goes on after a tool's result. */
 function justSaid(prompt: LanguageModelV4Prompt): string | undefined {
@@ -80,13 +67,10 @@ function questionFor(
 	prompt: LanguageModelV4Prompt,
 ): LanguageModelV4Content[] | null {
 	const kind = justSaid(prompt)
-		?.match(/\b(choice|order|number) question\b/i)?.[1]
+		?.match(/\b(number) question\b/i)?.[1]
 		?.toLowerCase() as keyof typeof scriptedQuestions | undefined;
 	if (!kind) return null;
-	const call = toolCall("ask_question", scriptedQuestions[kind]);
-	return kind === "number"
-		? [call]
-		: [{ type: "text", text: scriptedLeadIn }, call];
+	return [toolCall("ask_question", scriptedQuestions[kind])];
 }
 
 const toolCall = (toolName: string, input: object): LanguageModelV4Content => ({

@@ -185,9 +185,7 @@ class _HomePreviewState extends State<HomePreview> {
           )
         : lesson
         ? LessonStage(
-            payment: selected?.provider == 'openai'
-                ? 'My OpenAI key'
-                : 'Trial',
+            payment: selected?.provider == 'openai' ? 'My OpenAI key' : 'Trial',
             exchanges: offline && selected == null
                 ? []
                 : [

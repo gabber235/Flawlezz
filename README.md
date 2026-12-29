@@ -9,7 +9,7 @@ Say what you want to learn and why. Your tutor adapts each short lesson to how y
 
 - **A tutor to come home to.** Choose what to work on or ask for a recommendation. Tell it you only have five minutes and the plan changes.
 - **Your own materials.** Paste notes or open a text or Markdown file, check the contents, and start a lesson from your Library.
-- **Interactive questions.** Answer in your own words, arrange steps or enter a number. You can request multiple-choice practice. Try the offline lesson on the sign-in screen.
+- **Interactive questions.** Every question is open. Reason it through in your own words, draw it or work out a number. Try the offline lesson on the sign-in screen.
 - **Lessons by typing.** The tutor finds out what you already know with real questions, then helps you work out the rest yourself ([why it teaches this way](docs/teaching.md)).
 - **Pick up where you left off.** A lesson reopens where you left it, even after a restart.
 - **Memory.** It tracks how well each idea has stuck and brings it back when it is due.

@@ -73,11 +73,7 @@ void main() {
       material: null,
       request: '',
       reply: r'Pressure is $\frac{F}{A}$.',
-      question: StudyQuestion(
-        kind: 'choice',
-        prompt: 'What doubles it?',
-        options: ['Twice the force', 'Twice the area'],
-      ),
+      question: StudyQuestion(kind: 'number', prompt: 'What doubles it?'),
     );
     await show(
       t,
@@ -91,9 +87,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Copy'));
     await t.pumpAndSettle();
-    expect(copied, [
-      'Pressure is F / A.\n\nWhat doubles it?\n\nTwice the force\n\nTwice the area',
-    ]);
+    expect(copied, ['Pressure is F / A.\n\nWhat doubles it?']);
     expect(chosen, 0);
   }, variant: TargetPlatformVariant.mobile());
 }
