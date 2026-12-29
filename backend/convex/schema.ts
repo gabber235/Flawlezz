@@ -43,6 +43,18 @@ export default defineSchema({
 		launch: v.optional(
 			v.object({ key: v.string(), materialId: v.id("materials") }),
 		),
+		// The Library texts the learner added to messages. `noteId` is the app's note holding the
+		// text, which they never see (convex/references.ts), and `messageId` the message they added
+		// it to: the note itself when they said nothing with it.
+		added: v.optional(
+			v.array(
+				v.object({
+					noteId: v.string(),
+					messageId: v.string(),
+					title: v.string(),
+				}),
+			),
+		),
 		// When the learner last said something, set by lessons.send, or when they pressed Start on
 		// a home proposal or Study this on a material. A lesson nobody spoke in has none, as does
 		// one from before this field: lessons.list reads its thread instead.

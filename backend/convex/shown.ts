@@ -122,21 +122,36 @@ function shownStreams(streams: Awaited<ReturnType<typeof syncStreams>>) {
 	);
 }
 
+type Added = { noteId: string; messageId: string; title: string };
+
+/** The messages of a conversation that are the app's own notes, by id. */
+export const notesIn = (conversation: {
+	openingMessageId?: string;
+	added?: Added[];
+}): ReadonlySet<string> =>
+	new Set([
+		...(conversation.openingMessageId ? [conversation.openingMessageId] : []),
+		...(conversation.added ?? []).map((a) => a.noteId),
+	]);
+
 /**
  * A page of a conversation plus, through streamArgs, the reply still being written, both cut to
- * what the learner may see. The app's opening note is left out: the learner never said it.
+ * what the learner may see. The app's notes are left out: the learner never said them. A message
+ * they added a Library text to carries its title as `material`.
  */
 export async function shownMessages(
 	ctx: QueryCtx,
 	conversation: {
 		threadId: string;
 		openingMessageId?: string;
+		added?: Added[];
 		stoppedOrder?: number;
 		trial?: boolean;
 	},
 	args: { paginationOpts: PaginationOptions; streamArgs?: StreamArgs },
 ) {
-	const { threadId, openingMessageId, stoppedOrder } = conversation;
+	const { threadId, stoppedOrder } = conversation;
+	const notes = notesIn(conversation);
 	const page = await listUIMessages(ctx, components.agent, {
 		threadId,
 		paginationOpts: args.paginationOpts,
@@ -147,7 +162,19 @@ export async function shownMessages(
 	});
 	return {
 		...page,
-		page: page.page.filter((m) => m.id !== openingMessageId).map(shownTurn),
+		page: page.page.flatMap((m) => {
+			const material = conversation.added?.find((a) => a.messageId === m.id);
+			if (!material) return notes.has(m.id) ? [] : [shownTurn(m)];
+			const turn = shownTurn(m);
+			return [
+				{
+					...turn,
+					// Added without a word, the message is the note itself.
+					...(notes.has(m.id) ? { text: "", parts: [] } : {}),
+					material: material.title,
+				},
+			];
+		}),
 		streams: shownStreams(streams),
 		// The turn the learner stopped: no reply to it is coming.
 		stopped: stoppedOrder ?? null,

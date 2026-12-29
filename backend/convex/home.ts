@@ -20,7 +20,7 @@ import { createLesson } from "./lessons.ts";
 import { sayOnce } from "./pictures.ts";
 import { profileSection } from "./profile.ts";
 import { provider } from "./schema.ts";
-import { shownMessages, shownTurn, spelledOut } from "./shown.ts";
+import { notesIn, shownMessages, shownTurn, spelledOut } from "./shown.ts";
 import { answerAgain, stopReply, tutor } from "./tutor.ts";
 
 const visitOf = (ctx: QueryCtx, threadId: string) =>
@@ -67,16 +67,20 @@ export function cut(text: string): string {
 const endRows = 40;
 
 /**
- * The end of a thread, oldest first, as "Learner:" and "You:" lines, without `skip`. A question
+ * The end of a thread, oldest first, as "Learner:" and "You:" lines, without the app's notes. A question
  * the tutor put on screen is a line of its own.
  */
-async function endOf(ctx: QueryCtx, threadId: string, skip?: string) {
+async function endOf(
+	ctx: QueryCtx,
+	conversation: { threadId: string } & Parameters<typeof notesIn>[0],
+) {
+	const notes = notesIn(conversation);
 	const { page } = await listUIMessages(ctx, components.agent, {
-		threadId,
+		threadId: conversation.threadId,
 		paginationOpts: { numItems: endRows, cursor: null },
 	});
 	const said = page
-		.filter((m) => m.id !== skip)
+		.filter((m) => !notes.has(m.id))
 		.map(shownTurn)
 		.flatMap(({ role, text, question, _creationTime: at }) => [
 			...(text.trim()
@@ -154,7 +158,7 @@ export async function openingNote(
 			started: l._creationTime,
 			finished: l.finishedAt !== undefined,
 			// A lesson started from home opens on the app's note, which the learner never said.
-			...(await endOf(ctx, l.threadId, l.openingMessageId)),
+			...(await endOf(ctx, l)),
 		})),
 	);
 	const spoken = ended.filter((l) => l.lines.length);
@@ -172,11 +176,7 @@ export async function openingNote(
 		);
 	}
 	if (lastVisit) {
-		const last = await endOf(
-			ctx,
-			lastVisit.threadId,
-			lastVisit.openingMessageId,
-		);
+		const last = await endOf(ctx, lastVisit);
 		if (last.lines.length && last.at) {
 			sections.push(
 				[

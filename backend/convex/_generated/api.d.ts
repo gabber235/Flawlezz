@@ -32,6 +32,7 @@ import type * as pictures from "../pictures.js";
 import type * as profile from "../profile.js";
 import type * as prompt from "../prompt.js";
 import type * as recall from "../recall.js";
+import type * as references from "../references.js";
 import type * as scenes from "../scenes.js";
 import type * as scripted from "../scripted.js";
 import type * as seal from "../seal.js";
@@ -74,6 +75,7 @@ declare const fullApi: ApiFromModules<{
   profile: typeof profile;
   prompt: typeof prompt;
   recall: typeof recall;
+  references: typeof references;
   scenes: typeof scenes;
   scripted: typeof scripted;
   seal: typeof seal;
