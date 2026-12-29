@@ -81,10 +81,7 @@ class BookPile extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 24),
           child: ReadingLedge(),
         ),
-        if (books.isEmpty)
-          const ExcludeSemantics(child: _Gap(58, 22, 46))
-        else
-          ...books,
+        ...books,
         CustomPaint(
           size: const Size.fromHeight(40),
           painter: _ShelfPainter(Study.of(context).dark),

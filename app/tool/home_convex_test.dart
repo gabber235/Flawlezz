@@ -354,7 +354,7 @@ void main() {
     );
     await t.enterText(find.byType(TextField).first, title);
     await t.enterText(find.byType(TextField).last, source);
-    await tap('Review');
+    await tap('Check text');
     await tap('Save to library');
     await see(AuthFailure.unavailable.message);
     await tap('Save to library');

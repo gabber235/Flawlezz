@@ -355,7 +355,7 @@ class _LessonStageState extends State<LessonStage> {
       };
 
   /// Offers the latest finished turn, with its question, to the reading voice.
-  Widget? _readAloud(Study study, {bool compact = false}) {
+  Widget? _readAloud(Study study) {
     final turn = latest;
     if (!voice.available ||
         turn == null ||
@@ -365,7 +365,6 @@ class _LessonStageState extends State<LessonStage> {
     }
     return ReadAloudButton(
       voice: voice,
-      compact: compact,
       accent: _voiceAccent(study),
       text: _spokenTurn(turn),
     );
@@ -512,6 +511,10 @@ class _LessonStageState extends State<LessonStage> {
                           )
                         else
                           _question(turn)!,
+                      ],
+                      if (_readAloud(chalk) case final key?) ...[
+                        SizedBox(height: phone ? 4 : 8),
+                        key,
                       ],
                     ],
                   ),
@@ -1038,7 +1041,6 @@ class _LessonStageState extends State<LessonStage> {
         ),
         LessonPhase.ready when widget.finished => Row(
           children: [
-            if (widget.canvas != null) ?_readAloud(study, compact: true),
             Expanded(
               child: Align(
                 alignment: widget.canvas == null
@@ -1157,7 +1159,11 @@ class _LessonStageState extends State<LessonStage> {
     final picture = widget.picture;
     final narrow = MediaQuery.sizeOf(context).width < 620;
     final short = MediaQuery.sizeOf(context).height < 560;
-    final spoken = AnswerKeys.lines(context);
+    // Trouble with the connection stays readable above the words.
+    final spoken = math.max(
+      1,
+      AnswerKeys.lines(context) - (widget.notice == null || !narrow ? 0 : 3),
+    );
     final crowded =
         AnswerKeys.crowd(context, voice) ||
         // A phone has no room for the words between this many keys.
@@ -1262,9 +1268,6 @@ class _LessonStageState extends State<LessonStage> {
       ],
     );
     final keys = [
-      // While it reads, the status has a Stop of its own.
-      if (widget.canvas != null && !talking && !voice.reading)
-        ?_readAloud(study, compact: true),
       if (picture != null) ...[
         if (widget.drawing case final drawing? when !narrow)
           ListenableBuilder(
@@ -1322,6 +1325,7 @@ class _LessonStageState extends State<LessonStage> {
             focus: answering,
             handOver: _handOver,
             busy: _busy(study),
+            status: _working ? _status : '',
             send: canvas
                 ? IconButton.filled(
                     tooltip: tooltip,

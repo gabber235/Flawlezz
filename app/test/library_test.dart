@@ -453,7 +453,7 @@ void main() {
         '  Plant   roots ',
         '\n\u0007Roots drink.\r\nLeaves breathe. ',
       );
-      await tap(t, key('Review'));
+      await tap(t, key('Check text'));
       expect(library.saves, isEmpty);
       expect(
         t.widget<SourceText>(find.byType(SourceText)).text,
@@ -487,14 +487,14 @@ void main() {
       final library = await show(t);
       library.failure = const LibraryFailure(offline);
       await write(t, 'Roots', 'Roots drink.');
-      await tap(t, key('Review'));
+      await tap(t, key('Check text'));
       await tap(t, key('Save to library'));
       expect(find.text(offline), findsOneWidget);
       await tap(t, key('Save to library'));
       await tap(t, find.widgetWithText(TextButton, 'Edit').last);
       expect(value(t, 'Text'), 'Roots drink.');
       await t.enterText(field('Text'), 'Roots drink a lot.');
-      await tap(t, key('Review'));
+      await tap(t, key('Check text'));
       await tap(t, key('Save to library'));
       final keys = [for (final (_, key) in library.saves) key];
       expect(keys[1], keys[0]);
@@ -509,21 +509,21 @@ void main() {
         ),
       );
       await tap(t, find.text('Add text'));
-      await tap(t, key('Review'));
+      await tap(t, key('Check text'));
       expect(find.textContaining('Give it a title'), findsOneWidget);
       expect(find.textContaining('Paste some text'), findsOneWidget);
       expect(t.widget<TextField>(field('Title')).focusNode!.hasFocus, isTrue);
       // The limits count code points: five of these are ten UTF-16 units.
       await t.enterText(field('Title'), '🌳' * 5);
       await t.enterText(field('Text'), '🌳' * 9);
-      await tap(t, key('Review'));
+      await tap(t, key('Check text'));
       expect(find.textContaining('Give it a title'), findsNothing);
       expect(find.textContaining('This has 9 characters.'), findsOneWidget);
       await t.enterText(field('Text'), '🌳' * 7);
-      await tap(t, key('Review'));
+      await tap(t, key('Check text'));
       expect(find.textContaining('room for 6 more'), findsOneWidget);
       await t.enterText(field('Text'), '🌳' * 6);
-      await tap(t, key('Review'));
+      await tap(t, key('Check text'));
       expect(find.byType(SourceText), findsOneWidget);
     });
 
@@ -560,7 +560,7 @@ void main() {
     ) async {
       final library = await show(t);
       await write(t, 'Roots', 'Roots drink.');
-      await tap(t, key('Review'));
+      await tap(t, key('Check text'));
       library.hold = Completer();
       pressed(t, 'Save to library')!();
       await t.pump();
@@ -715,7 +715,7 @@ void main() {
       press();
       await t.pump();
       expect(library.picks, 1);
-      expect(pressed(t, 'Review'), isNull);
+      expect(pressed(t, 'Check text'), isNull);
       await give(
         t,
         library,
@@ -861,7 +861,7 @@ void main() {
         await t.pumpAndSettle();
         await tap(t, find.text('Edit').last);
         await t.enterText(field('Text'), 'My own words.');
-        await tap(t, key('Review'));
+        await tap(t, key('Check text'));
         expect(find.text('Use a page as a picture'), findsNothing);
       });
 
@@ -872,7 +872,7 @@ void main() {
         await give(t, library, document(['Clay.']));
         await tap(t, find.text('Edit').last);
         await t.enterText(field('Title'), 'Week 3');
-        await tap(t, key('Review'));
+        await tap(t, key('Check text'));
         expect(find.text('Use a page as a picture'), findsNothing);
       });
 
@@ -1165,7 +1165,7 @@ void main() {
         await tap(t, find.text('Library'));
         await expectLater(t, meetsGuideline(textContrastGuideline));
         await tap(t, find.text('Keep editing'));
-        await tap(t, key('Review'));
+        await tap(t, key('Check text'));
         await expectLater(t, meetsGuideline(textContrastGuideline));
         await tap(t, key('Save to library'));
         await tap(t, find.byTooltip('Delete text'));

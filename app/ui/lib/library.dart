@@ -1323,7 +1323,7 @@ class _LibraryStageState extends State<LibraryStage> {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: LessonKey(
-                label: 'Review',
+                label: 'Check text',
                 tone: KeyTone.accent,
                 onPressed: picking ? null : _review,
               ),

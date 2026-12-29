@@ -6,6 +6,7 @@ import 'package:learner_ui/conversation.dart';
 import 'package:learner_ui/home.dart';
 import 'package:learner_ui/home_navigation.dart';
 import 'package:learner_ui/lesson.dart';
+import 'package:learner_ui/lesson_canvas.dart';
 import 'package:learner_ui/study.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -111,7 +112,16 @@ void main() {
     phase: phase,
     draft: draft,
     finished: finished,
-    canvas: canvas ? (_) => const ColoredBox(color: Colors.teal) : null,
+    // A canvas that shows no more than the tutor's words.
+    canvas: canvas
+        ? (_) => ColoredBox(
+            color: Colors.teal,
+            child: Builder(
+              builder: (context) =>
+                  SingleChildScrollView(child: LessonCanvas.of(context)!.words),
+            ),
+          )
+        : null,
     send: () => sent.add(draft.text),
     reconnect: () {},
     leave: () {},
@@ -156,9 +166,7 @@ void main() {
 
     testWidgets('$name reads the tutor aloud and stops', (t) async {
       await show(t, stage());
-      final button = name == 'canvas'
-          ? find.bySemanticsLabel('Read aloud')
-          : find.text('Read aloud');
+      final button = find.text('Read aloud');
       await t.tap(button);
       await t.pump();
       expect(find.text('Reading aloud'), findsOneWidget);
@@ -474,8 +482,7 @@ void main() {
       await speech.emit('ended');
       await t.pump();
       expect(sent, isEmpty);
-      expect(_overToYou, findsNothing);
-      expect(find.byIcon(Icons.arrow_upward_rounded), findsOneWidget);
+      expect(_overToYou, findsOneWidget);
 
       await t.tap(find.text('Keep talking'));
       await t.pump();
@@ -695,13 +702,13 @@ void main() {
       await reply(t, 1, 'What pulls it?');
       await t.tap(find.text('Stop'));
       await t.pump();
-      expect(find.bySemanticsLabel('Read replies aloud'), findsOneWidget);
+      expect(find.text('Read replies aloud'), findsOneWidget);
 
       sent.clear();
       await answer(t, aloud: true);
       await reply(t, 2, 'And on the moon?');
       expect(speech.methods, isEmpty);
-      await t.tap(find.bySemanticsLabel('Read replies aloud'));
+      await t.tap(find.text('Read replies aloud'));
       await t.pump();
       expect(speech.opened['text'], 'And on the moon?');
     }, variant: _mac);
@@ -821,7 +828,7 @@ void main() {
 
   testWidgets('a finished canvas can still be read aloud', (t) async {
     await show(t, lesson(canvas: true, finished: true));
-    await t.tap(find.bySemanticsLabel('Read aloud'));
+    await t.tap(find.text('Read aloud'));
     await t.pump();
     expect(find.text('Reading aloud'), findsOneWidget);
     expect(find.text('Finish lesson'), findsOneWidget);

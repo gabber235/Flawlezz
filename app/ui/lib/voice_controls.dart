@@ -33,6 +33,7 @@ class AnswerKeys extends StatelessWidget {
     required this.handOver,
     required this.send,
     this.busy,
+    this.status = '',
   });
   final VoiceController voice;
   final TextEditingController draft;
@@ -59,6 +60,9 @@ class AnswerKeys extends StatelessWidget {
 
   /// What takes the place of the main key while the tutor is at work.
   final Widget? busy;
+
+  /// What the tutor is doing meanwhile, for a learner who already speaks.
+  final String status;
 
   void _dictate() {
     if (hasKeys) focus.requestFocus();
@@ -124,9 +128,26 @@ class AnswerKeys extends StatelessWidget {
                 ),
               ),
             if (!inviting) const SizedBox(width: 6),
-            if (busy case final busy?)
-              busy
-            else if (talking)
+            if (busy case final busy?) ...[
+              if (talking && status.isNotEmpty && !large)
+                Flexible(
+                  child: ExcludeSemantics(
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 10),
+                      child: Text(
+                        status,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Study.of(context).secondary,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              busy,
+            ] else if (talking)
               Flexible(
                 child: _MainKey(
                   label: 'Over to you',
@@ -143,14 +164,26 @@ class AnswerKeys extends StatelessWidget {
             else if (inviting)
               Flexible(
                 child: _MainKey(
-                  label: invitation,
+                  // A narrow line has room for one word beside the answer.
+                  label: invitation.length > 12 && width < 520
+                      ? invitation.split(' ').first
+                      : invitation,
                   spoken: '$invitation. Turn on the microphone',
                   icon: Icons.mic_none_rounded,
-                  // The words of a narrow line come first.
-                  bare: invitation.length > 12 && width < 520,
                   face: face,
                   mark: mark,
                   onPressed: resume,
+                ),
+              )
+            else if (voice.spoken && !large)
+              Flexible(
+                child: _MainKey(
+                  label: 'Over to you',
+                  spoken: 'Over to you. Send my words to the tutor',
+                  icon: Icons.arrow_upward_rounded,
+                  face: face,
+                  mark: mark,
+                  onPressed: ready ? handOver : null,
                 ),
               )
             else
@@ -204,15 +237,11 @@ class _MainKey extends StatelessWidget {
     required this.face,
     required this.mark,
     required this.onPressed,
-    this.bare = false,
   });
   final String label, spoken;
   final IconData icon;
   final Color face, mark;
   final VoidCallback? onPressed;
-
-  /// Shows only the icon.
-  final bool bare;
 
   @override
   Widget build(BuildContext context) {
@@ -220,7 +249,7 @@ class _MainKey extends StatelessWidget {
       minimumSize: const Size(46, 46),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       visualDensity: VisualDensity.standard,
-      padding: EdgeInsets.symmetric(horizontal: bare ? 11 : 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       foregroundColor: mark,
       backgroundColor: face,
       disabledForegroundColor: face.withValues(alpha: .7),
@@ -232,13 +261,6 @@ class _MainKey extends StatelessWidget {
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     );
-    if (bare) {
-      return FilledButton(
-        style: style,
-        onPressed: onPressed,
-        child: Icon(icon, size: 22, semanticLabel: spoken),
-      );
-    }
     return FilledButton.icon(
       style: style,
       onPressed: onPressed,
@@ -581,57 +603,38 @@ class _BreathState extends State<_Breath> with SingleTickerProviderStateMixin {
   );
 }
 
-/// Reads [text] aloud, or stops reading. [compact] shows only the icon.
+/// Reads [text] aloud. While the learner speaks or it already reads, it only
+/// keeps its room: [VoiceStatus] is where either of them stops.
 class ReadAloudButton extends StatelessWidget {
   const ReadAloudButton({
     super.key,
     required this.voice,
     required this.text,
     required this.accent,
-    this.compact = false,
   });
   final VoiceController voice;
   final String text;
   final Color accent;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     if (!voice.available || text.isEmpty) return const SizedBox.shrink();
-    final label = voice.reading
-        ? 'Stop reading'
-        : voice.repliesAloud
-        ? 'Read aloud'
-        : 'Read replies aloud';
-    final icon = Icon(
-      voice.reading ? Icons.stop_rounded : Icons.volume_up_outlined,
-      size: compact ? 23 : 20,
-      semanticLabel: compact ? label : null,
-    );
-    // Reading into an open microphone would dictate the tutor's own words.
-    final action = voice.dictating
-        ? null
-        : voice.reading
-        ? voice.stopReading
-        : () => voice.readAloud(text);
-    if (compact) {
-      return IconButton(
-        onPressed: action,
-        color: accent,
-        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-        icon: icon,
-      );
-    }
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: TextButton.icon(
-        style: TextButton.styleFrom(
-          foregroundColor: accent,
-          padding: const EdgeInsetsDirectional.only(start: 1, end: 10),
+    return Visibility(
+      visible: !voice.dictating && !voice.reading,
+      maintainSize: true,
+      maintainAnimation: true,
+      maintainState: true,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton.icon(
+          style: TextButton.styleFrom(
+            foregroundColor: accent,
+            padding: const EdgeInsetsDirectional.only(start: 1, end: 10),
+          ),
+          onPressed: () => voice.readAloud(text),
+          icon: const Icon(Icons.volume_up_outlined, size: 20),
+          label: Text(voice.repliesAloud ? 'Read aloud' : 'Read replies aloud'),
         ),
-        onPressed: action,
-        icon: icon,
-        label: Text(label),
       ),
     );
   }
