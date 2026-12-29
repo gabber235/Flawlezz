@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learner_ui/connection.dart';
 import 'package:learner_ui/home_navigation.dart';
+import 'package:learner_ui/notebook_chrome.dart';
 import 'package:learner_ui/study.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -260,5 +261,30 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.enter);
     await t.pumpAndSettle();
     expect(opened, isTrue);
+  });
+
+  testWidgets('Escape puts a text field down before leaving the Notebook', (
+    t,
+  ) async {
+    var left = 0;
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              NotebookBar(back: () => left++, section: 'Memory'),
+              const TextField(),
+            ],
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.byType(TextField));
+    await t.pump();
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pump();
+    expect(left, 0);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(left, 1);
   });
 }

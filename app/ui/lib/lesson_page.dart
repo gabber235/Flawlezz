@@ -542,7 +542,15 @@ class _TutorTextState extends State<_InkText>
       ]) {
         if (a >= b) continue;
         if (a == question && a > 0 && text[a - 1] == ' ') {
-          spans.add(TextSpan(text: '\n', style: reading));
+          // The question stands a little apart from what leads up to it.
+          spans
+            ..add(TextSpan(text: '\n', style: reading))
+            ..add(
+              TextSpan(
+                text: '\n',
+                style: reading.copyWith(fontSize: widget.size * .4),
+              ),
+            );
         }
         spans.add(
           tutorSpan(

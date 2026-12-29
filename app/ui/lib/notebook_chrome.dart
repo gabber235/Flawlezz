@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'home_navigation.dart';
@@ -6,14 +7,51 @@ import 'study.dart';
 
 /// The same way out from every section. As space tightens, the section
 /// heading below the bar takes over from the breadcrumb.
-class NotebookBar extends StatelessWidget {
+class NotebookBar extends StatefulWidget {
   const NotebookBar({super.key, required this.back, required this.section});
   final VoidCallback? back;
   final String section;
 
   @override
+  State<NotebookBar> createState() => _NotebookBarState();
+}
+
+class _NotebookBarState extends State<NotebookBar> {
+  @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_escape);
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_escape);
+    super.dispose();
+  }
+
+  /// Escape goes back, like in a lesson. While typing it only puts the text
+  /// field down, so nothing written is lost.
+  bool _escape(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape ||
+        widget.back == null ||
+        !TickerMode.valuesOf(context).enabled ||
+        ModalRoute.isCurrentOf(context) == false) {
+      return false;
+    }
+    final focus = FocusManager.instance.primaryFocus;
+    if (focus?.context?.findAncestorStateOfType<EditableTextState>() != null) {
+      focus!.unfocus();
+    } else {
+      widget.back!();
+    }
+    return true;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = Study.of(context);
+    final NotebookBar(:back, :section) = widget;
     final art = switch (section) {
       'History' => NotebookArt.clock,
       'Memory' => NotebookArt.memory,

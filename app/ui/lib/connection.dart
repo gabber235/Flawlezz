@@ -994,7 +994,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
           style: TextStyle(color: study.muted, fontSize: 15),
         ),
         TextButton(
-          style: _quiet(study),
+          style: _quiet(study, inset: 0),
           onPressed: widget.busy
               ? null
               : () {
