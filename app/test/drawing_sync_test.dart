@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -60,12 +61,11 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
   });
 
-  DrawingSync device(String name) =>
-      DrawingSync(server, 'thread', const FlutterSecureStorage(), name);
+  DrawingSync device() => DrawingSync(server, 'thread', (_) async {});
 
   /// What opening the lesson does.
   Future<void> open(DrawingSync sync, NetworkBook book) async {
-    if (await sync.pull() case final theirs?) {
+    if (await sync.pull(book) case final theirs?) {
       expect(sync.merge(book, theirs), isTrue);
     }
     sync.changed(book);
@@ -92,7 +92,7 @@ void main() {
   });
 
   test('a drawing goes from one device to the other and back', () async {
-    final mac = device('mac'), phone = device('phone');
+    final mac = device(), phone = device();
     final onMac = NetworkBook.sketch(), onPhone = NetworkBook.sketch();
     await open(mac, onMac);
     expect(server.saves, 0, reason: 'an empty page is no work');
@@ -114,7 +114,7 @@ void main() {
   });
 
   test('work on both devices is kept, once', () async {
-    final mac = device('mac'), phone = device('phone');
+    final mac = device(), phone = device();
     final onMac = NetworkBook.sketch(), onPhone = NetworkBook.sketch();
     await draw(mac, onMac, 1);
     onMac.newSketch();
@@ -153,6 +153,107 @@ void main() {
     expect(drawn(onPhone), drawn(onMac));
   });
 
+  test(
+    'the device that hears of a merge last keeps its own work too',
+    () async {
+      final mac = device(), phone = device();
+      final onMac = NetworkBook.sketch(), onPhone = NetworkBook.sketch();
+      await draw(mac, onMac, 1);
+      onPhone.current.draw(line(2));
+      await open(phone, onPhone);
+      expect(drawn(onPhone), [
+        [2],
+        [1],
+      ]);
+      await open(mac, onMac);
+      expect(drawn(onMac), drawn(onPhone));
+      expect(drawn(NetworkBook.restore(server.saved!.book)), drawn(onPhone));
+    },
+  );
+
+  test('an old copy on the device never passes for a new change', () async {
+    final mac = device(), phone = device();
+    final onMac = NetworkBook.sketch(), onPhone = NetworkBook.sketch();
+    await draw(mac, onMac, 1);
+    final kept = onMac.save();
+    await open(phone, onPhone);
+    await draw(phone, onPhone, 2);
+    // The Mac hears of it, but closes before it could keep that.
+    expect(mac.merge(onMac, (await mac.pull(onMac))!), isTrue);
+    final again = NetworkBook.restore(kept);
+    await open(device(), again);
+    expect(drawn(again), [
+      [1, 2],
+    ]);
+    expect(drawn(NetworkBook.restore(server.saved!.book)), [
+      [1, 2],
+    ]);
+  });
+
+  test('an answer older than the last save changes nothing', () async {
+    final mac = device();
+    final book = NetworkBook.sketch();
+    await draw(mac, book, 1);
+    final old = (revision: 1, book: NetworkBook.restore(book.save()));
+    await draw(mac, book, 2);
+    expect(mac.merge(book, old), isTrue);
+    expect(drawn(book), [
+      [1, 2],
+    ]);
+  });
+
+  test('what is only for this device is not sent', () async {
+    final book = NetworkBook.sketch();
+    await draw(device(), book, 1);
+    expect(server.saved!.book, isNot(contains('agreed')));
+    expect(NetworkBook.restore(book.save()).agreed!.revision, 1);
+  });
+
+  testWidgets('a failed send is tried again without another stroke', (t) async {
+    final sync = device();
+    final book = NetworkBook.sketch()..current.draw(line(1));
+    server.offline = true;
+    sync.changed(book);
+    await t.pump(const Duration(minutes: 1));
+    expect(server.saved, isNull);
+    server.offline = false;
+    for (var i = 0; i < 3; i++) {
+      await t.pump(const Duration(minutes: 1));
+    }
+    expect(server.saves, 1);
+    // A closed lesson leaves no timer behind, which the test would notice.
+    server.offline = true;
+    book.current.draw(line(2));
+    sync.changed(book);
+    await sync.close();
+    expect(server.saves, 1);
+  });
+
+  test('a drawing too large for the account says so until it fits', () async {
+    final sync = device();
+    final book = NetworkBook.sketch();
+    final random = Random(1);
+    while (book.save().length < DrawingSync.limit * 1.3) {
+      for (var page = 0; page < 6; page++) {
+        if (book.takes.length <= page) book.newSketch();
+        book.takes[page].draw([
+          for (var i = 0; i < 400; i++)
+            Offset(random.nextDouble() * 900, random.nextDouble() * 900),
+        ]);
+      }
+    }
+    var told = 0;
+    sync
+      ..onTooLarge = (() => told++)
+      ..changed(book);
+    await sync.flush();
+    expect((sync.tooLarge, told, server.saves), (true, 1, 0));
+    final less = NetworkBook.sketch()..current.draw(line(1));
+    sync.changed(less);
+    await sync.flush();
+    expect((sync.tooLarge, told, server.saves), (false, 2, 1));
+  });
+
   test('what the learner drew on a diagram replaces the bare one', () async {
     final diagram = TutorDiagram.parse({
       'title': 'Ramp',
@@ -162,7 +263,7 @@ void main() {
       ],
       'labels': <Object>[],
     })!;
-    final mac = device('mac'), phone = device('phone');
+    final mac = device(), phone = device();
     final onMac = NetworkBook.sketch()..illustrate(1, diagram);
     await draw(mac, onMac, 7);
     // The phone puts the diagram there itself before it hears of the Mac.
@@ -176,17 +277,17 @@ void main() {
   test('what was drawn offline is sent when the lesson opens again', () async {
     final book = NetworkBook.sketch();
     server.offline = true;
-    await draw(device('mac'), book, 1);
+    await draw(device(), book, 1);
     expect(server.saved, isNull);
     server.offline = false;
-    await open(device('mac'), NetworkBook.restore(book.save()));
+    await open(device(), NetworkBook.restore(book.save()));
     expect(drawn(NetworkBook.restore(server.saved!.book)), [
       [1],
     ]);
   });
 
   test('without room for both, each device keeps its own', () async {
-    final mac = device('mac'), phone = device('phone');
+    final mac = device(), phone = device();
     final onMac = NetworkBook.sketch(), onPhone = NetworkBook.sketch();
     await draw(mac, onMac, 1);
     for (var i = 0; i < 32; i++) {
@@ -194,7 +295,7 @@ void main() {
       onPhone.current.draw(line(i + 50));
     }
     final before = drawn(onPhone);
-    final theirs = await phone.pull();
+    final theirs = await phone.pull(onPhone);
     expect(phone.merge(onPhone, theirs!), isFalse);
     expect(drawn(onPhone), before);
     expect(drawn(NetworkBook.restore(server.saved!.book)), [
@@ -204,7 +305,7 @@ void main() {
 
   test('a drawing this app cannot read is left alone', () async {
     server.saved = (revision: 4, book: '{"version":9}');
-    final phone = device('phone');
+    final phone = device();
     final book = NetworkBook.sketch();
     await open(phone, book);
     await draw(phone, book, 1);
@@ -222,7 +323,7 @@ void main() {
     final sent = NetworkBook.sketch()..current.draw(line(1));
     final kept = mine.network('sent');
     await kept.write(sent);
-    await draw(kept.sync!(), sent, 2);
+    await draw(kept.sync!(kept.agree), sent, 2);
     await kept.write(sent);
     await mine
         .network('unsent')
@@ -251,7 +352,7 @@ void main() {
             store: NetworkDraft(
               const FlutterSecureStorage(),
               name,
-              sync: () => device('$name.sync'),
+              sync: (agree) => DrawingSync(server, 'thread', agree),
             ),
           ),
         ),
@@ -274,6 +375,27 @@ void main() {
       await show(t, 'phone');
       expect(book(t).current.ink, hasLength(1));
       await t.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('replacing a damaged copy brings back the account’s', (
+      t,
+    ) async {
+      final mac = NetworkBook.sketch()..current.draw(line(1));
+      server.saved = (revision: 3, book: mac.save(shared: true));
+      FlutterSecureStorage.setMockInitialValues({'phone': '{"version":'});
+      await show(t, 'phone');
+      await t.tap(find.text('Back up & replace'));
+      for (var i = 0; i < 8; i++) {
+        await t.pump(const Duration(milliseconds: 20));
+      }
+      expect(drawn(book(t)), [
+        [1],
+      ]);
+      await t.pump(const Duration(seconds: 3));
+      await t.pump();
+      expect(drawn(NetworkBook.restore(server.saved!.book)), [
+        [1],
+      ]);
     });
 
     testWidgets('it appears without turning the page', (t) async {

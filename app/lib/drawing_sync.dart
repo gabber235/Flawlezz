@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:learner_ui/composition/engine.dart';
 import 'package:learner_ui/composition/network/book.dart';
 import 'package:learner_ui/composition/network/snapshot.dart';
@@ -13,9 +12,13 @@ import 'lessons.dart';
 ///
 /// The device comes first: a drawing is kept there before it is sent, and
 /// everything here may fail without the learner noticing. What could not be
-/// sent goes along with the next change, or when the lesson opens again.
+/// sent is tried again, also when the lesson opens again.
+///
+/// What this device and the account last had in common is in the book itself
+/// ([NetworkBook.agreed]), so the two are always kept in one write. Apart,
+/// an old drawing could pass for a new change and replace the account's.
 class DrawingSync {
-  DrawingSync(this._lessons, this._threadId, this._storage, this._key);
+  DrawingSync(this._lessons, this._threadId, this._agree);
 
   /// After the last stroke, so a burst of them is sent once.
   static const pause = Duration(seconds: 2);
@@ -27,142 +30,174 @@ class DrawingSync {
 
   final Lessons _lessons;
   final String _threadId;
-  final FlutterSecureStorage _storage;
-  final String _key;
 
-  /// What this device and the server last had in common.
-  ({int revision, List<String> marks}) _base = (revision: 0, marks: const []);
-  late final Future<void> _ready = _restore();
+  /// Notes on this device that the account has what is kept here, for when
+  /// the lesson closes before its next change.
+  final Future<void> Function(Agreed agreed) _agree;
 
   NetworkBook? _latest;
-  Timer? _timer;
+  Timer? _timer, _again;
   Future<void>? _sending;
+  int _failures = 0;
+  bool _behind = false, _closed = false;
 
-  /// Another device saved first, so [pull] has something new.
+  /// The account has something new, so [pull] is worth a try.
   void Function()? onBehind;
+
+  /// Whether the drawing is too large for the account.
+  bool get tooLarge => _tooLarge;
+  bool _tooLarge = false;
+  void Function()? onTooLarge;
 
   static String mark(String content) =>
       sha256.convert(utf8.encode(content)).toString();
-  static List<String> _marks(NetworkBook book) => [
+  static List<String> marks(NetworkBook book) => [
     for (final content in book.contents) mark(content),
   ];
 
-  static ({int revision, List<String> marks})? _read(String raw) =>
-      switch (jsonDecode(raw)) {
-        {'revision': final int revision, 'marks': final List marks} => (
-          revision: revision,
-          marks: marks.cast<String>().toList(),
-        ),
-        _ => null,
-      };
-
-  /// Whether the account has everything in [drawings], as this device kept
-  /// them, going by what it kept in [agreed] about the last time they met.
-  static bool safe(String drawings, String? agreed) {
+  /// Whether the account has everything in a book as this device kept it.
+  static bool safe(String kept) {
     try {
-      final base = agreed == null ? null : _read(agreed);
-      final book = NetworkBook.restore(drawings);
-      return !book.takes.any(hasWork) ||
-          base != null && _same(_marks(book), base.marks);
+      final book = NetworkBook.restore(kept);
+      return !book.takes.any(hasWork) || _known(book, marks(book));
     } on Exception {
       return false;
     }
   }
 
-  Future<void> _restore() async {
-    try {
-      final raw = await _storage.read(key: _key).timeout(_patience);
-      if (raw == null) return;
-      _base = _read(raw) ?? _base;
-    } on Exception {
-      // Without it, a drawing that differs is kept twice rather than lost.
-    }
-  }
+  static bool _known(NetworkBook book, List<String> marks) =>
+      switch (book.agreed) {
+        final agreed? => same(marks, agreed.marks),
+        null => false,
+      };
 
-  Future<void> _agree(int revision, List<String> marks) async {
-    _base = (revision: revision, marks: marks);
+  /// Newer work of another device than [book] knows, to give to [merge].
+  /// Null when there is none or when it can't be reached or read.
+  Future<({int revision, NetworkBook book})?> pull(NetworkBook book) async {
+    final SavedDrawings? saved;
     try {
-      await _storage
-          .write(
-            key: _key,
-            value: jsonEncode({'revision': revision, 'marks': marks}),
-          )
-          .timeout(_patience);
+      saved = await _lessons.loadDrawings(_threadId).timeout(_patience);
     } on Exception {
-      // As above.
+      if (_behind) _later(() => onBehind?.call());
+      return null;
     }
-  }
-
-  /// Newer work of another device, to give to [merge]. Null when there is
-  /// none or when it can't be reached or read.
-  Future<({int revision, NetworkBook book})?> pull() async {
-    await _ready;
+    _behind = false;
+    if (saved == null || !_newer(saved.revision, book)) return null;
     try {
-      final saved = await _lessons.loadDrawings(_threadId).timeout(_patience);
-      if (saved == null || saved.revision == _base.revision) return null;
       return (revision: saved.revision, book: NetworkBook.restore(saved.book));
     } on Exception {
       return null;
     }
   }
 
-  /// Brings [theirs] into [book]. False when there is no room for both.
+  /// An answer that took long may be older than what was sent since.
+  static bool _newer(int revision, NetworkBook book) =>
+      revision > (book.agreed?.revision ?? 0);
+
+  /// Brings [theirs] into [book], which then has to be kept on this device.
+  /// False when there is no room for both.
   bool merge(NetworkBook book, ({int revision, NetworkBook book}) theirs) {
+    if (!_newer(theirs.revision, book)) return true;
     // Read before the merge: undo in a drawing of theirs that is taken over
     // changes it here.
-    final marks = _marks(theirs.book);
+    final agreed = (revision: theirs.revision, marks: marks(theirs.book));
     try {
-      book.absorb(theirs.book, base: _base.marks, mark: mark);
+      book.absorb(
+        theirs.book,
+        base: book.agreed?.marks ?? const [],
+        mark: mark,
+      );
     } on Problem {
       return false;
     }
-    unawaited(_agree(theirs.revision, marks));
-    changed(book);
+    book.agreed = agreed;
     return true;
   }
 
-  /// Sends [book] once the learner pauses.
+  /// Sends [book], which this device has kept, once the learner pauses.
   void changed(NetworkBook book) {
     _latest = book;
+    if (_closed) return;
+    _again?.cancel();
     _timer?.cancel();
     _timer = Timer(pause, () => unawaited(flush()));
   }
 
-  /// Sends the last change now.
+  /// Sends the last change now, also one that failed before.
   Future<void> flush() {
+    _again?.cancel();
     _timer?.cancel();
     return _sending ??= _send().whenComplete(() => _sending = null);
   }
 
+  /// Sends the last change once and then stays quiet.
+  Future<void> close() {
+    onBehind = onTooLarge = null;
+    _closed = true;
+    return flush();
+  }
+
+  /// Tries again after a while, longer each time, while the lesson is open.
+  void _later(void Function() what) {
+    if (_closed) return;
+    _again?.cancel();
+    final wait = Duration(seconds: 5 << (_failures < 4 ? _failures++ : 4));
+    _again = Timer(wait, what);
+  }
+
   Future<void> _send() async {
-    await _ready;
     while (_latest != null) {
       final book = _latest!;
       _latest = null;
-      final marks = _marks(book);
-      if (_same(marks, _base.marks)) continue;
+      final now = marks(book);
+      if (_known(book, now)) continue;
       // An empty page is no work to take along.
-      if (_base.revision == 0 && !book.takes.any(hasWork)) continue;
+      if (book.agreed == null && !book.takes.any(hasWork)) continue;
+      final String content;
       try {
-        final receipt = await _lessons
+        content = book.save(limit: limit, shared: true);
+      } on SceneConflict {
+        // The next change may make it fit.
+        _fits(false);
+        continue;
+      }
+      _fits(true);
+      final SceneReceipt receipt;
+      try {
+        receipt = await _lessons
             .saveDrawings(
               _threadId,
-              expectedRevision: _base.revision,
-              book: book.save(limit: limit),
+              expectedRevision: book.agreed?.revision ?? 0,
+              book: content,
             )
             .timeout(_patience);
-        if (receipt.conflict) {
-          onBehind?.call();
-          return;
-        }
-        await _agree(receipt.revision, marks);
       } on Exception {
+        _latest ??= book;
+        _later(() => unawaited(flush()));
         return;
+      }
+      _failures = 0;
+      if (receipt.conflict) {
+        _behind = true;
+        onBehind?.call();
+        return;
+      }
+      book.agreed = (revision: receipt.revision, marks: now);
+      try {
+        await _agree(book.agreed!);
+      } on Exception {
+        // Without it, a drawing that differs is kept twice rather than lost.
       }
     }
   }
 
-  static bool _same(List<String> a, List<String> b) =>
+  void _fits(bool fits) {
+    if (_tooLarge == !fits) return;
+    _tooLarge = !fits;
+    onTooLarge?.call();
+  }
+
+  static bool same(List<String> a, List<String> b) =>
       a.length == b.length &&
       [for (final (i, mark) in a.indexed) b[i] == mark].every((same) => same);
 }

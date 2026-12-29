@@ -25,7 +25,7 @@ class NetworkDraft {
   );
   final FlutterSecureStorage storage;
   final String key;
-  final DrawingSync Function()? sync;
+  final DrawingSync Function(Future<void> Function(Agreed) agree)? sync;
   static final _pending = <String, Future<void>>{};
   static const _patience = Duration(seconds: 5);
 
@@ -80,6 +80,16 @@ class NetworkDraft {
 
   Future<void> write(NetworkBook book) =>
       _queue(() => storage.write(key: key, value: book.save()));
+
+  /// Notes that the account has what is kept here. When something else is
+  /// kept by now, that needs its own answer from the account.
+  Future<void> agree(Agreed agreed) => _queue(() async {
+    final raw = await _load();
+    if (raw == null) return;
+    final book = NetworkBook.restore(raw);
+    if (!DrawingSync.same(DrawingSync.marks(book), agreed.marks)) return;
+    await storage.write(key: key, value: (book..agreed = agreed).save());
+  });
 }
 
 class NetworkLesson extends StatefulWidget {
@@ -132,7 +142,10 @@ class NetworkLessonState extends State<NetworkLesson> {
     super.initState();
     lifecycle = AppLifecycleListener(
       onHide: () => unawaited(sync?.flush()),
-      onResume: _catchUp,
+      onResume: () {
+        unawaited(sync?.flush());
+        _catchUp();
+      },
     );
     _join();
     _open();
@@ -141,16 +154,23 @@ class NetworkLessonState extends State<NetworkLesson> {
   @override
   void dispose() {
     lifecycle.dispose();
-    sync
-      ?..onBehind = null
-      ..flush().ignore();
+    sync?.close().ignore();
     super.dispose();
   }
 
-  void _join() => sync = widget.store?.sync?.call()?..onBehind = _catchUp;
+  void _join() {
+    final store = widget.store;
+    sync = store?.sync?.call(store.agree)
+      ?..onBehind = _catchUp
+      ..onTooLarge = () => setState(() {});
+  }
 
   Future<void> _catchUp() async {
-    if (await sync?.pull() case final theirs? when mounted) _receive(theirs);
+    final mine = book;
+    if (mine == null || unreadable) return;
+    final theirs = await sync?.pull(mine);
+    // Another book may have been opened meanwhile.
+    if (theirs != null && mounted && book == mine) _receive(theirs);
   }
 
   void _receive(({int revision, NetworkBook book}) theirs) {
@@ -212,7 +232,7 @@ class NetworkLessonState extends State<NetworkLesson> {
     }
     setState(() {});
     // Also what an earlier visit could not send.
-    if (!unreadable) sync?.changed(book!);
+    if (!unreadable && !dirty) sync?.changed(book!);
     // The question is on this page too, so it never waits for a drawing.
     unawaited(_catchUp());
   }
@@ -226,6 +246,9 @@ class NetworkLessonState extends State<NetworkLesson> {
         setState(
           () => dirty = unreadable = damaged = failed = confirmLoss = false,
         );
+        // The account may still have it.
+        unawaited(_catchUp());
+        sync?.changed(book!);
       }
     } on Exception {
       if (mounted) setState(() => failed = true);
@@ -290,6 +313,20 @@ class NetworkLessonState extends State<NetworkLesson> {
                 const SafeArea(
                   bottom: false,
                   child: LinearProgressIndicator(color: mint, minHeight: 2),
+                ),
+              if (!unreadable && !failed && (sync?.tooLarge ?? false))
+                Semantics(
+                  liveRegion: true,
+                  child: const SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: EdgeInsets.all(10),
+                      child: Text(
+                        'Saved here, but too large to sync. Erase some work to resume syncing.',
+                        style: TextStyle(color: cream),
+                      ),
+                    ),
+                  ),
                 ),
               if (unreadable || failed)
                 Semantics(

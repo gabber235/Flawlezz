@@ -7,6 +7,10 @@ import 'snapshot.dart' show hasWork;
 
 enum NetworkSetup { explore, relay, outage, backup }
 
+/// What this device and the learner's account last had in common: the
+/// account's revision, and a mark for the contents of each drawing then.
+typedef Agreed = ({int revision, List<String> marks});
+
 /// The drawings of one lesson. A tutor request is applied once, when opened,
 /// and only to a new drawing. Reopening the lesson keeps the learner's edits.
 class NetworkBook {
@@ -21,6 +25,9 @@ class NetworkBook {
   final List<String> labels;
   int index = 0;
   int? _lastTurn;
+
+  /// Null while the account has nothing of this book.
+  Agreed? agreed;
   NetworkTake get current => takes[index];
 
   /// Drawings as the app or the tutor put them there. Until the learner
@@ -215,16 +222,27 @@ class NetworkBook {
     final here = [for (final content in contents) mark(content)];
     final there = [for (final content in theirs.contents) mark(content)];
     final fresh = takes.every(_untouched);
-    final replaced = <int>[], added = <int>[];
-    for (var i = 0; i < there.length; i++) {
-      final before = i < base.length ? base[i] : null;
-      if (here.contains(there[i]) || there[i] == before) continue;
-      if (i < here.length && (here[i] == before || _untouched(takes[i]))) {
-        replaced.add(i);
-      } else if (hasWork(theirs.takes[i])) {
-        added.add(i);
-      }
-    }
+    String? before(int i) => i < base.length ? base[i] : null;
+    final news = [
+      for (final (i, mark) in there.indexed)
+        if (mark != before(i) && (i >= here.length || mark != here[i])) i,
+    ];
+    final replaced = {
+      for (final i in news)
+        if (i < here.length && (here[i] == before(i) || _untouched(takes[i])))
+          i,
+    };
+    // What is in one of the drawings that stay is here already.
+    final kept = {
+      for (final (i, mark) in here.indexed)
+        if (!replaced.contains(i)) mark,
+    };
+    replaced.removeWhere((i) => kept.contains(there[i]));
+    final result = {...kept, for (final i in replaced) there[i]};
+    final added = [
+      for (final i in news)
+        if (!result.contains(there[i]) && hasWork(theirs.takes[i])) i,
+    ];
     _requireRoom(added.length);
     for (final i in replaced) {
       takes[i] = theirs.takes[i];
@@ -243,7 +261,10 @@ class NetworkBook {
   // Bound retained edits separately from live content. A large live drawing
   // can use the remaining allowance, without retaining its entire history.
   static const maxBytes = 2 * 1024 * 1024;
-  String save({int limit = maxBytes}) {
+
+  /// With [shared] it is written for the account, without what only this
+  /// device needs to know.
+  String save({int limit = maxBytes, bool shared = false}) {
     final drawings = <Map<String, Object>>[];
     final history = limit ~/ 4 ~/ takes.length;
     var remaining = limit;
@@ -270,11 +291,14 @@ class NetworkBook {
       'turn': _lastTurn,
       'labels': labels,
       'drawings': drawings,
+      if (agreed case final agreed? when !shared)
+        'agreed': {'revision': agreed.revision, 'marks': agreed.marks},
     });
   }
 
   factory NetworkBook.restore(String raw) {
-    if (jsonDecode(raw)
+    final decoded = jsonDecode(raw);
+    if (decoded
         case {
           'version': 1,
           'index': final int index,
@@ -290,7 +314,13 @@ class NetworkBook {
             drawings.every((e) => e is Map<String, dynamic>)) {
       final book = NetworkBook()
         ..index = index
-        .._lastTurn = turn;
+        .._lastTurn = turn
+        ..agreed = switch (decoded['agreed']) {
+          {'revision': final int revision, 'marks': final List marks}
+              when marks.every((mark) => mark is String) =>
+            (revision: revision, marks: marks.cast<String>().toList()),
+          _ => null,
+        };
       book.takes
         ..clear()
         ..addAll(

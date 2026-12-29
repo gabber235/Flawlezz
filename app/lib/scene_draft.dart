@@ -31,7 +31,7 @@ class SceneDrafts {
   String _key(String threadId) =>
       'flawlezz.scene.${jsonEncode([_auth.site.origin, _auth.deployment.origin, _accountId, threadId])}';
 
-  static const _drawings = '.network', _agreed = '.network.sync';
+  static const _drawings = '.network';
 
   /// Leaves none of this account's drawings on the device, for when the
   /// learner signs out. Work that is not saved with the account yet stays,
@@ -44,10 +44,8 @@ class SceneDrafts {
       final all = await storage.readAll().timeout(patience);
       for (final MapEntry(:key, :value) in all.entries.toList()) {
         if (!key.startsWith(mine) || !key.endsWith(_drawings)) continue;
-        final agreed = key.replaceFirst(_drawings, _agreed, key.length - 8);
-        if (!DrawingSync.safe(value, all[agreed])) continue;
+        if (!DrawingSync.safe(value)) continue;
         await storage.delete(key: key).timeout(patience);
-        await storage.delete(key: agreed).timeout(patience);
       }
     } on Exception {
       // Signing out goes on without it.
@@ -60,12 +58,7 @@ class SceneDrafts {
       _auth.storage,
       key,
       sync: switch (_lessons) {
-        final lessons? => () => DrawingSync(
-          lessons,
-          threadId,
-          _auth.storage,
-          '${_key(threadId)}$_agreed',
-        ),
+        final lessons? => (agree) => DrawingSync(lessons, threadId, agree),
         null => null,
       },
     );
