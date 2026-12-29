@@ -468,8 +468,13 @@ void main() {
     expect(kept, hasLength(1));
     await t.runAsync(() async {
       const storage = FlutterSecureStorage();
-      for (final key in (await storage.readAll()).keys) {
-        if (key.contains('.network')) await storage.delete(key: key);
+      final here = [
+        for (final key in (await storage.readAll()).keys)
+          if (key.contains('.network')) key,
+      ];
+      expect(here, isNotEmpty);
+      for (final key in here) {
+        await storage.delete(key: key);
       }
     });
     await restart();
