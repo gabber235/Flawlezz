@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:learner/auth.dart';
 import 'package:learner/drawing_sync.dart';
 import 'package:learner/lessons.dart';
 import 'package:learner/network_lesson.dart';
+import 'package:learner/scene_draft.dart';
 import 'package:learner_ui/composition/network/book.dart';
 import 'package:learner_ui/composition/network/diagram.dart';
 import 'package:learner_ui/composition/network/surface.dart';
@@ -206,6 +209,31 @@ void main() {
     await open(phone, book);
     await draw(phone, book, 1);
     expect(server.saved, (revision: 4, book: '{"version":9}'));
+  });
+
+  test('signing out leaves only what the account does not have', () async {
+    const storage = FlutterSecureStorage();
+    final auth = Auth(
+      MockClient((_) async => http.Response('', 500)),
+      site: Uri.parse('https://example.test'),
+      deployment: Uri.parse('https://example.test'),
+    );
+    final mine = SceneDrafts(auth, 'me', server);
+    final sent = NetworkBook.sketch()..current.draw(line(1));
+    final kept = mine.network('sent');
+    await kept.write(sent);
+    await draw(kept.sync!(), sent, 2);
+    await kept.write(sent);
+    await mine
+        .network('unsent')
+        .write(NetworkBook.sketch()..current.draw(line(3)));
+    await mine.network('blank').write(NetworkBook.sketch());
+    await SceneDrafts(auth, 'me2', server).network('sent').write(sent);
+    await mine.forgetDrawings();
+    final left = (await storage.readAll()).keys.toList();
+    expect(left, hasLength(2));
+    expect(left, contains(contains('"me","unsent"')));
+    expect(left, contains(contains('"me2","sent"')));
   });
 
   group('on the canvas', () {

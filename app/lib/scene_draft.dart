@@ -31,8 +31,31 @@ class SceneDrafts {
   String _key(String threadId) =>
       'flawlezz.scene.${jsonEncode([_auth.site.origin, _auth.deployment.origin, _accountId, threadId])}';
 
+  static const _drawings = '.network', _agreed = '.network.sync';
+
+  /// Leaves none of this account's drawings on the device, for when the
+  /// learner signs out. Work that is not saved with the account yet stays,
+  /// and is there again for the same account.
+  Future<void> forgetDrawings() async {
+    final storage = _auth.storage;
+    // The list in a key ends with the lesson.
+    final mine = _key('').replaceFirst(RegExp(r'""\]$'), '');
+    try {
+      final all = await storage.readAll().timeout(patience);
+      for (final MapEntry(:key, :value) in all.entries.toList()) {
+        if (!key.startsWith(mine) || !key.endsWith(_drawings)) continue;
+        final agreed = key.replaceFirst(_drawings, _agreed, key.length - 8);
+        if (!DrawingSync.safe(value, all[agreed])) continue;
+        await storage.delete(key: key).timeout(patience);
+        await storage.delete(key: agreed).timeout(patience);
+      }
+    } on Exception {
+      // Signing out goes on without it.
+    }
+  }
+
   NetworkDraft network(String threadId) {
-    final key = '${_key(threadId)}.network';
+    final key = '${_key(threadId)}$_drawings';
     return NetworkDraft(
       _auth.storage,
       key,
@@ -41,7 +64,7 @@ class SceneDrafts {
           lessons,
           threadId,
           _auth.storage,
-          '$key.sync',
+          '${_key(threadId)}$_agreed',
         ),
         null => null,
       },

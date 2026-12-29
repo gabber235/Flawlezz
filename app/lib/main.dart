@@ -462,6 +462,9 @@ class _GateState extends State<_Gate> {
 
   Future<void> _signOut() async {
     await widget.auth.signOut();
+    if (account case final leaving?) {
+      await SceneDrafts(widget.auth, leaving.id).forgetDrawings();
+    }
     if (!mounted) return;
     if (step == _Step.signedIn && !MediaQuery.disableAnimationsOf(context)) {
       // Only start the departure once the session has actually closed.

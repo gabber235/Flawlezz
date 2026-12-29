@@ -47,16 +47,33 @@ class DrawingSync {
     for (final content in book.contents) mark(content),
   ];
 
+  static ({int revision, List<String> marks})? _read(String raw) =>
+      switch (jsonDecode(raw)) {
+        {'revision': final int revision, 'marks': final List marks} => (
+          revision: revision,
+          marks: marks.cast<String>().toList(),
+        ),
+        _ => null,
+      };
+
+  /// Whether the account has everything in [drawings], as this device kept
+  /// them, going by what it kept in [agreed] about the last time they met.
+  static bool safe(String drawings, String? agreed) {
+    try {
+      final base = agreed == null ? null : _read(agreed);
+      final book = NetworkBook.restore(drawings);
+      return !book.takes.any(hasWork) ||
+          base != null && _same(_marks(book), base.marks);
+    } on Exception {
+      return false;
+    }
+  }
+
   Future<void> _restore() async {
     try {
       final raw = await _storage.read(key: _key).timeout(_patience);
       if (raw == null) return;
-      if (jsonDecode(raw) case {
-        'revision': final int revision,
-        'marks': final List marks,
-      }) {
-        _base = (revision: revision, marks: marks.cast<String>().toList());
-      }
+      _base = _read(raw) ?? _base;
     } on Exception {
       // Without it, a drawing that differs is kept twice rather than lost.
     }
