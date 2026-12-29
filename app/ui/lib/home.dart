@@ -356,7 +356,11 @@ class _HomeStageState extends State<HomeStage>
         !last!.streaming &&
         !widget.writing &&
         last.text.isNotEmpty) {
-      _voice.replied(last.order, spokenReply(last.text), here: _present);
+      _voice.replied(
+        last.order,
+        spokenReply(last.text, aloud: true),
+        here: _present,
+      );
     }
     if (old.proposal != null &&
         widget.proposal == null &&
@@ -783,7 +787,7 @@ class _HomeStageState extends State<HomeStage>
               padding: const EdgeInsets.only(top: 8),
               child: ReadAloudButton(
                 voice: _voice,
-                text: spokenReply(turn.text),
+                text: spokenReply(turn.text, aloud: true),
                 accent: s.lavender,
               ),
             ),

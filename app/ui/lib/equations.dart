@@ -1,6 +1,8 @@
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'formula_speech.dart';
+
 /// The tutor uses single dollars inline and doubles for a displayed formula.
 /// A price followed by a space is not the closing delimiter of another price.
 final tutorFormula = RegExp(
@@ -33,7 +35,11 @@ InlineSpan tutorSpan(String text, TextStyle style, {bool compact = false}) {
     final line = SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       primary: false,
-      child: Semantics(label: source, excludeSemantics: true, child: equation),
+      child: Semantics(
+        label: speakFormula(source),
+        excludeSemantics: true,
+        child: equation,
+      ),
     );
     children.add(
       WidgetSpan(

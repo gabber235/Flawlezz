@@ -102,7 +102,7 @@ void main() {
       expect(find.textContaining('how tall is the tree'), findsOneWidget);
       await answer('12 metres');
       expect(
-        find.bySemanticsLabel(r'\frac{2}{1} = \frac{12}{6}'),
+        find.bySemanticsLabel('2 over 1, equals 12 over 6'),
         findsOneWidget,
       );
       await answer('1,5 m');

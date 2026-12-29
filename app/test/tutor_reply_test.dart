@@ -89,7 +89,7 @@ void main() {
     await show(t, 'Hello there.\n\n\nWhat **shall** we study?');
     expect(words(t), ['Hello there.', 'What shall we study?']);
     await show(t, 'So \$\$x\n\n+ 1\$\$ holds.');
-    expect(find.bySemanticsLabel(RegExp(r'^x\s+\+ 1$')), findsOneWidget);
+    expect(find.bySemanticsLabel('x plus 1'), findsOneWidget);
   });
 
   testWidgets('a key word uses the gold pen on the night sky', (t) async {
@@ -158,8 +158,8 @@ void main() {
 
   testWidgets('equations are typeset, also inside emphasis', (t) async {
     await show(t, r'So $a == b == c$ and **the area $x^2$ grows**.');
-    expect(find.bySemanticsLabel('a == b == c'), findsOneWidget);
-    expect(find.bySemanticsLabel('x^2'), findsOneWidget);
+    expect(find.bySemanticsLabel('A equals b equals c'), findsOneWidget);
+    expect(find.bySemanticsLabel('x squared'), findsOneWidget);
     expect(styleOf(t, 'the area ').fontWeight, FontWeight.w700);
     expect(t.takeException(), isNull);
   });
@@ -308,7 +308,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 220));
     await t.pumpAndSettle();
     expect(find.text('5 min'), findsOneWidget);
-    expect(find.bySemanticsLabel('x^2'), findsOneWidget);
+    expect(find.bySemanticsLabel('x squared'), findsOneWidget);
   });
 
   testWidgets('a price shows while it streams', (t) async {
@@ -447,7 +447,7 @@ void main() {
 
   testWidgets('an equation arrives with its sentence', (t) async {
     await show(t, r'So $x^2$ grows.', still: false);
-    final area = t.getRect(find.bySemanticsLabel('x^2'));
+    final area = t.getRect(find.bySemanticsLabel('x squared'));
     expect(await ink(t, area), 0);
     await t.pumpAndSettle();
     expect(await ink(t, area), greaterThan(0));

@@ -346,10 +346,16 @@ class _LessonStageState extends State<LessonStage> {
   }
 
   /// What the reading voice says for [turn], with its question.
-  static String _spokenTurn(Exchange turn) => [
-    if (turn.reply.isNotEmpty) spokenText(turn.reply),
-    if (turn.question case final question?) spokenText(question.prompt),
-  ].join('\n\n');
+  static String _spokenTurn(Exchange turn) {
+    final parts = [
+      if (turn.reply.isNotEmpty) turn.reply,
+      if (turn.question case final question?) question.prompt,
+    ];
+    final aloud = saysFormulas(parts.join(' '));
+    return [
+      for (final part in parts) spokenText(part, aloud: aloud),
+    ].join('\n\n');
+  }
 
   /// Whether the learner is at the latest turn, with the app in front.
   bool get _present =>

@@ -31,8 +31,8 @@ void main() {
       await read(partial, complete: false);
       expect(find.textContaining(r'$'), findsNothing);
       await read(expression);
-      expect(find.bySemanticsLabel('x^2'), findsOneWidget);
-      expect(find.bySemanticsLabel('y^2'), findsOneWidget);
+      expect(find.bySemanticsLabel('x squared'), findsOneWidget);
+      expect(find.bySemanticsLabel('y squared'), findsOneWidget);
       const price = r'It costs $5 now and $10 later.';
       await read(price);
       expect(find.text(price), findsOneWidget);

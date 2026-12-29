@@ -131,18 +131,23 @@ class _TutorReplyState extends State<TutorReply>
 ///
 /// Collapsed details stay out, because opening them is up to the learner.
 /// Reply buttons are the learner's words, so the tutor does not say them.
-String spokenReply(String text) {
+/// With [aloud] formulas are in words where the language allows it.
+String spokenReply(String text, {bool aloud = false}) {
+  final words = aloud && saysFormulas(text);
   Iterable<String> say(List<_Block> blocks) sync* {
     for (final block in blocks) {
       switch (block) {
         case _Prose(:final runs, :final marker):
           final number = marker?.endsWith('.') == true ? '$marker ' : '';
-          yield '$number${spokenText([for (final run in runs) run.text].join())}';
+          yield '$number${spokenText([for (final run in runs) run.text].join(), aloud: words)}';
         case _Panel(kind: _PanelKind.more) || _Replies():
           break;
         case _Panel(:final title, :final body):
           if (title.isNotEmpty) {
-            yield spokenText([for (final run in title) run.text].join());
+            yield spokenText(
+              [for (final run in title) run.text].join(),
+              aloud: words,
+            );
           }
           yield* say(body);
       }

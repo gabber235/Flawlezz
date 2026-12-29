@@ -1,14 +1,22 @@
 import 'equations.dart';
+import 'formula_speech.dart';
 import 'sources.dart';
 
-/// [text] for a reading voice: formulas become symbols instead of TeX.
-String spokenText(String text) => SourcedText(text).text
-    .replaceAllMapped(
-      tutorFormula,
-      (match) => _formula((match[1] ?? match[2]!).trim()),
-    )
+/// [text] without markup: formulas become symbols instead of TeX.
+///
+/// With [aloud] they become words, because a reading voice skips a minus or a
+/// fraction bar. [saysFormulas] tells whether the message is in a language for
+/// which that works.
+String spokenText(String text, {bool aloud = false}) => SourcedText(text).text
+    .replaceAllMapped(tutorFormula, (match) {
+      final source = (match[1] ?? match[2]!).trim();
+      return aloud ? speakFormula(source) : _formula(source);
+    })
     .replaceAll(r'\$', r'$')
     .trim();
+
+bool saysFormulas(String message) =>
+    readsAsEnglish(message.replaceAll(tutorFormula, ' '));
 
 const _symbols = {
   'times': '×',
