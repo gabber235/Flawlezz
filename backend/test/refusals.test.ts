@@ -85,6 +85,9 @@ for (const [provider, status, body, refusal] of cases) {
 		expect(shown.page.at(-1)?.status).toBe("failed");
 		expect(shown.refusal).toBe(refusal);
 		expect(JSON.stringify(shown)).not.toContain("secret detail");
+		// After an outage the Agent tries again by itself, half a minute later. That must not reach
+		// the scripted tutor of a later test.
+		await as.mutation(api.lessons.stop, { threadId });
 		await t.finishInProgressScheduledFunctions();
 	}, 15_000);
 }
