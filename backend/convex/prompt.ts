@@ -54,8 +54,8 @@ const profiling =
 const memory = (lines: string[]) => ["Memory:", ...lines].join("\n");
 
 // Whoever just spoke is waiting. A note filed first costs them a whole extra call to the model.
-const wordsFirst = (tools: string) =>
-	`Order of a turn:
+const wordsFirst = (tools: string, first = "") =>
+	`Order of a turn:${first && `\n${first}`}
 - The learner waits for your words, so write the whole reply first. After its last word, in that same message, call ${tools}, all at once. That ends your turn: add nothing after it.
 - Only recall and search_sources come before the words, when the reply needs what they find.`;
 
@@ -103,7 +103,10 @@ export const homeInstructions = [
 	home,
 	speaking,
 	memory([remembering, recalled, recalling, profiling]),
-	wordsFirst("propose_next, remember, forget and update_profile as needed"),
+	wordsFirst(
+		"propose_next, remember, forget and update_profile as needed",
+		"- A lesson exists only once you call propose_next: its card holds the title, the minutes, the scope and the Start button, and without it the learner cannot begin. When they name something they want to learn, that is the direction: write one or two sentences, then call propose_next in that same message. Never write the plan, its steps or its minutes out as text.",
+	),
 	sourcing,
 	homeStyle,
 ].join("\n\n");

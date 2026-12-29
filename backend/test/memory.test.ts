@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { api, internal } from "../convex/_generated/api.js";
-import { scriptedPrompts } from "../convex/scripted.ts";
+import { scriptedJudgePrompts, scriptedPrompts } from "../convex/scripted.ts";
 import { signIn, testBackend } from "./setup.ts";
 
 type Backend = Awaited<ReturnType<typeof testBackend>>;
@@ -71,6 +71,31 @@ describe("notes", () => {
 });
 
 describe("recall", () => {
+	/** So many other notes that the ones that matter have to be found. */
+	const others = async (as: Awaited<ReturnType<typeof signIn>>["as"]) => {
+		for (let i = 0; i < 9; i++) {
+			await as.mutation(api.notes.save, { key: `other${i}`, text: `Zz${i}` });
+		}
+	};
+
+	test("with few notes the reply waits for no helper", async () => {
+		const t = await testBackend();
+		const ada = await signIn(t, "ada@example.test");
+		await ada.as.mutation(api.notes.save, {
+			key: "routers",
+			text: "Mixes up router entries",
+		});
+		scriptedJudgePrompts.length = 0;
+		const threadId = await ada.as.mutation(api.lessons.start, {
+			provider: "openrouter",
+		});
+		await say(t, ada.as, threadId, "Hello");
+		expect(lastPrompt().at(-1)?.text).toContain("Mixes up router entries");
+		expect(scriptedJudgePrompts).toHaveLength(0);
+		const [note] = await t.run((ctx) => ctx.db.query("notes").collect());
+		expect(note?.embedding).toBeUndefined();
+	});
+
 	test("kept notes go after the learner's message and stay there in later turns", async () => {
 		const t = await testBackend();
 		const ada = await signIn(t, "ada@example.test");
@@ -82,6 +107,7 @@ describe("recall", () => {
 			key: "cooking",
 			text: "Likes baking bread",
 		});
+		await others(ada.as);
 		const threadId = await ada.as.mutation(api.lessons.start, {
 			provider: "openrouter",
 		});
@@ -133,6 +159,7 @@ describe("recall", () => {
 			key: "queues",
 			text: "Packets drop when the queue is full",
 		});
+		await others(ada.as);
 		const threadId = await ada.as.mutation(api.lessons.start, {
 			provider: "openrouter",
 		});

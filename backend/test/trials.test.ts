@@ -132,16 +132,19 @@ describe("trials", () => {
 		const t = await testBackend();
 		const ada = await signIn(t, "ada@example.test");
 		await ada.as.mutation(api.profile.setHelpers, { on: false });
-		await ada.as.mutation(api.notes.save, {
-			key: "subnetting",
-			text: "Confuses /26 and /27",
-		});
+		// Enough notes that they have to be searched and chosen from.
+		for (let size = 20; size < 30; size++) {
+			await ada.as.mutation(api.notes.save, {
+				key: `subnetting ${size}`,
+				text: `Confuses /${size} and /${size + 1}`,
+			});
+		}
 		const { code } = await invite(t);
 		await ada.as.mutation(api.trials.redeem, { code });
 		const threadId = await ada.as.mutation(api.lessons.start, {
 			provider: "trial",
 		});
-		await say(t, ada.as, threadId, "Subnetting with /26 please");
+		await say(t, ada.as, threadId, "Subnetting confuses me");
 
 		const kinds = (await usageOf(t, ada.userId)).map((u) => [u.kind, u.trial]);
 		expect(kinds).toContainEqual(["embed", true]);
