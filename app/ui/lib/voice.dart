@@ -393,6 +393,32 @@ class VoiceController extends ChangeNotifier {
     _ => silence(),
   };
 
+  /// How long someone who goes away waits for their last words.
+  static const parting = Duration(milliseconds: 1500);
+
+  /// Ends speech like [settle], and completes once the last words are in the
+  /// draft or after [parting].
+  Future<void> partWith() async {
+    settle();
+    if (_phase != VoicePhase.finishing) return;
+    final settled = Completer<void>();
+    void look() {
+      if (_phase != VoicePhase.finishing && !settled.isCompleted) {
+        settled.complete();
+      }
+    }
+
+    addListener(look);
+    // Being disposed cancels the timer, and then nobody is waiting any more.
+    _farewellEnds?.cancel();
+    _farewellEnds = Timer(parting, silence);
+    await settled.future;
+    _farewellEnds?.cancel();
+    if (!_disposed) removeListener(look);
+  }
+
+  Timer? _farewellEnds;
+
   /// Ends listening when the learner turns to another app.
   ///
   /// The permission question also takes the focus, so a microphone that is
@@ -482,6 +508,7 @@ class VoiceController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _farewellEnds?.cancel();
     _endPatience();
     _release();
     _source?.removeListener(_emptied);

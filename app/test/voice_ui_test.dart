@@ -8,6 +8,7 @@ import 'package:learner_ui/home_navigation.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:learner_ui/lesson_canvas.dart';
 import 'package:learner_ui/study.dart';
+import 'package:learner_ui/voice.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'voice_fake.dart';
@@ -23,10 +24,12 @@ void main() {
   late FakeSpeech speech;
   late TextEditingController draft;
   late List<String> sent;
+  late int left;
   setUp(() {
     speech = FakeSpeech();
     draft = TextEditingController();
     sent = [];
+    left = 0;
     addTearDown(draft.dispose);
   });
 
@@ -124,7 +127,7 @@ void main() {
         : null,
     send: () => sent.add(draft.text),
     reconnect: () {},
-    leave: () {},
+    leave: () => left++,
   );
 
   final stages = {
@@ -763,6 +766,36 @@ void main() {
     ]);
   }, variant: _mac);
 
+  testWidgets('leaving takes the last words along, or goes without', (t) async {
+    await show(t, lesson());
+    Future<void> leave() async {
+      await t.tap(_microphone);
+      await t.pump();
+      await speech.hear('it keeps');
+      await t.tap(find.byTooltip('Leave lesson'));
+      await t.pump();
+      expect(speech.methods.last, 'stop');
+      expect(left, 0);
+    }
+
+    await leave();
+    await speech.hear('it keeps moving');
+    await speech.emit('ended');
+    await t.pump();
+    expect(draft.text, 'it keeps moving');
+    expect(left, 1);
+
+    left = 0;
+    draft.clear();
+    await t.pump();
+    await leave();
+    await t.pump(VoiceController.parting);
+    await t.pump();
+    expect(draft.text, 'it keeps');
+    expect(left, 1);
+    expect(sent, isEmpty);
+  }, variant: _mac);
+
   testWidgets(
     'a canvas that starts leaving turns the microphone off',
     (t) async {
@@ -788,15 +821,19 @@ void main() {
               NetworkLesson(key: canvas, inLesson: true, leave: () => left++),
           send: () {},
           reconnect: () {},
-          leave: () {},
+          leave: () => {},
         ),
       );
       await t.tap(_microphone);
       await t.pump();
       final leaving = canvas.currentState!.finish();
-      // The canvas may still be saving here.
-      expect(speech.methods, ['start', 'cancel']);
+      expect(speech.methods, ['start', 'stop']);
+      await t.pump(const Duration(milliseconds: 100));
       expect(left, 0);
+      // The last words are still on their way.
+      await speech.hear('it keeps moving');
+      await speech.emit('ended');
+      expect(draft.text, 'it keeps moving');
       await leaving;
       expect(left, 1);
     },

@@ -310,7 +310,17 @@ class _LessonStageState extends State<LessonStage> {
     _backToAnswer();
   }
 
-  void _leave() {
+  bool _parting = false;
+
+  /// What was said until now stays in the answer.
+  Future<void> _leave() async {
+    if (_parting) return;
+    if (voice.dictating) {
+      _parting = true;
+      await voice.partWith();
+      _parting = false;
+      if (!mounted) return;
+    }
     voice.silence();
     widget.leave();
   }
@@ -522,8 +532,8 @@ class _LessonStageState extends State<LessonStage> {
           child: CanvasScene(
             voice: voice,
             board: NotificationListener<CanvasLeaving>(
-              onNotification: (_) {
-                voice.silence();
+              onNotification: (leaving) {
+                leaving.wait(voice.partWith());
                 return true;
               },
               child: canvas(() {

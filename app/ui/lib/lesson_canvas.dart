@@ -10,7 +10,13 @@ import 'voice_controls.dart';
 
 /// A canvas is about to leave the lesson, perhaps after saving its work.
 class CanvasLeaving extends Notification {
-  const CanvasLeaving();
+  final _waits = <Future<void>>[];
+
+  /// Holds the canvas back until [task] is done, such as hearing the last words.
+  void wait(Future<void> task) => _waits.add(task);
+
+  /// Completes when nothing holds the canvas back any more.
+  Future<void> get ready => Future.wait(_waits);
 }
 
 typedef CanvasBuilder = Widget Function(VoidCallback focusReply);

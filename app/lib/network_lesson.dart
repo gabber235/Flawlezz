@@ -296,8 +296,9 @@ class NetworkLessonState extends State<NetworkLesson> {
 
   Future<void> finish() async {
     if (leaving) return;
-    const CanvasLeaving().dispatch(context);
+    final goodbye = CanvasLeaving()..dispatch(context);
     setState(() => leaving = true);
+    await goodbye.ready;
     if (await settle()) await widget.leave();
     if (mounted) setState(() => leaving = false);
   }

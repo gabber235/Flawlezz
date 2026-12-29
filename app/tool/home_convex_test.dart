@@ -155,12 +155,13 @@ void main() {
           return button.evaluate().isEmpty ||
               t.widget<ButtonStyleButton>(button.first).enabled;
         }
+        // The words can go for a moment, when what showed them is covered by a
+        // page that is still loading them.
+        final shown = find.text(label).evaluate().lastOrNull;
+        if (shown == null) return false;
         Scrollable.maybeOf(
-          find.text(label).evaluate().last,
-        )?.position.ensureVisible(
-          find.text(label).evaluate().last.renderObject!,
-          alignment: .5,
-        );
+          shown,
+        )?.position.ensureVisible(shown.renderObject!, alignment: .5);
         return false;
       });
       await t.tap(ready.last);
