@@ -73,6 +73,10 @@ describe("home chat", () => {
 		expect(await said(ada, threadId)).toEqual([["assistant", scriptedReply]]);
 		const [system, note] = lastPrompt();
 		expect(system?.text).toContain("home screen");
+		expect(system?.text).toContain("one open invitation");
+		expect(system?.text).toContain("Reserve buttons for logistics");
+		expect(system?.text).toContain(":::card[");
+		expect(system?.text).not.toContain("Include an unsure option");
 		expect(note?.role).toBe("user");
 		expect(note?.text).toContain("Note from the app");
 		expect(note?.text).toContain("first visit");

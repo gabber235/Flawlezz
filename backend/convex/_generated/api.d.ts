@@ -30,13 +30,16 @@ import type * as notes from "../notes.js";
 import type * as profile from "../profile.js";
 import type * as prompt from "../prompt.js";
 import type * as recall from "../recall.js";
+import type * as scenes from "../scenes.js";
 import type * as scripted from "../scripted.js";
 import type * as seal from "../seal.js";
 import type * as shown from "../shown.js";
+import type * as sources from "../sources.js";
 import type * as tools from "../tools.js";
 import type * as trials from "../trials.js";
 import type * as tutor from "../tutor.js";
 import type * as usage from "../usage.js";
+import type * as web from "../web.js";
 
 import type {
   ApiFromModules,
@@ -67,13 +70,16 @@ declare const fullApi: ApiFromModules<{
   profile: typeof profile;
   prompt: typeof prompt;
   recall: typeof recall;
+  scenes: typeof scenes;
   scripted: typeof scripted;
   seal: typeof seal;
   shown: typeof shown;
+  sources: typeof sources;
   tools: typeof tools;
   trials: typeof trials;
   tutor: typeof tutor;
   usage: typeof usage;
+  web: typeof web;
 }>;
 
 /**

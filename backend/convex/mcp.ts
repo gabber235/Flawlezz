@@ -98,13 +98,21 @@ function adminServer(ctx: ActionCtx, admin: Admin): McpServer {
 
 	tool(
 		"create_invite",
-		"Make an invite to a free trial on our key. Returns the code; it is shown only now.",
+		"Create a single-use invite. Specify days for a one-time trial or renewal=weekly for a fresh budget every seven days from redemption until ended. Unused credit expires. The code is shown once.",
 		z.object({
-			budgetUsd: z.number().describe("Trial budget in US dollars, up to 500"),
+			budgetUsd: z
+				.number()
+				.positive()
+				.max(500)
+				.describe("US dollars per week or per one-time trial"),
+			renewal: z.literal("weekly").optional(),
 			days: z
 				.number()
 				.int()
-				.describe("How long the trial lasts, 1 to 365 days"),
+				.min(1)
+				.max(365)
+				.optional()
+				.describe("Required for one-time trials. Omit for weekly allowances."),
 			note: z
 				.string()
 				.optional()
@@ -145,7 +153,7 @@ function adminServer(ctx: ActionCtx, admin: Admin): McpServer {
 
 	tool(
 		"list_trials",
-		"The latest 200 trials with their learner, budget, spend, end and state.",
+		"The latest 200 trials. For weekly allowances, spend is this week's usage and endsAt is the next refill unless cancelled.",
 		z.object({}),
 		async () =>
 			(
@@ -158,10 +166,11 @@ function adminServer(ctx: ActionCtx, admin: Admin): McpServer {
 
 	tool(
 		"change_trial",
-		"Set a trial's budget, extend it by some days, or end it.",
+		"Set the budget without clearing spend, extend a one-time trial, or end access and all refills immediately. To convert a current trial to an ongoing allowance, explicitly set renewal=weekly and budgetUsd. Refills follow the original redemption time.",
 		z.object({
 			trialId: z.string(),
 			budgetUsd: z.number().optional(),
+			renewal: z.literal("weekly").optional(),
 			extendDays: z.number().int().optional(),
 			end: z.boolean().optional(),
 		}),

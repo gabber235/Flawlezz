@@ -10,6 +10,9 @@ export const provider = v.union(
 );
 export type Provider = typeof provider.type;
 
+// Missing on all existing, one-time invites and trials.
+export const renewal = v.optional(v.literal("weekly"));
+
 // People, sessions and sign in methods live in the Better Auth component's own tables. Our
 // tables refer to a person by the Better Auth user id, which is the subject of their Convex
 // identity.
@@ -52,6 +55,18 @@ export default defineSchema({
 		.index("by_user", ["userId"])
 		.index("by_user_activity", ["userId", "lastActivityAt"])
 		.index("by_user_launch", ["userId", "launch.key"]),
+
+	// Saved states of a lesson's editable scene (convex/scenes.ts), newest revision current. A
+	// row never changes; the oldest are deleted past a limit. The app names each save with
+	// `operationId`, so a retry finds its checkpoint instead of adding another.
+	sceneCheckpoints: defineTable({
+		lessonId: v.id("lessons"),
+		revision: v.number(),
+		operationId: v.string(),
+		scene: v.string(),
+	})
+		.index("by_lesson_revision", ["lessonId", "revision"])
+		.index("by_lesson_operation", ["lessonId", "operationId"]),
 
 	// A text the learner saved in their Library to study (convex/materials.ts). `chars` is its
 	// length in code points; neither it nor the text changes after it is saved. The app names the
@@ -115,6 +130,7 @@ export default defineSchema({
 		codeHash: v.string(),
 		budgetUsd: v.number(),
 		days: v.number(),
+		renewal,
 		note: v.optional(v.string()),
 		createdBy: v.string(),
 		redeemedBy: v.optional(v.string()),
@@ -122,13 +138,15 @@ export default defineSchema({
 		revoked: v.optional(v.boolean()),
 	}).index("by_code", ["codeHash"]),
 
-	// A learner's free trial: lessons on our key until the budget is spent or it ends.
+	// For weekly allowances these are the spend and end of the last recorded
+	// period. The current period is derived on read and persisted with usage.
 	trials: defineTable({
 		userId: v.string(),
 		inviteId: v.id("invites"),
 		budgetUsd: v.number(),
 		spentUsd: v.number(),
 		endsAt: v.number(),
+		renewal,
 		ended: v.optional(v.boolean()),
 	}).index("by_user", ["userId"]),
 
@@ -137,7 +155,12 @@ export default defineSchema({
 	usage: defineTable({
 		userId: v.string(),
 		threadId: v.optional(v.string()),
-		kind: v.union(v.literal("tutor"), v.literal("judge"), v.literal("embed")),
+		kind: v.union(
+			v.literal("tutor"),
+			v.literal("judge"),
+			v.literal("embed"),
+			v.literal("search"),
+		),
 		provider: v.string(),
 		model: v.string(),
 		inputTokens: v.number(),

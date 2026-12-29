@@ -226,6 +226,37 @@ step(
 	(await call(admin, "revoke_invite", { inviteId: invite.inviteId })).isError,
 	false,
 );
+const weekly = await call(admin, "create_invite", {
+	budgetUsd: 5,
+	renewal: "weekly",
+});
+step("weekly invite made without an expiry", weekly.isError, false);
+const { inviteId } = JSON.parse(weekly.text) as { inviteId: string };
+const allowances = JSON.parse((await call(admin, "list_invites")).text) as {
+	inviteId: string;
+	renewal?: string;
+}[];
+step(
+	"weekly invite retains its cadence",
+	allowances.find((i) => i.inviteId === inviteId)?.renewal,
+	"weekly",
+);
+step(
+	"weekly invite revoked before redemption",
+	(await call(admin, "revoke_invite", { inviteId })).isError,
+	false,
+);
+step(
+	"weekly invite with a fixed duration refused",
+	(
+		await call(admin, "create_invite", {
+			budgetUsd: 5,
+			renewal: "weekly",
+			days: 7,
+		})
+	).isError,
+	true,
+);
 step(
 	"bad archive key refused",
 	(await call(admin, "read_log", { archiveKey: "../secrets" })).text,

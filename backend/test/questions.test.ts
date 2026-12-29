@@ -1,6 +1,7 @@
 // Questions the tutor puts on screen in a lesson, and what the learner sees of its tools.
 
 import { beforeEach, describe, expect, test } from "bun:test";
+import process from "node:process";
 import type { LanguageModelV4Content } from "@ai-sdk/provider";
 import type { StreamArgs } from "@convex-dev/agent";
 import { api, internal } from "../convex/_generated/api.js";
@@ -57,6 +58,94 @@ const call = (
 	toolCallId,
 	toolName,
 	input: JSON.stringify(input),
+});
+
+test("the lesson writer publishes one bounded drawing with a text fallback and no tool internals", async () => {
+	const previous = process.env.FLAWLEZZ_CANVAS_WRITER;
+	try {
+		delete process.env.FLAWLEZZ_CANVAS_WRITER;
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		await lessonAfter(t, ada, "Hello");
+		expect(scriptedTools.at(-1)).not.toContain("draw_diagram");
+		process.env.FLAWLEZZ_CANVAS_WRITER = "1";
+		await ada.mutation(api.home.open, {
+			visitKey: "visit-0002",
+			provider: "anthropic",
+		});
+		await settle(t);
+		expect(scriptedTools.at(-1)).not.toContain("draw_diagram");
+		const drawing = {
+			title: "Incline",
+			prompt: "Where would you draw the normal?",
+			description: "A ramp slopes up to the right.",
+			lines: [{ x1: 40, y1: 250, x2: 540, y2: 80 }],
+			labels: [{ x: 260, y: 115, text: "ramp" }],
+		};
+		scriptedSteps.next = [
+			[
+				call("draw_diagram", {
+					...drawing,
+					lines: [{ x1: 0, y1: 0, x2: 720, y2: 20 }],
+				}),
+			],
+			[call("draw_diagram", { ...drawing, privateNote: "Hidden" })],
+		];
+		const threadId = await lessonAfter(t, ada, "Draw an incline");
+		expect(scriptedTools.at(-1)).toContain("draw_diagram");
+		delete process.env.FLAWLEZZ_CANVAS_WRITER;
+		const row = (await read(ada, threadId)).page.at(-1);
+		expect(row?.question).toEqual({ kind: "diagram", ...drawing });
+		expect(row?.parts).toEqual([
+			{ type: "text", text: drawing.description + "\n\n" + drawing.prompt },
+		]);
+		expect(await ada.mutation(api.lessons.retry, { threadId })).toBe(false);
+	} finally {
+		if (previous === undefined) delete process.env.FLAWLEZZ_CANVAS_WRITER;
+		else process.env.FLAWLEZZ_CANVAS_WRITER = previous;
+	}
+});
+
+test("the network desk is opt-in and only a validated lesson request ends a turn", async () => {
+	const previous = process.env.FLAWLEZZ_NETWORK_DESK;
+	try {
+		delete process.env.FLAWLEZZ_NETWORK_DESK;
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		await lessonAfter(t, ada, "Hello");
+		expect(scriptedTools.at(-1)).not.toContain("network_desk");
+		process.env.FLAWLEZZ_NETWORK_DESK = "1";
+		await ada.mutation(api.home.open, {
+			visitKey: "visit-0001",
+			provider: "anthropic",
+		});
+		await settle(t);
+		expect(scriptedTools.at(-1)).not.toContain("network_desk");
+		const prompt = "What still works when one cable fails?";
+		scriptedSteps.next = [
+			[call("network_desk", { prompt, setup: "delete" })],
+			[
+				call("network_desk", {
+					prompt,
+					setup: "outage",
+					privateNote: "Hidden",
+				}),
+			],
+		];
+		const threadId = await lessonAfter(t, ada, "Try a failure");
+		expect(scriptedTools.at(-1)).toContain("network_desk");
+		const rows = (await read(ada, threadId)).page;
+		expect(rows.at(-1)?.question).toEqual({
+			kind: "network",
+			prompt,
+			setup: "outage",
+		});
+		expect(rows.at(-1)?.parts).toEqual([{ type: "text", text: prompt }]);
+		expect(await ada.mutation(api.lessons.retry, { threadId })).toBe(false);
+	} finally {
+		if (previous === undefined) delete process.env.FLAWLEZZ_NETWORK_DESK;
+		else process.env.FLAWLEZZ_NETWORK_DESK = previous;
+	}
 });
 
 describe("a question on screen", () => {

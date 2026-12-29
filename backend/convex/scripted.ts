@@ -163,6 +163,24 @@ export const scriptedJudge = (keep: number[]): LanguageModelV4 => {
 	return model;
 };
 
+/** Every prompt the scripted web search was sent, newest last. */
+export const scriptedWebPrompts: LanguageModelV4Prompt[] = [];
+
+/** What the scripted web search answers with. A test sets it; without it nothing is found. */
+export const scriptedWeb: { content: LanguageModelV4Content[] } = {
+	content: [],
+};
+
+export const scriptedWebSearch = (): LanguageModelV4 => {
+	const model = mockModel({ content: scriptedWeb.content });
+	const answer = model.doGenerate.bind(model);
+	model.doGenerate = (options) => {
+		scriptedWebPrompts.push(options.prompt);
+		return answer(options);
+	};
+	return model;
+};
+
 const dims = 64;
 const words = (text: string) => text.toLowerCase().match(/\p{L}+/gu) ?? [];
 

@@ -28,7 +28,7 @@ const lessonOf = (ctx: QueryCtx, threadId: string) =>
 		.unique();
 
 /** The learner's own lesson, or an error: nobody reads or writes someone else's lesson. */
-async function ownLesson(ctx: QueryCtx, threadId: string) {
+export async function ownLesson(ctx: QueryCtx, threadId: string) {
 	const userId = await signedIn(ctx);
 	const lesson = await lessonOf(ctx, threadId);
 	if (!lesson || lesson.userId !== userId) {

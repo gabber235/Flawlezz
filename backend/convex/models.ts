@@ -5,6 +5,7 @@ import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
 import type { EmbeddingModelV4, LanguageModelV4 } from "@ai-sdk/provider";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
+import type { ToolSet } from "ai";
 import type { Provider } from "./schema.ts";
 
 export const defaultModels = {
@@ -69,6 +70,49 @@ export function judgeModel(
 			return createGoogleGenerativeAI({ apiKey })(id);
 		case "openrouter":
 			return openRouterChat(apiKey, id);
+	}
+}
+
+/** A model and the provider's own search tool, ready for one generateText call. */
+export type WebSearcher = { model: LanguageModelV4; tools?: ToolSet };
+
+/** The provider's cheap helper model with whole web search, limited to one search where it can be. */
+export function webSearcher(provider: Provider, apiKey: string): WebSearcher {
+	const id = helperModels[provider].judge;
+	switch (provider) {
+		case "anthropic": {
+			const anthropic = createAnthropic({ apiKey });
+			return {
+				model: anthropic(id),
+				tools: {
+					web_search: anthropic.tools.webSearch_20250305({ maxUses: 1 }),
+				},
+			};
+		}
+		case "openai": {
+			const openai = createOpenAI({ apiKey });
+			return {
+				model: openai(id),
+				tools: {
+					web_search: openai.tools.webSearch({ searchContextSize: "low" }),
+				},
+			};
+		}
+		case "google": {
+			const google = createGoogleGenerativeAI({ apiKey });
+			return {
+				model: google(id),
+				tools: { google_search: google.tools.googleSearch({}) },
+			};
+		}
+		case "openrouter":
+			// The plugin searches exactly once per call, and Exa returns the text it found.
+			return {
+				model: createOpenRouter({ apiKey })(id, {
+					usage: { include: true },
+					plugins: [{ id: "web", engine: "exa", max_results: 5 }],
+				}),
+			};
 	}
 }
 

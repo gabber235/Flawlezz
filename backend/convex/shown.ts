@@ -14,9 +14,13 @@ import { activityOf, type Question, questionIn } from "./tools.ts";
 
 /** A question as plain text, for an app that does not draw questions. */
 export const spelledOut = (q: Question) =>
-	q.kind === "number"
-		? `${q.prompt}${q.unit ? ` (${q.unit})` : ""}`
-		: [q.prompt, ...q.options.map((o) => `- ${o}`)].join("\n");
+	q.kind === "diagram"
+		? [q.description, q.prompt].join("\n\n")
+		: q.kind === "network"
+			? q.prompt
+			: q.kind === "number"
+				? `${q.prompt}${q.unit ? ` (${q.unit})` : ""}`
+				: [q.prompt, ...q.options.map((o) => `- ${o}`)].join("\n");
 
 /**
  * What the learner may see of a turn: its words, the question it put on screen once the turn is

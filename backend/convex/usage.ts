@@ -1,9 +1,9 @@
-// Usage: tokens and cost of every model call, the tutor's and memory's helpers'. A trial
-// lesson's calls are charged to the learner's trial.
+// Usage: tokens and cost of every model call: the tutor's, memory's helpers' and web searches'.
+// A trial lesson's calls are charged to the learner's trial.
 
 import { v } from "convex/values";
 import { internalMutation, internalQuery } from "./_generated/server.js";
-import { trialOf } from "./trials.ts";
+import { trialOf, trialPeriod } from "./trials.ts";
 
 // Our hosted trial model's price per million tokens, used only when OpenRouter does not
 // report a call's cost, so a trial is never charged nothing.
@@ -35,6 +35,7 @@ const kind = v.union(
 	v.literal("tutor"),
 	v.literal("judge"),
 	v.literal("embed"),
+	v.literal("search"),
 );
 
 export const record = internalMutation({
@@ -62,7 +63,10 @@ export const record = internalMutation({
 		if (args.trial && costUsd) {
 			const trial = await trialOf(ctx.db, args.userId);
 			if (trial) {
-				await ctx.db.patch(trial._id, { spentUsd: trial.spentUsd + costUsd });
+				// Reset and debit in the same transaction, including the first
+				// concurrent tutor or helper calls after a weekly boundary.
+				const { endsAt, spentUsd } = trialPeriod(trial, Date.now());
+				await ctx.db.patch(trial._id, { endsAt, spentUsd: spentUsd + costUsd });
 			}
 		}
 		return null;
@@ -95,13 +99,13 @@ export const summary = internalQuery({
 							.eq("userId", args.userId as string)
 							.gte("_creationTime", args.since),
 					)
-					.take(20000)
+					.take(20_000)
 			: await ctx.db
 					.query("usage")
 					.withIndex("by_creation_time", (q) =>
 						q.gte("_creationTime", args.since),
 					)
-					.take(20000);
+					.take(20_000);
 		const totals = new Map<
 			string,
 			{
@@ -133,7 +137,7 @@ export const summary = internalQuery({
 		}
 		return [...totals.values()].map((t) => ({
 			...t,
-			costUsd: Math.round(t.costUsd * 10000) / 10000,
+			costUsd: Math.round(t.costUsd * 10_000) / 10_000,
 		}));
 	},
 });

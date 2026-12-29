@@ -8,7 +8,7 @@ import {
 	internalQuery,
 	type QueryCtx,
 } from "./_generated/server.js";
-import { trialOf } from "./trials.ts";
+import { adminTrial, adminTrialFields, trialOf } from "./trials.ts";
 
 /** Admins are the verified accounts whose email is listed in ADMIN_EMAILS (comma separated). */
 const adminEmails = () =>
@@ -70,15 +70,7 @@ export const learner = internalQuery({
 			email: v.string(),
 			createdAt: v.number(),
 			logsKept: v.boolean(),
-			trial: v.union(
-				v.object({
-					trialId: v.id("trials"),
-					budgetUsd: v.number(),
-					spentUsd: v.number(),
-					endsAt: v.number(),
-				}),
-				v.null(),
-			),
+			trial: v.union(v.object(adminTrialFields), v.null()),
 			lessons: v.array(
 				v.object({
 					threadId: v.string(),
@@ -108,12 +100,7 @@ export const learner = internalQuery({
 			email: user.email,
 			createdAt: user.createdAt,
 			logsKept: !optOut,
-			trial: trial && {
-				trialId: trial._id,
-				budgetUsd: trial.budgetUsd,
-				spentUsd: Math.round(trial.spentUsd * 10_000) / 10_000,
-				endsAt: trial.endsAt,
-			},
+			trial: trial && adminTrial(trial, Date.now()),
 			lessons: lessons.map((l) => ({
 				threadId: l.threadId,
 				startedAt: l._creationTime,

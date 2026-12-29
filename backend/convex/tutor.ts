@@ -16,7 +16,14 @@ import { profileSection } from "./profile.ts";
 import { homeInstructions, tutorInstructions } from "./prompt.ts";
 import { tutorContext } from "./recall.ts";
 import { scriptedTutor } from "./scripted.ts";
-import { homeTools, questionIn, tutorTools } from "./tools.ts";
+import {
+	drawDiagram,
+	homeTools,
+	networkDesk,
+	questionIn,
+	searchForTurn,
+	tutorTools,
+} from "./tools.ts";
 
 export { scriptedReply } from "./scripted.ts";
 
@@ -103,7 +110,18 @@ export const reply = tutor.generateAction<object, DataModel, ToolSet>({
 				.filter(Boolean)
 				.join("\n\n"),
 			// The home chat plans and remembers but never grades: grades come from lessons.
-			tools: home ? homeTools : tutorTools,
+			tools: home
+				? { ...homeTools, search_sources: searchForTurn() }
+				: {
+						...tutorTools,
+						search_sources: searchForTurn(),
+						...(process.env.FLAWLEZZ_NETWORK_DESK === "1"
+							? { network_desk: networkDesk }
+							: {}),
+						...(process.env.FLAWLEZZ_CANVAS_WRITER === "1"
+							? { draw_diagram: drawDiagram }
+							: {}),
+					},
 		};
 	},
 });

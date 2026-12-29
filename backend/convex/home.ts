@@ -195,7 +195,7 @@ export async function openingNote(
 const visitKeyPattern = /^[A-Za-z0-9_-]{8,64}$/;
 
 /**
- * Opens a home visit and has the tutor greet the learner with a proposed next step. The app
+ * Opens a home visit and has the tutor ask what the learner wants to work on. The app
  * makes a new `visitKey` (a random id) each time the learner comes to the home screen on
  * purpose, and sends the same key again on a reconnect or retry: the same key returns the same
  * visit, with no second greeting. `provider` picks the key that answers, as in lessons.start;
