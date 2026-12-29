@@ -244,7 +244,10 @@ class CalendarLeaf extends StatelessWidget {
               focusColor: s.lavender.withValues(alpha: .26),
               onTap: onPressed,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 148),
+                // Narrow enough on a phone to sit beside the goal's button.
+                constraints: BoxConstraints(
+                  minWidth: MediaQuery.sizeOf(context).width < 480 ? 126 : 148,
+                ),
                 child: IntrinsicWidth(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

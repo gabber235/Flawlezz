@@ -372,129 +372,137 @@ class _HomeStageState extends State<HomeStage>
     final still = MediaQuery.disableAnimationsOf(context);
     final opening = widget.turns.length <= 1;
     _locateBird();
-    return Scaffold(
-      body: TutorSky(
-        reading: !opening,
-        drift: true,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final compact = box.maxHeight < 460;
-            final wide = box.maxWidth >= 680;
-            final gutter = wide ? 88.0 : 0.0;
-            final inset = wide ? 36.0 : 14.0;
-            final navigation = HomeNavigation(
-              width: box.maxWidth,
-              payment: widget.payment,
-              history: _away(widget.history),
-              library: _away(widget.library),
-              memory: _away(widget.memory),
-              manage: _away(widget.connections),
-              balance: widget.balance,
-              options: widget.options,
-              switchTo: switch (widget.switchTo) {
-                null => null,
-                final go => (provider) {
-                  _voice.silence();
-                  go(provider);
+    return Theme(
+      data: s.onSky(Theme.of(context)),
+      child: Scaffold(
+        body: TutorSky(
+          reading: !opening,
+          drift: true,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final compact = box.maxHeight < 460;
+              final wide = box.maxWidth >= 680;
+              final gutter = wide ? 88.0 : 0.0;
+              final inset = wide ? 36.0 : 14.0;
+              final navigation = HomeNavigation(
+                width: box.maxWidth,
+                payment: widget.payment,
+                history: _away(widget.history),
+                library: _away(widget.library),
+                memory: _away(widget.memory),
+                manage: _away(widget.connections),
+                balance: widget.balance,
+                options: widget.options,
+                switchTo: switch (widget.switchTo) {
+                  null => null,
+                  final go => (provider) {
+                    _voice.silence();
+                    go(provider);
+                  },
                 },
-              },
-            );
-            return Padding(
-              padding: EdgeInsets.symmetric(horizontal: inset),
-              child: Column(
-                children: [
-                  if (box.maxHeight > 240)
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: compact ? 0 : 9),
-                      child: navigation,
-                    ),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, space) {
-                        final top = opening
-                            ? ((space.maxHeight - 240) * .42).clamp(20.0, 260.0)
-                            : ((space.maxHeight - 630) * .28).clamp(
-                                20.0,
-                                100.0,
-                              );
-                        return ShaderMask(
-                          blendMode: BlendMode.dstIn,
-                          shaderCallback: (rect) {
-                            final edge = (18 / rect.height).clamp(0.0, .3);
-                            return LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: const [
-                                Colors.transparent,
-                                Colors.white,
-                                Colors.white,
-                                Colors.transparent,
-                              ],
-                              stops: [0, edge, 1 - edge, 1],
-                            ).createShader(rect);
-                          },
-                          child: SingleChildScrollView(
-                            controller: scroll,
-                            physics: opening ? null : const _ChatPhysics(),
-                            keyboardDismissBehavior:
-                                ScrollViewKeyboardDismissBehavior.onDrag,
-                            child: Center(
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxWidth: 660 + gutter,
-                                ),
-                                child: AnimatedPadding(
-                                  duration: still
-                                      ? Duration.zero
-                                      : const Duration(milliseconds: 570),
-                                  curve: Curves.easeInOut,
-                                  padding: EdgeInsets.only(
-                                    top: top,
-                                    bottom: 18,
-                                  ),
-                                  child: _conversation(s, gutter, still),
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  if (!widget.retryStart)
-                    ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: 660 + gutter),
-                      child: Padding(
-                        padding: EdgeInsets.only(left: gutter),
-                        child: Column(
-                          children: [
-                            if (widget.resume case final lesson?
-                                when box.maxHeight > 480)
-                              _Resume(lesson, open: _away(lesson.open)),
-                            // Large text over a keyboard can ask for more room
-                            // than there is.
-                            ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxHeight: math.max(
-                                  96,
-                                  box.maxHeight -
-                                      (box.maxHeight > 240 ? 76 : 0),
-                                ),
-                              ),
-                              child: SingleChildScrollView(
-                                primary: false,
-                                reverse: true,
-                                child: _composer(s, compact),
-                              ),
-                            ),
-                          ],
+              );
+              return Padding(
+                padding: EdgeInsets.symmetric(horizontal: inset),
+                child: Column(
+                  children: [
+                    if (box.maxHeight > 240)
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: compact ? 0 : 9,
                         ),
+                        child: navigation,
+                      ),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, space) {
+                          final top = opening
+                              ? ((space.maxHeight - 240) * .42).clamp(
+                                  20.0,
+                                  260.0,
+                                )
+                              : ((space.maxHeight - 630) * .28).clamp(
+                                  20.0,
+                                  100.0,
+                                );
+                          return ShaderMask(
+                            blendMode: BlendMode.dstIn,
+                            shaderCallback: (rect) {
+                              final edge = (18 / rect.height).clamp(0.0, .3);
+                              return LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: const [
+                                  Colors.transparent,
+                                  Colors.white,
+                                  Colors.white,
+                                  Colors.transparent,
+                                ],
+                                stops: [0, edge, 1 - edge, 1],
+                              ).createShader(rect);
+                            },
+                            child: SingleChildScrollView(
+                              controller: scroll,
+                              physics: opening ? null : const _ChatPhysics(),
+                              keyboardDismissBehavior:
+                                  ScrollViewKeyboardDismissBehavior.onDrag,
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: 660 + gutter,
+                                  ),
+                                  child: AnimatedPadding(
+                                    duration: still
+                                        ? Duration.zero
+                                        : const Duration(milliseconds: 570),
+                                    curve: Curves.easeInOut,
+                                    padding: EdgeInsets.only(
+                                      top: top,
+                                      bottom: 18,
+                                    ),
+                                    child: _conversation(s, gutter, still),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
-                ],
-              ),
-            );
-          },
+                    if (!widget.retryStart)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: 660 + gutter),
+                        child: Padding(
+                          padding: EdgeInsets.only(left: gutter),
+                          child: Column(
+                            children: [
+                              if (widget.resume case final lesson?
+                                  when box.maxHeight > 480)
+                                _Resume(lesson, open: _away(lesson.open)),
+                              // Large text over a keyboard can ask for more room
+                              // than there is.
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxHeight: math.max(
+                                    96,
+                                    box.maxHeight -
+                                        (box.maxHeight > 240 ? 76 : 0),
+                                  ),
+                                ),
+                                child: SingleChildScrollView(
+                                  primary: false,
+                                  reverse: true,
+                                  child: _composer(s, compact),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -878,6 +886,9 @@ class _HomeStageState extends State<HomeStage>
                                   TextButton(
                                     style: TextButton.styleFrom(
                                       foregroundColor: s.secondary,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                      ),
                                     ),
                                     onPressed: canSuggest
                                         ? () => send(

@@ -78,6 +78,36 @@ class Study {
         'packages/visual_kit/NotoSansMath',
         'packages/visual_kit/NotoSansKR',
       ],
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: sheet,
+        contentTextStyle: TextStyle(
+          fontFamily: reading,
+          color: ink,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: line),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: sheet,
+        surfaceTintColor: Colors.transparent,
+        constraints: const BoxConstraints(minWidth: 280, maxWidth: 500),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: line),
+        ),
+        titleTextStyle: title(24),
+        contentTextStyle: TextStyle(
+          fontFamily: reading,
+          color: ink,
+          fontSize: 16,
+          height: 1.45,
+        ),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(48, 48),

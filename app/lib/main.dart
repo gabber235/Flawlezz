@@ -3,6 +3,7 @@ import 'package:learner_ui/composition/experiments.dart';
 import 'package:learner_ui/connection.dart';
 import 'package:learner_ui/covered.dart';
 import 'package:learner_ui/home.dart';
+import 'package:learner_ui/home_palette.dart';
 import 'package:learner_ui/lesson_ink.dart';
 import 'package:learner_ui/passage.dart';
 import 'package:learner_ui/picture.dart';
@@ -291,21 +292,24 @@ class _GateState extends State<_Gate> {
           : paymentLabel(selected);
       final yes = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text('Start a new chat with $name?'),
-          content: const Text(
-            'You’ll lose your draft and close this chat. The new connection covers the greeting, replies and lessons.',
+        builder: (context) => Theme(
+          data: Study.of(context).onSky(Theme.of(context)),
+          child: AlertDialog(
+            title: Text('Start a new chat with $name?'),
+            content: Text(
+              'You’ll lose your draft and won’t be able to reopen this chat. New chats and lessons will use $name. Past lessons stay in History and keep their original connection.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Start new chat'),
+              ),
+            ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Start new chat'),
-            ),
-          ],
         ),
       );
       if (!mounted || busy || yes != true || current != home) return;

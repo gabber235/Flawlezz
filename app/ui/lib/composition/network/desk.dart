@@ -1299,19 +1299,12 @@ class _NetworkDeskState extends State<NetworkDesk>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: plum,
-        title: Text(
-          'Remove ${book.labels[removing]}?',
-          style: Study.of(context).title(21).copyWith(color: cream),
-        ),
-        content: const Text(
-          'This deletes the drawing. You can’t undo it.',
-          style: TextStyle(color: cream),
-        ),
+        title: Text('Remove ${book.labels[removing]}?'),
+        content: const Text('This deletes the drawing. You can’t undo it.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep', style: TextStyle(color: mint)),
+            child: const Text('Keep'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),

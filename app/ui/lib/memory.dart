@@ -263,20 +263,8 @@ class _MemoryStageState extends State<MemoryStage> {
         ?..clearSnackBars()
         ..showSnackBar(
           SnackBar(
-            behavior: SnackBarBehavior.floating,
             width: math.min(420, MediaQuery.sizeOf(context).width - 36),
-            backgroundColor: Study.of(context).action,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            content: Text(
-              done,
-              style: TextStyle(
-                fontFamily: Study.reading,
-                fontSize: 16,
-                color: Study.of(context).onAction,
-              ),
-            ),
+            content: Text(done),
           ),
         );
     }
@@ -285,22 +273,13 @@ class _MemoryStageState extends State<MemoryStage> {
   @override
   Widget build(BuildContext context) {
     final s = Study.of(context);
-    final theme = Theme.of(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (popped, _) {
         if (!popped) _back();
       },
       child: Theme(
-        data: theme.copyWith(
-          colorScheme: theme.colorScheme.copyWith(
-            primary: s.action,
-            onPrimary: s.onAction,
-            surface: s.panel,
-            onSurfaceVariant: s.secondary,
-            outlineVariant: s.rim,
-          ),
-        ),
+        data: s.onSky(Theme.of(context)),
         child: ScaffoldMessenger(
           key: messenger,
           child: Scaffold(
@@ -370,29 +349,20 @@ class _MemoryStageState extends State<MemoryStage> {
 
   Widget _page(Study s, bool wide, double width) {
     final memory = widget.memory;
-    final title = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            'What your tutor remembers',
-            style: s.title(wide ? 48 : 34),
-          ),
-        ),
-        const SizedBox(height: 12),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: Text(
-            'Your tutor uses these notes to plan lessons. You can edit or delete them anytime.',
-            style: TextStyle(color: s.secondary, fontSize: 18),
-          ),
-        ),
-      ],
+    final heading = Semantics(
+      header: true,
+      child: Text('What your tutor remembers', style: s.title(wide ? 48 : 34)),
+    );
+    final about = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 520),
+      child: Text(
+        'Your tutor uses these notes to plan lessons. You can edit or delete them anytime.',
+        style: TextStyle(color: s.secondary, fontSize: 18),
+      ),
     );
     final art = MemoryConstellation(
       notes: memory?.notes.length ?? 0,
-      width: wide ? 280 : 168,
+      width: wide ? 280 : 116,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -400,16 +370,28 @@ class _MemoryStageState extends State<MemoryStage> {
         if (wide)
           Row(
             children: [
-              Expanded(child: title),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [heading, const SizedBox(height: 12), about],
+                ),
+              ),
               const SizedBox(width: 32),
               art,
               const SizedBox(width: 24),
             ],
           )
         else ...[
-          Align(alignment: AlignmentDirectional.centerStart, child: art),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: heading),
+              const SizedBox(width: 12),
+              art,
+            ],
+          ),
           const SizedBox(height: 14),
-          title,
+          about,
         ],
         SizedBox(height: wide ? 28 : 24),
         if (memory == null)
@@ -581,6 +563,7 @@ class _MemoryStageState extends State<MemoryStage> {
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
     final goal = memory.goal;
     final Widget words;
+    Widget? change;
     if (panel?.part == _Part.goal) {
       words = _editor(
         s,
@@ -598,6 +581,11 @@ class _MemoryStageState extends State<MemoryStage> {
         },
       );
     } else {
+      change = LessonKey(
+        icon: Icons.edit_outlined,
+        label: goal == null ? 'Add a goal' : 'Change goal',
+        onPressed: saving ? null : () => _open(_Part.goal, text: goal ?? ''),
+      );
       words = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -607,14 +595,6 @@ class _MemoryStageState extends State<MemoryStage> {
           ),
           const SizedBox(height: 6),
           Text(goal ?? 'No goal yet', style: s.title(28)),
-          const SizedBox(height: 14),
-          LessonKey(
-            icon: Icons.edit_outlined,
-            label: goal == null ? 'Add a goal' : 'Change goal',
-            onPressed: saving
-                ? null
-                : () => _open(_Part.goal, text: goal ?? ''),
-          ),
         ],
       );
     }
@@ -638,17 +618,32 @@ class _MemoryStageState extends State<MemoryStage> {
                 if (beside)
                   Row(
                     children: [
-                      Expanded(child: words),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            words,
+                            if (change != null) ...[
+                              const SizedBox(height: 14),
+                              change,
+                            ],
+                          ],
+                        ),
+                      ),
                       const SizedBox(width: 28),
                       leaf,
                     ],
                   )
                 else ...[
                   words,
-                  const SizedBox(height: 22),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: leaf,
+                  const SizedBox(height: 18),
+                  // Side by side while both fit, with larger text below.
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 18,
+                    children: [?change, leaf],
                   ),
                 ],
                 // The calendar opens under the leaf.

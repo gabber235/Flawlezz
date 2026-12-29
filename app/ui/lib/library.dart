@@ -771,32 +771,15 @@ class _LibraryStageState extends State<LibraryStage> {
   }
 
   ThemeData _theme(Study s) {
-    final base = Theme.of(context);
-    return base.copyWith(
-      colorScheme: base.colorScheme.copyWith(
-        primary: s.action,
-        onPrimary: s.onAction,
-      ),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: s.action,
-        selectionColor: s.lavender.withValues(alpha: .3),
-        selectionHandleColor: s.action,
-      ),
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: s.panel,
-        contentTextStyle: TextStyle(
-          fontFamily: Study.reading,
-          color: s.ink,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: s.rim),
-        ),
-      ),
-    );
+    return s
+        .onSky(Theme.of(context))
+        .copyWith(
+          textSelectionTheme: TextSelectionThemeData(
+            cursorColor: s.action,
+            selectionColor: s.lavender.withValues(alpha: .3),
+            selectionHandleColor: s.action,
+          ),
+        );
   }
 
   /// What a page is about beside its paper when there is room, and above it

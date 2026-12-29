@@ -11,4 +11,23 @@ extension HomePalette on Study {
   Color get action => pick(0xff55407e, 0xffded2ff, 0xff91e4cd);
   Color get onAction => pick(0xffffffff, 0xff2a1e47, 0xff133930);
   Color get secondary => pick(0xff594762, 0xffd0c8e3, 0xffc6dedb);
+
+  /// [base] in the colors of the sky, for the pages that lie on it.
+  ThemeData onSky(ThemeData base) => base.copyWith(
+    colorScheme: base.colorScheme.copyWith(
+      primary: action,
+      onPrimary: onAction,
+      surface: panel,
+      onSurfaceVariant: secondary,
+      outlineVariant: rim,
+    ),
+    snackBarTheme: base.snackBarTheme.copyWith(
+      backgroundColor: panel,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: rim),
+      ),
+    ),
+    dialogTheme: base.dialogTheme.copyWith(backgroundColor: panel),
+  );
 }
