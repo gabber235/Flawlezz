@@ -185,20 +185,14 @@ export async function answerAgain(
 }
 
 /**
- * Stops the reply being written, also one that has not begun. What the learner could already
- * read stays as the tutor's reply, so both still have it in the next turn. It is read only once
- * the writing has stopped: reading along with it conflicts with every piece still being added,
- * and then nothing would stop.
- *
- * `at` is the order of the turn the learner saw. A request that arrives after they went on must
- * not stop the next reply. Returns the order of the turn it stopped, or null when there was no
- * reply to stop: one that just finished is left as it is.
+ * Ends the reply being written, also one that has not begun, and returns the prompt it answered
+ * and the streams it was writing. Null when there was none, or when `at` is not its order.
  */
-export async function stopReply(
+export async function endReply(
 	ctx: MutationCtx,
-	{ threadId, userId }: Omit<Conversation, "place">,
+	threadId: string,
 	at?: number,
-): Promise<number | null> {
+) {
 	const { page } = await ctx.runQuery(
 		components.agent.messages.listMessagesByThreadId,
 		{
@@ -222,16 +216,36 @@ export async function stopReply(
 		order,
 		reason: "Stopped by the learner",
 	});
-	if (!stopped) return null;
-	if (live.length) {
+	return stopped ? { prompt, streamIds: live.map((s) => s.streamId) } : null;
+}
+
+/**
+ * Stops the reply being written, also one that has not begun. What the learner could already
+ * read stays as the tutor's reply, so both still have it in the next turn. It is read only once
+ * the writing has stopped: reading along with it conflicts with every piece still being added,
+ * and then nothing would stop.
+ *
+ * `at` is the order of the turn the learner saw. A request that arrives after they went on must
+ * not stop the next reply. Returns the order of the turn it stopped, or null when there was no
+ * reply to stop: one that just finished is left as it is.
+ */
+export async function stopReply(
+	ctx: MutationCtx,
+	{ threadId, userId }: Omit<Conversation, "place">,
+	at?: number,
+): Promise<number | null> {
+	const ended = await endReply(ctx, threadId, at);
+	if (!ended) return null;
+	const { prompt, streamIds } = ended;
+	if (streamIds.length) {
 		await ctx.scheduler.runAfter(0, internal.tutor.keepStopped, {
 			threadId,
 			userId,
 			promptMessageId: prompt._id,
-			streamIds: live.map((s) => s.streamId),
+			streamIds,
 		});
 	}
-	return order;
+	return prompt.order;
 }
 
 /** Saves what a stopped reply had said. */

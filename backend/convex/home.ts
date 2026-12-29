@@ -400,7 +400,16 @@ export const startLesson = mutation({
 		const visit = await ownVisit(ctx, args.threadId);
 		// A Start that already went through stands, even if the tutor proposed again since.
 		const started = visit.starts?.find((s) => s.proposalId === args.proposalId);
-		if (started) return { threadId: started.threadId };
+		// Unless the learner deleted that lesson: then they want it anew.
+		if (
+			started &&
+			(await ctx.db
+				.query("lessons")
+				.withIndex("by_thread", (q) => q.eq("threadId", started.threadId))
+				.unique())
+		) {
+			return { threadId: started.threadId };
+		}
 		const { proposal } = visit;
 		if (!proposal || proposal.id !== args.proposalId) {
 			throw new ConvexError("Proposal changed");
@@ -415,7 +424,10 @@ export const startLesson = mutation({
 			title: proposal.pick.title,
 		});
 		await ctx.db.patch(visit._id, {
-			starts: [...(visit.starts ?? []), { proposalId: proposal.id, threadId }],
+			starts: [
+				...(visit.starts ?? []).filter((s) => s !== started),
+				{ proposalId: proposal.id, threadId },
+			],
 		});
 		return { threadId };
 	},

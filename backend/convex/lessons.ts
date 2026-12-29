@@ -10,6 +10,7 @@ import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api.js";
 import type { Doc, Id } from "./_generated/dataModel.js";
 import {
+	internalMutation,
 	internalQuery,
 	type MutationCtx,
 	mutation,
@@ -22,7 +23,7 @@ import { sayOnce } from "./pictures.ts";
 import { materialAdded, ownMaterial, textOf } from "./references.ts";
 import { type Provider, provider } from "./schema.ts";
 import { notesIn, shownMessages } from "./shown.ts";
-import { answerAgain, stopReply, tutor } from "./tutor.ts";
+import { answerAgain, endReply, stopReply, tutor } from "./tutor.ts";
 
 const lessonOf = (ctx: QueryCtx, threadId: string) =>
 	ctx.db
@@ -225,6 +226,69 @@ export const finish = mutation({
 		const lesson = await ownLesson(ctx, args.threadId);
 		if (lesson.finishedAt === undefined) {
 			await ctx.db.patch(lesson._id, { finishedAt: Date.now() });
+		}
+		return null;
+	},
+});
+
+/**
+ * Deletes the learner's lesson: at once for them, and then in steps the conversation with what
+ * they drew and showed in it. What the tutor remembers about them stays, as do logged model calls
+ * (convex/logs.ts). Doing it again does nothing, and someone else's lesson looks like one that is
+ * gone.
+ */
+export const remove = mutation({
+	args: { threadId: v.string() },
+	returns: v.null(),
+	handler: async (ctx, { threadId }) => {
+		const userId = await signedIn(ctx);
+		const lesson = await lessonOf(ctx, threadId);
+		if (lesson?.userId !== userId) return null;
+		await endReply(ctx, threadId);
+		await ctx.db.delete("lessons", lesson._id);
+		await ctx.scheduler.runAfter(0, internal.lessons.clear, {
+			lessonId: lesson._id,
+			threadId,
+		});
+		return null;
+	},
+});
+
+/** Deletes what a removed lesson held, a little at a time: a drawing alone can be 900 KB. */
+export const clear = internalMutation({
+	args: { lessonId: v.id("lessons"), threadId: v.string() },
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const { lessonId, threadId } = args;
+		const drawing = await ctx.db
+			.query("drawings")
+			.withIndex("by_lesson", (q) => q.eq("lessonId", lessonId))
+			.first();
+		if (drawing) await ctx.db.delete("drawings", drawing._id);
+		const scenes = await ctx.db
+			.query("sceneCheckpoints")
+			.withIndex("by_lesson_revision", (q) => q.eq("lessonId", lessonId))
+			.take(4);
+		for (const scene of scenes) {
+			await ctx.db.delete("sceneCheckpoints", scene._id);
+		}
+		const pictures = await ctx.db
+			.query("pictures")
+			.withIndex("by_thread", (q) => q.eq("threadId", threadId))
+			.take(50);
+		for (const picture of pictures) {
+			await ctx.storage.delete(picture.file);
+			await ctx.db.delete("pictures", picture._id);
+		}
+		const recalls = await ctx.db
+			.query("recalls")
+			.withIndex("by_thread_turn", (q) => q.eq("threadId", threadId))
+			.take(50);
+		for (const recall of recalls) await ctx.db.delete("recalls", recall._id);
+		if (drawing || scenes.length || pictures.length || recalls.length) {
+			await ctx.scheduler.runAfter(0, internal.lessons.clear, args);
+		} else {
+			await tutor.deleteThreadAsync(ctx, { threadId });
 		}
 		return null;
 	},
