@@ -29,6 +29,17 @@ final books = [
   book('d', 'Latin verbs', 1800),
 ];
 
+/// Too long for one text, so it opens the page picker.
+final textbook = SourceFile.paged(
+  name: 'Forest ecology.pdf',
+  pages: [
+    for (var i = 1; i <= 60; i++)
+      i.isEven && i < 6
+          ? ''
+          : 'Chapter $i\n${'Roots share water through threads of fungus. ' * 60}',
+  ],
+);
+
 void main() {
   final frame = GlobalKey();
 
@@ -59,6 +70,7 @@ void main() {
     String? error,
     SavedSource? open,
     SourceDraft? draft,
+    SourceFile? file,
     Size size = const Size(1280, 860),
     bool dark = true,
     bool still = false,
@@ -89,7 +101,7 @@ void main() {
             read: (_) async =>
                 '# Clay\n\nClay holds water because its grains are tiny.\n\n'
                 '## Sand\n\n${'Water runs through sand quickly. ' * 14}',
-            pick: () async => null,
+            pick: () async => file,
             save: (draft, _) async => book('new', draft.title, 900),
             delete: (_) async {},
             study: (_, _) async {},
@@ -97,6 +109,12 @@ void main() {
         ),
       ),
     );
+    await t.pumpAndSettle();
+    if (file == null) return;
+    await t.tap(find.text('Add material').first);
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Choose a file'));
+    await t.tap(find.text('Choose a file'));
     await t.pumpAndSettle();
   }
 
@@ -125,6 +143,7 @@ void main() {
           String? error,
           SavedSource? open,
           SourceDraft? draft,
+          SourceFile? file,
         }) async {
           await show(
             t,
@@ -132,6 +151,7 @@ void main() {
             error: error,
             open: open,
             draft: draft,
+            file: file,
             size: size,
             dark: dark,
           );
@@ -145,6 +165,8 @@ void main() {
         await state('failed', error: 'Couldn’t reach Flawlezz.');
         await state('detail', sources: books, open: books[1]);
         await state('add', sources: books, draft: (title: '', text: 'Clay.'));
+        await state('pages', sources: books, file: textbook);
+        expect(find.text('Choose pages'), findsOneWidget);
         await state(
           'check',
           sources: books,
