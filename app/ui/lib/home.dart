@@ -247,6 +247,17 @@ class _HomeStageState extends State<HomeStage>
   bool get _unsent =>
       widget.draft.text.trim().isNotEmpty || widget.picture?.held == true;
 
+  /// Sends the last words too, unless the conversation has moved on without
+  /// them. Then they stay in the message.
+  VoidCallback get _handOver {
+    final answered = widget.turns.lastOrNull?.order;
+    return () {
+      if (widget.turns.lastOrNull?.order == answered) {
+        _send?.call(widget.draft.text);
+      }
+    };
+  }
+
   /// Everything the next message is made of.
   Listenable get _answer => Listenable.merge([widget.draft, widget.picture]);
 
@@ -254,7 +265,7 @@ class _HomeStageState extends State<HomeStage>
   VoidCallback? _away(VoidCallback? go) => go == null
       ? null
       : () {
-          _voice.silence();
+          _voice.settle();
           go();
         };
 
@@ -281,7 +292,7 @@ class _HomeStageState extends State<HomeStage>
     // A page, menu or question now covers this screen, which stays mounted.
     if (!TickerMode.valuesOf(context).enabled ||
         ModalRoute.isCurrentOf(context) == false) {
-      _voice.silence();
+      _voice.settle();
       _wasCovered = true;
     } else if (_wasCovered) {
       // Back from the Notebook or a menu, ready to type.
@@ -332,17 +343,17 @@ class _HomeStageState extends State<HomeStage>
     if (widget.turns.length > old.turns.length && old.turns.isNotEmpty) {
       _depart = true;
     }
-    if (widget.draft != old.draft) _voice.silence();
+    if (widget.draft != old.draft) _voice.changeDraft();
+    if (_voice.reading &&
+        (last?.text != old.turns.lastOrNull?.text ||
+            last?.order != old.turns.lastOrNull?.order)) {
+      _voice.silence();
+    }
     if (last?.speaker == Speaker.tutor &&
         !last!.streaming &&
         !widget.writing &&
         last.text.isNotEmpty) {
       _voice.replied(last.order, spokenReply(last.text), here: _present);
-    }
-    if (_voice.reading &&
-        (last?.text != old.turns.lastOrNull?.text ||
-            last?.order != old.turns.lastOrNull?.order)) {
-      _voice.silence();
     }
     if (old.proposal != null &&
         widget.proposal == null &&
@@ -417,7 +428,7 @@ class _HomeStageState extends State<HomeStage>
                 switchTo: switch (widget.switchTo) {
                   null => null,
                   final go => (provider) {
-                    _voice.silence();
+                    _voice.settle();
                     go(provider);
                   },
                 },
@@ -1028,7 +1039,7 @@ class _HomeStageState extends State<HomeStage>
             if (widget.picture case final picture?)
               PictureTray(
                 draft: picture,
-                enabled: !widget.sending,
+                enabled: !widget.sending && !_voice.handingOver,
                 size: compact ? 52 : 72,
                 padding: const EdgeInsets.fromLTRB(10, 5, 10, 8),
               ),
@@ -1091,7 +1102,7 @@ class _HomeStageState extends State<HomeStage>
       draft: widget.draft,
       child: PastePicture(
         draft: widget.picture,
-        enabled: !widget.sending,
+        enabled: !widget.sending && !_voice.handingOver,
         child: FollowDictation(
           voice: _voice,
           draft: widget.draft,
@@ -1194,7 +1205,7 @@ class _HomeStageState extends State<HomeStage>
       enabled: !widget.sending,
       ready: widget.send != null && widget.picture?.reading != true,
       focus: _writing,
-      handOver: () => _send?.call(widget.draft.text),
+      handOver: _handOver,
       busy: _voice.available ? stop : null,
       send: steady,
     );

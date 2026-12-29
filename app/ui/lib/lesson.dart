@@ -189,7 +189,7 @@ class _LessonStageState extends State<LessonStage> {
     // A page, menu or question now covers this screen, which stays mounted.
     if (!TickerMode.valuesOf(context).enabled ||
         ModalRoute.isCurrentOf(context) == false) {
-      voice.silence();
+      voice.settle();
     }
   }
 
@@ -202,10 +202,12 @@ class _LessonStageState extends State<LessonStage> {
         !widget.finished) {
       wrapping = false;
     }
-    // The answer line is gone, or there is something new to read.
-    if (!_writable ||
-        widget.finished != old.finished ||
-        widget.draft != old.draft ||
+    if (widget.draft != old.draft) {
+      voice.changeDraft();
+    } else if (!_writable || widget.finished != old.finished) {
+      // The answer line is gone.
+      voice.silence();
+    } else if (voice.reading &&
         latest?.order != old.exchanges.lastOrNull?.order) {
       voice.silence();
     }
@@ -245,7 +247,7 @@ class _LessonStageState extends State<LessonStage> {
   }
 
   void _toggle() {
-    voice.silence();
+    voice.settle();
     FocusScope.of(context).unfocus();
     setState(() => open = !open);
     if (!open) _backToAnswer();
@@ -262,7 +264,7 @@ class _LessonStageState extends State<LessonStage> {
   }
 
   void _show(Exchange turn) {
-    voice.silence();
+    voice.settle();
     setState(() {
       past = turn == latest ? null : turn.order;
       atBench = false;
@@ -270,7 +272,7 @@ class _LessonStageState extends State<LessonStage> {
   }
 
   void _toggleBench() {
-    voice.silence();
+    voice.settle();
     FocusScope.of(context).unfocus();
     setState(() {
       atBench = !atBench;
@@ -287,7 +289,7 @@ class _LessonStageState extends State<LessonStage> {
           !widget.exchanges.skip(1).any((turn) => turn.answered)
       ? null
       : () {
-          voice.silence();
+          voice.settle();
           FocusScope.of(context).unfocus();
           setState(() {
             wrapping = true;
@@ -323,6 +325,15 @@ class _LessonStageState extends State<LessonStage> {
     widget.send();
   }
 
+  /// Sends the last words too, unless the lesson has moved on without them.
+  /// Then they stay in the answer line.
+  VoidCallback get _handOver {
+    final answered = latest?.order;
+    return () {
+      if (latest?.order == answered) _send();
+    };
+  }
+
   /// What the reading voice says for [turn], with its question.
   static String _spokenTurn(Exchange turn) => [
     if (turn.reply.isNotEmpty) spokenText(turn.reply),
@@ -334,6 +345,7 @@ class _LessonStageState extends State<LessonStage> {
       !reviewing &&
       !open &&
       !wrapping &&
+      !atBench &&
       !Covered.hides(context) &&
       ModalRoute.isCurrentOf(context) != false &&
       switch (WidgetsBinding.instance.lifecycleState) {
@@ -880,7 +892,7 @@ class _LessonStageState extends State<LessonStage> {
               onPressed: widget.phase == LessonPhase.ready
                   ? () {
                       FocusScope.of(context).unfocus();
-                      voice.silence();
+                      voice.settle();
                       setState(() => open = false);
                       widget.openNetwork!(turn);
                     }
@@ -1152,6 +1164,7 @@ class _LessonStageState extends State<LessonStage> {
             voice.available &&
             MediaQuery.sizeOf(context).width < 480);
     final talking = voice.dictating;
+    final attachable = _writable && !voice.handingOver;
     final field = Column(
       // The answer keeps its place and focus when the keys move below it.
       key: _line,
@@ -1160,19 +1173,19 @@ class _LessonStageState extends State<LessonStage> {
         if (picture != null)
           PictureTray(
             draft: picture,
-            enabled: _writable,
+            enabled: attachable,
             size: compact ? 52 : 72,
           ),
         _Waiting(
           title: widget.material,
-          remove: _writable ? widget.dropMaterial : null,
+          remove: attachable ? widget.dropMaterial : null,
         ),
         ShiftEnter(
           draft: widget.draft,
           enabled: _writable,
           child: PastePicture(
             draft: picture,
-            enabled: _writable,
+            enabled: attachable,
             child: FollowDictation(
               voice: voice,
               draft: widget.draft,
@@ -1248,7 +1261,9 @@ class _LessonStageState extends State<LessonStage> {
       ],
     );
     final keys = [
-      if (widget.canvas != null && !talking) ?_readAloud(study, compact: true),
+      // While it reads, the status has a Stop of its own.
+      if (widget.canvas != null && !talking && !voice.reading)
+        ?_readAloud(study, compact: true),
       if (picture != null) ...[
         if (widget.drawing case final drawing? when !narrow)
           ListenableBuilder(
@@ -1256,7 +1271,7 @@ class _LessonStageState extends State<LessonStage> {
             builder: (context, _) => picture.held || picture.reading
                 ? const SizedBox.shrink()
                 : TextButton.icon(
-                    onPressed: _writable ? () => picture.take(drawing) : null,
+                    onPressed: attachable ? () => picture.take(drawing) : null,
                     style: TextButton.styleFrom(
                       foregroundColor: _voiceAccent(study),
                       minimumSize: const Size(48, 46),
@@ -1278,7 +1293,7 @@ class _LessonStageState extends State<LessonStage> {
                   label: 'Text from Library',
                   icon: Icons.menu_book_outlined,
                   go: () {
-                    voice.silence();
+                    voice.settle();
                     add();
                   },
                 ),
@@ -1304,7 +1319,7 @@ class _LessonStageState extends State<LessonStage> {
             enabled: _writable,
             ready: ready,
             focus: answering,
-            handOver: _send,
+            handOver: _handOver,
             busy: _busy(study),
             send: canvas
                 ? IconButton.filled(

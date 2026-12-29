@@ -183,7 +183,8 @@ class VoiceController extends ChangeNotifier {
   /// What sends the draft once the last words are in.
   VoidCallback? _handOver;
 
-  /// Whether the draft holds words that were spoken.
+  /// Whether the draft holds words that were spoken. It does until it is
+  /// emptied, so an answer that was refused is still a spoken one.
   bool get spoken => _spoken;
   bool _spoken = false;
 
@@ -216,6 +217,9 @@ class VoiceController extends ChangeNotifier {
   late String _head, _tail, _written;
   late bool _spokenBefore;
 
+  // The draft that was last spoken in, also after dictation has ended.
+  TextEditingController? _source;
+
   /// Listens at the caret of [draft], or at its end without one.
   ///
   /// Recognition gets ready first. When that takes longer than [patience], or
@@ -244,6 +248,20 @@ class VoiceController extends ChangeNotifier {
     _patience = null;
   }
 
+  void _emptied() {
+    if (!_spoken || dictating || _source!.text.trim().isNotEmpty) return;
+    _spoken = false;
+    notifyListeners();
+  }
+
+  /// Another draft takes the place of the one that was spoken in.
+  void changeDraft() {
+    _source?.removeListener(_emptied);
+    _source = null;
+    _spoken = false;
+    silence();
+  }
+
   void _loseInterest() {
     _endPatience();
     notifyListeners();
@@ -256,8 +274,9 @@ class VoiceController extends ChangeNotifier {
     _head = text.substring(0, at);
     _tail = text.substring(at);
     _written = text;
-    // An emptied draft no longer holds what was spoken in it.
     _spoken = _spokenBefore = _spoken && text.trim().isNotEmpty;
+    _source?.removeListener(_emptied);
+    _source = draft..addListener(_emptied);
     _draft = draft..addListener(_edited);
     _become(VoicePhase.starting);
     final on = await _device.start(_listener);
@@ -282,15 +301,18 @@ class VoiceController extends ChangeNotifier {
   /// the learner changes or discards the draft in the meantime.
   void handOver(VoidCallback send) {
     if (_phase != VoicePhase.listening) return;
-    stop();
-    _handOver = send;
+    _become(VoicePhase.finishing, null, send);
+    _device.stop(_listener);
   }
+
+  /// Whether the answer is about to be sent, so what goes along must not
+  /// change any more.
+  bool get handingOver => _handOver != null;
 
   /// The draft was sent while [turn] was the latest one.
   void sent(Object? turn) {
     _conversing = _spoken;
     _awaited = _spoken ? (after: turn) : null;
-    _spoken = false;
   }
 
   /// The tutor finished [turn]. A spoken answer gets a spoken reply, unless the
@@ -350,6 +372,14 @@ class VoiceController extends ChangeNotifier {
     _become(VoicePhase.idle);
   }
 
+  /// Ends speech when another page covers this one. The microphone goes off at
+  /// once, and the last words spoken still arrive in the draft.
+  void settle() => switch (_phase) {
+    VoicePhase.listening => stop(),
+    VoicePhase.finishing => null,
+    _ => silence(),
+  };
+
   /// Ends listening when the learner turns to another app.
   ///
   /// The permission question also takes the focus, so a microphone that is
@@ -375,10 +405,10 @@ class VoiceController extends ChangeNotifier {
     if (_message != null) _become(_phase);
   }
 
-  void _become(VoicePhase next, [String? message]) {
+  void _become(VoicePhase next, [String? message, VoidCallback? handOver]) {
     if (next == VoicePhase.idle || next == VoicePhase.reading) _release();
     _farewell = null;
-    _handOver = null;
+    _handOver = handOver;
     _phase = next;
     _message = message;
     notifyListeners();
@@ -441,6 +471,7 @@ class VoiceController extends ChangeNotifier {
     _disposed = true;
     _endPatience();
     _release();
+    _source?.removeListener(_emptied);
     _device.cancel(_listener);
     super.dispose();
   }

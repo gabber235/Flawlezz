@@ -54,7 +54,8 @@ class LessonSession extends StatefulWidget {
     this.scenes = configuredScenes,
     this.drafts,
     this.manage,
-  }) : assert(threadId == null || opening == null);
+    this.keep,
+  });
 
   final Future<void> Function(String threadId) onStarted;
   final Lessons lessons;
@@ -64,8 +65,12 @@ class LessonSession extends StatefulWidget {
   /// What the lesson is about, for its heading.
   final String? title;
 
-  /// Pre-fills the request. Only Send starts the lesson.
+  /// Pre-fills the request. Only Send sends it, and starts a new lesson.
   final Unsent? opening;
+
+  /// Takes what the learner had not sent when they left the lesson, or null
+  /// when nothing was waiting, to give it back as [opening] when they return.
+  final void Function(String threadId, Unsent? unsent)? keep;
 
   /// Where a picture can come from, on this device unless a test says so.
   final List<PictureSource>? pictures;
@@ -114,6 +119,9 @@ class _LessonSessionState extends State<LessonSession> {
   /// The Library text that goes with the draft.
   late SavedSource? material = widget.opening?.material;
   bool picking = false;
+
+  /// The draft was written on an earlier visit to this lesson.
+  late bool returned = widget.threadId != null && widget.opening != null;
 
   /// The text that opened the Library, when it was dropped here.
   List<XFile>? dropped;
@@ -308,17 +316,19 @@ class _LessonSessionState extends State<LessonSession> {
     await write;
     await finish;
     if (mounted) {
+      final unsent =
+          draft.text.trim().isNotEmpty || picture.held || material != null
+          ? (text: draft.text, picture: picture.bytes, material: material)
+          : null;
+      final rejected = !expired && phase == LessonPhase.blocked;
+      // What was refused goes along to a new lesson instead.
+      if (thread case final id?) {
+        widget.keep?.call(id, rejected || finished ? null : unsent);
+      }
       widget.onLeave(
         expired: expired,
         finished: finished,
-        rejectedDraft:
-            !expired &&
-                phase == LessonPhase.blocked &&
-                (draft.text.trim().isNotEmpty ||
-                    picture.held ||
-                    material != null)
-            ? (text: draft.text, picture: picture.bytes, material: material)
-            : null,
+        rejectedDraft: rejected ? unsent : null,
       );
     }
   }
@@ -713,6 +723,15 @@ class _LessonSessionState extends State<LessonSession> {
     }
     activity = turns.lastOrNull?.activity;
     notice = null;
+    if (returned) {
+      returned = false;
+      // It was left while it could still arrive, and it did.
+      if (!picture.held &&
+          material == null &&
+          rows.lastOrNull?.request == draft.text.trim()) {
+        draft.clear();
+      }
+    }
     if (pending case final sent?) {
       if (rows.any(
         (e) =>

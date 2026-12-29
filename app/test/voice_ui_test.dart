@@ -300,7 +300,7 @@ void main() {
     await t.pump();
     await t.tap(find.byIcon(Icons.attach_file_rounded));
     expect(opened, 1);
-    expect(speech.methods, ['start', 'cancel']);
+    expect(speech.methods, ['start', 'stop']);
   }, variant: _mac);
 
   testWidgets('a page over the lesson turns the microphone off', (t) async {
@@ -311,7 +311,7 @@ void main() {
         .state<NavigatorState>(find.byType(Navigator))
         .push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
     await t.pumpAndSettle();
-    expect(speech.methods, ['start', 'cancel']);
+    expect(speech.methods, ['start', 'stop']);
   }, variant: _mac);
 
   testWidgets('the permission question may take the focus', (t) async {
@@ -347,7 +347,13 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      expect(speech.methods, ['start', 'cancel']);
+      expect(speech.methods, ['start', 'stop']);
+      // The last words are still written down, and nothing is sent.
+      await speech.hear('the last words');
+      await speech.emit('ended');
+      await t.pump();
+      expect(draft.text, 'the last words');
+      expect(sent, isEmpty);
     }, variant: _mac);
 
     testWidgets('$name stops writing when its draft is replaced', (t) async {
@@ -484,6 +490,22 @@ void main() {
       expect(sent, ['first thought and a second']);
     }, variant: _mac);
 
+    testWidgets('$name forgets that it was spoken once it is emptied', (
+      t,
+    ) async {
+      await show(t, stage());
+      await speak(t, 'a thought');
+      await t.tap(find.text('Pause'));
+      await speech.emit('ended');
+      await t.pump();
+      expect(find.text('Keep talking'), findsOneWidget);
+      await t.enterText(find.byType(TextField), '');
+      await t.pump();
+      await t.enterText(find.byType(TextField), 'typed');
+      await t.pump();
+      expect(find.text('Keep talking'), findsNothing);
+    }, variant: _mac);
+
     testWidgets('$name keeps the focus of the answer while keys move', (
       t,
     ) async {
@@ -567,11 +589,57 @@ void main() {
       ];
       await show(t, home(turns: turns, writing: true));
       expect(speech.methods, isNot(contains('speak')));
-      await show(t, home(turns: turns));
-      expect(speech.opened['text'], 'Then let us drop a ball.');
+      // Its last words can come with the update that completes it.
+      turns.last = tutor('Then let us drop a ball. Ready?', order: 1);
+      await show(t, home(turns: [...turns]));
+      expect(speech.methods.last, 'speak');
+      expect(speech.opened['text'], 'Then let us drop a ball. Ready?');
       await speech.emit('ended');
       await show(t, home(turns: turns));
       expect(speech.methods.where((m) => m == 'speak'), hasLength(1));
+    }, variant: _mac);
+
+    testWidgets('a spoken answer that was refused is read aloud after it was '
+        'sent again', (t) async {
+      await show(t, lesson(canvas: true));
+      await t.tap(_microphone);
+      await t.pump();
+      await speech.hear('gravity');
+      await t.pump();
+      await t.tap(_overToYou);
+      await speech.emit('ended');
+      await t.pump();
+      // The answer line keeps a refused answer.
+      expect(draft.text, 'gravity');
+      await t.tap(find.byIcon(Icons.arrow_upward_rounded));
+      expect(sent, ['gravity', 'gravity']);
+      draft.clear();
+      speech.calls.clear();
+      await t.pump();
+      await reply(t, 1, 'What pulls it?');
+      expect(speech.methods, ['speak']);
+    }, variant: _mac);
+
+    testWidgets('words handed over after the lesson moved on stays put', (
+      t,
+    ) async {
+      await show(t, lesson(canvas: true));
+      await t.tap(_microphone);
+      await t.pump();
+      await speech.hear('gravity');
+      await t.pump();
+      await t.tap(_overToYou);
+      await t.pump();
+      final turns = [
+        turn(0, 'Look at the ball.'),
+        turn(1, 'Another question?'),
+      ];
+      await show(t, lesson(canvas: true, exchanges: turns));
+      await speech.hear('gravity pulls');
+      await speech.emit('ended');
+      await t.pump();
+      expect(sent, isEmpty);
+      expect(draft.text, 'gravity pulls');
     }, variant: _mac);
 
     testWidgets('a typed answer stays silent', (t) async {
@@ -633,16 +701,18 @@ void main() {
     await t.tap(_microphone);
     await t.pump();
     t.widget<HomeNavigation>(find.byType(HomeNavigation)).switchTo!('other');
+    await speech.emit('ended');
     await show(t, stage(interrupted: true));
     for (final label in ['Try again', 'Start without a plan']) {
       await t.tap(_microphone);
       await t.pump();
       await t.tap(find.text(label));
+      await speech.emit('ended');
       await t.pump();
     }
     expect(went, ['other', 'retry', 'manual']);
     expect(speech.methods, [
-      for (var i = 0; i < 3; i++) ...['start', 'cancel'],
+      for (var i = 0; i < 3; i++) ...['start', 'stop'],
     ]);
   }, variant: _mac);
 

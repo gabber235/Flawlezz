@@ -174,6 +174,7 @@ void main() {
   late _Lessons lessons;
   bool? left, done;
   Unsent? carried;
+  late List<(String, String?)> kept;
   Future<void> open(
     WidgetTester t, {
     bool resume = false,
@@ -183,7 +184,9 @@ void main() {
     SceneDrafts? drafts,
     SceneCheckpoint? savedScene,
     LibraryPicker? library,
+    Unsent? opening,
   }) async {
+    kept = [];
     lessons = _Lessons()..savedScene = savedScene;
     left = null;
     carried = null;
@@ -211,8 +214,9 @@ void main() {
             library: library,
             threadId: resume ? 'thread' : null,
             opening: resume
-                ? null
+                ? opening
                 : (text: 'Shadows', picture: null, material: null),
+            keep: (id, unsent) => kept.add((id, unsent?.text)),
             onStarted: onStarted ?? (_) async {},
             onLeave: ({required expired, required finished, rejectedDraft}) {
               done = finished;
@@ -1340,6 +1344,48 @@ void main() {
     await t.pump();
     await t.pump();
     expect(left, false);
+  });
+
+  testWidgets('leaving keeps an unsent answer for the next visit', (t) async {
+    await open(t, resume: true);
+    lessons.controller.add([request(0, 'First'), reply(0, 'Next?')]);
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'Half an answer');
+    await t.pump();
+    await t.tap(find.byTooltip('Leave lesson'));
+    await t.pump();
+    await t.pump();
+    expect(left, false);
+    expect(kept, [('thread', 'Half an answer')]);
+    await t.pumpWidget(const SizedBox());
+
+    await open(
+      t,
+      resume: true,
+      opening: (text: 'Half an answer', picture: null, material: null),
+    );
+    lessons.controller.add([request(0, 'First'), reply(0, 'Next?')]);
+    await t.pumpAndSettle();
+    expect(find.text('Half an answer'), findsOneWidget);
+    expect(lessons.sends, isEmpty);
+  });
+
+  testWidgets('an answer that arrived after leaving is not offered again', (
+    t,
+  ) async {
+    await open(
+      t,
+      resume: true,
+      opening: (text: 'My answer', picture: null, material: null),
+    );
+    lessons.controller.add([
+      request(0, 'First'),
+      reply(0, 'Next?'),
+      request(1, 'My answer'),
+      reply(1, 'Why?'),
+    ]);
+    await t.pumpAndSettle();
+    expect(t.widget<TextField>(find.byType(TextField)).controller!.text, '');
   });
 
   testWidgets('a stopped reply never locks an answer that may still arrive', (

@@ -194,6 +194,10 @@ class _GateState extends State<_Gate> {
 
   /// The last conversation at Home, in memory, so coming back shows it at once.
   ({String visit, HomeChat said})? chat;
+
+  /// What the learner had not sent when they left a lesson, by its thread. In
+  /// memory, so coming back to the lesson gives it back.
+  final unsent = <String, Unsent>{};
   bool choosing = false;
   bool signingOut = false;
   bool managing = false;
@@ -503,6 +507,7 @@ class _GateState extends State<_Gate> {
     rejectedDraft = null;
     home = null;
     chat = null;
+    unsent.clear();
     choosing = false;
     account = null;
     step = _Step.email;
@@ -576,7 +581,9 @@ class _GateState extends State<_Gate> {
                 onExpired: onExpired,
               ),
           title: title,
-          opening: rejectedDraft,
+          opening: rejectedDraft ?? unsent[threadId],
+          keep: (id, words) =>
+              words == null ? unsent.remove(id) : unsent[id] = words,
           tutorFirst: tutorFirst,
           drafts: SceneDrafts(widget.auth, account!.id, widget.lessons),
           onStarted: (id) => widget.auth.rememberLesson(account!.id, (
