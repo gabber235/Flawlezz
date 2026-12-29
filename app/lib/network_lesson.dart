@@ -78,6 +78,17 @@ class NetworkDraft {
     await storage.write(key: key, value: book.save());
   });
 
+  /// Deletes what is kept here, with the copies [recover] made. It waits for a
+  /// write under way, which would bring the drawing back.
+  Future<void> forget() => _queue(() async {
+    final all = await storage.readAll();
+    for (final kept in all.keys.toList()) {
+      if (kept == key || kept.startsWith('$key.recovery.')) {
+        await storage.delete(key: kept);
+      }
+    }
+  });
+
   Future<void> write(NetworkBook book) =>
       _queue(() => storage.write(key: key, value: book.save()));
 

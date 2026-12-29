@@ -574,6 +574,8 @@ class _HomeSessionState extends State<HomeSession> {
   }
 
   Future<bool?> _deleteLesson(RecentLesson row) async {
+    // Clears this device also when Home is gone by the time it is deleted.
+    final forget = widget.onDeleted;
     try {
       await widget.lessons.remove(row.threadId);
     } on Exception catch (error) {
@@ -581,13 +583,17 @@ class _HomeSessionState extends State<HomeSession> {
       _run(() => _exit(widget.onExpired));
       return null;
     }
-    await widget.onDeleted?.call(row.threadId);
+    await forget?.call(row.threadId);
     if (!active) return true;
+    final current = history;
     setState(() {
-      history?.rows.remove(row.threadId);
+      current?.rows.remove(row.threadId);
       if (last?.threadId == row.threadId) last = null;
     });
     unawaited(_findLast());
+    if (current != null && current.rows.isEmpty && current.cursor != null) {
+      _loadHistory(current);
+    }
     return true;
   }
 

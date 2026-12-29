@@ -17,7 +17,7 @@ typedef RecentLesson = ({
   bool finished,
 });
 
-class LessonHistory extends StatelessWidget {
+class LessonHistory extends StatefulWidget {
   const LessonHistory({
     super.key,
     required this.lessons,
@@ -39,6 +39,11 @@ class LessonHistory extends StatelessWidget {
   final bool loading;
   final String? error;
 
+  @override
+  State<LessonHistory> createState() => _LessonHistoryState();
+}
+
+class _LessonHistoryState extends State<LessonHistory> {
   Widget _item(BuildContext context, int index) {
     final s = Study.of(context);
     if (index == 0) {
@@ -53,27 +58,27 @@ class LessonHistory extends StatelessWidget {
         ),
       );
     }
-    if (index > lessons.length) {
+    if (index > widget.lessons.length) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Column(
           children: [
-            if (loading)
+            if (widget.loading)
               LinearProgressIndicator(
                 color: s.lavender,
                 backgroundColor: s.rim,
                 semanticsLabel: 'Loading lessons',
               )
             else ...[
-              if (error != null)
+              if (widget.error != null)
                 Semantics(
                   liveRegion: true,
                   child: Text(
-                    error!,
+                    widget.error!,
                     style: TextStyle(color: s.ink, fontSize: 18),
                   ),
                 )
-              else if (lessons.isEmpty) ...[
+              else if (widget.lessons.isEmpty && widget.more == null) ...[
                 SizedBox(
                   width: 168,
                   height: 135,
@@ -92,17 +97,17 @@ class LessonHistory extends StatelessWidget {
                   style: TextStyle(color: s.secondary, fontSize: 17),
                 ),
               ],
-              if (more != null)
+              if (widget.more != null)
                 TextButton.icon(
-                  onPressed: more,
+                  onPressed: widget.more,
                   style: TextButton.styleFrom(foregroundColor: s.action),
                   icon: Icon(
-                    error == null
+                    widget.error == null
                         ? Icons.expand_more_rounded
                         : Icons.refresh_rounded,
                   ),
                   label: Text(
-                    error == null ? 'Show older lessons' : 'Try again',
+                    widget.error == null ? 'Show older lessons' : 'Try again',
                   ),
                 ),
             ],
@@ -110,32 +115,51 @@ class LessonHistory extends StatelessWidget {
         ),
       );
     }
-    final row = lessons[index - 1];
+    final row = widget.lessons[index - 1];
     return _LessonRow(
       key: ValueKey(row.threadId),
       lesson: row,
       latest: index == 1,
       firstOlder: index == 2,
-      last: index == lessons.length,
-      resume: resume == null
+      last: index == widget.lessons.length,
+      resume: widget.resume == null
           ? null
           : (card) {
               SettingOff.at(card);
-              resume!(row);
+              widget.resume!(row);
             },
-      delete: delete == null ? null : () => _delete(context, row),
+      delete: widget.delete == null ? null : () => _delete(row),
     );
   }
 
-  Future<void> _delete(BuildContext context, RecentLesson lesson) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final gone = await showDialog<bool>(
+  /// The question on top, which goes when this page does: signing in again may
+  /// take its place.
+  DialogRoute<bool>? _asking;
+
+  @override
+  void deactivate() {
+    if (_asking case final route? when route.isActive) {
+      final navigator = route.navigator!;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (route.isActive) navigator.removeRoute(route);
+      });
+    }
+    super.deactivate();
+  }
+
+  Future<void> _delete(RecentLesson lesson) async {
+    final route = _asking = DialogRoute<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => _DeleteLesson(() => delete!(lesson)),
+      builder: (context) =>
+          _DeleteLesson(() async => widget.delete?.call(lesson)),
     );
-    if (gone == true) {
-      messenger.showSnackBar(const SnackBar(content: Text('Lesson deleted.')));
+    final gone = await Navigator.of(context, rootNavigator: true).push(route);
+    _asking = null;
+    if (gone == true && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Lesson deleted.')));
     }
   }
 
@@ -143,7 +167,7 @@ class LessonHistory extends StatelessWidget {
   Widget build(BuildContext context) => PopScope(
     canPop: false,
     onPopInvokedWithResult: (popped, _) {
-      if (!popped) back?.call();
+      if (!popped) widget.back?.call();
     },
     child: Scaffold(
       backgroundColor: Study.of(context).paper,
@@ -157,7 +181,7 @@ class LessonHistory extends StatelessWidget {
                 horizontal: MediaQuery.sizeOf(context).width >= 600 ? 30 : 8,
                 vertical: 6,
               ),
-              child: NotebookBar(back: back, section: 'History'),
+              child: NotebookBar(back: widget.back, section: 'History'),
             ),
             Expanded(
               child: Center(
@@ -165,7 +189,7 @@ class LessonHistory extends StatelessWidget {
                   constraints: const BoxConstraints(maxWidth: 850),
                   child: ListView.builder(
                     padding: const EdgeInsets.fromLTRB(18, 0, 18, 48),
-                    itemCount: lessons.length + 2,
+                    itemCount: widget.lessons.length + 2,
                     itemBuilder: _item,
                   ),
                 ),

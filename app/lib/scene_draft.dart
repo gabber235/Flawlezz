@@ -55,7 +55,7 @@ class SceneDrafts {
   /// Leaves nothing of a deleted lesson on this device.
   Future<void> forget(String threadId) async {
     await clear(threadId);
-    await _try(() => _auth.storage.delete(key: '${_key(threadId)}$_drawings'));
+    await _try(network(threadId).forget);
   }
 
   NetworkDraft network(String threadId) {

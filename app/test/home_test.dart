@@ -503,6 +503,46 @@ void main() {
     expect(find.text(greeting.text), findsOneWidget);
   });
 
+  testWidgets('a session that ends takes the question about a lesson along', (
+    t,
+  ) async {
+    server.pages.add(([first], true, 'end'));
+    await openTutor(t);
+    await tap(t, 'History');
+    await t.tap(find.byTooltip('More options for Dot plots'));
+    await t.pumpThroughConnection();
+    await tap(t, 'Delete lesson');
+    expect(find.text('Delete this lesson?'), findsOneWidget);
+    tutor.home.addError(AuthFailure.expired);
+    await t.pumpThroughConnection();
+    expect(find.text('Delete this lesson?'), findsNothing);
+    expect(find.text('Send code'), findsOneWidget);
+    expect(tutor.removed, isEmpty);
+  });
+
+  testWidgets('deleting the last lesson on a page shows the older ones', (
+    t,
+  ) async {
+    server.pages.addAll([
+      ([first], false, 'more'),
+      (
+        [
+          {...first, 'threadId': 'older', 'preview': 'Box plots'},
+        ],
+        true,
+        'end',
+      ),
+    ]);
+    await openTutor(t);
+    await tap(t, 'History');
+    await t.tap(find.byTooltip('More options for Dot plots'));
+    await t.pumpThroughConnection();
+    await tap(t, 'Delete lesson');
+    await tap(t, 'Delete lesson');
+    expect(find.text('Dot plots'), findsNothing);
+    expect(find.text('Box plots'), findsOneWidget);
+  });
+
   testWidgets('a lesson is deleted only after a clear yes', (t) async {
     server.pages.add((
       [
@@ -526,6 +566,7 @@ void main() {
         'flawlezz.scene.${jsonEncode([server.auth.site.origin, server.auth.deployment.origin, 'sam', 'original'])}.network';
     expect(key, endsWith(drawings));
     await storage.write(key: key, value: 'ink');
+    await storage.write(key: '$key.recovery.1', value: 'old ink');
     await tap(t, 'History');
     Future<void> ask() async {
       await t.tap(find.byTooltip('More options for Dot plots'));
@@ -553,6 +594,7 @@ void main() {
     expect(find.text('Dot plots'), findsNothing);
     expect(find.text('Box plots'), findsOneWidget);
     expect(await storage.read(key: key), isNull);
+    expect(await storage.read(key: '$key.recovery.1'), isNull);
     await tap(t, 'Home');
     expect(find.text('Dot plots'), findsNothing);
   });
