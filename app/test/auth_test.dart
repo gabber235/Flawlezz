@@ -149,6 +149,34 @@ void main() {
     expect(await revoked.storage.readAll(), isEmpty);
   });
 
+  test('a refused token is replaced once before the session ends', () async {
+    for (final refusal in [
+      http.Response('{}', 401),
+      http.Response('{"status":"error","errorData":"Sign in first"}', 560),
+    ]) {
+      for (final renewed in [true, false]) {
+        FlutterSecureStorage.setMockInitialValues({key: 'fixture'});
+        var tokens = 0;
+        final calls = <String>[];
+        final auth = fixture((request) async {
+          if (request.url.path != '/api/mutation') {
+            return http.Response('{"token":"jwt${++tokens}"}', 200);
+          }
+          calls.add(request.headers['Authorization']!);
+          return renewed && calls.length > 1
+              ? http.Response('{"status":"success","value":1}', 200)
+              : refusal;
+        });
+        final answer = Convex(auth, await auth.jwt()).mutation('a:b', {});
+        await (renewed
+            ? expectLater(answer, completion(1))
+            : expectLater(answer, throwsA(AuthFailure.expired)));
+        expect(calls, ['Bearer jwt1', 'Bearer jwt2']);
+        expect(await auth.storage.readAll(), renewed ? isNotEmpty : isEmpty);
+      }
+    }
+  });
+
   testWidgets(
     'a failed restore allows offline study without losing the session',
     (tester) async {

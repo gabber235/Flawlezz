@@ -12,6 +12,7 @@ import 'lesson_illustration.dart';
 import 'observatory.dart';
 import 'passage.dart';
 import 'picture.dart';
+import 'stop_key.dart';
 import 'study.dart';
 import 'voice.dart';
 import 'voice_controls.dart';
@@ -137,6 +138,9 @@ class HomeStage extends StatefulWidget {
     this.notice,
     this.retry,
     this.manual,
+    this.choose,
+    this.stop,
+    this.sending = false,
     this.writing = false,
     this.starting = false,
     this.retryStart = false,
@@ -162,9 +166,16 @@ class HomeStage extends StatefulWidget {
       library,
       connections,
       retry,
-      manual;
+      manual,
+      choose;
   final String? notice;
   final bool writing, retryStart, retryReply;
+
+  /// Stops the reply being written. It takes the place of Send.
+  final VoidCallback? stop;
+
+  /// The message is on its way, so the draft stays as it was sent.
+  final bool sending;
 
   /// The lesson of [proposal] is being opened.
   final bool starting;
@@ -559,6 +570,11 @@ class _HomeStageState extends State<HomeStage>
                   : 'Reconnect',
             ),
           ),
+        if (_away(widget.choose) case final choose?)
+          FilledButton(
+            onPressed: choose,
+            child: const Text('Manage connections'),
+          ),
         if (widget.manual != null)
           TextButton(
             onPressed: _away(widget.manual),
@@ -919,6 +935,7 @@ class _HomeStageState extends State<HomeStage>
           if (widget.picture case final picture?)
             PictureTray(
               draft: picture,
+              enabled: !widget.sending,
               size: compact ? 52 : 72,
               padding: const EdgeInsets.fromLTRB(10, 5, 10, 8),
             ),
@@ -972,32 +989,37 @@ class _HomeStageState extends State<HomeStage>
             clip(open, 'Add a picture or study material'),
       ),
     };
-    final field = PastePicture(
-      draft: widget.picture,
-      child: FollowDictation(
-        voice: _voice,
-        draft: widget.draft,
-        builder: (scroll) => TextField(
-          scrollController: scroll,
-          controller: widget.draft,
-          focusNode: _writing,
-          autofocus: hasKeys,
-          // Sending, reading back or using a menu leaves the line ready.
-          onTapOutside: hasKeys ? (_) {} : null,
-          onEditingComplete: hasKeys ? () {} : null,
-          minLines: 1,
-          maxLines: compact
-              ? 1
-              : crowded
-              ? 2
-              : 3,
-          textInputAction: TextInputAction.send,
-          onSubmitted: _voice.dictating ? (_) => _voice.stop() : send,
-          style: TextStyle(color: s.ink, fontSize: 17),
-          decoration: InputDecoration.collapsed(
-            hintText: 'Reply to your tutor…',
-            hintMaxLines: 1,
-            hintStyle: TextStyle(color: s.secondary),
+    final field = ShiftEnter(
+      draft: widget.draft,
+      child: PastePicture(
+        draft: widget.picture,
+        enabled: !widget.sending,
+        child: FollowDictation(
+          voice: _voice,
+          draft: widget.draft,
+          builder: (scroll) => TextField(
+            scrollController: scroll,
+            controller: widget.draft,
+            focusNode: _writing,
+            autofocus: hasKeys,
+            readOnly: widget.sending,
+            // Sending, reading back or using a menu leaves the line ready.
+            onTapOutside: hasKeys ? (_) {} : null,
+            onEditingComplete: hasKeys ? () {} : null,
+            minLines: 1,
+            maxLines: compact
+                ? 1
+                : crowded
+                ? 2
+                : 3,
+            textInputAction: TextInputAction.send,
+            onSubmitted: _voice.dictating ? (_) => _voice.stop() : send,
+            style: TextStyle(color: s.ink, fontSize: 17),
+            decoration: InputDecoration.collapsed(
+              hintText: 'Reply to your tutor…',
+              hintMaxLines: 1,
+              hintStyle: TextStyle(color: s.secondary),
+            ),
           ),
         ),
       ),
@@ -1005,37 +1027,47 @@ class _HomeStageState extends State<HomeStage>
     final keys = [
       MicrophoneKey(voice: _voice, draft: widget.draft, accent: s.lavender),
       if (_voice.available) const SizedBox(width: 6),
-      Builder(
-        builder: (context) => FilledButton(
-          style: FilledButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 15),
-            minimumSize: const Size(44, 44),
-            foregroundColor: s.onAction,
-            backgroundColor: s.action,
-            disabledForegroundColor: s.secondary.withValues(alpha: .62),
-            disabledBackgroundColor: s.action.withValues(alpha: .1),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+      if (widget.stop case final stop?)
+        StopKey(stop: stop, color: s.action, status: 'Tutor is writing…')
+      else
+        Builder(
+          builder: (context) => FilledButton(
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              minimumSize: const Size(44, 44),
+              foregroundColor: s.onAction,
+              backgroundColor: s.action,
+              disabledForegroundColor: s.secondary.withValues(alpha: .62),
+              disabledBackgroundColor: s.action.withValues(alpha: .1),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
+            onPressed: send == null || !_unsent
+                ? null
+                : () => send(widget.draft.text),
+            child:
+                MediaQuery.textScalerOf(context).scale(16) > 23 ||
+                    MediaQuery.sizeOf(context).width <
+                        (_voice.available ? 480 : 400)
+                ? Icon(
+                    widget.sending
+                        ? Icons.more_horiz_rounded
+                        : Icons.arrow_upward_rounded,
+                    semanticLabel: widget.sending ? 'Sending…' : 'Send',
+                  )
+                : widget.sending
+                ? const Text('Sending…')
+                : const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('Send'),
+                      SizedBox(width: 6),
+                      Icon(Icons.arrow_upward_rounded, size: 18),
+                    ],
+                  ),
           ),
-          onPressed: send == null || !_unsent
-              ? null
-              : () => send(widget.draft.text),
-          child:
-              MediaQuery.textScalerOf(context).scale(16) > 23 ||
-                  MediaQuery.sizeOf(context).width <
-                      (_voice.available ? 480 : 400)
-              ? const Icon(Icons.arrow_upward_rounded, semanticLabel: 'Send')
-              : const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('Send'),
-                    SizedBox(width: 6),
-                    Icon(Icons.arrow_upward_rounded, size: 18),
-                  ],
-                ),
         ),
-      ),
     ];
     if (crowded) {
       return Column(

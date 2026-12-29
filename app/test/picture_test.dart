@@ -952,21 +952,29 @@ void main() {
             url,
           ),
         ];
-        Widget lesson({CanvasBuilder? canvas, bool dropped = false}) =>
-            LessonStage(
-              payment: 'Free trial',
-              title: 'Rolling downhill',
-              exchanges: exchanges,
-              phase: dropped ? LessonPhase.interrupted : LessonPhase.ready,
-              notice: dropped ? 'Reconnecting… You can keep writing.' : null,
-              draft: text,
-              picture: draft,
-              send: () {},
-              reconnect: () {},
-              leave: () {},
-              finish: () {},
-              canvas: canvas,
-            );
+        Widget lesson({
+          CanvasBuilder? canvas,
+          bool dropped = false,
+          bool writing = false,
+        }) => LessonStage(
+          payment: 'Free trial',
+          title: 'Rolling downhill',
+          exchanges: exchanges,
+          phase: dropped
+              ? LessonPhase.interrupted
+              : writing
+              ? LessonPhase.writing
+              : LessonPhase.ready,
+          stop: () {},
+          notice: dropped ? 'Reconnecting… You can keep writing.' : null,
+          draft: text,
+          picture: draft,
+          send: () {},
+          reconnect: () {},
+          leave: () {},
+          finish: () {},
+          canvas: canvas,
+        );
         await show(t, lesson(), size: size, dark: dark);
         await save(t, '$name-lesson');
         await show(t, lesson(dropped: true), size: size, dark: dark);
@@ -993,6 +1001,36 @@ void main() {
           dark: dark,
         );
         await save(t, '$name-canvas');
+        final board = find.byType(NetworkLesson).evaluate().single.widget;
+        await show(
+          t,
+          lesson(canvas: (_) => board, writing: true),
+          size: size,
+          dark: dark,
+        );
+        await save(t, '$name-writing');
+        expect(find.byTooltip('Stop'), findsOneWidget);
+        await show(
+          t,
+          lesson(canvas: (_) => board),
+          size: size,
+          dark: dark,
+        );
+        if (size.width < 620) {
+          await t.tap(find.byType(TextField));
+          t.view.viewInsets = FakeViewPadding(
+            bottom: 300 * t.view.devicePixelRatio,
+          );
+          text.text = 'It speeds up\nbecause the line\ngets steeper';
+          await t.pump();
+          await t.pump();
+          await save(t, '$name-keyboard');
+          t.view.resetViewInsets();
+          text.text = 'This is my sketch';
+          FocusManager.instance.primaryFocus?.unfocus();
+          await t.pump();
+          await t.pump();
+        }
         await t.tap(find.byType(LearnerPicture).first);
         await t.pump();
         await t.pump();

@@ -408,7 +408,7 @@ enum LessonRejection implements Exception {
 class Convex {
   Convex(this.auth, this._jwt);
   final Auth auth;
-  final String _jwt;
+  String _jwt;
 
   Future<Object?> query(String path, [Map<String, Object> args = const {}]) =>
       _call('query', path, args);
@@ -417,11 +417,25 @@ class Convex {
   Future<Object?> mutation(String path, Map<String, Object> args) =>
       _call('mutation', path, args);
 
-  Future<Object?> _call(
+  /// The server did nothing for a token it does not accept, so the call can
+  /// be repeated once with a new one. Getting that ends a session that is over.
+  Future<Object?> _signIn(
     String kind,
     String path,
     Map<String, Object> args,
+    bool again,
   ) async {
+    if (again) return auth.expire();
+    _jwt = await auth.jwt(fresh: true);
+    return _call(kind, path, args, again: true);
+  }
+
+  Future<Object?> _call(
+    String kind,
+    String path,
+    Map<String, Object> args, {
+    bool again = false,
+  }) async {
     final request = http.Request('POST', auth.deployment.resolve('/api/$kind'))
       ..followRedirects = false
       ..headers['Content-Type'] = 'application/json'
@@ -431,7 +445,7 @@ class Convex {
         .send(request)
         .then(http.Response.fromStream)
         .timeout(const Duration(seconds: 15));
-    if (response.statusCode == 401) return auth.expire();
+    if (response.statusCode == 401) return _signIn(kind, path, args, again);
     if (response.statusCode == 429) throw AuthFailure.limited;
     if (response.statusCode != 200 && response.statusCode != 560) {
       throw AuthFailure.unavailable;
@@ -443,7 +457,7 @@ class Convex {
       case {'status': 'error', 'errorData': final reason}:
         switch (reason) {
           case 'Sign in first':
-            return auth.expire();
+            return _signIn(kind, path, args, again);
           case 'Your Library is full: remove a material first':
             throw MaterialFailure.full;
           case 'This material is not in your Library':

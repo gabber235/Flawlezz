@@ -46,7 +46,7 @@ extension on _ConnectionScreenState {
     return PopScope(
       // While a change is saving there is no way back yet. The system's back
       // gesture must wait too instead of closing the app.
-      canPop: choosing && !widget.busy,
+      canPop: false,
       onPopInvokedWithResult: (popped, _) {
         if (!popped) widget.back?.call();
       },
@@ -74,7 +74,7 @@ extension on _ConnectionScreenState {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (!choosing)
+                      if (widget.back != null || !choosing)
                         Padding(
                           padding: EdgeInsets.symmetric(
                             horizontal: MediaQuery.sizeOf(context).width >= 600
@@ -216,10 +216,11 @@ extension on _ConnectionScreenState {
       inUse: name == current,
       details: details,
       actions: [
-        if (name != current && data.providers.contains(name))
+        if (widget.chooseProvider case final choose?
+            when name != current && data.providers.contains(name))
           TextButton(
             style: _quiet(study),
-            onPressed: widget.busy ? null : () => widget.chooseProvider(name),
+            onPressed: widget.busy ? null : () => choose(name),
             child: Text(
               current == null ? 'Use this connection' : 'Use in a new chat',
               semanticsLabel: current == null

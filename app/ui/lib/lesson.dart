@@ -13,6 +13,7 @@ import 'lesson_wrap.dart';
 import 'observatory.dart';
 import 'picture.dart';
 import 'question.dart';
+import 'stop_key.dart';
 import 'study.dart';
 import 'voice.dart';
 import 'voice_controls.dart';
@@ -47,9 +48,11 @@ class LessonStage extends StatefulWidget {
     required this.send,
     required this.reconnect,
     required this.leave,
+    this.stop,
     this.title,
     this.notice,
     this.retryReply = false,
+    this.manage,
     this.activity,
     this.tutorFirst = false,
     this.illustration,
@@ -73,6 +76,12 @@ class LessonStage extends StatefulWidget {
   final TextEditingController draft;
   final VoidCallback send, reconnect, leave;
   final String? notice, activity;
+
+  /// Opens the connections, when another one would bring the reply.
+  final VoidCallback? manage;
+
+  /// Stops the reply being written. Without it the learner can only wait.
+  final VoidCallback? stop;
 
   /// The connection is fine, but no reply came.
   final bool retryReply;
@@ -837,20 +846,30 @@ class _LessonStageState extends State<LessonStage> {
                       ),
                     ),
                     if (widget.phase == LessonPhase.interrupted)
-                      TextButton(
-                        onPressed: widget.reconnect,
-                        style: TextButton.styleFrom(
-                          foregroundColor: study.ink,
-                          minimumSize: const Size(48, 40),
-                          textStyle: const TextStyle(
-                            fontFamily: Study.reading,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        child: Text(
-                          widget.retryReply ? 'Try again' : 'Reconnect',
-                        ),
+                      Wrap(
+                        children: [
+                          for (final (label, go) in [
+                            (
+                              widget.retryReply ? 'Try again' : 'Reconnect',
+                              widget.reconnect,
+                            ),
+                            if (widget.manage case final manage?)
+                              ('Manage connections', manage),
+                          ])
+                            TextButton(
+                              onPressed: go,
+                              style: TextButton.styleFrom(
+                                foregroundColor: study.ink,
+                                minimumSize: const Size(48, 40),
+                                textStyle: const TextStyle(
+                                  fontFamily: Study.reading,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              child: Text(label),
+                            ),
+                        ],
                       ),
                   ],
                 ),
@@ -974,6 +993,7 @@ class _LessonStageState extends State<LessonStage> {
   Widget _answerLine(Study study, bool compact, bool first, String? unit) {
     final picture = widget.picture;
     final narrow = MediaQuery.sizeOf(context).width < 620;
+    final short = MediaQuery.sizeOf(context).height < 560;
     final crowded =
         MicrophoneKey.crowd(context, voice) ||
         // A phone has no room for the words between this many keys.
@@ -989,11 +1009,8 @@ class _LessonStageState extends State<LessonStage> {
             enabled: _writable,
             size: compact ? 52 : 72,
           ),
-        CallbackShortcuts(
-          bindings: {
-            const SingleActivator(LogicalKeyboardKey.enter, shift: true):
-                _newLine,
-          },
+        ShiftEnter(
+          draft: widget.draft,
           child: PastePicture(
             draft: picture,
             enabled: _writable,
@@ -1010,7 +1027,8 @@ class _LessonStageState extends State<LessonStage> {
                 onEditingComplete: hasKeys ? () {} : null,
                 readOnly: !_writable,
                 minLines: 1,
-                maxLines: compact || crowded ? 2 : 5,
+                // A phone keeps the question in view above the keyboard.
+                maxLines: crowded || (compact && (narrow || short)) ? 2 : 5,
                 // A plain text keyboard keeps its Send key on a field that
                 // wraps. The multiline one replaces it with a line break.
                 keyboardType: TextInputType.text,
@@ -1090,7 +1108,9 @@ class _LessonStageState extends State<LessonStage> {
         ),
       ),
       if (voice.available) const SizedBox(width: 6),
-      if (_working)
+      if (widget.stop case final stop? when widget.phase == LessonPhase.writing)
+        StopKey(stop: stop, color: _voiceAccent(study), status: _status)
+      else if (_working)
         _WorkingKey(
           _status,
           color: _voiceAccent(study),
@@ -1167,15 +1187,6 @@ class _LessonStageState extends State<LessonStage> {
         .replaced(at, text)
         .copyWith(composing: TextRange.empty);
     answering.requestFocus();
-  }
-
-  void _newLine() {
-    final value = widget.draft.value;
-    final at = value.selection;
-    if (!at.isValid) return;
-    widget.draft.value = value
-        .replaced(at, '\n')
-        .copyWith(composing: TextRange.empty);
   }
 }
 

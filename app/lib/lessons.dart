@@ -22,7 +22,45 @@ typedef SceneReceipt = ({int revision, bool conflict});
 
 typedef LessonPage = ({List<RecentLesson> lessons, String? next});
 
-enum ReplyFailure implements Exception { refused }
+enum ReplyFailure implements Exception {
+  refused,
+
+  /// The learner stopped the reply before it had any words.
+  stopped,
+
+  // What the provider of the model had against it, as the server names it.
+  key,
+  credit,
+  model,
+  busy,
+  outage;
+
+  static const _named = [key, credit, model, busy, outage];
+
+  static ReplyFailure of(Object? refusal) =>
+      _named.where((kind) => kind.name == refusal).firstOrNull ?? refused;
+
+  /// The learner can solve it with another key or connection.
+  bool get fixable => this == key || this == credit || this == model;
+
+  /// What to tell the learner, whose lessons [provider] answers.
+  String notice(String provider) {
+    final name =
+        Provider.values.asNameMap()[provider]?.label ??
+        'Your tutor’s AI provider';
+    return switch (this) {
+      refused =>
+        'Your tutor hasn’t replied. You can try again without resending your message.',
+      stopped => 'You stopped this reply.',
+      key => '$name didn’t accept your API key.',
+      credit => 'Your $name account has no credit left.',
+      model =>
+        'Your $name API key doesn’t have access to the model your tutor needs.',
+      busy => '$name is receiving too many requests. Try again in a moment.',
+      outage => '$name is temporarily unavailable. Try again later.',
+    };
+  }
+}
 
 class Lessons {
   Lessons(Auth auth) : this.withClient(auth, ConvexClient.new);
@@ -113,6 +151,14 @@ class Lessons {
     if (result is! bool) throw AuthFailure.unavailable;
   }
 
+  /// What was already written stays. A reply that just finished is left alone.
+  Future<void> stopReply(String threadId, {required bool home}) async {
+    final client = Convex(_auth, await _auth.jwt());
+    await client.mutation(home ? 'home:stop' : 'lessons:stop', {
+      'threadId': threadId,
+    });
+  }
+
   Future<void> sendHome(String threadId, String text, {String? picture}) async {
     await _mutation('home:send', {
       'threadId': threadId,
@@ -125,15 +171,21 @@ class Lessons {
   /// message, however often it is sent.
   Future<Upload> upload(Uint8List picture) async {
     try {
-      final request = http.Request('POST', _auth.site.resolve('/pictures'))
-        ..followRedirects = false
-        ..headers['Content-Type'] = 'image/jpeg'
-        ..headers['Authorization'] = 'Bearer ${await _auth.jwt()}'
-        ..bodyBytes = picture;
-      final response = await _auth.client
-          .send(request)
-          .then(http.Response.fromStream)
-          .timeout(const Duration(seconds: 60));
+      Future<http.Response> post({bool fresh = false}) async {
+        final request = http.Request('POST', _auth.site.resolve('/pictures'))
+          ..followRedirects = false
+          ..headers['Content-Type'] = 'image/jpeg'
+          ..headers['Authorization'] = 'Bearer ${await _auth.jwt(fresh: fresh)}'
+          ..bodyBytes = picture;
+        return _auth.client
+            .send(request)
+            .then(http.Response.fromStream)
+            .timeout(const Duration(seconds: 60));
+      }
+
+      var response = await post();
+      // The token can be too old while the session is still good.
+      if (response.statusCode == 401) response = await post(fresh: true);
       if (response.statusCode == 401) return await _auth.expire();
       if (response.statusCode == 429) throw PictureFailure.tooMany;
       if (jsonDecode(response.body) case {
@@ -321,18 +373,24 @@ class _Feed {
     _saved.clear();
     _pending.clear();
     final page = value['page'] as List;
+    final stopped = (value['stopped'] as num?)?.toInt();
+    Map? latest;
     for (final row in page) {
       final speaker = switch (row['role']) {
         'user' => Speaker.learner,
         'assistant' => Speaker.tutor,
         _ => null,
       };
-      if (speaker == null || row['status'] == 'failed') continue;
+      if (speaker == null) continue;
+      if (latest == null || _isAfter(_position(row), _position(latest))) {
+        latest = row as Map;
+      }
+      if (row['status'] == 'failed') continue;
       final activity = row['activity'] is List
           ? (row['activity'] as List).map(_activity).nonNulls.lastOrNull
           : null;
       if (row['status'] == 'pending') {
-        if (activity != null) {
+        if (activity != null && row['order'] != stopped) {
           _pending[_position(row)] = activity;
         }
         continue;
@@ -380,15 +438,22 @@ class _Feed {
       _live.remove(id)!.listener.cancel();
     }
     _emit();
-    // Convex returns newest first. A failed attempt can stay in history after
-    // a later successful reply. Only the current failure needs attention.
-    if (page.firstOrNull case {
-      'role': 'assistant',
-      'status': 'failed',
-    } when active.isEmpty) {
-      _output.addError(ReplyFailure.refused);
+    // A failed attempt can stay in history after a later successful reply. Only
+    // the current failure needs attention.
+    if (latest == null || active.isNotEmpty) return;
+    if (_saved.isNotEmpty && latest['order'] == stopped) {
+      if (!_saved.values.any(
+        (turn) => turn.speaker == Speaker.tutor && turn.order == stopped,
+      )) {
+        _output.addError(ReplyFailure.stopped);
+      }
+    } else if (latest case {'role': 'assistant', 'status': 'failed'}) {
+      _output.addError(ReplyFailure.of(value['refusal']));
     }
   }
+
+  static bool _isAfter((int, int) a, (int, int) b) =>
+      a.$1 == b.$1 ? a.$2 > b.$2 : a.$1 > b.$1;
 
   static (int, int) _position(Map row) =>
       ((row['order'] as num).toInt(), (row['stepOrder'] as num).toInt());

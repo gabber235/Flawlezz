@@ -32,6 +32,15 @@ class _Lessons extends Fake implements Lessons {
     if (rejection case final reason?) throw reason;
   }
 
+  final stops = <String>[];
+  Exception? stopError;
+  @override
+  Future<void> stopReply(String threadId, {required bool home}) async {
+    expect(home, isFalse);
+    stops.add(threadId);
+    if (stopError case final error?) throw error;
+  }
+
   SceneCheckpoint? savedScene;
   int sceneLoads = 0;
   bool sceneOffline = false;
@@ -345,6 +354,8 @@ void main() {
       await t.pump();
       await t.pump(const Duration(seconds: 1));
       await t.tap(find.text('Add to reply'));
+      await t.pump();
+      // The board makes room for the longer answer.
       await t.pump();
       expect(find.text('Back to drawing'), findsOneWidget);
       expect(lessons.sends, isEmpty);
@@ -707,6 +718,114 @@ void main() {
       expect(lessons.retries, isEmpty);
     },
   );
+
+  testWidgets('a phone keyboard leaves the question and the answer in view', (
+    t,
+  ) async {
+    await open(t, resume: true);
+    t.view.physicalSize = const Size(390, 760);
+    await t.pump();
+    lessons.controller.add([
+      request(0, 'Shadows'),
+      reply(
+        0,
+        '${List.filled(12, 'A shadow is where the light does not reach.').join(' ')}'
+        '\n\nWhat makes it longer?',
+      ),
+    ]);
+    await t.pumpAndSettle();
+    final field = find.byType(TextField);
+    await t.tap(field);
+    t.view.viewInsets = FakeViewPadding(bottom: 300 * t.view.devicePixelRatio);
+    for (var i = 0; i < 4; i++) {
+      await t.pump();
+    }
+    await t.pumpAndSettle();
+    void questionInView() {
+      final words = t.getRect(
+        find.descendant(
+          of: find.byType(CanvasWriting),
+          matching: find.byType(SingleChildScrollView),
+        ),
+      );
+      expect(words.height, greaterThan(100));
+      expect(words.bottom, lessThanOrEqualTo(t.getTopLeft(field).dy));
+      // The question ends the reply.
+      final last = t.getRect(find.textContaining('What makes it longer?'));
+      expect(last.bottom, closeTo(words.bottom, 1));
+    }
+
+    questionInView();
+    expect(t.getRect(field).bottom, lessThan(760 - 300));
+    await t.enterText(field, 'One\nTwo\nThree');
+    await t.pumpAndSettle();
+    questionInView();
+  });
+
+  testWidgets('a reply can be stopped, with or without words', (t) async {
+    await open(t);
+    await tap(t, find.byTooltip('Send request'));
+    final asked = request(0, 'Shadows');
+    lessons.controller.add([asked]);
+    await t.pumpAndSettle();
+    // A stop that did not arrive can be pressed again.
+    lessons.stopError = AuthFailure.unavailable;
+    await tap(t, find.byTooltip('Stop'));
+    lessons.stopError = null;
+    await tap(t, find.byTooltip('Stop'));
+    expect(lessons.stops, ['thread', 'thread']);
+    lessons.controller
+      ..add([asked])
+      ..addError(ReplyFailure.stopped);
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Stop'), findsNothing);
+    expect(find.text('You stopped this reply.'), findsOneWidget);
+    // Waiting is over: the reply is not reported missing a minute later.
+    await t.pump(const Duration(seconds: 61));
+    expect(find.text('Try again'), findsNothing);
+    await t.enterText(find.byType(TextField), 'Light');
+    await t.pump();
+    await tap(t, find.byTooltip('Send answer'));
+    expect(lessons.sends, ['Shadows', 'Light']);
+    expect(find.text('You stopped this reply.'), findsNothing);
+    lessons.controller.add([
+      asked,
+      request(1, 'Light'),
+      reply(1, 'Half a', live: true),
+    ]);
+    await t.pumpAndSettle();
+    await tap(t, find.byTooltip('Stop'));
+    lessons.controller.add([asked, request(1, 'Light'), reply(1, 'Half a')]);
+    await t.pumpAndSettle();
+    expect(find.text('Half a'), findsOneWidget);
+    expect(find.byTooltip('Stop'), findsNothing);
+    expect(find.text('You stopped this reply.'), findsNothing);
+  });
+
+  testWidgets('a lesson can be finished after an answer that never arrived', (
+    t,
+  ) async {
+    await open(t, resume: true);
+    final rows = [
+      request(0, 'Shadows'),
+      reply(0, 'Why?'),
+      request(1, 'Light'),
+      reply(1, 'And?'),
+    ];
+    lessons.controller.add(rows);
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'Lost');
+    await t.pump();
+    lessons.loseResponse = true;
+    await tap(t, find.byTooltip('Send answer'));
+    lessons.controller.add(rows);
+    await t.pumpAndSettle();
+    expect(find.textContaining('hasn’t appeared'), findsOneWidget);
+    await tap(t, find.text('Notebook'));
+    await tap(t, find.text('Wrap up'));
+    await tap(t, find.text('Finish lesson'));
+    expect(lessons.finishes, ['thread']);
+  });
 
   testWidgets('a stalled reply can reconnect without sending again', (t) async {
     await open(t);

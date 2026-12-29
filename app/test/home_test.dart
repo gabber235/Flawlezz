@@ -51,9 +51,20 @@ class Tutor extends LessonFixture {
     retries.add(threadId);
   }
 
+  int stops = 0;
+  @override
+  Future<void> stopReply(String threadId, {required bool home}) async {
+    expect(home, isTrue);
+    stops++;
+  }
+
+  /// Holds back the answer to a message on its way.
+  Completer<void>? sending;
+
   late ValueChanged<Proposal?> next;
   late StreamController<List<Turn>> home;
   Exception? failure;
+  LessonRejection? refusal;
   bool lost = false;
   int watches = 0;
 
@@ -79,6 +90,8 @@ class Tutor extends LessonFixture {
   @override
   Future<void> sendHome(String threadId, String text, {String? picture}) async {
     sends.add(text);
+    if (refusal case final reason?) throw reason;
+    await sending?.future;
     home.add([
       greeting,
       (
@@ -744,9 +757,110 @@ void main() {
       expect(find.text(LessonRejection.missingKey.message), findsOneWidget);
       expect(tutor.calls, isEmpty);
       expect((await server.auth.homeVisit('sam'))!.pending, isNull);
-      expect(tutor.opens.single.$1, 'openai');
+      expect(tutor.opens.map((call) => call.$1).toSet(), {'openai'});
+      expect(find.text('Manage connections'), findsOneWidget);
+      expect(find.text('Enter a lesson directly'), findsNothing);
     },
   );
+
+  testWidgets('a message nobody can pay for waits for another connection', (
+    t,
+  ) async {
+    await openTutor(t);
+    tutor.refusal = LessonRejection.weekly;
+    await t.enterText(find.byType(TextField), 'Not yet');
+    await t.pump();
+    await tap(t, 'Send');
+    expect(find.text(LessonRejection.weekly.message), findsOneWidget);
+    expect(find.text('Reconnect'), findsNothing);
+    expect(find.text('Enter a lesson directly'), findsNothing);
+    await tap(t, 'Manage connections');
+    expect(find.text('Connections'), findsOneWidget);
+    await tap(t, 'Back to tutor');
+    expect(find.text('Not yet'), findsOneWidget);
+    tutor.refusal = null;
+    await tap(t, 'Send');
+    expect(find.text('Manage connections'), findsNothing);
+    expect(find.text('Try this.'), findsOneWidget);
+    expect(tutor.sends, ['Not yet', 'Not yet']);
+    expect(tutor.opens, hasLength(1));
+  });
+
+  testWidgets('a computer left alone for an hour comes back to a new visit', (
+    t,
+  ) async {
+    await openTutor(t);
+    final change = t.binding.handleAppLifecycleStateChanged;
+    Future<void> elsewhere(Duration time) async {
+      change(AppLifecycleState.inactive);
+      await t.pump();
+      now = now.add(time);
+      change(AppLifecycleState.resumed);
+      await t.pumpThroughConnection();
+    }
+
+    await elsewhere(const Duration(minutes: 59));
+    expect(tutor.opens, hasLength(1));
+    // The first absence is over, so the two do not add up.
+    await elsewhere(const Duration(minutes: 59));
+    expect(tutor.opens, hasLength(1));
+    await elsewhere(const Duration(hours: 9));
+    expect(tutor.opens, hasLength(2));
+    expect(tutor.opens.last.$2, isNot(tutor.opens.first.$2));
+  });
+
+  testWidgets('a key the provider refuses can be replaced in the lesson', (
+    t,
+  ) async {
+    await openTutor(t);
+    tutor.home.addError(ReplyFailure.credit);
+    await t.pumpThroughConnection();
+    expect(
+      find.text('Your OpenAI account has no credit left.'),
+      findsOneWidget,
+    );
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Manage connections'), findsOneWidget);
+    tutor.home.add([greeting]);
+    await t.pumpThroughConnection();
+    expect(find.text('Manage connections'), findsNothing);
+    tutor.next(plan);
+    await t.pumpThroughConnection();
+    await tap(t, 'Start');
+    tutor.feed.addError(ReplyFailure.outage);
+    await t.pumpThroughConnection();
+    expect(find.textContaining('temporarily unavailable'), findsOneWidget);
+    expect(find.text('Manage connections'), findsNothing);
+    tutor.feed.addError(ReplyFailure.key);
+    await t.pumpThroughConnection();
+    expect(find.text('OpenAI didn’t accept your API key.'), findsOneWidget);
+    await t.enterText(find.byType(TextField), 'Half an answer');
+    server.keys.add({'provider': 'google', 'hint': '1234'});
+    await tap(t, 'Manage connections');
+    expect(find.text('Connections'), findsOneWidget);
+    expect(find.text('Use in a new chat'), findsNothing);
+    await tap(t, 'Back to tutor');
+    expect(find.text('Half an answer'), findsOneWidget);
+    expect(tutor.calls.where((call) => call.startsWith('watch')), hasLength(1));
+  });
+
+  testWidgets('leaving a lesson while offline still ends at Home', (t) async {
+    await openTutor(t);
+    tutor.next(plan);
+    await t.pumpThroughConnection();
+    await tap(t, 'Start');
+    expect(find.byTooltip('Leave lesson'), findsOneWidget);
+    server.offline = tutor.lost = true;
+    await t.tap(find.byTooltip('Leave lesson'));
+    await t.pumpThroughConnection();
+    expect(find.text('Reply to your tutor…'), findsOneWidget);
+    expect(find.text('Model connection'), findsNothing);
+    server.offline = tutor.lost = false;
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpThroughConnection();
+    expect(find.textContaining('Trying again'), findsNothing);
+    expect(find.textContaining('Reconnecting'), findsNothing);
+  });
 
   testWidgets('stale proposal needs another confirmation', (t) async {
     await openTutor(t);
@@ -805,6 +919,63 @@ void main() {
       expect(find.text('unfinished'), findsNothing);
     },
   );
+
+  testWidgets('a message on its way is locked, and its reply can be stopped', (
+    t,
+  ) async {
+    await openTutor(t);
+    await t.enterText(find.byType(TextField), 'One');
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await t.pump();
+    expect(tutor.sends, isEmpty);
+    expect(
+      t.widget<TextField>(find.byType(TextField)).controller!.text,
+      'One\n',
+    );
+    final arriving = tutor.sending = Completer();
+    await t.enterText(find.byType(TextField), 'Two');
+    await t.pump();
+    await t.tap(find.text('Send'));
+    await t.pump();
+    expect(find.text('Sending…'), findsOneWidget);
+    expect(find.byTooltip('Stop'), findsNothing);
+    expect(t.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
+    final asked = [
+      greeting,
+      (
+        speaker: Speaker.learner,
+        text: 'Two',
+        order: 1,
+        step: 0,
+        activity: null,
+        question: null,
+        picture: null,
+        streaming: false,
+      ),
+    ];
+    tutor.home.add(asked);
+    await t.pump();
+    await t.pump();
+    arriving.completeError(AuthFailure.unavailable);
+    await t.pump();
+    await t.tap(find.byTooltip('Stop'));
+    await t.pump();
+    expect(tutor.stops, 1);
+    tutor.home
+      ..add(asked)
+      ..addError(ReplyFailure.stopped);
+    await t.pump();
+    await t.pump();
+    expect(find.text('You stopped this reply.'), findsOneWidget);
+    expect(find.byTooltip('Stop'), findsNothing);
+    tutor.sending = null;
+    await t.enterText(find.byType(TextField), 'Three');
+    await t.pump();
+    await tap(t, 'Send');
+    expect(tutor.sends, ['Two', 'Three']);
+  });
 
   testWidgets('Home comes back by itself once the tutor can be reached', (
     t,

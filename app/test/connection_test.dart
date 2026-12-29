@@ -485,6 +485,14 @@ void main() {
         expect(find.text('Study trees'), findsOneWidget);
         expect(find.byTooltip('Send request'), findsNothing);
         expect(find.text('Reconnect'), findsNothing);
+        if (server.starts.length == 1 && error == 'You have no trial') {
+          await tap(t, 'Choose a connection');
+          await tap(t, 'Back to tutor');
+          expect(find.text('Choose a connection'), findsNothing);
+          expect(find.text('Reply to your tutor…'), findsOneWidget);
+          expect(find.text('Study trees'), findsNothing);
+          return;
+        }
         await tap(t, 'Choose a connection');
         await tap(t, key ? 'Hosted trial' : 'My OpenAI key');
         expect(find.text('Study trees'), findsOneWidget);

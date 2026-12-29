@@ -35,6 +35,7 @@ class LessonSession extends StatefulWidget {
     this.tutorFirst = false,
     this.scenes = configuredScenes,
     this.drafts,
+    this.manage,
   }) : assert(threadId == null || opening == null);
 
   final Future<void> Function(String threadId) onStarted;
@@ -54,6 +55,9 @@ class LessonSession extends StatefulWidget {
 
   /// Whether this lesson has a workbench. Without one nothing is fetched.
   final SceneMode scenes;
+
+  /// Opens the connections over the lesson, which stays as it is.
+  final VoidCallback? manage;
 
   /// Where this account's unsaved scenes survive a restart.
   final SceneDrafts? drafts;
@@ -132,6 +136,12 @@ class _LessonSessionState extends State<LessonSession> {
   ({int after, String text, String? picture})? pending;
   bool uncertain = false;
   bool retryReply = false;
+
+  /// Another key or connection would solve it.
+  bool fixable = false;
+
+  /// Telling the tutor to stop, while that lasts.
+  bool stopping = false;
 
   @override
   void initState() {
@@ -282,7 +292,10 @@ class _LessonSessionState extends State<LessonSession> {
       return;
     }
     if (!active) return;
-    if (!uncertain) await (finish = _markFinished());
+    // Once the lesson can be read again, a lost answer is known not to be there.
+    if (!uncertain || phase == LessonPhase.ready) {
+      await (finish = _markFinished());
+    }
     if (!active) return;
     if (finished) return _goHome();
     setState(() => finishing = Finishing.failed);
@@ -465,8 +478,10 @@ class _LessonSessionState extends State<LessonSession> {
               unawaited(_leave(sessionExpired: true));
             } else if (error == LessonFailure.inaccessible) {
               unawaited(_leave());
-            } else if (error == ReplyFailure.refused) {
-              _failedReply();
+            } else if (error == ReplyFailure.stopped) {
+              _stopped();
+            } else if (error is ReplyFailure) {
+              _failedReply(error);
             } else {
               _interrupt();
             }
@@ -493,14 +508,38 @@ class _LessonSessionState extends State<LessonSession> {
     unawaited(_watch(quietly: true));
   }
 
-  void _failedReply() {
+  void _failedReply([ReplyFailure reason = ReplyFailure.refused]) {
     if (!active) return;
     timeout?.cancel();
     setState(() {
       phase = LessonPhase.interrupted;
       retryReply = true;
-      notice =
-          'Your tutor hasn’t replied. You can try again without resending your message.';
+      fixable = reason.fixable;
+      notice = reason.notice(widget.provider);
+    });
+  }
+
+  Future<void> _stop() async {
+    if (!active || stopping || phase != LessonPhase.writing) return;
+    setState(() => stopping = true);
+    try {
+      await widget.lessons.stopReply(thread!, home: false);
+    } on Exception catch (error) {
+      if (error == AuthFailure.expired) {
+        unawaited(_leave(sessionExpired: true));
+      }
+    } finally {
+      if (active) setState(() => stopping = false);
+    }
+  }
+
+  /// There are no words to show, so say why the page stays empty.
+  void _stopped() {
+    if (!active || pending != null) return;
+    timeout?.cancel();
+    setState(() {
+      phase = LessonPhase.ready;
+      notice = ReplyFailure.stopped.notice(widget.provider);
     });
   }
 
@@ -608,8 +647,7 @@ class _LessonSessionState extends State<LessonSession> {
               setup: boardTurn?.question?.setup ?? NetworkSetup.explore,
               leave: _askToLeave,
               onDrawn: () => setState(() => drawn = true),
-              useResult:
-                  phase == LessonPhase.ready && write == null && pending == null
+              useResult: phase == LessonPhase.ready && write == null
                   ? (result) {
                       _addToDraft(result);
                       focusReply();
@@ -623,10 +661,12 @@ class _LessonSessionState extends State<LessonSession> {
       activity: activity,
       phase: write != null ? LessonPhase.sending : phase,
       retryReply: retryReply,
+      manage: retryReply && fixable ? widget.manage : null,
       draft: draft,
       picture: picture,
       drawing: drawn && board.currentState?.blank == false ? _drawing : null,
       send: _send,
+      stop: exchanges.isEmpty || stopping ? null : _stop,
       reconnect: _reconnect,
       leave: _goHome,
       finish: thread == null ? null : _finish,
@@ -639,8 +679,7 @@ class _LessonSessionState extends State<LessonSession> {
         final open => SceneBench(
           sync: open,
           // A write in progress still has to recognize its own text.
-          addToDraft:
-              phase == LessonPhase.ready && write == null && pending == null
+          addToDraft: phase == LessonPhase.ready && write == null
               ? _addToDraft
               : null,
         ),

@@ -485,6 +485,29 @@ void main() {
     final picture = img.decodeJpg(loaded!.bodyBytes)!;
     expect((picture.width, picture.height), (80, 60));
 
+    // Stopped as soon as it can be, a reply ends early and the chat goes on.
+    HomeStage stage() => t.widget<HomeStage>(find.byType(HomeStage));
+    await t.enterText(find.byType(TextField), 'Wait');
+    await t.pump();
+    await tap('Send');
+    await until('a reply to stop', () => stage().stop != null);
+    await press('Stop');
+    await until('the reply to end', () => stage().send != null);
+    final ending = stage().turns.last;
+    if (ending.speaker == Speaker.learner) {
+      expect(find.text('You stopped this reply.'), findsOneWidget);
+    } else {
+      expect(_reply, startsWith(ending.text));
+      expect(ending.text.length, lessThan(_reply.length));
+    }
+    await t.enterText(find.byType(TextField), 'Go on');
+    await t.pump();
+    await tap('Send');
+    await until(
+      'a reply after the stop',
+      () => stage().turns.last.text == _reply && stage().send != null,
+    );
+
     await menu('Connections', 'Manage connections');
     await tap('Sign out');
     await see('Send code');

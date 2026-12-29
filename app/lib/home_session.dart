@@ -84,6 +84,10 @@ class _HomeSessionState extends State<HomeSession> {
   bool hidden = false;
   bool _covered = false, _deferredResume = false;
 
+  /// Since when another window has the focus. A computer that sleeps, or an
+  /// app left open behind others, never hides this one.
+  DateTime? _unfocused;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -108,6 +112,15 @@ class _HomeSessionState extends State<HomeSession> {
   bool memory = false, library = false, attaching = false;
   bool savingLesson = false;
   bool retryReply = false;
+
+  /// Nobody can pay for the next reply until the learner changes something.
+  bool refused = false;
+
+  /// Telling the tutor to stop, while that lasts.
+  bool stopping = false;
+
+  /// The last message stays without a reply, as the learner chose.
+  bool stopped = false;
   Future<void> queue = Future.value();
   ({int after, String text, String? picture})? sent;
 
@@ -117,14 +130,18 @@ class _HomeSessionState extends State<HomeSession> {
   bool get waiting =>
       !received ||
       turns.isEmpty ||
-      turns.last.speaker == Speaker.learner ||
+      turns.last.speaker == Speaker.learner && !stopped ||
       turns.any((t) => t.streaming) ||
       sent != null;
 
   @override
   void initState() {
     super.initState();
-    lifecycle = AppLifecycleListener(onHide: _hide, onResume: _resume);
+    lifecycle = AppLifecycleListener(
+      onInactive: () => _unfocused ??= widget.now(),
+      onHide: _hide,
+      onResume: _resume,
+    );
     if (visit.pending != null) {
       interrupted = true;
       notice = 'Check whether your lesson started.';
@@ -170,7 +187,17 @@ class _HomeSessionState extends State<HomeSession> {
         if (!active) return;
         if (error == AuthFailure.expired) {
           await _exit(widget.onExpired);
+        } else if (error case final LessonRejection reason
+            when turns.isNotEmpty) {
+          // The chat stays, and so does the message, to send it once this
+          // is solved.
+          timeout?.cancel();
+          setState(() {
+            refused = true;
+            notice = reason.message;
+          });
         } else {
+          refused = error is LessonRejection;
           _interrupt(switch (error) {
             LessonRejection reason => reason.message,
             AuthFailure.storage => AuthFailure.storage.message,
@@ -198,13 +225,22 @@ class _HomeSessionState extends State<HomeSession> {
   }
 
   void _resume() {
-    if (!hidden || !active) return;
+    if (!active) return;
+    final at = widget.now();
+    if (!hidden) {
+      final since = _unfocused;
+      if (since == null || at.difference(since) < HomeVisit.lasts) {
+        _unfocused = null;
+        return;
+      }
+      visit.awaySince = since;
+    }
     // Connection settings can outlive a visit. Only reopen when the chat
     // becomes visible again, after any change of payer has taken effect.
     _deferredResume = _covered;
     if (_covered) return;
     hidden = false;
-    final at = widget.now();
+    _unfocused = null;
     _run(() async {
       if (visit.pending != null) return;
       if (visit.expired(at)) {
@@ -252,7 +288,7 @@ class _HomeSessionState extends State<HomeSession> {
     setState(() {
       retryReply = received = false;
       if (quietly) return;
-      interrupted = false;
+      interrupted = refused = false;
       proposal = null;
       notice = message;
     });
@@ -277,14 +313,37 @@ class _HomeSessionState extends State<HomeSession> {
           onError: (Object error) {
             if (error == AuthFailure.expired) {
               _run(() => _exit(widget.onExpired));
-            } else if (error == ReplyFailure.refused) {
-              _failedReply();
+            } else if (error == ReplyFailure.stopped) {
+              _stopped();
+            } else if (error is ReplyFailure) {
+              _failedReply(error);
             } else {
               _interrupt();
             }
           },
           onDone: _interrupt,
         );
+  }
+
+  Future<void> _stopReply() async {
+    if (!active || stopping) return;
+    setState(() => stopping = true);
+    try {
+      await widget.lessons.stopReply(thread!, home: true);
+    } on Exception catch (error) {
+      if (error == AuthFailure.expired) _run(() => _exit(widget.onExpired));
+    } finally {
+      if (active) setState(() => stopping = false);
+    }
+  }
+
+  void _stopped() {
+    if (!active || sent != null) return;
+    timeout?.cancel();
+    setState(() {
+      stopped = true;
+      notice = ReplyFailure.stopped.notice(visit.provider);
+    });
   }
 
   void _arm() {
@@ -299,11 +358,10 @@ class _HomeSessionState extends State<HomeSession> {
     });
   }
 
-  void _failedReply() {
+  void _failedReply([ReplyFailure reason = ReplyFailure.refused]) {
     retryReply = true;
-    _interrupt(
-      'Your tutor hasn’t replied. Check your connection or model key, then try again.',
-    );
+    refused = reason.fixable;
+    _interrupt(reason.notice(visit.provider));
   }
 
   Future<void> _reconnect() async {
@@ -347,6 +405,10 @@ class _HomeSessionState extends State<HomeSession> {
         interrupted = false;
         notice = null;
       }
+      if (stopped) {
+        stopped = false;
+        notice = null;
+      }
       turns = rows;
       // Also when it was sent before this screen was last left.
       if (picture.settle(rows.map((t) => t.picture)) case final words?) {
@@ -374,7 +436,7 @@ class _HomeSessionState extends State<HomeSession> {
       if (waiting) {
         _arm();
       } else if (retryReply) {
-        retryReply = interrupted = false;
+        retryReply = interrupted = refused = false;
         notice = null;
       }
     });
@@ -395,6 +457,7 @@ class _HomeSessionState extends State<HomeSession> {
     // Until it has an address, no message can be taken for this one.
     sent = (after: after, text: text, picture: picture.held ? '' : null);
     notice = null;
+    refused = false;
     _arm();
     _run(() async {
       try {
@@ -439,10 +502,12 @@ class _HomeSessionState extends State<HomeSession> {
       visit.pending = null;
       await _open(message: 'The plan changed. Review it before starting.');
       return;
-    } on LessonRejection {
+    } on LessonRejection catch (reason) {
       visit.pending = null;
       await widget.save(visit);
-      rethrow;
+      await _open(message: reason.message);
+      if (active) setState(() => refused = true);
+      return;
     }
     await _enter((
       threadId: id,
@@ -590,6 +655,17 @@ class _HomeSessionState extends State<HomeSession> {
         _ => null,
       },
       send: ready ? _send : null,
+      sending: sent != null,
+      stop:
+          busy ||
+              stopping ||
+              interrupted ||
+              !received ||
+              sent != null ||
+              turns.isEmpty ||
+              !waiting
+          ? null
+          : _stopReply,
       start: ready && shown != null
           ? () {
               if (busy || proposal?.id != shown || waiting || interrupted) {
@@ -619,7 +695,8 @@ class _HomeSessionState extends State<HomeSession> {
       retry: !busy && interrupted
           ? () => _run(pending ? _start : _reconnect)
           : null,
-      manual: !busy && (interrupted || manualOnly) && !pending
+      choose: refused && !busy ? widget.manage : null,
+      manual: !busy && (interrupted && !refused || manualOnly) && !pending
           ? () => _run(() => _exit(() => widget.onLesson(null)))
           : null,
       library: busy || pending

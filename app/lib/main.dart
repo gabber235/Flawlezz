@@ -340,6 +340,13 @@ class _GateState extends State<_Gate> {
     });
   }
 
+  void _manage() {
+    if (busy) return;
+    FocusScope.of(context).unfocus();
+    managing = true;
+    _run(_refresh);
+  }
+
   Future<void> _load() async {
     connections = null;
     connections = await models.load();
@@ -423,11 +430,34 @@ class _GateState extends State<_Gate> {
       await widget.auth.rememberHome(account!.id, saved);
     }
     await widget.auth.forgetLesson();
-    lessonFinished = false;
     if (!mounted) return;
-    setState(() => step = _Step.signedIn);
-    await _load();
-    if (rejectedDraft == null) _openTutor(saved);
+    try {
+      await _refresh();
+    } on Exception catch (failure) {
+      // Home can wait for the connection by itself, so only stay here when
+      // the learner has to choose who pays.
+      if (failure == AuthFailure.expired ||
+          rejectedDraft != null ||
+          saved == null) {
+        rethrow;
+      }
+    }
+    if (!mounted) return;
+    lessonFinished = false;
+    step = _Step.signedIn;
+    if (rejectedDraft != null) return;
+    if (connections != null) return _openTutor(saved);
+    home = saved!.expired(widget.now())
+        ? HomeVisit.fresh(saved.provider, widget.now())
+        : saved;
+  }
+
+  /// Back to Home without sending what the old connection refused.
+  Future<void> _dropDraft() async {
+    final saved = await widget.auth.homeVisit(account!.id);
+    rejectedDraft = null;
+    if (connections == null) await _refresh();
+    _openTutor(saved);
   }
 
   Future<void> _signOut() async {
@@ -516,7 +546,9 @@ class _GateState extends State<_Gate> {
             provider: selected,
             title: null,
           )),
+          manage: _manage,
           onLeave: ({required expired, required finished, rejectedDraft}) {
+            managing = false;
             step = expired ? _Step.expired : _Step.leaving;
             tutorFirst = false;
             returning = !expired;
@@ -527,7 +559,7 @@ class _GateState extends State<_Gate> {
             _run(_finishLeave);
           },
         );
-        return session;
+        return Covered(under: session, over: managing ? _settings() : null);
       }
       if (home case final visit? when !signingOut) {
         final id = account!.id;
@@ -535,12 +567,7 @@ class _GateState extends State<_Gate> {
           key: ValueKey(visit.key),
           connections: connections,
           switchTo: _selectConnection,
-          manage: () {
-            if (busy) return;
-            FocusScope.of(context).unfocus();
-            managing = true;
-            _run(_refresh);
-          },
+          manage: _manage,
           auth: widget.auth,
           lessons: widget.lessons,
           pictures: widget.pictures,
@@ -644,19 +671,23 @@ class _GateState extends State<_Gate> {
           : rejectedDraft != null
           ? ConnectionPurpose.choose
           : ConnectionPurpose.setup,
-      current: home?.provider,
+      current: provider ?? home?.provider,
       // An open chat stays readable even after its connection is removed.
       // Without one, returning needs something left to choose from.
-      back:
-          managing &&
-              !busy &&
-              (home != null || connections?.providers.isNotEmpty == true)
+      back: rejectedDraft != null && !managing
+          ? (busy ? null : () => _run(_dropDraft))
+          : managing &&
+                !busy &&
+                (home != null ||
+                    provider != null ||
+                    connections?.providers.isNotEmpty == true)
           ? () => setState(() {
               managing = false;
               error = null;
             })
           : null,
-      chooseProvider: _selectConnection,
+      // A lesson stays with the connection it started on.
+      chooseProvider: provider == null ? _selectConnection : null,
       signingOut: signingOut,
       account: account!.email,
       connections: connections,

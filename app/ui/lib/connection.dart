@@ -129,7 +129,9 @@ class ConnectionScreen extends StatefulWidget {
   final ValueChanged<String> redeem;
   final ValueChanged<bool> keep;
   final VoidCallback retry, signOut;
-  final ValueChanged<String> chooseProvider;
+
+  /// Null where the choice is already made, as in an open lesson.
+  final ValueChanged<String>? chooseProvider;
   final bool busy, startWithInvite, signingOut;
   final String? error;
 
@@ -421,7 +423,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
             data: data,
             busy: widget.busy,
             error: widget.error,
-            open: () => widget.chooseProvider(selected),
+            open: () => widget.chooseProvider?.call(selected),
             settings: () => setState(() => welcome = null),
           )
         : null;
@@ -845,7 +847,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
           waitingForRefill: !trial.active,
           onChoose: busy || !trial.active
               ? null
-              : () => widget.chooseProvider('trial'),
+              : () => widget.chooseProvider?.call('trial'),
           details: _credit(study, trial),
           actions: _creditActions(study, trial),
         ),
@@ -855,7 +857,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
         _Payer(
           study: study,
           title: paymentLabel(saved.name),
-          onChoose: busy ? null : () => widget.chooseProvider(saved.name),
+          onChoose: busy ? null : () => widget.chooseProvider?.call(saved.name),
           details: [Text('${saved.label} key saved •••• $hint', style: small)],
           actions: _keyActions(study, saved),
         ),

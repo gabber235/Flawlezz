@@ -13,8 +13,7 @@ Visit returnVisit({
   required DateTime now,
 }) {
   if (activeLesson) return Visit.lesson;
-  if (awaySince != null &&
-      now.difference(awaySince) < const Duration(hours: 1)) {
+  if (awaySince != null && now.difference(awaySince) < HomeVisit.lasts) {
     return Visit.sameHome;
   }
   return Visit.freshHome;
@@ -35,6 +34,9 @@ class HomeVisit {
   DateTime awaySince;
   StartRequest? pending;
   String? usedProposal;
+
+  /// How long away still counts as the same visit.
+  static const lasts = Duration(hours: 1);
 
   bool expired(DateTime now) =>
       returnVisit(activeLesson: false, awaySince: awaySince, now: now) ==

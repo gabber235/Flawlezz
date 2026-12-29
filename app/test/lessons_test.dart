@@ -377,6 +377,109 @@ void main() {
     },
   );
 
+  test('only the last turn can fail or be stopped, oldest row first', () async {
+    final socket = _Socket();
+    final auth = fixture((_) async => http.Response('{"token":"jwt"}', 200));
+    final rows = <List<Turn>>[];
+    final errors = <Object>[];
+    final subscription = Lessons.withClient(
+      auth,
+      (_) => socket,
+    ).watch('thread').listen(rows.add, onError: errors.add);
+    await flush();
+    Map<String, Object> row(
+      String role,
+      int order,
+      int step,
+      String status, [
+      String text = '',
+    ]) => {
+      'role': role,
+      'order': order,
+      'stepOrder': step,
+      'status': status,
+      'parts': [
+        {'type': 'text', 'text': text},
+      ],
+    };
+    Future<List<Object>> after(
+      List<Map> page, {
+      int? stopped,
+      String? refusal,
+    }) async {
+      errors.clear();
+      socket
+          .queryFor('list')
+          .add(
+            QuerySuccess({
+              'page': page,
+              'stopped': stopped,
+              'refusal': refusal,
+              'streams': {'messages': []},
+            }),
+          );
+      await flush();
+      return [...errors];
+    }
+
+    // As the server sends them.
+    final recovered = [
+      row('assistant', 0, 1, 'failed'),
+      row('assistant', 0, 2, 'success', 'Hello'),
+    ];
+    final asked = [...recovered, row('user', 1, 0, 'success', 'Why?')];
+    expect(await after(recovered), isEmpty);
+    expect(await after([...asked, row('assistant', 1, 1, 'failed')]), [
+      ReplyFailure.refused,
+    ]);
+    for (final (named, failure) in [
+      ('key', ReplyFailure.key),
+      ('outage', ReplyFailure.outage),
+      // Only the reasons it knows, not the app's own.
+      ('stopped', ReplyFailure.refused),
+      ('something newer', ReplyFailure.refused),
+    ]) {
+      expect(
+        await after([
+          ...asked,
+          row('assistant', 1, 1, 'failed'),
+        ], refusal: named),
+        [failure],
+      );
+    }
+    // Stopped before a word, while the server still ends the reply and after.
+    expect(await after(asked, stopped: 1), [ReplyFailure.stopped]);
+    for (final status in ['pending', 'failed']) {
+      expect(
+        await after([
+          ...asked,
+          {
+            ...row('assistant', 1, 1, status),
+            'activity': ['sources'],
+          },
+        ], stopped: 1),
+        [ReplyFailure.stopped],
+      );
+      expect(rows.last.last.text, 'Why?');
+    }
+    // Stopped halfway, the words are a reply like any other.
+    expect(
+      await after([
+        ...asked,
+        row('assistant', 1, 1, 'failed', 'Because'),
+        row('assistant', 1, 2, 'success', 'Because'),
+      ], stopped: 1),
+      isEmpty,
+    );
+    expect(rows.last.map((turn) => turn.text), ['Hello', 'Why?', 'Because']);
+    // The next message is not stopped by it.
+    expect(
+      await after([...asked, row('user', 2, 0, 'success', 'And?')], stopped: 1),
+      isEmpty,
+    );
+    await subscription.cancel();
+  });
+
   test(
     'replayed snapshots and batches reconcile by order and step, hiding tools',
     () async {
