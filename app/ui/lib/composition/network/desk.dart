@@ -534,6 +534,18 @@ class _NetworkDeskState extends State<NetworkDesk>
                 box.maxWidth,
                 math.max(100, box.maxHeight - head - foot),
               );
+              final cover = CanvasCover.of(context);
+              final covered = math.min(
+                cover?.reply ?? 0.0,
+                math.max(0.0, box.maxHeight - head - foot - 100),
+              );
+              // From the top of the board down to the answer.
+              final readable =
+                  box.maxHeight -
+                  head -
+                  covered -
+                  math.max(foot, cover?.keyboard ?? 0) -
+                  (phone ? 12 : 22);
               final shelf = phone
                   ? Size(math.min(size.width - 24, 392), 80)
                   : Size(short ? 82 : 112, math.min(size.height - 18, 398));
@@ -679,8 +691,16 @@ class _NetworkDeskState extends State<NetworkDesk>
                                               // A question that needs more
                                               // room covers the drawing, so
                                               // it is never out of sight.
-                                              : size.height *
-                                                    (take.sketch ? .72 : .5),
+                                              : math.max(
+                                                  60,
+                                                  math.min(
+                                                    readable,
+                                                    size.height *
+                                                        (take.sketch
+                                                            ? .72
+                                                            : .5),
+                                                  ),
+                                                ),
                                           take: take,
                                           camera: camera,
                                           area: area,
@@ -738,7 +758,10 @@ class _NetworkDeskState extends State<NetworkDesk>
                                                     )
                                                   else if (!take.sketch) ...[
                                                     floating(
-                                                      size,
+                                                      Size(
+                                                        size.width,
+                                                        size.height - covered,
+                                                      ),
                                                       shelf,
                                                       tray ?? shelfOrigin,
                                                       (p) => tray = p,
@@ -750,7 +773,10 @@ class _NetworkDeskState extends State<NetworkDesk>
                                                       ),
                                                     ),
                                                     floating(
-                                                      size,
+                                                      Size(
+                                                        size.width,
+                                                        size.height - covered,
+                                                      ),
                                                       sendSize,
                                                       sender ?? sendOrigin,
                                                       (p) => sender = p,
@@ -796,6 +822,7 @@ class _NetworkDeskState extends State<NetworkDesk>
                                       20,
                             ),
                           ),
+                        if (covered > 0) SizedBox(height: covered),
                       ],
                     ),
                   ),

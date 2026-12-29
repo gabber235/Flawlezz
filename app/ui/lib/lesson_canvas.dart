@@ -102,6 +102,16 @@ class _CanvasWritingState extends State<CanvasWriting> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && scroll.hasClients) scroll.jumpTo(0);
       });
+    } else if (widget.height < old.height &&
+        scroll.hasClients &&
+        // A keyboard takes much of the room at once, a longer answer a line.
+        (widget.height < old.height - 60 || scroll.position.extentAfter < 1)) {
+      // What to answer comes last, so that stays in view.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && scroll.hasClients) {
+          scroll.jumpTo(scroll.position.maxScrollExtent);
+        }
+      });
     }
   }
 
@@ -206,9 +216,31 @@ class _CanvasWritingState extends State<CanvasWriting> {
   }
 }
 
+/// How much of the board's lower edge is covered. The drawing stays where it
+/// is; the words and the tools over it make room.
+class CanvasCover extends InheritedWidget {
+  const CanvasCover({
+    super.key,
+    required this.reply,
+    required this.keyboard,
+    required super.child,
+  });
+
+  /// What the answer takes beyond the one line the board already leaves free.
+  final double reply;
+  final double keyboard;
+
+  static CanvasCover? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CanvasCover>();
+
+  @override
+  bool updateShouldNotify(CanvasCover old) =>
+      reply != old.reply || keyboard != old.keyboard;
+}
+
 /// One answer line on the lower edge of the board. The field is outside the
 /// drawing shortcuts so a minus sign or a zero always reaches the learner.
-class CanvasScene extends StatelessWidget {
+class CanvasScene extends StatefulWidget {
   const CanvasScene({
     super.key,
     required this.board,
@@ -233,7 +265,37 @@ class CanvasScene extends StatelessWidget {
   final VoidCallback closeHistory;
 
   @override
+  State<CanvasScene> createState() => _CanvasSceneState();
+}
+
+class _CanvasSceneState extends State<CanvasScene> {
+  final _reply = GlobalKey();
+  double _height = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _measure();
+  }
+
+  void _measure() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    final height = _reply.currentContext?.size?.height ?? 0;
+    if (height != _height) setState(() => _height = height);
+  });
+
+  @override
   Widget build(BuildContext context) {
+    final CanvasScene(
+      :board,
+      :reply,
+      :focus,
+      :history,
+      :closeHistory,
+      :voice,
+      :wrapping,
+      :bare,
+    ) = widget;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return Scaffold(
       backgroundColor: mat,
@@ -243,6 +305,7 @@ class CanvasScene extends StatelessWidget {
           builder: (context, box) {
             final short = box.maxHeight < 450;
             final base = short ? 56.0 : 76.0;
+            final gap = short ? 2.0 : 10.0;
             // On a small phone the way out matters more than the drawings.
             final ending = box.maxHeight < 640 ? .64 : .5;
             return Stack(
@@ -256,15 +319,25 @@ class CanvasScene extends StatelessWidget {
                   right: 0,
                   top: 0,
                   bottom: wrapping ? box.maxHeight * (ending - .02) : base,
-                  child: ExcludeFocus(excluding: history != null, child: board),
+                  child: ListenableBuilder(
+                    listenable: focus,
+                    builder: (context, child) => CanvasCover(
+                      reply: wrapping ? 0 : math.max(0, _height + gap - base),
+                      keyboard: focus.hasFocus && !wrapping ? keyboard : 0,
+                      child: child!,
+                    ),
+                    child: ExcludeFocus(
+                      excluding: history != null,
+                      child: board,
+                    ),
+                  ),
                 ),
                 ListenableBuilder(
                   listenable: focus,
                   builder: (context, _) => Positioned(
                     left: 12,
                     right: 12,
-                    bottom:
-                        (focus.hasFocus ? keyboard : 0.0) + (short ? 2 : 10),
+                    bottom: (focus.hasFocus ? keyboard : 0.0) + gap,
                     child: Center(
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
@@ -278,50 +351,72 @@ class CanvasScene extends StatelessWidget {
                             ),
                           ),
                         ),
-                        child: ExcludeFocus(
-                          excluding: history != null,
-                          child: Material(
-                            color: bare
-                                ? Colors.transparent
-                                : const Color(0xff10383d),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              side: bare
-                                  ? BorderSide.none
-                                  : BorderSide(
-                                      color: (focus.hasFocus ? mint : cream)
-                                          .withValues(
-                                            alpha: focus.hasFocus ? .6 : .18,
-                                          ),
+                        child:
+                            NotificationListener<SizeChangedLayoutNotification>(
+                              onNotification: (_) {
+                                _measure();
+                                return true;
+                              },
+                              child: SizeChangedLayoutNotifier(
+                                child: ExcludeFocus(
+                                  key: _reply,
+                                  excluding: history != null,
+                                  child: Material(
+                                    color: bare
+                                        ? Colors.transparent
+                                        : const Color(0xff10383d),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20),
+                                      side: bare
+                                          ? BorderSide.none
+                                          : BorderSide(
+                                              color:
+                                                  (focus.hasFocus
+                                                          ? mint
+                                                          : cream)
+                                                      .withValues(
+                                                        alpha: focus.hasFocus
+                                                            ? .6
+                                                            : .18,
+                                                      ),
+                                            ),
                                     ),
-                            ),
-                            child: VoicePinned(
-                              voice: voice,
-                              accent: mint,
-                              padding: const EdgeInsets.fromLTRB(7, 2, 6, 0),
-                              child: wrapping
-                                  ? Padding(
+                                    child: VoicePinned(
+                                      voice: voice,
+                                      accent: mint,
                                       padding: const EdgeInsets.fromLTRB(
-                                        17,
-                                        16,
-                                        17,
-                                        14,
-                                      ),
-                                      child: reply,
-                                    )
-                                  : SingleChildScrollView(
-                                      reverse: true,
-                                      padding: const EdgeInsets.fromLTRB(
-                                        17,
-                                        5,
+                                        7,
+                                        2,
                                         6,
-                                        5,
+                                        0,
                                       ),
-                                      child: reply,
+                                      child: wrapping
+                                          ? Padding(
+                                              padding:
+                                                  const EdgeInsets.fromLTRB(
+                                                    17,
+                                                    16,
+                                                    17,
+                                                    14,
+                                                  ),
+                                              child: reply,
+                                            )
+                                          : SingleChildScrollView(
+                                              reverse: true,
+                                              padding:
+                                                  const EdgeInsets.fromLTRB(
+                                                    17,
+                                                    5,
+                                                    6,
+                                                    5,
+                                                  ),
+                                              child: reply,
+                                            ),
                                     ),
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
                       ),
                     ),
                   ),
@@ -345,7 +440,7 @@ class CanvasScene extends StatelessWidget {
                           padding: const EdgeInsets.all(14),
                           child: Stack(
                             children: [
-                              history!,
+                              history,
                               Positioned(
                                 top: 6,
                                 right: 8,
