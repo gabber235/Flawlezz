@@ -569,6 +569,10 @@ class _HomeStageState extends State<HomeStage>
                   if (_drifting)
                     TextButton(
                       onPressed: _away(widget.retry),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        alignment: Alignment.centerLeft,
+                      ),
                       child: const Text('Reconnect'),
                     ),
                 ],
