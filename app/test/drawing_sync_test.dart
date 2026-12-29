@@ -20,7 +20,8 @@ import 'package:material_ui/material_ui.dart';
 class _Server extends Fake implements Lessons {
   SavedDrawings? saved;
   bool offline = false;
-  int saves = 0;
+  AuthFailure failure = AuthFailure.unavailable;
+  int saves = 0, tries = 0;
   Completer<void>? slow;
 
   @override
@@ -36,7 +37,8 @@ class _Server extends Fake implements Lessons {
     required int expectedRevision,
     required String book,
   }) async {
-    if (offline) throw AuthFailure.unavailable;
+    tries++;
+    if (offline || failure != AuthFailure.unavailable) throw failure;
     saves++;
     final current = saved?.revision ?? 0;
     if (saved?.book == book) return (revision: current, conflict: false);
@@ -202,6 +204,45 @@ void main() {
     ]);
   });
 
+  test('a drawing and its duplicate stay two, without end', () async {
+    final mac = device(), phone = device();
+    final onMac = NetworkBook.sketch(), onPhone = NetworkBook.sketch();
+    onMac
+      ..current.draw(line(1))
+      ..duplicate();
+    await open(mac, onMac);
+    await open(phone, onPhone);
+    expect(drawn(onPhone), [
+      [1],
+      [1],
+    ]);
+    final saves = server.saves;
+    await open(mac, onMac);
+    await open(phone, onPhone);
+    expect(server.saves, saves);
+  });
+
+  test('erasing everything goes along too', () async {
+    final mac = device(), phone = device();
+    final onMac = NetworkBook.sketch(), onPhone = NetworkBook.sketch();
+    await draw(mac, onMac, 1);
+    await open(phone, onPhone);
+    onMac.current.undo();
+    mac.changed(onMac);
+    await mac.flush();
+    await open(phone, onPhone);
+    expect(drawn(onPhone), [<double>[]]);
+  });
+
+  testWidgets('without a session it does not keep trying', (t) async {
+    final sync = device();
+    final book = NetworkBook.sketch()..current.draw(line(1));
+    server.failure = AuthFailure.expired;
+    sync.changed(book);
+    await t.pump(const Duration(minutes: 30));
+    expect(server.tries, 1);
+  });
+
   test('what is only for this device is not sent', () async {
     final book = NetworkBook.sketch();
     await draw(device(), book, 1);
@@ -252,6 +293,13 @@ void main() {
     sync.changed(less);
     await sync.flush();
     expect((sync.tooLarge, told, server.saves), (false, 2, 1));
+    // Back to what the account has, there is nothing to send or to say.
+    sync.changed(book);
+    await sync.flush();
+    expect(sync.tooLarge, isTrue);
+    sync.changed(less);
+    await sync.flush();
+    expect((sync.tooLarge, server.saves), (false, 1));
   });
 
   test('what the learner drew on a diagram replaces the bare one', () async {
@@ -329,10 +377,14 @@ void main() {
         .network('unsent')
         .write(NetworkBook.sketch()..current.draw(line(3)));
     await mine.network('blank').write(NetworkBook.sketch());
+    // Erased here, while the account still has the line.
+    final erased = NetworkBook.sketch()..agreed = sent.agreed;
+    await mine.network('erased').write(erased);
     await SceneDrafts(auth, 'me2', server).network('sent').write(sent);
     await mine.forgetDrawings();
     final left = (await storage.readAll()).keys.toList();
-    expect(left, hasLength(2));
+    expect(left, hasLength(3));
+    expect(left, contains(contains('"me","erased"')));
     expect(left, contains(contains('"me","unsent"')));
     expect(left, contains(contains('"me2","sent"')));
   });

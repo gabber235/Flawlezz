@@ -6,6 +6,7 @@ import 'package:learner_ui/composition/engine.dart';
 import 'package:learner_ui/composition/network/book.dart';
 import 'package:learner_ui/composition/network/snapshot.dart';
 
+import 'auth.dart';
 import 'lessons.dart';
 
 /// Keeps the drawings of one lesson the same on every device of the learner.
@@ -59,11 +60,16 @@ class DrawingSync {
   static bool safe(String kept) {
     try {
       final book = NetworkBook.restore(kept);
-      return !book.takes.any(hasWork) || _known(book, marks(book));
+      return _empty(book) || _known(book, marks(book));
     } on Exception {
       return false;
     }
   }
+
+  /// An empty page is no work to take along. One the account has drawings
+  /// for is: the learner erased them.
+  static bool _empty(NetworkBook book) =>
+      book.agreed == null && !book.takes.any(hasWork);
 
   static bool _known(NetworkBook book, List<String> marks) =>
       switch (book.agreed) {
@@ -137,11 +143,12 @@ class DrawingSync {
     return flush();
   }
 
-  /// Tries again after a while, longer each time, while the lesson is open.
+  /// Tries again while the lesson is open: after 5 seconds, and twice as long
+  /// each time up to about ten minutes.
   void _later(void Function() what) {
     if (_closed) return;
     _again?.cancel();
-    final wait = Duration(seconds: 5 << (_failures < 4 ? _failures++ : 4));
+    final wait = Duration(seconds: 5 << (_failures < 7 ? _failures++ : 7));
     _again = Timer(wait, what);
   }
 
@@ -150,9 +157,10 @@ class DrawingSync {
       final book = _latest!;
       _latest = null;
       final now = marks(book);
-      if (_known(book, now)) continue;
-      // An empty page is no work to take along.
-      if (book.agreed == null && !book.takes.any(hasWork)) continue;
+      if (_known(book, now) || _empty(book)) {
+        _fits(true);
+        continue;
+      }
       final String content;
       try {
         content = book.save(limit: limit, shared: true);
@@ -171,9 +179,10 @@ class DrawingSync {
               book: content,
             )
             .timeout(_patience);
-      } on Exception {
+      } on Exception catch (reason) {
         _latest ??= book;
-        _later(() => unawaited(flush()));
+        // Without a session it waits for the next change or visit.
+        if (reason != AuthFailure.expired) _later(() => unawaited(flush()));
         return;
       }
       _failures = 0;

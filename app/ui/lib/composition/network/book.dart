@@ -223,26 +223,24 @@ class NetworkBook {
     final there = [for (final content in theirs.contents) mark(content)];
     final fresh = takes.every(_untouched);
     String? before(int i) => i < base.length ? base[i] : null;
-    final news = [
-      for (final (i, mark) in there.indexed)
-        if (mark != before(i) && (i >= here.length || mark != here[i])) i,
-    ];
-    final replaced = {
-      for (final i in news)
-        if (i < here.length && (here[i] == before(i) || _untouched(takes[i])))
-          i,
-    };
-    // What is in one of the drawings that stay is here already.
-    final kept = {
+    bool shared(int i) =>
+        i < here.length && i < there.length && here[i] == there[i];
+    bool gives(int i) => here[i] == before(i) || _untouched(takes[i]);
+    // Drawings that stay, by content. Each stands for one of theirs, so a
+    // drawing and its duplicate are still two.
+    final staying = [
       for (final (i, mark) in here.indexed)
-        if (!replaced.contains(i)) mark,
-    };
-    replaced.removeWhere((i) => kept.contains(there[i]));
-    final result = {...kept, for (final i in replaced) there[i]};
-    final added = [
-      for (final i in news)
-        if (!result.contains(there[i]) && hasWork(theirs.takes[i])) i,
+        if (!shared(i) && !(i < there.length && gives(i))) mark,
     ];
+    final replaced = <int>[], added = <int>[];
+    for (final (i, mark) in there.indexed) {
+      if (shared(i) || mark == before(i) || staying.remove(mark)) continue;
+      if (i < here.length && gives(i)) {
+        replaced.add(i);
+      } else if (hasWork(theirs.takes[i])) {
+        added.add(i);
+      }
+    }
     _requireRoom(added.length);
     for (final i in replaced) {
       takes[i] = theirs.takes[i];
