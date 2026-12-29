@@ -464,6 +464,8 @@ void main() {
     await tap('Home');
     await home(1);
     // A picture without a word: prepared, uploaded, sent and loaded again.
+    final images = HttpClient();
+    debugNetworkImageHttpClientProvider = () => images;
     await press('Add a picture or study material');
     await tap('Choose a picture');
     await until(
@@ -489,5 +491,7 @@ void main() {
     expect((await auth.storage.readAll()).isEmpty, isTrue);
     // Cancel HTTP keep-alive timers before the widget binding checks for leaks.
     traffic.close();
+    images.close(force: true);
+    debugNetworkImageHttpClientProvider = null;
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

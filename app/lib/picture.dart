@@ -7,6 +7,7 @@ import 'package:image/image.dart' as jpeg;
 import 'package:image_picker/image_picker.dart';
 import 'package:learner_ui/picture.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:pasteboard/pasteboard.dart';
 
 /// The longest side sent. More detail than this makes a turn slower and
 /// dearer without helping the tutor read a page of handwriting.
@@ -27,14 +28,22 @@ List<PictureSource> get pictureSources => [
   ),
 ];
 
-Future<Uint8List?> _pick(ImageSource source) async {
+/// The picture on the clipboard, such as a screenshot.
+Future<Uint8List?> pastedPicture() => _prepared(() => Pasteboard.image);
+
+Future<Uint8List?> _pick(ImageSource source) => _prepared(() async {
+  final file = await ImagePicker().pickImage(
+    source: source,
+    // Reading where and when a photo was taken needs access to all photos.
+    requestFullMetadata: false,
+  );
+  return await file?.readAsBytes();
+});
+
+Future<Uint8List?> _prepared(Future<Uint8List?> Function() read) async {
   try {
-    final file = await ImagePicker().pickImage(
-      source: source,
-      // Reading where and when a photo was taken needs access to all photos.
-      requestFullMetadata: false,
-    );
-    return file == null ? null : await preparePicture(await file.readAsBytes());
+    final file = await read();
+    return file == null ? null : await preparePicture(file);
   } on PlatformException catch (error) {
     throw error.code == 'camera_access_denied'
         ? PictureFailure.blocked

@@ -78,6 +78,7 @@ class _LessonSessionState extends State<LessonSession> {
       if (widget.scenes == SceneMode.off) _drawing,
       ...widget.pictures ?? pictureSources,
     ],
+    pasted: pastedPicture,
     held: switch (widget.opening?.picture) {
       null => null,
       final bytes => (bytes: bytes, upload: null, text: ''),

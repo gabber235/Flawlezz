@@ -694,6 +694,46 @@ void main() {
       expect(find.text('Sign in'), findsOneWidget);
     });
 
+    testWidgets('a screenshot can be pasted, and words still paste as words', (
+      t,
+    ) async {
+      String? words;
+      final channels = t.binding.defaultBinaryMessenger;
+      channels.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        return switch (call.method) {
+          'Clipboard.hasStrings' => {'value': words != null},
+          'Clipboard.getData' => {'text': words},
+          _ => null,
+        };
+      });
+      const board = MethodChannel('pasteboard');
+      channels.setMockMethodCallHandler(board, (_) async => photo);
+      addTearDown(() {
+        channels
+          ..setMockMethodCallHandler(SystemChannels.platform, null)
+          ..setMockMethodCallHandler(board, null);
+      });
+      Future<void> paste() async {
+        await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await t.sendKeyEvent(LogicalKeyboardKey.keyV);
+        await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await t.pump();
+        await t.pump();
+      }
+
+      await open(t);
+      await t.showKeyboard(find.byType(TextField));
+      words = 'Some words';
+      await paste();
+      expect(find.text('Some words'), findsOneWidget);
+      expect(find.byType(PictureTile), findsNothing);
+      words = null;
+      await paste();
+      await prepared(t);
+      expect(find.byTooltip('Remove picture'), findsOneWidget);
+      expect(find.text('Some words'), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
     testWidgets('what the learner drew can be shown', (t) async {
       await open(t);
       expect(find.text('Show my drawing'), findsNothing);

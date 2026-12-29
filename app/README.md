@@ -69,7 +69,7 @@ A PDF that is too long for one text opens **Choose pages** first. Each page keep
 
 ## Show your tutor a picture
 
-Add one picture to a message on Home or in a lesson, with or without words. On an iPhone you can also take a photo. The app turns it on this device into a JPEG of at most 1568 pixels on its longest side, which leaves out the place and time it was taken. It is uploaded when you send the message, and your AI provider receives it with the conversation. Tap a picture to see it large.
+Add one picture to a message on Home or in a lesson, with or without words. On a computer you can also paste a screenshot, and on an iPhone take a photo. The app turns it on this device into a JPEG of at most 1568 pixels on its longest side, which leaves out the place and time it was taken. It is uploaded when you send the message, and your AI provider receives it with the conversation. Tap a picture to see it large.
 
 In a lesson, **Show my drawing** adds everything on the open canvas page, whichever part of it is on screen. It appears once you draw something. Your tutor only sees a drawing that you send.
 

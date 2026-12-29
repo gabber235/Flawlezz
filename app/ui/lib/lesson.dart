@@ -971,51 +971,55 @@ class _LessonStageState extends State<LessonStage> {
             const SingleActivator(LogicalKeyboardKey.enter, shift: true):
                 _newLine,
           },
-          child: FollowDictation(
-            voice: voice,
-            draft: widget.draft,
-            builder: (scroll) => TextField(
-              scrollController: scroll,
-              controller: widget.draft,
-              focusNode: answering,
-              autofocus: hasKeys,
-              // Panning the canvas or using a tool leaves the answer ready.
-              onTapOutside: hasKeys ? (_) {} : null,
-              onEditingComplete: hasKeys ? () {} : null,
-              readOnly: !_writable,
-              minLines: 1,
-              maxLines: compact || crowded ? 2 : 5,
-              // A plain text keyboard keeps its Send key on a field that
-              // wraps. The multiline one replaces it with a line break.
-              keyboardType: TextInputType.text,
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.send,
-              onSubmitted: (_) => _send(),
-              cursorColor: widget.canvas == null
-                  ? study.lavender
-                  : study.accent,
-              style: TextStyle(
-                fontFamily: Study.hand,
-                fontSize: 19,
-                height: 1.35,
-                color: widget.canvas == null ? study.lavender : study.accent,
-              ),
-              decoration: InputDecoration(
-                isDense: true,
-                contentPadding: const EdgeInsets.fromLTRB(2, 10, 2, 12),
-                border: InputBorder.none,
-                hintMaxLines: 1,
-                hintText: _working
-                    ? _status
-                    : first
-                    ? 'Your request'
-                    : 'Your answer',
-                suffixText: unit,
-                suffixStyle: TextStyle(color: study.accent),
-                hintStyle: TextStyle(
-                  color: widget.canvas == null
-                      ? study.muted
-                      : const Color(0xffb5ceca),
+          child: PastePicture(
+            draft: picture,
+            enabled: _writable,
+            child: FollowDictation(
+              voice: voice,
+              draft: widget.draft,
+              builder: (scroll) => TextField(
+                scrollController: scroll,
+                controller: widget.draft,
+                focusNode: answering,
+                autofocus: hasKeys,
+                // Panning the canvas or using a tool leaves the answer ready.
+                onTapOutside: hasKeys ? (_) {} : null,
+                onEditingComplete: hasKeys ? () {} : null,
+                readOnly: !_writable,
+                minLines: 1,
+                maxLines: compact || crowded ? 2 : 5,
+                // A plain text keyboard keeps its Send key on a field that
+                // wraps. The multiline one replaces it with a line break.
+                keyboardType: TextInputType.text,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => _send(),
+                cursorColor: widget.canvas == null
+                    ? study.lavender
+                    : study.accent,
+                style: TextStyle(
+                  fontFamily: Study.hand,
+                  fontSize: 19,
+                  height: 1.35,
+                  color: widget.canvas == null ? study.lavender : study.accent,
+                ),
+                decoration: InputDecoration(
+                  isDense: true,
+                  contentPadding: const EdgeInsets.fromLTRB(2, 10, 2, 12),
+                  border: InputBorder.none,
+                  hintMaxLines: 1,
+                  hintText: _working
+                      ? _status
+                      : first
+                      ? 'Your request'
+                      : 'Your answer',
+                  suffixText: unit,
+                  suffixStyle: TextStyle(color: study.accent),
+                  hintStyle: TextStyle(
+                    color: widget.canvas == null
+                        ? study.muted
+                        : const Color(0xffb5ceca),
+                  ),
                 ),
               ),
             ),

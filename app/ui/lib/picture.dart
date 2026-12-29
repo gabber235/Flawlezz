@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'home_palette.dart';
@@ -36,9 +35,13 @@ typedef HeldPicture = ({Uint8List bytes, Upload? upload, String text});
 
 /// The picture that goes with the next answer. It holds one at a time.
 class PictureDraft extends ChangeNotifier {
-  PictureDraft({required this.sources, HeldPicture? held}) : _held = held;
+  PictureDraft({required this.sources, this.pasted, HeldPicture? held})
+    : _held = held;
 
   final List<PictureSource> sources;
+
+  /// The picture on the clipboard, or null when there is none.
+  final Future<Uint8List?> Function()? pasted;
 
   HeldPicture? _held;
   HeldPicture? get picture => _held;
@@ -57,7 +60,9 @@ class PictureDraft extends ChangeNotifier {
   int _round = 0;
   bool _gone = false;
 
-  Future<void> take(PictureSource source) async {
+  Future<void> take(PictureSource source) => _take(source.take);
+
+  Future<void> _take(Future<Uint8List?> Function() from) async {
     if (_reading) return;
     final round = _round;
     _reading = true;
@@ -66,7 +71,7 @@ class PictureDraft extends ChangeNotifier {
     Uint8List? chosen;
     String? error;
     try {
-      chosen = await source.take();
+      chosen = await from();
     } on PictureFailure catch (reason) {
       error = reason.message;
     }
@@ -168,6 +173,43 @@ class PictureButton extends StatelessWidget {
       );
     },
   );
+}
+
+/// Lets a picture be pasted into the text field inside. Text goes first, so
+/// pasting words works as it always does.
+class PastePicture extends StatelessWidget {
+  const PastePicture({
+    super.key,
+    required this.draft,
+    required this.child,
+    this.enabled = true,
+  });
+  final PictureDraft? draft;
+  final bool enabled;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Actions(
+    actions: {
+      if (draft case final draft? when enabled && draft.pasted != null)
+        PasteTextIntent: _Paste(draft),
+    },
+    child: child,
+  );
+}
+
+class _Paste extends Action<PasteTextIntent> {
+  _Paste(this.draft);
+  final PictureDraft draft;
+
+  @override
+  void invoke(PasteTextIntent intent) {
+    final words = callingAction;
+    Clipboard.hasStrings().then(
+      (text) => text ? words?.invoke(intent) : draft._take(draft.pasted!),
+      onError: (Object _) => words?.invoke(intent),
+    );
+  }
 }
 
 /// The ways to add a picture, with [others] below them.

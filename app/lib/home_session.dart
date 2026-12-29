@@ -70,6 +70,7 @@ class _HomeSessionState extends State<HomeSession> {
   late final draft = TextEditingController(text: widget.remembered.draft);
   late final picture = PictureDraft(
     sources: widget.pictures ?? pictureSources,
+    pasted: pastedPicture,
     held: widget.remembered.picture,
   );
   StreamSubscription<List<Turn>>? feed;

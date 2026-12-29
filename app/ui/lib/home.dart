@@ -972,30 +972,33 @@ class _HomeStageState extends State<HomeStage>
             clip(open, 'Add a picture or study material'),
       ),
     };
-    final field = FollowDictation(
-      voice: _voice,
-      draft: widget.draft,
-      builder: (scroll) => TextField(
-        scrollController: scroll,
-        controller: widget.draft,
-        focusNode: _writing,
-        autofocus: hasKeys,
-        // Sending, reading back or using a menu leaves the line ready.
-        onTapOutside: hasKeys ? (_) {} : null,
-        onEditingComplete: hasKeys ? () {} : null,
-        minLines: 1,
-        maxLines: compact
-            ? 1
-            : crowded
-            ? 2
-            : 3,
-        textInputAction: TextInputAction.send,
-        onSubmitted: _voice.dictating ? (_) => _voice.stop() : send,
-        style: TextStyle(color: s.ink, fontSize: 17),
-        decoration: InputDecoration.collapsed(
-          hintText: 'Reply to your tutor…',
-          hintMaxLines: 1,
-          hintStyle: TextStyle(color: s.secondary),
+    final field = PastePicture(
+      draft: widget.picture,
+      child: FollowDictation(
+        voice: _voice,
+        draft: widget.draft,
+        builder: (scroll) => TextField(
+          scrollController: scroll,
+          controller: widget.draft,
+          focusNode: _writing,
+          autofocus: hasKeys,
+          // Sending, reading back or using a menu leaves the line ready.
+          onTapOutside: hasKeys ? (_) {} : null,
+          onEditingComplete: hasKeys ? () {} : null,
+          minLines: 1,
+          maxLines: compact
+              ? 1
+              : crowded
+              ? 2
+              : 3,
+          textInputAction: TextInputAction.send,
+          onSubmitted: _voice.dictating ? (_) => _voice.stop() : send,
+          style: TextStyle(color: s.ink, fontSize: 17),
+          decoration: InputDecoration.collapsed(
+            hintText: 'Reply to your tutor…',
+            hintMaxLines: 1,
+            hintStyle: TextStyle(color: s.secondary),
+          ),
         ),
       ),
     );
