@@ -820,6 +820,8 @@ void main() {
     lessons.stopError = null;
     await tap(t, find.byTooltip('Stop'));
     expect(lessons.stops, ['thread', 'thread']);
+    // Told, but not confirmed yet: there is nothing more to press.
+    expect(find.byTooltip('Stop'), findsNothing);
     lessons.controller
       ..add([asked])
       ..addError(ReplyFailure.stopped);

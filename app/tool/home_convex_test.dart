@@ -485,24 +485,31 @@ void main() {
     final picture = img.decodeJpg(loaded!.bodyBytes)!;
     expect((picture.width, picture.height), (80, 60));
 
-    // Stopped as soon as it can be, a reply ends early and the chat goes on.
+    // A reply can be stopped before its first word and halfway, while more
+    // words are being written.
     HomeStage stage() => t.widget<HomeStage>(find.byType(HomeStage));
-    await t.enterText(find.byType(TextField), 'Take your time');
-    await t.pump();
-    await tap('Send');
-    await until('a reply to stop', () => stage().stop != null);
-    await press('Stop');
-    await until('the reply to end', () => stage().send != null);
-    final ending = stage().turns.last;
-    debugPrint('Stopped at: ${ending.speaker.name} "${ending.text}"');
-    if (ending.speaker == Speaker.learner) {
-      expect(find.text('You stopped this reply.'), findsOneWidget);
-    } else {
-      expect(_reply, startsWith(ending.text));
-      expect(ending.text.length, lessThan(_reply.length));
+    for (final halfway in [false, true]) {
+      await type('Take your time');
+      await tap('Send');
+      await until('a reply to stop', () => stage().stop != null);
+      if (halfway) {
+        await until(
+          'the first words',
+          () => stage().turns.last.streaming && stage().turns.last.text != '',
+        );
+      }
+      await press('Stop');
+      await until('the reply to end', () => stage().send != null);
+      final last = stage().turns.last;
+      if (last.speaker == Speaker.learner) {
+        expect(halfway, isFalse, reason: 'What was read stays');
+        expect(find.text('You stopped this reply.'), findsOneWidget);
+      } else {
+        expect(_reply, startsWith(last.text));
+        expect(last.text.length, lessThan(_reply.length));
+      }
     }
-    await t.enterText(find.byType(TextField), 'Go on');
-    await t.pump();
+    await type('Go on');
     await tap('Send');
     await until(
       'a reply after the stop',

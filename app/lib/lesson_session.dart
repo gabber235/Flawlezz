@@ -140,8 +140,9 @@ class _LessonSessionState extends State<LessonSession> {
   /// Another key or connection would solve it.
   bool fixable = false;
 
-  /// Telling the tutor to stop, while that lasts.
-  bool stopping = false;
+  /// The turn whose reply the tutor was told to stop. It takes a moment to
+  /// arrive, and asking twice does nothing.
+  int? stopping;
 
   @override
   void initState() {
@@ -495,6 +496,7 @@ class _LessonSessionState extends State<LessonSession> {
     timeout?.cancel();
     setState(() {
       phase = LessonPhase.interrupted;
+      stopping = null;
       notice = 'Reconnecting… You can keep writing.';
     });
     backoff.plan(_tryAgain);
@@ -520,16 +522,19 @@ class _LessonSessionState extends State<LessonSession> {
   }
 
   Future<void> _stop() async {
-    if (!active || stopping || phase != LessonPhase.writing) return;
-    setState(() => stopping = true);
+    if (!active ||
+        stopping == exchanges.last.order ||
+        phase != LessonPhase.writing) {
+      return;
+    }
+    setState(() => stopping = exchanges.last.order);
     try {
       await widget.lessons.stopReply(thread!, home: false);
     } on Exception catch (error) {
       if (error == AuthFailure.expired) {
         unawaited(_leave(sessionExpired: true));
       }
-    } finally {
-      if (active) setState(() => stopping = false);
+      if (active) setState(() => stopping = null);
     }
   }
 
@@ -666,7 +671,9 @@ class _LessonSessionState extends State<LessonSession> {
       picture: picture,
       drawing: drawn && board.currentState?.blank == false ? _drawing : null,
       send: _send,
-      stop: exchanges.isEmpty || stopping ? null : _stop,
+      stop: exchanges.isEmpty || exchanges.last.order == stopping
+          ? null
+          : _stop,
       reconnect: _reconnect,
       leave: _goHome,
       finish: thread == null ? null : _finish,

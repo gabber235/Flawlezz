@@ -116,8 +116,9 @@ class _HomeSessionState extends State<HomeSession> {
   /// Nobody can pay for the next reply until the learner changes something.
   bool refused = false;
 
-  /// Telling the tutor to stop, while that lasts.
-  bool stopping = false;
+  /// The turn whose reply the tutor was told to stop. It takes a moment to
+  /// arrive, and asking twice does nothing.
+  int? stopping;
 
   /// The last message stays without a reply, as the learner chose.
   bool stopped = false;
@@ -326,14 +327,13 @@ class _HomeSessionState extends State<HomeSession> {
   }
 
   Future<void> _stopReply() async {
-    if (!active || stopping) return;
-    setState(() => stopping = true);
+    if (!active || stopping == turns.last.order) return;
+    setState(() => stopping = turns.last.order);
     try {
       await widget.lessons.stopReply(thread!, home: true);
     } on Exception catch (error) {
       if (error == AuthFailure.expired) _run(() => _exit(widget.onExpired));
-    } finally {
-      if (active) setState(() => stopping = false);
+      if (active) setState(() => stopping = null);
     }
   }
 
@@ -379,6 +379,7 @@ class _HomeSessionState extends State<HomeSession> {
     timeout?.cancel();
     setState(() {
       interrupted = true;
+      stopping = null;
       notice =
           message ??
           (turns.isEmpty
@@ -658,11 +659,11 @@ class _HomeSessionState extends State<HomeSession> {
       sending: sent != null,
       stop:
           busy ||
-              stopping ||
               interrupted ||
               !received ||
               sent != null ||
               turns.isEmpty ||
+              turns.last.order == stopping ||
               !waiting
           ? null
           : _stopReply,
