@@ -222,6 +222,41 @@ void main() {
     expect(server.saves, saves);
   });
 
+  for (final (removed, left) in [
+    (2, [1, 2]),
+    (1, [1, 3]),
+  ]) {
+    test('drawing ${removed + 1} that was removed stays away', () async {
+      final mac = device(), phone = device();
+      final onMac = NetworkBook.sketch(), onPhone = NetworkBook.sketch();
+      onMac.current.draw(line(1));
+      onMac
+        ..newSketch()
+        ..current.draw(line(2))
+        ..newSketch()
+        ..current.draw(line(3));
+      await open(mac, onMac);
+      await open(phone, onPhone);
+      expect(drawn(onPhone), hasLength(3));
+      onMac
+        ..takes.removeAt(removed)
+        ..labels.removeAt(removed)
+        ..index = 0;
+      await open(mac, onMac);
+      // What this device changed meanwhile is kept.
+      onPhone.index = 0;
+      onPhone.current.draw(line(9));
+      await open(phone, onPhone);
+      await open(mac, onMac);
+      final expected = [
+        [1.0, 9.0],
+        [left.last.toDouble()],
+      ];
+      expect(drawn(onPhone), expected);
+      expect(drawn(onMac), expected);
+    });
+  }
+
   test('erasing everything goes along too', () async {
     final mac = device(), phone = device();
     final onMac = NetworkBook.sketch(), onPhone = NetworkBook.sketch();

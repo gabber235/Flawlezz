@@ -226,11 +226,14 @@ class NetworkBook {
     bool shared(int i) =>
         i < here.length && i < there.length && here[i] == there[i];
     bool gives(int i) => here[i] == before(i) || _untouched(takes[i]);
+    // Removed there, and not touched here since.
+    bool removed(int i) =>
+        i >= there.length && i < base.length && here[i] == base[i];
     // Drawings that stay, by content. Each stands for one of theirs, so a
     // drawing and its duplicate are still two.
     final staying = [
       for (final (i, mark) in here.indexed)
-        if (!shared(i) && !(i < there.length && gives(i))) mark,
+        if (!shared(i) && !removed(i) && !(i < there.length && gives(i))) mark,
     ];
     final replaced = <int>[], added = <int>[];
     for (final (i, mark) in there.indexed) {
@@ -241,16 +244,29 @@ class NetworkBook {
         added.add(i);
       }
     }
-    _requireRoom(added.length);
+    final gone = [
+      for (var i = here.length - 1; i > 0; i--)
+        if (removed(i)) i,
+    ];
+    _requireRoom(added.length - gone.length);
     for (final i in replaced) {
       takes[i] = theirs.takes[i];
       labels[i] = theirs.labels[i];
     }
-    final open = index;
+    final open = current;
+    for (final i in gone) {
+      takes.removeAt(i);
+      labels.removeAt(i);
+    }
     for (final i in added) {
       _append(theirs.takes[i], theirs.labels[i]);
     }
-    index = fresh ? theirs.index.clamp(0, takes.length - 1) : open;
+    final at = takes.indexOf(open);
+    index = fresh
+        ? theirs.index.clamp(0, takes.length - 1)
+        : at < 0
+        ? takes.length - 1
+        : at;
     if ((theirs._lastTurn ?? -1) > (_lastTurn ?? -1)) {
       _lastTurn = theirs._lastTurn;
     }
