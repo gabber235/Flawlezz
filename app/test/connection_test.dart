@@ -21,6 +21,16 @@ const minimumKey = 'test1234';
 
 class LessonFixture extends Fake implements Lessons {
   @override
+  Future<SavedDrawings?> loadDrawings(String threadId) async => null;
+
+  @override
+  Future<SceneReceipt> saveDrawings(
+    String threadId, {
+    required int expectedRevision,
+    required String book,
+  }) async => (revision: expectedRevision + 1, conflict: false);
+
+  @override
   Future<RecentLesson?> newest() async => null;
 
   final calls = <String>[];

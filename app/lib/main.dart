@@ -539,7 +539,7 @@ class _GateState extends State<_Gate> {
           title: title,
           opening: rejectedDraft,
           tutorFirst: tutorFirst,
-          drafts: SceneDrafts(widget.auth, account!.id),
+          drafts: SceneDrafts(widget.auth, account!.id, widget.lessons),
           onStarted: (id) => widget.auth.rememberLesson(account!.id, (
             threadId: id,
             tutorFirst: false,

@@ -1,0 +1,264 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:learner/auth.dart';
+import 'package:learner/drawing_sync.dart';
+import 'package:learner/lessons.dart';
+import 'package:learner/network_lesson.dart';
+import 'package:learner_ui/composition/network/book.dart';
+import 'package:learner_ui/composition/network/surface.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Behaves as backend/convex/drawings.ts, for the devices that share it.
+class _Server extends Fake implements Lessons {
+  SavedDrawings? saved;
+  bool offline = false;
+  int saves = 0;
+  Completer<void>? slow;
+
+  @override
+  Future<SavedDrawings?> loadDrawings(String threadId) async {
+    await slow?.future;
+    if (offline) throw AuthFailure.unavailable;
+    return saved;
+  }
+
+  @override
+  Future<SceneReceipt> saveDrawings(
+    String threadId, {
+    required int expectedRevision,
+    required String book,
+  }) async {
+    if (offline) throw AuthFailure.unavailable;
+    saves++;
+    final current = saved?.revision ?? 0;
+    if (saved?.book == book) return (revision: current, conflict: false);
+    if (current != expectedRevision) return (revision: current, conflict: true);
+    saved = (revision: current + 1, book: book);
+    return (revision: current + 1, conflict: false);
+  }
+}
+
+List<Offset> line(double y) => [Offset(0, y), Offset(40, y), Offset(90, y)];
+
+/// The heights of the lines in each drawing of [book].
+List<List<double>> drawn(NetworkBook book) => [
+  for (final take in book.takes)
+    [for (final stroke in take.ink.values) stroke.first.dy.roundToDouble()],
+];
+
+void main() {
+  late _Server server;
+  setUp(() {
+    server = _Server();
+    FlutterSecureStorage.setMockInitialValues({});
+  });
+
+  DrawingSync device(String name) =>
+      DrawingSync(server, 'thread', const FlutterSecureStorage(), name);
+
+  /// What opening the lesson does.
+  Future<void> open(DrawingSync sync, NetworkBook book) async {
+    if (await sync.pull() case final theirs?) {
+      expect(sync.merge(book, theirs), isTrue);
+    }
+    sync.changed(book);
+    await sync.flush();
+  }
+
+  Future<void> draw(DrawingSync sync, NetworkBook book, double y) async {
+    book.current.draw(line(y));
+    sync.changed(book);
+    await sync.flush();
+  }
+
+  test('a drawing reads the same after a trip', () {
+    final book = NetworkBook.sketch()..current.draw(line(1));
+    book
+      ..newNetwork()
+      ..newSketch()
+      ..current.draw(line(2));
+    expect(NetworkBook.restore(book.save()).contents, book.contents);
+    expect(
+      NetworkBook.restore(book.save(limit: DrawingSync.limit)).contents,
+      book.contents,
+    );
+  });
+
+  test('a drawing goes from one device to the other and back', () async {
+    final mac = device('mac'), phone = device('phone');
+    final onMac = NetworkBook.sketch(), onPhone = NetworkBook.sketch();
+    await open(mac, onMac);
+    expect(server.saves, 0, reason: 'an empty page is no work');
+    await draw(mac, onMac, 1);
+    await open(phone, onPhone);
+    expect(drawn(onPhone), [
+      [1],
+    ]);
+    await draw(phone, onPhone, 2);
+    await open(mac, onMac);
+    expect(drawn(onMac), [
+      [1, 2],
+    ]);
+    // Nothing is left to say.
+    final saves = server.saves;
+    await open(mac, onMac);
+    await open(phone, onPhone);
+    expect(server.saves, saves);
+  });
+
+  test('work on both devices is kept, once', () async {
+    final mac = device('mac'), phone = device('phone');
+    final onMac = NetworkBook.sketch(), onPhone = NetworkBook.sketch();
+    await draw(mac, onMac, 1);
+    onMac.newSketch();
+    await draw(mac, onMac, 5);
+    await open(phone, onPhone);
+
+    server.offline = true;
+    onPhone.index = 0;
+    await draw(phone, onPhone, 2);
+    server.offline = false;
+    onMac.index = 0;
+    await draw(mac, onMac, 3);
+
+    // The phone is behind, hears so, and brings both together.
+    final behind = Completer<void>();
+    phone.onBehind = behind.complete;
+    phone.changed(onPhone);
+    await phone.flush();
+    await behind.future;
+    await open(phone, onPhone);
+    expect(drawn(onPhone), [
+      [1, 2],
+      [5],
+      [1, 3],
+    ]);
+    expect(onPhone.index, 0, reason: 'the open drawing stays open');
+    for (var i = 0; i < 2; i++) {
+      await open(mac, onMac);
+      await open(phone, onPhone);
+    }
+    expect(drawn(onMac), [
+      [1, 2],
+      [5],
+      [1, 3],
+    ]);
+    expect(drawn(onPhone), drawn(onMac));
+  });
+
+  test('what was drawn offline is sent when the lesson opens again', () async {
+    final book = NetworkBook.sketch();
+    server.offline = true;
+    await draw(device('mac'), book, 1);
+    expect(server.saved, isNull);
+    server.offline = false;
+    await open(device('mac'), NetworkBook.restore(book.save()));
+    expect(drawn(NetworkBook.restore(server.saved!.book)), [
+      [1],
+    ]);
+  });
+
+  test('without room for both, each device keeps its own', () async {
+    final mac = device('mac'), phone = device('phone');
+    final onMac = NetworkBook.sketch(), onPhone = NetworkBook.sketch();
+    await draw(mac, onMac, 1);
+    for (var i = 0; i < 32; i++) {
+      if (i > 0) onPhone.newSketch();
+      onPhone.current.draw(line(i + 50));
+    }
+    final before = drawn(onPhone);
+    final theirs = await phone.pull();
+    expect(phone.merge(onPhone, theirs!), isFalse);
+    expect(drawn(onPhone), before);
+    expect(drawn(NetworkBook.restore(server.saved!.book)), [
+      [1],
+    ]);
+  });
+
+  test('a drawing this app cannot read is left alone', () async {
+    server.saved = (revision: 4, book: '{"version":9}');
+    final phone = device('phone');
+    final book = NetworkBook.sketch();
+    await open(phone, book);
+    await draw(phone, book, 1);
+    expect(server.saved, (revision: 4, book: '{"version":9}'));
+  });
+
+  group('on the canvas', () {
+    Future<void> show(WidgetTester t, String name) async {
+      t.view
+        ..physicalSize = const Size(1000, 700)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        MaterialApp(
+          home: NetworkLesson(
+            key: ValueKey(name),
+            inLesson: true,
+            leave: () {},
+            store: NetworkDraft(
+              const FlutterSecureStorage(),
+              name,
+              sync: () => device('$name.sync'),
+            ),
+          ),
+        ),
+      );
+      for (var i = 0; i < 6; i++) {
+        await t.pump(const Duration(milliseconds: 20));
+      }
+    }
+
+    NetworkBook book(WidgetTester t) =>
+        t.state<NetworkLessonState>(find.byType(NetworkLesson)).book!;
+    Finder surface() => find.byType(DeskSurface);
+
+    testWidgets('a stroke is there when the lesson opens elsewhere', (t) async {
+      await show(t, 'mac');
+      await t.drag(surface(), const Offset(120, 40));
+      await t.pump(DrawingSync.pause);
+      await t.pump();
+      expect(server.saved, isNotNull);
+      await show(t, 'phone');
+      expect(book(t).current.ink, hasLength(1));
+      await t.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('it never arrives under a pen', (t) async {
+      final slow = server.slow = Completer();
+      final mac = NetworkBook.sketch()..current.draw(line(1));
+      server.saved = (revision: 1, book: mac.save());
+      await show(t, 'phone');
+      // The page does not wait for a slow server.
+      expect(surface(), findsNothing);
+      await t.pump(const Duration(milliseconds: 1300));
+      await t.pump();
+      expect(surface(), findsOneWidget);
+      final page = t.widget<DeskSurface>(surface()).take;
+      final pen = await t.startGesture(
+        t.getCenter(surface()),
+        kind: PointerDeviceKind.stylus,
+      );
+      await pen.moveBy(const Offset(40, 10));
+      slow.complete();
+      await t.pump();
+      await t.pump();
+      await pen.moveBy(const Offset(40, 10));
+      await t.pump();
+      expect(t.widget<DeskSurface>(surface()).take, page);
+      expect(book(t).takes, hasLength(1));
+      await pen.up();
+      await t.pump();
+      await t.pump();
+      expect(book(t).current, page);
+      expect(page.ink, hasLength(1));
+      expect(book(t).takes, hasLength(2));
+      await t.pump(const Duration(seconds: 3));
+      await t.pump();
+      expect(NetworkBook.restore(server.saved!.book).takes, hasLength(2));
+    });
+  });
+}

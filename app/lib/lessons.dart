@@ -17,6 +17,9 @@ export 'package:learner_ui/conversation.dart';
 /// One saved scene. Its text belongs to the app and is opaque to the server.
 typedef SceneCheckpoint = ({int revision, String scene});
 
+/// The drawings of a lesson as the app wrote them, opaque to the server.
+typedef SavedDrawings = ({int revision, String book});
+
 /// On a conflict nothing was saved and [revision] is the newest one there is.
 typedef SceneReceipt = ({int revision, bool conflict});
 
@@ -256,6 +259,42 @@ class Lessons {
       'expectedRevision': expectedRevision,
       'operationId': operationId,
       'scene': scene,
+    });
+    if (receipt case {
+      'revision': final num revision,
+      'conflict': final bool conflict,
+    }) {
+      return (revision: revision.toInt(), conflict: conflict);
+    }
+    throw AuthFailure.unavailable;
+  }
+
+  /// What the learner drew in the lesson, on any device.
+  Future<SavedDrawings?> loadDrawings(String threadId) async {
+    final client = Convex(_auth, await _auth.jwt());
+    final saved = await client.query('drawings:load', {'threadId': threadId});
+    return switch (saved) {
+      null => null,
+      {'revision': final num revision, 'book': final String book} => (
+        revision: revision.toInt(),
+        book: book,
+      ),
+      _ => throw AuthFailure.unavailable,
+    };
+  }
+
+  /// Replaces them if [expectedRevision] is still the newest, 0 before the
+  /// first save. It can be repeated after a lost response.
+  Future<SceneReceipt> saveDrawings(
+    String threadId, {
+    required int expectedRevision,
+    required String book,
+  }) async {
+    final client = Convex(_auth, await _auth.jwt());
+    final receipt = await client.mutation('drawings:save', {
+      'threadId': threadId,
+      'expectedRevision': expectedRevision,
+      'book': book,
     });
     if (receipt case {
       'revision': final num revision,

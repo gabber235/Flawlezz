@@ -20,7 +20,7 @@ The sample starts with a drawing of the pole and both shadows at the same scale.
 
 During a signed-in lesson, ask the tutor to draw a diagram. When it uses the drawing tool, its lines and labels appear together. Drag a label or use **Undo** to remove the tutor’s drawing. A new diagram keeps any earlier drawing with work on it. For packet routing, choose **Drawing actions → New network** on a sketch or accept a network the tutor offers.
 
-Signed-in sketches use local secure storage for the current account and lesson. The tutor receives only what you send. To include one note, tap it and choose **Add note to reply**. Edit the draft before sending. On a computer, typing anywhere on the board continues the answer. Control or Command with Z, 0, plus or minus undoes, fits and zooms. A network offered by the tutor can share the same canvas with your sketches.
+Drawings of a signed-in lesson are kept in secure storage on this device and saved with your account, so they are there on your other devices too. A drawing you made offline is sent when you go on with it or open the lesson again. If a drawing changed on two devices, you keep both. The tutor receives only what you send. To include one note, tap it and choose **Add note to reply**. Edit the draft before sending. On a computer, typing anywhere on the board continues the answer. Control or Command with Z, 0, plus or minus undoes, fits and zooms. A network offered by the tutor can share the same canvas with your sketches.
 
 ## Try the lesson workbench
 

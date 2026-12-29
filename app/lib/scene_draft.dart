@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'auth.dart';
+import 'drawing_sync.dart';
+import 'lessons.dart';
 import 'network_lesson.dart';
 
 /// Unsaved work and the revision it was based on.
@@ -15,19 +17,36 @@ typedef SceneDraft = ({int revision, String scene});
 /// Best effort: a locked or full store never throws and never takes longer
 /// than [patience], so saving online goes on without it.
 class SceneDrafts {
-  SceneDrafts(this._auth, this._accountId);
+  SceneDrafts(this._auth, this._accountId, [this._lessons]);
 
   static const patience = Duration(seconds: 5);
 
   final Auth _auth;
   final String _accountId;
 
+  /// Takes drawings along to other devices of the learner.
+  final Lessons? _lessons;
+
   /// Opaque ids only. The scene itself is in the encrypted value.
   String _key(String threadId) =>
       'flawlezz.scene.${jsonEncode([_auth.site.origin, _auth.deployment.origin, _accountId, threadId])}';
 
-  NetworkDraft network(String threadId) =>
-      NetworkDraft(_auth.storage, '${_key(threadId)}.network');
+  NetworkDraft network(String threadId) {
+    final key = '${_key(threadId)}.network';
+    return NetworkDraft(
+      _auth.storage,
+      key,
+      sync: switch (_lessons) {
+        final lessons? => () => DrawingSync(
+          lessons,
+          threadId,
+          _auth.storage,
+          '$key.sync',
+        ),
+        null => null,
+      },
+    );
+  }
 
   /// The draft of a lesson. Call it only after the server has confirmed that
   /// the lesson belongs to this account.

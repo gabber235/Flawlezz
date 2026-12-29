@@ -11,10 +11,12 @@ import 'package:learner_ui/composition/network/snapshot.dart';
 import 'package:learner_ui/lesson_canvas.dart' show CanvasLeaving;
 import 'package:material_ui/material_ui.dart';
 
-/// Local to one installation. Queue reads behind writes too, so reopening a
+import 'drawing_sync.dart';
+
+/// Local to one installation, with [sync] for the others. Queue reads behind writes too, so reopening a
 /// lesson during a pending save never reloads the previous drawing.
 class NetworkDraft {
-  const NetworkDraft(this.storage, this.key);
+  const NetworkDraft(this.storage, this.key, {this.sync});
   static const offline = NetworkDraft(
     FlutterSecureStorage(
       mOptions: MacOsOptions(usesDataProtectionKeychain: false),
@@ -23,6 +25,7 @@ class NetworkDraft {
   );
   final FlutterSecureStorage storage;
   final String key;
+  final DrawingSync Function()? sync;
   static final _pending = <String, Future<void>>{};
   static const _patience = Duration(seconds: 5);
 
@@ -52,6 +55,11 @@ class NetworkDraft {
 
   // Reads have no side effects. Let a retry through if the platform stalls.
   Future<String?> _load() => storage.read(key: key).timeout(_patience);
+
+  /// Whether this device has drawings of the lesson, or can't tell.
+  Future<bool> get exists => _queue(
+    () async => await _load() != null,
+  ).onError<Exception>((_, _) => true);
 
   Future<NetworkBook> read({bool sketch = false}) => _queue(() async {
     final raw = await _load();
@@ -118,17 +126,58 @@ class NetworkLessonState extends State<NetworkLesson> {
   bool dirty = false, leaving = false, confirmLoss = false;
   Future<void>? writing;
 
+  DrawingSync? sync;
+
+  /// Work from another device, waiting for the learner to put down the pen.
+  VoidCallback? arrival;
+  late final AppLifecycleListener lifecycle;
+
+  /// How long to keep a page back that is probably full on another device.
+  static const _glance = Duration(milliseconds: 1200);
+
   @override
   void initState() {
     super.initState();
+    lifecycle = AppLifecycleListener(
+      onHide: () => unawaited(sync?.flush()),
+      onResume: _catchUp,
+    );
+    _join();
     _open();
+  }
+
+  @override
+  void dispose() {
+    lifecycle.dispose();
+    sync
+      ?..onBehind = null
+      ..flush().ignore();
+    super.dispose();
+  }
+
+  void _join() => sync = widget.store?.sync?.call()?..onBehind = _catchUp;
+
+  Future<void> _catchUp() async {
+    if (await sync?.pull() case final theirs? when mounted) _receive(theirs);
+  }
+
+  void _receive(({int revision, NetworkBook book}) theirs) {
+    if (book == null || unreadable) return;
+    setState(
+      () => arrival = () {
+        if (sync!.merge(book!, theirs)) _save();
+      },
+    );
   }
 
   @override
   void didUpdateWidget(NetworkLesson oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Direct entry gets a new lesson ID only after the first send.
-    if (oldWidget.store == null && widget.store != null && dirty) _save();
+    if (oldWidget.store == null && widget.store != null) {
+      _join();
+      if (dirty) _save();
+    }
   }
 
   /// The page that is open as a PNG, or null while it is empty.
@@ -150,8 +199,22 @@ class NetworkLessonState extends State<NetworkLesson> {
     final sketch =
         widget.inLesson && (widget.turn == null || widget.diagram != null);
     NetworkBook fresh() => sketch ? NetworkBook.sketch() : NetworkBook();
+    ({int revision, NetworkBook book})? theirs;
+    var late = false;
+    if (sync case final sync? when !await widget.store!.exists) {
+      theirs = await sync.pull().timeout(
+        _glance,
+        onTimeout: () {
+          late = true;
+          return null;
+        },
+      );
+    } else {
+      late = sync != null;
+    }
     try {
       book = await widget.store?.read(sketch: sketch) ?? fresh();
+      if (theirs != null) sync!.merge(book!, theirs);
     } on Exception catch (error) {
       damaged = error is SceneConflict;
       // Never replace an inaccessible or newer save with a blank drawing.
@@ -170,6 +233,9 @@ class NetworkLessonState extends State<NetworkLesson> {
       hint = e.message;
     }
     setState(() {});
+    if (late) unawaited(_catchUp());
+    // Also what an earlier visit could not send.
+    if (!unreadable) sync?.changed(book!);
   }
 
   Future<void> _recover() async {
@@ -203,6 +269,7 @@ class NetworkLessonState extends State<NetworkLesson> {
       while (dirty) {
         dirty = false;
         await widget.store!.write(book!);
+        sync?.changed(book!);
       }
       if (mounted && failed) setState(() => failed = confirmLoss = false);
     } on Exception catch (e) {
@@ -310,6 +377,7 @@ class NetworkLessonState extends State<NetworkLesson> {
                             setup: widget.setup,
                             diagram: widget.diagram,
                           ),
+                    arrival: arrival,
                     prompt: widget.prompt,
                     hint: hint,
                     changed: () {

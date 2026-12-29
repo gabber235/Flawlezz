@@ -8,6 +8,7 @@ import 'package:image/image.dart' as img;
 import 'package:learner/auth.dart';
 import 'package:learner/main.dart';
 import 'package:learner/picture.dart';
+import 'package:learner_ui/composition/network/surface.dart';
 import 'package:learner_ui/conversation.dart';
 import 'package:learner_ui/home.dart';
 import 'package:learner_ui/lesson.dart';
@@ -440,6 +441,29 @@ void main() {
     await menu('Notebook', 'History');
     await tap(title);
     await question('number');
+    // A drawing comes back on a device that never had it.
+    final desk = find.byType(DeskSurface);
+    await until('the canvas', () => desk.evaluate().length == 1);
+    int strokes() => t.widget<DeskSurface>(desk).take.ink.length;
+    expect(strokes(), 0);
+    await t.drag(desk, const Offset(140, 60));
+    await until('a stroke', () => strokes() == 1);
+    await until(
+      'the drawing to be sent',
+      () => traffic.writes.contains('drawings:save'),
+    );
+    await t.runAsync(() async {
+      expect(await local.rows('drawings'), hasLength(1));
+      const storage = FlutterSecureStorage();
+      for (final key in (await storage.readAll()).keys) {
+        if (key.contains('.network')) await storage.delete(key: key);
+      }
+    });
+    await restart();
+    await question('number');
+    await until('the drawing', () => desk.evaluate().length == 1);
+    expect(strokes(), 1);
+
     // Calling it done ends the planning too, so Home greets once more.
     final before = traffic.visits.toSet().length;
     await tap('Notebook');

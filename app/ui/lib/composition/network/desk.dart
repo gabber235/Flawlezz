@@ -27,6 +27,7 @@ class NetworkDesk extends StatefulWidget {
     this.useResult,
     this.inLesson = false,
     this.request,
+    this.arrival,
   });
   final NetworkBook? book;
   final String? prompt, hint;
@@ -34,6 +35,10 @@ class NetworkDesk extends StatefulWidget {
   final ValueChanged<String>? useResult;
   final bool inLesson;
   final ({int turn, NetworkSetup setup, TutorDiagram? diagram})? request;
+
+  /// Brings work from another device into [book], once for each new value and
+  /// never while the learner is drawing or writing.
+  final VoidCallback? arrival;
 
   @override
   State<NetworkDesk> createState() => _NetworkDeskState();
@@ -69,7 +74,7 @@ class _NetworkDeskState extends State<NetworkDesk>
   bool framed = false;
 
   final activePointers = <int>{};
-  bool pending = false;
+  bool pending = false, arriving = false;
   @override
   void initState() {
     super.initState();
@@ -79,6 +84,10 @@ class _NetworkDeskState extends State<NetworkDesk>
   @override
   void didUpdateWidget(NetworkDesk old) {
     super.didUpdateWidget(old);
+    if (widget.arrival != null && widget.arrival != old.arrival) {
+      arriving = true;
+      _scheduleRequest();
+    }
     if (widget.request == null || widget.request == old.request) return;
     pending = true;
     _scheduleRequest();
@@ -92,11 +101,13 @@ class _NetworkDeskState extends State<NetworkDesk>
   // Let the active stroke or note commit before deciding whether the
   // starting page is blank. Never take the canvas out from under a pen.
   void _scheduleRequest() {
-    if (!pending || editor.editing || activePointers.isNotEmpty) return;
+    if (!pending && !arriving || editor.editing || activePointers.isNotEmpty) {
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !pending || editor.editing || activePointers.isNotEmpty) {
-        return;
-      }
+      if (!mounted || editor.editing || activePointers.isNotEmpty) return;
+      if (arriving) _arrive();
+      if (!pending) return;
       pending = false;
       final request = widget.request;
       if (request == null) return;
@@ -121,6 +132,27 @@ class _NetworkDeskState extends State<NetworkDesk>
       switchTake(index, hint: hint);
     });
     WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  /// Drawings that did not change keep their place on screen and their undo.
+  void _arrive() {
+    arriving = false;
+    final before = Map.identity()..addAll(Map.fromIterables(takes, cameras));
+    final open = take;
+    setState(() {
+      widget.arrival!();
+      cameras.clear();
+      for (final drawing in takes) {
+        final known = before[drawing] as DeskCamera?;
+        final camera = known ?? DeskCamera();
+        if (known == null) {
+          frame(camera, drawing, drawing.sketch ? sketchArea : networkArea);
+        }
+        cameras.add(camera);
+      }
+      if (take != open) stop();
+    });
+    revealTab();
   }
 
   void revealTab() {

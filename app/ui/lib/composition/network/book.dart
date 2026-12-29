@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../engine.dart';
 import 'take.dart';
 import 'diagram.dart';
+import 'snapshot.dart' show hasWork;
 
 enum NetworkSetup { explore, relay, outage, backup }
 
@@ -171,16 +172,59 @@ class NetworkBook {
     return hint;
   }
 
+  /// What is in each drawing, without how it came about.
+  List<String> get contents => [
+    for (final take in takes) jsonEncode(take.fork().save()),
+  ];
+
+  /// Takes over what changed in [theirs], this book on another device, since
+  /// both had [base]: the contents of each drawing then, as [mark] writes
+  /// them. A drawing that changed on both sides is kept twice. Throws a
+  /// [Problem], and changes nothing, without room for that.
+  void absorb(
+    NetworkBook theirs, {
+    required List<String> base,
+    required String Function(String content) mark,
+  }) {
+    final here = [for (final content in contents) mark(content)];
+    final there = [for (final content in theirs.contents) mark(content)];
+    final fresh = !takes.any(hasWork);
+    final replaced = <int>[], added = <int>[];
+    for (var i = 0; i < there.length; i++) {
+      final before = i < base.length ? base[i] : null;
+      if (here.contains(there[i]) || there[i] == before) continue;
+      if (i < here.length && (here[i] == before || !hasWork(takes[i]))) {
+        replaced.add(i);
+      } else if (hasWork(theirs.takes[i])) {
+        added.add(i);
+      }
+    }
+    _requireRoom(added.length);
+    for (final i in replaced) {
+      takes[i] = theirs.takes[i];
+      labels[i] = theirs.labels[i];
+    }
+    final open = index;
+    for (final i in added) {
+      _append(theirs.takes[i], theirs.labels[i]);
+    }
+    index = fresh ? theirs.index.clamp(0, takes.length - 1) : open;
+    if ((theirs._lastTurn ?? -1) > (_lastTurn ?? -1)) {
+      _lastTurn = theirs._lastTurn;
+    }
+  }
+
   // Bound retained edits separately from live content. A large live drawing
   // can use the remaining allowance, without retaining its entire history.
   static const maxBytes = 2 * 1024 * 1024;
-  String save() {
+  String save({int limit = maxBytes}) {
     final drawings = <Map<String, Object>>[];
-    var remaining = maxBytes;
+    final history = limit ~/ 4 ~/ takes.length;
+    var remaining = limit;
     for (final t in takes) {
       Map<String, Object> drawing;
       try {
-        drawing = t.save(maxBytes: (512 * 1024 ~/ takes.length));
+        drawing = t.save(maxBytes: history);
       } on SceneConflict catch (e) {
         if (e.reason != ConflictReason.tooLarge) rethrow;
         drawing = t.fork().save();
