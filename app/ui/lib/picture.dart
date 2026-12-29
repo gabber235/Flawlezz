@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'home_palette.dart';
 import 'study.dart';
+import 'study_menu.dart';
 
 /// Why a picture could not be shown to the tutor. Nothing was sent.
 enum PictureFailure implements Exception {
@@ -149,7 +150,7 @@ class PictureButton extends StatelessWidget {
   final bool marked;
 
   /// Other things to add, below the pictures.
-  final List<AddChoice> others;
+  final List<MenuChoice> others;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -224,9 +225,6 @@ class _Paste extends Action<PasteTextIntent> {
   }
 }
 
-/// Something else than a picture that a message can take along.
-typedef AddChoice = ({String label, IconData icon, VoidCallback? go});
-
 /// The ways to add a picture, with [others] below them.
 class PictureMenu extends StatelessWidget {
   const PictureMenu({
@@ -237,48 +235,17 @@ class PictureMenu extends StatelessWidget {
   });
   final PictureDraft draft;
   final Widget Function(BuildContext context, VoidCallback open) builder;
-  final List<AddChoice> others;
+  final List<MenuChoice> others;
 
   @override
-  Widget build(BuildContext context) {
-    final study = Study.of(context);
-    Widget item(String label, IconData icon, VoidCallback? go) =>
-        MenuItemButton(
-          onPressed: go,
-          leadingIcon: Icon(icon, size: 21),
-          style: MenuItemButton.styleFrom(
-            foregroundColor: study.ink,
-            iconColor: study.secondary,
-            minimumSize: const Size(196, 48),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            textStyle: const TextStyle(fontFamily: Study.reading, fontSize: 16),
-          ),
-          child: Text(label),
-        );
-    return MenuAnchor(
-      alignmentOffset: const Offset(0, 8),
-      style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(study.panel),
-        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-        padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(vertical: 6),
-        ),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: study.rim),
-          ),
-        ),
-      ),
-      menuChildren: [
-        for (final source in draft.sources)
-          item(source.label, source.icon, () => draft.take(source)),
-        for (final other in others) item(other.label, other.icon, other.go),
-      ],
-      builder: (context, menu, _) =>
-          builder(context, () => menu.isOpen ? menu.close() : menu.open()),
-    );
-  }
+  Widget build(BuildContext context) => StudyMenu(
+    choices: [
+      for (final source in draft.sources)
+        (label: source.label, icon: source.icon, go: () => draft.take(source)),
+      ...others,
+    ],
+    builder: builder,
+  );
 }
 
 /// The picture on its way into the answer, or why there is none.

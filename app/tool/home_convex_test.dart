@@ -587,6 +587,24 @@ void main() {
       () => stage().turns.last.text == _reply && stage().send != null,
     );
 
+    // A deleted lesson takes what was drawn in it along.
+    await menu('Notebook', 'History');
+    await press('More options for $title');
+    await tap('Delete lesson');
+    await see('Delete this lesson?');
+    await tap('Delete lesson');
+    await see('Lesson deleted.');
+    expect(find.text(title), findsNothing);
+    await t.runAsync(() async {
+      expect(await local.rows('lessons'), hasLength(1));
+      for (var i = 0; i < 40; i++) {
+        if ((await local.rows('drawings')).isEmpty) return;
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      fail('The drawing of a deleted lesson stayed.');
+    });
+    await tap('Home');
+
     await menu('Connections', 'Manage connections');
     await tap('Sign out');
     await see('Send code');

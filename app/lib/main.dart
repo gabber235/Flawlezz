@@ -592,6 +592,7 @@ class _GateState extends State<_Gate> {
           remember: (said) => chat = (visit: visit.key, said: said),
           now: widget.now,
           save: (current) => widget.auth.rememberHome(id, current),
+          onDeleted: SceneDrafts(widget.auth, id).forget,
           onStarted: (lesson) => widget.auth.rememberLesson(id, lesson),
           onLesson: (lesson) => setState(() {
             tutorFirst = lesson?.tutorFirst ?? false;

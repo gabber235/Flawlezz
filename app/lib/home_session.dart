@@ -39,6 +39,7 @@ class HomeSession extends StatefulWidget {
     this.remembered = nothingSaid,
     this.remember,
     this.pictures,
+    this.onDeleted,
   });
 
   /// What this visit held when it was last on screen.
@@ -47,6 +48,9 @@ class HomeSession extends StatefulWidget {
 
   /// Where a picture can come from, on this device unless a test says so.
   final List<PictureSource>? pictures;
+
+  /// Clears what this device kept of a lesson that was deleted.
+  final Future<void> Function(String threadId)? onDeleted;
 
   final Lessons lessons;
   final Auth auth;
@@ -569,6 +573,24 @@ class _HomeSessionState extends State<HomeSession> {
     });
   }
 
+  Future<bool?> _deleteLesson(RecentLesson row) async {
+    try {
+      await widget.lessons.remove(row.threadId);
+    } on Exception catch (error) {
+      if (error != AuthFailure.expired) return false;
+      _run(() => _exit(widget.onExpired));
+      return null;
+    }
+    await widget.onDeleted?.call(row.threadId);
+    if (!active) return true;
+    setState(() {
+      history?.rows.remove(row.threadId);
+      if (last?.threadId == row.threadId) last = null;
+    });
+    unawaited(_findLast());
+    return true;
+  }
+
   void _continueLesson(RecentLesson row) {
     if (busy) return;
     savingLesson = true;
@@ -623,6 +645,7 @@ class _HomeSessionState extends State<HomeSession> {
         lessons: current.rows.values.toList(),
         back: savingLesson ? null : () => setState(() => history = null),
         resume: busy ? null : _continueLesson,
+        delete: _deleteLesson,
         loading: busy,
         error: current.error,
         more: !busy && (current.cursor != null || current.error != null)

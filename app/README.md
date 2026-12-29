@@ -57,7 +57,7 @@ Sign-in resumes an active lesson first. Otherwise, a single usable connection op
 
 Home subscribes to `home:messages` and `home:next` together. Send free text or tap an alternative to ask for a revised proposal. **Start** calls `home:startLesson` with the home thread and proposal ID. The app saves the pair before sending, so **Retry Start** checks the same lesson after a lost response or restart. A changed proposal requires another confirmation. The tutor opens the lesson. If home is unavailable, **Enter a lesson directly** opens a blank draft and **Send request** starts a manual lesson.
 
-**History** reopens a saved lesson with its original provider. **Memory** lets you edit notes, your goal and exam date, inspect the ideas you have practised and choose whether extra model calls find relevant notes. Returning from either view keeps the current home draft.
+**History** reopens a saved lesson with its original provider. You can permanently delete a lesson there, including its conversation, drawings and pictures. Memory and Library texts stay unchanged, and saved model logs may still contain excerpts. **Memory** lets you edit notes, your goal and exam date, inspect the ideas you have practised and choose whether extra model calls find relevant notes. Returning from either view keeps the current home draft.
 
 ## Stop a reply, or get past a failed one
 

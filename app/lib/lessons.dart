@@ -89,6 +89,12 @@ class Lessons {
     await client.mutation('lessons:finish', {'threadId': threadId});
   }
 
+  /// Deletes a lesson for good. Doing it again does nothing.
+  Future<void> remove(String threadId) async {
+    final client = Convex(_auth, await _auth.jwt());
+    await client.mutation('lessons:remove', {'threadId': threadId});
+  }
+
   Future<LessonPage> list(String? cursor) async {
     final client = Convex(_auth, await _auth.jwt());
     final result = await client.query('lessons:list', {

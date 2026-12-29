@@ -155,6 +155,7 @@ class _HomePreviewState extends State<HomePreview> {
             error: failed ? 'Recent lessons are unavailable.' : null,
             more: failed ? () => setState(() => failed = false) : null,
             back: () => setState(() => history = false),
+            delete: (_) async => false,
             resume: (row) => setState(() {
               selected = row;
               history = false;

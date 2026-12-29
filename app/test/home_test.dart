@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/services.dart';
@@ -37,6 +38,14 @@ class Tutor extends LessonFixture {
   late Lessons client;
   @override
   Future<LessonPage> list(String? cursor) => client.list(cursor);
+
+  final removed = <String>[];
+  Exception? removal;
+  @override
+  Future<void> remove(String threadId) async {
+    if (removal case final error?) throw error;
+    removed.add(threadId);
+  }
 
   RecentLesson? last;
   @override
@@ -492,6 +501,60 @@ void main() {
     await t.binding.handlePopRoute();
     await t.pumpThroughConnection();
     expect(find.text(greeting.text), findsOneWidget);
+  });
+
+  testWidgets('a lesson is deleted only after a clear yes', (t) async {
+    server.pages.add((
+      [
+        first,
+        {...first, 'threadId': 'second', 'preview': 'Box plots'},
+      ],
+      true,
+      'end',
+    ));
+    tutor.last = (
+      threadId: 'original',
+      provider: 'openai',
+      lastActivityAt: now,
+      preview: 'Dot plots',
+      finished: false,
+    );
+    await openTutor(t);
+    final storage = server.auth.storage;
+    const drawings = 'original"].network';
+    final key =
+        'flawlezz.scene.${jsonEncode([server.auth.site.origin, server.auth.deployment.origin, 'sam', 'original'])}.network';
+    expect(key, endsWith(drawings));
+    await storage.write(key: key, value: 'ink');
+    await tap(t, 'History');
+    Future<void> ask() async {
+      await t.tap(find.byTooltip('More options for Dot plots'));
+      await t.pumpThroughConnection();
+      await tap(t, 'Delete lesson');
+      expect(find.text('Delete this lesson?'), findsOneWidget);
+    }
+
+    await ask();
+    await tap(t, 'Keep it');
+    expect(tutor.removed, isEmpty);
+    expect(find.text('Dot plots'), findsOneWidget);
+
+    await ask();
+    tutor.removal = AuthFailure.unavailable;
+    await tap(t, 'Delete lesson');
+    expect(find.textContaining('We lost the connection'), findsOneWidget);
+    tutor
+      ..removal = null
+      ..last = null;
+    await tap(t, 'Delete lesson');
+    expect(tutor.removed, ['original']);
+    expect(find.text('Delete this lesson?'), findsNothing);
+    expect(find.text('Lesson deleted.'), findsOneWidget);
+    expect(find.text('Dot plots'), findsNothing);
+    expect(find.text('Box plots'), findsOneWidget);
+    expect(await storage.read(key: key), isNull);
+    await tap(t, 'Home');
+    expect(find.text('Dot plots'), findsNothing);
   });
 
   testWidgets('expiry during pagination removes all history and visit data', (
