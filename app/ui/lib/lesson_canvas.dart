@@ -180,10 +180,10 @@ class _CanvasWritingState extends State<CanvasWriting> {
   }
 
   /// Lets a new turn come up into its place.
-  Widget _arrive(Widget part) {
+  Widget _arrive(String name, Widget part) {
     final still = MediaQuery.disableAnimationsOf(context);
     return TweenAnimationBuilder<double>(
-      key: ValueKey((widget.lesson.order, part == widget.lesson.sent)),
+      key: ValueKey((widget.lesson.order, name)),
       tween: Tween(begin: still ? 1 : 0, end: 1),
       curve: Curves.easeOutCubic,
       duration: Duration(milliseconds: still ? 0 : 320),
@@ -267,13 +267,13 @@ class _CanvasWritingState extends State<CanvasWriting> {
                         children: [
                           handle,
                           SizedBox(width: gap),
-                          Expanded(child: _arrive(sent)),
+                          Expanded(child: _arrive('sent', sent)),
                         ],
                       )
                     else
-                      _arrive(sent),
+                      _arrive('sent', sent),
                     if (phone) const SizedBox(height: 6),
-                    _arrive(words),
+                    _arrive('words', words),
                   ],
                 ),
               ),

@@ -243,6 +243,30 @@ void main() {
     expect(text, endsWith('part ${part - 1}'));
   });
 
+  test(
+    'no word leaves the screen when a long turn is cut at a pause',
+    () async {
+      // Answers with the seconds it was given, so the text tells how much of
+      // the speech is on screen.
+      final shown = <double>[];
+      final words = LiveWords(
+        (wav) async => lengthOf(wav).toStringAsFixed(2),
+        (all) => shown.add(
+          all.split(' ').fold(0, (sum, part) => sum + double.parse(part)),
+        ),
+        pace: Duration.zero,
+      );
+      for (var i = 0; i < 48; i++) {
+        words.add(sound(.5, talking: i % 12 != 11));
+        await Future<void>.delayed(Duration.zero);
+      }
+      await words.finish();
+      for (var i = 1; i < shown.length; i++) {
+        expect(shown[i], greaterThan(shown[i - 1] - .05));
+      }
+    },
+  );
+
   test('a short yes is long enough to be recognized', () async {
     var length = 0.0;
     final words = LiveWords((wav) async {

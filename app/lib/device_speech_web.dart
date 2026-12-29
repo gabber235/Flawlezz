@@ -156,7 +156,9 @@ class _BrowserMicrophone implements Microphone {
   }
 
   void _record(_Open open) {
-    final type = _types.where(web.MediaRecorder.isTypeSupported).firstOrNull;
+    final type = _types
+        .where((type) => web.MediaRecorder.isTypeSupported(type))
+        .firstOrNull;
     if (type == null) return;
     open.recorder =
         web.MediaRecorder(

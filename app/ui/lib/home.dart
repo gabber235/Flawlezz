@@ -213,7 +213,8 @@ class _HomeStageState extends State<HomeStage>
   double _reserved = 0;
   bool _measuring = false;
   bool _wasCovered = false;
-  late final _voice = VoiceController(null, widget.spoken)..addListener(_speechChanged);
+  late final _voice = VoiceController(null, widget.spoken)
+    ..addListener(_speechChanged);
   late final _lifecycle = AppLifecycleListener(
     onInactive: _voice.loseFocus,
     onHide: _voice.hide,
@@ -879,10 +880,10 @@ class _HomeStageState extends State<HomeStage>
                                       backgroundColor: s.action,
                                       disabledForegroundColor: widget.starting
                                           ? s.onAction
-                                          : null,
+                                          : s.muted,
                                       disabledBackgroundColor: widget.starting
                                           ? s.action.withValues(alpha: .78)
-                                          : null,
+                                          : s.action.withValues(alpha: .12),
                                       padding: const EdgeInsets.fromLTRB(
                                         17,
                                         0,

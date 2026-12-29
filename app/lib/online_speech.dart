@@ -282,9 +282,16 @@ class LiveWords {
       final end = part.length >= _long ? _pause(part) : part.length;
       final closing = _closing = end < part.length;
       try {
-        final text = await _write(
-          speechWav(closing ? Int16List.sublistView(part, 0, end) : part),
-        );
+        // What follows a final part is written down along with it. Otherwise
+        // those words would leave the screen until the next request.
+        final rest = Int16List.sublistView(part, end);
+        final [text, ahead] = await Future.wait([
+          _write(speechWav(Int16List.sublistView(part, 0, end))),
+          if (_silent(rest))
+            Future.value('')
+          else
+            _write(speechWav(_padded(rest))),
+        ]);
         if (_cancelled) return;
         _misses = 0;
         if (_over && !closing) {
@@ -293,9 +300,9 @@ class LiveWords {
         }
         if (closing) {
           _final = _joined(text);
-          _report(_final);
+          _tell(ahead);
           _drop(end);
-          _written = 0;
+          _written = rest.length;
         } else {
           _written = part.length;
           _tell(text);
