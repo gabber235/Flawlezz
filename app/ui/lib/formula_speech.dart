@@ -12,8 +12,10 @@ bool readsAsEnglish(String prose) =>
 
 /// The TeX [source] as someone would say it: "x squared over 2".
 ///
-/// What it cannot make out it says by name, so nothing goes missing.
-String speakFormula(String source) {
+/// What it cannot make out it says by name, so nothing goes missing. Null for
+/// a formula too long or too deep to follow by ear.
+String? speakFormula(String source) {
+  if (source.length > 2000) return null;
   final words = _Speech(
     source
         .replaceAll('{,}', _mark)
@@ -27,7 +29,7 @@ String speakFormula(String source) {
         ),
   ).say();
   return words
-      .replaceAll(_mark, ',')
+      ?.replaceAll(_mark, ',')
       .replaceAll(RegExp(r'\s+'), ' ')
       .replaceAll(RegExp(r'\s+,'), ',')
       .replaceAll(RegExp(r',(?:\s*,)+'), ',')
@@ -93,7 +95,7 @@ const _named = {
   'infty': 'infinity',
   'partial': 'partial',
   'nabla': 'del',
-  'circ': 'degrees',
+  'circ': 'composed with',
   'degree': 'degrees',
   'dots': 'and so on',
   'ldots': 'and so on',
@@ -111,6 +113,18 @@ const _named = {
   'arcsin': 'inverse sine',
   'arccos': 'inverse cosine',
   'arctan': 'inverse tangent',
+  'sinh': 'hyperbolic sine of',
+  'cosh': 'hyperbolic cosine of',
+  'tanh': 'hyperbolic tangent of',
+  'sec': 'secant of',
+  'csc': 'cosecant of',
+  'cot': 'cotangent of',
+  'arg': 'the argument of',
+  'dim': 'the dimension of',
+  'ker': 'the kernel of',
+  'mod': 'mod',
+  'bmod': 'mod',
+  'pmod': 'mod',
   'ln': 'natural log of',
   'exp': 'the exponential of',
   'max': 'the maximum of',
@@ -191,6 +205,12 @@ final _word = RegExp(r'^\\[A-Za-z]+$');
 final _letter = RegExp(r'^\p{L}$', unicode: true);
 final _number = RegExp(r'^\d');
 
+/// Said of what follows, so nothing is multiplied yet.
+final _awaiting = RegExp(r' of$|(?:sine|tangent)(?: squared| cubed)?$');
+
+/// What stands above an ion.
+final _charge = RegExp(r'^(?:\d+ )?(?:plus|minus)$');
+
 /// Something that was said. A [whole] one needs nothing around it to stay
 /// apart from what follows, as "x" and "3" do and "a plus b" does not.
 typedef _Said = ({String words, bool whole});
@@ -217,13 +237,19 @@ class _Speech {
     return true;
   }
 
-  String say() {
+  /// How many things the one being read is inside of.
+  int _depth = 0;
+  static const _deepest = 40;
+
+  /// Null when it goes too deep.
+  String? say() {
     final said = <String>[];
     while (_next != null) {
       said.add(_until(const {}).words);
       // A brace too many closes nothing.
       if (_next != null) _at++;
     }
+    if (_lost) return null;
     return said.join(' ');
   }
 
@@ -235,12 +261,20 @@ class _Speech {
       final next = _next;
       if (next == null || next == '}' || ends.contains(next)) break;
       final before = _at == 0 ? '' : _tokens[_at - 1];
-      final term = _term().words;
+      var term = _term().words;
+      // A space.
+      if (term.trim().isEmpty) continue;
+      if (term == 'Omega' && _number.hasMatch(said.lastOrNull ?? '')) {
+        term = 'ohms';
+      }
       // Written side by side means multiplied, which has to be said here.
-      if (term.startsWith(_quantityOf) &&
+      if ((next == '(' || term.startsWith(_fractionOf)) &&
           said.isNotEmpty &&
-          !said.last.endsWith(' of') &&
+          !_awaiting.hasMatch(said.last) &&
           (before == ')' ||
+              // A Greek letter.
+              _word.hasMatch(before) &&
+                  !_named.containsKey(before.substring(1)) ||
               _letter.hasMatch(before) ||
               _number.hasMatch(before))) {
         said.add('times');
@@ -258,7 +292,14 @@ class _Speech {
       _take('}');
       return said;
     }
-    return _next == null ? (words: '', whole: true) : _atom();
+    final next = _next;
+    if (next == null) return _whole('');
+    if (_number.hasMatch(next) && next.length > 1) {
+      // Without braces, TeX takes a single digit.
+      _tokens[_at] = next.substring(1);
+      return _whole(next[0]);
+    }
+    return _atom();
   }
 
   String _raw() {
@@ -281,6 +322,8 @@ class _Speech {
     final base = _atom();
     var words = base.words;
     var scripts = false;
+    // "The square root of x squared" would put the square under the root.
+    final several = words.trim().contains(' ');
     while (true) {
       _space();
       if (_take('_')) {
@@ -290,10 +333,21 @@ class _Speech {
         if (!below.whole) words += ',';
       } else if (_take('^')) {
         final above = _argument();
+        if (_charge.hasMatch(above.words)) {
+          words += ', ${above.words}';
+          scripts = true;
+          continue;
+        }
+        if (several &&
+            above.words != 'composed with' &&
+            above.words != 'prime') {
+          words += ', all';
+        }
         words += switch (above.words) {
           '2' => ' squared',
           '3' => ' cubed',
-          'degrees' || 'prime' => ' ${above.words}',
+          'composed with' => ' degrees',
+          'prime' => ' ${above.words}',
           _ when above.whole => ' to the power ${above.words}',
           final power => ' to the power $power,',
         };
@@ -318,9 +372,23 @@ class _Speech {
   _Said _quantity(_Said inside) =>
       inside.whole ? inside : _whole('$_quantityOf ${inside.words},');
 
-  static const _quantityOf = 'the quantity';
+  static const _quantityOf = 'the quantity', _fractionOf = 'the fraction';
+
+  bool _lost = false;
 
   _Said _atom() {
+    if (_depth >= _deepest) {
+      _lost = true;
+      _at = _tokens.length;
+      return _whole('');
+    }
+    _depth++;
+    final said = _read();
+    _depth--;
+    return said;
+  }
+
+  _Said _read() {
     _space();
     final token = _next;
     if (token == null) return _whole('');
@@ -357,15 +425,23 @@ class _Speech {
         : _quantity(inside);
   }
 
+  /// Whether [bar] comes again before what it stands in ends.
+  bool _closes(String bar) {
+    var depth = 0;
+    for (var i = _at; i < _tokens.length; i++) {
+      final token = _tokens[i];
+      if (depth == 0 && token == bar) return i > _at;
+      if (token == '(' || token == '{') depth++;
+      if ((token == ')' || token == '}') && --depth < 0) return false;
+    }
+    return false;
+  }
+
   /// Two bars around something are its size. A single one is "given".
   _Said _bars(String bar) {
-    final start = _at;
-    final inside = _until({bar, ')'});
-    if (_next != bar || inside.words.isEmpty) {
-      _at = start;
-      return _whole('given');
-    }
-    _at++;
+    if (!_closes(bar)) return _whole('given');
+    final inside = _until({bar});
+    if (_next == bar) _at++;
     final size = bar == '|' ? 'absolute value' : 'length';
     return _whole('the $size of ${inside.words}${inside.whole ? '' : ','}');
   }
@@ -373,6 +449,8 @@ class _Speech {
   /// A letter by its [name], which is a function when something it can work on
   /// follows.
   _Said _name(String name) {
+    final inverse = 'fgh'.contains(name) && _inverse();
+    if (inverse) name = '$name inverse';
     var marks = 0;
     while (_take("'")) {
       marks++;
@@ -383,22 +461,28 @@ class _Speech {
       2 => '$name double prime',
       _ => '$name with $marks primes',
     };
-    if (_next != '(') return _whole(said);
-    final start = _at++;
+    final works = marks > 0 || inverse || 'fghFGHP'.contains(name);
+    if (_next != '(' || !works && !_isArgument()) return _whole(said);
+    _at++;
     final inside = _bracket(')');
     if (name == 'P') {
       return _whole('P of ${inside.words.replaceFirst('$_quantityOf ', '')}');
     }
-    final works = marks > 0 || 'fghFGH'.contains(name);
-    if (works || RegExp(r'^\S+$').hasMatch(inside.words)) {
-      return _whole('$said of ${inside.words}');
-    }
-    _at = start;
-    return _whole(said);
+    return _whole('$said of ${inside.words}');
+  }
+
+  /// Whether the brackets that follow hold what a function is usually taken
+  /// of, as in "v(t)". Otherwise they mean multiplied.
+  bool _isArgument() {
+    if (_at + 2 >= _tokens.length || _tokens[_at + 2] != ')') return false;
+    final inside = _tokens[_at + 1];
+    return const {'t', 'x', 'n', r'\theta'}.contains(inside) ||
+        _number.hasMatch(inside);
   }
 
   _Said _command(String name) {
     if (_plain.contains(name)) return _whole(_raw());
+    if (name.startsWith('math')) return _argument();
     if (_accents[name] case final accent?) {
       final under = _argument().words;
       return _whole(accent == 'vector' ? 'vector $under' : '$under $accent');
@@ -407,9 +491,12 @@ class _Speech {
     switch (name) {
       case 'frac' || 'dfrac' || 'tfrac' || 'cfrac':
         final top = _argument(), bottom = _argument();
+        if (top.words == 'd' && _short(bottom)) {
+          return _whole('d over ${bottom.words} of');
+        }
         return _short(top) && _short(bottom)
             ? _whole('${top.words} over ${bottom.words},')
-            : _whole('the fraction ${top.words}, over ${bottom.words},');
+            : _whole('$_fractionOf ${top.words}, over ${bottom.words},');
       case 'binom':
         return _whole('${_argument().words} choose ${_argument().words}');
       case 'sqrt':
@@ -422,7 +509,7 @@ class _Speech {
               : 'the root of degree $degree of';
         }
         final under = _argument();
-        return _whole('$root ${under.words}${under.whole ? '' : ','}');
+        return _whole('$root ${_quantity(under).words}');
       case 'log':
         final base = _take('_') ? ' base ${_argument().words}' : '';
         return _whole('log$base of');

@@ -10,7 +10,7 @@ import 'sources.dart';
 String spokenText(String text, {bool aloud = false}) => SourcedText(text).text
     .replaceAllMapped(tutorFormula, (match) {
       final source = (match[1] ?? match[2]!).trim();
-      return aloud ? speakFormula(source) : _formula(source);
+      return (aloud ? speakFormula(source) : null) ?? _formula(source);
     })
     .replaceAll(r'\$', r'$')
     .trim();

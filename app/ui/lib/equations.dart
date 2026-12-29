@@ -36,7 +36,7 @@ InlineSpan tutorSpan(String text, TextStyle style, {bool compact = false}) {
       scrollDirection: Axis.horizontal,
       primary: false,
       child: Semantics(
-        label: speakFormula(source),
+        label: speakFormula(source) ?? source,
         excludeSemantics: true,
         child: equation,
       ),

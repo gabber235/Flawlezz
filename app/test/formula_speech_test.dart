@@ -9,7 +9,7 @@ void main() {
     r'v = \frac{\Delta x}{t^{2}}': 'v equals Delta x over t squared',
     r'\frac{1}{2}mv^2': '1 over 2, m v squared',
     r'\frac{a+b}{c}': 'the fraction A plus b, over c',
-    r'(a+b)^2': 'the quantity A plus b, squared',
+    r'(a+b)^2': 'the quantity A plus b, all squared',
     r'2(x+3)': '2 times the quantity x plus 3',
     r"f'(x) = 2x": 'f prime of x equals 2 x',
     r'x \leq 1{,}000': 'x is less than or equal to 1,000',
@@ -21,6 +21,19 @@ void main() {
     r'\log_2 8': 'log base 2 of 8',
     r'\sum_{i=1}^{n} i': 'the sum from i equals 1 to n, of i',
     r'\lim_{x\to 0} x': 'the limit as x approaches 0, of x',
+    r'\frac12 mv^2': '1 over 2, m v squared',
+    r'\sqrt{x}+1': 'the square root of x plus 1',
+    r'\sqrt{x+1}': 'the square root of the quantity x plus 1',
+    r'\sqrt{x}^2': 'the square root of x, all squared',
+    r'x(x+1)^2': 'x times the quantity x plus 1, all squared',
+    r'v(t) = a(b)': 'v of t equals A times b',
+    r'\text{Ca}^{2+}': 'Ca, 2 plus',
+    r'(f \circ g)': 'the quantity f composed with g',
+    r'\frac{d}{dx} x^2': 'd over d x of x squared',
+    r'2(3) = \sin^2(x)': '2 times 3 equals sine squared x',
+    r'f^{-1}(x)': 'f inverse of x',
+    r'\gamma(a+b)': 'gamma times the quantity A plus b',
+    r'50\,\Omega': '50 ohms',
     r'\int_0^1 x\,dx': 'the integral from 0 to 1, of x d x',
   };
   for (final MapEntry(key: source, value: words) in said.entries) {
@@ -32,6 +45,16 @@ void main() {
       expect(speakFormula(source), isNot(contains(r'\')), reason: source);
     }
     expect(speakFormula(r'\foo{x} - 1'), 'foo x minus 1');
+  });
+
+  test('a formula too deep to follow is given up at once', () {
+    final watch = Stopwatch()..start();
+    expect(speakFormula('${'x(' * 30}a+b${')' * 30}'), isNotNull);
+    for (final deep in ['(' * 1900, 'x(' * 900, r'\sqrt' * 380, 'x' * 3000]) {
+      expect(speakFormula(deep), isNull);
+    }
+    speakFormula('x|(' * 600);
+    expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
   });
 
   test('only the voice gets words, and only in English', () {
