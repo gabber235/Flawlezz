@@ -719,9 +719,9 @@ class _Dusk {
   Color get edge => accent.withValues(alpha: _dark ? .34 : .38);
   Color get quietEdge => accent.withValues(alpha: _dark ? .17 : .22);
 
-  /// The fill of details, a little deeper once they are [open].
+  /// The fill of details: none until they [open].
   Color details(double open) =>
-      _surface.withValues(alpha: _dark ? .26 + .18 * open : .6 + .2 * open);
+      _surface.withValues(alpha: (_dark ? .44 : .8) * open);
 
   Color? overlay(Set<WidgetState> states) =>
       states.contains(WidgetState.pressed)
@@ -1439,11 +1439,12 @@ class _DetailsState extends State<_Details>
       animation: eased,
       builder: (_, content) => Material(
         color: dusk.details(eased.value),
-        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          side: focused
-              ? BorderSide(color: dusk.accent, width: 2)
-              : BorderSide(color: dusk.quietEdge),
+          side: BorderSide(
+            color: dusk.quietEdge.withValues(
+              alpha: dusk.quietEdge.a * eased.value,
+            ),
+          ),
           borderRadius: BorderRadius.circular(16),
         ),
         // The fill already moves with the opening.
@@ -1454,38 +1455,52 @@ class _DetailsState extends State<_Details>
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MergeSemantics(
-            child: Semantics(
-              button: true,
-              expanded: open,
-              child: InkWell(
-                onTap: _toggle,
-                onFocusChange: (now) => setState(() => focused = now),
-                mouseCursor: SystemMouseCursors.click,
-                overlayColor: WidgetStateProperty.resolveWith(dusk.overlay),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 11,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(child: widget.title),
-                        const SizedBox(width: 10),
-                        RotationTransition(
-                          turns: Tween<double>(
-                            begin: 0,
-                            end: .5,
-                          ).animate(eased),
-                          child: Icon(
-                            Icons.expand_more_rounded,
-                            color: dusk.accent,
-                            size: 22,
+          AnimatedBuilder(
+            animation: eased,
+            // Closed, the label lines up with the words around it.
+            builder: (_, label) => Transform.translate(
+              offset: Offset(16 * eased.value - 8, 0),
+              child: label,
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: MergeSemantics(
+                child: Semantics(
+                  button: true,
+                  expanded: open,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: _toggle,
+                    onFocusChange: (now) => setState(() => focused = now),
+                    mouseCursor: SystemMouseCursors.click,
+                    overlayColor: WidgetStateProperty.resolveWith(dusk.overlay),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      foregroundDecoration: focused
+                          ? BoxDecoration(
+                              border: Border.all(color: dusk.accent, width: 2),
+                              borderRadius: BorderRadius.circular(12),
+                            )
+                          : null,
+                      padding: const EdgeInsets.fromLTRB(8, 11, 10, 11),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(child: widget.title),
+                          const SizedBox(width: 6),
+                          RotationTransition(
+                            turns: Tween<double>(
+                              begin: 0,
+                              end: .5,
+                            ).animate(eased),
+                            child: Icon(
+                              Icons.expand_more_rounded,
+                              color: dusk.accent,
+                              size: 22,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),

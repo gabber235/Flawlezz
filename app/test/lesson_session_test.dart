@@ -1000,6 +1000,29 @@ void main() {
     questionInView();
   });
 
+  for (final wide in [false, true]) {
+    testWidgets('the words use the room beside the bird (wide=$wide)', (
+      t,
+    ) async {
+      await open(t, resume: true, wide: wide);
+      lessons.controller.add([
+        request(0, 'Shadows'),
+        reply(0, 'What makes a shadow?'),
+      ]);
+      await t.pumpAndSettle();
+      final bird = t.getRect(find.byKey(const Key('move tutor writing')));
+      final sent = t.getRect(find.text('Shadows'));
+      final words = t.getRect(find.text('What makes a shadow?'));
+      expect(sent.left, greaterThan(bird.right));
+      if (wide) {
+        expect(words.left, sent.left);
+      } else {
+        expect(words.left, bird.left);
+        expect(words.top, greaterThanOrEqualTo(bird.bottom));
+      }
+    });
+  }
+
   testWidgets('new words come to where the learner is looking', (t) async {
     await open(t, resume: true, wide: true);
     final first = [request(0, 'Shadows'), reply(0, 'What makes a shadow?')];

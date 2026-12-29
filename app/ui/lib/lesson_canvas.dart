@@ -20,6 +20,7 @@ typedef CanvasBuilder = Widget Function(VoidCallback focusReply);
 class LessonCanvas extends InheritedWidget {
   const LessonCanvas({
     super.key,
+    required this.sent,
     required this.words,
     required this.title,
     required this.payment,
@@ -34,7 +35,8 @@ class LessonCanvas extends InheritedWidget {
     required super.child,
   });
 
-  final Widget words;
+  /// What the learner sent, and the tutor's [words] about it.
+  final Widget sent, words;
   final String title, payment;
 
   /// The question has parts to pick or arrange. All of them stay in reach,
@@ -162,13 +164,94 @@ class _CanvasWritingState extends State<CanvasWriting> {
     super.dispose();
   }
 
+  /// Lets a new turn come up into its place.
+  Widget _arrive(Widget part) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    return TweenAnimationBuilder<double>(
+      key: ValueKey((widget.lesson.order, part == widget.lesson.sent)),
+      tween: Tween(begin: still ? 1 : 0, end: 1),
+      curve: Curves.easeOutCubic,
+      duration: Duration(milliseconds: still ? 0 : 320),
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, 7 * (1 - t)),
+          child: child,
+        ),
+      ),
+      child: part,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.disableAnimationsOf(context);
+    final phone = CanvasWriting._phone(widget.area);
     final (:bird, :gap) = CanvasWriting._side(widget.area);
     final width = CanvasWriting.widthIn(widget.area);
     final top = widget.position(CanvasWriting.home(widget.area));
     final height = math.max(widget.height, bird);
+    final LessonCanvas(:sent, :words) = widget.lesson;
+    final handle = MouseRegion(
+      cursor: SystemMouseCursors.move,
+      child: GestureDetector(
+        key: const Key('move tutor writing'),
+        behavior: HitTestBehavior.opaque,
+        onPanUpdate: (event) => widget.move(event.delta),
+        onDoubleTap: () => widget.move(null),
+        child: LessonBird(size: bird),
+      ),
+    );
+    final column = ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: widget.height),
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (event) {
+          if (event.depth == 0) {
+            final beyond = event.metrics.maxScrollExtent;
+            final words = event.metrics.viewportDimension + beyond;
+            if ((beyond > 1, words > widget.clear + 1) != (more, tall)) {
+              setState(() {
+                more = beyond > 1;
+                tall = words > widget.clear + 1;
+              });
+            }
+          }
+          return false;
+        },
+        child: Scrollbar(
+          controller: scroll,
+          thumbVisibility: more,
+          child: SingleChildScrollView(
+            controller: scroll,
+            padding: const EdgeInsets.only(right: CanvasWriting._end),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: widget.drawn && tall ? mat.withValues(alpha: .94) : null,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              // A narrow screen gives the tutor's words its full width. Only
+              // what the learner sent stands beside the bird.
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (phone)
+                    Row(
+                      children: [
+                        handle,
+                        SizedBox(width: gap),
+                        Expanded(child: _arrive(sent)),
+                      ],
+                    )
+                  else
+                    _arrive(sent),
+                  if (phone) const SizedBox(height: 6),
+                  _arrive(words),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     return Stack(
       children: [
         Positioned(
@@ -181,76 +264,16 @@ class _CanvasWritingState extends State<CanvasWriting> {
             child: SizedBox(
               width: width,
               height: height,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  MouseRegion(
-                    cursor: SystemMouseCursors.move,
-                    child: GestureDetector(
-                      key: const Key('move tutor writing'),
-                      behavior: HitTestBehavior.opaque,
-                      onPanUpdate: (event) => widget.move(event.delta),
-                      onDoubleTap: () => widget.move(null),
-                      child: LessonBird(size: bird),
+              child: phone
+                  ? Align(alignment: Alignment.topLeft, child: column)
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        handle,
+                        SizedBox(width: gap),
+                        Expanded(child: column),
+                      ],
                     ),
-                  ),
-                  SizedBox(width: gap),
-                  Expanded(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxHeight: widget.height),
-                      child: NotificationListener<ScrollMetricsNotification>(
-                        onNotification: (event) {
-                          if (event.depth == 0) {
-                            final beyond = event.metrics.maxScrollExtent;
-                            final words =
-                                event.metrics.viewportDimension + beyond;
-                            if ((beyond > 1, words > widget.clear + 1) !=
-                                (more, tall)) {
-                              setState(() {
-                                more = beyond > 1;
-                                tall = words > widget.clear + 1;
-                              });
-                            }
-                          }
-                          return false;
-                        },
-                        child: Scrollbar(
-                          controller: scroll,
-                          thumbVisibility: more,
-                          child: SingleChildScrollView(
-                            controller: scroll,
-                            padding: const EdgeInsets.only(
-                              right: CanvasWriting._end,
-                            ),
-                            child: TweenAnimationBuilder<double>(
-                              key: ValueKey(widget.lesson.order),
-                              tween: Tween(begin: still ? 1 : 0, end: 1),
-                              curve: Curves.easeOutCubic,
-                              duration: Duration(milliseconds: still ? 0 : 320),
-                              builder: (context, t, child) => Opacity(
-                                opacity: t,
-                                child: Transform.translate(
-                                  offset: Offset(0, 7 * (1 - t)),
-                                  child: child,
-                                ),
-                              ),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: widget.drawn && tall
-                                      ? mat.withValues(alpha: .94)
-                                      : null,
-                                  borderRadius: BorderRadius.circular(18),
-                                ),
-                                child: widget.lesson.words,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         ),

@@ -361,7 +361,7 @@ class _LessonStageState extends State<LessonStage> {
               : reviewing
               ? _toLatest
               : null,
-          words: wrapping
+          sent: wrapping
               ? const SizedBox.shrink()
               : Copyable(
                   text: () => tutorWords(turn),
@@ -393,14 +393,18 @@ class _LessonStageState extends State<LessonStage> {
                                 : 19,
                           ),
                         ),
-                        SizedBox(
-                          height: phone
-                              ? 10
-                              : large
-                              ? 14
-                              : 8,
-                        ),
+                        if (!phone) SizedBox(height: large ? 14 : 8),
                       ],
+                    ],
+                  ),
+                ),
+          words: wrapping
+              ? const SizedBox.shrink()
+              : Copyable(
+                  text: () => tutorWords(turn),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       if (turn.reply.isNotEmpty)
                         TutorText(
                           turn.reply,
