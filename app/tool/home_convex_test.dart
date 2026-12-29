@@ -448,6 +448,7 @@ void main() {
       isEmpty,
     );
     expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(5));
+    await type('Half an answer');
     await press('Leave lesson');
     await home(1);
     await library();
@@ -466,6 +467,9 @@ void main() {
     await menu('Notebook', 'History');
     await tap(title);
     await question('number');
+    // An answer that was not sent waits in its lesson.
+    await see('Half an answer');
+    await type('');
     // A drawing comes back on a device that never had it.
     final desk = find.byType(DeskSurface);
     // A page that is still arriving takes no strokes.
