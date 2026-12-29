@@ -1370,6 +1370,89 @@ void main() {
     expect(lessons.sends, isEmpty);
   });
 
+  group('when the app stops in the middle of an answer', () {
+    late SceneDrafts drafts;
+    setUp(() {
+      FlutterSecureStorage.setMockInitialValues({});
+      drafts = SceneDrafts(testAuth(), 'learner');
+    });
+    String answer(WidgetTester t) =>
+        t.widget<TextField>(find.byType(TextField)).controller!.text;
+    Future<void> visit(WidgetTester t, List<Turn> turns) async {
+      await open(t, resume: true, drafts: drafts);
+      lessons.controller.add(turns);
+      await t.pumpAndSettle();
+    }
+
+    final asked = [request(0, 'First'), reply(0, 'Next?')];
+
+    testWidgets('the words are back in the lesson', (t) async {
+      await visit(t, asked);
+      await t.enterText(find.byType(TextField), 'Because the light');
+      await t.pump(const Duration(seconds: 1));
+      await t.enterText(find.byType(TextField), 'Because the light bends');
+      await t.pump(const Duration(seconds: 2));
+      // Nothing is told to the lesson, as in a crash.
+      await t.pumpWidget(const SizedBox());
+
+      await visit(t, asked);
+      expect(answer(t), 'Because the light bends');
+      expect(lessons.sends, isEmpty);
+    });
+
+    testWidgets('an answer that did arrive is not offered again', (t) async {
+      await visit(t, asked);
+      await t.enterText(find.byType(TextField), 'It bends');
+      await t.pump(const Duration(seconds: 2));
+      await t.pumpWidget(const SizedBox());
+
+      await visit(t, [...asked, request(1, 'It bends'), reply(1, 'Why?')]);
+      expect(answer(t), '');
+      await t.pumpWidget(const SizedBox());
+      await visit(t, asked);
+      expect(answer(t), '');
+    });
+
+    testWidgets('a sent answer leaves nothing on the device', (t) async {
+      await visit(t, asked);
+      await t.enterText(find.byType(TextField), 'It bends');
+      await t.pump(const Duration(seconds: 2));
+      await tap(t, find.byTooltip('Send answer'));
+      lessons.controller.add([...asked, request(1, 'It bends')]);
+      await t.pump();
+      await t.pump();
+      expect(await testAuth().storage.readAll(), isEmpty);
+      await t.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('signing out and deleting the lesson remove the words', (
+      t,
+    ) async {
+      for (final remove in [
+        () => drafts.forget('thread'),
+        () => drafts.forgetAll(),
+      ]) {
+        await visit(t, asked);
+        await t.enterText(find.byType(TextField), 'It bends');
+        await t.pump(const Duration(seconds: 2));
+        await t.pumpWidget(const SizedBox());
+        expect(await testAuth().storage.readAll(), isNotEmpty);
+        await remove();
+        expect(await testAuth().storage.readAll(), isEmpty);
+      }
+    });
+
+    testWidgets('another account does not get the words', (t) async {
+      await visit(t, asked);
+      await t.enterText(find.byType(TextField), 'It bends');
+      await t.pump(const Duration(seconds: 2));
+      await t.pumpWidget(const SizedBox());
+      drafts = SceneDrafts(testAuth(), 'someone else');
+      await visit(t, asked);
+      expect(answer(t), '');
+    });
+  });
+
   testWidgets('an answer that arrived after leaving is not offered again', (
     t,
   ) async {

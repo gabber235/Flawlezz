@@ -416,7 +416,7 @@ void main() {
     final erased = NetworkBook.sketch()..agreed = sent.agreed;
     await mine.network('erased').write(erased);
     await SceneDrafts(auth, 'me2', server).network('sent').write(sent);
-    await mine.forgetDrawings();
+    await mine.forgetAll();
     final left = (await storage.readAll()).keys.toList();
     expect(left, hasLength(3));
     expect(left, contains(contains('"me","erased"')));

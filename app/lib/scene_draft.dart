@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart' show TextEditingController;
+
 import 'auth.dart';
 import 'drawing_sync.dart';
+import 'kept_words.dart';
 import 'lessons.dart';
 import 'network_lesson.dart';
 
@@ -32,19 +35,35 @@ class SceneDrafts {
       'flawlezz.scene.${jsonEncode([_auth.site.origin, _auth.deployment.origin, _accountId, threadId])}';
 
   static const _drawings = '.network';
+  static const _words = '.words';
 
-  /// Leaves none of this account's drawings on the device, for when the
-  /// learner signs out. Work that is not saved with the account yet stays,
+  /// The words of an unsent answer in this lesson.
+  KeptWords words(String threadId, TextEditingController draft) => KeptWords(
+    _auth.storage,
+    '${_key(threadId)}$_words',
+    draft,
+    () => threadId,
+  );
+
+  /// The words of an unsent message on Home, for the visit with this key.
+  KeptWords homeWords(TextEditingController draft, String Function() visit) =>
+      KeptWords(_auth.storage, '${_key('home')}$_words', draft, visit);
+
+  /// Leaves none of this account's drawings and unsent words on the device, for
+  /// when the learner signs out. Work that is not saved with the account yet stays,
   /// and is there again for the same account.
-  Future<void> forgetDrawings() async {
+  Future<void> forgetAll() async {
     final storage = _auth.storage;
     // The list in a key ends with the lesson.
     final mine = _key('').replaceFirst(RegExp(r'""\]$'), '');
     try {
       final all = await storage.readAll().timeout(patience);
       for (final MapEntry(:key, :value) in all.entries.toList()) {
-        if (!key.startsWith(mine) || !key.endsWith(_drawings)) continue;
-        if (!DrawingSync.safe(value)) continue;
+        if (!key.startsWith(mine)) continue;
+        if (!key.endsWith(_words) &&
+            !(key.endsWith(_drawings) && DrawingSync.safe(value))) {
+          continue;
+        }
         await storage.delete(key: key).timeout(patience);
       }
     } on Exception {
@@ -55,6 +74,7 @@ class SceneDrafts {
   /// Leaves nothing of a deleted lesson on this device.
   Future<void> forget(String threadId) async {
     await clear(threadId);
+    await _try(() => _auth.storage.delete(key: '${_key(threadId)}$_words'));
     await _try(network(threadId).forget);
   }
 

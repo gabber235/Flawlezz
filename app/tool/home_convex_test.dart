@@ -467,7 +467,11 @@ void main() {
     await menu('Notebook', 'History');
     await tap(title);
     await question('number');
-    // An answer that was not sent waits in its lesson.
+    // An answer that was not sent waits in its lesson, also when the app was
+    // closed in the meantime.
+    await see('Half an answer');
+    await restart();
+    await question('number');
     await see('Half an answer');
     await type('');
     // A drawing comes back on a device that never had it.

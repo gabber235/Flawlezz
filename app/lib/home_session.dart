@@ -14,9 +14,11 @@ import 'backoff.dart';
 import 'connections.dart';
 import 'file_drop.dart';
 import 'lessons.dart';
+import 'kept_words.dart';
 import 'library.dart';
 import 'memory.dart';
 import 'picture.dart';
+import 'scene_draft.dart';
 import 'visit.dart';
 
 /// What was said in a visit, and what the learner had ready but not sent.
@@ -49,7 +51,7 @@ class HomeSession extends StatefulWidget {
     this.remembered = nothingSaid,
     this.remember,
     this.pictures,
-    this.onDeleted,
+    this.drafts,
   });
 
   /// What this visit held when it was last on screen.
@@ -62,8 +64,8 @@ class HomeSession extends StatefulWidget {
   /// Where a picture can come from, on this device unless a test says so.
   final List<PictureSource>? pictures;
 
-  /// Clears what this device kept of a lesson that was deleted.
-  final Future<void> Function(String threadId)? onDeleted;
+  /// What this device keeps of lessons and of the unsent message.
+  final SceneDrafts? drafts;
 
   final Lessons lessons;
   final Auth auth;
@@ -91,6 +93,15 @@ class _HomeSessionState extends State<HomeSession> {
     pasted: pastedPicture,
     held: widget.remembered.picture,
   );
+
+  /// Keeps the message on this device until it is sent.
+  late final KeptWords? words = widget.drafts?.homeWords(
+    draft,
+    () => visit.key,
+  );
+
+  /// The draft was written before the app was last closed.
+  bool returned = false;
   StreamSubscription<List<Turn>>? feed;
   Timer? timeout;
   final backoff = Backoff();
@@ -170,6 +181,7 @@ class _HomeSessionState extends State<HomeSession> {
       onHide: _hide,
       onResume: _resume,
     );
+    _restoreWords();
     if (visit.pending != null) {
       interrupted = true;
       notice = 'Check whether your lesson started.';
@@ -177,6 +189,26 @@ class _HomeSessionState extends State<HomeSession> {
       _run(_open);
       _findLast();
     }
+  }
+
+  /// The app can have closed in the middle of a message.
+  Future<void> _restoreWords() async {
+    final kept = await words?.restore();
+    if (kept == null || !active) return;
+    draft.value = TextEditingValue(
+      text: kept,
+      selection: TextSelection.collapsed(offset: kept.length),
+    );
+    returned = true;
+    if (received) _dropArrived();
+  }
+
+  /// A message that was on its way when the app closed did arrive.
+  void _dropArrived() {
+    if (!returned) return;
+    returned = false;
+    final last = turns.where((t) => t.speaker == Speaker.learner).lastOrNull;
+    if (!picture.held && last?.text == draft.text.trim()) draft.clear();
   }
 
   /// Home works without this, so a failure only leaves the offer out.
@@ -197,6 +229,7 @@ class _HomeSessionState extends State<HomeSession> {
     timeout?.cancel();
     backoff.cancel();
     feed?.cancel();
+    words?.dispose();
     draft.dispose();
     picture.dispose();
     super.dispose();
@@ -308,6 +341,7 @@ class _HomeSessionState extends State<HomeSession> {
       late: sent ?? late,
     ));
     await _stop();
+    await words?.save();
     if (mounted) done();
   }
 
@@ -457,6 +491,7 @@ class _HomeSessionState extends State<HomeSession> {
         notice = null;
       }
       turns = rows;
+      _dropArrived();
       // Also when it was sent before this screen was last left.
       if (picture.settle(rows.map((t) => t.picture)) case final words?) {
         if (draft.text.trim() == words) draft.clear();
@@ -608,7 +643,7 @@ class _HomeSessionState extends State<HomeSession> {
 
   Future<bool?> _deleteLesson(RecentLesson row) async {
     // Clears this device also when Home is gone by the time it is deleted.
-    final forget = widget.onDeleted;
+    final forget = widget.drafts?.forget;
     try {
       await widget.lessons.remove(row.threadId);
     } on Exception catch (error) {

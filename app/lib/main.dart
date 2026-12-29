@@ -486,9 +486,7 @@ class _GateState extends State<_Gate> {
 
   Future<void> _signOut() async {
     await widget.auth.signOut();
-    if (account case final leaving?) {
-      await SceneDrafts(widget.auth, leaving.id).forgetDrawings();
-    }
+    final leaving = account;
     if (!mounted) return;
     if (step == _Step.signedIn && !MediaQuery.disableAnimationsOf(context)) {
       // Only start the departure once the session has actually closed.
@@ -497,6 +495,10 @@ class _GateState extends State<_Gate> {
       signingOut = false;
     }
     _reset();
+    // The screens that keep unsent words are closed now.
+    if (leaving != null) {
+      await SceneDrafts(widget.auth, leaving.id).forgetAll();
+    }
   }
 
   void _reset() {
@@ -625,7 +627,7 @@ class _GateState extends State<_Gate> {
           remember: (key, said) => chat = (visit: key, said: said),
           now: widget.now,
           save: (current) => widget.auth.rememberHome(id, current),
-          onDeleted: SceneDrafts(widget.auth, id).forget,
+          drafts: SceneDrafts(widget.auth, id),
           onStarted: (lesson) => widget.auth.rememberLesson(id, lesson),
           onLesson: (lesson) => setState(() {
             tutorFirst = lesson?.tutorFirst ?? false;

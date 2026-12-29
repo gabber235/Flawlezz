@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import 'auth.dart';
 import 'backoff.dart';
 import 'file_drop.dart';
+import 'kept_words.dart';
 import 'lessons.dart';
 import 'library.dart' show isSource;
 import 'network_lesson.dart';
@@ -120,6 +121,9 @@ class _LessonSessionState extends State<LessonSession> {
   late SavedSource? material = widget.opening?.material;
   bool picking = false;
 
+  /// Keeps the answer on this device until it is sent.
+  KeptWords? words;
+
   /// The draft was written on an earlier visit to this lesson.
   late bool returned = widget.threadId != null && widget.opening != null;
 
@@ -190,6 +194,31 @@ class _LessonSessionState extends State<LessonSession> {
     if (thread != null) _watch();
   }
 
+  /// The app can have closed in the middle of an answer.
+  Future<void> _keepWords() async {
+    words = widget.drafts?.words(thread!, draft);
+    final kept = await words?.restore();
+    if (kept == null || !active) return;
+    draft.value = TextEditingValue(
+      text: kept,
+      selection: TextSelection.collapsed(offset: kept.length),
+    );
+    returned = true;
+    if (exchanges.isNotEmpty) _dropArrived();
+  }
+
+  /// An answer from an earlier visit was left while it could still arrive, and
+  /// it did.
+  void _dropArrived() {
+    if (!returned) return;
+    returned = false;
+    if (!picture.held &&
+        material == null &&
+        exchanges.lastOrNull?.request == draft.text.trim()) {
+      draft.clear();
+    }
+  }
+
   Future<void> _resume() async {
     if (!hidden) return;
     hidden = false;
@@ -211,6 +240,7 @@ class _LessonSessionState extends State<LessonSession> {
     backoff.cancel();
     feed?.cancel();
     scene?.dispose();
+    words?.dispose();
     draft.dispose();
     picture.dispose();
     super.dispose();
@@ -315,13 +345,14 @@ class _LessonSessionState extends State<LessonSession> {
     await scene?.close();
     await write;
     await finish;
+    // What was refused goes along to a new lesson instead.
+    final rejected = !expired && phase == LessonPhase.blocked;
+    await (rejected || finished ? words?.forget() : words?.save());
     if (mounted) {
       final unsent =
           draft.text.trim().isNotEmpty || picture.held || material != null
           ? (text: draft.text, picture: picture.bytes, material: material)
           : null;
-      final rejected = !expired && phase == LessonPhase.blocked;
-      // What was refused goes along to a new lesson instead.
       if (thread case final id?) {
         widget.keep?.call(id, rejected || finished ? null : unsent);
       }
@@ -553,6 +584,7 @@ class _LessonSessionState extends State<LessonSession> {
     retryReply = false;
     timeout?.cancel();
     backoff.cancel();
+    if (words == null) unawaited(_keepWords());
     if (widget.scenes != SceneMode.off) {
       scene ??= SceneSync(
         lessons: widget.lessons,
@@ -723,15 +755,7 @@ class _LessonSessionState extends State<LessonSession> {
     }
     activity = turns.lastOrNull?.activity;
     notice = null;
-    if (returned) {
-      returned = false;
-      // It was left while it could still arrive, and it did.
-      if (!picture.held &&
-          material == null &&
-          rows.lastOrNull?.request == draft.text.trim()) {
-        draft.clear();
-      }
-    }
+    _dropArrived();
     if (pending case final sent?) {
       if (rows.any(
         (e) =>

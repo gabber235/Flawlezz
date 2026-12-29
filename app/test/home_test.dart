@@ -382,6 +382,23 @@ void main() {
     expect(find.text('Keep this draft'), findsOneWidget);
   });
 
+  testWidgets('an unsent message is still there after the app was closed', (
+    t,
+  ) async {
+    await openTutor(t);
+    await t.enterText(find.byType(TextField), 'Keep this draft');
+    await t.pump(const Duration(seconds: 2));
+    await t.pumpWidget(const SizedBox());
+    await openTutor(t);
+    expect(find.text('Keep this draft'), findsOneWidget);
+    expect(tutor.sends, isEmpty);
+    await t.enterText(find.byType(TextField), 'Changed just before leaving');
+    await t.openConnections();
+    await tap(t, 'Sign out');
+    await t.pump(const Duration(seconds: 3));
+    expect(await server.auth.storage.readAll(), isEmpty);
+  });
+
   testWidgets('coming back to the app looks again for the last lesson', (
     t,
   ) async {
