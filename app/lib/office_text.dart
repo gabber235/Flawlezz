@@ -44,8 +44,10 @@ class _Package {
   XmlElement? read(String? path) {
     final file = path == null ? null : _zip.findFile(path);
     if (file == null) return null;
-    if ((_room -= file.size) < 0) throw const OfficeFailure();
+    // The size it claims is checked before it unpacks, the real one after.
+    if (file.size > _room) throw const OfficeFailure();
     final bytes = file.readBytes()!;
+    if ((_room -= bytes.length) < 0) throw const OfficeFailure();
     return XmlDocument.parse(_decoded(bytes)).rootElement;
   }
 
@@ -125,7 +127,7 @@ class _Line {
     _out.write(
       RegExp(r'^\s*(st|nd|rd|th|e|er|de|ste)?\s*$').hasMatch(text)
           ? text
-          : '^${_group(text.trim())}',
+          : '^${_group(text.trim(), _power)}',
     );
   }
 
@@ -140,9 +142,37 @@ class _Line {
   }
 }
 
-String _group(String text) =>
-    text.runes.length < 2 || _plain.hasMatch(text) ? text : '($text)';
-final _plain = RegExp(r'^[−-]?[\p{L}\p{N}.,]+$', unicode: true);
+/// Puts [text] between parentheses unless it is one [term].
+String _group(String text, [RegExp? term]) =>
+    text.runes.length < 2 || (term ?? _number).hasMatch(text)
+    ? text
+    : '($text)';
+final _number = RegExp(r'^\d+([.,]\d+)?$');
+
+/// What can stand behind a sign for up or down and still read as one term.
+final _power = RegExp(r'^[−-]?(\d+([.,]\d+)?|\p{L})$', unicode: true);
+final _index = RegExp(r'^[\p{L}\p{N}]+$', unicode: true);
+
+/// Formulas beside each other, so that a half times x is not one over two x.
+String _row(Iterable<XmlElement> nodes) {
+  final parts = [
+    for (final node in nodes) (kind: node.kind, text: _formula(node)),
+  ].where((part) => part.text.isNotEmpty).toList();
+  final out = StringBuffer();
+  for (final (i, (:kind, :text)) in parts.indexed) {
+    final after = i > 0 && _ends.hasMatch(parts[i - 1].text);
+    final before = i < parts.length - 1 && _starts.hasMatch(parts[i + 1].text);
+    out.write(switch (kind) {
+      'f' when after || before => '($text)',
+      'sSup' || 'sSub' || 'sSubSup' when before => '$text ',
+      _ => text,
+    });
+  }
+  return out.toString();
+}
+
+final _starts = RegExp(r'^[\p{L}\p{N}(√]', unicode: true);
+final _ends = RegExp(r'[\p{L}\p{N})]$', unicode: true);
 
 /// A formula on one line, such as (a+b)/(2) or x^2.
 String _formula(XmlElement node) {
@@ -152,7 +182,9 @@ String _formula(XmlElement node) {
   };
   String raised(String sign, String kind) {
     final text = part(kind);
-    return text.isEmpty ? '' : '$sign${_group(text)}';
+    return text.isEmpty
+        ? ''
+        : '$sign${_group(text, sign == '_' ? _index : _power)}';
   }
 
   String mark(String kind, String missing) =>
@@ -179,7 +211,7 @@ String _formula(XmlElement node) {
       '[${[for (final row in node.childElements)
         if (row.kind == 'mr') row.childElements.map(_formula).join(', ')].join('; ')}]',
     final kind when kind.endsWith('Pr') => '',
-    _ => node.childElements.map(_formula).join(),
+    _ => _row(node.childElements),
   };
 }
 
@@ -204,8 +236,16 @@ _Block _item(String text) => (text: text, close: true, heading: false);
 /// Rows of cells, read by [cell].
 Iterable<_Block> _table(XmlElement table, String Function(XmlElement) cell) =>
     table.childElements
-        .where((row) => row.kind == 'tr')
-        .map((row) => row.childElements.where((e) => e.kind == 'tc').map(cell))
+        .where(
+          (row) => row.kind == 'tr' && row.child('trPr')?.child('del') == null,
+        )
+        // Reading a cell counts its list items, so it happens once.
+        .map(
+          (row) => [
+            for (final part in row.childElements)
+              if (part.kind == 'tc') cell(part),
+          ],
+        )
         .where((cells) => cells.any((text) => text.isNotEmpty))
         .map((cells) => _item(cells.join(' | ')));
 
@@ -214,11 +254,57 @@ String _numbered(int number, String? format) => switch (format) {
   'upperLetter' ||
   'alphaUcPeriod' ||
   'alphaUcParenR' => _letters(number).toUpperCase(),
+  'lowerRoman' || 'romanLcPeriod' || 'romanLcParenR' => _roman(number),
+  'upperRoman' ||
+  'romanUcPeriod' ||
+  'romanUcParenR' => _roman(number).toUpperCase(),
   _ => '$number',
 };
 
-String _letters(int number) =>
-    String.fromCharCode(97 + (number - 1) % 26) * ((number - 1) ~/ 26 + 1);
+String _roman(int number) {
+  if (number < 1 || number > 3999) return '$number';
+  final out = StringBuffer();
+  var left = number;
+  for (final (value, sign) in const [
+    (1000, 'm'),
+    (900, 'cm'),
+    (500, 'd'),
+    (400, 'cd'),
+    (100, 'c'),
+    (90, 'xc'),
+    (50, 'l'),
+    (40, 'xl'),
+    (10, 'x'),
+    (9, 'ix'),
+    (5, 'v'),
+    (4, 'iv'),
+    (1, 'i'),
+  ]) {
+    while (left >= value) {
+      out.write(sign);
+      left -= value;
+    }
+  }
+  return out.toString();
+}
+
+/// After z comes aa. A number far past that can't be meant as letters.
+String _letters(int number) => number < 1 || number > 26 * 9
+    ? '$number'
+    : String.fromCharCode(97 + (number - 1) % 26) * ((number - 1) ~/ 26 + 1);
+
+/// Cuts a paragraph that is too long to choose as a whole, at a space.
+Iterable<_Block> _cut(_Block block) sync* {
+  var text = block.text;
+  while (text.length > 6000) {
+    var at = text.lastIndexOf('. ', 4000) + 1;
+    if (at < 2000) at = text.lastIndexOf(' ', 4000);
+    if (at < 2000) break;
+    yield _paragraph(text.substring(0, at));
+    text = text.substring(at).trimLeft();
+  }
+  yield (text: text, close: block.close, heading: block.heading);
+}
 
 class _Word {
   _Word(this.file) {
@@ -251,7 +337,7 @@ class _Word {
     final blocks = _blocks(document.child('body')!);
     final parts = <List<_Block>>[];
     var length = 0;
-    for (final block in blocks) {
+    for (final block in blocks.expand(_cut)) {
       if (parts.isEmpty ||
           length + block.text.length > 4000 ||
           block.heading && length > 1500) {
@@ -270,7 +356,7 @@ class _Word {
         'p' => _paragraphs(node),
         'tbl' => _table(
           node,
-          (cell) => _blocks(cell).map((b) => b.text).join(' '),
+          (cell) => _blocks(cell).map((b) => b.text.trim()).join(' '),
         ),
         // Text that was moved or removed, and copies for older versions.
         'del' || 'moveFrom' || 'Fallback' => const <_Block>[],
@@ -334,22 +420,24 @@ class _Word {
       if (heading != null) level ??= int.parse(heading[1]!) - 1;
       if (name == 'title') level ??= 0;
     }
+    final list = looks.map((look) => look?.child('numPr')).nonNulls;
+    final id = list.map((n) => n.child('numId')?.attr('val')).nonNulls;
+    final depth = list.map((n) => n.child('ilvl')?.attr('val')).nonNulls;
+    final at = (int.tryParse(depth.firstOrNull ?? '') ?? 0).clamp(0, 8);
+    final mark = _mark(id.firstOrNull, at);
     if (level != null && level < 9) {
       final title = text.replaceAll('\n', ' ');
       return (
-        text: '${'#' * min(6, level + 1)} $title',
+        text: [
+          '#' * min(6, level + 1),
+          if (mark != null && mark != '-') mark,
+          title,
+        ].join(' '),
         close: false,
         heading: true,
       );
     }
-    final list = looks.map((look) => look?.child('numPr')).nonNulls;
-    final id = list.map((n) => n.child('numId')?.attr('val')).nonNulls;
-    final depth = list.map((n) => n.child('ilvl')?.attr('val')).nonNulls;
-    final mark = _mark(
-      id.firstOrNull,
-      (int.tryParse(depth.firstOrNull ?? '') ?? 0).clamp(0, 8),
-    );
-    return mark == null ? _paragraph(text) : _item('$mark $text');
+    return mark == null ? _paragraph(text) : _item('${'  ' * at}$mark $text');
   }
 
   /// A style and those it builds on.
@@ -363,34 +451,45 @@ class _Word {
     return found;
   }
 
-  /// What stands before an item. Exercises are often numbered this way only.
+  /// What stands before an item, such as "3.1". Exercises are often numbered
+  /// this way only.
   String? _mark(String? id, int level) {
     final list = _lists[id];
     if (id == null || id == '0') return null;
-    final indent = '  ' * level;
-    if (list == null) return '$indent-';
-    XmlElement? at(XmlElement? parent, String kind) => parent?.childElements
+    if (list == null) return '-';
+    final shape = list.child('abstractNumId')?.attr('val');
+    XmlElement? at(XmlElement? parent, String kind, int level) => parent
+        ?.childElements
         .where((e) => e.kind == kind && e.attr('ilvl') == '$level')
         .firstOrNull;
-    final shape = list.child('abstractNumId')?.attr('val');
-    final change = at(list, 'lvlOverride');
-    final look = change?.child('lvl') ?? at(_shapes[shape], 'lvl');
-    final format = look?.child('numFmt')?.attr('val');
-    if (format == 'none') return null;
-    if (format == null || format == 'bullet') return '$indent-';
+    XmlElement? change(int level) => at(list, 'lvlOverride', level);
+    XmlElement? look(int level) =>
+        change(level)?.child('lvl') ?? at(_shapes[shape], 'lvl', level);
+    String? format(int level) => look(level)?.child('numFmt')?.attr('val');
+    int start(int level) {
+      final own = change(level)?.child('startOverride');
+      final first = own ?? look(level)?.child('start');
+      return int.tryParse(first?.attr('val') ?? '') ?? 1;
+    }
+
+    if (format(level) == 'none') return null;
+    if (format(level) case null || 'bullet') return '-';
     // Lists with the same shape count on, unless one says where it starts.
     final counts = _counts.putIfAbsent(
       list.child('lvlOverride') == null ? 'shape $shape' : id,
       () => {},
     );
-    final start = change?.child('startOverride') ?? look?.child('start');
-    final number = counts.update(
-      level,
-      (n) => n + 1,
-      ifAbsent: () => int.tryParse(start?.attr('val') ?? '') ?? 1,
-    );
+    counts.update(level, (n) => n + 1, ifAbsent: () => start(level));
     counts.removeWhere((other, _) => other > level);
-    return '$indent${_numbered(number, format)}.';
+    final shown = look(level)?.child('lvlText')?.attr('val');
+    final mark = (shown ?? '%${level + 1}.').replaceAllMapped(
+      RegExp('%([1-9])'),
+      (match) {
+        final other = int.parse(match[1]!) - 1;
+        return _numbered(counts[other] ?? start(other), format(other));
+      },
+    ).trim();
+    return mark.isEmpty ? null : mark;
   }
 }
 
@@ -428,7 +527,10 @@ String _slide(_Package file, String path) {
           );
         case 'tbl':
           rest.addAll(
-            _table(part, (cell) => _shape(cell).map((b) => b.text).join(' ')),
+            _table(
+              part,
+              (cell) => _shape(cell).map((b) => b.text.trim()).join(' '),
+            ),
           );
         case 'relIds':
           // A diagram of text, which lives in a file of its own.

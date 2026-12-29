@@ -142,6 +142,131 @@ Sand | light''');
     expect(source.text, '10^-6 on the 1st day\n\n(a+b)/2=x^(n+1)+√(y)');
   });
 
+  test('numbers read as the document shows them', () async {
+    String level(int at, String look) => '<w:lvl w:ilvl="$at">$look</w:lvl>';
+    String format(String name) => '<w:numFmt w:val="$name"/>';
+    String start(int number) => '<w:start w:val="$number"/>';
+    String shape(int id, String levels) =>
+        '<w:abstractNum w:abstractNumId="$id">$levels</w:abstractNum>';
+    String list(int id, int shape, [String more = '']) =>
+        '<w:num w:numId="$id"><w:abstractNumId w:val="$shape"/>$more</w:num>';
+    final source = await readSource(
+      word(
+        [
+          par(
+            'Soil',
+            look:
+                '<w:outlineLvl w:val="0"/>'
+                '<w:numPr><w:numId w:val="1"/></w:numPr>',
+          ),
+          item('Weigh the clay.', 1, 1),
+          '<w:tbl><w:tr><w:tc>${item('In a cell.', 1, 1)}</w:tc></w:tr>',
+          '<w:tr><w:trPr><w:del/></w:trPr><w:tc>${par('Old answer')}</w:tc>',
+          '</w:tr></w:tbl>',
+          item('Dry it.', 1, 1),
+          item('Four', 2),
+          item('Too many', 3),
+          item('Again', 4),
+        ].join(),
+        numbering: [
+          shape(
+            0,
+            level(0, '${format('decimal')}<w:lvlText w:val="%1"/>') +
+                level(1, '${format('decimal')}<w:lvlText w:val="%1.%2)"/>'),
+          ),
+          shape(1, level(0, start(4) + format('lowerRoman'))),
+          shape(2, level(0, start(26000000001) + format('lowerLetter'))),
+          list(1, 0),
+          list(2, 1),
+          list(3, 2),
+          list(
+            4,
+            0,
+            '<w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/>'
+            '</w:lvlOverride>',
+          ),
+        ].join(),
+      ),
+    );
+    expect(source.text, '''
+# 1 Soil
+
+  1.1) Weigh the clay.
+1.2) In a cell.
+  1.3) Dry it.
+iv. Four
+26000000001. Too many
+1 Again''');
+  });
+
+  test('a formula keeps what belongs together', () async {
+    String r(String text) => '<m:r><m:t>$text</m:t></m:r>';
+    String half(String under) =>
+        '<m:f><m:num>${r('1')}</m:num><m:den>${r(under)}</m:den></m:f>';
+    String squared(String base) =>
+        '<m:sSup><m:e>${r(base)}</m:e><m:sup>${r('2')}</m:sup></m:sSup>';
+    for (final (formula, text) in [
+      (squared('−2'), '(−2)^2'),
+      (half('2x'), '1/(2x)'),
+      (half('2') + r('x'), '(1/2)x'),
+      (r('2') + half('2'), '2(1/2)'),
+      (squared('x') + r('y'), 'x^2 y'),
+    ]) {
+      final source = await readSource(
+        word('<w:p><m:oMath>$formula</m:oMath></w:p>'),
+      );
+      expect(source.text, text);
+    }
+  });
+
+  test('a file cannot fill the memory or keep the app busy', () async {
+    var nested = par('Deep');
+    for (var i = 0; i < 40; i++) {
+      nested = '<w:tbl><w:tr><w:tc>$nested</w:tc></w:tr></w:tbl>';
+    }
+    expect((await readSource(word(nested))).text, 'Deep');
+
+    // More text than is allowed, in a file that claims it is one byte.
+    const size = 61 * 1024 * 1024;
+    final body = '<w:document $_names><w:body>${par('Big')}</w:body>';
+    final text = Uint8List(size)
+      ..fillRange(0, size, 32)
+      ..setAll(0, ascii.encode(body))
+      ..setAll(size - 13, ascii.encode('</w:document>'));
+    final zip = Archive()
+      ..addFile(ArchiveFile.noCompress('word/document.xml', size, text))
+      ..addFile(
+        ArchiveFile.bytes(
+          '_rels/.rels',
+          utf8.encode(
+            _relations({'a': ('officeDocument', 'word/document.xml')}),
+          ),
+        ),
+      );
+    final bytes = ZipEncoder().encodeBytes(zip);
+    final data = ByteData.sublistView(bytes);
+    var changed = 0;
+    for (var i = bytes.length - 400; i < bytes.length - 28; i++) {
+      if (data.getUint32(i, Endian.little) == 0x02014b50 &&
+          data.getUint32(i + 24, Endian.little) == size) {
+        data.setUint32(i + 24, 1, Endian.little);
+        changed++;
+      }
+    }
+    expect(changed, 1);
+    await expectLater(
+      readSource(XFile.fromData(bytes, name: 'a.docx', path: 'a.docx')),
+      throwsA(isA<LibraryFailure>()),
+    );
+  });
+
+  test('a paragraph without end can still be chosen in parts', () async {
+    final long = 'Clay holds water. ' * 2500;
+    final source = await readSource(word(par(long)));
+    expect(source.pages.length, greaterThan(9));
+    expect(source.pages.join(' '), long.trim());
+  });
+
   test('removed words and copies for older versions stay out', () async {
     final source = await readSource(
       word(
