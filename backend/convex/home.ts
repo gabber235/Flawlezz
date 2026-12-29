@@ -17,6 +17,7 @@ import {
 import { signedIn } from "./auth.ts";
 import { checkPayer, payerFor } from "./conversations.ts";
 import { createLesson } from "./lessons.ts";
+import { learnerMessage } from "./pictures.ts";
 import { profileSection } from "./profile.ts";
 import { provider } from "./schema.ts";
 import { shownMessages, shownTurn, spelledOut } from "./shown.ts";
@@ -249,24 +250,20 @@ export const open = mutation({
 
 /** Saves what the learner said in the home chat and schedules the tutor's reply. */
 export const send = mutation({
-	args: { threadId: v.string(), text: v.string() },
+	args: {
+		threadId: v.string(),
+		text: v.string(),
+		picture: v.optional(v.id("pictures")),
+	},
 	returns: v.string(),
 	handler: async (ctx, args) => {
 		const visit = await ownVisit(ctx, args.threadId);
-		const text = args.text.trim();
-		if (!text) {
-			throw new ConvexError("Say something first");
-		}
 		await checkPayer(ctx.db, visit);
+		const message = await learnerMessage(ctx, visit, args);
 		const { messageId }: { messageId: string } = await tutor.saveMessage(ctx, {
 			threadId: visit.threadId,
 			userId: visit.userId,
-			// The same turn tag as lessons.send, so recall places notes after this message.
-			message: {
-				role: "user",
-				content: text,
-				providerOptions: { flawlezz: { turn: crypto.randomUUID() } },
-			},
+			message,
 			skipEmbeddings: true,
 			generate: internal.tutor.reply,
 		});

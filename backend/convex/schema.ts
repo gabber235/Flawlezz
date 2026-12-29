@@ -89,6 +89,17 @@ export default defineSchema({
 		text: v.string(),
 	}).index("by_material", ["materialId"]),
 
+	// A picture the learner showed the tutor (convex/pictures.ts). `threadId` is the conversation
+	// it was sent in; without one it was uploaded and not sent yet.
+	pictures: defineTable({
+		userId: v.string(),
+		file: v.id("_storage"),
+		type: v.string(),
+		threadId: v.optional(v.string()),
+	})
+		.index("by_user_thread", ["userId", "threadId"])
+		.index("by_thread", ["threadId"]),
+
 	// One visit to the home chat: a fresh Agent thread each time the learner comes to the home
 	// screen on purpose, where the tutor proposes what to do next and plans with them. A visit
 	// is never a lesson: it is not listed with lessons and the tutor grades nothing in it. The

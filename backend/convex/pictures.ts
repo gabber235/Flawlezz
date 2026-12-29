@@ -1,0 +1,168 @@
+// Pictures a learner shows the tutor: a photo of their notes, a slide, a drawing. The app
+// shrinks a picture before it sends it, uploads it here, and then names it in lessons.send or
+// home.send. One that is never sent is deleted within two days.
+
+import { ConvexError, v } from "convex/values";
+import { internal } from "./_generated/api.js";
+import type { Id } from "./_generated/dataModel.js";
+import {
+	httpAction,
+	internalMutation,
+	type MutationCtx,
+} from "./_generated/server.js";
+import { signedIn } from "./auth.ts";
+
+export const pictureLimits = {
+	// Every provider takes a picture this large, also after base64 made it a third larger.
+	bytes: 3 * 1024 * 1024,
+	// How many a learner may have uploaded without sending them.
+	unsent: 20,
+};
+
+const day = 24 * 60 * 60 * 1000;
+const batch = 50;
+
+/** What the bytes really are, whatever the request calls them, or null for anything else. */
+export function pictureType(bytes: Uint8Array): string | null {
+	const starts = (...magic: number[]) => magic.every((b, i) => bytes[i] === b);
+	if (starts(0xff, 0xd8, 0xff)) return "image/jpeg";
+	if (starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a))
+		return "image/png";
+	return null;
+}
+
+const refuse = (status: number, reason: string) =>
+	Response.json({ error: reason }, { status });
+
+/**
+ * POST /pictures with the JPEG or PNG as the body and the app's Convex token: keeps it for the
+ * signed in learner and answers `{ picture }`, the id to send it with.
+ */
+export const upload = httpAction(async (ctx, request) => {
+	let userId: string;
+	try {
+		userId = await signedIn(ctx);
+	} catch {
+		return refuse(401, "Sign in first");
+	}
+	if (Number(request.headers.get("content-length")) > pictureLimits.bytes) {
+		return refuse(413, "This picture is too large");
+	}
+	const bytes = new Uint8Array(await request.arrayBuffer());
+	if (bytes.byteLength > pictureLimits.bytes) {
+		return refuse(413, "This picture is too large");
+	}
+	const type = pictureType(bytes);
+	if (!type) return refuse(415, "This is not a JPEG or PNG picture");
+	const file = await ctx.storage.store(new Blob([bytes], { type }));
+	const picture: Id<"pictures"> | null = await ctx.runMutation(
+		internal.pictures.add,
+		{ userId, file, type },
+	);
+	return picture
+		? Response.json({ picture })
+		: refuse(429, "Too many pictures were uploaded and not sent");
+});
+
+/** Records an upload, or deletes it and returns null when too many wait unsent. */
+export const add = internalMutation({
+	args: { userId: v.string(), file: v.id("_storage"), type: v.string() },
+	returns: v.union(v.id("pictures"), v.null()),
+	handler: async (ctx, args) => {
+		const waiting = await ctx.db
+			.query("pictures")
+			.withIndex("by_user_thread", (q) =>
+				q.eq("userId", args.userId).eq("threadId", undefined),
+			)
+			.take(pictureLimits.unsent);
+		if (waiting.length >= pictureLimits.unsent) {
+			await ctx.storage.delete(args.file);
+			return null;
+		}
+		return await ctx.db.insert("pictures", args);
+	},
+});
+
+/**
+ * What a learner said as the tutor's Agent saves it, with the picture they showed. The tag names
+ * the turn, so recall can place its notes after this message in every later turn
+ * (convex/recall.ts); without words there is nothing to recall by. Providers ignore an option
+ * they don't know.
+ */
+export async function learnerMessage(
+	ctx: MutationCtx,
+	conversation: { userId: string; threadId: string },
+	said: { text: string; picture?: Id<"pictures"> },
+) {
+	const text = said.text.trim();
+	const tag = { providerOptions: { flawlezz: { turn: crypto.randomUUID() } } };
+	if (!said.picture) {
+		if (!text) throw new ConvexError("Say something first");
+		return { role: "user" as const, content: text, ...tag };
+	}
+	const picture = await ctx.db.get(said.picture);
+	const { userId, threadId } = conversation;
+	// A picture belongs to one conversation. Sending it there again is a retry.
+	if (
+		picture?.userId !== userId ||
+		(picture.threadId ?? threadId) !== threadId
+	) {
+		throw new ConvexError("This picture is gone");
+	}
+	const url = await ctx.storage.getUrl(picture.file);
+	if (!url) throw new ConvexError("This picture is gone");
+	await ctx.db.patch(picture._id, { threadId });
+	return {
+		role: "user" as const,
+		content: [
+			...(text ? [{ type: "text" as const, text }] : []),
+			{ type: "image" as const, image: url, mediaType: picture.type },
+		],
+		...(text ? tag : {}),
+	};
+}
+
+/** Deletes pictures that were uploaded over a day ago and never sent. Runs every night. */
+export const sweep = internalMutation({
+	args: {},
+	returns: v.null(),
+	handler: async (ctx) => {
+		const old = await ctx.db
+			.query("pictures")
+			.withIndex("by_thread", (q) =>
+				q.eq("threadId", undefined).lt("_creationTime", Date.now() - day),
+			)
+			.take(batch);
+		for (const picture of old) {
+			await ctx.storage.delete(picture.file);
+			await ctx.db.delete(picture._id);
+		}
+		if (old.length === batch) {
+			await ctx.scheduler.runAfter(0, internal.pictures.sweep, {});
+		}
+		return null;
+	},
+});
+
+/**
+ * Deletes every picture of an account. Account deletion calls this; it is internal so no app
+ * can call it.
+ */
+export const forget = internalMutation({
+	args: { userId: v.string() },
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const rows = await ctx.db
+			.query("pictures")
+			.withIndex("by_user_thread", (q) => q.eq("userId", args.userId))
+			.take(batch);
+		for (const picture of rows) {
+			await ctx.storage.delete(picture.file);
+			await ctx.db.delete(picture._id);
+		}
+		if (rows.length === batch) {
+			await ctx.scheduler.runAfter(0, internal.pictures.forget, args);
+		}
+		return null;
+	},
+});

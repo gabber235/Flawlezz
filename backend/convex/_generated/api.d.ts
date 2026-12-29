@@ -27,6 +27,7 @@ import type * as mcp from "../mcp.js";
 import type * as mcpPages from "../mcpPages.js";
 import type * as models from "../models.js";
 import type * as notes from "../notes.js";
+import type * as pictures from "../pictures.js";
 import type * as profile from "../profile.js";
 import type * as prompt from "../prompt.js";
 import type * as recall from "../recall.js";
@@ -67,6 +68,7 @@ declare const fullApi: ApiFromModules<{
   mcpPages: typeof mcpPages;
   models: typeof models;
   notes: typeof notes;
+  pictures: typeof pictures;
   profile: typeof profile;
   prompt: typeof prompt;
   recall: typeof recall;

@@ -23,7 +23,7 @@ export const spelledOut = (q: Question) =>
 				: [q.prompt, ...q.options.map((o) => `- ${o}`)].join("\n");
 
 /**
- * What the learner may see of a turn: its words, the question it put on screen once the turn is
+ * What the learner may see of a turn: its words, the picture they showed, the question it put on screen once the turn is
  * saved, and which kinds of tools it used. Tool inputs, results and ids, the model's reasoning
  * and provider data stay on the server: they hold the tutor's private notes.
  */
@@ -32,6 +32,9 @@ export function shownTurn(m: UIMessage) {
 		p.type === "text" && p.text
 			? [{ type: "text" as const, text: p.text }]
 			: [],
+	);
+	const picture = m.parts.find(
+		(p) => p.type === "file" && p.mediaType.startsWith("image/"),
 	);
 	const tools = m.parts.filter(isToolUIPart);
 	const activity = new Set(
@@ -60,6 +63,9 @@ export function shownTurn(m: UIMessage) {
 		parts: question
 			? [...said, { type: "text" as const, text: spelledOut(question) }]
 			: said,
+		...(m.role === "user" && picture?.type === "file"
+			? { picture: picture.url }
+			: {}),
 		...(question ? { question } : {}),
 		...(activity.size ? { activity: [...activity] } : {}),
 	};

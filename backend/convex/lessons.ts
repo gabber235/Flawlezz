@@ -17,6 +17,7 @@ import {
 } from "./_generated/server.js";
 import { signedIn } from "./auth.ts";
 import { checkPayer, payerFor } from "./conversations.ts";
+import { learnerMessage } from "./pictures.ts";
 import { type Provider, provider } from "./schema.ts";
 import { shownMessages } from "./shown.ts";
 import { answerAgain, tutor } from "./tutor.ts";
@@ -106,27 +107,25 @@ export const start = mutation({
 	},
 });
 
-/** Saves what the learner said and schedules the tutor's reply in the same transaction. */
+/**
+ * Saves what the learner said, with the `picture` they showed or only that, and schedules the
+ * tutor's reply in the same transaction.
+ */
 export const send = mutation({
-	args: { threadId: v.string(), text: v.string() },
+	args: {
+		threadId: v.string(),
+		text: v.string(),
+		picture: v.optional(v.id("pictures")),
+	},
 	returns: v.string(),
 	handler: async (ctx, args) => {
 		const lesson = await ownLesson(ctx, args.threadId);
-		const text = args.text.trim();
-		if (!text) {
-			throw new ConvexError("Say something first");
-		}
 		await checkPayer(ctx.db, lesson);
+		const message = await learnerMessage(ctx, lesson, args);
 		const { messageId }: { messageId: string } = await tutor.saveMessage(ctx, {
 			threadId: lesson.threadId,
 			userId: lesson.userId,
-			// The tag names this turn, so recall can place its notes after this message in
-			// every later turn (convex/recall.ts). Providers ignore an option they don't know.
-			message: {
-				role: "user",
-				content: text,
-				providerOptions: { flawlezz: { turn: crypto.randomUUID() } },
-			},
+			message,
 			skipEmbeddings: true,
 			generate: internal.tutor.reply,
 		});

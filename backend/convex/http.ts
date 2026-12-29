@@ -4,6 +4,7 @@ import { type ActionCtx, httpAction } from "./_generated/server.js";
 import { createAuth } from "./auth.ts";
 import { endpoint } from "./mcp.ts";
 import { consent, signIn } from "./mcpPages.ts";
+import { upload } from "./pictures.ts";
 
 // Better Auth's routes, as the component registers them, except that each request carries
 // the caller's IP. Better Auth limits requests per IP from `x-forwarded-for`, which a Convex
@@ -40,4 +41,5 @@ for (const method of ["GET", "POST", "DELETE"] as const) {
 }
 http.route({ path: "/mcp/sign-in", method: "GET", handler: signIn });
 http.route({ path: "/mcp/consent", method: "GET", handler: consent });
+http.route({ path: "/pictures", method: "POST", handler: upload });
 export default http;
