@@ -199,6 +199,9 @@ class _GateState extends State<_Gate> {
   bool managing = false;
   final settingsKey = GlobalKey();
 
+  /// A session ended while something else was under way. It closes after that.
+  bool closeNext = false;
+
   /// A lesson just closed and Home is not there yet.
   bool returning = false;
   bool tutorFirst = false;
@@ -238,6 +241,17 @@ class _GateState extends State<_Gate> {
       error = AuthFailure.unavailable.message;
     } finally {
       if (mounted) setState(() => busy = returning = false);
+    }
+    if (!mounted || !closeNext) return;
+    closeNext = false;
+    if (step == _Step.expired || step == _Step.leaving) _close();
+  }
+
+  void _close() {
+    if (busy) {
+      setState(() => closeNext = true);
+    } else {
+      _run(_finishLeave);
     }
   }
 
@@ -581,7 +595,7 @@ class _GateState extends State<_Gate> {
             threadId = title = null;
             this.rejectedDraft = rejectedDraft;
             lessonFinished = finished;
-            _run(_finishLeave);
+            _close();
           },
         );
         return Covered(under: session, over: managing ? _settings() : null);
@@ -601,7 +615,7 @@ class _GateState extends State<_Gate> {
             (:final visit, :final said) when visit == home!.key => said,
             _ => nothingSaid,
           },
-          remember: (said) => chat = (visit: visit.key, said: said),
+          remember: (key, said) => chat = (visit: key, said: said),
           now: widget.now,
           save: (current) => widget.auth.rememberHome(id, current),
           onDeleted: SceneDrafts(widget.auth, id).forget,
@@ -618,7 +632,7 @@ class _GateState extends State<_Gate> {
             managing = false;
             home = null;
             step = _Step.expired;
-            _run(_finishLeave);
+            _close();
           },
         );
         // Keep the stream, draft and expanded explanations mounted underneath

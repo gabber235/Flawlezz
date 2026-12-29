@@ -1213,7 +1213,7 @@ void main() {
     expect(left, true);
   });
 
-  testWidgets('leaving during start drains the write and skips send', (
+  testWidgets('leaving during start still delivers the first message', (
     t,
   ) async {
     await open(t);
@@ -1224,9 +1224,60 @@ void main() {
     expect(left, isNull);
     lessons.starting!.complete('thread');
     await t.pump();
+    await t.pump();
     expect(left, false);
-    expect(lessons.sends, isEmpty);
-    expect(lessons.watches, isEmpty);
+    expect(lessons.sends, ['Shadows']);
+  });
+
+  testWidgets('leaving waits for an answer, and stays when it is refused', (
+    t,
+  ) async {
+    await open(t, resume: true);
+    lessons.controller.add([request(0, 'First'), reply(0, 'Next?')]);
+    await t.pumpAndSettle();
+    lessons
+      ..sending = Completer()
+      ..rejection = LessonRejection.exhausted;
+    await t.enterText(find.byType(TextField), 'My answer');
+    await t.pump();
+    await t.tap(find.byTooltip('Send answer'));
+    await t.pump();
+    await t.tap(find.byTooltip('Leave lesson'));
+    await t.pump();
+    expect(left, isNull);
+    lessons.sending!.complete();
+    await t.pump();
+    await t.pumpAndSettle();
+    expect(left, isNull);
+    expect(find.text('My answer'), findsOneWidget);
+    expect(find.text(LessonRejection.exhausted.message), findsOneWidget);
+    await t.tap(find.byTooltip('Leave lesson'));
+    await t.pump();
+    await t.pump();
+    expect(left, false);
+  });
+
+  testWidgets('a stopped reply never locks an answer that may still arrive', (
+    t,
+  ) async {
+    await open(t, resume: true);
+    final before = [request(0, 'First')];
+    lessons.controller.add([...before, reply(0, 'Next?')]);
+    await t.pumpAndSettle();
+    lessons.loseResponse = true;
+    await t.enterText(find.byType(TextField), 'My answer');
+    await t.pump();
+    await tap(t, find.byTooltip('Send answer'));
+    lessons.loseResponse = false;
+    lessons.controller
+      ..add(before)
+      ..addError(ReplyFailure.stopped);
+    await t.pumpAndSettle();
+    expect(find.text('You stopped this reply.'), findsNothing);
+    expect(t.widget<TextField>(find.byType(TextField)).readOnly, isFalse);
+    expect(find.text('My answer'), findsOneWidget);
+    await tap(t, find.byTooltip('Send answer'));
+    expect(lessons.sends, ['My answer', 'My answer']);
   });
 
   /// The lesson shows a spinner once it is closing, so it never settles.

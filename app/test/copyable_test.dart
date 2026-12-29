@@ -30,6 +30,13 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  testWidgets('nothing is offered where there are no words', (t) async {
+    await show(t, Copyable(text: () => '', child: const Text('A picture')));
+    await t.tap(find.text('A picture'), buttons: kSecondaryButton);
+    await t.pumpAndSettle();
+    expect(find.text('Copy'), findsNothing);
+  }, variant: TargetPlatformVariant.desktop());
+
   testWidgets('a right click copies, and writing goes on after it', (t) async {
     await show(
       t,

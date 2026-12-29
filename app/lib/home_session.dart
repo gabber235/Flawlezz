@@ -46,7 +46,10 @@ class HomeSession extends StatefulWidget {
 
   /// What this visit held when it was last on screen.
   final HomeChat remembered;
-  final ValueChanged<HomeChat>? remember;
+
+  /// Keeps the conversation of the visit with this key, which can be a newer
+  /// one than Home was opened with.
+  final void Function(String visit, HomeChat said)? remember;
 
   /// Where a picture can come from, on this device unless a test says so.
   final List<PictureSource>? pictures;
@@ -133,6 +136,9 @@ class _HomeSessionState extends State<HomeSession> {
   bool stopped = false;
   Future<void> queue = Future.value();
   ({int after, String text, String? picture})? sent;
+
+  /// A message that may still arrive after the draft became editable again.
+  ({int after, String text, String? picture})? late;
 
   /// A picture is on its way, which has a time limit of its own.
   bool uploading = false;
@@ -264,7 +270,7 @@ class _HomeSessionState extends State<HomeSession> {
         draft.clear();
         picture.clear();
         turns = [];
-        sent = null;
+        sent = late = null;
         stopping = null;
         thread = null;
       }
@@ -283,7 +289,7 @@ class _HomeSessionState extends State<HomeSession> {
 
   Future<void> _exit(VoidCallback done) async {
     closing = true;
-    widget.remember?.call((
+    widget.remember?.call(visit.key, (
       turns: turns,
       draft: draft.text,
       picture: picture.picture,
@@ -358,7 +364,8 @@ class _HomeSessionState extends State<HomeSession> {
     timeout?.cancel();
     setState(() {
       stopped = true;
-      notice = ReplyFailure.stopped.notice(visit.provider);
+      stopping = null;
+      if (late == null) notice = ReplyFailure.stopped.notice(visit.provider);
     });
   }
 
@@ -384,7 +391,13 @@ class _HomeSessionState extends State<HomeSession> {
     if (retryReply && thread != null) {
       await _stop();
       if (!active) return;
-      await widget.lessons.retryReply(thread!, home: true);
+      try {
+        await widget.lessons.retryReply(thread!, home: true);
+      } on Exception catch (error) {
+        if (error == AuthFailure.expired || error is LessonRejection) rethrow;
+        // It may have arrived. Watching again tells, also once the connection
+        // is back, and offers to try again if the reply is still missing.
+      }
       if (!active) return;
     }
     await _open();
@@ -435,7 +448,7 @@ class _HomeSessionState extends State<HomeSession> {
       if (picture.settle(rows.map((t) => t.picture)) case final words?) {
         if (draft.text.trim() == words) draft.clear();
       }
-      if (sent case final pending?) {
+      if (sent ?? late case final pending?) {
         if (rows.any(
           (t) =>
               t.speaker == Speaker.learner &&
@@ -444,11 +457,12 @@ class _HomeSessionState extends State<HomeSession> {
               t.picture == pending.picture,
         )) {
           if (draft.text.trim() == pending.text) draft.clear();
-          sent = null;
+          sent = late = null;
           notice = null;
         } else if (!received) {
           notice =
               'Your message may still arrive. Check for it before sending again.';
+          late = pending;
           sent = null;
         }
       }
@@ -478,6 +492,7 @@ class _HomeSessionState extends State<HomeSession> {
     final after = turns.last.order;
     // Until it has an address, no message can be taken for this one.
     sent = (after: after, text: text, picture: picture.held ? '' : null);
+    late = null;
     notice = null;
     refused = false;
     _arm();
@@ -803,6 +818,7 @@ class _HomeSessionState extends State<HomeSession> {
           ? null
           : _stopReply,
       stopping:
+          sent == null &&
           waiting &&
           !interrupted &&
           stopping != null &&

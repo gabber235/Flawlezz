@@ -211,13 +211,20 @@ class _LessonSessionState extends State<LessonSession> {
   /// Leaves on the learner's request, after saving the scene or asking.
   Future<void> _askToLeave() async {
     if (!active || settling) return;
-    // Leaving would throw away a picture that is still on its way.
-    if (write case final sending? when picture.held) {
+    // Leaving would throw away an answer that is still on its way, and hide
+    // why it was refused.
+    if (write case final sending?) {
+      // Asking again for a reply sends no answer that could be lost.
+      final answering = phase == LessonPhase.sending || pending != null;
       setState(() => settling = true);
       await sending;
       if (!active) return;
       setState(() => settling = false);
-      if (pending == null && picture.held) return;
+      final unsent =
+          answering &&
+          pending == null &&
+          (draft.text.trim().isNotEmpty || picture.held || material != null);
+      if (unsent || uncertain) return;
     }
     if (scene case final open? when open.unsaved) {
       setState(() => settling = true);
@@ -624,11 +631,16 @@ class _LessonSessionState extends State<LessonSession> {
 
   /// There are no words to show, so say why the page stays empty.
   void _stopped() {
-    if (!active || pending != null) return;
+    // An answer that may still arrive follows the stopped reply, so the
+    // lesson goes on from here, with its own warning on screen.
+    if (!active || pending != null && !uncertain) return;
     timeout?.cancel();
     setState(() {
       phase = LessonPhase.ready;
-      notice = ReplyFailure.stopped.notice(widget.provider);
+      stopping = null;
+      if (pending == null) {
+        notice = ReplyFailure.stopped.notice(widget.provider);
+      }
     });
   }
 

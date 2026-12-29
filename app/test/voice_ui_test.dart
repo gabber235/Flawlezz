@@ -63,17 +63,21 @@ void main() {
     activity: null,
   );
 
-  Widget home({String text = 'What shall we study?', VoidCallback? library}) =>
-      HomeStage(
-        payment: 'Trial',
-        turns: [tutor(text)],
-        draft: draft,
-        proposal: null,
-        send: sent.add,
-        start: null,
-        library: library,
-        connections: () {},
-      );
+  Widget home({
+    String text = 'What shall we study?',
+    VoidCallback? library,
+    bool sending = false,
+  }) => HomeStage(
+    sending: sending,
+    payment: 'Trial',
+    turns: [tutor(text)],
+    draft: draft,
+    proposal: null,
+    send: sent.add,
+    start: null,
+    library: library,
+    connections: () {},
+  );
 
   Widget lesson({
     LessonPhase phase = LessonPhase.ready,
@@ -105,6 +109,15 @@ void main() {
     'lesson': lesson,
     'canvas': () => lesson(canvas: true),
   };
+
+  testWidgets('a message on its way takes no dictation', (t) async {
+    draft.text = 'On its way';
+    await show(t, home(sending: true));
+    await t.tap(find.bySemanticsLabel('Dictate'), warnIfMissed: false);
+    await t.pump();
+    expect(speech.methods, isEmpty);
+    expect(draft.text, 'On its way');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   for (final MapEntry(key: name, value: stage) in stages.entries) {
     testWidgets('$name sends dictated words only on Send', (t) async {

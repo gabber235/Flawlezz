@@ -80,6 +80,9 @@ class Server {
   int tokens = 0;
   bool logging = true;
   bool offline = false;
+
+  /// Holds back the list of connections.
+  Completer<void>? loading;
   bool expireToken = false;
   int? reject;
   int redemptions = 0;
@@ -147,6 +150,7 @@ class Server {
       case 'auth:me':
         return success({'id': id, 'email': 'sam@example.test'});
       case 'keys:list':
+        await loading?.future;
         return offline ? http.Response('private details', 503) : success(keys);
       case 'trials:mine':
         return success(trial);

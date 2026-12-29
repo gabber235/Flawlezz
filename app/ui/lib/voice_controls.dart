@@ -15,7 +15,11 @@ class MicrophoneKey extends StatelessWidget {
     required this.voice,
     required this.draft,
     required this.accent,
+    this.enabled = true,
   });
+
+  /// False while the words of [draft] must stay as they are.
+  final bool enabled;
   final VoiceController voice;
   final TextEditingController draft;
   final Color accent;
@@ -40,7 +44,9 @@ class MicrophoneKey extends StatelessWidget {
           ? null
           : on
           ? voice.stop
-          : () => voice.dictate(draft),
+          : enabled
+          ? () => voice.dictate(draft)
+          : null,
       style: IconButton.styleFrom(
         minimumSize: const Size.square(44),
         foregroundColor: on ? study.panel : accent,

@@ -962,7 +962,7 @@ void main() {
           connections: null,
           onStarted: (_) async {},
           remembered: said,
-          remember: (chat) => kept = chat,
+          remember: (_, chat) => kept = chat,
           pictures: sources(() async => photo),
         ),
       );

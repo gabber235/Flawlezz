@@ -1100,7 +1100,12 @@ class _HomeStageState extends State<HomeStage>
       ),
     );
     final keys = [
-      MicrophoneKey(voice: _voice, draft: widget.draft, accent: s.lavender),
+      MicrophoneKey(
+        voice: _voice,
+        draft: widget.draft,
+        accent: s.lavender,
+        enabled: !widget.sending,
+      ),
       if (_voice.available) const SizedBox(width: 6),
       if (widget.stop != null || widget.stopping)
         StopKey(

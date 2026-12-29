@@ -368,7 +368,7 @@ class _LessonStageState extends State<LessonStage> {
           sent: wrapping
               ? const SizedBox.shrink()
               : Copyable(
-                  text: () => tutorWords(turn),
+                  text: () => turn.request,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1236,13 +1236,11 @@ class _LessonStageState extends State<LessonStage> {
           ],
         ),
       ],
-      IgnorePointer(
-        ignoring: !_writable,
-        child: MicrophoneKey(
-          voice: voice,
-          draft: widget.draft,
-          accent: _voiceAccent(study),
-        ),
+      MicrophoneKey(
+        voice: voice,
+        draft: widget.draft,
+        accent: _voiceAccent(study),
+        enabled: _writable,
       ),
       if (voice.available) const SizedBox(width: 6),
       if (widget.phase == LessonPhase.writing &&

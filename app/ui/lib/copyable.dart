@@ -11,10 +11,12 @@ class Copyable extends StatelessWidget {
   const Copyable({super.key, required this.text, required this.child});
 
   /// Read when it is copied, so a reply still being written costs nothing.
+  /// Without words there is nothing to offer.
   final String Function() text;
   final Widget child;
 
   Future<void> _offer(BuildContext context, Offset at) async {
+    if (text().isEmpty) return;
     final s = Study.of(context);
     final overlay = Overlay.of(context).context.findRenderObject()!;
     final screen = Offset.zero & (overlay as RenderBox).size;
@@ -62,6 +64,7 @@ class Copyable extends StatelessWidget {
     onLongPressStart: hasKeys
         ? null
         : (press) {
+            if (text().isEmpty) return;
             HapticFeedback.selectionClick();
             _offer(context, press.globalPosition);
           },

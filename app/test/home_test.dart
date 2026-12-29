@@ -69,10 +69,12 @@ class Tutor extends LessonFixture {
   final starts = <(String, String)>[];
   final sends = <String>[];
   final retries = <String>[];
+  Exception? retryError;
   @override
   Future<void> retryReply(String threadId, {required bool home}) async {
     expect(home, isTrue);
     retries.add(threadId);
+    if (retryError case final error?) throw error;
   }
 
   int stops = 0;
@@ -1217,6 +1219,113 @@ void main() {
     await t.pump();
     await tap(t, 'Send');
     expect(tutor.sends, ['Two', 'Three']);
+  });
+
+  testWidgets('a message that arrives late clears its draft', (t) async {
+    await openTutor(t);
+    final arriving = tutor.sending = Completer();
+    await t.enterText(find.byType(TextField), 'Two');
+    await t.pump();
+    await t.tap(find.text('Send'));
+    await t.pump();
+    arriving.completeError(AuthFailure.unavailable);
+    await t.pumpThroughConnection();
+    expect(find.textContaining('may still arrive'), findsOneWidget);
+    expect(find.text('Two'), findsOneWidget);
+    tutor.home.add([
+      greeting,
+      (
+        speaker: Speaker.learner,
+        text: 'Two',
+        order: 1,
+        step: 0,
+        activity: null,
+        question: null,
+        picture: null,
+        material: null,
+        streaming: false,
+      ),
+      (
+        speaker: Speaker.tutor,
+        text: 'Try this.',
+        order: 1,
+        step: 1,
+        activity: null,
+        question: null,
+        picture: null,
+        material: null,
+        streaming: false,
+      ),
+    ]);
+    await t.pumpThroughConnection();
+    expect(find.textContaining('may still arrive'), findsNothing);
+    expect(
+      t.widget<TextField>(find.byType(TextField)).controller!.text,
+      isEmpty,
+    );
+    expect(tutor.sends, ['Two']);
+  });
+
+  testWidgets('a retry that gets no response reconnects by itself', (t) async {
+    await openTutor(t);
+    tutor.home
+      ..add([
+        greeting,
+        (
+          speaker: Speaker.learner,
+          text: 'Two',
+          order: 1,
+          step: 0,
+          activity: null,
+          question: null,
+          picture: null,
+          material: null,
+          streaming: false,
+        ),
+      ])
+      ..addError(ReplyFailure.refused);
+    await t.pumpThroughConnection();
+    tutor.retryError = AuthFailure.unavailable;
+    final watches = tutor.watches;
+    await tap(t, 'Try again');
+    expect(tutor.retries, ['home']);
+    expect(tutor.watches, watches + 1);
+  });
+
+  testWidgets('a visit that began while Home was open keeps its draft', (
+    t,
+  ) async {
+    tutor.last = (
+      threadId: 'original',
+      provider: 'openai',
+      lastActivityAt: now,
+      preview: 'Router entries',
+      finished: false,
+    );
+    await openTutor(t);
+    await hide(t);
+    now = now.add(const Duration(hours: 1));
+    await resume(t);
+    expect(tutor.opens, hasLength(2));
+    await t.enterText(find.byType(TextField), 'Keep this draft');
+    await tap(t, 'Resume lesson');
+    await t.tap(find.byTooltip('Leave lesson'));
+    await t.pumpThroughConnection();
+    expect(find.text('Keep this draft'), findsOneWidget);
+  });
+
+  testWidgets('a session that ends while connections load still signs out', (
+    t,
+  ) async {
+    await openTutor(t);
+    final loading = server.loading = Completer();
+    await t.openConnections();
+    tutor.home.addError(AuthFailure.expired);
+    await t.pump();
+    await t.pump();
+    loading.complete();
+    await t.pumpThroughConnection();
+    expect(find.text('Send code'), findsOneWidget);
   });
 
   testWidgets('an update that comes after Home gave up on it still counts', (
