@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 
 /// One file of a speech model, with the size and SHA-256 it must have.
 typedef ModelFile = ({String name, int size, String sha256});
@@ -93,9 +95,61 @@ class SpeechModel {
     Future<void>? unwanted,
   }) async {
     if (await _complete(folder)) return;
+    final news = ReceivePort();
+    // Apart from the screen, where it would only get a turn between frames.
+    await Isolate.spawn(_installApart, (
+      this,
+      folder.path,
+      news.sendPort,
+    ), onExit: news.sendPort);
+    await for (final message in news) {
+      switch (message) {
+        case final SendPort stop:
+          unawaited(unwanted?.then((_) => stop.send(null)));
+        case final double part:
+          progress(part);
+        case final ModelFailure failure:
+          throw failure;
+        case true:
+          return;
+        // It ended without a word.
+        default:
+          throw ModelFailure.stopped;
+      }
+    }
+  }
+
+  static Future<void> _installApart(
+    (SpeechModel, String, SendPort) from,
+  ) async {
+    final (model, folder, news) = from;
+    final unwanted = Completer<void>();
+    final stop = ReceivePort()..listen((_) => unwanted.complete());
+    news.send(stop.sendPort);
+    try {
+      await model._install(Directory(folder), news.send, unwanted.future);
+      news.send(true);
+    } on ModelFailure catch (failure) {
+      news.send(failure);
+    } finally {
+      stop.close();
+    }
+  }
+
+  Future<void> _install(
+    Directory folder,
+    void Function(double part) progress,
+    Future<void> unwanted,
+  ) async {
     final partial = Directory('${folder.path}.partial');
+    RandomAccessFile? alone;
     try {
       await partial.create(recursive: true);
+      // Another window of the app may be downloading it too.
+      alone = await File('${folder.path}.lock').open(mode: FileMode.write);
+      await alone.lock(FileLock.blockingExclusive);
+      if (await _complete(folder)) return;
+      await partial.create();
       final whole = size;
       var before = 0;
       for (final file in files) {
@@ -113,9 +167,13 @@ class SpeechModel {
     } on ModelFailure {
       rethrow;
     } on FileSystemException catch (error) {
+      debugPrint('The speech model could not be saved: $error');
       throw _isFull(error) ? ModelFailure.full : ModelFailure.stopped;
-    } on Exception {
+    } on Exception catch (error) {
+      debugPrint('The speech model did not arrive: $error');
       throw ModelFailure.stopped;
+    } finally {
+      await alone?.close();
     }
   }
 
@@ -133,16 +191,19 @@ class SpeechModel {
     ModelFile file,
     File at,
     void Function(int) here,
-    Future<void>? unwanted,
+    Future<void> unwanted,
   ) async {
     var have = await at.exists() ? await at.length() : 0;
     if (have < file.size) {
       final client = HttpClient()
         ..connectionTimeout = const Duration(seconds: 20);
-      unawaited(unwanted?.then((_) => client.close(force: true)));
-      final sink = at.openWrite(mode: FileMode.append);
+      unawaited(unwanted.then((_) => client.close(force: true)));
+      final block = BytesBuilder(copy: false);
+      final out = await at.open(mode: FileMode.append);
       try {
         final request = await client.getUrl(source.resolve(file.name));
+        // Sizes and places in the file count bytes as they are.
+        request.headers.set('accept-encoding', 'identity');
         if (have > 0) request.headers.set('range', 'bytes=$have-');
         final response = await request.close();
         if (response.statusCode != (have > 0 ? 206 : 200)) {
@@ -151,34 +212,29 @@ class SpeechModel {
         await for (final piece in response.timeout(
           const Duration(seconds: 30),
         )) {
-          sink.add(piece);
+          block.add(piece);
           have += piece.length;
           if (have > file.size) break;
-          // Keeps what is on its way to the disk small.
-          if (have ~/ _flush != (have - piece.length) ~/ _flush) {
-            await sink.flush();
-            here(have);
-          }
+          if (block.length < _block) continue;
+          await out.writeFrom(block.takeBytes());
+          here(have);
         }
-        await sink.flush();
+        await out.writeFrom(block.takeBytes());
       } finally {
         client.close(force: true);
-        await sink.close();
+        await out.close();
       }
       if (have < file.size) throw ModelFailure.stopped;
     }
     here(file.size);
-    final path = at.path;
-    final hash = await Isolate.run(
-      () async => '${await sha256.bind(File(path).openRead()).first}',
-    );
-    if (hash != file.sha256) {
+    if ('${await sha256.bind(at.openRead()).first}' != file.sha256) {
       await at.delete();
       throw ModelFailure.damaged;
     }
   }
 
-  static const _flush = 4 << 20;
+  /// Waiting for the disk after every little piece makes a download crawl.
+  static const _block = 1 << 20;
 
   static bool _isFull(FileSystemException error) => const [
     28, // ENOSPC

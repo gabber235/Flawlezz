@@ -90,6 +90,23 @@ class AppSpeech implements VoiceHost {
   _Turn? _turn;
   int? _reading;
 
+  /// The microphone turning on or off. There is one, so the next change waits.
+  Future<void>? _switching;
+
+  Future<T> _switch<T>(Future<T> Function() act) async {
+    while (_switching != null) {
+      await _switching;
+    }
+    final done = Completer<void>();
+    _switching = done.future;
+    try {
+      return await act();
+    } finally {
+      _switching = null;
+      done.complete();
+    }
+  }
+
   /// People press the button on their last syllable.
   static const _lastSyllable = Duration(milliseconds: 250);
 
@@ -138,20 +155,22 @@ class AppSpeech implements VoiceHost {
         pace: pace,
       ),
     );
-    final OpenMicrophone open;
     try {
-      open = await microphone.open(turn.hear, lost: turn.lost, record: record);
+      await _switch(() async {
+        if (_turn != turn) return;
+        final open = await microphone.open(
+          turn.hear,
+          lost: turn.lost,
+          record: record,
+        );
+        // The learner may have given up while permission was asked.
+        _turn == turn ? turn.microphone = open : await open.close();
+      });
     } on MicrophoneFailure catch (failure) {
       if (_turn == turn) _turn = null;
       turn.words.cancel();
       throw PlatformException(code: 'voice', message: failure.message);
     }
-    // The learner gave up while the browser asked for permission.
-    if (_turn != turn) {
-      await open.close();
-      return;
-    }
-    turn.microphone = open;
   }
 
   Future<void> _cancel() async {
@@ -163,7 +182,7 @@ class AppSpeech implements VoiceHost {
     _turn = null;
     if (turn == null) return;
     turn.words.cancel();
-    await turn.microphone?.close();
+    if (turn.microphone case final open?) await _switch(open.close);
   }
 
   Future<void> _speak(int id, String text) async {
@@ -196,29 +215,37 @@ class _Turn {
   final int id;
   final LiveWords words;
   OpenMicrophone? microphone;
-  bool _closing = false;
+  bool _closing = false, _off = false;
+  String? _trouble;
 
   void hear(Int16List samples) => words.add(samples);
 
-  void lost() => finish(
-    reason:
-        'Microphone disconnected. Your words are still in the answer field. '
-        'Nothing was sent.',
-  );
+  void lost() {
+    if (_off) return;
+    finish(
+      reason:
+          'Microphone disconnected. Your words are still in the answer field. '
+          'Nothing was sent.',
+    );
+  }
 
   /// Turns the microphone off, and ends once the last words are written down.
   /// With a [reason] nobody asked for the end, so nothing may be sent.
   Future<void> finish({Duration after = Duration.zero, String? reason}) async {
+    // Also when it goes wrong while the last words are coming in.
+    _trouble ??= reason;
     if (_closing) return;
     _closing = true;
     await Future<void>.delayed(after);
     if (host._turn != this) return;
-    final sound = await microphone?.close();
+    _off = true;
+    final open = microphone;
+    final sound = open == null ? null : await host._switch(open.close);
     final all = await words.finish();
     if (host._turn != this) return;
     host._turn = null;
     final trouble =
-        reason ??
+        _trouble ??
         (all
             ? null
             : 'We couldn’t capture your last words. Check the end of your '

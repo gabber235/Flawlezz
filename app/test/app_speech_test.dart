@@ -24,6 +24,7 @@ class _Microphone implements Microphone, OpenMicrophone {
   Completer<void>? asking;
   bool recording = false;
   int closed = 0;
+  final turns = <String>[];
 
   @override
   Future<OpenMicrophone> open(
@@ -31,6 +32,7 @@ class _Microphone implements Microphone, OpenMicrophone {
     required VoidCallback lost,
     required bool record,
   }) async {
+    turns.add('open');
     await asking?.future;
     if (refuse case final failure?) throw failure;
     this.hear = hear;
@@ -42,6 +44,7 @@ class _Microphone implements Microphone, OpenMicrophone {
   @override
   Future<VoiceSound?> close() async {
     closed++;
+    turns.add('close');
     return recording ? (bytes: Uint8List(3), type: 'audio/mp4') : null;
   }
 }
@@ -76,6 +79,7 @@ void main() {
     microphone
       ..refuse = null
       ..asking = null
+      ..turns.clear()
       ..closed = 0;
     answer = (_) async => 'Up the ramp';
   });
@@ -226,6 +230,42 @@ void main() {
     await tester.pump();
     expect(voice.phase, VoicePhase.idle);
     expect(microphone.closed, 1);
+  });
+
+  testWidgets('speaking again waits until the microphone given up on is off', (
+    tester,
+  ) async {
+    microphone.asking = Completer();
+    final said = SpokenAnswer()
+      ..plan(payer: 'trial', hears: true, written: true);
+    final voice = VoiceController(VoiceDevice(), said);
+    addTearDown(voice.dispose);
+    final draft = TextEditingController();
+    unawaited(voice.dictate(draft));
+    await tester.pump();
+    voice.discard();
+    unawaited(voice.dictate(draft));
+    await tester.pump();
+    microphone.asking!.complete();
+    await tester.pump();
+    expect(microphone.turns, ['open', 'close', 'open']);
+    expect(voice.phase, VoicePhase.listening);
+  });
+
+  testWidgets('a microphone lost on the last syllable sends nothing', (
+    tester,
+  ) async {
+    final (voice, draft) = await listening(tester);
+    microphone.hear!(sound(1));
+    await tester.pump();
+    var sentOff = false;
+    voice.handOver(() => sentOff = true);
+    await tester.pump(const Duration(milliseconds: 100));
+    microphone.lost!();
+    await tester.pump(const Duration(seconds: 2));
+    expect(sentOff, isFalse);
+    expect(draft.text, 'Up the ramp');
+    expect(voice.message, contains('Microphone disconnected'));
   });
 
   test('without a way to write speech down there is no speech', () {

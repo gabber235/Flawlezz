@@ -114,13 +114,15 @@ class LocalRecognizer {
     } finally {
       if (identical(_download, download)) _download = null;
     }
-    return _Worker.start(folder.path, libraries);
+    return _Worker.start(folder.path, libraries, ended: () => _worker = null);
   }
 
+  /// Prepares again when the model left, as it does during a long silence with
+  /// the microphone on.
   Future<String> write(Uint8List wav) async {
+    await prepare((_) {});
     final worker = await _worker;
-    if (worker == null) throw StateError('Not prepared');
-    _stay();
+    if (worker == null) throw const _Closed();
     return worker.write(wav);
   }
 
@@ -137,6 +139,10 @@ class LocalRecognizer {
   }
 }
 
+class _Closed implements Exception {
+  const _Closed();
+}
+
 class _Worker {
   _Worker(this._to, this._answers);
 
@@ -145,9 +151,17 @@ class _Worker {
   final _waiting = <int, Completer<String>>{};
   int _last = 0;
 
-  static Future<_Worker> start(String model, String? libraries) async {
+  static Future<_Worker> start(
+    String model,
+    String? libraries, {
+    required VoidCallback ended,
+  }) async {
     final answers = ReceivePort();
-    await Isolate.spawn(_work, (answers.sendPort, model, libraries));
+    await Isolate.spawn(_work, (
+      answers.sendPort,
+      model,
+      libraries,
+    ), onExit: answers.sendPort);
     final ready = Completer<_Worker>();
     late final _Worker worker;
     answers.listen((message) {
@@ -163,9 +177,15 @@ class _Worker {
               ?.completeError(
                 const FormatException('Speech could not be recognized'),
               );
+        // It ended by itself, before or after it was ready.
         default:
-          answers.close();
-          ready.completeError(StateError('$message'));
+          if (ready.isCompleted) {
+            ended();
+            worker._end();
+          } else {
+            answers.close();
+            ready.completeError(StateError('$message'));
+          }
       }
     });
     return ready.future;
@@ -181,8 +201,12 @@ class _Worker {
   /// Lets the engine give its memory back, which ending the isolate would not.
   void close() {
     _to.send(null);
+    _end();
+  }
+
+  void _end() {
     for (final waiting in _waiting.values) {
-      waiting.completeError(StateError('Speech recognition was closed'));
+      waiting.completeError(const _Closed());
     }
     _waiting.clear();
     _answers.close();
@@ -242,6 +266,8 @@ class ComputerMicrophone implements Microphone {
           encoder: AudioEncoder.pcm16bits,
           sampleRate: speechRate,
           numChannels: 1,
+          // Otherwise it waits in silence for the microphone to return.
+          audioRouteChange: AudioRouteChangeMode.stop,
         ),
       );
       return open..listen(sound);

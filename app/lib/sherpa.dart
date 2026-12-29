@@ -21,11 +21,19 @@ class Sherpa {
   /// Loads the model in the folder [model]. [libraries] is the folder with the
   /// engine, for a program that does not have it built in.
   factory Sherpa(String model, {String? libraries}) {
-    final name = Platform.isWindows
-        ? 'sherpa-onnx-c-api.dll'
-        : 'libsherpa-onnx-c-api.so';
-    final engine = DynamicLibrary.open(
-      libraries == null ? name : '$libraries${Platform.pathSeparator}$name',
+    final folder =
+        libraries ??
+        (Platform.isWindows
+            ? File(Platform.resolvedExecutable).parent.path
+            : null);
+    DynamicLibrary open(String name) => DynamicLibrary.open(
+      folder == null ? name : '$folder${Platform.pathSeparator}$name',
+    );
+    // Windows has an older onnxruntime.dll of its own, which the engine would
+    // take unless the right one is loaded already.
+    if (Platform.isWindows) open('onnxruntime.dll');
+    final engine = open(
+      Platform.isWindows ? 'sherpa-onnx-c-api.dll' : 'libsherpa-onnx-c-api.so',
     );
     return using((memory) {
       Pointer<Utf8> text(String value) => value.toNativeUtf8(allocator: memory);
