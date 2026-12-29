@@ -199,6 +199,7 @@ class HomeStage extends StatefulWidget {
 class _HomeStageState extends State<HomeStage>
     with SingleTickerProviderStateMixin {
   final scroll = ScrollController();
+  late final _following = _ChatPhysics(() => widget.turns.length > 1);
   final _page = GlobalKey();
   final _perch = GlobalKey();
   late final _flight = AnimationController(
@@ -492,7 +493,7 @@ class _HomeStageState extends State<HomeStage>
                             },
                             child: SingleChildScrollView(
                               controller: scroll,
-                              physics: opening ? null : const _ChatPhysics(),
+                              physics: _following,
                               keyboardDismissBehavior:
                                   ScrollViewKeyboardDismissBehavior.onDrag,
                               child: Center(
@@ -1284,11 +1285,16 @@ class _SteadyKey extends StatelessWidget {
 
 /// Track height changes during layout, including each frame of an
 /// expanding disclosure or arriving card. Leave a reader in history alone.
+///
+/// A greeting stays at its start until there is a chat to [follow]. Other
+/// physics for the greeting would replace the scroll position just when the
+/// chat arrives, and a new position does not follow the first change.
 class _ChatPhysics extends ScrollPhysics {
-  const _ChatPhysics({super.parent});
+  const _ChatPhysics(this.follow, {super.parent});
+  final bool Function() follow;
   @override
   _ChatPhysics applyTo(ScrollPhysics? ancestor) =>
-      _ChatPhysics(parent: buildParent(ancestor));
+      _ChatPhysics(follow, parent: buildParent(ancestor));
 
   @override
   double adjustPositionForNewDimensions({
@@ -1297,7 +1303,8 @@ class _ChatPhysics extends ScrollPhysics {
     required bool isScrolling,
     required double velocity,
   }) {
-    if (!isScrolling &&
+    if (follow() &&
+        !isScrolling &&
         !oldPosition.outOfRange &&
         oldPosition.extentAfter < 1) {
       return newPosition.maxScrollExtent;

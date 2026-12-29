@@ -22,6 +22,36 @@ Turn turn(
   activity: null,
 );
 
+Future<void> Function(List<Turn> turns, {Proposal? proposal, bool writing})
+stage(WidgetTester t, bool still) {
+  final draft = TextEditingController();
+  addTearDown(draft.dispose);
+  return (List<Turn> turns, {Proposal? proposal, bool writing = false}) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: const Study(true).theme,
+        home: MediaQuery(
+          data: MediaQueryData(
+            size: const Size(800, 600),
+            disableAnimations: still,
+          ),
+          child: HomeStage(
+            payment: 'Weekly credit',
+            turns: turns,
+            draft: draft,
+            proposal: proposal,
+            send: (_) {},
+            start: () {},
+            connections: () {},
+            writing: writing,
+          ),
+        ),
+      ),
+    );
+    await t.pump();
+  };
+}
+
 void main() {
   const plan = (
     id: 'one',
@@ -44,37 +74,7 @@ void main() {
     testWidgets(
       'one bird follows the reply without bouncing the transcript (reduced motion: $still)',
       (t) async {
-        final draft = TextEditingController();
-        addTearDown(draft.dispose);
-        Future<void> show(
-          List<Turn> turns, {
-          Proposal? proposal,
-          bool writing = false,
-        }) async {
-          await t.pumpWidget(
-            MaterialApp(
-              theme: const Study(true).theme,
-              home: MediaQuery(
-                data: MediaQueryData(
-                  size: const Size(800, 600),
-                  disableAnimations: still,
-                ),
-                child: HomeStage(
-                  payment: 'Weekly credit',
-                  turns: turns,
-                  draft: draft,
-                  proposal: proposal,
-                  send: (_) {},
-                  start: () {},
-                  connections: () {},
-                  writing: writing,
-                ),
-              ),
-            ),
-          );
-          await t.pump();
-        }
-
+        final show = stage(t, still);
         double line() => t.getTopLeft(find.text('Try this.')).dy;
         double perch() => t.getCenter(bird).dy - line();
         await show(history, proposal: plan);
@@ -122,5 +122,19 @@ void main() {
         expect(find.text('Start').hitTestable(), findsOneWidget);
       },
     );
+
+    for (final frame in [16, 200, 700]) {
+      testWidgets('a chat that arrives late opens at its end, with a frame '
+          'every $frame ms (reduced motion: $still)', (t) async {
+        final show = stage(t, still);
+        await show([]);
+        await t.pump(const Duration(seconds: 1));
+        await show(history, proposal: plan);
+        for (var time = 0; time < 2100; time += frame) {
+          await t.pump(Duration(milliseconds: frame));
+        }
+        expect(find.text('Start').hitTestable(), findsOneWidget);
+      });
+    }
   }
 }
