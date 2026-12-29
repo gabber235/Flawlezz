@@ -25,7 +25,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/test_fonts.dart';
 import 'package:visual_kit/visual_kit.dart' show StagePalette, StageTheme;
 
-class _Lessons extends Fake implements Lessons {
+import 'voice_fake.dart';
+
+class _Lessons extends Fake with SilentLessons implements Lessons {
   final starts = <String>[];
   final sends = <String>[];
   final watches = <String>[];
@@ -107,6 +109,7 @@ class _Lessons extends Fake implements Lessons {
     String text, {
     String? picture,
     String? material,
+    List<String> recordings = const [],
   }) async {
     expect(threadId, 'thread');
     sends.add(text);

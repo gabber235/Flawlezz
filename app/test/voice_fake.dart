@@ -2,6 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:learner/lessons.dart';
+import 'package:learner_ui/voice.dart';
+
+/// A server that never heard of voices, for tests about something else.
+mixin SilentLessons implements Lessons {
+  @override
+  Future<void> planVoice(SpokenAnswer answer, String payer) async {}
+
+  @override
+  Future<List<String>> record(SpokenAnswer answer, String text) async =>
+      const [];
+}
 
 /// The native side of speech: records calls and sends events on request.
 class FakeSpeech {

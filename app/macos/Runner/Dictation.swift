@@ -4,7 +4,8 @@ import os
 
 /// One turn at the microphone, recognized on this Mac. Use it from the main thread.
 ///
-/// Audio is never stored. Listening continues through silence until `stop()`, `cancel()` or a
+/// Audio stays in memory. A dictation that `records` hands over its sound at the end, for the tutor
+/// to hear; the learner decides whether that is sent. Listening continues through silence until `stop()`, `cancel()` or a
 /// failure. The microphone also turns off when the app is no longer in front, or when the Mac
 /// locks or sleeps.
 final class Dictation {
@@ -18,8 +19,9 @@ final class Dictation {
 
   private let speech: FluidSpeech
   private let onTranscript: (String) -> Void
+  private let onRecording: (Data) -> Void
   private let onEnd: (VoiceError?) -> Void
-  private let input = SpeechInput()
+  private let input: SpeechInput
 
   private var state = State.idle
   private var engine: AVAudioEngine?
@@ -30,14 +32,18 @@ final class Dictation {
   /// Why the microphone stopped by itself, told once the words before that are recognized.
   private var failure: VoiceError?
 
-  /// `onTranscript` receives the complete text so far. `onEnd` runs once, after the last
+  /// `onTranscript` receives the complete text so far. `onRecording` receives the sound after the
+  /// last transcript, when `records` is on and it could be made. `onEnd` runs once, after the last
   /// transcript, unless the dictation is cancelled or `start()` throws.
   init(
-    speech: FluidSpeech, onTranscript: @escaping (String) -> Void,
+    speech: FluidSpeech, records: Bool = false, onTranscript: @escaping (String) -> Void,
+    onRecording: @escaping (Data) -> Void = { _ in },
     onEnd: @escaping (VoiceError?) -> Void
   ) {
     self.speech = speech
+    input = SpeechInput(records: records)
     self.onTranscript = onTranscript
+    self.onRecording = onRecording
     self.onEnd = onEnd
   }
 
@@ -61,11 +67,28 @@ final class Dictation {
           self.onTranscript(text)
         }
         guard !Task.isCancelled else { return }
+        await self?.handOverRecording()
+        guard !Task.isCancelled else { return }
         self?.end(self?.failure)
       } catch {
         guard !Task.isCancelled else { return }
         self?.end(error as? VoiceError ?? VoiceError("Speech recognition stopped. Try again."))
       }
+    }
+  }
+
+  /// The words say the same, so a recording that fails is only left out.
+  @MainActor
+  private func handOverRecording() async {
+    guard failure == nil, let samples = input.recording else { return }
+    let sound = await Task.detached(priority: .userInitiated) {
+      Result { try Recording.encode(samples) }
+    }.value
+    guard state == .flushing, !Task.isCancelled else { return }
+    switch sound {
+    case .success(let data): onRecording(data)
+    case .failure(let error):
+      Self.log.error("Recording failed: \(String(describing: error), privacy: .public)")
     }
   }
 

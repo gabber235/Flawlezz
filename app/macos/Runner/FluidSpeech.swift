@@ -17,7 +17,7 @@ private let log = Logger(subsystem: "com.flawlezz.learner", category: "voice")
 /// Fluid Speech Pro on this Mac's Neural Engine. It recognizes the spoken language by itself.
 ///
 /// The model loads once and stays loaded between turns, because macOS may need up to a minute to
-/// compile it. Audio stays in memory and never leaves the Mac. Safe to use from any thread.
+/// compile it. Recognition keeps the sound in memory and sends it nowhere. Safe to use from any thread.
 final class FluidSpeech: @unchecked Sendable {
   static let shared = FluidSpeech()
 
@@ -243,8 +243,12 @@ final class SpeechInput: @unchecked Sendable {
   private var samples: [Float] = []
   private var isClosed = false
   private var hasFailed = false
+  private let records: Bool
+  private var recorded: [Int16] = []
 
-  init() {
+  /// With `records` the sound of the whole turn is kept too, until this is released.
+  init(records: Bool = false) {
+    self.records = records
     (arrivals, arrived) = AsyncStream.makeStream(bufferingPolicy: .bufferingNewest(1))
   }
 
@@ -278,6 +282,13 @@ final class SpeechInput: @unchecked Sendable {
       isClosed = true
       do { try drainConverter() } catch { hasFailed = true }
       arrived.finish()
+    }
+  }
+
+  /// The whole turn, or nil when it was not kept or is too long to send.
+  var recording: [Int16]? {
+    lock.withLock {
+      records && !recorded.isEmpty && recorded.count < Recording.longest ? recorded : nil
     }
   }
 
@@ -359,7 +370,11 @@ final class SpeechInput: @unchecked Sendable {
         return nil
       }
       if let channel = output.floatChannelData?[0] {
-        samples.append(contentsOf: UnsafeBufferPointer(start: channel, count: Int(output.frameLength)))
+        let sound = UnsafeBufferPointer(start: channel, count: Int(output.frameLength))
+        samples.append(contentsOf: sound)
+        if records, recorded.count < Recording.longest {
+          recorded.append(contentsOf: sound.map { Int16(max(-1, min(1, $0)) * 32_767) })
+        }
       }
       switch status {
       case .haveData: continue

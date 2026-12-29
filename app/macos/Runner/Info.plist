@@ -27,7 +27,7 @@
 	<key>NSMainNibFile</key>
 	<string>MainMenu</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Flawlezz listens while you dictate an answer. Audio stays on this Mac and is not saved.</string>
+	<string>Flawlezz listens while you answer aloud. Audio stays on your Mac until you send it to the tutor.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

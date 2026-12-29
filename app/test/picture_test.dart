@@ -26,11 +26,13 @@ import 'package:learner_ui/lesson_wrap.dart';
 import 'package:learner_ui/library.dart';
 import 'package:learner_ui/memory.dart';
 import 'package:learner_ui/picture.dart';
+import 'package:learner_ui/voice.dart';
 import 'package:learner_ui/study.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/test_fonts.dart';
 
 import 'file_drag.dart';
+import 'voice_fake.dart';
 
 /// Pass a folder to also write each state there as a picture.
 const shots = String.fromEnvironment('PICTURE_SHOTS');
@@ -91,7 +93,7 @@ Uint8List notes() {
 
 final photo = notes();
 
-class _Lessons extends Fake implements Lessons {
+class _Lessons extends Fake with SilentLessons implements Lessons {
   final sends = <(String, String?)>[];
   final uploads = <Uint8List>[];
   Object? uploadError, sendError;
@@ -119,14 +121,19 @@ class _Lessons extends Fake implements Lessons {
     String text, {
     String? picture,
     String? material,
+    List<String> recordings = const [],
   }) async {
     sends.add((text, picture));
     if (sendError case final error?) throw error;
   }
 
   @override
-  Future<void> sendHome(String threadId, String text, {String? picture}) =>
-      send(threadId, text, picture: picture);
+  Future<void> sendHome(
+    String threadId,
+    String text, {
+    String? picture,
+    List<String> recordings = const [],
+  }) => send(threadId, text, picture: picture);
 
   @override
   Stream<List<Turn>> watch(String threadId) =>
@@ -333,6 +340,45 @@ void main() {
         return error;
       }
     }
+
+    test('a recording goes along only when the tutor hears', () async {
+      final handed = <String, Uint8List>{};
+      final writes = <Object?>[];
+      var status = 200;
+      final lessons = Lessons(
+        auth((request) async {
+          if (request.url.path == '/api/auth/convex/token') {
+            return http.Response('{"token":"jwt"}', 200);
+          }
+          if (request.url.path == '/api/mutation') {
+            writes.add((jsonDecode(request.body) as Map)['args']);
+            return http.Response('{"status":"success","value":"id"}', 200);
+          }
+          expect(request.headers['Authorization'], 'Bearer jwt');
+          handed[request.url.path] = request.bodyBytes;
+          expect(request.headers['Content-Type'], startsWith('audio/mp4'));
+          return http.Response('{"recording":"sound"}', status);
+        }),
+      );
+      final answer = SpokenAnswer()
+        ..keep('up the ramp', (bytes: photo, type: 'audio/mp4'));
+      const text = 'It points up the ramp.';
+      expect(await lessons.record(answer, text), isEmpty);
+      expect(handed, isEmpty);
+
+      answer.plan(payer: 'openai', hears: true, written: true);
+      final recordings = await lessons.record(answer, text);
+      expect(handed, {'/recordings': photo});
+      await lessons.send('thread', text, recordings: recordings);
+      expect(writes.single, {
+        'threadId': 'thread',
+        'text': text,
+        'recordings': ['sound'],
+      });
+      // The words say the same, so the answer goes on without it.
+      status = 500;
+      expect(await lessons.record(answer, text), isEmpty);
+    });
 
     test('gives the name to send it by', () async {
       expect(await upload(200, {'picture': 'one', 'url': url}), (

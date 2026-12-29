@@ -7,6 +7,7 @@ import 'package:learner_ui/home.dart';
 import 'package:learner_ui/history.dart';
 import 'package:learner_ui/keys.dart';
 import 'package:learner_ui/picture.dart';
+import 'package:learner_ui/voice.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
@@ -164,8 +165,11 @@ class _HomeSessionState extends State<HomeSession> {
   /// Home is open, so trying again never starts a second lesson.
   final launchKeys = <(String source, String ask), String>{};
 
-  /// A picture is on its way, which has a time limit of its own.
+  /// A picture or recording is on its way, which has a time limit of its own.
   bool uploading = false;
+
+  /// What was said for the draft, for the tutor to hear.
+  final spoken = SpokenAnswer();
   bool get active => mounted && !closing;
   bool get waiting =>
       !received ||
@@ -262,6 +266,7 @@ class _HomeSessionState extends State<HomeSession> {
     words?.dispose();
     draft.dispose();
     picture.dispose();
+    spoken.dispose();
     super.dispose();
   }
 
@@ -386,6 +391,7 @@ class _HomeSessionState extends State<HomeSession> {
       proposal = null;
       notice = message;
     });
+    unawaited(widget.lessons.planVoice(spoken, visit.provider));
     if (!hidden) visit.awaySince = widget.now();
     await widget.save(visit);
     if (!active) return;
@@ -577,14 +583,24 @@ class _HomeSessionState extends State<HomeSession> {
     _arm();
     _run(() async {
       try {
-        uploading = picture.held;
-        final shown = await picture
-            .upload(text, widget.lessons.upload)
-            .whenComplete(() => uploading = false);
+        uploading = true;
+        final List<String> recordings;
+        final Upload? shown;
+        try {
+          recordings = await widget.lessons.record(spoken, text);
+          shown = await picture.upload(text, widget.lessons.upload);
+        } finally {
+          uploading = false;
+        }
         if (!active) return;
         sent = (after: after, text: text, picture: shown?.url);
         _arm();
-        await widget.lessons.sendHome(thread!, text, picture: shown?.name);
+        await widget.lessons.sendHome(
+          thread!,
+          text,
+          picture: shown?.name,
+          recordings: recordings,
+        );
       } on PictureFailure catch (reason) {
         // Nothing was sent, and the draft is still there to send.
         if (!active) return;
@@ -869,6 +885,7 @@ class _HomeSessionState extends State<HomeSession> {
             },
       turns: turns,
       draft: draft,
+      spoken: spoken,
       picture: picture,
       proposal: !pending || (busy && shown == visit.pending!.proposalId)
           ? proposal

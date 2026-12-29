@@ -16,8 +16,10 @@ import 'package:learner_ui/composition/network/diagram.dart';
 import 'package:learner_ui/composition/network/surface.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'voice_fake.dart';
+
 /// Behaves as backend/convex/drawings.ts, for the devices that share it.
-class _Server extends Fake implements Lessons {
+class _Server extends Fake with SilentLessons implements Lessons {
   SavedDrawings? saved;
   bool offline = false;
   AuthFailure failure = AuthFailure.unavailable;

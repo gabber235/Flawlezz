@@ -10,7 +10,8 @@ import NaturalLanguage
 /// Languages are recognized automatically, both when listening and when reading aloud.
 ///
 /// Every accepted `start` or `speak` ends with one `ended` callback for its id. A failure while
-/// running sends `error` first. A call that returns a `FlutterError` never began and sends neither.
+/// running sends `error` first. With `record`, the sound of the turn comes as one `recording` after
+/// the last `transcript`. A call that returns a `FlutterError` never began and sends neither.
 /// Starting to listen stops playback, so the microphone does not pick up the tutor.
 final class VoiceChannel {
   private static let activationTimeout: TimeInterval = 2
@@ -20,11 +21,13 @@ final class VoiceChannel {
   /// A `start` call that is waiting for the model, permission, or the app to return to the front.
   private final class PendingStart {
     let id: Int
+    let records: Bool
     let result: FlutterResult
     var activationObserver: NSObjectProtocol?
 
-    init(id: Int, result: @escaping FlutterResult) {
+    init(id: Int, records: Bool, result: @escaping FlutterResult) {
       self.id = id
+      self.records = records
       self.result = result
     }
 
@@ -91,7 +94,7 @@ final class VoiceChannel {
       prepare(result)
     case "start":
       guard let id = arguments?["id"] as? Int else { return result(Self.invalidArguments) }
-      start(id: id, result)
+      start(id: id, records: arguments?["record"] as? Bool ?? false, result)
     case "stop":
       stop(result)
     case "speak":
@@ -131,12 +134,12 @@ final class VoiceChannel {
     }
   }
 
-  private func start(id: Int, _ result: @escaping FlutterResult) {
+  private func start(id: Int, records: Bool, _ result: @escaping FlutterResult) {
     stopPlayback()
     cancelPendingStart()
     active?.dictation.finishNow()
 
-    let pending = PendingStart(id: id, result: result)
+    let pending = PendingStart(id: id, records: records, result: result)
     pendingStart = pending
     whenModelLoads { [weak self] error in
       guard let self, self.pendingStart === pending else { return }
@@ -195,8 +198,13 @@ final class VoiceChannel {
   private func beginDictation(_ pending: PendingStart) {
     let id = pending.id
     let dictation = Dictation(
-      speech: speech,
+      speech: speech, records: pending.records,
       onTranscript: { [weak self] text in self?.send("transcript", ["id": id, "text": text]) },
+      onRecording: { [weak self] sound in
+        self?.send(
+          "recording",
+          ["id": id, "bytes": FlutterStandardTypedData(bytes: sound), "type": Recording.type])
+      },
       onEnd: { [weak self] error in self?.dictationEnded(id: id, error) })
     do {
       try dictation.start()

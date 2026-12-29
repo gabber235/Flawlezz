@@ -11,11 +11,13 @@ import 'package:learner_ui/sample.dart';
 import 'package:learner_ui/sign_in.dart';
 import 'package:learner_ui/sign_in_reveal.dart';
 import 'package:learner_ui/study.dart';
+import 'package:learner_ui/voice.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/visual_kit.dart' show StagePalette, StageTheme;
 
 import 'auth.dart';
 import 'connections.dart';
+import 'device_speech.dart';
 import 'home_session.dart';
 import 'lesson_session.dart';
 import 'lessons.dart';
@@ -28,13 +30,16 @@ import 'visit.dart';
 void main() {
   final site = Auth.origin(const String.fromEnvironment('CONVEX_SITE_URL'));
   final deployment = Auth.origin(const String.fromEnvironment('CONVEX_URL'));
-  runApp(
-    Learner(
-      auth: site == null || deployment == null
-          ? null
-          : Auth(http.Client(), site: site, deployment: deployment),
-    ),
-  );
+  final auth = site == null || deployment == null
+      ? null
+      : Auth(http.Client(), site: site, deployment: deployment);
+  final lessons = auth == null ? null : Lessons(auth);
+  if (lessons != null) {
+    if (deviceSpeech(lessons.writeDown) case final speech?) {
+      VoiceDevice.install(speech);
+    }
+  }
+  runApp(Learner(auth: auth, lessons: lessons));
 }
 
 class Learner extends StatelessWidget {

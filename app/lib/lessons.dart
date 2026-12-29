@@ -8,6 +8,7 @@ import 'package:learner_ui/connection.dart' show Provider;
 import 'package:learner_ui/conversation.dart';
 import 'package:learner_ui/history.dart';
 import 'package:learner_ui/picture.dart' show PictureFailure, Upload;
+import 'package:learner_ui/voice.dart';
 import 'package:learner_ui/question.dart';
 
 import 'auth.dart';
@@ -192,11 +193,17 @@ class Lessons {
     });
   }
 
-  Future<void> sendHome(String threadId, String text, {String? picture}) async {
+  Future<void> sendHome(
+    String threadId,
+    String text, {
+    String? picture,
+    List<String> recordings = const [],
+  }) async {
     await _mutation('home:send', {
       'threadId': threadId,
       'text': text,
       'picture': ?picture,
+      if (recordings.isNotEmpty) 'recordings': recordings,
     });
   }
 
@@ -204,22 +211,12 @@ class Lessons {
   /// message, however often it is sent.
   Future<Upload> upload(Uint8List picture) async {
     try {
-      Future<http.Response> post({bool fresh = false}) async {
-        final request = http.Request('POST', _auth.site.resolve('/pictures'))
-          ..followRedirects = false
-          ..headers['Content-Type'] = 'image/jpeg'
-          ..headers['Authorization'] = 'Bearer ${await _auth.jwt(fresh: fresh)}'
-          ..bodyBytes = picture;
-        return _auth.client
-            .send(request)
-            .then(http.Response.fromStream)
-            .timeout(const Duration(seconds: 60));
-      }
-
-      var response = await post();
-      // The token can be too old while the session is still good.
-      if (response.statusCode == 401) response = await post(fresh: true);
-      if (response.statusCode == 401) return await _auth.expire();
+      final response = await _hand(
+        '/pictures',
+        picture,
+        'image/jpeg',
+        const Duration(seconds: 60),
+      );
       if (response.statusCode == 429) throw PictureFailure.tooMany;
       if (jsonDecode(response.body) case {
         'picture': final String name,
@@ -231,6 +228,98 @@ class Lessons {
       if (error == AuthFailure.expired || error is PictureFailure) rethrow;
     }
     throw PictureFailure.offline;
+  }
+
+  Future<http.Response> _hand(
+    String path,
+    Uint8List bytes,
+    String type,
+    Duration patience,
+  ) async {
+    Future<http.Response> post({bool fresh = false}) async {
+      final request = http.Request('POST', _auth.site.resolve(path))
+        ..followRedirects = false
+        ..headers['Content-Type'] = type
+        ..headers['Authorization'] = 'Bearer ${await _auth.jwt(fresh: fresh)}'
+        ..bodyBytes = bytes;
+      return _auth.client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(patience);
+    }
+
+    final response = await post();
+    if (response.statusCode != 401) return response;
+    // The token can be too old while the session is still good.
+    final again = await post(fresh: true);
+    return again.statusCode == 401 ? _auth.expire() : again;
+  }
+
+  /// Finds out what happens to the learner's voice when [payer] answers. Until
+  /// that is known the tutor gets the words alone.
+  Future<void> planVoice(SpokenAnswer answer, String payer) async {
+    if (!VoiceDevice.supported || answer.payer == payer) return;
+    try {
+      final client = Convex(_auth, await _auth.jwt());
+      final plan = await client.query('hearing:about', {'payer': payer});
+      if (plan case {
+        'hears': final bool hears,
+        'written': final bool written,
+      }) {
+        answer.plan(payer: payer, hears: hears, written: written);
+      }
+    } on Exception {
+      // Whatever is wrong with the connection shows elsewhere, and connecting
+      // again asks again.
+    }
+  }
+
+  /// Hands over what the learner said for [text] and returns how to send it.
+  /// The words say the same, so an answer goes on without a recording that did
+  /// not arrive in time.
+  Future<List<String>> record(SpokenAnswer answer, String text) async {
+    if (!answer.hears) return const [];
+    final handed = await Future.wait([
+      for (final sound in answer.of(text)) _record(sound),
+    ]);
+    return [...handed.nonNulls];
+  }
+
+  Future<String?> _record(VoiceSound sound) async {
+    try {
+      final response = await _hand(
+        '/recordings',
+        sound.bytes,
+        sound.type,
+        const Duration(seconds: 15),
+      );
+      return switch (jsonDecode(response.body)) {
+        {'recording': final String name} when response.statusCode == 200 =>
+          name,
+        _ => null,
+      };
+    } on Exception catch (error) {
+      if (error == AuthFailure.expired) rethrow;
+      return null;
+    }
+  }
+
+  /// Writes down a short piece of speech, for a device that cannot.
+  Future<String> writeDown(Uint8List wav, String payer) async {
+    final response = await _hand(
+      '/hearing?payer=$payer',
+      wav,
+      'audio/wav',
+      const Duration(seconds: 20),
+    );
+    if (response.statusCode == 200) {
+      if (jsonDecode(utf8.decode(response.bodyBytes)) case {
+        'text': final String text,
+      }) {
+        return text;
+      }
+    }
+    throw AuthFailure.unavailable;
   }
 
   Stream<List<Turn>> watchHome(
@@ -250,12 +339,14 @@ class Lessons {
     String text, {
     String? picture,
     String? material,
+    List<String> recordings = const [],
   }) async {
     await _mutation('lessons:send', {
       'threadId': threadId,
       'text': text,
       'picture': ?picture,
       'material': ?material,
+      if (recordings.isNotEmpty) 'recordings': recordings,
     });
   }
 

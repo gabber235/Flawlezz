@@ -1,0 +1,1 @@
+PDF.js 6.5.438, `build/pdf.min.mjs` and `build/pdf.worker.min.mjs` of the npm package `pdfjs-dist`, renamed to `.js` so any server gives them the right type. `../pdf_reader.js` loads it when a learner opens a PDF in the browser. The installed apps use PDFium.

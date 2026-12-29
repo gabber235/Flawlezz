@@ -148,9 +148,13 @@ class HomeStage extends StatefulWidget {
     this.retryStart = false,
     this.retryReply = false,
     this.resume,
+    this.spoken,
   });
 
   final String payment;
+
+  /// Holds what was said for the draft, for the tutor to hear.
+  final SpokenAnswer? spoken;
   final Future<Trial?> Function()? balance;
   final Map<String, String> options;
   final ValueChanged<String>? switchTo;
@@ -209,7 +213,7 @@ class _HomeStageState extends State<HomeStage>
   double _reserved = 0;
   bool _measuring = false;
   bool _wasCovered = false;
-  late final _voice = VoiceController()..addListener(_speechChanged);
+  late final _voice = VoiceController(null, widget.spoken)..addListener(_speechChanged);
   late final _lifecycle = AppLifecycleListener(
     onInactive: _voice.loseFocus,
     onHide: _voice.hide,

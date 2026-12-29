@@ -28,6 +28,7 @@
 		33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F42044A3C60003C045 /* MainMenu.xib */; };
 		33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC11122044BFA00003C045 /* MainFlutterWindow.swift */; };
 		5F0CA2012EF0000100F1A2B3 /* Dictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0CA2002EF0000100F1A2B3 /* Dictation.swift */; };
+		5F0CAB012EF0000100F1A2B3 /* Recording.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0CAB002EF0000100F1A2B3 /* Recording.swift */; };
 		5F0CA3012EF0000100F1A2B3 /* VoiceChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0CA3002EF0000100F1A2B3 /* VoiceChannel.swift */; };
 		5F0CA5012EF0000100F1A2B3 /* FluidModelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0CA5002EF0000100F1A2B3 /* FluidModelStore.swift */; };
 		5F0CA6012EF0000100F1A2B3 /* FluidModelManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0CA6002EF0000100F1A2B3 /* FluidModelManifest.swift */; };
@@ -80,6 +81,7 @@
 		33CC10F72044A3C60003C045 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = Runner/Info.plist; sourceTree = "<group>"; };
 		33CC11122044BFA00003C045 /* MainFlutterWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainFlutterWindow.swift; sourceTree = "<group>"; };
 		5F0CA2002EF0000100F1A2B3 /* Dictation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dictation.swift; sourceTree = "<group>"; };
+		5F0CAB002EF0000100F1A2B3 /* Recording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recording.swift; sourceTree = "<group>"; };
 		5F0CA3002EF0000100F1A2B3 /* VoiceChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceChannel.swift; sourceTree = "<group>"; };
 		5F0CA5002EF0000100F1A2B3 /* FluidModelStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FluidModelStore.swift; sourceTree = "<group>"; };
 		5F0CA6002EF0000100F1A2B3 /* FluidModelManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FluidModelManifest.swift; sourceTree = "<group>"; };
@@ -187,6 +189,7 @@
 				33CC10F02044A3C60003C045 /* AppDelegate.swift */,
 				33CC11122044BFA00003C045 /* MainFlutterWindow.swift */,
 				5F0CA2002EF0000100F1A2B3 /* Dictation.swift */,
+				5F0CAB002EF0000100F1A2B3 /* Recording.swift */,
 				5F0CA3002EF0000100F1A2B3 /* VoiceChannel.swift */,
 				5F0CA5002EF0000100F1A2B3 /* FluidModelStore.swift */,
 				5F0CA6002EF0000100F1A2B3 /* FluidModelManifest.swift */,
@@ -383,6 +386,7 @@
 			files = (
 				33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */,
 				5F0CA2012EF0000100F1A2B3 /* Dictation.swift in Sources */,
+				5F0CAB012EF0000100F1A2B3 /* Recording.swift in Sources */,
 				5F0CA3012EF0000100F1A2B3 /* VoiceChannel.swift in Sources */,
 				5F0CA5012EF0000100F1A2B3 /* FluidModelStore.swift in Sources */,
 				5F0CA6012EF0000100F1A2B3 /* FluidModelManifest.swift in Sources */,

@@ -16,11 +16,12 @@ import 'package:learner_ui/connection.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'connection_pump.dart';
+import 'voice_fake.dart';
 
 const session = {'flawlezz.session.https://example.test': 'session'};
 const minimumKey = 'test1234';
 
-class LessonFixture extends Fake implements Lessons {
+class LessonFixture extends Fake with SilentLessons implements Lessons {
   @override
   Future<SavedDrawings?> loadDrawings(String threadId) async => null;
 
@@ -55,6 +56,7 @@ class LessonFixture extends Fake implements Lessons {
     String text, {
     String? picture,
     String? material,
+    List<String> recordings = const [],
   }) async {
     calls.add('send $threadId $text');
   }

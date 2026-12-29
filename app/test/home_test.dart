@@ -118,7 +118,12 @@ class Tutor extends LessonFixture {
   }
 
   @override
-  Future<void> sendHome(String threadId, String text, {String? picture}) async {
+  Future<void> sendHome(
+    String threadId,
+    String text, {
+    String? picture,
+    List<String> recordings = const [],
+  }) async {
     sends.add(text);
     if (refusal case final reason?) throw reason;
     await sending?.future;

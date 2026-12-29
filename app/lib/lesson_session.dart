@@ -10,6 +10,7 @@ import 'package:learner_ui/lesson_wrap.dart';
 import 'package:learner_ui/covered.dart';
 import 'package:learner_ui/library.dart' show SavedSource;
 import 'package:learner_ui/picture.dart';
+import 'package:learner_ui/voice.dart';
 import 'package:learner_ui/study.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -184,9 +185,13 @@ class _LessonSessionState extends State<LessonSession> {
   /// arrive, and asking twice does nothing.
   int? stopping;
 
+  /// What was said for the draft, for the tutor to hear.
+  final spoken = SpokenAnswer();
+
   @override
   void initState() {
     super.initState();
+    unawaited(widget.lessons.planVoice(spoken, widget.provider));
     lifecycle = AppLifecycleListener(
       onHide: () => hidden = true,
       onResume: _resume,
@@ -247,6 +252,7 @@ class _LessonSessionState extends State<LessonSession> {
     words?.dispose();
     draft.dispose();
     picture.dispose();
+    spoken.dispose();
     super.dispose();
   }
 
@@ -464,6 +470,8 @@ class _LessonSessionState extends State<LessonSession> {
         widget.lessons.upload,
       );
       if (!active) return;
+      final recordings = await widget.lessons.record(spoken, text);
+      if (!active) return;
       thread ??= await widget.lessons.start(widget.provider);
       if (!active) return;
       if (feed == null) {
@@ -484,6 +492,7 @@ class _LessonSessionState extends State<LessonSession> {
         text,
         picture: shown?.name,
         material: added?.id,
+        recordings: recordings,
       );
       if (!active) return;
       if (feed == null) {
@@ -590,6 +599,7 @@ class _LessonSessionState extends State<LessonSession> {
     retryReply = false;
     timeout?.cancel();
     backoff.cancel();
+    unawaited(widget.lessons.planVoice(spoken, widget.provider));
     if (words == null) unawaited(_keepWords());
     if (widget.scenes != SceneMode.off) {
       scene ??= SceneSync(
@@ -854,6 +864,7 @@ class _LessonSessionState extends State<LessonSession> {
           retryReply: retryReply,
           manage: retryReply && fixable ? widget.manage : null,
           draft: draft,
+          spoken: spoken,
           picture: picture,
           material: material?.title,
           addMaterial: widget.library == null ? null : _pickMaterial,

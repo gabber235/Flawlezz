@@ -78,9 +78,13 @@ class LessonStage extends StatefulWidget {
     this.addMaterial,
     this.dropMaterial,
     this.drawing,
+    this.spoken,
   });
 
   final String payment;
+
+  /// Holds what was said for the draft, for the tutor to hear.
+  final SpokenAnswer? spoken;
 
   /// What the lesson is about, once that is known.
   final String? title;
@@ -141,7 +145,7 @@ class _LessonStageState extends State<LessonStage> {
   final answering = FocusNode();
   final _line = GlobalKey();
   bool wrapping = false;
-  late final voice = VoiceController()..addListener(_speechChanged);
+  late final voice = VoiceController(null, widget.spoken)..addListener(_speechChanged);
   late final lifecycle = AppLifecycleListener(
     onInactive: voice.loseFocus,
     onHide: voice.hide,

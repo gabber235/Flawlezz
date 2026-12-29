@@ -208,10 +208,32 @@ void main() {
       ['prepare', 'start'],
     );
     expect(speech.calls.first.arguments, isNull);
-    expect(speech.opened.keys, ['id']);
+    // Until the server says that the tutor hears, nothing is recorded.
+    expect(speech.opened, containsPair('record', false));
     voice.silence();
     await voice.read('Waarom?');
     expect(speech.opened.keys, unorderedEquals(['id', 'text']));
+  });
+
+  test('a tutor that hears gets the sound of what was sent', () async {
+    final voice = await open();
+    voice.answer.plan(payer: 'openai', hears: true, written: true);
+    await voice.dictate(draft);
+    expect(speech.opened, containsPair('record', true));
+    await speech.hear('Up the ramp');
+    var sent = <VoiceSound>[];
+    voice.handOver(() => sent = voice.answer.of(draft.text));
+    await speech.hear('Up the ramp, I think');
+    await speech.emit(
+      'recording',
+      data: {
+        'bytes': Uint8List.fromList([1, 2]),
+        'type': 'audio/mp4',
+      },
+    );
+    await speech.emit('ended');
+    expect(sent.single.bytes, [1, 2]);
+    expect(voice.answer.of('Something else'), isEmpty);
   });
 
   for (final (reason, act) in <(String, void Function(VoiceController))>[

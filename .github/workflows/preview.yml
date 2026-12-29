@@ -48,6 +48,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev
+      - name: Check the recording of a spoken turn
+        if: matrix.target == 'macos'
+        run: |
+          swiftc app/macos/Runner/Recording.swift app/macos/RunnerTests/RecordingCheck/main.swift \
+            -o "$RUNNER_TEMP/recording-check"
+          "$RUNNER_TEMP/recording-check"
       - name: Build and pack
         shell: bash
         run: app/tool/preview.sh

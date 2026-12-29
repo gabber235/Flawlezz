@@ -21,12 +21,86 @@ class VoiceEnded extends VoiceEvent {
   final bool complete;
 }
 
+/// The sound of what was said since this dictation started. It comes after the
+/// last words, and only when [SpokenAnswer.hears] asked for it.
+class VoiceRecorded extends VoiceEvent {
+  const VoiceRecorded(this.sound);
+  final VoiceSound sound;
+}
+
+typedef VoiceSound = ({Uint8List bytes, String type});
+
 class VoiceFailed extends VoiceEvent {
   const VoiceFailed(this.message);
   final String message;
 }
 
 typedef VoiceListener = void Function(VoiceEvent event);
+
+/// The microphone and reading voice of a device that has none built in to the
+/// app. It keeps to what `VoiceChannel.swift` promises: the same methods, the
+/// same events through [listen], and a [PlatformException] for a refusal.
+abstract interface class VoiceHost {
+  Future<void> call(String method, Map<Object?, Object?> arguments);
+  void listen(void Function(MethodCall event) receive);
+}
+
+/// What one learner said aloud for the answer they are making, and what
+/// happens to their voice with the model that answers them.
+///
+/// A recording goes along only while its words are still all in the answer.
+/// Someone who takes words out does not want them heard either.
+class SpokenAnswer extends ChangeNotifier {
+  /// Who pays when speech is written down online. Empty until that is known.
+  String get payer => _payer;
+  String _payer = '';
+
+  /// Whether the tutor hears a recording, next to reading the words.
+  bool get hears => _hears;
+  bool _hears = false;
+
+  /// Whether speech can be written down online, for a device that cannot.
+  bool get written => _written;
+  bool _written = false;
+
+  void plan({
+    required String payer,
+    required bool hears,
+    required bool written,
+  }) {
+    if (_disposed) return;
+    _payer = payer;
+    _hears = hears;
+    _written = written;
+    notifyListeners();
+  }
+
+  /// How many recordings the server takes with one answer.
+  static const most = 10;
+  final _said = <({String words, VoiceSound sound})>[];
+
+  void keep(String words, VoiceSound sound) {
+    if (words.isEmpty) return;
+    _said.add((words: words, sound: sound));
+    if (_said.length > most) _said.removeAt(0);
+  }
+
+  void clear() => _said.clear();
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  /// The recordings that belong with the answer [text], oldest first.
+  List<VoiceSound> of(String text) => [
+    for (final (:words, :sound) in _said)
+      if (text.contains(words)) sound,
+  ];
+}
 
 /// The microphone and the reading voice of this computer.
 ///
@@ -46,13 +120,26 @@ class VoiceDevice {
 
   /// Whether this kind of computer has speech at all.
   static bool get supported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+      online || (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS);
+
+  /// Whether speech is written down by a service instead of on this device.
+  static bool get online => _host != null;
+  static VoiceHost? _host;
+
+  /// Gives this device a microphone and reading voice. Call it once, before the
+  /// first screen.
+  static void install(VoiceHost host) => _host = host;
+
+  void _listen() => switch (_host) {
+    final host? => host.listen(_receive),
+    null => _channel.setMethodCallHandler(_receive),
+  };
 
   /// Gets speech recognition ready, which can take a while the first time.
   /// It never opens the microphone or asks for permission. Completes with why
   /// it failed, or null once it is ready.
   Future<String?> prepare() {
-    _channel.setMethodCallHandler(_receive);
+    _listen();
     return _attempt('prepare').whenComplete(() => download.value = null);
   }
 
@@ -67,7 +154,11 @@ class VoiceDevice {
   }
 
   /// Completes with whether the microphone is on for this session.
-  Future<bool> start(VoiceListener listener) => _open(listener, 'start');
+  Future<bool> start(VoiceListener listener, SpokenAnswer answer) => _open(
+    listener,
+    'start',
+    {'record': answer.hears, 'payer': answer.payer},
+  );
 
   Future<bool> speak(VoiceListener listener, String text) =>
       _open(listener, 'speak', {'text': text});
@@ -77,7 +168,7 @@ class VoiceDevice {
     String method, [
     Map<String, Object> arguments = const {},
   ]) async {
-    _channel.setMethodCallHandler(_receive);
+    _listen();
     final before = _session;
     final id = ++_last;
     _session = (id: id, listener: listener);
@@ -121,9 +212,19 @@ class VoiceDevice {
     session.listener(VoiceFailed(failure));
   }
 
-  Future<String?> _attempt(String method, [Object? arguments]) async {
+  Future<String?> _attempt(
+    String method, [
+    Map<String, Object> arguments = const {},
+  ]) async {
     try {
-      await _channel.invokeMethod<void>(method, arguments);
+      if (_host case final host?) {
+        await host.call(method, arguments);
+      } else {
+        await _channel.invokeMethod<void>(
+          method,
+          arguments.isEmpty ? null : arguments,
+        );
+      }
       return null;
     } on PlatformException catch (error) {
       return error.message ?? _unavailable;
@@ -151,6 +252,13 @@ class VoiceDevice {
         if (data['text'] case final String text) {
           session.listener(VoiceTranscript(text));
         }
+      case 'recording':
+        if (data case {
+          'bytes': final Uint8List bytes,
+          'type': final String type,
+        }) {
+          session.listener(VoiceRecorded((bytes: bytes, type: type)));
+        }
       case 'ended':
         _session = null;
         session.listener(const VoiceEnded());
@@ -173,10 +281,15 @@ enum VoicePhase { idle, preparing, starting, listening, finishing, reading }
 /// the draft ends dictation, so a late transcript cannot undo an edit.
 /// Listeners hear about [phase] and [message], not about each word.
 class VoiceController extends ChangeNotifier {
-  VoiceController([VoiceDevice? device])
-    : _device = device ?? VoiceDevice.shared {
+  VoiceController([VoiceDevice? device, SpokenAnswer? answer])
+    : _device = device ?? VoiceDevice.shared,
+      answer = answer ?? SpokenAnswer() {
     _device.download.addListener(_downloaded);
+    this.answer.addListener(notifyListeners);
   }
+
+  /// What was said for the draft, for the tutor to hear.
+  final SpokenAnswer answer;
 
   /// How much of speech recognition has arrived, in whole percents, while this
   /// waits for it.
@@ -204,7 +317,8 @@ class VoiceController extends ChangeNotifier {
   String? get message => _message;
   String? _message;
 
-  bool get available => VoiceDevice.supported;
+  bool get available =>
+      VoiceDevice.supported && (!VoiceDevice.online || answer.written);
 
   /// Whether getting ready takes so long that it will not lead to listening
   /// without another tap.
@@ -248,7 +362,7 @@ class VoiceController extends ChangeNotifier {
   // The draft that dictation writes to, and what surrounds the new words.
   TextEditingController? _draft;
   late TextEditingValue _original;
-  late String _head, _tail, _written;
+  late String _head, _tail, _written, _words;
   late bool _spokenBefore;
 
   // The draft that was last spoken in, also after dictation has ended.
@@ -285,6 +399,7 @@ class VoiceController extends ChangeNotifier {
   void _emptied() {
     if (!_spoken || dictating || _source!.text.trim().isNotEmpty) return;
     _spoken = false;
+    answer.clear();
     notifyListeners();
   }
 
@@ -293,6 +408,7 @@ class VoiceController extends ChangeNotifier {
     _source?.removeListener(_emptied);
     _source = null;
     _spoken = false;
+    answer.clear();
     silence();
   }
 
@@ -308,12 +424,14 @@ class VoiceController extends ChangeNotifier {
     _head = text.substring(0, at);
     _tail = text.substring(at);
     _written = text;
+    _words = '';
+    if (text.trim().isEmpty) answer.clear();
     _spoken = _spokenBefore = _spoken && text.trim().isNotEmpty;
     _source?.removeListener(_emptied);
     _source = draft..addListener(_emptied);
     _draft = draft..addListener(_edited);
     _become(VoicePhase.starting);
-    final on = await _device.start(_listener);
+    final on = await _device.start(_listener, answer);
     if (on && _phase == VoicePhase.starting) _become(VoicePhase.listening);
   }
 
@@ -492,6 +610,8 @@ class VoiceController extends ChangeNotifier {
         if (!dictating) return;
         _write(text.trim());
         if (_phase == VoicePhase.starting) _become(VoicePhase.listening);
+      case VoiceRecorded(:final sound):
+        if (dictating) answer.keep(_words, sound);
       case VoiceEnded(:final complete):
         final heard = dictating && _written != _original.text;
         final send = heard && complete ? _handOver : null;
@@ -522,6 +642,7 @@ class VoiceController extends ChangeNotifier {
             ),
           );
     _written = value.text;
+    _words = words;
     _spoken = _spokenBefore || words.isNotEmpty;
     _draft!.value = value;
   }
@@ -537,6 +658,7 @@ class VoiceController extends ChangeNotifier {
     _disposed = true;
     _part();
     _device.download.removeListener(_downloaded);
+    answer.removeListener(notifyListeners);
     _endPatience();
     _release();
     _source?.removeListener(_emptied);

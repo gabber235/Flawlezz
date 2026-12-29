@@ -10,11 +10,13 @@ import 'package:learner/scene_session.dart';
 import 'package:learner_ui/composition/bench/circuit.dart';
 import 'package:learner_ui/composition/engine.dart';
 
+import 'voice_fake.dart';
+
 typedef _Call = ({int expected, String operation, String scene});
 
 /// The rules of backend/convex/scenes.ts, with answers that can wait or get
 /// lost after the save landed.
-class _Store extends Fake implements Lessons {
+class _Store extends Fake with SilentLessons implements Lessons {
   final rows = <_Call>[];
   final calls = <_Call>[];
   Completer<void>? gate;

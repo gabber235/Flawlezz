@@ -356,8 +356,7 @@ class VoiceStatus extends StatelessWidget {
                       children: [
                         if (private)
                           TextSpan(
-                            text:
-                                '\nAudio stays on this device and isn’t saved.',
+                            text: '\n${_whereAudioGoes(voice)}',
                             style: TextStyle(
                               color: study.secondary,
                               fontSize: 13,
@@ -393,6 +392,17 @@ class VoiceStatus extends StatelessWidget {
     );
   }
 }
+
+String _whereAudioGoes(VoiceController voice) =>
+    switch ((VoiceDevice.online, voice.answer.hears)) {
+      (true, true) =>
+        'Audio goes online as you speak and to the tutor when you send.',
+      (true, false) =>
+        'Audio goes online as you speak. The tutor gets only your words.',
+      (false, true) =>
+        'Audio stays on your Mac until you send it to the tutor.',
+      (false, false) => 'Audio stays on this device and isn’t saved.',
+    };
 
 /// Keeps the newest dictated words in view in a field that uses the given
 /// controller. Words added in the middle of a draft leave its place alone.
