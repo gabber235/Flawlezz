@@ -593,7 +593,8 @@ class _GateState extends State<_Gate> {
         if (error case final reason?) ...[
           Text(
             restoring
-                ? 'We couldn’t check your sign-in.'
+                // A word joiner keeps the hyphen from ending a line.
+                ? 'We couldn’t check your sign-\u2060in.'
                 : 'Your lesson couldn’t close.',
             style: Study.of(context).title(32),
           ),

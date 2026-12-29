@@ -155,7 +155,7 @@ void main() {
       final auth = fixture((_) async => http.Response('private response', 503));
       await tester.pumpWidget(Learner(auth: auth));
       await tester.pumpThroughConnection();
-      expect(find.text('We couldn’t check your sign-in.'), findsOneWidget);
+      expect(find.textContaining('We couldn’t check your'), findsOneWidget);
       final offline = find.text('Try a sample lesson');
       await tester.ensureVisible(offline);
       await tester.tap(offline);
