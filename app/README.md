@@ -153,7 +153,7 @@ These use Fluid Speech Pro too, in full precision and through [sherpa-onnx](http
 
 `lib/sherpa.dart` copies the memory layout of the engine’s interface, so the engine’s version is pinned exactly. Compare that file with the engine’s `c-api.h` before moving to another version. To recognize a WAV file with the real model, see [local_speech_test.dart](tool/local_speech_test.dart).
 
-Both apps have been tried without a real microphone only: Linux with a recording played into a virtual one, Windows with recognition of a file on the build server.
+Neither has been tried with a real microphone. On Linux a recording played into a virtual one went through a whole lesson turn. On Windows only recognition itself is checked, by the preview workflow.
 
 ## Speech model on macOS
 
