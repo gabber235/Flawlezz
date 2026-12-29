@@ -382,13 +382,21 @@ class _MemoryStageState extends State<MemoryStage> {
             ],
           )
         else ...[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(child: heading),
-              const SizedBox(width: 12),
-              art,
-            ],
+          LayoutBuilder(
+            builder: (context, row) {
+              // The longest word needs about six times its letter size. The
+              // art gives way before that word would break in two.
+              final word = MediaQuery.textScalerOf(context).scale(34) * 6;
+              if (row.maxWidth - 128 < word) return heading;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(child: heading),
+                  const SizedBox(width: 12),
+                  art,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 14),
           about,
