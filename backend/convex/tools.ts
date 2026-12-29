@@ -377,6 +377,15 @@ export const homeTools = {
 	propose_next: proposeNext,
 };
 
+/** The tools whose result adds nothing to a reply that is already written. */
+export const filing: ReadonlySet<string> = new Set([
+	"remember",
+	"forget",
+	"grade",
+	"update_profile",
+	"propose_next",
+]);
+
 /** What the app may tell the learner about each tool at work: never what went in or came out. */
 const activities = {
 	remember: "noting",

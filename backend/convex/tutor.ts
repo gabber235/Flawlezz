@@ -23,6 +23,7 @@ import { namingRefusals } from "./refusals.ts";
 import { scriptedTutor } from "./scripted.ts";
 import {
 	drawDiagram,
+	filing,
 	homeTools,
 	networkDesk,
 	questionIn,
@@ -38,18 +39,37 @@ const noModel = () => {
 	throw new Error("The tutor's model is picked per turn in prepareCall");
 };
 
+type Part = { type: string; text?: string; toolName?: string };
+
+/** Whether a step holds a whole reply: its words, and besides them only what needs no more. */
+const saidAndFiled = (parts: readonly Part[]) => {
+	const calls = parts.filter((part) => part.type === "tool-call");
+	return (
+		calls.length > 0 &&
+		calls.every((call) => filing.has(call.toolName ?? "")) &&
+		!parts.some((part) => part.type === "tool-error") &&
+		parts.some((part) => part.type === "text" && part.text?.trim())
+	);
+};
+
 export const tutor = new Agent(components.agent, {
 	name: "Tutor",
 	instructions: tutorInstructions,
 	languageModel: mockModel({ doGenerate: noModel, doStream: noModel }),
 	tools: tutorTools,
 	// A turn may call a few tools before it answers. A question on screen is its answer: the
-	// tutor waits for the learner instead of talking on.
+	// tutor waits for the learner instead of talking on. So is a reply that files its notes
+	// after its words: another call to the model would only add waiting.
 	stopWhen: [
 		stepCountIs(6),
-		({ steps }) =>
-			steps.at(-1)?.toolResults.some((r) => questionIn(r) !== undefined) ??
-			false,
+		({ steps }) => {
+			const last = steps.at(-1);
+			return (
+				!!last &&
+				(last.toolResults.some((r) => questionIn(r) !== undefined) ||
+					saidAndFiled(last.content))
+			);
+		},
 	],
 	contextHandler: tutorContext,
 	rawRequestResponseHandler: onRawCall,
@@ -138,8 +158,8 @@ const asks = (part: { type: string; toolName?: string; output?: unknown }) =>
 		output: (part.output as { value?: unknown } | undefined)?.value,
 	}) !== undefined;
 
-// A turn saves at most two messages per step (stopWhen), after its prompt.
-const turnMessages = 20;
+// A turn saves a message per step (stopWhen) and one per tool it called, after its prompt.
+const turnMessages = 50;
 
 /**
  * Runs the reply to the conversation's last prompt again if it failed. The Agent repeats a
@@ -163,9 +183,15 @@ export async function answerAgain(
 	);
 	const prompt = page.find((m) => m.message?.role === "user");
 	const last = page[0];
+	// Every tool result is a message of its own, after the one that holds the words and calls.
+	const said = page.find((m) => m.message?.role !== "tool")?.message;
 	const answered =
 		(last?.message?.role === "assistant" && !last.tool) ||
-		(last?.message?.role === "tool" && last.message.content.some(asks));
+		(last?.message?.role === "tool" &&
+			(last.message.content.some(asks) ||
+				(said?.role === "assistant" &&
+					typeof said.content !== "string" &&
+					saidAndFiled(said.content))));
 	if (!prompt || answered) return false;
 	await checkPayer(ctx.db, conversation);
 	// Goes on from the steps the failed run saved.

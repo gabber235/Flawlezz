@@ -48,10 +48,16 @@ const recalled =
 const recalling =
 	"- Use recall when you need something about the learner that was not placed there.";
 const grading =
-	"- Every time the learner answers a question about an idea, call grade before you reply: again, hard, good or easy, by what the answer showed. Give each idea one short, stable name.";
+	"- Every time the learner answers a question about an idea, call grade in the same turn: again, hard, good or easy, by what the answer showed. Give each idea one short, stable name.";
 const profiling =
 	"- When the learner tells you their goal or exam date, update_profile.";
 const memory = (lines: string[]) => ["Memory:", ...lines].join("\n");
+
+// Whoever just spoke is waiting. A note filed first costs them a whole extra call to the model.
+const wordsFirst = (tools: string) =>
+	`Order of a turn:
+- The learner waits for your words, so write the whole reply first. After its last word, in that same message, call ${tools}, all at once. That ends your turn: add nothing after it.
+- Only recall and search_sources come before the words, when the reply needs what they find.`;
 
 export const tutorInstructions = [
 	identity,
@@ -59,6 +65,7 @@ export const tutorInstructions = [
 	asking,
 	speaking,
 	memory([remembering, recalled, recalling, grading, profiling]),
+	wordsFirst("grade, remember, forget and update_profile as needed"),
 	sourcing,
 	formatting,
 ].join("\n\n");
@@ -96,6 +103,7 @@ export const homeInstructions = [
 	home,
 	speaking,
 	memory([remembering, recalled, recalling, profiling]),
+	wordsFirst("propose_next, remember, forget and update_profile as needed"),
 	sourcing,
 	homeStyle,
 ].join("\n\n");

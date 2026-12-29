@@ -150,6 +150,48 @@ test("the network desk is opt-in and only a validated lesson request ends a turn
 	}
 });
 
+describe("a reply that files its notes after its words", () => {
+	const note = call("remember", { key: "goal", text: "Pass networking" });
+
+	test("ends the turn, so nobody waits for another call", async () => {
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		scriptedSteps.next = [
+			[
+				{ type: "text", text: leadIn },
+				note,
+				call("grade", { idea: "timeouts", grade: "good" }),
+			],
+		];
+		const threadId = await lessonAfter(t, ada, "It stays until it times out");
+		const { page: rows } = await read(ada, threadId);
+		expect(rows.at(-1)).toMatchObject({ status: "success", text: leadIn });
+		expect(scriptedPrompts).toHaveLength(1);
+		// The notes are kept, and there is nothing left to answer.
+		expect(await ada.query(api.notes.list, {})).toHaveLength(1);
+		expect(await ada.mutation(api.lessons.retry, { threadId })).toBe(false);
+	});
+
+	test("goes on when no words came yet, or a tool found something to use", async () => {
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		for (const first of [
+			[note],
+			[
+				{ type: "text" as const, text: "One moment." },
+				call("recall", { query: "goal" }),
+			],
+		]) {
+			scriptedPrompts.length = 0;
+			scriptedSteps.next = [first, [{ type: "text", text: leadIn }]];
+			const threadId = await lessonAfter(t, ada, "Where were we?");
+			expect(scriptedPrompts).toHaveLength(2);
+			const { page: rows } = await read(ada, threadId);
+			expect(rows.at(-1)?.text).toContain(leadIn);
+		}
+	});
+});
+
 describe("a question on screen", () => {
 	test("ends the turn, is one row with the tutor's words, and is answered in plain words", async () => {
 		const t = await testBackend();
