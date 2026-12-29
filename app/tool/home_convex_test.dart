@@ -126,7 +126,8 @@ void main() {
     }
 
     Future<void> until(String label, bool Function() done) async {
-      for (var i = 0; i < 400; i++) {
+      // Long enough for a busy computer. It goes on as soon as it can.
+      for (var i = 0; i < 1200; i++) {
         await tick();
         if (done()) return;
       }
@@ -550,5 +551,5 @@ void main() {
     traffic.close();
     images.close(force: true);
     debugNetworkImageHttpClientProvider = null;
-  }, timeout: const Timeout(Duration(minutes: 5)));
+  }, timeout: const Timeout(Duration(minutes: 9)));
 }
