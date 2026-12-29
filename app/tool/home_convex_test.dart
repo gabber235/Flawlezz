@@ -487,13 +487,14 @@ void main() {
 
     // Stopped as soon as it can be, a reply ends early and the chat goes on.
     HomeStage stage() => t.widget<HomeStage>(find.byType(HomeStage));
-    await t.enterText(find.byType(TextField), 'Wait');
+    await t.enterText(find.byType(TextField), 'Take your time');
     await t.pump();
     await tap('Send');
     await until('a reply to stop', () => stage().stop != null);
     await press('Stop');
     await until('the reply to end', () => stage().send != null);
     final ending = stage().turns.last;
+    debugPrint('Stopped at: ${ending.speaker.name} "${ending.text}"');
     if (ending.speaker == Speaker.learner) {
       expect(find.text('You stopped this reply.'), findsOneWidget);
     } else {

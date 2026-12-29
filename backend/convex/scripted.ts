@@ -112,8 +112,12 @@ function proposalFor(prompt: LanguageModelV4Prompt) {
 	return minutes >= 1 && minutes <= 180 ? scriptedRevision(minutes) : null;
 }
 
-const streaming = (contentSteps: LanguageModelV4Content[][]) =>
-	mockModel({ contentSteps, chunkDelayInMs: 20 });
+const streaming = (contentSteps: LanguageModelV4Content[][], pace = 20) =>
+	mockModel({ contentSteps, chunkDelayInMs: pace });
+
+/** Asked to take its time, the scripted tutor writes for seconds, so it can be stopped. */
+const paceFor = (prompt: LanguageModelV4Prompt) =>
+	/\btake your time\b/i.test(justSaid(prompt) ?? "") ? 250 : 20;
 
 /**
  * Stands in for the tutor's model only: a proposal is a propose_next call and a question an
@@ -136,13 +140,16 @@ export const scriptedTutor = (): LanguageModelV4 => {
 		const question = tools.includes("ask_question")
 			? questionFor(options.prompt)
 			: null;
-		return streaming([
-			question ?? [
-				proposal
-					? toolCall("propose_next", proposal)
-					: { type: "text", text: scriptedReply },
+		return streaming(
+			[
+				question ?? [
+					proposal
+						? toolCall("propose_next", proposal)
+						: { type: "text", text: scriptedReply },
+				],
 			],
-		]).doStream(options);
+			paceFor(options.prompt),
+		).doStream(options);
 	};
 	return model;
 };
