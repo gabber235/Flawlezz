@@ -459,8 +459,14 @@ void main() {
       'the drawing to be sent',
       () => traffic.writes.contains('drawings:save'),
     );
+    // The request is on its way, and only moves on between frames.
+    var kept = <Object?>[];
+    for (var i = 0; i < 20 && kept.isEmpty; i++) {
+      await tick();
+      kept = (await t.runAsync(() => local.rows('drawings')))!;
+    }
+    expect(kept, hasLength(1));
     await t.runAsync(() async {
-      expect(await local.rows('drawings'), hasLength(1));
       const storage = FlutterSecureStorage();
       for (final key in (await storage.readAll()).keys) {
         if (key.contains('.network')) await storage.delete(key: key);
