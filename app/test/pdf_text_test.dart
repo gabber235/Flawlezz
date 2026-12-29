@@ -143,6 +143,33 @@ void main() {
       ]).last,
       'Dose: 40 mg\nGroup 40',
     );
+    // One numbered exercise on each page is not a page number.
+    const words = ['clay', 'sand', 'silt', 'peat'];
+    for (final heading in ['Exercise', 'Practice question', 'Opgave']) {
+      expect(
+        tidyPages([
+          for (final (i, word) in words.indexed)
+            '$heading ${i + 1}\nWhy $word?\nHow $word?',
+        ]).last,
+        '$heading 4\nWhy peat?\nHow peat?',
+      );
+    }
+    for (final footer in [
+      'Page #',
+      'Soil · #',
+      '# of 4',
+      'Soil, page #',
+      '#',
+    ]) {
+      expect(
+        tidyPages([
+          for (final (i, word) in words.indexed)
+            'Why $word?\nHow $word?\n${footer.replaceAll('#', '${i + 1}')}',
+        ]).last,
+        'Why peat?\nHow peat?',
+        reason: footer,
+      );
+    }
     expect(tidyPages(['sodium chloride\npotassium nitrate']), [
       'sodium chloride\npotassium nitrate',
     ]);

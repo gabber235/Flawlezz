@@ -179,7 +179,8 @@ List<String> tidyPages(List<String> pages) {
 }
 
 /// Drops an edge line that most pages share. A number counts as shared when it
-/// goes up with the page, as page numbers do. Any other number is content.
+/// goes up with the page and is written as a page number. Any other number is
+/// content: a worksheet can have one numbered exercise on each page.
 void _dropRepeated(
   List<List<String>> pages,
   String Function(List<String>) edge,
@@ -199,15 +200,36 @@ void _dropRepeated(
   }
 }
 
-/// The line itself, and the line with each number told from its page's [index].
+/// Whether a line reads as a page number before and after the number itself:
+/// "3", "3 / 10", "3 of 10", "Page 3" or "Soil science · 3".
+bool _isPagination(String before, String after) {
+  final words = RegExp(r'\p{L}', unicode: true);
+  if (!words.hasMatch(before + after)) return true;
+  return RegExp(
+        r'(^|\P{L})(page|pg|p|pagina|página|pág|blz|bladzijde|seite)\.?\s*$',
+        unicode: true,
+        caseSensitive: false,
+      ).hasMatch(before) ||
+      after.trim().isEmpty && RegExp(r'[|·•–—]\s*$').hasMatch(before) ||
+      before.trim().isEmpty &&
+          (RegExp(r'^\s*[|·•–—]').hasMatch(after) ||
+              RegExp(r'^\s*(of|van|von|de|sur)\s*\d+$').hasMatch(after));
+}
+
+/// The line itself, and the line with each page number told from its page's
+/// [index].
 Set<String> _shapes(String line, int index) => {
   line,
   for (final number in RegExp(r'\d{1,6}').allMatches(line))
-    line.replaceRange(
-      number.start,
-      number.end,
-      '\u0000${int.parse(number[0]!) - index}',
-    ),
+    if (_isPagination(
+      line.substring(0, number.start),
+      line.substring(number.end),
+    ))
+      line.replaceRange(
+        number.start,
+        number.end,
+        '\u0000${int.parse(number[0]!) - index}',
+      ),
 };
 
 /// The line length that half of the page's characters reach. One long table row
