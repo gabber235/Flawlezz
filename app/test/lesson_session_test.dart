@@ -1403,14 +1403,35 @@ void main() {
     testWidgets('an answer that did arrive is not offered again', (t) async {
       await visit(t, asked);
       await t.enterText(find.byType(TextField), 'It bends');
-      await t.pump(const Duration(seconds: 2));
+      await t.pump();
+      await tap(t, find.byTooltip('Send answer'));
       await t.pumpWidget(const SizedBox());
 
-      await visit(t, [...asked, request(1, 'It bends'), reply(1, 'Why?')]);
+      // It takes a moment to arrive, and by then the lesson went on elsewhere.
+      await visit(t, asked);
+      expect(answer(t), 'It bends');
+      lessons.controller.add([
+        ...asked,
+        request(1, 'It bends'),
+        reply(1, 'Why?'),
+        request(2, 'Glass is slower'),
+        reply(2, 'And then?'),
+      ]);
+      await t.pumpAndSettle();
       expect(answer(t), '');
       await t.pumpWidget(const SizedBox());
       await visit(t, asked);
       expect(answer(t), '');
+    });
+
+    testWidgets('the same answer to another question stays', (t) async {
+      final again = [...asked, request(1, 'Yes'), reply(1, 'And now?')];
+      await visit(t, again);
+      await t.enterText(find.byType(TextField), 'Yes');
+      await t.pump(const Duration(seconds: 2));
+      await t.pumpWidget(const SizedBox());
+      await visit(t, again);
+      expect(answer(t), 'Yes');
     });
 
     testWidgets('a sent answer leaves nothing on the device', (t) async {
@@ -1456,9 +1477,19 @@ void main() {
   testWidgets('an answer that arrived after leaving is not offered again', (
     t,
   ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final drafts = SceneDrafts(testAuth(), 'learner');
+    await open(t, resume: true, drafts: drafts);
+    lessons.controller.add([request(0, 'First'), reply(0, 'Next?')]);
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'My answer');
+    await t.pump();
+    await tap(t, find.byTooltip('Send answer'));
+    await t.pumpWidget(const SizedBox());
     await open(
       t,
       resume: true,
+      drafts: drafts,
       opening: (text: 'My answer', picture: null, material: null),
     );
     lessons.controller.add([

@@ -124,8 +124,8 @@ class _LessonSessionState extends State<LessonSession> {
   /// Keeps the answer on this device until it is sent.
   KeptWords? words;
 
-  /// The draft was written on an earlier visit to this lesson.
-  late bool returned = widget.threadId != null && widget.opening != null;
+  /// An answer from an earlier visit that was on its way when it ended.
+  Words? arriving;
 
   /// The text that opened the Library, when it was dropped here.
   List<XFile>? dropped;
@@ -199,23 +199,27 @@ class _LessonSessionState extends State<LessonSession> {
     words = widget.drafts?.words(thread!, draft);
     final kept = await words?.restore();
     if (kept == null || !active) return;
-    draft.value = TextEditingValue(
-      text: kept,
-      selection: TextSelection.collapsed(offset: kept.length),
-    );
-    returned = true;
-    if (exchanges.isNotEmpty) _dropArrived();
+    if (draft.text.isEmpty) {
+      draft.value = TextEditingValue(
+        text: kept.text,
+        selection: TextSelection.collapsed(offset: kept.text.length),
+      );
+    }
+    if (kept.after != null) arriving = kept;
+    _dropArrived();
   }
 
-  /// An answer from an earlier visit was left while it could still arrive, and
-  /// it did.
+  /// Takes away an answer from an earlier visit that did arrive.
   void _dropArrived() {
-    if (!returned) return;
-    returned = false;
-    if (!picture.held &&
-        material == null &&
-        exchanges.lastOrNull?.request == draft.text.trim()) {
+    final sent = arriving;
+    if (sent == null) return;
+    final text = sent.text.trim();
+    if (exchanges.any((e) => e.order > sent.after! && e.request == text)) {
+      arriving = null;
+      if (draft.text.trim() != text) return;
       draft.clear();
+      picture.clear();
+      material = null;
     }
   }
 
@@ -473,6 +477,8 @@ class _LessonSessionState extends State<LessonSession> {
         picture: shown?.url,
         material: added,
       );
+      arriving = null;
+      words?.sending(pending!.after);
       await widget.lessons.send(
         thread!,
         text,

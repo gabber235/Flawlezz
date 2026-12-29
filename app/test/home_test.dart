@@ -382,6 +382,21 @@ void main() {
     expect(find.text('Keep this draft'), findsOneWidget);
   });
 
+  testWidgets('writing on Home for more than an hour is not being away', (
+    t,
+  ) async {
+    await openTutor(t);
+    now = now.add(const Duration(minutes: 90));
+    await t.enterText(find.byType(TextField), 'Still thinking');
+    await t.pump(const Duration(seconds: 2));
+    await t.pumpThroughConnection();
+    await t.pumpWidget(const SizedBox());
+    now = now.add(const Duration(minutes: 1));
+    await openTutor(t);
+    expect(find.text('Still thinking'), findsOneWidget);
+    expect(tutor.opens.toSet(), hasLength(1));
+  });
+
   testWidgets('an unsent message is still there after the app was closed', (
     t,
   ) async {

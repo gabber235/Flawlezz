@@ -299,6 +299,7 @@ class NetworkLessonState extends State<NetworkLesson> {
     final goodbye = CanvasLeaving()..dispatch(context);
     setState(() => leaving = true);
     await goodbye.ready;
+    if (!mounted) return;
     if (await settle()) await widget.leave();
     if (mounted) setState(() => leaving = false);
   }

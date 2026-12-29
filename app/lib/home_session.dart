@@ -98,10 +98,11 @@ class _HomeSessionState extends State<HomeSession> {
   late final KeptWords? words = widget.drafts?.homeWords(
     draft,
     () => visit.key,
+    onKept: _atWork,
   );
 
-  /// The draft was written before the app was last closed.
-  bool returned = false;
+  /// A message that was on its way when the app closed.
+  Words? arriving;
   StreamSubscription<List<Turn>>? feed;
   Timer? timeout;
   final backoff = Backoff();
@@ -195,20 +196,49 @@ class _HomeSessionState extends State<HomeSession> {
   Future<void> _restoreWords() async {
     final kept = await words?.restore();
     if (kept == null || !active) return;
-    draft.value = TextEditingValue(
-      text: kept,
-      selection: TextSelection.collapsed(offset: kept.length),
-    );
-    returned = true;
-    if (received) _dropArrived();
+    if (draft.text.isEmpty) {
+      draft.value = TextEditingValue(
+        text: kept.text,
+        selection: TextSelection.collapsed(offset: kept.text.length),
+      );
+    }
+    if (kept.after != null) arriving = kept;
+    _dropArrived();
   }
 
-  /// A message that was on its way when the app closed did arrive.
+  /// Takes away a message that did arrive after the app closed.
   void _dropArrived() {
-    if (!returned) return;
-    returned = false;
-    final last = turns.where((t) => t.speaker == Speaker.learner).lastOrNull;
-    if (!picture.held && last?.text == draft.text.trim()) draft.clear();
+    final sent = arriving;
+    if (sent == null) return;
+    final text = sent.text.trim();
+    if (turns.any(
+      (t) =>
+          t.speaker == Speaker.learner &&
+          t.order > sent.after! &&
+          t.text == text,
+    )) {
+      arriving = null;
+      if (draft.text.trim() == text) draft.clear();
+    }
+  }
+
+  /// Someone who is writing is not away. Without this the visit would count
+  /// from when it was opened, and a crash would take the words along.
+  void _atWork() {
+    final at = widget.now();
+    if (hidden ||
+        !active ||
+        at.difference(visit.awaySince) < const Duration(minutes: 1)) {
+      return;
+    }
+    _run(quietly: true, () async {
+      visit.awaySince = at;
+      try {
+        await widget.save(visit);
+      } on AuthFailure {
+        // The words are kept, and the next ones try again.
+      }
+    });
   }
 
   /// Home works without this, so a failure only leaves the offer out.
@@ -315,7 +345,7 @@ class _HomeSessionState extends State<HomeSession> {
         draft.clear();
         picture.clear();
         turns = [];
-        sent = late = null;
+        sent = late = arriving = null;
         stopping = null;
         thread = null;
       }
@@ -540,7 +570,8 @@ class _HomeSessionState extends State<HomeSession> {
     final after = turns.last.order;
     // Until it has an address, no message can be taken for this one.
     sent = (after: after, text: text, picture: picture.held ? '' : null);
-    late = null;
+    late = arriving = null;
+    words?.sending(after);
     notice = null;
     refused = false;
     _arm();

@@ -401,23 +401,19 @@ class VoiceController extends ChangeNotifier {
   Future<void> partWith() async {
     settle();
     if (_phase != VoicePhase.finishing) return;
-    final settled = Completer<void>();
-    void look() {
-      if (_phase != VoicePhase.finishing && !settled.isCompleted) {
-        settled.complete();
-      }
-    }
-
-    addListener(look);
-    // Being disposed cancels the timer, and then nobody is waiting any more.
-    _farewellEnds?.cancel();
-    _farewellEnds = Timer(parting, silence);
-    await settled.future;
-    _farewellEnds?.cancel();
-    if (!_disposed) removeListener(look);
+    _partingEnds ??= Timer(parting, silence);
+    await (_parted ??= Completer()).future;
   }
 
-  Timer? _farewellEnds;
+  Timer? _partingEnds;
+  Completer<void>? _parted;
+
+  void _part() {
+    _partingEnds?.cancel();
+    _partingEnds = null;
+    _parted?.complete();
+    _parted = null;
+  }
 
   /// Ends listening when the learner turns to another app.
   ///
@@ -450,6 +446,7 @@ class VoiceController extends ChangeNotifier {
     _handOver = handOver;
     _phase = next;
     _message = message;
+    if (next != VoicePhase.finishing) _part();
     notifyListeners();
   }
 
@@ -508,7 +505,7 @@ class VoiceController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _farewellEnds?.cancel();
+    _part();
     _endPatience();
     _release();
     _source?.removeListener(_emptied);

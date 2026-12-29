@@ -46,8 +46,18 @@ class SceneDrafts {
   );
 
   /// The words of an unsent message on Home, for the visit with this key.
-  KeptWords homeWords(TextEditingController draft, String Function() visit) =>
-      KeptWords(_auth.storage, '${_key('home')}$_words', draft, visit);
+  /// [onKept] hears that the learner is still at work.
+  KeptWords homeWords(
+    TextEditingController draft,
+    String Function() visit, {
+    required void Function() onKept,
+  }) => KeptWords(
+    _auth.storage,
+    '${_key('home')}$_words',
+    draft,
+    visit,
+    onKept: onKept,
+  );
 
   /// Leaves none of this account's drawings and unsent words on the device, for
   /// when the learner signs out. Work that is not saved with the account yet stays,
@@ -56,6 +66,11 @@ class SceneDrafts {
     final storage = _auth.storage;
     // The list in a key ends with the lesson.
     final mine = _key('').replaceFirst(RegExp(r'""\]$'), '');
+    // Each on its own, so a slow device does not keep the others here.
+    await Future.wait([
+      for (final key in KeptWords.landing.toList())
+        if (key.startsWith(mine)) _try(() => KeptWords.erase(storage, key)),
+    ]);
     try {
       final all = await storage.readAll().timeout(patience);
       for (final MapEntry(:key, :value) in all.entries.toList()) {
@@ -74,7 +89,9 @@ class SceneDrafts {
   /// Leaves nothing of a deleted lesson on this device.
   Future<void> forget(String threadId) async {
     await clear(threadId);
-    await _try(() => _auth.storage.delete(key: '${_key(threadId)}$_words'));
+    await _try(
+      () => KeptWords.erase(_auth.storage, '${_key(threadId)}$_words'),
+    );
     await _try(network(threadId).forget);
   }
 
