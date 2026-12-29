@@ -52,6 +52,8 @@ export default defineSchema({
 		preview: v.optional(v.string()),
 		// When the learner finished the lesson. Saying something in it again clears this.
 		finishedAt: v.optional(v.number()),
+		// The turn whose reply the learner last stopped, by the order of its messages.
+		stoppedOrder: v.optional(v.number()),
 	})
 		.index("by_thread", ["threadId"])
 		.index("by_user", ["userId"])
@@ -134,6 +136,8 @@ export default defineSchema({
 		starts: v.optional(
 			v.array(v.object({ proposalId: v.string(), threadId: v.string() })),
 		),
+		// The turn whose reply the learner last stopped, by the order of its messages.
+		stoppedOrder: v.optional(v.number()),
 	})
 		.index("by_user_visit", ["userId", "visitKey"])
 		.index("by_thread", ["threadId"])

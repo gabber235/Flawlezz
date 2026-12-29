@@ -178,3 +178,72 @@ export async function answerAgain(
 	});
 	return true;
 }
+
+/**
+ * Stops the reply being written, also one that has not begun. What the learner could already
+ * read stays as the tutor's reply, so both still have it in the next turn. Returns the order of
+ * the turn it stopped, or null when there was no reply to stop: one that just finished is left
+ * as it is.
+ */
+export async function stopReply(
+	ctx: MutationCtx,
+	{ threadId, userId }: Omit<Conversation, "place">,
+): Promise<number | null> {
+	const { page } = await ctx.runQuery(
+		components.agent.messages.listMessagesByThreadId,
+		{
+			threadId,
+			order: "desc",
+			statuses: ["success"],
+			paginationOpts: { numItems: turnMessages, cursor: null },
+		},
+	);
+	const prompt = page.find((m) => m.message?.role === "user");
+	if (!prompt) return null;
+	const { order } = prompt;
+	const written = await textSoFar(ctx, threadId, order);
+	const stopped = await ctx.runMutation(components.agent.streams.abortByOrder, {
+		threadId,
+		order,
+		reason: "Stopped by the learner",
+	});
+	if (!stopped) return null;
+	if (written) {
+		await tutor.saveMessage(ctx, {
+			threadId,
+			userId,
+			promptMessageId: prompt._id,
+			message: { role: "assistant", content: written },
+			skipEmbeddings: true,
+		});
+	}
+	return order;
+}
+
+/** The words of the reply being written at `order`, those before and after a tool apart. */
+async function textSoFar(ctx: MutationCtx, threadId: string, order: number) {
+	const live = await ctx.runQuery(components.agent.streams.list, {
+		threadId,
+		startOrder: order,
+		statuses: ["streaming"],
+	});
+	let text = "";
+	for (const { streamId } of live) {
+		let cursor = 0;
+		// Each read holds a limited number of bytes.
+		for (;;) {
+			const deltas = await ctx.runQuery(components.agent.streams.listDeltas, {
+				threadId,
+				cursors: [{ streamId, cursor }],
+			});
+			const last = deltas.at(-1);
+			if (!last) break;
+			cursor = last.end;
+			for (const part of deltas.flatMap((d) => d.parts)) {
+				if (part.type === "text-start" && text) text += "\n\n";
+				if (part.type === "text-delta") text += part.delta;
+			}
+		}
+	}
+	return text.trim();
+}

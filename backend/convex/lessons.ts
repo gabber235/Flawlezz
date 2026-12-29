@@ -20,7 +20,7 @@ import { checkPayer, payerFor } from "./conversations.ts";
 import { sayOnce } from "./pictures.ts";
 import { type Provider, provider } from "./schema.ts";
 import { shownMessages } from "./shown.ts";
-import { answerAgain, tutor } from "./tutor.ts";
+import { answerAgain, stopReply, tutor } from "./tutor.ts";
 
 const lessonOf = (ctx: QueryCtx, threadId: string) =>
 	ctx.db
@@ -169,8 +169,25 @@ export const finish = mutation({
 export const retry = mutation({
 	args: { threadId: v.string() },
 	returns: v.boolean(),
-	handler: async (ctx, args): Promise<boolean> =>
-		answerAgain(ctx, await ownLesson(ctx, args.threadId)),
+	handler: async (ctx, args): Promise<boolean> => {
+		const lesson = await ownLesson(ctx, args.threadId);
+		const answering = await answerAgain(ctx, lesson);
+		if (answering) await ctx.db.patch(lesson._id, { stoppedOrder: undefined });
+		return answering;
+	},
+});
+
+/** Stops the tutor's reply. What was already written stays. False when it was finished. */
+export const stop = mutation({
+	args: { threadId: v.string() },
+	returns: v.boolean(),
+	handler: async (ctx, args): Promise<boolean> => {
+		const lesson = await ownLesson(ctx, args.threadId);
+		const stoppedOrder = await stopReply(ctx, lesson);
+		if (stoppedOrder === null) return false;
+		await ctx.db.patch(lesson._id, { stoppedOrder });
+		return true;
+	},
 });
 
 /**

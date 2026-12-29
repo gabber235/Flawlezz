@@ -21,7 +21,7 @@ import { sayOnce } from "./pictures.ts";
 import { profileSection } from "./profile.ts";
 import { provider } from "./schema.ts";
 import { shownMessages, shownTurn, spelledOut } from "./shown.ts";
-import { answerAgain, tutor } from "./tutor.ts";
+import { answerAgain, stopReply, tutor } from "./tutor.ts";
 
 const visitOf = (ctx: QueryCtx, threadId: string) =>
 	ctx.db
@@ -279,8 +279,25 @@ export const send = mutation({
 export const retry = mutation({
 	args: { threadId: v.string() },
 	returns: v.boolean(),
-	handler: async (ctx, args): Promise<boolean> =>
-		answerAgain(ctx, await ownVisit(ctx, args.threadId)),
+	handler: async (ctx, args): Promise<boolean> => {
+		const visit = await ownVisit(ctx, args.threadId);
+		const answering = await answerAgain(ctx, visit);
+		if (answering) await ctx.db.patch(visit._id, { stoppedOrder: undefined });
+		return answering;
+	},
+});
+
+/** Stops the tutor's reply in this visit, as lessons.stop does. */
+export const stop = mutation({
+	args: { threadId: v.string() },
+	returns: v.boolean(),
+	handler: async (ctx, args): Promise<boolean> => {
+		const visit = await ownVisit(ctx, args.threadId);
+		const stoppedOrder = await stopReply(ctx, visit);
+		if (stoppedOrder === null) return false;
+		await ctx.db.patch(visit._id, { stoppedOrder });
+		return true;
+	},
 });
 
 /**

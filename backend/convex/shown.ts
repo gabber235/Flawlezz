@@ -127,10 +127,14 @@ function shownStreams(streams: Awaited<ReturnType<typeof syncStreams>>) {
  */
 export async function shownMessages(
 	ctx: QueryCtx,
-	conversation: { threadId: string; openingMessageId?: string },
+	conversation: {
+		threadId: string;
+		openingMessageId?: string;
+		stoppedOrder?: number;
+	},
 	args: { paginationOpts: PaginationOptions; streamArgs?: StreamArgs },
 ) {
-	const { threadId, openingMessageId } = conversation;
+	const { threadId, openingMessageId, stoppedOrder } = conversation;
 	const page = await listUIMessages(ctx, components.agent, {
 		threadId,
 		paginationOpts: args.paginationOpts,
@@ -143,5 +147,7 @@ export async function shownMessages(
 		...page,
 		page: page.page.filter((m) => m.id !== openingMessageId).map(shownTurn),
 		streams: shownStreams(streams),
+		// The turn the learner stopped: no reply to it is coming.
+		stopped: stoppedOrder ?? null,
 	};
 }
