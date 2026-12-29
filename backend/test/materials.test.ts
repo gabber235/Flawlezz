@@ -308,6 +308,52 @@ describe("Study this", () => {
 		expect(home).not.toContain("Note from the app: the learner has not");
 	});
 
+	test("what the learner wants from it is their first message, and the tutor answers that", async () => {
+		const t = await testBackend();
+		const ada = await signIn(t, "ada@example.test");
+		await ada.as.mutation(api.notes.save, { key: "valves", text: secret });
+		const id = await add(ada.as);
+		const press = () =>
+			ada.as.mutation(api.materials.study, {
+				id,
+				launchKey: "launch-0001",
+				provider: "openrouter",
+				ask: "  Why does it close at 40 kPa?\n",
+			});
+		const { threadId } = await press();
+		expect(await press()).toEqual({ threadId });
+		await settle(t);
+
+		expect(await said(ada.as, threadId)).toEqual([
+			["user", "Why does it close at 40 kPa?"],
+			["assistant", scriptedReply],
+		]);
+		const [note, asked] = lastUserTexts();
+		expect(note).toContain(secret);
+		expect(note).not.toContain("has not said anything yet");
+		expect(asked).toStartWith("Why does it close at 40 kPa?");
+		// The Library names the lesson, so a question does not hide what it is about.
+		const listed = await ada.as.query(api.lessons.list, {
+			paginationOpts: page,
+		});
+		expect(listed.page.map((l) => [l.threadId, l.preview])).toEqual([
+			[threadId, "Valves"],
+		]);
+	});
+
+	test("words that are only spaces leave the opening to the tutor", async () => {
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		const { threadId } = await ada.mutation(api.materials.study, {
+			id: await add(ada),
+			launchKey: "launch-0001",
+			provider: "openrouter",
+			ask: " \n",
+		});
+		await settle(t);
+		expect(await said(ada, threadId)).toEqual([["assistant", scriptedReply]]);
+	});
+
 	test("a text cannot close its own reference block", async () => {
 		const t = await testBackend();
 		const { as: ada } = await signIn(t, "ada@example.test");

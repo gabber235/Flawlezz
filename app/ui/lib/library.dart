@@ -82,6 +82,7 @@ class LibraryStage extends StatefulWidget {
     this.open,
     this.draft,
     this.attach = false,
+    this.ask,
   });
 
   /// Null while they load, or when loading failed with [error]. Going back to
@@ -109,8 +110,9 @@ class LibraryStage extends StatefulWidget {
   final Future<void> Function(SavedSource source) delete;
 
   /// Starts a lesson on a source, then leaves this screen, which stays locked
-  /// meanwhile. The key works as it does for [save].
-  final Future<void> Function(SavedSource source, String key) study;
+  /// meanwhile. `ask` is what the learner wants from it, and empty when the
+  /// tutor should open the lesson. The key works as it does for [save].
+  final Future<void> Function(SavedSource source, String key, String ask) study;
   final SourceLimits limits;
 
   /// The source to start on.
@@ -124,6 +126,10 @@ class LibraryStage extends StatefulWidget {
   /// study. The shelf then offers a file or pasted text directly, and [back]
   /// returns to the tutor. Saving and starting stay separate, explicit steps.
   final bool attach;
+
+  /// What the learner was already writing to the tutor. It starts as their
+  /// first message about a source, and changes made here stay in it.
+  final TextEditingController? ask;
 
   @override
   State<LibraryStage> createState() => _LibraryStageState();
@@ -235,6 +241,7 @@ class _LibraryStageState extends State<LibraryStage> {
   final asked = GlobalKey();
   final title = TextEditingController(), text = TextEditingController();
   final titleFocus = FocusNode(), textFocus = FocusNode();
+  late final ask = widget.ask ?? TextEditingController();
   final _random = Random.secure();
 
   _View view = _Shelf();
@@ -246,7 +253,7 @@ class _LibraryStageState extends State<LibraryStage> {
   /// The title a file gave, which the next file may replace.
   String? fileTitle;
   ({SourceDraft draft, String key})? attempt;
-  final lessonKeys = <String, String>{};
+  final lessonKeys = <(String source, String ask), String>{};
   ({SavedSource source, int index})? leaving;
 
   bool get dirty => title.text.trim().isNotEmpty || text.text.trim().isNotEmpty;
@@ -294,6 +301,7 @@ class _LibraryStageState extends State<LibraryStage> {
   void dispose() {
     title.dispose();
     text.dispose();
+    if (widget.ask == null) ask.dispose();
     titleFocus.dispose();
     textFocus.dispose();
     super.dispose();
@@ -414,6 +422,8 @@ class _LibraryStageState extends State<LibraryStage> {
   void _show(SavedSource source, [String? known]) {
     final page = _Reading(source, known);
     view = page;
+    // A question about one source is not about the next.
+    if (widget.ask == null) ask.clear();
     leaving = null;
     if (known == null) _read(page);
   }
@@ -432,10 +442,12 @@ class _LibraryStageState extends State<LibraryStage> {
     });
   }
 
-  void _study(SavedSource source) => _do(
-    _Work.starting,
-    () => widget.study(source, lessonKeys.putIfAbsent(source.id, _key)),
-  );
+  void _study(SavedSource source) {
+    final words = ask.text.trim();
+    // The same request again is a retry. With other words it is a new lesson.
+    final key = lessonKeys.putIfAbsent((source.id, words), _key);
+    _do(_Work.starting, () => widget.study(source, key, words));
+  }
 
   Future<void> _deleteSource(SavedSource source) async {
     final index = widget.sources?.indexWhere((row) => row.id == source.id);
@@ -975,6 +987,26 @@ class _LibraryStageState extends State<LibraryStage> {
             no: 'Keep it',
           )
         else ...[
+          TextField(
+            controller: ask,
+            readOnly: !idle,
+            minLines: 1,
+            maxLines: 5,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            style: TextStyle(color: s.ink, fontSize: 17, height: 1.4),
+            decoration:
+                _field(
+                  s,
+                  'Message to your tutor (optional)',
+                  null,
+                  'Ask a question or say what you’d like to focus on.',
+                ).copyWith(
+                  // On one line, also on a phone.
+                  helperStyle: TextStyle(color: s.secondary, fontSize: 14),
+                ),
+          ),
+          const SizedBox(height: 16),
           LessonKey(
             label: work == _Work.starting ? 'Starting…' : 'Study this',
             icon: Icons.play_arrow_rounded,

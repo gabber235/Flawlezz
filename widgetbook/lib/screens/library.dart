@@ -129,7 +129,7 @@ Measure the diameter at breast height, 1.3 metres above the ground. On a slope, 
           ],
         );
       },
-      study: (_, _) async =>
+      study: (_, _, _) async =>
           throw const LibraryFailure('Lessons don’t start in this preview.'),
     ),
   );

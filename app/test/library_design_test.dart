@@ -104,7 +104,7 @@ void main() {
             pick: () async => file,
             save: (draft, _) async => book('new', draft.title, 900),
             delete: (_) async {},
-            study: (_, _) async {},
+            study: (_, _, _) async {},
           ),
         ),
       ),
@@ -164,6 +164,14 @@ void main() {
         await state('loading');
         await state('failed', error: 'Couldn’t reach Flawlezz.');
         await state('detail', sources: books, open: books[1]);
+        await t.enterText(
+          find.byType(TextField),
+          'Explain why clay swells, and what that does to a foundation. '
+          'I have an exam question about it.',
+        );
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+        await shoot(t, 'asking $look'.replaceAll(' ', '-'));
         await state('add', sources: books, draft: (title: '', text: 'Clay.'));
         await state('pages', sources: books, file: textbook);
         expect(find.text('Choose pages'), findsOneWidget);

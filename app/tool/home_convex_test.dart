@@ -361,13 +361,22 @@ void main() {
     await tap('Library');
     await tap('Home');
     await home(1);
-    await library();
+    // What was typed to the tutor goes along with the material.
+    const wanted = 'Why do they forget them?';
+    await type(wanted);
+    await t.tap(find.byIcon(Icons.attach_file_rounded).hitTestable());
+    await tap('Study material');
     await tap(title);
     await see(source);
+    await see(wanted);
     await tap('Study this');
     await see(AuthFailure.unavailable.message);
     await tap('Study this');
     await lesson(1);
+    expect(
+      t.widget<LessonStage>(find.byType(LessonStage)).exchanges.single.request,
+      wanted,
+    );
     await t.runAsync(() async {
       expect(await local.rows('materials'), hasLength(1));
       expect(await local.rows('materialTexts'), hasLength(1));

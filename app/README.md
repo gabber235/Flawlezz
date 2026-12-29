@@ -73,7 +73,7 @@ Open **Library** on Home and choose **Add material**. Paste your notes, choose a
 
 A PDF that is too long for one text opens **Choose pages** first. Each page keeps its number as a heading, so the tutor can refer to it. The app takes the text only: pictures, scanned pages and the layout of tables are left out, and a PDF with a password can't be opened. For a scan, add a picture of one page to a message instead. [PDFium](https://pub.dev/packages/pdfium_dart) does the reading and is downloaded, at a pinned checksum, during the build.
 
-**Study this** starts a lesson with the connection shown on the page. The full text goes to your AI provider on every turn, which can increase costs. Removing a book from the Library leaves a copy in lessons you already started. Model logs can also contain the text. You can turn off new logs in Connections.
+**Study this** starts a lesson with the connection shown on the page. The field above it is prefilled with any draft from the tutor chat and becomes the learner’s first message in the new lesson, or the tutor starts the lesson if the field is empty. The full text goes to your AI provider on every turn, which can increase costs. Removing a book from the Library leaves a copy in lessons you already started. Model logs can also contain the text. You can turn off new logs in Connections.
 
 ## Show your tutor a picture
 

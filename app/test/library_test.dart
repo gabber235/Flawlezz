@@ -33,8 +33,10 @@ class Library extends StatefulWidget {
     this.error,
     this.limits,
     this.attach = false,
+    this.ask,
   });
   final bool attach;
+  final TextEditingController? ask;
   final SourceDraft? draft;
   final String? error;
   final SourceLimits? limits;
@@ -49,7 +51,8 @@ class LibraryState extends State<Library> {
     source('b', 'Tree species'),
   ];
   final reads = <String, Completer<String>>{};
-  final saves = <(SourceDraft, String)>[], lessons = <(String, String)>[];
+  final saves = <(SourceDraft, String)>[],
+      lessons = <(String, String, String)>[];
   final deletes = <String>[];
   Completer<SourceFile?>? picker;
   Completer<void>? hold;
@@ -73,6 +76,7 @@ class LibraryState extends State<Library> {
         (title: 120, text: 40000, sources: 100, total: 1000000),
     draft: widget.draft,
     attach: widget.attach,
+    ask: widget.ask,
     back: () => exits++,
     retry: () => retries++,
     read: (source) => (reads[source.id] = Completer()).future,
@@ -95,8 +99,8 @@ class LibraryState extends State<Library> {
           if (row.id != source.id) row,
       ]);
     },
-    study: (source, key) async {
-      lessons.add((source.id, key));
+    study: (source, key, ask) async {
+      lessons.add((source.id, key, ask));
       await reach();
     },
   );
@@ -308,6 +312,52 @@ void main() {
       final [first, second] = library.lessons;
       expect(second, first);
       expect(first.$2, matches(r'^[A-Za-z0-9_-]{24}$'));
+    });
+  });
+
+  group('saying what to study', () {
+    const label = 'Message to your tutor (optional)';
+
+    testWidgets('goes along, and other words start another lesson', (t) async {
+      final library = await open(t);
+      library.failure = const LibraryFailure(offline);
+      await t.enterText(field(label), ' Why does clay swell?\n');
+      await tap(t, key('Study this'));
+      // The words stay to try again with.
+      expect(find.textContaining('Why does clay swell?'), findsOneWidget);
+      await tap(t, key('Study this'));
+      await t.enterText(field(label), 'And sand?');
+      await tap(t, key('Study this'));
+      final [first, again, other] = library.lessons;
+      expect((first.$1, first.$3), ('a', 'Why does clay swell?'));
+      expect(again, first);
+      expect(other.$3, 'And sand?');
+      expect(other.$2, isNot(first.$2));
+    });
+
+    testWidgets('a question about one source is not about the next', (t) async {
+      final library = await open(t);
+      await t.enterText(field(label), 'Why does clay swell?');
+      await tap(t, find.text('Library'));
+      await tap(t, find.text('Tree species'));
+      library.reads['b']!.complete('Oak and beech.');
+      await t.pumpAndSettle();
+      await tap(t, key('Study this'));
+      expect(library.lessons.single, ('b', library.lessons.single.$2, ''));
+    });
+
+    testWidgets('starts with what was written to the tutor', (t) async {
+      final draft = TextEditingController(text: 'Explain the last part');
+      addTearDown(draft.dispose);
+      final library = await show(t, library: Library(attach: true, ask: draft));
+      await tap(t, find.text('Soil and water'));
+      library.reads['a']!.complete('Clay holds water.');
+      await t.pumpAndSettle();
+      expect(find.text('Explain the last part'), findsOneWidget);
+      await t.enterText(field(label), 'Explain clay');
+      expect(draft.text, 'Explain clay');
+      await tap(t, key('Study this'));
+      expect(library.lessons.single.$3, 'Explain clay');
     });
   });
 

@@ -535,6 +535,14 @@ class _HomeSessionState extends State<HomeSession> {
     if (mounted) await _exit(() => widget.onLesson(lesson));
   }
 
+  /// Enters a lesson that took the draft along as its first message.
+  Future<void> _enterAsking(ActiveLesson lesson) async {
+    await widget.onStarted(lesson);
+    if (!mounted) return;
+    draft.clear();
+    await _exit(() => widget.onLesson(lesson));
+  }
+
   void _loadHistory(_History current) {
     if (busy) return;
     history = current;
@@ -594,9 +602,10 @@ class _HomeSessionState extends State<HomeSession> {
     if (library || attaching) {
       return LibraryScreen(
         attach: attaching,
+        ask: attaching ? draft : null,
         auth: widget.auth,
         provider: visit.provider,
-        enter: _enter,
+        enter: attaching ? _enterAsking : _enter,
         back: () => setState(() => attaching = library = false),
         onExpired: () => _run(() => _exit(widget.onExpired)),
       );

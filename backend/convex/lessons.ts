@@ -43,7 +43,8 @@ export async function ownLesson(ctx: QueryCtx, threadId: string) {
  * is about, the tutor speaks first: the note is the first turn's prompt, hidden from the
  * learner, and its reply is scheduled in the same transaction. Such a lesson is listed from the
  * start under `opening.title`, the step the learner agreed to or the material they study;
- * lessons.send keeps that preview. `opening.launch` marks a lesson on a material. Without
+ * lessons.send keeps that preview. `opening.launch` marks a lesson on a material. With
+ * `opening.ask` the learner speaks first: it is saved after the note and gets the reply. Without
  * `opening` the lesson waits for the learner's first message.
  */
 export async function createLesson(
@@ -53,6 +54,7 @@ export async function createLesson(
 	opening?: {
 		note: string;
 		title: string;
+		ask?: string;
 		launch?: NonNullable<Doc<"lessons">["launch"]>;
 	},
 ): Promise<string> {
@@ -72,9 +74,24 @@ export async function createLesson(
 					: { providerOptions: { flawlezz: { turn: crypto.randomUUID() } } }),
 			},
 			skipEmbeddings: true,
-			generate: internal.tutor.reply,
+			...(opening.ask ? {} : { generate: internal.tutor.reply }),
 		});
 		openingMessageId = saved.messageId;
+		if (opening.ask) {
+			await sayOnce(
+				ctx,
+				{ userId, threadId },
+				{ text: opening.ask },
+				(message) =>
+					tutor.saveMessage(ctx, {
+						threadId,
+						userId,
+						message,
+						skipEmbeddings: true,
+						generate: internal.tutor.reply,
+					}),
+			);
+		}
 	}
 	await ctx.db.insert("lessons", {
 		userId,

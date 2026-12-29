@@ -113,6 +113,7 @@ class LibraryScreen extends StatefulWidget {
     required this.enter,
     required this.onExpired,
     this.attach = false,
+    this.ask,
   });
   final Auth auth;
   final String provider;
@@ -122,6 +123,9 @@ class LibraryScreen extends StatefulWidget {
   /// Opens as a picker for the tutor's composer, and [back] returns there.
   /// Choosing a material still starts its own lesson through [enter].
   final bool attach;
+
+  /// The composer's draft, which goes along as the first message.
+  final TextEditingController? ask;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -242,24 +246,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   });
 
-  Future<void> _study(SavedSource source, String key) => _call((client) async {
-    final result = await client.mutation('materials:study', {
-      'id': source.id,
-      'provider': widget.provider,
-      'launchKey': key,
-    });
-    if (!mounted || expired) return;
-    if (result case {'threadId': String thread} when thread.isNotEmpty) {
-      await widget.enter((
-        threadId: thread,
-        provider: widget.provider,
-        tutorFirst: true,
-        title: source.title,
-      ));
-    } else {
-      throw AuthFailure.unavailable;
-    }
-  });
+  Future<void> _study(SavedSource source, String key, String ask) =>
+      _call((client) async {
+        final result = await client.mutation('materials:study', {
+          'id': source.id,
+          'provider': widget.provider,
+          'launchKey': key,
+          if (ask.isNotEmpty) 'ask': ask,
+        });
+        if (!mounted || expired) return;
+        if (result case {'threadId': String thread} when thread.isNotEmpty) {
+          await widget.enter((
+            threadId: thread,
+            provider: widget.provider,
+            tutorFirst: true,
+            title: source.title,
+          ));
+        } else {
+          throw AuthFailure.unavailable;
+        }
+      });
 
   @override
   Widget build(BuildContext context) => LibraryStage(
@@ -275,5 +281,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
     delete: _delete,
     study: _study,
     attach: widget.attach,
+    ask: widget.ask,
   );
 }
