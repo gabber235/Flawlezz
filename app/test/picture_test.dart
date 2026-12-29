@@ -736,15 +736,15 @@ void main() {
 
     testWidgets('what the learner drew can be shown', (t) async {
       await open(t);
-      expect(find.text('Show my drawing'), findsNothing);
+      expect(find.text('Attach my drawing'), findsNothing);
       await t.drag(find.byType(DeskSurface), const Offset(180, 60));
       await t.pump();
       await t.pump();
       await save(t, 'wide-drawn');
-      await t.tap(find.text('Show my drawing'));
+      await t.tap(find.text('Attach my drawing'));
       await prepared(t);
       expect(find.byTooltip('Remove picture'), findsOneWidget);
-      expect(find.text('Show my drawing'), findsNothing);
+      expect(find.text('Attach my drawing'), findsNothing);
       await save(t, 'wide-drawing');
       await t.tap(send());
       await t.pump();
@@ -759,7 +759,7 @@ void main() {
       await open(t);
       await t.tap(find.byTooltip('Add a picture'));
       await t.pump();
-      await t.tap(find.text('Show my drawing'));
+      await t.tap(find.text('Attach my drawing'));
       await t.pump();
       await t.pump();
       expect(find.text(PictureFailure.blank.message), findsOneWidget);
@@ -768,7 +768,7 @@ void main() {
       await t.tap(find.byTooltip('Undo'));
       await t.pump();
       await t.pump();
-      expect(find.text('Show my drawing'), findsNothing);
+      expect(find.text('Attach my drawing'), findsNothing);
     });
 
     testWidgets('a phone marks a new drawing on the picture key', (t) async {
@@ -779,11 +779,11 @@ void main() {
       await t.pump();
       await t.pump();
       expect(marked(), isTrue);
-      expect(find.text('Show my drawing'), findsNothing);
+      expect(find.text('Attach my drawing'), findsNothing);
       await t.tap(find.byTooltip('Add a picture'));
       await t.pump();
       await save(t, 'phone-drawn');
-      await t.tap(find.text('Show my drawing'));
+      await t.tap(find.text('Attach my drawing'));
       await prepared(t);
       expect(marked(), isFalse);
       expect(find.byTooltip('Remove picture'), findsOneWidget);
@@ -952,21 +952,26 @@ void main() {
             url,
           ),
         ];
-        Widget lesson({CanvasBuilder? canvas}) => LessonStage(
-          payment: 'Free trial',
-          title: 'Rolling downhill',
-          exchanges: exchanges,
-          phase: LessonPhase.ready,
-          draft: text,
-          picture: draft,
-          send: () {},
-          reconnect: () {},
-          leave: () {},
-          finish: () {},
-          canvas: canvas,
-        );
+        Widget lesson({CanvasBuilder? canvas, bool dropped = false}) =>
+            LessonStage(
+              payment: 'Free trial',
+              title: 'Rolling downhill',
+              exchanges: exchanges,
+              phase: dropped ? LessonPhase.interrupted : LessonPhase.ready,
+              notice: dropped ? 'Reconnecting… You can keep writing.' : null,
+              draft: text,
+              picture: draft,
+              send: () {},
+              reconnect: () {},
+              leave: () {},
+              finish: () {},
+              canvas: canvas,
+            );
         await show(t, lesson(), size: size, dark: dark);
         await save(t, '$name-lesson');
+        await show(t, lesson(dropped: true), size: size, dark: dark);
+        await save(t, '$name-dropped');
+        await show(t, lesson(), size: size, dark: dark);
         await t.tap(find.text('Notebook'));
         await t.pump();
         await save(t, '$name-notebook');
@@ -1028,7 +1033,10 @@ void main() {
             draft: text,
             picture: draft,
             proposal: null,
-            send: (_) {},
+            notice: 'Reconnecting… You can keep writing.',
+            retry: () {},
+            manual: () {},
+            send: null,
             start: null,
             connections: () {},
             library: () {},

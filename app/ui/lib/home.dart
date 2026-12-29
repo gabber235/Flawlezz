@@ -555,7 +555,7 @@ class _HomeStageState extends State<HomeStage>
               widget.retryStart
                   ? 'Retry Start'
                   : widget.retryReply
-                  ? 'Retry reply'
+                  ? 'Try again'
                   : 'Reconnect',
             ),
           ),

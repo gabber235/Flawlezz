@@ -671,6 +671,43 @@ void main() {
     expect(left, isFalse);
   });
 
+  testWidgets(
+    'a dropped connection comes back by itself and keeps the answer',
+    (t) async {
+      await open(t, resume: true);
+      final answered = [request(0, 'Question'), reply(0, 'Answer')];
+      lessons.controller.add(answered);
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField), 'Half an ans');
+      lessons.controller.addError(AuthFailure.unavailable);
+      await t.pump();
+      expect(find.textContaining('Reconnecting'), findsOneWidget);
+      await t.enterText(find.byType(TextField), 'Half an answer');
+      await t.tap(find.byTooltip('Send answer'));
+      await t.pump();
+      expect(lessons.sends, isEmpty);
+      expect(lessons.watches, hasLength(1));
+      // Still offline after two seconds, so the next try waits a bit longer.
+      await t.pump(const Duration(seconds: 2));
+      expect(lessons.watches, hasLength(2));
+      expect(find.textContaining('Reconnecting'), findsOneWidget);
+      lessons.controller.addError(AuthFailure.unavailable);
+      await t.pump();
+      await t.pump(const Duration(seconds: 3));
+      expect(lessons.watches, hasLength(2));
+      await t.pump(const Duration(seconds: 1));
+      expect(lessons.watches, hasLength(3));
+      lessons.controller.add(answered);
+      await t.pump();
+      await t.pump();
+      expect(find.textContaining('Reconnecting'), findsNothing);
+      expect(find.text('Half an answer'), findsOneWidget);
+      await tap(t, find.byTooltip('Send answer'));
+      expect(lessons.sends, ['Half an answer']);
+      expect(lessons.retries, isEmpty);
+    },
+  );
+
   testWidgets('a stalled reply can reconnect without sending again', (t) async {
     await open(t);
     await tap(t, find.byTooltip('Send request'));
@@ -678,7 +715,7 @@ void main() {
     await t.pump();
     await t.pump(const Duration(seconds: 61));
     expect(lessons.retries, isEmpty);
-    await tap(t, find.text('Reconnect'));
+    await tap(t, find.text('Try again'));
     expect(lessons.retries, ['thread']);
     lessons.controller.add([request(0, 'Shadows'), reply(0, 'Ready')]);
     await t.pumpAndSettle();
@@ -695,7 +732,7 @@ void main() {
       await t.pumpAndSettle();
       expect(lessons.retries, isEmpty);
       lessons.rejection = LessonRejection.exhausted;
-      await tap(t, find.text('Reconnect'));
+      await tap(t, find.text('Try again'));
       expect(lessons.retries, ['thread']);
       expect(lessons.sends, isEmpty);
       expect(find.text(LessonRejection.exhausted.message), findsOneWidget);

@@ -49,6 +49,7 @@ class LessonStage extends StatefulWidget {
     required this.leave,
     this.title,
     this.notice,
+    this.retryReply = false,
     this.activity,
     this.tutorFirst = false,
     this.illustration,
@@ -72,6 +73,9 @@ class LessonStage extends StatefulWidget {
   final TextEditingController draft;
   final VoidCallback send, reconnect, leave;
   final String? notice, activity;
+
+  /// The connection is fine, but no reply came.
+  final bool retryReply;
   final bool tutorFirst;
   final Widget? Function(Exchange turn)? illustration;
   final bool finished;
@@ -124,11 +128,15 @@ class _LessonStageState extends State<LessonStage> {
     _ => false,
   };
 
-  /// The next answer can be written ahead while the tutor is at work. Only
-  /// an answer that is on its way stays as it was sent.
-  bool get _writable =>
-      widget.phase == LessonPhase.ready ||
-      (_working && widget.phase != LessonPhase.sending);
+  /// The next answer can be written ahead while the tutor is at work or out of
+  /// reach. Only an answer that is on its way stays as it was sent.
+  bool get _writable => switch (widget.phase) {
+    LessonPhase.ready ||
+    LessonPhase.connecting ||
+    LessonPhase.writing ||
+    LessonPhase.interrupted => true,
+    LessonPhase.sending || LessonPhase.blocked => false,
+  };
 
   bool get _unsent =>
       widget.draft.text.trim().isNotEmpty || widget.picture?.held == true;
@@ -815,13 +823,36 @@ class _LessonStageState extends State<LessonStage> {
                   horizontal: 14,
                   vertical: 10,
                 ),
-                child: Text(
-                  notice,
-                  style: TextStyle(
-                    color: study.ink,
-                    fontSize: 16,
-                    height: 1.35,
-                  ),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  children: [
+                    Text(
+                      notice,
+                      style: TextStyle(
+                        color: study.ink,
+                        fontSize: 16,
+                        height: 1.35,
+                      ),
+                    ),
+                    if (widget.phase == LessonPhase.interrupted)
+                      TextButton(
+                        onPressed: widget.reconnect,
+                        style: TextButton.styleFrom(
+                          foregroundColor: study.ink,
+                          minimumSize: const Size(48, 40),
+                          textStyle: const TextStyle(
+                            fontFamily: Study.reading,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        child: Text(
+                          widget.retryReply ? 'Try again' : 'Reconnect',
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -850,16 +881,8 @@ class _LessonStageState extends State<LessonStage> {
         LessonPhase.ready ||
         LessonPhase.sending ||
         LessonPhase.connecting ||
-        LessonPhase.writing => _composer(study, compact),
-        LessonPhase.interrupted => Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: LessonKey(
-            onPressed: widget.reconnect,
-            icon: Icons.refresh_rounded,
-            label: 'Reconnect',
-            tone: KeyTone.accent,
-          ),
-        ),
+        LessonPhase.writing ||
+        LessonPhase.interrupted => _composer(study, compact),
       },
     ],
   );
@@ -1081,7 +1104,11 @@ class _LessonStageState extends State<LessonStage> {
           listenable: Listenable.merge([widget.draft, picture]),
           builder: (context, _) {
             final tooltip = first ? 'Send request' : 'Send answer';
-            final send = !_unsent || voice.dictating || picture?.reading == true
+            final send =
+                widget.phase != LessonPhase.ready ||
+                    !_unsent ||
+                    voice.dictating ||
+                    picture?.reading == true
                 ? null
                 : _send;
             if (widget.canvas != null) {

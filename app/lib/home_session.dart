@@ -9,6 +9,7 @@ import 'package:learner_ui/picture.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
+import 'backoff.dart';
 import 'connections.dart';
 import 'lessons.dart';
 import 'library.dart';
@@ -75,6 +76,7 @@ class _HomeSessionState extends State<HomeSession> {
   );
   StreamSubscription<List<Turn>>? feed;
   Timer? timeout;
+  final backoff = Backoff();
   late List<Turn> turns = widget.remembered.turns;
   Proposal? proposal;
   String? thread, notice;
@@ -148,6 +150,7 @@ class _HomeSessionState extends State<HomeSession> {
     closing = true;
     lifecycle.dispose();
     timeout?.cancel();
+    backoff.cancel();
     feed?.cancel();
     draft.dispose();
     picture.dispose();
@@ -155,9 +158,9 @@ class _HomeSessionState extends State<HomeSession> {
   }
 
   // Keep lifecycle writes in order with the visit key and pending Start.
-  void _run(Future<void> Function() action) {
+  void _run(Future<void> Function() action, {bool quietly = false}) {
     if (!active) return;
-    setState(() => busy = true);
+    if (!quietly) setState(() => busy = true);
     late final Future<void> task;
     task = queue.then((_) async {
       if (!active) return;
@@ -173,7 +176,7 @@ class _HomeSessionState extends State<HomeSession> {
             AuthFailure.storage => AuthFailure.storage.message,
             _ when visit.pending != null =>
               'Couldn’t confirm Start. Retry to check the same lesson.',
-            _ => 'Home is unavailable. Reconnect or enter a lesson directly.',
+            _ => null,
           });
         }
       } finally {
@@ -226,6 +229,7 @@ class _HomeSessionState extends State<HomeSession> {
 
   Future<void> _stop() async {
     timeout?.cancel();
+    backoff.cancel();
     await feed?.cancel();
     feed = null;
   }
@@ -241,12 +245,13 @@ class _HomeSessionState extends State<HomeSession> {
     if (mounted) done();
   }
 
-  Future<void> _open({String? message}) async {
+  /// [quietly] leaves the screen as it is until there is news.
+  Future<void> _open({String? message, bool quietly = false}) async {
     await _stop();
     if (!active) return;
     setState(() {
-      retryReply = false;
-      received = false;
+      retryReply = received = false;
+      if (quietly) return;
       interrupted = false;
       proposal = null;
       notice = message;
@@ -317,13 +322,31 @@ class _HomeSessionState extends State<HomeSession> {
     setState(() {
       interrupted = true;
       notice =
-          message ?? 'Updates stopped. Reconnect to check the conversation.';
+          message ??
+          (turns.isEmpty
+              ? 'Your tutor can’t be reached. Trying again…'
+              : 'Reconnecting… You can keep writing.');
     });
+    // A refusal, or a tutor that stays silent, is for the learner to retry.
+    if (message == null) backoff.plan(_tryAgain);
+  }
+
+  void _tryAgain() {
+    if (!active || !interrupted || retryReply || visit.pending != null) return;
+    // Coming back to the app reconnects at once.
+    if (hidden) return;
+    if (busy) return backoff.plan(_tryAgain);
+    _run(() => _open(quietly: true), quietly: true);
   }
 
   void _snapshot(List<Turn> rows) {
     if (!active) return;
+    backoff.done();
     setState(() {
+      if (interrupted && !received && !retryReply) {
+        interrupted = false;
+        notice = null;
+      }
       turns = rows;
       // Also when it was sent before this screen was last left.
       if (picture.settle(rows.map((t) => t.picture)) case final words?) {

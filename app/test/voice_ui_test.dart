@@ -447,7 +447,10 @@ void main() {
     await t.tap(find.bySemanticsLabel('Dictate'));
     await t.pump();
     await speech.hear('half an answer');
+    // Out of reach, the answer can still be finished.
     await show(t, lesson(phase: LessonPhase.interrupted));
+    expect(speech.methods, ['start']);
+    await show(t, lesson(phase: LessonPhase.blocked));
     expect(draft.text, 'half an answer');
     expect(speech.methods, ['start', 'cancel']);
   }, variant: _mac);

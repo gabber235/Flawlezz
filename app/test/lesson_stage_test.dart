@@ -413,7 +413,7 @@ void main() {
                 size: size,
                 dark: dark,
                 text: text,
-                notice: 'Updates stopped. Reconnect to check the reply.',
+                notice: 'Reconnecting… You can keep writing.',
               );
               await t.pumpAndSettle();
               expect(t.takeException(), isNull);

@@ -148,7 +148,7 @@ void main() {
   Future<void> openTutor(WidgetTester t) async {
     await restart(t);
     expect(find.byType(TutorChoice), findsNothing);
-    expect(tutor.opens.single.$1, 'openai');
+    expect(tutor.opens.first.$1, 'openai');
   }
 
   Future<void> hide(WidgetTester t) async {
@@ -587,7 +587,7 @@ void main() {
     tutor.home.addError(ReplyFailure.refused);
     await t.pumpThroughConnection();
     expect(tutor.retries, isEmpty);
-    await tap(t, 'Retry reply');
+    await tap(t, 'Try again');
     expect(tutor.retries, ['home']);
     expect(tutor.sends, isEmpty);
     expect(tutor.opens, hasLength(1));
@@ -806,19 +806,46 @@ void main() {
     },
   );
 
+  testWidgets('Home comes back by itself once the tutor can be reached', (
+    t,
+  ) async {
+    tutor.lost = true;
+    await openTutor(t);
+    expect(find.textContaining('Trying again'), findsOneWidget);
+    await t.enterText(find.byType(TextField), 'Half a reply');
+    tutor.lost = false;
+    await t.pump(const Duration(seconds: 4));
+    await t.pumpThroughConnection();
+    expect(find.textContaining('Trying again'), findsNothing);
+    expect(find.text('Reconnect'), findsNothing);
+    expect(find.text('Half a reply'), findsOneWidget);
+    expect(tutor.opens.toSet(), hasLength(1));
+    tutor.home.addError(AuthFailure.unavailable);
+    await t.pump();
+    expect(find.textContaining('Reconnecting'), findsOneWidget);
+    final watches = tutor.watches;
+    await t.pump(const Duration(seconds: 2));
+    await t.pumpThroughConnection();
+    expect(tutor.watches, watches + 1);
+    expect(find.textContaining('Reconnecting'), findsNothing);
+    await tap(t, 'Send');
+    expect(tutor.sends, ['Half a reply']);
+  });
+
   testWidgets(
     'open retry and restart use the persisted visit key until an hour away',
     (t) async {
       tutor.lost = true;
       await openTutor(t);
       tutor.lost = false;
+      final tries = tutor.opens.length;
       await tap(t, 'Reconnect');
       await hide(t);
       now = now.add(const Duration(minutes: 59));
       await t.pumpWidget(const SizedBox());
       await resume(t);
       await restart(t);
-      expect(tutor.opens, hasLength(3));
+      expect(tutor.opens, hasLength(tries + 2));
       expect(tutor.opens.toSet(), hasLength(1));
       await hide(t);
       now = now.add(const Duration(hours: 1));

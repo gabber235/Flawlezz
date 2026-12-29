@@ -10,6 +10,7 @@ import 'package:learner_ui/picture.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
+import 'backoff.dart';
 import 'lessons.dart';
 import 'network_lesson.dart';
 import 'picture.dart';
@@ -86,7 +87,7 @@ class _LessonSessionState extends State<LessonSession> {
   );
   late String? thread = widget.threadId;
   late final PictureSource _drawing = (
-    label: 'Show my drawing',
+    label: 'Attach my drawing',
     icon: Icons.draw_outlined,
     take: () async {
       setState(() => drawn = false);
@@ -101,6 +102,7 @@ class _LessonSessionState extends State<LessonSession> {
   StreamSubscription<List<Turn>>? feed;
   Future<void>? write;
   Timer? timeout;
+  final backoff = Backoff();
   List<Exchange> exchanges = [];
   String? activity;
   LessonPhase phase = LessonPhase.ready;
@@ -159,6 +161,7 @@ class _LessonSessionState extends State<LessonSession> {
   void dispose() {
     lifecycle.dispose();
     timeout?.cancel();
+    backoff.cancel();
     feed?.cancel();
     scene?.dispose();
     draft.dispose();
@@ -247,6 +250,7 @@ class _LessonSessionState extends State<LessonSession> {
     if (asking) Navigator.of(context, rootNavigator: true).pop();
     setState(() => closing = true);
     timeout?.cancel();
+    backoff.cancel();
     // A late 401 can clear storage. Retire both JWT users before sign-in.
     await feed?.cancel();
     await scene?.close();
@@ -429,9 +433,11 @@ class _LessonSessionState extends State<LessonSession> {
     }
   }
 
-  Future<void> _watch() async {
+  /// [quietly] leaves the screen as it is until there is news.
+  Future<void> _watch({bool quietly = false}) async {
     retryReply = false;
     timeout?.cancel();
+    backoff.cancel();
     if (widget.scenes != SceneMode.off) {
       scene ??= SceneSync(
         lessons: widget.lessons,
@@ -441,10 +447,12 @@ class _LessonSessionState extends State<LessonSession> {
         drafts: widget.drafts,
       );
     }
-    setState(() {
-      phase = pending == null ? LessonPhase.connecting : LessonPhase.sending;
-      notice = null;
-    });
+    if (!quietly) {
+      setState(() {
+        phase = pending == null ? LessonPhase.connecting : LessonPhase.sending;
+        notice = null;
+      });
+    }
     await feed?.cancel();
     if (!active) return;
     timeout = Timer(const Duration(seconds: 20), _interrupt);
@@ -472,9 +480,17 @@ class _LessonSessionState extends State<LessonSession> {
     timeout?.cancel();
     setState(() {
       phase = LessonPhase.interrupted;
-      notice =
-          'Updates stopped. Reconnect to check the reply without sending again.';
+      notice = 'Reconnecting… You can keep writing.';
     });
+    backoff.plan(_tryAgain);
+  }
+
+  void _tryAgain() {
+    if (!active || phase != LessonPhase.interrupted || retryReply) return;
+    // Coming back to the app reconnects at once.
+    if (hidden) return;
+    if (write != null) return backoff.plan(_tryAgain);
+    unawaited(_watch(quietly: true));
   }
 
   void _failedReply() {
@@ -484,7 +500,7 @@ class _LessonSessionState extends State<LessonSession> {
       phase = LessonPhase.interrupted;
       retryReply = true;
       notice =
-          'Your tutor hasn’t replied. Reconnect to try again without sending another message.';
+          'Your tutor hasn’t replied. You can try again without resending your message.';
     });
   }
 
@@ -505,6 +521,7 @@ class _LessonSessionState extends State<LessonSession> {
   void _snapshot(List<Turn> turns) {
     if (!active) return;
     timeout?.cancel();
+    backoff.done();
     final rows = <Exchange>[];
     for (final turn in turns) {
       if (turn.speaker == Speaker.learner) {
@@ -605,6 +622,7 @@ class _LessonSessionState extends State<LessonSession> {
       exchanges: exchanges,
       activity: activity,
       phase: write != null ? LessonPhase.sending : phase,
+      retryReply: retryReply,
       draft: draft,
       picture: picture,
       drawing: drawn && board.currentState?.blank == false ? _drawing : null,

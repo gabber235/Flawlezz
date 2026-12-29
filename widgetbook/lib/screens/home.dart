@@ -211,7 +211,7 @@ class _HomePreviewState extends State<HomePreview> {
             memory: () => setState(() => memory = true),
             connections: () => setState(() => settings = true),
             notice: offline
-                ? 'Home is unavailable. Reconnect or enter a lesson directly.'
+                ? 'Your tutor can’t be reached. Trying again…'
                 : null,
             manual: offline ? () => setState(() => lesson = true) : null,
             retry: offline

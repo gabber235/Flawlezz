@@ -63,7 +63,7 @@ Home subscribes to `home:messages` and `home:next` together. Send free text or t
 
 Open **Library** on Home and choose **Add material**. Paste your notes, choose a PDF up to 100 MiB, or choose a UTF-8 `.txt`, `.md` or `.markdown` file up to 1 MiB. Check the title and text before you save. The app reads the file on this device. Only the title and reviewed text are saved to your account. A title can have 120 characters and a text can have 40,000. The Library can hold 100 texts and one million characters in total.
 
-A PDF that is too long for one text opens **Choose pages** first. Each page keeps its number as a heading, so the tutor can refer to it. The app takes the text only: pictures, scanned pages and the layout of tables are left out, and a PDF with a password can't be opened. [PDFium](https://pub.dev/packages/pdfium_dart) does the reading and is downloaded, at a pinned checksum, during the build.
+A PDF that is too long for one text opens **Choose pages** first. Each page keeps its number as a heading, so the tutor can refer to it. The app takes the text only: pictures, scanned pages and the layout of tables are left out, and a PDF with a password can't be opened. For a scan, add a picture of one page to a message instead. [PDFium](https://pub.dev/packages/pdfium_dart) does the reading and is downloaded, at a pinned checksum, during the build.
 
 **Study this** starts a lesson with the connection shown on the page. The full text goes to your AI provider on every turn, which can increase costs. Removing a book from the Library leaves a copy in lessons you already started. Model logs can also contain the text. You can turn off new logs in Connections.
 
@@ -71,7 +71,7 @@ A PDF that is too long for one text opens **Choose pages** first. Each page keep
 
 Add one picture to a message on Home or in a lesson, with or without words. On a computer you can also paste a screenshot, and on an iPhone take a photo. The app turns it on this device into a JPEG of at most 1568 pixels on its longest side, which leaves out the place and time it was taken. It is uploaded when you send the message, and your AI provider receives it with the conversation. Tap a picture to see it large.
 
-In a lesson, **Show my drawing** adds everything on the open canvas page, whichever part of it is on screen. It appears once you draw something. Your tutor only sees a drawing that you send.
+In a lesson, **Attach my drawing** adds everything on the open canvas page, whichever part of it is on screen. It appears once you draw something. Your tutor only sees a drawing that you send.
 
 ## Answer a question
 
@@ -79,7 +79,7 @@ Type a number in the answer line, choose an option or arrange the steps by dragg
 
 Home and lessons typeset completed dollar-delimited equations. Wide formulas scroll horizontally. On desktop, Enter sends an answer and Shift+Enter adds a line. Escape closes the notebook or returns to the latest turn.
 
-Open **Notebook** to revisit an exchange, then **Back to latest** to continue. Reconnect reads the same thread. If the tutor failed or stopped responding, an explicit retry can ask the server to finish the saved turn. A reply already running or complete is left alone. If a send response is lost, the app checks for the message before restoring an unsent draft. If a trial ends, runs out or a key is missing, choose a connection to carry the rejected draft into a new lesson. Review and send it explicitly. Drafts stay in memory and clear on ordinary leave or sign-out.
+Open **Notebook** to revisit an exchange, then **Back to latest** to continue. When the connection drops, Home and lessons keep trying by themselves, ever less often, and you can keep writing. **Reconnect** tries at once. Both read the same thread and send nothing again. If the tutor failed or stopped responding, **Try again** can ask the server to finish the saved turn. A reply already running or complete is left alone. If a send response is lost, the app checks for the message before restoring an unsent draft. If a trial ends, runs out or a key is missing, choose a connection to carry the rejected draft into a new lesson. Review and send it explicitly. Drafts stay in memory and clear on ordinary leave or sign-out.
 
 `LessonSession` accepts an optional `openingTopic` to prefill the request, or a `threadId` to watch an existing lesson with its original provider. After a thread starts, secure storage holds its ID, title and original provider scoped to the site, deployment and account ID. On restart the app checks `auth:me` before opening that thread, even after hours away. Returning from the background refreshes the subscription and keeps the draft in memory. Neither path starts a lesson or sends a message. Leaving, signing out, revocation or loss of thread access clears the reference. Temporary network failures allow reconnect. The notebook covers the latest page returned by `Lessons.watch`.
 

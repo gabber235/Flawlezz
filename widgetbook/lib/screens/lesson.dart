@@ -124,7 +124,7 @@ class _LessonPreviewState extends State<LessonPreview> {
               ],
               notice: switch (widget.frame) {
                 LessonFrame.interrupted =>
-                  'Updates stopped. Reconnect to check the reply without sending again.',
+                  'Reconnecting… You can keep writing.',
                 LessonFrame.exhausted => 'Your trial budget is used up.',
                 LessonFrame.recovered =>
                   'Your message hasn’t appeared. Check the lesson before sending again.',
