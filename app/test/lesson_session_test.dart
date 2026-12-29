@@ -8,6 +8,7 @@ import 'package:learner/lesson_session.dart';
 import 'package:learner/lessons.dart';
 import 'package:learner/scene_draft.dart';
 import 'package:learner/scene_session.dart';
+import 'package:learner_ui/lesson_notebook.dart';
 import 'package:learner_ui/composition/audible_workbench.dart';
 import 'package:learner_ui/composition/bench/circuit.dart';
 import 'package:learner_ui/composition/network/surface.dart';
@@ -483,14 +484,14 @@ void main() {
       await tap(t, find.byTooltip('Send request'));
       expect(lessons.starts, ['trial']);
       final first = request(0, 'Shadows');
-      lessons.controller.add([first, reply(0, 'Part', live: true)]);
+      lessons.controller.add([first, reply(0, 'Part.', live: true)]);
       await t.pumpAndSettle();
-      expect(find.text('Part'), findsOneWidget);
-      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Part.'), findsOneWidget);
+      expect(find.byTooltip('Send answer'), findsNothing);
       final old = lessons.controller;
       old.addError(AuthFailure.unavailable);
       await t.pumpAndSettle();
-      expect(find.text('Part'), findsOneWidget);
+      expect(find.text('Part.'), findsOneWidget);
       await tap(t, find.text('Reconnect'));
       expect(old.hasListener, isFalse);
       expect(lessons.retries, isEmpty);
@@ -517,7 +518,15 @@ void main() {
       expect(find.text('Shadows'), findsNothing);
       await t.enterText(find.byType(TextField), 'My draft');
       await tap(t, find.text('Notebook'));
-      await tap(t, find.text('Turn 1'));
+      await tap(
+        t,
+        find
+            .descendant(
+              of: find.byType(LessonNotebook),
+              matching: find.byType(TextButton),
+            )
+            .first,
+      );
       expect(find.byType(TextField), findsNothing);
       await tap(t, find.text('Back to latest'));
       expect(find.text('My draft'), findsOneWidget);
@@ -547,7 +556,8 @@ void main() {
         await t.pump();
         await tap(t, find.byTooltip('Send answer'));
         expect(lessons.watches, ['thread', 'thread']);
-        expect(find.byType(TextField), findsNothing);
+        expect(find.byTooltip('Send answer'), findsNothing);
+        expect(t.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
         lessons.controller.add([
           ...previous,
           if (saved) ...[request(1, 'Same'), reply(1, 'Done')],

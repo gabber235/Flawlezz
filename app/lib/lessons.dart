@@ -31,6 +31,10 @@ class Lessons {
 
   final Auth _auth;
 
+  /// The lesson the learner was last in, if there is one.
+  Future<RecentLesson?> newest() async =>
+      (await list(null)).lessons.firstOrNull;
+
   Future<LessonPage> list(String? cursor) async {
     final client = Convex(_auth, await _auth.jwt());
     final result = await client.query('lessons:list', {
@@ -190,12 +194,16 @@ class _Feed {
   final _pending = <(int, int), String>{};
   final _saved = <(int, int), Turn>{};
   bool _closed = false;
+  bool _connected = false;
 
   Future<String?> _token({required bool forceRefresh}) async {
-    // Auth stores only the session. Ask Dartvex to go straight to a fresh JWT.
+    // Auth stores only the session. Ask Dartvex to go straight to a JWT. Only
+    // the first may be one that other calls use too.
     if (!forceRefresh || _closed) return null;
+    final fresh = _connected;
+    _connected = true;
     try {
-      return await (_refresh ??= _auth.jwt());
+      return await (_refresh ??= _auth.jwt(fresh: fresh));
     } on AuthFailure catch (failure) {
       if (failure == AuthFailure.expired) _fail(failure);
       rethrow;

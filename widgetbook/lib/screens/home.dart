@@ -153,36 +153,34 @@ class _HomePreviewState extends State<HomePreview> {
             }),
           )
         : lesson
-        ? LessonEntrance(
-            child: LessonStage(
-              payment: selected?.provider == 'openai'
-                  ? 'My OpenAI key'
-                  : 'Hosted trial',
-              exchanges: offline && selected == null
-                  ? []
-                  : [
-                      (
-                        order: 0,
-                        request: '',
-                        question: null,
-                        reply:
-                            (selected == null
-                                ? topic == plots
-                                : selected!.threadId == 'plots')
-                            ? 'How would you plot three trees of the same height?'
-                            : 'Two trees are four and six metres tall. What is their average height?',
-                      ),
-                    ],
-              phase: LessonPhase.ready,
-              draft: lessonDraft,
-              send: () {},
-              reconnect: () {},
-              leave: () => setState(() {
-                lessonDraft.clear();
-                lesson = false;
-                selected = null;
-              }),
-            ),
+        ? LessonStage(
+            payment: selected?.provider == 'openai'
+                ? 'My OpenAI key'
+                : 'Hosted trial',
+            exchanges: offline && selected == null
+                ? []
+                : [
+                    (
+                      order: 0,
+                      request: '',
+                      question: null,
+                      reply:
+                          (selected == null
+                              ? topic == plots
+                              : selected!.threadId == 'plots')
+                          ? 'How would you plot three trees of the same height?'
+                          : 'Two trees are four and six metres tall. What is their average height?',
+                    ),
+                  ],
+            phase: LessonPhase.ready,
+            draft: lessonDraft,
+            send: () {},
+            reconnect: () {},
+            leave: () => setState(() {
+              lessonDraft.clear();
+              lesson = false;
+              selected = null;
+            }),
           )
         : HomeStage(
             payment: 'Hosted trial',

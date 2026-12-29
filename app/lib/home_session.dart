@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:learner_ui/connection.dart';
 import 'package:learner_ui/home.dart';
 import 'package:learner_ui/history.dart';
+import 'package:learner_ui/keys.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
@@ -27,7 +28,13 @@ class HomeSession extends StatefulWidget {
     required this.switchTo,
     required this.connections,
     required this.onStarted,
+    this.remembered = const [],
+    this.remember,
   });
+
+  /// What was said in this visit when it was last on screen.
+  final List<Turn> remembered;
+  final ValueChanged<List<Turn>>? remember;
 
   final Lessons lessons;
   final Auth auth;
@@ -52,7 +59,7 @@ class _HomeSessionState extends State<HomeSession> {
   final draft = TextEditingController();
   StreamSubscription<List<Turn>>? feed;
   Timer? timeout;
-  List<Turn> turns = [];
+  late List<Turn> turns = widget.remembered;
   Proposal? proposal;
   String? thread, notice;
   bool busy = false, closing = false, interrupted = false, received = false;
@@ -76,6 +83,9 @@ class _HomeSessionState extends State<HomeSession> {
   }
 
   _History? history;
+
+  /// The newest lesson, offered above the composer.
+  RecentLesson? last;
   bool memory = false, library = false, attaching = false;
   bool savingLesson = false;
   bool retryReply = false;
@@ -98,6 +108,17 @@ class _HomeSessionState extends State<HomeSession> {
       notice = 'Check whether your lesson started.';
     } else {
       _run(_open);
+      _findLast();
+    }
+  }
+
+  /// Home works without this, so a failure only leaves the offer out.
+  Future<void> _findLast() async {
+    try {
+      final newest = await widget.lessons.newest();
+      if (active) setState(() => last = newest);
+    } on Exception {
+      return;
     }
   }
 
@@ -271,6 +292,7 @@ class _HomeSessionState extends State<HomeSession> {
 
   void _snapshot(List<Turn> rows) {
     if (!active) return;
+    widget.remember?.call(rows);
     setState(() {
       turns = rows;
       if (sent case final pending?) {
@@ -303,7 +325,7 @@ class _HomeSessionState extends State<HomeSession> {
   void _send(String value) {
     final text = value.trim();
     if (busy || waiting || interrupted || text.isEmpty) return;
-    FocusScope.of(context).unfocus();
+    if (!hasKeys) FocusScope.of(context).unfocus();
     draft.text = text;
     sent = (after: turns.last.order, text: text);
     notice = null;
@@ -323,6 +345,7 @@ class _HomeSessionState extends State<HomeSession> {
 
   Future<void> _start() async {
     final pair = visit.pending!;
+    final title = proposal?.id == pair.proposalId ? proposal!.pick.title : null;
     await _stop();
     if (!active) return;
     await widget.save(visit);
@@ -339,7 +362,12 @@ class _HomeSessionState extends State<HomeSession> {
       await widget.save(visit);
       rethrow;
     }
-    await _enter((threadId: id, provider: visit.provider, tutorFirst: true));
+    await _enter((
+      threadId: id,
+      provider: visit.provider,
+      tutorFirst: true,
+      title: title,
+    ));
   }
 
   Future<void> _enter(ActiveLesson lesson) async {
@@ -383,6 +411,7 @@ class _HomeSessionState extends State<HomeSession> {
           threadId: row.threadId,
           provider: row.provider,
           tutorFirst: true,
+          title: row.preview,
         ));
       } on AuthFailure catch (failure) {
         if (failure != AuthFailure.storage) rethrow;
@@ -507,7 +536,20 @@ class _HomeSessionState extends State<HomeSession> {
             },
       turns: turns,
       draft: draft,
-      proposal: pending ? null : proposal,
+      proposal: !pending || (busy && shown == visit.pending!.proposalId)
+          ? proposal
+          : null,
+      starting: pending && busy,
+      resume: switch (last) {
+        RecentLesson(preview: final title?) && final lesson
+            when !pending && title.trim().isNotEmpty =>
+          (
+            title: title.trim(),
+            open: busy ? null : () => _continueLesson(lesson),
+            opening: savingLesson,
+          ),
+        _ => null,
+      },
       send: ready ? _send : null,
       start: ready && shown != null
           ? () {
@@ -526,14 +568,14 @@ class _HomeSessionState extends State<HomeSession> {
           notice == null &&
           widget.connectionError == null &&
           turns.lastOrNull?.streaming != true,
-      notice: busy && pending
-          ? 'Checking lesson…'
+      notice: busy && pending && shown == null
+          ? 'Opening your lesson…'
           : notice ??
                 widget.connectionError ??
                 (turns.lastOrNull?.streaming == true
                     ? turns.last.activity
                     : null),
-      retryStart: pending,
+      retryStart: pending && (!busy || shown == null),
       retryReply: retryReply,
       retry: !busy && interrupted
           ? () => _run(pending ? _start : _reconnect)

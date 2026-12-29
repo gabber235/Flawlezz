@@ -20,7 +20,10 @@ class LessonCanvas extends InheritedWidget {
   const LessonCanvas({
     super.key,
     required this.words,
+    required this.title,
     required this.payment,
+    required this.choosing,
+    required this.type,
     required this.notebook,
     required this.dismiss,
     required this.order,
@@ -28,7 +31,14 @@ class LessonCanvas extends InheritedWidget {
   });
 
   final Widget words;
-  final String payment;
+  final String title, payment;
+
+  /// The question has parts to pick or arrange. All of them stay in reach,
+  /// also over a drawing.
+  final bool choosing;
+
+  /// Adds a typed character to the answer and moves the focus there.
+  final ValueChanged<String>? type;
   final VoidCallback? notebook;
   final VoidCallback? dismiss;
   final int order;
@@ -51,7 +61,11 @@ class CanvasWriting extends StatefulWidget {
     required this.zoom,
     required this.position,
     required this.move,
+    this.backed = false,
   });
+
+  /// Covers the ink behind the words.
+  final bool backed;
   final LessonCanvas lesson;
   final Rect area;
   final double height, zoom;
@@ -146,7 +160,15 @@ class _CanvasWritingState extends State<CanvasWriting> {
                                   child: child,
                                 ),
                               ),
-                              child: widget.lesson.words,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: widget.backed
+                                      ? mat.withValues(alpha: .94)
+                                      : null,
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                child: widget.lesson.words,
+                              ),
                             ),
                           ),
                         ),
@@ -262,7 +284,7 @@ class CanvasScene extends StatelessWidget {
                           padding: const EdgeInsets.all(14),
                           child: Stack(
                             children: [
-                              Positioned.fill(child: history!),
+                              history!,
                               Positioned(
                                 top: 6,
                                 right: 8,

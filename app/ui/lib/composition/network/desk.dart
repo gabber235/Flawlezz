@@ -45,6 +45,7 @@ class _NetworkDeskState extends State<NetworkDesk>
   List<NetworkTake> get takes => book.takes;
   late final cameras = [for (final _ in takes) DeskCamera()];
   final editor = DeskEditor();
+  final keys = FocusNode(debugLabel: 'desk');
   int get index => book.index;
   DeskCamera get camera => cameras[index];
   bool backwards = false;
@@ -132,6 +133,7 @@ class _NetworkDeskState extends State<NetworkDesk>
   @override
   void dispose() {
     editor.dispose();
+    keys.dispose();
     trip.dispose();
     super.dispose();
   }
@@ -594,26 +596,38 @@ class _NetworkDeskState extends State<NetworkDesk>
                       ? const {}
                       : {
                           for (final meta in [false, true])
-                            SingleActivator(
-                              LogicalKeyboardKey.keyZ,
-                              meta: meta,
-                              control: !meta,
-                            ): undo,
+                            for (final (key, action) in [
+                              (LogicalKeyboardKey.keyZ, undo),
+                              (LogicalKeyboardKey.digit0, () => fit(area)),
+                              (LogicalKeyboardKey.equal, () => zoom(1.2)),
+                              (LogicalKeyboardKey.minus, () => zoom(1 / 1.2)),
+                            ])
+                              SingleActivator(key, meta: meta, control: !meta):
+                                  action,
                           const SingleActivator(
                             LogicalKeyboardKey.escape,
                           ): () =>
                               overview ? switchTake(index) : feedback(''),
-                          const SingleActivator(
-                            LogicalKeyboardKey.digit0,
-                          ): () =>
-                              fit(area),
-                          const SingleActivator(LogicalKeyboardKey.equal): () =>
-                              zoom(1.2),
-                          const SingleActivator(LogicalKeyboardKey.minus): () =>
-                              zoom(1 / 1.2),
+                          // In a lesson these belong to the answer.
+                          if (lesson == null) ...{
+                            const SingleActivator(
+                              LogicalKeyboardKey.digit0,
+                            ): () =>
+                                fit(area),
+                            const SingleActivator(
+                              LogicalKeyboardKey.equal,
+                            ): () =>
+                                zoom(1.2),
+                            const SingleActivator(
+                              LogicalKeyboardKey.minus,
+                            ): () =>
+                                zoom(1 / 1.2),
+                          },
                         },
                   child: Focus(
-                    autofocus: true,
+                    focusNode: keys,
+                    autofocus: lesson == null,
+                    onKeyEvent: (node, event) => _typed(lesson, node, event),
                     child: Column(
                       children: [
                         SizedBox(
@@ -649,11 +663,13 @@ class _NetworkDeskState extends State<NetworkDesk>
                                         onPointerUp: _released,
                                         onPointerCancel: _released,
                                         child: DeskSurface(
+                                          claim: keys.requestFocus,
                                           writingHeight: lesson == null
                                               ? null
                                               : take.sketch &&
-                                                    take.ink.isEmpty &&
-                                                    take.notes.isEmpty
+                                                    (lesson.choosing ||
+                                                        take.ink.isEmpty &&
+                                                            take.notes.isEmpty)
                                               ? size.height * .72
                                               : writingHeight,
                                           take: take,
@@ -816,6 +832,26 @@ class _NetworkDeskState extends State<NetworkDesk>
       height: tool.height,
       child: build((delta) => setState(() => save(clamp(p + delta)))),
     );
+  }
+
+  /// A learner who just drew something can start typing right away.
+  KeyEventResult _typed(LessonCanvas? lesson, FocusNode node, KeyEvent event) {
+    final type = lesson?.type;
+    final text = event.character;
+    final pressed = HardwareKeyboard.instance;
+    if (type == null ||
+        !node.hasPrimaryFocus ||
+        event is KeyUpEvent ||
+        text == null ||
+        text.trim().isEmpty ||
+        text.codeUnitAt(0) < 0x20 ||
+        text.codeUnitAt(0) == 0x7f ||
+        pressed.isControlPressed ||
+        pressed.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    type(text);
+    return KeyEventResult.handled;
   }
 
   void undo() {
@@ -1017,22 +1053,31 @@ class _NetworkDeskState extends State<NetworkDesk>
           if (editor.finish()) widget.leave?.call();
         },
       );
+      final telling = overview || message.isNotEmpty;
       final status = Semantics(
         liveRegion: message.isNotEmpty && !trip.isAnimating,
-        child: Text(
-          overview
-              ? closingLine(takes)
-              : message.isNotEmpty
-              ? message
-              : lesson.payment,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: message.isEmpty ? cream : mint,
-            fontSize: phone ? 14 : 16,
-            height: 1.2,
-          ),
-        ),
+        child: telling
+            ? Text(
+                overview ? closingLine(takes) : message,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: message.isEmpty ? cream : mint,
+                  fontSize: phone ? 14 : 16,
+                  height: 1.2,
+                ),
+              )
+            : Tooltip(
+                message: lesson.payment,
+                child: Text(
+                  lesson.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Study.of(
+                    context,
+                  ).title(phone ? 17 : 19).copyWith(color: cream),
+                ),
+              ),
       );
       final notebook = lesson.notebook == null
           ? const SizedBox.shrink()

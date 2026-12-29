@@ -2,6 +2,8 @@ import 'package:http/http.dart' as http;
 import 'package:learner_ui/composition/experiments.dart';
 import 'package:learner_ui/connection.dart';
 import 'package:learner_ui/home.dart';
+import 'package:learner_ui/lesson_ink.dart';
+import 'package:learner_ui/passage.dart';
 import 'package:learner_ui/sample.dart';
 import 'package:learner_ui/sign_in.dart';
 import 'package:learner_ui/sign_in_reveal.dart';
@@ -169,17 +171,22 @@ class _GateState extends State<_Gate> {
   bool verifying = false;
   String? error;
   Account? account;
-  String? threadId;
+  String? threadId, title;
   late final models = ModelConnections(widget.auth);
   Connections? connections;
   String? provider;
   String? rejectedDraft;
   HomeVisit? home;
+
+  /// The last conversation at Home, in memory, so coming back shows it at once.
+  ({String visit, List<Turn> turns})? chat;
   bool choosing = false;
   bool signingOut = false;
   bool managing = false;
   final settingsKey = GlobalKey();
-  bool animate = false;
+
+  /// A lesson just closed and Home is not there yet.
+  bool returning = false;
   bool tutorFirst = false;
 
   @override
@@ -216,7 +223,7 @@ class _GateState extends State<_Gate> {
     } on Exception {
       error = AuthFailure.unavailable.message;
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) setState(() => busy = returning = false);
     }
   }
 
@@ -231,6 +238,7 @@ class _GateState extends State<_Gate> {
     tutorFirst = lesson?.tutorFirst ?? false;
     provider = lesson?.provider;
     threadId = lesson?.threadId;
+    title = lesson?.title;
     if (lesson == null) {
       final saved = await widget.auth.homeVisit(account!.id);
       if (!mounted) return;
@@ -422,11 +430,11 @@ class _GateState extends State<_Gate> {
     managing = false;
     connections = null;
     provider = null;
-    threadId = null;
+    threadId = title = null;
     rejectedDraft = null;
     home = null;
+    chat = null;
     choosing = false;
-    animate = false;
     account = null;
     step = _Step.email;
   }
@@ -444,8 +452,18 @@ class _GateState extends State<_Gate> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      SignInReveal(destination: _destination, child: _page());
+  Widget build(BuildContext context) => Passage(
+    place: _place,
+    child: SignInReveal(destination: _destination, child: _page()),
+  );
+
+  Place get _place {
+    if (returning && busy) return Place.between;
+    if (step == _Step.restoring && !verifying) return Place.launch;
+    if (step != _Step.signedIn) return Place.elsewhere;
+    if (provider != null) return Place.lesson;
+    return home == null ? Place.elsewhere : Place.home;
+  }
 
   Widget _page() {
     if (step == _Step.email || step == _Step.code || verifying) {
@@ -471,6 +489,7 @@ class _GateState extends State<_Gate> {
           lessons: widget.lessons,
           provider: selected,
           threadId: threadId,
+          title: title,
           openingTopic: rejectedDraft,
           tutorFirst: tutorFirst,
           drafts: SceneDrafts(widget.auth, account!.id),
@@ -478,21 +497,23 @@ class _GateState extends State<_Gate> {
             threadId: id,
             tutorFirst: false,
             provider: selected,
+            title: null,
           )),
           onLeave: ({required expired, rejectedDraft}) {
             step = expired ? _Step.expired : _Step.leaving;
-            tutorFirst = animate = false;
+            tutorFirst = false;
+            returning = !expired;
             provider = null;
-            threadId = null;
+            threadId = title = null;
             this.rejectedDraft = rejectedDraft;
             _run(_finishLeave);
           },
         );
-        return animate ? LessonEntrance(child: session) : session;
+        return session;
       }
       if (home case final visit? when !signingOut) {
         final id = account!.id;
-        final chat = HomeSession(
+        final session = HomeSession(
           key: ValueKey(visit.key),
           connections: connections,
           switchTo: _selectConnection,
@@ -505,13 +526,18 @@ class _GateState extends State<_Gate> {
           auth: widget.auth,
           lessons: widget.lessons,
           visit: visit,
+          remembered: switch (chat) {
+            (:final visit, :final turns) when visit == home!.key => turns,
+            _ => const [],
+          },
+          remember: (turns) => chat = (visit: visit.key, turns: turns),
           now: widget.now,
           save: (current) => widget.auth.rememberHome(id, current),
           onStarted: (lesson) => widget.auth.rememberLesson(id, lesson),
           onLesson: (lesson) => setState(() {
             tutorFirst = lesson?.tutorFirst ?? false;
-            animate = lesson != null;
             threadId = lesson?.threadId;
+            title = lesson?.title;
             provider = lesson?.provider ?? visit.provider;
             home = null;
           }),
@@ -532,7 +558,7 @@ class _GateState extends State<_Gate> {
               offstage: managing,
               child: TickerMode(
                 enabled: !managing,
-                child: ExcludeFocus(excluding: managing, child: chat),
+                child: ExcludeFocus(excluding: managing, child: session),
               ),
             ),
             if (managing) _settings(),
@@ -553,39 +579,50 @@ class _GateState extends State<_Gate> {
       }
       return _settings();
     }
+    final restoring = step == _Step.restoring;
     return EntryStage(
-      illustrated: error != null,
+      illustrated: true,
       children: [
-        if (error != null) ...[
+        if (error case final reason?) ...[
           Text(
-            step == _Step.restoring
-                ? 'Can’t open your account'
-                : 'Can’t close your lesson',
+            restoring
+                ? 'We couldn’t check your sign-in.'
+                : 'Your lesson couldn’t close.',
             style: Study.of(context).title(32),
           ),
           const SizedBox(height: 12),
-          Semantics(liveRegion: true, child: Text(error!)),
+          Semantics(liveRegion: true, child: Text(reason)),
         ],
         const SizedBox(height: 16),
         if (busy)
-          const Center(
-            child: CircularProgressIndicator(
-              semanticsLabel: 'Checking your session',
-            ),
+          Row(
+            children: [
+              const WritingPencil(),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    restoring
+                        ? 'Checking your sign-in…'
+                        : 'Closing your lesson…',
+                  ),
+                ),
+              ),
+            ],
           )
         else ...[
           FilledButton(
-            onPressed: () =>
-                _run(step == _Step.restoring ? _restore : _finishLeave),
+            onPressed: () => _run(restoring ? _restore : _finishLeave),
             child: const Text('Try again'),
           ),
           const SizedBox(height: 12),
-          OutlinedButton(
+          const SampleButton(),
+          const SizedBox(height: 12),
+          TextButton(
             onPressed: () => _run(_signOut),
             child: const Text('Sign out'),
           ),
-          const SizedBox(height: 12),
-          const SampleButton(),
         ],
       ],
     );

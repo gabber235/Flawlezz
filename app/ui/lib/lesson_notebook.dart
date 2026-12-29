@@ -62,7 +62,7 @@ class _LessonNotebookState extends State<LessonNotebook> {
     final s = Study.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: s.dark ? const Color(0xff272240) : s.panel,
+        color: s.dark && !s.board ? const Color(0xff272240) : s.panel,
         borderRadius: BorderRadius.circular(21),
         border: Border.all(color: s.rim),
       ),
@@ -84,6 +84,7 @@ class _LessonNotebookState extends State<LessonNotebook> {
               _Row(
                 key: turn.order == widget.current?.order ? onStage : null,
                 turn: turn,
+                answer: rows.elementAtOrNull(index + 1)?.request ?? '',
                 first: index == 0,
                 last: index == rows.length - 1,
                 current: turn.order == widget.current?.order,
@@ -100,12 +101,16 @@ class _Row extends StatelessWidget {
   const _Row({
     super.key,
     required this.turn,
+    required this.answer,
     required this.first,
     required this.last,
     required this.current,
     required this.choose,
   });
   final Exchange turn;
+
+  /// What the learner said to this turn.
+  final String answer;
   final bool first, last, current;
   final VoidCallback choose;
 
@@ -113,6 +118,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final study = Study.of(context);
     final base = DefaultTextStyle.of(context).style;
+    final asked = _asked(turn);
     return Stack(
       children: [
         PositionedDirectional(
@@ -143,55 +149,37 @@ class _Row extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Wrap(
-                    spacing: 10,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text('Turn ${turn.order + 1}', style: study.title(17)),
-                      if (current)
-                        Text(
-                          last ? 'Latest' : 'Reviewing',
-                          style: base.copyWith(
-                            fontSize: 14,
-                            color: study.secondary,
-                          ),
-                        ),
-                    ],
-                  ),
-                  if (turn.request.isNotEmpty) ...[
-                    const SizedBox(height: 7),
-                    Text(
-                      turn.request,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: base.copyWith(
-                        fontFamily: Study.hand,
-                        fontSize: 16,
-                        height: 1.3,
-                        color: study.lavender,
-                      ),
-                    ),
-                  ],
-                  if (turn.reply.isNotEmpty || turn.question != null) ...[
-                    const SizedBox(height: 5),
-                    Text.rich(
-                      tutorSpan(
-                        [
-                          if (turn.reply.isNotEmpty)
-                            SourcedText(turn.reply).text,
-                          if (turn.question case final question?)
-                            question.prompt,
-                        ].join(' ').replaceAll(RegExp(r'\s+'), ' '),
-                        base.copyWith(
-                          fontSize: 15.5,
-                          height: 1.4,
+                  if (current && !(first && last))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        last ? 'Current' : 'Reviewing',
+                        style: base.copyWith(
+                          fontSize: 14,
                           color: study.secondary,
                         ),
+                      ),
+                    ),
+                  // How the learner opened the lesson.
+                  if (first && turn.request.isNotEmpty) ...[
+                    _hand(study, base, turn.request),
+                    const SizedBox(height: 7),
+                  ],
+                  if (asked.isNotEmpty)
+                    Text.rich(
+                      tutorSpan(
+                        asked,
+                        study.title(17).copyWith(height: 1.3),
                         compact: true,
                       ),
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                    ),
+                    )
+                  else if (!first && turn.request.isNotEmpty)
+                    _hand(study, base, turn.request),
+                  if (answer.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    _hand(study, base, answer),
                   ],
                 ],
               ),
@@ -201,4 +189,26 @@ class _Row extends StatelessWidget {
       ],
     );
   }
+
+  Widget _hand(Study study, TextStyle base, String text) => Text(
+    text,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: base.copyWith(
+      fontFamily: Study.hand,
+      fontSize: 16,
+      height: 1.3,
+      color: study.lavender,
+    ),
+  );
 }
+
+/// What a turn is remembered by: its question, or else how it starts.
+String _asked(Exchange turn) {
+  if (turn.question case final question?) return _flat(question.prompt);
+  final text = SourcedText(turn.reply).text.trim();
+  final last = text.split('\n\n').last;
+  return _flat(RegExp(r'[?？؟]$').hasMatch(last) ? last : text);
+}
+
+String _flat(String text) => text.replaceAll(RegExp(r'\s+'), ' ').trim();

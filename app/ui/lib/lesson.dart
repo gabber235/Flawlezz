@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'home_palette.dart';
+import 'keys.dart';
 import 'lesson_canvas.dart';
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
@@ -37,6 +37,7 @@ class LessonStage extends StatefulWidget {
     required this.send,
     required this.reconnect,
     required this.leave,
+    this.title,
     this.notice,
     this.activity,
     this.tutorFirst = false,
@@ -49,6 +50,9 @@ class LessonStage extends StatefulWidget {
   });
 
   final String payment;
+
+  /// What the lesson is about, once that is known.
+  final String? title;
   final List<Exchange> exchanges;
   final LessonPhase phase;
   final TextEditingController draft;
@@ -88,15 +92,20 @@ class _LessonStageState extends State<LessonStage> {
       widget.exchanges.where((e) => e.order == past).firstOrNull ?? latest;
   bool get reviewing => current != latest;
 
-  bool get _unsent => widget.draft.text.trim().isNotEmpty;
-
-  /// On a phone the keyboard would cover the reply that just arrived.
-  static bool get _hasKeys => switch (defaultTargetPlatform) {
-    TargetPlatform.linux ||
-    TargetPlatform.macOS ||
-    TargetPlatform.windows => true,
+  bool get _working => switch (widget.phase) {
+    LessonPhase.sending ||
+    LessonPhase.connecting ||
+    LessonPhase.writing => true,
     _ => false,
   };
+
+  /// The next answer can be written ahead while the tutor is at work. Only
+  /// an answer that is on its way stays as it was sent.
+  bool get _writable =>
+      widget.phase == LessonPhase.ready ||
+      (_working && widget.phase != LessonPhase.sending);
+
+  bool get _unsent => widget.draft.text.trim().isNotEmpty;
 
   @override
   void initState() {
@@ -119,7 +128,7 @@ class _LessonStageState extends State<LessonStage> {
   void didUpdateWidget(LessonStage old) {
     super.didUpdateWidget(old);
     // The answer line is gone, or there is something new to read.
-    if (widget.phase != LessonPhase.ready ||
+    if (!_writable ||
         widget.finished != old.finished ||
         widget.draft != old.draft ||
         latest?.order != old.exchanges.lastOrNull?.order) {
@@ -184,6 +193,7 @@ class _LessonStageState extends State<LessonStage> {
 
   /// Sending waits until dictation has stopped and can be checked.
   void _send() {
+    if (widget.phase != LessonPhase.ready) return;
     if (voice.dictating) return voice.stop();
     voice
       ..silence()
@@ -232,17 +242,21 @@ class _LessonStageState extends State<LessonStage> {
                 : 'What would you like to learn?',
             question: null,
           );
-      const chalk = Study(true);
+      const chalk = Study.board();
       final phone = MediaQuery.sizeOf(context).width < 620;
-      final working =
-          !reviewing &&
-          (widget.phase == LessonPhase.writing ||
-              widget.phase == LessonPhase.connecting);
+      final writing = !reviewing && widget.phase == LessonPhase.writing;
       final question = turn.question;
       return Theme(
         data: chalk.theme,
         child: LessonCanvas(
+          title: widget.title ?? 'Lesson',
           payment: widget.payment,
+          choosing:
+              !reviewing &&
+              question != null &&
+              question.setup == null &&
+              question.options.isNotEmpty,
+          type: _writable && !reviewing && !open ? _type : null,
           order: turn.order,
           notebook: current == null ? null : _toggle,
           dismiss: open
@@ -267,10 +281,12 @@ class _LessonStageState extends State<LessonStage> {
               if (turn.reply.isNotEmpty)
                 TutorText(
                   turn.reply,
-                  complete: !working,
+                  complete: !writing,
                   size: phone ? 16 : 19,
                   question: phone ? 21 : 29,
-                ),
+                )
+              else if (writing && question == null)
+                WritingPencil(width: phone ? 84 : 120),
               if (question != null) ...[
                 if (turn.reply.isNotEmpty) const SizedBox(height: 8),
                 if (question.diagram case final drawing?)
@@ -445,7 +461,14 @@ class _LessonStageState extends State<LessonStage> {
         icon: const Icon(Icons.arrow_back_rounded),
       ),
       if (width >= 630 && !atBench) ...[
-        Text('Lesson', style: study.title(24)),
+        Flexible(
+          child: Text(
+            widget.title ?? 'Lesson',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: study.title(24),
+          ),
+        ),
         Container(
           width: 1,
           height: 19,
@@ -506,9 +529,7 @@ class _LessonStageState extends State<LessonStage> {
 
   Widget _sheet(Study study, BoxConstraints box, bool compact) {
     final turn = current;
-    final working =
-        widget.phase == LessonPhase.writing ||
-        widget.phase == LessonPhase.connecting;
+    final writing = !reviewing && widget.phase == LessonPhase.writing;
     final body = Column(
       children: [
         Expanded(
@@ -523,8 +544,8 @@ class _LessonStageState extends State<LessonStage> {
                 : LessonPage(
                     key: ValueKey(turn.order),
                     turn: turn,
-                    complete: reviewing || !working,
-                    writing: !reviewing && working,
+                    complete: !writing,
+                    writing: writing,
                     compact: compact,
                     answering: answering,
                     illustration: widget.illustration?.call(turn),
@@ -741,7 +762,10 @@ class _LessonStageState extends State<LessonStage> {
             ),
           ],
         ),
-        LessonPhase.ready => _composer(study, compact),
+        LessonPhase.ready ||
+        LessonPhase.sending ||
+        LessonPhase.connecting ||
+        LessonPhase.writing => _composer(study, compact),
         LessonPhase.interrupted => Align(
           alignment: AlignmentDirectional.centerStart,
           child: LessonKey(
@@ -751,40 +775,15 @@ class _LessonStageState extends State<LessonStage> {
             tone: KeyTone.accent,
           ),
         ),
-        LessonPhase.sending => _status(study, 'Sending…'),
-        LessonPhase.connecting => _status(study, 'Checking lesson…'),
-        LessonPhase.writing => _status(
-          study,
-          widget.activity ?? 'Tutor is writing…',
-        ),
       },
     ],
   );
 
-  /// The pencil is here, unless it is on the page where the reply will start.
-  Widget _status(Study study, String text) {
-    final onPage =
-        latest != null &&
-        latest!.reply.isEmpty &&
-        widget.phase != LessonPhase.sending;
-    return SizedBox(
-      height: 52,
-      child: Row(
-        children: [
-          if (!onPage) ...[const WritingPencil(), const SizedBox(width: 12)],
-          Expanded(
-            child: Semantics(
-              liveRegion: true,
-              child: Text(
-                text,
-                style: TextStyle(color: study.muted, fontSize: 16),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  String get _status => switch (widget.phase) {
+    LessonPhase.sending => 'Sending…',
+    LessonPhase.connecting => 'Opening your lesson…',
+    _ => widget.activity ?? 'Tutor is writing…',
+  };
 
   Widget _blocked(Study study) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -879,7 +878,11 @@ class _LessonStageState extends State<LessonStage> {
               scrollController: scroll,
               controller: widget.draft,
               focusNode: answering,
-              autofocus: _hasKeys && widget.canvas == null,
+              autofocus: hasKeys,
+              // Panning the canvas or using a tool leaves the answer ready.
+              onTapOutside: hasKeys ? (_) {} : null,
+              onEditingComplete: hasKeys ? () {} : null,
+              readOnly: !_writable,
               minLines: 1,
               maxLines: compact || crowded ? 2 : 5,
               // A plain text keyboard keeps its Send key on a field that
@@ -902,7 +905,11 @@ class _LessonStageState extends State<LessonStage> {
                 contentPadding: const EdgeInsets.fromLTRB(2, 10, 2, 12),
                 border: InputBorder.none,
                 hintMaxLines: 1,
-                hintText: first ? 'Your request' : 'Your answer',
+                hintText: _working
+                    ? _status
+                    : first
+                    ? 'Your request'
+                    : 'Your answer',
                 suffixText: unit,
                 suffixStyle: TextStyle(color: study.accent),
                 hintStyle: TextStyle(
@@ -923,44 +930,57 @@ class _LessonStageState extends State<LessonStage> {
     );
     final keys = [
       if (widget.canvas != null) ?_readAloud(study, compact: true),
-      MicrophoneKey(
-        voice: voice,
-        draft: widget.draft,
-        accent: _voiceAccent(study),
+      IgnorePointer(
+        ignoring: !_writable,
+        child: MicrophoneKey(
+          voice: voice,
+          draft: widget.draft,
+          accent: _voiceAccent(study),
+        ),
       ),
       if (voice.available) const SizedBox(width: 6),
-      ValueListenableBuilder(
-        valueListenable: widget.draft,
-        builder: (context, value, _) {
-          final tooltip = first ? 'Send request' : 'Send answer';
-          final send = value.text.trim().isEmpty || voice.dictating
-              ? null
-              : _send;
-          if (widget.canvas != null) {
-            return IconButton.filled(
+      if (_working)
+        _WorkingKey(
+          _status,
+          color: _voiceAccent(study),
+          onPage:
+              widget.phase == LessonPhase.writing &&
+              latest != null &&
+              latest!.reply.isEmpty,
+        )
+      else
+        ValueListenableBuilder(
+          valueListenable: widget.draft,
+          builder: (context, value, _) {
+            final tooltip = first ? 'Send request' : 'Send answer';
+            final send = value.text.trim().isEmpty || voice.dictating
+                ? null
+                : _send;
+            if (widget.canvas != null) {
+              return IconButton.filled(
+                tooltip: tooltip,
+                onPressed: send,
+                style: IconButton.styleFrom(
+                  minimumSize: const Size.square(46),
+                  backgroundColor: study.accent,
+                  foregroundColor: study.onAccent,
+                  disabledBackgroundColor: study.accent.withValues(alpha: .1),
+                  disabledForegroundColor: study.accent.withValues(alpha: .6),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                ),
+                icon: const Icon(Icons.arrow_upward_rounded),
+              );
+            }
+            return LessonKey(
               tooltip: tooltip,
               onPressed: send,
-              style: IconButton.styleFrom(
-                minimumSize: const Size.square(46),
-                backgroundColor: study.accent,
-                foregroundColor: study.onAccent,
-                disabledBackgroundColor: study.accent.withValues(alpha: .1),
-                disabledForegroundColor: study.accent.withValues(alpha: .6),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
-                ),
-              ),
-              icon: const Icon(Icons.arrow_upward_rounded),
+              icon: Icons.arrow_upward_rounded,
+              tone: KeyTone.accent,
             );
-          }
-          return LessonKey(
-            tooltip: tooltip,
-            onPressed: send,
-            icon: Icons.arrow_upward_rounded,
-            tone: KeyTone.accent,
-          );
-        },
-      ),
+          },
+        ),
     ];
     if (crowded) {
       return Column(
@@ -981,6 +1001,19 @@ class _LessonStageState extends State<LessonStage> {
     );
   }
 
+  /// Continues the answer with a key pressed while the canvas had the focus.
+  void _type(String text) {
+    final value = widget.draft.value;
+    final at = value.selection.isValid
+        ? value.selection
+        : TextSelection.collapsed(offset: value.text.length);
+    widget.draft.value = value
+        .copyWith(selection: at)
+        .replaced(at, text)
+        .copyWith(composing: TextRange.empty);
+    answering.requestFocus();
+  }
+
   void _newLine() {
     final value = widget.draft.value;
     final at = value.selection;
@@ -989,4 +1022,32 @@ class _LessonStageState extends State<LessonStage> {
         .replaced(at, '\n')
         .copyWith(composing: TextRange.empty);
   }
+}
+
+/// Takes the place of Send until the tutor is done. The pencil is here,
+/// unless it is on the page where the reply will start.
+class _WorkingKey extends StatelessWidget {
+  const _WorkingKey(this.status, {required this.onPage, required this.color});
+  final String status;
+  final bool onPage;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: status,
+    excludeFromSemantics: true,
+    child: Semantics(
+      container: true,
+      liveRegion: true,
+      label: status,
+      child: SizedBox.square(
+        dimension: 46,
+        child: Center(
+          child: onPage
+              ? Icon(Icons.more_horiz_rounded, color: color)
+              : const WritingPencil(width: 44),
+        ),
+      ),
+    ),
+  );
 }

@@ -90,7 +90,7 @@ class _Welcome extends StatelessWidget {
                     liveRegion: true,
                     header: true,
                     child: Text(
-                      'You’re in!',
+                      trial == null ? 'Key saved' : 'You’re in!',
                       style: study.title(wide ? 68 : 46),
                     ),
                   ),
@@ -184,7 +184,7 @@ class _Welcome extends StatelessWidget {
                       const SizedBox(height: 12),
                       Text(
                         trial == null
-                            ? 'Your provider checks your key and bills you for the first greeting.'
+                            ? '${Provider.values.byName(provider).label} will check your key and charge for the first reply.'
                             : trial.renews
                             ? 'Your tutor’s first greeting uses this week’s credit.'
                             : 'Your tutor’s first greeting uses trial credit.',

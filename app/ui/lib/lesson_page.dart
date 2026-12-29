@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
@@ -368,11 +369,28 @@ class _Words extends StatelessWidget {
   }
 }
 
+final _sentence = RegExp(
+  // A question at the very end may still turn out not to be the last word.
+  r'[?？؟]["”’)\]]*(?=\s+\S)|[.!…。！]["”’)\]]*(?=\s|$)|\n',
+);
+
+/// The start of an unfinished [text], up to its last whole sentence.
+@visibleForTesting
+String settled(String text) {
+  var end = 0;
+  for (final match in _sentence.allMatches(text)) {
+    final start = text.substring(0, match.end);
+    // A displayed formula can span lines.
+    if (r'$$'.allMatches(start).length.isEven) end = match.end;
+  }
+  return text.substring(0, end);
+}
+
 typedef _Chunk = ({int start, int end, Duration born});
 
-/// The tutor's text. New words arrive in wet ink and dry in place, without
-/// moving what is already there. When the reply is complete, a closing
-/// question steps forward: it is what the learner answers next.
+/// The tutor's text. It arrives a sentence at a time, in wet ink that dries
+/// in place without moving what is already there. A closing question stands
+/// out from its first word: it is what the learner answers next.
 class TutorText extends StatelessWidget {
   const TutorText(
     this.text, {
@@ -403,48 +421,69 @@ class _InkText extends StatefulWidget {
   State<_InkText> createState() => _TutorTextState();
 }
 
-class _TutorTextState extends State<_InkText> with TickerProviderStateMixin {
+class _TutorTextState extends State<_InkText>
+    with SingleTickerProviderStateMixin {
   static const _dry = 260.0;
 
   late final Ticker clock = createTicker(_tick);
-  late final forward = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 380),
-    value: widget.complete ? 1 : 0,
-  );
+
+  /// The part of the text on the page. Taking whole sentences keeps an
+  /// unfinished formula, or a question that is not one yet, off the page.
+  late String shown = widget.complete ? widget.text : settled(widget.text);
+  Timer? quiet;
+
   Duration now = Duration.zero;
   List<_Chunk> wet = [];
 
   @override
+  void initState() {
+    super.initState();
+    _waitForRest();
+  }
+
+  @override
   void didUpdateWidget(_InkText old) {
     super.didUpdateWidget(old);
-    final still = MediaQuery.disableAnimationsOf(context);
-    if (widget.text != old.text) {
-      if (!widget.complete) forward.value = 0;
-      if (still || !widget.text.startsWith(old.text)) {
-        wet = [];
-      } else {
-        if (!clock.isActive) {
-          now = Duration.zero;
-          clock.start();
-        }
-        wet.add((
-          start: _whole(old.text.length),
-          end: widget.text.length,
-          born: now,
-        ));
+    if (widget.text == old.text && widget.complete == old.complete) return;
+    if (widget.complete) {
+      _show(widget.text);
+    } else {
+      final next = settled(widget.text);
+      // Words that were shown early stay.
+      if (next.length > shown.length || !widget.text.startsWith(shown)) {
+        _show(next);
       }
     }
-    // A finished reply stays finished while the next answer is on its way.
-    if (widget.complete && forward.value < 1 && !forward.isAnimating) {
-      still ? forward.value = 1 : forward.forward();
+    _waitForRest();
+  }
+
+  /// A tutor that pauses, to look something up, has said all it will for now.
+  void _waitForRest() {
+    quiet?.cancel();
+    if (shown.length == widget.text.length) return;
+    quiet = Timer(const Duration(milliseconds: 450), () {
+      setState(() => _show(widget.text));
+    });
+  }
+
+  void _show(String next) {
+    if (next == shown) return;
+    if (MediaQuery.disableAnimationsOf(context) || !next.startsWith(shown)) {
+      wet = [];
+    } else {
+      if (!clock.isActive) {
+        now = Duration.zero;
+        clock.start();
+      }
+      wet.add((start: _whole(next, shown.length), end: next.length, born: now));
     }
+    shown = next;
   }
 
   @override
   void dispose() {
+    quiet?.cancel();
     clock.dispose();
-    forward.dispose();
     super.dispose();
   }
 
@@ -460,13 +499,13 @@ class _TutorTextState extends State<_InkText> with TickerProviderStateMixin {
 
   /// The start of the character that [index] falls in, so a style never
   /// splits an accent or an emoji.
-  int _whole(int index) => index >= widget.text.length
-      ? widget.text.length
-      : CharacterRange.at(widget.text, index).stringBeforeLength;
+  static int _whole(String text, int index) => index >= text.length
+      ? text.length
+      : CharacterRange.at(text, index).stringBeforeLength;
 
   /// Where the closing question starts, or the end of the text without one.
   int get _question {
-    final text = widget.text.trimRight();
+    final text = shown.trimRight();
     final start = text.lastIndexOf('\n\n');
     var from = start < 0 ? 0 : start + 2;
     // Keep equations intact. In a plain paragraph give just the final
@@ -476,84 +515,75 @@ class _TutorTextState extends State<_InkText> with TickerProviderStateMixin {
       if (sentence >= from) from = sentence + 2;
     }
     final asks = text.endsWith('?') || text.endsWith('？') || text.endsWith('؟');
-    return asks && text.length - from <= 200 ? from : widget.text.length;
+    return asks && text.length - from <= 200 ? from : shown.length;
   }
 
   @override
   Widget build(BuildContext context) {
     final study = Study.of(context);
-    return AnimatedBuilder(
-      animation: forward,
-      builder: (context, _) {
-        final text = widget.text;
-        final question = _question;
-        final reading = DefaultTextStyle.of(
-          context,
-        ).style.copyWith(fontSize: widget.size, height: 1.55, color: study.ink);
-        final step = Curves.easeOutCubic.transform(forward.value);
-        // Long questions get a smaller size, so they stay one glance.
-        final full = text.length - question > 100
-            ? widget.size + (widget.question - widget.size) * .5
-            : widget.question;
-        // Set the final line breaks once. Increasing the font size on
-        // every frame made short questions jump between lines.
-        final asking = step == 0
-            ? reading
-            : study
-                  .title(full)
-                  .copyWith(
-                    height: 1.24,
-                    color: Color.lerp(study.lavender, study.ink, step),
-                  );
-        final spans = <InlineSpan>[];
-        void add(int start, int end, double dry) {
-          for (final (a, b, style) in [
-            (start, math.min(end, question), reading),
-            (math.max(start, question), end, asking),
-          ]) {
-            if (a >= b) continue;
-            if (step > 0 && a == question && a > 0 && text[a - 1] == ' ') {
-              spans.add(TextSpan(text: '\n', style: reading));
-            }
-            if (widget.complete && wet.isEmpty) {
-              spans.add(tutorSpan(text.substring(a, b), style));
-              continue;
-            }
-            spans.add(
-              TextSpan(
-                text: text.substring(a, b),
-                style: dry >= 1
-                    ? style
-                    : style.copyWith(
-                        color: Color.lerp(
-                          study.lavender,
-                          study.ink,
-                          dry,
-                        )!.withValues(alpha: dry),
-                      ),
-              ),
-            );
-          }
+    final text = shown;
+    final question = _question;
+    final reading = DefaultTextStyle.of(
+      context,
+    ).style.copyWith(fontSize: widget.size, height: 1.55, color: study.ink);
+    // Long questions get a smaller size, so they stay one glance.
+    final asking = study
+        .title(
+          text.length - question > 100
+              ? widget.size + (widget.question - widget.size) * .5
+              : widget.question,
+        )
+        .copyWith(height: 1.24, color: study.ink);
+    final spans = <InlineSpan>[];
+    void add(int start, int end, double dry) {
+      for (final (a, b, style) in [
+        (start, math.min(end, question), reading),
+        (math.max(start, question), end, asking),
+      ]) {
+        if (a >= b) continue;
+        if (a == question && a > 0 && text[a - 1] == ' ') {
+          spans.add(TextSpan(text: '\n', style: reading));
         }
+        spans.add(
+          tutorSpan(
+            text.substring(a, b),
+            dry >= 1
+                ? style
+                : style.copyWith(
+                    color: Color.lerp(
+                      study.lavender,
+                      study.ink,
+                      dry,
+                    )!.withValues(alpha: dry),
+                  ),
+          ),
+        );
+      }
+    }
 
-        add(0, wet.isEmpty ? text.length : wet.first.start, 1);
-        for (final chunk in wet) {
-          final age = (now - chunk.born).inMilliseconds;
-          final pieces = ((chunk.end - chunk.start) / 6).ceil().clamp(1, 24);
-          var from = chunk.start;
-          for (var i = 1; i <= pieces; i++) {
-            final to = i == pieces
-                ? chunk.end
-                : _whole(chunk.start + (chunk.end - chunk.start) * i ~/ pieces);
-            if (to <= from) continue;
-            final wait = _spread(chunk) * (i - 1) / pieces;
-            add(from, to, ((age - wait) / _dry).clamp(0.0, 1.0));
-            from = to;
-          }
-        }
-        return Text.rich(TextSpan(style: reading, children: spans));
-      },
-    );
+    add(0, wet.isEmpty ? text.length : wet.first.start, 1);
+    for (final chunk in wet) {
+      final age = (now - chunk.born).inMilliseconds;
+      // A formula dries as one piece.
+      final pieces =
+          tutorFormula.hasMatch(text.substring(chunk.start, chunk.end))
+          ? 1
+          : ((chunk.end - chunk.start) / 6).ceil().clamp(1, 24);
+      var from = chunk.start;
+      for (var i = 1; i <= pieces; i++) {
+        final to = i == pieces
+            ? chunk.end
+            : _whole(
+                text,
+                chunk.start + (chunk.end - chunk.start) * i ~/ pieces,
+              );
+        if (to <= from) continue;
+        final wait = _spread(chunk) * (i - 1) / pieces;
+        add(from, to, ((age - wait) / _dry).clamp(0.0, 1.0));
+        from = to;
+      }
+    }
+    return Text.rich(TextSpan(style: reading, children: spans));
   }
 }
 

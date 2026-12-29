@@ -24,8 +24,9 @@ void main() {
       }
 
       const expression = r'Compare $x^2$ and $y^2$.';
-      await read(expression, complete: false);
-      expect(find.text(expression), findsOneWidget);
+      const partial = r'Compare $x^2$ and $y^';
+      await read(partial, complete: false);
+      expect(find.textContaining(r'$'), findsNothing);
       await read(expression);
       expect(find.bySemanticsLabel('x^2'), findsOneWidget);
       expect(find.bySemanticsLabel('y^2'), findsOneWidget);

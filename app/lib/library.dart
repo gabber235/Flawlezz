@@ -218,6 +218,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         threadId: thread,
         provider: widget.provider,
         tutorFirst: true,
+        title: source.title,
       ));
     } else {
       throw AuthFailure.unavailable;

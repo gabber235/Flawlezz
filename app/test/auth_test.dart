@@ -97,11 +97,12 @@ void main() {
       expect(requests, isEmpty);
       await tester.enterText(find.byType(TextField), ' sam@example.test ');
       await tap('Send code');
-      await tester.enterText(find.byType(TextField), '111111');
-      await tap('Sign in');
+      await tester.enterCode('111111');
+      // The sixth digit submits the code.
+      await tester.pumpThroughConnection();
       expect(find.text(AuthFailure.invalidCode.message), findsOneWidget);
-      await tester.enterText(find.byType(TextField), '012 345');
-      await tap('Sign in');
+      await tester.enterCode('012 345');
+      await tester.pumpThroughConnection();
       expect(find.text('Connect a model'), findsOneWidget);
       expect(await auth.storage.readAll(), {key: 'fixture'});
       await tester.pumpWidget(const SizedBox());
@@ -154,7 +155,7 @@ void main() {
       final auth = fixture((_) async => http.Response('private response', 503));
       await tester.pumpWidget(Learner(auth: auth));
       await tester.pumpThroughConnection();
-      expect(find.text('Can’t open your account'), findsOneWidget);
+      expect(find.text('We couldn’t check your sign-in.'), findsOneWidget);
       final offline = find.text('Try a sample lesson');
       await tester.ensureVisible(offline);
       await tester.tap(offline);
@@ -166,6 +167,32 @@ void main() {
       expect(await auth.storage.readAll(), {key: 'fixture'});
     },
   );
+
+  test('calls share one token until sign-out', () async {
+    var given = 0;
+    String token() {
+      final exp = DateTime.now().add(const Duration(minutes: 15));
+      final body = base64Url.encode(
+        utf8.encode(
+          jsonEncode({'exp': exp.millisecondsSinceEpoch ~/ 1000, 'n': given++}),
+        ),
+      );
+      return 'head.$body.sign';
+    }
+
+    final auth = fixture(
+      (request) async => request.url.path == '/api/auth/convex/token'
+          ? http.Response(jsonEncode({'token': token()}), 200)
+          : http.Response('{}', 200),
+    );
+    final [first, second] = await Future.wait([auth.jwt(), auth.jwt()]);
+    expect(second, first);
+    expect(await auth.jwt(), first);
+    expect(await auth.jwt(fresh: true), isNot(first));
+    expect(given, 2);
+    await auth.signOut();
+    await expectLater(auth.jwt(), throwsA(AuthFailure.expired));
+  });
 
   test('temporary failures preserve the session for retry', () async {
     final auth = fixture((_) async => http.Response('private response', 503));

@@ -166,6 +166,7 @@ class _SampleLessonState extends State<SampleLesson> {
 
   @override
   Widget build(BuildContext context) => LessonStage(
+    title: 'Offline lesson',
     payment: 'Offline lesson',
     canvas: (_) => NetworkDesk(
       book: book,

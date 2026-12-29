@@ -3,22 +3,38 @@ import 'package:material_ui/material_ui.dart';
 /// The paper around a lesson. Illustrations keep their own stage palette.
 @immutable
 class Study {
-  const Study(this.dark);
-  final bool dark;
+  const Study(this.dark) : board = false;
 
-  static Study of(BuildContext context) =>
-      Study(Theme.of(context).brightness == Brightness.dark);
+  /// The chalkboard of a lesson, the same by day and by night.
+  const Study.board() : dark = true, board = true;
+  final bool dark, board;
 
-  Color get paper => dark ? const Color(0xff211928) : const Color(0xfffff6e9);
-  Color get sheet => dark ? const Color(0xff32273d) : const Color(0xfffffdfa);
+  static Study of(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<_Board>() == null
+        ? Study(theme.brightness == Brightness.dark)
+        : const Study.board();
+  }
+
+  /// The shade of one color for each surface.
+  Color pick(int light, int night, int chalk) => Color(
+    board
+        ? chalk
+        : dark
+        ? night
+        : light,
+  );
+
+  Color get paper => pick(0xfffff6e9, 0xff211928, 0xff17464b);
+  Color get sheet => pick(0xfffffdfa, 0xff32273d, 0xff12393f);
   Color get ink => dark ? const Color(0xfffff5e9) : const Color(0xff302139);
-  Color get muted => dark ? const Color(0xffcbbdd0) : const Color(0xff695d68);
-  Color get line => dark ? const Color(0xff594761) : const Color(0xffe6d6c6);
+  Color get muted => pick(0xff695d68, 0xffcbbdd0, 0xffb9d2ce);
+  Color get line => pick(0xffe6d6c6, 0xff594761, 0xff3b6a6d);
   Color get accent => dark ? const Color(0xff91e4cd) : const Color(0xff11665c);
   Color get onAccent =>
       dark ? const Color(0xff133930) : const Color(0xffffffff);
   Color get gold => const Color(0xffffb544);
-  Color get blush => dark ? const Color(0xff513042) : const Color(0xffffdfce);
+  Color get blush => pick(0xffffdfce, 0xff513042, 0xff5e4433);
 
   static const reading = 'packages/learner_ui/AtkinsonHyperlegibleNext';
   static const hand = 'packages/learner_ui/ShantellSans';
@@ -46,6 +62,7 @@ class Study {
           outlineVariant: line,
         );
     return ThemeData(
+      extensions: [if (board) const _Board()],
       colorScheme: scheme,
       splashFactory: InkRipple.splashFactory,
       scaffoldBackgroundColor: paper,
@@ -80,4 +97,13 @@ class Study {
       ),
     );
   }
+}
+
+/// Marks everything drawn on the board, so it takes the colors of chalk.
+class _Board extends ThemeExtension<_Board> {
+  const _Board();
+  @override
+  _Board copyWith() => this;
+  @override
+  _Board lerp(_Board? other, double t) => this;
 }

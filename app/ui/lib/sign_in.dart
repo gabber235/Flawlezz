@@ -207,6 +207,12 @@ class SignIn extends StatelessWidget {
                         LengthLimitingTextInputFormatter(6),
                       ]
                     : null,
+                // A complete code needs no extra press.
+                onChanged: !sent
+                    ? null
+                    : (value) {
+                        if (value.length == 6 && !busy) submit();
+                      },
                 onSubmitted: (_) {
                   if (ready) submit();
                 },

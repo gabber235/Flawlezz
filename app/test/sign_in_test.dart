@@ -98,9 +98,7 @@ void main() {
     await t.pump();
     await t.tap(find.text('Send code'));
     await t.pumpThroughConnection();
-    await t.enterText(find.byType(TextField), '123456');
-    await t.pump();
-    await t.tap(find.text('Sign in'));
+    await t.enterCode('123456');
     await t.pumpThroughConnection();
     expect(find.byType(HomeStage), findsOneWidget);
     expect(find.byType(ConnectionScreen), findsNothing);
@@ -154,11 +152,10 @@ void main() {
               provider: 'openai',
               threadId: 'saved',
               tutorFirst: false,
+              title: null,
             ));
           }
-          await t.enterText(find.byType(TextField), '123456');
-          await t.pump();
-          await t.tap(find.text('Sign in'));
+          await t.enterCode('123456');
           await t.pump();
           await t.pump(const Duration(milliseconds: 100));
           await t.pump(const Duration(milliseconds: 300));

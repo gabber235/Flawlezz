@@ -72,8 +72,12 @@ class DeskSurface extends StatefulWidget {
     required this.feedback,
     this.addNoteToReply,
     this.writingHeight,
+    this.claim,
   });
   final double? writingHeight;
+
+  /// Takes the keyboard for the drawing, for example for Undo.
+  final VoidCallback? claim;
   final NetworkTake take;
   final DeskCamera camera;
   final Rect area;
@@ -207,6 +211,7 @@ class _DeskSurfaceState extends State<DeskSurface> implements DeskEditHost {
     // Keep the note before this touch reads the camera generation. Otherwise
     // the commit would cancel the gesture that caused it.
     editor.finish();
+    widget.claim?.call();
     setState(() {
       dismissed = pointers.isEmpty ? opened?.id : null;
       opened = null;
@@ -594,6 +599,9 @@ class _DeskSurfaceState extends State<DeskSurface> implements DeskEditHost {
               child: CanvasWriting(
                 lesson: LessonCanvas.of(context)!,
                 height: height,
+                backed:
+                    LessonCanvas.of(context)!.choosing &&
+                    (take.ink.isNotEmpty || take.notes.isNotEmpty),
                 area: widget.area,
                 zoom: camera.writingScale,
                 position: (point) => camera.writingAt(widget.area, point),

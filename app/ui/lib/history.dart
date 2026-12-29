@@ -5,6 +5,7 @@ import 'home_palette.dart';
 import 'lesson_illustration.dart';
 import 'notebook_chrome.dart';
 import 'observatory.dart';
+import 'passage.dart';
 import 'study.dart';
 
 typedef RecentLesson = ({
@@ -109,7 +110,12 @@ class LessonHistory extends StatelessWidget {
       latest: index == 1,
       firstOlder: index == 2,
       last: index == lessons.length,
-      resume: resume == null ? null : () => resume!(row),
+      resume: resume == null
+          ? null
+          : (card) {
+              SettingOff.at(card);
+              resume!(row);
+            },
     );
   }
 
@@ -163,7 +169,7 @@ class _LessonRow extends StatelessWidget {
   });
   final RecentLesson lesson;
   final bool latest, firstOlder, last;
-  final VoidCallback? resume;
+  final ValueChanged<BuildContext>? resume;
 
   @override
   Widget build(BuildContext context) {
@@ -206,7 +212,7 @@ class _LessonRow extends StatelessWidget {
               if (!latest && !firstOlder)
                 Divider(height: 1, color: s.rim, indent: 22, endIndent: 22),
               TextButton(
-                onPressed: resume,
+                onPressed: resume == null ? null : () => resume!(context),
                 style:
                     TextButton.styleFrom(
                       padding: EdgeInsets.zero,

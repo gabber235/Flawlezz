@@ -8,7 +8,12 @@ import 'package:learner_ui/connection.dart' show Provider;
 import 'visit.dart';
 
 typedef Account = ({String id, String email});
-typedef ActiveLesson = ({String threadId, String provider, bool tutorFirst});
+typedef ActiveLesson = ({
+  String threadId,
+  String provider,
+  bool tutorFirst,
+  String? title,
+});
 
 enum AuthFailure implements Exception {
   expired('Your session expired. Sign in again.'),
@@ -101,6 +106,7 @@ class Auth {
           'threadId': lesson.threadId,
           'provider': lesson.provider,
           'tutorFirst': lesson.tutorFirst,
+          'title': ?lesson.title,
         }),
       );
     } on Exception {
@@ -134,6 +140,10 @@ class Auth {
           threadId: threadId,
           provider: provider,
           tutorFirst: row['tutorFirst'] == true,
+          title: switch (row['title']) {
+            final String title when title.trim().isNotEmpty => title,
+            _ => null,
+          },
         );
       }
     } on FormatException {
@@ -218,6 +228,7 @@ class Auth {
     );
     final token = response.headers['set-auth-token'];
     if (token == null || token.isEmpty) throw AuthFailure.unavailable;
+    _forgetJwt();
     try {
       await storage.write(key: _key, value: token);
     } on Exception {
@@ -239,6 +250,7 @@ class Auth {
   }
 
   Future<void> _clear() async {
+    _forgetJwt();
     await forgetLesson();
     await forgetHome();
     try {
@@ -250,7 +262,65 @@ class Auth {
 
   /// Exchange the stored session for a fresh deployment token, including on
   /// future stream reconnects. Never store this token alongside the session.
-  Future<String> jwt() async {
+  ///
+  /// Calls share one token for a few minutes, in memory only. [fresh] asks for
+  /// a new one, for when the server no longer accepts the last.
+  Future<String> jwt({bool fresh = false}) {
+    if (_shared case final last?
+        when !fresh && DateTime.now().isBefore(last.until)) {
+      return Future.value(last.token);
+    }
+    _shared = null;
+    if (_exchange case final running?) return running;
+    late final Future<String> mine;
+    mine = _newJwt().then((token) {
+      // Signing out in the meantime retires the answer.
+      if (identical(_exchange, mine)) {
+        if (_sharedUntil(token) case final until?) {
+          _shared = (token: token, until: until);
+        }
+      }
+      return token;
+    });
+    _exchange = mine;
+    void done() {
+      if (identical(_exchange, mine)) _exchange = null;
+    }
+
+    mine.then((_) => done(), onError: (_) => done());
+    return mine;
+  }
+
+  ({String token, DateTime until})? _shared;
+  Future<String>? _exchange;
+
+  /// A token without a readable expiry is used once.
+  static DateTime? _sharedUntil(String token) {
+    try {
+      final body = utf8.decode(
+        base64Url.decode(base64Url.normalize(token.split('.')[1])),
+      );
+      if (jsonDecode(body) case {'exp': final int seconds}) {
+        final end = DateTime.fromMillisecondsSinceEpoch(
+          seconds * 1000,
+        ).subtract(const Duration(minutes: 2));
+        final soon = DateTime.now().add(const Duration(minutes: 4));
+        return end.isBefore(soon) ? end : soon;
+      }
+    } on Exception {
+      return null;
+    } on RangeError {
+      return null;
+    }
+    return null;
+  }
+
+  void _forgetJwt() {
+    _shared = null;
+    _exchange = null;
+  }
+
+  Future<String> _newJwt() async {
     final session = await _read();
     if (session == null) {
       await _clear();
@@ -294,6 +364,7 @@ class Auth {
 
   Future<void> signOut() async {
     final session = await _read();
+    _forgetJwt();
     if (session != null) await _revoke(session);
     await _clear();
   }

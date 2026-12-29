@@ -7,8 +7,10 @@ import 'connection.dart';
 import 'home_navigation.dart';
 import 'tutor_reply.dart';
 import 'home_palette.dart';
+import 'keys.dart';
 import 'lesson_illustration.dart';
 import 'observatory.dart';
+import 'passage.dart';
 import 'study.dart';
 import 'voice.dart';
 import 'voice_controls.dart';
@@ -110,6 +112,9 @@ class TutorChoice extends StatelessWidget {
   }
 }
 
+/// A lesson to pick up again. [open] is null while something else is busy.
+typedef Unfinished = ({String title, VoidCallback? open, bool opening});
+
 class HomeStage extends StatefulWidget {
   const HomeStage({
     super.key,
@@ -131,8 +136,10 @@ class HomeStage extends StatefulWidget {
     this.retry,
     this.manual,
     this.writing = false,
+    this.starting = false,
     this.retryStart = false,
     this.retryReply = false,
+    this.resume,
   });
 
   final String payment;
@@ -154,6 +161,12 @@ class HomeStage extends StatefulWidget {
   final String? notice;
   final bool writing, retryStart, retryReply;
 
+  /// The lesson of [proposal] is being opened.
+  final bool starting;
+
+  /// The lesson the learner was last in.
+  final Unfinished? resume;
+
   @override
   State<HomeStage> createState() => _HomeStageState();
 }
@@ -174,11 +187,14 @@ class _HomeStageState extends State<HomeStage>
   bool _depart = false;
   double _reserved = 0;
   bool _measuring = false;
+  bool _wasCovered = false;
   late final _voice = VoiceController()..addListener(_speechChanged);
   late final _lifecycle = AppLifecycleListener(
     onInactive: _voice.loseFocus,
     onHide: _voice.hide,
   );
+
+  final _writing = FocusNode(debugLabel: 'reply');
 
   void _speechChanged() => setState(() {});
 
@@ -226,6 +242,15 @@ class _HomeStageState extends State<HomeStage>
     if (!TickerMode.valuesOf(context).enabled ||
         ModalRoute.isCurrentOf(context) == false) {
       _voice.silence();
+      _wasCovered = true;
+    } else if (_wasCovered) {
+      // Back from the Notebook or a menu, ready to type.
+      _wasCovered = false;
+      if (hasKeys) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _writing.requestFocus();
+        });
+      }
     }
   }
 
@@ -310,6 +335,7 @@ class _HomeStageState extends State<HomeStage>
   void dispose() {
     _lifecycle.dispose();
     _voice.dispose();
+    _writing.dispose();
     _flight.dispose();
     scroll.dispose();
     super.dispose();
@@ -415,7 +441,14 @@ class _HomeStageState extends State<HomeStage>
                       constraints: BoxConstraints(maxWidth: 660 + gutter),
                       child: Padding(
                         padding: EdgeInsets.only(left: gutter),
-                        child: _composer(s, compact),
+                        child: Column(
+                          children: [
+                            if (widget.resume case final lesson?
+                                when box.maxHeight > 480)
+                              _Resume(lesson, open: _away(lesson.open)),
+                            _composer(s, compact),
+                          ],
+                        ),
                       ),
                     ),
                 ],
@@ -680,6 +713,12 @@ class _HomeStageState extends State<HomeStage>
                                     style: FilledButton.styleFrom(
                                       foregroundColor: s.onAction,
                                       backgroundColor: s.action,
+                                      disabledForegroundColor: widget.starting
+                                          ? s.onAction
+                                          : null,
+                                      disabledBackgroundColor: widget.starting
+                                          ? s.action.withValues(alpha: .78)
+                                          : null,
                                       padding: const EdgeInsets.fromLTRB(
                                         17,
                                         0,
@@ -688,12 +727,24 @@ class _HomeStageState extends State<HomeStage>
                                       ),
                                       minimumSize: const Size(48, 44),
                                     ),
-                                    label: const Text('Start'),
-                                    icon: const Icon(
-                                      Icons.play_arrow_rounded,
-                                      size: 22,
+                                    label: Text(
+                                      widget.starting
+                                          ? 'Opening your lesson…'
+                                          : 'Start',
                                     ),
-                                    onPressed: _away(widget.start),
+                                    icon: widget.starting
+                                        ? null
+                                        : const Icon(
+                                            Icons.play_arrow_rounded,
+                                            size: 22,
+                                          ),
+                                    onPressed: switch (_away(widget.start)) {
+                                      null => null,
+                                      final start => () {
+                                        SettingOff.at(context);
+                                        start();
+                                      },
+                                    },
                                   ),
                                 if (plan.minutes case final duration?)
                                   Row(
@@ -750,7 +801,7 @@ class _HomeStageState extends State<HomeStage>
                   ),
                 ),
                 onPressed: canSuggest
-                    ? () => send('Let’s try ${other.title} instead.')
+                    ? () => send('Suggest a lesson about ${other.title}.')
                     : null,
                 child: Row(
                   children: [
@@ -856,6 +907,11 @@ class _HomeStageState extends State<HomeStage>
       builder: (scroll) => TextField(
         scrollController: scroll,
         controller: widget.draft,
+        focusNode: _writing,
+        autofocus: hasKeys,
+        // Sending, reading back or using a menu leaves the line ready.
+        onTapOutside: hasKeys ? (_) {} : null,
+        onEditingComplete: hasKeys ? () {} : null,
         minLines: 1,
         maxLines: compact
             ? 1
@@ -1059,21 +1115,61 @@ class _Arrival extends StatelessWidget {
   }
 }
 
-class LessonEntrance extends StatelessWidget {
-  const LessonEntrance({super.key, required this.child});
-  final Widget child;
+/// One quiet line above the composer that leads back into the lesson.
+class _Resume extends StatelessWidget {
+  const _Resume(this.lesson, {required this.open});
+  final Unfinished lesson;
+  final VoidCallback? open;
+
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) return child;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
-      builder: (_, value, child) => Opacity(
-        opacity: value,
-        child: Transform.scale(scale: .94 + .06 * value, child: child),
+    final s = Study.of(context);
+    return Semantics(
+      button: true,
+      enabled: open != null,
+      label: 'Resume lesson, ${lesson.title}',
+      onTap: open,
+      excludeSemantics: true,
+      child: TextButton(
+        onPressed: open == null
+            ? null
+            : () {
+                SettingOff.at(context);
+                open!();
+              },
+        style: TextButton.styleFrom(
+          foregroundColor: s.ink,
+          disabledForegroundColor: s.muted,
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.auto_stories_outlined, size: 20, color: s.secondary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                lesson.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 16),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Text(
+              lesson.opening ? 'Opening your lesson…' : 'Resume lesson',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: open == null ? s.muted : s.action,
+              ),
+            ),
+          ],
+        ),
       ),
-      child: child,
     );
   }
 }

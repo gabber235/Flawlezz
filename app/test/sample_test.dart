@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:learner/main.dart';
 import 'package:learner_ui/composition/network/surface.dart';
 import 'package:learner_ui/lesson.dart';
+import 'package:learner_ui/lesson_notebook.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -107,11 +108,17 @@ void main() {
       await answer('1,5 m');
       expect(find.byType(TextField), findsNothing);
       await tap(find.text('Notebook'));
-      expect(
-        find.bySemanticsLabel(r'\frac{2}{1} = \frac{12}{6}'),
-        findsOneWidget,
+      // A row pairs a question with the answer to it.
+      expect(find.textContaining('how tall is the tree'), findsOneWidget);
+      expect(find.text('12 metres'), findsOneWidget);
+      await tap(
+        find
+            .descendant(
+              of: find.byType(LessonNotebook),
+              matching: find.byType(TextButton),
+            )
+            .first,
       );
-      await tap(find.text('Turn 1'));
       await tap(find.text('Back to latest'));
       await tap(find.text('Finish lesson'));
       await tap(find.text('Try a sample lesson'));

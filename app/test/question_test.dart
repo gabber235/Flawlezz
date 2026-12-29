@@ -242,15 +242,15 @@ void main() {
     ) async {
       await show(t, _order);
       expect(draft.text, '');
-      await t.tap(find.text('Use this order'));
+      await t.tap(find.text('Add to answer'));
       await t.pumpAndSettle();
       expect(draft.text, 'Rain → Vapour → Cloud');
-      expect(enabledKey(t, 'Use this order'), isFalse);
+      expect(enabledKey(t, 'Add to answer'), isFalse);
 
       // Losing the line from the draft keeps the slips and frees the button.
       draft.text = '';
       await t.pumpAndSettle();
-      expect(enabledKey(t, 'Use this order'), isTrue);
+      expect(enabledKey(t, 'Add to answer'), isTrue);
     });
 
     testWidgets('arrows move an item, keep typed text and keep the focus', (
@@ -305,7 +305,7 @@ void main() {
       await show(t, _order);
       expect(top(t, 'Cloud'), lessThan(top(t, 'Rain')));
       expect(top(t, 'Rain'), lessThan(top(t, 'Vapour')));
-      expect(enabledKey(t, 'Use this order'), isFalse);
+      expect(enabledKey(t, 'Add to answer'), isFalse);
     });
 
     testWidgets('an item may hold the arrow that joins the answer', (t) async {

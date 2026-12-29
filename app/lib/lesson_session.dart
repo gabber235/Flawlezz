@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:learner_ui/composition/network/book.dart';
 import 'package:learner_ui/connection.dart';
+import 'package:learner_ui/keys.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +21,7 @@ class LessonSession extends StatefulWidget {
     required this.onLeave,
     required this.onStarted,
     this.threadId,
+    this.title,
     this.openingTopic,
     this.tutorFirst = false,
     this.scenes = configuredScenes,
@@ -30,6 +32,9 @@ class LessonSession extends StatefulWidget {
   final Lessons lessons;
   final String provider;
   final String? threadId;
+
+  /// What the lesson is about, for its heading.
+  final String? title;
 
   /// A confirmed topic pre-fills the request. Only Send starts the lesson.
   final String? openingTopic;
@@ -205,7 +210,8 @@ class _LessonSessionState extends State<LessonSession> {
         text.isEmpty) {
       return;
     }
-    FocusScope.of(context).unfocus();
+    // A phone keyboard makes room for the reply.
+    if (!hasKeys) FocusScope.of(context).unfocus();
     setState(() {
       notice = null;
       phase = LessonPhase.sending;
@@ -317,7 +323,7 @@ class _LessonSessionState extends State<LessonSession> {
       );
     }
     setState(() {
-      phase = LessonPhase.connecting;
+      phase = pending == null ? LessonPhase.connecting : LessonPhase.sending;
       notice = null;
     });
     await feed?.cancel();
@@ -365,7 +371,9 @@ class _LessonSessionState extends State<LessonSession> {
 
   void _waitForReply() {
     timeout?.cancel();
-    setState(() => phase = LessonPhase.writing);
+    setState(
+      () => phase = pending == null ? LessonPhase.writing : LessonPhase.sending,
+    );
     timeout = Timer(const Duration(seconds: 60), () {
       if (pending == null) {
         _failedReply();
@@ -439,63 +447,58 @@ class _LessonSessionState extends State<LessonSession> {
   }
 
   @override
-  Widget build(BuildContext context) => closing
-      ? const PopScope(
-          canPop: false,
-          child: Scaffold(body: Center(child: CircularProgressIndicator())),
-        )
-      : LessonStage(
-          openNetwork: (turn) => setState(() => boardTurn = turn),
-          networkTurn: boardTurn?.order,
-          canvas: widget.scenes != SceneMode.off && boardTurn == null
-              ? null
-              : (focusReply) => NetworkLesson(
-                  key: board,
-                  store: thread == null
-                      ? null
-                      : widget.drafts?.network(thread!),
-                  inLesson: true,
-                  turn: boardTurn?.order,
-                  diagram: boardTurn?.question?.diagram,
-                  setup: boardTurn?.question?.setup ?? NetworkSetup.explore,
-                  leave: _askToLeave,
-                  useResult:
-                      phase == LessonPhase.ready &&
-                          write == null &&
-                          pending == null
-                      ? (result) {
-                          _addToDraft(result);
-                          focusReply();
-                        }
-                      : null,
-                ),
-          payment: paymentLabel(widget.provider),
-          tutorFirst: widget.tutorFirst,
-          exchanges: exchanges,
-          activity: activity,
-          phase: write != null ? LessonPhase.sending : phase,
-          draft: draft,
-          send: _send,
-          reconnect: _reconnect,
-          leave: () {
-            final canvas = board.currentState;
-            if (canvas != null) {
-              canvas.finish();
-            } else {
-              _askToLeave();
-            }
-          },
-          notice: settling ? 'Saving your circuit before you leave…' : notice,
-          bench: switch (scene) {
-            null => null,
-            final open => SceneBench(
-              sync: open,
-              // A write in progress still has to recognize its own text.
-              addToDraft:
+  Widget build(BuildContext context) => AbsorbPointer(
+    absorbing: closing,
+    child: LessonStage(
+      openNetwork: (turn) => setState(() => boardTurn = turn),
+      networkTurn: boardTurn?.order,
+      canvas: widget.scenes != SceneMode.off && boardTurn == null
+          ? null
+          : (focusReply) => NetworkLesson(
+              key: board,
+              store: thread == null ? null : widget.drafts?.network(thread!),
+              inLesson: true,
+              turn: boardTurn?.order,
+              diagram: boardTurn?.question?.diagram,
+              setup: boardTurn?.question?.setup ?? NetworkSetup.explore,
+              leave: _askToLeave,
+              useResult:
                   phase == LessonPhase.ready && write == null && pending == null
-                  ? _addToDraft
+                  ? (result) {
+                      _addToDraft(result);
+                      focusReply();
+                    }
                   : null,
             ),
-          },
-        );
+      title: widget.title,
+      payment: paymentLabel(widget.provider),
+      tutorFirst: widget.tutorFirst,
+      exchanges: exchanges,
+      activity: activity,
+      phase: write != null ? LessonPhase.sending : phase,
+      draft: draft,
+      send: _send,
+      reconnect: _reconnect,
+      leave: () {
+        final canvas = board.currentState;
+        if (canvas != null) {
+          canvas.finish();
+        } else {
+          _askToLeave();
+        }
+      },
+      notice: settling ? 'Saving your circuit before you leave…' : notice,
+      bench: switch (scene) {
+        null => null,
+        final open => SceneBench(
+          sync: open,
+          // A write in progress still has to recognize its own text.
+          addToDraft:
+              phase == LessonPhase.ready && write == null && pending == null
+              ? _addToDraft
+              : null,
+        ),
+      },
+    ),
+  );
 }

@@ -66,6 +66,13 @@ class _MethodBar extends StatelessWidget {
                               study.onAccent,
                               code ? t : 1 - t,
                             ),
+                            // Saving pauses the tabs. The chosen one keeps its
+                            // color on the filled thumb.
+                            disabledForegroundColor: Color.lerp(
+                              study.muted,
+                              study.onAccent,
+                              code ? t : 1 - t,
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(15),
                             ),

@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:learner/auth.dart';
 import 'package:learner/lessons.dart';
 import 'package:learner/main.dart';
+import 'package:learner_ui/history.dart';
 import 'package:learner_ui/home.dart';
+import 'package:learner_ui/lesson.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'connection_pump.dart';
@@ -33,6 +35,10 @@ class Tutor extends LessonFixture {
   late Lessons client;
   @override
   Future<LessonPage> list(String? cursor) => client.list(cursor);
+
+  RecentLesson? last;
+  @override
+  Future<RecentLesson?> newest() async => last;
 
   final opens = <(String, String)>[];
   final starts = <(String, String)>[];
@@ -294,6 +300,24 @@ void main() {
     expect(tutor.watches, 1);
   });
 
+  testWidgets('the last lesson can be picked up again from Home', (t) async {
+    tutor.last = (
+      threadId: 'original',
+      provider: 'openai',
+      lastActivityAt: now,
+      preview: 'Router entries',
+    );
+    await openTutor(t);
+    expect(find.text('Router entries'), findsOneWidget);
+    await tap(t, 'Resume lesson');
+    expect(tutor.calls, ['watch original']);
+    expect(find.text('Router entries'), findsOneWidget);
+    await t.tap(find.byTooltip('Leave lesson'));
+    await t.pumpThroughConnection();
+    expect(find.text('Resume lesson'), findsOneWidget);
+    expect(find.byType(LessonStage), findsNothing);
+  });
+
   for (final size in [const Size(320, 568), const Size(1280, 800)]) {
     testWidgets(
       'History resumes with the original payer and returns home at $size',
@@ -328,11 +352,12 @@ void main() {
         expect(tutor.calls, ['watch original']);
         expect(tutor.starts, isEmpty);
         expect(tutor.sends, isEmpty);
-        expect(find.text('Hosted credit'), findsOneWidget);
+        expect(find.byTooltip('Hosted credit'), findsOneWidget);
         expect(await server.auth.activeLesson('sam'), (
           provider: 'trial',
           threadId: 'original',
           tutorFirst: true,
+          title: 'Dot plots',
         ));
         await restart(t);
         expect(tutor.calls, ['watch original', 'watch original']);
@@ -456,7 +481,7 @@ void main() {
       await t.ensureVisible(alternative);
       await t.tap(alternative);
       await t.pumpThroughConnection();
-      expect(tutor.sends, ['Stats', 'Let’s try Plots instead.']);
+      expect(tutor.sends, ['Stats', 'Suggest a lesson about Plots.']);
       expect(tutor.starts, isEmpty);
       tutor.next((
         id: 'v2',
@@ -471,7 +496,6 @@ void main() {
       await t.pumpThroughConnection();
       expect(tutor.starts, [('home', 'v2')]);
       expect(tutor.calls, ['watch lesson']);
-      expect(find.byType(LessonEntrance), findsOneWidget);
       expect(find.text('Your request'), findsNothing);
       tutor.feed.add([greeting]);
       await t.pumpThroughConnection();
@@ -563,17 +587,6 @@ void main() {
       expect((await server.auth.homeVisit('sam'))!.pending, isNull);
     },
   );
-
-  testWidgets('reduced motion presents the lesson immediately', (t) async {
-    await t.pumpWidget(
-      const MediaQuery(
-        data: MediaQueryData(disableAnimations: true),
-        child: LessonEntrance(child: SizedBox()),
-      ),
-    );
-    expect(find.byType(Opacity), findsNothing);
-    expect(find.byType(Transform), findsNothing);
-  });
 
   testWidgets(
     'unversioned plans keep chat and direct entry available without Start',

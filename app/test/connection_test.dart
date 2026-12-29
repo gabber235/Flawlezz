@@ -10,6 +10,7 @@ import 'package:learner/connections.dart';
 import 'package:learner/main.dart';
 import 'package:learner/lessons.dart';
 import 'package:learner/lesson_session.dart';
+import 'package:learner_ui/history.dart';
 import 'package:learner_ui/connection.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +20,9 @@ const session = {'flawlezz.session.https://example.test': 'session'};
 const minimumKey = 'test1234';
 
 class LessonFixture extends Fake implements Lessons {
+  @override
+  Future<RecentLesson?> newest() async => null;
+
   final calls = <String>[];
   @override
   Future<String> openHome(String provider, String visitKey) async =>
@@ -183,7 +187,12 @@ void main() {
     await t.pumpThroughConnection();
   }
 
-  const lesson = (threadId: 'thread', provider: 'openai', tutorFirst: false);
+  const lesson = (
+    threadId: 'thread',
+    provider: 'openai',
+    tutorFirst: false,
+    title: null,
+  );
 
   testWidgets('restart only watches the original lesson until explicit exit', (
     t,
@@ -259,6 +268,7 @@ void main() {
         threadId: 'thread',
         provider: 'unknown',
         tutorFirst: false,
+        title: null,
       ));
       expect(await auth.activeLesson('sam'), isNull);
       await auth.rememberLesson('sam', lesson);
