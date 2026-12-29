@@ -20,8 +20,16 @@ import 'picture.dart';
 import 'visit.dart';
 
 /// What was said in a visit, and what the learner had ready but not sent.
-typedef HomeChat = ({List<Turn> turns, String draft, HeldPicture? picture});
-const HomeChat nothingSaid = (turns: [], draft: '', picture: null);
+typedef HomeChat = ({
+  List<Turn> turns,
+  String draft,
+  HeldPicture? picture,
+  Outgoing? late,
+});
+const HomeChat nothingSaid = (turns: [], draft: '', picture: null, late: null);
+
+/// A message as it was sent, and the last turn before it.
+typedef Outgoing = ({int after, String text, String? picture});
 
 class HomeSession extends StatefulWidget {
   const HomeSession({
@@ -135,10 +143,14 @@ class _HomeSessionState extends State<HomeSession> {
   /// The last message stays without a reply, as the learner chose.
   bool stopped = false;
   Future<void> queue = Future.value();
-  ({int after, String text, String? picture})? sent;
+  Outgoing? sent;
 
   /// A message that may still arrive after the draft became editable again.
-  ({int after, String text, String? picture})? late;
+  late Outgoing? late = widget.remembered.late;
+
+  /// Lessons asked for in the Library. The same request keeps its key while
+  /// Home is open, so trying again never starts a second lesson.
+  final launchKeys = <(String source, String ask), String>{};
 
   /// A picture is on its way, which has a time limit of its own.
   bool uploading = false;
@@ -293,6 +305,7 @@ class _HomeSessionState extends State<HomeSession> {
       turns: turns,
       draft: draft.text,
       picture: picture.picture,
+      late: sent ?? late,
     ));
     await _stop();
     if (mounted) done();
@@ -717,6 +730,7 @@ class _HomeSessionState extends State<HomeSession> {
           picture.put(page);
         },
         auth: widget.auth,
+        launchKeys: launchKeys,
         provider: visit.provider,
         enter: attaching ? _enterAsking : _enter,
         back: () => setState(() {

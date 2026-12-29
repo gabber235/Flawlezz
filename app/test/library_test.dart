@@ -1051,6 +1051,7 @@ void main() {
       });
       final writes = <(String, Map<String, dynamic>)>[];
       final entered = <ActiveLesson>[];
+      var lost = true;
       final auth = Auth(
         MockClient((request) async {
           if (request.url.host == 'example.test') {
@@ -1060,6 +1061,8 @@ void main() {
           final path = body['path'] as String;
           if (request.url.path == '/api/mutation') {
             writes.add((path, body['args'] as Map<String, dynamic>));
+            // The lesson is there, but the app never hears of it.
+            if (lost) return http.Response('unavailable', 503);
           }
           return http.Response(
             jsonEncode({
@@ -1091,19 +1094,20 @@ void main() {
         ..physicalSize = const Size(1280, 900)
         ..devicePixelRatio = 1;
       addTearDown(t.view.reset);
-      await t.pumpWidget(
-        MaterialApp(
-          theme: const Study(false).theme,
-          home: LibraryScreen(
-            auth: auth,
-            provider: 'anthropic',
-            attach: true,
-            back: () {},
-            enter: (lesson) async => entered.add(lesson),
-            onExpired: () => fail('The session is valid.'),
-          ),
+      final keys = <(String, String), String>{};
+      Widget screen() => MaterialApp(
+        theme: const Study(false).theme,
+        home: LibraryScreen(
+          auth: auth,
+          launchKeys: keys,
+          provider: 'anthropic',
+          attach: true,
+          back: () {},
+          enter: (lesson) async => entered.add(lesson),
+          onExpired: () => fail('The session is valid.'),
         ),
       );
+      await t.pumpWidget(screen());
       await t.pumpAndSettle();
       expect(key('Paste text'), findsOneWidget);
       await tap(t, find.text('Soil'));
@@ -1113,6 +1117,15 @@ void main() {
       expect(path, 'materials:study');
       expect(args, containsPair('id', 'a'));
       expect(args, containsPair('provider', 'anthropic'));
+      expect(entered, isEmpty);
+      // Trying again after leaving the Library is still the same request.
+      lost = false;
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(screen());
+      await t.pumpAndSettle();
+      await tap(t, find.text('Soil'));
+      await tap(t, key('Start lesson'));
+      expect(writes.last.$2['launchKey'], args['launchKey']);
       expect(entered.single.threadId, 'lesson');
     });
   });

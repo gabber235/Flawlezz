@@ -117,7 +117,12 @@ class LibraryStage extends StatefulWidget {
     this.ask,
     this.dropped,
     this.showPage,
+    this.launchKeys,
   }) : assert((study == null) != (add == null));
+
+  /// The key of each lesson that was asked for, by source and question. The
+  /// owner keeps them, so a retry after coming back here is still a retry.
+  final Map<(String, String), String>? launchKeys;
 
   /// Null while they load, or when loading failed with [error]. Going back to
   /// null drops whatever the learner had open, including an unsaved draft.
@@ -334,7 +339,7 @@ class _LibraryStageState extends State<LibraryStage> {
   /// What the learner was asking about each source, and about which one now.
   final questions = <String, String>{};
   String? asking;
-  final lessonKeys = <(String source, String ask), String>{};
+  late final lessonKeys = widget.launchKeys ?? {};
   ({SavedSource source, int index})? leaving;
 
   /// The drop that was last taken in, or refused.

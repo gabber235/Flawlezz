@@ -1038,6 +1038,7 @@ void main() {
         said: (
           turns: [],
           draft: 'My notes',
+          late: null,
           picture: (
             bytes: photo,
             upload: (name: 'picture1', url: url),
@@ -1063,7 +1064,10 @@ void main() {
     testWidgets('a small phone with a keyboard and large text still fits', (
       t,
     ) async {
-      await open(t, said: (turns: [], draft: 'My notes', picture: held(photo)));
+      await open(
+        t,
+        said: (turns: [], draft: 'My notes', picture: held(photo), late: null),
+      );
       t.view
         ..physicalSize = const Size(320, 568)
         ..viewInsets = const FakeViewPadding(bottom: 260);
@@ -1076,7 +1080,10 @@ void main() {
     });
 
     testWidgets('a failed upload keeps the reply ready to send', (t) async {
-      await open(t, said: (turns: [], draft: 'My notes', picture: held(photo)));
+      await open(
+        t,
+        said: (turns: [], draft: 'My notes', picture: held(photo), late: null),
+      );
       lessons.uploadError = PictureFailure.offline;
       await t.tap(find.text('Send'));
       await t.pump();

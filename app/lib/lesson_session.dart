@@ -213,18 +213,12 @@ class _LessonSessionState extends State<LessonSession> {
     if (!active || settling) return;
     // Leaving would throw away an answer that is still on its way, and hide
     // why it was refused.
-    if (write case final sending?) {
-      // Asking again for a reply sends no answer that could be lost.
-      final answering = phase == LessonPhase.sending || pending != null;
+    if (write != null) {
       setState(() => settling = true);
-      await sending;
+      final delivered = await _delivered();
       if (!active) return;
       setState(() => settling = false);
-      final unsent =
-          answering &&
-          pending == null &&
-          (draft.text.trim().isNotEmpty || picture.held || material != null);
-      if (unsent || uncertain) return;
+      if (!delivered || uncertain) return;
     }
     if (scene case final open? when open.unsaved) {
       setState(() => settling = true);
@@ -239,6 +233,17 @@ class _LessonSessionState extends State<LessonSession> {
       }
     }
     await _leave();
+  }
+
+  /// Waits for an answer that is on its way. False when it was not sent and
+  /// is back in the answer line, with the reason on screen.
+  Future<bool> _delivered() async {
+    // Asking again for a reply sends no answer that could be lost.
+    final answering = phase == LessonPhase.sending || pending != null;
+    await write;
+    return !answering ||
+        pending != null ||
+        (draft.text.trim().isEmpty && !picture.held && material == null);
   }
 
   /// Asks what to do with work the account does not have. False stays.
@@ -323,8 +328,9 @@ class _LessonSessionState extends State<LessonSession> {
     if (!active || thread == null || finishing == Finishing.saving) return;
     setState(() => finishing = Finishing.saving);
     // An answer that arrives after the lesson is finished opens it again.
-    await write;
+    final delivered = await _delivered();
     if (!active) return;
+    if (!delivered) return setState(() => finishing = Finishing.idle);
     if (!await (board.currentState?.settle() ?? Future.value(true))) {
       if (active) setState(() => finishing = Finishing.idle);
       return;

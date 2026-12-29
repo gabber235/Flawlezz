@@ -193,6 +193,12 @@ class _LessonStageState extends State<LessonStage> {
   @override
   void didUpdateWidget(LessonStage old) {
     super.didUpdateWidget(old);
+    // The lesson cannot be finished yet. What stands in the way is there.
+    if (old.finishing == Finishing.saving &&
+        widget.finishing == Finishing.idle &&
+        !widget.finished) {
+      wrapping = false;
+    }
     // The answer line is gone, or there is something new to read.
     if (!_writable ||
         widget.finished != old.finished ||

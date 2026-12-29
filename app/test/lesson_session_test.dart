@@ -1142,6 +1142,39 @@ void main() {
     expect(lessons.finishes, ['thread']);
   });
 
+  testWidgets('finishing waits for an answer, and stays when it is refused', (
+    t,
+  ) async {
+    await open(t, resume: true);
+    lessons.controller.add([
+      request(0, 'Shadows'),
+      reply(0, 'Why?'),
+      request(1, 'Light'),
+      reply(1, 'And?'),
+    ]);
+    await t.pumpAndSettle();
+    lessons
+      ..sending = Completer()
+      ..rejection = LessonRejection.exhausted;
+    await t.enterText(find.byType(TextField), 'My answer');
+    await t.pump();
+    await t.tap(find.byTooltip('Send answer'));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.tap(find.text('Notebook'));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.tap(find.text('Wrap up'));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.tap(find.text('Finish lesson'));
+    await t.pump();
+    lessons.sending!.complete();
+    await t.pump();
+    await t.pumpAndSettle();
+    expect(lessons.finishes, isEmpty);
+    expect(left, isNull);
+    expect(find.text('My answer'), findsOneWidget);
+    expect(find.text(LessonRejection.exhausted.message), findsOneWidget);
+  });
+
   testWidgets('a stalled reply can reconnect without sending again', (t) async {
     await open(t);
     await tap(t, find.byTooltip('Send message'));

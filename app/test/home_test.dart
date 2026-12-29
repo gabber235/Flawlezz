@@ -1266,6 +1266,60 @@ void main() {
     expect(tutor.sends, ['Two']);
   });
 
+  testWidgets('a message that arrives during a lesson clears its draft', (
+    t,
+  ) async {
+    tutor.last = (
+      threadId: 'original',
+      provider: 'openai',
+      lastActivityAt: now,
+      preview: 'Router entries',
+      finished: false,
+    );
+    await openTutor(t);
+    final arriving = tutor.sending = Completer();
+    await t.enterText(find.byType(TextField), 'Two');
+    await t.pump();
+    await t.tap(find.text('Send'));
+    await t.pump();
+    arriving.completeError(AuthFailure.unavailable);
+    await t.pumpThroughConnection();
+    await tap(t, 'Resume lesson');
+    await t.tap(find.byTooltip('Leave lesson'));
+    await t.pumpThroughConnection();
+    expect(find.text('Two'), findsOneWidget);
+    tutor.home.add([
+      greeting,
+      (
+        speaker: Speaker.learner,
+        text: 'Two',
+        order: 1,
+        step: 0,
+        activity: null,
+        question: null,
+        picture: null,
+        material: null,
+        streaming: false,
+      ),
+      (
+        speaker: Speaker.tutor,
+        text: 'Try this.',
+        order: 1,
+        step: 1,
+        activity: null,
+        question: null,
+        picture: null,
+        material: null,
+        streaming: false,
+      ),
+    ]);
+    await t.pumpThroughConnection();
+    expect(
+      t.widget<TextField>(find.byType(TextField)).controller!.text,
+      isEmpty,
+    );
+  });
+
   testWidgets('a retry that gets no response reconnects by itself', (t) async {
     await openTutor(t);
     tutor.home

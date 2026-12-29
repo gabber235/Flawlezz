@@ -182,10 +182,14 @@ class LibraryScreen extends StatefulWidget {
     this.ask,
     this.dropped,
     this.showPage,
+    this.launchKeys,
   }) : assert((enter == null) != (add == null));
   final Auth auth;
   final String provider;
   final VoidCallback back, onExpired;
+
+  /// Keys of lessons that were asked for, by source and question.
+  final Map<(String, String), String>? launchKeys;
 
   /// Opens a lesson that was started here.
   final Future<void> Function(ActiveLesson)? enter;
@@ -360,6 +364,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   Widget _stage() => LibraryStage(
     payment: paymentLabel(widget.provider),
+    launchKeys: widget.launchKeys,
     sources: sources,
     limits: limits,
     error: error,
