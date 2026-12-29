@@ -12,6 +12,7 @@ import type * as admin from "../admin.js";
 import type * as auth from "../auth.js";
 import type * as conversations from "../conversations.js";
 import type * as crons from "../crons.js";
+import type * as drawings from "../drawings.js";
 import type * as email from "../email.js";
 import type * as emailCode from "../emailCode.js";
 import type * as emailPicture from "../emailPicture.js";
@@ -53,6 +54,7 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   conversations: typeof conversations;
   crons: typeof crons;
+  drawings: typeof drawings;
   email: typeof email;
   emailCode: typeof emailCode;
   emailPicture: typeof emailPicture;

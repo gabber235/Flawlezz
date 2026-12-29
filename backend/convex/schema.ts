@@ -72,6 +72,13 @@ export default defineSchema({
 		.index("by_lesson_revision", ["lessonId", "revision"])
 		.index("by_lesson_operation", ["lessonId", "operationId"]),
 
+	// What the learner drew in a lesson (convex/drawings.ts), one row for each lesson.
+	drawings: defineTable({
+		lessonId: v.id("lessons"),
+		revision: v.number(),
+		book: v.string(),
+	}).index("by_lesson", ["lessonId"]),
+
 	// A text the learner saved in their Library to study (convex/materials.ts). `chars` is its
 	// length in code points; neither it nor the text changes after it is saved. The app names the
 	// save with `saveKey`, so a retry finds the same material instead of adding it twice.
