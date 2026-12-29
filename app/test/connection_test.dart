@@ -30,6 +30,9 @@ class LessonFixture extends Fake implements Lessons {
   late StreamController<List<Turn>> feed;
 
   @override
+  Future<void> finish(String threadId) async => calls.add('finish $threadId');
+
+  @override
   Future<String> start(String provider) async {
     calls.add('start $provider');
     return 'thread';

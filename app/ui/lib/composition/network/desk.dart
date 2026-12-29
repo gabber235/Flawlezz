@@ -50,7 +50,14 @@ class _NetworkDeskState extends State<NetworkDesk>
   DeskCamera get camera => cameras[index];
   bool backwards = false;
   int leg = -1;
-  bool overview = false, pan = false;
+  bool compare = false, pan = false;
+  bool get wrapping => LessonCanvas.of(context)?.keepGoing != null;
+
+  /// All the work from further away, to compare it or at the end of a lesson.
+  bool get overview => compare || wrapping && !_blank;
+
+  bool get _blank =>
+      takes.every((t) => t.sketch && t.ink.isEmpty && t.notes.isEmpty);
   String? selected, demonstration;
   late String message = widget.hint ?? '';
   List<String> path = const [];
@@ -466,7 +473,7 @@ class _NetworkDeskState extends State<NetworkDesk>
       stop();
       camera.generation++;
       backwards = i < index;
-      overview = compare;
+      this.compare = compare;
       book.index = i;
       pan = false;
       message = hint ?? '';
@@ -514,7 +521,7 @@ class _NetworkDeskState extends State<NetworkDesk>
                   : box.maxWidth < 890
                   ? 122.0
                   : 102.0;
-              final foot = single && !overview
+              final foot = wrapping || single && !overview
                   ? 0.0
                   : lesson != null
                   ? 54.0
@@ -649,7 +656,10 @@ class _NetworkDeskState extends State<NetworkDesk>
                                     cameras: cameras,
                                     area: area,
                                     overview: overview,
-                                    open: switchTake,
+                                    open: (i) {
+                                      lesson?.keepGoing?.call();
+                                      switchTake(i);
+                                    },
                                     path: path,
                                     child: AnimatedSwitcher(
                                       duration: Duration(
@@ -691,6 +701,12 @@ class _NetworkDeskState extends State<NetworkDesk>
                                       ),
                                     ),
                                   ),
+                                  if (wrapping && overview)
+                                    Positioned(
+                                      left: phone ? 16 : 34,
+                                      bottom: 4,
+                                      child: LessonBird(size: phone ? 44 : 65),
+                                    ),
                                   Positioned.fill(
                                     child: IgnorePointer(
                                       ignoring: overview || editor.editing,
@@ -1053,7 +1069,7 @@ class _NetworkDeskState extends State<NetworkDesk>
           if (editor.finish()) widget.leave?.call();
         },
       );
-      final telling = overview || message.isNotEmpty;
+      final telling = !wrapping && (overview || message.isNotEmpty);
       final status = Semantics(
         liveRegion: message.isNotEmpty && !trip.isAnimating,
         child: telling
@@ -1079,11 +1095,29 @@ class _NetworkDeskState extends State<NetworkDesk>
                 ),
               ),
       );
-      final notebook = lesson.notebook == null
+      final notebook = wrapping
           ? const SizedBox.shrink()
-          : TextButton(
-              onPressed: lesson.notebook,
-              child: const Text('Notebook', style: TextStyle(color: mint)),
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // The shelf of drawings has its own.
+                if (lesson.wrapUp != null &&
+                    box.maxWidth >= 890 &&
+                    takes.length == 1 &&
+                    take.sketch)
+                  TextButton(
+                    onPressed: lesson.wrapUp,
+                    child: const Text('Wrap up', style: TextStyle(color: mint)),
+                  ),
+                if (lesson.notebook != null)
+                  TextButton(
+                    onPressed: lesson.notebook,
+                    child: const Text(
+                      'Notebook',
+                      style: TextStyle(color: mint),
+                    ),
+                  ),
+              ],
             );
       final actions = FittedBox(
         fit: BoxFit.scaleDown,
@@ -1399,7 +1433,8 @@ class _NetworkDeskState extends State<NetworkDesk>
             height: 43,
             child: DeskKey(
               'Wrap up',
-              () => switchTake(index, compare: true),
+              LessonCanvas.of(context)?.wrapUp ??
+                  () => switchTake(index, compare: true),
               color: gold,
               icon: Icons.north_east_rounded,
             ),

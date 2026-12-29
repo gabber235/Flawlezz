@@ -136,8 +136,28 @@ export const send = mutation({
 			lesson.preview ??
 			(await firstWords(ctx, lesson.threadId, lesson.openingMessageId)) ??
 			undefined;
-		await ctx.db.patch(lesson._id, { lastActivityAt: Date.now(), preview });
+		await ctx.db.patch(lesson._id, {
+			lastActivityAt: Date.now(),
+			preview,
+			finishedAt: undefined,
+		});
 		return messageId;
+	},
+});
+
+/**
+ * Marks the lesson as finished because the learner said so. It stays readable, and sending
+ * something in it opens it again. Finishing twice keeps the first time.
+ */
+export const finish = mutation({
+	args: { threadId: v.string() },
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const lesson = await ownLesson(ctx, args.threadId);
+		if (lesson.finishedAt === undefined) {
+			await ctx.db.patch(lesson._id, { finishedAt: Date.now() });
+		}
+		return null;
 	},
 });
 
@@ -217,6 +237,7 @@ const lessonSummary = v.object({
 	provider: v.union(provider, v.literal("trial")),
 	lastActivityAt: v.number(),
 	preview: v.union(v.string(), v.null()),
+	finished: v.boolean(),
 });
 type LessonSummary = typeof lessonSummary.type;
 
@@ -270,6 +291,7 @@ export const list = query({
 						threadId: lesson.threadId,
 						provider: lesson.trial ? "trial" : lesson.provider,
 						...shown,
+						finished: lesson.finishedAt !== undefined,
 					}
 				);
 			}),

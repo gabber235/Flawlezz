@@ -4,6 +4,7 @@ import 'package:learner_ui/composition/network/book.dart';
 import 'package:learner_ui/connection.dart';
 import 'package:learner_ui/keys.dart';
 import 'package:learner_ui/lesson.dart';
+import 'package:learner_ui/lesson_wrap.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
@@ -45,7 +46,14 @@ class LessonSession extends StatefulWidget {
 
   /// Where this account's unsaved scenes survive a restart.
   final SceneDrafts? drafts;
-  final void Function({required bool expired, String? rejectedDraft}) onLeave;
+
+  /// [finished] is true once the learner has called the lesson done.
+  final void Function({
+    required bool expired,
+    required bool finished,
+    String? rejectedDraft,
+  })
+  onLeave;
 
   @override
   State<LessonSession> createState() => _LessonSessionState();
@@ -74,6 +82,7 @@ class _LessonSessionState extends State<LessonSession> {
   final board = GlobalKey<NetworkLessonState>();
   SceneSync? scene;
   bool settling = false;
+  Finishing finishing = Finishing.idle;
   bool asking = false;
 
   // Match a new learner row, even when two answers have identical text.
@@ -125,7 +134,10 @@ class _LessonSessionState extends State<LessonSession> {
       final leave = saved || await _leaveUnsaved(open);
       if (!active) return;
       setState(() => settling = false);
-      if (!leave) return open.resumeSaving();
+      if (!leave) {
+        setState(() => finishing = Finishing.idle);
+        return open.resumeSaving();
+      }
     }
     await _leave();
   }
@@ -192,6 +204,7 @@ class _LessonSessionState extends State<LessonSession> {
     if (mounted) {
       widget.onLeave(
         expired: expired,
+        finished: finishing == Finishing.saving,
         rejectedDraft:
             !expired &&
                 phase == LessonPhase.blocked &&
@@ -200,6 +213,28 @@ class _LessonSessionState extends State<LessonSession> {
             : null,
       );
     }
+  }
+
+  /// The learner calls it done. Leaving saves the board as always.
+  Future<void> _finish() async {
+    if (!active || thread == null || finishing == Finishing.saving) return;
+    setState(() => finishing = Finishing.saving);
+    try {
+      await widget.lessons.finish(thread!);
+    } on Exception catch (error) {
+      if (error == AuthFailure.expired) {
+        return _leave(sessionExpired: true);
+      }
+      if (active) setState(() => finishing = Finishing.failed);
+      return;
+    }
+    if (!active) return;
+    _goHome();
+  }
+
+  void _goHome() {
+    final canvas = board.currentState;
+    canvas == null ? _askToLeave() : canvas.finish();
   }
 
   void _send() {
@@ -479,14 +514,9 @@ class _LessonSessionState extends State<LessonSession> {
       draft: draft,
       send: _send,
       reconnect: _reconnect,
-      leave: () {
-        final canvas = board.currentState;
-        if (canvas != null) {
-          canvas.finish();
-        } else {
-          _askToLeave();
-        }
-      },
+      leave: _goHome,
+      finish: thread == null ? null : _finish,
+      finishing: finishing,
       notice: settling ? 'Saving your circuit before you leave…' : notice,
       bench: switch (scene) {
         null => null,

@@ -120,6 +120,11 @@ describe("home chat", () => {
 		expect(note).toContain("Learner: Why do routers drop old entries?");
 		expect(note).toContain(`You: ${scriptedReply}`);
 		expect(note).not.toContain("first visit");
+		expect(note).not.toContain("finished it");
+
+		await ada.mutation(api.lessons.finish, { threadId: lesson });
+		await open(t, ada, "visit-0002");
+		expect(lastPrompt()[1]?.text).toContain("ago, and they finished it:");
 	});
 
 	test("opening the same visit again, as on a reconnect, greets once", async () => {

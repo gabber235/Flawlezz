@@ -83,6 +83,32 @@ describe("lessons", () => {
 		).rejects.toThrow("Sign in first");
 	});
 
+	test("a learner finishes a lesson and can open it again", async () => {
+		process.env.TUTOR_SCRIPT = "1";
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		const { as: bo } = await signIn(t, "bo@example.test");
+		const threadId = await ada.mutation(api.lessons.start, {
+			provider: "anthropic",
+		});
+		const finished = async () =>
+			(await ada.query(api.lessons.list, { paginationOpts: page })).page.map(
+				(l) => l.finished,
+			);
+		await ada.mutation(api.lessons.send, { threadId, text: "Routers" });
+		expect(await finished()).toEqual([false]);
+
+		await expect(
+			bo.mutation(api.lessons.finish, { threadId }),
+		).rejects.toThrow("not yours");
+		await ada.mutation(api.lessons.finish, { threadId });
+		await ada.mutation(api.lessons.finish, { threadId });
+		expect(await finished()).toEqual([true]);
+
+		await ada.mutation(api.lessons.send, { threadId, text: "One more" });
+		expect(await finished()).toEqual([false]);
+	});
+
 	describe("list", () => {
 		type Backend = Awaited<ReturnType<typeof testBackend>>;
 		type Learner = Awaited<ReturnType<typeof signIn>>["as"];

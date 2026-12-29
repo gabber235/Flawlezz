@@ -4,6 +4,7 @@ import 'equations.dart';
 import 'home_palette.dart';
 import 'lesson.dart' show Exchange;
 import 'lesson_ink.dart';
+import 'lesson_key.dart';
 import 'study.dart';
 import 'sources.dart';
 
@@ -14,7 +15,11 @@ class LessonNotebook extends StatefulWidget {
     required this.exchanges,
     required this.current,
     required this.choose,
+    this.wrapUp,
   });
+
+  /// Ends the lesson, offered below the last turn.
+  final VoidCallback? wrapUp;
   final List<Exchange> exchanges;
   final Exchange? current;
   final ValueChanged<Exchange> choose;
@@ -90,6 +95,18 @@ class _LessonNotebookState extends State<LessonNotebook> {
                 current: turn.order == widget.current?.order,
                 choose: () => widget.choose(turn),
               ),
+            if (widget.wrapUp != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(40, 6, 0, 0),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: LessonKey(
+                    onPressed: widget.wrapUp,
+                    icon: Icons.check_rounded,
+                    label: 'Wrap up',
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -118,7 +135,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final study = Study.of(context);
     final base = DefaultTextStyle.of(context).style;
-    final asked = _asked(turn);
+    final asked = askedIn(turn);
     return Stack(
       children: [
         PositionedDirectional(
@@ -204,7 +221,7 @@ class _Row extends StatelessWidget {
 }
 
 /// What a turn is remembered by: its question, or else how it starts.
-String _asked(Exchange turn) {
+String askedIn(Exchange turn) {
   if (turn.question case final question?) return _flat(question.prompt);
   final text = SourcedText(turn.reply).text.trim();
   final last = text.split('\n\n').last;

@@ -91,6 +91,7 @@ describe("lessons started from home in recent lessons", () => {
 				provider: "openrouter",
 				lastActivityAt: expect.any(Number),
 				preview: "Subnet masks",
+				finished: false,
 			},
 		]);
 		const startedAt = queued[0]?.lastActivityAt ?? 0;
@@ -214,6 +215,7 @@ describe("lessons started from home in recent lessons", () => {
 				provider: "openrouter",
 				lastActivityAt: expect.any(Number),
 				preview: "VLANs",
+				finished: false,
 			},
 		]);
 		expect((await recents(ada.as)).map((l) => l.threadId)).not.toContain(

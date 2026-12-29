@@ -306,6 +306,7 @@ void main() {
       provider: 'openai',
       lastActivityAt: now,
       preview: 'Router entries',
+      finished: false,
     );
     await openTutor(t);
     expect(find.text('Router entries'), findsOneWidget);
@@ -587,6 +588,46 @@ void main() {
       expect((await server.auth.homeVisit('sam'))!.pending, isNull);
     },
   );
+
+  testWidgets('a finished lesson comes home to a new conversation', (t) async {
+    t.view
+      ..physicalSize = const Size(1200, 750)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await openTutor(t);
+    tutor.next(plan);
+    await t.pumpThroughConnection();
+    await tap(t, 'Start');
+    tutor.feed.add([
+      greeting,
+      (
+        speaker: Speaker.learner,
+        text: 'The spread',
+        order: 1,
+        step: 0,
+        activity: null,
+        question: null,
+        streaming: false,
+      ),
+      (
+        speaker: Speaker.tutor,
+        text: 'Why?',
+        order: 1,
+        step: 1,
+        activity: null,
+        question: null,
+        streaming: false,
+      ),
+    ]);
+    await t.pumpThroughConnection();
+    await tap(t, 'Wrap up');
+    await tap(t, 'Finish lesson');
+    await t.pumpThroughConnection();
+    expect(tutor.calls, contains('finish lesson'));
+    expect(tutor.opens.map((o) => o.$1), ['openai', 'openai']);
+    expect(tutor.opens.toSet(), hasLength(2));
+    expect(await server.auth.activeLesson('sam'), isNull);
+  });
 
   testWidgets(
     'unversioned plans keep chat and direct entry available without Start',

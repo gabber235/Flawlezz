@@ -151,6 +151,7 @@ export async function openingNote(
 	const ended = await Promise.all(
 		lessons.map(async (l) => ({
 			started: l._creationTime,
+			finished: l.finishedAt !== undefined,
 			// A lesson started from home opens on the app's note, which the learner never said.
 			...(await endOf(ctx, l.threadId, l.openingMessageId)),
 		})),
@@ -162,7 +163,7 @@ export async function openingNote(
 				"Recent lessons, newest first, and how each ended:",
 				...spoken.map((l) =>
 					[
-						`- Started ${ago(now - l.started)} ago:`,
+						`- Started ${ago(now - l.started)} ago${l.finished ? ", and they finished it" : ""}:`,
 						...l.lines.map((x) => `  ${x}`),
 					].join("\n"),
 				),

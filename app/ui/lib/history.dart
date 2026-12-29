@@ -13,6 +13,7 @@ typedef RecentLesson = ({
   String provider,
   DateTime lastActivityAt,
   String? preview,
+  bool finished,
 });
 
 class LessonHistory extends StatelessWidget {
@@ -269,6 +270,7 @@ class _LessonRow extends StatelessWidget {
                       children: [
                         Text('$day  $time', style: meta),
                         Text(paymentLabel(lesson.provider), style: meta),
+                        if (lesson.finished) Text('Finished', style: meta),
                       ],
                     );
                     final name = Text(
@@ -331,7 +333,9 @@ class _LessonRow extends StatelessWidget {
                                       children: [
                                         Flexible(
                                           child: Text(
-                                            'Resume lesson',
+                                            lesson.finished
+                                                ? 'Open lesson'
+                                                : 'Resume lesson',
                                             style: TextStyle(
                                               fontSize: 16,
                                               fontWeight: FontWeight.w700,

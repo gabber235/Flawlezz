@@ -396,9 +396,13 @@ class _GateState extends State<_Gate> {
 
   // Keep the exit pending if the keychain is locked. Retry must finish
   // clearing the reference before we can offer a new lesson.
-  Future<void> _finishLeave() async {
+  Future<void> _finishLeave({bool finished = false}) async {
     if (step == _Step.expired) await widget.auth.expire();
-    final saved = await widget.auth.homeVisit(account!.id);
+    var saved = await widget.auth.homeVisit(account!.id);
+    // The conversation that planned a finished lesson is over too.
+    if (saved != null && finished) {
+      saved = HomeVisit.fresh(saved.provider, widget.now());
+    }
     // Returning to the same conversation should neither reopen the lesson nor
     // charge for another greeting. The next proposal gets its own ID.
     if (saved != null) {
@@ -499,14 +503,14 @@ class _GateState extends State<_Gate> {
             provider: selected,
             title: null,
           )),
-          onLeave: ({required expired, rejectedDraft}) {
+          onLeave: ({required expired, required finished, rejectedDraft}) {
             step = expired ? _Step.expired : _Step.leaving;
             tutorFirst = false;
             returning = !expired;
             provider = null;
             threadId = title = null;
             this.rejectedDraft = rejectedDraft;
-            _run(_finishLeave);
+            _run(() => _finishLeave(finished: finished));
           },
         );
         return session;

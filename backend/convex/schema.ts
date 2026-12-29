@@ -50,6 +50,8 @@ export default defineSchema({
 		// The learner's first message, cut short, or the title of the agreed step or material for a
 		// lesson started from one, so a list can show what the lesson is about.
 		preview: v.optional(v.string()),
+		// When the learner finished the lesson. Saying something in it again clears this.
+		finishedAt: v.optional(v.number()),
 	})
 		.index("by_thread", ["threadId"])
 		.index("by_user", ["userId"])

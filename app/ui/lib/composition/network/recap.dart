@@ -345,26 +345,29 @@ class _DeskOverviewState extends State<DeskOverview>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    !widget.takes[i].sketch &&
-                            widget.takes.any(
-                              (t) =>
-                                  !t.sketch &&
-                                  (t.from != widget.takes[i].from ||
-                                      t.to != widget.takes[i].to),
-                            )
-                        ? '${widget.takes[i].from} → ${widget.takes[i].to} · ${widget.takes[i].result}'
-                        : widget.takes[i].result,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: Study.reading,
-                      color: mint,
-                      fontSize: 16,
-                      height: 1.25,
+                  // A sketch without a name of its own needs no second line.
+                  if (widget.takes[i].result != widget.labels[i]) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      !widget.takes[i].sketch &&
+                              widget.takes.any(
+                                (t) =>
+                                    !t.sketch &&
+                                    (t.from != widget.takes[i].from ||
+                                        t.to != widget.takes[i].to),
+                              )
+                          ? '${widget.takes[i].from} → ${widget.takes[i].to} · ${widget.takes[i].result}'
+                          : widget.takes[i].result,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: Study.reading,
+                        color: mint,
+                        fontSize: 16,
+                        height: 1.25,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

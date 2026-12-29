@@ -31,9 +31,18 @@ class Lessons {
 
   final Auth _auth;
 
-  /// The lesson the learner was last in, if there is one.
+  /// The lesson the learner was last in, unless they finished it.
   Future<RecentLesson?> newest() async =>
-      (await list(null)).lessons.firstOrNull;
+      switch ((await list(null)).lessons.firstOrNull) {
+        final lesson? when !lesson.finished => lesson,
+        _ => null,
+      };
+
+  /// Marks the lesson as finished. Repeating it is harmless.
+  Future<void> finish(String threadId) async {
+    final client = Convex(_auth, await _auth.jwt());
+    await client.mutation('lessons:finish', {'threadId': threadId});
+  }
 
   Future<LessonPage> list(String? cursor) async {
     final client = Convex(_auth, await _auth.jwt());
@@ -63,6 +72,7 @@ class Lessons {
             provider: provider,
             lastActivityAt: DateTime.fromMillisecondsSinceEpoch(time.toInt()),
             preview: preview,
+            finished: row['finished'] == true,
           ));
         } else {
           throw AuthFailure.unavailable;

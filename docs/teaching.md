@@ -91,6 +91,8 @@ When the lesson spans several versions, pull back to show them together. Point o
 
 Keep the first response immediate. Aim to compose a personalized ending in roughly ten seconds or less. That target concerns preparation time. The animation can be shorter, and the timing still needs measurement. Keep the exit available while an illustration loads.
 
+The learner can end a lesson at any time after their first answer. **Wrap up** shows their drawings with their own answers beside the questions, then offers **Finish lesson** or **Keep going**. It needs no reply from the tutor, so it works at once. A finished lesson stays in History, and answering in it opens it again. The tutor's personalized sentence and illustrated ending remain open work.
+
 Finishing a session and demonstrating mastery are separate. Acknowledge only what happened, including when the learner needed help. Let the tone fit the achievement. Skip generic praise, mandatory reflection, a list of gaps, a compulsory final test and an automatic map or next assignment. Leave room to stop, retry or continue voluntarily.
 
 ## Staying true to the material

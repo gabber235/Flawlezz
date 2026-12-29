@@ -27,6 +27,8 @@ class LessonCanvas extends InheritedWidget {
     required this.notebook,
     required this.dismiss,
     required this.order,
+    this.wrapUp,
+    this.keepGoing,
     required super.child,
   });
 
@@ -40,6 +42,13 @@ class LessonCanvas extends InheritedWidget {
   /// Adds a typed character to the answer and moves the focus there.
   final ValueChanged<String>? type;
   final VoidCallback? notebook;
+
+  /// Starts the end of the lesson.
+  final VoidCallback? wrapUp;
+
+  /// Goes back to work from the end of the lesson. The board shows all the
+  /// work from further away as long as this is set.
+  final VoidCallback? keepGoing;
   final VoidCallback? dismiss;
   final int order;
 
@@ -196,7 +205,11 @@ class CanvasScene extends StatelessWidget {
     required this.history,
     required this.closeHistory,
     required this.voice,
+    this.wrapping = false,
   });
+
+  /// Gives the reply room for the end of the lesson.
+  final bool wrapping;
   final VoiceController voice;
   final Widget board, reply;
   final FocusNode focus;
@@ -214,10 +227,19 @@ class CanvasScene extends StatelessWidget {
           builder: (context, box) {
             final short = box.maxHeight < 450;
             final base = short ? 56.0 : 76.0;
+            // On a small phone the way out matters more than the drawings.
+            final ending = box.maxHeight < 640 ? .64 : .5;
             return Stack(
               children: [
-                Positioned.fill(
-                  bottom: base,
+                AnimatedPositioned(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 460),
+                  curve: Curves.easeInOutCubic,
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  bottom: wrapping ? box.maxHeight * (ending - .02) : base,
                   child: ExcludeFocus(excluding: history != null, child: board),
                 ),
                 ListenableBuilder(
@@ -233,7 +255,11 @@ class CanvasScene extends StatelessWidget {
                           maxWidth: 720,
                           maxHeight: VoicePinned.room(
                             voice,
-                            math.max(60, (box.maxHeight - keyboard) * .44),
+                            math.max(
+                              60,
+                              (box.maxHeight - keyboard) *
+                                  (wrapping ? ending : .44),
+                            ),
                           ),
                         ),
                         child: ExcludeFocus(
@@ -253,11 +279,26 @@ class CanvasScene extends StatelessWidget {
                               voice: voice,
                               accent: mint,
                               padding: const EdgeInsets.fromLTRB(7, 2, 6, 0),
-                              child: SingleChildScrollView(
-                                reverse: true,
-                                padding: const EdgeInsets.fromLTRB(17, 5, 6, 5),
-                                child: reply,
-                              ),
+                              child: wrapping
+                                  ? Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        17,
+                                        16,
+                                        17,
+                                        14,
+                                      ),
+                                      child: reply,
+                                    )
+                                  : SingleChildScrollView(
+                                      reverse: true,
+                                      padding: const EdgeInsets.fromLTRB(
+                                        17,
+                                        5,
+                                        6,
+                                        5,
+                                      ),
+                                      child: reply,
+                                    ),
                             ),
                           ),
                         ),

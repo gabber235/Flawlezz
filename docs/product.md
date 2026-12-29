@@ -21,7 +21,7 @@ Compose the conversation with emphasis, equations, expandable details, suggestio
 - Keep sign-in, email verification and setup visually connected. Offer an offline sample without requiring an account. Explain logging choices where the learner makes them.
 - Resume an active lesson first. With no usable connection, offer an invite or personal key. With one, go straight to Tutor. With several, honor a saved choice or ask which to use.
 - Put the active connection and hosted balance beside Flawlezz. Open a dropdown to inspect credit or switch. Manage existing connections in focused settings, separate from first-time setup. The way back always returns to the open chat and draft, even after its connection is removed. Notebook sits opposite as a quiet icon. Attach material from the composer.
-- Preserve the current conversation and draft on a quick switch. After an hour away from home, start a fresh conversation with history available. Only time in the background counts. An unfinished lesson survives a long absence and a restart.
+- Preserve the current conversation and draft on a quick switch. After an hour away from home, start a fresh conversation with history available. Only time in the background counts. An unfinished lesson survives a long absence and a restart. Finishing a lesson also ends the conversation that planned it, so Home opens fresh. Leaving without finishing keeps both, and Home offers the lesson again.
 
 ## What carries over
 

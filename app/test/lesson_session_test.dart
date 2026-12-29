@@ -69,6 +69,15 @@ class _Lessons extends Fake implements Lessons {
     return starting?.future ?? 'thread';
   }
 
+  final finishes = <String>[];
+  Object? finishError;
+
+  @override
+  Future<void> finish(String threadId) async {
+    finishes.add(threadId);
+    if (finishError case final error?) throw error;
+  }
+
   @override
   Future<void> send(String threadId, String text) async {
     expect(threadId, 'thread');
@@ -117,7 +126,7 @@ Turn reply(int order, String text, {bool live = false, int step = 1}) => (
 void main() {
   setUpAll(() => loadStageFonts('../packages/visual_kit/fonts'));
   late _Lessons lessons;
-  bool? left;
+  bool? left, done;
   String? carried;
   Future<void> open(
     WidgetTester t, {
@@ -155,7 +164,8 @@ void main() {
             threadId: resume ? 'thread' : null,
             openingTopic: resume ? null : 'Shadows',
             onStarted: onStarted ?? (_) async {},
-            onLeave: ({required expired, rejectedDraft}) {
+            onLeave: ({required expired, required finished, rejectedDraft}) {
+              done = finished;
               left = expired;
               carried = rejectedDraft;
             },
@@ -801,6 +811,68 @@ void main() {
       expect(lessons.sceneLoads, 1);
       await leaveWith(t, find.byTooltip('Leave lesson'));
       expect(left, isFalse);
+    });
+  }
+
+  for (final wide in [false, true]) {
+    group('ending a lesson (wide=$wide)', () {
+      final worked = [
+        request(0, 'Shadows'),
+        reply(0, 'Where does the light stop?'),
+        request(1, 'At the edge of the ball'),
+        reply(1, 'And behind the edge?'),
+      ];
+
+      Future<void> wrapUp(WidgetTester t) async {
+        await open(t, resume: true, wide: wide);
+        lessons.controller.add(worked);
+        await t.pumpAndSettle();
+        if (!wide) await tap(t, find.text('Notebook'));
+        await tap(t, find.text('Wrap up'));
+      }
+
+      testWidgets('waits for something to look back on', (t) async {
+        await open(t, resume: true, wide: wide);
+        lessons.controller.add(worked.take(2).toList());
+        await t.pumpAndSettle();
+        if (!wide) await tap(t, find.text('Notebook'));
+        expect(find.text('Wrap up'), findsNothing);
+      });
+
+      testWidgets('shows the work and goes home when finished', (t) async {
+        await wrapUp(t);
+        expect(find.text('Your work from this lesson'), findsOneWidget);
+        expect(find.text('At the edge of the ball'), findsWidgets);
+        expect(lessons.finishes, isEmpty);
+        await leaveWith(t, find.text('Finish lesson'));
+        expect(lessons.finishes, ['thread']);
+        expect(done, isTrue);
+        expect(left, isFalse);
+      });
+
+      testWidgets('back returns to the work', (t) async {
+        await wrapUp(t);
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+        expect(find.text('Your work from this lesson'), findsNothing);
+        expect(left, isNull);
+        expect(lessons.finishes, isEmpty);
+      });
+
+      testWidgets('a failure keeps the lesson open to try again', (t) async {
+        await wrapUp(t);
+        lessons.finishError = AuthFailure.unavailable;
+        await tap(t, find.text('Finish lesson'));
+        expect(
+          find.text('Your lesson couldn’t be marked as finished.'),
+          findsOneWidget,
+        );
+        expect(left, isNull);
+        lessons.finishError = null;
+        await leaveWith(t, find.text('Try again'));
+        expect(lessons.finishes, hasLength(2));
+        expect(left, isFalse);
+      });
     });
   }
 

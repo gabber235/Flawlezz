@@ -9,6 +9,7 @@ import 'lesson_key.dart';
 import 'lesson_notebook.dart';
 import 'lesson_page.dart';
 import 'lesson_sheet.dart';
+import 'lesson_wrap.dart';
 import 'observatory.dart';
 import 'question.dart';
 import 'study.dart';
@@ -43,6 +44,8 @@ class LessonStage extends StatefulWidget {
     this.tutorFirst = false,
     this.illustration,
     this.finished = false,
+    this.finish,
+    this.finishing = Finishing.idle,
     this.bench,
     this.openNetwork,
     this.canvas,
@@ -62,6 +65,10 @@ class LessonStage extends StatefulWidget {
   final Widget? Function(Exchange turn)? illustration;
   final bool finished;
 
+  /// Ends the lesson for good. Without it the lesson only offers a way out.
+  final VoidCallback? finish;
+  final Finishing finishing;
+
   /// The circuit demo beside the conversation. It is built when first
   /// opened and then stays alive across turns, also while out of sight.
   final Widget? bench;
@@ -79,6 +86,7 @@ class _LessonStageState extends State<LessonStage> {
   bool atBench = false;
   bool benchBuilt = false;
   final answering = FocusNode();
+  bool wrapping = false;
   late final voice = VoiceController()..addListener(_speechChanged);
   late final lifecycle = AppLifecycleListener(
     onInactive: voice.loseFocus,
@@ -150,12 +158,16 @@ class _LessonStageState extends State<LessonStage> {
   bool _escape(KeyEvent event) {
     if (event is! KeyDownEvent ||
         event.logicalKey != LogicalKeyboardKey.escape ||
-        !(open || reviewing) ||
+        !(open || reviewing || wrapping) ||
         !widget.draft.value.composing.isCollapsed ||
         ModalRoute.isCurrentOf(context) == false) {
       return false;
     }
-    open ? _toggle() : _toLatest();
+    open
+        ? _toggle()
+        : wrapping
+        ? _keepGoing()
+        : _toLatest();
     return true;
   }
 
@@ -182,6 +194,28 @@ class _LessonStageState extends State<LessonStage> {
       open = false;
       past = null;
     });
+  }
+
+  /// There is something to look back on once the learner has answered.
+  VoidCallback? get _wrapUp =>
+      widget.finish == null ||
+          widget.phase == LessonPhase.blocked ||
+          !widget.exchanges.skip(1).any((turn) => turn.request.isNotEmpty)
+      ? null
+      : () {
+          voice.silence();
+          FocusScope.of(context).unfocus();
+          setState(() {
+            wrapping = true;
+            open = false;
+            past = null;
+          });
+        };
+
+  void _keepGoing() {
+    if (widget.finishing == Finishing.saving) return;
+    setState(() => wrapping = false);
+    if (hasKeys) answering.requestFocus();
   }
 
   void _toLatest() => setState(() => past = null);
@@ -256,61 +290,67 @@ class _LessonStageState extends State<LessonStage> {
               question != null &&
               question.setup == null &&
               question.options.isNotEmpty,
-          type: _writable && !reviewing && !open ? _type : null,
+          wrapUp: _wrapUp,
+          keepGoing: wrapping ? _keepGoing : null,
+          type: _writable && !reviewing && !open && !wrapping ? _type : null,
           order: turn.order,
           notebook: current == null ? null : _toggle,
           dismiss: open
               ? _toggle
+              : wrapping
+              ? _keepGoing
               : reviewing
               ? _toLatest
               : null,
-          words: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (turn.request.isNotEmpty) ...[
-                Text(
-                  turn.request,
-                  style: TextStyle(
-                    fontFamily: Study.hand,
-                    color: const Color(0xff9aeacb),
-                    fontSize: phone ? 16 : 19,
-                  ),
+          words: wrapping
+              ? const SizedBox.shrink()
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (turn.request.isNotEmpty) ...[
+                      Text(
+                        turn.request,
+                        style: TextStyle(
+                          fontFamily: Study.hand,
+                          color: const Color(0xff9aeacb),
+                          fontSize: phone ? 16 : 19,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    if (turn.reply.isNotEmpty)
+                      TutorText(
+                        turn.reply,
+                        complete: !writing,
+                        size: phone ? 16 : 19,
+                        question: phone ? 21 : 29,
+                      )
+                    else if (writing && question == null)
+                      WritingPencil(width: phone ? 84 : 120),
+                    if (question != null) ...[
+                      if (turn.reply.isNotEmpty) const SizedBox(height: 8),
+                      if (question.diagram case final drawing?)
+                        Semantics(
+                          label: drawing.description,
+                          child: TutorText(
+                            question.prompt,
+                            complete: true,
+                            size: phone ? 16 : 20,
+                            question: phone ? 21 : 29,
+                          ),
+                        )
+                      else if (question.kind == 'number' && !reviewing)
+                        TutorText(
+                          question.prompt,
+                          complete: true,
+                          size: phone ? 16 : 20,
+                          question: phone ? 21 : 29,
+                        )
+                      else
+                        _question(turn)!,
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 8),
-              ],
-              if (turn.reply.isNotEmpty)
-                TutorText(
-                  turn.reply,
-                  complete: !writing,
-                  size: phone ? 16 : 19,
-                  question: phone ? 21 : 29,
-                )
-              else if (writing && question == null)
-                WritingPencil(width: phone ? 84 : 120),
-              if (question != null) ...[
-                if (turn.reply.isNotEmpty) const SizedBox(height: 8),
-                if (question.diagram case final drawing?)
-                  Semantics(
-                    label: drawing.description,
-                    child: TutorText(
-                      question.prompt,
-                      complete: true,
-                      size: phone ? 16 : 20,
-                      question: phone ? 21 : 29,
-                    ),
-                  )
-                else if (question.kind == 'number' && !reviewing)
-                  TutorText(
-                    question.prompt,
-                    complete: true,
-                    size: phone ? 16 : 20,
-                    question: phone ? 21 : 29,
-                  )
-                else
-                  _question(turn)!,
-              ],
-            ],
-          ),
           child: CanvasScene(
             voice: voice,
             board: NotificationListener<CanvasLeaving>(
@@ -327,7 +367,17 @@ class _LessonStageState extends State<LessonStage> {
               }),
             ),
             focus: answering,
-            reply: reviewing ? _review(turn) : _foot(chalk, true),
+            wrapping: wrapping,
+            reply: wrapping
+                ? LessonWrap(
+                    exchanges: widget.exchanges,
+                    finishing: widget.finishing,
+                    finish: widget.finish!,
+                    keepGoing: _keepGoing,
+                  )
+                : reviewing
+                ? _review(turn)
+                : _foot(chalk, true),
             history: !open
                 ? null
                 : LessonNotebook(
@@ -337,6 +387,7 @@ class _LessonStageState extends State<LessonStage> {
                       _show(turn);
                       _toggle();
                     },
+                    wrapUp: _wrapUp,
                   ),
             closeHistory: _toggle,
           ),

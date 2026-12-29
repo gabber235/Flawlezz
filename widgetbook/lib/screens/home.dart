@@ -41,12 +41,14 @@ class _HomePreviewState extends State<HomePreview> {
     (
       threadId: 'plots',
       preview: 'Dot plots',
+      finished: false,
       provider: 'openai',
       lastActivityAt: DateTime(2026, 3, 10),
     ),
     (
       threadId: 'means',
       preview: 'How do I compare the average heights of two groups of trees?',
+      finished: false,
       provider: 'trial',
       lastActivityAt: DateTime(2026, 3, 8),
     ),
