@@ -597,6 +597,46 @@ void main() {
       expect(find.textContaining('## Page 4'), findsNothing);
     });
 
+    testWidgets('a long presentation offers slides, a long text its parts', (
+      t,
+    ) async {
+      final library = await editor(t);
+      final long = [for (var i = 1; i <= 6; i++) '$i' * 15000];
+      await tap(t, key('Choose a file'));
+      await give(
+        t,
+        library,
+        SourceFile.paged(
+          name: 'Forests.pptx',
+          pages: long,
+          unit: DocumentUnit.slide,
+        ),
+      );
+      expect(find.text('Choose slides'), findsOneWidget);
+      await tap(t, key('Use slides 1 to 2'));
+      expect(find.text('Forests, slides 1 to 2'), findsOneWidget);
+      expect(find.textContaining('## Slide 2'), findsOneWidget);
+      await tap(t, find.text('Edit').last);
+      await tap(t, key('Choose a file'));
+      await give(
+        t,
+        library,
+        SourceFile.paged(
+          name: 'Forests.docx',
+          pages: long,
+          unit: DocumentUnit.part,
+        ),
+      );
+      expect(find.text('Choose parts'), findsOneWidget);
+      await tap(t, key('Use parts 1 to 2'));
+      expect(
+        find.textContaining('The text from Forests, parts 1 to 2.docx'),
+        findsOneWidget,
+      );
+      await tap(t, key('Replace text'));
+      expect(find.textContaining('## Part'), findsNothing);
+    });
+
     testWidgets('pages of a long document ask before they replace text', (
       t,
     ) async {

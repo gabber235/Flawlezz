@@ -77,15 +77,17 @@ Right-click a message on Home, the tutor’s words in a lesson or a turn in the 
 
 ## Study from your Library
 
-Open **Library** on Home and choose **Add material**. Paste your notes, choose a PDF up to 100 MiB, or choose a UTF-8 `.txt`, `.md` or `.markdown` file up to 1 MiB. Check the title and text before you save. The app reads the file on this device. Only the title and reviewed text are saved to your account. A title can have 120 characters and a text can have 40,000. The Library can hold 100 texts and one million characters in total.
+Open **Library** on Home and choose **Add material**. Paste your notes, choose a PDF, Word (`.docx`) or PowerPoint (`.pptx`) file up to 100 MiB, or choose a UTF-8 `.txt`, `.md` or `.markdown` file up to 1 MiB. Check the title and text before you save. The app reads the file on this device. Only the title and reviewed text are saved to your account. A title can have 120 characters and a text can have 40,000. The Library can hold 100 texts and one million characters in total.
 
 A PDF that is too long for one text opens **Choose pages** first. Each page keeps its number as a heading, so the tutor can refer to it. The app takes the text only: pictures, scanned pages and the layout of tables are left out, and a PDF with a password can't be opened. A scan opens on its pages instead, so you can add one to your message as a picture. A PDF with text offers the same through **Use a page as a picture**, for a diagram or a formula. The page is drawn on this device, and nothing is saved to your Library. [PDFium](https://pub.dev/packages/pdfium_dart) does the reading and is downloaded, at a pinned checksum, during the build.
+
+A Word file keeps its headings, numbered lists, tables and formulas as plain text. A PowerPoint file gives the text of each slide with its speaker notes. One that is too long opens **Choose parts** or **Choose slides**. Slides keep their number as a heading. Word files have no fixed pages, so the app splits them into parts, at headings where it can. Pictures, charts and footnotes are left out.
 
 **Study this** starts a lesson with the connection shown on the page. The field above it is prefilled with any draft from the tutor chat and becomes the learner’s first message in the new lesson, or the tutor starts the lesson if the field is empty. The full text goes to your AI provider on every turn, which can increase costs. Removing a book from the Library leaves a copy in lessons you already started. Model logs can also contain the text. You can turn off new logs in Connections.
 
 During a lesson, open the attachment menu and choose **Study material** to attach a Library text to your next message. You can send up to three texts per lesson, and each is sent in full to your AI provider with every subsequent message.
 
-On a computer you can also drag a file onto the window. A picture joins the unsent message on Home or in a lesson. A PDF, text or Markdown file opens the Library to check and save it first. The app takes one file at a time.
+On a computer you can also drag a file onto the window. A picture joins the unsent message on Home or in a lesson. A document or presentation opens the Library to check and save it first. The app takes one file at a time.
 
 ## Show your tutor a picture
 

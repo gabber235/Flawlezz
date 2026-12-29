@@ -30,21 +30,39 @@ typedef SavedSource = ({
 
 typedef SourceDraft = ({String title, String text});
 
+/// What a long document is made of, for the learner to choose from.
+enum DocumentUnit {
+  page('Page'),
+  slide('Slide'),
+
+  /// A piece that the document itself doesn't know, so its number says nothing
+  /// once the text is saved.
+  part('Part');
+
+  const DocumentUnit(this.title);
+  final String title;
+}
+
 /// A file the learner picked, already turned into text on this device.
 class SourceFile {
   SourceFile({required this.name, required String text})
     : pages = [text],
+      unit = DocumentUnit.part,
       picture = null;
 
   /// A document with [pages], where a page of only pictures is empty.
   const SourceFile.paged({
     required this.name,
     required this.pages,
+    this.unit = DocumentUnit.page,
     this.picture,
   });
 
   final String name;
   final List<String> pages;
+
+  /// What each of the [pages] is to the learner.
+  final DocumentUnit unit;
 
   /// Draws a page as it looks, as a JPEG. Null for a file without pages.
   final Future<Uint8List> Function(int page)? picture;
@@ -52,13 +70,16 @@ class SourceFile {
   String get text => between(0, pages.length - 1);
 
   /// The text from page [first] up to and including [last], both counted from
-  /// zero. Pages keep their number, so the tutor and the learner can find
-  /// their way back to the document.
+  /// zero. Pages and slides keep their number, so the tutor and the learner
+  /// can find their way back to the document.
   String between(int first, int last) => pages.length == 1
       ? pages.single
       : [
           for (var i = first; i <= last; i++)
-            if (pages[i].isNotEmpty) '## Page ${i + 1}\n\n${pages[i]}',
+            if (pages[i].isNotEmpty)
+              unit == DocumentUnit.part
+                  ? pages[i]
+                  : '## ${unit.title} ${i + 1}\n\n${pages[i]}',
         ].join('\n\n');
 }
 
@@ -618,6 +639,7 @@ class _LibraryStageState extends State<LibraryStage> {
         SourceFile.paged(
           name: picked.name,
           pages: picked.pages.map(_plain).toList(),
+          unit: picked.unit,
           picture: picked.picture,
         ),
       );
@@ -1007,13 +1029,13 @@ class _LibraryStageState extends State<LibraryStage> {
         const SizedBox(height: 10),
         Text(switch ((widget.attach, sources.isEmpty)) {
           (true, true) when widget.add != null =>
-            'Choose a PDF, text or Markdown file. You can also paste text. Check and save it before you add it to your message.',
+            'Choose a file or paste text. Check and save the text before you add it to your message.',
           (true, false) when widget.add != null =>
             'Open a text to review it before adding it to your message.',
           (true, true) =>
-            'Choose a PDF, text or Markdown file. You can also paste text. Check and save it before you start a lesson.',
+            'Choose a file or paste text. Check and save the text before you start a lesson.',
           (true, false) =>
-            'Add a PDF, text or Markdown file. You can also paste text or open something you saved. Start a lesson when you’re ready.',
+            'Add a PDF, Word, PowerPoint, text or Markdown file. You can also paste text or open something you saved. Start a lesson when you’re ready.',
           (false, true) =>
             'Nothing here yet. Add notes or a chapter to study with your tutor.',
           (false, false) => 'Choose a text to read or study with your tutor.',
@@ -1213,7 +1235,7 @@ class _LibraryStageState extends State<LibraryStage> {
         _heading(s, 'Add material', wide ? 44 : 33),
         const SizedBox(height: 10),
         Text(
-          'Paste text or choose a PDF, text or Markdown file. Check it before you save.',
+          'Paste text or choose a file. Only the text is imported. Check it before you save.',
           style: TextStyle(color: s.secondary),
         ),
         const SizedBox(height: 20),
@@ -1305,6 +1327,8 @@ class _LibraryStageState extends State<LibraryStage> {
 
   (List<Widget>, Widget) _pager(Study s, _Paging page, bool wide) {
     final pages = page.file.pages;
+    final part = page.file.unit.title, unit = part.toLowerCase();
+    final ending = RegExp(r'\.[^.]+$').stringMatch(page.file.name) ?? '';
     final (:first, :last) = (first: page.first, last: page.last);
     final length = page.length;
     final fits = length <= page.limit;
@@ -1317,7 +1341,7 @@ class _LibraryStageState extends State<LibraryStage> {
       children: [
         Expanded(child: Text(name)),
         IconButton(
-          tooltip: 'Move ${name.toLowerCase()} back one page',
+          tooltip: 'Move ${name.toLowerCase()} back one $unit',
           onPressed: at == 0 ? null : () => change(() => move(at - 1)),
           icon: const Icon(Icons.remove_rounded),
         ),
@@ -1330,7 +1354,7 @@ class _LibraryStageState extends State<LibraryStage> {
           ),
         ),
         IconButton(
-          tooltip: 'Move ${name.toLowerCase()} forward one page',
+          tooltip: 'Move ${name.toLowerCase()} forward one $unit',
           onPressed: at == pages.length - 1
               ? null
               : () => change(() => move(at + 1)),
@@ -1341,10 +1365,10 @@ class _LibraryStageState extends State<LibraryStage> {
     Widget glimpse(int at) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Page ${at + 1}', style: s.title(22)),
+        Text('$part ${at + 1}', style: s.title(22)),
         const SizedBox(height: 8),
         Text(
-          pages[at].isEmpty ? 'No text on this page.' : pages[at],
+          pages[at].isEmpty ? 'No text on this $unit.' : pages[at],
           maxLines: first == last ? 22 : 9,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
@@ -1359,10 +1383,10 @@ class _LibraryStageState extends State<LibraryStage> {
       [
         const AddingSteps(step: 0),
         const SizedBox(height: 18),
-        _heading(s, 'Choose pages', wide ? 44 : 33),
+        _heading(s, 'Choose ${unit}s', wide ? 44 : 33),
         const SizedBox(height: 10),
         Text(
-          '${page.file.name} is too long to save in one piece. Choose part of it to save now. You can add more pages later.',
+          '${page.file.name} is too long to save in one piece. Choose part of it to save now. You can add more ${unit}s later.',
           style: TextStyle(color: s.secondary),
         ),
         const SizedBox(height: 16),
@@ -1374,10 +1398,10 @@ class _LibraryStageState extends State<LibraryStage> {
             divisions: pages.length - 1,
             semanticFormatterCallback: (value) => switch (value.round()) {
               final at when at == first && at == last =>
-                'First and last page, ${at + 1}',
-              final at when at == first => 'First page, ${at + 1}',
-              final at when at == last => 'Last page, ${at + 1}',
-              final at => 'Page ${at + 1}',
+                'First and last $unit, ${at + 1}',
+              final at when at == first => 'First $unit, ${at + 1}',
+              final at when at == last => 'Last $unit, ${at + 1}',
+              final at => '$part ${at + 1}',
             },
             onChanged: (values) => change(() {
               if (values.start.round() != page.first) {
@@ -1388,8 +1412,8 @@ class _LibraryStageState extends State<LibraryStage> {
             }),
           ),
         ),
-        end('First page', first, page.begin),
-        end('Last page', last, page.end),
+        end('First $unit', first, page.begin),
+        end('Last $unit', last, page.end),
         const SizedBox(height: 10),
         Semantics(
           liveRegion: true,
@@ -1397,7 +1421,7 @@ class _LibraryStageState extends State<LibraryStage> {
             s,
             fits
                 ? '${_number(length)} of ${_number(page.limit)} characters'
-                : 'Page ${first + 1} is too long (${_number(length)} characters). Choose another page or paste the part you need.',
+                : '$part ${first + 1} is too long (${_number(length)} characters). Choose another $unit or paste the part you need.',
           ),
         ),
         const SizedBox(height: 18),
@@ -1406,15 +1430,15 @@ class _LibraryStageState extends State<LibraryStage> {
         else
           LessonKey(
             label: first == last
-                ? 'Use page ${first + 1}'
-                : 'Use pages ${first + 1} to ${last + 1}',
+                ? 'Use $unit ${first + 1}'
+                : 'Use ${unit}s ${first + 1} to ${last + 1}',
             tone: KeyTone.accent,
             onPressed: fits && length > 0
                 ? () => _receive(
                     SourceFile(
                       name: first == last
-                          ? '${_stem(page.file.name)}, page ${first + 1}.pdf'
-                          : '${_stem(page.file.name)}, pages ${first + 1} to ${last + 1}.pdf',
+                          ? '${_stem(page.file.name)}, $unit ${first + 1}$ending'
+                          : '${_stem(page.file.name)}, ${unit}s ${first + 1} to ${last + 1}$ending',
                       text: page.text,
                     ),
                   )

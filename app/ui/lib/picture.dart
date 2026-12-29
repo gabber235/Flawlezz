@@ -13,7 +13,7 @@ enum PictureFailure implements Exception {
   blank('There’s nothing on this canvas yet.'),
   several('Drop one file at a time.'),
   unusable(
-    'Can’t open this file. Try another picture or a PDF, .txt or Markdown file.',
+    'Can’t open this file. Try another picture or choose a PDF, Word (.docx), PowerPoint (.pptx), text (.txt) or Markdown (.md or .markdown) file.',
   ),
   tooMany('Too many unsent pictures. Try again later.'),
   gone('Send your picture again.');

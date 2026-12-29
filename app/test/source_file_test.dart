@@ -20,7 +20,7 @@ void main() {
 
   test('refuses unsupported, binary, malformed and oversized files', () async {
     for (final bad in [
-      file('a.docx', [65]),
+      file('a.odt', [65]),
       file('a.pdf', [65]),
       file('a.txt', [0, 65]),
       file('a.md', [0xff]),

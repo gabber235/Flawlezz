@@ -41,6 +41,18 @@ final textbook = SourceFile.paged(
   ],
 );
 
+final lecture = SourceFile.paged(
+  name: 'Lecture 4, soil and water.pptx',
+  unit: DocumentUnit.slide,
+  pages: [
+    for (var i = 1; i <= 80; i++)
+      'How soil holds water, part $i\n\n'
+          '- Clay\n  - small particles, large surface\n'
+          '  - holds water at -10^3 kPa\n- Sand\n  - drains within a day\n\n'
+          'Speaker notes:\n\n${'Ask why plants wilt in wet clay. ' * 18}',
+  ],
+);
+
 /// A photographed page of notes, so there is no text to take from it.
 final scan = SourceFile.paged(
   name: 'Lab notes.pdf',
@@ -205,6 +217,8 @@ void main() {
         await state('add', sources: books, draft: (title: '', text: 'Clay.'));
         await state('pages', sources: books, file: textbook);
         expect(find.text('Choose pages'), findsOneWidget);
+        await state('slides', sources: books, file: lecture);
+        expect(find.text('Choose slides'), findsOneWidget);
         await state('scan', sources: books, file: scan);
         expect(find.text('Choose one page'), findsOneWidget);
         if (shots.isNotEmpty) {

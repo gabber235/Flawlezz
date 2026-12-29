@@ -9,22 +9,38 @@ import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
 import 'file_drop.dart';
+import 'office_text.dart';
 import 'pdf_text.dart';
 import 'picture.dart' show pictureSide;
 
 const _readable = XTypeGroup(
-  label: 'PDF, text or Markdown',
-  extensions: ['pdf', 'txt', 'md', 'markdown'],
+  label: 'Documents and presentations',
+  extensions: ['pdf', 'docx', 'pptx', 'txt', 'md', 'markdown'],
   uniformTypeIdentifiers: [
     'com.adobe.pdf',
+    'org.openxmlformats.wordprocessingml.document',
+    'org.openxmlformats.presentationml.presentation',
     'public.plain-text',
     'net.daringfireball.markdown',
   ],
-  mimeTypes: ['application/pdf', 'text/plain', 'text/markdown'],
+  mimeTypes: [
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'text/plain',
+    'text/markdown',
+  ],
 );
 
-/// Whether the Library can take [file].
-bool isSource(XFile file) => _readable.extensions!.contains(_extension(file));
+/// Formats that the Library knows, only to say what to do instead.
+const _older = {'doc', 'ppt'};
+
+/// Whether [file] is one for the Library to open, or to explain.
+bool isSource(XFile file) {
+  final extension = _extension(file);
+  return _readable.extensions!.contains(extension) ||
+      _older.contains(extension);
+}
 
 String _extension(XFile file) =>
     file.name.contains('.') ? file.name.split('.').last.toLowerCase() : '';
@@ -42,9 +58,22 @@ Future<SourceFile?> pickSource() async {
 /// Decode locally. No file path or bytes are uploaded by opening the picker.
 Future<SourceFile> readSource(XFile file) async {
   if (!isSource(file)) {
-    throw const LibraryFailure('Choose a PDF, .txt or Markdown file.');
+    throw const LibraryFailure(
+      'Choose a PDF, Word (.docx), PowerPoint (.pptx), text (.txt) or Markdown (.md or .markdown) file.',
+    );
   }
-  if (_extension(file) == 'pdf') return _readPdf(file);
+  switch (_extension(file)) {
+    case 'pdf':
+      return _readPdf(file);
+    case 'docx':
+      return _readOffice(file, wordParts, DocumentUnit.part);
+    case 'pptx':
+      return _readOffice(file, slideTexts, DocumentUnit.slide);
+    case final old when _older.contains(old):
+      throw const LibraryFailure(
+        'This file uses an older format. Save Word files as .docx and PowerPoint files as .pptx. Then choose the new file.',
+      );
+  }
   final bytes = await _bytes(
     file,
     1024 * 1024,
@@ -81,6 +110,32 @@ Future<SourceFile> _readPdf(XFile file) async {
     pages: pages,
     picture: (page) => pdfPicture(bytes, page, side: pictureSide),
   );
+}
+
+Future<SourceFile> _readOffice(
+  XFile file,
+  Future<List<String>> Function(Uint8List) read,
+  DocumentUnit unit,
+) async {
+  final bytes = await _bytes(
+    file,
+    100 * 1024 * 1024,
+    'This file is too large. Choose a file up to 100 MB.',
+  );
+  final List<String> pages;
+  try {
+    pages = await read(bytes);
+  } on OfficeFailure {
+    throw const LibraryFailure(
+      'Can’t open this file. It may be damaged or need a password. Try saving a new copy without a password.',
+    );
+  }
+  if (pages.every((page) => page.isEmpty)) {
+    throw const LibraryFailure(
+      'No text found in this file. The Library can’t read text in pictures.',
+    );
+  }
+  return SourceFile.paged(name: file.name, pages: pages, unit: unit);
 }
 
 Future<Uint8List> _bytes(XFile file, int cap, String tooBig) async {

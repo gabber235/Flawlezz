@@ -58,8 +58,8 @@ class _FileDropState extends State<FileDrop> {
       study: widget.study,
       title: widget.pictures ? 'Drop a file here' : 'Drop a document here',
       detail: widget.pictures
-          ? 'Pictures attach to your draft. PDF, text and Markdown files open in the Library.'
-          : 'Check and save the text from a PDF, .txt or Markdown file.',
+          ? 'Pictures attach to your draft. Documents and presentations open in the Library.'
+          : 'Check and save the text from a document or presentation.',
       child: widget.child,
     ),
   );
