@@ -10,14 +10,33 @@ enum NetworkSetup { explore, relay, outage, backup }
 /// The drawings of one lesson. A tutor request is applied once, when opened,
 /// and only to a new drawing. Reopening the lesson keeps the learner's edits.
 class NetworkBook {
-  NetworkBook() : takes = [NetworkTake()], labels = ['First route'];
-  NetworkBook.sketch() : takes = [NetworkTake.sketch()], labels = ['Sketch'];
+  NetworkBook() : takes = [NetworkTake()], labels = ['First route'] {
+    _given(const []);
+  }
+  NetworkBook.sketch() : takes = [NetworkTake.sketch()], labels = ['Sketch'] {
+    _given(const []);
+  }
 
   final List<NetworkTake> takes;
   final List<String> labels;
   int index = 0;
   int? _lastTurn;
   NetworkTake get current => takes[index];
+
+  /// Drawings as the app or the tutor put them there. Until the learner
+  /// changes one there is no work in it to keep.
+  final _asGiven = Map<NetworkTake, String>.identity();
+
+  void _given(List<NetworkTake> before) {
+    for (final take in takes) {
+      if (!before.contains(take)) _asGiven[take] = _content(take);
+    }
+  }
+
+  bool _untouched(NetworkTake take) =>
+      !hasWork(take) || _asGiven[take] == _content(take);
+
+  static String _content(NetworkTake take) => jsonEncode(take.fork().save());
 
   String get finding {
     final t = current;
@@ -84,8 +103,10 @@ class NetworkBook {
         ],
         notes: drawing.labels,
       );
+    final before = [...takes];
     _replaceEmptyPage();
     _append(page, drawing.title);
+    _given(before);
     _lastTurn = turn;
     return true;
   }
@@ -93,6 +114,13 @@ class NetworkBook {
   /// A cold outage needs a working control. If the learner has already
   /// started building, preserve it as well. Never silently power devices on.
   String? prepare(NetworkSetup setup, {int? turn}) {
+    final before = [...takes];
+    final hint = _prepare(setup, turn);
+    _given(before);
+    return hint;
+  }
+
+  String? _prepare(NetworkSetup setup, int? turn) {
     if (turn != null && turn <= (_lastTurn ?? -1)) {
       if (current.sketch && turn == _lastTurn) {
         final at = takes.lastIndexWhere((t) => !t.sketch);
@@ -173,9 +201,7 @@ class NetworkBook {
   }
 
   /// What is in each drawing, without how it came about.
-  List<String> get contents => [
-    for (final take in takes) jsonEncode(take.fork().save()),
-  ];
+  List<String> get contents => [for (final take in takes) _content(take)];
 
   /// Takes over what changed in [theirs], this book on another device, since
   /// both had [base]: the contents of each drawing then, as [mark] writes
@@ -188,12 +214,12 @@ class NetworkBook {
   }) {
     final here = [for (final content in contents) mark(content)];
     final there = [for (final content in theirs.contents) mark(content)];
-    final fresh = !takes.any(hasWork);
+    final fresh = takes.every(_untouched);
     final replaced = <int>[], added = <int>[];
     for (var i = 0; i < there.length; i++) {
       final before = i < base.length ? base[i] : null;
       if (here.contains(there[i]) || there[i] == before) continue;
-      if (i < here.length && (here[i] == before || !hasWork(takes[i]))) {
+      if (i < here.length && (here[i] == before || _untouched(takes[i]))) {
         replaced.add(i);
       } else if (hasWork(theirs.takes[i])) {
         added.add(i);

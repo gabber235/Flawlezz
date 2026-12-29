@@ -79,6 +79,8 @@ class _NetworkDeskState extends State<NetworkDesk>
   void initState() {
     super.initState();
     editor.addListener(_scheduleRequest);
+    arriving = widget.arrival != null;
+    _scheduleRequest();
   }
 
   @override

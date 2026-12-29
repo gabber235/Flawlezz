@@ -56,11 +56,6 @@ class NetworkDraft {
   // Reads have no side effects. Let a retry through if the platform stalls.
   Future<String?> _load() => storage.read(key: key).timeout(_patience);
 
-  /// Whether this device has drawings of the lesson, or can't tell.
-  Future<bool> get exists => _queue(
-    () async => await _load() != null,
-  ).onError<Exception>((_, _) => true);
-
   Future<NetworkBook> read({bool sketch = false}) => _queue(() async {
     final raw = await _load();
     if (raw == null) return sketch ? NetworkBook.sketch() : NetworkBook();
@@ -132,9 +127,6 @@ class NetworkLessonState extends State<NetworkLesson> {
   VoidCallback? arrival;
   late final AppLifecycleListener lifecycle;
 
-  /// How long to keep a page back that is probably full on another device.
-  static const _glance = Duration(milliseconds: 1200);
-
   @override
   void initState() {
     super.initState();
@@ -199,22 +191,8 @@ class NetworkLessonState extends State<NetworkLesson> {
     final sketch =
         widget.inLesson && (widget.turn == null || widget.diagram != null);
     NetworkBook fresh() => sketch ? NetworkBook.sketch() : NetworkBook();
-    ({int revision, NetworkBook book})? theirs;
-    var late = false;
-    if (sync case final sync? when !await widget.store!.exists) {
-      theirs = await sync.pull().timeout(
-        _glance,
-        onTimeout: () {
-          late = true;
-          return null;
-        },
-      );
-    } else {
-      late = sync != null;
-    }
     try {
       book = await widget.store?.read(sketch: sketch) ?? fresh();
-      if (theirs != null) sync!.merge(book!, theirs);
     } on Exception catch (error) {
       damaged = error is SceneConflict;
       // Never replace an inaccessible or newer save with a blank drawing.
@@ -233,9 +211,10 @@ class NetworkLessonState extends State<NetworkLesson> {
       hint = e.message;
     }
     setState(() {});
-    if (late) unawaited(_catchUp());
     // Also what an earlier visit could not send.
     if (!unreadable) sync?.changed(book!);
+    // The question is on this page too, so it never waits for a drawing.
+    unawaited(_catchUp());
   }
 
   Future<void> _recover() async {

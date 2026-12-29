@@ -8,6 +8,7 @@ import 'package:learner/drawing_sync.dart';
 import 'package:learner/lessons.dart';
 import 'package:learner/network_lesson.dart';
 import 'package:learner_ui/composition/network/book.dart';
+import 'package:learner_ui/composition/network/diagram.dart';
 import 'package:learner_ui/composition/network/surface.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -149,6 +150,26 @@ void main() {
     expect(drawn(onPhone), drawn(onMac));
   });
 
+  test('what the learner drew on a diagram replaces the bare one', () async {
+    final diagram = TutorDiagram.parse({
+      'title': 'Ramp',
+      'description': 'A ramp slopes up to the right.',
+      'lines': [
+        {'x1': 0, 'y1': 0, 'x2': 80, 'y2': 40},
+      ],
+      'labels': <Object>[],
+    })!;
+    final mac = device('mac'), phone = device('phone');
+    final onMac = NetworkBook.sketch()..illustrate(1, diagram);
+    await draw(mac, onMac, 7);
+    // The phone puts the diagram there itself before it hears of the Mac.
+    final onPhone = NetworkBook.sketch()..illustrate(1, diagram);
+    await open(phone, onPhone);
+    expect(onPhone.takes, hasLength(1));
+    expect(drawn(onPhone), drawn(onMac));
+    expect(onPhone.illustrate(1, diagram), isFalse);
+  });
+
   test('what was drawn offline is sent when the lesson opens again', () async {
     final book = NetworkBook.sketch();
     server.offline = true;
@@ -232,10 +253,7 @@ void main() {
       final mac = NetworkBook.sketch()..current.draw(line(1));
       server.saved = (revision: 1, book: mac.save());
       await show(t, 'phone');
-      // The page does not wait for a slow server.
-      expect(surface(), findsNothing);
-      await t.pump(const Duration(milliseconds: 1300));
-      await t.pump();
+      // The question is on the page too, so it does not wait for the server.
       expect(surface(), findsOneWidget);
       final page = t.widget<DeskSurface>(surface()).take;
       final pen = await t.startGesture(

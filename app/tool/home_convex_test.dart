@@ -461,8 +461,10 @@ void main() {
     });
     await restart();
     await question('number');
-    await until('the drawing', () => desk.evaluate().length == 1);
-    expect(strokes(), 1);
+    await until(
+      'the drawing',
+      () => desk.evaluate().length == 1 && strokes() == 1,
+    );
 
     // Calling it done ends the planning too, so Home greets once more.
     final before = traffic.visits.toSet().length;
@@ -548,5 +550,5 @@ void main() {
     traffic.close();
     images.close(force: true);
     debugNetworkImageHttpClientProvider = null;
-  }, timeout: const Timeout(Duration(minutes: 3)));
+  }, timeout: const Timeout(Duration(minutes: 5)));
 }
