@@ -1161,7 +1161,7 @@ class _LessonStageState extends State<LessonStage> {
     final crowded =
         AnswerKeys.crowd(context, voice) ||
         // A phone has no room for the words between this many keys.
-        (picture != null &&
+        ((picture != null || unit != null) &&
             voice.available &&
             MediaQuery.sizeOf(context).width < 480);
     final talking = voice.dictating;
