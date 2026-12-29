@@ -32,13 +32,22 @@ typedef SourceDraft = ({String title, String text});
 
 /// A file the learner picked, already turned into text on this device.
 class SourceFile {
-  SourceFile({required this.name, required String text}) : pages = [text];
+  SourceFile({required this.name, required String text})
+    : pages = [text],
+      picture = null;
 
   /// A document with [pages], where a page of only pictures is empty.
-  const SourceFile.paged({required this.name, required this.pages});
+  const SourceFile.paged({
+    required this.name,
+    required this.pages,
+    this.picture,
+  });
 
   final String name;
   final List<String> pages;
+
+  /// Draws a page as it looks, as a JPEG. Null for a file without pages.
+  final Future<Uint8List> Function(int page)? picture;
 
   String get text => between(0, pages.length - 1);
 
@@ -86,6 +95,7 @@ class LibraryStage extends StatefulWidget {
     this.attach = false,
     this.ask,
     this.dropped,
+    this.showPage,
   }) : assert((study == null) != (add == null));
 
   /// Null while they load, or when loading failed with [error]. Going back to
@@ -106,6 +116,10 @@ class LibraryStage extends StatefulWidget {
 
   /// Reads the file that the learner dropped last. Each drop is a new function.
   final Future<SourceFile> Function()? dropped;
+
+  /// Adds a page of a document to the learner's message as a picture, and
+  /// leaves the library.
+  final ValueChanged<Uint8List>? showPage;
 
   /// Saves a draft and returns its row. On success [sources] already holds it.
   /// Trying again with the same draft passes the same key, so a save whose
@@ -221,6 +235,27 @@ class _Paging extends _View {
   }
 }
 
+/// The pages of a document as they look, to show one to the tutor.
+class _Showing extends _View {
+  _Showing(this.file, this.from, [this.page = 0]);
+  final SourceFile file;
+
+  /// Where the learner was, and where back leads.
+  final _View from;
+  int page;
+
+  final _drawn = <int, Uint8List>{};
+  bool drawing = false;
+
+  /// The last page that was drawn, without bytes when that failed. It stays
+  /// until the next one is ready.
+  ({int page, Uint8List? bytes})? seen;
+  bool get settled => seen?.page == page;
+
+  Future<Uint8List> draw(int page) async =>
+      _drawn[page] ??= await file.picture!(page);
+}
+
 class _Reviewing extends _View {
   _Reviewing(this.draft);
   final SourceDraft draft;
@@ -262,6 +297,9 @@ class _LibraryStageState extends State<LibraryStage> {
 
   /// The title a file gave, which the next file may replace.
   String? fileTitle;
+
+  /// The document that the text came from, and the text as it was then.
+  ({SourceFile file, String text})? origin;
   ({SourceDraft draft, String key})? attempt;
   final lessonKeys = <(String source, String ask), String>{};
   ({SavedSource source, int index})? leaving;
@@ -344,7 +382,7 @@ class _LibraryStageState extends State<LibraryStage> {
   void _forget() {
     title.clear();
     text.clear();
-    fileTitle = attempt = null;
+    fileTitle = attempt = origin = null;
     _calm();
   }
 
@@ -401,7 +439,7 @@ class _LibraryStageState extends State<LibraryStage> {
         _go(_Shelf());
       case _Reviewing():
         _go(_Writing());
-      case _Paging(:final from):
+      case _Paging(:final from) || _Showing(:final from):
         _go(from);
       case _Writing() when dirty:
         _ask(_Discard());
@@ -568,17 +606,22 @@ class _LibraryStageState extends State<LibraryStage> {
         SourceFile.paged(
           name: picked.name,
           pages: picked.pages.map(_plain).toList(),
+          picture: picked.picture,
         ),
       );
     }
   }
 
   void _receive(SourceFile file) {
+    final scan = file.picture != null && file.pages.every((p) => p.isEmpty);
+    if (scan && _canShow(file)) return _open(_Showing(file, view));
     final length = file.text.runes.length;
     if (length > widget.limits.text && file.pages.length > 1) {
       return _go(_Paging(file, view, widget.limits.text));
     }
-    final reason = file.text.trim().isEmpty
+    final reason = scan
+        ? 'We couldn’t find any text in this PDF. Choose a PDF with text you can select, or add a picture of one page to a message in Home or a lesson.'
+        : file.text.trim().isEmpty
         ? '${file.name} is empty. Choose another file.'
         : length > widget.limits.text
         ? _tooLong(file.name, length)
@@ -593,6 +636,38 @@ class _LibraryStageState extends State<LibraryStage> {
     }
   }
 
+  /// Whether a page of [file] can go to the tutor without losing words that
+  /// the learner typed here.
+  bool _canShow(SourceFile? file) =>
+      widget.showPage != null &&
+      file?.picture != null &&
+      (!dirty || text.text == origin?.text);
+
+  void _open(_Showing page) {
+    _go(page);
+    _turn(page, page.page);
+  }
+
+  /// Turns to a page. Drawing takes a moment, so a learner who slides past
+  /// pages only waits for the one they stop at.
+  Future<void> _turn(_Showing page, int to) async {
+    setState(() => page.page = to);
+    if (page.drawing) return;
+    page.drawing = true;
+    while (mounted && view == page && !page.settled) {
+      final at = page.page;
+      ({int page, Uint8List? bytes}) next;
+      try {
+        next = (page: at, bytes: await page.draw(at));
+      } on Exception {
+        next = (page: at, bytes: null);
+      }
+      if (!mounted) return;
+      setState(() => page.seen = next);
+    }
+    page.drawing = false;
+  }
+
   void _fill(SourceFile file) {
     if (title.text.trim().isEmpty || title.text == fileTitle) {
       final name = _stem(file.name);
@@ -601,6 +676,12 @@ class _LibraryStageState extends State<LibraryStage> {
       );
     }
     text.text = file.text;
+    // Chosen pages still belong to the document they were chosen from.
+    final document = switch (view) {
+      _Paging(file: final whole) => whole,
+      _ => file,
+    };
+    origin = (file: document, text: file.text);
     _review();
   }
 
@@ -690,6 +771,7 @@ class _LibraryStageState extends State<LibraryStage> {
       _Writing() => _editor(s, wide, box.maxHeight, scale),
       final _Paging page => _pager(s, page, wide),
       final _Reviewing page => _reviewer(s, page.draft, wide),
+      final _Showing page => _shower(s, page, wide),
     };
     // The tutor's picker leads back to the tutor, so it keeps its own way out.
     final root = view is _Shelf && !widget.attach;
@@ -708,9 +790,15 @@ class _LibraryStageState extends State<LibraryStage> {
               icon: const Icon(Icons.arrow_back_rounded),
               label: Text(switch (view) {
                 _Shelf() => widget.attach ? 'Tutor' : 'Home',
-                _Reading() || _Writing() || _Paging(from: _Shelf()) =>
-                  widget.attach ? 'Materials' : 'Library',
-                _Paging() => 'Back to editing',
+                _Reading() ||
+                _Writing() ||
+                _Paging(from: _Shelf()) ||
+                _Showing(
+                  from: _Shelf() || _Reading(),
+                ) => widget.attach ? 'Materials' : 'Library',
+                _Showing(from: _Paging()) => 'Back to pages',
+                _Showing(from: _Reviewing()) => 'Back to review',
+                _Paging() || _Showing() => 'Back to editing',
                 _Reviewing() => 'Edit',
               }),
             ),
@@ -1265,15 +1353,7 @@ class _LibraryStageState extends State<LibraryStage> {
         ),
         const SizedBox(height: 16),
         SliderTheme(
-          data: SliderThemeData(
-            activeTrackColor: s.action,
-            inactiveTrackColor: s.rim,
-            thumbColor: s.action,
-            overlayColor: s.action.withValues(alpha: .12),
-            // A mark for each page is only noise in a long document.
-            activeTickMarkColor: Colors.transparent,
-            inactiveTickMarkColor: Colors.transparent,
-          ),
+          data: _slider(s),
           child: RangeSlider(
             values: RangeValues(first.toDouble(), last.toDouble()),
             max: pages.length - 1,
@@ -1326,6 +1406,7 @@ class _LibraryStageState extends State<LibraryStage> {
                   )
                 : null,
           ),
+        ..._pictureKey(page.file, page, page.first),
       ],
       OpenPage(
         cover: _unbound,
@@ -1341,6 +1422,113 @@ class _LibraryStageState extends State<LibraryStage> {
               glimpse(last),
             ],
           ],
+        ),
+      ),
+    );
+  }
+
+  /// A diagram or a formula says more as a picture than as text.
+  List<Widget> _pictureKey(SourceFile? file, _View from, int page) => [
+    if (_canShow(file)) ...[
+      const SizedBox(height: 10),
+      TextButton.icon(
+        style: TextButton.styleFrom(
+          foregroundColor: Study.of(context).action,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+        ),
+        onPressed: () => _open(_Showing(file!, from, page)),
+        icon: const Icon(Icons.image_outlined, size: 21),
+        label: const Text('Use a page as a picture'),
+      ),
+    ],
+  ];
+
+  SliderThemeData _slider(Study s) => SliderThemeData(
+    activeTrackColor: s.action,
+    inactiveTrackColor: s.rim,
+    thumbColor: s.action,
+    overlayColor: s.action.withValues(alpha: .12),
+    // A mark for each page is only noise in a long document.
+    activeTickMarkColor: Colors.transparent,
+    inactiveTickMarkColor: Colors.transparent,
+  );
+
+  (List<Widget>, Widget) _shower(Study s, _Showing page, bool wide) {
+    final count = page.file.pages.length, at = page.page;
+    final seen = page.seen, ready = page.settled && seen?.bytes != null;
+    final scan = page.file.pages.every((text) => text.isEmpty);
+    final back = at == 0 ? null : () => _turn(page, at - 1);
+    final on = at == count - 1 ? null : () => _turn(page, at + 1);
+    return (
+      [
+        _heading(s, 'Choose one page', wide ? 44 : 33),
+        const SizedBox(height: 10),
+        Text(
+          scan
+              ? '${page.file.name} has no selectable text. You can add one page as a picture without saving it to your Library.'
+              : 'Choose a page from ${page.file.name} to show a diagram or formula as a picture. Nothing is saved to your Library.',
+          style: TextStyle(color: s.secondary),
+        ),
+        const SizedBox(height: 16),
+        if (count > 1) ...[
+          Row(
+            children: [
+              IconButton(
+                tooltip: 'Previous page',
+                onPressed: back,
+                icon: const Icon(Icons.chevron_left_rounded),
+              ),
+              Expanded(
+                child: Text(
+                  'Page ${at + 1} of $count',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Next page',
+                onPressed: on,
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
+            ],
+          ),
+          if (count > 5)
+            SliderTheme(
+              data: _slider(s),
+              child: Slider(
+                value: at.toDouble(),
+                max: count - 1,
+                divisions: count - 1,
+                semanticFormatterCallback: (value) =>
+                    'Page ${value.round() + 1}',
+                onChanged: (value) {
+                  if (value.round() != at) _turn(page, value.round());
+                },
+              ),
+            ),
+          const SizedBox(height: 14),
+        ],
+        LessonKey(
+          label: 'Add page ${at + 1} to message',
+          icon: Icons.add_rounded,
+          tone: KeyTone.accent,
+          onPressed: ready ? () => widget.showPage!(seen!.bytes!) : null,
+        ),
+      ],
+      CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.arrowLeft): ?back,
+          const SingleActivator(LogicalKeyboardKey.arrowRight): ?on,
+        },
+        child: Focus(
+          autofocus: true,
+          child: page.settled && !ready
+              ? _notice(s, 'Can’t show this page. Try another page.')
+              : _Sheet(
+                  bytes: seen?.bytes,
+                  label: 'Page ${at + 1} of ${page.file.name}',
+                  fresh: ready,
+                ),
         ),
       ),
     );
@@ -1400,10 +1588,57 @@ class _LibraryStageState extends State<LibraryStage> {
             child: const Text('Edit'),
           ),
         ]),
+        if (idle) ..._pictureKey(origin?.file, view, 0),
       ],
       OpenPage(cover: _unbound, child: SourceText(draft.text)),
     );
   }
+}
+
+/// A page as it looks, lying on the desk. The one before it stays, faded, until
+/// the next is [fresh].
+class _Sheet extends StatelessWidget {
+  const _Sheet({required this.bytes, required this.label, required this.fresh});
+  final Uint8List? bytes;
+  final String label;
+  final bool fresh;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(6),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x40120c22),
+          blurRadius: 18,
+          offset: Offset(0, 8),
+        ),
+      ],
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: switch (bytes) {
+        null => const AspectRatio(
+          aspectRatio: 1 / 1.414,
+          child: Center(child: WritingPencil(width: 120)),
+        ),
+        final bytes => AnimatedOpacity(
+          opacity: fresh ? 1 : .35,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 160),
+          child: Image.memory(
+            bytes,
+            width: double.infinity,
+            fit: BoxFit.fitWidth,
+            gaplessPlayback: true,
+            semanticLabel: label,
+          ),
+        ),
+      },
+    ),
+  );
 }
 
 /// The front of a book, with the book of stars printed on its cloth.

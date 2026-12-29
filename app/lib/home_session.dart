@@ -654,6 +654,13 @@ class _HomeSessionState extends State<HomeSession> {
         attach: attaching,
         ask: attaching ? draft : null,
         dropped: dropped,
+        showPage: (page) {
+          setState(() {
+            attaching = library = false;
+            dropped = null;
+          });
+          picture.takeFrom(() async => page);
+        },
         auth: widget.auth,
         provider: visit.provider,
         enter: attaching ? _enterAsking : _enter,

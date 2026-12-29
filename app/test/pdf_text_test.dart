@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as jpeg;
 import 'package:learner/library.dart';
 import 'package:learner/pdf_text.dart';
 import 'package:learner_ui/library.dart';
@@ -64,7 +65,30 @@ void main() {
     );
   });
 
-  test('a scan and a damaged file each say what to do', () async {
+  test('a page can be drawn as it looks', () async {
+    final source = await readSource(
+      file(
+        pdf([
+          [],
+          ['Shadows and light'],
+        ]),
+      ),
+    );
+    final [blank, written] = [
+      for (var i = 0; i < 2; i++) jpeg.decodeJpg(await source.picture!(i))!,
+    ];
+    expect((written.width, written.height), (1212, 1568));
+    // White paper, with ink only on the page that has words.
+    int darkest(jpeg.Image page) => page.fold(
+      255,
+      (least, pixel) => pixel.g < least ? pixel.g.toInt() : least,
+    );
+    expect(darkest(blank), greaterThan(250));
+    expect(darkest(written), lessThan(90));
+    await expectLater(source.picture!(9), throwsA(PdfFailure.damaged));
+  });
+
+  test('a scan has empty pages, and a damaged file says what to do', () async {
     Matcher says(String words) => throwsA(
       isA<LibraryFailure>().having(
         (e) => e.message,
@@ -72,10 +96,7 @@ void main() {
         contains(words),
       ),
     );
-    await expectLater(
-      readSource(file(pdf([[], []]))),
-      says('find any text in this PDF'),
-    );
+    expect((await readSource(file(pdf([[], []])))).pages, ['', '']);
     await expectLater(
       readSource(file(ascii.encode('%PDF-1.4 nothing else'))),
       says('couldn’t be opened'),

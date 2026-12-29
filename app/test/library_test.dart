@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:image/image.dart' as img;
 import 'package:learner/auth.dart';
 import 'package:learner/library.dart';
 import 'package:learner_ui/lesson_key.dart';
@@ -35,7 +37,9 @@ class Library extends StatefulWidget {
     this.attach = false,
     this.ask,
     this.adding = false,
+    this.showing = true,
   });
+  final bool showing;
   final bool attach, adding;
   final TextEditingController? ask;
   final SourceDraft? draft;
@@ -55,6 +59,7 @@ class LibraryState extends State<Library> {
   final saves = <(SourceDraft, String)>[],
       lessons = <(String, String, String)>[];
   final deletes = <String>[], added = <String>[];
+  final shown = <Uint8List>[];
   Completer<SourceFile?>? picker;
   Completer<void>? hold;
   LibraryFailure? failure;
@@ -82,6 +87,7 @@ class LibraryState extends State<Library> {
     attach: widget.attach,
     ask: widget.ask,
     dropped: dropped,
+    showPage: widget.showing ? shown.add : null,
     back: () => exits++,
     retry: () => retries++,
     read: (source) => (reads[source.id] = Completer()).future,
@@ -707,6 +713,103 @@ void main() {
         findsOneWidget,
       );
       expect(value(t, 'Text'), 'My words.');
+    });
+
+    group('a page as a picture', () {
+      late List<int> drawn;
+      late Map<int, Completer<Uint8List>> waiting;
+      final paper = img.encodeJpg(img.Image(width: 20, height: 28));
+
+      SourceFile document(List<String> pages) => SourceFile.paged(
+        name: 'lecture.pdf',
+        pages: pages,
+        picture: (page) {
+          drawn.add(page);
+          return waiting[page]?.future ?? Future.value(paper);
+        },
+      );
+      setUp(() {
+        drawn = [];
+        waiting = {};
+      });
+
+      testWidgets('a scan opens on its pages, and one goes along', (t) async {
+        final library = await editor(t);
+        await t.tap(find.text('Choose a file'));
+        await t.pump();
+        await give(t, library, document(List.filled(9, '')));
+        expect(find.text('Choose one page'), findsOneWidget);
+        expect(find.textContaining('no selectable text'), findsOneWidget);
+        await tap(t, find.byTooltip('Next page'));
+        await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await t.pumpAndSettle();
+        expect(find.text('Page 3 of 9'), findsOneWidget);
+        await tap(t, key('Add page 3 to message'));
+        expect(library.shown, [paper]);
+        expect(library.saves, isEmpty);
+        await tap(t, find.text('Back to editing'));
+        expect(find.text('Choose a file'), findsOneWidget);
+      });
+
+      testWidgets('only the page they stop at is drawn', (t) async {
+        final library = await editor(t);
+        await t.tap(find.text('Choose a file'));
+        await t.pump();
+        waiting[0] = Completer();
+        await give(t, library, document(List.filled(9, '')));
+        expect(pressed(t, 'Add page 1 to message'), isNull);
+        for (var i = 0; i < 5; i++) {
+          await t.tap(find.byTooltip('Next page'));
+          await t.pump();
+        }
+        waiting[0]!.complete(paper);
+        await t.pumpAndSettle();
+        expect(drawn, [0, 5]);
+        expect(pressed(t, 'Add page 6 to message'), isNotNull);
+      });
+
+      testWidgets('a page that fails says so, and another still works', (
+        t,
+      ) async {
+        final library = await editor(t);
+        await t.tap(find.text('Choose a file'));
+        await t.pump();
+        waiting[0] = Completer();
+        await give(t, library, document(['', '']));
+        waiting[0]!.completeError(const FormatException());
+        await t.pumpAndSettle();
+        expect(find.textContaining('Can’t show this page'), findsOneWidget);
+        expect(pressed(t, 'Add page 1 to message'), isNull);
+        await tap(t, find.byTooltip('Next page'));
+        expect(pressed(t, 'Add page 2 to message'), isNotNull);
+      });
+
+      testWidgets('text offers its pages until the learner edits it', (
+        t,
+      ) async {
+        final library = await editor(t);
+        await t.tap(find.text('Choose a file'));
+        await t.pump();
+        await give(t, library, document(['Clay.', 'Sand.']));
+        await tap(t, find.text('Use a page as a picture'));
+        expect(find.text('Page 1 of 2'), findsOneWidget);
+        await t.sendKeyEvent(LogicalKeyboardKey.escape);
+        await t.pumpAndSettle();
+        await tap(t, find.text('Edit').last);
+        await t.enterText(field('Text'), 'My own words.');
+        await tap(t, key('Review'));
+        expect(find.text('Use a page as a picture'), findsNothing);
+      });
+
+      testWidgets('a scan never takes the place of typed words', (t) async {
+        final library = await editor(t);
+        await t.enterText(field('Text'), 'My own words.');
+        await t.pump();
+        await tap(t, find.text('Choose a file'));
+        await give(t, library, document(['', '']));
+        expect(find.textContaining('find any text'), findsOneWidget);
+        expect(value(t, 'Text'), 'My own words.');
+      });
     });
 
     testWidgets('a dropped file waits for the shelf and is then reviewed', (

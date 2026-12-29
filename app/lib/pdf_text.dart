@@ -4,6 +4,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
+import 'package:image/image.dart' as jpeg;
 import 'package:pdfium_flutter/pdfium_flutter.dart';
 
 /// Why a PDF could not be read.
@@ -17,11 +18,30 @@ Future<List<String>> pdfPages(Uint8List bytes) {
   return read;
 }
 
+/// One page of a PDF as a JPEG on white paper, with its longest side at [side].
+Future<Uint8List> pdfPicture(Uint8List bytes, int page, {required int side}) {
+  final read = _reading.then(
+    (_) => Isolate.run(
+      () => _open(bytes, (pdf, at) => _drawn(pdf, at, page, side)),
+    ),
+  );
+  _reading = read.then((_) {}, onError: (_) {});
+  return read;
+}
+
 /// The last read, done or not. PDFium allows one thread at a time in the whole
 /// process, and a learner can leave during a long read and start another.
 Future<void> _reading = Future.value();
 
-List<String> _read(Uint8List bytes) {
+List<String> _read(Uint8List bytes) => _open(
+  bytes,
+  (pdf, document) => [
+    for (var i = 0; i < pdf.FPDF_GetPageCount(document); i++)
+      _page(pdf, document, i),
+  ],
+);
+
+T _open<T>(Uint8List bytes, T Function(PDFium, FPDF_DOCUMENT) read) {
   final pdf = getPdfium();
   // Loading the engine again is harmless: it is one per process.
   pdf.FPDF_InitLibrary();
@@ -40,15 +60,62 @@ List<String> _read(Uint8List bytes) {
           : PdfFailure.damaged;
     }
     try {
-      return [
-        for (var i = 0; i < pdf.FPDF_GetPageCount(document); i++)
-          _page(pdf, document, i),
-      ];
+      return read(pdf, document);
     } finally {
       pdf.FPDF_CloseDocument(document);
     }
   } finally {
     malloc.free(data);
+  }
+}
+
+Uint8List _drawn(PDFium pdf, FPDF_DOCUMENT document, int index, int side) {
+  final page = pdf.FPDF_LoadPage(document, index);
+  if (page == nullptr) throw PdfFailure.damaged;
+  try {
+    final (wide, high) = (
+      pdf.FPDF_GetPageWidthF(page),
+      pdf.FPDF_GetPageHeightF(page),
+    );
+    final scale = side / max(wide, high);
+    if (!scale.isFinite || scale <= 0) throw PdfFailure.damaged;
+    final width = max(1, (wide * scale).round());
+    final height = max(1, (high * scale).round());
+    final bitmap = pdf.FPDFBitmap_Create(width, height, 1);
+    if (bitmap == nullptr) throw PdfFailure.damaged;
+    try {
+      pdf
+        ..FPDFBitmap_FillRect(bitmap, 0, 0, width, height, 0xffffffff)
+        ..FPDF_RenderPageBitmap(
+          bitmap,
+          page,
+          0,
+          0,
+          width,
+          height,
+          0,
+          FPDF_ANNOT | FPDF_REVERSE_BYTE_ORDER,
+        );
+      final stride = pdf.FPDFBitmap_GetStride(bitmap);
+      final pixels = pdf.FPDFBitmap_GetBuffer(
+        bitmap,
+      ).cast<Uint8>().asTypedList(stride * height);
+      return jpeg.encodeJpg(
+        jpeg.Image.fromBytes(
+          width: width,
+          height: height,
+          // The encoder must not read memory that PDFium still owns.
+          bytes: Uint8List.fromList(pixels).buffer,
+          rowStride: stride,
+          numChannels: 4,
+        ),
+        quality: 82,
+      );
+    } finally {
+      pdf.FPDFBitmap_Destroy(bitmap);
+    }
+  } finally {
+    pdf.FPDF_ClosePage(page);
   }
 }
 

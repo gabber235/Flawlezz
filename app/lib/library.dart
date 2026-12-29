@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'auth.dart';
 import 'file_drop.dart';
 import 'pdf_text.dart';
+import 'picture.dart' show pictureSide;
 
 const _readable = XTypeGroup(
   label: 'PDF, text or Markdown',
@@ -75,12 +76,11 @@ Future<SourceFile> _readPdf(XFile file) async {
       PdfFailure.damaged => 'This PDF couldn’t be opened. Try another copy.',
     });
   }
-  if (pages.every((page) => page.isEmpty)) {
-    throw const LibraryFailure(
-      'We couldn’t find any text in this PDF. Choose a PDF with text you can select, or add a picture of one page to a message in Home or a lesson.',
-    );
-  }
-  return SourceFile.paged(name: file.name, pages: pages);
+  return SourceFile.paged(
+    name: file.name,
+    pages: pages,
+    picture: (page) => pdfPicture(bytes, page, side: pictureSide),
+  );
 }
 
 Future<Uint8List> _bytes(XFile file, int cap, String tooBig) async {
@@ -126,6 +126,7 @@ class LibraryScreen extends StatefulWidget {
     this.attach = false,
     this.ask,
     this.dropped,
+    this.showPage,
   }) : assert((enter == null) != (add == null));
   final Auth auth;
   final String provider;
@@ -143,6 +144,10 @@ class LibraryScreen extends StatefulWidget {
 
   /// The composer's draft, which goes along as the first message.
   final TextEditingController? ask;
+
+  /// Adds one page of a document to the unsent message as a picture, and goes
+  /// back there.
+  final ValueChanged<Uint8List>? showPage;
 
   /// What was dropped on the page this was opened from, to add first.
   final List<XFile>? dropped;
@@ -308,6 +313,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     read: _read,
     pick: pickSource,
     dropped: dropped,
+    showPage: widget.showPage,
     save: _save,
     delete: _delete,
     study: widget.add == null ? _study : null,

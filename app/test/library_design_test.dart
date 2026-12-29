@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:learner_ui/lesson_key.dart';
 import 'package:learner_ui/library.dart';
 import 'package:learner_ui/library_art.dart';
@@ -39,6 +40,34 @@ final textbook = SourceFile.paged(
           : 'Chapter $i\n${'Roots share water through threads of fungus. ' * 60}',
   ],
 );
+
+/// A photographed page of notes, so there is no text to take from it.
+final scan = SourceFile.paged(
+  name: 'Lab notes.pdf',
+  pages: List.filled(12, ''),
+  picture: (_) async => _notes,
+);
+final _notes = () {
+  final page = img.Image(width: 620, height: 877);
+  img.fill(page, color: img.ColorRgb8(250, 247, 238));
+  final ink = img.ColorRgb8(60, 66, 110);
+  for (var y = 90; y < 420; y += 30) {
+    for (var x = 70; x < 440 + y * 7 % 120; x += 22) {
+      img.drawLine(
+        page,
+        x1: x,
+        y1: y + x * 3 % 7,
+        x2: x + 14,
+        y2: y - x * 5 % 8,
+        color: ink,
+        thickness: 3,
+      );
+    }
+  }
+  img.drawCircle(page, x: 310, y: 620, radius: 120, color: ink);
+  img.drawLine(page, x1: 120, y1: 760, x2: 500, y2: 500, color: ink);
+  return img.encodeJpg(page);
+}();
 
 void main() {
   final frame = GlobalKey();
@@ -105,6 +134,7 @@ void main() {
             save: (draft, _) async => book('new', draft.title, 900),
             delete: (_) async {},
             study: (_, _, _) async {},
+            showPage: (_) {},
           ),
         ),
       ),
@@ -175,6 +205,18 @@ void main() {
         await state('add', sources: books, draft: (title: '', text: 'Clay.'));
         await state('pages', sources: books, file: textbook);
         expect(find.text('Choose pages'), findsOneWidget);
+        await state('scan', sources: books, file: scan);
+        expect(find.text('Choose one page'), findsOneWidget);
+        if (shots.isNotEmpty) {
+          await t.runAsync(
+            () => precacheImage(
+              t.widget<Image>(find.byType(Image)).image,
+              t.element(find.byType(Image)),
+            ),
+          );
+          await t.pumpAndSettle();
+          await shoot(t, 'scan $look'.replaceAll(' ', '-'));
+        }
         await state(
           'check',
           sources: books,

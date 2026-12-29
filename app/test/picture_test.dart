@@ -492,7 +492,13 @@ void main() {
           provider: 'trial',
           opening: (text: 'Look', picture: photo, material: text('a')),
           library:
-              ({required add, required back, required onExpired, dropped}) {
+              ({
+                required add,
+                required back,
+                required onExpired,
+                required showPage,
+                dropped,
+              }) {
                 pick = add;
                 return const SizedBox();
               },

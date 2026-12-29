@@ -542,15 +542,21 @@ class _GateState extends State<_Gate> {
           provider: selected,
           threadId: threadId,
           library:
-              ({required add, required back, required onExpired, dropped}) =>
-                  LibraryScreen(
-                    dropped: dropped,
-                    auth: widget.auth,
-                    provider: selected,
-                    add: add,
-                    back: back,
-                    onExpired: onExpired,
-                  ),
+              ({
+                required add,
+                required back,
+                required onExpired,
+                dropped,
+                required showPage,
+              }) => LibraryScreen(
+                dropped: dropped,
+                showPage: showPage,
+                auth: widget.auth,
+                provider: selected,
+                add: add,
+                back: back,
+                onExpired: onExpired,
+              ),
           title: title,
           opening: rejectedDraft,
           tutorFirst: tutorFirst,

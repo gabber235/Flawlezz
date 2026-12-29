@@ -33,6 +33,7 @@ typedef LibraryPicker =
       required ValueChanged<SavedSource> add,
       required VoidCallback back,
       required VoidCallback onExpired,
+      required ValueChanged<Uint8List> showPage,
       List<XFile>? dropped,
     });
 
@@ -736,6 +737,10 @@ class _LessonSessionState extends State<LessonSession> {
               back: () => setState(() => picking = false),
               onExpired: () => _leave(sessionExpired: true),
               dropped: dropped,
+              showPage: (page) {
+                setState(() => picking = false);
+                picture.takeFrom(() async => page);
+              },
             )
           : null,
       under: FileDrop(

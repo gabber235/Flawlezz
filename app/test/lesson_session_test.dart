@@ -270,6 +270,7 @@ void main() {
       required ValueChanged<SavedSource> add,
       required VoidCallback back,
       required VoidCallback onExpired,
+      required ValueChanged<Uint8List> showPage,
       List<XFile>? dropped,
     }) => Column(
       children: [
@@ -327,8 +328,14 @@ void main() {
         t,
         resume: true,
         wide: true,
-        library: ({required add, required back, required onExpired, dropped}) =>
-            LibraryStage(
+        library:
+            ({
+              required add,
+              required back,
+              required onExpired,
+              required showPage,
+              dropped,
+            }) => LibraryStage(
               sources: [soil],
               payment: 'My key',
               attach: true,
