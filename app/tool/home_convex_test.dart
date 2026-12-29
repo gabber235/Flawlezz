@@ -215,7 +215,7 @@ void main() {
       expect(find.text(_reply), findsNWidgets(count));
     }
 
-    Future<void> lesson(int count) async {
+    Future<void> lesson(int count, {String asked = ''}) async {
       await until('lesson with $count complete replies', () {
         final stage = find.byType(LessonStage);
         if (stage.evaluate().isEmpty) return false;
@@ -231,7 +231,7 @@ void main() {
       final exchanges = t
           .widget<LessonStage>(find.byType(LessonStage))
           .exchanges;
-      expect(exchanges.first.request, isEmpty);
+      expect(exchanges.first.request, asked);
       if (count == 2) expect(exchanges.last.request, 'It stays until timeout');
     }
 
@@ -372,11 +372,7 @@ void main() {
     await tap('Study this');
     await see(AuthFailure.unavailable.message);
     await tap('Study this');
-    await lesson(1);
-    expect(
-      t.widget<LessonStage>(find.byType(LessonStage)).exchanges.single.request,
-      wanted,
-    );
+    await lesson(1, asked: wanted);
     await t.runAsync(() async {
       expect(await local.rows('materials'), hasLength(1));
       expect(await local.rows('materialTexts'), hasLength(1));
