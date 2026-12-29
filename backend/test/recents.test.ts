@@ -303,6 +303,9 @@ describe("finding and naming a lesson", () => {
 				ada.mutation(api.lessons.rename, { threadId, name }),
 			).rejects.toThrow("1 to 120");
 		}
-		expect(await names(ada, "  ")).toEqual([]);
+		expect(await names(ada, " ? ")).toEqual([]);
+		const long = Array.from({ length: 20 }, (_, i) => `w${i}`).join("-");
+		await ada.mutation(api.lessons.rename, { threadId, name: long });
+		expect(await names(ada, long)).toEqual([long]);
 	});
 });

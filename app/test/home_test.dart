@@ -610,8 +610,25 @@ void main() {
     await tap(t, 'Delete lesson');
     expect(find.text('Box kites'), findsNothing);
 
+    // A lesson deleted while new words are looked up does not come back.
+    await t.enterText(field, 'quart');
+    await t.pumpThroughConnection();
+    final late = tutor.searches['quart']!;
+    await t.tap(find.byTooltip('More options for Quartiles and medians'));
+    await t.pumpThroughConnection();
+    await tap(t, 'Delete lesson');
+    await tap(t, 'Delete lesson');
+    late.complete([lesson('older', 'Quartiles and medians')]);
+    await t.pumpThroughConnection();
+    expect(find.text('Quartiles and medians'), findsNothing);
+    tutor.searches['quart']!.complete([]);
+    await t.pumpThroughConnection();
+    expect(find.textContaining('No lesson names match'), findsOneWidget);
+
     await t.enterText(field, 'whales');
     await t.pumpThroughConnection();
+    // Nothing is known about these words yet.
+    expect(find.textContaining('No lesson names match'), findsNothing);
     tutor.searches['whales']!.completeError(AuthFailure.unavailable);
     await t.pumpThroughConnection();
     expect(find.textContaining('couldn’t search'), findsOneWidget);

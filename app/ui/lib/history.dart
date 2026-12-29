@@ -65,6 +65,10 @@ class _LessonHistoryState extends State<LessonHistory> {
   List<RecentLesson>? _found;
   bool _failed = false;
 
+  /// Counts requests, so only the newest one is shown.
+  int _round = 0;
+  bool _looking = false;
+
   bool get _searching => _sought.isNotEmpty;
 
   /// A few lessons are faster to look over than to search.
@@ -83,21 +87,25 @@ class _LessonHistoryState extends State<LessonHistory> {
     final words = typed.trim();
     if (words == _sought) return;
     _typing?.cancel();
+    _round++;
     setState(() {
       _sought = words;
-      _failed = false;
-      // The last results stay until the next are here.
-      if (words.isEmpty) _found = null;
+      _failed = _looking = false;
+      // The last results stay until the next are here. That there were none
+      // says nothing about the new words.
+      if (words.isEmpty || (_found?.isEmpty ?? false)) _found = null;
     });
     if (words.isEmpty) return;
     _typing = Timer(const Duration(milliseconds: 220), _look);
   }
 
   Future<void> _look() async {
-    final words = _sought;
+    final round = ++_round;
+    _looking = true;
     if (_failed) setState(() => _failed = false);
-    final found = await widget.search!(words);
-    if (!mounted || words != _sought) return;
+    final found = await widget.search!(_sought);
+    if (!mounted || round != _round) return;
+    _looking = false;
     setState(() {
       _found = found;
       _failed = found == null;
@@ -282,7 +290,10 @@ class _LessonHistoryState extends State<LessonHistory> {
 
   /// Puts what happened to a lesson in the results too.
   void _settle(RecentLesson lesson, RecentLesson? next) {
-    if (!mounted || _found == null) return;
+    if (!mounted) return;
+    // What is on its way may still show the lesson as it was.
+    if (_looking) _look();
+    if (_found == null) return;
     setState(
       () => _found = [
         for (final row in _found!)

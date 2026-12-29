@@ -626,6 +626,8 @@ class _HomeSessionState extends State<HomeSession> {
         last = named(latest);
       }
     });
+    // An earlier look for the last lesson may still bring its old name.
+    unawaited(_findLast());
     return true;
   }
 

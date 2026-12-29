@@ -461,7 +461,12 @@ export const search = query({
 	returns: v.array(lessonSummary),
 	handler: async (ctx, { text }) => {
 		const userId = await signedIn(ctx);
-		const words = text.trim().slice(0, NAME_CHARS);
+		// Convex takes 16 words at most, and splits them at more than spaces.
+		const words = (
+			text.slice(0, NAME_CHARS).match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
+		)
+			.slice(0, 16)
+			.join(" ");
 		if (!words) return [];
 		const found = await ctx.db
 			.query("lessons")
