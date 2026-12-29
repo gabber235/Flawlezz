@@ -1,10 +1,12 @@
 # First Flutter lesson
 
-Updated 22 December 2026 · [Product decisions and full roadmap](README.md)
+Verification snapshot from 22 December 2026 · [Product decisions](../product.md) · [Teaching decisions](../teaching.md) · [Engineering roadmap](README.md)
+
+This records what was checked on that date. Later design decisions and changes in the working tree may differ from the builds described here.
 
 **Milestone** — With the old desktop app closed, sign in on a phone and connect a model. Ask the tutor for a shorter version of its suggestion, press Start, answer a question and leave during the reply. Pick up the same lesson on another device. The answer should appear once, including after reconnecting.
 
-## Now
+## Build under test
 
 **0.5.0+2 is a development preview.** The Library accepts pasted text and UTF-8 text or Markdown files. A lesson can ask a choice, an ordering or a numeric question, and free text is always available. The [learner app](../../app/README.md) includes an offline sample with hints, a typed lesson notebook, equation rendering, editable tutor memory, model key management and recovery of unanswered turns. The desktop packaging script targets the EU development deployment. Linux starts with a temporary keyring and offers recovery without one. The local Nix build depends on the build machine. Both the universal Mac archive and the iOS simulator app built on Apple silicon. The Mac preview requires macOS 13 or later. It has an ad hoc signature and is not notarized. Windows packaging still needs a native run.
 
@@ -38,7 +40,7 @@ The table below records earlier merged work. The EU development deployment now h
 
 ## What we have proved
 
-- Phase 0 established the Tape and Notebook design and tested the client, rendering and speech in prototypes.
+- Phase 0 explored the Tape and Notebook designs and tested the client, rendering and speech in prototypes.
 - Phase 1 landed through [PR 69](https://github.com/gabber235/Flawlezz/pull/69). All 32 backend tests passed locally on the merged code. The learner app still needs an end-to-end cloud run.
 
 ## Blockers and decisions
@@ -46,4 +48,4 @@ The table below records earlier merged work. The EU development deployment now h
 - Keep logged codes confined to local tests. The EU development backend has no R2 archive, Apple or Google sign-in configuration, or MCP administrator list.
 - The Mac has Flutter and Xcode. T3 reported no simulator devices and a missing agent-device installation. Use the simulator for this milestone. Real microphone and phone performance remain unmeasured.
 - Paid evaluations are paused. Revisit tutor tone, memory, date handling and output limits with real traces when available and permitted. No passing baseline has been established.
-- The first interaction uses typing while voice is in development. Preserve the stage and notebook design. The first app stays available as v0.3.1 until the replacement supports daily study.
+- The preview used typing while voice was in development. The first app remained available as v0.3.1.
