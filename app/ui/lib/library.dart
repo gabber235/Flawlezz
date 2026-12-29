@@ -8,6 +8,7 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'escape_back.dart';
 import 'home_palette.dart';
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
@@ -697,7 +698,9 @@ class _LibraryStageState extends State<LibraryStage> {
       key: page,
       child: _columns(box, wide, side, paper),
     );
-    if (!root) return content;
+    if (!root) {
+      return EscapeBack(back: work == null ? _back : null, child: content);
+    }
     return Column(
       children: [
         Padding(

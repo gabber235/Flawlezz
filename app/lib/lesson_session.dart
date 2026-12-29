@@ -379,7 +379,12 @@ class _LessonSessionState extends State<LessonSession> {
   Future<void> _submit(String text) async {
     try {
       final added = material;
-      final shown = await picture.upload(text, widget.lessons.upload);
+      // The server takes one upload once. With another text along it is another
+      // message, so it needs an upload of its own.
+      final shown = await picture.upload(
+        [text, ?added?.id].join('\n'),
+        widget.lessons.upload,
+      );
       if (!active) return;
       thread ??= await widget.lessons.start(widget.provider);
       if (!active) return;

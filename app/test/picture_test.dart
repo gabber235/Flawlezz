@@ -23,6 +23,7 @@ import 'package:learner_ui/home.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:learner_ui/lesson_canvas.dart';
 import 'package:learner_ui/lesson_wrap.dart';
+import 'package:learner_ui/library.dart' show SavedSource;
 import 'package:learner_ui/picture.dart';
 import 'package:learner_ui/study.dart';
 import 'package:material_ui/material_ui.dart';
@@ -475,6 +476,49 @@ void main() {
       await t.tap(send());
       await t.pump();
       expect(lessons.sends.last, ('Because it is heavy', null));
+    });
+
+    testWidgets('with another Library text it is another message', (t) async {
+      lessons = _Lessons();
+      SavedSource text(String id) =>
+          (id: id, title: id, characters: 1, addedAt: DateTime(2026));
+      late ValueChanged<SavedSource> pick;
+      await show(
+        t,
+        LessonSession(
+          lessons: lessons,
+          provider: 'trial',
+          opening: (text: 'Look', picture: photo, material: text('a')),
+          library: ({required add, required back, required onExpired}) {
+            pick = add;
+            return const SizedBox();
+          },
+          onStarted: (_) async {},
+          onLeave: ({required expired, required finished, rejectedDraft}) {},
+        ),
+        size: const Size(1100, 760),
+      );
+      lessons.sendError = PictureFailure.offline;
+      final send = find.byTooltip('Send request');
+      for (final next in ['a', 'b']) {
+        await t.tap(send);
+        await t.pump();
+        await t.pump();
+        await t.tap(send);
+        await t.pump();
+        await t.pump();
+        expect(lessons.uploads, hasLength(next == 'a' ? 1 : 2));
+        if (next == 'b') break;
+        await t.tap(find.byTooltip('Add a picture or study material'));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 400));
+        await t.tap(find.text('Study material'));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 600));
+        pick(text('b'));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 600));
+      }
     });
 
     testWidgets('a lost answer is checked and never uploads twice', (t) async {

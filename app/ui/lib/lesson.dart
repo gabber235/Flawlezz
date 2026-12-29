@@ -8,6 +8,7 @@ import 'lesson_canvas.dart';
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
 import 'copyable.dart';
+import 'covered.dart';
 import 'lesson_notebook.dart';
 import 'lesson_page.dart';
 import 'lesson_sheet.dart';
@@ -213,6 +214,7 @@ class _LessonStageState extends State<LessonStage> {
         event.logicalKey != LogicalKeyboardKey.escape ||
         !(open || reviewing || wrapping) ||
         !widget.draft.value.composing.isCollapsed ||
+        Covered.hides(context) ||
         ModalRoute.isCurrentOf(context) == false) {
       return false;
     }
@@ -473,7 +475,7 @@ class _LessonStageState extends State<LessonStage> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (popped, _) {
-        if (popped) return;
+        if (popped || Covered.hides(context)) return;
         if (open) {
           _toggle();
         } else if (reviewing) {

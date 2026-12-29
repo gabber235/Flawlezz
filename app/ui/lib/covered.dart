@@ -8,10 +8,19 @@ class Covered extends StatelessWidget {
   final Widget under;
   final Widget? over;
 
+  /// Whether another page lies over the one at [context]. Both share one route,
+  /// so the system's back reaches both, and only the upper one may answer.
+  static bool hides(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_Under>()?.covered ?? false;
+
   @override
   Widget build(BuildContext context) {
     final over = this.over;
     final covered = over != null;
+    final hidden =
+        covered ||
+        (context.dependOnInheritedWidgetOfExactType<_Under>()?.covered ??
+            false);
     final still = MediaQuery.disableAnimationsOf(context);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: covered ? 1 : 0),
@@ -21,7 +30,10 @@ class Covered extends StatelessWidget {
         excluding: covered,
         child: IgnorePointer(
           ignoring: covered,
-          child: ExcludeSemantics(excluding: covered, child: under),
+          child: ExcludeSemantics(
+            excluding: covered,
+            child: _Under(covered: hidden, child: under),
+          ),
         ),
       ),
       builder: (context, amount, under) => Stack(
@@ -53,4 +65,12 @@ class Covered extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Under extends InheritedWidget {
+  const _Under({required this.covered, required super.child});
+  final bool covered;
+
+  @override
+  bool updateShouldNotify(_Under old) => covered != old.covered;
 }

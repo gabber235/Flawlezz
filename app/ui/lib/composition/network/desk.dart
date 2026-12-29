@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../covered.dart';
 import '../../lesson_canvas.dart';
 import '../../observatory.dart';
 import '../../study.dart';
@@ -530,7 +531,7 @@ class _NetworkDeskState extends State<NetworkDesk>
     return PopScope(
       canPop: widget.leave == null,
       onPopInvokedWithResult: (popped, _) {
-        if (popped) return;
+        if (popped || Covered.hides(context)) return;
         if (lesson?.dismiss case final dismiss?) {
           dismiss();
           return;

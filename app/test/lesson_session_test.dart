@@ -10,7 +10,7 @@ import 'package:learner/lesson_session.dart';
 import 'package:learner/lessons.dart';
 import 'package:learner/scene_draft.dart';
 import 'package:learner/scene_session.dart';
-import 'package:learner_ui/library.dart' show SavedSource;
+import 'package:learner_ui/library.dart';
 import 'package:learner_ui/lesson_canvas.dart';
 import 'package:learner_ui/lesson_notebook.dart';
 import 'package:learner_ui/composition/audible_workbench.dart';
@@ -274,6 +274,45 @@ void main() {
       await t.pump();
       await tap(t, find.byTooltip('Send answer'));
       expect(lessons.materials, ['soil', null]);
+    });
+
+    testWidgets('system back closes the Library and keeps the lesson', (
+      t,
+    ) async {
+      await open(
+        t,
+        resume: true,
+        wide: true,
+        library: ({required add, required back, required onExpired}) =>
+            LibraryStage(
+              sources: [soil],
+              payment: 'My key',
+              attach: true,
+              add: add,
+              back: back,
+              retry: () {},
+              read: (_) async => 'Clay holds water.',
+              pick: () async => null,
+              save: (_, _) async => soil,
+              delete: (_) async {},
+            ),
+      );
+      lessons.controller.add([request(0, 'Hi'), reply(0, 'What next?')]);
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField), 'Why clay?');
+      await choose(t);
+      await tap(t, find.text('Soil and water'));
+      expect(find.text('Add to message'), findsOneWidget);
+      // Escape goes back a page in the Library, and back closes it.
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
+      expect(find.text('Add to message'), findsNothing);
+      expect(find.text('Choose study material'), findsOneWidget);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.text('Choose study material'), findsNothing);
+      expect(left, isNull);
+      expect(find.text('Why clay?'), findsOneWidget);
     });
 
     testWidgets('can be taken away, or sent without words', (t) async {
