@@ -85,6 +85,15 @@ class CanvasWriting extends StatefulWidget {
   final Offset Function(Offset) position;
   final ValueChanged<Offset?> move;
 
+  static bool _phone(Rect area) => area.width < 620;
+
+  /// The middle of the first line, before the learner moves anything.
+  static Offset home(Rect area) =>
+      Offset(area.center.dx, _phone(area) ? 4 : 14);
+
+  static double widthIn(Rect area) =>
+      math.min(area.width - (_phone(area) ? 20 : 80), 820.0);
+
   @override
   State<CanvasWriting> createState() => _CanvasWritingState();
 }
@@ -124,9 +133,9 @@ class _CanvasWritingState extends State<CanvasWriting> {
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
-    final phone = widget.area.width < 620;
-    final width = math.min(widget.area.width - (phone ? 20 : 80), 820.0);
-    final top = widget.position(Offset(widget.area.center.dx, phone ? 4 : 14));
+    final phone = CanvasWriting._phone(widget.area);
+    final width = CanvasWriting.widthIn(widget.area);
+    final top = widget.position(CanvasWriting.home(widget.area));
     final height = math.max(widget.height, phone ? 38.0 : 65.0);
     return Stack(
       children: [

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
@@ -760,6 +761,51 @@ void main() {
     await t.enterText(field, 'One\nTwo\nThree');
     await t.pumpAndSettle();
     questionInView();
+  });
+
+  testWidgets('new words come to where the learner is looking', (t) async {
+    await open(t, resume: true, wide: true);
+    final first = [request(0, 'Shadows'), reply(0, 'What makes a shadow?')];
+    lessons.controller.add(first);
+    await t.pumpAndSettle();
+    final surface = find.byType(DeskSurface);
+    final bird = find.byKey(const Key('move tutor writing'));
+    final home = t.getTopLeft(bird);
+    Future<void> pan(Offset by) async {
+      final hand = await t.startGesture(
+        t.getRect(surface).center,
+        kind: PointerDeviceKind.mouse,
+        buttons: kSecondaryButton,
+      );
+      await hand.moveBy(by / 2);
+      await hand.moveBy(by / 2);
+      await hand.up();
+      await t.pumpAndSettle();
+    }
+
+    // Words that are still in view stay where the learner put them.
+    await pan(const Offset(20, 40));
+    final beside = t.getTopLeft(bird);
+    expect(beside, isNot(home));
+    final second = [...first, request(1, 'Light'), reply(1, 'And then?')];
+    lessons.controller.add(second);
+    await t.pumpAndSettle();
+    expect(find.text('And then?'), findsOneWidget);
+    expect(t.getTopLeft(bird), beside);
+
+    await pan(const Offset(0, -900));
+    expect(bird.hitTestable(), findsNothing);
+    final camera = t.widget<DeskSurface>(surface).camera;
+    final view = (camera.pan, camera.zoom);
+    lessons.controller.add([
+      ...second,
+      request(2, 'The sun moves'),
+      reply(2, 'How far?'),
+    ]);
+    await t.pumpAndSettle();
+    expect(find.text('How far?').hitTestable(), findsOneWidget);
+    expect(t.getTopLeft(bird), home);
+    expect((camera.pan, camera.zoom), view, reason: 'the drawing stays');
   });
 
   testWidgets('a reply can be stopped, with or without words', (t) async {
