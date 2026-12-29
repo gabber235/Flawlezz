@@ -6,7 +6,7 @@ Choose **Try a sample lesson** on the sign-in screen to measure a tree from its 
 
 Choose the microphone on Home or in a lesson. On macOS 15 or later, Fluid Speech Pro listens across supported languages automatically. The first use may need a [model download](#speech-model-on-macos) and time to prepare. If preparation takes a while, the microphone stays off until you tap again. Allow microphone access when macOS asks.
 
-Pause to think. Stop listening to finish the draft, edit it and choose **Send** when ready. **Discard** restores the text from before dictation. **Read aloud** chooses a system voice based on the tutor’s text. The tutor receives the text you send. The app does not save microphone recordings or send them to the model, so pronunciation assessment is unavailable.
+Pause to think. Stop listening to finish the draft, edit it and choose **Send** when ready. Turning to another app also stops the microphone and keeps the last words you said. **Discard** restores the text from before dictation. **Read aloud** chooses a system voice based on the tutor’s text. The tutor receives the text you send. The app does not save microphone recordings or send them to the model, so pronunciation assessment is unavailable.
 
 ## Look up sources
 
@@ -14,7 +14,7 @@ Ask the tutor to look up a topic on Home or in a lesson. For example, “Look up
 
 ## Work on the lesson canvas
 
-The sample and signed-in lessons open on the canvas. The question pans and zooms with your drawing. Drag the bird to reposition the writing or double-tap it to reset its position. **Fit all work** brings both back into view. Type your answer at the bottom. Open **Notebook** to revisit earlier turns. The back arrow leaves the lesson.
+The sample and signed-in lessons open on the canvas. The question pans and zooms with your drawing. Drag the bird to reposition the writing or double-tap it to reset its position. **Fit all work** brings both back into view. A new reply that would be out of sight comes to where you are looking, and the drawing stays put. Type your answer at the bottom. Open **Notebook** to revisit earlier turns. The back arrow leaves the lesson.
 
 The sample starts with a drawing of the pole and both shadows at the same scale. Drag a measurement or draw your own construction. **Drawing actions → Duplicate** preserves an attempt and **New sketch** starts with a clean page. **Wrap up** shows the drawings together. The sample resets when you leave the lesson.
 
@@ -58,6 +58,14 @@ Sign-in resumes an active lesson first. Otherwise, a single usable connection op
 Home subscribes to `home:messages` and `home:next` together. Send free text or tap an alternative to ask for a revised proposal. **Start** calls `home:startLesson` with the home thread and proposal ID. The app saves the pair before sending, so **Retry Start** checks the same lesson after a lost response or restart. A changed proposal requires another confirmation. The tutor opens the lesson. If home is unavailable, **Enter a lesson directly** opens a blank draft and **Send request** starts a manual lesson.
 
 **History** reopens a saved lesson with its original provider. **Memory** lets you edit notes, your goal and exam date, inspect the ideas you have practised and choose whether extra model calls find relevant notes. Returning from either view keeps the current home draft.
+
+## Stop a reply, or get past a failed one
+
+While the tutor writes, **Stop** takes the place of **Send**. What was already written stays in the conversation, and you can write at once.
+
+When a provider refuses, the app says why: the key, the credit, the model, too many requests or an outage. For the first three, **Manage connections** opens right there and keeps your draft. The backend sends the kind of refusal only, never the provider's own text. A trial shows only the last two.
+
+A lost connection comes back by itself, after 2 seconds at first and at most 30. You can keep writing meanwhile. A refused access token is replaced once before the app asks you to sign in again.
 
 ## Study from your Library
 
