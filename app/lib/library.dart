@@ -67,7 +67,7 @@ Future<SourceFile> _readPdf(XFile file) async {
   }
   if (pages.every((page) => page.isEmpty)) {
     throw const LibraryFailure(
-      'No text was found in this PDF. Choose a PDF with text you can select.',
+      'We couldn’t find any text in this PDF. Choose a PDF with text you can select, or add a picture of one page to a message in Home or a lesson.',
     );
   }
   return SourceFile.paged(name: file.name, pages: pages);

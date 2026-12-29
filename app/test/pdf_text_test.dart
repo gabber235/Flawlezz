@@ -74,7 +74,7 @@ void main() {
     );
     await expectLater(
       readSource(file(pdf([[], []]))),
-      says('No text was found'),
+      says('find any text in this PDF'),
     );
     await expectLater(
       readSource(file(ascii.encode('%PDF-1.4 nothing else'))),
