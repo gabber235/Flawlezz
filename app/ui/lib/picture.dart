@@ -11,6 +11,10 @@ enum PictureFailure implements Exception {
   blocked('Allow camera access in Settings to take a photo.'),
   offline('Couldn’t send your picture. Check your connection and try again.'),
   blank('There’s nothing on this canvas yet.'),
+  several('Drop one file at a time.'),
+  unusable(
+    'Can’t open this file. Try another picture or a PDF, .txt or Markdown file.',
+  ),
   tooMany('Too many unsent pictures. Try again later.'),
   gone('Send your picture again.');
 
@@ -61,9 +65,9 @@ class PictureDraft extends ChangeNotifier {
   int _round = 0;
   bool _gone = false;
 
-  Future<void> take(PictureSource source) => _take(source.take);
+  Future<void> take(PictureSource source) => takeFrom(source.take);
 
-  Future<void> _take(Future<Uint8List?> Function() from) async {
+  Future<void> takeFrom(Future<Uint8List?> Function() from) async {
     if (_reading) return;
     final round = _round;
     _reading = true;
@@ -219,7 +223,7 @@ class _Paste extends Action<PasteTextIntent> {
   void invoke(PasteTextIntent intent) {
     final words = callingAction;
     Clipboard.hasStrings().then(
-      (text) => text ? words?.invoke(intent) : draft._take(draft.pasted!),
+      (text) => text ? words?.invoke(intent) : draft.takeFrom(draft.pasted!),
       onError: (Object _) => words?.invoke(intent),
     );
   }

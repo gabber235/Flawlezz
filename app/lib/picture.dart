@@ -31,6 +31,18 @@ List<PictureSource> get pictureSources => [
 /// The picture on the clipboard, such as a screenshot.
 Future<Uint8List?> pastedPicture() => _prepared(() => Pasteboard.image);
 
+/// The picture that was dropped. A drop can hold any kind of file.
+Future<Uint8List> droppedPicture(List<XFile> files) async {
+  if (files.length > 1) throw PictureFailure.several;
+  final file = files.single;
+  try {
+    if (await file.length() > 100 * 1024 * 1024) throw PictureFailure.unusable;
+    return await preparePicture(await file.readAsBytes());
+  } on Exception {
+    throw PictureFailure.unusable;
+  }
+}
+
 Future<Uint8List?> _pick(ImageSource source) => _prepared(() async {
   final file = await ImagePicker().pickImage(
     source: source,

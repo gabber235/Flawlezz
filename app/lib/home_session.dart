@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:file_selector/file_selector.dart' show XFile;
 import 'package:learner_ui/connection.dart';
 import 'package:learner_ui/covered.dart';
 import 'package:learner_ui/home.dart';
@@ -11,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'auth.dart';
 import 'backoff.dart';
 import 'connections.dart';
+import 'file_drop.dart';
 import 'lessons.dart';
 import 'library.dart';
 import 'memory.dart';
@@ -84,6 +86,9 @@ class _HomeSessionState extends State<HomeSession> {
   late List<Turn> turns = widget.remembered.turns;
   Proposal? proposal;
   String? thread, notice;
+
+  /// The text that opened the Library, when it was dropped here.
+  List<XFile>? dropped;
   bool busy = false, closing = false, interrupted = false, received = false;
   bool hidden = false;
   bool _covered = false, _deferredResume = false;
@@ -623,18 +628,39 @@ class _HomeSessionState extends State<HomeSession> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      Covered(under: _conversation(), over: _section());
+  Widget build(BuildContext context) => Covered(
+    under: FileDrop(
+      onDrop: busy || sent != null || visit.pending != null ? null : _dropped,
+      child: _conversation(),
+    ),
+    over: _section(),
+  );
+
+  void _dropped(List<XFile> files) {
+    if (files.length == 1 && isSource(files.single)) {
+      FocusScope.of(context).unfocus();
+      setState(() {
+        dropped = files;
+        attaching = true;
+      });
+    } else {
+      picture.takeFrom(() => droppedPicture(files));
+    }
+  }
 
   Widget? _section() {
     if (library || attaching) {
       return LibraryScreen(
         attach: attaching,
         ask: attaching ? draft : null,
+        dropped: dropped,
         auth: widget.auth,
         provider: visit.provider,
         enter: attaching ? _enterAsking : _enter,
-        back: () => setState(() => attaching = library = false),
+        back: () => setState(() {
+          attaching = library = false;
+          dropped = null;
+        }),
         onExpired: () => _run(() => _exit(widget.onExpired)),
       );
     }

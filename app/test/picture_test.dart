@@ -23,11 +23,13 @@ import 'package:learner_ui/home.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:learner_ui/lesson_canvas.dart';
 import 'package:learner_ui/lesson_wrap.dart';
-import 'package:learner_ui/library.dart' show SavedSource;
+import 'package:learner_ui/library.dart';
 import 'package:learner_ui/picture.dart';
 import 'package:learner_ui/study.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/test_fonts.dart';
+
+import 'file_drag.dart';
 
 /// Pass a folder to also write each state there as a picture.
 const shots = String.fromEnvironment('PICTURE_SHOTS');
@@ -489,10 +491,11 @@ void main() {
           lessons: lessons,
           provider: 'trial',
           opening: (text: 'Look', picture: photo, material: text('a')),
-          library: ({required add, required back, required onExpired}) {
-            pick = add;
-            return const SizedBox();
-          },
+          library:
+              ({required add, required back, required onExpired, dropped}) {
+                pick = add;
+                return const SizedBox();
+              },
           onStarted: (_) async {},
           onLeave: ({required expired, required finished, rejectedDraft}) {},
         ),
@@ -786,6 +789,47 @@ void main() {
       expect(find.text('Some words'), findsOneWidget);
     }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
+    testWidgets('a picture can be dropped, and other files say why not', (
+      t,
+    ) async {
+      await open(t);
+      await t.dragOver();
+      expect(find.text('Drop a file here'), findsOneWidget);
+      await save(t, 'drop-lesson');
+      await t.dragOut();
+      expect(find.text('Drop a file here'), findsNothing);
+      final page = scratch('my page 1.png', notes());
+      await t.drop([page, page]);
+      await t.pump();
+      expect(find.text(PictureFailure.several.message), findsOneWidget);
+      await t.drop([
+        scratch('essay.docx', [1, 2, 3]),
+      ]);
+      final refused = find.text(PictureFailure.unusable.message);
+      for (var i = 0; i < 20 && refused.evaluate().isEmpty; i++) {
+        await load(t);
+      }
+      expect(refused, findsOneWidget);
+      await t.drop([page]);
+      await prepared(t);
+      expect(find.byTooltip('Remove picture'), findsOneWidget);
+      expect(refused, findsNothing);
+    });
+
+    testWidgets('a dialog over the lesson keeps a file out', (t) async {
+      await open(t);
+      showDialog<void>(
+        context: t.element(find.byType(LessonStage)),
+        builder: (_) => const AlertDialog(title: Text('Wait')),
+      );
+      await t.pumpAndSettle();
+      await t.dragOver();
+      expect(find.text('Drop a file here'), findsNothing);
+      await t.drop([scratch('page.png', notes())]);
+      await load(t);
+      expect(find.byTooltip('Remove picture'), findsNothing);
+    });
+
     testWidgets('what the learner drew can be shown', (t) async {
       await open(t);
       expect(find.text('Attach my drawing'), findsNothing);
@@ -858,14 +902,18 @@ void main() {
 
   group('at Home', () {
     HomeChat? kept;
-    Future<void> open(WidgetTester t, {HomeChat said = nothingSaid}) async {
+    Future<void> open(
+      WidgetTester t, {
+      HomeChat said = nothingSaid,
+      Auth? account,
+    }) async {
       lessons = _Lessons();
       final now = DateTime.utc(2026);
       await show(
         t,
         HomeSession(
           lessons: lessons,
-          auth: auth(),
+          auth: account ?? auth(),
           visit: HomeVisit.fresh('openai', now),
           save: (_) async {},
           now: () => now,
@@ -883,6 +931,25 @@ void main() {
       await t.pump();
       await t.pump();
     }
+
+    testWidgets('a dropped text opens the Library with it', (t) async {
+      FlutterSecureStorage.setMockInitialValues({
+        'flawlezz.session.https://example.test': 'session',
+      });
+      await open(t, account: auth((_) async => http.Response('', 503)));
+      await t.dragOver();
+      expect(find.text('Drop a file here'), findsOneWidget);
+      await save(t, 'drop-home');
+      await t.drop([scratch('soil notes.md', utf8.encode('Clay.'))]);
+      await t.pump();
+      final library = t.widget<LibraryStage>(find.byType(LibraryStage));
+      final file = await t.runAsync(library.dropped!);
+      expect((file!.name, file.text), ('soil notes.md', 'Clay.'));
+      await t.dragOver();
+      expect(find.text('Drop a document here'), findsOneWidget);
+      expect(find.text('Drop a file here'), findsNothing);
+      await save(t, 'drop-library');
+    });
 
     testWidgets('the clip offers a picture and study material', (t) async {
       await open(t);

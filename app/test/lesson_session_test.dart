@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:file_selector/file_selector.dart' show XFile;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -269,6 +270,7 @@ void main() {
       required ValueChanged<SavedSource> add,
       required VoidCallback back,
       required VoidCallback onExpired,
+      List<XFile>? dropped,
     }) => Column(
       children: [
         TextButton(onPressed: () => add(soil), child: const Text('pick')),
@@ -325,7 +327,7 @@ void main() {
         t,
         resume: true,
         wide: true,
-        library: ({required add, required back, required onExpired}) =>
+        library: ({required add, required back, required onExpired, dropped}) =>
             LibraryStage(
               sources: [soil],
               payment: 'My key',

@@ -60,7 +60,10 @@ class LibraryState extends State<Library> {
   LibraryFailure? failure;
   int exits = 0, retries = 0, picks = 0;
 
+  Future<SourceFile> Function()? dropped;
+
   void put(List<SavedSource>? next) => setState(() => sources = next);
+  void drop(SourceFile file) => setState(() => dropped = () async => file);
 
   Future<void> reach() async {
     await hold?.future;
@@ -78,6 +81,7 @@ class LibraryState extends State<Library> {
     draft: widget.draft,
     attach: widget.attach,
     ask: widget.ask,
+    dropped: dropped,
     back: () => exits++,
     retry: () => retries++,
     read: (source) => (reads[source.id] = Completer()).future,
@@ -703,6 +707,37 @@ void main() {
         findsOneWidget,
       );
       expect(value(t, 'Text'), 'My words.');
+    });
+
+    testWidgets('a dropped file waits for the shelf and is then reviewed', (
+      t,
+    ) async {
+      final library = await show(t, sources: (_) => null);
+      library.drop(SourceFile(name: 'soil.md', text: 'Clay.'));
+      await t.pump();
+      library.put([source('a', 'Soil and water')]);
+      await t.pumpAndSettle();
+      expect(t.widget<SourceText>(find.byType(SourceText)).text, 'Clay.');
+      // Another one over the review asks before it replaces the first.
+      library.drop(SourceFile(name: 'trees.md', text: 'Oak.'));
+      await t.pumpAndSettle();
+      expect(value(t, 'Text'), 'Clay.');
+      expect(find.textContaining('trees.md'), findsWidgets);
+      expect(library.saves, isEmpty);
+    });
+
+    testWidgets('a full library takes no dropped file', (t) async {
+      final library = await show(
+        t,
+        library: const Library(
+          attach: true,
+          limits: (title: 120, text: 40000, sources: 2, total: 1000000),
+        ),
+      );
+      library.drop(SourceFile(name: 'soil.md', text: 'Clay.'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Your library is full'), findsOneWidget);
+      expect(find.byType(SourceText), findsNothing);
     });
 
     testWidgets('a file that arrives after leaving is ignored', (t) async {

@@ -85,6 +85,8 @@ A PDF that is too long for one text opens **Choose pages** first. Each page keep
 
 During a lesson, open the attachment menu and choose **Study material** to attach a Library text to your next message. You can send up to three texts per lesson, and each is sent in full to your AI provider with every subsequent message.
 
+On a computer you can also drag a file onto the window. A picture joins the unsent message on Home or in a lesson. A PDF, text or Markdown file opens the Library to check and save it first. The app takes one file at a time.
+
 ## Show your tutor a picture
 
 Add one picture to a message on Home or in a lesson, with or without words. On a computer you can also paste a screenshot, and on an iPhone take a photo. The app turns it on this device into a JPEG of at most 1568 pixels on its longest side, which leaves out the place and time it was taken. It is uploaded when you send the message, and your AI provider receives it with the conversation. Tap a picture to see it large.

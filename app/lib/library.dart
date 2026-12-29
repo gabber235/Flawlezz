@@ -4,9 +4,11 @@ import 'dart:typed_data';
 import 'package:file_selector/file_selector.dart';
 import 'package:learner_ui/connection.dart' show paymentLabel;
 import 'package:learner_ui/library.dart';
+import 'package:learner_ui/picture.dart' show PictureFailure;
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
+import 'file_drop.dart';
 import 'pdf_text.dart';
 
 const _readable = XTypeGroup(
@@ -20,6 +22,17 @@ const _readable = XTypeGroup(
   mimeTypes: ['application/pdf', 'text/plain', 'text/markdown'],
 );
 
+/// Whether the Library can take [file].
+bool isSource(XFile file) => _readable.extensions!.contains(_extension(file));
+
+String _extension(XFile file) =>
+    file.name.contains('.') ? file.name.split('.').last.toLowerCase() : '';
+
+/// Reads what was dropped, one file at a time.
+Future<SourceFile> droppedSource(List<XFile> files) => files.length > 1
+    ? throw LibraryFailure(PictureFailure.several.message)
+    : readSource(files.single);
+
 Future<SourceFile?> pickSource() async {
   final file = await openFile(acceptedTypeGroups: [_readable]);
   return file == null ? null : readSource(file);
@@ -27,13 +40,10 @@ Future<SourceFile?> pickSource() async {
 
 /// Decode locally. No file path or bytes are uploaded by opening the picker.
 Future<SourceFile> readSource(XFile file) async {
-  final extension = file.name.contains('.')
-      ? file.name.split('.').last.toLowerCase()
-      : '';
-  if (!_readable.extensions!.contains(extension)) {
+  if (!isSource(file)) {
     throw const LibraryFailure('Choose a PDF, .txt or Markdown file.');
   }
-  if (extension == 'pdf') return _readPdf(file);
+  if (_extension(file) == 'pdf') return _readPdf(file);
   final bytes = await _bytes(
     file,
     1024 * 1024,
@@ -115,6 +125,7 @@ class LibraryScreen extends StatefulWidget {
     required this.onExpired,
     this.attach = false,
     this.ask,
+    this.dropped,
   }) : assert((enter == null) != (add == null));
   final Auth auth;
   final String provider;
@@ -133,6 +144,9 @@ class LibraryScreen extends StatefulWidget {
   /// The composer's draft, which goes along as the first message.
   final TextEditingController? ask;
 
+  /// What was dropped on the page this was opened from, to add first.
+  final List<XFile>? dropped;
+
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
@@ -142,6 +156,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
   SourceLimits limits = (title: 120, text: 40000, sources: 100, total: 1000000);
   String? error;
   bool expired = false;
+  late var dropped = _reader(widget.dropped);
+
+  static Future<SourceFile> Function()? _reader(List<XFile>? files) =>
+      files == null ? null : () => droppedSource(files);
 
   @override
   void initState() {
@@ -274,7 +292,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
       });
 
   @override
-  Widget build(BuildContext context) => LibraryStage(
+  Widget build(BuildContext context) => FileDrop(
+    pictures: false,
+    onDrop: (files) => setState(() => dropped = _reader(files)),
+    child: _stage(),
+  );
+
+  Widget _stage() => LibraryStage(
     payment: paymentLabel(widget.provider),
     sources: sources,
     limits: limits,
@@ -283,6 +307,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     back: widget.back,
     read: _read,
     pick: pickSource,
+    dropped: dropped,
     save: _save,
     delete: _delete,
     study: widget.add == null ? _study : null,

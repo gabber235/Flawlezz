@@ -85,6 +85,7 @@ class LibraryStage extends StatefulWidget {
     this.draft,
     this.attach = false,
     this.ask,
+    this.dropped,
   }) : assert((study == null) != (add == null));
 
   /// Null while they load, or when loading failed with [error]. Going back to
@@ -102,6 +103,9 @@ class LibraryStage extends StatefulWidget {
 
   /// Returns null when the learner picks nothing.
   final Future<SourceFile?> Function() pick;
+
+  /// Reads the file that the learner dropped last. Each drop is a new function.
+  final Future<SourceFile> Function()? dropped;
 
   /// Saves a draft and returns its row. On success [sources] already holds it.
   /// Trying again with the same draft passes the same key, so a save whose
@@ -262,6 +266,9 @@ class _LibraryStageState extends State<LibraryStage> {
   final lessonKeys = <(String source, String ask), String>{};
   ({SavedSource source, int index})? leaving;
 
+  /// The drop that was last taken in, or refused.
+  Future<SourceFile> Function()? landed;
+
   bool get dirty => title.text.trim().isNotEmpty || text.text.trim().isNotEmpty;
 
   SourceDraft get draft => (
@@ -290,6 +297,7 @@ class _LibraryStageState extends State<LibraryStage> {
     if (view is _Writing && _problems(given) == (title: null, text: null)) {
       view = _Reviewing(given);
     }
+    _land();
   }
 
   @override
@@ -301,6 +309,22 @@ class _LibraryStageState extends State<LibraryStage> {
       leaving = null;
       _forget();
     }
+    _land();
+  }
+
+  bool get _full => (widget.sources?.length ?? 0) >= widget.limits.sources;
+
+  /// Takes in a dropped file, once the library shows what it has room for.
+  void _land() {
+    final file = widget.dropped;
+    if (file == null || file == landed || widget.sources == null) return;
+    landed = file;
+    if (picking || work != null) return;
+    // It starts a new text, or offers to replace the one being written.
+    view = dirty ? _Writing() : _Shelf();
+    _calm();
+    // A full shelf says so by itself.
+    if (!_full) _take(file);
   }
 
   @override
@@ -521,7 +545,9 @@ class _LibraryStageState extends State<LibraryStage> {
     (wrong.title != null ? titleFocus : textFocus).requestFocus();
   }
 
-  Future<void> _pick() async {
+  Future<void> _pick() => _take(widget.pick);
+
+  Future<void> _take(Future<SourceFile?> Function() from) async {
     if (picking || work != null) return;
     final page = view;
     setState(() {
@@ -529,7 +555,7 @@ class _LibraryStageState extends State<LibraryStage> {
       _calm();
     });
     SourceFile? file;
-    final failure = await _failure(() async => file = await widget.pick());
+    final failure = await _failure(() async => file = await from());
     if (!mounted) return;
     setState(() => picking = false);
     // The learner may have left the editor while the file dialog was open.
@@ -868,7 +894,7 @@ class _LibraryStageState extends State<LibraryStage> {
 
   (List<Widget>, Widget) _shelf(Study s, bool wide) {
     final sources = widget.sources;
-    final full = (sources?.length ?? 0) >= widget.limits.sources;
+    final full = _full;
     final about = [
       _heading(
         s,

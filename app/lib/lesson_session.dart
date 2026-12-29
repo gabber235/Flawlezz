@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:file_selector/file_selector.dart' show XFile;
 import 'package:learner_ui/composition/network/book.dart';
 import 'package:learner_ui/connection.dart';
 import 'package:learner_ui/keys.dart';
@@ -9,11 +10,14 @@ import 'package:learner_ui/lesson_wrap.dart';
 import 'package:learner_ui/covered.dart';
 import 'package:learner_ui/library.dart' show SavedSource;
 import 'package:learner_ui/picture.dart';
+import 'package:learner_ui/study.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
 import 'backoff.dart';
+import 'file_drop.dart';
 import 'lessons.dart';
+import 'library.dart' show isSource;
 import 'network_lesson.dart';
 import 'picture.dart';
 import 'scene_draft.dart';
@@ -29,6 +33,7 @@ typedef LibraryPicker =
       required ValueChanged<SavedSource> add,
       required VoidCallback back,
       required VoidCallback onExpired,
+      List<XFile>? dropped,
     });
 
 /// One authenticated lesson. Supply a threadId to resume without starting one.
@@ -108,6 +113,9 @@ class _LessonSessionState extends State<LessonSession> {
   /// The Library text that goes with the draft.
   late SavedSource? material = widget.opening?.material;
   bool picking = false;
+
+  /// The text that opened the Library, when it was dropped here.
+  List<XFile>? dropped;
   late String? thread = widget.threadId;
   late final PictureSource _drawing = (
     label: 'Attach my drawing',
@@ -367,13 +375,24 @@ class _LessonSessionState extends State<LessonSession> {
   /// takes no more than this.
   static const _mostTexts = 3;
 
-  void _pickMaterial() {
+  void _dropped(List<XFile> files) {
+    if (widget.library != null && files.length == 1 && isSource(files.single)) {
+      _pickMaterial(files);
+    } else {
+      picture.takeFrom(() => droppedPicture(files));
+    }
+  }
+
+  void _pickMaterial([List<XFile>? files]) {
     if (exchanges.where((e) => e.material != null).length >= _mostTexts) {
       setState(() => notice = MaterialFailure.lessonFull.message);
       return;
     }
     FocusScope.of(context).unfocus();
-    setState(() => picking = true);
+    setState(() {
+      picking = true;
+      dropped = files;
+    });
   }
 
   Future<void> _submit(String text) async {
@@ -716,67 +735,76 @@ class _LessonSessionState extends State<LessonSession> {
               }),
               back: () => setState(() => picking = false),
               onExpired: () => _leave(sessionExpired: true),
+              dropped: dropped,
             )
           : null,
-      under: LessonStage(
-        openNetwork: (turn) => setState(() => boardTurn = turn),
-        networkTurn: boardTurn?.order,
-        canvas: widget.scenes != SceneMode.off && boardTurn == null
-            ? null
-            : (focusReply) => NetworkLesson(
-                key: board,
-                store: thread == null ? null : widget.drafts?.network(thread!),
-                inLesson: true,
-                turn: boardTurn?.order,
-                diagram: boardTurn?.question?.diagram,
-                setup: boardTurn?.question?.setup ?? NetworkSetup.explore,
-                leave: _askToLeave,
-                onDrawn: () => setState(() => drawn = true),
-                useResult: phase == LessonPhase.ready && write == null
-                    ? (result) {
-                        _addToDraft(result);
-                        focusReply();
-                      }
-                    : null,
-              ),
-        title: widget.title,
-        payment: paymentLabel(widget.provider),
-        tutorFirst: widget.tutorFirst,
-        exchanges: exchanges,
-        activity: activity,
-        phase: write != null ? LessonPhase.sending : phase,
-        retryReply: retryReply,
-        manage: retryReply && fixable ? widget.manage : null,
-        draft: draft,
-        picture: picture,
-        material: material?.title,
-        addMaterial: widget.library == null ? null : _pickMaterial,
-        dropMaterial: () => setState(() => material = null),
-        drawing: drawn && board.currentState?.blank == false ? _drawing : null,
-        send: _send,
-        // The first words of the tutor are what the rest answers to.
-        stop:
-            exchanges.every((e) => !e.answered && e.reply.isEmpty) ||
-                exchanges.last.order == stopping
-            ? null
-            : _stop,
-        reconnect: _reconnect,
-        leave: _goHome,
-        finish: thread == null ? null : _finish,
-        finishing: finishing,
-        notice: settling && write == null
-            ? 'Saving your circuit before you leave…'
-            : notice,
-        bench: switch (scene) {
-          null => null,
-          final open => SceneBench(
-            sync: open,
-            // A write in progress still has to recognize its own text.
-            addToDraft: phase == LessonPhase.ready && write == null
-                ? _addToDraft
-                : null,
-          ),
-        },
+      under: FileDrop(
+        study: const Study.board(),
+        onDrop: write != null || phase == LessonPhase.blocked ? null : _dropped,
+        child: LessonStage(
+          openNetwork: (turn) => setState(() => boardTurn = turn),
+          networkTurn: boardTurn?.order,
+          canvas: widget.scenes != SceneMode.off && boardTurn == null
+              ? null
+              : (focusReply) => NetworkLesson(
+                  key: board,
+                  store: thread == null
+                      ? null
+                      : widget.drafts?.network(thread!),
+                  inLesson: true,
+                  turn: boardTurn?.order,
+                  diagram: boardTurn?.question?.diagram,
+                  setup: boardTurn?.question?.setup ?? NetworkSetup.explore,
+                  leave: _askToLeave,
+                  onDrawn: () => setState(() => drawn = true),
+                  useResult: phase == LessonPhase.ready && write == null
+                      ? (result) {
+                          _addToDraft(result);
+                          focusReply();
+                        }
+                      : null,
+                ),
+          title: widget.title,
+          payment: paymentLabel(widget.provider),
+          tutorFirst: widget.tutorFirst,
+          exchanges: exchanges,
+          activity: activity,
+          phase: write != null ? LessonPhase.sending : phase,
+          retryReply: retryReply,
+          manage: retryReply && fixable ? widget.manage : null,
+          draft: draft,
+          picture: picture,
+          material: material?.title,
+          addMaterial: widget.library == null ? null : _pickMaterial,
+          dropMaterial: () => setState(() => material = null),
+          drawing: drawn && board.currentState?.blank == false
+              ? _drawing
+              : null,
+          send: _send,
+          // The first words of the tutor are what the rest answers to.
+          stop:
+              exchanges.every((e) => !e.answered && e.reply.isEmpty) ||
+                  exchanges.last.order == stopping
+              ? null
+              : _stop,
+          reconnect: _reconnect,
+          leave: _goHome,
+          finish: thread == null ? null : _finish,
+          finishing: finishing,
+          notice: settling && write == null
+              ? 'Saving your circuit before you leave…'
+              : notice,
+          bench: switch (scene) {
+            null => null,
+            final open => SceneBench(
+              sync: open,
+              // A write in progress still has to recognize its own text.
+              addToDraft: phase == LessonPhase.ready && write == null
+                  ? _addToDraft
+                  : null,
+            ),
+          },
+        ),
       ),
     ),
   );
