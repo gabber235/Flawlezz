@@ -444,7 +444,13 @@ void main() {
     await question('number');
     // A drawing comes back on a device that never had it.
     final desk = find.byType(DeskSurface);
-    await until('the canvas', () => desk.evaluate().length == 1);
+    // A page that is still arriving takes no strokes.
+    await until(
+      'the canvas within reach',
+      () =>
+          desk.evaluate().length == 1 &&
+          desk.hitTestable().evaluate().isNotEmpty,
+    );
     int strokes() => t.widget<DeskSurface>(desk).take.ink.length;
     expect(strokes(), 0);
     await t.drag(desk, const Offset(140, 60));
