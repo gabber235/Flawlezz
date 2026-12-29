@@ -1,10 +1,20 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'form_slide.dart';
+import 'home_palette.dart';
+import 'observatory.dart';
+import 'sign_in_reveal.dart';
 import 'study.dart';
+
+part 'connection_desk.dart';
+part 'connection_method.dart';
+part 'connection_settings.dart';
+part 'connection_welcome.dart';
 
 enum Provider {
   anthropic('Anthropic', 'platform.claude.com/settings/keys'),
@@ -19,19 +29,43 @@ enum Provider {
   final String keyPage;
 }
 
+// Saved conversations know who paid, but not which invite funded them.
 String paymentLabel(String provider) => provider == 'trial'
-    ? 'Hosted trial'
+    ? 'Hosted credit'
     : 'My ${Provider.values.byName(provider).label} key';
 
-typedef Trial = ({bool active, num budget, num spent, DateTime endsAt});
+class Trial {
+  const Trial({
+    required this.active,
+    required this.budget,
+    required this.spent,
+    required this.endsAt,
+    this.weekly = false,
+    this.ended = false,
+  });
+
+  final bool active, weekly, ended;
+  final num budget, spent;
+  final DateTime endsAt;
+
+  bool get renews => weekly && !ended;
+  String get label => weekly ? 'Weekly allowance' : 'Hosted trial';
+
+  String refill(BuildContext context) {
+    final date = MaterialLocalizations.of(context).formatMediumDate(endsAt);
+    final time = TimeOfDay.fromDateTime(endsAt).format(context);
+    return 'Refills on $date at $time';
+  }
+}
 
 class Connections {
   const Connections({required this.logging, this.keys = const {}, this.trial});
   final bool logging;
   final Map<Provider, String> keys;
   final Trial? trial;
+  bool get canRedeem => trial?.active != true && trial?.renews != true;
 
-  // Values accepted by lessons:start. Home and lessons share the explicit choice.
+  // Only usable connections count when deciding whether there is a choice.
   Iterable<String> get providers sync* {
     if (trial?.active == true) yield 'trial';
     for (final provider in keys.keys) {
@@ -40,11 +74,28 @@ class Connections {
   }
 }
 
-/// First run setup and, once something can pay for a lesson, the account's
-/// connection settings.
+/// Why the learner is looking at their connections.
+enum ConnectionPurpose {
+  /// Nothing could open the tutor yet. The desk welcomes a new learner.
+  setup,
+
+  /// Settings beside an open chat or the choice of a connection.
+  manage,
+
+  /// A rejected request needs a connection before it can be sent.
+  choose,
+}
+
+/// First run setup and the account's connection settings. Both share the key
+/// form and the rule that a typed secret never outlives its submission.
 class ConnectionScreen extends StatefulWidget {
+  static const exitTime = Duration(milliseconds: 220);
+
   const ConnectionScreen({
     required this.account,
+    this.purpose = ConnectionPurpose.setup,
+    this.current,
+    this.back,
     required this.connections,
     required this.save,
     required this.redeem,
@@ -56,9 +107,17 @@ class ConnectionScreen extends StatefulWidget {
     this.busy = false,
     this.error,
     this.startWithInvite = false,
+    this.signingOut = false,
     super.key,
   });
 
+  final ConnectionPurpose purpose;
+
+  /// What pays for the chat that is still open behind these settings.
+  final String? current;
+
+  /// Leaves settings. Unused during setup, which has nowhere to return to.
+  final VoidCallback? back;
   final String account;
   final Connections? connections;
   final void Function(Provider, String) save;
@@ -70,7 +129,7 @@ class ConnectionScreen extends StatefulWidget {
   final ValueChanged<bool> keep;
   final VoidCallback retry, signOut;
   final ValueChanged<String> chooseProvider;
-  final bool busy, startWithInvite;
+  final bool busy, startWithInvite, signingOut;
   final String? error;
 
   @override
@@ -78,62 +137,130 @@ class ConnectionScreen extends StatefulWidget {
 }
 
 class _ConnectionScreenState extends State<ConnectionScreen> {
-  final input = TextEditingController();
+  final scroll = ScrollController();
+  final keyInput = TextEditingController();
+  final inviteInput = TextEditingController();
+  TextEditingController get input => useInvite ? inviteInput : keyInput;
   late bool invite = widget.startWithInvite;
   Provider provider = Provider.anthropic;
   bool editing = false;
-  bool submitted = false;
+  Provider? _replacing;
+  // In settings a replacement is about one key, so its form offers no other.
+  Provider? get replacing =>
+      editing && widget.purpose != ConnectionPurpose.setup ? _replacing : null;
+  String? submitted;
+  // Only a confirmed submission sets this. Setup opens the welcome for it and
+  // settings confirm it above the list.
+  String? welcome;
   bool revealed = false;
   bool copied = false;
-  bool get useInvite => invite && widget.connections?.trial?.active != true;
-  String? invalid;
+  bool get useInvite => invite && widget.connections?.canRedeem == true;
+  Timer? refill;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleRefill();
+  }
+
+  // Only the server can restore credit. While this screen stays open, read
+  // the balance once at the boundary, even if the learner has no key.
+  void _scheduleRefill() {
+    refill?.cancel();
+    final trial = widget.connections?.trial;
+    if (trial == null || !trial.renews) return;
+    final wait = trial.endsAt.difference(DateTime.now());
+    if (wait <= Duration.zero) return;
+    refill = Timer(wait + const Duration(seconds: 1), () {
+      if (!widget.busy) widget.retry();
+    });
+  }
+
+  // The key's format is all keys:save checks. The provider verifies it on use.
+  bool get canSubmit {
+    final value = input.text.trim();
+    if (useInvite) {
+      final code = value.toUpperCase().replaceAll(RegExp('[^A-Z0-9]'), '');
+      return RegExp(
+        r'^FLZ[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{12}$',
+      ).hasMatch(code);
+    }
+    return value.length >= 8 &&
+        value.length <= 512 &&
+        !value.contains(RegExp(r'\s'));
+  }
 
   @override
   void dispose() {
-    input.dispose();
+    refill?.cancel();
+    scroll.dispose();
+    keyInput.dispose();
+    inviteInput.dispose();
     super.dispose();
   }
 
   @override
   void didUpdateWidget(ConnectionScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.connections == null ||
-        (submitted && widget.connections != oldWidget.connections)) {
-      input.clear();
-      editing = false;
-      invalid = null;
+    if (widget.signingOut && !oldWidget.signingOut && scroll.hasClients) {
+      // Bring the window back into view on a scrolled phone.
+      scroll.animateTo(
+        0,
+        duration: ConnectionScreen.exitTime,
+        curve: Curves.easeOut,
+      );
     }
-    if (!widget.busy) submitted = false;
+    final data = widget.connections;
+    if (data?.trial != oldWidget.connections?.trial) _scheduleRefill();
+    if (data == null || !data.providers.contains(welcome)) welcome = null;
+    if (data == null || (submitted != null && data != oldWidget.connections)) {
+      if (data != null &&
+          widget.error == null &&
+          data.providers.contains(submitted)) {
+        welcome = submitted;
+      }
+      keyInput.clear();
+      inviteInput.clear();
+      revealed = editing = false;
+    }
+    if (!widget.busy) submitted = null;
   }
 
   void _change(VoidCallback update) => setState(() {
     input.clear();
-    invalid = null;
     revealed = copied = false;
+    welcome = null;
     update();
   });
 
+  // Start on something the learner does not have yet.
+  void _add(Connections data) => _change(() {
+    final missing = Provider.values.where((p) => !data.keys.containsKey(p));
+    invite = missing.isEmpty;
+    provider = missing.firstOrNull ?? provider;
+    _replacing = null;
+    editing = true;
+  });
+
+  void _replace(Provider saved) => _change(() {
+    invite = false;
+    provider = _replacing = saved;
+    editing = true;
+  });
+
+  Study _palette(BuildContext context) {
+    final study = Study.of(context);
+    return widget.purpose == ConnectionPurpose.setup
+        ? study
+        : _SkyStudy(study.dark);
+  }
+
   void _submit() {
-    if (widget.busy) return;
+    if (widget.busy || !canSubmit) return;
     final value = input.text.trim();
-    if (useInvite
-        ? value.isEmpty
-        : value.length < 8 ||
-              value.length > 512 ||
-              value.contains(RegExp(r'\s'))) {
-      setState(
-        () => invalid = useInvite
-            ? 'Enter your invite code.'
-            : 'Enter a key of 8 to 512 characters without spaces.',
-      );
-      return;
-    }
     input.clear();
-    submitted = true;
-    setState(() {
-      invalid = null;
-      revealed = false;
-    });
+    submitted = useInvite ? 'trial' : provider.name;
+    setState(() => revealed = false);
     if (useInvite) {
       widget.redeem(value);
     } else {
@@ -152,7 +279,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
   }
 
   Future<void> _remove(Provider target) async {
-    final study = Study.of(context);
+    final study = _palette(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -184,22 +311,47 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final study = Study.of(context);
+    final study = _palette(context);
+    if (widget.purpose != ConnectionPurpose.setup) return _settings(study);
     final data = widget.connections;
     final connected = data != null && data.providers.isNotEmpty;
-    final form = !connected || editing;
+    final waiting = !connected && data?.trial?.renews == true;
+    final form = (!connected && !waiting) || editing;
+    // Keep the departing setup copy in place while the desk opens.
+    final setupHeading = form || welcome != null;
     final title = data == null
         ? 'Model connection'
-        : form
+        : setupHeading
         ? 'Connect a model'
+        : waiting
+        ? 'Waiting for a refill'
         : 'Model connected';
     final lead = data == null
         ? null
-        : form
-        ? useInvite
-              ? 'Your invite covers lessons until the trial ends or its budget runs out.'
-              : 'Flawlezz encrypts your key on the server. Your provider bills you when you use it.'
-        : 'Choose how to pay for your tutor';
+        : setupHeading
+        ? useInvite || welcome == 'trial'
+              ? 'Study without an API key. Your invite includes either a one-time trial or credit that refills every week.'
+              : 'Choose a provider and paste your API key. We encrypt it on our server. ${provider.label} bills you for what you use.'
+        : waiting
+        ? 'You’ve used this week’s credit. It refills automatically. To keep studying now, connect your own API key.'
+        : 'Choose a connection to open your tutor. We’ll remember it for future chats and lessons.';
+
+    Widget transition(Widget child) {
+      final duration = formSlideTime(context);
+      if (duration == Duration.zero) return child;
+      return AnimatedSize(
+        duration: duration,
+        curve: Curves.easeInOutCubic,
+        alignment: Alignment.topLeft,
+        child: AnimatedSwitcher(
+          duration: duration,
+          switchInCurve: const Interval(.4, 1, curve: Curves.easeOut),
+          switchOutCurve: const Interval(.6, 1),
+          layoutBuilder: formOverlay,
+          child: child,
+        ),
+      );
+    }
 
     Widget heading(double size) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,11 +359,26 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
         Semantics(
           header: true,
           liveRegion: true,
-          child: Text(title, style: study.title(size)),
+          child: transition(
+            Text(title, key: ValueKey(title), style: study.title(size)),
+          ),
         ),
         if (lead != null) ...[
           const SizedBox(height: 10),
-          Text(lead, style: TextStyle(color: study.ink)),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 470),
+            child: transition(
+              Text(
+                lead,
+                key: ValueKey(lead),
+                style: TextStyle(
+                  color: study.ink,
+                  fontSize: size >= 44 ? 20 : 17,
+                  height: 1.45,
+                ),
+              ),
+            ),
+          ),
         ],
       ],
     );
@@ -220,111 +387,264 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
       if (data == null)
         ..._unavailable(study)
       else ...[
-        if (data.trial case final trial? when !trial.active) ...[
-          _Notice(
-            study,
-            trial.spent >= trial.budget
-                ? 'Your trial budget is used up.'
-                : 'Your trial has ended.',
-          ),
-          const SizedBox(height: 16),
-        ],
+        ..._endedTrial(study, data.trial),
         if (form)
-          ..._form(study, data, connected: connected)
+          ..._form(study, data, connected: connected || waiting)
         else
           ..._connected(study, data),
         const SizedBox(height: 28),
-        _logs(study, data),
+        _ruled(study, _logs(study, data)),
       ],
       const SizedBox(height: 20),
-      _account(study),
+      _ruled(study, _account(study)),
     ];
+
+    final selected = welcome;
+    final ready = selected != null && data != null;
+    final still = MediaQuery.disableAnimationsOf(context);
+    final flight = EntryFlight.of(context);
+    final controls = const Interval(
+      .65,
+      .94,
+      curve: Curves.easeOut,
+    ).transform(flight?.time ?? 1);
+    Widget departing(Widget child) => AnimatedOpacity(
+      opacity: widget.signingOut ? 0 : 1,
+      duration: still ? Duration.zero : ConnectionScreen.exitTime,
+      curve: Curves.easeInOut,
+      child: child,
+    );
+    final welcomePage = ready
+        ? _Welcome(
+            provider: selected,
+            data: data,
+            busy: widget.busy,
+            error: widget.error,
+            open: () => widget.chooseProvider(selected),
+            settings: () => setState(() => welcome = null),
+          )
+        : null;
+
+    Widget column(List<Widget> children) => Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    );
 
     return Scaffold(
       backgroundColor: study.paper,
       body: DefaultTextStyle.merge(
         style: TextStyle(color: study.ink, fontSize: 16, height: 1.45),
-        child: LayoutBuilder(
-          builder: (context, bounds) {
-            final wide = bounds.maxWidth >= 900;
-            final scene = ClipRRect(
-              borderRadius: BorderRadius.circular(wide ? 40 : 24),
-              child: _Desk(study: study, connected: connected),
-            );
-            Widget column(List<Widget> children) => Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: children,
-                ),
-              ),
-            );
-            if (wide) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    flex: 5,
-                    child: SafeArea(
-                      right: false,
-                      minimum: const EdgeInsets.fromLTRB(24, 24, 0, 24),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          scene,
-                          SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(44, 44, 44, 24),
-                            child: heading(50),
-                          ),
-                        ],
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, bounds) {
+              final wide = bounds.maxWidth >= 900;
+              final split = bounds.maxWidth * 5 / 11;
+              final scene = _Desk(
+                study: study,
+                connected: connected,
+                trial: data?.trial?.active == true,
+                invite: form && useInvite,
+                provider: provider,
+                frameWidth: wide ? split - 24 : null,
+              );
+              if (!wide) {
+                return SingleChildScrollView(
+                  controller: scroll,
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                  child: column([
+                    SizedBox(
+                      height: (MediaQuery.sizeOf(context).height * .22).clamp(
+                        110.0,
+                        210.0,
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(24),
+                        child: scene,
                       ),
                     ),
+                    const SizedBox(height: 22),
+                    departing(
+                      Opacity(
+                        opacity: controls,
+                        child: transition(
+                          welcomePage ??
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  heading(36),
+                                  const SizedBox(height: 18),
+                                  ...content(),
+                                ],
+                              ),
+                        ),
+                      ),
+                    ),
+                  ]),
+                );
+              }
+              final setup = ready
+                  ? null
+                  : SingleChildScrollView(
+                      // Keep the method switch under the pointer on both forms.
+                      padding: EdgeInsets.fromLTRB(
+                        44,
+                        math.max(32, (bounds.maxHeight - 680) / 2),
+                        44,
+                        32,
+                      ),
+                      child: Opacity(
+                        opacity: controls,
+                        child: departing(column(content())),
+                      ),
+                    );
+              final intro = ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: math.max(0, bounds.maxHeight - 48) * .54,
+                ),
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    bounds.maxWidth < 1150 ? 28 : 44,
+                    38,
+                    32,
+                    12,
                   ),
-                  Expanded(
-                    flex: 6,
-                    child: SafeArea(
-                      left: false,
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.symmetric(horizontal: 48),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: bounds.maxHeight,
+                  child: heading(bounds.maxWidth < 1150 ? 40 : 52),
+                ),
+              );
+              return Stack(
+                children: [
+                  Positioned(
+                    top: 24,
+                    bottom: 24,
+                    left: 24,
+                    right: 24,
+                    child: TweenAnimationBuilder<double>(
+                      duration: still
+                          ? Duration.zero
+                          : const Duration(milliseconds: 820),
+                      curve: Curves.easeInOutCubic,
+                      tween: Tween(end: ready ? 1 : 0),
+                      child: scene,
+                      builder: (context, reveal, desk) => Align(
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          width: lerpDouble(
+                            split - 24,
+                            bounds.maxWidth - 48,
+                            reveal,
                           ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 40),
-                            child: column(content()),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(36),
+                            child: ColoredBox(
+                              color: _wall(study),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  ClipRect(
+                                    child: Align(
+                                      heightFactor: 1 - reveal,
+                                      alignment: Alignment.bottomLeft,
+                                      child: SizedBox(
+                                        width: split - 24,
+                                        child: ExcludeSemantics(
+                                          excluding: ready,
+                                          child: Opacity(
+                                            opacity:
+                                                controls *
+                                                (1 - 4 * reveal).clamp(0, 1),
+                                            child: departing(intro),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(child: desk!),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
+                  Positioned.fill(
+                    left: split,
+                    child: AnimatedSwitcher(
+                      duration: still
+                          ? Duration.zero
+                          : const Duration(milliseconds: 280),
+                      transitionBuilder: _panelTransition,
+                      layoutBuilder: (current, previous) => Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          for (final old in previous)
+                            ExcludeSemantics(
+                              child: ExcludeFocus(
+                                child: IgnorePointer(child: old),
+                              ),
+                            ),
+                          ?current,
+                        ],
+                      ),
+                      child: SizedBox.expand(
+                        key: ValueKey(ready),
+                        child: welcomePage == null
+                            ? setup
+                            : SingleChildScrollView(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 56,
+                                ),
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: bounds.maxHeight,
+                                  ),
+                                  child: Center(child: welcomePage),
+                                ),
+                              ),
+                      ),
+                    ),
+                  ),
                 ],
               );
-            }
-            return SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-                child: column([
-                  SizedBox(
-                    height: (MediaQuery.sizeOf(context).height * .22).clamp(
-                      110.0,
-                      210.0,
-                    ),
-                    child: scene,
-                  ),
-                  const SizedBox(height: 22),
-                  heading(36),
-                  const SizedBox(height: 18),
-                  ...content(),
-                ]),
-              ),
-            );
-          },
+            },
+          ),
         ),
       ),
     );
   }
+
+  static Widget _panelTransition(Widget child, Animation<double> animation) {
+    return FadeTransition(
+      opacity: animation,
+      child: SlideTransition(
+        position: Tween(
+          begin: const Offset(.12, 0),
+          end: Offset.zero,
+        ).chain(CurveTween(curve: Curves.easeOut)).animate(animation),
+        child: child,
+      ),
+    );
+  }
+
+  List<Widget> _endedTrial(Study study, Trial? trial) =>
+      trial == null || trial.active || trial.renews
+      ? const []
+      : [
+          _Notice(
+            study,
+            trial.weekly
+                ? 'Your weekly allowance has ended.'
+                : trial.spent >= trial.budget
+                ? 'Your trial budget is used up.'
+                : 'Your trial has ended.',
+          ),
+          const SizedBox(height: 16),
+        ];
 
   List<Widget> _unavailable(Study study) => [
     if (widget.error case final message?) ...[
@@ -354,136 +674,143 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     final small = TextStyle(color: study.muted, fontSize: 15);
     final edge = study.muted.withValues(alpha: .5);
     return [
-      if (data.trial?.active != true) ...[
-        SegmentedButton<bool>(
-          showSelectedIcon: false,
-          style: SegmentedButton.styleFrom(
-            minimumSize: const Size.fromHeight(46),
-            foregroundColor: study.ink,
-            backgroundColor: Colors.transparent,
-            selectedForegroundColor: study.onAccent,
-            selectedBackgroundColor: study.accent,
-            side: BorderSide(color: study.line, width: 1.5),
-            textStyle: const TextStyle(
-              fontFamily: Study.reading,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          segments: const [
-            ButtonSegment(value: false, label: Text('My key')),
-            ButtonSegment(value: true, label: Text('Invite')),
-          ],
-          selected: {useInvite},
-          onSelectionChanged: busy
-              ? null
-              : (values) => _change(() => invite = values.single),
-        ),
-        const SizedBox(height: 16),
-      ],
-      if (!useInvite) ...[
-        _ProviderPicker(
+      if (data.canRedeem && replacing == null) ...[
+        _MethodBar(
           study: study,
-          selected: provider,
-          saved: data.keys,
-          onChanged: busy ? null : (value) => _change(() => provider = value),
+          invite: useInvite,
+          onChanged: busy ? null : (value) => _change(() => invite = value),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 10),
       ],
-      TextField(
-        key: ValueKey((useInvite, provider)),
-        controller: input,
-        enabled: !busy,
-        obscureText: !revealed,
-        autocorrect: false,
-        enableSuggestions: false,
-        enableIMEPersonalizedLearning: false,
-        autofillHints: null,
-        keyboardType: TextInputType.visiblePassword,
-        textInputAction: TextInputAction.done,
-        onSubmitted: (_) => _submit(),
-        style: TextStyle(color: study.ink, fontSize: 17),
-        decoration: InputDecoration(
-          labelText: useInvite ? 'Invite code' : 'API key',
-          labelStyle: TextStyle(color: study.muted),
-          floatingLabelStyle: TextStyle(color: study.accent),
-          errorText: invalid,
-          errorMaxLines: 3,
-          filled: true,
-          fillColor: study.sheet,
-          suffixIcon: IconButton(
-            tooltip: revealed
-                ? (useInvite ? 'Hide code' : 'Hide key')
-                : (useInvite ? 'Show code' : 'Show key'),
-            color: study.muted,
-            onPressed: busy ? null : () => setState(() => revealed = !revealed),
-            icon: Icon(
-              revealed
-                  ? Icons.visibility_off_outlined
-                  : Icons.visibility_outlined,
-            ),
-          ),
-          enabledBorder: _fieldBorder(edge, 1.5),
-          disabledBorder: _fieldBorder(edge, 1.5),
-          focusedBorder: _fieldBorder(study.accent, 2),
-          border: _fieldBorder(edge, 1.5),
-        ),
-      ),
-      if (!useInvite) ...[
-        const SizedBox(height: 6),
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 12,
+      FormSlide(
+        second: useInvite,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Get a key at ${provider.keyPage}', style: small),
-            TextButton(
-              style: _quiet(study, inset: 0),
-              onPressed: _copyKeyPage,
-              child: Semantics(
-                liveRegion: copied,
-                child: Text(copied ? 'Link copied' : 'Copy link'),
+            // Room for the floating invite label inside the slide clip.
+            const SizedBox(height: 10),
+            if (!useInvite && replacing == null) ...[
+              _ProviderPicker(
+                study: study,
+                selected: provider,
+                saved: data.keys,
+                onChanged: busy
+                    ? null
+                    : (value) {
+                        if (value != provider) _change(() => provider = value);
+                      },
               ),
+              const SizedBox(height: 16),
+            ],
+            TextField(
+              key: ValueKey((useInvite, provider)),
+              controller: input,
+              enabled: !busy,
+              obscureText: !revealed,
+              autocorrect: false,
+              enableSuggestions: false,
+              enableIMEPersonalizedLearning: false,
+              autofillHints: null,
+              keyboardType: TextInputType.visiblePassword,
+              textInputAction: TextInputAction.done,
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (_) => _submit(),
+              style: TextStyle(color: study.ink, fontSize: 17),
+              decoration: InputDecoration(
+                labelText: useInvite
+                    ? 'Invite code'
+                    : '${provider.label} API key',
+                hintText: useInvite
+                    ? 'FLZ-XXXX-XXXX-XXXX'
+                    : 'Paste your key here',
+                labelStyle: TextStyle(color: study.muted),
+                floatingLabelStyle: TextStyle(color: study.accent),
+                errorText: input.text.isEmpty || canSubmit
+                    ? null
+                    : useInvite
+                    ? 'Use the full code, starting with FLZ followed by 12 letters or numbers.'
+                    : 'Use the full key, 8 to 512 characters with no spaces.',
+                errorMaxLines: 3,
+                filled: true,
+                fillColor: study.sheet,
+                suffixIcon: IconButton(
+                  tooltip: revealed
+                      ? (useInvite ? 'Hide code' : 'Hide key')
+                      : (useInvite ? 'Show code' : 'Show key'),
+                  color: study.muted,
+                  onPressed: busy
+                      ? null
+                      : () => setState(() => revealed = !revealed),
+                  icon: Icon(
+                    revealed
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
+                ),
+                enabledBorder: _fieldBorder(edge, 1.5),
+                disabledBorder: _fieldBorder(edge, 1.5),
+                focusedBorder: _fieldBorder(study.accent, 2),
+                border: _fieldBorder(edge, 1.5),
+              ),
+            ),
+            if (!useInvite) ...[
+              const SizedBox(height: 6),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                children: [
+                  Text('Create a key at ${provider.keyPage}', style: small),
+                  TextButton(
+                    style: _quiet(study, inset: 0),
+                    onPressed: busy ? null : _copyKeyPage,
+                    child: Semantics(
+                      liveRegion: copied,
+                      child: Text(copied ? 'Link copied' : 'Copy link'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (widget.error case final message?) ...[
+              const SizedBox(height: 12),
+              _Notice(study, message, live: true),
+            ],
+            const SizedBox(height: 14),
+            FilledButton(
+              style: _primary(study),
+              onPressed: busy || !canSubmit ? null : _submit,
+              child: busy
+                  ? SizedBox.square(
+                      dimension: 22,
+                      child: CircularProgressIndicator(
+                        color: study.accent,
+                        strokeWidth: 2.5,
+                        semanticsLabel: 'Working',
+                      ),
+                    )
+                  : Text(
+                      useInvite
+                          ? 'Redeem invite'
+                          : data.keys.containsKey(provider)
+                          ? 'Replace ${provider.label} key'
+                          : 'Save key',
+                    ),
+            ),
+            if (connected) ...[
+              const SizedBox(height: 4),
+              TextButton(
+                style: _quiet(study),
+                onPressed: busy ? null : () => _change(() => editing = false),
+                child: const Text('Cancel'),
+              ),
+            ],
+            const SizedBox(height: 10),
+            Text(
+              'Your tutor uses ${useInvite ? 'OpenRouter' : provider.label} to process your messages and the material you choose to study.',
+              style: small,
             ),
           ],
         ),
-      ],
-      if (widget.error case final message?) ...[
-        const SizedBox(height: 12),
-        _Notice(study, message, live: true),
-      ],
-      const SizedBox(height: 14),
-      FilledButton(
-        style: _primary(study),
-        onPressed: busy ? null : _submit,
-        child: busy
-            ? SizedBox.square(
-                dimension: 22,
-                child: CircularProgressIndicator(
-                  color: study.accent,
-                  strokeWidth: 2.5,
-                  semanticsLabel: 'Working',
-                ),
-              )
-            : Text(
-                useInvite
-                    ? 'Redeem invite'
-                    : data.keys.containsKey(provider)
-                    ? 'Replace ${provider.label} key'
-                    : 'Save key',
-              ),
-      ),
-      if (connected) ...[
-        const SizedBox(height: 4),
-        TextButton(
-          style: _quiet(study),
-          onPressed: busy ? null : () => _change(() => editing = false),
-          child: const Text('Cancel'),
-        ),
-      ],
-      const SizedBox(height: 10),
-      Text(
-        '${useInvite ? 'OpenRouter' : provider.label} receives your messages to generate tutor replies.',
-        style: small,
       ),
     ];
   }
@@ -510,35 +837,16 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
         _Notice(study, message, live: true),
         const SizedBox(height: 12),
       ],
-      if (trial != null && trial.active) ...[
+      if (trial != null && (trial.active || trial.renews)) ...[
         _Payer(
           study: study,
-          title: paymentLabel('trial'),
-          onChoose: busy ? null : () => widget.chooseProvider('trial'),
-          details: [
-            Text(
-              '\$${(trial.budget - trial.spent).toStringAsFixed(2)} left of \$${trial.budget.toStringAsFixed(2)}',
-              style: small,
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: ExcludeSemantics(
-                child: LinearProgressIndicator(
-                  value: ((trial.budget - trial.spent) / trial.budget)
-                      .clamp(0, 1)
-                      .toDouble(),
-                  minHeight: 8,
-                  borderRadius: BorderRadius.circular(4),
-                  color: study.gold,
-                  backgroundColor: study.line,
-                ),
-              ),
-            ),
-            Text(
-              'Hosted trial until ${MaterialLocalizations.of(context).formatMediumDate(trial.endsAt)}',
-              style: small,
-            ),
-          ],
+          title: trial.label,
+          waitingForRefill: !trial.active,
+          onChoose: busy || !trial.active
+              ? null
+              : () => widget.chooseProvider('trial'),
+          details: _credit(study, trial),
+          actions: _creditActions(study, trial),
         ),
         const SizedBox(height: 12),
       ],
@@ -548,120 +856,154 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
           title: paymentLabel(saved.name),
           onChoose: busy ? null : () => widget.chooseProvider(saved.name),
           details: [Text('${saved.label} key saved •••• $hint', style: small)],
-          actions: [
-            TextButton(
-              style: _quiet(study),
-              onPressed: busy
-                  ? null
-                  : () => _change(() {
-                      invite = false;
-                      provider = saved;
-                      editing = true;
-                    }),
-              child: Text(
-                'Replace',
-                semanticsLabel: 'Replace ${saved.label} key',
-              ),
-            ),
-            if (widget.remove != null)
-              TextButton(
-                style: _quiet(study),
-                onPressed: busy ? null : () => _remove(saved),
-                child: Text(
-                  'Remove',
-                  semanticsLabel: 'Remove ${saved.label} key',
-                ),
-              ),
-          ],
+          actions: _keyActions(study, saved),
         ),
         const SizedBox(height: 12),
       ],
-      Text(
-        'Opening a new chat uses this connection for the greeting. We’ll remember your choice for future chats and lessons.',
-        style: small,
-      ),
+      if (data.providers.isNotEmpty)
+        Text(
+          'Your tutor’s first greeting counts toward usage on the connection you choose.',
+          style: small,
+        ),
       if (data.keys.isNotEmpty) ...[
         const SizedBox(height: 6),
         Text('Your provider checks the key when you use it.', style: small),
       ],
       const SizedBox(height: 14),
-      OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: study.ink,
-          side: BorderSide(color: study.line, width: 1.5),
-          minimumSize: const Size.fromHeight(48),
-          textStyle: const TextStyle(
-            fontFamily: Study.reading,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
+      _addButton(study, data),
+    ];
+  }
+
+  List<Widget> _credit(Study study, Trial trial) {
+    final small = TextStyle(color: study.muted, fontSize: 15);
+    return [
+      Text(
+        '\$${math.max(0, trial.budget - trial.spent).toStringAsFixed(2)} left of \$${trial.budget.toStringAsFixed(2)}',
+        style: small,
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: ExcludeSemantics(
+          child: LinearProgressIndicator(
+            value: trial.budget == 0
+                ? 0
+                : ((trial.budget - trial.spent) / trial.budget)
+                      .clamp(0, 1)
+                      .toDouble(),
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(4),
+            color: study.gold,
+            backgroundColor: study.line,
           ),
         ),
-        onPressed: busy
-            ? null
-            : () => _change(() {
-                invite = false;
-                editing = true;
-              }),
-        child: const Text('Change connection'),
+      ),
+      Text(
+        trial.renews
+            ? '${trial.refill(context)}.${trial.active ? ' Unused credit expires.' : ''}'
+            : 'Hosted trial until ${MaterialLocalizations.of(context).formatMediumDate(trial.endsAt)}',
+        style: small,
       ),
     ];
   }
 
-  Widget _logs(Study study, Connections data) => DecoratedBox(
+  List<Widget> _creditActions(Study study, Trial trial) => [
+    if (trial.renews)
+      TextButton.icon(
+        style: _quiet(study),
+        onPressed: widget.busy ? null : widget.retry,
+        icon: const Icon(Icons.refresh_rounded),
+        label: const Text('Refresh balance'),
+      ),
+  ];
+
+  List<Widget> _keyActions(Study study, Provider saved) => [
+    TextButton(
+      style: _quiet(study),
+      onPressed: widget.busy ? null : () => _replace(saved),
+      child: Text('Replace', semanticsLabel: 'Replace ${saved.label} key'),
+    ),
+    if (widget.remove != null)
+      TextButton(
+        style: _quiet(study),
+        onPressed: widget.busy ? null : () => _remove(saved),
+        child: Text('Remove', semanticsLabel: 'Remove ${saved.label} key'),
+      ),
+  ];
+
+  Widget _addButton(Study study, Connections data) => OutlinedButton(
+    style: OutlinedButton.styleFrom(
+      foregroundColor: study.ink,
+      side: BorderSide(color: study.line, width: 1.5),
+      minimumSize: const Size.fromHeight(48),
+      textStyle: const TextStyle(
+        fontFamily: Study.reading,
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    onPressed: widget.busy ? null : () => _add(data),
+    child: Text(data.providers.isEmpty ? 'Use my own key' : 'Add a connection'),
+  );
+
+  Widget _ruled(Study study, Widget child) => DecoratedBox(
     decoration: BoxDecoration(
       border: Border(top: BorderSide(color: study.line, width: 1.5)),
     ),
-    child: Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            activeThumbColor: study.onAccent,
-            activeTrackColor: study.accent,
-            title: Text(
-              'Keep lesson logs',
-              style: TextStyle(
-                color: study.ink,
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-              ),
+    child: child,
+  );
+
+  Widget _logs(Study study, Connections data) => Padding(
+    padding: const EdgeInsets.only(top: 10),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          activeThumbColor: study.onAccent,
+          activeTrackColor: study.accent,
+          title: Text(
+            'Keep lesson logs',
+            style: TextStyle(
+              color: study.ink,
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
             ),
-            value: data.logging,
-            onChanged: widget.busy ? null : widget.keep,
           ),
-          Text(
-            'To improve the tutor, we keep detailed model requests and replies until you delete your account. Turning this off stops new logs. Audio needs separate permission.',
-            style: TextStyle(color: study.muted, fontSize: 15),
-          ),
-        ],
-      ),
+          value: data.logging,
+          onChanged: widget.busy ? null : widget.keep,
+        ),
+        Text(
+          data.logging
+              ? 'We save full AI requests and replies to improve the tutor. Turn this off to stop new logs. Past logs stay until you delete your account. Audio needs separate permission.'
+              : 'We won’t log new AI requests or replies. You can still revisit your lessons. Past logs stay until you delete your account. Audio needs separate permission.',
+          style: TextStyle(color: study.muted, fontSize: 15),
+        ),
+      ],
     ),
   );
 
-  Widget _account(Study study) => DecoratedBox(
-    decoration: BoxDecoration(
-      border: Border(top: BorderSide(color: study.line, width: 1.5)),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              'Signed in as ${widget.account}',
-              style: TextStyle(color: study.muted, fontSize: 15),
-            ),
-          ),
-          const SizedBox(width: 12),
-          TextButton(
-            style: _quiet(study),
-            onPressed: widget.busy ? null : widget.signOut,
-            child: const Text('Sign out'),
-          ),
-        ],
-      ),
+  Widget _account(Study study) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 12,
+      children: [
+        Text(
+          'Signed in as ${widget.account}',
+          style: TextStyle(color: study.muted, fontSize: 15),
+        ),
+        TextButton(
+          style: _quiet(study),
+          onPressed: widget.busy
+              ? null
+              : () {
+                  FocusScope.of(context).unfocus();
+                  widget.signOut();
+                },
+          child: const Text('Sign out'),
+        ),
+      ],
     ),
   );
 
@@ -745,14 +1087,14 @@ class _ProviderPicker extends StatelessWidget {
           runSpacing: gap,
           children: [
             for (final option in Provider.values)
-              SizedBox(width: width, child: _option(option)),
+              SizedBox(width: width, child: _option(context, option)),
           ],
         );
       },
     ),
   );
 
-  Widget _option(Provider option) {
+  Widget _option(BuildContext context, Provider option) {
     final chosen = option == selected;
     final hint = saved[option];
     return MergeSemantics(
@@ -809,8 +1151,18 @@ class _ProviderPicker extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (chosen)
-                      Icon(Icons.check_rounded, color: study.accent, size: 20),
+                    AnimatedScale(
+                      scale: chosen ? 1 : 0,
+                      curve: Curves.easeOutBack,
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 210),
+                      child: Icon(
+                        Icons.check_rounded,
+                        color: study.accent,
+                        size: 20,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -829,12 +1181,14 @@ class _Payer extends StatelessWidget {
     required this.title,
     required this.details,
     required this.onChoose,
+    this.waitingForRefill = false,
     this.actions = const [],
   });
   final Study study;
   final String title;
   final List<Widget> details, actions;
   final VoidCallback? onChoose;
+  final bool waitingForRefill;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -888,7 +1242,9 @@ class _Payer extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(10),
                         child: Icon(
-                          Icons.arrow_forward_rounded,
+                          waitingForRefill
+                              ? Icons.schedule_rounded
+                              : Icons.arrow_forward_rounded,
                           color: onChoose == null
                               ? study.muted
                               : study.onAccent,
@@ -909,303 +1265,4 @@ class _Payer extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// The study desk. Its lamp is unplugged until something can pay for a lesson;
-/// connecting plugs it in and lights the book.
-class _Desk extends StatelessWidget {
-  const _Desk({required this.study, required this.connected});
-  final Study study;
-  final bool connected;
-
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: connected ? 1 : 0),
-    duration: MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 1100),
-    builder: (context, t, _) =>
-        CustomPaint(painter: _DeskPainter(study, t), size: Size.infinite),
-  );
-}
-
-class _DeskPainter extends CustomPainter {
-  _DeskPainter(this.study, this.t)
-    : dark = study.dark,
-      paper = study.paper,
-      accent = study.accent;
-  final Study study;
-  final double t;
-  final bool dark;
-  final Color paper, accent;
-
-  static const _deskLine = 190.0;
-
-  Color get _coral => dark ? const Color(0xffe58f7e) : const Color(0xffe2745f);
-
-  Color _mix(Color a, Color b, double amount) => Color.lerp(a, b, amount)!;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    canvas.clipRect(Offset.zero & size);
-    // The plug travels first; the light follows once it is in.
-    final plug = Curves.easeInOutCubic.transform((t / .7).clamp(0, 1));
-    final light = Curves.easeOut.transform(((t - .7) / .3).clamp(0, 1));
-
-    final wall = dark
-        ? const Color(0xff372c58)
-        : _mix(study.paper, study.gold, .24);
-    canvas.drawRect(Offset.zero & size, Paint()..color = wall);
-
-    // Drawn in a 340 by 222 frame that stands on the bottom edge.
-    final scale = math.min(size.width / 340, size.height / 222);
-    final tall = size.height - 222 * scale;
-    canvas.translate((size.width - 340 * scale) / 2, tall * .82);
-    canvas.scale(scale);
-    final side = size.width / scale;
-    final desk = Rect.fromLTRB(
-      -side,
-      _deskLine,
-      side * 2,
-      _deskLine + side + tall,
-    );
-    final wood = dark
-        ? const Color(0xff241b3a)
-        : _mix(study.paper, study.ink, .82);
-
-    _window(canvas);
-    _socket(canvas);
-    canvas.drawRect(desk, Paint()..color = wood);
-    if (light > 0) _beam(canvas, light);
-    _book(canvas, light);
-    _cord(canvas, plug);
-    _lamp(canvas, light);
-  }
-
-  void _window(Canvas canvas) {
-    const frame = Rect.fromLTRB(22, 26, 112, 150);
-    final arch = RRect.fromRectAndCorners(
-      frame,
-      topLeft: const Radius.circular(45),
-      topRight: const Radius.circular(45),
-      bottomLeft: const Radius.circular(4),
-      bottomRight: const Radius.circular(4),
-    );
-    canvas.save();
-    canvas.clipRRect(arch);
-    final sky = dark
-        ? const Color(0xff1f2147)
-        : _mix(study.sheet, study.accent, .22);
-    canvas.drawRect(frame, Paint()..color = sky);
-    if (dark) {
-      canvas.drawCircle(const Offset(84, 62), 13, Paint()..color = study.ink);
-      canvas.drawCircle(const Offset(78, 58), 12, Paint()..color = sky);
-      final star = Paint()..color = study.ink;
-      for (final (x, y, r) in const [
-        (42.0, 58.0, 1.6),
-        (58.0, 78.0, 1.2),
-        (38.0, 92.0, 1.2),
-        (94.0, 90.0, 1.5),
-      ]) {
-        canvas.drawCircle(Offset(x, y), r, star);
-      }
-    } else {
-      canvas.drawCircle(const Offset(82, 70), 15, Paint()..color = study.gold);
-    }
-    final hill = Paint()..color = _mix(sky, study.accent, dark ? .22 : .4);
-    canvas.drawOval(const Rect.fromLTRB(-30, 112, 84, 190), hill);
-    hill.color = _mix(sky, study.accent, dark ? .4 : .72);
-    canvas.drawOval(const Rect.fromLTRB(46, 122, 170, 200), hill);
-    canvas.restore();
-
-    final wood = Paint()
-      ..color = dark ? _mix(study.sheet, study.ink, .22) : study.sheet
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 6;
-    canvas.drawRRect(arch, wood);
-    wood.strokeWidth = 3.5;
-    canvas.drawLine(const Offset(67, 26), const Offset(67, 150), wood);
-    canvas.drawLine(const Offset(22, 92), const Offset(112, 92), wood);
-    canvas.drawRRect(
-      RRect.fromLTRBR(13, 149, 121, 158, const Radius.circular(3)),
-      Paint()..color = wood.color,
-    );
-  }
-
-  void _socket(Canvas canvas) {
-    final plate = RRect.fromLTRBR(296, 104, 328, 138, const Radius.circular(8));
-    canvas.drawRRect(
-      plate,
-      Paint()..color = dark ? _mix(study.sheet, study.ink, .22) : study.sheet,
-    );
-    final hole = Paint()..color = _mix(study.paper, study.ink, dark ? .02 : .8);
-    canvas.drawCircle(const Offset(307, 121), 2.4, hole);
-    canvas.drawCircle(const Offset(317, 121), 2.4, hole);
-  }
-
-  void _beam(Canvas canvas, double light) {
-    final beam = Path()
-      ..moveTo(172, 88)
-      ..lineTo(222, 108)
-      ..lineTo(218, _deskLine)
-      ..lineTo(94, _deskLine)
-      ..close();
-    canvas.drawPath(
-      beam,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [
-            study.gold.withValues(alpha: (dark ? .5 : .75) * light),
-            study.gold.withValues(alpha: (dark ? .12 : .3) * light),
-          ],
-        ).createShader(beam.getBounds()),
-    );
-    canvas.drawOval(
-      const Rect.fromLTRB(90, 183, 222, 199),
-      Paint()..color = study.gold.withValues(alpha: (dark ? .4 : .7) * light),
-    );
-  }
-
-  void _book(Canvas canvas, double light) {
-    canvas.save();
-    canvas.translate(156, 0);
-    final cover = Paint()..color = _coral;
-    final page = Paint()
-      ..color = _mix(
-        dark ? _mix(study.sheet, study.ink, .62) : study.sheet,
-        dark ? const Color(0xFFFFF3DC) : study.sheet,
-        light,
-      );
-    final text = Paint()
-      ..color = _mix(page.color, dark ? study.paper : study.ink, .45)
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    for (final flip in const [-1.0, 1.0]) {
-      canvas.save();
-      canvas.scale(flip, 1);
-      canvas.drawPath(
-        Path()
-          ..moveTo(0, 193)
-          ..lineTo(50, 187)
-          ..lineTo(47, 145)
-          ..lineTo(0, 152)
-          ..close(),
-        cover,
-      );
-      canvas.drawPath(
-        Path()
-          ..moveTo(0, 189)
-          ..quadraticBezierTo(20, 178, 45, 183)
-          ..lineTo(42, 141)
-          ..quadraticBezierTo(18, 137, 0, 148)
-          ..close(),
-        page,
-      );
-      for (var line = 0; line < 4; line++) {
-        final y = 151.0 + line * 7.5;
-        canvas.drawLine(
-          Offset(8, y + 2.5),
-          Offset(line == 3 ? 24 : 36, y - (line == 3 ? .5 : 1)),
-          text,
-        );
-      }
-      canvas.restore();
-    }
-    canvas.restore();
-  }
-
-  void _cord(Canvas canvas, double plug) {
-    Offset along(Offset from, Offset to) => Offset.lerp(from, to, plug)!;
-    // It lifts off the desk in an arc rather than cutting straight across.
-    final at =
-        along(const Offset(300, 180), const Offset(312, 121)) -
-        Offset(0, math.sin(plug * math.pi) * 6);
-    final turn = lerpDouble(-1.25, 0, plug)!;
-    final tail = at + Offset(-math.sin(turn), math.cos(turn)) * 11;
-    canvas.drawPath(
-      Path()
-        ..moveTo(252, 186)
-        ..cubicTo(
-          along(const Offset(262, 208), const Offset(276, 212)).dx,
-          along(const Offset(262, 208), const Offset(276, 212)).dy,
-          along(const Offset(270, 172), const Offset(312, 206)).dx,
-          along(const Offset(270, 172), const Offset(312, 206)).dy,
-          tail.dx,
-          tail.dy,
-        ),
-      Paint()
-        ..color = _coral
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.4
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.save();
-    canvas.translate(at.dx, at.dy);
-    canvas.rotate(turn);
-    final out = 9 * (1 - Curves.easeIn.transform(plug));
-    if (out > .2) {
-      final prong = Paint()
-        ..color = dark ? study.ink : _mix(study.paper, study.ink, .45)
-        ..strokeWidth = 2.6
-        ..strokeCap = StrokeCap.round;
-      canvas.drawLine(const Offset(-4, -7), Offset(-4, -7 - out), prong);
-      canvas.drawLine(const Offset(4, -7), Offset(4, -7 - out), prong);
-    }
-    canvas.drawRRect(
-      RRect.fromLTRBR(-10, -8, 10, 9, const Radius.circular(6)),
-      Paint()..color = _coral,
-    );
-    canvas.restore();
-  }
-
-  void _lamp(Canvas canvas, double light) {
-    final body = Paint()..color = study.accent;
-    final arm = Paint()
-      ..color = study.accent
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 6
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(const Offset(236, 182), const Offset(258, 116), arm);
-    canvas.drawLine(const Offset(258, 116), const Offset(212, 72), arm);
-    canvas.drawRRect(
-      RRect.fromRectAndCorners(
-        const Rect.fromLTRB(208, 180, 264, 191),
-        topLeft: const Radius.circular(11),
-        topRight: const Radius.circular(11),
-      ),
-      body,
-    );
-    canvas.drawCircle(const Offset(258, 116), 6, Paint()..color = study.gold);
-
-    canvas.save();
-    canvas.translate(212, 72);
-    canvas.rotate(.38);
-    canvas.drawCircle(
-      const Offset(0, 28),
-      10,
-      Paint()
-        ..color = _mix(_mix(study.sheet, study.ink, .2), study.gold, light),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(-9, -14)
-        ..quadraticBezierTo(0, -22, 9, -14)
-        ..quadraticBezierTo(14, 6, 30, 28)
-        ..lineTo(-30, 28)
-        ..quadraticBezierTo(-14, 6, -9, -14)
-        ..close(),
-      body,
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_DeskPainter old) =>
-      old.t != t ||
-      old.dark != dark ||
-      old.paper != paper ||
-      old.accent != accent;
 }

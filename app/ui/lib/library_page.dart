@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'home_palette.dart';
 import 'study.dart';
 
 /// The open page of a book bound in [cover], with the pages under it showing
@@ -31,8 +32,15 @@ class _PagePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
-    final edge = Color.lerp(study.line, study.ink, study.dark ? .12 : .16)!;
+    final edge = Color.lerp(study.panel, study.lavender, .32)!;
     canvas
+      // It lies a little above the sky.
+      ..drawRRect(
+        RRect.fromLTRBR(4, 14, w - 4, h + 8, const Radius.circular(16)),
+        Paint()
+          ..color = Color(study.dark ? 0x66120c22 : 0x2e3a2644)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+      )
       ..drawRRect(
         RRect.fromLTRBR(0, 6, w, h, const Radius.circular(12)),
         Paint()..color = Color.lerp(cover, Colors.black, .3)!,
@@ -54,7 +62,7 @@ class _PagePainter extends CustomPainter {
         bottomLeft: const Radius.circular(3),
       );
       canvas
-        ..drawRRect(page, Paint()..color = study.sheet)
+        ..drawRRect(page, Paint()..color = study.panel)
         ..drawRRect(
           page,
           Paint()

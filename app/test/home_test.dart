@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learner/auth.dart';
 import 'package:learner/lessons.dart';
@@ -8,6 +9,7 @@ import 'package:learner/main.dart';
 import 'package:learner_ui/home.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'connection_pump.dart';
 import 'connection_test.dart' show Server, LessonFixture, session;
 
 const greeting = (
@@ -116,10 +118,14 @@ void main() {
   });
 
   Future<void> tap(WidgetTester t, String label) async {
+    if (label == 'History') {
+      await t.tap(find.byKey(const ValueKey('Notebook')));
+      await t.pumpThroughConnection();
+    }
     final button = find.text(label);
     await t.ensureVisible(button);
     await t.tap(button);
-    await t.pumpAndSettle();
+    await t.pumpThroughConnection();
   }
 
   Future<void> restart(WidgetTester t) async {
@@ -127,13 +133,13 @@ void main() {
     await t.pumpWidget(
       Learner(auth: server.auth, lessons: tutor, now: () => now),
     );
-    await t.pumpAndSettle();
+    await t.pumpThroughConnection();
   }
 
-  Future<void> choose(WidgetTester t) async {
+  Future<void> openTutor(WidgetTester t) async {
     await restart(t);
-    expect(tutor.opens, isEmpty);
-    await tap(t, 'My OpenAI key');
+    expect(find.byType(TutorChoice), findsNothing);
+    expect(tutor.opens.single.$1, 'openai');
   }
 
   Future<void> hide(WidgetTester t) async {
@@ -141,7 +147,7 @@ void main() {
     change(AppLifecycleState.inactive);
     change(AppLifecycleState.hidden);
     change(AppLifecycleState.paused);
-    await t.pumpAndSettle();
+    await t.pumpThroughConnection();
   }
 
   Future<void> resume(WidgetTester t) async {
@@ -149,8 +155,120 @@ void main() {
     change(AppLifecycleState.hidden);
     change(AppLifecycleState.inactive);
     change(AppLifecycleState.resumed);
-    await t.pumpAndSettle();
+    await t.pumpThroughConnection();
   }
+
+  testWidgets('an expired visit never opens behind connection settings', (
+    t,
+  ) async {
+    await openTutor(t);
+    await t.openConnections();
+    await hide(t);
+    now = now.add(const Duration(hours: 1));
+    await resume(t);
+    expect(tutor.opens, hasLength(1));
+    await tap(t, 'Back to tutor');
+    expect(tutor.opens, hasLength(2));
+  });
+
+  testWidgets('managing connections keeps the same chat and draft', (t) async {
+    await openTutor(t);
+    await t.enterText(find.byType(TextField), 'Keep this draft');
+    await t.openConnections();
+    await tap(t, 'Back to tutor');
+    expect(find.text('Keep this draft'), findsOneWidget);
+    expect(tutor.watches, 1);
+    expect(tutor.opens, hasLength(1));
+    expect(
+      find.byTooltip('Study a file, pasted text or a saved book'),
+      findsOneWidget,
+    );
+    await t.tap(find.byKey(const ValueKey('Notebook')));
+    await t.pumpThroughConnection();
+    for (final section in ['History', 'Library', 'Memory']) {
+      expect(find.text(section), findsOneWidget);
+    }
+  });
+
+  testWidgets('removing the key of an open chat never traps or closes it', (
+    t,
+  ) async {
+    await openTutor(t);
+    final chat = t.state(find.byType(HomeStage));
+    await t.enterText(find.byType(TextField), 'Keep this draft');
+    await t.openConnections();
+    await tap(t, 'Remove');
+    await tap(t, 'Remove key');
+    expect(server.keys, isEmpty);
+    await tap(t, 'Back to tutor');
+    expect(t.state(find.byType(HomeStage)), same(chat));
+    expect(find.text('Keep this draft'), findsOneWidget);
+    expect(tutor.opens, hasLength(1));
+  });
+
+  testWidgets('a failed refresh keeps the known connections and the chat', (
+    t,
+  ) async {
+    await openTutor(t);
+    await t.enterText(find.byType(TextField), 'Keep this draft');
+    server.offline = true;
+    await t.openConnections();
+    expect(find.text('My OpenAI key'), findsOneWidget);
+    expect(find.text('In this chat'), findsOneWidget);
+    server.offline = false;
+    await tap(t, 'Refresh connections');
+    expect(find.text('Refresh connections'), findsNothing);
+    for (var i = 0; i < 12; i++) {
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pump();
+      final focused = FocusManager.instance.primaryFocus!.context!;
+      expect(focused.findAncestorWidgetOfExactType<HomeStage>(), isNull);
+    }
+    await tap(t, 'Back to tutor');
+    expect(find.text('Keep this draft'), findsOneWidget);
+    expect(tutor.opens, hasLength(1));
+  });
+
+  testWidgets('settings opened from the connection choice return to it', (
+    t,
+  ) async {
+    server.keys.add({'provider': 'google', 'hint': '1234'});
+    await restart(t);
+    await tap(t, 'Connections');
+    expect(find.byType(TutorChoice), findsNothing);
+    expect(find.text('Use this connection'), findsNWidgets(2));
+    await tap(t, 'Back to tutor');
+    expect(find.byType(TutorChoice), findsOneWidget);
+    expect(tutor.opens, isEmpty);
+    await tap(t, 'Connections');
+    await t.tap(find.bySemanticsLabel('Use My Google key'));
+    await t.pumpThroughConnection();
+    expect(tutor.opens.single.$1, 'google');
+  });
+
+  testWidgets('a different payer opens a fresh chat only after confirmation', (
+    t,
+  ) async {
+    await openTutor(t);
+    server.keys.add({'provider': 'google', 'hint': '1234'});
+    await restart(t);
+    await t.enterText(find.byType(TextField), 'Keep until confirmed');
+    for (final action in ['Cancel', 'Start new chat']) {
+      await t.tap(find.byKey(const ValueKey('Connections')));
+      await t.pumpThroughConnection();
+      await tap(t, 'My Google key');
+      expect(tutor.opens, hasLength(2));
+      await tap(t, action);
+      if (action == 'Cancel') {
+        expect(find.text('Keep until confirmed'), findsOneWidget);
+        expect(tutor.opens, hasLength(2));
+      }
+    }
+    expect(tutor.opens, hasLength(3));
+    expect(tutor.opens.last.$1, 'google');
+    expect(tutor.opens.last.$2, isNot(tutor.opens.first.$2));
+    expect(find.text('Keep until confirmed'), findsNothing);
+  });
 
   final first = {
     'threadId': 'original',
@@ -158,6 +276,23 @@ void main() {
     'provider': 'trial',
     'lastActivityAt': 1767225600000.0,
   };
+
+  testWidgets('browsing history keeps the same conversation and draft', (
+    t,
+  ) async {
+    server.pages.add(([first], true, 'end'));
+    await openTutor(t);
+    final chat = t.state(find.byType(HomeStage));
+    await t.enterText(find.byType(TextField), 'Check the second example');
+    await tap(t, 'History');
+    expect(find.text('Resume lesson'), findsOneWidget);
+    expect(find.text('Pick up a previous lesson'), findsNothing);
+    expect(find.byType(HomeStage), findsNothing);
+    await tap(t, 'Home');
+    expect(t.state(find.byType(HomeStage)), same(chat));
+    expect(find.text('Check the second example'), findsOneWidget);
+    expect(tutor.watches, 1);
+  });
 
   for (final size in [const Size(320, 568), const Size(1280, 800)]) {
     testWidgets(
@@ -178,11 +313,11 @@ void main() {
             'end',
           ),
         ]);
-        await choose(t);
+        await openTutor(t);
         expect(server.cursors, isEmpty);
         await tap(t, 'History');
         expect(find.text(greeting.text), findsNothing);
-        expect(find.text('Hosted trial'), findsOneWidget);
+        expect(find.text('Hosted credit'), findsOneWidget);
         await tap(t, 'Show older lessons');
         expect(server.cursors, [null, 'a', 'b', 'c', 'd']);
         expect(find.text('Dot plots'), findsOneWidget);
@@ -193,7 +328,7 @@ void main() {
         expect(tutor.calls, ['watch original']);
         expect(tutor.starts, isEmpty);
         expect(tutor.sends, isEmpty);
-        expect(find.text('Hosted trial'), findsOneWidget);
+        expect(find.text('Hosted credit'), findsOneWidget);
         expect(await server.auth.activeLesson('sam'), (
           provider: 'trial',
           threadId: 'original',
@@ -202,7 +337,7 @@ void main() {
         await restart(t);
         expect(tutor.calls, ['watch original', 'watch original']);
         await t.tap(find.byTooltip('Leave lesson'));
-        await t.pumpAndSettle();
+        await t.pumpThroughConnection();
         expect(tutor.opens, [tutor.opens.first, tutor.opens.first]);
         expect(find.text(greeting.text), findsOneWidget);
         expect(await server.auth.activeLesson('sam'), isNull);
@@ -213,7 +348,7 @@ void main() {
   testWidgets(
     'missing list endpoint recovers in place and preserves the home draft',
     (t) async {
-      await choose(t);
+      await openTutor(t);
       await t.enterText(find.byType(TextField), 'unfinished');
       await tap(t, 'History');
       expect(find.text('Recent lessons are unavailable.'), findsOneWidget);
@@ -230,7 +365,7 @@ void main() {
     t,
   ) async {
     server.pages.add(([first], false, 'more'));
-    await choose(t);
+    await openTutor(t);
     await tap(t, 'History');
     await tap(t, 'Show older lessons');
     expect(find.text('Dot plots'), findsOneWidget);
@@ -240,7 +375,7 @@ void main() {
     expect(find.text('Dot plots'), findsOneWidget);
     expect(find.text('Try again'), findsNothing);
     await t.binding.handlePopRoute();
-    await t.pumpAndSettle();
+    await t.pumpThroughConnection();
     expect(find.text(greeting.text), findsOneWidget);
   });
 
@@ -248,7 +383,7 @@ void main() {
     t,
   ) async {
     server.pages.add(([first], false, 'more'));
-    await choose(t);
+    await openTutor(t);
     await tap(t, 'History');
     server.reject = 560;
     await tap(t, 'Show older lessons');
@@ -262,7 +397,7 @@ void main() {
     t,
   ) async {
     server.pages.add(([first], true, 'end'));
-    await choose(t);
+    await openTutor(t);
     await tap(t, 'History');
     await tap(t, 'Dot plots');
     server.id = 'alex';
@@ -280,7 +415,7 @@ void main() {
         ([], false, 'a'),
         ([first], true, 'end'),
       ]);
-      await choose(t);
+      await openTutor(t);
       await tap(t, 'History');
       await tap(t, 'Show older lessons');
       expect(server.cursors, [null, 'a']);
@@ -294,11 +429,11 @@ void main() {
     'an inaccessible thread clears the resume reference and returns home',
     (t) async {
       server.pages.add(([first], true, 'end'));
-      await choose(t);
+      await openTutor(t);
       await tap(t, 'History');
       await tap(t, 'Dot plots');
       tutor.feed.addError(LessonFailure.inaccessible);
-      await t.pumpAndSettle();
+      await t.pumpThroughConnection();
       expect(tutor.calls, ['watch original']);
       expect(await server.auth.activeLesson('sam'), isNull);
       expect(tutor.opens.toSet(), hasLength(1));
@@ -309,18 +444,18 @@ void main() {
   testWidgets(
     'tutor opens, learner revises, Start only watches the committed lesson',
     (t) async {
-      await choose(t);
+      await openTutor(t);
       expect(find.text(greeting.text), findsOneWidget);
       await t.enterText(find.byType(TextField), 'Stats');
       await t.pump();
       await tap(t, 'Send');
       tutor.next(plan);
-      await t.pumpAndSettle();
+      await t.pumpThroughConnection();
       expect(find.text('15 min'), findsOneWidget);
       final alternative = find.textContaining('Plots', findRichText: true).last;
       await t.ensureVisible(alternative);
       await t.tap(alternative);
-      await t.pumpAndSettle();
+      await t.pumpThroughConnection();
       expect(tutor.sends, ['Stats', 'Let’s try Plots instead.']);
       expect(tutor.starts, isEmpty);
       tutor.next((
@@ -330,16 +465,16 @@ void main() {
         minutes: null,
         alternatives: [],
       ));
-      await t.pumpAndSettle();
+      await t.pumpThroughConnection();
       await t.tap(find.text('Start'));
       await t.tap(find.text('Start'));
-      await t.pumpAndSettle();
+      await t.pumpThroughConnection();
       expect(tutor.starts, [('home', 'v2')]);
       expect(tutor.calls, ['watch lesson']);
       expect(find.byType(LessonEntrance), findsOneWidget);
       expect(find.text('Your request'), findsNothing);
       tutor.feed.add([greeting]);
-      await t.pumpAndSettle();
+      await t.pumpThroughConnection();
       expect(find.text(greeting.text), findsOneWidget);
       expect(find.text('Your answer'), findsOneWidget);
       now = now.add(const Duration(days: 2));
@@ -353,10 +488,10 @@ void main() {
   testWidgets('retry the greeting only by request and keep the original home', (
     t,
   ) async {
-    await choose(t);
+    await openTutor(t);
     tutor.home.add([]);
     tutor.home.addError(ReplyFailure.refused);
-    await t.pumpAndSettle();
+    await t.pumpThroughConnection();
     expect(tutor.retries, isEmpty);
     await tap(t, 'Retry reply');
     expect(tutor.retries, ['home']);
@@ -368,9 +503,9 @@ void main() {
   testWidgets('shortening a lesson asks first and preserves an unsent draft', (
     t,
   ) async {
-    await choose(t);
+    await openTutor(t);
     tutor.next(plan);
-    await t.pumpAndSettle();
+    await t.pumpThroughConnection();
     await t.enterText(find.byType(TextField), 'My own plan');
     await t.pump();
     await tap(t, 'Only 5 minutes?');
@@ -388,7 +523,7 @@ void main() {
       scope: null,
       alternatives: [],
     ));
-    await t.pumpAndSettle();
+    await t.pumpThroughConnection();
     expect(find.text('Only 5 minutes?'), findsNothing);
     await tap(t, 'Start');
     expect(tutor.starts, [('home', 'short')]);
@@ -397,10 +532,10 @@ void main() {
   testWidgets(
     'restart retries only the original pending pair after an ambiguous Start',
     (t) async {
-      await choose(t);
+      await openTutor(t);
       tutor.failure = AuthFailure.unavailable;
       tutor.next(plan);
-      await t.pumpAndSettle();
+      await t.pumpThroughConnection();
       await tap(t, 'Start');
       await restart(t);
       expect(tutor.opens, hasLength(1));
@@ -414,14 +549,14 @@ void main() {
   testWidgets(
     'leaving a started lesson reuses the visit and retires its Start',
     (t) async {
-      await choose(t);
+      await openTutor(t);
       tutor.next(plan);
-      await t.pumpAndSettle();
+      await t.pumpThroughConnection();
       await tap(t, 'Start');
       await t.tap(find.byTooltip('Leave lesson'));
-      await t.pumpAndSettle();
+      await t.pumpThroughConnection();
       tutor.next(plan);
-      await t.pumpAndSettle();
+      await t.pumpThroughConnection();
       expect(tutor.opens.toSet(), hasLength(1));
       expect(find.text('Start'), findsNothing);
       expect(await server.auth.activeLesson('sam'), isNull);
@@ -443,7 +578,7 @@ void main() {
   testWidgets(
     'unversioned plans keep chat and direct entry available without Start',
     (t) async {
-      await choose(t);
+      await openTutor(t);
       tutor.next((
         id: null,
         pick: plan.pick,
@@ -451,7 +586,7 @@ void main() {
         minutes: 15,
         alternatives: plan.alternatives,
       ));
-      await t.pumpAndSettle();
+      await t.pumpThroughConnection();
       expect(find.text('Averages'), findsOneWidget);
       expect(find.text('Start'), findsNothing);
       await tap(t, 'Enter a lesson directly');
@@ -464,9 +599,9 @@ void main() {
   testWidgets(
     'home expiry clears the visit and stops watching before sign-in',
     (t) async {
-      await choose(t);
+      await openTutor(t);
       tutor.home.addError(AuthFailure.expired);
-      await t.pumpAndSettle();
+      await t.pumpThroughConnection();
       expect(find.text('Send code'), findsOneWidget);
       expect(tutor.home.hasListener, isFalse);
       expect(await server.auth.storage.readAll(), isEmpty);
@@ -476,10 +611,10 @@ void main() {
   testWidgets(
     'a rejected Start keeps its payer and never starts a manual lesson',
     (t) async {
-      await choose(t);
+      await openTutor(t);
       tutor.failure = LessonRejection.missingKey;
       tutor.next(plan);
-      await t.pumpAndSettle();
+      await t.pumpThroughConnection();
       await tap(t, 'Start');
       expect(find.text(LessonRejection.missingKey.message), findsOneWidget);
       expect(tutor.calls, isEmpty);
@@ -489,10 +624,10 @@ void main() {
   );
 
   testWidgets('stale proposal needs another confirmation', (t) async {
-    await choose(t);
+    await openTutor(t);
     tutor.failure = HomeFailure.changed;
     tutor.next(plan);
-    await t.pumpAndSettle();
+    await t.pumpThroughConnection();
     await tap(t, 'Start');
     expect(tutor.watches, 2);
     expect(find.textContaining('plan changed'), findsOneWidget);
@@ -504,7 +639,7 @@ void main() {
     'History survives a short switch but an hour away opens a visible fresh home',
     (t) async {
       server.pages.add(([first], false, 'more'));
-      await choose(t);
+      await openTutor(t);
       await tap(t, 'History');
       await hide(t);
       now = now.add(const Duration(minutes: 59));
@@ -528,7 +663,7 @@ void main() {
   testWidgets(
     'foreground time is ignored, short background preserves draft, exact hour resets',
     (t) async {
-      await choose(t);
+      await openTutor(t);
       await t.enterText(find.byType(TextField), 'unfinished');
       now = now.add(const Duration(days: 1));
       await hide(t);
@@ -550,7 +685,7 @@ void main() {
     'open retry and restart use the persisted visit key until an hour away',
     (t) async {
       tutor.lost = true;
-      await choose(t);
+      await openTutor(t);
       tutor.lost = false;
       await tap(t, 'Reconnect');
       await hide(t);
@@ -566,27 +701,48 @@ void main() {
       await resume(t);
       await restart(t);
       expect(tutor.opens.last, isNot(tutor.opens.first));
-      await tap(t, 'Connections');
+      await t.openConnections();
       await tap(t, 'Sign out');
       expect(await server.auth.storage.readAll(), isEmpty);
     },
   );
 
-  testWidgets('missing payer and another learner never inherit a connection', (
-    t,
-  ) async {
-    await choose(t);
-    server.keys = [
-      {'provider': 'google', 'hint': '1234'},
-    ];
-    await restart(t);
-    expect(find.text('Model connected'), findsOneWidget);
-    server.id = 'someone else';
-    server.keys = [
-      {'provider': 'openai', 'hint': '1234'},
-    ];
-    await restart(t);
-    expect(tutor.opens, hasLength(1));
-    expect(await server.auth.storage.readAll(), session);
-  });
+  testWidgets(
+    'the only available key starts a fresh visit after a payer or account change',
+    (t) async {
+      await openTutor(t);
+      server.keys = [
+        {'provider': 'google', 'hint': '1234'},
+      ];
+      await restart(t);
+      expect(find.byType(TutorChoice), findsNothing);
+      expect(tutor.opens.last.$1, 'google');
+      server.id = 'someone else';
+      server.keys = [
+        {'provider': 'openai', 'hint': '1234'},
+      ];
+      await restart(t);
+      expect(tutor.opens.map((call) => call.$1), [
+        'openai',
+        'google',
+        'openai',
+      ]);
+      expect(tutor.opens.map((call) => call.$2).toSet(), hasLength(3));
+      expect((await server.auth.homeVisit(server.id))?.provider, 'openai');
+    },
+  );
+
+  testWidgets(
+    'multiple keys retain a usable preference and ask if it disappears',
+    (t) async {
+      await openTutor(t);
+      server.keys.add({'provider': 'google', 'hint': '1234'});
+      await restart(t);
+      expect(tutor.opens.last, tutor.opens.first);
+      server.keys.first = {'provider': 'anthropic', 'hint': '4321'};
+      await restart(t);
+      expect(find.byType(TutorChoice), findsOneWidget);
+      expect(tutor.opens, hasLength(2));
+    },
+  );
 }

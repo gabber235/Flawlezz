@@ -1,0 +1,71 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'auth.dart';
+import 'network_lesson.dart';
+
+/// Unsaved work and the revision it was based on.
+typedef SceneDraft = ({int revision, String scene});
+
+/// Keeps unsaved scenes of one account on this device, in the encrypted
+/// storage that also holds the session. They survive a restart and an expired
+/// session, and are only ever read back for the same deployment, account and
+/// lesson.
+///
+/// Best effort: a locked or full store never throws and never takes longer
+/// than [patience], so saving online goes on without it.
+class SceneDrafts {
+  SceneDrafts(this._auth, this._accountId);
+
+  static const patience = Duration(seconds: 5);
+
+  final Auth _auth;
+  final String _accountId;
+
+  /// Opaque ids only. The scene itself is in the encrypted value.
+  String _key(String threadId) =>
+      'flawlezz.scene.${jsonEncode([_auth.site.origin, _auth.deployment.origin, _accountId, threadId])}';
+
+  NetworkDraft network(String threadId) =>
+      NetworkDraft(_auth.storage, '${_key(threadId)}.network');
+
+  /// The draft of a lesson. Call it only after the server has confirmed that
+  /// the lesson belongs to this account.
+  Future<SceneDraft?> read(String threadId) async {
+    try {
+      final raw = await _auth.storage
+          .read(key: _key(threadId))
+          .timeout(patience);
+      if (raw == null) return null;
+      if (jsonDecode(raw) case {
+        'revision': final int revision,
+        'scene': final String scene,
+      } when revision >= 0) {
+        return (revision: revision, scene: scene);
+      }
+    } on Exception {
+      // Without a readable draft the saved scene still opens.
+    }
+    return null;
+  }
+
+  /// Returns whether [draft] is now kept on this device.
+  Future<bool> write(String threadId, SceneDraft draft) => _try(
+    () => _auth.storage.write(
+      key: _key(threadId),
+      value: jsonEncode({'revision': draft.revision, 'scene': draft.scene}),
+    ),
+  );
+
+  Future<bool> clear(String threadId) =>
+      _try(() => _auth.storage.delete(key: _key(threadId)));
+
+  Future<bool> _try(Future<void> Function() change) async {
+    try {
+      await change().timeout(patience);
+      return true;
+    } on Exception {
+      return false;
+    }
+  }
+}

@@ -11,6 +11,12 @@ import 'auth.dart';
 
 export 'package:learner_ui/conversation.dart';
 
+/// One saved scene. Its text belongs to the app and is opaque to the server.
+typedef SceneCheckpoint = ({int revision, String scene});
+
+/// On a conflict nothing was saved and [revision] is the newest one there is.
+typedef SceneReceipt = ({int revision, bool conflict});
+
 typedef LessonPage = ({List<RecentLesson> lessons, String? next});
 
 enum ReplyFailure implements Exception { refused }
@@ -109,6 +115,44 @@ class Lessons {
   /// before offering another send. HTTP keeps writes out of socket replay.
   Future<void> send(String threadId, String text) async {
     await _mutation('lessons:send', {'threadId': threadId, 'text': text});
+  }
+
+  /// The newest scene of the lesson, or null when none was saved.
+  Future<SceneCheckpoint?> loadScene(String threadId) async {
+    final client = Convex(_auth, await _auth.jwt());
+    final saved = await client.query('scenes:load', {'threadId': threadId});
+    return switch (saved) {
+      null => null,
+      {'revision': final num revision, 'scene': final String scene}
+          when revision >= 1 =>
+        (revision: revision.toInt(), scene: scene),
+      _ => throw AuthFailure.unavailable,
+    };
+  }
+
+  /// Saves [scene] if [expectedRevision] is still the newest, 0 before the
+  /// first save. After a lost response, repeat the call with exactly the same
+  /// arguments. The server saves one [operationId] at most once.
+  Future<SceneReceipt> saveScene(
+    String threadId, {
+    required int expectedRevision,
+    required String operationId,
+    required String scene,
+  }) async {
+    final client = Convex(_auth, await _auth.jwt());
+    final receipt = await client.mutation('scenes:save', {
+      'threadId': threadId,
+      'expectedRevision': expectedRevision,
+      'operationId': operationId,
+      'scene': scene,
+    });
+    if (receipt case {
+      'revision': final num revision,
+      'conflict': final bool conflict,
+    }) {
+      return (revision: revision.toInt(), conflict: conflict);
+    }
+    throw AuthFailure.unavailable;
   }
 
   Future<String> _mutation(String path, Map<String, Object> args) async {
@@ -405,6 +449,8 @@ String? _activity(Object? value) => switch (value) {
   'updating_profile' => 'Updating your study plan…',
   'proposing' => 'Planning your next lesson…',
   'asking' => 'Preparing a question…',
+  'searching' => 'Looking up sources…',
+  'drawing' => 'Drawing on the canvas…',
   _ => null,
 };
 

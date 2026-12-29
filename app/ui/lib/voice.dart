@@ -1,0 +1,371 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+sealed class VoiceEvent {
+  const VoiceEvent();
+}
+
+/// Everything heard since this dictation started, replacing earlier versions.
+class VoiceTranscript extends VoiceEvent {
+  const VoiceTranscript(this.text);
+  final String text;
+}
+
+class VoiceEnded extends VoiceEvent {
+  const VoiceEnded();
+}
+
+class VoiceFailed extends VoiceEvent {
+  const VoiceFailed(this.message);
+  final String message;
+}
+
+typedef VoiceListener = void Function(VoiceEvent event);
+
+/// The microphone and the reading voice of this computer.
+///
+/// There is one of each, so there is one session at a time. Opening another
+/// ends the first, which also keeps the reading voice out of the microphone.
+/// Events of a closed session never reach a listener.
+class VoiceDevice {
+  static final shared = VoiceDevice();
+  static const _channel = MethodChannel('flawlezz/voice');
+
+  int _last = 0;
+  ({int id, VoiceListener listener})? _session;
+
+  /// Whether this kind of computer has speech at all.
+  static bool get supported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+
+  /// Gets speech recognition ready, which can take a while the first time.
+  /// It never opens the microphone or asks for permission. Completes with why
+  /// it failed, or null once it is ready.
+  Future<String?> prepare() => _attempt('prepare');
+
+  /// Gives up on [prepare]. Nothing is listening yet, so nothing can go wrong
+  /// that the learner should know about.
+  void abandon() {
+    if (_session == null) unawaited(_attempt('cancel'));
+  }
+
+  /// Completes with whether the microphone is on for this session.
+  Future<bool> start(VoiceListener listener) => _open(listener, 'start');
+
+  Future<bool> speak(VoiceListener listener, String text) =>
+      _open(listener, 'speak', {'text': text});
+
+  Future<bool> _open(
+    VoiceListener listener,
+    String method, [
+    Map<String, Object> arguments = const {},
+  ]) async {
+    _channel.setMethodCallHandler(_receive);
+    final before = _session;
+    final id = ++_last;
+    _session = (id: id, listener: listener);
+    if (before != null) {
+      unawaited(_invoke('cancel', before));
+      before.listener(const VoiceEnded());
+    }
+    final failure = await _attempt(method, {...arguments, 'id': id});
+    if (_session?.id != id) return false;
+    if (failure != null) {
+      _session = null;
+      listener(VoiceFailed(failure));
+    }
+    return failure == null;
+  }
+
+  /// Ends dictation after its last words. [VoiceEnded] follows them.
+  void stop(VoiceListener listener) {
+    final session = _session;
+    if (session?.listener == listener) unawaited(_invoke('stop', session!));
+  }
+
+  /// Ends the session of [listener] at once, without further events unless
+  /// the computer reports that it could not.
+  void cancel(VoiceListener listener) {
+    final session = _session;
+    if (session?.listener != listener) return;
+    _session = null;
+    unawaited(_invoke('cancel', session!));
+  }
+
+  /// Ends [session] when the computer refuses [method]. A newer session has
+  /// replaced it on the computer too, so then the refusal no longer matters.
+  Future<void> _invoke(
+    String method,
+    ({int id, VoiceListener listener}) session,
+  ) async {
+    final failure = await _attempt(method);
+    if (failure == null || _last != session.id) return;
+    _session = null;
+    session.listener(VoiceFailed(failure));
+  }
+
+  Future<String?> _attempt(String method, [Object? arguments]) async {
+    try {
+      await _channel.invokeMethod<void>(method, arguments);
+      return null;
+    } on PlatformException catch (error) {
+      return error.message ?? _unavailable;
+    } on MissingPluginException {
+      return _unavailable;
+    }
+  }
+
+  static const _unavailable =
+      'Speech is unavailable right now. You can keep typing.';
+
+  Future<void> _receive(MethodCall call) async {
+    final session = _session;
+    final data = call.arguments;
+    if (session == null || data is! Map || data['id'] != session.id) return;
+    switch (call.method) {
+      case 'transcript':
+        if (data['text'] case final String text) {
+          session.listener(VoiceTranscript(text));
+        }
+      case 'ended':
+        _session = null;
+        session.listener(const VoiceEnded());
+      case 'error':
+        _session = null;
+        final message = data['message'];
+        session.listener(
+          VoiceFailed(message is String ? message : _unavailable),
+        );
+    }
+  }
+}
+
+enum VoicePhase { idle, preparing, starting, listening, finishing, reading }
+
+/// Speech for one screen: dictation into its draft and reading aloud.
+///
+/// Dictation only ever writes to the draft. Nothing here sends it. Words that
+/// were already typed stay around the dictated ones, and any other change to
+/// the draft ends dictation, so a late transcript cannot undo an edit.
+/// Listeners hear about [phase] and [message], not about each word.
+class VoiceController extends ChangeNotifier {
+  VoiceController([VoiceDevice? device])
+    : _device = device ?? VoiceDevice.shared;
+
+  /// How long after a tap the microphone may still turn on by itself. Beyond
+  /// it the learner has moved on, and is asked to tap again.
+  static const patience = Duration(milliseconds: 1500);
+
+  final VoiceDevice _device;
+  late final VoiceListener _listener = _receive;
+  bool _disposed = false;
+
+  VoicePhase get phase => _phase;
+  VoicePhase _phase = VoicePhase.idle;
+
+  /// Why speech ended, when the learner did not end it.
+  String? get message => _message;
+  String? _message;
+
+  bool get available => VoiceDevice.supported;
+
+  /// Whether getting ready takes so long that it will not lead to listening
+  /// without another tap.
+  bool get warming => _phase == VoicePhase.preparing && _patience == null;
+  Timer? _patience;
+
+  /// Marks the latest [dictate], so that an abandoned one cannot continue.
+  int _attempt = 0;
+
+  bool get hasStatus => _phase != VoicePhase.idle || _message != null;
+  bool get reading => _phase == VoicePhase.reading;
+
+  /// Whether the microphone is on, turning on, or its words still arriving.
+  /// Getting ready is none of these: typing and sending go on as usual.
+  bool get dictating => switch (_phase) {
+    VoicePhase.starting || VoicePhase.listening || VoicePhase.finishing => true,
+    VoicePhase.idle || VoicePhase.preparing || VoicePhase.reading => false,
+  };
+
+  // The draft that dictation writes to, and what surrounds the new words.
+  TextEditingController? _draft;
+  late TextEditingValue _original;
+  late String _head, _tail, _written;
+
+  /// Listens at the caret of [draft], or at its end without one.
+  ///
+  /// Recognition gets ready first. When that takes longer than [patience], or
+  /// the learner turns to something else, the microphone stays off and
+  /// [message] says that it is ready.
+  Future<void> dictate(TextEditingController draft) async {
+    if (dictating || _phase == VoicePhase.preparing || !available) return;
+    silence();
+    final attempt = ++_attempt;
+    final text = draft.text;
+    _patience = Timer(patience, _loseInterest);
+    _become(VoicePhase.preparing);
+    final failure = await _device.prepare();
+    if (_disposed || attempt != _attempt) return;
+    final wanted = !warming && draft.text == text;
+    _endPatience();
+    if (failure != null) return _become(VoicePhase.idle, failure);
+    if (!wanted) {
+      return _become(VoicePhase.idle, 'Microphone ready. Tap to speak.');
+    }
+    await _listen(draft);
+  }
+
+  void _endPatience() {
+    _patience?.cancel();
+    _patience = null;
+  }
+
+  void _loseInterest() {
+    _endPatience();
+    notifyListeners();
+  }
+
+  Future<void> _listen(TextEditingController draft) async {
+    final text = draft.text;
+    final at = draft.selection.isValid ? draft.selection.end : text.length;
+    _original = draft.value.copyWith(composing: TextRange.empty);
+    _head = text.substring(0, at);
+    _tail = text.substring(at);
+    _written = text;
+    _draft = draft..addListener(_edited);
+    _become(VoicePhase.starting);
+    final on = await _device.start(_listener);
+    if (on && _phase == VoicePhase.starting) _become(VoicePhase.listening);
+  }
+
+  /// Ends dictation and keeps its words, including the last ones spoken.
+  void stop() {
+    switch (_phase) {
+      case VoicePhase.preparing || VoicePhase.starting || VoicePhase.reading:
+        silence();
+      case VoicePhase.listening:
+        _become(VoicePhase.finishing);
+        _device.stop(_listener);
+      case VoicePhase.idle || VoicePhase.finishing:
+        break;
+    }
+  }
+
+  /// Ends dictation and puts the draft back as it was before. While speech
+  /// is only getting ready this gives up on that instead.
+  void discard() {
+    if (_phase == VoicePhase.preparing) {
+      silence();
+      _device.abandon();
+      return;
+    }
+    if (!dictating) return;
+    final draft = _draft!;
+    final original = _original;
+    silence();
+    draft.value = original;
+  }
+
+  Future<void> read(String text) async {
+    if (dictating || !available || text.trim().isEmpty) return;
+    silence();
+    _become(VoicePhase.reading);
+    await _device.speak(_listener, text);
+  }
+
+  /// Ends listening and reading at once. Words already shown stay. Speech
+  /// that is getting ready may finish that, but will not listen.
+  void silence() {
+    if (_phase == VoicePhase.idle) return;
+    _attempt++;
+    _endPatience();
+    _device.cancel(_listener);
+    _become(VoicePhase.idle);
+  }
+
+  /// Ends listening when the learner turns to another app.
+  ///
+  /// The permission question also takes the focus, so a microphone that is
+  /// still turning on is left alone, and so are the last words being written.
+  void loseFocus() {
+    if (_phase == VoicePhase.preparing) return _loseInterest();
+    if (_phase != VoicePhase.listening) return;
+    _device.cancel(_listener);
+    _become(VoicePhase.idle, 'Listening stopped when you left Flawlezz.');
+  }
+
+  /// Ends speech when the app is out of sight. Getting ready goes on, so that
+  /// the learner can return to a microphone that works.
+  void hide() => _phase == VoicePhase.preparing ? _loseInterest() : silence();
+
+  void dismiss() {
+    if (_message != null) _become(_phase);
+  }
+
+  void _become(VoicePhase next, [String? message]) {
+    if (next == VoicePhase.idle || next == VoicePhase.reading) _release();
+    _phase = next;
+    _message = message;
+    notifyListeners();
+  }
+
+  void _release() {
+    _draft?.removeListener(_edited);
+    _draft = null;
+  }
+
+  void _receive(VoiceEvent event) {
+    if (_disposed) return;
+    switch (event) {
+      case VoiceTranscript(:final text):
+        if (!dictating) return;
+        _write(text.trim());
+        if (_phase == VoicePhase.starting) _become(VoicePhase.listening);
+      case VoiceEnded():
+        final heard = dictating && _written != _original.text;
+        _become(VoicePhase.idle, switch (_phase) {
+          VoicePhase.idle || VoicePhase.preparing || VoicePhase.reading => null,
+          _ when !heard => 'No words were heard. Try again, or type instead.',
+          VoicePhase.finishing => null,
+          _ => 'Listening stopped. Your words are in the draft.',
+        });
+      case VoiceFailed(:final message):
+        _become(VoicePhase.idle, message);
+    }
+  }
+
+  void _write(String words) {
+    final before = _head.isEmpty || _head.trimRight() != _head ? '' : ' ';
+    final after = _tail.isEmpty || RegExp(r'^[\s.,;:!?)]').hasMatch(_tail)
+        ? ''
+        : ' ';
+    final value = words.isEmpty
+        ? _original
+        : TextEditingValue(
+            text: '$_head$before$words$after$_tail',
+            selection: TextSelection.collapsed(
+              offset: _head.length + before.length + words.length,
+            ),
+          );
+    _written = value.text;
+    _draft!.value = value;
+  }
+
+  void _edited() {
+    if (_draft!.text == _written) return;
+    _device.cancel(_listener);
+    _become(VoicePhase.idle, 'Listening stopped because you edited the draft.');
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _endPatience();
+    _release();
+    _device.cancel(_listener);
+    super.dispose();
+  }
+}

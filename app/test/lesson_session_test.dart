@@ -1,9 +1,17 @@
 import 'dart:async';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/testing.dart';
 import 'package:learner/auth.dart';
 import 'package:learner/lesson_session.dart';
 import 'package:learner/lessons.dart';
+import 'package:learner/scene_draft.dart';
+import 'package:learner/scene_session.dart';
+import 'package:learner_ui/composition/audible_workbench.dart';
+import 'package:learner_ui/composition/bench/circuit.dart';
+import 'package:learner_ui/composition/network/surface.dart';
+import 'package:learner_ui/question.dart';
 import 'package:learner_ui/sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/test_fonts.dart';
@@ -19,6 +27,33 @@ class _Lessons extends Fake implements Lessons {
     expect(home, isFalse);
     retries.add(threadId);
     if (rejection case final reason?) throw reason;
+  }
+
+  SceneCheckpoint? savedScene;
+  int sceneLoads = 0;
+  bool sceneOffline = false;
+  bool sceneConflict = false;
+  final sceneSaves = <String>[];
+
+  @override
+  Future<SceneCheckpoint?> loadScene(String threadId) async {
+    sceneLoads++;
+    return savedScene;
+  }
+
+  @override
+  Future<SceneReceipt> saveScene(
+    String threadId, {
+    required int expectedRevision,
+    required String operationId,
+    required String scene,
+  }) async {
+    sceneSaves.add(scene);
+    if (sceneOffline) throw AuthFailure.unavailable;
+    if (sceneConflict && savedScene!.revision != expectedRevision) {
+      return (revision: savedScene!.revision, conflict: true);
+    }
+    return (revision: expectedRevision + 1, conflict: false);
   }
 
   late StreamController<List<Turn>> controller;
@@ -53,6 +88,12 @@ class _Lessons extends Fake implements Lessons {
   }
 }
 
+Auth testAuth() => Auth(
+  MockClient((_) async => fail('Unexpected request')),
+  site: Uri.parse('https://example.test'),
+  deployment: Uri.parse('https://api.example.test'),
+);
+
 Turn request(int order, String text) => (
   order: order,
   step: 0,
@@ -82,8 +123,11 @@ void main() {
     bool resume = false,
     bool wide = false,
     Future<void> Function(String)? onStarted,
+    SceneMode scenes = SceneMode.off,
+    SceneDrafts? drafts,
+    SceneCheckpoint? savedScene,
   }) async {
-    lessons = _Lessons();
+    lessons = _Lessons()..savedScene = savedScene;
     left = null;
     carried = null;
     t.view
@@ -95,9 +139,18 @@ void main() {
         palette: StagePalette.day,
         child: MaterialApp(
           theme: learnerTheme(StagePalette.day),
+          // The bird on the bench never stops moving by itself.
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(disableAnimations: scenes != SceneMode.off),
+            child: child!,
+          ),
           home: LessonSession(
             lessons: lessons,
             provider: 'trial',
+            scenes: scenes,
+            drafts: drafts,
             threadId: resume ? 'thread' : null,
             openingTopic: resume ? null : 'Shadows',
             onStarted: onStarted ?? (_) async {},
@@ -115,6 +168,308 @@ void main() {
   Future<void> tap(WidgetTester t, Finder finder) async {
     await t.tap(finder);
     await t.pumpAndSettle();
+  }
+
+  testWidgets('a sketch made before the first send stays on the new lesson', (
+    t,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final drafts = SceneDrafts(testAuth(), 'learner');
+    await open(t, drafts: drafts);
+    await t.pumpAndSettle();
+    final surface = find.byType(DeskSurface);
+    final drawing = t.widget<DeskSurface>(surface).take;
+    await t.drag(surface, const Offset(50, 20));
+    await t.pumpAndSettle();
+    expect(drawing.ink, hasLength(1));
+    expect(lessons.starts, isEmpty);
+    await tap(t, find.byTooltip('Send request'));
+    lessons.controller.add([request(0, 'Shadows'), reply(0, 'How tall?')]);
+    await t.pumpAndSettle();
+    expect(t.widget<DeskSurface>(surface).take, same(drawing));
+    expect((await drafts.network('thread').read()).current.ink, hasLength(1));
+    expect(lessons.sends, ['Shadows']);
+  });
+
+  testWidgets('a live diagram waits for the pen and respects Undo on resume', (
+    t,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final drafts = SceneDrafts(testAuth(), 'learner');
+    await open(t, resume: true, drafts: drafts, wide: true);
+    final first = [
+      request(0, 'Help me with forces'),
+      reply(0, 'Draw a slope.'),
+    ];
+    lessons.controller.add(first);
+    await t.pumpAndSettle();
+    final surface = find.byType(DeskSurface);
+    final original = t.widget<DeskSurface>(surface).take;
+    final pen = await t.startGesture(t.getCenter(surface));
+    await pen.moveBy(const Offset(90, -40));
+    final diagram = StudyQuestion.tryParse({
+      'kind': 'diagram',
+      'title': 'Incline',
+      'description': 'A ramp slopes up to the right.',
+      'prompt': 'Where would you draw the normal?',
+      'lines': [
+        {'x1': 40, 'y1': 250, 'x2': 540, 'y2': 80},
+      ],
+      'labels': [
+        {'x': 260, 'y': 115, 'text': 'ramp'},
+      ],
+    });
+    expect(diagram, isNotNull);
+    final next = [
+      ...first,
+      request(1, 'Draw a ramp'),
+      (
+        order: 1,
+        step: 1,
+        text: '',
+        activity: null,
+        question: diagram,
+        streaming: false,
+        speaker: Speaker.tutor,
+      ),
+    ];
+    lessons.controller.add(next);
+    await t.pumpAndSettle();
+    expect(t.widget<DeskSurface>(surface).take, same(original));
+    await pen.up();
+    await t.pumpAndSettle();
+    expect(original.ink, hasLength(1));
+    expect(find.text('Where would you draw the normal?'), findsOneWidget);
+    final drawing = t.widget<DeskSurface>(surface).take;
+    expect(drawing.notes.single.text, 'ramp');
+    expect(drawing.ink.values.single, [
+      const Offset(-260, 90),
+      const Offset(240, -80),
+    ]);
+    await tap(t, find.byTooltip('Undo'));
+    expect(drawing.notes, isEmpty);
+    expect(drawing.ink, isEmpty);
+    await t.pumpWidget(const SizedBox.shrink());
+    await open(t, resume: true, drafts: drafts, wide: true);
+    lessons.controller.add(next);
+    await t.pumpAndSettle();
+    expect(t.widget<DeskSurface>(surface).take.ink, isEmpty);
+    final saved = await drafts.network('thread').read();
+    expect(saved.takes, hasLength(2));
+    expect(saved.takes.first.ink, hasLength(1));
+    expect(lessons.sends, isEmpty);
+  });
+
+  testWidgets('a learner can start a network without waiting for a tool call', (
+    t,
+  ) async {
+    await open(t, resume: true);
+    lessons.controller.add([
+      request(0, 'Networking'),
+      reply(0, 'What would you connect?'),
+    ]);
+    await t.pumpAndSettle();
+    await tap(t, find.byTooltip('Drawing actions'));
+    await tap(t, find.text('New network'));
+    expect(
+      t.widget<DeskSurface>(find.byType(DeskSurface)).take.devices,
+      hasLength(3),
+    );
+    expect(find.text('What would you connect?'), findsOneWidget);
+    expect(lessons.sends, isEmpty);
+  });
+
+  testWidgets(
+    'a tutor outage is applied once and the result is an editable draft',
+    (t) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final drafts = SceneDrafts(testAuth(), 'learner');
+      await open(t, resume: true, wide: true, drafts: drafts);
+      final exercise = StudyQuestion.tryParse({
+        'kind': 'network',
+        'prompt': 'What still works?',
+        'setup': 'outage',
+      });
+      expect(exercise, isNotNull);
+      expect(
+        StudyQuestion.tryParse({
+          'kind': 'network',
+          'prompt': 'Go',
+          'setup': 'reset',
+        }),
+        isNull,
+      );
+      final turns = [
+        request(1, 'Try a cable failure'),
+        (
+          order: 1,
+          step: 1,
+          text: '',
+          activity: null,
+          question: exercise,
+          streaming: false,
+          speaker: Speaker.tutor,
+        ),
+      ];
+      lessons.controller.add(turns);
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField), 'My prediction');
+      await tap(t, find.text('Open network'));
+      expect(
+        t.widget<DeskSurface>(find.byType(DeskSurface)).take.route,
+        isEmpty,
+      );
+      await t.tap(find.byTooltip('Undo'));
+      await t.pump();
+      await t.tap(find.text('Wrap up'));
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      await t.tap(find.text('Add to reply'));
+      await t.pump();
+      expect(find.text('Back to drawing'), findsOneWidget);
+      expect(lessons.sends, isEmpty);
+      expect(
+        find.textContaining(
+          'My prediction\nLaptop → Server → Database and back in 4 hops.',
+        ),
+        findsOneWidget,
+      );
+      await t.tap(find.text('Back to drawing'));
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      lessons.controller.add(turns);
+      await t.pumpAndSettle();
+      expect(find.textContaining('My prediction'), findsOneWidget);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 800));
+      expect(t.widget<DeskSurface>(find.byType(DeskSurface)).take.hops, 4);
+      expect((await drafts.network('thread').read()).takes, hasLength(2));
+      expect(
+        (await SceneDrafts(testAuth(), 'other').network('thread').read()).takes,
+        hasLength(1),
+      );
+      expect((await drafts.network('other').read()).takes, hasLength(1));
+      expect(await drafts.read('thread'), isNull);
+    },
+  );
+
+  for (final wide in [false, true]) {
+    testWidgets(
+      'the canvas survives a reply and an offered network (wide=$wide)',
+      (t) async {
+        FlutterSecureStorage.setMockInitialValues({});
+        final drafts = SceneDrafts(testAuth(), 'learner');
+        await open(t, resume: true, wide: wide, drafts: drafts);
+        final turns = [
+          request(0, 'Where does it go?'),
+          reply(0, 'Sketch a path.'),
+        ];
+        lessons.controller.add(turns);
+        await t.pumpAndSettle();
+        expect(find.byTooltip('Open lesson canvas'), findsNothing);
+        expect(find.text('Conversation'), findsNothing);
+        expect(find.text('Sketch a path.').hitTestable(), findsOneWidget);
+        expect(find.byType(TextField).hitTestable(), findsOneWidget);
+        Future<void> advance() async {
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 900));
+        }
+
+        await advance();
+        final surface = find.byType(DeskSurface);
+        final original = t.widget<DeskSurface>(surface).take;
+        expect(original.devices, isEmpty);
+        final bird = find.byKey(const Key('move tutor writing'));
+        final start = t.getTopLeft(bird);
+        await t.drag(bird, const Offset(0, 60));
+        await advance();
+        expect(t.getTopLeft(bird).dy, greaterThan(start.dy));
+        await t.dragFrom(t.getRect(surface).center, const Offset(45, 50));
+        await advance();
+        expect(original.ink, hasLength(1));
+        await t.tap(find.byTooltip('Add note'));
+        await advance();
+        await t.enterText(
+          find.byKey(const Key('note text')),
+          'Private working',
+        );
+        await t.tap(find.text('Done'));
+        await advance();
+        if (!wide) {
+          await t.tap(find.byType(TextField));
+          t.view.viewInsets = const FakeViewPadding(bottom: 290);
+          await advance();
+        }
+        await t.enterText(find.byType(TextField), 'Try a relay');
+        await t.pump();
+        await t.tap(find.byTooltip('Send answer'));
+        await advance();
+        expect(lessons.sends, ['Try a relay']);
+        if (!wide) t.view.resetViewInsets();
+        final nextTurns = [
+          ...turns,
+          request(1, 'Try a relay'),
+          (
+            order: 1,
+            step: 1,
+            text: '',
+            activity: null,
+            streaming: false,
+            speaker: Speaker.tutor,
+            question: StudyQuestion.tryParse({
+              'kind': 'network',
+              'prompt': 'Trace the packet.',
+              'setup': 'relay',
+            }),
+          ),
+        ];
+        lessons.controller.add(nextTurns);
+        await advance();
+        expect(t.widget<DeskSurface>(surface).take, same(original));
+        await t.ensureVisible(find.text('Open network'));
+        await t.tap(find.text('Open network'));
+        await advance();
+        await advance();
+        expect(t.widget<DeskSurface>(surface).take.hops, 4);
+        final saved = await drafts.network('thread').read();
+        expect(saved.takes, hasLength(2));
+        expect(saved.takes.first.notes.single.text, 'Private working');
+        expect(saved.takes.first.ink, hasLength(1));
+        expect(saved.finding, isNot(contains('Private working')));
+        await t.tap(find.text('Wrap up'));
+        await advance();
+        await t.ensureVisible(find.byKey(const Key('open take 0')));
+        await t.tap(find.byKey(const Key('open take 0')));
+        await advance();
+        expect(t.widget<DeskSurface>(surface).take, same(original));
+        await t.tap(find.byTooltip('Add note'));
+        await advance();
+        await t.enterText(
+          find.byKey(const Key('note text')),
+          'I would add a second route.',
+        );
+        await advance();
+        await t.tap(find.byTooltip('Add note to reply'));
+        await advance();
+        expect(
+          find.text('I would add a second route.').hitTestable(),
+          findsOneWidget,
+        );
+        lessons.controller.addError(AuthFailure.unavailable);
+        await advance();
+        await t.tap(find.text('Reconnect'));
+        await advance();
+        lessons.controller.add(nextTurns);
+        await advance();
+        expect(t.widget<DeskSurface>(surface).take, same(original));
+        expect(find.text('I would add a second route.'), findsOneWidget);
+        expect(lessons.sends, ['Try a relay']);
+        await t.binding.handlePopRoute();
+        await advance();
+        expect(left, isFalse);
+        expect(t.takeException(), isNull);
+      },
+    );
   }
 
   for (final wide in [false, true]) {
@@ -371,5 +726,243 @@ void main() {
     expect(left, false);
     expect(lessons.sends, isEmpty);
     expect(lessons.watches, isEmpty);
+  });
+
+  /// The lesson shows a spinner once it is closing, so it never settles.
+  Future<void> leaveWith(WidgetTester t, Finder button) async {
+    await t.tap(button);
+    for (var i = 0; i < 10 && left == null; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  final answered = [request(0, 'Circuits'), reply(0, 'What do you see?')];
+  String turned() => (newBench()..edit({'dial': dialAt(5)})).save();
+  String text(WidgetTester t) =>
+      t.widget<TextField>(find.byType(TextField)).controller!.text;
+  Future<void> openBench(WidgetTester t) async {
+    await tap(t, find.byTooltip('Open the circuit demo'));
+    await t.pumpAndSettle();
+  }
+
+  AudibleWorkbench bench(WidgetTester t) =>
+      t.widget(find.byType(AudibleWorkbench, skipOffstage: false));
+
+  testWidgets('without the switch a lesson has no bench', (t) async {
+    await open(t, resume: true);
+    lessons.controller.add(answered);
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Open the circuit demo'), findsNothing);
+    expect(lessons.sceneLoads, 0);
+  });
+
+  for (final wide in [false, true]) {
+    testWidgets('one bench stays alive across turns (wide=$wide)', (t) async {
+      await open(t, resume: true, wide: wide, scenes: SceneMode.live);
+      lessons.controller.add(answered);
+      await t.pumpAndSettle();
+      expect(lessons.sceneLoads, 0);
+      await openBench(t);
+      expect(lessons.sceneLoads, 1);
+      final state = t.state(find.byType(AudibleWorkbench));
+      bench(t).onSave!(turned());
+      await t.pumpAndSettle();
+      expect(lessons.sceneSaves, [turned()]);
+      expect(find.text('Saved'), findsOneWidget);
+      expect(
+        find.byTooltip('Circuit demo. Replies are scripted and use no credit.'),
+        findsOneWidget,
+      );
+
+      await t.enterText(find.byType(TextField), 'I think');
+      await tap(t, find.text('Add reading to answer'));
+      expect(
+        text(t),
+        'I think\nOn my bench the meter reads 1.00 A with the dial at 5.0 Ω.',
+      );
+      expect(lessons.sends, isEmpty);
+
+      await tap(t, find.byTooltip('Back to the lesson'));
+      expect(find.byType(AudibleWorkbench), findsNothing);
+      lessons.controller.add([...answered, reply(1, 'And now?')]);
+      await t.pumpAndSettle();
+      await openBench(t);
+      expect(t.state(find.byType(AudibleWorkbench)), same(state));
+      expect(lessons.sceneLoads, 1);
+      await leaveWith(t, find.byTooltip('Leave lesson'));
+      expect(left, isFalse);
+    });
+  }
+
+  testWidgets('system back returns from the bench before leaving', (t) async {
+    await open(t, resume: true, scenes: SceneMode.live);
+    lessons.controller.add(answered);
+    await t.pumpAndSettle();
+    await openBench(t);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(left, isNull);
+    expect(find.byType(AudibleWorkbench), findsNothing);
+  });
+
+  testWidgets('rollback shows saved work and writes nothing', (t) async {
+    await open(
+      t,
+      resume: true,
+      scenes: SceneMode.readOnly,
+      savedScene: (revision: 2, scene: turned()),
+    );
+    lessons.controller.add(answered);
+    await t.pumpAndSettle();
+    await openBench(t);
+    expect(bench(t).readOnly, isTrue);
+    expect(bench(t).initialScene, turned());
+    bench(t).onSave!(newBench().save());
+    await t.pumpAndSettle();
+    expect(lessons.sceneSaves, isEmpty);
+  });
+
+  testWidgets('rollback offers no new bench', (t) async {
+    await open(t, resume: true, scenes: SceneMode.readOnly);
+    lessons.controller.add(answered);
+    await t.pumpAndSettle();
+    await openBench(t);
+    expect(find.text('This lesson has no saved bench.'), findsOneWidget);
+    expect(find.byType(AudibleWorkbench), findsNothing);
+  });
+
+  testWidgets('a bench this version cannot show is never replaced', (t) async {
+    await open(
+      t,
+      resume: true,
+      scenes: SceneMode.live,
+      savedScene: (
+        revision: 2,
+        scene: turned().replaceAll('meter@1', 'meter@2'),
+      ),
+    );
+    lessons.controller.add(answered);
+    await t.pumpAndSettle();
+    await openBench(t);
+    expect(find.textContaining('kept as it is'), findsOneWidget);
+    expect(find.byType(AudibleWorkbench), findsNothing);
+    expect(lessons.sceneSaves, isEmpty);
+  });
+
+  testWidgets('adding a reading never hides that the bench is unsaved', (
+    t,
+  ) async {
+    await open(t, resume: true, scenes: SceneMode.live);
+    lessons.controller.add(answered);
+    await t.pumpAndSettle();
+    await openBench(t);
+    lessons.sceneOffline = true;
+    bench(t).onSave!(turned());
+    await t.pump();
+    await tap(t, find.text('Add reading to answer'));
+    expect(find.textContaining('It isn’t sent yet'), findsOneWidget);
+    expect(find.textContaining('Not saved yet'), findsOneWidget);
+    lessons.sceneOffline = false;
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+    expect(find.text('Saved'), findsOneWidget);
+  });
+
+  testWidgets('a conflict shows both benches before anything is chosen', (
+    t,
+  ) async {
+    await open(t, resume: true, wide: true, scenes: SceneMode.live);
+    lessons.controller.add(answered);
+    await t.pumpAndSettle();
+    await openBench(t);
+    final mine = t.state(find.byType(AudibleWorkbench));
+    // The same reading on both sides, but another prediction.
+    final theirs =
+        (newBench()..edit({
+              'guess': sketchOf(const {4: 1.5}),
+            }))
+            .save();
+    lessons
+      ..savedScene = (revision: 1, scene: theirs)
+      ..sceneConflict = true;
+    final draft =
+        (newBench()..edit({
+              'guess': sketchOf(const {4: 3}),
+            }))
+            .save();
+    bench(t).onSave!(draft);
+    await t.pumpAndSettle();
+    await tap(t, find.text('Look at the saved bench'));
+    final shown = t.widget<AudibleWorkbench>(find.byType(AudibleWorkbench));
+    expect(shown.initialScene, theirs);
+    expect(shown.readOnly, isTrue);
+    expect(lessons.sceneSaves, [draft]);
+    await tap(t, find.text('Look at mine'));
+    expect(t.state(find.byType(AudibleWorkbench)), same(mine));
+    await tap(t, find.text('Look at the saved bench'));
+    await tap(t, find.text('Use the saved bench'));
+    expect(bench(t).initialScene, theirs);
+    expect(bench(t).readOnly, isFalse);
+    expect(lessons.sceneSaves, [draft]);
+  });
+
+  for (final reopen in [false, true]) {
+    testWidgets('unsaved work waits on this device (discarded=${!reopen})', (
+      t,
+    ) async {
+      FlutterSecureStorage.setMockInitialValues({'other': 'untouched'});
+      final drafts = SceneDrafts(testAuth(), 'me');
+      Future<void> start() async {
+        await open(t, resume: true, scenes: SceneMode.live, drafts: drafts);
+        lessons.controller.add(answered);
+        await t.pumpAndSettle();
+        await openBench(t);
+      }
+
+      await start();
+      lessons.sceneOffline = true;
+      bench(t).onSave!(turned());
+      await t.pump();
+      await tap(t, find.byTooltip('Leave lesson'));
+      await tap(t, find.text('Stay'));
+      expect(left, isNull);
+      expect(find.byType(AudibleWorkbench), findsOneWidget);
+      await tap(t, find.byTooltip('Leave lesson'));
+      final attempts = lessons.sceneSaves.length;
+      lessons.sceneOffline = false;
+      await t.pump(const Duration(minutes: 2));
+      expect(lessons.sceneSaves, hasLength(attempts));
+      await leaveWith(t, find.text(reopen ? 'Leave' : 'Discard changes'));
+      expect(left, isFalse);
+      await t.pumpWidget(const SizedBox());
+
+      await start();
+      expect(bench(t).initialScene, reopen ? turned() : null);
+      expect(lessons.sceneSaves, [if (reopen) turned()]);
+      expect(await drafts.read('thread'), isNull);
+      expect(await const FlutterSecureStorage().readAll(), {
+        'other': 'untouched',
+      });
+    });
+  }
+
+  testWidgets('leaving asks before dropping a bench that cannot be saved', (
+    t,
+  ) async {
+    await open(t, resume: true, scenes: SceneMode.live);
+    lessons.controller.add(answered);
+    await t.pumpAndSettle();
+    await openBench(t);
+    lessons.sceneOffline = true;
+    bench(t).onSave!(turned());
+    await t.pump();
+    await tap(t, find.byTooltip('Leave lesson'));
+    expect(find.textContaining('will be lost'), findsOneWidget);
+    lessons.controller.addError(AuthFailure.expired);
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Stay'), findsNothing);
+    expect(left, isTrue);
   });
 }

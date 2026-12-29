@@ -7,7 +7,10 @@ import 'equations.dart';
 import 'lesson.dart' show Exchange;
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
+import 'observatory.dart';
+import 'home_palette.dart';
 import 'study.dart';
+import 'sources.dart';
 
 /// Pages this wide have room for a margin beside the text.
 bool isRoomy(double width) => width >= 720;
@@ -30,6 +33,7 @@ class LessonPage extends StatefulWidget {
     required this.answering,
     this.illustration,
     this.question,
+    this.readAloud,
   });
   final Exchange turn;
 
@@ -42,7 +46,7 @@ class LessonPage extends StatefulWidget {
 
   /// Has focus while the learner writes an answer.
   final FocusNode answering;
-  final Widget? illustration, question;
+  final Widget? illustration, question, readAloud;
 
   @override
   State<LessonPage> createState() => _LessonPageState();
@@ -113,8 +117,12 @@ class _LessonPageState extends State<LessonPage> {
     return LayoutBuilder(
       builder: (context, box) {
         final roomy = isRoomy(box.maxWidth);
-        // Long answers need the full measure. Short ones sit in the margin.
-        final margin = roomy && turn.request.length <= 160;
+        // Keep a conversation on one measure even as the index moves in.
+        // On wide spreads the margin leaves more room for diagrams.
+        final margin =
+            box.maxWidth >= 820 &&
+            turn.request.length <= 160 &&
+            (widget.illustration != null || widget.question != null);
         final side = pageEdge(box.maxWidth, compact: widget.compact);
         final words = turn.request.isEmpty
             ? null
@@ -144,7 +152,7 @@ class _LessonPageState extends State<LessonPage> {
                 question: widget.compact
                     ? 22
                     : roomy
-                    ? 36
+                    ? 34
                     : 27,
               );
         final art = widget.illustration;
@@ -158,7 +166,7 @@ class _LessonPageState extends State<LessonPage> {
         // On a laptop the illustration used to push every choice below the
         // fold. Give the diagram and the question their own columns.
         final spread = roomy && words == null && art != null && panel != null;
-        final reply = panel == null
+        final content = panel == null
             ? contextBlock
             : spread
             ? Row(
@@ -178,6 +186,21 @@ class _LessonPageState extends State<LessonPage> {
                   panel,
                 ],
               );
+        final reply = widget.readAloud == null
+            ? content
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  content,
+                  const SizedBox(height: 10),
+                  widget.readAloud!,
+                ],
+              );
+        final focus =
+            !widget.compact &&
+            art == null &&
+            panel == null &&
+            turn.request.length < 160;
         return Stack(
           children: [
             Positioned.fill(
@@ -199,37 +222,74 @@ class _LessonPageState extends State<LessonPage> {
                         side,
                         widget.compact ? 14 : 34,
                       ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: spread
-                                ? 1000
-                                : margin && words != null
-                                ? 880
-                                : 640,
-                          ),
-                          child: margin && words != null
-                              ? Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    SizedBox(width: 192, child: words),
-                                    const SizedBox(width: 48),
-                                    Expanded(child: reply),
-                                  ],
-                                )
-                              : Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    if (words != null) ...[
-                                      words,
-                                      SizedBox(
-                                        height: widget.compact ? 14 : 24,
-                                      ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: focus
+                              ? math.max(0, box.maxHeight - (roomy ? 90 : 60))
+                              : 0,
+                        ),
+                        child: AnimatedAlign(
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 480),
+                          curve: Curves.easeOutCubic,
+                          alignment:
+                              focus &&
+                                  widget.complete &&
+                                  turn.reply.length < 380
+                              ? const Alignment(0, -.17)
+                              : Alignment.topCenter,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: spread
+                                  ? 1000
+                                  : margin && words != null
+                                  ? 880
+                                  : 640,
+                            ),
+                            child: margin && words != null
+                                ? Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      SizedBox(width: 192, child: words),
+                                      const SizedBox(width: 48),
+                                      Expanded(child: reply),
                                     ],
-                                    reply,
-                                  ],
-                                ),
+                                  )
+                                : Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      if (words != null) ...[
+                                        words,
+                                        SizedBox(
+                                          height: widget.compact ? 14 : 24,
+                                        ),
+                                      ],
+                                      if (focus && words == null) ...[
+                                        Row(
+                                          children: [
+                                            LessonBird(size: roomy ? 56 : 42),
+                                            const SizedBox(width: 20),
+                                            Flexible(
+                                              child: Text(
+                                                'Page ${turn.order + 1}',
+                                                style: TextStyle(
+                                                  fontSize: 16,
+                                                  color: study.secondary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 18),
+                                      ],
+                                      reply,
+                                    ],
+                                  ),
+                          ),
                         ),
                       ),
                     ),
@@ -249,7 +309,7 @@ class _LessonPageState extends State<LessonPage> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [study.sheet.withValues(alpha: 0), study.sheet],
+                        colors: [study.panel.withValues(alpha: 0), study.panel],
                       ),
                     ),
                   ),
@@ -289,7 +349,7 @@ class _Words extends StatelessWidget {
           top: 3,
           bottom: 3,
           width: 6,
-          child: PenStroke(color: study.accent, width: 3),
+          child: PenStroke(color: study.lavender, width: 3),
         ),
         Padding(
           padding: const EdgeInsetsDirectional.only(start: 18),
@@ -299,7 +359,7 @@ class _Words extends StatelessWidget {
               fontFamily: Study.hand,
               fontSize: size,
               height: 1.38,
-              color: study.accent,
+              color: study.lavender,
             ),
           ),
         ),
@@ -313,7 +373,7 @@ typedef _Chunk = ({int start, int end, Duration born});
 /// The tutor's text. New words arrive in wet ink and dry in place, without
 /// moving what is already there. When the reply is complete, a closing
 /// question steps forward: it is what the learner answers next.
-class TutorText extends StatefulWidget {
+class TutorText extends StatelessWidget {
   const TutorText(
     this.text, {
     super.key,
@@ -328,10 +388,22 @@ class TutorText extends StatefulWidget {
   final double size, question;
 
   @override
-  State<TutorText> createState() => _TutorTextState();
+  Widget build(BuildContext context) {
+    final source = SourcedText(text, streaming: !complete);
+    return source.withSources(_InkText(source.text, complete, size, question));
+  }
 }
 
-class _TutorTextState extends State<TutorText> with TickerProviderStateMixin {
+class _InkText extends StatefulWidget {
+  const _InkText(this.text, this.complete, this.size, this.question);
+  final String text;
+  final bool complete;
+  final double size, question;
+  @override
+  State<_InkText> createState() => _TutorTextState();
+}
+
+class _TutorTextState extends State<_InkText> with TickerProviderStateMixin {
   static const _dry = 260.0;
 
   late final Ticker clock = createTicker(_tick);
@@ -344,7 +416,7 @@ class _TutorTextState extends State<TutorText> with TickerProviderStateMixin {
   List<_Chunk> wet = [];
 
   @override
-  void didUpdateWidget(TutorText old) {
+  void didUpdateWidget(_InkText old) {
     super.didUpdateWidget(old);
     final still = MediaQuery.disableAnimationsOf(context);
     if (widget.text != old.text) {
@@ -396,7 +468,13 @@ class _TutorTextState extends State<TutorText> with TickerProviderStateMixin {
   int get _question {
     final text = widget.text.trimRight();
     final start = text.lastIndexOf('\n\n');
-    final from = start < 0 ? 0 : start + 2;
+    var from = start < 0 ? 0 : start + 2;
+    // Keep equations intact. In a plain paragraph give just the final
+    // question the display face, leaving its context in the reading face.
+    if (!text.substring(from).contains(r'$')) {
+      final sentence = text.lastIndexOf('. ');
+      if (sentence >= from) from = sentence + 2;
+    }
     final asks = text.endsWith('?') || text.endsWith('？') || text.endsWith('؟');
     return asks && text.length - from <= 200 ? from : widget.text.length;
   }
@@ -417,11 +495,16 @@ class _TutorTextState extends State<TutorText> with TickerProviderStateMixin {
         final full = text.length - question > 100
             ? widget.size + (widget.question - widget.size) * .5
             : widget.question;
+        // Set the final line breaks once. Increasing the font size on
+        // every frame made short questions jump between lines.
         final asking = step == 0
             ? reading
             : study
-                  .title(widget.size + (full - widget.size) * step)
-                  .copyWith(height: 1.24);
+                  .title(full)
+                  .copyWith(
+                    height: 1.24,
+                    color: Color.lerp(study.lavender, study.ink, step),
+                  );
         final spans = <InlineSpan>[];
         void add(int start, int end, double dry) {
           for (final (a, b, style) in [
@@ -429,6 +512,9 @@ class _TutorTextState extends State<TutorText> with TickerProviderStateMixin {
             (math.max(start, question), end, asking),
           ]) {
             if (a >= b) continue;
+            if (step > 0 && a == question && a > 0 && text[a - 1] == ' ') {
+              spans.add(TextSpan(text: '\n', style: reading));
+            }
             if (widget.complete && wet.isEmpty) {
               spans.add(tutorSpan(text.substring(a, b), style));
               continue;
@@ -440,7 +526,7 @@ class _TutorTextState extends State<TutorText> with TickerProviderStateMixin {
                     ? style
                     : style.copyWith(
                         color: Color.lerp(
-                          study.accent,
+                          study.lavender,
                           study.ink,
                           dry,
                         )!.withValues(alpha: dry),

@@ -1,0 +1,236 @@
+import 'dart:convert';
+
+import '../engine.dart';
+import 'take.dart';
+import 'diagram.dart';
+
+enum NetworkSetup { explore, relay, outage, backup }
+
+/// The drawings of one lesson. A tutor request is applied once, when opened,
+/// and only to a new drawing. Reopening the lesson keeps the learner's edits.
+class NetworkBook {
+  NetworkBook() : takes = [NetworkTake()], labels = ['First route'];
+  NetworkBook.sketch() : takes = [NetworkTake.sketch()], labels = ['Sketch'];
+
+  final List<NetworkTake> takes;
+  final List<String> labels;
+  int index = 0;
+  int? _lastTurn;
+  NetworkTake get current => takes[index];
+
+  String get finding {
+    final t = current;
+    if (t.sketch) return '';
+    final path = t.route;
+    final off = t.devices.values.where((d) => !d.online).map((d) => d.id);
+    final disabled = t.cables
+        .where((c) => !c.enabled)
+        .map((c) => '${c.a}–${c.b}');
+    return [
+      if (path.isEmpty)
+        'No route from ${t.from} to ${t.to}.'
+      else
+        '${path.join(" → ")} and back in ${t.hops} hops.',
+      if (off.isNotEmpty)
+        'Powered off: ${off.take(4).join(", ")}${off.length > 4 ? "…" : ""}.',
+      if (disabled.isNotEmpty)
+        'Disabled cables: ${disabled.take(4).join(", ")}${disabled.length > 4 ? "…" : ""}.',
+    ].join(' ');
+  }
+
+  void _requireRoom(int count) {
+    if (takes.length + count > 32) {
+      throw const Problem(
+        'All 32 drawings are in use. Open a drawing to keep working.',
+      );
+    }
+  }
+
+  void _append(NetworkTake copy, String name) {
+    _requireRoom(1);
+    var label = name;
+    for (var i = 2; labels.contains(label); i++) {
+      label = '$name $i';
+    }
+    labels.add(label);
+    takes.add(copy);
+    index = takes.length - 1;
+  }
+
+  void duplicate() => _append(current.fork(), 'My copy');
+  void newNetwork() => _append(NetworkTake(), 'Network');
+  void newSketch() => _append(NetworkTake.sketch(), 'Sketch');
+
+  void _replaceEmptyPage() {
+    if (takes.length == 1 &&
+        current.sketch &&
+        current.session.history.isEmpty &&
+        current.ink.isEmpty &&
+        current.notes.isEmpty) {
+      takes.clear();
+      labels.clear();
+    }
+  }
+
+  /// Materialize a completed tutor turn once. A replay after Undo must not
+  /// recreate its drawing or take the learner away from their current work.
+  bool illustrate(int turn, TutorDiagram drawing) {
+    if (turn <= (_lastTurn ?? -1)) return false;
+    final page = NetworkTake.sketch()
+      ..illustrate(
+        strokes: [
+          for (final (a, b) in drawing.lines) [a, b],
+        ],
+        notes: drawing.labels,
+      );
+    _replaceEmptyPage();
+    _append(page, drawing.title);
+    _lastTurn = turn;
+    return true;
+  }
+
+  /// A cold outage needs a working control. If the learner has already
+  /// started building, preserve it as well. Never silently power devices on.
+  String? prepare(NetworkSetup setup, {int? turn}) {
+    if (turn != null && turn <= (_lastTurn ?? -1)) {
+      if (current.sketch && turn == _lastTurn) {
+        final at = takes.lastIndexWhere((t) => !t.sketch);
+        if (at < 0) return 'That drawing was removed.';
+        index = at;
+      }
+      return null;
+    }
+    final source = current;
+    if (source.sketch) {
+      if (turn == null) return null;
+      // Prepare separately so even a multi-drawing request either fits
+      // in its entirety or leaves the learner's sketch untouched.
+      final next = NetworkBook();
+      final hint = next.prepare(setup, turn: turn);
+      _replaceEmptyPage();
+      _requireRoom(next.takes.length);
+      for (final (i, take) in next.takes.indexed) {
+        _append(take, next.labels[i]);
+      }
+      _lastTurn = turn;
+      return hint;
+    }
+    final fresh = takes.length == 1 && source.session.history.isEmpty;
+    final copy = fresh ? NetworkTake() : source.fork();
+    String? hint;
+    switch (setup) {
+      case NetworkSetup.explore:
+        break;
+      case NetworkSetup.relay:
+        if (!copy.demonstrate()) {
+          throw const Problem(
+            'Turn on both ends and a spare server to try a relay.',
+          );
+        }
+        if (fresh) {
+          takes[0] = copy;
+          labels[0] = 'Via a server';
+        } else if (copy.canUndo) {
+          _append(copy, copy.hops == 2 ? 'With a shortcut' : 'Via a server');
+        }
+      case NetworkSetup.outage:
+        _requireRoom(!fresh && !copy.canChallenge ? 2 : 1);
+        if (!copy.canChallenge) {
+          if (!copy.demonstrate()) {
+            throw const Problem(
+              'Connect the two ends before testing a failure.',
+            );
+          }
+          if (fresh) {
+            takes[0] = copy;
+            labels[0] = 'Via a server';
+          } else {
+            _append(copy, copy.hops == 2 ? 'With a shortcut' : 'Via a server');
+          }
+        }
+        final test = current.fork()..breakRoute();
+        _append(test, 'Cable failure');
+        hint = 'One cable is off. Send a packet and see where it gets.';
+      case NetworkSetup.backup:
+        if (copy.resilient) {
+          hint = 'Every cable already has a detour. Try switching one off.';
+        } else {
+          if (fresh) {
+            takes[0] = NetworkTake()..demonstrate();
+            labels[0] = 'Via a server';
+            copy.demonstrate();
+          }
+          if (!copy.addBackup()) {
+            throw const Problem('Turn on both ends to try another route.');
+          }
+          _append(copy, 'Alternate route');
+          hint = 'Follow the packet. Which machines does it visit now?';
+        }
+    }
+    if (turn != null) _lastTurn = turn;
+    return hint;
+  }
+
+  // Bound retained edits separately from live content. A large live drawing
+  // can use the remaining allowance, without retaining its entire history.
+  static const maxBytes = 2 * 1024 * 1024;
+  String save() {
+    final drawings = <Map<String, Object>>[];
+    var remaining = maxBytes;
+    for (final t in takes) {
+      Map<String, Object> drawing;
+      try {
+        drawing = t.save(maxBytes: (512 * 1024 ~/ takes.length));
+      } on SceneConflict catch (e) {
+        if (e.reason != ConflictReason.tooLarge) rethrow;
+        drawing = t.fork().save();
+      }
+      remaining -= utf8.encode(jsonEncode(drawing)).length;
+      if (remaining < 0) {
+        throw const SceneConflict(
+          'Drawing too large',
+          reason: ConflictReason.tooLarge,
+        );
+      }
+      drawings.add(drawing);
+    }
+    return jsonEncode({
+      'version': 1,
+      'index': index,
+      'turn': _lastTurn,
+      'labels': labels,
+      'drawings': drawings,
+    });
+  }
+
+  factory NetworkBook.restore(String raw) {
+    if (jsonDecode(raw)
+        case {
+          'version': 1,
+          'index': final int index,
+          'turn': final int? turn,
+          'labels': final List labels,
+          'drawings': final List drawings,
+        }
+        when drawings.length <= 32 &&
+            index >= 0 &&
+            index < drawings.length &&
+            labels.length == drawings.length &&
+            labels.every((e) => e is String && e.length <= 60) &&
+            drawings.every((e) => e is Map<String, dynamic>)) {
+      final book = NetworkBook()
+        ..index = index
+        .._lastTurn = turn;
+      book.takes
+        ..clear()
+        ..addAll(
+          drawings.cast<Map<String, dynamic>>().map(NetworkTake.restore),
+        );
+      book.labels
+        ..clear()
+        ..addAll(labels.cast<String>());
+      return book;
+    }
+    throw const SceneConflict('Cannot read this network lesson.');
+  }
+}

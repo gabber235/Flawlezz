@@ -6,6 +6,7 @@ import 'package:learner_ui/history.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
+import 'connections.dart';
 import 'lessons.dart';
 import 'library.dart';
 import 'memory.dart';
@@ -20,7 +21,11 @@ class HomeSession extends StatefulWidget {
     required this.save,
     required this.now,
     required this.onLesson,
-    required this.leave,
+    required this.onExpired,
+    this.connectionError,
+    required this.manage,
+    required this.switchTo,
+    required this.connections,
     required this.onStarted,
   });
 
@@ -31,7 +36,11 @@ class HomeSession extends StatefulWidget {
   final Future<void> Function(HomeVisit visit) save;
   final Future<void> Function(ActiveLesson lesson) onStarted;
   final ValueChanged<ActiveLesson?> onLesson;
-  final ValueChanged<bool> leave;
+  final VoidCallback onExpired;
+  final String? connectionError;
+  final VoidCallback manage;
+  final ValueChanged<String> switchTo;
+  final Connections? connections;
 
   @override
   State<HomeSession> createState() => _HomeSessionState();
@@ -48,8 +57,26 @@ class _HomeSessionState extends State<HomeSession> {
   String? thread, notice;
   bool busy = false, closing = false, interrupted = false, received = false;
   bool hidden = false;
+  bool _covered = false, _deferredResume = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _covered = !TickerMode.valuesOf(context).enabled;
+    if (!_covered && _deferredResume) _resume();
+  }
+
+  Future<Trial?> _balance() async {
+    try {
+      return await ModelConnections(widget.auth).balance();
+    } on AuthFailure catch (failure) {
+      if (failure == AuthFailure.expired) _run(() => _exit(widget.onExpired));
+      rethrow;
+    }
+  }
+
   _History? history;
-  bool memory = false, library = false;
+  bool memory = false, library = false, attaching = false;
   bool savingLesson = false;
   bool retryReply = false;
   Future<void> queue = Future.value();
@@ -96,7 +123,7 @@ class _HomeSessionState extends State<HomeSession> {
       } on Exception catch (error) {
         if (!active) return;
         if (error == AuthFailure.expired) {
-          await _exit(() => widget.leave(true));
+          await _exit(widget.onExpired);
         } else {
           _interrupt(switch (error) {
             LessonRejection reason => reason.message,
@@ -114,6 +141,7 @@ class _HomeSessionState extends State<HomeSession> {
   }
 
   void _hide() {
+    _deferredResume = false;
     if (hidden || !active) return;
     hidden = true;
     final at = widget.now();
@@ -125,6 +153,10 @@ class _HomeSessionState extends State<HomeSession> {
 
   void _resume() {
     if (!hidden || !active) return;
+    // Connection settings can outlive a visit. Only reopen when the chat
+    // becomes visible again, after any change of payer has taken effect.
+    _deferredResume = _covered;
+    if (_covered) return;
     hidden = false;
     final at = widget.now();
     _run(() async {
@@ -188,7 +220,7 @@ class _HomeSessionState extends State<HomeSession> {
           _snapshot,
           onError: (Object error) {
             if (error == AuthFailure.expired) {
-              _run(() => _exit(() => widget.leave(true)));
+              _run(() => _exit(widget.onExpired));
             } else if (error == ReplyFailure.refused) {
               _failedReply();
             } else {
@@ -367,13 +399,61 @@ class _HomeSessionState extends State<HomeSession> {
 
   @override
   Widget build(BuildContext context) {
-    if (library) {
+    final section = _section();
+    final browsing = section != null;
+    final still = MediaQuery.disableAnimationsOf(context);
+    // Keep the conversation mounted at the same line, with any open details
+    // and unsent text. Only the visible page should animate or take focus.
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: browsing ? 1 : 0),
+      duration: still ? Duration.zero : const Duration(milliseconds: 410),
+      curve: Curves.easeInOutCubic,
+      child: ExcludeFocus(
+        excluding: browsing,
+        child: IgnorePointer(
+          ignoring: browsing,
+          child: ExcludeSemantics(excluding: browsing, child: _conversation()),
+        ),
+      ),
+      builder: (context, amount, chat) => Stack(
+        fit: StackFit.expand,
+        children: [
+          Offstage(
+            offstage: browsing && amount == 1,
+            // The menu lives in an overlay. Let its close animation
+            // complete before suspending the hidden conversation.
+            child: TickerMode(
+              enabled: !browsing || amount < 1,
+              child: Transform.scale(
+                scale: still ? 1 : 1 + .023 * amount,
+                alignment: Alignment.topRight,
+                child: chat,
+              ),
+            ),
+          ),
+          if (section != null)
+            Opacity(
+              opacity: amount,
+              child: Transform.scale(
+                scale: still ? 1 : 1 + .032 * (1 - amount),
+                alignment: Alignment.topRight,
+                child: section,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget? _section() {
+    if (library || attaching) {
       return LibraryScreen(
+        attach: attaching,
         auth: widget.auth,
         provider: visit.provider,
         enter: _enter,
-        back: () => setState(() => library = false),
-        onExpired: () => _run(() => _exit(() => widget.leave(true))),
+        back: () => setState(() => attaching = library = false),
+        onExpired: () => _run(() => _exit(widget.onExpired)),
       );
     }
     if (memory) {
@@ -381,7 +461,7 @@ class _HomeSessionState extends State<HomeSession> {
         auth: widget.auth,
         now: widget.now,
         back: () => setState(() => memory = false),
-        onExpired: () => _run(() => _exit(() => widget.leave(true))),
+        onExpired: () => _run(() => _exit(widget.onExpired)),
       );
     }
     if (history case final current?) {
@@ -396,12 +476,35 @@ class _HomeSessionState extends State<HomeSession> {
             : null,
       );
     }
+    return null;
+  }
+
+  Widget _conversation() {
     final pending = visit.pending != null;
     final shown = proposal?.id;
     final manualOnly = proposal != null && shown == null;
     final ready = !busy && !waiting && !interrupted && !pending;
     return HomeStage(
-      payment: paymentLabel(visit.provider),
+      payment: visit.provider == 'trial'
+          ? widget.connections?.trial?.label ?? paymentLabel(visit.provider)
+          : paymentLabel(visit.provider),
+      balance: visit.provider == 'trial' ? _balance : null,
+      options: {
+        for (final name in widget.connections?.providers ?? const <String>[])
+          if (name != visit.provider)
+            name: name == 'trial'
+                ? widget.connections!.trial!.label
+                : paymentLabel(name),
+      },
+      switchTo: busy || pending || waiting && !interrupted
+          ? null
+          : widget.switchTo,
+      attach: busy || pending
+          ? null
+          : () {
+              FocusScope.of(context).unfocus();
+              setState(() => attaching = true);
+            },
       turns: turns,
       draft: draft,
       proposal: pending ? null : proposal,
@@ -416,14 +519,19 @@ class _HomeSessionState extends State<HomeSession> {
               _run(_start);
             }
           : null,
+      writing:
+          waiting &&
+          !pending &&
+          !interrupted &&
+          notice == null &&
+          widget.connectionError == null &&
+          turns.lastOrNull?.streaming != true,
       notice: busy && pending
           ? 'Checking lesson…'
           : notice ??
-                (waiting
-                    ? (turns.lastOrNull?.streaming == true
-                              ? turns.last.activity
-                              : null) ??
-                          'Tutor is writing…'
+                widget.connectionError ??
+                (turns.lastOrNull?.streaming == true
+                    ? turns.last.activity
                     : null),
       retryStart: pending,
       retryReply: retryReply,
@@ -451,9 +559,7 @@ class _HomeSessionState extends State<HomeSession> {
               FocusScope.of(context).unfocus();
               _loadHistory(_History());
             },
-      connections: busy
-          ? null
-          : () => _run(() => _exit(() => widget.leave(false))),
+      connections: busy ? null : widget.manage,
     );
   }
 }

@@ -1,6 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:learner/auth.dart';
+import 'package:learner/library.dart';
 import 'package:learner_ui/lesson_key.dart';
 import 'package:learner_ui/library.dart';
 import 'package:learner_ui/library_books.dart';
@@ -21,7 +27,14 @@ SavedSource source(String id, String title, [int characters = 2400]) => (
 /// Holds the sources the way the app does. Set [hold] to keep the next calls
 /// waiting, and [failure] to fail them.
 class Library extends StatefulWidget {
-  const Library({super.key, this.draft, this.error, this.limits});
+  const Library({
+    super.key,
+    this.draft,
+    this.error,
+    this.limits,
+    this.attach = false,
+  });
+  final bool attach;
   final SourceDraft? draft;
   final String? error;
   final SourceLimits? limits;
@@ -59,6 +72,7 @@ class LibraryState extends State<Library> {
         widget.limits ??
         (title: 120, text: 40000, sources: 100, total: 1000000),
     draft: widget.draft,
+    attach: widget.attach,
     back: () => exits++,
     retry: () => retries++,
     read: (source) => (reads[source.id] = Completer()).future,
@@ -564,6 +578,183 @@ void main() {
       await give(t, library, (name: 'soil.md', text: 'Clay.'));
       expect(value(t, 'Text'), isEmpty);
       expect(pressed(t, 'Choose a file'), isNotNull);
+    });
+  });
+
+  group('attaching from the tutor', () {
+    const attach = Library(attach: true);
+
+    testWidgets('a chosen file is reviewed, saved and started one step at a '
+        'time', (t) async {
+      final library = await show(t, library: attach);
+      expect(find.text('Add material'), findsNothing);
+      final press = pressed(t, 'Choose a file')!;
+      press();
+      press();
+      await t.pump();
+      expect(library.picks, 1);
+      library.picker!.complete((name: 'soil.md', text: 'Clay.'));
+      await t.pumpAndSettle();
+      expect(t.widget<SourceText>(find.byType(SourceText)).text, 'Clay.');
+      expect(library.saves, isEmpty);
+      await tap(t, key('Save to library'));
+      expect(library.saves.single.$1, (title: 'soil', text: 'Clay.'));
+      expect(library.lessons, isEmpty);
+      await tap(t, key('Study this'));
+      expect(library.lessons.single.$1, 'new');
+    });
+
+    testWidgets('pasting opens the editor, and back leads to the tutor', (
+      t,
+    ) async {
+      final library = await show(t, library: attach);
+      await tap(t, key('Paste text'));
+      expect(field('Text'), findsOneWidget);
+      await tap(t, find.text('Materials'));
+      expect(library.exits, 0);
+      await tap(t, find.text('Tutor'));
+      expect(library.exits, 1);
+      await systemBack(t);
+      expect(library.exits, 2);
+    });
+
+    testWidgets('saved material is read before its lesson is confirmed', (
+      t,
+    ) async {
+      final library = await show(t, library: attach);
+      await tap(t, find.text('Soil and water'));
+      library.reads['a']!.complete('Clay holds water.');
+      await t.pumpAndSettle();
+      expect(library.lessons, isEmpty);
+      await tap(t, key('Study this'));
+      expect(library.lessons.single.$1, 'a');
+    });
+
+    testWidgets('a cancelled or unusable file stays on the picker', (t) async {
+      final library = await show(t, library: attach);
+      await tap(t, key('Choose a file'));
+      library.picker!.complete(null);
+      await t.pumpAndSettle();
+      expect(find.byType(BookPile), findsOneWidget);
+      await tap(t, key('Choose a file'));
+      library.picker!.complete((name: 'blank.txt', text: ' '));
+      await t.pumpAndSettle();
+      expect(find.textContaining('blank.txt is empty.'), findsOneWidget);
+      // The problem belongs to the file, not to the next material.
+      await tap(t, find.text('Soil and water'));
+      expect(find.textContaining('blank.txt is empty.'), findsNothing);
+    });
+
+    testWidgets('a file without a usable title opens in the editor', (t) async {
+      final library = await show(t, library: attach);
+      await tap(t, key('Choose a file'));
+      library.picker!.complete((name: '.md', text: 'Clay.'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Give it a title'), findsOneWidget);
+      expect(value(t, 'Text'), 'Clay.');
+      expect(t.widget<TextField>(field('Title')).focusNode!.hasFocus, isTrue);
+    });
+
+    testWidgets('a full library offers only what is saved', (t) async {
+      await show(
+        t,
+        library: const Library(
+          attach: true,
+          limits: (title: 120, text: 40000, sources: 2, total: 1000000),
+        ),
+      );
+      expect(pressed(t, 'Choose a file'), isNull);
+      expect(pressed(t, 'Paste text'), isNull);
+      expect(find.textContaining('full at 2 materials'), findsOneWidget);
+      expect(find.text('Soil and water'), findsOneWidget);
+    });
+
+    testWidgets('fits a small phone at 200% text', (t) async {
+      final handle = t.ensureSemantics();
+      for (final dark in [false, true]) {
+        await show(
+          t,
+          library: attach,
+          size: const Size(320, 568),
+          text: 2,
+          dark: dark,
+        );
+        await t.pumpAndSettle();
+        await expectLater(t, meetsGuideline(textContrastGuideline));
+        await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+      }
+      handle.dispose();
+    });
+
+    testWidgets('the screen enters the lesson materials:study made', (t) async {
+      FlutterSecureStorage.setMockInitialValues({
+        'flawlezz.session.https://example.test': 'session',
+      });
+      final writes = <(String, Map<String, dynamic>)>[];
+      final entered = <ActiveLesson>[];
+      final auth = Auth(
+        MockClient((request) async {
+          if (request.url.host == 'example.test') {
+            return http.Response('{"token":"jwt"}', 200);
+          }
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          final path = body['path'] as String;
+          if (request.url.path == '/api/mutation') {
+            writes.add((path, body['args'] as Map<String, dynamic>));
+          }
+          return http.Response(
+            jsonEncode({
+              'status': 'success',
+              'value': switch (path) {
+                'materials:list' => {
+                  'materials': [
+                    {'id': 'a', 'title': 'Soil', 'chars': 5, 'createdAt': 0},
+                  ],
+                  'limits': {
+                    'titleChars': 120,
+                    'textChars': 40000,
+                    'count': 100,
+                    'totalChars': 1000000,
+                  },
+                },
+                'materials:get' => {'id': 'a', 'text': 'Clay.'},
+                'materials:study' => {'threadId': 'lesson'},
+                _ => fail('Unexpected call $path'),
+              },
+            }),
+            200,
+          );
+        }),
+        site: Uri.https('example.test'),
+        deployment: Uri.https('api.example.test'),
+      );
+      t.view
+        ..physicalSize = const Size(1280, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        MaterialApp(
+          theme: const Study(false).theme,
+          home: LibraryScreen(
+            auth: auth,
+            provider: 'anthropic',
+            attach: true,
+            back: () {},
+            enter: (lesson) async => entered.add(lesson),
+            onExpired: () => fail('The session is valid.'),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(key('Paste text'), findsOneWidget);
+      await tap(t, find.text('Soil'));
+      expect(writes, isEmpty);
+      await tap(t, key('Study this'));
+      final (path, args) = writes.single;
+      expect(path, 'materials:study');
+      expect(args, containsPair('id', 'a'));
+      expect(args, containsPair('provider', 'anthropic'));
+      expect(entered.single.threadId, 'lesson');
     });
   });
 

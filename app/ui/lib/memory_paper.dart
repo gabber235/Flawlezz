@@ -1,70 +1,132 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'home_palette.dart';
 import 'memory.dart';
 import 'observatory.dart';
 import 'study.dart';
 
+/// The surface every part of the Memory screen lies on, close to the sky.
+BoxDecoration memoryPanel(Study s) => BoxDecoration(
+  color: s.panel,
+  borderRadius: BorderRadius.circular(24),
+  border: Border.all(color: s.rim),
+  boxShadow: [
+    BoxShadow(
+      color: Colors.black.withValues(alpha: s.dark ? .18 : .08),
+      blurRadius: 26,
+      offset: const Offset(0, 8),
+    ),
+  ],
+);
+
+/// Lets a part grow or shrink in place when its editor opens or closes.
+class Unfolding extends StatelessWidget {
+  const Unfolding({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.disableAnimationsOf(context)
+      ? child
+      : AnimatedSize(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          clipBehavior: Clip.none,
+          child: child,
+        );
+}
+
 /// A sheet of note paper with its lower corner folded over. The back of the
-/// paper, in [back], shows on the fold.
-class FoldedNote extends StatelessWidget {
+/// paper, in [back], shows on the fold. The corner lifts under the pointer or
+/// while something on the note has keyboard focus.
+class FoldedNote extends StatefulWidget {
   const FoldedNote({super.key, required this.back, required this.child});
   final Color back;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _NotePainter(Study.of(context), back),
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 8, 24),
-      child: child,
+  State<FoldedNote> createState() => _FoldedNoteState();
+}
+
+class _FoldedNoteState extends State<FoldedNote> {
+  bool hovered = false, focused = false;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onFocusChange: (value) => setState(() => focused = value),
+    child: MouseRegion(
+      onEnter: (_) => setState(() => hovered = true),
+      onExit: (_) => setState(() => hovered = false),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: hovered || focused ? 1 : 0),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 8, 24),
+          child: widget.child,
+        ),
+        builder: (context, lift, child) => CustomPaint(
+          painter: _NotePainter(Study.of(context), widget.back, lift),
+          child: child,
+        ),
+      ),
     ),
   );
 }
 
 class _NotePainter extends CustomPainter {
-  const _NotePainter(this.study, this.back);
+  const _NotePainter(this.study, this.back, this.lift);
   final Study study;
   final Color back;
+  final double lift;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const round = Radius.circular(16);
-    const fold = 26.0;
-    final w = size.width, h = size.height - 4;
+    const round = Radius.circular(20);
+    final fold = 24 + 11 * lift;
+    final w = size.width, h = size.height;
     final sheet = Path()
-      ..moveTo(16, 0)
-      ..lineTo(w - 16, 0)
-      ..arcToPoint(Offset(w, 16), radius: round)
+      ..moveTo(20, 0)
+      ..lineTo(w - 20, 0)
+      ..arcToPoint(Offset(w, 20), radius: round)
       ..lineTo(w, h - fold)
       ..lineTo(w - fold, h)
-      ..lineTo(16, h)
-      ..arcToPoint(Offset(0, h - 16), radius: round)
-      ..lineTo(0, 16)
-      ..arcToPoint(const Offset(16, 0), radius: round)
+      ..lineTo(20, h)
+      ..arcToPoint(Offset(0, h - 20), radius: round)
+      ..lineTo(0, 20)
+      ..arcToPoint(const Offset(20, 0), radius: round)
       ..close();
-    final edge = Color.lerp(study.line, study.ink, study.dark ? .12 : .16)!;
     final corner = Path()
       ..moveTo(w, h - fold)
-      ..lineTo(w - fold + 7, h - fold)
-      ..quadraticBezierTo(w - fold, h - fold, w - fold, h - fold + 7)
+      ..lineTo(w - fold + 8, h - fold)
+      ..quadraticBezierTo(w - fold, h - fold, w - fold, h - fold + 8)
       ..lineTo(w - fold, h)
       ..close();
     canvas
-      ..drawPath(sheet.shift(const Offset(0, 4)), Paint()..color = edge)
-      ..drawPath(sheet, Paint()..color = study.sheet)
+      ..drawPath(
+        sheet.shift(Offset(0, 5 + 2 * lift)),
+        Paint()
+          ..color = Colors.black.withValues(alpha: study.dark ? .2 : .09)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+      )
+      ..drawPath(sheet, Paint()..color = study.panel)
       ..drawPath(
         sheet,
         Paint()
-          ..color = edge
+          ..color = Color.lerp(study.rim, study.lavender, .6 * lift)!
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.3,
+          ..strokeWidth = 1.2,
       )
       ..drawPath(corner, Paint()..color = back);
   }
 
   @override
   bool shouldRepaint(_NotePainter old) =>
-      old.study.dark != study.dark || old.back != back;
+      old.study.dark != study.dark || old.back != back || old.lift != lift;
 }
 
 /// A deleted note that folds up into a bird and flies off, after which the
@@ -157,8 +219,6 @@ class CalendarLeaf extends StatelessWidget {
         'Exam on ${words.formatFullDate(day)}, ${_away(daysBetween(today, day))}. Change exam date',
       ),
     };
-    final edge = Color.lerp(s.line, s.ink, s.dark ? .12 : .16)!;
-    const print = Color(0xff302139);
     return Semantics(
       button: true,
       enabled: onPressed != null,
@@ -170,16 +230,18 @@ class CalendarLeaf extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            boxShadow: [BoxShadow(color: edge, offset: const Offset(0, 5))],
+            boxShadow: [BoxShadow(color: s.rim, offset: const Offset(0, 5))],
           ),
           child: Material(
-            color: s.paper,
+            color: s.panel,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: edge, width: 1.3),
+              side: BorderSide(color: s.rim, width: 1.3),
             ),
             child: InkWell(
+              hoverColor: s.lavender.withValues(alpha: .12),
+              focusColor: s.lavender.withValues(alpha: .26),
               onTap: onPressed,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 148),
@@ -189,7 +251,7 @@ class CalendarLeaf extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       ColoredBox(
-                        color: s.gold,
+                        color: s.action,
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(14, 7, 14, 8),
                           child: Column(
@@ -203,10 +265,10 @@ class CalendarLeaf extends StatelessWidget {
                                       width: 9,
                                       height: 9,
                                       decoration: BoxDecoration(
-                                        color: s.paper,
+                                        color: s.panel,
                                         shape: BoxShape.circle,
                                         border: Border.all(
-                                          color: print,
+                                          color: s.onAction,
                                           width: 1.5,
                                         ),
                                       ),
@@ -217,8 +279,8 @@ class CalendarLeaf extends StatelessWidget {
                               Text(
                                 top,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: print,
+                                style: TextStyle(
+                                  color: s.onAction,
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -235,7 +297,7 @@ class CalendarLeaf extends StatelessWidget {
                               Icon(
                                 Icons.edit_calendar_rounded,
                                 size: 34,
-                                color: s.accent,
+                                color: s.lavender,
                               )
                             else
                               Text(middle, style: s.title(50)),

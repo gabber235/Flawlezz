@@ -76,11 +76,16 @@ class LibraryScreen extends StatefulWidget {
     required this.back,
     required this.enter,
     required this.onExpired,
+    this.attach = false,
   });
   final Auth auth;
   final String provider;
   final VoidCallback back, onExpired;
   final Future<void> Function(ActiveLesson) enter;
+
+  /// Opens as a picker for the tutor's composer, and [back] returns there.
+  /// Choosing a material still starts its own lesson through [enter].
+  final bool attach;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -232,5 +237,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
     save: _save,
     delete: _delete,
     study: _study,
+    attach: widget.attach,
   );
 }

@@ -2,13 +2,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'home_palette.dart';
+import 'lesson_canvas.dart';
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
 import 'lesson_notebook.dart';
 import 'lesson_page.dart';
 import 'lesson_sheet.dart';
+import 'observatory.dart';
 import 'question.dart';
 import 'study.dart';
+import 'voice.dart';
+import 'voice_controls.dart';
+import 'voice_text.dart';
 
 typedef Exchange = ({
   int order,
@@ -19,8 +25,8 @@ typedef Exchange = ({
 
 enum LessonPhase { ready, sending, connecting, writing, interrupted, blocked }
 
-/// A typed lesson as a notebook: one turn on the open page, the learner
-/// writing at its foot, and every earlier turn a tap away.
+/// The current exchange, its answer and an on-demand notebook. The circuit
+/// experiment still supplies its own page and bench.
 class LessonStage extends StatefulWidget {
   const LessonStage({
     super.key,
@@ -36,6 +42,10 @@ class LessonStage extends StatefulWidget {
     this.tutorFirst = false,
     this.illustration,
     this.finished = false,
+    this.bench,
+    this.openNetwork,
+    this.canvas,
+    this.networkTurn,
   });
 
   final String payment;
@@ -48,6 +58,13 @@ class LessonStage extends StatefulWidget {
   final Widget? Function(Exchange turn)? illustration;
   final bool finished;
 
+  /// The circuit demo beside the conversation. It is built when first
+  /// opened and then stays alive across turns, also while out of sight.
+  final Widget? bench;
+  final ValueChanged<Exchange>? openNetwork;
+  final CanvasBuilder? canvas;
+  final int? networkTurn;
+
   @override
   State<LessonStage> createState() => _LessonStageState();
 }
@@ -55,7 +72,16 @@ class LessonStage extends StatefulWidget {
 class _LessonStageState extends State<LessonStage> {
   int? past;
   bool open = false;
+  bool atBench = false;
+  bool benchBuilt = false;
   final answering = FocusNode();
+  late final voice = VoiceController()..addListener(_speechChanged);
+  late final lifecycle = AppLifecycleListener(
+    onInactive: voice.loseFocus,
+    onHide: voice.hide,
+  );
+
+  void _speechChanged() => setState(() {});
 
   Exchange? get latest => widget.exchanges.lastOrNull;
   Exchange? get current =>
@@ -75,11 +101,36 @@ class _LessonStageState extends State<LessonStage> {
   @override
   void initState() {
     super.initState();
+    lifecycle;
     HardwareKeyboard.instance.addHandler(_escape);
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A page, menu or question now covers this screen, which stays mounted.
+    if (!TickerMode.valuesOf(context).enabled ||
+        ModalRoute.isCurrentOf(context) == false) {
+      voice.silence();
+    }
+  }
+
+  @override
+  void didUpdateWidget(LessonStage old) {
+    super.didUpdateWidget(old);
+    // The answer line is gone, or there is something new to read.
+    if (widget.phase != LessonPhase.ready ||
+        widget.finished != old.finished ||
+        widget.draft != old.draft ||
+        latest?.order != old.exchanges.lastOrNull?.order) {
+      voice.silence();
+    }
+  }
+
+  @override
   void dispose() {
+    lifecycle.dispose();
+    voice.dispose();
     HardwareKeyboard.instance.removeHandler(_escape);
     answering.dispose();
     super.dispose();
@@ -100,18 +151,182 @@ class _LessonStageState extends State<LessonStage> {
   }
 
   void _toggle() {
+    voice.silence();
     FocusScope.of(context).unfocus();
     setState(() => open = !open);
   }
 
-  void _show(Exchange turn) =>
-      setState(() => past = turn == latest ? null : turn.order);
+  void _show(Exchange turn) {
+    voice.silence();
+    setState(() {
+      past = turn == latest ? null : turn.order;
+      atBench = false;
+    });
+  }
+
+  void _toggleBench() {
+    voice.silence();
+    FocusScope.of(context).unfocus();
+    setState(() {
+      atBench = !atBench;
+      benchBuilt = true;
+      open = false;
+      past = null;
+    });
+  }
 
   void _toLatest() => setState(() => past = null);
+
+  void _leave() {
+    voice.silence();
+    widget.leave();
+  }
+
+  /// Sending waits until dictation has stopped and can be checked.
+  void _send() {
+    if (voice.dictating) return voice.stop();
+    voice
+      ..silence()
+      ..dismiss();
+    widget.send();
+  }
+
+  /// Offers the latest finished turn, with its question, to the reading voice.
+  Widget? _readAloud(Study study, {bool compact = false}) {
+    final turn = latest;
+    if (!voice.available ||
+        turn == null ||
+        reviewing ||
+        widget.phase != LessonPhase.ready) {
+      return null;
+    }
+    final question = turn.question;
+    return ReadAloudButton(
+      voice: voice,
+      compact: compact,
+      accent: _voiceAccent(study),
+      text: [
+        if (turn.reply.isNotEmpty) spokenText(turn.reply),
+        if (question != null) ...[
+          spokenText(question.prompt),
+          for (final option in question.options) spokenText(option),
+        ],
+      ].join('\n\n'),
+    );
+  }
+
+  Color _voiceAccent(Study study) =>
+      widget.canvas == null ? study.lavender : study.accent;
 
   @override
   Widget build(BuildContext context) {
     final study = Study.of(context);
+    if (widget.canvas case final canvas?) {
+      final turn =
+          current ??
+          (
+            order: -1,
+            request: '',
+            reply: widget.tutorFirst
+                ? 'Opening your lesson…'
+                : 'What would you like to learn?',
+            question: null,
+          );
+      const chalk = Study(true);
+      final phone = MediaQuery.sizeOf(context).width < 620;
+      final working =
+          !reviewing &&
+          (widget.phase == LessonPhase.writing ||
+              widget.phase == LessonPhase.connecting);
+      final question = turn.question;
+      return Theme(
+        data: chalk.theme,
+        child: LessonCanvas(
+          payment: widget.payment,
+          order: turn.order,
+          notebook: current == null ? null : _toggle,
+          dismiss: open
+              ? _toggle
+              : reviewing
+              ? _toLatest
+              : null,
+          words: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (turn.request.isNotEmpty) ...[
+                Text(
+                  turn.request,
+                  style: TextStyle(
+                    fontFamily: Study.hand,
+                    color: const Color(0xff9aeacb),
+                    fontSize: phone ? 16 : 19,
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (turn.reply.isNotEmpty)
+                TutorText(
+                  turn.reply,
+                  complete: !working,
+                  size: phone ? 16 : 19,
+                  question: phone ? 21 : 29,
+                ),
+              if (question != null) ...[
+                if (turn.reply.isNotEmpty) const SizedBox(height: 8),
+                if (question.diagram case final drawing?)
+                  Semantics(
+                    label: drawing.description,
+                    child: TutorText(
+                      question.prompt,
+                      complete: true,
+                      size: phone ? 16 : 20,
+                      question: phone ? 21 : 29,
+                    ),
+                  )
+                else if (question.kind == 'number' && !reviewing)
+                  TutorText(
+                    question.prompt,
+                    complete: true,
+                    size: phone ? 16 : 20,
+                    question: phone ? 21 : 29,
+                  )
+                else
+                  _question(turn)!,
+              ],
+            ],
+          ),
+          child: CanvasScene(
+            voice: voice,
+            board: NotificationListener<CanvasLeaving>(
+              onNotification: (_) {
+                voice.silence();
+                return true;
+              },
+              child: canvas(() {
+                setState(() {
+                  past = null;
+                  open = false;
+                });
+                answering.requestFocus();
+              }),
+            ),
+            focus: answering,
+            reply: reviewing ? _review(turn) : _foot(chalk, true),
+            history: !open
+                ? null
+                : LessonNotebook(
+                    exchanges: widget.exchanges,
+                    current: current,
+                    choose: (turn) {
+                      _show(turn);
+                      _toggle();
+                    },
+                  ),
+            closeHistory: _toggle,
+          ),
+        ),
+      );
+    }
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (popped, _) {
@@ -120,58 +335,100 @@ class _LessonStageState extends State<LessonStage> {
           _toggle();
         } else if (reviewing) {
           _toLatest();
+        } else if (atBench) {
+          _toggleBench();
         } else {
-          widget.leave();
+          _leave();
         }
       },
       child: Scaffold(
         backgroundColor: study.paper,
-        body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final wide = box.maxWidth >= 900;
-              final compact = box.maxHeight < 420;
-              final notebook = open
-                  ? LessonNotebook(
-                      exchanges: widget.exchanges,
-                      current: current,
-                      choose: (turn) {
-                        _show(turn);
-                        if (!wide) setState(() => open = false);
-                      },
-                    )
-                  : null;
-              return Padding(
-                padding: compact
-                    ? const EdgeInsets.all(6)
-                    : wide
-                    ? const EdgeInsets.fromLTRB(28, 18, 28, 24)
-                    : const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                child: Column(
-                  children: [
-                    if (box.maxHeight >= 210 || open) ...[
-                      _bar(study, box.maxWidth),
-                      SizedBox(height: compact ? 4 : 12),
-                    ],
-                    Expanded(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+        body: TutorSky(
+          reading: true,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: open ? 1 : 0),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 420),
+            curve: Curves.easeInOutCubic,
+            builder: (context, amount, _) => Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 1080 + 360 * amount),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final wide = box.maxWidth >= 900;
+                    final compact = box.maxHeight < 420;
+                    return Padding(
+                      padding: compact
+                          ? const EdgeInsets.all(6)
+                          : wide
+                          ? const EdgeInsets.fromLTRB(28, 18, 28, 24)
+                          : const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                      child: Column(
                         children: [
-                          if (wide || !open)
-                            Expanded(child: _sheet(study, box, compact)),
-                          if (notebook != null && wide) ...[
-                            const SizedBox(width: 24),
-                            SizedBox(width: 336, child: notebook),
+                          if (box.maxHeight >= 210 || open) ...[
+                            _bar(study, box.maxWidth),
+                            SizedBox(height: compact ? 4 : 12),
                           ],
-                          if (notebook != null && !wide)
-                            Expanded(child: notebook),
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, space) {
+                                // Reveal the index at its final measure so titles
+                                // never wrap and unwrap while it slides into view.
+                                final rail = wide ? 336.0 : space.maxWidth;
+                                return Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Offstage(
+                                      offstage: !wide && open && amount == 1,
+                                      child: ExcludeFocus(
+                                        excluding: !wide && open,
+                                        child: IgnorePointer(
+                                          ignoring: !wide && open,
+                                          child: Padding(
+                                            padding: EdgeInsets.only(
+                                              right: wide ? 360 * amount : 0,
+                                            ),
+                                            child: _sheet(study, box, compact),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    if (amount > 0 || open)
+                                      Positioned(
+                                        top: 0,
+                                        bottom: 0,
+                                        width: rail,
+                                        right: -(1 - amount) * rail,
+                                        child: IgnorePointer(
+                                          ignoring: !open,
+                                          child: ExcludeFocus(
+                                            excluding: !open,
+                                            child: LessonNotebook(
+                                              exchanges: widget.exchanges,
+                                              current: current,
+                                              choose: (turn) {
+                                                _show(turn);
+                                                if (!wide) {
+                                                  setState(() => open = false);
+                                                }
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ),
                         ],
                       ),
-                    ),
-                  ],
+                    );
+                  },
                 ),
-              );
-            },
+              ),
+            ),
           ),
         ),
       ),
@@ -182,25 +439,61 @@ class _LessonStageState extends State<LessonStage> {
     children: [
       IconButton(
         tooltip: 'Leave lesson',
-        onPressed: widget.leave,
+        onPressed: _leave,
         color: study.ink,
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         icon: const Icon(Icons.arrow_back_rounded),
       ),
+      if (width >= 630 && !atBench) ...[
+        Text('Lesson', style: study.title(24)),
+        Container(
+          width: 1,
+          height: 19,
+          color: study.rim,
+          margin: const EdgeInsets.only(left: 18),
+        ),
+        const SizedBox(width: 18),
+      ],
       const SizedBox(width: 4),
       Expanded(
-        child: Text(
-          widget.payment,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: study.muted, fontSize: 15),
-        ),
+        child: atBench
+            ? Tooltip(
+                message:
+                    'Circuit demo. Replies are scripted and use no credit.',
+                child: Text(
+                  width < 470 ? 'Demo' : 'Circuit demo',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: study.title(width < 470 ? 16 : 22),
+                ),
+              )
+            : Text(
+                widget.payment,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: study.secondary, fontSize: 15),
+              ),
       ),
+      if (widget.bench != null) ...[
+        const SizedBox(width: 8),
+        LessonKey(
+          onPressed: _toggleBench,
+          icon: atBench ? Icons.article_outlined : Icons.cable_rounded,
+          label: width < 630
+              ? null
+              : atBench
+              ? 'Lesson'
+              : 'Circuit demo',
+          tooltip: atBench ? 'Back to the lesson' : 'Open the circuit demo',
+        ),
+      ],
       if (latest != null) ...[
         const SizedBox(width: 8),
         // Large text takes the room of the payment first.
         ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: width - 90),
+          constraints: BoxConstraints(
+            maxWidth: width - (widget.bench == null ? 90 : 148),
+          ),
           child: LessonKey(
             onPressed: _toggle,
             icon: open ? Icons.close_rounded : Icons.menu_book_rounded,
@@ -216,13 +509,11 @@ class _LessonStageState extends State<LessonStage> {
     final working =
         widget.phase == LessonPhase.writing ||
         widget.phase == LessonPhase.connecting;
-    return LessonSheet(
-      order: turn?.order,
-      under: turn == null ? 0 : widget.exchanges.indexOf(turn),
-      child: Column(
-        children: [
-          Expanded(
-            child: turn == null
+    final body = Column(
+      children: [
+        Expanded(
+          child: _withBench(
+            turn == null
                 ? OpeningPage(
                     widget.tutorFirst
                         ? 'Opening your lesson…'
@@ -238,14 +529,27 @@ class _LessonStageState extends State<LessonStage> {
                     answering: answering,
                     illustration: widget.illustration?.call(turn),
                     question: _question(turn),
+                    readAloud: _readAloud(study),
                   ),
           ),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: box.maxHeight * (compact ? .52 : .38),
+        ),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: VoicePinned.room(
+              voice,
+              box.maxHeight *
+                  (compact || MicrophoneKey.crowd(context, voice) ? .52 : .38),
             ),
-            child: LayoutBuilder(
-              builder: (context, page) => SingleChildScrollView(
+          ),
+          child: LayoutBuilder(
+            builder: (context, page) => VoicePinned(
+              voice: voice,
+              accent: _voiceAccent(study),
+              maxWidth: turn == null ? double.infinity : 680,
+              padding: EdgeInsets.symmetric(
+                horizontal: pageEdge(page.maxWidth, compact: compact) - 2,
+              ),
+              child: SingleChildScrollView(
                 // A long notice must not push the answer line out of reach.
                 reverse: true,
                 padding: EdgeInsets.fromLTRB(
@@ -261,7 +565,7 @@ class _LessonStageState extends State<LessonStage> {
                 child: Center(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      maxWidth: turn == null ? double.infinity : 880,
+                      maxWidth: turn == null ? double.infinity : 680,
                     ),
                     child: reviewing ? _review(turn!) : _foot(study, compact),
                   ),
@@ -269,8 +573,44 @@ class _LessonStageState extends State<LessonStage> {
               ),
             ),
           ),
-        ],
+        ),
+      ],
+    );
+    return LessonSheet(
+      order: turn?.order,
+      under: turn == null ? 0 : widget.exchanges.indexOf(turn),
+      child: body,
+    );
+  }
+
+  Widget _withBench(Widget page) {
+    final bench = widget.bench;
+    if (bench == null) return page;
+    Widget layer(Widget child, {required bool shown}) => Offstage(
+      offstage: !shown,
+      child: TickerMode(
+        enabled: shown,
+        child: ExcludeFocus(excluding: !shown, child: child),
       ),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        layer(page, shown: !atBench),
+        if (benchBuilt)
+          layer(
+            Padding(
+              padding: const EdgeInsets.all(3),
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(21),
+                ),
+                child: bench,
+              ),
+            ),
+            shown: atBench,
+          ),
+      ],
     );
   }
 
@@ -288,6 +628,30 @@ class _LessonStageState extends State<LessonStage> {
         complete: true,
         size: 19,
         question: 25,
+      );
+    }
+    if (question.setup != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TutorText(question.prompt, complete: true, size: 19, question: 25),
+          if (widget.openNetwork != null &&
+              widget.networkTurn != turn.order) ...[
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              icon: const Icon(Icons.hub_outlined),
+              label: const Text('Open network'),
+              onPressed: widget.phase == LessonPhase.ready
+                  ? () {
+                      FocusScope.of(context).unfocus();
+                      voice.silence();
+                      setState(() => open = false);
+                      widget.openNetwork!(turn);
+                    }
+                  : null,
+            ),
+          ],
+        ],
       );
     }
     return QuestionPanel(
@@ -361,14 +725,21 @@ class _LessonStageState extends State<LessonStage> {
         ),
       switch (widget.phase) {
         LessonPhase.blocked => _blocked(study),
-        LessonPhase.ready when widget.finished => Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: LessonKey(
-            onPressed: widget.leave,
-            label: 'Finish lesson',
-            icon: Icons.check_rounded,
-            tone: KeyTone.accent,
-          ),
+        LessonPhase.ready when widget.finished => Row(
+          children: [
+            if (widget.canvas != null) ?_readAloud(study, compact: true),
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: LessonKey(
+                  onPressed: _leave,
+                  label: 'Finish lesson',
+                  icon: Icons.check_rounded,
+                  tone: KeyTone.accent,
+                ),
+              ),
+            ),
+          ],
         ),
         LessonPhase.ready => _composer(study, compact),
         LessonPhase.interrupted => Align(
@@ -428,7 +799,7 @@ class _LessonStageState extends State<LessonStage> {
           style: TextStyle(
             fontFamily: Study.hand,
             fontSize: 18,
-            color: study.accent,
+            color: study.lavender,
           ),
           decoration: InputDecoration(
             labelText: 'Unsent draft',
@@ -457,69 +828,155 @@ class _LessonStageState extends State<LessonStage> {
 
   Widget _composer(Study study, bool compact) {
     final first = widget.exchanges.isEmpty;
+    final unit = widget.canvas == null ? null : current?.question?.unit;
+    return ListenableBuilder(
+      listenable: answering,
+      builder: (context, field) => AnimatedContainer(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
+        padding: compact
+            ? EdgeInsets.zero
+            : const EdgeInsets.fromLTRB(17, 10, 10, 10),
+        decoration: compact
+            ? null
+            : BoxDecoration(
+                color: study.dark ? const Color(0xff211d39) : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: answering.hasFocus
+                      ? study.lavender.withValues(alpha: .72)
+                      : study.rim,
+                ),
+                boxShadow: [
+                  if (answering.hasFocus)
+                    BoxShadow(
+                      color: study.lavender.withValues(alpha: .09),
+                      blurRadius: 18,
+                    ),
+                ],
+              ),
+        child: field,
+      ),
+      child: _answerLine(study, compact, first, unit),
+    );
+  }
+
+  Widget _answerLine(Study study, bool compact, bool first, String? unit) {
+    final crowded = MicrophoneKey.crowd(context, voice);
+    final field = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.enter, shift: true):
+                _newLine,
+          },
+          child: FollowDictation(
+            voice: voice,
+            draft: widget.draft,
+            builder: (scroll) => TextField(
+              scrollController: scroll,
+              controller: widget.draft,
+              focusNode: answering,
+              autofocus: _hasKeys && widget.canvas == null,
+              minLines: 1,
+              maxLines: compact || crowded ? 2 : 5,
+              // A plain text keyboard keeps its Send key on a field that
+              // wraps. The multiline one replaces it with a line break.
+              keyboardType: TextInputType.text,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.send,
+              onSubmitted: (_) => _send(),
+              cursorColor: widget.canvas == null
+                  ? study.lavender
+                  : study.accent,
+              style: TextStyle(
+                fontFamily: Study.hand,
+                fontSize: 19,
+                height: 1.35,
+                color: widget.canvas == null ? study.lavender : study.accent,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                contentPadding: const EdgeInsets.fromLTRB(2, 10, 2, 12),
+                border: InputBorder.none,
+                hintMaxLines: 1,
+                hintText: first ? 'Your request' : 'Your answer',
+                suffixText: unit,
+                suffixStyle: TextStyle(color: study.accent),
+                hintStyle: TextStyle(
+                  color: widget.canvas == null
+                      ? study.muted
+                      : const Color(0xffb5ceca),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (compact && widget.canvas == null)
+          SizedBox(
+            height: 5,
+            child: PenStroke(color: study.lavender, width: 1.6),
+          ),
+      ],
+    );
+    final keys = [
+      if (widget.canvas != null) ?_readAloud(study, compact: true),
+      MicrophoneKey(
+        voice: voice,
+        draft: widget.draft,
+        accent: _voiceAccent(study),
+      ),
+      if (voice.available) const SizedBox(width: 6),
+      ValueListenableBuilder(
+        valueListenable: widget.draft,
+        builder: (context, value, _) {
+          final tooltip = first ? 'Send request' : 'Send answer';
+          final send = value.text.trim().isEmpty || voice.dictating
+              ? null
+              : _send;
+          if (widget.canvas != null) {
+            return IconButton.filled(
+              tooltip: tooltip,
+              onPressed: send,
+              style: IconButton.styleFrom(
+                minimumSize: const Size.square(46),
+                backgroundColor: study.accent,
+                foregroundColor: study.onAccent,
+                disabledBackgroundColor: study.accent.withValues(alpha: .1),
+                disabledForegroundColor: study.accent.withValues(alpha: .6),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                ),
+              ),
+              icon: const Icon(Icons.arrow_upward_rounded),
+            );
+          }
+          return LessonKey(
+            tooltip: tooltip,
+            onPressed: send,
+            icon: Icons.arrow_upward_rounded,
+            tone: KeyTone.accent,
+          );
+        },
+      ),
+    ];
+    if (crowded) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          field,
+          Row(mainAxisAlignment: MainAxisAlignment.end, children: keys),
+        ],
+      );
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CallbackShortcuts(
-                bindings: {
-                  const SingleActivator(LogicalKeyboardKey.enter, shift: true):
-                      _newLine,
-                },
-                child: TextField(
-                  controller: widget.draft,
-                  focusNode: answering,
-                  autofocus: _hasKeys,
-                  minLines: 1,
-                  maxLines: compact ? 2 : 5,
-                  // A plain text keyboard keeps its Send key on a field that
-                  // wraps. The multiline one replaces it with a line break.
-                  keyboardType: TextInputType.text,
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (_) => widget.send(),
-                  cursorColor: study.accent,
-                  style: TextStyle(
-                    fontFamily: Study.hand,
-                    fontSize: 19,
-                    height: 1.35,
-                    color: study.accent,
-                  ),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    contentPadding: const EdgeInsets.fromLTRB(2, 10, 2, 8),
-                    border: InputBorder.none,
-                    hintText: first ? 'Your request' : 'Your answer',
-                    hintStyle: TextStyle(color: study.muted),
-                  ),
-                ),
-              ),
-              ListenableBuilder(
-                listenable: answering,
-                builder: (context, _) => SizedBox(
-                  height: 8,
-                  child: PenStroke(
-                    color: answering.hasFocus ? study.accent : study.muted,
-                    width: answering.hasFocus ? 3 : 1.8,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        Expanded(child: field),
         const SizedBox(width: 14),
-        ValueListenableBuilder(
-          valueListenable: widget.draft,
-          builder: (context, value, _) => LessonKey(
-            tooltip: first ? 'Send request' : 'Send answer',
-            onPressed: value.text.trim().isEmpty ? null : widget.send,
-            icon: Icons.arrow_upward_rounded,
-            tone: KeyTone.accent,
-          ),
-        ),
+        ...keys,
       ],
     );
   }

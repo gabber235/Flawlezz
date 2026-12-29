@@ -3,12 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// The tutor uses single dollars inline and doubles for a displayed formula.
 /// A price followed by a space is not the closing delimiter of another price.
-final _formula = RegExp(
+final tutorFormula = RegExp(
   r'(?<![\\$])(?:\$\$([^$]+)\$\$|\$(?![\s$])([^$\n]*?\S)(?<!\\)\$(?![\d$]))',
 );
 
 InlineSpan tutorSpan(String text, TextStyle style, {bool compact = false}) {
-  final matches = _formula.allMatches(text);
+  final matches = tutorFormula.allMatches(text);
   if (matches.isEmpty) return TextSpan(text: text, style: style);
   final children = <InlineSpan>[];
   var cursor = 0;

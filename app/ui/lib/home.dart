@@ -1,10 +1,114 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'conversation.dart';
-import 'equations.dart';
-import 'lesson_key.dart';
+import 'connection.dart';
+import 'home_navigation.dart';
+import 'tutor_reply.dart';
+import 'home_palette.dart';
+import 'lesson_illustration.dart';
 import 'observatory.dart';
 import 'study.dart';
+import 'voice.dart';
+import 'voice_controls.dart';
+
+/// Shown only when several connections are usable and none is selected.
+class TutorChoice extends StatelessWidget {
+  const TutorChoice({
+    required this.options,
+    required this.choose,
+    required this.settings,
+    this.error,
+    super.key,
+  });
+  final Map<String, String> options;
+  final ValueChanged<String>? choose;
+  final VoidCallback? settings;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Study.of(context);
+    return Scaffold(
+      body: TutorSky(
+        reading: false,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          if (box.maxWidth > 460)
+                            const Wordmark()
+                          else
+                            const FoldedBird(),
+                          const Spacer(),
+                          TextButton.icon(
+                            onPressed: settings,
+                            icon: const Icon(Icons.settings_outlined),
+                            label: const Text('Connections'),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: box.maxHeight * .11),
+                      TutorBird(size: box.maxHeight > 620 ? 106 : 72),
+                      const SizedBox(height: 18),
+                      Text(
+                        'Which connection should we use?',
+                        textAlign: TextAlign.center,
+                        style: s.title(box.maxWidth > 650 ? 40 : 30),
+                      ),
+                      const SizedBox(height: 14),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 470),
+                        child: Text(
+                          'Your tutor’s greeting, replies and lessons use the connection you select. You can change it in Connections.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: s.ink,
+                            fontSize: 17,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                      if (error != null)
+                        Semantics(liveRegion: true, child: Text(error!)),
+                      const SizedBox(height: 24),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          for (final option in options.entries)
+                            FilledButton(
+                              onPressed: choose == null
+                                  ? null
+                                  : () => choose!(option.key),
+                              child: Text(option.value),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 42),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
 
 class HomeStage extends StatefulWidget {
   const HomeStage({
@@ -19,14 +123,23 @@ class HomeStage extends StatefulWidget {
     this.history,
     this.memory,
     this.library,
+    this.attach,
+    this.balance,
+    this.options = const {},
+    this.switchTo,
     this.notice,
     this.retry,
     this.manual,
+    this.writing = false,
     this.retryStart = false,
     this.retryReply = false,
   });
 
   final String payment;
+  final Future<Trial?> Function()? balance;
+  final Map<String, String> options;
+  final ValueChanged<String>? switchTo;
+  final VoidCallback? attach;
   final List<Turn> turns;
   final TextEditingController draft;
   final Proposal? proposal;
@@ -39,32 +152,165 @@ class HomeStage extends StatefulWidget {
       retry,
       manual;
   final String? notice;
-  final bool retryStart, retryReply;
+  final bool writing, retryStart, retryReply;
 
   @override
   State<HomeStage> createState() => _HomeStageState();
 }
 
-class _HomeStageState extends State<HomeStage> {
+class _HomeStageState extends State<HomeStage>
+    with SingleTickerProviderStateMixin {
   final scroll = ScrollController();
+  final _page = GlobalKey();
+  final _perch = GlobalKey();
+  late final _flight = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 630),
+    value: 1,
+  );
+  double _birdY = 0;
+  double _travel = 0;
+  double _pageHeight = 0;
+  bool _depart = false;
+  double _reserved = 0;
+  bool _measuring = false;
+  late final _voice = VoiceController()..addListener(_speechChanged);
+  late final _lifecycle = AppLifecycleListener(
+    onInactive: _voice.loseFocus,
+    onHide: _voice.hide,
+  );
+
+  void _speechChanged() => setState(() {});
+
+  /// Sending waits until dictation has stopped and can be checked.
+  ValueChanged<String>? get _send {
+    final send = widget.send;
+    if (send == null || _voice.dictating) return null;
+    return (text) {
+      _voice
+        ..silence()
+        ..dismiss();
+      send(text);
+    };
+  }
+
+  /// Ends speech before [go] covers or replaces this screen.
+  VoidCallback? _away(VoidCallback? go) => go == null
+      ? null
+      : () {
+          _voice.silence();
+          go();
+        };
+
+  double get _altitude =>
+      _birdY - _travel * (1 - Curves.easeInOut.transform(_flight.value));
 
   @override
-  void didUpdateWidget(HomeStage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Keep the opening question in view when its plan arrives below it.
-    if (widget.turns.length <= 1 && widget.notice == null) return;
-    if ((widget.turns != oldWidget.turns ||
-            widget.proposal != oldWidget.proposal ||
-            widget.notice != oldWidget.notice) &&
-        (!scroll.hasClients || scroll.position.extentAfter < 80)) {
+  void initState() {
+    super.initState();
+    _lifecycle;
+    // Returning from the Notebook can mount a full transcript at once.
+    if (widget.turns.length > 1) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (scroll.hasClients) scroll.jumpTo(scroll.position.maxScrollExtent);
+        if (mounted && scroll.hasClients && scroll.position.extentAfter > 0) {
+          scroll.jumpTo(scroll.position.maxScrollExtent);
+        }
       });
     }
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A page, menu or question now covers this screen, which stays mounted.
+    if (!TickerMode.valuesOf(context).enabled ||
+        ModalRoute.isCurrentOf(context) == false) {
+      _voice.silence();
+    }
+  }
+
+  // The bird and the text share the same scrolling surface. Measure the
+  // next reply in that surface, independent of scrolling or window origin.
+  void _locateBird() {
+    if (_measuring) return;
+    _measuring = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _measuring = false;
+      if (!mounted) return;
+      final anchor = _perch.currentContext?.findRenderObject() as RenderBox?;
+      final page = _page.currentContext?.findRenderObject() as RenderBox?;
+      if (anchor == null || page == null || !anchor.hasSize) return;
+      final y = anchor.localToGlobal(Offset.zero, ancestor: page).dy;
+      _pageHeight = page.size.height;
+      final depart = _depart && !MediaQuery.disableAnimationsOf(context);
+      _depart = false;
+      if (!y.isFinite || y == _birdY) return;
+      // Only a new turn triggers a flight. Wrapping text and expanding
+      // earlier details should carry the bird along with its own line.
+      _travel = depart ? y - _altitude : 0;
+      _birdY = y;
+      if (depart) {
+        _flight.forward(from: 0);
+      } else {
+        _flight.value = 1;
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(HomeStage old) {
+    super.didUpdateWidget(old);
+    // Keep the space of the outgoing plan while its replacement is
+    // pending. Collapsing it first would move every line down and back up.
+    final last = widget.turns.lastOrNull;
+    final sending = last?.speaker == Speaker.learner;
+    if (widget.turns.length > old.turns.length && old.turns.isNotEmpty) {
+      _depart = true;
+    }
+    if (widget.draft != old.draft) _voice.silence();
+    if (_voice.reading &&
+        (last?.text != old.turns.lastOrNull?.text ||
+            last?.order != old.turns.lastOrNull?.order)) {
+      _voice.silence();
+    }
+    if (old.proposal != null &&
+        widget.proposal == null &&
+        (widget.writing || sending || last?.streaming == true)) {
+      _reserved = _pageHeight;
+    }
+    if (widget.proposal != null ||
+        (!widget.writing &&
+            last?.streaming != true &&
+            (!sending || widget.notice != null))) {
+      _reserved = 0;
+    }
+    if (!sending ||
+        last == old.turns.lastOrNull ||
+        !scroll.hasClients ||
+        scroll.position.extentAfter < 2) {
+      return;
+    }
+    // Explicitly sending while reading history returns to the live edge.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !scroll.hasClients) return;
+      final end = scroll.position.maxScrollExtent;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        scroll.jumpTo(end);
+      } else {
+        scroll.animateTo(
+          end,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeInOutCubic,
+        );
+      }
+    });
+  }
+
+  @override
   void dispose() {
+    _lifecycle.dispose();
+    _voice.dispose();
+    _flight.dispose();
     scroll.dispose();
     super.dispose();
   }
@@ -72,146 +318,107 @@ class _HomeStageState extends State<HomeStage> {
   @override
   Widget build(BuildContext context) {
     final s = Study.of(context);
+    final still = MediaQuery.disableAnimationsOf(context);
+    final opening = widget.turns.length <= 1;
+    _locateBird();
     return Scaffold(
-      body: SafeArea(
+      body: TutorSky(
+        reading: !opening,
+        drift: true,
         child: LayoutBuilder(
           builder: (context, box) {
-            final wide = box.maxWidth >= 940;
             final compact = box.maxHeight < 460;
-            final inset = wide ? 40.0 : 18.0;
-            return Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: wide ? 1130 : 700),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: inset),
-                  child: Column(
-                    children: [
-                      if (box.maxHeight > 240)
-                        _header(s, compact, box.maxWidth),
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, space) {
-                            final first = widget.turns.length <= 1;
-                            final conversation = Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (final (index, turn)
-                                    in widget.turns.indexed)
-                                  if (turn.text.isNotEmpty)
-                                    _turn(s, turn, index == 0, wide, compact),
-                                if (widget.notice case final notice?)
-                                  Semantics(
-                                    liveRegion: true,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 14,
-                                      ),
-                                      child: Text(
-                                        notice,
-                                        style: TextStyle(
-                                          fontSize: 17,
-                                          color: s.muted,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                if (widget.retry != null)
-                                  FilledButton(
-                                    onPressed: widget.retry,
-                                    child: Text(
-                                      widget.retryStart
-                                          ? 'Retry Start'
-                                          : widget.retryReply
-                                          ? 'Retry reply'
-                                          : 'Reconnect',
-                                    ),
-                                  ),
-                                if (widget.manual != null)
-                                  TextButton(
-                                    onPressed: widget.manual,
-                                    child: const Text(
-                                      'Enter a lesson directly',
-                                    ),
-                                  ),
+            final wide = box.maxWidth >= 680;
+            final gutter = wide ? 88.0 : 0.0;
+            final inset = wide ? 36.0 : 14.0;
+            final navigation = HomeNavigation(
+              width: box.maxWidth,
+              payment: widget.payment,
+              history: _away(widget.history),
+              library: _away(widget.library),
+              memory: _away(widget.memory),
+              manage: _away(widget.connections),
+              balance: widget.balance,
+              options: widget.options,
+              switchTo: switch (widget.switchTo) {
+                null => null,
+                final go => (provider) {
+                  _voice.silence();
+                  go(provider);
+                },
+              },
+            );
+            return Padding(
+              padding: EdgeInsets.symmetric(horizontal: inset),
+              child: Column(
+                children: [
+                  if (box.maxHeight > 240)
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: compact ? 0 : 9),
+                      child: navigation,
+                    ),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, space) {
+                        final top = opening
+                            ? ((space.maxHeight - 240) * .42).clamp(20.0, 260.0)
+                            : ((space.maxHeight - 630) * .28).clamp(
+                                20.0,
+                                100.0,
+                              );
+                        return ShaderMask(
+                          blendMode: BlendMode.dstIn,
+                          shaderCallback: (rect) {
+                            final edge = (18 / rect.height).clamp(0.0, .3);
+                            return LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: const [
+                                Colors.transparent,
+                                Colors.white,
+                                Colors.white,
+                                Colors.transparent,
                               ],
-                            );
-                            final plan = widget.proposal;
-                            final art = ClipRRect(
-                              borderRadius: BorderRadius.circular(24),
-                              child: const Observatory(),
-                            );
-                            final content = Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (!wide &&
-                                    first &&
-                                    plan == null &&
-                                    !compact &&
-                                    !widget.retryStart) ...[
-                                  Center(
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        maxWidth: 440,
-                                      ),
-                                      child: art,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 26),
-                                ],
-                                conversation,
-                                if (plan != null)
-                                  _plan(
-                                    s,
-                                    plan,
-                                    first && !wide && space.maxHeight > 520
-                                        ? art
-                                        : null,
-                                  ),
-                              ],
-                            );
-                            return SingleChildScrollView(
-                              controller: scroll,
-                              keyboardDismissBehavior:
-                                  ScrollViewKeyboardDismissBehavior.onDrag,
+                              stops: [0, edge, 1 - edge, 1],
+                            ).createShader(rect);
+                          },
+                          child: SingleChildScrollView(
+                            controller: scroll,
+                            physics: opening ? null : const _ChatPhysics(),
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            child: Center(
                               child: ConstrainedBox(
                                 constraints: BoxConstraints(
-                                  minHeight: space.maxHeight,
+                                  maxWidth: 660 + gutter,
                                 ),
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    vertical: compact ? 6 : 20,
+                                child: AnimatedPadding(
+                                  duration: still
+                                      ? Duration.zero
+                                      : const Duration(milliseconds: 570),
+                                  curve: Curves.easeInOut,
+                                  padding: EdgeInsets.only(
+                                    top: top,
+                                    bottom: 18,
                                   ),
-                                  child: wide && first && !compact
-                                      ? Row(
-                                          children: [
-                                            Expanded(child: art),
-                                            const SizedBox(width: 56),
-                                            Expanded(child: content),
-                                          ],
-                                        )
-                                      : Align(
-                                          alignment: first
-                                              ? Alignment.center
-                                              : Alignment.topCenter,
-                                          child: ConstrainedBox(
-                                            constraints: const BoxConstraints(
-                                              maxWidth: 700,
-                                            ),
-                                            child: content,
-                                          ),
-                                        ),
+                                  child: _conversation(s, gutter, still),
                                 ),
                               ),
-                            );
-                          },
-                        ),
-                      ),
-                      if (!widget.retryStart) _composer(s, compact),
-                    ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
-                ),
+                  if (!widget.retryStart)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: 660 + gutter),
+                      child: Padding(
+                        padding: EdgeInsets.only(left: gutter),
+                        child: _composer(s, compact),
+                      ),
+                    ),
+                ],
               ),
             );
           },
@@ -220,127 +427,184 @@ class _HomeStageState extends State<HomeStage> {
     );
   }
 
-  Widget _header(Study s, bool compact, double width) {
-    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    final stacked = width < 650 && !compact;
-    final labels = scale <= 1.15 && (!compact || width > 620);
-    final full = width >= 940 && labels;
-    final identity = Row(
-      children: [
-        if (full || (stacked && width >= 360 && scale <= 1.2))
-          const Wordmark()
-        else
-          const FoldedBird(size: 34),
-        SizedBox(width: full ? 18 : 8),
-        Expanded(
-          child: Text(
-            widget.payment,
-            textAlign: stacked ? TextAlign.end : TextAlign.start,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: s.muted, fontSize: 14),
+  Widget _conversation(Study s, double gutter, bool still) {
+    final wide = gutter > 0;
+    final expecting = widget.turns.lastOrNull?.speaker != Speaker.tutor;
+    final page = NotificationListener<SizeChangedLayoutNotification>(
+      onNotification: (_) {
+        _locateBird();
+        return false;
+      },
+      child: SizeChangedLayoutNotifier(
+        child: ConstrainedBox(
+          key: _page,
+          constraints: BoxConstraints(minHeight: _reserved),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, turn) in widget.turns.indexed)
+                _turn(s, turn, i == widget.turns.length - 1, wide, gutter),
+              if (expecting) SizedBox.shrink(key: _perch),
+              _footer(s, expecting, wide, gutter),
+            ],
           ),
         ),
+      ),
+    );
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        if (still)
+          page
+        else
+          AnimatedSize(
+            duration: const Duration(milliseconds: 520),
+            curve: Curves.easeInOut,
+            alignment: Alignment.topCenter,
+            clipBehavior: Clip.none,
+            child: page,
+          ),
+        _companion(wide, still),
       ],
     );
-    final actions = Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  }
+
+  Widget _footer(Study s, bool expecting, bool wide, double gutter) => Padding(
+    padding: EdgeInsets.only(left: expecting && !wide ? 48 : gutter),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (icon, label, action) in [
-          (Icons.local_library_outlined, 'Library', widget.library),
-          (Icons.history_rounded, 'History', widget.history),
-          (Icons.auto_stories_outlined, 'Memory', widget.memory),
-          (Icons.tune_rounded, 'Connections', widget.connections),
-        ])
-          if (full)
-            TextButton.icon(
-              icon: Icon(icon),
-              label: Text(label),
-              onPressed: action,
-            )
-          else if (!labels)
-            IconButton(
-              tooltip: label,
-              onPressed: action,
-              icon: Icon(icon, size: 22),
-            )
-          else
-            Flexible(
-              flex: label.length,
-              child: TextButton(
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.symmetric(horizontal: stacked ? 2 : 8),
-                  foregroundColor: s.ink,
-                ),
-                onPressed: action,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: width < 360 ? 13 : 15),
-                ),
+        if (widget.writing && expecting)
+          const SizedBox(height: 46, child: _Thinking()),
+        if (widget.notice case final notice?)
+          Semantics(
+            liveRegion: true,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Text(
+                notice,
+                style: TextStyle(color: s.muted, fontSize: 16),
               ),
             ),
+          ),
+        if (widget.retry != null)
+          FilledButton(
+            onPressed: _away(widget.retry),
+            child: Text(
+              widget.retryStart
+                  ? 'Retry Start'
+                  : widget.retryReply
+                  ? 'Retry reply'
+                  : 'Reconnect',
+            ),
+          ),
+        if (widget.manual != null)
+          TextButton(
+            onPressed: _away(widget.manual),
+            child: const Text('Enter a lesson directly'),
+          ),
+        if (widget.proposal case final plan?)
+          _Arrival(
+            key: ValueKey(plan.id ?? plan.pick.title),
+            plan: true,
+            child: _plan(s, plan),
+          ),
       ],
-    );
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: compact ? 0 : 8),
-      child: stacked
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [identity, actions],
-            )
-          : Row(
-              children: [
-                Expanded(child: identity),
-                actions,
-              ],
-            ),
-    );
-  }
+    ),
+  );
 
-  Widget _turn(Study s, Turn turn, bool first, bool wide, bool compact) {
-    if (turn.speaker == Speaker.learner) {
-      return Align(
-        alignment: Alignment.centerRight,
-        child: Container(
-          margin: const EdgeInsets.only(left: 30, top: 8, bottom: 18),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: s.blush,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Text(
-            turn.text,
-            style: TextStyle(
-              fontFamily: Study.hand,
-              fontSize: 17,
-              color: s.ink,
+  Widget _companion(bool wide, bool still) => Positioned(
+    top: 0,
+    left: wide ? 4 : 0,
+    child: IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _flight,
+        child: TutorBird(size: wide ? 62 : 36),
+        builder: (_, child) {
+          final t = still ? 1.0 : _flight.value;
+          final arc = .5 - .5 * math.cos(2 * math.pi * t);
+          return Transform.translate(
+            offset: Offset(-arc * (wide ? 10 : 4), still ? _birdY : _altitude),
+            child: Transform.rotate(
+              angle: arc * .17 * _travel.sign,
+              child: child,
             ),
-          ),
-        ),
-      );
-    }
-    final style = first && turn.text.length < 150
-        ? s.title(
-            compact
-                ? 23
-                : wide
-                ? 36
-                : 29,
+          );
+        },
+      ),
+    ),
+  );
+
+  Widget _turn(Study s, Turn turn, bool latest, bool wide, double gutter) {
+    final mine = turn.speaker == Speaker.learner;
+    final id = ValueKey((turn.speaker, turn.order, turn.step));
+    final body = mine
+        ? Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              margin: const EdgeInsets.only(left: 30),
+              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
+              decoration: BoxDecoration(
+                color: s.dark
+                    ? const Color(0xff514570)
+                    : const Color(0xfff0e6fc),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                  bottomLeft: Radius.circular(20),
+                  bottomRight: Radius.circular(5),
+                ),
+              ),
+              child: Text(
+                turn.text,
+                style: TextStyle(color: s.ink, fontSize: 17, height: 1.35),
+              ),
+            ),
           )
-        : TextStyle(color: s.ink, fontSize: wide ? 21 : 19, height: 1.42);
+        : ValueListenableBuilder(
+            valueListenable: widget.draft,
+            builder: (context, value, _) => TutorReply(
+              text: turn.text,
+              streaming: turn.streaming,
+              latest: latest,
+              send: value.text.trim().isEmpty ? _send : null,
+            ),
+          );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: turn.streaming || !turn.text.contains(r'$')
-          ? Text(turn.text, style: style)
-          : Text.rich(tutorSpan(turn.text, style)),
+      key: id,
+      padding: EdgeInsets.only(
+        left: wide
+            ? gutter
+            : mine
+            ? 0
+            : 48,
+        bottom: 18,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (latest && !mine) SizedBox.shrink(key: _perch),
+          if (mine) _Arrival(child: body) else body,
+          if (latest &&
+              !mine &&
+              !turn.streaming &&
+              !widget.retryStart &&
+              _voice.available)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: ReadAloudButton(
+                voice: _voice,
+                text: spokenReply(turn.text),
+                accent: s.lavender,
+              ),
+            ),
+        ],
+      ),
     );
   }
 
-  Widget _plan(Study s, Proposal plan, Widget? art) {
-    final send = widget.send;
+  Widget _plan(Study s, Proposal plan) {
+    final send = _send;
     return ValueListenableBuilder(
       valueListenable: widget.draft,
       builder: (context, value, _) {
@@ -348,109 +612,138 @@ class _HomeStageState extends State<HomeStage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: s.sheet,
-                border: Border.all(color: s.line),
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(color: s.line, offset: const Offset(0, 4)),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (art != null)
-                    SizedBox(
-                      height: 172,
-                      child: ClipRect(
-                        child: FittedBox(
-                          fit: BoxFit.cover,
-                          alignment: const Alignment(0, -.4),
-                          child: SizedBox(width: 400, height: 225, child: art),
-                        ),
-                      ),
+            LayoutBuilder(
+              builder: (context, box) {
+                final illustrated =
+                    box.maxWidth >= 500 &&
+                    MediaQuery.textScalerOf(context).scale(16) <= 21;
+                return Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: s.dark
+                          ? const [Color(0xff383054), Color(0xff4c4073)]
+                          : const [Color(0xfffffbf4), Color(0xfff2e7fb)],
                     ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(19, 17, 19, 18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Wrap(
-                          spacing: 16,
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
+                    border: Border.all(color: s.rim),
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  child: Stack(
+                    alignment: Alignment.centerRight,
+                    children: [
+                      if (illustrated)
+                        Positioned(
+                          right: 12,
+                          width: box.maxWidth * .30,
+                          height: box.maxWidth * .24,
+                          child: LessonIllustration(dark: s.dark),
+                        ),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          24,
+                          22,
+                          illustrated ? box.maxWidth * .32 : 20,
+                          20,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            Text(plan.pick.title, style: s.title(26)),
+                            const SizedBox(height: 7),
                             Text(
-                              'Suggested lesson',
+                              plan.pick.why,
                               style: TextStyle(
-                                color: s.accent,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                                color: s.ink,
+                                fontSize: 17,
+                                height: 1.35,
                               ),
                             ),
-                            if (plan.minutes case final duration?)
-                              Text(
-                                '${duration.toString().replaceFirst(RegExp(r'\.0$'), '')} min',
-                                style: TextStyle(color: s.muted, fontSize: 15),
+                            if (plan.scope case final scope?)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Text(
+                                  scope,
+                                  style: TextStyle(
+                                    color: s.muted,
+                                    fontSize: 15,
+                                  ),
+                                ),
                               ),
+                            const SizedBox(height: 14),
+                            Wrap(
+                              spacing: 16,
+                              runSpacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                if (plan.id != null)
+                                  FilledButton.icon(
+                                    style: FilledButton.styleFrom(
+                                      foregroundColor: s.onAction,
+                                      backgroundColor: s.action,
+                                      padding: const EdgeInsets.fromLTRB(
+                                        17,
+                                        0,
+                                        22,
+                                        0,
+                                      ),
+                                      minimumSize: const Size(48, 44),
+                                    ),
+                                    label: const Text('Start'),
+                                    icon: const Icon(
+                                      Icons.play_arrow_rounded,
+                                      size: 22,
+                                    ),
+                                    onPressed: _away(widget.start),
+                                  ),
+                                if (plan.minutes case final duration?)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.schedule_rounded,
+                                        size: 17,
+                                        color: s.muted,
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Flexible(
+                                        child: Text(
+                                          '${duration.toString().replaceFirst(RegExp(r'\.0$'), '')} min',
+                                          style: TextStyle(
+                                            color: s.muted,
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                if (plan.id != null && (plan.minutes ?? 0) > 5)
+                                  TextButton(
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: s.secondary,
+                                    ),
+                                    onPressed: canSuggest
+                                        ? () => send(
+                                            'I only have 5 minutes. Can we shorten this?',
+                                          )
+                                        : null,
+                                    child: const Text('Only 5 minutes?'),
+                                  ),
+                              ],
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        Text(plan.pick.title, style: s.title(26)),
-                        const SizedBox(height: 6),
-                        Text(
-                          plan.pick.why,
-                          style: TextStyle(
-                            color: s.ink,
-                            fontSize: 17,
-                            height: 1.32,
-                          ),
-                        ),
-                        if (plan.scope case final scope?)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 5),
-                            child: Text(
-                              scope,
-                              style: TextStyle(color: s.muted, fontSize: 15),
-                            ),
-                          ),
-                        if (plan.id != null) ...[
-                          const SizedBox(height: 16),
-                          Wrap(
-                            spacing: 12,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              LessonKey(
-                                label: 'Start',
-                                icon: Icons.play_arrow_rounded,
-                                tone: KeyTone.accent,
-                                onPressed: widget.start,
-                              ),
-                              if ((plan.minutes ?? 0) > 5)
-                                TextButton(
-                                  onPressed: canSuggest
-                                      ? () => send(
-                                          'I only have 5 minutes. Can we shorten this?',
-                                        )
-                                      : null,
-                                  child: const Text('Only 5 minutes?'),
-                                ),
-                            ],
-                          ),
-                        ],
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
             if (plan.alternatives.isNotEmpty) const SizedBox(height: 14),
             for (final other in plan.alternatives)
               TextButton(
                 style: TextButton.styleFrom(
                   alignment: Alignment.centerLeft,
+                  foregroundColor: s.action,
                   padding: const EdgeInsets.symmetric(
                     vertical: 10,
                     horizontal: 6,
@@ -496,46 +789,271 @@ class _HomeStageState extends State<HomeStage> {
   }
 
   Widget _composer(Study s, bool compact) {
-    final send = widget.send;
+    final send = _send;
     return Container(
       constraints: const BoxConstraints(maxWidth: 700),
-      margin: EdgeInsets.only(top: 6, bottom: compact ? 4 : 18),
-      padding: const EdgeInsets.fromLTRB(18, 6, 6, 6),
-      decoration: BoxDecoration(
-        color: s.sheet,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: s.muted.withValues(alpha: .45)),
+      margin: EdgeInsets.only(top: 6, bottom: compact ? 4 : 30),
+      padding: EdgeInsets.fromLTRB(
+        6,
+        compact ? 3 : 7,
+        compact ? 5 : 8,
+        compact ? 3 : 7,
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: widget.draft,
-              minLines: 1,
-              maxLines: compact ? 1 : 3,
-              textInputAction: TextInputAction.send,
-              onSubmitted: send,
-              style: TextStyle(color: s.ink, fontSize: 17),
-              decoration: InputDecoration.collapsed(
-                hintText: 'Message your tutor…',
-                hintStyle: TextStyle(color: s.muted),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          ValueListenableBuilder(
-            valueListenable: widget.draft,
-            builder: (context, value, _) => FilledButton(
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-              ),
-              onPressed: send == null || value.text.trim().isEmpty
-                  ? null
-                  : () => send(value.text),
-              child: const Text('Send'),
-            ),
+      decoration: BoxDecoration(
+        color: s.panel,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: s.rim),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: s.dark ? .18 : .08),
+            blurRadius: 26,
+            offset: const Offset(0, 8),
           ),
         ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          VoiceStatus(
+            voice: _voice,
+            accent: s.lavender,
+            maxHeight: compact ? VoiceStatus.minHeight : 108,
+          ),
+          _answerLine(s, compact, send),
+        ],
+      ),
+    );
+  }
+
+  Widget _answerLine(Study s, bool compact, ValueChanged<String>? send) {
+    final crowded = MicrophoneKey.crowd(context, _voice);
+    final attach = Tooltip(
+      message: 'Study a file, pasted text or a saved book',
+      waitDuration: const Duration(milliseconds: 650),
+      preferBelow: false,
+      decoration: BoxDecoration(
+        color: s.panel,
+        border: Border.all(color: s.rim),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      textStyle: TextStyle(
+        fontFamily: Study.reading,
+        fontSize: 14,
+        color: s.ink,
+      ),
+      child: IconButton(
+        onPressed: _away(widget.attach ?? widget.library),
+        icon: Transform.rotate(
+          angle: .63,
+          child: Icon(Icons.attach_file_rounded, color: s.secondary, size: 22),
+        ),
+      ),
+    );
+    final field = FollowDictation(
+      voice: _voice,
+      draft: widget.draft,
+      builder: (scroll) => TextField(
+        scrollController: scroll,
+        controller: widget.draft,
+        minLines: 1,
+        maxLines: compact
+            ? 1
+            : crowded
+            ? 2
+            : 3,
+        textInputAction: TextInputAction.send,
+        onSubmitted: _voice.dictating ? (_) => _voice.stop() : send,
+        style: TextStyle(color: s.ink, fontSize: 17),
+        decoration: InputDecoration.collapsed(
+          hintText: 'Reply to your tutor…',
+          hintMaxLines: 1,
+          hintStyle: TextStyle(color: s.secondary),
+        ),
+      ),
+    );
+    final keys = [
+      MicrophoneKey(voice: _voice, draft: widget.draft, accent: s.lavender),
+      if (_voice.available) const SizedBox(width: 6),
+      ValueListenableBuilder(
+        valueListenable: widget.draft,
+        builder: (context, value, _) => FilledButton(
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 15),
+            minimumSize: const Size(44, 44),
+            foregroundColor: s.onAction,
+            backgroundColor: s.action,
+            disabledForegroundColor: s.secondary.withValues(alpha: .62),
+            disabledBackgroundColor: s.action.withValues(alpha: .1),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          onPressed: send == null || value.text.trim().isEmpty
+              ? null
+              : () => send(value.text),
+          child:
+              MediaQuery.textScalerOf(context).scale(16) > 23 ||
+                  MediaQuery.sizeOf(context).width <
+                      (_voice.available ? 480 : 400)
+              ? const Icon(Icons.arrow_upward_rounded, semanticLabel: 'Send')
+              : const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Send'),
+                    SizedBox(width: 6),
+                    Icon(Icons.arrow_upward_rounded, size: 18),
+                  ],
+                ),
+        ),
+      ),
+    ];
+    if (crowded) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 4, 4, 4),
+            child: field,
+          ),
+          Row(children: [attach, const Spacer(), ...keys]),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        attach,
+        const SizedBox(width: 4),
+        Expanded(child: field),
+        const SizedBox(width: 6),
+        ...keys,
+      ],
+    );
+  }
+}
+
+/// Track height changes during layout, including each frame of an
+/// expanding disclosure or arriving card. Leave a reader in history alone.
+class _ChatPhysics extends ScrollPhysics {
+  const _ChatPhysics({super.parent});
+  @override
+  _ChatPhysics applyTo(ScrollPhysics? ancestor) =>
+      _ChatPhysics(parent: buildParent(ancestor));
+
+  @override
+  double adjustPositionForNewDimensions({
+    required ScrollMetrics oldPosition,
+    required ScrollMetrics newPosition,
+    required bool isScrolling,
+    required double velocity,
+  }) {
+    if (!isScrolling &&
+        !oldPosition.outOfRange &&
+        oldPosition.extentAfter < 1) {
+      return newPosition.maxScrollExtent;
+    }
+    return super.adjustPositionForNewDimensions(
+      oldPosition: oldPosition,
+      newPosition: newPosition,
+      isScrolling: isScrolling,
+      velocity: velocity,
+    );
+  }
+}
+
+/// Quietly indicate a pending reply. Once streaming starts the words
+/// themselves indicate progress.
+class _Thinking extends StatefulWidget {
+  const _Thinking();
+  @override
+  State<_Thinking> createState() => _ThinkingState();
+}
+
+class _ThinkingState extends State<_Thinking>
+    with SingleTickerProviderStateMixin {
+  late final pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1550),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      pulse.reset();
+    } else if (!pulse.isAnimating) {
+      pulse.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Study.of(context);
+    return Semantics(
+      liveRegion: true,
+      label: 'Tutor is writing…',
+      child: SizedBox(
+        height: 32,
+        child: AnimatedBuilder(
+          animation: pulse,
+          builder: (context, _) => Row(
+            children: [
+              for (final delay in [0.0, .10, .20])
+                Transform.translate(
+                  offset: Offset(
+                    0,
+                    -3 *
+                        Curves.easeInOut.transform(
+                          (1 - ((pulse.value - delay - .24) / .24).abs()).clamp(
+                            0,
+                            1,
+                          ),
+                        ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 5),
+                    child: Icon(Icons.circle, size: 6, color: s.lavender),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A single arrival per turn or proposal. Stream updates keep the same key.
+class _Arrival extends StatelessWidget {
+  const _Arrival({super.key, required this.child, this.plan = false});
+  final Widget child;
+  final bool plan;
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: plan ? 740 : 330),
+      curve: plan
+          ? const Interval(.32, 1, curve: Curves.easeOutCubic)
+          : Curves.easeOutCubic,
+      child: child,
+      builder: (context, t, content) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, (plan ? 8 : 4) * (1 - t)),
+          child: Transform.scale(
+            alignment: Alignment.topLeft,
+            scale: plan ? .99 + .01 * t : 1,
+            child: content,
+          ),
+        ),
       ),
     );
   }

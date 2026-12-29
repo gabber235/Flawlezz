@@ -71,8 +71,8 @@ class _HomePreviewState extends State<HomePreview> {
       (
         speaker: Speaker.tutor,
         text: topic == null
-            ? 'What are you studying?'
-            : 'Shall we compare the two samples you collected?',
+            ? '# Welcome back.\nWhat would you like to work on today?\n:::aside\nLast time we compared :hand[two samples].\n:::'
+            : '# Let’s compare your samples.\n:::more[Why this lesson?]\nYou collected the heights of two groups of trees. We can check how the group sizes affect the average.\n:::',
         activity: null,
         question: null,
         streaming: false,
@@ -107,8 +107,8 @@ class _HomePreviewState extends State<HomePreview> {
       turns.add((
         speaker: Speaker.tutor,
         text: short
-            ? 'Let’s use one pair of trees and skip the second sample.'
-            : 'Let’s use the heights of two groups of trees.',
+            ? 'Let’s use :mint[one pair of trees] and skip the second sample.'
+            : 'Let’s use the :sky[heights] of two groups of trees.',
         order: order,
         step: 1,
         activity: null,

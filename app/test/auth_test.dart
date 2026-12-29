@@ -8,6 +8,8 @@ import 'package:learner/auth.dart';
 import 'package:learner/main.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'connection_pump.dart';
+
 Auth fixture(Future<http.Response> Function(http.Request) handler) => Auth(
   MockClient(handler),
   site: Uri.parse('https://example.test'),
@@ -83,13 +85,14 @@ void main() {
         }
       });
       Future<void> tap(String label) async {
+        await tester.pump();
         await tester.ensureVisible(find.text(label));
         await tester.tap(find.text(label));
-        await tester.pumpAndSettle();
+        await tester.pumpThroughConnection();
       }
 
       await tester.pumpWidget(Learner(auth: auth));
-      await tester.pumpAndSettle();
+      await tester.pumpThroughConnection();
       await tap('Send code');
       expect(requests, isEmpty);
       await tester.enterText(find.byType(TextField), ' sam@example.test ');
@@ -103,7 +106,7 @@ void main() {
       expect(await auth.storage.readAll(), {key: 'fixture'});
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(Learner(auth: auth));
-      await tester.pumpAndSettle();
+      await tester.pumpThroughConnection();
       expect(find.text('Signed in as sam@example.test'), findsOneWidget);
       await tap('Sign out');
       expect(find.text('Send code'), findsOneWidget);
@@ -118,11 +121,12 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
     final auth = fixture((_) async => http.Response('private response', 502));
     await tester.pumpWidget(Learner(auth: auth));
-    await tester.pumpAndSettle();
+    await tester.pumpThroughConnection();
     await tester.enterText(find.byType(TextField), 'sam@example.test');
+    await tester.pump();
     await tester.ensureVisible(find.text('Send code'));
     await tester.tap(find.text('Send code'));
-    await tester.pumpAndSettle();
+    await tester.pumpThroughConnection();
     expect(find.text(AuthFailure.codeNotSent.message), findsOneWidget);
     expect(find.text('Send code'), findsOneWidget);
   });
@@ -149,15 +153,15 @@ void main() {
     (tester) async {
       final auth = fixture((_) async => http.Response('private response', 503));
       await tester.pumpWidget(Learner(auth: auth));
-      await tester.pumpAndSettle();
+      await tester.pumpThroughConnection();
       expect(find.text('Can’t open your account'), findsOneWidget);
-      final offline = find.text('Try an offline lesson');
+      final offline = find.text('Try a sample lesson');
       await tester.ensureVisible(offline);
       await tester.tap(offline);
-      await tester.pumpAndSettle();
+      await tester.pumpThroughConnection();
       expect(find.text('Offline lesson'), findsOneWidget);
       await tester.tap(find.byTooltip('Leave lesson'));
-      await tester.pumpAndSettle();
+      await tester.pumpThroughConnection();
       expect(find.text('Try again'), findsOneWidget);
       expect(await auth.storage.readAll(), {key: 'fixture'});
     },

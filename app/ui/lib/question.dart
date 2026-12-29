@@ -1,14 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'composition/network/book.dart';
+import 'composition/network/diagram.dart';
 import 'equations.dart';
 import 'question_choice.dart';
 import 'question_number.dart';
 import 'question_order.dart';
 import 'study.dart';
 
-/// One question the learner answers by hand: pick an option ('choice'), put
-/// the options in order ('order') or give a number ('number').
+/// A choice, ordering, numeric answer or invitation to investigate a network.
 @immutable
 class StudyQuestion {
   const StudyQuestion({
@@ -16,9 +17,19 @@ class StudyQuestion {
     required this.prompt,
     this.options = const [],
     this.unit,
-  }) : assert(kind == 'choice' || kind == 'order' || kind == 'number');
+    this.setup,
+    this.diagram,
+  }) : assert(
+         kind == 'choice' ||
+             kind == 'order' ||
+             kind == 'number' ||
+             (kind == 'diagram' && diagram != null) ||
+             (kind == 'network' && setup != null),
+       );
 
   final String kind, prompt;
+  final NetworkSetup? setup;
+  final TutorDiagram? diagram;
 
   /// What there is to pick or to order. Each is one line, and no two are equal.
   final List<String> options;
@@ -41,6 +52,15 @@ class StudyQuestion {
     };
     if (prompt.isEmpty || prompt.length > maxPrompt) return null;
     switch (kind) {
+      case 'diagram':
+        final diagram = TutorDiagram.parse(source);
+        return diagram == null
+            ? null
+            : StudyQuestion(kind: 'diagram', prompt: prompt, diagram: diagram);
+      case 'network':
+        final setup = NetworkSetup.values.asNameMap()[source['setup']];
+        if (setup == null) return null;
+        return StudyQuestion(kind: 'network', prompt: prompt, setup: setup);
       case 'number':
         final unit = source['unit'];
         if (unit is! String?) return null;
@@ -85,10 +105,13 @@ class StudyQuestion {
       other.kind == kind &&
       other.prompt == prompt &&
       other.unit == unit &&
+      other.setup == setup &&
+      other.diagram == diagram &&
       listEquals(other.options, options);
 
   @override
-  int get hashCode => Object.hash(kind, prompt, unit, Object.hashAll(options));
+  int get hashCode =>
+      Object.hash(kind, prompt, unit, setup, diagram, Object.hashAll(options));
 }
 
 /// A question on the lesson page. It only ever writes to [draft], as the
@@ -131,6 +154,7 @@ class QuestionPanel extends StatelessWidget {
           ),
           SizedBox(height: box.maxWidth < 480 ? 18 : 24),
           switch (question.kind) {
+            'network' || 'diagram' => const SizedBox.shrink(),
             'choice' => QuestionChoice(
               key: key,
               options: question.options,

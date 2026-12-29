@@ -235,6 +235,91 @@ void main() {
     },
   );
 
+  test('scene calls send exact arguments and check every answer', () async {
+    final calls = <Object>[];
+    final answers = <Object?>[
+      null,
+      {'revision': 3.0, 'scene': 'saved'},
+      {'revision': 'three', 'scene': 'saved'},
+      {'revision': 4, 'conflict': false},
+      {'revision': 9, 'conflict': true},
+      'message',
+    ];
+    final client = Lessons(
+      fixture((request) async {
+        if (request.url.path == '/api/auth/convex/token') {
+          return http.Response('{"token":"jwt"}', 200);
+        }
+        expect(request.headers['Authorization'], 'Bearer jwt');
+        final body = jsonDecode(request.body);
+        calls.add([request.url.path, body['path'], body['args']]);
+        return http.Response(
+          jsonEncode({'status': 'success', 'value': answers.removeAt(0)}),
+          200,
+        );
+      }),
+    );
+    Future<SceneReceipt> save() => client.saveScene(
+      'thread',
+      expectedRevision: 3,
+      operationId: 'operation1',
+      scene: 'mine',
+    );
+    expect(await client.loadScene('thread'), isNull);
+    expect(await client.loadScene('thread'), (revision: 3, scene: 'saved'));
+    await expectLater(
+      client.loadScene('thread'),
+      throwsA(AuthFailure.unavailable),
+    );
+    expect(await save(), (revision: 4, conflict: false));
+    expect(await save(), (revision: 9, conflict: true));
+    await expectLater(save(), throwsA(AuthFailure.unavailable));
+    final load = [
+      '/api/query',
+      'scenes:load',
+      {'threadId': 'thread'},
+    ];
+    final write = [
+      '/api/mutation',
+      'scenes:save',
+      {
+        'threadId': 'thread',
+        'expectedRevision': 3,
+        'operationId': 'operation1',
+        'scene': 'mine',
+      },
+    ];
+    expect(calls, [load, load, load, write, write, write]);
+  });
+
+  test('only a deliberate refusal of a scene is final', () async {
+    Future<void> save(Map<String, Object> error) =>
+        Lessons(
+          fixture(
+            (request) async => request.url.path == '/api/auth/convex/token'
+                ? http.Response('{"token":"jwt"}', 200)
+                : http.Response(jsonEncode({'status': 'error', ...error}), 560),
+          ),
+        ).saveScene(
+          'thread',
+          expectedRevision: 0,
+          operationId: 'operation1',
+          scene: 'mine',
+        );
+    await expectLater(
+      save({'errorData': 'A scene is 1 to 262144 bytes'}),
+      throwsA(SceneFailure.refused),
+    );
+    await expectLater(
+      save({'errorData': 'This lesson is not yours'}),
+      throwsA(LessonFailure.inaccessible),
+    );
+    await expectLater(
+      save({'errorMessage': 'Server Error'}),
+      throwsA(AuthFailure.unavailable),
+    );
+  });
+
   test(
     'a refused reply reports once and stays out of a recovered transcript',
     () async {
@@ -445,6 +530,40 @@ void main() {
       expect(turn.streaming, isFalse);
       expect(turn.question?.prompt, 'How many?');
       expect(turn.question?.unit, 'm');
+      final drawing = {
+        'kind': 'diagram',
+        'title': 'Incline',
+        'description': 'A ramp slopes up to the right.',
+        'prompt': 'Where would you draw the normal?',
+        'lines': [
+          {'x1': 40, 'y1': 250, 'x2': 540, 'y2': 80},
+        ],
+        'labels': [
+          {'x': 260, 'y': 115, 'text': 'ramp'},
+        ],
+      };
+      for (var n = 0; n < 2; n++) {
+        snapshot({'status': 'success', 'text': '', 'question': drawing});
+      }
+      await flush();
+      expect(snapshots, hasLength(3));
+      expect(
+        snapshots.last.single.question?.diagram?.labels.values.single,
+        'ramp',
+      );
+      snapshot({
+        'status': 'success',
+        'text': '',
+        'question': {
+          ...drawing,
+          'lines': [
+            {'x1': 0, 'y1': 0, 'x2': 601, 'y2': 2},
+          ],
+        },
+      });
+      await flush();
+      expect(snapshots.last.single.question, isNull);
+      expect(snapshots.last.single.text, 'How many? (m)');
       snapshot({
         'status': 'success',
         'text': '',

@@ -1,0 +1,289 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'composition/network/art.dart' show mat, cream, mint;
+import 'observatory.dart';
+import 'voice.dart';
+import 'voice_controls.dart';
+
+/// A canvas is about to leave the lesson, perhaps after saving its work.
+class CanvasLeaving extends Notification {
+  const CanvasLeaving();
+}
+
+typedef CanvasBuilder = Widget Function(VoidCallback focusReply);
+
+/// The scene owns the available space. The same text, gestures and reply
+/// field are used on a phone and a desktop.
+class LessonCanvas extends InheritedWidget {
+  const LessonCanvas({
+    super.key,
+    required this.words,
+    required this.payment,
+    required this.notebook,
+    required this.dismiss,
+    required this.order,
+    required super.child,
+  });
+
+  final Widget words;
+  final String payment;
+  final VoidCallback? notebook;
+  final VoidCallback? dismiss;
+  final int order;
+
+  static LessonCanvas? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<LessonCanvas>();
+
+  @override
+  bool updateShouldNotify(LessonCanvas oldWidget) => true;
+}
+
+/// The bird moves the exchange on the same plane as the learner’s ink.
+/// Scale the finished layout to keep line breaks stable through a pinch.
+class CanvasWriting extends StatefulWidget {
+  const CanvasWriting({
+    super.key,
+    required this.lesson,
+    required this.height,
+    required this.area,
+    required this.zoom,
+    required this.position,
+    required this.move,
+  });
+  final LessonCanvas lesson;
+  final Rect area;
+  final double height, zoom;
+  final Offset Function(Offset) position;
+  final ValueChanged<Offset?> move;
+
+  @override
+  State<CanvasWriting> createState() => _CanvasWritingState();
+}
+
+class _CanvasWritingState extends State<CanvasWriting> {
+  final scroll = ScrollController();
+  bool more = false;
+
+  @override
+  void didUpdateWidget(CanvasWriting old) {
+    super.didUpdateWidget(old);
+    if (widget.lesson.order != old.lesson.order &&
+        scroll.hasClients &&
+        scroll.offset != 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && scroll.hasClients) scroll.jumpTo(0);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    final phone = widget.area.width < 620;
+    final width = math.min(widget.area.width - (phone ? 20 : 80), 820.0);
+    final top = widget.position(Offset(widget.area.center.dx, phone ? 4 : 14));
+    final height = math.max(widget.height, phone ? 38.0 : 65.0);
+    return Stack(
+      children: [
+        Positioned(
+          left: top.dx - width * widget.zoom / 2,
+          top: top.dy,
+          width: width * widget.zoom,
+          height: height * widget.zoom,
+          child: FittedBox(
+            fit: BoxFit.fill,
+            child: SizedBox(
+              width: width,
+              height: height,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  MouseRegion(
+                    cursor: SystemMouseCursors.move,
+                    child: GestureDetector(
+                      key: const Key('move tutor writing'),
+                      behavior: HitTestBehavior.opaque,
+                      onPanUpdate: (event) => widget.move(event.delta),
+                      onDoubleTap: () => widget.move(null),
+                      child: LessonBird(size: phone ? 38 : 65),
+                    ),
+                  ),
+                  SizedBox(width: phone ? 8 : 18),
+                  Expanded(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: widget.height),
+                      child: NotificationListener<ScrollMetricsNotification>(
+                        onNotification: (event) {
+                          if (event.depth == 0) {
+                            final next = event.metrics.maxScrollExtent > 1;
+                            if (next != more) setState(() => more = next);
+                          }
+                          return false;
+                        },
+                        child: Scrollbar(
+                          controller: scroll,
+                          thumbVisibility: more,
+                          child: SingleChildScrollView(
+                            controller: scroll,
+                            padding: const EdgeInsets.only(right: 10),
+                            child: TweenAnimationBuilder<double>(
+                              key: ValueKey(widget.lesson.order),
+                              tween: Tween(begin: still ? 1 : 0, end: 1),
+                              curve: Curves.easeOutCubic,
+                              duration: Duration(milliseconds: still ? 0 : 320),
+                              builder: (context, t, child) => Opacity(
+                                opacity: t,
+                                child: Transform.translate(
+                                  offset: Offset(0, 7 * (1 - t)),
+                                  child: child,
+                                ),
+                              ),
+                              child: widget.lesson.words,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One answer line on the lower edge of the board. The field is outside the
+/// drawing shortcuts so a minus sign or a zero always reaches the learner.
+class CanvasScene extends StatelessWidget {
+  const CanvasScene({
+    super.key,
+    required this.board,
+    required this.reply,
+    required this.focus,
+    required this.history,
+    required this.closeHistory,
+    required this.voice,
+  });
+  final VoiceController voice;
+  final Widget board, reply;
+  final FocusNode focus;
+  final Widget? history;
+  final VoidCallback closeHistory;
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    return Scaffold(
+      backgroundColor: mat,
+      resizeToAvoidBottomInset: false,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final short = box.maxHeight < 450;
+            final base = short ? 56.0 : 76.0;
+            return Stack(
+              children: [
+                Positioned.fill(
+                  bottom: base,
+                  child: ExcludeFocus(excluding: history != null, child: board),
+                ),
+                ListenableBuilder(
+                  listenable: focus,
+                  builder: (context, _) => Positioned(
+                    left: 12,
+                    right: 12,
+                    bottom:
+                        (focus.hasFocus ? keyboard : 0.0) + (short ? 2 : 10),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: 720,
+                          maxHeight: VoicePinned.room(
+                            voice,
+                            math.max(60, (box.maxHeight - keyboard) * .44),
+                          ),
+                        ),
+                        child: ExcludeFocus(
+                          excluding: history != null,
+                          child: Material(
+                            color: const Color(0xff10383d),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                              side: BorderSide(
+                                color: (focus.hasFocus ? mint : cream)
+                                    .withValues(
+                                      alpha: focus.hasFocus ? .6 : .18,
+                                    ),
+                              ),
+                            ),
+                            child: VoicePinned(
+                              voice: voice,
+                              accent: mint,
+                              padding: const EdgeInsets.fromLTRB(7, 2, 6, 0),
+                              child: SingleChildScrollView(
+                                reverse: true,
+                                padding: const EdgeInsets.fromLTRB(17, 5, 6, 5),
+                                child: reply,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (history != null) ...[
+                  Positioned.fill(
+                    child: ModalBarrier(
+                      color: const Color(0x990c2427),
+                      semanticsLabel: 'Close notebook',
+                      onDismiss: closeHistory,
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: 540,
+                          maxHeight: box.maxHeight * .85,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Stack(
+                            children: [
+                              Positioned.fill(child: history!),
+                              Positioned(
+                                top: 6,
+                                right: 8,
+                                child: IconButton(
+                                  tooltip: 'Close notebook',
+                                  onPressed: closeHistory,
+                                  icon: const Icon(Icons.close_rounded),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'equations.dart';
+import 'home_palette.dart';
 import 'lesson.dart' show Exchange;
 import 'lesson_ink.dart';
 import 'study.dart';
+import 'sources.dart';
 
 /// Every turn of the lesson on one thread, opened at the one on stage.
 class LessonNotebook extends StatefulWidget {
@@ -57,21 +59,38 @@ class _LessonNotebookState extends State<LessonNotebook> {
   @override
   Widget build(BuildContext context) {
     final rows = widget.exchanges;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (index, turn) in rows.indexed)
-            _Row(
-              key: turn.order == widget.current?.order ? onStage : null,
-              turn: turn,
-              first: index == 0,
-              last: index == rows.length - 1,
-              current: turn.order == widget.current?.order,
-              choose: () => widget.choose(turn),
+    final s = Study.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: s.dark ? const Color(0xff272240) : s.panel,
+        borderRadius: BorderRadius.circular(21),
+        border: Border.all(color: s.rim),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: SingleChildScrollView(
+        primary: false,
+        padding: const EdgeInsets.fromLTRB(6, 18, 12, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 0, 16),
+              child: Semantics(
+                header: true,
+                child: Text('In this lesson', style: s.title(24)),
+              ),
             ),
-        ],
+            for (final (index, turn) in rows.indexed)
+              _Row(
+                key: turn.order == widget.current?.order ? onStage : null,
+                turn: turn,
+                first: index == 0,
+                last: index == rows.length - 1,
+                current: turn.order == widget.current?.order,
+                choose: () => widget.choose(turn),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -112,8 +131,11 @@ class _Row extends StatelessWidget {
               style: TextButton.styleFrom(
                 alignment: AlignmentDirectional.centerStart,
                 padding: const EdgeInsets.fromLTRB(12, 15, 12, 14),
-                backgroundColor: current ? study.sheet : null,
+                backgroundColor: current
+                    ? study.lavender.withValues(alpha: .14)
+                    : null,
                 foregroundColor: study.ink,
+                overlayColor: study.lavender,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -128,10 +150,10 @@ class _Row extends StatelessWidget {
                       Text('Turn ${turn.order + 1}', style: study.title(17)),
                       if (current)
                         Text(
-                          'On stage',
+                          last ? 'Latest' : 'Reviewing',
                           style: base.copyWith(
                             fontSize: 14,
-                            color: study.muted,
+                            color: study.secondary,
                           ),
                         ),
                     ],
@@ -146,7 +168,7 @@ class _Row extends StatelessWidget {
                         fontFamily: Study.hand,
                         fontSize: 16,
                         height: 1.3,
-                        color: study.accent,
+                        color: study.lavender,
                       ),
                     ),
                   ],
@@ -155,14 +177,15 @@ class _Row extends StatelessWidget {
                     Text.rich(
                       tutorSpan(
                         [
-                          if (turn.reply.isNotEmpty) turn.reply,
+                          if (turn.reply.isNotEmpty)
+                            SourcedText(turn.reply).text,
                           if (turn.question case final question?)
                             question.prompt,
                         ].join(' ').replaceAll(RegExp(r'\s+'), ' '),
                         base.copyWith(
                           fontSize: 15.5,
                           height: 1.4,
-                          color: study.muted,
+                          color: study.secondary,
                         ),
                         compact: true,
                       ),

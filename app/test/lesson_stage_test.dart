@@ -257,6 +257,32 @@ void main() {
     expect(find.text('Unsent'), findsOneWidget);
   });
 
+  for (final size in [_phone, _desktop]) {
+    testWidgets(
+      'the notebook slides at a fixed width and preserves the draft at $size',
+      (t) async {
+        draft.text = 'My prediction';
+        await show(t, size: size, exchanges: [turn(0, _question)]);
+        await t.tap(find.text('Notebook'));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 210));
+        final row = find.text('Turn 1');
+        final halfway = t.getRect(row);
+        await t.pumpAndSettle();
+        expect(t.getRect(row).left, lessThan(halfway.left));
+        expect(t.getRect(row).width, halfway.width);
+        expect(
+          find.byType(TextField),
+          size == _phone ? findsNothing : findsOneWidget,
+        );
+        await t.tap(find.text('Close'));
+        await t.pumpAndSettle();
+        expect(find.text('My prediction'), findsOneWidget);
+        expect(row, findsNothing);
+      },
+    );
+  }
+
   testWidgets('a long notebook opens at the turn on stage', (t) async {
     await show(
       t,

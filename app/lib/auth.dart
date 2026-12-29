@@ -316,10 +316,16 @@ enum HomeFailure implements Exception { changed }
 
 enum LessonFailure implements Exception { inaccessible }
 
+/// The server read this save and will never accept it. Do not repeat it.
+enum SceneFailure implements Exception { refused }
+
 enum LessonRejection implements Exception {
   missingTrial('You have no active trial.'),
   ended('Your trial has ended.'),
   exhausted('Your trial budget is used up.'),
+  weekly(
+    'You’ve used this week’s credit. Check Connections for your next refill.',
+  ),
   missingKey('This key is no longer connected.');
 
   const LessonRejection(this.message);
@@ -380,6 +386,8 @@ class Convex {
             throw LessonRejection.ended;
           case 'Your trial budget is used up':
             throw LessonRejection.exhausted;
+          case 'Your weekly allowance is used up':
+            throw LessonRejection.weekly;
           case 'Connect a model first':
             throw LessonRejection.missingKey;
           case 'That invite code does not work':
@@ -388,6 +396,9 @@ class Convex {
             throw Rejection.trial;
           case 'That does not look like an API key':
             throw Rejection.key;
+          // Only a deliberate refusal carries a message. A crash does not.
+          case String() when path == 'scenes:save':
+            throw SceneFailure.refused;
         }
     }
     throw AuthFailure.unavailable;

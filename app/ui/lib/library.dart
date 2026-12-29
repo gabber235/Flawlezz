@@ -8,10 +8,14 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'home_palette.dart';
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
+import 'library_art.dart';
 import 'library_books.dart';
 import 'library_page.dart';
+import 'notebook_chrome.dart';
+import 'observatory.dart';
 import 'study.dart';
 
 /// A source as listed, without its text. [characters] counts Unicode code
@@ -57,6 +61,7 @@ class LibraryStage extends StatefulWidget {
     this.error,
     this.open,
     this.draft,
+    this.attach = false,
   });
 
   /// Null while they load, or when loading failed with [error]. Going back to
@@ -94,6 +99,11 @@ class LibraryStage extends StatefulWidget {
   /// The draft to start with: for review when it can be saved, and otherwise
   /// in the editor.
   final SourceDraft? draft;
+
+  /// Whether the learner came from the tutor's composer to pick something to
+  /// study. The shelf then offers a file or pasted text directly, and [back]
+  /// returns to the tutor. Saving and starting stay separate, explicit steps.
+  final bool attach;
 
   @override
   State<LibraryStage> createState() => _LibraryStageState();
@@ -134,6 +144,9 @@ class _Replace extends _Confirm {
   _Replace(this.file);
   final SourceFile file;
 }
+
+/// The cover of a material that has no book of its own yet.
+const _unbound = Color(0xff6f5cab);
 
 enum _Work { saving, deleting, starting }
 
@@ -402,6 +415,8 @@ class _LibraryStageState extends State<LibraryStage> {
       return;
     }
     setState(() {
+      // A file chosen from the shelf may still need a title or more room.
+      if (view is! _Writing) view = _Writing();
       _calm();
       titleError = wrong.title;
       textError = wrong.text;
@@ -485,12 +500,48 @@ class _LibraryStageState extends State<LibraryStage> {
       },
       child: ScaffoldMessenger(
         key: messenger,
-        child: Scaffold(
-          backgroundColor: s.paper,
-          body: DefaultTextStyle.merge(
-            style: TextStyle(color: s.ink, fontSize: 17, height: 1.42),
-            child: SafeArea(child: LayoutBuilder(builder: _layout)),
+        child: Theme(
+          data: _theme(s),
+          child: Scaffold(
+            backgroundColor: s.paper,
+            // The sky stays still here, as it does behind a lesson.
+            body: TutorSky(
+              reading: true,
+              child: DefaultTextStyle.merge(
+                style: TextStyle(color: s.ink, fontSize: 17, height: 1.42),
+                child: LayoutBuilder(builder: _layout),
+              ),
+            ),
           ),
+        ),
+      ),
+    );
+  }
+
+  ThemeData _theme(Study s) {
+    final base = Theme.of(context);
+    return base.copyWith(
+      colorScheme: base.colorScheme.copyWith(
+        primary: s.action,
+        onPrimary: s.onAction,
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: s.action,
+        selectionColor: s.lavender.withValues(alpha: .3),
+        selectionHandleColor: s.action,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: s.panel,
+        contentTextStyle: TextStyle(
+          fontFamily: Study.reading,
+          color: s.ink,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: s.rim),
         ),
       ),
     );
@@ -508,33 +559,57 @@ class _LibraryStageState extends State<LibraryStage> {
       _Writing() => _editor(s, wide, box.maxHeight, scale),
       final _Reviewing page => _reviewer(s, page.draft, wide),
     };
+    // The tutor's picker leads back to the tutor, so it keeps its own way out.
+    final root = view is _Shelf && !widget.attach;
     final side = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: EdgeInsets.only(bottom: wide ? 22 : 12),
-          child: TextButton.icon(
-            style: TextButton.styleFrom(
-              foregroundColor: s.ink,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+        if (!root)
+          Padding(
+            padding: EdgeInsets.only(bottom: wide ? 22 : 12),
+            child: TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: s.ink,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              onPressed: work == null ? _back : null,
+              icon: const Icon(Icons.arrow_back_rounded),
+              label: Text(switch (view) {
+                _Shelf() => widget.attach ? 'Tutor' : 'Home',
+                _Reading() ||
+                _Writing() => widget.attach ? 'Materials' : 'Library',
+                _Reviewing() => 'Edit',
+              }),
             ),
-            onPressed: work == null ? _back : null,
-            icon: const Icon(Icons.arrow_back_rounded),
-            label: Text(switch (view) {
-              _Shelf() => 'Home',
-              _Reading() || _Writing() => 'Library',
-              _Reviewing() => 'Edit',
-            }),
           ),
-        ),
         ...about,
       ],
     );
     final page = ObjectKey(view);
+    final inset = box.maxWidth >= 600 ? 30.0 : 8.0;
+    final content = PageArrival(
+      key: page,
+      child: _columns(box, wide, side, paper),
+    );
+    if (!root) return content;
+    return Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: inset,
+            vertical: box.maxHeight < 460 ? 0 : 6,
+          ),
+          child: NotebookBar(back: widget.back, section: 'Library'),
+        ),
+        Expanded(child: content),
+      ],
+    );
+  }
+
+  Widget _columns(BoxConstraints box, bool wide, Widget side, Widget paper) {
     if (!wide) {
       final inset = box.maxWidth >= 600 ? 40.0 : 18.0;
       return SingleChildScrollView(
-        key: page,
         padding: EdgeInsets.fromLTRB(inset, 10, inset, 40),
         child: Center(
           child: ConstrainedBox(
@@ -548,7 +623,6 @@ class _LibraryStageState extends State<LibraryStage> {
       );
     }
     return Align(
-      key: page,
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 1180),
@@ -591,18 +665,31 @@ class _LibraryStageState extends State<LibraryStage> {
   );
 
   Widget _quiet(Study s, String words) =>
-      Text(words, style: TextStyle(color: s.muted, fontSize: 16));
+      Text(words, style: TextStyle(color: s.secondary, fontSize: 16));
 
   Widget _notice(Study s, String words) => Semantics(
     liveRegion: true,
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: s.blush,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: s.rim),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Text(words, style: const TextStyle(fontWeight: FontWeight.w600)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline_rounded, size: 22, color: s.ink),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Text(
+                words,
+                style: TextStyle(color: s.ink, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -631,57 +718,83 @@ class _LibraryStageState extends State<LibraryStage> {
     required String yes,
     required VoidCallback? onYes,
     required String no,
-  }) => Column(
+  }) => Container(
     key: problem == null ? asked : null,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Semantics(
-        liveRegion: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(ask, style: s.title(21)),
-            const SizedBox(height: 4),
-            _quiet(s, detail),
-          ],
+    padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+    decoration: BoxDecoration(
+      color: s.panel,
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: s.rim),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(ask, style: s.title(21)),
+              const SizedBox(height: 4),
+              _quiet(s, detail),
+            ],
+          ),
         ),
-      ),
-      const SizedBox(height: 14),
-      _keys([
-        LessonKey(label: yes, onPressed: onYes),
-        TextButton(
-          onPressed: work == null
-              ? () => setState(() {
-                  confirm = null;
-                  problem = null;
-                })
-              : null,
-          child: Text(no),
-        ),
-      ]),
-    ],
+        const SizedBox(height: 14),
+        _keys([
+          LessonKey(label: yes, onPressed: onYes),
+          TextButton(
+            onPressed: work == null
+                ? () => setState(() {
+                    confirm = null;
+                    problem = null;
+                  })
+                : null,
+            child: Text(no),
+          ),
+        ]),
+      ],
+    ),
   );
 
   (List<Widget>, Widget) _shelf(Study s, bool wide) {
     final sources = widget.sources;
     final full = (sources?.length ?? 0) >= widget.limits.sources;
     final about = [
-      _heading(s, 'Your study materials', wide ? 44 : 33),
+      _heading(
+        s,
+        widget.attach ? 'Choose study material' : 'Your study materials',
+        wide ? 44 : 33,
+      ),
       if (sources != null) ...[
         const SizedBox(height: 10),
-        Text(
-          sources.isEmpty
-              ? 'Nothing here yet. Add notes or a chapter to study with your tutor.'
-              : 'Choose a text to read or study with your tutor.',
-          style: TextStyle(color: s.muted),
-        ),
+        Text(switch ((widget.attach, sources.isEmpty)) {
+          (true, true) =>
+            'Choose a text or Markdown file, or paste your text. You check and save it before a lesson starts.',
+          (true, false) =>
+            'Add a text or Markdown file, paste your text, or open something you saved. It gets its own lesson when you choose to study it.',
+          (false, true) =>
+            'Nothing here yet. Add notes or a chapter to study with your tutor.',
+          (false, false) => 'Choose a text to read or study with your tutor.',
+        }, style: TextStyle(color: s.secondary)),
         const SizedBox(height: 20),
-        LessonKey(
-          label: 'Add material',
-          icon: Icons.add_rounded,
-          tone: KeyTone.accent,
-          onPressed: full ? null : () => _go(_Writing()),
-        ),
+        ..._trouble(s),
+        if (widget.attach)
+          _keys([
+            _fileKey(enabled: !full, tone: KeyTone.accent),
+            LessonKey(
+              label: 'Paste text',
+              icon: Icons.content_paste_rounded,
+              onPressed: full || picking ? null : () => _go(_Writing()),
+            ),
+          ])
+        else
+          LessonKey(
+            label: 'Add material',
+            icon: Icons.add_rounded,
+            tone: KeyTone.accent,
+            onPressed: full ? null : () => _go(_Writing()),
+          ),
         if (full) ...[
           const SizedBox(height: 12),
           _quiet(
@@ -692,7 +805,19 @@ class _LibraryStageState extends State<LibraryStage> {
       ],
     ];
     if (sources == null) {
-      return (about, _waiting(s, widget.error, widget.retry));
+      return (
+        about,
+        widget.error == null
+            ? const WaitingShelf()
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _waiting(s, widget.error, widget.retry),
+                  const SizedBox(height: 30),
+                  const BookPile(sources: [], onOpen: null),
+                ],
+              ),
+      );
     }
     return (
       about,
@@ -701,11 +826,23 @@ class _LibraryStageState extends State<LibraryStage> {
         leaving: leaving,
         left: () => setState(() => leaving = null),
         onOpen: (source) {
-          if (view is _Shelf) setState(() => _show(source));
+          if (view is! _Shelf) return;
+          setState(() {
+            _calm();
+            _show(source);
+          });
         },
       ),
     );
   }
+
+  Widget _fileKey({bool enabled = true, KeyTone tone = KeyTone.quiet}) =>
+      LessonKey(
+        label: picking ? 'Choosing…' : 'Choose a file',
+        icon: Icons.description_outlined,
+        tone: tone,
+        onPressed: enabled && !picking ? _pick : null,
+      );
 
   /// Something is loading, or failed to with [error].
   Widget _waiting(Study s, String? error, VoidCallback retry) => Column(
@@ -732,6 +869,7 @@ class _LibraryStageState extends State<LibraryStage> {
     ).formatShortDate(source.addedAt.toLocal());
     return (
       [
+        if (wide) ...[_Cover(Cloth.of(source.id)), const SizedBox(height: 26)],
         _heading(s, source.title, wide ? 38 : 30),
         const SizedBox(height: 10),
         _quiet(s, '${readingTime(source.characters)}. Added $day.'),
@@ -759,7 +897,7 @@ class _LibraryStageState extends State<LibraryStage> {
           const SizedBox(height: 14),
           TextButton.icon(
             style: TextButton.styleFrom(
-              foregroundColor: s.muted,
+              foregroundColor: s.secondary,
               padding: const EdgeInsets.symmetric(horizontal: 8),
             ),
             onPressed: idle ? () => _ask(_Delete()) : null,
@@ -796,11 +934,13 @@ class _LibraryStageState extends State<LibraryStage> {
     final style = TextStyle(color: s.ink, fontSize: size, height: leading);
     return (
       [
+        const AddingSteps(step: 0),
+        const SizedBox(height: 18),
         _heading(s, 'Add material', wide ? 44 : 33),
         const SizedBox(height: 10),
         Text(
           'Paste your text, or choose a plain text or Markdown file. You can check it before you save.',
-          style: TextStyle(color: s.muted),
+          style: TextStyle(color: s.secondary),
         ),
         const SizedBox(height: 20),
         ..._trouble(s),
@@ -824,15 +964,11 @@ class _LibraryStageState extends State<LibraryStage> {
             },
             no: 'Keep my text',
           ),
-          _ => LessonKey(
-            label: picking ? 'Choosing…' : 'Choose a file',
-            icon: Icons.description_outlined,
-            onPressed: picking ? null : _pick,
-          ),
+          _ => _fileKey(),
         },
       ],
       OpenPage(
-        cover: s.accent,
+        cover: _unbound,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -900,18 +1036,18 @@ class _LibraryStageState extends State<LibraryStage> {
     return InputDecoration(
       labelText: label,
       alignLabelWithHint: true,
-      labelStyle: TextStyle(color: s.muted),
-      floatingLabelStyle: TextStyle(color: error == null ? s.accent : wrong),
+      labelStyle: TextStyle(color: s.secondary),
+      floatingLabelStyle: TextStyle(color: error == null ? s.action : wrong),
       helperText: help,
       helperMaxLines: 2,
-      helperStyle: TextStyle(color: s.muted, fontSize: 15),
+      helperStyle: TextStyle(color: s.secondary, fontSize: 15),
       errorText: error,
       errorMaxLines: 6,
       errorStyle: TextStyle(color: wrong, fontSize: 15),
       filled: true,
-      fillColor: s.paper,
-      enabledBorder: border(s.muted.withValues(alpha: .5), 1.5),
-      focusedBorder: border(s.accent, 2),
+      fillColor: Color.lerp(s.panel, s.lavender, .06),
+      enabledBorder: border(s.secondary.withValues(alpha: .5), 1.5),
+      focusedBorder: border(s.action, 2),
       errorBorder: border(wrong, 1.5),
       focusedErrorBorder: border(wrong, 2),
     );
@@ -921,6 +1057,8 @@ class _LibraryStageState extends State<LibraryStage> {
     final idle = work == null;
     return (
       [
+        AddingSteps(step: work == _Work.saving ? 2 : 1),
+        const SizedBox(height: 18),
         _heading(s, draft.title, wide ? 38 : 30),
         const SizedBox(height: 10),
         _quiet(s, '${readingTime(draft.text.runes.length)}. Not saved yet.'),
@@ -942,7 +1080,46 @@ class _LibraryStageState extends State<LibraryStage> {
           ),
         ]),
       ],
-      OpenPage(cover: s.accent, child: SourceText(draft.text)),
+      OpenPage(cover: _unbound, child: SourceText(draft.text)),
     );
   }
+}
+
+/// The front of a book, with the book of stars printed on its cloth.
+class _Cover extends StatelessWidget {
+  const _Cover(this.cloth);
+  final Cloth cloth;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: 118,
+      height: 156,
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.horizontal(
+          left: Radius.circular(5),
+          right: Radius.circular(13),
+        ),
+        gradient: LinearGradient(
+          stops: const [0, .09, .1, .13, 1],
+          colors: [
+            Color.lerp(cloth.face, Colors.black, .12)!,
+            Color.lerp(cloth.face, Colors.black, .12)!,
+            Color.lerp(cloth.face, Colors.black, .34)!,
+            cloth.face,
+            Color.lerp(cloth.face, Colors.white, .1)!,
+          ],
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x4d120c22),
+            blurRadius: 20,
+            offset: Offset(0, 9),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(28, 50, 17, 58),
+      child: BookStars(color: cloth.print),
+    ),
+  );
 }

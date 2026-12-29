@@ -1,6 +1,40 @@
 # Flawlezz learner
 
-Choose **Try an offline lesson** on the sign-in screen to measure a tree from its shadow. The three questions, hints and notebook work without an account or provider. Closing the lesson discards the answers. The sample is also available when the server origins are missing or secure storage is unavailable.
+Choose **Try a sample lesson** on the sign-in screen to measure a tree from its shadow. The three questions, hints and notebook work without an account or provider. Closing the lesson discards the answers. The sample is also available when the server origins are missing or secure storage is unavailable.
+
+## Speak and listen on macOS
+
+Choose the microphone on Home or in a lesson. On macOS 15 or later, Fluid Speech Pro listens across supported languages automatically. The first use may need a [model download](#speech-model-on-macos) and time to prepare. If preparation takes a while, the microphone stays off until you tap again. Allow microphone access when macOS asks.
+
+Pause to think. Stop listening to finish the draft, edit it and choose **Send** when ready. **Discard** restores the text from before dictation. **Read aloud** chooses a system voice based on the tutor’s text. The tutor receives the text you send. The app does not save microphone recordings or send them to the model, so pronunciation assessment is unavailable.
+
+## Look up sources
+
+Ask the tutor to look up a topic on Home or in a lesson. For example, “Look up the circle of fifths and show me the sources.” The tutor can search the whole web, Wikipedia and Crossref with short topic queries. Web searches use the connected AI or hosted credit and cost about a cent each on OpenRouter. The tutor reads a short report and excerpts, not whole pages. Choose a cited title to open it in your browser.
+
+## Work on the lesson canvas
+
+The sample and signed-in lessons open on the canvas. The question pans and zooms with your drawing. Drag the bird to reposition the writing or double-tap it to reset its position. **Fit all work** brings both back into view. Type your answer at the bottom. Open **Notebook** to revisit earlier turns. The back arrow leaves the lesson.
+
+The sample starts with a drawing of the pole and both shadows at the same scale. Drag a measurement or draw your own construction. **Drawing actions → Duplicate** preserves an attempt and **New sketch** starts with a clean page. **Wrap up** shows the drawings together. The sample resets when you leave the lesson.
+
+During a signed-in lesson, ask the tutor to draw a diagram. When it uses the drawing tool, its lines and labels appear together. Drag a label or use **Undo** to remove the tutor’s drawing. A new diagram keeps any earlier drawing with work on it. For packet routing, choose **Drawing actions → New network** on a sketch or accept a network the tutor offers.
+
+Signed-in sketches use local secure storage for the current account and lesson. The tutor receives only what you send. To include one note, tap it and choose **Add note to reply**. Edit the draft before sending. A network offered by the tutor can share the same canvas with your sketches.
+
+## Try the lesson workbench
+
+Run `flutter run -d macos` here without server origins. Choose **Explore experiments** to send a packet, wire a circuit, drop a ball on a moving train, revise a sentence or draw a network. They use scripted help. Only the network desk keeps its drawings on this device. The circuit plays a quiet tone only after you choose **Listen**. Open **Screens → Lesson workbench** in Widgetbook for the same activities.
+
+Start with **Send a packet**. Drag from the laptop’s socket to the server, then from the server to the database. Choose **Send** to watch the request and reply. **Show me** can build the relay route and send for you. Choose **Test a failure** to switch off one cable in a copy. Try a detour, or use **Show me** to see a route around the fault. Tap a cable to disable, enable or disconnect it. Use **Duplicate** to try your own change separately. **Wrap up** pulls back to show the drawings together. Open any of them to continue. The question mark opens a gesture guide.
+
+In **Drop a ball on a train**, try changing viewpoints. Drag from the ball to sketch your prediction, then choose **Drop**. **Step aboard** changes your view of the same fall. Choose **Try braking**, drop the ball again and see how far it lands from the floor mark. **Try a ferry** lets you test the idea on the water. **Back to train** restores the train, including your pin and sketch.
+
+In a signed-in lesson, a backend with `FLAWLEZZ_NETWORK_DESK=1` can offer **Open network**. When the tutor requests a fault, opening the desk keeps the original and applies the fault once. Choose **Wrap up → Add to reply** to append a route summary to your draft. Send it yourself when ready. Drawings and notes remain local to the account and lesson. Secure storage can be unavailable or full. A warning means the work may be lost when you leave.
+
+For the separate circuit demo in a signed-in build, first use a backend with the [scene functions](../backend/convex/scenes.ts) and checkpoint schema. Add `--dart-define=FLAWLEZZ_SCENES=true` to the connected run command below. Open **Circuit demo** in a started lesson. The help inside the demo is scripted. **Add reading to answer** copies the meter and dial into your draft. Review it before sending. The tutor does not receive a live feed of your experiment.
+
+The app saves edits with the lesson. If another device has saved a different version, compare them before choosing which to keep. The app tries to keep unsent circuit changes in secure storage on this device. Reopen the circuit in the same lesson and account to recover them. Device storage can be locked or full, so wait for **Saved** before quitting. To roll back, build with `--dart-define=FLAWLEZZ_SCENES_READ_ONLY=true`. This takes precedence over editing and keeps saved benches viewable. Omit both flags to hide the bench and leave existing checkpoints untouched.
 
 ## Connect a tutor
 
@@ -19,7 +53,7 @@ The app exchanges a six-digit code for Better Auth’s `set-auth-token`, stores 
 
 After sign-in the app loads saved provider hints, the latest trial and the lesson logging preference. The logging switch saves immediately. A personal key is sent to Convex for encrypted storage. Saving it checks its shape only. Connections shows just the last four characters. Replace a key there or remove it after confirmation. An invite starts a budgeted trial. Neither path calls a model.
 
-Choose a hosted trial or personal key to open home. A new greeting uses that connection, as do home replies and lessons. The app remembers the choice for this account, site and deployment. If that payer is unavailable, choose again. The app never switches to another key automatically.
+Sign-in resumes an active lesson first. Otherwise, a single usable connection opens tutor home directly, including a personal key. With several connections the app uses the saved choice if available, or asks which to use. The greeting, replies and lessons use that connection. If a previously selected connection disappears and only one remains, the next visit uses the remaining one. Open the connection beside Flawlezz to check credit or switch providers. Switching asks for confirmation because it starts a new chat. **Manage connections** opens key, logging and credit settings and keeps the current draft. The book icon opposite opens **Notebook**, with Library, History and Memory. The paperclip lets you review study material before starting a separate lesson with it.
 
 Home subscribes to `home:messages` and `home:next` together. Send free text or tap an alternative to ask for a revised proposal. **Start** calls `home:startLesson` with the home thread and proposal ID. The app saves the pair before sending, so **Retry Start** checks the same lesson after a lost response or restart. A changed proposal requires another confirmation. The tutor opens the lesson. If home is unavailable, **Enter a lesson directly** opens a blank draft and **Send request** starts a manual lesson.
 
@@ -33,7 +67,7 @@ Open **Library** on Home and choose **Add material**. Paste your notes or choose
 
 ## Answer a question
 
-Choose an option, drag the steps into order or use their arrow buttons, or tap the blank above the ruler to type a value and adjust it with the number controls. A selection fills in the answer line. Add your reasoning or replace the answer with your own words before sending. Revisit past questions in the Notebook without changing your current draft.
+Type a number in the answer line, choose an option or arrange the steps by dragging them or using their arrow buttons. A selection fills in the answer line. Add your reasoning or replace the answer with your own words before sending. Revisit past questions in the Notebook without changing your current draft.
 
 Home and lessons typeset completed dollar-delimited equations. Wide formulas scroll horizontally. On desktop, Enter sends an answer and Shift+Enter adds a line. Escape closes the notebook or returns to the latest turn.
 
@@ -47,9 +81,32 @@ Run `flutter test` here for injected HTTP and storage fixtures. In Widgetbook, o
 
 ## Desktop preview
 
+For stable Keychain access across macOS rebuilds, use the same Apple Development identity and bundle identifier each time. The Runner target for Debug, Profile and Release reads the optional, Git-ignored [Signing.local.xcconfig](macos/Runner/Configs/Signing.local.xcconfig) alongside [AppInfo.xcconfig](macos/Runner/Configs/AppInfo.xcconfig). On a Mac with a development certificate, put these settings in that local file using the team ID from Xcode.
+
+```xcconfig
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+CODE_SIGN_IDENTITY = Apple Development
+```
+
+Keep the Xcode signature when copying the app. An item created under the old ad hoc signature may prompt once when the new identity first accesses it. Machines without the local file retain the ad hoc default.
+
 From the repository root run `app/tool/preview.sh` inside the development shell, or `devenv shell -- app/tool/preview.sh` from outside it on Linux. It builds for the current desktop OS using the two public EU development origins. It does not deploy the backend or publish a release. The manual [preview workflow](../.github/workflows/preview.yml) builds Linux, macOS and Windows artifacts for 14 days.
 
-The archive, build details and SHA-256 checksums go in `app/build/preview/`. Check the details for the commit, tree status and platform requirements. A Linux archive marked `-nix` uses the build machine’s Nix store. Extract it and run `learner` inside the extracted folder. The universal macOS preview requires macOS 13 or later to match the bundled Objective-C framework. The macOS and Windows archives are for testing and have no distribution signature. The version and build number come from [pubspec.yaml](pubspec.yaml).
+The archive, build details and SHA-256 checksums go in `app/build/preview/`. Check the details for the commit, tree status and platform requirements. A Linux archive marked `-nix` uses the build machine’s Nix store. Extract it and run `learner` inside the extracted folder. The universal macOS preview requires macOS 14 or later, the oldest version FluidAudio supports. The macOS and Windows archives are for testing and have no distribution signature. The version and build number come from [pubspec.yaml](pubspec.yaml).
+
+## Speech model on macOS
+
+Dictation on macOS 15 or later uses Fluid Speech Pro, which recognizes 25 European languages. Xcode fetches [FluidAudio](https://github.com/altic-dev/FluidAudio), the library that runs it, at the revision pinned in the Runner project. [Package.resolved](macos/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved) pins what FluidAudio depends on.
+
+The model is not in the app bundle. When speech is first prepared, the app downloads 653 MB from Hugging Face. The [manifest](macos/Runner/FluidModelManifest.swift) pins the model revision and the size and SHA-256 of each file. The model is used only once every file matches. An interrupted download continues on the next attempt. A damaged file is downloaded again.
+
+To skip the download on a development Mac, copy the model folder to this path. The app verifies it in the same way.
+
+```text
+~/Library/Containers/com.flawlezz.learner/Data/Library/Application Support/Flawlezz/voice/fluid-speech-pro-coreml
+```
+
+**Credits.** Fluid Speech Pro by FluidVoice. Built on NVIDIA Parakeet TDT 0.6B v3 and Moondream Parakeet Ultra. The [model](https://huggingface.co/FluidVoice-Labs/fluid-speech-pro-coreml) is used unchanged under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). FluidAudio uses the Apache License 2.0. **About Flawlezz** shows these credits from [Credits.rtf](macos/Runner/Credits.rtf).
 
 ## Opt-in Flutter and local Convex regression
 

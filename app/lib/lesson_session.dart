@@ -1,11 +1,15 @@
 import 'dart:async';
 
+import 'package:learner_ui/composition/network/book.dart';
 import 'package:learner_ui/connection.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
 import 'lessons.dart';
+import 'network_lesson.dart';
+import 'scene_draft.dart';
+import 'scene_session.dart';
 
 /// One authenticated lesson. Supply a threadId to resume without starting one.
 class LessonSession extends StatefulWidget {
@@ -18,6 +22,8 @@ class LessonSession extends StatefulWidget {
     this.threadId,
     this.openingTopic,
     this.tutorFirst = false,
+    this.scenes = configuredScenes,
+    this.drafts,
   }) : assert(threadId == null || openingTopic == null);
 
   final Future<void> Function(String threadId) onStarted;
@@ -28,11 +34,19 @@ class LessonSession extends StatefulWidget {
   /// A confirmed topic pre-fills the request. Only Send starts the lesson.
   final String? openingTopic;
   final bool tutorFirst;
+
+  /// Whether this lesson has a workbench. Without one nothing is fetched.
+  final SceneMode scenes;
+
+  /// Where this account's unsaved scenes survive a restart.
+  final SceneDrafts? drafts;
   final void Function({required bool expired, String? rejectedDraft}) onLeave;
 
   @override
   State<LessonSession> createState() => _LessonSessionState();
 }
+
+enum _Unsaved { keep, discard }
 
 class _LessonSessionState extends State<LessonSession> {
   late final draft = TextEditingController(text: widget.openingTopic);
@@ -49,6 +63,13 @@ class _LessonSessionState extends State<LessonSession> {
   bool closing = false;
   bool expired = false;
   bool get active => mounted && !closing;
+
+  /// Exists once the lesson does, and outlives every exchange.
+  Exchange? boardTurn;
+  final board = GlobalKey<NetworkLessonState>();
+  SceneSync? scene;
+  bool settling = false;
+  bool asking = false;
 
   // Match a new learner row, even when two answers have identical text.
   ({int after, String text})? pending;
@@ -68,6 +89,7 @@ class _LessonSessionState extends State<LessonSession> {
   Future<void> _resume() async {
     if (!hidden) return;
     hidden = false;
+    scene?.resume();
     await write;
     if (!active ||
         feed == null ||
@@ -83,17 +105,84 @@ class _LessonSessionState extends State<LessonSession> {
     lifecycle.dispose();
     timeout?.cancel();
     feed?.cancel();
+    scene?.dispose();
     draft.dispose();
     super.dispose();
+  }
+
+  /// Leaves on the learner's request, after saving the scene or asking.
+  Future<void> _askToLeave() async {
+    if (!active || settling) return;
+    if (scene case final open? when open.unsaved) {
+      setState(() => settling = true);
+      final saved = await open.saveOrPause();
+      if (!active) return;
+      final leave = saved || await _leaveUnsaved(open);
+      if (!active) return;
+      setState(() => settling = false);
+      if (!leave) return open.resumeSaving();
+    }
+    await _leave();
+  }
+
+  /// Asks what to do with work the account does not have. False stays.
+  Future<bool> _leaveUnsaved(SceneSync open) async {
+    final kept = await open.isKept();
+    if (!mounted || closing) return false;
+    asking = true;
+    final choice = await showDialog<_Unsaved>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Your circuit isn’t saved to your account'),
+        content: Text(
+          kept
+              ? 'Your latest changes are kept on this device. They’ll be back when you open the circuit in this lesson again.'
+              : 'Your latest changes will be lost if you leave now.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, _Unsaved.discard),
+            child: Text(kept ? 'Discard changes' : 'Leave anyway'),
+          ),
+          if (kept)
+            TextButton(
+              onPressed: () => Navigator.pop(context, _Unsaved.keep),
+              child: const Text('Leave'),
+            ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Stay'),
+          ),
+        ],
+      ),
+    );
+    asking = false;
+    if (choice == _Unsaved.discard) open.discard();
+    return choice != null;
+  }
+
+  void _sceneRefused(Exception reason) =>
+      unawaited(_leave(sessionExpired: reason == AuthFailure.expired));
+
+  void _addToDraft(String line) {
+    final text = draft.text.trimRight();
+    final next = text.isEmpty ? line : '$text\n$line';
+    draft.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
   }
 
   Future<void> _leave({bool sessionExpired = false}) async {
     expired |= sessionExpired;
     if (!active) return;
+    // An expired session must not leave a question over the sign-in screen.
+    if (asking) Navigator.of(context, rootNavigator: true).pop();
     setState(() => closing = true);
     timeout?.cancel();
     // A late 401 can clear storage. Retire both JWT users before sign-in.
     await feed?.cancel();
+    await scene?.close();
     await write;
     if (mounted) {
       widget.onLeave(
@@ -218,6 +307,15 @@ class _LessonSessionState extends State<LessonSession> {
   Future<void> _watch() async {
     retryReply = false;
     timeout?.cancel();
+    if (widget.scenes != SceneMode.off) {
+      scene ??= SceneSync(
+        lessons: widget.lessons,
+        threadId: thread!,
+        readOnly: widget.scenes == SceneMode.readOnly,
+        onRefused: _sceneRefused,
+        drafts: widget.drafts,
+      );
+    }
     setState(() {
       phase = LessonPhase.connecting;
       notice = null;
@@ -311,6 +409,12 @@ class _LessonSessionState extends State<LessonSession> {
     }
     retryReply = false;
     exchanges = rows;
+    final illustration = rows
+        .where((row) => row.question?.diagram != null)
+        .lastOrNull;
+    if (illustration != null && illustration.order > (boardTurn?.order ?? -1)) {
+      boardTurn = illustration;
+    }
     activity = turns.lastOrNull?.activity;
     notice = null;
     if (pending case final sent?) {
@@ -341,6 +445,30 @@ class _LessonSessionState extends State<LessonSession> {
           child: Scaffold(body: Center(child: CircularProgressIndicator())),
         )
       : LessonStage(
+          openNetwork: (turn) => setState(() => boardTurn = turn),
+          networkTurn: boardTurn?.order,
+          canvas: widget.scenes != SceneMode.off && boardTurn == null
+              ? null
+              : (focusReply) => NetworkLesson(
+                  key: board,
+                  store: thread == null
+                      ? null
+                      : widget.drafts?.network(thread!),
+                  inLesson: true,
+                  turn: boardTurn?.order,
+                  diagram: boardTurn?.question?.diagram,
+                  setup: boardTurn?.question?.setup ?? NetworkSetup.explore,
+                  leave: _askToLeave,
+                  useResult:
+                      phase == LessonPhase.ready &&
+                          write == null &&
+                          pending == null
+                      ? (result) {
+                          _addToDraft(result);
+                          focusReply();
+                        }
+                      : null,
+                ),
           payment: paymentLabel(widget.provider),
           tutorFirst: widget.tutorFirst,
           exchanges: exchanges,
@@ -349,7 +477,25 @@ class _LessonSessionState extends State<LessonSession> {
           draft: draft,
           send: _send,
           reconnect: _reconnect,
-          leave: _leave,
-          notice: notice,
+          leave: () {
+            final canvas = board.currentState;
+            if (canvas != null) {
+              canvas.finish();
+            } else {
+              _askToLeave();
+            }
+          },
+          notice: settling ? 'Saving your circuit before you leave…' : notice,
+          bench: switch (scene) {
+            null => null,
+            final open => SceneBench(
+              sync: open,
+              // A write in progress still has to recognize its own text.
+              addToDraft:
+                  phase == LessonPhase.ready && write == null && pending == null
+                  ? _addToDraft
+                  : null,
+            ),
+          },
         );
 }

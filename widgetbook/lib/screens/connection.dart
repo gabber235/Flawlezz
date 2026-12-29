@@ -11,6 +11,8 @@ enum ConnectionFrame {
   ended,
   saved,
   trial,
+  weekly,
+  spentWeekly,
   offline,
 }
 
@@ -19,7 +21,10 @@ Widget connectionFrame(
   ConnectionFrame frame, {
   ValueChanged<String>? choose,
 }) {
-  final trial = frame == ConnectionFrame.trial;
+  final weekly =
+      frame == ConnectionFrame.weekly || frame == ConnectionFrame.spentWeekly;
+  final trial =
+      frame == ConnectionFrame.trial || frame == ConnectionFrame.weekly;
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: learnerTheme(StagePalette.of(context)),
@@ -33,12 +38,13 @@ Widget connectionFrame(
               keys: frame == ConnectionFrame.saved
                   ? const {Provider.google: '1234'}
                   : const {},
-              trial: trial || frame == ConnectionFrame.ended
-                  ? (
+              trial: trial || weekly || frame == ConnectionFrame.ended
+                  ? Trial(
                       active: trial,
+                      weekly: weekly,
                       budget: 10,
-                      spent: 3.5,
-                      endsAt: DateTime(2027, 1, 16),
+                      spent: weekly && !trial ? 10 : 3.5,
+                      endsAt: DateTime(2027, 1, 16, 14, 30),
                     )
                   : null,
             ),

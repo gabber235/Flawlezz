@@ -1,3 +1,5 @@
+import 'package:learner_ui/composition/network/book.dart';
+import 'package:learner_ui/composition/network/desk.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:learner_ui/question.dart';
 import 'package:learner_ui/sample.dart';
@@ -28,6 +30,7 @@ class LessonPreview extends StatefulWidget {
 }
 
 class _LessonPreviewState extends State<LessonPreview> {
+  final drawing = NetworkBook.sketch();
   late final draft = TextEditingController(
     text:
         widget.frame == LessonFrame.recovered ||
@@ -57,6 +60,8 @@ class _LessonPreviewState extends State<LessonPreview> {
           ? const SampleLesson()
           : LessonStage(
               payment: 'Hosted trial',
+              canvas: (_) =>
+                  NetworkDesk(book: drawing, inLesson: true, leave: () {}),
               phase: phase,
               draft: draft,
               exchanges: [

@@ -1,0 +1,57 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// The native side of speech: records calls and sends events on request.
+class FakeSpeech {
+  FakeSpeech() {
+    _messenger.setMockMethodCallHandler(_channel, (call) async {
+      calls.add(call);
+      await hold[call.method]?.future;
+      if (refuse[call.method] case final message?) {
+        throw PlatformException(code: 'speech', message: message);
+      }
+      return null;
+    });
+    addTearDown(() => _messenger.setMockMethodCallHandler(_channel, null));
+  }
+
+  static const _channel = MethodChannel('flawlezz/voice');
+  TestDefaultBinaryMessenger get _messenger =>
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  final refuse = <String, String>{};
+
+  /// Calls that wait here before they answer.
+  final hold = <String, Completer<void>>{};
+  final calls = <MethodCall>[];
+
+  /// What reached the microphone and the voice. Getting ready does neither.
+  List<String> get methods => [
+    for (final call in calls)
+      if (call.method != 'prepare') call.method,
+  ];
+
+  /// The arguments of the last start or speak.
+  Map<Object?, Object?> get opened =>
+      calls
+              .lastWhere((c) => c.method == 'start' || c.method == 'speak')
+              .arguments
+          as Map<Object?, Object?>;
+
+  Future<void> emit(
+    String method, {
+    Map<String, Object> data = const {},
+    int? id,
+  }) => _messenger.handlePlatformMessage(
+    _channel.name,
+    _channel.codec.encodeMethodCall(
+      MethodCall(method, {'id': id ?? opened['id'], ...data}),
+    ),
+    (_) {},
+  );
+
+  Future<void> hear(String text, {int? id}) =>
+      emit('transcript', data: {'text': text}, id: id);
+}
