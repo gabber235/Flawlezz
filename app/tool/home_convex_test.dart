@@ -112,21 +112,60 @@ void main() {
         await tick();
         if (done()) return;
       }
-      fail('Timed out waiting for $label.');
+      final shown = [
+        for (final text in find.byType(Text).evaluate())
+          (text.widget as Text).data ??
+              (text.widget as Text).textSpan?.toPlainText(),
+      ];
+      fail('Timed out waiting for $label. On screen: $shown');
     }
 
     Future<void> see(String label) =>
         until(label, () => find.text(label).evaluate().isNotEmpty);
     Future<void> tap(String label) async {
       await see(label);
-      final button = find.text(label).last;
-      await t.ensureVisible(button);
-      await t.tap(button);
+      // A page that is still arriving, or is covered, takes no taps.
+      final ready = find.text(label).hitTestable();
+      await until('$label within reach', () {
+        if (ready.evaluate().isNotEmpty) {
+          final button = find.ancestor(
+            of: ready.last,
+            matching: find.bySubtype<ButtonStyleButton>(),
+          );
+          return button.evaluate().isEmpty ||
+              t.widget<ButtonStyleButton>(button.first).enabled;
+        }
+        Scrollable.maybeOf(
+          find.text(label).evaluate().last,
+        )?.position.ensureVisible(
+          find.text(label).evaluate().last.renderObject!,
+          alignment: .5,
+        );
+        return false;
+      });
+      await t.tap(ready.last);
       await tick();
     }
 
+    Future<void> press(String tooltip) async {
+      final key = find.byTooltip(tooltip).hitTestable();
+      await until('$tooltip within reach', () => key.evaluate().isNotEmpty);
+      await t.tap(key);
+      await tick();
+    }
+
+    Future<void> menu(String name, String entry) async {
+      final key = find.byKey(ValueKey(name)).hitTestable();
+      await until('$name menu', () => key.evaluate().isNotEmpty);
+      await t.tap(key);
+      await tap(entry);
+    }
+
     Future<void> type(String text) async {
-      await t.enterText(find.byType(TextField), text);
+      // Two pages overlap for a moment while one gives way to the next.
+      final field = find.byType(TextField);
+      await until('one text field', () => field.evaluate().length == 1);
+      await t.enterText(field, text);
       await tick();
     }
 
@@ -186,12 +225,12 @@ void main() {
       () => local.signInCode.timeout(const Duration(seconds: 30)),
     );
     if (code == null) fail('No local sign-in code arrived.');
+    // The sixth digit signs in.
     await type(code);
-    await tap('Sign in');
     await see('Save key');
     await type('fixture-dummy-1234');
     await tap('Save key');
-    await tap('My Anthropic key');
+    await tap('Meet your tutor');
     await home(1);
     Proposal? plan() => t.widget<HomeStage>(find.byType(HomeStage)).proposal;
     await until('opening proposal', () => plan()?.minutes == 20);
@@ -209,7 +248,7 @@ void main() {
     await tap('Start');
     await lesson(1);
     await type('It stays until timeout');
-    await t.tap(find.byTooltip('Send answer'));
+    await press('Send answer');
     await lesson(2);
     await away(80);
     await lesson(2);
@@ -222,7 +261,7 @@ void main() {
       'lessons:send',
     ]);
 
-    await t.tap(find.byTooltip('Leave lesson'));
+    await press('Leave lesson');
     await home(2);
     expect(find.text('Start'), findsNothing);
     await type('draft');
@@ -249,7 +288,7 @@ void main() {
     // Check that the tutor's settings survive a fresh read without opening
     // another visit or dropping the home draft.
     Future<void> memory() async {
-      await tap('Memory');
+      await menu('Notebook', 'Memory');
       await see('What your tutor remembers');
     }
 
@@ -265,7 +304,7 @@ void main() {
     await memory();
     await see(goal);
     await tap('Home');
-    await tap('History');
+    await menu('Notebook', 'History');
     await tap('Router entries');
     await lesson(2);
     expect(
@@ -276,12 +315,12 @@ void main() {
       traffic.writes.where((path) => path == 'home:startLesson'),
       hasLength(1),
     );
-    await t.tap(find.byTooltip('Leave lesson'));
+    await press('Leave lesson');
     await home(1);
     // Simulate losing a successful response on both writes. A deliberate
     // retry must find the same text and the same lesson, even over HTTP.
     Future<void> library() async {
-      await tap('Library');
+      await menu('Notebook', 'Library');
       await see('Add material');
     }
 
@@ -289,6 +328,10 @@ void main() {
     const source = 'Routers forget inactive senders after a timeout.';
     await library();
     await tap('Add material');
+    await until(
+      'the title and the text',
+      () => find.byType(TextField).evaluate().length == 2,
+    );
     await t.enterText(find.byType(TextField).first, title);
     await t.enterText(find.byType(TextField).last, source);
     await tap('Review');
@@ -319,12 +362,21 @@ void main() {
         return view.phase == LessonPhase.ready &&
             view.exchanges.lastOrNull?.question?.kind == kind;
       });
-      expect(find.byType(QuestionPanel), findsOneWidget);
+      // A number is typed on the answer line, so it needs no panel.
+      expect(
+        kind == 'number'
+            ? find.textContaining(
+                'When does the entry expire?',
+                findRichText: true,
+              )
+            : find.byType(QuestionPanel),
+        findsOneWidget,
+      );
     }
 
     Future<void> ask(String kind) async {
       await type('Give me a $kind question');
-      await t.tap(find.byTooltip('Send answer'));
+      await press('Send answer');
       await question(kind);
     }
 
@@ -337,7 +389,7 @@ void main() {
       'A timeout',
     );
     expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(2));
-    await t.tap(find.byTooltip('Send answer'));
+    await press('Send answer');
     await until('answer recorded once', () {
       final view = t.widget<LessonStage>(find.byType(LessonStage));
       return view.phase == LessonPhase.ready &&
@@ -353,7 +405,7 @@ void main() {
       isEmpty,
     );
     expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(5));
-    await t.tap(find.byTooltip('Leave lesson'));
+    await press('Leave lesson');
     await home(1);
     await library();
     await tap(title);
@@ -368,13 +420,33 @@ void main() {
     });
     await tap('Home');
     await home(1);
-    await tap('History');
+    await menu('Notebook', 'History');
     await tap(title);
     await question('number');
-    await t.tap(find.byTooltip('Leave lesson'));
+    // Calling it done ends the planning too, so Home greets once more.
+    final before = traffic.visits.toSet().length;
+    await tap('Notebook');
+    await tap('Wrap up');
+    await tap('Finish lesson');
     await home(1);
-    await tap('Connections');
-    await see('Model connected');
+    expect(traffic.visits.toSet(), hasLength(before + 1));
+    await t.runAsync(() async {
+      final done = (await local.rows(
+        'lessons',
+      )).where((row) => row['finishedAt'] != null);
+      expect(done, hasLength(1));
+    });
+    await menu('Notebook', 'History');
+    await until(
+      'one finished lesson',
+      () => find
+          .textContaining('Finished', findRichText: true)
+          .evaluate()
+          .isNotEmpty,
+    );
+    await tap('Home');
+    await home(1);
+    await menu('Connections', 'Manage connections');
     await tap('Sign out');
     await see('Send code');
     expect((await auth.storage.readAll()).isEmpty, isTrue);
