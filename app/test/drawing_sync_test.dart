@@ -248,6 +248,25 @@ void main() {
       await t.pump(const Duration(seconds: 3));
     });
 
+    testWidgets('it appears without turning the page', (t) async {
+      final slow = server.slow = Completer();
+      final mac = NetworkBook.sketch()..current.draw(line(1));
+      server.saved = (revision: 1, book: mac.save());
+      await show(t, 'phone');
+      expect(t.widget<DeskSurface>(surface()).take.ink, isEmpty);
+      slow.complete();
+      for (var i = 0; i < 6; i++) {
+        await t.pump(const Duration(milliseconds: 20));
+        expect(surface(), findsOneWidget);
+      }
+      expect(t.widget<DeskSurface>(surface()).take.ink, hasLength(1));
+      // It takes strokes like any other page.
+      await t.drag(surface(), const Offset(90, 50));
+      await t.pump();
+      expect(book(t).current.ink, hasLength(2));
+      await t.pump(const Duration(seconds: 3));
+    });
+
     testWidgets('it never arrives under a pen', (t) async {
       final slow = server.slow = Completer();
       final mac = NetworkBook.sketch()..current.draw(line(1));

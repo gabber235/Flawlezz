@@ -53,6 +53,10 @@ class _NetworkDeskState extends State<NetworkDesk>
   final keys = FocusNode(debugLabel: 'desk');
   int get index => book.index;
   DeskCamera get camera => cameras[index];
+
+  /// Which page a drawing is on. Turning to another page slides.
+  final _pages = Map<NetworkTake, Object>.identity();
+  Object _pageOf(NetworkTake take) => _pages[take] ??= Object();
   bool backwards = false;
   int leg = -1;
   bool compare = false, pan = false;
@@ -140,9 +144,13 @@ class _NetworkDeskState extends State<NetworkDesk>
   void _arrive() {
     arriving = false;
     final before = Map.identity()..addAll(Map.fromIterables(takes, cameras));
-    final open = take;
+    final open = take, pages = [...takes];
     setState(() {
       widget.arrival!();
+      // It appears under the question, which stays where it is.
+      for (final (i, page) in pages.indexed) {
+        _pages[takes[i]] = _pageOf(page);
+      }
       cameras.clear();
       for (final drawing in takes) {
         final known = before[drawing] as DeskCamera?;
@@ -713,7 +721,7 @@ class _NetworkDeskState extends State<NetworkDesk>
                                       ),
                                       transitionBuilder: _slideTake,
                                       child: Listener(
-                                        key: ObjectKey(take),
+                                        key: ObjectKey(_pageOf(take)),
                                         onPointerDown: (event) =>
                                             activePointers.add(event.pointer),
                                         onPointerUp: _released,
