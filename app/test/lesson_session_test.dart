@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/gestures.dart';
@@ -155,7 +156,19 @@ Turn reply(int order, String text, {bool live = false, int step = 1}) => (
 );
 
 void main() {
-  setUpAll(() => loadStageFonts('../packages/visual_kit/fonts'));
+  setUpAll(() async {
+    await loadStageFonts('../packages/visual_kit/fonts');
+    for (final family in [
+      'AtkinsonHyperlegibleNext',
+      'BricolageGrotesque',
+      'ShantellSans',
+    ]) {
+      final bytes = File('ui/fonts/$family.ttf').readAsBytesSync();
+      final font = FontLoader('packages/learner_ui/$family')
+        ..addFont(Future.value(ByteData.sublistView(bytes)));
+      await font.load();
+    }
+  });
   late _Lessons lessons;
   bool? left, done;
   Unsent? carried;
@@ -215,6 +228,35 @@ void main() {
     await t.tap(finder);
     await t.pumpAndSettle();
   }
+
+  testWidgets('a phone shows every part of an ordering question', (t) async {
+    await open(t, resume: true);
+    t.view.physicalSize = const Size(390, 844);
+    lessons.controller.add([
+      request(0, 'Shadows'),
+      (
+        order: 0,
+        step: 1,
+        text: 'You have a metre stick and a tape measure.',
+        activity: null,
+        question: const StudyQuestion(
+          kind: 'order',
+          prompt: 'How would you measure the tree?',
+          options: [
+            'Scale up to the tree',
+            'Measure both shadows',
+            'Find the stick’s height-to-shadow ratio',
+          ],
+        ),
+        picture: null,
+        material: null,
+        streaming: false,
+        speaker: Speaker.tutor,
+      ),
+    ]);
+    await t.pumpAndSettle();
+    expect(find.text('Add to answer').hitTestable(), findsOneWidget);
+  });
 
   group('a Library text in a lesson', () {
     final soil = (

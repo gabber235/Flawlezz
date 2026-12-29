@@ -736,13 +736,17 @@ class _NetworkDeskState extends State<NetworkDesk>
                                               // it is never out of sight.
                                               : math.max(
                                                   60,
-                                                  math.min(
-                                                    readable,
-                                                    size.height *
-                                                        (take.sketch
-                                                            ? .72
-                                                            : .5),
-                                                  ),
+                                                  // The parts to pick from
+                                                  // take what they need.
+                                                  lesson.choosing
+                                                      ? readable
+                                                      : math.min(
+                                                          readable,
+                                                          size.height *
+                                                              (take.sketch
+                                                                  ? .72
+                                                                  : .5),
+                                                        ),
                                                 ),
                                           take: take,
                                           camera: camera,

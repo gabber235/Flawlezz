@@ -400,7 +400,8 @@ class _LessonStageState extends State<LessonStage> {
                       else if (writing && question == null)
                         WritingPencil(width: phone ? 84 : 120),
                       if (question != null) ...[
-                        if (turn.reply.isNotEmpty) const SizedBox(height: 8),
+                        if (turn.reply.isNotEmpty)
+                          SizedBox(height: phone ? 14 : 22),
                         if (question.diagram case final drawing?)
                           Semantics(
                             label: drawing.description,
@@ -850,13 +851,19 @@ class _LessonStageState extends State<LessonStage> {
     );
   }
 
+  /// The canvas keeps its answer box tight around the Send key. What has no key
+  /// beside it needs this much more to sit in the middle.
+  static const _keyInset = 11.0;
+
   Widget _foot(Study study, bool compact) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (widget.notice case final notice?)
         Padding(
-          padding: const EdgeInsets.only(bottom: 10),
+          padding: widget.canvas == null
+              ? const EdgeInsets.only(bottom: 10)
+              : const EdgeInsets.only(top: 8, right: _keyInset, bottom: 10),
           child: Semantics(
             liveRegion: true,
             child: DecoratedBox(
@@ -915,7 +922,12 @@ class _LessonStageState extends State<LessonStage> {
           ),
         ),
       switch (widget.phase) {
-        LessonPhase.blocked => _blocked(study),
+        LessonPhase.blocked => Padding(
+          padding: widget.canvas == null
+              ? EdgeInsets.zero
+              : const EdgeInsets.only(top: 4, right: _keyInset, bottom: 10),
+          child: _blocked(study),
+        ),
         LessonPhase.ready when widget.finished => Row(
           children: [
             if (widget.canvas != null) ?_readAloud(study, compact: true),

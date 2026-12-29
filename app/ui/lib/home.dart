@@ -581,25 +581,34 @@ class _HomeStageState extends State<HomeStage>
             ),
           ),
         if (widget.retry != null && !(_drifting && widget.notice != null))
-          FilledButton(
-            onPressed: _away(widget.retry),
-            child: Text(
-              widget.retryStart
-                  ? 'Retry Start'
-                  : widget.retryReply
-                  ? 'Try again'
-                  : 'Reconnect',
+          _hug(
+            wide,
+            FilledButton(
+              onPressed: _away(widget.retry),
+              child: Text(
+                widget.retryStart
+                    ? 'Retry Start'
+                    : widget.retryReply
+                    ? 'Try again'
+                    : 'Reconnect',
+              ),
             ),
           ),
         if (_away(widget.choose) case final choose?)
-          FilledButton(
-            onPressed: choose,
-            child: const Text('Manage connections'),
+          _hug(
+            wide,
+            FilledButton(
+              onPressed: choose,
+              child: const Text('Manage connections'),
+            ),
           ),
         if (widget.manual != null && !_drifting)
-          TextButton(
-            onPressed: _away(widget.manual),
-            child: const Text('Enter a lesson directly'),
+          _hug(
+            wide,
+            TextButton(
+              onPressed: _away(widget.manual),
+              child: const Text('Enter a lesson directly'),
+            ),
           ),
         if (widget.proposal case final plan?)
           _Arrival(
@@ -610,6 +619,17 @@ class _HomeStageState extends State<HomeStage>
       ],
     ),
   );
+
+  /// A button spans a phone. With more room it is as wide as its words.
+  Widget _hug(bool wide, Widget button) => wide
+      ? Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: button,
+          ),
+        )
+      : button;
 
   Widget _companion(bool wide, bool still) => Positioned(
     top: 0,
