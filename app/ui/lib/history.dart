@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'connection.dart';
 import 'home_palette.dart';
 import 'lesson_illustration.dart';
 import 'notebook_chrome.dart';
@@ -163,13 +162,13 @@ class _LessonHistoryState extends State<LessonHistory> {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  'Your first page is waiting',
+                  'No lessons yet',
                   style: s.title(26),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Start a lesson from Home. You can pick it up here whenever you like.',
+                  'Start a lesson on Home. Come back here to continue it.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: s.secondary, fontSize: 17),
                 ),
@@ -255,7 +254,7 @@ class _LessonHistoryState extends State<LessonHistory> {
     final words = _failed
         ? 'We couldn’t search your lessons. Try again.'
         : _found?.isEmpty ?? false
-        ? 'No lesson names match “$_sought”.'
+        ? 'No lessons found for “$_sought”.'
         : null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
@@ -431,14 +430,7 @@ class _LessonRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Study.of(context);
     final date = lesson.lastActivityAt.toLocal();
-    final dates = MaterialLocalizations.of(context);
-    final now = DateTime.now();
-    final day = DateUtils.isSameDay(now, date)
-        ? 'Today'
-        : DateUtils.isSameDay(DateTime(now.year, now.month, now.day - 1), date)
-        ? 'Yesterday'
-        : dates.formatShortDate(date);
-    final time = TimeOfDay.fromDateTime(date).format(context);
+    final when = _when(context, date, DateTime.now());
     final title = lesson.preview?.trim() ?? '';
     final still = MediaQuery.disableAnimationsOf(context);
     final more = delete == null && rename == null
@@ -551,8 +543,7 @@ class _LessonRow extends StatelessWidget {
                         spacing: 16,
                         runSpacing: 4,
                         children: [
-                          Text('$day  $time', style: meta),
-                          Text(paymentLabel(lesson.provider), style: meta),
+                          Text(when, style: meta),
                           if (lesson.finished) Text('Finished', style: meta),
                         ],
                       );
@@ -847,7 +838,7 @@ class _DeleteLessonState extends State<_DeleteLesson> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'You can’t undo this. The conversation, drawings and pictures are deleted from your account. Memory and Library texts stay unchanged. Saved model logs may still contain excerpts.',
+                  'You can’t undo this. This deletes the conversation, drawings and pictures from your account. Your notes in Memory and texts in Library stay. Lesson logs may still contain parts of the conversation.',
                   style: words,
                 ),
                 if (failed) ...[
@@ -882,4 +873,26 @@ class _DeleteLessonState extends State<_DeleteLesson> {
       ),
     );
   }
+}
+
+/// When a lesson was last open, as precise as someone would say it.
+String _when(BuildContext context, DateTime date, DateTime now) {
+  final dates = MaterialLocalizations.of(context);
+  final days = DateUtils.dateOnly(now).difference(DateUtils.dateOnly(date));
+  // A day is an hour shorter or longer when the clock changes.
+  return switch ((days.inHours / 24).round()) {
+    0 => 'Today, ${TimeOfDay.fromDateTime(date).format(context)}',
+    1 => 'Yesterday, ${TimeOfDay.fromDateTime(date).format(context)}',
+    > 1 && < 7 => const [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ][date.weekday - 1],
+    _ when date.year == now.year => dates.formatShortMonthDay(date),
+    _ => dates.formatShortDate(date),
+  };
 }

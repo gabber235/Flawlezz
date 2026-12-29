@@ -59,7 +59,7 @@ void main() {
           child: child!,
         ),
         home: LessonStage(
-          payment: 'Hosted trial',
+          payment: 'Trial',
           exchanges: exchanges,
           phase: phase,
           draft: draft,
@@ -286,10 +286,10 @@ void main() {
     expect(find.text('Notebook'), findsOneWidget);
     expect(find.text('First'), findsOneWidget);
 
-    await t.tap(find.byTooltip('Previous turn'), warnIfMissed: false);
+    await t.tap(find.byTooltip('Previous page'), warnIfMissed: false);
     await t.pumpAndSettle();
     expect(find.text('First'), findsOneWidget);
-    await t.tap(find.byTooltip('Next turn'));
+    await t.tap(find.byTooltip('Next page'));
     await t.pumpAndSettle();
     expect(find.text('Second'), findsOneWidget);
     expect(find.text('First'), findsNothing);
@@ -370,7 +370,8 @@ void main() {
     draft.text = 'Mine';
     await show(t, exchanges: [turn(0, 'Ok')], phase: LessonPhase.blocked);
     expect(find.text('Mine'), findsOneWidget);
-    expect(find.textContaining('draft'), findsNWidgets(2));
+    expect(find.text('Not sent'), findsOneWidget);
+    expect(find.textContaining('draft'), findsOneWidget);
   });
 
   testWidgets('reduced motion leaves nothing moving', (t) async {
@@ -445,7 +446,7 @@ void main() {
                 .first,
           );
           await t.pumpAndSettle();
-          expect(find.text('Back to latest'), findsOneWidget);
+          expect(find.text('Back to current page'), findsOneWidget);
           expect(t.takeException(), isNull);
         });
       }

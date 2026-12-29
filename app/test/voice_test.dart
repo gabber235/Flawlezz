@@ -70,7 +70,7 @@ void main() {
     await speech.hear('fore hundred metres');
     expect(draft.text, 'four hundred');
     expect(voice.phase, VoicePhase.idle);
-    expect(voice.message, contains('edited'));
+    expect(voice.message, contains('started typing'));
     expect(speech.methods.last, 'cancel');
   });
 

@@ -711,7 +711,7 @@ class _LessonSessionState extends State<LessonSession> {
         uncertain = false;
       } else if (uncertain) {
         notice =
-            'Your message hasn’t appeared. Check the lesson before sending again.';
+            'Your message may still arrive. Check for it before sending again.';
       }
     }
     if ((widget.tutorFirst && rows.isEmpty) ||

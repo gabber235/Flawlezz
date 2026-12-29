@@ -509,7 +509,7 @@ void main() {
         size: const Size(1100, 760),
       );
       lessons.sendError = PictureFailure.offline;
-      final send = find.byTooltip('Send request');
+      final send = find.byTooltip('Send message');
       for (final next in ['a', 'b']) {
         await t.tap(send);
         await t.pump();
@@ -543,7 +543,7 @@ void main() {
       lessons.feed.add([tutor(0, 'Draw the slope and show me.')]);
       await t.pump();
       await t.pump();
-      expect(find.textContaining('hasn’t appeared'), findsOneWidget);
+      expect(find.textContaining('may still arrive'), findsOneWidget);
       expect(find.byTooltip('Remove picture'), findsOneWidget);
       lessons.sendError = null;
       await t.tap(send());

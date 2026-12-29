@@ -739,10 +739,8 @@ class _MemoryStageState extends State<MemoryStage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('A fresh page', style: s.title(22)),
-                  const SizedBox(height: 6),
                   Text(
-                    'No notes yet. Your tutor adds them while you talk, such as what you study or how you want to be taught.',
+                    'No notes yet. Your tutor can remember what you study and how you like to learn.',
                     style: TextStyle(color: s.secondary),
                   ),
                 ],
@@ -926,7 +924,7 @@ class _MemoryStageState extends State<MemoryStage> {
   Widget _ideas(Study s, LearnerMemory memory) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _heading(s, 'Ideas you have practised'),
+      _heading(s, 'Ideas you’ve practiced'),
       if (memory.ideas.isEmpty)
         const QuietLake()
       else
@@ -958,7 +956,10 @@ class _MemoryStageState extends State<MemoryStage> {
                 contentPadding: EdgeInsets.zero,
                 activeThumbColor: s.onAction,
                 activeTrackColor: s.action,
-                title: Text('Find notes that fit', style: s.title(21)),
+                title: Text(
+                  'Find relevant notes automatically',
+                  style: s.title(21),
+                ),
                 value: here && saving ? !memory.helpers : memory.helpers,
                 onChanged: saving
                     ? null
@@ -973,7 +974,7 @@ class _MemoryStageState extends State<MemoryStage> {
               ),
             ),
             Text(
-              'When you send a message, small extra model calls look for notes that help with it. Your provider bills these to your key. Without them, your tutor can still search your notes by word. With hosted credit, these calls are always on and count toward your budget.',
+              'Your tutor can look for relevant notes each time you send a message. This costs extra when you use your own key. Turn it off to allow only searches by word. With study credit, automatic searches are always on and use credit.',
               style: TextStyle(color: s.secondary, fontSize: 16),
             ),
             if (here && problem != null) ...[

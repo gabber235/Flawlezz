@@ -221,10 +221,10 @@ void main() {
       {'provider': 'openai', 'hint': '1234'},
     ];
     await start(t, lessons);
-    await tap(t, 'Enter a lesson directly');
+    await tap(t, 'Start without a plan');
     await t.enterText(find.byType(TextField), 'private topic');
     await t.pump();
-    await t.tap(find.byTooltip('Send request'));
+    await t.tap(find.byTooltip('Send message'));
     await t.pumpThroughConnection();
     expect(lessons.calls, [
       'start openai',
@@ -373,7 +373,7 @@ void main() {
         'endsAt': 1800000000000,
       };
       await start(t);
-      expect(find.text('Your trial budget is used up.'), findsOneWidget);
+      expect(find.text('You’ve used all your trial credit.'), findsOneWidget);
       await t.enterText(find.byType(TextField), minimumKey);
       await tap(t, 'Invite');
       expect(
@@ -424,11 +424,11 @@ void main() {
     });
     await tap(t, 'Refresh balance');
     expect(find.text(r'$5.00 left of $5.00'), findsOneWidget);
-    expect(find.text('Weekly allowance'), findsOneWidget);
+    expect(find.text('Weekly credit'), findsOneWidget);
     expect(server.redemptions, 0);
     server.trial!.addAll({'active': false, 'ended': true});
     await tap(t, 'Refresh balance');
-    expect(find.text('Your weekly allowance has ended.'), findsOneWidget);
+    expect(find.text('Your weekly credit has ended.'), findsOneWidget);
     expect(find.textContaining('Refills on'), findsNothing);
     expect(find.text('Invite'), findsOneWidget);
   });
@@ -446,16 +446,16 @@ void main() {
       'endsAt': 1800000000000,
     };
     await start(t);
-    for (final label in ['Hosted trial', 'My OpenAI key']) {
-      if (label == 'Hosted trial') {
+    for (final label in ['Trial', 'My OpenAI key']) {
+      if (label == 'Trial') {
         await tap(t, label);
       } else {
         await tap(t, 'Use in a new chat');
         await tap(t, 'Start new chat');
       }
-      await tap(t, 'Enter a lesson directly');
+      await tap(t, 'Start without a plan');
       final tokens = server.tokens;
-      expect(find.text('Your request'), findsOneWidget);
+      expect(find.text('Your message'), findsOneWidget);
       await t.enterText(find.byType(TextField), 'Draft');
       expect(server.tokens, tokens);
       await t.tap(find.byTooltip('Leave lesson'));
@@ -468,7 +468,7 @@ void main() {
 
   for (final (error, message) in [
     ('Your trial has ended', 'Your trial has ended.'),
-    ('Your trial budget is used up', 'Your trial budget is used up.'),
+    ('Your trial budget is used up', 'You’ve used all your trial credit.'),
     (
       'Your weekly allowance is used up',
       'You’ve used this week’s credit. Check Connections for your next refill.',
@@ -491,28 +491,28 @@ void main() {
           'endsAt': 1800000000000,
         };
         await start(t);
-        await tap(t, key ? 'My OpenAI key' : 'Hosted trial');
-        await tap(t, 'Enter a lesson directly');
+        await tap(t, key ? 'My OpenAI key' : 'Trial');
+        await tap(t, 'Start without a plan');
         await t.enterText(find.byType(TextField), 'Study trees');
         await t.pump();
-        await t.tap(find.byTooltip('Send request'));
+        await t.tap(find.byTooltip('Send message'));
         await t.pumpThroughConnection();
         expect(find.text(message), findsOneWidget);
         expect(find.text('Study trees'), findsOneWidget);
-        expect(find.byTooltip('Send request'), findsNothing);
+        expect(find.byTooltip('Send message'), findsNothing);
         expect(find.text('Reconnect'), findsNothing);
         if (server.starts.length == 1 && error == 'You have no trial') {
           await tap(t, 'Choose a connection');
           await tap(t, 'Back to tutor');
           expect(find.text('Choose a connection'), findsNothing);
-          expect(find.text('Reply to your tutor…'), findsOneWidget);
+          expect(find.text('Write a message…'), findsOneWidget);
           expect(find.text('Study trees'), findsNothing);
           return;
         }
         await tap(t, 'Choose a connection');
-        await tap(t, key ? 'Hosted trial' : 'My OpenAI key');
+        await tap(t, key ? 'Trial' : 'My OpenAI key');
         expect(find.text('Study trees'), findsOneWidget);
-        expect(find.byTooltip('Send request'), findsOneWidget);
+        expect(find.byTooltip('Send message'), findsOneWidget);
         expect(server.starts, [key ? 'openai' : 'trial']);
       },
     );
@@ -574,7 +574,7 @@ void main() {
     await tap(t, 'Remove');
     await tap(t, 'Remove key');
     expect(server.keys, isEmpty);
-    expect(find.text('Connect a model'), findsOneWidget);
+    expect(find.text('Set up your tutor'), findsOneWidget);
     expect(find.text('Save key'), findsOneWidget);
   });
 
@@ -756,7 +756,7 @@ void main() {
           await t.enterText(find.byType(TextField), 'FLZ-7K3M-QW9P-XT4R');
           await tap(t, 'Redeem invite');
           await show(t, empty, busy: true);
-          expect(find.text('You’re in!'), findsNothing);
+          expect(find.text('Invite accepted'), findsNothing);
           final active = Connections(
             logging: false,
             trial: Trial(
@@ -770,7 +770,7 @@ void main() {
           expect(calls, ['redeem']);
           await show(t, active);
           await t.pump(const Duration(seconds: 2));
-          expect(find.text('You’re in!'), findsOneWidget);
+          expect(find.text('Invite accepted'), findsOneWidget);
           expect(find.textContaining('\$2.75 in study credit'), findsOneWidget);
           expect(find.text('Sign out'), findsNothing);
           expect(find.byType(SwitchListTile), findsNothing);
@@ -812,7 +812,7 @@ void main() {
             ),
           ),
         );
-        expect(find.text('Weekly allowance'), findsOneWidget);
+        expect(find.text('Weekly credit'), findsOneWidget);
         expect(find.textContaining(r'$5.00 left this week.'), findsOneWidget);
         expect(find.textContaining('Unused credit expires.'), findsOneWidget);
         expect(calls, ['redeem']);
@@ -850,7 +850,7 @@ void main() {
         purpose: ConnectionPurpose.manage,
         current: 'google',
       );
-      expect(find.text('Connect a model'), findsNothing);
+      expect(find.text('Set up your tutor'), findsNothing);
       expect(find.text('In this chat'), findsOneWidget);
       await tap(t, 'My OpenAI key');
       expect(calls, isEmpty);
@@ -902,7 +902,7 @@ void main() {
         ),
       );
       expect(find.text('Your OpenAI key is saved.'), findsOneWidget);
-      expect(find.text('You’re in!'), findsNothing);
+      expect(find.text('Invite accepted'), findsNothing);
       expect(find.byType(TextField), findsNothing);
     });
 
@@ -916,7 +916,7 @@ void main() {
       await tap(t, 'Remove key');
       expect(calls, ['remove openai']);
       await show(t, const Connections(logging: true));
-      expect(find.text('Connect a model'), findsOneWidget);
+      expect(find.text('Set up your tutor'), findsOneWidget);
     });
 
     testWidgets('replacing starts on that provider with an empty field', (

@@ -62,7 +62,7 @@ class _LessonPreviewState extends State<LessonPreview> {
       home: widget.frame == LessonFrame.sample
           ? const SampleLesson()
           : LessonStage(
-              payment: 'Hosted trial',
+              payment: 'Trial',
               canvas: (_) =>
                   NetworkDesk(book: drawing, inLesson: true, leave: () {}),
               phase: phase,
@@ -136,9 +136,9 @@ class _LessonPreviewState extends State<LessonPreview> {
               notice: switch (widget.frame) {
                 LessonFrame.interrupted =>
                   'Reconnecting… You can keep writing.',
-                LessonFrame.exhausted => 'Your trial budget is used up.',
+                LessonFrame.exhausted => 'You’ve used all your trial credit.',
                 LessonFrame.recovered =>
-                  'Your message hasn’t appeared. Check the lesson before sending again.',
+                  'Your message may still arrive. Check for it before sending again.',
                 _ => null,
               },
               send: () {},

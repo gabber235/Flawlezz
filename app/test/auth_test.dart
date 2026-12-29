@@ -103,7 +103,7 @@ void main() {
       expect(find.text(AuthFailure.invalidCode.message), findsOneWidget);
       await tester.enterCode('012 345');
       await tester.pumpThroughConnection();
-      expect(find.text('Connect a model'), findsOneWidget);
+      expect(find.text('Set up your tutor'), findsOneWidget);
       expect(await auth.storage.readAll(), {key: 'fixture'});
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(Learner(auth: auth));

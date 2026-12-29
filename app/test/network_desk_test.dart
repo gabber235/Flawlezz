@@ -121,7 +121,7 @@ void main() {
     await showDesk(t);
     await press(t, 'Show me');
     final original = desk(t);
-    await press(t, 'Test a failure');
+    await press(t, 'Test a broken cable');
     final broken = desk(t);
     expect(original.hops, 4);
     expect(broken.route, isEmpty);
@@ -246,7 +246,7 @@ void main() {
       await two.up();
       await t.pump();
       expect(desk(t).ink, isEmpty);
-      await t.tap(find.byTooltip('Fit all work'));
+      await t.tap(find.byTooltip('Show whole drawing'));
       await t.pumpAndSettle();
       final circle = await t.startGesture(center + const Offset(50, 0));
       for (var i = 1; i <= 30; i++) {

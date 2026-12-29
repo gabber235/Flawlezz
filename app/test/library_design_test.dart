@@ -153,7 +153,7 @@ void main() {
     );
     await t.pumpAndSettle();
     if (file == null) return;
-    await t.tap(find.text('Add material').first);
+    await t.tap(find.text('Add text').first);
     await t.pumpAndSettle();
     await t.ensureVisible(find.text('Choose a file'));
     await t.tap(find.text('Choose a file'));

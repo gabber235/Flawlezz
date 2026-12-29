@@ -23,6 +23,10 @@ Compose the conversation with emphasis, equations, expandable details, suggestio
 - Put the active connection and hosted balance beside Flawlezz. Open a dropdown to inspect credit or switch. Manage existing connections in focused settings, separate from first-time setup. The way back always returns to the open chat and draft, even after its connection is removed. Notebook sits opposite as a quiet icon. Attach material from the composer.
 - Preserve the current conversation and draft on a quick switch. After an hour away from home, start a fresh conversation with history available. Only time in the background counts. An unfinished lesson survives a long absence and a restart. Finishing a lesson also ends the conversation that planned it, so Home opens fresh. Leaving without finishing keeps both, and Home offers the lesson again.
 
+### Names the learner sees
+
+Use one name for each thing: **lesson**, **page** for one exchange in it, **desk** for the shared workspace, **drawing** for work on the desk, **Notebook** for past work, **text** for something saved in the Library, **idea** for something to review, **note** for something in Memory, **connection** for how the tutor is paid for, and **study credit** for credit from an invite. Avoid canvas, turn, session, provider, material as a countable item and allowance in the app.
+
 ## What carries over
 
 | The tutor keeps track of | What it means for the learner |

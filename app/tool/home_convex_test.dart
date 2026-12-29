@@ -341,13 +341,13 @@ void main() {
     // retry must find the same text and the same lesson, even over HTTP.
     Future<void> library() async {
       await menu('Notebook', 'Library');
-      await see('Add material');
+      await see('Add text');
     }
 
     const title = 'Network notes';
     const source = 'Routers forget inactive senders after a timeout.';
     await library();
-    await tap('Add material');
+    await tap('Add text');
     await until(
       'the title and the text',
       () => find.byType(TextField).evaluate().length == 2,
@@ -358,7 +358,7 @@ void main() {
     await tap('Save to library');
     await see(AuthFailure.unavailable.message);
     await tap('Save to library');
-    await see('Study this');
+    await see('Start lesson');
     await tap('Library');
     await tap('Home');
     await home(1);
@@ -370,9 +370,9 @@ void main() {
     await tap(title);
     await see(source);
     await see(wanted);
-    await tap('Study this');
+    await tap('Start lesson');
     await see(AuthFailure.unavailable.message);
-    await tap('Study this');
+    await tap('Start lesson');
     await lesson(1, asked: wanted);
     // A lesson takes another text along with an answer.
     await type('It stays until timeout');
@@ -457,10 +457,10 @@ void main() {
     await library();
     await tap(title);
     await see(source);
-    await tap('Delete material');
-    await see('Delete this material?');
-    await tap('Delete material');
-    await see('Add material');
+    await tap('Delete text');
+    await see('Delete this text?');
+    await tap('Delete text');
+    await see('Add text');
     await t.runAsync(() async {
       expect(await local.rows('materials'), isEmpty);
       expect(await local.rows('materialTexts'), isEmpty);

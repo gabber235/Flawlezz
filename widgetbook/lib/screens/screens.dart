@@ -86,7 +86,7 @@ final List<AppScreen> screens = [
         () => const SignInFrame(
           sent: true,
           error:
-              'That code is invalid or expired. Try again or request a new code.',
+              'That code didn’t work. Check it or request a new one.',
         ),
       ),
     ],

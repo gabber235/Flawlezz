@@ -17,10 +17,8 @@ typedef ActiveLesson = ({
 });
 
 enum AuthFailure implements Exception {
-  expired('Your session expired. Sign in again.'),
-  invalidCode(
-    'That code is invalid or expired. Try again or request a new code.',
-  ),
+  expired('Please sign in again.'),
+  invalidCode('That code didn’t work. Check it or request a new one.'),
   invalidEmail('Check your email address and try again.'),
   codeNotSent(
     'We couldn’t send your code. Wait a minute, then tap Send code again.',
@@ -397,7 +395,7 @@ enum SceneFailure implements Exception { refused }
 enum LessonRejection implements Exception {
   missingTrial('You have no active trial.'),
   ended('Your trial has ended.'),
-  exhausted('Your trial budget is used up.'),
+  exhausted('You’ve used all your trial credit.'),
   weekly(
     'You’ve used this week’s credit. Check Connections for your next refill.',
   ),

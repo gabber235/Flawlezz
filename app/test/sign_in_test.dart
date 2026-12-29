@@ -105,7 +105,7 @@ void main() {
     expect(tutor.opens.single.$1, 'trial');
     await t.openConnections();
     await t.pumpThroughConnection();
-    expect(find.text('Weekly allowance'), findsOneWidget);
+    expect(find.text('Weekly credit'), findsOneWidget);
   });
 
   for (final (arrival, destination) in [

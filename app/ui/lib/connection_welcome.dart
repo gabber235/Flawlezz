@@ -90,7 +90,7 @@ class _Welcome extends StatelessWidget {
                     liveRegion: true,
                     header: true,
                     child: Text(
-                      trial == null ? 'Key saved' : 'You’re in!',
+                      trial == null ? 'Key saved' : 'Invite accepted',
                       style: study.title(wide ? 68 : 46),
                     ),
                   ),
@@ -110,7 +110,7 @@ class _Welcome extends StatelessWidget {
                 for (final (index, line) in const [
                   'Explore a question with your tutor.',
                   'Turn your notes into a lesson.',
-                  'Practice what you’re starting to forget.',
+                  'Review what you’ve learned.',
                 ].indexed)
                   enter(
                     .46 + index * .07,

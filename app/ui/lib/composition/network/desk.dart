@@ -588,7 +588,8 @@ class _NetworkDeskState extends State<NetworkDesk>
                   head -
                   covered -
                   math.max(foot, cover?.keyboard ?? 0) -
-                  (phone ? 12 : 22);
+                  CanvasWriting.topIn(size) -
+                  8;
               final shelf = phone
                   ? Size(math.min(size.width - 24, 392), 80)
                   : Size(short ? 82 : 112, math.min(size.height - 18, 398));
@@ -626,7 +627,7 @@ class _NetworkDeskState extends State<NetworkDesk>
                     );
               final inset = lesson == null
                   ? 0.0
-                  : writingHeight + (phone ? 4 : 16);
+                  : writingHeight + CanvasWriting.topIn(size) + 2;
               networkArea = Rect.fromLTRB(
                 0,
                 math.min(inset, math.max(0, sendOrigin.dy - 60)),
@@ -744,7 +745,7 @@ class _NetworkDeskState extends State<NetworkDesk>
                                                           readable,
                                                           size.height *
                                                               (take.sketch
-                                                                  ? .72
+                                                                  ? .8
                                                                   : .5),
                                                         ),
                                                 ),
@@ -975,9 +976,9 @@ class _NetworkDeskState extends State<NetworkDesk>
         : message.isNotEmpty
         ? message
         : pan
-        ? 'Drag to move the desk. Tap the hand to draw again.'
+        ? 'Drag to look around. Tap the hand to draw again.'
         : take.sketch
-        ? 'Draw anywhere. Drag a note to move it or tap to edit.'
+        ? 'Draw anywhere. Tap a note to edit it. Drag it to move it.'
         : 'Drag a socket to another machine. Draw a loop to add one.';
     final words = Row(
       children: [
@@ -1104,7 +1105,7 @@ class _NetworkDeskState extends State<NetworkDesk>
             ),
             child: tool(
               Icons.pan_tool_outlined,
-              'Pan the desk',
+              'Move around the desk',
               () => setState(() {
                 stop();
                 pan = !pan;
@@ -1114,7 +1115,7 @@ class _NetworkDeskState extends State<NetworkDesk>
           ),
         ),
         tool(Icons.undo_rounded, 'Undo', take.canUndo ? undo : null),
-        tool(Icons.fit_screen_rounded, 'Fit all work', () => fit(area)),
+        tool(Icons.fit_screen_rounded, 'Show whole drawing', () => fit(area)),
         if (lesson == null || !phone) ...[
           tool(Icons.remove_rounded, 'Zoom out', () => zoom(1 / 1.2)),
           tool(Icons.add_rounded, 'Zoom in', () => zoom(1.2)),
@@ -1128,7 +1129,7 @@ class _NetworkDeskState extends State<NetworkDesk>
         if (lesson == null || !phone)
           tool(
             Icons.help_outline_rounded,
-            take.sketch ? 'Drawing help' : 'Desk gestures and routing',
+            take.sketch ? 'Drawing help' : 'Network help',
             help,
           ),
       ],
@@ -1274,7 +1275,7 @@ class _NetworkDeskState extends State<NetworkDesk>
               child: Text(
                 'Drag a socket to another machine, or tap two machines. Tap the same machine twice for power and cable options.\n\n'
                 'Draw in an empty space. Scribble across a cable or stroke four times to erase it. Tap a cable to disable it, enable it or disconnect it.\n\n'
-                'Test a failure keeps the working drawing and turns off a cable in a copy. Duplicate makes an independent copy without changing any cables.\n\n'
+                'Test a broken cable turns off one cable in a copy. Duplicate copies the drawing as it is. Both keep your original.\n\n'
                 'Drag a tool by its dotted grip. Pan with two fingers or the right mouse button. Pinch or scroll to zoom. Fit brings everything back.\n\n'
                 'In this model every machine can relay packets. The request takes the fewest active links and the reply retraces that path. Each crossing counts as one hop.',
               ),
@@ -1304,7 +1305,7 @@ class _NetworkDeskState extends State<NetworkDesk>
           style: Study.of(context).title(21).copyWith(color: cream),
         ),
         content: const Text(
-          'Only this drawing and its undo history will be removed.',
+          'This deletes the drawing. You can’t undo it.',
           style: TextStyle(color: cream),
         ),
         actions: [
@@ -1339,7 +1340,7 @@ class _NetworkDeskState extends State<NetworkDesk>
           branch(NetworkSetup.explore);
         case 'New sketch':
           branch(null, true);
-        case 'Test a failure':
+        case 'Test a broken cable':
           branch(NetworkSetup.outage);
         case 'Add to reply':
           addResult();
@@ -1349,7 +1350,7 @@ class _NetworkDeskState extends State<NetworkDesk>
     },
     itemBuilder: (_) => [
       for (final label in [
-        if (take.canChallenge) 'Test a failure',
+        if (take.canChallenge) 'Test a broken cable',
         'Duplicate',
         if (widget.inLesson || take.sketch) 'New sketch',
         if (widget.inLesson && take.sketch && widget.changed != null)
@@ -1474,7 +1475,7 @@ class _NetworkDeskState extends State<NetworkDesk>
                 onPressed: () => branch(NetworkSetup.outage),
                 icon: const Icon(Icons.power_off_outlined, color: gold),
                 label: const Text(
-                  'Test a failure',
+                  'Test a broken cable',
                   style: TextStyle(color: gold),
                 ),
               ),

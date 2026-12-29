@@ -60,7 +60,7 @@ void main() {
                   disableAnimations: still,
                 ),
                 child: HomeStage(
-                  payment: 'Weekly allowance',
+                  payment: 'Weekly credit',
                   turns: turns,
                   draft: draft,
                   proposal: proposal,

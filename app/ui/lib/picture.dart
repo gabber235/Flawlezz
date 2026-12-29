@@ -10,7 +10,7 @@ enum PictureFailure implements Exception {
   unreadable('Can’t open this picture. Try a JPEG or PNG.'),
   blocked('Allow camera access in Settings to take a photo.'),
   offline('Couldn’t send your picture. Check your connection and try again.'),
-  blank('There’s nothing on this canvas yet.'),
+  blank('Draw something first.'),
   several('Drop one file at a time.'),
   unusable(
     'Can’t open this file. Try another picture or choose a PDF, Word (.docx), PowerPoint (.pptx), text (.txt) or Markdown (.md or .markdown) file.',

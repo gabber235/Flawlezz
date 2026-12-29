@@ -587,7 +587,7 @@ class _HomeStageState extends State<HomeStage>
               onPressed: _away(widget.retry),
               child: Text(
                 widget.retryStart
-                    ? 'Retry Start'
+                    ? 'Try again'
                     : widget.retryReply
                     ? 'Try again'
                     : 'Reconnect',
@@ -607,7 +607,7 @@ class _HomeStageState extends State<HomeStage>
             wide,
             TextButton(
               onPressed: _away(widget.manual),
-              child: const Text('Enter a lesson directly'),
+              child: const Text('Start without a plan'),
             ),
           ),
         if (widget.proposal case final plan?)
@@ -881,10 +881,10 @@ class _HomeStageState extends State<HomeStage>
                                     ),
                                     onPressed: canSuggest
                                         ? () => send(
-                                            'I only have 5 minutes. Can we shorten this?',
+                                            'Can we do this in 5 minutes?',
                                           )
                                         : null,
-                                    child: const Text('Only 5 minutes?'),
+                                    child: const Text('Make it 5 minutes'),
                                   ),
                               ],
                             ),
@@ -1019,7 +1019,7 @@ class _HomeStageState extends State<HomeStage>
       ),
     );
     final attach = switch (widget.picture) {
-      null => clip(material, 'Study a file, pasted text or a saved book'),
+      null => clip(material, 'Choose a file, paste text or open Library'),
       final picture => PictureMenu(
         draft: picture,
         others: [
@@ -1060,7 +1060,7 @@ class _HomeStageState extends State<HomeStage>
             onSubmitted: _voice.dictating ? (_) => _voice.stop() : send,
             style: TextStyle(color: s.ink, fontSize: 17),
             decoration: InputDecoration.collapsed(
-              hintText: 'Reply to your tutor…',
+              hintText: 'Write a message…',
               hintMaxLines: 1,
               hintStyle: TextStyle(color: s.secondary),
             ),

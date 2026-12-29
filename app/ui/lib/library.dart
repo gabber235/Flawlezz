@@ -181,6 +181,10 @@ class LibraryStage extends StatefulWidget {
 }
 
 /// A file's name without its extension.
+/// A name such as "My OpenAI key" in the middle of a sentence.
+String _inside(String name) =>
+    name.isEmpty ? name : name[0].toLowerCase() + name.substring(1);
+
 String _stem(String name) => name.replaceFirst(RegExp(r'\.[^.]+$'), '').trim();
 
 /// Text as the backend stores it, so a review shows what will be saved: plain
@@ -1022,7 +1026,7 @@ class _LibraryStageState extends State<LibraryStage> {
     final about = [
       _heading(
         s,
-        widget.attach ? 'Choose study material' : 'Your study materials',
+        widget.attach ? 'Choose study material' : 'Your texts',
         wide ? 44 : 33,
       ),
       if (sources != null) ...[
@@ -1034,10 +1038,8 @@ class _LibraryStageState extends State<LibraryStage> {
             'Open a text to review it before adding it to your message.',
           (true, true) =>
             'Choose a file or paste text. Check and save the text before you start a lesson.',
-          (true, false) =>
-            'Add a PDF, Word, PowerPoint, text or Markdown file. You can also paste text or open something you saved. Start a lesson when you’re ready.',
-          (false, true) =>
-            'Nothing here yet. Add notes or a chapter to study with your tutor.',
+          (true, false) => 'Choose a file, paste text or open a saved text.',
+          (false, true) => 'Add a file or paste text to get started.',
           (false, false) => 'Choose a text to read or study with your tutor.',
         }, style: TextStyle(color: s.secondary)),
         const SizedBox(height: 20),
@@ -1053,7 +1055,7 @@ class _LibraryStageState extends State<LibraryStage> {
           ])
         else
           LessonKey(
-            label: 'Add material',
+            label: 'Add text',
             icon: Icons.add_rounded,
             tone: KeyTone.accent,
             onPressed: full ? null : () => _go(_Writing()),
@@ -1141,10 +1143,10 @@ class _LibraryStageState extends State<LibraryStage> {
         if (confirm is _Delete)
           _question(
             s,
-            ask: 'Delete this material?',
+            ask: 'Delete this text?',
             detail:
-                'You can’t undo this. Existing lessons keep a copy. Saved logs may also contain the text, including excerpts.',
-            yes: work == _Work.deleting ? 'Deleting…' : 'Delete material',
+                'You can’t undo this. Existing lessons keep a copy. Lesson logs may also contain some or all of the text.',
+            yes: work == _Work.deleting ? 'Deleting…' : 'Delete text',
             onYes: idle ? () => _deleteSource(source) : null,
             no: 'Keep it',
           )
@@ -1180,7 +1182,7 @@ class _LibraryStageState extends State<LibraryStage> {
             ),
             const SizedBox(height: 16),
             LessonKey(
-              label: work == _Work.starting ? 'Starting…' : 'Study this',
+              label: work == _Work.starting ? 'Starting…' : 'Start lesson',
               icon: Icons.play_arrow_rounded,
               tone: KeyTone.accent,
               onPressed: idle && page.text != null
@@ -1188,7 +1190,7 @@ class _LibraryStageState extends State<LibraryStage> {
                   : null,
             ),
             const SizedBox(height: 8),
-            _quiet(s, 'New lesson using ${widget.payment}.'),
+            _quiet(s, 'Uses ${_inside(widget.payment)}.'),
           ],
           const SizedBox(height: 14),
           TextButton.icon(
@@ -1198,7 +1200,7 @@ class _LibraryStageState extends State<LibraryStage> {
             ),
             onPressed: idle ? () => _ask(_Delete()) : null,
             icon: const Icon(Icons.delete_outline_rounded),
-            label: const Text('Delete material'),
+            label: const Text('Delete text'),
           ),
         ],
       ],
@@ -1232,10 +1234,10 @@ class _LibraryStageState extends State<LibraryStage> {
       [
         const AddingSteps(step: 0),
         const SizedBox(height: 18),
-        _heading(s, 'Add material', wide ? 44 : 33),
+        _heading(s, 'Add text', wide ? 44 : 33),
         const SizedBox(height: 10),
         Text(
-          'Paste text or choose a file. Only the text is imported. Check it before you save.',
+          'Paste text or choose a file. Only the text is saved.',
           style: TextStyle(color: s.secondary),
         ),
         const SizedBox(height: 20),
@@ -1243,7 +1245,7 @@ class _LibraryStageState extends State<LibraryStage> {
         switch (confirm) {
           _Discard() => _question(
             s,
-            ask: 'Discard this material?',
+            ask: 'Discard this text?',
             detail: 'You haven’t saved it.',
             yes: 'Discard',
             onYes: _leaveEditor,
@@ -1610,8 +1612,8 @@ class _LibraryStageState extends State<LibraryStage> {
         const SizedBox(height: 16),
         Text(
           widget.add == null
-              ? 'Check the text before saving. When you start a lesson, your AI provider receives the full text with each turn.'
-              : 'Check the text before saving. Once you send it, your AI provider receives the full text with each turn.',
+              ? 'Check the text before saving. During the lesson, the AI service receives the full text with every message.'
+              : 'Check the text before saving. Once you send it, the AI service receives the full text with every message.',
         ),
         const SizedBox(height: 20),
         ..._trouble(s),

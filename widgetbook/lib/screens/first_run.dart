@@ -20,7 +20,7 @@ import 'parts.dart';
 enum FirstRun { connect, download, spoken, mark }
 
 const firstRunNames = {
-  FirstRun.connect: 'a Connect a model',
+  FirstRun.connect: 'a Set up your tutor',
   FirstRun.download: 'b Voice downloads, the tutor starts',
   FirstRun.spoken: 'c The first spoken exchange, a probe',
   FirstRun.mark: 'd How to mark a right answer',
@@ -348,7 +348,7 @@ class _Connect extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Connect a model.',
+                        'Set up your tutor.',
                         style: display(
                           desk ? 52 : (low ? 24 : 32),
                           look.ink,

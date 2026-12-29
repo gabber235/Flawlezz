@@ -88,7 +88,7 @@ Measure the diameter at breast height, 1.3 metres above the ground. On a slope, 
     home: LibraryStage(
       sources: sources,
       error: widget.frame == LibraryFrame.unavailable ? _offline : null,
-      payment: 'Hosted trial',
+      payment: 'Trial',
       open: switch (widget.frame) {
         LibraryFrame.reading || LibraryFrame.unreadable => _filled.first,
         _ => null,

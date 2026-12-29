@@ -394,7 +394,7 @@ void main() {
       ..profile = {'goal': null, 'examDate': null, 'helpers': true};
     await show(t);
     expect(find.textContaining('No notes yet'), findsOneWidget);
-    expect(find.textContaining('No ideas yet'), findsOneWidget);
+    expect(find.textContaining('Answer questions in a lesson'), findsOneWidget);
     expect(find.text('Add a goal'), findsOneWidget);
     expect(find.byType(IdeaFlock), findsNothing);
   });

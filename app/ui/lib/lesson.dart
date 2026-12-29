@@ -335,6 +335,7 @@ class _LessonStageState extends State<LessonStage> {
           );
       const chalk = Study.board();
       final phone = MediaQuery.sizeOf(context).width < 620;
+      final large = readsLarge(context);
       final writing = !reviewing && widget.phase == LessonPhase.writing;
       final question = turn.question;
       return Theme(
@@ -385,17 +386,35 @@ class _LessonStageState extends State<LessonStage> {
                           style: TextStyle(
                             fontFamily: Study.hand,
                             color: const Color(0xff9aeacb),
-                            fontSize: phone ? 16 : 19,
+                            fontSize: phone
+                                ? 17
+                                : large
+                                ? 20
+                                : 19,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        SizedBox(
+                          height: phone
+                              ? 10
+                              : large
+                              ? 14
+                              : 8,
+                        ),
                       ],
                       if (turn.reply.isNotEmpty)
                         TutorText(
                           turn.reply,
                           complete: !writing,
-                          size: phone ? 16 : 19,
-                          question: phone ? 21 : 29,
+                          size: phone
+                              ? 17
+                              : large
+                              ? 21
+                              : 19,
+                          question: phone
+                              ? 22
+                              : large
+                              ? 32
+                              : 29,
                         )
                       else if (writing && question == null)
                         WritingPencil(width: phone ? 84 : 120),
@@ -408,16 +427,32 @@ class _LessonStageState extends State<LessonStage> {
                             child: TutorText(
                               question.prompt,
                               complete: true,
-                              size: phone ? 16 : 20,
-                              question: phone ? 21 : 29,
+                              size: phone
+                                  ? 17
+                                  : large
+                                  ? 21
+                                  : 19,
+                              question: phone
+                                  ? 22
+                                  : large
+                                  ? 32
+                                  : 29,
                             ),
                           )
                         else if (question.kind == 'number' && !reviewing)
                           TutorText(
                             question.prompt,
                             complete: true,
-                            size: phone ? 16 : 20,
-                            question: phone ? 21 : 29,
+                            size: phone
+                                ? 17
+                                : large
+                                ? 21
+                                : 19,
+                            question: phone
+                                ? 22
+                                : large
+                                ? 32
+                                : 29,
                           )
                         else
                           _question(turn)!,
@@ -828,13 +863,13 @@ class _LessonStageState extends State<LessonStage> {
         LessonKey(
           onPressed: at == 0 ? null : () => _show(widget.exchanges[at - 1]),
           icon: Icons.chevron_left_rounded,
-          tooltip: 'Previous turn',
+          tooltip: 'Previous page',
         ),
         const SizedBox(width: 8),
         LessonKey(
           onPressed: () => _show(widget.exchanges[at + 1]),
           icon: Icons.chevron_right_rounded,
-          tooltip: 'Next turn',
+          tooltip: 'Next page',
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -842,7 +877,7 @@ class _LessonStageState extends State<LessonStage> {
             alignment: AlignmentDirectional.centerEnd,
             child: LessonKey(
               onPressed: _toLatest,
-              label: 'Back to latest',
+              label: 'Back to current page',
               tone: KeyTone.accent,
             ),
           ),
@@ -868,7 +903,8 @@ class _LessonStageState extends State<LessonStage> {
             liveRegion: true,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: study.blush,
+                color: study.gold.withValues(alpha: .1),
+                border: Border.all(color: study.gold.withValues(alpha: .34)),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Padding(
@@ -881,13 +917,26 @@ class _LessonStageState extends State<LessonStage> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 12,
                   children: [
-                    Text(
-                      notice,
-                      style: TextStyle(
-                        color: study.ink,
-                        fontSize: 16,
-                        height: 1.35,
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 20,
+                          color: study.gold,
+                        ),
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: Text(
+                            notice,
+                            style: TextStyle(
+                              color: study.ink,
+                              fontSize: 16,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     if (widget.phase == LessonPhase.interrupted)
                       Wrap(
@@ -984,7 +1033,7 @@ class _LessonStageState extends State<LessonStage> {
             color: study.lavender,
           ),
           decoration: InputDecoration(
-            labelText: 'Unsent draft',
+            labelText: 'Not sent',
             labelStyle: TextStyle(color: study.muted),
             enabledBorder: UnderlineInputBorder(
               borderSide: BorderSide(color: study.line, width: 1.5),
@@ -1110,7 +1159,7 @@ class _LessonStageState extends State<LessonStage> {
                   hintText: _working
                       ? _status
                       : first
-                      ? 'Your request'
+                      ? 'Your message'
                       : 'Your answer',
                   suffixText: unit,
                   suffixStyle: TextStyle(color: study.accent),
@@ -1192,7 +1241,7 @@ class _LessonStageState extends State<LessonStage> {
         ListenableBuilder(
           listenable: Listenable.merge([widget.draft, picture]),
           builder: (context, _) {
-            final tooltip = first ? 'Send request' : 'Send answer';
+            final tooltip = first ? 'Send message' : 'Send answer';
             final send =
                 widget.phase != LessonPhase.ready ||
                     !_unsent ||

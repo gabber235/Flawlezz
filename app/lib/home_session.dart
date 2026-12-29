@@ -212,7 +212,7 @@ class _HomeSessionState extends State<HomeSession> {
             LessonRejection reason => reason.message,
             AuthFailure.storage => AuthFailure.storage.message,
             _ when visit.pending != null =>
-              'Couldn’t confirm Start. Retry to check the same lesson.',
+              'We couldn’t tell if your lesson started. Try again to open the same lesson.',
             _ => null,
           });
         }
@@ -448,7 +448,7 @@ class _HomeSessionState extends State<HomeSession> {
           notice = null;
         } else if (!received) {
           notice =
-              'Message not found. Check the conversation before sending again.';
+              'Your message may still arrive. Check for it before sending again.';
           sent = null;
         }
       }

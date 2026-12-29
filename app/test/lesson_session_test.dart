@@ -445,7 +445,7 @@ void main() {
     await t.pumpAndSettle();
     expect(drawing.ink, hasLength(1));
     expect(lessons.starts, isEmpty);
-    await tap(t, find.byTooltip('Send request'));
+    await tap(t, find.byTooltip('Send message'));
     lessons.controller.add([request(0, 'Shadows'), reply(0, 'How tall?')]);
     await t.pumpAndSettle();
     expect(t.widget<DeskSurface>(surface).take, same(drawing));
@@ -750,7 +750,7 @@ void main() {
       expect(lessons.starts, isEmpty);
       expect(lessons.watches, isEmpty);
       expect(find.text('Shadows'), findsOneWidget);
-      await tap(t, find.byTooltip('Send request'));
+      await tap(t, find.byTooltip('Send message'));
       expect(lessons.starts, ['trial']);
       final first = request(0, 'Shadows');
       lessons.controller.add([first, reply(0, 'Part.', live: true)]);
@@ -797,7 +797,7 @@ void main() {
             .first,
       );
       expect(find.byType(TextField), findsNothing);
-      await tap(t, find.text('Back to latest'));
+      await tap(t, find.text('Back to current page'));
       expect(find.text('My draft'), findsOneWidget);
       if (!wide) {
         t.view.viewInsets = const FakeViewPadding(bottom: 310);
@@ -892,10 +892,10 @@ void main() {
           if (++attempts == 1) throw AuthFailure.storage;
         },
       );
-      await tap(t, find.byTooltip('Send request'));
+      await tap(t, find.byTooltip('Send message'));
       expect(find.text(AuthFailure.storage.message), findsOneWidget);
       expect(lessons.sends, isEmpty);
-      await tap(t, find.byTooltip('Send request'));
+      await tap(t, find.byTooltip('Send message'));
       expect(attempts, 2);
       expect(lessons.starts, ['trial']);
       expect(lessons.sends, ['Shadows']);
@@ -1051,7 +1051,7 @@ void main() {
 
   testWidgets('a reply can be stopped, with or without words', (t) async {
     await open(t);
-    await tap(t, find.byTooltip('Send request'));
+    await tap(t, find.byTooltip('Send message'));
     final asked = request(0, 'Shadows');
     lessons.controller.add([asked]);
     await t.pumpAndSettle();
@@ -1110,7 +1110,7 @@ void main() {
     await tap(t, find.byTooltip('Send answer'));
     lessons.controller.add(rows);
     await t.pumpAndSettle();
-    expect(find.textContaining('hasn’t appeared'), findsOneWidget);
+    expect(find.textContaining('may still arrive'), findsOneWidget);
     await tap(t, find.text('Notebook'));
     await tap(t, find.text('Wrap up'));
     await tap(t, find.text('Finish lesson'));
@@ -1119,7 +1119,7 @@ void main() {
 
   testWidgets('a stalled reply can reconnect without sending again', (t) async {
     await open(t);
-    await tap(t, find.byTooltip('Send request'));
+    await tap(t, find.byTooltip('Send message'));
     lessons.controller.add([request(0, 'Shadows')]);
     await t.pump();
     await t.pump(const Duration(seconds: 61));
@@ -1193,7 +1193,7 @@ void main() {
   ) async {
     await open(t);
     lessons.starting = Completer();
-    await tap(t, find.byTooltip('Send request'));
+    await tap(t, find.byTooltip('Send message'));
     await t.tap(find.byTooltip('Leave lesson'));
     await t.pump();
     expect(left, isNull);
@@ -1297,7 +1297,7 @@ void main() {
 
       testWidgets('shows the work and goes home when finished', (t) async {
         await wrapUp(t);
-        expect(find.text('Your work from this lesson'), findsOneWidget);
+        expect(find.text('Your work'), findsOneWidget);
         expect(find.text('At the edge of the ball'), findsWidgets);
         expect(lessons.finishes, isEmpty);
         await leaveWith(t, find.text('Finish lesson'));
@@ -1353,7 +1353,7 @@ void main() {
         await wrapUp(t);
         await t.binding.handlePopRoute();
         await t.pumpAndSettle();
-        expect(find.text('Your work from this lesson'), findsNothing);
+        expect(find.text('Your work'), findsNothing);
         expect(left, isNull);
         expect(lessons.finishes, isEmpty);
       });
@@ -1363,7 +1363,7 @@ void main() {
         lessons.finishError = AuthFailure.unavailable;
         await tap(t, find.text('Finish lesson'));
         expect(
-          find.text('Your lesson couldn’t be marked as finished.'),
+          find.text('Couldn’t finish the lesson. Try again.'),
           findsOneWidget,
         );
         expect(left, isNull);

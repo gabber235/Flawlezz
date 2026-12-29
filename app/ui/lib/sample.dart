@@ -45,26 +45,26 @@ class SampleLesson extends StatefulWidget {
 
 class _SampleLessonState extends State<SampleLesson> {
   static const questions = [
-    'A 2-metre pole casts a 1-metre shadow. The tree beside it casts a 6-metre shadow.\n\nHow many times as tall as its shadow is the pole?',
-    'The sunlight hits both at the same angle.\n\nIf the tree’s shadow is 6 metres long, how tall is the tree in metres?',
+    'The pole is 2 meters tall. Its shadow is 1 meter long.\n\nHow many times as tall is the pole as its shadow?',
+    'The sunlight hits both at the same angle.\n\nIf the tree’s shadow is 6 meters long, how tall is the tree in meters?',
     'The heights and shadows form similar triangles.\n\n'
         r'$$\frac{2}{1} = \frac{12}{6}$$'
-        '\n\nAt that same moment, how long is a 3-metre signpost’s shadow in metres?',
+        '\n\nAt that same moment, how long is a 3-meter signpost’s shadow in meters?',
     'To measure a tree yourself, compare its shadow with one from an object of known height. Measure both at the same time on level ground.',
   ];
   static const feedback = [
-    'Exactly. The pole is twice as tall as its shadow.',
-    'Yes, 12 metres.',
-    'Exactly, 1.5 metres. You used the same ratio in reverse.',
+    'The pole is twice as tall as its shadow.',
+    'The tree is 12 meters tall.',
+    'Its shadow is 1.5 meters long. You used the same ratio in reverse.',
   ];
   static const solutions = [
-    'Two 1-metre lengths fit along the pole. That gives 2 ÷ 1 = 2, so the pole is twice as tall as its shadow.',
-    'Double the shadow length to get the height. The tree is 6 × 2 = 12 metres tall.',
-    'To go from height to shadow, divide by two. The signpost casts a shadow of 3 ÷ 2 = 1.5 metres.',
+    'Two 1-meter lengths fit along the pole. That gives 2 ÷ 1 = 2, so the pole is twice as tall as its shadow.',
+    'Double the shadow length to get the height. The tree is 6 × 2 = 12 meters tall.',
+    'To go from height to shadow, divide by two. The signpost casts a shadow of 3 ÷ 2 = 1.5 meters.',
   ];
   static const hints = [
     'Divide the pole’s height by its shadow length.\n\nWhat is 2 divided by 1?',
-    'Each metre of shadow stands for two metres of height.\n\nWhat is 6 times 2?',
+    'Each meter of shadow stands for two meters of height.\n\nWhat is 6 times 2?',
     'This time you know the height. The shadow is half as long.\n\nWhat is half of 3?',
   ];
   static const answers = [2, 12, 1.5];
@@ -103,7 +103,7 @@ class _SampleLessonState extends State<SampleLesson> {
   NetworkBook _shadowDrawing() {
     final drawings = NetworkBook.sketch();
     drawings.labels[0] = 'Pole & shadow';
-    // Both shadows use the same scale of 50 drawing units per metre.
+    // Both shadows use the same scale of 50 drawing units per meter.
     const top = Offset(-160, -24), base = Offset(-160, 76);
     const tip = Offset(-110, 76);
     drawings.current.illustrate(

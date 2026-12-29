@@ -37,7 +37,7 @@ void main() {
       final question = t.getCenter(last);
       final label = find.byKey(Key('note ${drawing.notes.first.id}'));
       final pole = t.getCenter(label);
-      await t.tap(find.byTooltip('Pan the desk'));
+      await t.tap(find.byTooltip('Move around the desk'));
       await t.pumpAndSettle();
       await t.dragFrom(t.getRect(board).center, const Offset(45, 70));
       await t.pumpAndSettle();
@@ -50,7 +50,7 @@ void main() {
         (t.getCenter(label) - t.getCenter(last)).distance,
         closeTo((pole - question).distance * 1.2, .1),
       );
-      await t.tap(find.byTooltip('Fit all work'));
+      await t.tap(find.byTooltip('Show whole drawing'));
       await t.pumpAndSettle();
       expect((t.getCenter(last) - question).distance, lessThan(.1));
     },
@@ -71,7 +71,7 @@ void main() {
     }
     expect(find.textContaining('2 ÷ 1 = 2'), findsOneWidget);
     expect(find.textContaining('how tall is the tree'), findsOneWidget);
-    expect(find.textContaining('Exactly'), findsNothing);
+    expect(find.text('The pole is twice as tall as its shadow.'), findsNothing);
     await t.enterText(find.byType(TextField), '8');
     await t.testTextInput.receiveAction(TextInputAction.send);
     await t.pumpAndSettle();
@@ -119,7 +119,7 @@ void main() {
             )
             .first,
       );
-      await tap(find.text('Back to latest'));
+      await tap(find.text('Back to current page'));
       await tap(find.text('Finish lesson'));
       await tap(find.text('Try a sample lesson'));
       expect(

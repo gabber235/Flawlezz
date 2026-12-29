@@ -294,7 +294,7 @@ class _GateState extends State<_Gate> {
         builder: (context) => AlertDialog(
           title: Text('Start a new chat with $name?'),
           content: const Text(
-            'This closes the current chat and discards any unsent draft. The new connection pays for the greeting, replies and lessons.',
+            'You’ll lose your draft and close this chat. The new connection covers the greeting, replies and lessons.',
           ),
           actions: [
             TextButton(

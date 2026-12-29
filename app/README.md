@@ -12,9 +12,9 @@ Pause to think. Stop listening to finish the draft, edit it and choose **Send** 
 
 Ask the tutor to look up a topic on Home or in a lesson. For example, “Look up the circle of fifths and show me the sources.” The tutor can search the whole web, Wikipedia and Crossref with short topic queries. Web searches use the connected AI or hosted credit and cost about a cent each on OpenRouter. The tutor reads a short report and excerpts, not whole pages. Choose a cited title to open it in your browser.
 
-## Work on the lesson canvas
+## Work on the lesson desk
 
-The sample and signed-in lessons open on the canvas. The question pans and zooms with your drawing. Drag the bird to reposition the writing or double-tap it to reset its position. **Fit all work** brings both back into view. A new reply that would be out of sight comes to where you are looking, and the drawing stays put. Type your answer at the bottom. Open **Notebook** to revisit earlier turns. The back arrow leaves the lesson.
+The sample and signed-in lessons open on the desk. The question pans and zooms with your drawing. Drag the bird to reposition the writing or double-tap it to reset its position. **Show whole drawing** brings both back into view. A new reply that would be out of sight comes to where you are looking, and the drawing stays put. Type your answer at the bottom. Open **Notebook** to revisit earlier turns. The back arrow leaves the lesson.
 
 The sample starts with a drawing of the pole and both shadows at the same scale. Drag a measurement or draw your own construction. **Drawing actions → Duplicate** preserves an attempt and **New sketch** starts with a clean page. **Wrap up** shows the drawings together. The sample resets when you leave the lesson.
 
@@ -26,7 +26,7 @@ Drawings of a signed-in lesson are kept in secure storage on this device and sav
 
 Run `flutter run -d macos` here without server origins. Choose **Explore experiments** to send a packet, wire a circuit, drop a ball on a moving train, revise a sentence or draw a network. They use scripted help. Only the network desk keeps its drawings on this device. The circuit plays a quiet tone only after you choose **Listen**. Open **Screens → Lesson workbench** in Widgetbook for the same activities.
 
-Start with **Send a packet**. Drag from the laptop’s socket to the server, then from the server to the database. Choose **Send** to watch the request and reply. **Show me** can build the relay route and send for you. Choose **Test a failure** to switch off one cable in a copy. Try a detour, or use **Show me** to see a route around the fault. Tap a cable to disable, enable or disconnect it. Use **Duplicate** to try your own change separately. **Wrap up** pulls back to show the drawings together. Open any of them to continue. The question mark opens a gesture guide.
+Start with **Send a packet**. Drag from the laptop’s socket to the server, then from the server to the database. Choose **Send** to watch the request and reply. **Show me** can build the relay route and send for you. Choose **Test a broken cable** to switch off one cable in a copy. Try a detour, or use **Show me** to see a route around the fault. Tap a cable to disable, enable or disconnect it. Use **Duplicate** to try your own change separately. **Wrap up** pulls back to show the drawings together. Open any of them to continue. The question mark opens a gesture guide.
 
 In **Drop a ball on a train**, try changing viewpoints. Drag from the ball to sketch your prediction, then choose **Drop**. **Step aboard** changes your view of the same fall. Choose **Try braking**, drop the ball again and see how far it lands from the floor mark. **Try a ferry** lets you test the idea on the water. **Back to train** restores the train, including your pin and sketch.
 
@@ -55,7 +55,7 @@ After sign-in the app loads saved provider hints, the latest trial and the lesso
 
 Sign-in resumes an active lesson first. Otherwise, a single usable connection opens tutor home directly, including a personal key. With several connections the app uses the saved choice if available, or asks which to use. The greeting, replies and lessons use that connection. If a previously selected connection disappears and only one remains, the next visit uses the remaining one. Open the connection beside Flawlezz to check credit or switch providers. Switching asks for confirmation because it starts a new chat. **Manage connections** opens key, logging and credit settings and keeps the current draft. The book icon opposite opens **Notebook**, with Library, History and Memory. The paperclip adds a picture to your message, or lets you review study material before starting a separate lesson with it.
 
-Home subscribes to `home:messages` and `home:next` together. Send free text or tap an alternative to ask for a revised proposal. **Start** calls `home:startLesson` with the home thread and proposal ID. The app saves the pair before sending, so **Retry Start** checks the same lesson after a lost response or restart. A changed proposal requires another confirmation. The tutor opens the lesson. If home is unavailable, **Enter a lesson directly** opens a blank draft and **Send request** starts a manual lesson.
+Home subscribes to `home:messages` and `home:next` together. Send free text or tap an alternative to ask for a revised proposal. **Start** calls `home:startLesson` with the home thread and proposal ID. The app saves the pair before sending, so **Try again** checks the same lesson after a lost response or restart. A changed proposal requires another confirmation. The tutor opens the lesson. If home is unavailable, **Start without a plan** opens a blank draft and **Send message** starts a manual lesson.
 
 **History** reopens a saved lesson with its original provider. A lesson is named after its first message until you rename it, and once there are more than a few you can search their names. You can permanently delete a lesson there, including its conversation, drawings and pictures. Memory and Library texts stay unchanged, and saved model logs may still contain excerpts. **Memory** lets you edit notes, your goal and exam date, inspect the ideas you have practised, ask the tutor to review one of them or all that are due and choose whether extra model calls find relevant notes. Returning from either view keeps the current home draft.
 
@@ -69,7 +69,7 @@ A lost connection comes back by itself, after 2 seconds at first and at most 30.
 
 ## Change the text size
 
-Adjust the size of all text in the app. Your setting is saved on this device. Use **Text size** in the Notebook menu on Home, or Cmd on a Mac and Ctrl elsewhere with plus, minus or zero. On a lesson’s canvas those keys zoom the drawing and the writing instead.
+Adjust the size of all text in the app. Your setting is saved on this device. Use **Text size** in the Notebook menu on Home, or Cmd on a Mac and Ctrl elsewhere with plus, minus or zero. On a lesson’s desk those keys zoom the drawing and the writing instead.
 
 ## Copy what the tutor said
 
@@ -77,15 +77,15 @@ Right-click a message on Home, the tutor’s words in a lesson or a turn in the 
 
 ## Study from your Library
 
-Open **Library** on Home and choose **Add material**. Paste your notes, choose a PDF, Word (`.docx`) or PowerPoint (`.pptx`) file up to 100 MiB, or choose a UTF-8 `.txt`, `.md` or `.markdown` file up to 1 MiB. Check the title and text before you save. The app reads the file on this device. Only the title and reviewed text are saved to your account. A title can have 120 characters and a text can have 40,000. The Library can hold 100 texts and one million characters in total.
+Open **Library** on Home and choose **Add text**. Paste your notes, choose a PDF, Word (`.docx`) or PowerPoint (`.pptx`) file up to 100 MiB, or choose a UTF-8 `.txt`, `.md` or `.markdown` file up to 1 MiB. Check the title and text before you save. The app reads the file on this device. Only the title and reviewed text are saved to your account. A title can have 120 characters and a text can have 40,000. The Library can hold 100 texts and one million characters in total.
 
 A PDF that is too long for one text opens **Choose pages** first. Each page keeps its number as a heading, so the tutor can refer to it. The app takes the text only: pictures, scanned pages and the layout of tables are left out, and a PDF with a password can't be opened. A scan opens on its pages instead, so you can add one to your message as a picture. A PDF with text offers the same through **Use a page as a picture**, for a diagram or a formula. The page is drawn on this device, and nothing is saved to your Library. [PDFium](https://pub.dev/packages/pdfium_dart) does the reading and is downloaded, at a pinned checksum, during the build.
 
 A Word file keeps its headings, numbers, tables and formulas as plain text. A PowerPoint file gives the text of each slide with its speaker notes. One that is too long opens **Choose parts** or **Choose slides**. Slides keep their number as a heading. Word files have no fixed pages, so the app splits them into parts, at headings where it can. Pictures, charts and footnotes are left out.
 
-**Study this** starts a lesson with the connection shown on the page. The field above it is prefilled with any draft from the tutor chat and becomes the learner’s first message in the new lesson, or the tutor starts the lesson if the field is empty. The full text goes to your AI provider on every turn, which can increase costs. Removing a book from the Library leaves a copy in lessons you already started. Model logs can also contain the text. You can turn off new logs in Connections.
+**Start lesson** starts a lesson with the connection shown on the page. The field above it is prefilled with any draft from the tutor chat and becomes the learner’s first message in the new lesson, or the tutor starts the lesson if the field is empty. The full text goes to your AI provider on every turn, which can increase costs. Removing a book from the Library leaves a copy in lessons you already started. Model logs can also contain the text. You can turn off new logs in Connections.
 
-During a lesson, open the attachment menu and choose **Study material** to attach a Library text to your next message. You can send up to three texts per lesson, and each is sent in full to your AI provider with every subsequent message.
+During a lesson, open the attachment menu and choose **Study material** to attach a Library text to your next message. You can send up to three texts per lesson, and each is sent in full to the AI service with every subsequent message.
 
 On a computer you can also drag a file onto the window. A picture joins the unsent message on Home or in a lesson. A document or presentation opens the Library to check and save it first. The app takes one file at a time.
 
@@ -93,7 +93,7 @@ On a computer you can also drag a file onto the window. A picture joins the unse
 
 Add one picture to a message on Home or in a lesson, with or without words. On a computer you can also paste a screenshot, and on an iPhone take a photo. The app turns it on this device into a JPEG of at most 1568 pixels on its longest side, which leaves out the place and time it was taken. It is uploaded when you send the message, and your AI provider receives it with the conversation. Tap a picture to see it large.
 
-In a lesson, **Attach my drawing** adds everything on the open canvas page, whichever part of it is on screen. It appears once you draw something. Your tutor only sees a drawing that you send.
+In a lesson, **Attach my drawing** adds everything on the open desk page, whichever part of it is on screen. It appears once you draw something. Your tutor only sees a drawing that you send.
 
 ## Answer a question
 
@@ -101,7 +101,7 @@ Type a number in the answer line, choose an option or arrange the steps by dragg
 
 Home and lessons typeset completed dollar-delimited equations. Wide formulas scroll horizontally. On desktop, Enter sends an answer and Shift+Enter adds a line. Escape closes the notebook or returns to the latest turn.
 
-Open **Notebook** to revisit an exchange, then **Back to latest** to continue. When the connection drops, Home and lessons keep trying by themselves, ever less often, and you can keep writing. **Reconnect** tries at once. Both read the same thread and send nothing again. If the tutor failed or stopped responding, **Try again** can ask the server to finish the saved turn. A reply already running or complete is left alone. If a send response is lost, the app checks for the message before restoring an unsent draft. If a trial ends, runs out or a key is missing, choose a connection to carry the rejected draft into a new lesson. Review and send it explicitly. Drafts stay in memory and clear on ordinary leave or sign-out.
+Open **Notebook** to revisit an exchange, then **Back to current page** to continue. When the connection drops, Home and lessons keep trying by themselves, ever less often, and you can keep writing. **Reconnect** tries at once. Both read the same thread and send nothing again. If the tutor failed or stopped responding, **Try again** can ask the server to finish the saved turn. A reply already running or complete is left alone. If a send response is lost, the app checks for the message before restoring an unsent draft. If a trial ends, runs out or a key is missing, choose a connection to carry the rejected draft into a new lesson. Review and send it explicitly. Drafts stay in memory and clear on ordinary leave or sign-out.
 
 `LessonSession` accepts an optional `openingTopic` to prefill the request, or a `threadId` to watch an existing lesson with its original provider. After a thread starts, secure storage holds its ID, title and original provider scoped to the site, deployment and account ID. On restart the app checks `auth:me` before opening that thread, even after hours away. Returning from the background refreshes the subscription and keeps the draft in memory. Neither path starts a lesson or sends a message. Leaving, signing out, revocation or loss of thread access clears the reference. Temporary network failures allow reconnect. The notebook covers the latest page returned by `Lessons.watch`.
 

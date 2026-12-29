@@ -454,7 +454,6 @@ void main() {
         expect(server.cursors, isEmpty);
         await tap(t, 'History');
         expect(find.text(greeting.text), findsNothing);
-        expect(find.text('Hosted credit'), findsOneWidget);
         await t.ensureVisible(find.text('Show older lessons'));
         await t.pump();
         await tap(t, 'Show older lessons');
@@ -467,7 +466,7 @@ void main() {
         expect(tutor.calls, ['watch original']);
         expect(tutor.starts, isEmpty);
         expect(tutor.sends, isEmpty);
-        expect(find.byTooltip('Hosted credit'), findsOneWidget);
+        expect(find.byTooltip('Study credit'), findsOneWidget);
         expect(await server.auth.activeLesson('sam'), (
           provider: 'trial',
           threadId: 'original',
@@ -494,7 +493,7 @@ void main() {
       expect(find.text('Recent lessons are unavailable.'), findsOneWidget);
       server.pages.add(([], true, 'end'));
       await tap(t, 'Try again');
-      expect(find.textContaining('Start a lesson from Home'), findsOneWidget);
+      expect(find.textContaining('Start a lesson on Home'), findsOneWidget);
       await tap(t, 'Home');
       expect(find.text('unfinished'), findsOneWidget);
       expect(tutor.opens, hasLength(1));
@@ -623,19 +622,19 @@ void main() {
     expect(find.text('Quartiles and medians'), findsNothing);
     tutor.searches['quart']!.complete([]);
     await t.pumpThroughConnection();
-    expect(find.textContaining('No lesson names match'), findsOneWidget);
+    expect(find.textContaining('No lessons found for'), findsOneWidget);
 
     await t.enterText(field, 'whales');
     await t.pumpThroughConnection();
     // Nothing is known about these words yet.
-    expect(find.textContaining('No lesson names match'), findsNothing);
+    expect(find.textContaining('No lessons found for'), findsNothing);
     tutor.searches['whales']!.completeError(AuthFailure.unavailable);
     await t.pumpThroughConnection();
     expect(find.textContaining('couldn’t search'), findsOneWidget);
     await tap(t, 'Try again');
     tutor.searches['whales']!.complete([]);
     await t.pumpThroughConnection();
-    expect(find.text('No lesson names match “whales”.'), findsOneWidget);
+    expect(find.text('No lessons found for “whales”.'), findsOneWidget);
     await t.tap(find.byTooltip('Clear search'));
     await t.pumpThroughConnection();
     expect(find.text('Dot plots'), findsOneWidget);
@@ -725,6 +724,33 @@ void main() {
     expect(await server.auth.activeLesson('alex'), isNull);
   });
 
+  testWidgets('History says when in the words of a person', (t) async {
+    final now = DateTime.now();
+    Map<String, Object?> at(String id, int daysAgo) => {
+      ...first,
+      'threadId': id,
+      'preview': id,
+      'lastActivityAt': DateTime(
+        now.year,
+        now.month,
+        now.day - daysAgo,
+        14,
+        5,
+      ).millisecondsSinceEpoch,
+    };
+    server.pages.add(([at('a', 0), at('b', 1), at('c', 3)], true, 'end'));
+    await openTutor(t);
+    await tap(t, 'History');
+    expect(find.text('Today, 2:05 PM'), findsOneWidget);
+    expect(find.text('Yesterday, 2:05 PM'), findsOneWidget);
+    expect(
+      find.textContaining(
+        RegExp(r'^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day$'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets(
     'a repeated cursor stops and can recover without duplicating rows',
     (t) async {
@@ -789,7 +815,7 @@ void main() {
       await t.pumpThroughConnection();
       expect(tutor.starts, [('home', 'v2')]);
       expect(tutor.calls, ['watch lesson']);
-      expect(find.text('Your request'), findsNothing);
+      expect(find.text('Your message'), findsNothing);
       tutor.feed.add([greeting]);
       await t.pumpThroughConnection();
       expect(find.text(greeting.text), findsOneWidget);
@@ -825,13 +851,13 @@ void main() {
     await t.pumpThroughConnection();
     await t.enterText(find.byType(TextField), 'My own plan');
     await t.pump();
-    await tap(t, 'Only 5 minutes?');
+    await tap(t, 'Make it 5 minutes');
     expect(tutor.sends, isEmpty);
     expect(find.text('My own plan'), findsOneWidget);
     await t.enterText(find.byType(TextField), '');
     await t.pump();
-    await tap(t, 'Only 5 minutes?');
-    expect(tutor.sends, ['I only have 5 minutes. Can we shorten this?']);
+    await tap(t, 'Make it 5 minutes');
+    expect(tutor.sends, ['Can we do this in 5 minutes?']);
     expect(tutor.starts, isEmpty);
     tutor.next((
       id: 'short',
@@ -841,7 +867,7 @@ void main() {
       alternatives: [],
     ));
     await t.pumpThroughConnection();
-    expect(find.text('Only 5 minutes?'), findsNothing);
+    expect(find.text('Make it 5 minutes'), findsNothing);
     await tap(t, 'Start');
     expect(tutor.starts, [('home', 'short')]);
   });
@@ -857,7 +883,7 @@ void main() {
       await restart(t);
       expect(tutor.opens, hasLength(1));
       tutor.failure = null;
-      await tap(t, 'Retry Start');
+      await tap(t, 'Try again');
       expect(tutor.starts, [('home', 'v1'), ('home', 'v1')]);
       expect(tutor.calls, ['watch lesson']);
     },
@@ -939,8 +965,8 @@ void main() {
       await t.pumpThroughConnection();
       expect(find.text('Averages'), findsOneWidget);
       expect(find.text('Start'), findsNothing);
-      await tap(t, 'Enter a lesson directly');
-      expect(find.text('Your request'), findsOneWidget);
+      await tap(t, 'Start without a plan');
+      expect(find.text('Your message'), findsOneWidget);
       expect(tutor.starts, isEmpty);
       expect(tutor.calls, isEmpty);
     },
@@ -971,7 +997,7 @@ void main() {
       expect((await server.auth.homeVisit('sam'))!.pending, isNull);
       expect(tutor.opens.map((call) => call.$1).toSet(), {'openai'});
       expect(find.text('Manage connections'), findsOneWidget);
-      expect(find.text('Enter a lesson directly'), findsNothing);
+      expect(find.text('Start without a plan'), findsNothing);
     },
   );
 
@@ -985,7 +1011,7 @@ void main() {
     await tap(t, 'Send');
     expect(find.text(LessonRejection.weekly.message), findsOneWidget);
     expect(find.text('Reconnect'), findsNothing);
-    expect(find.text('Enter a lesson directly'), findsNothing);
+    expect(find.text('Start without a plan'), findsNothing);
     await tap(t, 'Manage connections');
     expect(find.text('Connections'), findsOneWidget);
     await tap(t, 'Back to tutor');
@@ -1065,7 +1091,7 @@ void main() {
     server.offline = tutor.lost = true;
     await t.tap(find.byTooltip('Leave lesson'));
     await t.pumpThroughConnection();
-    expect(find.text('Reply to your tutor…'), findsOneWidget);
+    expect(find.text('Write a message…'), findsOneWidget);
     expect(find.text('Model connection'), findsNothing);
     server.offline = tutor.lost = false;
     await t.pump(const Duration(seconds: 5));
@@ -1234,7 +1260,7 @@ void main() {
     // It asks for nothing, so only a small way to hurry is offered.
     expect(find.widgetWithText(TextButton, 'Reconnect'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Reconnect'), findsNothing);
-    expect(find.text('Enter a lesson directly'), findsNothing);
+    expect(find.text('Start without a plan'), findsNothing);
     final watches = tutor.watches;
     await t.pump(const Duration(seconds: 2));
     await t.pumpThroughConnection();

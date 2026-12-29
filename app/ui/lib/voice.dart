@@ -339,7 +339,7 @@ class VoiceController extends ChangeNotifier {
         _become(VoicePhase.idle, switch (_phase) {
           VoicePhase.idle || VoicePhase.preparing || VoicePhase.reading => null,
           _ when _farewell != null => _farewell,
-          _ when !heard => 'No words were heard. Try again, or type instead.',
+          _ when !heard => 'Didn’t hear anything. Try again or type.',
           VoicePhase.finishing => null,
           _ => 'Listening stopped. Your words are in the draft.',
         });
@@ -368,7 +368,7 @@ class VoiceController extends ChangeNotifier {
   void _edited() {
     if (_draft!.text == _written) return;
     _device.cancel(_listener);
-    _become(VoicePhase.idle, 'Listening stopped because you edited the draft.');
+    _become(VoicePhase.idle, 'You started typing, so dictation stopped.');
   }
 
   @override

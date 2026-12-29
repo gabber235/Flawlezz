@@ -206,7 +206,7 @@ void main() {
       await t.pump();
       expect(find.text('Turning on the microphone…'), findsOneWidget);
       await t.pump(const Duration(seconds: 2));
-      expect(find.textContaining('Getting speech ready'), findsOneWidget);
+      expect(find.textContaining('Getting ready to listen'), findsOneWidget);
       expect(find.text('Cancel'), findsOneWidget);
 
       ready.complete();
@@ -254,7 +254,7 @@ void main() {
     await t.pump();
     await t.tap(find.text('Cancel'));
     await t.pump();
-    expect(find.textContaining('Getting speech ready'), findsNothing);
+    expect(find.textContaining('Getting ready to listen'), findsNothing);
     expect(speech.methods, ['cancel']);
   }, variant: _mac);
 
@@ -389,7 +389,7 @@ void main() {
     await t.pump();
     t.widget<HomeNavigation>(find.byType(HomeNavigation)).switchTo!('other');
     await show(t, stage(interrupted: true));
-    for (final label in ['Try again', 'Enter a lesson directly']) {
+    for (final label in ['Try again', 'Start without a plan']) {
       await t.tap(find.bySemanticsLabel('Dictate'));
       await t.pump();
       await t.tap(find.text(label));

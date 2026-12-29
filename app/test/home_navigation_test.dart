@@ -43,7 +43,7 @@ void main() {
                   children: [
                     HomeNavigation(
                       width: box.maxWidth,
-                      payment: 'Weekly allowance',
+                      payment: 'Weekly credit',
                       balance: load,
                       history: () {},
                       library: library ?? () {},

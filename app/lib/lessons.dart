@@ -662,7 +662,7 @@ String? _activity(Object? value) => switch (value) {
   'proposing' => 'Planning your next lesson…',
   'asking' => 'Preparing a question…',
   'searching' => 'Looking up sources…',
-  'drawing' => 'Drawing on the canvas…',
+  'drawing' => 'Drawing on the desk…',
   _ => null,
 };
 

@@ -176,7 +176,7 @@ void main() {
   }
 
   Future<void> write(WidgetTester t, String title, String text) async {
-    await tap(t, find.text('Add material'));
+    await tap(t, find.text('Add text'));
     await t.enterText(field('Title'), title);
     await t.enterText(field('Text'), text);
     await t.pump();
@@ -207,8 +207,8 @@ void main() {
 
     testWidgets('an empty one invites the first material', (t) async {
       await show(t, sources: (_) => []);
-      expect(find.textContaining('Nothing here yet.'), findsOneWidget);
-      await tap(t, find.text('Add material'));
+      expect(find.textContaining('Add a file or paste text'), findsOneWidget);
+      await tap(t, find.text('Add text'));
       expect(field('Text'), findsOneWidget);
     });
 
@@ -237,7 +237,7 @@ void main() {
           limits: (title: 120, text: 40000, sources: 2, total: 1000000),
         ),
       );
-      expect(pressed(t, 'Add material'), isNull);
+      expect(pressed(t, 'Add text'), isNull);
       expect(find.textContaining('full at 2 materials'), findsOneWidget);
     });
   });
@@ -246,17 +246,19 @@ void main() {
     testWidgets('shows the whole text, selectable and as saved', (t) async {
       final library = await show(t);
       await tap(t, find.text('Soil and water'));
-      expect(pressed(t, 'Study this'), isNull);
+      expect(pressed(t, 'Start lesson'), isNull);
       const text = '# Clay\n\nHolds water.\n```\n# not a heading\n```\nEnd';
       library.reads['a']!.complete(text);
       await t.pumpAndSettle();
       final shown = t.widget<SelectableText>(find.byType(SelectableText));
-      expect(shown.textSpan!.toPlainText(), text);
+      // What is selected and copied, and what is read aloud.
+      expect(shown.textSpan!.toPlainText(includeSemanticsLabels: false), text);
+      expect(shown.textSpan!.toPlainText(), startsWith('Clay\n'));
       final headings = [
         for (final span in shown.textSpan!.children!.cast<TextSpan>())
           if (span.style != null) span.toPlainText(),
       ];
-      expect(headings, ['# Clay\n']);
+      expect(headings, ['Clay\n']);
     });
 
     testWidgets('a text that arrives late never shows in another source', (
@@ -283,7 +285,7 @@ void main() {
       library.reads['a']!.completeError(const LibraryFailure(offline));
       await t.pumpAndSettle();
       expect(find.text(offline), findsOneWidget);
-      expect(pressed(t, 'Study this'), isNull);
+      expect(pressed(t, 'Start lesson'), isNull);
       await tap(t, find.text('Try again'));
       library.reads['a']!.complete('Clay holds water.');
       await t.pumpAndSettle();
@@ -296,9 +298,9 @@ void main() {
     testWidgets('names who pays, and starts one lesson however often it is '
         'pressed', (t) async {
       final library = await open(t);
-      expect(find.textContaining('My Anthropic key'), findsOneWidget);
+      expect(find.text('Uses my Anthropic key.'), findsOneWidget);
       library.hold = Completer();
-      final press = pressed(t, 'Study this')!;
+      final press = pressed(t, 'Start lesson')!;
       press();
       press();
       await t.pump();
@@ -318,11 +320,13 @@ void main() {
       t,
     ) async {
       final library = await open(t);
-      library.failure = const LibraryFailure('Your trial budget is used up.');
-      await tap(t, key('Study this'));
-      expect(find.text('Your trial budget is used up.'), findsOneWidget);
+      library.failure = const LibraryFailure(
+        'You’ve used all your trial credit.',
+      );
+      await tap(t, key('Start lesson'));
+      expect(find.text('You’ve used all your trial credit.'), findsOneWidget);
       library.failure = null;
-      await tap(t, key('Study this'));
+      await tap(t, key('Start lesson'));
       final [first, second] = library.lessons;
       expect(second, first);
       expect(first.$2, matches(r'^[A-Za-z0-9_-]{24}$'));
@@ -336,12 +340,12 @@ void main() {
       final library = await open(t);
       library.failure = const LibraryFailure(offline);
       await t.enterText(field(label), ' Why does clay swell?\n');
-      await tap(t, key('Study this'));
+      await tap(t, key('Start lesson'));
       // The words stay to try again with.
       expect(find.textContaining('Why does clay swell?'), findsOneWidget);
-      await tap(t, key('Study this'));
+      await tap(t, key('Start lesson'));
       await t.enterText(field(label), 'And sand?');
-      await tap(t, key('Study this'));
+      await tap(t, key('Start lesson'));
       final [first, again, other] = library.lessons;
       expect((first.$1, first.$3), ('a', 'Why does clay swell?'));
       expect(again, first);
@@ -356,7 +360,7 @@ void main() {
       await tap(t, find.text('Tree species'));
       library.reads['b']!.complete('Oak and beech.');
       await t.pumpAndSettle();
-      await tap(t, key('Study this'));
+      await tap(t, key('Start lesson'));
       expect(library.lessons.single, ('b', library.lessons.single.$2, ''));
     });
 
@@ -370,7 +374,7 @@ void main() {
       expect(find.text('Explain the last part'), findsOneWidget);
       await t.enterText(field(label), 'Explain clay');
       expect(draft.text, 'Explain clay');
-      await tap(t, key('Study this'));
+      await tap(t, key('Start lesson'));
       expect(library.lessons.single.$3, 'Explain clay');
     });
   });
@@ -378,13 +382,13 @@ void main() {
   group('deleting', () {
     testWidgets('says what stays behind, and only then deletes', (t) async {
       final library = await open(t);
-      await tap(t, find.text('Delete material'));
-      expect(find.textContaining('including excerpts'), findsOneWidget);
+      await tap(t, find.text('Delete text'));
+      expect(find.textContaining('some or all of the text'), findsOneWidget);
       expect(library.deletes, isEmpty);
       await tap(t, find.text('Keep it'));
-      expect(key('Study this'), findsOneWidget);
-      await tap(t, find.text('Delete material'));
-      final press = pressed(t, 'Delete material')!;
+      expect(key('Start lesson'), findsOneWidget);
+      await tap(t, find.text('Delete text'));
+      final press = pressed(t, 'Delete text')!;
       press();
       press();
       await t.pumpAndSettle();
@@ -397,20 +401,20 @@ void main() {
     testWidgets('a failure keeps the source and the question', (t) async {
       final library = await open(t);
       library.failure = const LibraryFailure(offline);
-      await tap(t, find.text('Delete material'));
-      await tap(t, key('Delete material'));
+      await tap(t, find.text('Delete text'));
+      await tap(t, key('Delete text'));
       expect(find.text(offline), findsOneWidget);
       expect(find.byType(SourceText), findsOneWidget);
       library.failure = null;
-      await tap(t, key('Delete material'));
+      await tap(t, key('Delete text'));
       expect(library.deletes, ['a', 'a']);
       expect(find.byType(BookPile), findsOneWidget);
     });
 
     testWidgets('the book leaves the pile once', (t) async {
       await open(t, still: false);
-      await tap(t, find.text('Delete material'));
-      await t.tap(key('Delete material'));
+      await tap(t, find.text('Delete text'));
+      await t.tap(key('Delete text'));
       await t.pump();
       await t.pump(const Duration(milliseconds: 200));
       expect(find.byType(NoteDeparture), findsOneWidget);
@@ -449,11 +453,11 @@ void main() {
         text: 'Roots drink.\nLeaves breathe.',
       ));
       // The saved source opens, ready to study.
-      expect(pressed(t, 'Study this'), isNotNull);
+      expect(pressed(t, 'Start lesson'), isNotNull);
       expect(find.text('Saved to your library.'), findsOneWidget);
       await tap(t, find.text('Library'));
       expect(find.text('Plant roots'), findsOneWidget);
-      await tap(t, find.text('Add material'));
+      await tap(t, find.text('Add text'));
       expect(value(t, 'Title'), isEmpty);
     });
 
@@ -484,7 +488,7 @@ void main() {
           limits: (title: 5, text: 8, sources: 100, total: 4806),
         ),
       );
-      await tap(t, find.text('Add material'));
+      await tap(t, find.text('Add text'));
       await tap(t, key('Review'));
       expect(find.textContaining('Give it a title'), findsOneWidget);
       expect(find.textContaining('Paste some text'), findsOneWidget);
@@ -507,14 +511,14 @@ void main() {
       final library = await show(t);
       await write(t, 'Roots', 'Roots drink.');
       await systemBack(t);
-      expect(find.text('Discard this material?'), findsOneWidget);
+      expect(find.text('Discard this text?'), findsOneWidget);
       await tap(t, find.text('Keep editing'));
       expect(value(t, 'Text'), 'Roots drink.');
       await tap(t, find.text('Library'));
       await tap(t, key('Discard'));
       expect(find.byType(BookPile), findsOneWidget);
       expect(library.exits, 0);
-      await tap(t, find.text('Add material'));
+      await tap(t, find.text('Add text'));
       expect(value(t, 'Text'), isEmpty);
       // An empty editor has nothing to ask about.
       await systemBack(t);
@@ -549,7 +553,7 @@ void main() {
       expect(find.text('Your session ended.'), findsNothing);
       library.put([]);
       await t.pump();
-      await tap(t, find.text('Add material'));
+      await tap(t, find.text('Add text'));
       expect(value(t, 'Title'), isEmpty);
     });
   });
@@ -557,7 +561,7 @@ void main() {
   group('choosing a file', () {
     Future<LibraryState> editor(WidgetTester t) async {
       final library = await show(t);
-      await tap(t, find.text('Add material'));
+      await tap(t, find.text('Add text'));
       return library;
     }
 
@@ -911,7 +915,7 @@ void main() {
       final library = await editor(t);
       await tap(t, key('Choose a file'));
       await tap(t, find.text('Library'));
-      await tap(t, find.text('Add material'));
+      await tap(t, find.text('Add text'));
       expect(pressed(t, 'Choosing…'), isNull);
       await give(t, library, SourceFile(name: 'soil.md', text: 'Clay.'));
       expect(value(t, 'Text'), isEmpty);
@@ -930,7 +934,7 @@ void main() {
     expect(pressed(t, 'Add to message'), isNull);
     library.reads['a']!.complete('Clay holds water.');
     await t.pumpAndSettle();
-    expect(key('Study this'), findsNothing);
+    expect(key('Start lesson'), findsNothing);
     expect(find.byType(TextField), findsNothing);
     await tap(t, key('Add to message'));
     expect(library.added, ['a']);
@@ -942,7 +946,7 @@ void main() {
     testWidgets('a chosen file is reviewed, saved and started one step at a '
         'time', (t) async {
       final library = await show(t, library: attach);
-      expect(find.text('Add material'), findsNothing);
+      expect(find.text('Add text'), findsNothing);
       final press = pressed(t, 'Choose a file')!;
       press();
       press();
@@ -955,7 +959,7 @@ void main() {
       await tap(t, key('Save to library'));
       expect(library.saves.single.$1, (title: 'soil', text: 'Clay.'));
       expect(library.lessons, isEmpty);
-      await tap(t, key('Study this'));
+      await tap(t, key('Start lesson'));
       expect(library.lessons.single.$1, 'new');
     });
 
@@ -981,7 +985,7 @@ void main() {
       library.reads['a']!.complete('Clay holds water.');
       await t.pumpAndSettle();
       expect(library.lessons, isEmpty);
-      await tap(t, key('Study this'));
+      await tap(t, key('Start lesson'));
       expect(library.lessons.single.$1, 'a');
     });
 
@@ -1104,7 +1108,7 @@ void main() {
       expect(key('Paste text'), findsOneWidget);
       await tap(t, find.text('Soil'));
       expect(writes, isEmpty);
-      await tap(t, key('Study this'));
+      await tap(t, key('Start lesson'));
       final (path, args) = writes.single;
       expect(path, 'materials:study');
       expect(args, containsPair('id', 'a'));
@@ -1131,9 +1135,9 @@ void main() {
         await tap(t, key('Review'));
         await expectLater(t, meetsGuideline(textContrastGuideline));
         await tap(t, key('Save to library'));
-        await tap(t, find.text('Delete material'));
+        await tap(t, find.text('Delete text'));
         await expectLater(t, meetsGuideline(textContrastGuideline));
-        await tap(t, key('Delete material'));
+        await tap(t, key('Delete text'));
         expect(library.deletes, ['new']);
         handle.dispose();
       });

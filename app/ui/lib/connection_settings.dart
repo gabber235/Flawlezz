@@ -28,7 +28,7 @@ extension on _ConnectionScreenState {
     final title = replacing != null
         ? 'Replace your ${replacing!.label} key'
         : form
-        ? (listed ? 'Add a connection' : 'Connect a model')
+        ? (listed ? 'Add a connection' : 'Set up your tutor')
         : choosing
         ? 'Choose a connection'
         : 'Connections';

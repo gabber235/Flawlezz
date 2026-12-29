@@ -81,14 +81,14 @@ class VoiceStatus extends StatelessWidget {
       VoicePhase.idle => voice.message!,
       VoicePhase.preparing when voice.warming =>
         roomy
-            ? 'Getting speech ready. You can keep typing.'
-            : 'Getting speech ready…',
+            ? 'Getting ready to listen. You can keep typing.'
+            : 'Getting ready to listen…',
       // Usually over in a moment, so both steps read as one.
       VoicePhase.preparing ||
       VoicePhase.starting => 'Turning on the microphone…',
       VoicePhase.listening =>
         roomy ? 'Listening. Take your time.' : 'Listening',
-      VoicePhase.finishing => 'Writing down your last words…',
+      VoicePhase.finishing => 'Finishing dictation…',
       VoicePhase.reading => 'Reading aloud',
     };
     final (label, icon, action) = switch (voice.phase) {

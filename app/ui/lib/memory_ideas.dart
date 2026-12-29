@@ -321,10 +321,8 @@ class QuietLake extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Your first bird is waiting', style: s.title(22)),
-                const SizedBox(height: 6),
                 Text(
-                  'No ideas yet. They appear here after you answer questions in a lesson.',
+                  'Answer questions in a lesson to see ideas here for review.',
                   style: TextStyle(color: s.secondary),
                 ),
               ],

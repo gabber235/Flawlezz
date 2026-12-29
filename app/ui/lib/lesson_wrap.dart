@@ -98,7 +98,7 @@ class LessonWrap extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Text(
-              'Your lesson couldn’t be marked as finished.',
+              'Couldn’t finish the lesson. Try again.',
               style: TextStyle(color: study.ink, fontSize: 16),
             ),
           ),
@@ -142,9 +142,23 @@ class LessonWrap extends StatelessWidget {
     ];
     final heading = Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: Semantics(
-        header: true,
-        child: Text('Your work from this lesson', style: study.title(24)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text('Your work', style: study.title(24)),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Leave to continue later. Finish to start fresh on Home.',
+            style: TextStyle(
+              color: study.secondary,
+              fontSize: 16,
+              height: 1.35,
+            ),
+          ),
+        ],
       ),
     );
     return LayoutBuilder(

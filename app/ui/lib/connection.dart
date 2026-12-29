@@ -33,7 +33,7 @@ enum Provider {
 
 // Saved conversations know who paid, but not which invite funded them.
 String paymentLabel(String provider) => provider == 'trial'
-    ? 'Hosted credit'
+    ? 'Study credit'
     : 'My ${Provider.values.byName(provider).label} key';
 
 class Trial {
@@ -51,7 +51,7 @@ class Trial {
   final DateTime endsAt;
 
   bool get renews => weekly && !ended;
-  String get label => weekly ? 'Weekly allowance' : 'Hosted trial';
+  String get label => weekly ? 'Weekly credit' : 'Trial';
 
   String refill(BuildContext context) {
     final date = MaterialLocalizations.of(context).formatMediumDate(endsAt);
@@ -337,16 +337,16 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     final title = data == null
         ? 'Model connection'
         : setupHeading
-        ? 'Connect a model'
+        ? 'Set up your tutor'
         : waiting
         ? 'Waiting for a refill'
-        : 'Model connected';
+        : 'Tutor connected';
     final lead = data == null
         ? null
         : setupHeading
         ? useInvite || welcome == 'trial'
-              ? 'Study without an API key. Your invite includes either a one-time trial or credit that refills every week.'
-              : 'Choose a provider and paste your API key. We encrypt it on our server. ${provider.label} bills you for what you use.'
+              ? 'Use an invite code for a trial or weekly credit.'
+              : 'Paste your ${provider.label} API key. We encrypt it on our server. ${provider.label} charges you for what you use.'
         : waiting
         ? 'You’ve used this week’s credit. It refills automatically. To keep studying now, connect your own API key.'
         : 'Choose a connection to open your tutor. We’ll remember it for future chats and lessons.';
@@ -653,9 +653,9 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
           _Notice(
             study,
             trial.weekly
-                ? 'Your weekly allowance has ended.'
+                ? 'Your weekly credit has ended.'
                 : trial.spent >= trial.budget
-                ? 'Your trial budget is used up.'
+                ? 'You’ve used all your trial credit.'
                 : 'Your trial has ended.',
           ),
           const SizedBox(height: 16),
@@ -897,7 +897,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
       ],
       if (data.providers.isNotEmpty)
         Text(
-          'Your tutor’s first greeting counts toward usage on the connection you choose.',
+          'Your tutor’s greeting also uses credit or incurs a charge.',
           style: small,
         ),
       if (data.keys.isNotEmpty) ...[
@@ -935,7 +935,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
       Text(
         trial.renews
             ? '${trial.refill(context)}.${trial.active ? ' Unused credit expires.' : ''}'
-            : 'Hosted trial until ${MaterialLocalizations.of(context).formatMediumDate(trial.endsAt)}',
+            : 'Trial ends ${MaterialLocalizations.of(context).formatMediumDate(trial.endsAt)}',
         style: small,
       ),
     ];
