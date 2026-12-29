@@ -822,6 +822,36 @@ void main() {
       expect(refused, findsNothing);
     });
 
+    testWidgets('a file dropped while an answer is on its way is left out', (
+      t,
+    ) async {
+      await open(t);
+      await t.enterText(find.byType(TextField), 'It rises');
+      await t.pump();
+      await t.tap(send());
+      await t.pump();
+      await t.pump();
+      // The server took it, and its own copy is not back yet.
+      expect(lessons.sends, hasLength(1));
+      await t.dragOver();
+      expect(find.text('Drop a file here'), findsNothing);
+      await t.drop([scratch('page.png', notes())]);
+      await load(t);
+      expect(find.byTooltip('Remove picture'), findsNothing);
+    });
+
+    test('a ready picture wins from one that is still being read', () async {
+      final slow = Completer<Uint8List?>();
+      final draft = PictureDraft(sources: const []);
+      final reading = draft.takeFrom(() => slow.future);
+      draft.put(photo);
+      slow.complete(Uint8List(3));
+      await reading;
+      expect(draft.bytes, same(photo));
+      expect(draft.reading, isFalse);
+      draft.dispose();
+    });
+
     testWidgets('a dialog over the lesson keeps a file out', (t) async {
       await open(t);
       showDialog<void>(

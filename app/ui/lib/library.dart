@@ -252,8 +252,12 @@ class _Showing extends _View {
   ({int page, Uint8List? bytes})? seen;
   bool get settled => seen?.page == page;
 
-  Future<Uint8List> draw(int page) async =>
-      _drawn[page] ??= await file.picture!(page);
+  Future<Uint8List> draw(int page) async {
+    final bytes = _drawn[page] ??= await file.picture!(page);
+    // Only pages close by, or a long scan would fill the memory.
+    _drawn.removeWhere((other, _) => (other - page).abs() > 4);
+    return bytes;
+  }
 }
 
 class _Reviewing extends _View {
@@ -301,6 +305,10 @@ class _LibraryStageState extends State<LibraryStage> {
   /// The document that the text came from, and the text as it was then.
   ({SourceFile file, String text})? origin;
   ({SourceDraft draft, String key})? attempt;
+
+  /// What the learner was asking about each source, and about which one now.
+  final questions = <String, String>{};
+  String? asking;
   final lessonKeys = <(String source, String ask), String>{};
   ({SavedSource source, int index})? leaving;
 
@@ -490,8 +498,12 @@ class _LibraryStageState extends State<LibraryStage> {
   void _show(SavedSource source, [String? known]) {
     final page = _Reading(source, known);
     view = page;
-    // A question about one source is not about the next.
-    if (widget.ask == null) ask.clear();
+    // A question about one source is not about the next. It waits there for
+    // when the learner comes back to it.
+    if (widget.ask == null) {
+      if (asking case final before?) questions[before] = ask.text;
+      ask.text = questions[asking = source.id] ?? '';
+    }
     leaving = null;
     if (known == null) _read(page);
   }
@@ -641,7 +653,9 @@ class _LibraryStageState extends State<LibraryStage> {
   bool _canShow(SourceFile? file) =>
       widget.showPage != null &&
       file?.picture != null &&
-      (!dirty || text.text == origin?.text);
+      (!dirty ||
+          text.text == origin?.text &&
+              (title.text == fileTitle || title.text.trim().isEmpty));
 
   void _open(_Showing page) {
     _go(page);
@@ -1634,6 +1648,7 @@ class _Sheet extends StatelessWidget {
             fit: BoxFit.fitWidth,
             gaplessPlayback: true,
             semanticLabel: label,
+            excludeFromSemantics: !fresh,
           ),
         ),
       },

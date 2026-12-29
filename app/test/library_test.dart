@@ -801,6 +801,17 @@ void main() {
         expect(find.text('Use a page as a picture'), findsNothing);
       });
 
+      testWidgets('a title of their own is not lost to a picture', (t) async {
+        final library = await editor(t);
+        await t.tap(find.text('Choose a file'));
+        await t.pump();
+        await give(t, library, document(['Clay.']));
+        await tap(t, find.text('Edit').last);
+        await t.enterText(field('Title'), 'Week 3');
+        await tap(t, key('Review'));
+        expect(find.text('Use a page as a picture'), findsNothing);
+      });
+
       testWidgets('a scan never takes the place of typed words', (t) async {
         final library = await editor(t);
         await t.enterText(field('Text'), 'My own words.');
@@ -827,6 +838,19 @@ void main() {
       expect(value(t, 'Text'), 'Clay.');
       expect(find.textContaining('trees.md'), findsWidgets);
       expect(library.saves, isEmpty);
+    });
+
+    testWidgets('a question about a book survives a dropped file', (t) async {
+      final library = await open(t);
+      await t.enterText(find.byType(TextField), 'Why does clay swell?');
+      library.drop(SourceFile(name: 'empty.md', text: ''));
+      await t.pumpAndSettle();
+      expect(find.textContaining('empty.md is empty'), findsOneWidget);
+      await tap(t, find.text('Tree species'));
+      expect(find.text('Why does clay swell?'), findsNothing);
+      await tap(t, find.text('Library'));
+      await tap(t, find.text('Soil and water'));
+      expect(find.text('Why does clay swell?'), findsOneWidget);
     });
 
     testWidgets('a full library takes no dropped file', (t) async {

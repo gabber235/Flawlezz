@@ -739,13 +739,22 @@ class _LessonSessionState extends State<LessonSession> {
               dropped: dropped,
               showPage: (page) {
                 setState(() => picking = false);
-                picture.takeFrom(() async => page);
+                picture.put(page);
               },
             )
           : null,
       under: FileDrop(
         study: const Study.board(),
-        onDrop: write != null || phase == LessonPhase.blocked ? null : _dropped,
+        // The same moments in which the answer itself can be changed.
+        onDrop:
+            !active ||
+                settling ||
+                write != null ||
+                finishing == Finishing.saving ||
+                phase == LessonPhase.sending ||
+                phase == LessonPhase.blocked
+            ? null
+            : _dropped,
         child: LessonStage(
           openNetwork: (turn) => setState(() => boardTurn = turn),
           networkTurn: boardTurn?.order,

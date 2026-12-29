@@ -659,7 +659,7 @@ class _HomeSessionState extends State<HomeSession> {
             attaching = library = false;
             dropped = null;
           });
-          picture.takeFrom(() async => page);
+          picture.put(page);
         },
         auth: widget.auth,
         provider: visit.provider,

@@ -87,6 +87,15 @@ class PictureDraft extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Holds a picture that is ready to send. One still being read is let go.
+  void put(Uint8List picture) {
+    _round++;
+    _reading = false;
+    _error = null;
+    _held = (bytes: picture, upload: null, text: '');
+    notifyListeners();
+  }
+
   /// Hands the picture over to send it with [text], or gives null without one.
   /// Trying the same message again uploads nothing.
   Future<Upload?> upload(
