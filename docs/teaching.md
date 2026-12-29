@@ -79,7 +79,7 @@ The tutor can choose natural turn-taking for an activity such as practising conv
 
 ### What the tutor hears
 
-Prefer the original audio when the selected model accepts it, including when it can process audio only after handover. Immediate on-screen assistance can run separately. Use the activity's language for listening, speaking and pronunciation practice.
+Prefer the original audio when the selected model accepts it, including when it can process audio only after handover. The intended tutor, GPT 6.3 Astra, does. Transcription then serves what happens live, such as the words on screen and calculations that follow along, and the written record of the turn. It has to be quick more than perfect. Immediate on-screen assistance can run separately. Use the activity's language for listening, speaking and pronunciation practice.
 
 If available and configured, an audio-capable helper can supply observations. With text alone, provide a faithful transcript with timing where available, including pauses, false starts and corrections. A tidier display transcript must preserve the original evidence for the tutor. Typing and direct interaction remain usable without a microphone.
 
