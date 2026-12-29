@@ -29,8 +29,28 @@ typedef SavedSource = ({
 
 typedef SourceDraft = ({String title, String text});
 
-/// A plain text or Markdown file the learner picked, already decoded.
-typedef SourceFile = ({String name, String text});
+/// A file the learner picked, already turned into text on this device.
+class SourceFile {
+  SourceFile({required this.name, required String text}) : pages = [text];
+
+  /// A document with [pages], where a page of only pictures is empty.
+  const SourceFile.paged({required this.name, required this.pages});
+
+  final String name;
+  final List<String> pages;
+
+  String get text => between(0, pages.length - 1);
+
+  /// The text from page [first] up to and including [last], both counted from
+  /// zero. Pages keep their number, so the tutor and the learner can find
+  /// their way back to the document.
+  String between(int first, int last) => pages.length == 1
+      ? pages.single
+      : [
+          for (var i = first; i <= last; i++)
+            if (pages[i].isNotEmpty) '## Page ${i + 1}\n\n${pages[i]}',
+        ].join('\n\n');
+}
 
 /// The most code points in a [title] and in a [text], the most [sources] in a
 /// library, and the most code points in [total] over all their texts.
@@ -109,6 +129,9 @@ class LibraryStage extends StatefulWidget {
   State<LibraryStage> createState() => _LibraryStageState();
 }
 
+/// A file's name without its extension.
+String _stem(String name) => name.replaceFirst(RegExp(r'\.[^.]+$'), '').trim();
+
 /// Text as the backend stores it, so a review shows what will be saved: plain
 /// line ends, no control characters, and no space around it.
 String _plain(String text) => text
@@ -127,6 +150,60 @@ class _Reading extends _View {
 }
 
 class _Writing extends _View {}
+
+/// A document that is too long for one material: which pages to keep.
+class _Paging extends _View {
+  _Paging(this.file, this.from, this.limit) {
+    var total = 0;
+    for (var i = 0; i < file.pages.length; i++) {
+      // A page's own text, with the gap that sets it apart from the next one.
+      final own = file.between(i, i).runes.length;
+      _before.add(total);
+      total += own == 0 ? 0 : own + 2;
+    }
+    _before.add(total);
+    first = file.pages.indexWhere((page) => page.isNotEmpty);
+    last = first;
+    while (last < file.pages.length - 1 && _fits(first, last + 1)) {
+      last++;
+    }
+  }
+  final SourceFile file;
+
+  /// Where the learner was, and where back leads.
+  final _View from;
+  final int limit;
+  late int first, last;
+
+  /// How much text comes before each page, so a long book is counted once and
+  /// not again for every page the slider passes.
+  final _before = <int>[];
+
+  String get text => file.between(first, last);
+
+  /// The code points in [text].
+  int get length => _length(first, last);
+  int _length(int first, int last) =>
+      max(0, _before[last + 1] - _before[first] - 2);
+  bool _fits(int first, int last) => _length(first, last) <= limit;
+
+  /// Moves one end. The other end follows when the pages would no longer fit.
+  void begin(int page) {
+    first = page.clamp(0, file.pages.length - 1);
+    last = max(first, last);
+    while (last > first && !_fits(first, last)) {
+      last--;
+    }
+  }
+
+  void end(int page) {
+    last = page.clamp(0, file.pages.length - 1);
+    first = min(first, last);
+    while (first < last && !_fits(first, last)) {
+      first++;
+    }
+  }
+}
 
 class _Reviewing extends _View {
   _Reviewing(this.draft);
@@ -286,6 +363,8 @@ class _LibraryStageState extends State<LibraryStage> {
         _go(_Shelf());
       case _Reviewing():
         _go(_Writing());
+      case _Paging(:final from):
+        _go(from);
       case _Writing() when dirty:
         _ask(_Discard());
       case _Writing():
@@ -441,12 +520,20 @@ class _LibraryStageState extends State<LibraryStage> {
       setState(() => problem = failure);
       _reveal();
     } else if (file case final picked?) {
-      _receive((name: picked.name, text: _plain(picked.text)));
+      _receive(
+        SourceFile.paged(
+          name: picked.name,
+          pages: picked.pages.map(_plain).toList(),
+        ),
+      );
     }
   }
 
   void _receive(SourceFile file) {
     final length = file.text.runes.length;
+    if (length > widget.limits.text && file.pages.length > 1) {
+      return _go(_Paging(file, view, widget.limits.text));
+    }
     final reason = file.text.trim().isEmpty
         ? '${file.name} is empty. Choose another file.'
         : length > widget.limits.text
@@ -464,7 +551,7 @@ class _LibraryStageState extends State<LibraryStage> {
 
   void _fill(SourceFile file) {
     if (title.text.trim().isEmpty || title.text == fileTitle) {
-      final name = file.name.replaceFirst(RegExp(r'\.[^.]+$'), '').trim();
+      final name = _stem(file.name);
       title.text = fileTitle = String.fromCharCodes(
         name.runes.take(widget.limits.title),
       );
@@ -557,6 +644,7 @@ class _LibraryStageState extends State<LibraryStage> {
       _Shelf() => _shelf(s, wide),
       final _Reading page => _reader(s, page, wide),
       _Writing() => _editor(s, wide, box.maxHeight, scale),
+      final _Paging page => _pager(s, page, wide),
       final _Reviewing page => _reviewer(s, page.draft, wide),
     };
     // The tutor's picker leads back to the tutor, so it keeps its own way out.
@@ -576,8 +664,9 @@ class _LibraryStageState extends State<LibraryStage> {
               icon: const Icon(Icons.arrow_back_rounded),
               label: Text(switch (view) {
                 _Shelf() => widget.attach ? 'Tutor' : 'Home',
-                _Reading() ||
-                _Writing() => widget.attach ? 'Materials' : 'Library',
+                _Reading() || _Writing() || _Paging(from: _Shelf()) =>
+                  widget.attach ? 'Materials' : 'Library',
+                _Paging() => 'Back to editing',
                 _Reviewing() => 'Edit',
               }),
             ),
@@ -770,9 +859,9 @@ class _LibraryStageState extends State<LibraryStage> {
         const SizedBox(height: 10),
         Text(switch ((widget.attach, sources.isEmpty)) {
           (true, true) =>
-            'Choose a text or Markdown file, or paste your text. You check and save it before a lesson starts.',
+            'Choose a PDF, text or Markdown file. You can also paste text. Check and save it before you start a lesson.',
           (true, false) =>
-            'Add a text or Markdown file, paste your text, or open something you saved. It gets its own lesson when you choose to study it.',
+            'Add a PDF, text or Markdown file. You can also paste text or open something you saved. Start a lesson when you’re ready.',
           (false, true) =>
             'Nothing here yet. Add notes or a chapter to study with your tutor.',
           (false, false) => 'Choose a text to read or study with your tutor.',
@@ -939,7 +1028,7 @@ class _LibraryStageState extends State<LibraryStage> {
         _heading(s, 'Add material', wide ? 44 : 33),
         const SizedBox(height: 10),
         Text(
-          'Paste your text, or choose a plain text or Markdown file. You can check it before you save.',
+          'Paste text or choose a PDF, text or Markdown file. Check it before you save.',
           style: TextStyle(color: s.secondary),
         ),
         const SizedBox(height: 20),
@@ -953,17 +1042,7 @@ class _LibraryStageState extends State<LibraryStage> {
             onYes: _leaveEditor,
             no: 'Keep editing',
           ),
-          _Replace(:final file) => _question(
-            s,
-            ask: 'Replace your text?',
-            detail: 'The text from ${file.name} takes the place of yours.',
-            yes: 'Replace text',
-            onYes: () {
-              setState(_calm);
-              _fill(file);
-            },
-            no: 'Keep my text',
-          ),
+          _Replace(:final file) => _replaceQuestion(s, file),
           _ => _fileKey(),
         },
       ],
@@ -1021,6 +1100,163 @@ class _LibraryStageState extends State<LibraryStage> {
                 onPressed: picking ? null : _review,
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _replaceQuestion(Study s, SourceFile file) => _question(
+    s,
+    ask: 'Replace your text?',
+    detail: 'The text from ${file.name} takes the place of yours.',
+    yes: 'Replace text',
+    onYes: () {
+      setState(_calm);
+      _fill(file);
+    },
+    no: 'Keep my text',
+  );
+
+  (List<Widget>, Widget) _pager(Study s, _Paging page, bool wide) {
+    final pages = page.file.pages;
+    final (:first, :last) = (first: page.first, last: page.last);
+    final length = page.length;
+    final fits = length <= page.limit;
+    // Other pages make a question about the earlier choice pointless.
+    void change(VoidCallback move) => setState(() {
+      confirm = null;
+      move();
+    });
+    Widget end(String name, int at, ValueChanged<int> move) => Row(
+      children: [
+        Expanded(child: Text(name)),
+        IconButton(
+          tooltip: 'Move ${name.toLowerCase()} back one page',
+          onPressed: at == 0 ? null : () => change(() => move(at - 1)),
+          icon: const Icon(Icons.remove_rounded),
+        ),
+        SizedBox(
+          width: MediaQuery.textScalerOf(context).scale(44),
+          child: Text(
+            '${at + 1}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        IconButton(
+          tooltip: 'Move ${name.toLowerCase()} forward one page',
+          onPressed: at == pages.length - 1
+              ? null
+              : () => change(() => move(at + 1)),
+          icon: const Icon(Icons.add_rounded),
+        ),
+      ],
+    );
+    Widget glimpse(int at) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Page ${at + 1}', style: s.title(22)),
+        const SizedBox(height: 8),
+        Text(
+          pages[at].isEmpty ? 'No text on this page.' : pages[at],
+          maxLines: first == last ? 22 : 9,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: pages[at].isEmpty ? s.secondary : s.ink,
+            fontSize: 17,
+            height: 1.5,
+          ),
+        ),
+      ],
+    );
+    return (
+      [
+        const AddingSteps(step: 0),
+        const SizedBox(height: 18),
+        _heading(s, 'Choose pages', wide ? 44 : 33),
+        const SizedBox(height: 10),
+        Text(
+          '${page.file.name} is too long to save in one piece. Choose part of it to save now. You can add more pages later.',
+          style: TextStyle(color: s.secondary),
+        ),
+        const SizedBox(height: 16),
+        SliderTheme(
+          data: SliderThemeData(
+            activeTrackColor: s.action,
+            inactiveTrackColor: s.rim,
+            thumbColor: s.action,
+            overlayColor: s.action.withValues(alpha: .12),
+            // A mark for each page is only noise in a long document.
+            activeTickMarkColor: Colors.transparent,
+            inactiveTickMarkColor: Colors.transparent,
+          ),
+          child: RangeSlider(
+            values: RangeValues(first.toDouble(), last.toDouble()),
+            max: pages.length - 1,
+            divisions: pages.length - 1,
+            semanticFormatterCallback: (value) => switch (value.round()) {
+              final at when at == first && at == last =>
+                'First and last page, ${at + 1}',
+              final at when at == first => 'First page, ${at + 1}',
+              final at when at == last => 'Last page, ${at + 1}',
+              final at => 'Page ${at + 1}',
+            },
+            onChanged: (values) => change(() {
+              if (values.start.round() != page.first) {
+                page.begin(values.start.round());
+              } else if (values.end.round() != page.last) {
+                page.end(values.end.round());
+              }
+            }),
+          ),
+        ),
+        end('First page', first, page.begin),
+        end('Last page', last, page.end),
+        const SizedBox(height: 10),
+        Semantics(
+          liveRegion: true,
+          child: _quiet(
+            s,
+            fits
+                ? '${_number(length)} of ${_number(page.limit)} characters'
+                : 'Page ${first + 1} is too long (${_number(length)} characters). Choose another page or paste the part you need.',
+          ),
+        ),
+        const SizedBox(height: 18),
+        if (confirm case _Replace(:final file))
+          _replaceQuestion(s, file)
+        else
+          LessonKey(
+            label: first == last
+                ? 'Use page ${first + 1}'
+                : 'Use pages ${first + 1} to ${last + 1}',
+            tone: KeyTone.accent,
+            onPressed: fits && length > 0
+                ? () => _receive(
+                    SourceFile(
+                      name: first == last
+                          ? '${_stem(page.file.name)}, page ${first + 1}.pdf'
+                          : '${_stem(page.file.name)}, pages ${first + 1} to ${last + 1}.pdf',
+                      text: page.text,
+                    ),
+                  )
+                : null,
+          ),
+      ],
+      OpenPage(
+        cover: _unbound,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            glimpse(first),
+            if (last > first) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 22),
+                child: Divider(height: 1, color: s.rim),
+              ),
+              glimpse(last),
+            ],
           ],
         ),
       ),

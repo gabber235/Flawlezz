@@ -103,7 +103,8 @@ class _PagePainter extends CustomPainter {
 }
 
 /// A source exactly as saved, for the learner to read and select. Markdown
-/// headings stand out, and keep their marks so a copy matches the original.
+/// headings stand out, and keep their marks, faintly, so a copy matches the
+/// original.
 class SourceText extends StatelessWidget {
   const SourceText(this.text, {super.key});
   final String text;
@@ -133,9 +134,19 @@ class SourceText extends StatelessWidget {
         continue;
       }
       flush();
+      final mark = line.indexOf('#') + level;
       spans.add(
         TextSpan(
-          text: '$line$end',
+          children: [
+            TextSpan(
+              text: line.substring(0, mark),
+              style: TextStyle(
+                color: s.secondary.withValues(alpha: .55),
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+            TextSpan(text: '${line.substring(mark)}$end'),
+          ],
           style: s
               .title(switch (level) {
                 1 => 27,

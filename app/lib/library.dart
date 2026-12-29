@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:learner_ui/connection.dart' show paymentLabel;
@@ -6,45 +7,80 @@ import 'package:learner_ui/library.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
+import 'pdf_text.dart';
 
-const _plainText = XTypeGroup(
-  label: 'Text or Markdown',
-  extensions: ['txt', 'md', 'markdown'],
-  uniformTypeIdentifiers: ['public.plain-text', 'net.daringfireball.markdown'],
-  mimeTypes: ['text/plain', 'text/markdown'],
+const _readable = XTypeGroup(
+  label: 'PDF, text or Markdown',
+  extensions: ['pdf', 'txt', 'md', 'markdown'],
+  uniformTypeIdentifiers: [
+    'com.adobe.pdf',
+    'public.plain-text',
+    'net.daringfireball.markdown',
+  ],
+  mimeTypes: ['application/pdf', 'text/plain', 'text/markdown'],
 );
 
 Future<SourceFile?> pickSource() async {
-  final file = await openFile(acceptedTypeGroups: [_plainText]);
+  final file = await openFile(acceptedTypeGroups: [_readable]);
   return file == null ? null : readSource(file);
 }
 
 /// Decode locally. No file path or bytes are uploaded by opening the picker.
 Future<SourceFile> readSource(XFile file) async {
-  if (!_plainText.extensions!.contains(
-        file.name.split('.').last.toLowerCase(),
-      ) ||
-      !file.name.contains('.')) {
-    throw const LibraryFailure('Choose a .txt or Markdown file.');
+  final extension = file.name.contains('.')
+      ? file.name.split('.').last.toLowerCase()
+      : '';
+  if (!_readable.extensions!.contains(extension)) {
+    throw const LibraryFailure('Choose a PDF, .txt or Markdown file.');
   }
-  const cap = 1024 * 1024;
-  const tooBig = LibraryFailure(
-    'Choose a file up to 1 MB, or paste an excerpt.',
+  if (extension == 'pdf') return _readPdf(file);
+  final bytes = await _bytes(
+    file,
+    1024 * 1024,
+    'Choose a text file up to 1 MB or paste the part you need.',
   );
-  if (await file.length() > cap) throw tooBig;
-  final bytes = <int>[];
-  await for (final part in file.openRead()) {
-    if (bytes.length + part.length > cap) throw tooBig;
-    bytes.addAll(part);
-  }
   try {
     if (bytes.contains(0)) throw const FormatException();
-    return (name: file.name, text: utf8.decode(bytes));
+    return SourceFile(name: file.name, text: utf8.decode(bytes));
   } on FormatException {
     throw const LibraryFailure(
       'Save the file as UTF-8 text or paste its contents.',
     );
   }
+}
+
+Future<SourceFile> _readPdf(XFile file) async {
+  final bytes = await _bytes(
+    file,
+    100 * 1024 * 1024,
+    'Choose a PDF up to 100 MB.',
+  );
+  final List<String> pages;
+  try {
+    pages = await pdfPages(bytes);
+  } on PdfFailure catch (failure) {
+    throw LibraryFailure(switch (failure) {
+      PdfFailure.locked =>
+        'This PDF needs a password. Save a copy without a password and choose that copy.',
+      PdfFailure.damaged => 'This PDF couldn’t be opened. Try another copy.',
+    });
+  }
+  if (pages.every((page) => page.isEmpty)) {
+    throw const LibraryFailure(
+      'No text was found in this PDF. Choose a PDF with text you can select.',
+    );
+  }
+  return SourceFile.paged(name: file.name, pages: pages);
+}
+
+Future<Uint8List> _bytes(XFile file, int cap, String tooBig) async {
+  if (await file.length() > cap) throw LibraryFailure(tooBig);
+  final bytes = BytesBuilder(copy: false);
+  await for (final part in file.openRead()) {
+    if (bytes.length + part.length > cap) throw LibraryFailure(tooBig);
+    bytes.add(part);
+  }
+  return bytes.takeBytes();
 }
 
 SavedSource _source(Object? row) => switch (row) {

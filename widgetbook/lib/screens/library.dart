@@ -107,7 +107,7 @@ Measure the diameter at breast height, 1.3 metres above the ground. On a slope, 
         }
         return texts[source.id] ?? _text;
       },
-      pick: () async => (name: 'Measuring a forest.md', text: _text),
+      pick: () async => SourceFile(name: 'Measuring a forest.md', text: _text),
       save: (draft, key) async {
         await _reach();
         final saved = (

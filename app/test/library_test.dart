@@ -236,7 +236,7 @@ void main() {
       expect(shown.textSpan!.toPlainText(), text);
       final headings = [
         for (final span in shown.textSpan!.children!.cast<TextSpan>())
-          if (span.style != null) span.text,
+          if (span.style != null) span.toPlainText(),
       ];
       expect(headings, ['# Clay\n']);
     });
@@ -502,6 +502,84 @@ void main() {
       return t.pumpAndSettle();
     }
 
+    testWidgets('a long document lets the learner choose pages that fit', (
+      t,
+    ) async {
+      final library = await editor(t);
+      await t.tap(find.text('Choose a file'));
+      await t.pump();
+      await give(
+        t,
+        library,
+        SourceFile.paged(
+          name: 'Forests.pdf',
+          pages: [for (var i = 1; i <= 6; i++) '$i' * 15000],
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('Use pages 1 to 2'), findsOneWidget);
+      final later = find.byTooltip('Move last page forward one page');
+      await t.ensureVisible(later);
+      await t.tap(later);
+      await t.pump();
+      // The start follows, so the choice always fits.
+      expect(find.text('Use pages 2 to 3'), findsOneWidget);
+      final use = find.text('Use pages 2 to 3');
+      await t.ensureVisible(use);
+      await t.tap(use);
+      await t.pumpAndSettle();
+      expect(find.text('Forests, pages 2 to 3'), findsOneWidget);
+      expect(find.textContaining('## Page 2'), findsOneWidget);
+      expect(find.textContaining('## Page 4'), findsNothing);
+    });
+
+    testWidgets('pages of a long document ask before they replace text', (
+      t,
+    ) async {
+      final library = await editor(t);
+      await t.enterText(field('Text'), 'My words.');
+      await tap(t, key('Choose a file'));
+      await give(
+        t,
+        library,
+        SourceFile.paged(
+          name: 'Forests.pdf',
+          pages: [for (var i = 1; i <= 6; i++) '$i' * 15000],
+        ),
+      );
+      await tap(t, key('Use pages 1 to 2'));
+      expect(find.text('Replace your text?'), findsOneWidget);
+      await tap(t, find.text('Keep my text'));
+      await tap(t, find.text('Back to editing'));
+      expect(value(t, 'Text'), 'My words.');
+      await tap(t, key('Choose a file'));
+      await give(
+        t,
+        library,
+        SourceFile.paged(
+          name: 'Forests.pdf',
+          pages: [for (var i = 1; i <= 6; i++) '$i' * 15000],
+        ),
+      );
+      await tap(t, key('Use pages 1 to 2'));
+      await tap(t, key('Replace text'));
+      expect(find.text('Forests, pages 1 to 2'), findsOneWidget);
+    });
+
+    testWidgets('counts exactly what the chosen pages hold', (t) async {
+      final library = await editor(t);
+      await tap(t, key('Choose a file'));
+      final file = SourceFile.paged(
+        name: 'Forests.pdf',
+        pages: ['', 'a' * 9000, '', '🌲' * 9000, 'b' * 30000],
+      );
+      await give(t, library, file);
+      expect(find.text('Use pages 2 to 4'), findsOneWidget);
+      final length = file.between(1, 3).runes.length;
+      expect(length, 18024);
+      expect(find.text('18,024 of 40,000 characters'), findsOneWidget);
+    });
+
     testWidgets('opens one dialog and goes to review', (t) async {
       final library = await editor(t);
       final press = pressed(t, 'Choose a file')!;
@@ -510,7 +588,11 @@ void main() {
       await t.pump();
       expect(library.picks, 1);
       expect(pressed(t, 'Review'), isNull);
-      await give(t, library, (name: 'soil.notes.md', text: 'Clay.\r\nSand.'));
+      await give(
+        t,
+        library,
+        SourceFile(name: 'soil.notes.md', text: 'Clay.\r\nSand.'),
+      );
       expect(find.text('soil.notes'), findsOneWidget);
       expect(
         t.widget<SourceText>(find.byType(SourceText)).text,
@@ -534,12 +616,12 @@ void main() {
       await t.enterText(field('Title'), 'Mine');
       await t.enterText(field('Text'), 'My words.');
       await tap(t, key('Choose a file'));
-      await give(t, library, (name: 'soil.md', text: 'Clay.'));
+      await give(t, library, SourceFile(name: 'soil.md', text: 'Clay.'));
       expect(find.textContaining('soil.md takes the place'), findsOneWidget);
       await tap(t, find.text('Keep my text'));
       expect(value(t, 'Text'), 'My words.');
       await tap(t, key('Choose a file'));
-      await give(t, library, (name: 'soil.md', text: 'Clay.'));
+      await give(t, library, SourceFile(name: 'soil.md', text: 'Clay.'));
       await tap(t, key('Replace text'));
       expect(find.text('Mine'), findsOneWidget);
       expect(t.widget<SourceText>(find.byType(SourceText)).text, 'Clay.');
@@ -549,10 +631,10 @@ void main() {
       final library = await editor(t);
       await t.enterText(field('Text'), 'My words.');
       await tap(t, key('Choose a file'));
-      await give(t, library, (name: 'blank.txt', text: ' \n'));
+      await give(t, library, SourceFile(name: 'blank.txt', text: ' \n'));
       expect(find.textContaining('blank.txt is empty.'), findsOneWidget);
       await tap(t, key('Choose a file'));
-      await give(t, library, (name: 'book.txt', text: 'a' * 40001));
+      await give(t, library, SourceFile(name: 'book.txt', text: 'a' * 40001));
       expect(
         find.textContaining('book.txt has 40,001 characters.'),
         findsOneWidget,
@@ -575,7 +657,7 @@ void main() {
       await tap(t, find.text('Library'));
       await tap(t, find.text('Add material'));
       expect(pressed(t, 'Choosing…'), isNull);
-      await give(t, library, (name: 'soil.md', text: 'Clay.'));
+      await give(t, library, SourceFile(name: 'soil.md', text: 'Clay.'));
       expect(value(t, 'Text'), isEmpty);
       expect(pressed(t, 'Choose a file'), isNotNull);
     });
@@ -593,7 +675,7 @@ void main() {
       press();
       await t.pump();
       expect(library.picks, 1);
-      library.picker!.complete((name: 'soil.md', text: 'Clay.'));
+      library.picker!.complete(SourceFile(name: 'soil.md', text: 'Clay.'));
       await t.pumpAndSettle();
       expect(t.widget<SourceText>(find.byType(SourceText)).text, 'Clay.');
       expect(library.saves, isEmpty);
@@ -637,7 +719,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(BookPile), findsOneWidget);
       await tap(t, key('Choose a file'));
-      library.picker!.complete((name: 'blank.txt', text: ' '));
+      library.picker!.complete(SourceFile(name: 'blank.txt', text: ' '));
       await t.pumpAndSettle();
       expect(find.textContaining('blank.txt is empty.'), findsOneWidget);
       // The problem belongs to the file, not to the next material.
@@ -648,7 +730,7 @@ void main() {
     testWidgets('a file without a usable title opens in the editor', (t) async {
       final library = await show(t, library: attach);
       await tap(t, key('Choose a file'));
-      library.picker!.complete((name: '.md', text: 'Clay.'));
+      library.picker!.complete(SourceFile(name: '.md', text: 'Clay.'));
       await t.pumpAndSettle();
       expect(find.textContaining('Give it a title'), findsOneWidget);
       expect(value(t, 'Text'), 'Clay.');

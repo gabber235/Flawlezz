@@ -61,7 +61,9 @@ Home subscribes to `home:messages` and `home:next` together. Send free text or t
 
 ## Study from your Library
 
-Open **Library** on Home and choose **Add material**. Paste your notes or choose a UTF-8 `.txt`, `.md` or `.markdown` file up to 1 MiB. Check the title and text before you save. The app reads the file on this device. Only the title and reviewed text are saved to your account. A title can have 120 characters and a text can have 40,000. The Library can hold 100 texts and one million characters in total.
+Open **Library** on Home and choose **Add material**. Paste your notes, choose a PDF up to 100 MiB, or choose a UTF-8 `.txt`, `.md` or `.markdown` file up to 1 MiB. Check the title and text before you save. The app reads the file on this device. Only the title and reviewed text are saved to your account. A title can have 120 characters and a text can have 40,000. The Library can hold 100 texts and one million characters in total.
+
+A PDF that is too long for one text opens **Choose pages** first. Each page keeps its number as a heading, so the tutor can refer to it. The app takes the text only: pictures, scanned pages and the layout of tables are left out, and a PDF with a password can't be opened. [PDFium](https://pub.dev/packages/pdfium_dart) does the reading and is downloaded, at a pinned checksum, during the build.
 
 **Study this** starts a lesson with the connection shown on the page. The full text goes to your AI provider on every turn, which can increase costs. Removing a book from the Library leaves a copy in lessons you already started. Model logs can also contain the text. You can turn off new logs in Connections.
 
