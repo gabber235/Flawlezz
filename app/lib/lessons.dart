@@ -95,6 +95,24 @@ class Lessons {
     await client.mutation('lessons:remove', {'threadId': threadId});
   }
 
+  /// Gives a lesson another name.
+  Future<void> rename(String threadId, String name) async {
+    final client = Convex(_auth, await _auth.jwt());
+    await client.mutation('lessons:rename', {
+      'threadId': threadId,
+      'name': name,
+    });
+  }
+
+  /// The lessons whose name matches [words], best first.
+  Future<List<RecentLesson>> search(String words) async {
+    final client = Convex(_auth, await _auth.jwt());
+    return switch (await client.query('lessons:search', {'text': words})) {
+      final List rows => rows.map(_recent).toList(),
+      _ => throw AuthFailure.unavailable,
+    };
+  }
+
   Future<LessonPage> list(String? cursor) async {
     final client = Convex(_auth, await _auth.jwt());
     final result = await client.query('lessons:list', {
@@ -105,34 +123,31 @@ class Lessons {
       'isDone': bool done,
       'continueCursor': String next,
     }) {
-      final lessons = <RecentLesson>[];
-      for (final row in rows) {
-        if (row
-            case {
-              'threadId': String id,
-              'provider': String provider,
-              'lastActivityAt': num time,
-              'preview': String? preview,
-            }
-            when id.trim().isNotEmpty &&
-                (provider == 'trial' ||
-                    Provider.values.asNameMap().containsKey(provider)) &&
-                time.abs() <= 8640000000000000) {
-          lessons.add((
-            threadId: id,
-            provider: provider,
-            lastActivityAt: DateTime.fromMillisecondsSinceEpoch(time.toInt()),
-            preview: preview,
-            finished: row['finished'] == true,
-          ));
-        } else {
-          throw AuthFailure.unavailable;
-        }
-      }
-      return (lessons: lessons, next: done ? null : next);
+      return (lessons: rows.map(_recent).toList(), next: done ? null : next);
     }
     throw AuthFailure.unavailable;
   }
+
+  static RecentLesson _recent(Object? row) => switch (row) {
+    {
+      'threadId': String id,
+      'provider': String provider,
+      'lastActivityAt': num time,
+      'preview': String? preview,
+    }
+        when id.trim().isNotEmpty &&
+            (provider == 'trial' ||
+                Provider.values.asNameMap().containsKey(provider)) &&
+            time.abs() <= 8640000000000000 =>
+      (
+        threadId: id,
+        provider: provider,
+        lastActivityAt: DateTime.fromMillisecondsSinceEpoch(time.toInt()),
+        preview: preview,
+        finished: (row as Map)['finished'] == true,
+      ),
+    _ => throw AuthFailure.unavailable,
+  };
 
   Future<String> openHome(String provider, String visitKey) =>
       _thread('home:open', {'provider': provider, 'visitKey': visitKey});

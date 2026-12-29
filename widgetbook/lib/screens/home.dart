@@ -59,6 +59,18 @@ class _HomePreviewState extends State<HomePreview> {
       provider: 'trial',
       lastActivityAt: DateTime(2026, 2, 28),
     ),
+    for (final (index, name) in [
+      'Box plots and quartiles',
+      'Why the median ignores one giant tree',
+      'Random samples',
+    ].indexed)
+      (
+        threadId: 'older $index',
+        preview: name,
+        finished: index.isEven,
+        provider: 'openai',
+        lastActivityAt: DateTime(2026, 2, 20 - 3 * index),
+      ),
   ];
   static const averages = (
     title: 'Sample averages',
@@ -156,6 +168,15 @@ class _HomePreviewState extends State<HomePreview> {
             more: failed ? () => setState(() => failed = false) : null,
             back: () => setState(() => history = false),
             delete: (_) async => false,
+            rename: (_, _) async => false,
+            search: (words) async => [
+              for (final lesson in recent)
+                if (lesson.preview?.toLowerCase().contains(
+                      words.toLowerCase(),
+                    ) ??
+                    false)
+                  lesson,
+            ],
             resume: (row) => setState(() {
               selected = row;
               history = false;

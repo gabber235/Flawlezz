@@ -40,6 +40,20 @@ class Tutor extends LessonFixture {
   Future<LessonPage> list(String? cursor) => client.list(cursor);
 
   final removed = <String>[];
+  final renamed = <(String, String)>[];
+  final searches = <String, Completer<List<RecentLesson>>>{};
+  Object? renaming;
+
+  @override
+  Future<void> rename(String threadId, String name) async {
+    if (renaming case final error?) throw error;
+    renamed.add((threadId, name));
+  }
+
+  @override
+  Future<List<RecentLesson>> search(String words) =>
+      (searches[words] = Completer()).future;
+
   Exception? removal;
   @override
   Future<void> remove(String threadId) async {
@@ -441,6 +455,8 @@ void main() {
         await tap(t, 'History');
         expect(find.text(greeting.text), findsNothing);
         expect(find.text('Hosted credit'), findsOneWidget);
+        await t.ensureVisible(find.text('Show older lessons'));
+        await t.pump();
         await tap(t, 'Show older lessons');
         expect(server.cursors, [null, 'a', 'b', 'c', 'd']);
         expect(find.text('Dot plots'), findsOneWidget);
@@ -541,6 +557,71 @@ void main() {
     await tap(t, 'Delete lesson');
     expect(find.text('Dot plots'), findsNothing);
     expect(find.text('Box plots'), findsOneWidget);
+  });
+
+  testWidgets('a lesson can be found by name, renamed and deleted there', (
+    t,
+  ) async {
+    server.pages.add(([first], false, 'more'));
+    RecentLesson lesson(String id, String name) => (
+      threadId: id,
+      provider: 'openai',
+      lastActivityAt: now,
+      preview: name,
+      finished: false,
+    );
+    await openTutor(t);
+    await tap(t, 'History');
+    final field = find.widgetWithText(TextField, 'Search by lesson name');
+    await t.enterText(field, 'bo');
+    await t.pump(const Duration(milliseconds: 100));
+    await t.enterText(field, 'box ');
+    await t.pumpThroughConnection();
+    // Only what they stopped at is looked for.
+    expect(tutor.searches.keys, ['box']);
+    tutor.searches['box']!.complete([
+      lesson('older', 'Box plots'),
+      lesson('oldest', 'Box kites'),
+    ]);
+    await t.pumpThroughConnection();
+    expect(find.text('Dot plots'), findsNothing);
+    expect(find.text('Resume lesson'), findsNothing);
+
+    await t.tap(find.byTooltip('More options for Box plots'));
+    await t.pumpThroughConnection();
+    await tap(t, 'Rename lesson');
+    final name = find.widgetWithText(TextField, 'Lesson name');
+    await t.enterText(name, 'a' * 121);
+    await tap(t, 'Save');
+    expect(find.text('Use 120 characters or fewer.'), findsOneWidget);
+    await t.enterText(name, ' Quartiles  and medians ');
+    tutor.renaming = AuthFailure.unavailable;
+    await tap(t, 'Save');
+    expect(find.textContaining('couldn’t save the new name'), findsOneWidget);
+    tutor.renaming = null;
+    await tap(t, 'Save');
+    expect(tutor.renamed, [('older', 'Quartiles and medians')]);
+    expect(find.text('Quartiles and medians'), findsOneWidget);
+    expect(find.text('Box plots'), findsNothing);
+
+    await t.tap(find.byTooltip('More options for Box kites'));
+    await t.pumpThroughConnection();
+    await tap(t, 'Delete lesson');
+    await tap(t, 'Delete lesson');
+    expect(find.text('Box kites'), findsNothing);
+
+    await t.enterText(field, 'whales');
+    await t.pumpThroughConnection();
+    tutor.searches['whales']!.completeError(AuthFailure.unavailable);
+    await t.pumpThroughConnection();
+    expect(find.textContaining('couldn’t search'), findsOneWidget);
+    await tap(t, 'Try again');
+    tutor.searches['whales']!.complete([]);
+    await t.pumpThroughConnection();
+    expect(find.text('No lesson names match “whales”.'), findsOneWidget);
+    await t.tap(find.byTooltip('Clear search'));
+    await t.pumpThroughConnection();
+    expect(find.text('Dot plots'), findsOneWidget);
   });
 
   testWidgets('a lesson is deleted only after a clear yes', (t) async {

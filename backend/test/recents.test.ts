@@ -247,3 +247,62 @@ describe("lessons started from home in recent lessons", () => {
 		expect(note).not.toMatch(/Learner: \(Note/);
 	});
 });
+
+describe("finding and naming a lesson", () => {
+	const names = async (as: Learner, text: string) =>
+		(await as.query(api.lessons.search, { text })).map((l) => l.preview);
+
+	async function lesson(t: Backend, as: Learner, text: string) {
+		const threadId = await as.mutation(api.lessons.start, {
+			provider: "openrouter",
+		});
+		await as.mutation(api.lessons.send, { threadId, text });
+		await settle(t);
+		return threadId;
+	}
+
+	test("a new name is listed, found and kept when they go on", async () => {
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		const threadId = await lesson(t, ada, "hi can we do some maths");
+		await lesson(t, ada, "Why does clay swell");
+
+		await ada.mutation(api.lessons.rename, {
+			threadId,
+			name: "  Subnet   masks ",
+		});
+		expect(await names(ada, "maths")).toEqual([]);
+		// The last word may still be unfinished.
+		expect(await names(ada, "subn")).toEqual(["Subnet masks"]);
+		await ada.mutation(api.lessons.send, { threadId, text: "And then?" });
+		await settle(t);
+		expect((await recents(ada)).map((l) => l.preview)).toEqual([
+			"Subnet masks",
+			"Why does clay swell",
+		]);
+	});
+
+	test("nobody finds or names the lesson of another", async () => {
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		const { as: bob } = await signIn(t, "bob@example.test");
+		const threadId = await lesson(t, ada, "Why does clay swell");
+		expect(await names(bob, "clay")).toEqual([]);
+		await expect(
+			bob.mutation(api.lessons.rename, { threadId, name: "Mine" }),
+		).rejects.toThrow();
+		expect(await names(ada, "clay")).toEqual(["Why does clay swell"]);
+	});
+
+	test("a name has words and a limit", async () => {
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		const threadId = await lesson(t, ada, "Why does clay swell");
+		for (const name of ["  ", "a".repeat(121)]) {
+			await expect(
+				ada.mutation(api.lessons.rename, { threadId, name }),
+			).rejects.toThrow("1 to 120");
+		}
+		expect(await names(ada, "  ")).toEqual([]);
+	});
+});

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'connection.dart';
@@ -25,6 +27,8 @@ class LessonHistory extends StatefulWidget {
     required this.resume,
     required this.more,
     this.delete,
+    this.rename,
+    this.search,
     this.loading = false,
     this.error,
   });
@@ -36,6 +40,14 @@ class LessonHistory extends StatefulWidget {
   /// Deletes a lesson for good and returns whether that happened, or null when
   /// the learner has to sign in first. On success [lessons] no longer holds it.
   final Future<bool?> Function(RecentLesson lesson)? delete;
+
+  /// Gives a lesson another name and returns whether that happened, or null
+  /// like [delete]. On success [lessons] holds the new name.
+  final Future<bool?> Function(RecentLesson lesson, String name)? rename;
+
+  /// Looks through the names of all lessons, best match first. Returns null
+  /// when that failed.
+  final Future<List<RecentLesson>?> Function(String words)? search;
   final bool loading;
   final String? error;
 
@@ -44,6 +56,59 @@ class LessonHistory extends StatefulWidget {
 }
 
 class _LessonHistoryState extends State<LessonHistory> {
+  final _words = TextEditingController();
+  Timer? _typing;
+
+  /// What the learner looked for last, and what was found. Null while it is on
+  /// its way.
+  String _sought = '';
+  List<RecentLesson>? _found;
+  bool _failed = false;
+
+  bool get _searching => _sought.isNotEmpty;
+
+  /// A few lessons are faster to look over than to search.
+  bool get _searchable =>
+      widget.search != null &&
+      (_searching || widget.lessons.length > 4 || widget.more != null);
+
+  @override
+  void dispose() {
+    _typing?.cancel();
+    _words.dispose();
+    super.dispose();
+  }
+
+  void _seek(String typed) {
+    final words = typed.trim();
+    if (words == _sought) return;
+    _typing?.cancel();
+    setState(() {
+      _sought = words;
+      _failed = false;
+      // The last results stay until the next are here.
+      if (words.isEmpty) _found = null;
+    });
+    if (words.isEmpty) return;
+    _typing = Timer(const Duration(milliseconds: 220), _look);
+  }
+
+  Future<void> _look() async {
+    final words = _sought;
+    if (_failed) setState(() => _failed = false);
+    final found = await widget.search!(words);
+    if (!mounted || words != _sought) return;
+    setState(() {
+      _found = found;
+      _failed = found == null;
+    });
+  }
+
+  void _clear() {
+    _words.clear();
+    _seek('');
+  }
+
   Widget _item(BuildContext context, int index) {
     final s = Study.of(context);
     if (index == 0) {
@@ -58,7 +123,11 @@ class _LessonHistoryState extends State<LessonHistory> {
         ),
       );
     }
-    if (index > widget.lessons.length) {
+    if (_searchable && index == 1) return _field(s);
+    index -= _searchable ? 1 : 0;
+    final lessons = _shown;
+    if (_searching && index > lessons.length) return _outcome(s);
+    if (index > lessons.length) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Column(
@@ -115,13 +184,18 @@ class _LessonHistoryState extends State<LessonHistory> {
         ),
       );
     }
-    final row = widget.lessons[index - 1];
+    final row = lessons[index - 1];
     return _LessonRow(
       key: ValueKey(row.threadId),
       lesson: row,
-      latest: index == 1,
-      firstOlder: index == 2,
-      last: index == widget.lessons.length,
+      place: _searching
+          ? (index == 1 ? _Place.first : _Place.further)
+          : switch (index) {
+              1 => _Place.latest,
+              2 => _Place.earlier,
+              _ => _Place.further,
+            },
+      last: index == lessons.length,
       resume: widget.resume == null
           ? null
           : (card) {
@@ -129,7 +203,121 @@ class _LessonHistoryState extends State<LessonHistory> {
               widget.resume!(row);
             },
       delete: widget.delete == null ? null : () => _delete(row),
+      rename: widget.rename == null ? null : () => _rename(row),
     );
+  }
+
+  List<RecentLesson> get _shown =>
+      _searching ? _found ?? const [] : widget.lessons;
+
+  Widget _field(Study s) => Padding(
+    padding: const EdgeInsets.only(bottom: 22),
+    child: ListenableBuilder(
+      listenable: _words,
+      builder: (context, _) => TextField(
+        controller: _words,
+        onChanged: _seek,
+        textInputAction: TextInputAction.search,
+        enableIMEPersonalizedLearning: false,
+        cursorColor: s.lavender,
+        style: TextStyle(color: s.ink, fontSize: 17),
+        decoration: InputDecoration(
+          hintText: 'Search by lesson name',
+          hintStyle: TextStyle(color: s.secondary),
+          prefixIcon: Icon(Icons.search_rounded, color: s.secondary),
+          suffixIcon: _words.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Clear search',
+                  onPressed: _clear,
+                  color: s.secondary,
+                  icon: const Icon(Icons.close_rounded),
+                ),
+          filled: true,
+          fillColor: s.panel,
+          enabledBorder: _edge(s.rim, 1.4),
+          focusedBorder: _edge(s.lavender, 2),
+        ),
+      ),
+    ),
+  );
+
+  /// Below the results, or in their place.
+  Widget _outcome(Study s) {
+    final words = _failed
+        ? 'We couldn’t search your lessons. Try again.'
+        : _found?.isEmpty ?? false
+        ? 'No lesson names match “$_sought”.'
+        : null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        children: [
+          if (words != null)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                words,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: s.ink, fontSize: 18),
+              ),
+            )
+          else if (_found == null)
+            LinearProgressIndicator(
+              color: s.lavender,
+              backgroundColor: s.rim,
+              semanticsLabel: 'Loading lessons',
+            ),
+          if (_failed)
+            TextButton.icon(
+              onPressed: _look,
+              style: TextButton.styleFrom(foregroundColor: s.action),
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Try again'),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Puts what happened to a lesson in the results too.
+  void _settle(RecentLesson lesson, RecentLesson? next) {
+    if (!mounted || _found == null) return;
+    setState(
+      () => _found = [
+        for (final row in _found!)
+          if (row.threadId != lesson.threadId) row else ?next,
+      ],
+    );
+  }
+
+  Future<void> _rename(RecentLesson lesson) async {
+    String? given;
+    final done = await _ask(
+      _NameLesson(lesson.preview?.trim() ?? '', (name) async {
+        given = name;
+        return widget.rename?.call(lesson, name);
+      }),
+    );
+    if (done != true) return;
+    _settle(lesson, (
+      threadId: lesson.threadId,
+      provider: lesson.provider,
+      lastActivityAt: lesson.lastActivityAt,
+      preview: given,
+      finished: lesson.finished,
+    ));
+  }
+
+  Future<bool?> _ask(Widget dialog) async {
+    final route = _asking = DialogRoute<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => dialog,
+    );
+    final answer = await Navigator.of(context, rootNavigator: true).push(route);
+    _asking = null;
+    return answer;
   }
 
   /// The question on top, which goes when this page does: signing in again may
@@ -148,15 +336,11 @@ class _LessonHistoryState extends State<LessonHistory> {
   }
 
   Future<void> _delete(RecentLesson lesson) async {
-    final route = _asking = DialogRoute<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) =>
-          _DeleteLesson(() async => widget.delete?.call(lesson)),
+    final gone = await _ask(
+      _DeleteLesson(() async => widget.delete?.call(lesson)),
     );
-    final gone = await Navigator.of(context, rootNavigator: true).push(route);
-    _asking = null;
     if (gone == true && mounted) {
+      _settle(lesson, null);
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Lesson deleted.')));
@@ -189,7 +373,7 @@ class _LessonHistoryState extends State<LessonHistory> {
                   constraints: const BoxConstraints(maxWidth: 850),
                   child: ListView.builder(
                     padding: const EdgeInsets.fromLTRB(18, 0, 18, 48),
-                    itemCount: widget.lessons.length + 2,
+                    itemCount: _shown.length + (_searchable ? 3 : 2),
                     itemBuilder: _item,
                   ),
                 ),
@@ -202,19 +386,34 @@ class _LessonHistoryState extends State<LessonHistory> {
   );
 }
 
+OutlineInputBorder _edge(Color color, double width) => OutlineInputBorder(
+  borderRadius: BorderRadius.circular(18),
+  borderSide: BorderSide(color: color, width: width),
+);
+
+/// Where a row stands: the [latest] lesson, the first of the [earlier] ones, or
+/// the [first] of the search results.
+enum _Place { latest, earlier, first, further }
+
 class _LessonRow extends StatelessWidget {
   const _LessonRow({
     super.key,
     required this.lesson,
-    required this.latest,
-    required this.firstOlder,
+    required this.place,
     required this.last,
     required this.resume,
     required this.delete,
+    required this.rename,
   });
   final RecentLesson lesson;
-  final VoidCallback? delete;
-  final bool latest, firstOlder, last;
+  final VoidCallback? delete, rename;
+  final _Place place;
+  final bool last;
+
+  bool get latest => place == _Place.latest;
+
+  /// Whether a rounded block of rows starts here.
+  bool get top => place == _Place.earlier || place == _Place.first;
   final ValueChanged<BuildContext>? resume;
 
   @override
@@ -231,15 +430,22 @@ class _LessonRow extends StatelessWidget {
     final time = TimeOfDay.fromDateTime(date).format(context);
     final title = lesson.preview?.trim() ?? '';
     final still = MediaQuery.disableAnimationsOf(context);
-    final more = delete == null
+    final more = delete == null && rename == null
         ? null
         : StudyMenu(
             choices: [
-              (
-                label: 'Delete lesson',
-                icon: Icons.delete_outline_rounded,
-                go: resume == null ? null : delete,
-              ),
+              if (rename != null)
+                (
+                  label: 'Rename lesson',
+                  icon: Icons.edit_outlined,
+                  go: resume == null ? null : rename,
+                ),
+              if (delete != null)
+                (
+                  label: 'Delete lesson',
+                  icon: Icons.delete_outline_rounded,
+                  go: resume == null ? null : delete,
+                ),
             ],
             builder: (context, open) => IconButton(
               tooltip:
@@ -253,7 +459,7 @@ class _LessonRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (firstOlder)
+        if (place == _Place.earlier)
           Padding(
             padding: const EdgeInsets.only(top: 30, bottom: 10),
             child: Semantics(
@@ -266,7 +472,7 @@ class _LessonRow extends StatelessWidget {
           borderRadius: latest
               ? BorderRadius.circular(24)
               : BorderRadius.vertical(
-                  top: Radius.circular(firstOlder ? 20 : 0),
+                  top: Radius.circular(top ? 20 : 0),
                   bottom: Radius.circular(last ? 20 : 0),
                 ),
           color: latest
@@ -274,7 +480,7 @@ class _LessonRow extends StatelessWidget {
               : Color.lerp(s.panel, s.paper, .24)!.withValues(alpha: .93),
           child: Column(
             children: [
-              if (!latest && !firstOlder)
+              if (!latest && !top)
                 Divider(height: 1, color: s.rim, indent: 22, endIndent: 22),
               _withMenu(
                 more,
@@ -475,6 +681,116 @@ class _LessonRow extends StatelessWidget {
             ),
           ],
         );
+}
+
+class _NameLesson extends StatefulWidget {
+  const _NameLesson(this.name, this.save);
+  final String name;
+  final Future<bool?> Function(String name) save;
+
+  @override
+  State<_NameLesson> createState() => _NameLessonState();
+}
+
+class _NameLessonState extends State<_NameLesson> {
+  /// As the server counts, in code points.
+  static const _limit = 120;
+
+  late final name = TextEditingController(
+    text: widget.name,
+  )..selection = TextSelection(baseOffset: 0, extentOffset: widget.name.length);
+  bool saving = false;
+  String? problem;
+
+  @override
+  void dispose() {
+    name.dispose();
+    super.dispose();
+  }
+
+  String get _given => name.text.replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  Future<void> _save() async {
+    final given = _given;
+    if (saving || given.isEmpty) return;
+    if (given == widget.name) return Navigator.pop(context, false);
+    if (given.runes.length > _limit) {
+      return setState(() => problem = 'Use $_limit characters or fewer.');
+    }
+    setState(() {
+      saving = true;
+      problem = null;
+    });
+    final done = await widget.save(given);
+    if (!mounted) return;
+    if (done != false) return Navigator.pop(context, done);
+    setState(() {
+      saving = false;
+      problem = 'We couldn’t save the new name. Try again.';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Study.of(context);
+    final wrong = Theme.of(context).colorScheme.error;
+    return PopScope(
+      canPop: !saving,
+      child: AlertDialog(
+        backgroundColor: s.panel,
+        surfaceTintColor: Colors.transparent,
+        title: Text('Rename lesson', style: s.title(24)),
+        content: SizedBox(
+          width: 420,
+          child: SingleChildScrollView(
+            // Room for the label on the border of the field.
+            padding: const EdgeInsets.only(top: 8),
+            child: TextField(
+              controller: name,
+              autofocus: true,
+              readOnly: saving,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.done,
+              enableIMEPersonalizedLearning: false,
+              onSubmitted: (_) => _save(),
+              onChanged: (_) => setState(() => problem = null),
+              cursorColor: s.lavender,
+              style: TextStyle(color: s.ink, fontSize: 17),
+              decoration: InputDecoration(
+                labelText: 'Lesson name',
+                labelStyle: TextStyle(color: s.secondary),
+                floatingLabelStyle: TextStyle(
+                  color: problem == null ? s.lavender : wrong,
+                ),
+                errorText: problem,
+                errorMaxLines: 3,
+                errorStyle: TextStyle(color: wrong, fontSize: 15),
+                enabledBorder: _edge(s.secondary.withValues(alpha: .5), 1.5),
+                focusedBorder: _edge(s.lavender, 2),
+                errorBorder: _edge(wrong, 1.5),
+                focusedErrorBorder: _edge(wrong, 2),
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: s.ink),
+            onPressed: saving ? null : () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: s.action,
+              foregroundColor: s.onAction,
+            ),
+            onPressed: saving || _given.isEmpty ? null : _save,
+            child: Text(saving ? 'Saving…' : 'Save'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _DeleteLesson extends StatefulWidget {

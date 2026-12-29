@@ -602,6 +602,44 @@ class _HomeSessionState extends State<HomeSession> {
     return true;
   }
 
+  Future<bool?> _renameLesson(RecentLesson row, String name) async {
+    try {
+      await widget.lessons.rename(row.threadId, name);
+    } on Exception catch (error) {
+      if (error != AuthFailure.expired) return false;
+      _run(() => _exit(widget.onExpired));
+      return null;
+    }
+    if (!active) return true;
+    RecentLesson named(RecentLesson lesson) => (
+      threadId: lesson.threadId,
+      provider: lesson.provider,
+      lastActivityAt: lesson.lastActivityAt,
+      preview: name,
+      finished: lesson.finished,
+    );
+    setState(() {
+      if (history?.rows[row.threadId] case final shown?) {
+        history!.rows[row.threadId] = named(shown);
+      }
+      if (last case final latest? when latest.threadId == row.threadId) {
+        last = named(latest);
+      }
+    });
+    return true;
+  }
+
+  Future<List<RecentLesson>?> _searchLessons(String words) async {
+    try {
+      return await widget.lessons.search(words);
+    } on Exception catch (error) {
+      if (error == AuthFailure.expired) {
+        _run(() => _exit(widget.onExpired));
+      }
+      return null;
+    }
+  }
+
   void _continueLesson(RecentLesson row) {
     if (busy) return;
     savingLesson = true;
@@ -694,6 +732,8 @@ class _HomeSessionState extends State<HomeSession> {
         back: savingLesson ? null : () => setState(() => history = null),
         resume: busy ? null : _continueLesson,
         delete: _deleteLesson,
+        rename: _renameLesson,
+        search: _searchLessons,
         loading: busy,
         error: current.error,
         more: !busy && (current.cursor != null || current.error != null)

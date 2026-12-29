@@ -10,6 +10,7 @@ import 'package:learner/main.dart';
 import 'package:learner/picture.dart';
 import 'package:learner_ui/composition/network/surface.dart';
 import 'package:learner_ui/conversation.dart';
+import 'package:learner_ui/history.dart';
 import 'package:learner_ui/home.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:learner_ui/picture.dart';
@@ -590,11 +591,24 @@ void main() {
     // A deleted lesson takes what was drawn in it along.
     await menu('Notebook', 'History');
     await press('More options for $title');
+    await tap('Rename lesson');
+    await see('Lesson name');
+    await t.enterText(
+      find.widgetWithText(TextField, 'Lesson name'),
+      'Quartiles at last',
+    );
+    await tap('Save');
+    await see('Quartiles at last');
+    // Searching looks at the new name, also before a word is finished.
+    final history = t.widget<LessonHistory>(find.byType(LessonHistory));
+    final found = await t.runAsync(() => history.search!('quart'));
+    expect(found!.single.preview, 'Quartiles at last');
+    await press('More options for Quartiles at last');
     await tap('Delete lesson');
     await see('Delete this lesson?');
     await tap('Delete lesson');
     await see('Lesson deleted.');
-    expect(find.text(title), findsNothing);
+    expect(find.text('Quartiles at last'), findsNothing);
     await t.runAsync(() async {
       expect(await local.rows('lessons'), hasLength(1));
       for (var i = 0; i < 40; i++) {

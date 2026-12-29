@@ -60,7 +60,8 @@ export default defineSchema({
 		// one from before this field: lessons.list reads its thread instead.
 		lastActivityAt: v.optional(v.number()),
 		// The learner's first message, cut short, or the title of the agreed step or material for a
-		// lesson started from one, so a list can show what the lesson is about.
+		// lesson started from one, so a list can show what the lesson is about. The learner can
+		// give it another name with lessons.rename.
 		preview: v.optional(v.string()),
 		// When the learner finished the lesson. Saying something in it again clears this.
 		finishedAt: v.optional(v.number()),
@@ -70,7 +71,11 @@ export default defineSchema({
 		.index("by_thread", ["threadId"])
 		.index("by_user", ["userId"])
 		.index("by_user_activity", ["userId", "lastActivityAt"])
-		.index("by_user_launch", ["userId", "launch.key"]),
+		.index("by_user_launch", ["userId", "launch.key"])
+		.searchIndex("by_preview", {
+			searchField: "preview",
+			filterFields: ["userId"],
+		}),
 
 	// Saved states of a lesson's editable scene (convex/scenes.ts), newest revision current. A
 	// row never changes; the oldest are deleted past a limit. The app names each save with

@@ -360,6 +360,7 @@ export const messages = query({
 });
 
 const PREVIEW_CHARS = 80;
+const NAME_CHARS = 120;
 
 /**
  * One line of what the learner said, at most PREVIEW_CHARS code points with the ellipsis, cut
@@ -425,9 +426,68 @@ async function fromThread(
 	const spoke = latest.find((m) => m.message?.role === "user") ?? latest[0];
 	return {
 		lastActivityAt: spoke?._creationTime ?? 0,
-		preview: await firstWords(ctx, lesson),
+		preview: lesson.preview ?? (await firstWords(ctx, lesson)),
 	};
 }
+
+/** The lesson as a list shows it, or null when nobody spoke in it. */
+async function summaryOf(
+	ctx: QueryCtx,
+	lesson: Doc<"lessons">,
+): Promise<LessonSummary | null> {
+	const shown =
+		lesson.lastActivityAt === undefined
+			? await fromThread(ctx, lesson)
+			: {
+					lastActivityAt: lesson.lastActivityAt,
+					preview: lesson.preview ?? null,
+				};
+	return (
+		shown && {
+			threadId: lesson.threadId,
+			provider: lesson.trial ? "trial" : lesson.provider,
+			...shown,
+			finished: lesson.finishedAt !== undefined,
+		}
+	);
+}
+
+/**
+ * The signed-in learner's lessons whose name has the words in `text`, best match first. The last
+ * word may be unfinished, so it can run while they type.
+ */
+export const search = query({
+	args: { text: v.string() },
+	returns: v.array(lessonSummary),
+	handler: async (ctx, { text }) => {
+		const userId = await signedIn(ctx);
+		const words = text.trim().slice(0, NAME_CHARS);
+		if (!words) return [];
+		const found = await ctx.db
+			.query("lessons")
+			.withSearchIndex("by_preview", (q) =>
+				q.search("preview", words).eq("userId", userId),
+			)
+			.take(30);
+		const shown = await Promise.all(found.map((l) => summaryOf(ctx, l)));
+		return shown.filter((l) => l !== null);
+	},
+});
+
+/** Names a lesson. Its first message named it until then. */
+export const rename = mutation({
+	args: { threadId: v.string(), name: v.string() },
+	returns: v.null(),
+	handler: async (ctx, { threadId, name }) => {
+		const lesson = await ownLesson(ctx, threadId);
+		const preview = name.replace(/\s+/g, " ").trim();
+		if (!preview || Array.from(preview).length > NAME_CHARS) {
+			throw new ConvexError(`A name is 1 to ${NAME_CHARS} characters`);
+		}
+		await ctx.db.patch("lessons", lesson._id, { preview });
+		return null;
+	},
+});
 
 /**
  * The signed-in learner's lessons, most recent learner activity first, to resume one on any
@@ -446,23 +506,7 @@ export const list = query({
 			.order("desc")
 			.paginate(args.paginationOpts);
 		const page = await Promise.all(
-			result.page.map(async (lesson): Promise<LessonSummary | null> => {
-				const shown =
-					lesson.lastActivityAt === undefined
-						? await fromThread(ctx, lesson)
-						: {
-								lastActivityAt: lesson.lastActivityAt,
-								preview: lesson.preview ?? null,
-							};
-				return (
-					shown && {
-						threadId: lesson.threadId,
-						provider: lesson.trial ? "trial" : lesson.provider,
-						...shown,
-						finished: lesson.finishedAt !== undefined,
-					}
-				);
-			}),
+			result.page.map((lesson) => summaryOf(ctx, lesson)),
 		);
 		return {
 			page: page.filter((l) => l !== null),
