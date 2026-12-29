@@ -31,12 +31,10 @@ class Lessons {
 
   final Auth _auth;
 
-  /// The lesson the learner was last in, unless they finished it.
+  /// The lesson the learner was last in and has not finished, looking no
+  /// further back than one page of History.
   Future<RecentLesson?> newest() async =>
-      switch ((await list(null)).lessons.firstOrNull) {
-        final lesson? when !lesson.finished => lesson,
-        _ => null,
-      };
+      (await list(null)).lessons.where((l) => !l.finished).firstOrNull;
 
   /// Marks the lesson as finished. Repeating it is harmless.
   Future<void> finish(String threadId) async {

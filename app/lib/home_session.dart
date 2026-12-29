@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:learner_ui/connection.dart';
+import 'package:learner_ui/covered.dart';
 import 'package:learner_ui/home.dart';
 import 'package:learner_ui/history.dart';
 import 'package:learner_ui/keys.dart';
@@ -12,6 +13,10 @@ import 'lessons.dart';
 import 'library.dart';
 import 'memory.dart';
 import 'visit.dart';
+
+/// What was said in a visit, and what the learner had typed but not sent.
+typedef HomeChat = ({List<Turn> turns, String draft});
+const HomeChat nothingSaid = (turns: [], draft: '');
 
 class HomeSession extends StatefulWidget {
   const HomeSession({
@@ -28,13 +33,13 @@ class HomeSession extends StatefulWidget {
     required this.switchTo,
     required this.connections,
     required this.onStarted,
-    this.remembered = const [],
+    this.remembered = nothingSaid,
     this.remember,
   });
 
-  /// What was said in this visit when it was last on screen.
-  final List<Turn> remembered;
-  final ValueChanged<List<Turn>>? remember;
+  /// What this visit held when it was last on screen.
+  final HomeChat remembered;
+  final ValueChanged<HomeChat>? remember;
 
   final Lessons lessons;
   final Auth auth;
@@ -56,10 +61,10 @@ class HomeSession extends StatefulWidget {
 class _HomeSessionState extends State<HomeSession> {
   late HomeVisit visit = widget.visit;
   late final AppLifecycleListener lifecycle;
-  final draft = TextEditingController();
+  late final draft = TextEditingController(text: widget.remembered.draft);
   StreamSubscription<List<Turn>>? feed;
   Timer? timeout;
-  late List<Turn> turns = widget.remembered;
+  late List<Turn> turns = widget.remembered.turns;
   Proposal? proposal;
   String? thread, notice;
   bool busy = false, closing = false, interrupted = false, received = false;
@@ -86,6 +91,7 @@ class _HomeSessionState extends State<HomeSession> {
 
   /// The newest lesson, offered above the composer.
   RecentLesson? last;
+  int _search = 0;
   bool memory = false, library = false, attaching = false;
   bool savingLesson = false;
   bool retryReply = false;
@@ -114,9 +120,10 @@ class _HomeSessionState extends State<HomeSession> {
 
   /// Home works without this, so a failure only leaves the offer out.
   Future<void> _findLast() async {
+    final search = ++_search;
     try {
       final newest = await widget.lessons.newest();
-      if (active) setState(() => last = newest);
+      if (active && search == _search) setState(() => last = newest);
     } on Exception {
       return;
     }
@@ -195,6 +202,8 @@ class _HomeSessionState extends State<HomeSession> {
         sent = null;
         thread = null;
       }
+      // Another device may have finished it or started a newer one.
+      unawaited(_findLast());
       await _open();
     });
   }
@@ -207,6 +216,7 @@ class _HomeSessionState extends State<HomeSession> {
 
   Future<void> _exit(VoidCallback done) async {
     closing = true;
+    widget.remember?.call((turns: turns, draft: draft.text));
     await _stop();
     if (mounted) done();
   }
@@ -292,7 +302,6 @@ class _HomeSessionState extends State<HomeSession> {
 
   void _snapshot(List<Turn> rows) {
     if (!active) return;
-    widget.remember?.call(rows);
     setState(() {
       turns = rows;
       if (sent case final pending?) {
@@ -427,52 +436,8 @@ class _HomeSessionState extends State<HomeSession> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final section = _section();
-    final browsing = section != null;
-    final still = MediaQuery.disableAnimationsOf(context);
-    // Keep the conversation mounted at the same line, with any open details
-    // and unsent text. Only the visible page should animate or take focus.
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: browsing ? 1 : 0),
-      duration: still ? Duration.zero : const Duration(milliseconds: 410),
-      curve: Curves.easeInOutCubic,
-      child: ExcludeFocus(
-        excluding: browsing,
-        child: IgnorePointer(
-          ignoring: browsing,
-          child: ExcludeSemantics(excluding: browsing, child: _conversation()),
-        ),
-      ),
-      builder: (context, amount, chat) => Stack(
-        fit: StackFit.expand,
-        children: [
-          Offstage(
-            offstage: browsing && amount == 1,
-            // The menu lives in an overlay. Let its close animation
-            // complete before suspending the hidden conversation.
-            child: TickerMode(
-              enabled: !browsing || amount < 1,
-              child: Transform.scale(
-                scale: still ? 1 : 1 + .023 * amount,
-                alignment: Alignment.topRight,
-                child: chat,
-              ),
-            ),
-          ),
-          if (section != null)
-            Opacity(
-              opacity: amount,
-              child: Transform.scale(
-                scale: still ? 1 : 1 + .032 * (1 - amount),
-                alignment: Alignment.topRight,
-                child: section,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      Covered(under: _conversation(), over: _section());
 
   Widget? _section() {
     if (library || attaching) {

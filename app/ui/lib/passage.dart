@@ -125,18 +125,22 @@ class _PassageState extends State<Passage> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final entering = widget.place == Place.lesson && !fading;
-    final moving = travel.isAnimating;
     final picture = left == null
         ? null
         : Positioned.fill(
             key: const ValueKey('left behind'),
             child: ExcludeSemantics(
-              child: AbsorbPointer(
-                child: AnimatedBuilder(
-                  animation: travel,
-                  child: RawImage(image: left, fit: BoxFit.fill),
-                  builder: (context, image) =>
-                      entering ? _recede(image!) : _shrink(image!),
+              // Only a lesson that is still closing holds taps back. Otherwise
+              // they belong to the page that is arriving.
+              child: IgnorePointer(
+                ignoring: widget.place != Place.between,
+                child: AbsorbPointer(
+                  child: AnimatedBuilder(
+                    animation: travel,
+                    child: RawImage(image: left, fit: BoxFit.fill),
+                    builder: (context, image) =>
+                        entering ? _recede(image!) : _shrink(image!),
+                  ),
                 ),
               ),
             ),
@@ -155,12 +159,12 @@ class _PassageState extends State<Passage> with SingleTickerProviderStateMixin {
             key: const ValueKey('page'),
             child: RepaintBoundary(
               key: page,
-              child: IgnorePointer(
-                ignoring: moving && travel.value < .8,
-                child: AnimatedBuilder(
-                  animation: travel,
-                  child: widget.child,
-                  builder: (context, child) => _arrive(entering, child!),
+              child: AnimatedBuilder(
+                animation: travel,
+                child: widget.child,
+                builder: (context, child) => IgnorePointer(
+                  ignoring: travel.isAnimating && travel.value < .6,
+                  child: _arrive(entering, child!),
                 ),
               ),
             ),

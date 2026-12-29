@@ -1146,28 +1146,41 @@ class _Resume extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
         ),
-        child: Row(
-          children: [
-            Icon(Icons.auto_stories_outlined, size: 20, color: s.secondary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                lesson.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 16),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Text(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final title = Text(
+              lesson.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 16),
+            );
+            final action = Text(
               lesson.opening ? 'Opening your lesson…' : 'Resume lesson',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: open == null ? s.muted : s.action,
               ),
-            ),
-          ],
+            );
+            // Large text on a small phone puts the action below the title.
+            final stacked =
+                box.maxWidth < MediaQuery.textScalerOf(context).scale(270);
+            return Row(
+              children: [
+                Icon(Icons.auto_stories_outlined, size: 20, color: s.secondary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: stacked
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [title, action],
+                        )
+                      : title,
+                ),
+                if (!stacked) ...[const SizedBox(width: 14), action],
+              ],
+            );
+          },
         ),
       ),
     );

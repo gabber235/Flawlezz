@@ -676,12 +676,11 @@ class _NetworkDeskState extends State<NetworkDesk>
                                           claim: keys.requestFocus,
                                           writingHeight: lesson == null
                                               ? null
-                                              : take.sketch &&
-                                                    (lesson.choosing ||
-                                                        take.ink.isEmpty &&
-                                                            take.notes.isEmpty)
-                                              ? size.height * .72
-                                              : writingHeight,
+                                              // A question that needs more
+                                              // room covers the drawing, so
+                                              // it is never out of sight.
+                                              : size.height *
+                                                    (take.sketch ? .72 : .5),
                                           take: take,
                                           camera: camera,
                                           area: area,
@@ -859,7 +858,7 @@ class _NetworkDeskState extends State<NetworkDesk>
         !node.hasPrimaryFocus ||
         event is KeyUpEvent ||
         text == null ||
-        text.trim().isEmpty ||
+        text != ' ' && text.trim().isEmpty ||
         text.codeUnitAt(0) < 0x20 ||
         text.codeUnitAt(0) == 0x7f ||
         pressed.isControlPressed ||

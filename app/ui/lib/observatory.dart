@@ -78,13 +78,16 @@ class _Bird extends CustomPainter {
 class Wordmark extends StatelessWidget {
   const Wordmark({super.key});
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      const FoldedBird(),
-      const SizedBox(width: 6),
-      Text('Flawlezz', style: Study.of(context).title(25)),
-    ],
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const FoldedBird(),
+        const SizedBox(width: 6),
+        Text('Flawlezz', style: Study.of(context).title(25)),
+      ],
+    ),
   );
 }
 

@@ -1,6 +1,7 @@
 import 'package:http/http.dart' as http;
 import 'package:learner_ui/composition/experiments.dart';
 import 'package:learner_ui/connection.dart';
+import 'package:learner_ui/covered.dart';
 import 'package:learner_ui/home.dart';
 import 'package:learner_ui/lesson_ink.dart';
 import 'package:learner_ui/passage.dart';
@@ -178,8 +179,12 @@ class _GateState extends State<_Gate> {
   String? rejectedDraft;
   HomeVisit? home;
 
+  /// The lesson being left was finished. Kept until leaving has succeeded, so
+  /// trying again after a failure does not forget it.
+  bool lessonFinished = false;
+
   /// The last conversation at Home, in memory, so coming back shows it at once.
-  ({String visit, List<Turn> turns})? chat;
+  ({String visit, HomeChat said})? chat;
   bool choosing = false;
   bool signingOut = false;
   bool managing = false;
@@ -396,11 +401,11 @@ class _GateState extends State<_Gate> {
 
   // Keep the exit pending if the keychain is locked. Retry must finish
   // clearing the reference before we can offer a new lesson.
-  Future<void> _finishLeave({bool finished = false}) async {
+  Future<void> _finishLeave() async {
     if (step == _Step.expired) await widget.auth.expire();
     var saved = await widget.auth.homeVisit(account!.id);
     // The conversation that planned a finished lesson is over too.
-    if (saved != null && finished) {
+    if (saved != null && lessonFinished) {
       saved = HomeVisit.fresh(saved.provider, widget.now());
     }
     // Returning to the same conversation should neither reopen the lesson nor
@@ -412,6 +417,7 @@ class _GateState extends State<_Gate> {
       await widget.auth.rememberHome(account!.id, saved);
     }
     await widget.auth.forgetLesson();
+    lessonFinished = false;
     if (!mounted) return;
     setState(() => step = _Step.signedIn);
     await _load();
@@ -510,7 +516,8 @@ class _GateState extends State<_Gate> {
             provider = null;
             threadId = title = null;
             this.rejectedDraft = rejectedDraft;
-            _run(() => _finishLeave(finished: finished));
+            lessonFinished = finished;
+            _run(_finishLeave);
           },
         );
         return session;
@@ -531,10 +538,10 @@ class _GateState extends State<_Gate> {
           lessons: widget.lessons,
           visit: visit,
           remembered: switch (chat) {
-            (:final visit, :final turns) when visit == home!.key => turns,
-            _ => const [],
+            (:final visit, :final said) when visit == home!.key => said,
+            _ => nothingSaid,
           },
-          remember: (turns) => chat = (visit: visit.key, turns: turns),
+          remember: (said) => chat = (visit: visit.key, said: said),
           now: widget.now,
           save: (current) => widget.auth.rememberHome(id, current),
           onStarted: (lesson) => widget.auth.rememberLesson(id, lesson),
@@ -555,19 +562,7 @@ class _GateState extends State<_Gate> {
         );
         // Keep the stream, draft and expanded explanations mounted underneath
         // advanced connection settings. Closing it must not reopen a visit.
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            Offstage(
-              offstage: managing,
-              child: TickerMode(
-                enabled: !managing,
-                child: ExcludeFocus(excluding: managing, child: session),
-              ),
-            ),
-            if (managing) _settings(),
-          ],
-        );
+        return Covered(under: session, over: managing ? _settings() : null);
       }
       if (choosing && !managing && connections != null) {
         final data = connections!;

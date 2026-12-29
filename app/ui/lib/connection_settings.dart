@@ -57,114 +57,117 @@ extension on _ConnectionScreenState {
             onPrimary: study.onAccent,
           ),
         ),
-        child: Scaffold(
-          backgroundColor: study.paper,
-          body: TutorSky(
-            reading: true,
-            drift: true,
-            child: DefaultTextStyle.merge(
-              style: TextStyle(color: study.ink, fontSize: 16, height: 1.45),
-              child: AnimatedOpacity(
-                opacity: widget.signingOut ? 0 : 1,
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero
-                    : ConnectionScreen.exitTime,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (!choosing)
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: MediaQuery.sizeOf(context).width >= 600
-                              ? 30
-                              : 8,
-                          vertical: 6,
+        child: EscapeBack(
+          back: widget.back,
+          child: Scaffold(
+            backgroundColor: study.paper,
+            body: TutorSky(
+              reading: true,
+              drift: true,
+              child: DefaultTextStyle.merge(
+                style: TextStyle(color: study.ink, fontSize: 16, height: 1.45),
+                child: AnimatedOpacity(
+                  opacity: widget.signingOut ? 0 : 1,
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : ConnectionScreen.exitTime,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!choosing)
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: MediaQuery.sizeOf(context).width >= 600
+                                ? 30
+                                : 8,
+                            vertical: 6,
+                          ),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              style: TextButton.styleFrom(
+                                foregroundColor: study.ink,
+                                disabledForegroundColor: study.muted,
+                                overlayColor: study.accent,
+                                minimumSize: const Size(44, 48),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
+                              ),
+                              onPressed: widget.back,
+                              icon: const Icon(
+                                Icons.arrow_back_rounded,
+                                size: 20,
+                              ),
+                              label: const Text('Back to tutor'),
+                            ),
+                          ),
                         ),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            style: TextButton.styleFrom(
-                              foregroundColor: study.ink,
-                              disabledForegroundColor: study.muted,
-                              overlayColor: study.accent,
-                              minimumSize: const Size(44, 48),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
+                      Expanded(
+                        child: SingleChildScrollView(
+                          controller: scroll,
+                          padding: const EdgeInsets.fromLTRB(20, 18, 20, 40),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 560),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Semantics(
+                                    header: true,
+                                    liveRegion: true,
+                                    child: Text(title, style: study.title(36)),
+                                  ),
+                                  if (lead != null) ...[
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      lead,
+                                      style: TextStyle(
+                                        color: study.muted,
+                                        fontSize: 17,
+                                      ),
+                                    ),
+                                  ],
+                                  const SizedBox(height: 14),
+                                  if (data == null)
+                                    ..._unavailable(study)
+                                  else ...[
+                                    ..._endedTrial(study, data.trial),
+                                    if (form)
+                                      ..._form(study, data, connected: listed)
+                                    else if (choosing)
+                                      ..._connected(study, data)
+                                    else
+                                      ..._saved(study, data),
+                                  ],
+                                  // One task at a time: a key being typed in
+                                  // leaves the account settings out of the way.
+                                  if (!editing) ...[
+                                    const SizedBox(height: 30),
+                                    _panel(study, [
+                                      for (final section in [
+                                        if (data != null) _logs(study, data),
+                                        _account(study),
+                                      ])
+                                        Padding(
+                                          padding: const EdgeInsets.fromLTRB(
+                                            18,
+                                            0,
+                                            18,
+                                            12,
+                                          ),
+                                          child: section,
+                                        ),
+                                    ]),
+                                  ],
+                                ],
                               ),
                             ),
-                            onPressed: widget.back,
-                            icon: const Icon(
-                              Icons.arrow_back_rounded,
-                              size: 20,
-                            ),
-                            label: const Text('Back to tutor'),
                           ),
                         ),
                       ),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        controller: scroll,
-                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 40),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 560),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Semantics(
-                                  header: true,
-                                  liveRegion: true,
-                                  child: Text(title, style: study.title(36)),
-                                ),
-                                if (lead != null) ...[
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    lead,
-                                    style: TextStyle(
-                                      color: study.muted,
-                                      fontSize: 17,
-                                    ),
-                                  ),
-                                ],
-                                const SizedBox(height: 14),
-                                if (data == null)
-                                  ..._unavailable(study)
-                                else ...[
-                                  ..._endedTrial(study, data.trial),
-                                  if (form)
-                                    ..._form(study, data, connected: listed)
-                                  else if (choosing)
-                                    ..._connected(study, data)
-                                  else
-                                    ..._saved(study, data),
-                                ],
-                                // One task at a time: a key being typed in
-                                // leaves the account settings out of the way.
-                                if (!editing) ...[
-                                  const SizedBox(height: 30),
-                                  _panel(study, [
-                                    for (final section in [
-                                      if (data != null) _logs(study, data),
-                                      _account(study),
-                                    ])
-                                      Padding(
-                                        padding: const EdgeInsets.fromLTRB(
-                                          18,
-                                          0,
-                                          18,
-                                          12,
-                                        ),
-                                        child: section,
-                                      ),
-                                  ]),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

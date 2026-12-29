@@ -202,16 +202,18 @@ class NetworkLessonState extends State<NetworkLesson> {
     if (leaving) return;
     const CanvasLeaving().dispatch(context);
     setState(() => leaving = true);
+    if (await settle()) return widget.leave();
+    if (mounted) setState(() => leaving = false);
+  }
+
+  /// Waits for the last change to be kept. False when it could not be: the
+  /// learner is told, and the next call goes through.
+  Future<bool> settle() async {
     await writing;
-    if (!mounted) return;
-    if (widget.store != null && dirty && !confirmLoss) {
-      setState(() {
-        leaving = false;
-        confirmLoss = true;
-      });
-      return;
-    }
-    widget.leave();
+    if (!mounted) return false;
+    if (widget.store == null || !dirty || confirmLoss) return true;
+    setState(() => confirmLoss = true);
+    return false;
   }
 
   @override

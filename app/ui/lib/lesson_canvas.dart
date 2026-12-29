@@ -70,11 +70,15 @@ class CanvasWriting extends StatefulWidget {
     required this.zoom,
     required this.position,
     required this.move,
-    this.backed = false,
+    required this.clear,
+    this.drawn = false,
   });
 
-  /// Covers the ink behind the words.
-  final bool backed;
+  /// How far down the words can reach before they meet the drawing.
+  final double clear;
+
+  /// There is something under the words to cover once they get that far.
+  final bool drawn;
   final LessonCanvas lesson;
   final Rect area;
   final double height, zoom;
@@ -87,7 +91,7 @@ class CanvasWriting extends StatefulWidget {
 
 class _CanvasWritingState extends State<CanvasWriting> {
   final scroll = ScrollController();
-  bool more = false;
+  bool more = false, tall = false;
 
   @override
   void didUpdateWidget(CanvasWriting old) {
@@ -146,8 +150,16 @@ class _CanvasWritingState extends State<CanvasWriting> {
                       child: NotificationListener<ScrollMetricsNotification>(
                         onNotification: (event) {
                           if (event.depth == 0) {
-                            final next = event.metrics.maxScrollExtent > 1;
-                            if (next != more) setState(() => more = next);
+                            final beyond = event.metrics.maxScrollExtent;
+                            final words =
+                                event.metrics.viewportDimension + beyond;
+                            if ((beyond > 1, words > widget.clear + 1) !=
+                                (more, tall)) {
+                              setState(() {
+                                more = beyond > 1;
+                                tall = words > widget.clear + 1;
+                              });
+                            }
                           }
                           return false;
                         },
@@ -171,7 +183,7 @@ class _CanvasWritingState extends State<CanvasWriting> {
                               ),
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
-                                  color: widget.backed
+                                  color: widget.drawn && tall
                                       ? mat.withValues(alpha: .94)
                                       : null,
                                   borderRadius: BorderRadius.circular(18),

@@ -55,6 +55,7 @@ class _HomePreviewState extends State<HomePreview> {
     (
       threadId: 'other',
       preview: null,
+      finished: false,
       provider: 'trial',
       lastActivityAt: DateTime(2026, 2, 28),
     ),

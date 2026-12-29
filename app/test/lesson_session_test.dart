@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
 import 'package:learner/auth.dart';
@@ -8,6 +9,7 @@ import 'package:learner/lesson_session.dart';
 import 'package:learner/lessons.dart';
 import 'package:learner/scene_draft.dart';
 import 'package:learner/scene_session.dart';
+import 'package:learner_ui/lesson_canvas.dart';
 import 'package:learner_ui/lesson_notebook.dart';
 import 'package:learner_ui/composition/audible_workbench.dart';
 import 'package:learner_ui/composition/bench/circuit.dart';
@@ -71,10 +73,12 @@ class _Lessons extends Fake implements Lessons {
 
   final finishes = <String>[];
   Object? finishError;
+  Completer<void>? finishing, sending;
 
   @override
   Future<void> finish(String threadId) async {
     finishes.add(threadId);
+    await finishing?.future;
     if (finishError case final error?) throw error;
   }
 
@@ -82,6 +86,7 @@ class _Lessons extends Fake implements Lessons {
   Future<void> send(String threadId, String text) async {
     expect(threadId, 'thread');
     sends.add(text);
+    await sending?.future;
     if (rejection case final reason?) throw reason;
     if (loseResponse) throw AuthFailure.unavailable;
   }
@@ -850,6 +855,49 @@ void main() {
         expect(left, isFalse);
       });
 
+      testWidgets('waits for an answer that is still being sent', (t) async {
+        await open(t, resume: true, wide: wide);
+        lessons.controller.add(worked);
+        await t.pumpAndSettle();
+        final sending = lessons.sending = Completer<void>();
+        await t.enterText(find.byType(TextField), 'One more');
+        await t.pump();
+        await t.tap(find.byTooltip('Send answer'));
+        Future<void> press(String label) async {
+          await t.tap(find.text(label));
+          await t.pump(const Duration(milliseconds: 600));
+          await t.pump(const Duration(milliseconds: 600));
+        }
+
+        if (!wide) await press('Notebook');
+        await press('Wrap up');
+        await press('Finish lesson');
+        expect(lessons.sends, ['One more']);
+        expect(lessons.finishes, isEmpty);
+        sending.complete();
+        for (var i = 0; i < 10 && left == null; i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
+        expect(lessons.finishes, ['thread']);
+        expect(done, isTrue);
+      });
+
+      testWidgets('leaving while it finishes reports what happened', (t) async {
+        await wrapUp(t);
+        final answer = lessons.finishing = Completer<void>();
+        await t.tap(find.text('Finish lesson'));
+        await t.pump();
+        await t.tap(find.byTooltip('Leave lesson'));
+        await t.pump(const Duration(milliseconds: 300));
+        expect(left, isNull);
+        answer.completeError(AuthFailure.unavailable);
+        for (var i = 0; i < 10 && left == null; i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
+        expect(left, isFalse);
+        expect(done, isFalse);
+      });
+
       testWidgets('back returns to the work', (t) async {
         await wrapUp(t);
         await t.binding.handlePopRoute();
@@ -875,6 +923,35 @@ void main() {
       });
     });
   }
+
+  testWidgets('typing goes on after drawing, spaces included', (t) async {
+    await open(t, resume: true, wide: true);
+    lessons.controller.add(answered);
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'The answer');
+    await t.drag(find.byType(DeskSurface), const Offset(60, 30));
+    await t.pump();
+    await t.sendKeyEvent(LogicalKeyboardKey.space, character: ' ');
+    await t.pump();
+    expect(text(t), 'The answer ');
+  });
+
+  testWidgets('a long question stays in sight over a drawing', (t) async {
+    await open(t, resume: true, wide: true);
+    lessons.controller.add([
+      request(0, 'Shadows'),
+      reply(0, 'First paragraph.\n\n' * 6 + 'How tall is the tree?'),
+    ]);
+    await t.pumpAndSettle();
+    await t.drag(find.byType(DeskSurface), const Offset(60, 30));
+    await t.pumpAndSettle();
+    final words = find.descendant(
+      of: find.byType(CanvasWriting),
+      matching: find.byType(Scrollable),
+    );
+    final scroll = t.state<ScrollableState>(words.first).position;
+    expect(scroll.maxScrollExtent, 0);
+  });
 
   testWidgets('system back returns from the bench before leaving', (t) async {
     await open(t, resume: true, scenes: SceneMode.live);

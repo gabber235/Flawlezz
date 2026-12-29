@@ -83,6 +83,13 @@ class _LessonSessionState extends State<LessonSession> {
   SceneSync? scene;
   bool settling = false;
   Finishing finishing = Finishing.idle;
+
+  /// The server has the lesson as finished.
+  bool finished = false;
+
+  /// Telling the server, while that lasts. Leaving waits for it, so Home hears
+  /// what really happened.
+  Future<void>? finish;
   bool asking = false;
 
   // Match a new learner row, even when two answers have identical text.
@@ -201,10 +208,11 @@ class _LessonSessionState extends State<LessonSession> {
     await feed?.cancel();
     await scene?.close();
     await write;
+    await finish;
     if (mounted) {
       widget.onLeave(
         expired: expired,
-        finished: finishing == Finishing.saving,
+        finished: finished,
         rejectedDraft:
             !expired &&
                 phase == LessonPhase.blocked &&
@@ -215,21 +223,36 @@ class _LessonSessionState extends State<LessonSession> {
     }
   }
 
-  /// The learner calls it done. Leaving saves the board as always.
+  /// The learner calls it done.
   Future<void> _finish() async {
     if (!active || thread == null || finishing == Finishing.saving) return;
     setState(() => finishing = Finishing.saving);
-    try {
-      await widget.lessons.finish(thread!);
-    } on Exception catch (error) {
-      if (error == AuthFailure.expired) {
-        return _leave(sessionExpired: true);
-      }
-      if (active) setState(() => finishing = Finishing.failed);
+    // An answer that arrives after the lesson is finished opens it again.
+    await write;
+    if (!active) return;
+    if (!await (board.currentState?.settle() ?? Future.value(true))) {
+      if (active) setState(() => finishing = Finishing.idle);
       return;
     }
     if (!active) return;
-    _goHome();
+    if (!uncertain) await (finish = _markFinished());
+    if (!active) return;
+    if (finished) return _goHome();
+    setState(() => finishing = Finishing.failed);
+  }
+
+  Future<void> _markFinished() async {
+    try {
+      await widget.lessons.finish(thread!);
+      finished = true;
+    } on Exception catch (error) {
+      if (error == AuthFailure.expired) {
+        // Leaving waits for this, so it cannot be waited for here.
+        unawaited(_leave(sessionExpired: true));
+      }
+    } finally {
+      finish = null;
+    }
   }
 
   void _goHome() {
@@ -265,7 +288,7 @@ class _LessonSessionState extends State<LessonSession> {
         await widget.onStarted(thread!);
         if (!active) return;
       }
-      uncertain = false;
+      uncertain = finished = false;
       pending = (after: exchanges.lastOrNull?.order ?? -1, text: text);
       await widget.lessons.send(thread!, text);
       if (!active) return;

@@ -307,6 +307,8 @@ class _DeskOverviewState extends State<DeskOverview>
     child: Semantics(
       button: true,
       selected: i == widget.index,
+      // The drawing itself is only paint here.
+      value: widget.takes[i].notes.map((note) => note.text).join('. '),
       child: InkWell(
         key: Key('open take $i'),
         onTap: () => widget.open(i),

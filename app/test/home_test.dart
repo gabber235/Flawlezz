@@ -319,6 +319,75 @@ void main() {
     expect(find.byType(LessonStage), findsNothing);
   });
 
+  testWidgets('an unsent reply is still there after resuming a lesson', (
+    t,
+  ) async {
+    tutor.last = (
+      threadId: 'original',
+      provider: 'openai',
+      lastActivityAt: now,
+      preview: 'Router entries',
+      finished: false,
+    );
+    await openTutor(t);
+    await t.enterText(find.byType(TextField), 'Keep this draft');
+    await tap(t, 'Resume lesson');
+    await t.tap(find.byTooltip('Leave lesson'));
+    await t.pumpThroughConnection();
+    expect(find.text('Keep this draft'), findsOneWidget);
+  });
+
+  testWidgets('coming back to the app looks again for the last lesson', (
+    t,
+  ) async {
+    await openTutor(t);
+    expect(find.text('Resume lesson'), findsNothing);
+    tutor.last = (
+      threadId: 'original',
+      provider: 'openai',
+      lastActivityAt: now,
+      preview: 'Router entries',
+      finished: false,
+    );
+    await hide(t);
+    await resume(t);
+    expect(find.text('Resume lesson'), findsOneWidget);
+  });
+
+  testWidgets('a finished lesson does not hide an older unfinished one', (
+    t,
+  ) async {
+    server.pages.add((
+      [
+        {...first, 'threadId': 'newer', 'finished': true},
+        first,
+      ],
+      true,
+      'end',
+    ));
+    final found = await t.runAsync(tutor.client.newest);
+    expect(found?.threadId, 'original');
+  });
+
+  testWidgets('the resume line fits a small phone with large text', (t) async {
+    t.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    tutor.last = (
+      threadId: 'original',
+      provider: 'openai',
+      lastActivityAt: now,
+      preview: 'How a router forgets its entries',
+      finished: false,
+    );
+    await openTutor(t);
+    expect(find.text('Resume lesson'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
   for (final size in [const Size(320, 568), const Size(1280, 800)]) {
     testWidgets(
       'History resumes with the original payer and returns home at $size',
