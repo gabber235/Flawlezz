@@ -367,6 +367,11 @@ class _LessonStageState extends State<LessonStage> {
               }),
             ),
             focus: answering,
+            bare:
+                widget.finished &&
+                widget.phase == LessonPhase.ready &&
+                !reviewing &&
+                widget.notice == null,
             wrapping: wrapping,
             reply: wrapping
                 ? LessonWrap(
@@ -802,7 +807,9 @@ class _LessonStageState extends State<LessonStage> {
             if (widget.canvas != null) ?_readAloud(study, compact: true),
             Expanded(
               child: Align(
-                alignment: AlignmentDirectional.centerEnd,
+                alignment: widget.canvas == null
+                    ? AlignmentDirectional.centerEnd
+                    : Alignment.center,
                 child: LessonKey(
                   onPressed: _leave,
                   label: 'Finish lesson',

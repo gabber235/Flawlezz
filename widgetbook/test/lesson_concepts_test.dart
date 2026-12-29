@@ -162,7 +162,7 @@ void main() {
           if (concept == 'Typed lesson' && frame == 'ready') {
             await tester.tap(find.text('Notebook'));
             await tester.pumpAndSettle();
-            expect(find.text('Turn 1'), findsOneWidget);
+            expect(find.text('In this lesson'), findsOneWidget);
             await capture('notebook');
           }
         });

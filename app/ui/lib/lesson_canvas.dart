@@ -218,7 +218,11 @@ class CanvasScene extends StatelessWidget {
     required this.closeHistory,
     required this.voice,
     this.wrapping = false,
+    this.bare = false,
   });
+
+  /// The reply is a button of its own, with nothing to hold.
+  final bool bare;
 
   /// Gives the reply room for the end of the lesson.
   final bool wrapping;
@@ -277,15 +281,19 @@ class CanvasScene extends StatelessWidget {
                         child: ExcludeFocus(
                           excluding: history != null,
                           child: Material(
-                            color: const Color(0xff10383d),
+                            color: bare
+                                ? Colors.transparent
+                                : const Color(0xff10383d),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(20),
-                              side: BorderSide(
-                                color: (focus.hasFocus ? mint : cream)
-                                    .withValues(
-                                      alpha: focus.hasFocus ? .6 : .18,
+                              side: bare
+                                  ? BorderSide.none
+                                  : BorderSide(
+                                      color: (focus.hasFocus ? mint : cream)
+                                          .withValues(
+                                            alpha: focus.hasFocus ? .6 : .18,
+                                          ),
                                     ),
-                              ),
                             ),
                             child: VoicePinned(
                               voice: voice,
