@@ -598,7 +598,8 @@ void main() {
       'Quartiles at last',
     );
     await tap('Save');
-    await see('Quartiles at last');
+    final renamed = find.byTooltip('More options for Quartiles at last');
+    await until('the new name', () => renamed.evaluate().isNotEmpty);
     // Searching looks at the new name, also before a word is finished.
     final history = t.widget<LessonHistory>(find.byType(LessonHistory));
     final found = await t.runAsync(() => history.search!('quart'));
