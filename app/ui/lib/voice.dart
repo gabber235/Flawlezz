@@ -177,6 +177,9 @@ class VoiceController extends ChangeNotifier {
   bool get warming => _phase == VoicePhase.preparing && _patience == null;
   Timer? _patience;
 
+  /// What to say once the last words are in, when leaving ended dictation.
+  String? _farewell;
+
   /// Marks the latest [dictate], so that an abandoned one cannot continue.
   int _attempt = 0;
 
@@ -289,17 +292,23 @@ class VoiceController extends ChangeNotifier {
   /// Ends listening when the learner turns to another app.
   ///
   /// The permission question also takes the focus, so a microphone that is
-  /// still turning on is left alone, and so are the last words being written.
+  /// still turning on is left alone. The microphone goes off at once, and the
+  /// last words spoken still arrive.
   void loseFocus() {
     if (_phase == VoicePhase.preparing) return _loseInterest();
     if (_phase != VoicePhase.listening) return;
-    _device.cancel(_listener);
-    _become(VoicePhase.idle, 'Listening stopped when you left Flawlezz.');
+    stop();
+    _farewell = 'Listening stopped when you left Flawlezz.';
   }
 
   /// Ends speech when the app is out of sight. Getting ready goes on, so that
-  /// the learner can return to a microphone that works.
-  void hide() => _phase == VoicePhase.preparing ? _loseInterest() : silence();
+  /// the learner can return to a microphone that works, and so do the last
+  /// words, because their microphone is already off.
+  void hide() => switch (_phase) {
+    VoicePhase.preparing => _loseInterest(),
+    VoicePhase.finishing => null,
+    _ => silence(),
+  };
 
   void dismiss() {
     if (_message != null) _become(_phase);
@@ -307,6 +316,7 @@ class VoiceController extends ChangeNotifier {
 
   void _become(VoicePhase next, [String? message]) {
     if (next == VoicePhase.idle || next == VoicePhase.reading) _release();
+    _farewell = null;
     _phase = next;
     _message = message;
     notifyListeners();
@@ -328,6 +338,7 @@ class VoiceController extends ChangeNotifier {
         final heard = dictating && _written != _original.text;
         _become(VoicePhase.idle, switch (_phase) {
           VoicePhase.idle || VoicePhase.preparing || VoicePhase.reading => null,
+          _ when _farewell != null => _farewell,
           _ when !heard => 'No words were heard. Try again, or type instead.',
           VoicePhase.finishing => null,
           _ => 'Listening stopped. Your words are in the draft.',

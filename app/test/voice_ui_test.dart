@@ -300,9 +300,12 @@ void main() {
     expect(find.textContaining('Listening'), findsOneWidget);
 
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    expect(speech.methods, ['start', 'stop']);
+    await speech.hear('The last words');
+    await speech.emit('ended');
     await t.pump();
+    expect(draft.text, 'The last words');
     expect(find.textContaining('left Flawlezz'), findsOneWidget);
-    expect(speech.methods, ['start', 'cancel']);
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   }, variant: _mac);
 

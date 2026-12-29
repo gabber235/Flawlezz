@@ -273,10 +273,15 @@ void main() {
     await pumpEventQueue();
     await speech.hear('words');
     voice.loseFocus();
+    voice.hide();
+    expect(voice.phase, VoicePhase.finishing);
+    expect(speech.methods, ['start', 'stop']);
+    // The recognizer is a little behind the speaker.
+    await speech.hear('words and the last');
+    await speech.emit('ended');
     expect(voice.phase, VoicePhase.idle);
-    expect(draft.text, 'words');
+    expect(draft.text, 'words and the last');
     expect(voice.message, contains('left Flawlezz'));
-    expect(speech.methods, ['start', 'cancel']);
   });
 
   test('other platforms offer no speech', () async {
