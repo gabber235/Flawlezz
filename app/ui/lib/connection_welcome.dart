@@ -27,7 +27,7 @@ class _Welcome extends StatelessWidget {
         ? null
         : (trial.budget - trial.spent).toStringAsFixed(2);
     final detail = trial == null
-        ? '${Provider.values.byName(provider).label} key saved •••• ${data.keys[Provider.values.byName(provider)]}'
+        ? '${Provider.values.byName(provider).label} key ending in ${data.keys[Provider.values.byName(provider)]}'
         : trial.renews
         ? '\$$remaining left this week. ${trial.refill(context)}. Unused credit expires.'
         : '\$$remaining in study credit until ${MaterialLocalizations.of(context).formatMediumDate(trial.endsAt)}.';

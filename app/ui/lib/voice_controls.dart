@@ -87,7 +87,9 @@ class VoiceStatus extends StatelessWidget {
       VoicePhase.preparing ||
       VoicePhase.starting => 'Turning on the microphone…',
       VoicePhase.listening =>
-        roomy ? 'Listening. Take your time.' : 'Listening',
+        roomy
+            ? 'Listening. Audio stays on this device and isn’t saved.'
+            : 'Listening',
       VoicePhase.finishing => 'Finishing dictation…',
       VoicePhase.reading => 'Reading aloud',
     };

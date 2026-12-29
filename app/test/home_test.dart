@@ -1092,7 +1092,7 @@ void main() {
     await t.tap(find.byTooltip('Leave lesson'));
     await t.pumpThroughConnection();
     expect(find.text('Write a message…'), findsOneWidget);
-    expect(find.text('Model connection'), findsNothing);
+    expect(find.text('Connections'), findsNothing);
     server.offline = tutor.lost = false;
     await t.pump(const Duration(seconds: 5));
     await t.pumpThroughConnection();

@@ -341,7 +341,7 @@ void main() {
       await tap(t, 'Save key');
       expect(server.saves, 1);
       expect(server.tokens, 6);
-      expect(find.text('Google key saved •••• 1234'), findsOneWidget);
+      expect(find.text('Google key ending in 1234'), findsOneWidget);
       expect(await server.auth.storage.readAll(), session);
       await start(t);
       expect(find.byType(ConnectionScreen), findsNothing);
@@ -996,6 +996,19 @@ void main() {
       }
       expect(find.byType(AlertDialog), findsNothing);
       expect(calls, isEmpty);
+    });
+
+    testWidgets('one connection opens the tutor by name', (t) async {
+      const alone = Connections(logging: true, keys: {Provider.google: '1234'});
+      await show(t, alone);
+      expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing);
+      expect(find.textContaining('you’ll be charged'), findsOneWidget);
+      await tap(t, 'Open tutor');
+      expect(calls, ['choose google']);
+
+      await show(t, saved);
+      expect(find.text('Open tutor'), findsNothing);
+      expect(find.byIcon(Icons.arrow_forward_rounded), findsNWidgets(2));
     });
 
     testWidgets('removal is not offered without a way to do it', (t) async {

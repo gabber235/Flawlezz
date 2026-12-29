@@ -242,7 +242,7 @@ extension on _ConnectionScreenState {
         ),
       for (final MapEntry(key: saved, value: hint) in data.keys.entries)
         row(saved.name, paymentLabel(saved.name), [
-          Text('${saved.label} key saved •••• $hint', style: small),
+          Text('${saved.label} key ending in $hint', style: small),
         ], _keyActions(study, saved)),
     ];
     return [
@@ -290,7 +290,7 @@ extension on _ConnectionScreenState {
       _panel(study, rows),
       if (data.keys.isNotEmpty) ...[
         const SizedBox(height: 10),
-        Text('Your provider checks the key when you use it.', style: small),
+        Text('The key is checked when you use it.', style: small),
       ],
       const SizedBox(height: 14),
       _addButton(study, data),

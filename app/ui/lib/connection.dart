@@ -335,7 +335,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     // Keep the departing setup copy in place while the desk opens.
     final setupHeading = form || welcome != null;
     final title = data == null
-        ? 'Model connection'
+        ? 'Connections'
         : setupHeading
         ? 'Set up your tutor'
         : waiting
@@ -349,7 +349,9 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
               : 'Paste your ${provider.label} API key. We encrypt it on our server. ${provider.label} charges you for what you use.'
         : waiting
         ? 'You’ve used this week’s credit. It refills automatically. To keep studying now, connect your own API key.'
-        : 'Choose a connection to open your tutor. We’ll remember it for future chats and lessons.';
+        : data.providers.length == 1
+        ? 'Your tutor will use this connection for chats and lessons.'
+        : 'Choose a connection for chats and lessons. We’ll remember your choice.';
 
     Widget transition(Widget child) {
       final duration = formSlideTime(context);
@@ -854,6 +856,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     final busy = widget.busy;
     final small = TextStyle(color: study.muted, fontSize: 15);
     final trial = data.trial;
+    final only = data.providers.length == 1;
     return [
       SizedBox(
         height: 12,
@@ -876,6 +879,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
         _Payer(
           study: study,
           title: trial.label,
+          only: only && trial.active,
           waitingForRefill: !trial.active,
           onChoose: busy || !trial.active
               ? null
@@ -889,20 +893,25 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
         _Payer(
           study: study,
           title: paymentLabel(saved.name),
+          only: only,
           onChoose: busy ? null : () => widget.chooseProvider?.call(saved.name),
-          details: [Text('${saved.label} key saved •••• $hint', style: small)],
+          details: [Text('${saved.label} key ending in $hint', style: small)],
           actions: _keyActions(study, saved),
         ),
         const SizedBox(height: 12),
       ],
       if (data.providers.isNotEmpty)
         Text(
-          'Your tutor’s greeting also uses credit or incurs a charge.',
+          data.keys.isEmpty
+              ? 'When you open your tutor, the greeting uses credit.'
+              : trial?.active == true
+              ? 'When you open your tutor, the greeting uses credit or is billed to your API key.'
+              : 'When you open your tutor, you’ll be charged for the greeting.',
           style: small,
         ),
       if (data.keys.isNotEmpty) ...[
         const SizedBox(height: 6),
-        Text('Your provider checks the key when you use it.', style: small),
+        Text('The key is checked when you use it.', style: small),
       ],
       const SizedBox(height: 14),
       _addButton(study, data),
@@ -1009,8 +1018,8 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
         ),
         Text(
           data.logging
-              ? 'We save full AI requests and replies to improve the tutor. Turn this off to stop new logs. Past logs stay until you delete your account. Audio needs separate permission.'
-              : 'We won’t log new AI requests or replies. You can still revisit your lessons. Past logs stay until you delete your account. Audio needs separate permission.',
+              ? 'We save full AI requests and replies to improve the tutor. Turn this off to stop new logs. Past logs stay until you delete your account. We don’t save audio.'
+              : 'We won’t log new AI requests or replies. You can still revisit your lessons. Past logs stay until you delete your account. We don’t save audio.',
           style: TextStyle(color: study.muted, fontSize: 15),
         ),
       ],
@@ -1176,7 +1185,7 @@ class _ProviderPicker extends StatelessWidget {
                           ),
                           if (hint != null)
                             Text(
-                              '•••• $hint',
+                              'Key ending in $hint',
                               style: TextStyle(
                                 color: study.muted,
                                 fontSize: 14,
@@ -1216,6 +1225,7 @@ class _Payer extends StatelessWidget {
     required this.title,
     required this.details,
     required this.onChoose,
+    this.only = false,
     this.waitingForRefill = false,
     this.actions = const [],
   });
@@ -1223,81 +1233,111 @@ class _Payer extends StatelessWidget {
   final String title;
   final List<Widget> details, actions;
   final VoidCallback? onChoose;
+
+  /// There is nothing to choose between, so a named button opens the tutor.
+  final bool only;
   final bool waitingForRefill;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: study.sheet,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
-      side: BorderSide(color: study.line, width: 1.5),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) {
+    final about = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        MergeSemantics(
-          child: Semantics(
-            button: true,
-            enabled: onChoose != null,
-            child: InkWell(
-              onTap: onChoose,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  18,
-                  16,
-                  16,
-                  actions.isEmpty ? 16 : 8,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: TextStyle(
-                              color: study.ink,
-                              fontSize: 19,
-                              height: 1.3,
-                              fontWeight: FontWeight.w700,
+        Text(
+          title,
+          style: TextStyle(
+            color: study.ink,
+            fontSize: 19,
+            height: 1.3,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        ...details,
+      ],
+    );
+    return Material(
+      color: study.sheet,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: study.line, width: 1.5),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (only)
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                18,
+                16,
+                18,
+                actions.isEmpty ? 18 : 8,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  about,
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: onChoose,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: study.accent,
+                      foregroundColor: study.onAccent,
+                      minimumSize: const Size(64, 52),
+                    ),
+                    child: const Text('Open tutor'),
+                  ),
+                ],
+              ),
+            )
+          else
+            MergeSemantics(
+              child: Semantics(
+                button: true,
+                enabled: onChoose != null,
+                child: InkWell(
+                  onTap: onChoose,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      18,
+                      16,
+                      16,
+                      actions.isEmpty ? 16 : 8,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(child: about),
+                        const SizedBox(width: 16),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: onChoose == null ? study.line : study.accent,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: Icon(
+                              waitingForRefill
+                                  ? Icons.schedule_rounded
+                                  : Icons.arrow_forward_rounded,
+                              color: onChoose == null
+                                  ? study.muted
+                                  : study.onAccent,
                             ),
                           ),
-                          ...details,
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: onChoose == null ? study.line : study.accent,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Icon(
-                          waitingForRefill
-                              ? Icons.schedule_rounded
-                              : Icons.arrow_forward_rounded,
-                          color: onChoose == null
-                              ? study.muted
-                              : study.onAccent,
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-        if (actions.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(6, 0, 6, 4),
-            child: Wrap(children: actions),
-          ),
-      ],
-    ),
-  );
+          if (actions.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 0, 6, 4),
+              child: Wrap(children: actions),
+            ),
+        ],
+      ),
+    );
+  }
 }
