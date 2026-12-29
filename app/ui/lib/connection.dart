@@ -302,7 +302,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
         surfaceTintColor: Colors.transparent,
         title: Text('Remove your ${target.label} key?', style: study.title(24)),
         content: Text(
-          'Lessons that use it stop until you save a ${target.label} key again.',
+          'Lessons that use it stop until you save your ${target.label} key again.',
           style: TextStyle(color: study.ink, fontSize: 16, height: 1.45),
         ),
         actions: [
