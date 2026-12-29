@@ -361,7 +361,7 @@ void main() {
         }),
       );
       final answer = SpokenAnswer()
-        ..keep('up the ramp', (bytes: photo, type: 'audio/mp4'));
+        ..keep('up the ramp', (bytes: photo, type: 'audio/mp4'), 'up the ramp');
       const text = 'It points up the ramp.';
       expect(await lessons.record(answer, text), isEmpty);
       expect(handed, isEmpty);

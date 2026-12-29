@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -77,13 +78,38 @@ class SpokenAnswer extends ChangeNotifier {
 
   /// How many recordings the server takes with one answer.
   static const most = 10;
-  final _said = <({String words, VoiceSound sound})>[];
+  final _said = <({String words, VoiceSound sound, int times})>[];
 
-  void keep(String words, VoiceSound sound) {
+  /// Keeps the [sound] of [words], which now stand in [draft].
+  void keep(String words, VoiceSound sound, String draft) {
     if (words.isEmpty) return;
-    _said.add((words: words, sound: sound));
+    _said.add((words: words, sound: sound, times: 0));
     if (_said.length > most) _said.removeAt(0);
+    _count(draft);
   }
+
+  /// Lets go of every recording whose words were taken out of [draft]. Words
+  /// that stand there more than once say nothing about which of them were
+  /// spoken, so losing any one of them counts.
+  void follow(String draft) {
+    _said.removeWhere((said) => !_holds(draft, said));
+    _count(draft);
+  }
+
+  void _count(String draft) {
+    for (final (at, said) in _said.indexed) {
+      _said[at] = (
+        words: said.words,
+        sound: said.sound,
+        times: said.words.allMatches(draft).length,
+      );
+    }
+  }
+
+  static bool _holds(
+    String text,
+    ({String words, VoiceSound sound, int times}) said,
+  ) => said.words.allMatches(text).length >= math.max(1, said.times);
 
   void clear() => _said.clear();
 
@@ -97,8 +123,8 @@ class SpokenAnswer extends ChangeNotifier {
 
   /// The recordings that belong with the answer [text], oldest first.
   List<VoiceSound> of(String text) => [
-    for (final (:words, :sound) in _said)
-      if (text.contains(words)) sound,
+    for (final said in _said)
+      if (_holds(text, said)) said.sound,
   ];
 }
 
@@ -154,11 +180,8 @@ class VoiceDevice {
   }
 
   /// Completes with whether the microphone is on for this session.
-  Future<bool> start(VoiceListener listener, SpokenAnswer answer) => _open(
-    listener,
-    'start',
-    {'record': answer.hears, 'payer': answer.payer},
-  );
+  Future<bool> start(VoiceListener listener, SpokenAnswer answer) =>
+      _open(listener, 'start', {'record': answer.hears, 'payer': answer.payer});
 
   Future<bool> speak(VoiceListener listener, String text) =>
       _open(listener, 'speak', {'text': text});
@@ -396,8 +419,10 @@ class VoiceController extends ChangeNotifier {
     _patience = null;
   }
 
-  void _emptied() {
-    if (!_spoken || dictating || _source!.text.trim().isNotEmpty) return;
+  void _changed() {
+    if (!_spoken || dictating) return;
+    answer.follow(_source!.text);
+    if (_source!.text.trim().isNotEmpty) return;
     _spoken = false;
     answer.clear();
     notifyListeners();
@@ -405,7 +430,7 @@ class VoiceController extends ChangeNotifier {
 
   /// Another draft takes the place of the one that was spoken in.
   void changeDraft() {
-    _source?.removeListener(_emptied);
+    _source?.removeListener(_changed);
     _source = null;
     _spoken = false;
     answer.clear();
@@ -427,8 +452,8 @@ class VoiceController extends ChangeNotifier {
     _words = '';
     if (text.trim().isEmpty) answer.clear();
     _spoken = _spokenBefore = _spoken && text.trim().isNotEmpty;
-    _source?.removeListener(_emptied);
-    _source = draft..addListener(_emptied);
+    _source?.removeListener(_changed);
+    _source = draft..addListener(_changed);
     _draft = draft..addListener(_edited);
     _become(VoicePhase.starting);
     final on = await _device.start(_listener, answer);
@@ -611,7 +636,7 @@ class VoiceController extends ChangeNotifier {
         _write(text.trim());
         if (_phase == VoicePhase.starting) _become(VoicePhase.listening);
       case VoiceRecorded(:final sound):
-        if (dictating) answer.keep(_words, sound);
+        if (dictating) answer.keep(_words, sound, _source!.text);
       case VoiceEnded(:final complete):
         final heard = dictating && _written != _original.text;
         final send = heard && complete ? _handOver : null;
@@ -661,7 +686,7 @@ class VoiceController extends ChangeNotifier {
     answer.removeListener(notifyListeners);
     _endPatience();
     _release();
-    _source?.removeListener(_emptied);
+    _source?.removeListener(_changed);
     _device.cancel(_listener);
     super.dispose();
   }

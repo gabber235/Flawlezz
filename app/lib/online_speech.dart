@@ -253,9 +253,10 @@ class LiveWords {
     if (_length == _written || _pieces.isEmpty) return true;
     final part = _part();
     if (_silent(part)) return true;
-    for (var tries = 0; tries < 2; tries++) {
+    for (var tries = 0; tries < 2 && !_cancelled; tries++) {
       try {
-        _tell(await _write(speechWav(_padded(part))));
+        final text = await _write(speechWav(_padded(part)));
+        if (!_cancelled) _tell(text);
         return true;
       } on Exception {
         // Once more. The learner is waiting, so not for long.

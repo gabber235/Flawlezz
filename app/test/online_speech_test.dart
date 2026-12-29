@@ -129,6 +129,30 @@ void main() {
     expect(voice.answer.of('Up the ramp'), isEmpty);
   });
 
+  testWidgets('taking out either of two equal words lets go of the voice', (
+    tester,
+  ) async {
+    final said = SpokenAnswer()
+      ..plan(payer: 'trial', hears: true, written: true);
+    final voice = VoiceController(VoiceDevice(), said);
+    final draft = TextEditingController(text: 'yes');
+    addTearDown(voice.dispose);
+    answer = (_) async => 'yes';
+    await voice.dictate(draft);
+    await tester.pump();
+    microphone.hear!(sound(2));
+    await tester.pump();
+    voice.stop();
+    await tester.pump(const Duration(seconds: 2));
+    expect(draft.text, 'yes yes');
+    expect(said.of(draft.text), hasLength(1));
+    draft.text = 'yes';
+    expect(said.of(draft.text), isEmpty);
+    // Typing it again does not bring the voice back.
+    draft.text = 'yes yes';
+    expect(said.of(draft.text), isEmpty);
+  });
+
   testWidgets('a tutor that cannot hear gets no recording', (tester) async {
     final (voice, draft) = await listening(tester, hears: false);
     microphone.hear!(sound(2));
@@ -266,6 +290,23 @@ void main() {
       }
     },
   );
+
+  test('nothing goes online any more after a discard', () async {
+    final asked = Completer<String>();
+    var requests = 0;
+    final said = <String>[];
+    final words = LiveWords((wav) {
+      requests++;
+      return asked.future;
+    }, said.add);
+    words.add(sound(.3));
+    final finished = words.finish();
+    words.cancel();
+    asked.completeError(Exception('offline'));
+    await finished;
+    expect(requests, 1);
+    expect(said, isEmpty);
+  });
 
   test('a short yes is long enough to be recognized', () async {
     var length = 0.0;
