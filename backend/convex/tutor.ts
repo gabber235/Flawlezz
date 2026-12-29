@@ -15,6 +15,7 @@ import { trialModel, tutorModel } from "./models.ts";
 import { profileSection } from "./profile.ts";
 import { homeInstructions, tutorInstructions } from "./prompt.ts";
 import { tutorContext } from "./recall.ts";
+import { namingRefusals } from "./refusals.ts";
 import { scriptedTutor } from "./scripted.ts";
 import {
 	drawDiagram,
@@ -101,7 +102,7 @@ export const reply = tutor.generateAction<object, DataModel, ToolSet>({
 			await ctx.runQuery(internal.profile.ofUser, { userId: found.userId });
 		const home = found.place === "home";
 		return {
-			model: await modelFor(ctx, found),
+			model: namingRefusals(await modelFor(ctx, found)),
 			// The profile goes last: it changes rarely, and only the end of the instructions.
 			instructions: [
 				home ? homeInstructions : tutorInstructions,

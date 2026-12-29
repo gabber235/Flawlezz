@@ -10,6 +10,7 @@ import { getToolName, isToolUIPart } from "ai";
 import type { PaginationOptions } from "convex/server";
 import { components } from "./_generated/api.js";
 import type { QueryCtx } from "./_generated/server.js";
+import { type Refusal, refusalIn } from "./refusals.ts";
 import { activityOf, type Question, questionIn } from "./tools.ts";
 
 /** A question as plain text, for an app that does not draw questions. */
@@ -131,6 +132,7 @@ export async function shownMessages(
 		threadId: string;
 		openingMessageId?: string;
 		stoppedOrder?: number;
+		trial?: boolean;
 	},
 	args: { paginationOpts: PaginationOptions; streamArgs?: StreamArgs },
 ) {
@@ -149,5 +151,28 @@ export async function shownMessages(
 		streams: shownStreams(streams),
 		// The turn the learner stopped: no reply to it is coming.
 		stopped: stoppedOrder ?? null,
+		// Why the provider would not answer the last turn, or null.
+		refusal:
+			page.page.at(-1)?.status === "failed"
+				? await lastRefusal(ctx, conversation)
+				: null,
 	};
+}
+
+/** On a trial the key is ours, so all the learner can do is wait. */
+async function lastRefusal(
+	ctx: QueryCtx,
+	{ threadId, trial }: { threadId: string; trial?: boolean },
+): Promise<Refusal | null> {
+	const { page } = await ctx.runQuery(
+		components.agent.messages.listMessagesByThreadId,
+		{
+			threadId,
+			order: "desc",
+			statuses: ["failed"],
+			paginationOpts: { numItems: 1, cursor: null },
+		},
+	);
+	const refusal = refusalIn(page[0]?.error);
+	return refusal && trial && refusal !== "busy" ? "outage" : refusal;
 }
