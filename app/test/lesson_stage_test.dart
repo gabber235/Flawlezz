@@ -81,6 +81,7 @@ void main() {
   Exchange turn(int order, String reply, {String request = 'Why?'}) => (
     order: order,
     picture: null,
+    material: null,
     request: request,
     question: null,
     reply: reply,
@@ -109,6 +110,7 @@ void main() {
         (
           order: 0,
           picture: null,
+          material: null,
           request: '',
           reply: '',
           question: StudyQuestion(kind: 'number', prompt: 'When?', unit: 's'),

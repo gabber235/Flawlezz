@@ -18,6 +18,7 @@ import 'connections.dart';
 import 'home_session.dart';
 import 'lesson_session.dart';
 import 'lessons.dart';
+import 'library.dart';
 import 'network_lesson.dart';
 import 'scene_draft.dart';
 import 'text_size.dart';
@@ -540,6 +541,14 @@ class _GateState extends State<_Gate> {
           pictures: widget.pictures,
           provider: selected,
           threadId: threadId,
+          library: ({required add, required back, required onExpired}) =>
+              LibraryScreen(
+                auth: widget.auth,
+                provider: selected,
+                add: add,
+                back: back,
+                onExpired: onExpired,
+              ),
           title: title,
           opening: rejectedDraft,
           tutorFirst: tutorFirst,

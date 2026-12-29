@@ -6,6 +6,8 @@ import 'package:learner_ui/connection.dart';
 import 'package:learner_ui/keys.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:learner_ui/lesson_wrap.dart';
+import 'package:learner_ui/covered.dart';
+import 'package:learner_ui/library.dart' show SavedSource;
 import 'package:learner_ui/picture.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,7 +20,16 @@ import 'scene_draft.dart';
 import 'scene_session.dart';
 
 /// What the learner had ready when a lesson could not take it.
-typedef Unsent = ({String text, Uint8List? picture});
+typedef Unsent = ({String text, Uint8List? picture, SavedSource? material});
+
+/// The learner's Library over the lesson, to pick a text that goes with their
+/// next message.
+typedef LibraryPicker =
+    Widget Function({
+      required ValueChanged<SavedSource> add,
+      required VoidCallback back,
+      required VoidCallback onExpired,
+    });
 
 /// One authenticated lesson. Supply a threadId to resume without starting one.
 class LessonSession extends StatefulWidget {
@@ -32,6 +43,7 @@ class LessonSession extends StatefulWidget {
     this.title,
     this.opening,
     this.pictures,
+    this.library,
     this.tutorFirst = false,
     this.scenes = configuredScenes,
     this.drafts,
@@ -51,6 +63,9 @@ class LessonSession extends StatefulWidget {
 
   /// Where a picture can come from, on this device unless a test says so.
   final List<PictureSource>? pictures;
+
+  /// Without it no text can be added.
+  final LibraryPicker? library;
   final bool tutorFirst;
 
   /// Whether this lesson has a workbench. Without one nothing is fetched.
@@ -89,6 +104,10 @@ class _LessonSessionState extends State<LessonSession> {
       final bytes => (bytes: bytes, upload: null, text: ''),
     },
   );
+
+  /// The Library text that goes with the draft.
+  late SavedSource? material = widget.opening?.material;
+  bool picking = false;
   late String? thread = widget.threadId;
   late final PictureSource _drawing = (
     label: 'Attach my drawing',
@@ -133,7 +152,7 @@ class _LessonSessionState extends State<LessonSession> {
   bool asking = false;
 
   // Match a new learner row, even when two answers have identical text.
-  ({int after, String text, String? picture})? pending;
+  ({int after, String text, String? picture, SavedSource? material})? pending;
   bool uncertain = false;
   bool retryReply = false;
 
@@ -274,8 +293,10 @@ class _LessonSessionState extends State<LessonSession> {
         rejectedDraft:
             !expired &&
                 phase == LessonPhase.blocked &&
-                (draft.text.trim().isNotEmpty || picture.held)
-            ? (text: draft.text, picture: picture.bytes)
+                (draft.text.trim().isNotEmpty ||
+                    picture.held ||
+                    material != null)
+            ? (text: draft.text, picture: picture.bytes, material: material)
             : null,
       );
     }
@@ -327,7 +348,7 @@ class _LessonSessionState extends State<LessonSession> {
         write != null ||
         phase != LessonPhase.ready ||
         picture.reading ||
-        (text.isEmpty && !picture.held)) {
+        (text.isEmpty && !picture.held && material == null)) {
       return;
     }
     // A phone keyboard makes room for the reply.
@@ -342,8 +363,22 @@ class _LessonSessionState extends State<LessonSession> {
     });
   }
 
+  /// A lesson sends every text it has to the tutor on each turn, so the server
+  /// takes no more than this.
+  static const _mostTexts = 3;
+
+  void _pickMaterial() {
+    if (exchanges.where((e) => e.material != null).length >= _mostTexts) {
+      setState(() => notice = MaterialFailure.lessonFull.message);
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() => picking = true);
+  }
+
   Future<void> _submit(String text) async {
     try {
+      final added = material;
       final shown = await picture.upload(text, widget.lessons.upload);
       if (!active) return;
       thread ??= await widget.lessons.start(widget.provider);
@@ -357,8 +392,14 @@ class _LessonSessionState extends State<LessonSession> {
         after: exchanges.lastOrNull?.order ?? -1,
         text: text,
         picture: shown?.url,
+        material: added,
       );
-      await widget.lessons.send(thread!, text, picture: shown?.name);
+      await widget.lessons.send(
+        thread!,
+        text,
+        picture: shown?.name,
+        material: added?.id,
+      );
       if (!active) return;
       if (feed == null) {
         await _watch();
@@ -375,6 +416,18 @@ class _LessonSessionState extends State<LessonSession> {
       setState(() {
         phase = LessonPhase.ready;
         notice = reason.message;
+      });
+    } on MaterialFailure catch (reason) {
+      // Nothing was sent. The words and picture can still go without the text.
+      if (!active) return;
+      pending = null;
+      material = null;
+      if (phase == LessonPhase.interrupted) return;
+      setState(() {
+        phase = LessonPhase.ready;
+        notice = reason == MaterialFailure.removed
+            ? 'This text was deleted from your Library. Choose another text.'
+            : reason.message;
       });
     } on LessonRejection catch (reason) {
       if (!active) return;
@@ -579,6 +632,7 @@ class _LessonSessionState extends State<LessonSession> {
           order: turn.order,
           request: turn.text,
           picture: turn.picture,
+          material: turn.material,
           reply: '',
           question: null,
         ));
@@ -587,6 +641,7 @@ class _LessonSessionState extends State<LessonSession> {
           order: turn.order,
           request: '',
           picture: null,
+          material: null,
           reply: turn.text,
           question: turn.question,
         ));
@@ -596,6 +651,7 @@ class _LessonSessionState extends State<LessonSession> {
           order: last.order,
           request: last.request,
           picture: last.picture,
+          material: last.material,
           question: turn.question ?? last.question,
           reply: [
             if (last.reply.isNotEmpty) last.reply,
@@ -619,11 +675,13 @@ class _LessonSessionState extends State<LessonSession> {
         (e) =>
             e.order > sent.after &&
             e.request == sent.text &&
-            e.picture == sent.picture,
+            e.picture == sent.picture &&
+            e.material == sent.material?.title,
       )) {
         // A delayed write can arrive after the draft became editable again.
         if (draft.text.trim() == sent.text) draft.clear();
         picture.settle([sent.picture]);
+        if (material?.id == sent.material?.id) material = null;
         pending = null;
         uncertain = false;
       } else if (uncertain) {
@@ -644,65 +702,77 @@ class _LessonSessionState extends State<LessonSession> {
   @override
   Widget build(BuildContext context) => AbsorbPointer(
     absorbing: closing,
-    child: LessonStage(
-      openNetwork: (turn) => setState(() => boardTurn = turn),
-      networkTurn: boardTurn?.order,
-      canvas: widget.scenes != SceneMode.off && boardTurn == null
-          ? null
-          : (focusReply) => NetworkLesson(
-              key: board,
-              store: thread == null ? null : widget.drafts?.network(thread!),
-              inLesson: true,
-              turn: boardTurn?.order,
-              diagram: boardTurn?.question?.diagram,
-              setup: boardTurn?.question?.setup ?? NetworkSetup.explore,
-              leave: _askToLeave,
-              onDrawn: () => setState(() => drawn = true),
-              useResult: phase == LessonPhase.ready && write == null
-                  ? (result) {
-                      _addToDraft(result);
-                      focusReply();
-                    }
-                  : null,
-            ),
-      title: widget.title,
-      payment: paymentLabel(widget.provider),
-      tutorFirst: widget.tutorFirst,
-      exchanges: exchanges,
-      activity: activity,
-      phase: write != null ? LessonPhase.sending : phase,
-      retryReply: retryReply,
-      manage: retryReply && fixable ? widget.manage : null,
-      draft: draft,
-      picture: picture,
-      drawing: drawn && board.currentState?.blank == false ? _drawing : null,
-      send: _send,
-      // The first words of the tutor are what the rest answers to.
-      stop:
-          exchanges.every(
-                (e) =>
-                    e.request.isEmpty && e.reply.isEmpty && e.picture == null,
-              ) ||
-              exchanges.last.order == stopping
-          ? null
-          : _stop,
-      reconnect: _reconnect,
-      leave: _goHome,
-      finish: thread == null ? null : _finish,
-      finishing: finishing,
-      notice: settling && write == null
-          ? 'Saving your circuit before you leave…'
-          : notice,
-      bench: switch (scene) {
-        null => null,
-        final open => SceneBench(
-          sync: open,
-          // A write in progress still has to recognize its own text.
-          addToDraft: phase == LessonPhase.ready && write == null
-              ? _addToDraft
-              : null,
-        ),
-      },
+    child: Covered(
+      over: picking
+          ? widget.library!(
+              add: (source) => setState(() {
+                material = source;
+                picking = false;
+              }),
+              back: () => setState(() => picking = false),
+              onExpired: () => _leave(sessionExpired: true),
+            )
+          : null,
+      under: LessonStage(
+        openNetwork: (turn) => setState(() => boardTurn = turn),
+        networkTurn: boardTurn?.order,
+        canvas: widget.scenes != SceneMode.off && boardTurn == null
+            ? null
+            : (focusReply) => NetworkLesson(
+                key: board,
+                store: thread == null ? null : widget.drafts?.network(thread!),
+                inLesson: true,
+                turn: boardTurn?.order,
+                diagram: boardTurn?.question?.diagram,
+                setup: boardTurn?.question?.setup ?? NetworkSetup.explore,
+                leave: _askToLeave,
+                onDrawn: () => setState(() => drawn = true),
+                useResult: phase == LessonPhase.ready && write == null
+                    ? (result) {
+                        _addToDraft(result);
+                        focusReply();
+                      }
+                    : null,
+              ),
+        title: widget.title,
+        payment: paymentLabel(widget.provider),
+        tutorFirst: widget.tutorFirst,
+        exchanges: exchanges,
+        activity: activity,
+        phase: write != null ? LessonPhase.sending : phase,
+        retryReply: retryReply,
+        manage: retryReply && fixable ? widget.manage : null,
+        draft: draft,
+        picture: picture,
+        material: material?.title,
+        addMaterial: widget.library == null ? null : _pickMaterial,
+        dropMaterial: () => setState(() => material = null),
+        drawing: drawn && board.currentState?.blank == false ? _drawing : null,
+        send: _send,
+        // The first words of the tutor are what the rest answers to.
+        stop:
+            exchanges.every((e) => !e.answered && e.reply.isEmpty) ||
+                exchanges.last.order == stopping
+            ? null
+            : _stop,
+        reconnect: _reconnect,
+        leave: _goHome,
+        finish: thread == null ? null : _finish,
+        finishing: finishing,
+        notice: settling && write == null
+            ? 'Saving your circuit before you leave…'
+            : notice,
+        bench: switch (scene) {
+          null => null,
+          final open => SceneBench(
+            sync: open,
+            // A write in progress still has to recognize its own text.
+            addToDraft: phase == LessonPhase.ready && write == null
+                ? _addToDraft
+                : null,
+          ),
+        },
+      ),
     ),
   );
 }

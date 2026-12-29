@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'added_text.dart';
 import 'home_palette.dart';
 import 'keys.dart';
 import 'lesson_canvas.dart';
@@ -26,13 +27,17 @@ typedef Exchange = ({
 
   /// Where the picture shown with [request] can be loaded from.
   String? picture,
+
+  /// The title of the Library text added to [request].
+  String? material,
   String reply,
   StudyQuestion? question,
 });
 
 extension Answered on Exchange {
   /// Whether the learner said or showed something to get this reply.
-  bool get answered => request.isNotEmpty || picture != null;
+  bool get answered =>
+      request.isNotEmpty || picture != null || material != null;
 }
 
 enum LessonPhase { ready, sending, connecting, writing, interrupted, blocked }
@@ -65,6 +70,9 @@ class LessonStage extends StatefulWidget {
     this.canvas,
     this.networkTurn,
     this.picture,
+    this.material,
+    this.addMaterial,
+    this.dropMaterial,
     this.drawing,
   });
 
@@ -103,6 +111,13 @@ class LessonStage extends StatefulWidget {
 
   /// The picture that goes with the draft. Without it none can be added.
   final PictureDraft? picture;
+
+  /// The title of the Library text that goes with the draft.
+  final String? material;
+
+  /// Opens the Library to pick one. Without it none can be added.
+  final VoidCallback? addMaterial;
+  final VoidCallback? dropMaterial;
 
   /// Adds what the learner just drew, while they have not shown it yet.
   final PictureSource? drawing;
@@ -149,7 +164,9 @@ class _LessonStageState extends State<LessonStage> {
   };
 
   bool get _unsent =>
-      widget.draft.text.trim().isNotEmpty || widget.picture?.held == true;
+      widget.draft.text.trim().isNotEmpty ||
+      widget.picture?.held == true ||
+      widget.material != null;
 
   @override
   void initState() {
@@ -311,6 +328,7 @@ class _LessonStageState extends State<LessonStage> {
                 ? 'Opening your lesson…'
                 : 'What would you like to learn?',
             picture: null,
+            material: null,
             question: null,
           );
       const chalk = Study.board();
@@ -353,6 +371,10 @@ class _LessonStageState extends State<LessonStage> {
                           width: phone ? 104 : 176,
                           height: phone ? 78 : 132,
                         ),
+                        const SizedBox(height: 8),
+                      ],
+                      if (turn.material case final title?) ...[
+                        AddedText(title),
                         const SizedBox(height: 8),
                       ],
                       if (turn.request.isNotEmpty) ...[
@@ -931,6 +953,11 @@ class _LessonStageState extends State<LessonStage> {
       // A lesson can also stop after the answer was sent.
       if (widget.picture case final picture?)
         PictureTray(draft: picture, enabled: false),
+      if (widget.material case final title?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: AddedText(title),
+        ),
       if (widget.draft.text.trim().isNotEmpty) ...[
         TextField(
           readOnly: true,
@@ -1022,6 +1049,10 @@ class _LessonStageState extends State<LessonStage> {
             enabled: _writable,
             size: compact ? 52 : 72,
           ),
+        _Waiting(
+          title: widget.material,
+          remove: _writable ? widget.dropMaterial : null,
+        ),
         ShiftEnter(
           draft: widget.draft,
           child: PastePicture(
@@ -1110,6 +1141,17 @@ class _LessonStageState extends State<LessonStage> {
           color: _voiceAccent(study),
           enabled: _writable,
           marked: narrow && widget.drawing != null,
+          others: [
+            if (widget.addMaterial case final add?)
+              (
+                label: 'Study material',
+                icon: Icons.menu_book_outlined,
+                go: () {
+                  voice.silence();
+                  add();
+                },
+              ),
+          ],
         ),
       ],
       IgnorePointer(
@@ -1229,4 +1271,34 @@ class _WorkingKey extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The Library text that goes along with the answer, while there is one.
+class _Waiting extends StatelessWidget {
+  const _Waiting({required this.title, required this.remove});
+  final String? title;
+  final VoidCallback? remove;
+
+  @override
+  Widget build(BuildContext context) {
+    final slip = switch (title) {
+      null => const SizedBox(width: double.infinity),
+      final title => Padding(
+        padding: const EdgeInsets.only(top: 4, bottom: 8),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          heightFactor: 1,
+          child: AddedText(title, waiting: true, remove: remove),
+        ),
+      ),
+    };
+    return MediaQuery.disableAnimationsOf(context)
+        ? slip
+        : AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.bottomCenter,
+            child: slip,
+          );
+  }
 }

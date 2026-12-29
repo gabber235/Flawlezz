@@ -10,6 +10,7 @@ import 'package:learner/lesson_session.dart';
 import 'package:learner/lessons.dart';
 import 'package:learner/scene_draft.dart';
 import 'package:learner/scene_session.dart';
+import 'package:learner_ui/library.dart' show SavedSource;
 import 'package:learner_ui/lesson_canvas.dart';
 import 'package:learner_ui/lesson_notebook.dart';
 import 'package:learner_ui/composition/audible_workbench.dart';
@@ -74,7 +75,8 @@ class _Lessons extends Fake implements Lessons {
   }
 
   late StreamController<List<Turn>> controller;
-  LessonRejection? rejection;
+  Exception? rejection;
+  final materials = <String?>[];
   bool loseResponse = false;
   Completer<void>? cancel;
   Completer<String>? starting;
@@ -97,9 +99,15 @@ class _Lessons extends Fake implements Lessons {
   }
 
   @override
-  Future<void> send(String threadId, String text, {String? picture}) async {
+  Future<void> send(
+    String threadId,
+    String text, {
+    String? picture,
+    String? material,
+  }) async {
     expect(threadId, 'thread');
     sends.add(text);
+    materials.add(material);
     await sending?.future;
     if (rejection case final reason?) throw reason;
     if (loseResponse) throw AuthFailure.unavailable;
@@ -123,13 +131,14 @@ Auth testAuth() => Auth(
   deployment: Uri.parse('https://api.example.test'),
 );
 
-Turn request(int order, String text) => (
+Turn request(int order, String text, {String? material}) => (
   order: order,
   step: 0,
   text: text,
   activity: null,
   question: null,
   picture: null,
+  material: material,
   streaming: false,
   speaker: Speaker.learner,
 );
@@ -140,6 +149,7 @@ Turn reply(int order, String text, {bool live = false, int step = 1}) => (
   activity: null,
   question: null,
   picture: null,
+  material: null,
   streaming: live,
   speaker: Speaker.tutor,
 );
@@ -157,6 +167,7 @@ void main() {
     SceneMode scenes = SceneMode.off,
     SceneDrafts? drafts,
     SceneCheckpoint? savedScene,
+    LibraryPicker? library,
   }) async {
     lessons = _Lessons()..savedScene = savedScene;
     left = null;
@@ -182,8 +193,11 @@ void main() {
             provider: 'trial',
             scenes: scenes,
             drafts: drafts,
+            library: library,
             threadId: resume ? 'thread' : null,
-            opening: resume ? null : (text: 'Shadows', picture: null),
+            opening: resume
+                ? null
+                : (text: 'Shadows', picture: null, material: null),
             onStarted: onStarted ?? (_) async {},
             onLeave: ({required expired, required finished, rejectedDraft}) {
               done = finished;
@@ -201,6 +215,132 @@ void main() {
     await t.tap(finder);
     await t.pumpAndSettle();
   }
+
+  group('a Library text in a lesson', () {
+    final soil = (
+      id: 'soil',
+      title: 'Soil and water',
+      characters: 2400,
+      addedAt: DateTime(2026, 12, 3),
+    );
+    Widget picker({
+      required ValueChanged<SavedSource> add,
+      required VoidCallback back,
+      required VoidCallback onExpired,
+    }) => Column(
+      children: [
+        TextButton(onPressed: () => add(soil), child: const Text('pick')),
+        TextButton(onPressed: back, child: const Text('go back')),
+      ],
+    );
+    final waiting = find.byTooltip('Remove from message');
+    Future<void> choose(WidgetTester t) async {
+      await tap(t, find.byTooltip('Add a picture or study material'));
+      await tap(t, find.text('Study material'));
+    }
+
+    Future<void> answered(WidgetTester t) async {
+      await open(t, resume: true, wide: true, library: picker);
+      lessons.controller.add([request(0, 'Hi'), reply(0, 'What next?')]);
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('waits with the draft, goes along once, and shows with it', (
+      t,
+    ) async {
+      await answered(t);
+      await t.enterText(find.byType(TextField), 'Why clay?');
+      await choose(t);
+      await tap(t, find.text('go back'));
+      expect(waiting, findsNothing);
+      await choose(t);
+      await tap(t, find.text('pick'));
+      expect(waiting, findsOneWidget);
+      expect(find.text('Why clay?'), findsOneWidget);
+      await tap(t, find.byTooltip('Send answer'));
+      expect(lessons.sends, ['Why clay?']);
+      expect(lessons.materials, ['soil']);
+
+      lessons.controller.add([
+        request(0, 'Hi'),
+        reply(0, 'What next?'),
+        request(1, 'Why clay?', material: 'Soil and water'),
+        reply(1, 'It holds water.'),
+      ]);
+      await t.pumpAndSettle();
+      expect(waiting, findsNothing);
+      expect(find.text('Soil and water'), findsOneWidget);
+      await t.enterText(find.byType(TextField), 'And sand?');
+      await t.pump();
+      await tap(t, find.byTooltip('Send answer'));
+      expect(lessons.materials, ['soil', null]);
+    });
+
+    testWidgets('can be taken away, or sent without words', (t) async {
+      await answered(t);
+      VoidCallback? send() => t
+          .widget<IconButton>(
+            find.ancestor(
+              of: find.byTooltip('Send answer'),
+              matching: find.byType(IconButton),
+            ),
+          )
+          .onPressed;
+      await choose(t);
+      await tap(t, find.text('pick'));
+      expect(send(), isNotNull);
+      await tap(t, find.byTooltip('Remove from message'));
+      expect(waiting, findsNothing);
+      expect(send(), isNull);
+      await choose(t);
+      await tap(t, find.text('pick'));
+      await tap(t, find.byTooltip('Send answer'));
+      expect(lessons.sends, ['']);
+      expect(lessons.materials, ['soil']);
+    });
+
+    testWidgets('that was deleted leaves the words to send', (t) async {
+      await answered(t);
+      await t.enterText(find.byType(TextField), 'Why clay?');
+      await choose(t);
+      await tap(t, find.text('pick'));
+      lessons.rejection = MaterialFailure.removed;
+      await tap(t, find.byTooltip('Send answer'));
+      expect(waiting, findsNothing);
+      expect(find.textContaining('This text was deleted'), findsOneWidget);
+      expect(find.text('Why clay?'), findsOneWidget);
+      lessons.rejection = null;
+      await tap(t, find.byTooltip('Send answer'));
+      expect(lessons.materials, ['soil', null]);
+    });
+
+    testWidgets('is not offered a fourth time', (t) async {
+      await open(t, resume: true, wide: true, library: picker);
+      lessons.controller.add([
+        for (var i = 0; i < 3; i++) ...[
+          request(i, 'Why?', material: 'Text $i'),
+          reply(i, 'Because.'),
+        ],
+      ]);
+      await t.pumpAndSettle();
+      await choose(t);
+      expect(find.text('pick'), findsNothing);
+      expect(find.textContaining('already has three texts'), findsOneWidget);
+    });
+
+    testWidgets('goes along to a new lesson when this one is blocked', (
+      t,
+    ) async {
+      await answered(t);
+      await choose(t);
+      await tap(t, find.text('pick'));
+      lessons.rejection = LessonRejection.exhausted;
+      await tap(t, find.byTooltip('Send answer'));
+      expect(find.text('Soil and water'), findsOneWidget);
+      await tap(t, find.text('Choose a connection'));
+      expect(carried?.material, soil);
+    });
+  });
 
   testWidgets('a sketch made before the first send stays on the new lesson', (
     t,
@@ -262,6 +402,7 @@ void main() {
         activity: null,
         question: diagram,
         picture: null,
+        material: null,
         streaming: false,
         speaker: Speaker.tutor,
       ),
@@ -341,6 +482,7 @@ void main() {
           activity: null,
           question: exercise,
           picture: null,
+          material: null,
           streaming: false,
           speaker: Speaker.tutor,
         ),
@@ -451,6 +593,7 @@ void main() {
             text: '',
             activity: null,
             picture: null,
+            material: null,
             streaming: false,
             speaker: Speaker.tutor,
             question: StudyQuestion.tryParse({

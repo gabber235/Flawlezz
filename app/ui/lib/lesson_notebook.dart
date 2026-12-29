@@ -6,6 +6,7 @@ import 'home_palette.dart';
 import 'lesson.dart' show Answered, Exchange;
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
+import 'added_text.dart';
 import 'picture.dart';
 import 'study.dart';
 import 'sources.dart';
@@ -220,7 +221,15 @@ class _Row extends StatelessWidget {
           padding: const EdgeInsetsDirectional.only(end: 10),
           child: LearnerPicture(shown, width: 56, height: 42, opens: false),
         ),
-      Expanded(child: _hand(study, base, turn.request)),
+      Expanded(
+        // Without words, what they added stands for the message.
+        child: turn.request.isEmpty && turn.material != null
+            ? Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AddedText(turn.material!),
+              )
+            : _hand(study, base, turn.request),
+      ),
     ],
   );
 

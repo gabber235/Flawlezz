@@ -223,11 +223,18 @@ class Lessons {
 
   /// A lost response can mean the message was saved. Check the subscription
   /// before offering another send. HTTP keeps writes out of socket replay.
-  Future<void> send(String threadId, String text, {String? picture}) async {
+  /// [material] is the id of a Library text that goes along.
+  Future<void> send(
+    String threadId,
+    String text, {
+    String? picture,
+    String? material,
+  }) async {
     await _mutation('lessons:send', {
       'threadId': threadId,
       'text': text,
       'picture': ?picture,
+      'material': ?material,
     });
   }
 
@@ -461,7 +468,13 @@ class _Feed {
                 if (part case {'type': 'text', 'text': String text}) text,
             ].join('\n');
       final picture = row['picture'] as String?;
-      if (text.isEmpty && question == null && picture == null) continue;
+      final material = row['material'] as String?;
+      if (text.isEmpty &&
+          question == null &&
+          picture == null &&
+          material == null) {
+        continue;
+      }
       final (order, step) = _position(row);
       _saved[(order, step)] = (
         order: order,
@@ -469,6 +482,7 @@ class _Feed {
         speaker: speaker,
         text: text,
         picture: picture,
+        material: material,
         streaming: false,
         question: question,
         activity: activity,
@@ -571,6 +585,7 @@ class _Feed {
           speaker: Speaker.tutor,
           text: '',
           picture: null,
+          material: null,
           streaming: true,
           order: order,
           step: step,
@@ -642,6 +657,7 @@ class _Reply {
     speaker: Speaker.tutor,
     text: text.toString(),
     picture: null,
+    material: null,
     streaming: streaming,
     question: null,
     activity: streaming ? activity : null,

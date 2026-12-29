@@ -34,8 +34,9 @@ class Library extends StatefulWidget {
     this.limits,
     this.attach = false,
     this.ask,
+    this.adding = false,
   });
-  final bool attach;
+  final bool attach, adding;
   final TextEditingController? ask;
   final SourceDraft? draft;
   final String? error;
@@ -53,7 +54,7 @@ class LibraryState extends State<Library> {
   final reads = <String, Completer<String>>{};
   final saves = <(SourceDraft, String)>[],
       lessons = <(String, String, String)>[];
-  final deletes = <String>[];
+  final deletes = <String>[], added = <String>[];
   Completer<SourceFile?>? picker;
   Completer<void>? hold;
   LibraryFailure? failure;
@@ -99,10 +100,13 @@ class LibraryState extends State<Library> {
           if (row.id != source.id) row,
       ]);
     },
-    study: (source, key, ask) async {
-      lessons.add((source.id, key, ask));
-      await reach();
-    },
+    add: widget.adding ? (source) => added.add(source.id) : null,
+    study: widget.adding
+        ? null
+        : (source, key, ask) async {
+            lessons.add((source.id, key, ask));
+            await reach();
+          },
   );
 }
 
@@ -711,6 +715,23 @@ void main() {
       expect(value(t, 'Text'), isEmpty);
       expect(pressed(t, 'Choose a file'), isNotNull);
     });
+  });
+
+  testWidgets('during a lesson a text is read, then added to the message', (
+    t,
+  ) async {
+    final library = await show(
+      t,
+      library: const Library(attach: true, adding: true),
+    );
+    await tap(t, find.text('Soil and water'));
+    expect(pressed(t, 'Add to message'), isNull);
+    library.reads['a']!.complete('Clay holds water.');
+    await t.pumpAndSettle();
+    expect(key('Study this'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+    await tap(t, key('Add to message'));
+    expect(library.added, ['a']);
   });
 
   group('attaching from the tutor', () {

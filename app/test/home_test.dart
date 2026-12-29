@@ -22,6 +22,7 @@ const greeting = (
   activity: null,
   question: null,
   picture: null,
+  material: null,
   streaming: false,
 );
 const plan = (
@@ -106,6 +107,7 @@ class Tutor extends LessonFixture {
         activity: null,
         question: null,
         picture: null,
+        material: null,
         streaming: false,
       ),
       (
@@ -116,6 +118,7 @@ class Tutor extends LessonFixture {
         activity: null,
         question: null,
         picture: null,
+        material: null,
         streaming: false,
       ),
     ]);
@@ -694,6 +697,7 @@ void main() {
         activity: null,
         question: null,
         picture: null,
+        material: null,
         streaming: false,
       ),
       (
@@ -704,6 +708,7 @@ void main() {
         activity: null,
         question: null,
         picture: null,
+        material: null,
         streaming: false,
       ),
     ]);
@@ -956,6 +961,7 @@ void main() {
         activity: null,
         question: null,
         picture: null,
+        material: null,
         streaming: false,
       ),
     ];

@@ -378,6 +378,9 @@ enum MaterialFailure implements Exception {
   full('Your Library is full. Remove a text before adding another.'),
   removed(
     'This text is no longer in your Library. Go back and reopen the Library.',
+  ),
+  lessonFull(
+    'This lesson already has three texts. Start a new lesson to use another.',
   );
 
   const MaterialFailure(this.message);
@@ -462,6 +465,8 @@ class Convex {
             throw MaterialFailure.full;
           case 'This material is not in your Library':
             throw MaterialFailure.removed;
+          case 'This lesson already has three texts':
+            throw MaterialFailure.lessonFull;
           case 'Proposal changed':
             throw HomeFailure.changed;
           case 'This lesson is not yours':

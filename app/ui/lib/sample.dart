@@ -77,6 +77,7 @@ class _SampleLessonState extends State<SampleLesson> {
       return (
         order: order,
         picture: null,
+        material: null,
         request: request,
         reply: text,
         question: null,
@@ -85,6 +86,7 @@ class _SampleLessonState extends State<SampleLesson> {
     return (
       order: order,
       picture: null,
+      material: null,
       request: request,
       reply: text.substring(0, split),
       question: StudyQuestion(

@@ -63,6 +63,7 @@ void main() {
     const turn = (
       order: 0,
       picture: null,
+      material: null,
       request: '',
       reply: r'Pressure is $\frac{F}{A}$.',
       question: StudyQuestion(

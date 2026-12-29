@@ -76,14 +76,15 @@ class LibraryStage extends StatefulWidget {
     required this.pick,
     required this.save,
     required this.delete,
-    required this.study,
+    this.study,
+    this.add,
     this.limits = const (title: 120, text: 40000, sources: 100, total: 1000000),
     this.error,
     this.open,
     this.draft,
     this.attach = false,
     this.ask,
-  });
+  }) : assert((study == null) != (add == null));
 
   /// Null while they load, or when loading failed with [error]. Going back to
   /// null drops whatever the learner had open, including an unsaved draft.
@@ -112,7 +113,11 @@ class LibraryStage extends StatefulWidget {
   /// Starts a lesson on a source, then leaves this screen, which stays locked
   /// meanwhile. `ask` is what the learner wants from it, and empty when the
   /// tutor should open the lesson. The key works as it does for [save].
-  final Future<void> Function(SavedSource source, String key, String ask) study;
+  final Future<void> Function(SavedSource source, String key, String ask)?
+  study;
+
+  /// Gives a source to the lesson this was opened from, in place of [study].
+  final ValueChanged<SavedSource>? add;
   final SourceLimits limits;
 
   /// The source to start on.
@@ -122,8 +127,8 @@ class LibraryStage extends StatefulWidget {
   /// in the editor.
   final SourceDraft? draft;
 
-  /// Whether the learner came from the tutor's composer to pick something to
-  /// study. The shelf then offers a file or pasted text directly, and [back]
+  /// Whether the learner came from the tutor's composer to pick something, to
+  /// study or to [add]. The shelf then offers a file or pasted text directly, and [back]
   /// returns to the tutor. Saving and starting stay separate, explicit steps.
   final bool attach;
 
@@ -446,7 +451,7 @@ class _LibraryStageState extends State<LibraryStage> {
     final words = ask.text.trim();
     // The same request again is a retry. With other words it is a new lesson.
     final key = lessonKeys.putIfAbsent((source.id, words), _key);
-    _do(_Work.starting, () => widget.study(source, key, words));
+    _do(_Work.starting, () => widget.study!(source, key, words));
   }
 
   Future<void> _deleteSource(SavedSource source) async {
@@ -870,6 +875,10 @@ class _LibraryStageState extends State<LibraryStage> {
       if (sources != null) ...[
         const SizedBox(height: 10),
         Text(switch ((widget.attach, sources.isEmpty)) {
+          (true, true) when widget.add != null =>
+            'Choose a PDF, text or Markdown file. You can also paste text. Check and save it before you add it to your message.',
+          (true, false) when widget.add != null =>
+            'Open a text to review it before adding it to your message.',
           (true, true) =>
             'Choose a PDF, text or Markdown file. You can also paste text. Check and save it before you start a lesson.',
           (true, false) =>
@@ -987,34 +996,47 @@ class _LibraryStageState extends State<LibraryStage> {
             no: 'Keep it',
           )
         else ...[
-          TextField(
-            controller: ask,
-            readOnly: !idle,
-            minLines: 1,
-            maxLines: 5,
-            keyboardType: TextInputType.multiline,
-            textCapitalization: TextCapitalization.sentences,
-            style: TextStyle(color: s.ink, fontSize: 17, height: 1.4),
-            decoration:
-                _field(
-                  s,
-                  'Message to your tutor (optional)',
-                  null,
-                  'Ask a question or say what you’d like to focus on.',
-                ).copyWith(
-                  // On one line, also on a phone.
-                  helperStyle: TextStyle(color: s.secondary, fontSize: 14),
-                ),
-          ),
-          const SizedBox(height: 16),
-          LessonKey(
-            label: work == _Work.starting ? 'Starting…' : 'Study this',
-            icon: Icons.play_arrow_rounded,
-            tone: KeyTone.accent,
-            onPressed: idle && page.text != null ? () => _study(source) : null,
-          ),
-          const SizedBox(height: 8),
-          _quiet(s, 'New lesson using ${widget.payment}.'),
+          if (widget.add case final add?) ...[
+            LessonKey(
+              label: 'Add to message',
+              icon: Icons.add_rounded,
+              tone: KeyTone.accent,
+              onPressed: idle && page.text != null ? () => add(source) : null,
+            ),
+            const SizedBox(height: 8),
+            _quiet(s, 'Once sent, the tutor uses this text in this lesson.'),
+          ] else ...[
+            TextField(
+              controller: ask,
+              readOnly: !idle,
+              minLines: 1,
+              maxLines: 5,
+              keyboardType: TextInputType.multiline,
+              textCapitalization: TextCapitalization.sentences,
+              style: TextStyle(color: s.ink, fontSize: 17, height: 1.4),
+              decoration:
+                  _field(
+                    s,
+                    'Message to your tutor (optional)',
+                    null,
+                    'Ask a question or say what you’d like to focus on.',
+                  ).copyWith(
+                    // On one line, also on a phone.
+                    helperStyle: TextStyle(color: s.secondary, fontSize: 14),
+                  ),
+            ),
+            const SizedBox(height: 16),
+            LessonKey(
+              label: work == _Work.starting ? 'Starting…' : 'Study this',
+              icon: Icons.play_arrow_rounded,
+              tone: KeyTone.accent,
+              onPressed: idle && page.text != null
+                  ? () => _study(source)
+                  : null,
+            ),
+            const SizedBox(height: 8),
+            _quiet(s, 'New lesson using ${widget.payment}.'),
+          ],
           const SizedBox(height: 14),
           TextButton.icon(
             style: TextButton.styleFrom(
@@ -1331,8 +1353,10 @@ class _LibraryStageState extends State<LibraryStage> {
         const SizedBox(height: 10),
         _quiet(s, '${readingTime(draft.text.runes.length)}. Not saved yet.'),
         const SizedBox(height: 16),
-        const Text(
-          'Check the text before saving. When you start a lesson, your AI provider receives the full text with each turn.',
+        Text(
+          widget.add == null
+              ? 'Check the text before saving. When you start a lesson, your AI provider receives the full text with each turn.'
+              : 'Check the text before saving. Once you send it, your AI provider receives the full text with each turn.',
         ),
         const SizedBox(height: 20),
         ..._trouble(s),

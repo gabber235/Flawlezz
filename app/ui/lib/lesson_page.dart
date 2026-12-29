@@ -9,6 +9,7 @@ import 'lesson.dart' show Answered, Exchange;
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
 import 'observatory.dart';
+import 'added_text.dart';
 import 'picture.dart';
 import 'home_palette.dart';
 import 'study.dart';
@@ -131,6 +132,7 @@ class _LessonPageState extends State<LessonPage> {
             : _Words(
                 turn.request,
                 picture: turn.picture,
+                material: turn.material,
                 size: widget.compact
                     ? 16
                     : roomy
@@ -339,9 +341,9 @@ class _LessonPageState extends State<LessonPage> {
 
 /// The learner's words, in their own hand.
 class _Words extends StatelessWidget {
-  const _Words(this.text, {required this.size, this.picture});
+  const _Words(this.text, {required this.size, this.picture, this.material});
   final String text;
-  final String? picture;
+  final String? picture, material;
   final double size;
 
   @override
@@ -362,7 +364,11 @@ class _Words extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (picture case final shown?) LearnerPicture(shown),
-              if (picture != null && text.isNotEmpty)
+              if (material case final title?) ...[
+                if (picture != null) const SizedBox(height: 10),
+                AddedText(title),
+              ],
+              if ((picture ?? material) != null && text.isNotEmpty)
                 const SizedBox(height: 10),
               if (text.isNotEmpty)
                 Text(

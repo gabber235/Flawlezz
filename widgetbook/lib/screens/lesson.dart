@@ -17,6 +17,7 @@ enum LessonFrame {
   choice,
   order,
   number,
+  material,
   recovered,
   exhausted,
 }
@@ -36,6 +37,8 @@ class _LessonPreviewState extends State<LessonPreview> {
         widget.frame == LessonFrame.recovered ||
             widget.frame == LessonFrame.exhausted
         ? 'The shadow would be shorter.'
+        : widget.frame == LessonFrame.material
+        ? 'Is this the same idea?'
         : '',
   );
 
@@ -64,12 +67,17 @@ class _LessonPreviewState extends State<LessonPreview> {
                   NetworkDesk(book: drawing, inLesson: true, leave: () {}),
               phase: phase,
               draft: draft,
+              material: widget.frame == LessonFrame.material
+                  ? 'My notes on scale'
+                  : null,
+              dropMaterial: () {},
               exchanges: [
                 if (widget.frame != LessonFrame.request) ...[
                   (
                     order: 0,
                     question: null,
                     picture: null,
+                    material: null,
                     request: 'How can I measure a tree without climbing it?',
                     reply:
                         'You have a metre stick and a sunny afternoon. What could you compare?',
@@ -77,6 +85,9 @@ class _LessonPreviewState extends State<LessonPreview> {
                   (
                     order: 1,
                     picture: null,
+                    material: widget.frame == LessonFrame.material
+                        ? 'Similar triangles, chapter 4'
+                        : null,
                     request: 'The lengths of their shadows.',
                     question: switch (widget.frame) {
                       LessonFrame.choice => const StudyQuestion(

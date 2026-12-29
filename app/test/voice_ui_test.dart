@@ -57,6 +57,7 @@ void main() {
     speaker: Speaker.tutor,
     text: text,
     picture: null,
+    material: null,
     streaming: false,
     question: null,
     activity: null,
@@ -84,6 +85,7 @@ void main() {
       (
         order: 0,
         picture: null,
+        material: null,
         request: '',
         reply: 'Look at the ball.',
         question: null,
@@ -399,42 +401,45 @@ void main() {
     ]);
   }, variant: _mac);
 
-  testWidgets('a canvas that starts leaving turns the microphone off', (
-    t,
-  ) async {
-    final canvas = GlobalKey<NetworkLessonState>();
-    var left = 0;
-    await show(
-      t,
-      LessonStage(
-        payment: 'Trial',
-        exchanges: const [
-          (
-            order: 0,
-            picture: null,
-            request: '',
-            reply: 'Look.',
-            question: null,
-          ),
-        ],
-        phase: LessonPhase.ready,
-        draft: draft,
-        canvas: (_) =>
-            NetworkLesson(key: canvas, inLesson: true, leave: () => left++),
-        send: () {},
-        reconnect: () {},
-        leave: () {},
-      ),
-    );
-    await t.tap(find.bySemanticsLabel('Dictate'));
-    await t.pump();
-    final leaving = canvas.currentState!.finish();
-    // The canvas may still be saving here.
-    expect(speech.methods, ['start', 'cancel']);
-    expect(left, 0);
-    await leaving;
-    expect(left, 1);
-  }, variant: _mac);
+  testWidgets(
+    'a canvas that starts leaving turns the microphone off',
+    (t) async {
+      final canvas = GlobalKey<NetworkLessonState>();
+      var left = 0;
+      await show(
+        t,
+        LessonStage(
+          payment: 'Trial',
+          exchanges: const [
+            (
+              order: 0,
+              picture: null,
+              material: null,
+              request: '',
+              reply: 'Look.',
+              question: null,
+            ),
+          ],
+          phase: LessonPhase.ready,
+          draft: draft,
+          canvas: (_) =>
+              NetworkLesson(key: canvas, inLesson: true, leave: () => left++),
+          send: () {},
+          reconnect: () {},
+          leave: () {},
+        ),
+      );
+      await t.tap(find.bySemanticsLabel('Dictate'));
+      await t.pump();
+      final leaving = canvas.currentState!.finish();
+      // The canvas may still be saving here.
+      expect(speech.methods, ['start', 'cancel']);
+      expect(left, 0);
+      await leaving;
+      expect(left, 1);
+    },
+    variant: _mac,
+  );
 
   testWidgets('reading stops when the tutor moves on', (t) async {
     await show(t, home());

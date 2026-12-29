@@ -139,6 +139,7 @@ class PictureButton extends StatelessWidget {
     required this.color,
     this.enabled = true,
     this.marked = false,
+    this.others = const [],
   });
   final PictureDraft draft;
   final Color color;
@@ -147,13 +148,18 @@ class PictureButton extends StatelessWidget {
   /// A dot says that there is something new to add.
   final bool marked;
 
+  /// Other things to add, below the pictures.
+  final List<AddChoice> others;
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: draft,
     builder: (context, _) {
       final on = enabled && !draft.reading;
       Widget button(VoidCallback go) => IconButton(
-        tooltip: 'Add a picture',
+        tooltip: others.isEmpty
+            ? 'Add a picture'
+            : 'Add a picture or study material',
         constraints: const BoxConstraints(minWidth: 46, minHeight: 46),
         color: color,
         onPressed: on ? go : null,
@@ -161,14 +167,20 @@ class PictureButton extends StatelessWidget {
           isLabelVisible: marked && on,
           smallSize: 8,
           backgroundColor: color,
-          child: const Icon(Icons.add_photo_alternate_outlined, size: 23),
+          child: Icon(
+            others.isEmpty
+                ? Icons.add_photo_alternate_outlined
+                : Icons.attach_file_rounded,
+            size: 23,
+          ),
         ),
       );
-      if (draft.sources case [final only]) {
+      if (draft.sources case [final only] when others.isEmpty) {
         return button(() => draft.take(only));
       }
       return PictureMenu(
         draft: draft,
+        others: others,
         builder: (context, open) => button(open),
       );
     },
@@ -212,6 +224,9 @@ class _Paste extends Action<PasteTextIntent> {
   }
 }
 
+/// Something else than a picture that a message can take along.
+typedef AddChoice = ({String label, IconData icon, VoidCallback? go});
+
 /// The ways to add a picture, with [others] below them.
 class PictureMenu extends StatelessWidget {
   const PictureMenu({
@@ -222,7 +237,7 @@ class PictureMenu extends StatelessWidget {
   });
   final PictureDraft draft;
   final Widget Function(BuildContext context, VoidCallback open) builder;
-  final List<({String label, IconData icon, VoidCallback? go})> others;
+  final List<AddChoice> others;
 
   @override
   Widget build(BuildContext context) {

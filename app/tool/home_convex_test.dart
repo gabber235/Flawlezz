@@ -373,6 +373,28 @@ void main() {
     await see(AuthFailure.unavailable.message);
     await tap('Study this');
     await lesson(1, asked: wanted);
+    // A lesson takes another text along with an answer.
+    await type('It stays until timeout');
+    await press('Add a picture or study material');
+    await tap('Study material');
+    await tap(title);
+    await see(source);
+    await tap('Add to message');
+    await press('Remove from message');
+    await press('Add a picture or study material');
+    await tap('Study material');
+    await tap(title);
+    await see(source);
+    await tap('Add to message');
+    await press('Send answer');
+    await lesson(2, asked: wanted);
+    expect(
+      t
+          .widget<LessonStage>(find.byType(LessonStage))
+          .exchanges
+          .map((e) => e.material),
+      [null, title],
+    );
     await t.runAsync(() async {
       expect(await local.rows('materials'), hasLength(1));
       expect(await local.rows('materialTexts'), hasLength(1));
@@ -412,7 +434,7 @@ void main() {
       t.widget<TextField>(find.byType(TextField)).controller!.text,
       'A timeout',
     );
-    expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(2));
+    expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(3));
     await press('Send answer');
     await until('answer recorded once', () {
       final view = t.widget<LessonStage>(find.byType(LessonStage));
@@ -428,7 +450,7 @@ void main() {
       t.widget<LessonStage>(find.byType(LessonStage)).exchanges.last.reply,
       isEmpty,
     );
-    expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(5));
+    expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(6));
     await press('Leave lesson');
     await home(1);
     await library();

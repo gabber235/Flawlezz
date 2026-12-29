@@ -110,15 +110,21 @@ class LibraryScreen extends StatefulWidget {
     required this.auth,
     required this.provider,
     required this.back,
-    required this.enter,
+    this.enter,
+    this.add,
     required this.onExpired,
     this.attach = false,
     this.ask,
-  });
+  }) : assert((enter == null) != (add == null));
   final Auth auth;
   final String provider;
   final VoidCallback back, onExpired;
-  final Future<void> Function(ActiveLesson) enter;
+
+  /// Opens a lesson that was started here.
+  final Future<void> Function(ActiveLesson)? enter;
+
+  /// Gives the chosen text to the lesson this was opened from instead.
+  final ValueChanged<SavedSource>? add;
 
   /// Opens as a picker for the tutor's composer, and [back] returns there.
   /// Choosing a material still starts its own lesson through [enter].
@@ -256,7 +262,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         });
         if (!mounted || expired) return;
         if (result case {'threadId': String thread} when thread.isNotEmpty) {
-          await widget.enter((
+          await widget.enter!((
             threadId: thread,
             provider: widget.provider,
             tutorFirst: true,
@@ -279,8 +285,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     pick: pickSource,
     save: _save,
     delete: _delete,
-    study: _study,
-    attach: widget.attach,
+    study: widget.add == null ? _study : null,
+    add: widget.add,
+    attach: widget.attach || widget.add != null,
     ask: widget.ask,
   );
 }

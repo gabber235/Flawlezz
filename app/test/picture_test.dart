@@ -110,7 +110,12 @@ class _Lessons extends Fake implements Lessons {
   Future<RecentLesson?> newest() async => null;
 
   @override
-  Future<void> send(String threadId, String text, {String? picture}) async {
+  Future<void> send(
+    String threadId,
+    String text, {
+    String? picture,
+    String? material,
+  }) async {
     sends.add((text, picture));
     if (sendError case final error?) throw error;
   }
@@ -140,6 +145,7 @@ Turn learner(int order, String text, {String? picture}) => (
   speaker: Speaker.learner,
   text: text,
   picture: picture,
+  material: null,
   streaming: false,
   question: null,
   activity: null,
@@ -150,6 +156,7 @@ Turn tutor(int order, String text) => (
   speaker: Speaker.tutor,
   text: text,
   picture: null,
+  material: null,
   streaming: false,
   question: null,
   activity: null,
@@ -159,6 +166,7 @@ Exchange exchange(int order, String request, String reply, [String? picture]) =>
       order: order,
       request: request,
       picture: picture,
+      material: null,
       reply: reply,
       question: null,
     );

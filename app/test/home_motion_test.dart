@@ -16,6 +16,7 @@ Turn turn(
   speaker: mine ? Speaker.learner : Speaker.tutor,
   text: text,
   picture: null,
+  material: null,
   streaming: streaming,
   question: null,
   activity: null,

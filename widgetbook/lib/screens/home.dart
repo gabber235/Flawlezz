@@ -79,6 +79,7 @@ class _HomePreviewState extends State<HomePreview> {
         activity: null,
         question: null,
         picture: null,
+        material: null,
         streaming: false,
         order: 0,
         step: 1,
@@ -107,6 +108,7 @@ class _HomePreviewState extends State<HomePreview> {
         activity: null,
         question: null,
         picture: null,
+        material: null,
         streaming: false,
       ));
       turns.add((
@@ -119,6 +121,7 @@ class _HomePreviewState extends State<HomePreview> {
         activity: null,
         question: null,
         picture: null,
+        material: null,
         streaming: false,
       ));
     });
@@ -169,6 +172,7 @@ class _HomePreviewState extends State<HomePreview> {
                     (
                       order: 0,
                       picture: null,
+                      material: null,
                       request: '',
                       question: null,
                       reply:
@@ -223,6 +227,7 @@ class _HomePreviewState extends State<HomePreview> {
                       activity: null,
                       question: null,
                       picture: null,
+                      material: null,
                       streaming: false,
                       order: 0,
                       step: 1,

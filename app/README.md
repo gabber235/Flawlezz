@@ -83,6 +83,8 @@ A PDF that is too long for one text opens **Choose pages** first. Each page keep
 
 **Study this** starts a lesson with the connection shown on the page. The field above it is prefilled with any draft from the tutor chat and becomes the learner’s first message in the new lesson, or the tutor starts the lesson if the field is empty. The full text goes to your AI provider on every turn, which can increase costs. Removing a book from the Library leaves a copy in lessons you already started. Model logs can also contain the text. You can turn off new logs in Connections.
 
+During a lesson, open the attachment menu and choose **Study material** to attach a Library text to your next message. You can send up to three texts per lesson, and each is sent in full to your AI provider with every subsequent message.
+
 ## Show your tutor a picture
 
 Add one picture to a message on Home or in a lesson, with or without words. On a computer you can also paste a screenshot, and on an iPhone take a photo. The app turns it on this device into a JPEG of at most 1568 pixels on its longest side, which leaves out the place and time it was taken. It is uploaded when you send the message, and your AI provider receives it with the conversation. Tap a picture to see it large.
