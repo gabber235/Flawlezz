@@ -560,23 +560,6 @@ class _LessonStageState extends State<LessonStage> {
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         icon: const Icon(Icons.arrow_back_rounded),
       ),
-      if (width >= 630 && !atBench) ...[
-        Flexible(
-          child: Text(
-            widget.title ?? 'Lesson',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: study.title(24),
-          ),
-        ),
-        Container(
-          width: 1,
-          height: 19,
-          color: study.rim,
-          margin: const EdgeInsets.only(left: 18),
-        ),
-        const SizedBox(width: 18),
-      ],
       const SizedBox(width: 4),
       Expanded(
         child: atBench
@@ -590,11 +573,36 @@ class _LessonStageState extends State<LessonStage> {
                   style: study.title(width < 470 ? 16 : 22),
                 ),
               )
-            : Text(
-                widget.payment,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: study.secondary, fontSize: 15),
+            : Row(
+                children: [
+                  if (width >= 630) ...[
+                    // A short title leaves the rest to the row, so the keys
+                    // stay at the edge of the page.
+                    Flexible(
+                      flex: 3,
+                      child: Text(
+                        widget.title ?? 'Lesson',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: study.title(24),
+                      ),
+                    ),
+                    Container(
+                      width: 1,
+                      height: 19,
+                      color: study.rim,
+                      margin: const EdgeInsets.symmetric(horizontal: 18),
+                    ),
+                  ],
+                  Flexible(
+                    child: Text(
+                      widget.payment,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: study.secondary, fontSize: 15),
+                    ),
+                  ),
+                ],
               ),
       ),
       if (widget.bench != null) ...[

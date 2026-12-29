@@ -378,6 +378,7 @@ void main() {
       connections: () {},
       options: const {'other': 'Other key'},
       switchTo: went.add,
+      retryReply: interrupted,
       retry: interrupted ? () => went.add('retry') : null,
       manual: interrupted ? () => went.add('manual') : null,
     );
@@ -386,7 +387,7 @@ void main() {
     await t.pump();
     t.widget<HomeNavigation>(find.byType(HomeNavigation)).switchTo!('other');
     await show(t, stage(interrupted: true));
-    for (final label in ['Reconnect', 'Enter a lesson directly']) {
+    for (final label in ['Try again', 'Enter a lesson directly']) {
       await t.tap(find.bySemanticsLabel('Dictate'));
       await t.pump();
       await t.tap(find.text(label));

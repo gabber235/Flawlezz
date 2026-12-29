@@ -994,6 +994,10 @@ void main() {
     tutor.home.addError(AuthFailure.unavailable);
     await t.pump();
     expect(find.textContaining('Reconnecting'), findsOneWidget);
+    // It asks for nothing, so only a small way to hurry is offered.
+    expect(find.widgetWithText(TextButton, 'Reconnect'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Reconnect'), findsNothing);
+    expect(find.text('Enter a lesson directly'), findsNothing);
     final watches = tutor.watches;
     await t.pump(const Duration(seconds: 2));
     await t.pumpThroughConnection();

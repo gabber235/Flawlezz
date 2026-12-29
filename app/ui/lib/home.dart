@@ -541,6 +541,14 @@ class _HomeStageState extends State<HomeStage>
     );
   }
 
+  /// A lost connection under a conversation comes back by itself, so it asks
+  /// for nothing. Without a conversation there is nothing else to do.
+  bool get _drifting =>
+      widget.retry != null &&
+      !widget.retryStart &&
+      !widget.retryReply &&
+      widget.turns.isNotEmpty;
+
   Widget _footer(Study s, bool expecting, bool wide, double gutter) => Padding(
     padding: EdgeInsets.only(left: expecting && !wide ? 48 : gutter),
     child: Column(
@@ -553,13 +561,21 @@ class _HomeStageState extends State<HomeStage>
             liveRegion: true,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Text(
-                notice,
-                style: TextStyle(color: s.muted, fontSize: 16),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 6,
+                children: [
+                  Text(notice, style: TextStyle(color: s.muted, fontSize: 16)),
+                  if (_drifting)
+                    TextButton(
+                      onPressed: _away(widget.retry),
+                      child: const Text('Reconnect'),
+                    ),
+                ],
               ),
             ),
           ),
-        if (widget.retry != null)
+        if (widget.retry != null && !(_drifting && widget.notice != null))
           FilledButton(
             onPressed: _away(widget.retry),
             child: Text(
@@ -575,7 +591,7 @@ class _HomeStageState extends State<HomeStage>
             onPressed: choose,
             child: const Text('Manage connections'),
           ),
-        if (widget.manual != null)
+        if (widget.manual != null && !_drifting)
           TextButton(
             onPressed: _away(widget.manual),
             child: const Text('Enter a lesson directly'),
