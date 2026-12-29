@@ -238,7 +238,7 @@ void main() {
         ),
       );
       expect(pressed(t, 'Add text'), isNull);
-      expect(find.textContaining('full at 2 materials'), findsOneWidget);
+      expect(find.textContaining('up to 2 texts'), findsOneWidget);
     });
   });
 
@@ -907,7 +907,7 @@ void main() {
       );
       library.drop(SourceFile(name: 'soil.md', text: 'Clay.'));
       await t.pumpAndSettle();
-      expect(find.textContaining('Your library is full'), findsOneWidget);
+      expect(find.textContaining('Your Library is full'), findsOneWidget);
       expect(find.byType(SourceText), findsNothing);
     });
 
@@ -969,7 +969,7 @@ void main() {
       final library = await show(t, library: attach);
       await tap(t, key('Paste text'));
       expect(field('Text'), findsOneWidget);
-      await tap(t, find.text('Materials'));
+      await tap(t, find.text('Library'));
       expect(library.exits, 0);
       await tap(t, find.text('Tutor'));
       expect(library.exits, 1);
@@ -1024,7 +1024,7 @@ void main() {
       );
       expect(pressed(t, 'Choose a file'), isNull);
       expect(pressed(t, 'Paste text'), isNull);
-      expect(find.textContaining('full at 2 materials'), findsOneWidget);
+      expect(find.textContaining('up to 2 texts'), findsOneWidget);
       expect(find.text('Soil and water'), findsOneWidget);
     });
 
@@ -1135,7 +1135,7 @@ void main() {
         await tap(t, key('Review'));
         await expectLater(t, meetsGuideline(textContrastGuideline));
         await tap(t, key('Save to library'));
-        await tap(t, find.text('Delete text'));
+        await tap(t, find.byTooltip('Delete text'));
         await expectLater(t, meetsGuideline(textContrastGuideline));
         await tap(t, key('Delete text'));
         expect(library.deletes, ['new']);

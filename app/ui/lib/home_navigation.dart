@@ -541,7 +541,7 @@ class _Balance extends StatelessWidget {
     final caption = trial == null
         ? 'Checking balance…'
         : trial.ended || (!trial.weekly && !trial.active)
-        ? (trial.weekly ? 'Allowance ended' : 'Trial ended')
+        ? (trial.weekly ? 'Weekly credit ended' : 'Trial ended')
         : trial.renews
         ? 'Left this week'
         : 'Trial credit left';

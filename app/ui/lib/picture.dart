@@ -171,9 +171,7 @@ class PictureButton extends StatelessWidget {
     builder: (context, _) {
       final on = enabled && !draft.reading;
       Widget button(VoidCallback go) => IconButton(
-        tooltip: others.isEmpty
-            ? 'Add a picture'
-            : 'Add a picture or study material',
+        tooltip: others.isEmpty ? 'Add a picture' : 'Add a picture or text',
         constraints: const BoxConstraints(minWidth: 46, minHeight: 46),
         color: color,
         onPressed: on ? go : null,

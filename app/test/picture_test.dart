@@ -519,10 +519,10 @@ void main() {
         await t.pump();
         expect(lessons.uploads, hasLength(next == 'a' ? 1 : 2));
         if (next == 'b') break;
-        await t.tap(find.byTooltip('Add a picture or study material'));
+        await t.tap(find.byTooltip('Add a picture or text'));
         await t.pump();
         await t.pump(const Duration(milliseconds: 400));
-        await t.tap(find.text('Study material'));
+        await t.tap(find.text('Text from Library'));
         await t.pump();
         await t.pump(const Duration(milliseconds: 600));
         pick(text('b'));
@@ -1006,9 +1006,9 @@ void main() {
 
     testWidgets('the clip offers a picture and study material', (t) async {
       await open(t);
-      await t.tap(find.byTooltip('Add a picture or study material'));
+      await t.tap(find.byTooltip('Add a picture or text'));
       await t.pump();
-      expect(find.text('Study material'), findsOneWidget);
+      expect(find.text('Text from Library'), findsOneWidget);
       await t.tap(find.text('Choose a picture'));
       await t.pump();
       await t.pump();
@@ -1256,7 +1256,7 @@ void main() {
         );
         await t.pump(const Duration(seconds: 1));
         await save(t, '$name-home');
-        await t.tap(find.byTooltip('Add a picture or study material'));
+        await t.tap(find.byTooltip('Add a picture or text'));
         await t.pump();
         await save(t, '$name-menu');
       } finally {

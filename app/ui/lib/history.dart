@@ -73,6 +73,8 @@ class _LessonHistoryState extends State<LessonHistory> {
   /// A few lessons are faster to look over than to search.
   bool get _searchable =>
       widget.search != null &&
+      // Without a connection there is nothing to look through.
+      (_searching || widget.error == null || widget.lessons.isNotEmpty) &&
       (_searching || widget.lessons.length > 4 || widget.more != null);
 
   @override

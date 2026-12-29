@@ -366,7 +366,7 @@ void main() {
     const wanted = 'Why do they forget them?';
     await type(wanted);
     await t.tap(find.byIcon(Icons.attach_file_rounded).hitTestable());
-    await tap('Study material');
+    await tap('Text from Library');
     await tap(title);
     await see(source);
     await see(wanted);
@@ -376,14 +376,14 @@ void main() {
     await lesson(1, asked: wanted);
     // A lesson takes another text along with an answer.
     await type('It stays until timeout');
-    await press('Add a picture or study material');
-    await tap('Study material');
+    await press('Add a picture or text');
+    await tap('Text from Library');
     await tap(title);
     await see(source);
     await tap('Add to message');
     await press('Remove from message');
-    await press('Add a picture or study material');
-    await tap('Study material');
+    await press('Add a picture or text');
+    await tap('Text from Library');
     await tap(title);
     await see(source);
     await tap('Add to message');
@@ -457,7 +457,7 @@ void main() {
     await library();
     await tap(title);
     await see(source);
-    await tap('Delete text');
+    await press('Delete text');
     await see('Delete this text?');
     await tap('Delete text');
     await see('Add text');
@@ -538,7 +538,7 @@ void main() {
     // A picture without a word: prepared, uploaded, sent and loaded again.
     final images = HttpClient();
     debugNetworkImageHttpClientProvider = () => images;
-    await press('Add a picture or study material');
+    await press('Add a picture or text');
     await tap('Choose a picture');
     await until(
       'the picture ready to send',

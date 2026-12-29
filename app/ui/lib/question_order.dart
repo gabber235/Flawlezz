@@ -142,7 +142,7 @@ class _QuestionOrderState extends State<QuestionOrder> {
         child: LessonKey(
           onPressed: widget.enabled && !tied ? _use : null,
           icon: Icons.check_rounded,
-          label: 'Add to answer',
+          label: tied ? 'Added to answer' : 'Add to answer',
         ),
       ),
     ],

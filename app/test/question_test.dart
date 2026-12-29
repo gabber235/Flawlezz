@@ -245,7 +245,7 @@ void main() {
       await t.tap(find.text('Add to answer'));
       await t.pumpAndSettle();
       expect(draft.text, 'Rain → Vapour → Cloud');
-      expect(enabledKey(t, 'Add to answer'), isFalse);
+      expect(enabledKey(t, 'Added to answer'), isFalse);
 
       // Losing the line from the draft keeps the slips and frees the button.
       draft.text = '';
@@ -305,7 +305,7 @@ void main() {
       await show(t, _order);
       expect(top(t, 'Cloud'), lessThan(top(t, 'Rain')));
       expect(top(t, 'Rain'), lessThan(top(t, 'Vapour')));
-      expect(enabledKey(t, 'Add to answer'), isFalse);
+      expect(enabledKey(t, 'Added to answer'), isFalse);
     });
 
     testWidgets('an item may hold the arrow that joins the answer', (t) async {

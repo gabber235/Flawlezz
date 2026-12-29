@@ -121,6 +121,9 @@ class Study {
           ),
         ),
       ),
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(side: _FocusRing(accent)),
+      ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(44, 44),
@@ -129,10 +132,30 @@ class Study {
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
-        ),
+        ).copyWith(side: _FocusRing(accent)),
       ),
     );
   }
+}
+
+/// Shows where the keyboard is, on controls without an edge of their own. Rings
+/// of one color are equal, so a rebuilt theme is not taken for a new one.
+@immutable
+class _FocusRing implements WidgetStateProperty<BorderSide?> {
+  const _FocusRing(this.color);
+  final Color color;
+
+  @override
+  BorderSide? resolve(Set<WidgetState> states) =>
+      states.contains(WidgetState.focused)
+      ? BorderSide(color: color, width: 2)
+      : null;
+
+  @override
+  bool operator ==(Object other) => other is _FocusRing && other.color == color;
+
+  @override
+  int get hashCode => color.hashCode;
 }
 
 /// Marks everything drawn on the board, so it takes the colors of chalk.

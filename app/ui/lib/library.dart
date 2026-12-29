@@ -804,26 +804,38 @@ class _LibraryStageState extends State<LibraryStage> {
         if (!root)
           Padding(
             padding: EdgeInsets.only(bottom: wide ? 22 : 12),
-            child: TextButton.icon(
-              style: TextButton.styleFrom(
-                foregroundColor: s.ink,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-              ),
-              onPressed: work == null ? _back : null,
-              icon: const Icon(Icons.arrow_back_rounded),
-              label: Text(switch (view) {
-                _Shelf() => widget.attach ? 'Tutor' : 'Home',
-                _Reading() ||
-                _Writing() ||
-                _Paging(from: _Shelf()) ||
-                _Showing(
-                  from: _Shelf() || _Reading(),
-                ) => widget.attach ? 'Materials' : 'Library',
-                _Showing(from: _Paging()) => 'Back to pages',
-                _Showing(from: _Reviewing()) => 'Back to review',
-                _Paging() || _Showing() => 'Back to editing',
-                _Reviewing() => 'Edit',
-              }),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: s.ink,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                    ),
+                    onPressed: work == null ? _back : null,
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    label: Text(switch (view) {
+                      _Shelf() => widget.attach ? 'Tutor' : 'Home',
+                      _Reading() ||
+                      _Writing() ||
+                      _Paging(from: _Shelf()) ||
+                      _Showing(from: _Shelf() || _Reading()) => 'Library',
+                      _Showing(from: _Paging()) => 'Back to pages',
+                      _Showing(from: _Reviewing()) => 'Back to review',
+                      _Paging() || _Showing() => 'Back to editing',
+                      _Reviewing() => 'Edit',
+                    }),
+                  ),
+                ),
+                if (!wide && view is _Reading && confirm is! _Delete)
+                  IconButton(
+                    tooltip: 'Delete text',
+                    color: s.secondary,
+                    onPressed: work == null ? () => _ask(_Delete()) : null,
+                    icon: const Icon(Icons.delete_outline_rounded),
+                  ),
+              ],
             ),
           ),
         ...about,
@@ -1009,7 +1021,7 @@ class _LibraryStageState extends State<LibraryStage> {
     final about = [
       _heading(
         s,
-        widget.attach ? 'Choose study material' : 'Your texts',
+        widget.attach ? 'Choose a text' : 'Your texts',
         wide ? 44 : 33,
       ),
       if (sources != null) ...[
@@ -1047,7 +1059,7 @@ class _LibraryStageState extends State<LibraryStage> {
           const SizedBox(height: 12),
           _quiet(
             s,
-            'Your library is full at ${widget.limits.sources} materials. Delete one to add another.',
+            'Your Library is full. You can keep up to ${widget.limits.sources} texts. Delete one to add another.',
           ),
         ],
       ],
@@ -1175,16 +1187,19 @@ class _LibraryStageState extends State<LibraryStage> {
             const SizedBox(height: 8),
             _quiet(s, 'Uses ${_inside(widget.payment)}.'),
           ],
-          const SizedBox(height: 14),
-          TextButton.icon(
-            style: TextButton.styleFrom(
-              foregroundColor: s.secondary,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+          // On a narrow screen this is a key in the bar above.
+          if (wide) ...[
+            const SizedBox(height: 14),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: s.secondary,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              onPressed: idle ? () => _ask(_Delete()) : null,
+              icon: const Icon(Icons.delete_outline_rounded),
+              label: const Text('Delete text'),
             ),
-            onPressed: idle ? () => _ask(_Delete()) : null,
-            icon: const Icon(Icons.delete_outline_rounded),
-            label: const Text('Delete text'),
-          ),
+          ],
         ],
       ],
       OpenPage(
@@ -1605,10 +1620,6 @@ class _LibraryStageState extends State<LibraryStage> {
             label: work == _Work.saving ? 'Saving…' : 'Save to library',
             tone: KeyTone.accent,
             onPressed: idle ? () => _save(draft) : null,
-          ),
-          TextButton(
-            onPressed: idle ? () => _go(_Writing()) : null,
-            child: const Text('Edit'),
           ),
         ]),
         if (idle) ..._pictureKey(origin?.file, view, 0),
