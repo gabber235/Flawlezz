@@ -147,8 +147,8 @@ enum VoicePhase { idle, preparing, starting, listening, finishing, reading }
 
 /// Speech for one screen: dictation into its draft and reading aloud.
 ///
-/// Dictation only ever writes to the draft. Nothing here sends it. Words that
-/// were already typed stay around the dictated ones, and any other change to
+/// Dictation only ever writes to the draft. Only [handOver] sends it, once the
+/// last words are in. Silence never does. Words that were already typed stay around the dictated ones, and any other change to
 /// the draft ends dictation, so a late transcript cannot undo an edit.
 /// Listeners hear about [phase] and [message], not about each word.
 class VoiceController extends ChangeNotifier {
@@ -180,6 +180,23 @@ class VoiceController extends ChangeNotifier {
   /// What to say once the last words are in, when leaving ended dictation.
   String? _farewell;
 
+  /// What sends the draft once the last words are in.
+  VoidCallback? _handOver;
+
+  /// Whether the draft holds words that were spoken.
+  bool get spoken => _spoken;
+  bool _spoken = false;
+
+  /// Whether replies to spoken answers are read aloud by themselves.
+  bool get repliesAloud => _repliesAloud;
+  bool _repliesAloud = true;
+
+  /// Whether the last answer was spoken.
+  bool _conversing = false;
+
+  /// The learner spoke last, so the reply after the turn [after] is spoken too.
+  ({Object? after})? _awaited;
+
   /// Marks the latest [dictate], so that an abandoned one cannot continue.
   int _attempt = 0;
 
@@ -197,6 +214,7 @@ class VoiceController extends ChangeNotifier {
   TextEditingController? _draft;
   late TextEditingValue _original;
   late String _head, _tail, _written;
+  late bool _spokenBefore;
 
   /// Listens at the caret of [draft], or at its end without one.
   ///
@@ -238,6 +256,8 @@ class VoiceController extends ChangeNotifier {
     _head = text.substring(0, at);
     _tail = text.substring(at);
     _written = text;
+    // An emptied draft no longer holds what was spoken in it.
+    _spoken = _spokenBefore = _spoken && text.trim().isNotEmpty;
     _draft = draft..addListener(_edited);
     _become(VoicePhase.starting);
     final on = await _device.start(_listener);
@@ -257,6 +277,46 @@ class VoiceController extends ChangeNotifier {
     }
   }
 
+  /// Ends dictation and calls [send] once its last words are in the draft.
+  /// Nothing is sent when no words were heard, when recognition fails or when
+  /// the learner changes or discards the draft in the meantime.
+  void handOver(VoidCallback send) {
+    if (_phase != VoicePhase.listening) return;
+    stop();
+    _handOver = send;
+  }
+
+  /// The draft was sent while [turn] was the latest one.
+  void sent(Object? turn) {
+    _conversing = _spoken;
+    _awaited = _spoken ? (after: turn) : null;
+    _spoken = false;
+  }
+
+  /// The tutor finished [turn]. A spoken answer gets a spoken reply, unless the
+  /// learner turned that off, has the floor again or is not [here] to listen.
+  void replied(Object? turn, String text, {required bool here}) {
+    final awaited = _awaited;
+    if (awaited == null || awaited.after == turn) return;
+    _awaited = null;
+    if (_repliesAloud && here) unawaited(read(text));
+  }
+
+  /// The learner stopped the reply, so it is not read either.
+  void waive() => _awaited = null;
+
+  /// Reads [text] because the learner asked, and later replies again too.
+  void readAloud(String text) {
+    _repliesAloud = true;
+    unawaited(read(text));
+  }
+
+  /// Ends reading. In a spoken conversation later replies stay silent too.
+  void stopReading() {
+    if (_conversing) _repliesAloud = false;
+    silence();
+  }
+
   /// Ends dictation and puts the draft back as it was before. While speech
   /// is only getting ready this gives up on that instead.
   void discard() {
@@ -268,6 +328,7 @@ class VoiceController extends ChangeNotifier {
     if (!dictating) return;
     final draft = _draft!;
     final original = _original;
+    _spoken = _spokenBefore;
     silence();
     draft.value = original;
   }
@@ -317,6 +378,7 @@ class VoiceController extends ChangeNotifier {
   void _become(VoicePhase next, [String? message]) {
     if (next == VoicePhase.idle || next == VoicePhase.reading) _release();
     _farewell = null;
+    _handOver = null;
     _phase = next;
     _message = message;
     notifyListeners();
@@ -336,13 +398,15 @@ class VoiceController extends ChangeNotifier {
         if (_phase == VoicePhase.starting) _become(VoicePhase.listening);
       case VoiceEnded():
         final heard = dictating && _written != _original.text;
+        final send = heard ? _handOver : null;
         _become(VoicePhase.idle, switch (_phase) {
           VoicePhase.idle || VoicePhase.preparing || VoicePhase.reading => null,
           _ when _farewell != null => _farewell,
-          _ when !heard => 'Didn’t hear anything. Try again or type.',
+          _ when !heard => 'I didn’t hear anything. Nothing was sent.',
           VoicePhase.finishing => null,
           _ => 'Listening stopped. Your words are in the draft.',
         });
+        send?.call();
       case VoiceFailed(:final message):
         _become(VoicePhase.idle, message);
     }
@@ -362,6 +426,7 @@ class VoiceController extends ChangeNotifier {
             ),
           );
     _written = value.text;
+    _spoken = _spokenBefore || words.isNotEmpty;
     _draft!.value = value;
   }
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -137,6 +139,7 @@ class _LessonStageState extends State<LessonStage> {
   bool atBench = false;
   bool benchBuilt = false;
   final answering = FocusNode();
+  final _line = GlobalKey();
   bool wrapping = false;
   late final voice = VoiceController()..addListener(_speechChanged);
   late final lifecycle = AppLifecycleListener(
@@ -205,6 +208,11 @@ class _LessonStageState extends State<LessonStage> {
         widget.draft != old.draft ||
         latest?.order != old.exchanges.lastOrNull?.order) {
       voice.silence();
+    }
+    if (widget.phase == LessonPhase.ready && old.phase != LessonPhase.ready) {
+      if (latest case final turn? when _spokenTurn(turn).isNotEmpty) {
+        voice.replied(turn.order, _spokenTurn(turn), here: _present);
+      }
     }
   }
 
@@ -310,9 +318,28 @@ class _LessonStageState extends State<LessonStage> {
     if (voice.dictating) return voice.stop();
     voice
       ..silence()
-      ..dismiss();
+      ..dismiss()
+      ..sent(latest?.order);
     widget.send();
   }
+
+  /// What the reading voice says for [turn], with its question.
+  static String _spokenTurn(Exchange turn) => [
+    if (turn.reply.isNotEmpty) spokenText(turn.reply),
+    if (turn.question case final question?) spokenText(question.prompt),
+  ].join('\n\n');
+
+  /// Whether the learner is at the latest turn, with the app in front.
+  bool get _present =>
+      !reviewing &&
+      !open &&
+      !wrapping &&
+      !Covered.hides(context) &&
+      ModalRoute.isCurrentOf(context) != false &&
+      switch (WidgetsBinding.instance.lifecycleState) {
+        null || AppLifecycleState.resumed || AppLifecycleState.inactive => true,
+        _ => false,
+      };
 
   /// Offers the latest finished turn, with its question, to the reading voice.
   Widget? _readAloud(Study study, {bool compact = false}) {
@@ -323,15 +350,11 @@ class _LessonStageState extends State<LessonStage> {
         widget.phase != LessonPhase.ready) {
       return null;
     }
-    final question = turn.question;
     return ReadAloudButton(
       voice: voice,
       compact: compact,
       accent: _voiceAccent(study),
-      text: [
-        if (turn.reply.isNotEmpty) spokenText(turn.reply),
-        if (question != null) spokenText(question.prompt),
-      ].join('\n\n'),
+      text: _spokenTurn(turn),
     );
   }
 
@@ -752,7 +775,7 @@ class _LessonStageState extends State<LessonStage> {
             maxHeight: VoicePinned.room(
               voice,
               box.maxHeight *
-                  (compact || MicrophoneKey.crowd(context, voice) ? .52 : .38),
+                  (compact || AnswerKeys.crowd(context, voice) ? .52 : .38),
             ),
           ),
           child: LayoutBuilder(
@@ -1113,7 +1136,7 @@ class _LessonStageState extends State<LessonStage> {
               ),
         child: field,
       ),
-      child: _answerLine(study, compact, first, unit),
+      child: VoiceRoom(child: _answerLine(study, compact, first, unit)),
     );
   }
 
@@ -1121,13 +1144,17 @@ class _LessonStageState extends State<LessonStage> {
     final picture = widget.picture;
     final narrow = MediaQuery.sizeOf(context).width < 620;
     final short = MediaQuery.sizeOf(context).height < 560;
+    final spoken = AnswerKeys.lines(context);
     final crowded =
-        MicrophoneKey.crowd(context, voice) ||
+        AnswerKeys.crowd(context, voice) ||
         // A phone has no room for the words between this many keys.
         (picture != null &&
             voice.available &&
             MediaQuery.sizeOf(context).width < 480);
+    final talking = voice.dictating;
     final field = Column(
+      // The answer keeps its place and focus when the keys move below it.
+      key: _line,
       mainAxisSize: MainAxisSize.min,
       children: [
         if (picture != null)
@@ -1158,9 +1185,13 @@ class _LessonStageState extends State<LessonStage> {
                 onTapOutside: hasKeys ? (_) {} : null,
                 onEditingComplete: hasKeys ? () {} : null,
                 readOnly: !_writable,
-                minLines: 1,
+                minLines: talking ? math.min(2, spoken) : 1,
                 // A phone keeps the question in view above the keyboard.
-                maxLines: crowded || (compact && (narrow || short)) ? 2 : 5,
+                maxLines: AnswerKeys.roomy(voice)
+                    ? spoken
+                    : crowded || (compact && (narrow || short))
+                    ? 2
+                    : 5,
                 // A plain text keyboard keeps its Send key on a field that
                 // wraps. The multiline one replaces it with a line break.
                 keyboardType: TextInputType.text,
@@ -1180,12 +1211,14 @@ class _LessonStageState extends State<LessonStage> {
                   isDense: true,
                   contentPadding: const EdgeInsets.fromLTRB(2, 10, 2, 12),
                   border: InputBorder.none,
-                  hintMaxLines: 1,
-                  hintText: _working
+                  hintMaxLines: talking ? math.min(3, spoken) : 1,
+                  hintText: _working && !talking
                       ? _status
-                      : first
-                      ? 'Your message'
-                      : 'Your answer',
+                      : AnswerKeys.hint(
+                          voice,
+                          first ? 'Your message' : 'Your answer',
+                          lesson: true,
+                        ),
                   // Always there: a suffix text waits for the focus.
                   suffixIcon: unit == null
                       ? null
@@ -1215,7 +1248,7 @@ class _LessonStageState extends State<LessonStage> {
       ],
     );
     final keys = [
-      if (widget.canvas != null) ?_readAloud(study, compact: true),
+      if (widget.canvas != null && !talking) ?_readAloud(study, compact: true),
       if (picture != null) ...[
         if (widget.drawing case final drawing? when !narrow)
           ListenableBuilder(
@@ -1233,91 +1266,88 @@ class _LessonStageState extends State<LessonStage> {
                     label: Text(drawing.label),
                   ),
           ),
-        PictureButton(
-          draft: picture,
-          color: _voiceAccent(study),
-          enabled: _writable,
-          marked: narrow && widget.drawing != null,
-          others: [
-            if (widget.addMaterial case final add?)
-              (
-                label: 'Text from Library',
-                icon: Icons.menu_book_outlined,
-                go: () {
-                  voice.silence();
-                  add();
-                },
-              ),
-          ],
-        ),
-      ],
-      MicrophoneKey(
-        voice: voice,
-        draft: widget.draft,
-        accent: _voiceAccent(study),
-        enabled: _writable,
-      ),
-      if (voice.available) const SizedBox(width: 6),
-      if (widget.phase == LessonPhase.writing &&
-          (widget.stop != null || widget.stopping))
-        StopKey(
-          stop: widget.stopping ? null : widget.stop,
-          color: _voiceAccent(study),
-          status: _status,
-        )
-      else if (_working)
-        _WorkingKey(
-          _status,
-          color: _voiceAccent(study),
-          onPage:
-              widget.phase == LessonPhase.writing &&
-              latest != null &&
-              latest!.reply.isEmpty,
-        )
-      else
-        ListenableBuilder(
-          listenable: Listenable.merge([widget.draft, picture]),
-          builder: (context, _) {
-            final tooltip = first ? 'Send message' : 'Send answer';
-            final send =
-                widget.phase != LessonPhase.ready ||
-                    !_unsent ||
-                    voice.dictating ||
-                    picture?.reading == true
-                ? null
-                : _send;
-            if (widget.canvas != null) {
-              return IconButton.filled(
-                tooltip: tooltip,
-                onPressed: send,
-                style: IconButton.styleFrom(
-                  minimumSize: const Size.square(46),
-                  backgroundColor: study.accent,
-                  foregroundColor: study.onAccent,
-                  disabledBackgroundColor: study.accent.withValues(alpha: .1),
-                  disabledForegroundColor: study.accent.withValues(alpha: .6),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
+        if (!talking)
+          PictureButton(
+            draft: picture,
+            color: _voiceAccent(study),
+            enabled: _writable,
+            marked: narrow && widget.drawing != null,
+            others: [
+              if (widget.addMaterial case final add?)
+                (
+                  label: 'Text from Library',
+                  icon: Icons.menu_book_outlined,
+                  go: () {
+                    voice.silence();
+                    add();
+                  },
                 ),
-                icon: const Icon(Icons.arrow_upward_rounded),
-              );
-            }
-            return LessonKey(
-              tooltip: tooltip,
-              onPressed: send,
-              icon: Icons.arrow_upward_rounded,
-              tone: KeyTone.accent,
-            );
-          },
-        ),
+            ],
+          ),
+      ],
+      ListenableBuilder(
+        listenable: Listenable.merge([widget.draft, picture]),
+        builder: (context, _) {
+          final canvas = widget.canvas != null;
+          final ready =
+              widget.phase == LessonPhase.ready && picture?.reading != true;
+          final tooltip = first ? 'Send message' : 'Send answer';
+          final send = ready && _unsent ? _send : null;
+          return AnswerKeys(
+            voice: voice,
+            draft: widget.draft,
+            invitation: 'Think aloud',
+            accent: _voiceAccent(study),
+            face: canvas ? study.accent : study.action,
+            mark: canvas ? study.onAccent : study.onAction,
+            empty: !_unsent,
+            enabled: _writable,
+            ready: ready,
+            focus: answering,
+            handOver: _send,
+            busy: _busy(study),
+            send: canvas
+                ? IconButton.filled(
+                    tooltip: tooltip,
+                    onPressed: send,
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size.square(46),
+                      backgroundColor: study.accent,
+                      foregroundColor: study.onAccent,
+                      disabledBackgroundColor: study.accent.withValues(
+                        alpha: .1,
+                      ),
+                      disabledForegroundColor: study.accent.withValues(
+                        alpha: .6,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                    ),
+                    icon: const Icon(Icons.arrow_upward_rounded),
+                  )
+                : LessonKey(
+                    tooltip: tooltip,
+                    onPressed: send,
+                    icon: Icons.arrow_upward_rounded,
+                    tone: KeyTone.accent,
+                  ),
+          );
+        },
+      ),
     ];
     if (crowded) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           field,
-          Row(mainAxisAlignment: MainAxisAlignment.end, children: keys),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              ...keys.take(keys.length - 1),
+              Flexible(child: keys.last),
+            ],
+          ),
         ],
       );
     }
@@ -1328,6 +1358,29 @@ class _LessonStageState extends State<LessonStage> {
         const SizedBox(width: 14),
         ...keys,
       ],
+    );
+  }
+
+  /// What stands in for sending while the tutor is at work.
+  Widget? _busy(Study study) {
+    if (!_working) return null;
+    final writing = widget.phase == LessonPhase.writing;
+    if (writing && (widget.stop != null || widget.stopping)) {
+      return StopKey(
+        stop: widget.stopping
+            ? null
+            : () {
+                voice.waive();
+                widget.stop!();
+              },
+        color: _voiceAccent(study),
+        status: _status,
+      );
+    }
+    return _WorkingKey(
+      _status,
+      color: _voiceAccent(study),
+      onPage: writing && latest != null && latest!.reply.isEmpty,
     );
   }
 

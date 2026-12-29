@@ -73,6 +73,8 @@ Use recall estimates to help decide what to revisit. Assess transfer through app
 
 Listening, acting on the surface and speaking can happen independently. “Bring back that diagram” can restore it while the learner keeps the floor. A draft can change with the learner's words. Avoid grading a tentative thought as a final answer.
 
+Speaking is the first thing an empty answer offers; typing comes second. One press hands over everything said, including the last words. A pause keeps the words for editing or continuing. A spoken answer gets a spoken reply, which the learner can interrupt or turn off.
+
 The tutor can choose natural turn-taking for an activity such as practising conversation. Reply promptly when a sentence is complete, allowing for hesitation. A brief correction can wait until the speaker finishes. Return to explicit handover for deliberate reasoning. The learner can override this at any time.
 
 ### What the tutor hears

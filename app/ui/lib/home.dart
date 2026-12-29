@@ -216,6 +216,7 @@ class _HomeStageState extends State<HomeStage>
   );
 
   final _writing = FocusNode(debugLabel: 'reply');
+  final _line = GlobalKey();
 
   void _speechChanged() => setState(() {});
 
@@ -228,10 +229,20 @@ class _HomeStageState extends State<HomeStage>
     return (text) {
       _voice
         ..silence()
-        ..dismiss();
+        ..dismiss()
+        ..sent(widget.turns.lastOrNull?.order);
       send(text);
     };
   }
+
+  /// Whether the learner is here, with the app in front.
+  bool get _present =>
+      TickerMode.valuesOf(context).enabled &&
+      ModalRoute.isCurrentOf(context) != false &&
+      switch (WidgetsBinding.instance.lifecycleState) {
+        null || AppLifecycleState.resumed || AppLifecycleState.inactive => true,
+        _ => false,
+      };
 
   bool get _unsent =>
       widget.draft.text.trim().isNotEmpty || widget.picture?.held == true;
@@ -322,6 +333,12 @@ class _HomeStageState extends State<HomeStage>
       _depart = true;
     }
     if (widget.draft != old.draft) _voice.silence();
+    if (last?.speaker == Speaker.tutor &&
+        !last!.streaming &&
+        !widget.writing &&
+        last.text.isNotEmpty) {
+      _voice.replied(last.order, spokenReply(last.text), here: _present);
+    }
     if (_voice.reading &&
         (last?.text != old.turns.lastOrNull?.text ||
             last?.order != old.turns.lastOrNull?.order)) {
@@ -999,32 +1016,36 @@ class _HomeStageState extends State<HomeStage>
           ),
         ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          VoiceStatus(
-            voice: _voice,
-            accent: s.lavender,
-            maxHeight: compact ? VoiceStatus.minHeight : 108,
-          ),
-          if (widget.picture case final picture?)
-            PictureTray(
-              draft: picture,
-              enabled: !widget.sending,
-              size: compact ? 52 : 72,
-              padding: const EdgeInsets.fromLTRB(10, 5, 10, 8),
+      child: VoiceRoom(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            VoiceStatus(
+              voice: _voice,
+              accent: s.lavender,
+              maxHeight: compact ? VoiceStatus.minHeight : 108,
             ),
-          ListenableBuilder(
-            listenable: _answer,
-            builder: (context, _) => _answerLine(s, compact, _send),
-          ),
-        ],
+            if (widget.picture case final picture?)
+              PictureTray(
+                draft: picture,
+                enabled: !widget.sending,
+                size: compact ? 52 : 72,
+                padding: const EdgeInsets.fromLTRB(10, 5, 10, 8),
+              ),
+            ListenableBuilder(
+              listenable: _answer,
+              builder: (context, _) => _answerLine(s, compact, _send),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _answerLine(Study s, bool compact, ValueChanged<String>? send) {
-    final crowded = MicrophoneKey.crowd(context, _voice);
+    final crowded = AnswerKeys.crowd(context, _voice);
+    final talking = _voice.dictating;
+    final spoken = AnswerKeys.lines(context);
     final material = _away(widget.attach ?? widget.library);
     Widget clip(VoidCallback? go, String message) => Tooltip(
       message: message,
@@ -1064,6 +1085,8 @@ class _HomeStageState extends State<HomeStage>
       ),
     };
     final field = ShiftEnter(
+      // The answer keeps its place and focus when the keys move below it.
+      key: _line,
       enabled: !widget.sending,
       draft: widget.draft,
       child: PastePicture(
@@ -1081,8 +1104,10 @@ class _HomeStageState extends State<HomeStage>
             // Sending, reading back or using a menu leaves the line ready.
             onTapOutside: hasKeys ? (_) {} : null,
             onEditingComplete: hasKeys ? () {} : null,
-            minLines: 1,
-            maxLines: compact
+            minLines: talking ? math.min(2, spoken) : 1,
+            maxLines: AnswerKeys.roomy(_voice)
+                ? spoken
+                : compact
                 ? 1
                 : crowded
                 ? 2
@@ -1091,76 +1116,88 @@ class _HomeStageState extends State<HomeStage>
             onSubmitted: _voice.dictating ? (_) => _voice.stop() : send,
             style: TextStyle(color: s.ink, fontSize: 17),
             decoration: InputDecoration.collapsed(
-              hintText: 'Write a message…',
-              hintMaxLines: 1,
+              hintText: AnswerKeys.hint(_voice, 'Write a message…'),
+              hintMaxLines: talking ? math.min(3, spoken) : 1,
               hintStyle: TextStyle(color: s.secondary),
             ),
           ),
         ),
       ),
     );
-    final keys = [
-      MicrophoneKey(
-        voice: _voice,
-        draft: widget.draft,
-        accent: s.lavender,
-        enabled: !widget.sending,
-      ),
-      if (_voice.available) const SizedBox(width: 6),
-      _SteadyKey(
-        stop: widget.stop != null || widget.stopping
-            ? StopKey(
-                stop: widget.stopping ? null : widget.stop,
-                color: s.action,
-                status: widget.stopping ? 'Stopping…' : 'Tutor is writing…',
-              )
-            : null,
-        send: Builder(
-          builder: (context) => FilledButton(
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              minimumSize: const Size(44, 44),
-              foregroundColor: s.onAction,
-              backgroundColor: s.action,
-              disabledForegroundColor: s.secondary.withValues(alpha: .62),
-              disabledBackgroundColor: s.action.withValues(alpha: .1),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-            onPressed: send == null || !_unsent
+    final stop = widget.stop != null || widget.stopping
+        ? StopKey(
+            stop: widget.stopping
                 ? null
-                : () => send(widget.draft.text),
-            child:
-                MediaQuery.textScalerOf(context).scale(16) > 23 ||
-                    MediaQuery.sizeOf(context).width <
-                        (_voice.available ? 480 : 400)
-                ? Icon(
-                    widget.sending
-                        ? Icons.more_horiz_rounded
-                        : Icons.arrow_upward_rounded,
-                    semanticLabel: widget.sending ? 'Sending…' : 'Send',
-                  )
-                // As wide as the longest, so the line never moves.
-                : IndexedStack(
-                    alignment: Alignment.center,
-                    index: widget.sending ? 1 : 0,
-                    children: const [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('Send'),
-                          SizedBox(width: 6),
-                          Icon(Icons.arrow_upward_rounded, size: 18),
-                        ],
-                      ),
-                      Text('Sending…'),
-                    ],
-                  ),
+                : () {
+                    _voice.waive();
+                    widget.stop!();
+                  },
+            color: s.action,
+            status: widget.stopping ? 'Stopping…' : 'Tutor is writing…',
+          )
+        : null;
+    final steady = _SteadyKey(
+      stop: stop,
+      send: Builder(
+        builder: (context) => FilledButton(
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 15),
+            minimumSize: const Size(44, 44),
+            foregroundColor: s.onAction,
+            backgroundColor: s.action,
+            disabledForegroundColor: s.secondary.withValues(alpha: .62),
+            disabledBackgroundColor: s.action.withValues(alpha: .1),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
           ),
+          onPressed: send == null || !_unsent
+              ? null
+              : () => send(widget.draft.text),
+          child:
+              MediaQuery.textScalerOf(context).scale(16) > 23 ||
+                  MediaQuery.sizeOf(context).width <
+                      (_voice.available ? 480 : 400)
+              ? Icon(
+                  widget.sending
+                      ? Icons.more_horiz_rounded
+                      : Icons.arrow_upward_rounded,
+                  semanticLabel: widget.sending ? 'Sending…' : 'Send',
+                )
+              // As wide as the longest, so the line never moves.
+              : IndexedStack(
+                  alignment: Alignment.center,
+                  index: widget.sending ? 1 : 0,
+                  children: const [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('Send'),
+                        SizedBox(width: 6),
+                        Icon(Icons.arrow_upward_rounded, size: 18),
+                      ],
+                    ),
+                    Text('Sending…'),
+                  ],
+                ),
         ),
       ),
-    ];
+    );
+    final keys = AnswerKeys(
+      voice: _voice,
+      draft: widget.draft,
+      invitation: 'Talk to the tutor',
+      accent: s.lavender,
+      face: s.action,
+      mark: s.onAction,
+      empty: !_unsent,
+      enabled: !widget.sending,
+      ready: widget.send != null && widget.picture?.reading != true,
+      focus: _writing,
+      handOver: () => _send?.call(widget.draft.text),
+      busy: _voice.available ? stop : null,
+      send: steady,
+    );
     if (crowded) {
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -1169,7 +1206,17 @@ class _HomeStageState extends State<HomeStage>
             padding: const EdgeInsets.fromLTRB(10, 4, 4, 4),
             child: field,
           ),
-          Row(children: [attach, const Spacer(), ...keys]),
+          Row(
+            children: [
+              if (!talking || MediaQuery.sizeOf(context).width >= 480) attach,
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: keys,
+                ),
+              ),
+            ],
+          ),
         ],
       );
     }
@@ -1179,7 +1226,7 @@ class _HomeStageState extends State<HomeStage>
         const SizedBox(width: 4),
         Expanded(child: field),
         const SizedBox(width: 6),
-        ...keys,
+        keys,
       ],
     );
   }

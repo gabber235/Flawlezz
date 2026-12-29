@@ -3,59 +3,251 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'home_palette.dart';
+import 'keys.dart';
 import 'study.dart';
 import 'voice.dart';
 
 // The screen that owns the controller rebuilds these when it changes.
 
-/// The microphone, inside an answer line.
-class MicrophoneKey extends StatelessWidget {
-  const MicrophoneKey({
+/// Whether text is so large that keys keep only their icon where they can.
+bool _large(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(16) > 23;
+
+/// The keys of an answer line that end it: speaking, handing over and sending.
+///
+/// An empty answer invites the learner to think aloud. While they do, they can
+/// pause or hand over in one press. Words that wait can be sent or continued.
+class AnswerKeys extends StatelessWidget {
+  const AnswerKeys({
     super.key,
     required this.voice,
     required this.draft,
+    required this.invitation,
     required this.accent,
-    this.enabled = true,
+    required this.face,
+    required this.mark,
+    required this.empty,
+    required this.enabled,
+    required this.ready,
+    required this.focus,
+    required this.handOver,
+    required this.send,
+    this.busy,
   });
+  final VoiceController voice;
+  final TextEditingController draft;
+
+  /// What the main key says while the answer is empty.
+  final String invitation;
+  final Color accent, face, mark;
+
+  /// Whether there is nothing to send yet.
+  final bool empty;
 
   /// False while the words of [draft] must stay as they are.
   final bool enabled;
-  final VoiceController voice;
-  final TextEditingController draft;
-  final Color accent;
 
-  /// Whether large text and the keys leave too little room for the answer
-  /// beside them, so that it needs a line of its own.
-  static bool crowd(BuildContext context, VoiceController voice) =>
-      voice.available &&
-      MediaQuery.textScalerOf(context).scale(16) > 23 &&
-      MediaQuery.sizeOf(context).width < 620;
+  /// Whether the tutor can take an answer now.
+  final bool ready;
+
+  /// The answer line, which keeps the keyboard while keys come and go.
+  final FocusNode focus;
+  final VoidCallback handOver;
+
+  /// The key that sends typed words.
+  final Widget send;
+
+  /// What takes the place of the main key while the tutor is at work.
+  final Widget? busy;
+
+  void _dictate() {
+    if (hasKeys) focus.requestFocus();
+    voice.dictate(draft);
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (!voice.available) return const SizedBox.shrink();
-    final study = Study.of(context);
-    final on = voice.dictating;
-    final waiting =
-        voice.phase == VoicePhase.preparing ||
-        voice.phase == VoicePhase.finishing;
-    return IconButton(
-      onPressed: waiting
-          ? null
-          : on
-          ? voice.stop
-          : enabled
-          ? () => voice.dictate(draft)
-          : null,
-      style: IconButton.styleFrom(
-        minimumSize: const Size.square(44),
-        foregroundColor: on ? study.panel : accent,
-        backgroundColor: on ? accent : null,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+    if (!voice.available) return busy ?? send;
+    final large = _large(context);
+    final width = MediaQuery.sizeOf(context).width;
+    final talking = voice.dictating;
+    final listening = voice.phase == VoicePhase.listening;
+    final inviting = busy == null && empty && !talking;
+    final resume = voice.phase == VoicePhase.preparing || !enabled
+        ? null
+        : _dictate;
+    final quiet = TextButton.styleFrom(
+      foregroundColor: accent,
+      minimumSize: const Size(46, 46),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+    );
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: math.max(100, width - (talking ? 64 : 130)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (talking && width < 480)
+              IconButton(
+                onPressed: listening ? voice.stop : null,
+                color: accent,
+                constraints: const BoxConstraints(minWidth: 46, minHeight: 46),
+                icon: const Icon(Icons.pause_rounded, semanticLabel: _pause),
+              )
+            else if (talking)
+              TextButton.icon(
+                style: quiet,
+                onPressed: listening ? voice.stop : null,
+                icon: const Icon(Icons.pause_rounded, size: 21),
+                label: const Text('Pause', semanticsLabel: _pause),
+              )
+            else if (!inviting && voice.spoken && !large && width >= 620)
+              TextButton.icon(
+                style: quiet,
+                onPressed: resume,
+                icon: const Icon(Icons.mic_none_rounded, size: 21),
+                label: const Text('Keep talking', semanticsLabel: _keepTalking),
+              )
+            else if (!inviting)
+              IconButton(
+                onPressed: resume,
+                color: accent,
+                constraints: const BoxConstraints(minWidth: 46, minHeight: 46),
+                icon: Icon(
+                  Icons.mic_none_rounded,
+                  semanticLabel: voice.spoken
+                      ? _keepTalking
+                      : 'Think aloud. Turn on the microphone',
+                ),
+              ),
+            if (!inviting) const SizedBox(width: 6),
+            if (busy case final busy?)
+              busy
+            else if (talking)
+              Flexible(
+                child: _MainKey(
+                  label: 'Over to you',
+                  spoken:
+                      'Over to you. Stop listening and send my words to the tutor',
+                  icon: Icons.arrow_upward_rounded,
+                  face: face,
+                  mark: mark,
+                  onPressed: listening && ready
+                      ? () => voice.handOver(handOver)
+                      : null,
+                ),
+              )
+            else if (inviting)
+              Flexible(
+                child: _MainKey(
+                  label: invitation,
+                  spoken: '$invitation. Turn on the microphone',
+                  icon: Icons.mic_none_rounded,
+                  // The words of a narrow line come first.
+                  bare: invitation.length > 12 && width < 520,
+                  face: face,
+                  mark: mark,
+                  onPressed: resume,
+                ),
+              )
+            else
+              send,
+          ],
+        ),
       ),
-      icon: Icon(
-        on ? Icons.stop_rounded : Icons.mic_none_rounded,
-        semanticLabel: on ? 'Stop listening' : 'Dictate',
+    );
+  }
+
+  static const _pause = 'Pause listening and keep my words';
+  static const _keepTalking = 'Keep talking. Turn the microphone back on';
+
+  /// Whether large text and the keys leave too little room for the answer
+  /// beside them, so that it needs a line of its own. Spoken words always get
+  /// one, also while they wait, so that a pause does not hide any.
+  static bool crowd(BuildContext context, VoiceController voice) =>
+      roomy(voice) ||
+      voice.available &&
+          _large(context) &&
+          MediaQuery.sizeOf(context).width < 620;
+
+  /// Whether the answer line shows spoken words in full.
+  static bool roomy(VoiceController voice) => voice.dictating || voice.spoken;
+
+  /// How many lines of spoken words fit while the page stays in view.
+  static int lines(BuildContext context) {
+    final room = MediaQuery.sizeOf(context).height * .42 - 120;
+    final line = MediaQuery.textScalerOf(context).scale(27);
+    return (room / line).floor().clamp(1, 9);
+  }
+
+  /// What stands in the answer line until words come.
+  static String hint(
+    VoiceController voice,
+    String otherwise, {
+    bool lesson = false,
+  }) => voice.dictating
+      ? '${lesson ? 'Think aloud as you work. ' : ''}'
+            'I’ll wait until you choose “Over to you”.'
+      : voice.available
+      ? 'Or type here'
+      : otherwise;
+}
+
+class _MainKey extends StatelessWidget {
+  const _MainKey({
+    required this.label,
+    required this.spoken,
+    required this.icon,
+    required this.face,
+    required this.mark,
+    required this.onPressed,
+    this.bare = false,
+  });
+  final String label, spoken;
+  final IconData icon;
+  final Color face, mark;
+  final VoidCallback? onPressed;
+
+  /// Shows only the icon.
+  final bool bare;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = FilledButton.styleFrom(
+      minimumSize: const Size(46, 46),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.standard,
+      padding: EdgeInsets.symmetric(horizontal: bare ? 11 : 16),
+      foregroundColor: mark,
+      backgroundColor: face,
+      disabledForegroundColor: face.withValues(alpha: .7),
+      disabledBackgroundColor: face.withValues(alpha: .12),
+      textStyle: const TextStyle(
+        fontFamily: Study.reading,
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    );
+    if (bare) {
+      return FilledButton(
+        style: style,
+        onPressed: onPressed,
+        child: Icon(icon, size: 22, semanticLabel: spoken),
+      );
+    }
+    return FilledButton.icon(
+      style: style,
+      onPressed: onPressed,
+      icon: Icon(icon, size: 21),
+      label: Text(
+        label,
+        semanticsLabel: spoken,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }
@@ -81,8 +273,11 @@ class VoiceStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!voice.hasStatus) return const SizedBox.shrink();
     final study = Study.of(context);
-    final large = MediaQuery.textScalerOf(context).scale(16) > 23;
-    final roomy = !large && MediaQuery.sizeOf(context).width >= 620;
+    final large = _large(context);
+    final size = MediaQuery.sizeOf(context);
+    final roomy = !large && size.width >= 620;
+    final private =
+        voice.phase == VoicePhase.listening && !large && size.height >= 560;
     final text = switch (voice.phase) {
       VoicePhase.idle => voice.message!,
       VoicePhase.preparing when voice.warming =>
@@ -93,16 +288,14 @@ class VoiceStatus extends StatelessWidget {
       VoicePhase.preparing ||
       VoicePhase.starting => 'Turning on the microphone…',
       VoicePhase.listening =>
-        roomy
-            ? 'Listening. Audio stays on this device and isn’t saved.'
-            : 'Listening',
-      VoicePhase.finishing => 'Finishing dictation…',
+        large ? 'Listening' : 'Listening. Take your time.',
+      VoicePhase.finishing => 'Getting your last words…',
       VoicePhase.reading => 'Reading aloud',
     };
     final (label, icon, action) = switch (voice.phase) {
       VoicePhase.idle => ('Dismiss', Icons.close_rounded, voice.dismiss),
       VoicePhase.preparing => ('Cancel', Icons.close_rounded, voice.discard),
-      VoicePhase.reading => ('Stop', Icons.stop_rounded, voice.silence),
+      VoicePhase.reading => ('Stop', Icons.stop_rounded, voice.stopReading),
       _ => ('Discard', Icons.delete_outline_rounded, voice.discard),
     };
     return Padding(
@@ -130,8 +323,21 @@ class VoiceStatus extends StatelessWidget {
               child: SingleChildScrollView(
                 child: Semantics(
                   liveRegion: true,
-                  child: Text(
-                    text,
+                  child: Text.rich(
+                    TextSpan(
+                      text: text,
+                      children: [
+                        if (private)
+                          TextSpan(
+                            text:
+                                '\nAudio stays on this device and isn’t saved.',
+                            style: TextStyle(
+                              color: study.secondary,
+                              fontSize: 13,
+                            ),
+                          ),
+                      ],
+                    ),
                     style: TextStyle(
                       color: study.ink,
                       fontSize: 15,
@@ -220,6 +426,22 @@ class _FollowDictationState extends State<FollowDictation> {
   Widget build(BuildContext context) => widget.builder(scroll);
 }
 
+/// Grows and shrinks smoothly from its lower edge as words and keys come.
+class VoiceRoom extends StatelessWidget {
+  const VoiceRoom({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.disableAnimationsOf(context)
+      ? child
+      : AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.bottomCenter,
+          child: child,
+        );
+}
+
 /// Keeps the status in place above [child], an answer line that scrolls when
 /// it outgrows its room.
 class VoicePinned extends StatelessWidget {
@@ -237,27 +459,36 @@ class VoicePinned extends StatelessWidget {
   final EdgeInsets padding;
   final double maxWidth;
 
-  /// Leaves room for a status and one line of the answer below it.
-  static double room(VoiceController voice, double height) =>
-      voice.hasStatus ? math.max(height, VoiceStatus.minHeight + 60) : height;
+  /// What the answer needs below a status: a line, and keys of its own while
+  /// the learner thinks aloud.
+  static double _least(VoiceController voice) =>
+      AnswerKeys.roomy(voice) ? 112 : 60;
+
+  /// Leaves room for a status and the least of the answer below it.
+  static double room(VoiceController voice, double height) => voice.hasStatus
+      ? math.max(height, VoiceStatus.minHeight + _least(voice))
+      : height;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (voice.hasStatus)
-          Padding(
-            padding: padding,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxWidth),
-              child: VoiceStatus(
-                voice: voice,
-                accent: accent,
-                maxHeight: math.min(108, box.maxHeight - 60),
-              ),
-            ),
-          ),
+        VoiceRoom(
+          child: !voice.hasStatus
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: padding,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: maxWidth),
+                    child: VoiceStatus(
+                      voice: voice,
+                      accent: accent,
+                      maxHeight: math.min(108, box.maxHeight - _least(voice)),
+                    ),
+                  ),
+                ),
+        ),
         Flexible(child: child),
       ],
     ),
@@ -367,7 +598,11 @@ class ReadAloudButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!voice.available || text.isEmpty) return const SizedBox.shrink();
-    final label = voice.reading ? 'Stop reading' : 'Read aloud';
+    final label = voice.reading
+        ? 'Stop reading'
+        : voice.repliesAloud
+        ? 'Read aloud'
+        : 'Read replies aloud';
     final icon = Icon(
       voice.reading ? Icons.stop_rounded : Icons.volume_up_outlined,
       size: compact ? 23 : 20,
@@ -377,8 +612,8 @@ class ReadAloudButton extends StatelessWidget {
     final action = voice.dictating
         ? null
         : voice.reading
-        ? voice.silence
-        : () => voice.read(text);
+        ? voice.stopReading
+        : () => voice.readAloud(text);
     if (compact) {
       return IconButton(
         onPressed: action,

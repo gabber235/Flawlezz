@@ -4,9 +4,9 @@ Choose **Try a sample lesson** on the sign-in screen to measure a tree from its 
 
 ## Speak and listen on macOS
 
-Choose the microphone on Home or in a lesson. On macOS 15 or later, Fluid Speech Pro listens across supported languages automatically. The first use may need a [model download](#speech-model-on-macos) and time to prepare. If preparation takes a while, the microphone stays off until you tap again. Allow microphone access when macOS asks.
+Choose **Talk to the tutor** on Home or **Think aloud** in a lesson. On macOS 15 or later, Fluid Speech Pro listens across supported languages automatically. The first use may need a [model download](#speech-model-on-macos) and time to prepare. If preparation takes a while, the microphone stays off until you tap again. Allow microphone access when macOS asks.
 
-Pause to think. Stop listening to finish the draft, edit it and choose **Send** when ready. Turning to another app also stops the microphone and keeps the last words you said. **Discard** restores the text from before dictation. **Read aloud** chooses a system voice based on the tutor’s text. The tutor receives the text you send. The app does not save microphone recordings or send them to the model, so pronunciation assessment is unavailable.
+Take your time: silence never sends anything. **Over to you** stops the microphone and sends everything you said, including the last words. **Pause** keeps the words so that you can edit them, keep talking or choose **Send**. Turning to another app also stops the microphone and keeps the last words you said. **Discard** restores the text from before dictation. The reply to a spoken answer is read aloud by itself. **Stop** turns that off until you leave the screen or choose **Read replies aloud**. The app chooses a system voice based on the tutor’s text. The tutor receives the text you send. The app does not save microphone recordings or send them to the model, so pronunciation assessment is unavailable.
 
 ## Look up sources
 
