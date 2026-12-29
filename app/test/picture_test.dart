@@ -24,6 +24,7 @@ import 'package:learner_ui/lesson.dart';
 import 'package:learner_ui/lesson_canvas.dart';
 import 'package:learner_ui/lesson_wrap.dart';
 import 'package:learner_ui/library.dart';
+import 'package:learner_ui/memory.dart';
 import 'package:learner_ui/picture.dart';
 import 'package:learner_ui/study.dart';
 import 'package:material_ui/material_ui.dart';
@@ -944,6 +945,7 @@ void main() {
       Auth? account,
     }) async {
       lessons = _Lessons();
+      kept = null;
       final now = DateTime.utc(2026);
       await show(
         t,
@@ -967,6 +969,21 @@ void main() {
       await t.pump();
       await t.pump();
     }
+
+    testWidgets('a review asked for in Memory joins the unsent words', (
+      t,
+    ) async {
+      await open(t, account: auth((_) async => http.Response('', 503)));
+      await t.enterText(find.byType(TextField), 'Hello');
+      t.widget<HomeStage>(find.byType(HomeStage)).memory!();
+      await t.pump();
+      t.widget<MemoryStage>(find.byType(MemoryStage)).review!('Help me.');
+      await t.pump();
+      expect(find.byType(MemoryStage), findsNothing);
+      expect(find.text('Hello\nHelp me.'), findsOneWidget);
+      expect(lessons.sends, isEmpty);
+      await t.pumpAndSettle();
+    });
 
     testWidgets('a dropped text opens the Library with it', (t) async {
       FlutterSecureStorage.setMockInitialValues({

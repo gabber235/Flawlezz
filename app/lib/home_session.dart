@@ -676,6 +676,15 @@ class _HomeSessionState extends State<HomeSession> {
         auth: widget.auth,
         now: widget.now,
         back: () => setState(() => memory = false),
+        review: (request) {
+          final written = draft.text.trimRight();
+          final next = written.isEmpty ? request : '$written\n$request';
+          draft.value = TextEditingValue(
+            text: next,
+            selection: TextSelection.collapsed(offset: next.length),
+          );
+          setState(() => memory = false);
+        },
         onExpired: () => _run(() => _exit(widget.onExpired)),
       );
     }

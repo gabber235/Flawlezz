@@ -118,6 +118,7 @@ class MemoryStage extends StatefulWidget {
     required this.change,
     this.error,
     this.now = DateTime.now,
+    this.review,
   });
 
   /// Null while it loads, or when loading failed with [error].
@@ -129,6 +130,10 @@ class MemoryStage extends StatefulWidget {
   /// success [memory] already holds the change.
   final Future<String?> Function(MemoryChange change) change;
   final DateTime Function() now;
+
+  /// Leaves for the tutor with a request to review ideas. The learner can still
+  /// change it there.
+  final ValueChanged<String>? review;
 
   @override
   State<MemoryStage> createState() => _MemoryStageState();
@@ -925,7 +930,16 @@ class _MemoryStageState extends State<MemoryStage> {
       if (memory.ideas.isEmpty)
         const QuietLake()
       else
-        IdeaFlock(ideas: memory.ideas, today: widget.now()),
+        IdeaFlock(
+          ideas: memory.ideas,
+          today: widget.now(),
+          review: switch (widget.review) {
+            null => null,
+            final review => (request) {
+              if (_settled()) review(request);
+            },
+          },
+        ),
     ],
   );
 

@@ -87,6 +87,7 @@ class MemoryScreen extends StatefulWidget {
     required this.auth,
     required this.onExpired,
     required this.back,
+    this.review,
     this.now = DateTime.now,
   });
 
@@ -96,6 +97,9 @@ class MemoryScreen extends StatefulWidget {
   /// once, after the screen dropped what it had loaded.
   final VoidCallback onExpired;
   final VoidCallback back;
+
+  /// Takes a request to review ideas to the tutor, in place of [back].
+  final ValueChanged<String>? review;
   final DateTime Function() now;
 
   @override
@@ -148,6 +152,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
     error: error,
     now: widget.now,
     back: widget.back,
+    review: widget.review,
     retry: () {
       setState(() => error = null);
       _load();

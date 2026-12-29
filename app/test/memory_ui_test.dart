@@ -34,6 +34,7 @@ void main() {
     Size size = const Size(1280, 900),
     bool dark = false,
     bool still = false,
+    ValueChanged<String>? review,
   }) async {
     t.view
       ..physicalSize = size
@@ -50,6 +51,7 @@ void main() {
           memory: memory,
           now: () => today,
           back: () {},
+          review: review,
           retry: () {},
           change: (_) async => null,
         ),
@@ -67,6 +69,31 @@ void main() {
       expect(find.text(summary), findsOneWidget);
     });
   }
+
+  testWidgets('due ideas go to the tutor as a request', (t) async {
+    final asked = <String>[];
+    Future<void> press(String label) async {
+      await t.ensureVisible(find.text(label));
+      await t.pump();
+      await t.tap(find.text(label));
+      await t.pump();
+    }
+
+    final three = memory(due: 3);
+    final names = [for (final idea in three.ideas) idea.name];
+    await show(t, three, still: true, review: asked.add);
+    await press('Review all due ideas');
+    await press('Review this idea');
+    expect(asked, [
+      'Help me review ${names[0]}, ${names[1]} and ${names[2]}. '
+          'Ask me one question at a time.',
+      'Help me review “${names[0]}”. Start by asking me a question.',
+    ]);
+    // One due idea is already the chosen one.
+    await show(t, memory(due: 1), still: true, review: asked.add);
+    expect(find.text('Review all due ideas'), findsNothing);
+    expect(find.text('Review this idea'), findsOneWidget);
+  });
 
   testWidgets('a bird in the picture chooses its idea', (t) async {
     await show(t, memory(), size: const Size(1280, 1400));

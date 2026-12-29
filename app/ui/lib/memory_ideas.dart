@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'home_palette.dart';
+import 'lesson_key.dart';
 import 'memory.dart';
 import 'memory_paper.dart';
 import 'observatory.dart';
@@ -12,18 +13,26 @@ import 'study.dart';
 /// learner recalls its idea now, and the birds stand in order of their due
 /// date, the next one on the left.
 class IdeaFlock extends StatefulWidget {
-  const IdeaFlock({super.key, required this.ideas, required this.today});
+  const IdeaFlock({
+    super.key,
+    required this.ideas,
+    required this.today,
+    this.review,
+  });
 
   /// In order of their due date.
   final List<Idea> ideas;
   final DateTime today;
+
+  /// Takes a request to review ideas, in the learner's words, to the tutor.
+  final ValueChanged<String>? review;
 
   @override
   State<IdeaFlock> createState() => _IdeaFlockState();
 }
 
 class _IdeaFlockState extends State<IdeaFlock> {
-  static const _birds = 28, _rows = 6;
+  static const _birds = 28, _rows = 6, _together = 5;
   int chosen = 0;
   bool all = false;
 
@@ -34,9 +43,11 @@ class _IdeaFlockState extends State<IdeaFlock> {
     final flying = ideas.take(_birds).toList();
     final idea = ideas[chosen];
     final muted = TextStyle(color: s.secondary, fontSize: 16);
-    final due = ideas
-        .where((idea) => daysBetween(widget.today, idea.due.toLocal()) <= 0)
-        .length;
+    final ready = [
+      for (final idea in ideas)
+        if (daysBetween(widget.today, idea.due.toLocal()) <= 0) idea.name,
+    ];
+    final due = ready.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -46,6 +57,21 @@ class _IdeaFlockState extends State<IdeaFlock> {
           _ => '$due ideas are ready to review.',
         }, style: TextStyle(color: s.secondary)),
         const SizedBox(height: 14),
+        if (widget.review case final review? when due > 1) ...[
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LessonKey(
+              label: due > _together
+                  ? 'Review the first $_together ideas'
+                  : 'Review all due ideas',
+              tone: KeyTone.accent,
+              onPressed: () => review(
+                'Help me review ${_listed(ready.take(_together).toList())}. Ask me one question at a time.',
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+        ],
         Container(
           clipBehavior: Clip.antiAlias,
           decoration: memoryPanel(s),
@@ -77,6 +103,19 @@ class _IdeaFlockState extends State<IdeaFlock> {
                   ),
                 ),
               ),
+              if (widget.review case final review?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: LessonKey(
+                      label: 'Review this idea',
+                      onPressed: () => review(
+                        'Help me review “${idea.name}”. Start by asking me a question.',
+                      ),
+                    ),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Divider(height: 1, color: s.rim),
@@ -169,6 +208,9 @@ class _IdeaFlockState extends State<IdeaFlock> {
     if (chosen >= widget.ideas.length) chosen = 0;
   }
 }
+
+String _listed(List<String> names) =>
+    '${names.take(names.length - 1).join(', ')} and ${names.last}';
 
 /// When the tutor comes back to an idea, by calendar day.
 String dueLabel(BuildContext context, DateTime due, DateTime today) {
