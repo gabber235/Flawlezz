@@ -15,6 +15,7 @@ import authConfig from "./auth.config.ts";
 import authSchema from "./betterAuth/schema.ts";
 import { sendCode } from "./email.ts";
 import { required } from "./env.ts";
+import { webOrigins } from "./pages.ts";
 
 export const authComponent = createClient<DataModel, typeof authSchema>(
 	components.betterAuth,
@@ -106,6 +107,8 @@ export const createAuthOptions = (
 		database: authComponent.adapter(ctx),
 		secret,
 		baseURL: site,
+		// The app's own pages. Installed apps send no origin.
+		trustedOrigins: webOrigins(),
 		// The JWT plugin's own token route would hand session JWTs to the browser, signed with
 		// the key that signs MCP access tokens; apps get Convex tokens from /convex/token.
 		disabledPaths: ["/token"],

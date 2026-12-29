@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'home_palette.dart';
 import 'study.dart';
 
 /// The open page of a book bound in [cover], with the pages under it showing
@@ -31,8 +32,15 @@ class _PagePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
-    final edge = Color.lerp(study.line, study.ink, study.dark ? .12 : .16)!;
+    final edge = Color.lerp(study.panel, study.lavender, .32)!;
     canvas
+      // It lies a little above the sky.
+      ..drawRRect(
+        RRect.fromLTRBR(4, 14, w - 4, h + 8, const Radius.circular(16)),
+        Paint()
+          ..color = Color(study.dark ? 0x66120c22 : 0x2e3a2644)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+      )
       ..drawRRect(
         RRect.fromLTRBR(0, 6, w, h, const Radius.circular(12)),
         Paint()..color = Color.lerp(cover, Colors.black, .3)!,
@@ -54,7 +62,7 @@ class _PagePainter extends CustomPainter {
         bottomLeft: const Radius.circular(3),
       );
       canvas
-        ..drawRRect(page, Paint()..color = study.sheet)
+        ..drawRRect(page, Paint()..color = study.panel)
         ..drawRRect(
           page,
           Paint()
@@ -95,7 +103,8 @@ class _PagePainter extends CustomPainter {
 }
 
 /// A source exactly as saved, for the learner to read and select. Markdown
-/// headings stand out, and keep their marks so a copy matches the original.
+/// headings stand out. Their marks take no room and can't be seen, but are still
+/// there, so a copy matches the original.
 class SourceText extends StatelessWidget {
   const SourceText(this.text, {super.key});
   final String text;
@@ -125,9 +134,23 @@ class SourceText extends StatelessWidget {
         continue;
       }
       flush();
+      final mark =
+          line.length -
+          line.substring(line.indexOf('#') + level).trimLeft().length;
       spans.add(
         TextSpan(
-          text: '$line$end',
+          children: [
+            TextSpan(
+              text: line.substring(0, mark),
+              semanticsLabel: '',
+              style: const TextStyle(
+                color: Colors.transparent,
+                fontSize: .01,
+                letterSpacing: 0,
+              ),
+            ),
+            TextSpan(text: '${line.substring(mark)}$end'),
+          ],
           style: s
               .title(switch (level) {
                 1 => 27,

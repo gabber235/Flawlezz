@@ -3,20 +3,33 @@
 import type { LanguageModelV4 } from "@ai-sdk/provider";
 import { Agent, mockModel } from "@convex-dev/agent";
 import { stepCountIs, type ToolSet } from "ai";
-import { ConvexError } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api.js";
 import type { DataModel } from "./_generated/dataModel.js";
-import type { ActionCtx, MutationCtx } from "./_generated/server.js";
+import {
+	type ActionCtx,
+	internalMutation,
+	type MutationCtx,
+} from "./_generated/server.js";
 import { type Conversation, checkPayer } from "./conversations.ts";
 import { required } from "./env.ts";
 import { openKey } from "./keys.ts";
 import { onCallUsage, onRawCall } from "./logs.ts";
-import { trialModel, tutorModel } from "./models.ts";
+import { trialModel, tutorModel, tutorModelId } from "./models.ts";
 import { profileSection } from "./profile.ts";
 import { homeInstructions, tutorInstructions } from "./prompt.ts";
 import { tutorContext } from "./recall.ts";
+import { namingRefusals } from "./refusals.ts";
 import { scriptedTutor } from "./scripted.ts";
-import { homeTools, questionIn, tutorTools } from "./tools.ts";
+import {
+	drawDiagram,
+	filing,
+	homeTools,
+	networkDesk,
+	questionIn,
+	searchForTurn,
+	tutorTools,
+} from "./tools.ts";
 
 export { scriptedReply } from "./scripted.ts";
 
@@ -26,18 +39,37 @@ const noModel = () => {
 	throw new Error("The tutor's model is picked per turn in prepareCall");
 };
 
+type Part = { type: string; text?: string; toolName?: string };
+
+/** Whether a step holds a whole reply: its words, and besides them only what needs no more. */
+const saidAndFiled = (parts: readonly Part[]) => {
+	const calls = parts.filter((part) => part.type === "tool-call");
+	return (
+		calls.length > 0 &&
+		calls.every((call) => filing.has(call.toolName ?? "")) &&
+		!parts.some((part) => part.type === "tool-error") &&
+		parts.some((part) => part.type === "text" && part.text?.trim())
+	);
+};
+
 export const tutor = new Agent(components.agent, {
 	name: "Tutor",
 	instructions: tutorInstructions,
 	languageModel: mockModel({ doGenerate: noModel, doStream: noModel }),
 	tools: tutorTools,
 	// A turn may call a few tools before it answers. A question on screen is its answer: the
-	// tutor waits for the learner instead of talking on.
+	// tutor waits for the learner instead of talking on. So is a reply that files its notes
+	// after its words: another call to the model would only add waiting.
 	stopWhen: [
 		stepCountIs(6),
-		({ steps }) =>
-			steps.at(-1)?.toolResults.some((r) => questionIn(r) !== undefined) ??
-			false,
+		({ steps }) => {
+			const last = steps.at(-1);
+			return (
+				!!last &&
+				(last.toolResults.some((r) => questionIn(r) !== undefined) ||
+					saidAndFiled(last.content))
+			);
+		},
 	],
 	contextHandler: tutorContext,
 	rawRequestResponseHandler: onRawCall,
@@ -65,8 +97,7 @@ async function modelFor(
 	if (key === null) {
 		throw new ConvexError("Connect a model first");
 	}
-	// The evals try a candidate model before a switch (backend/eval); unset, the default.
-	return tutorModel(lesson.provider, key, process.env.TUTOR_MODEL || undefined);
+	return tutorModel(lesson.provider, key, tutorModelId(lesson));
 }
 
 /**
@@ -94,7 +125,7 @@ export const reply = tutor.generateAction<object, DataModel, ToolSet>({
 			await ctx.runQuery(internal.profile.ofUser, { userId: found.userId });
 		const home = found.place === "home";
 		return {
-			model: await modelFor(ctx, found),
+			model: namingRefusals(await modelFor(ctx, found)),
 			// The profile goes last: it changes rarely, and only the end of the instructions.
 			instructions: [
 				home ? homeInstructions : tutorInstructions,
@@ -103,7 +134,18 @@ export const reply = tutor.generateAction<object, DataModel, ToolSet>({
 				.filter(Boolean)
 				.join("\n\n"),
 			// The home chat plans and remembers but never grades: grades come from lessons.
-			tools: home ? homeTools : tutorTools,
+			tools: home
+				? { ...homeTools, search_sources: searchForTurn() }
+				: {
+						...tutorTools,
+						search_sources: searchForTurn(),
+						...(process.env.FLAWLEZZ_NETWORK_DESK === "1"
+							? { network_desk: networkDesk }
+							: {}),
+						...(process.env.FLAWLEZZ_CANVAS_WRITER === "1"
+							? { draw_diagram: drawDiagram }
+							: {}),
+					},
 		};
 	},
 });
@@ -116,8 +158,8 @@ const asks = (part: { type: string; toolName?: string; output?: unknown }) =>
 		output: (part.output as { value?: unknown } | undefined)?.value,
 	}) !== undefined;
 
-// A turn saves at most two messages per step (stopWhen), after its prompt.
-const turnMessages = 20;
+// A turn saves a message per step (stopWhen) and one per tool it called, after its prompt.
+const turnMessages = 50;
 
 /**
  * Runs the reply to the conversation's last prompt again if it failed. The Agent repeats a
@@ -141,9 +183,28 @@ export async function answerAgain(
 	);
 	const prompt = page.find((m) => m.message?.role === "user");
 	const last = page[0];
+	// Every tool result is a message of its own, after the one that holds the words and calls.
+	const at = page.findIndex((m) => m.message?.role !== "tool");
+	const said = page[at]?.message;
+	const filed = page
+		.slice(0, Math.max(at, 0))
+		.every(
+			(m) =>
+				m.message?.role === "tool" &&
+				m.message.content.every(
+					(part) =>
+						part.type === "tool-result" &&
+						!part.output?.type.startsWith("error"),
+				),
+		);
 	const answered =
 		(last?.message?.role === "assistant" && !last.tool) ||
-		(last?.message?.role === "tool" && last.message.content.some(asks));
+		(last?.message?.role === "tool" &&
+			(last.message.content.some(asks) ||
+				(filed &&
+					said?.role === "assistant" &&
+					typeof said.content !== "string" &&
+					saidAndFiled(said.content))));
 	if (!prompt || answered) return false;
 	await checkPayer(ctx.db, conversation);
 	// Goes on from the steps the failed run saved.
@@ -159,4 +220,115 @@ export async function answerAgain(
 		generate: internal.tutor.reply,
 	});
 	return true;
+}
+
+/**
+ * Ends the reply being written, also one that has not begun, and returns the prompt it answered
+ * and the streams it was writing. Null when there was none, or when `at` is not its order.
+ */
+export async function endReply(
+	ctx: MutationCtx,
+	threadId: string,
+	at?: number,
+) {
+	const { page } = await ctx.runQuery(
+		components.agent.messages.listMessagesByThreadId,
+		{
+			threadId,
+			order: "desc",
+			statuses: ["success"],
+			paginationOpts: { numItems: turnMessages, cursor: null },
+		},
+	);
+	const prompt = page.find((m) => m.message?.role === "user");
+	if (!prompt) return null;
+	const { order } = prompt;
+	if (at !== undefined && at !== order) return null;
+	const live = await ctx.runQuery(components.agent.streams.list, {
+		threadId,
+		startOrder: order,
+		statuses: ["streaming"],
+	});
+	const stopped = await ctx.runMutation(components.agent.streams.abortByOrder, {
+		threadId,
+		order,
+		reason: "Stopped by the learner",
+	});
+	return stopped ? { prompt, streamIds: live.map((s) => s.streamId) } : null;
+}
+
+/**
+ * Stops the reply being written, also one that has not begun. What the learner could already
+ * read stays as the tutor's reply, so both still have it in the next turn. It is read only once
+ * the writing has stopped: reading along with it conflicts with every piece still being added,
+ * and then nothing would stop.
+ *
+ * `at` is the order of the turn the learner saw. A request that arrives after they went on must
+ * not stop the next reply. Returns the order of the turn it stopped, or null when there was no
+ * reply to stop: one that just finished is left as it is.
+ */
+export async function stopReply(
+	ctx: MutationCtx,
+	{ threadId, userId }: Omit<Conversation, "place">,
+	at?: number,
+): Promise<number | null> {
+	const ended = await endReply(ctx, threadId, at);
+	if (!ended) return null;
+	const { prompt, streamIds } = ended;
+	if (streamIds.length) {
+		await ctx.scheduler.runAfter(0, internal.tutor.keepStopped, {
+			threadId,
+			userId,
+			promptMessageId: prompt._id,
+			streamIds,
+		});
+	}
+	return prompt.order;
+}
+
+/** Saves what a stopped reply had said. */
+export const keepStopped = internalMutation({
+	args: {
+		threadId: v.string(),
+		userId: v.string(),
+		promptMessageId: v.string(),
+		streamIds: v.array(v.string()),
+	},
+	returns: v.null(),
+	handler: async (ctx, { threadId, userId, promptMessageId, streamIds }) => {
+		const content = await textOf(ctx, threadId, streamIds);
+		if (content) {
+			await tutor.saveMessage(ctx, {
+				threadId,
+				userId,
+				promptMessageId,
+				message: { role: "assistant", content },
+				skipEmbeddings: true,
+			});
+		}
+		return null;
+	},
+});
+
+/** The words of a reply's streams, those before and after a tool apart. */
+async function textOf(ctx: MutationCtx, threadId: string, streamIds: string[]) {
+	let text = "";
+	for (const streamId of streamIds) {
+		let cursor = 0;
+		// Each read holds a limited number of bytes.
+		for (;;) {
+			const deltas = await ctx.runQuery(components.agent.streams.listDeltas, {
+				threadId,
+				cursors: [{ streamId, cursor }],
+			});
+			const last = deltas.at(-1);
+			if (!last) break;
+			cursor = last.end;
+			for (const part of deltas.flatMap((d) => d.parts)) {
+				if (part.type === "text-start" && text) text += "\n\n";
+				if (part.type === "text-delta") text += part.delta;
+			}
+		}
+	}
+	return text.trim();
 }

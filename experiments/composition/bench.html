@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hear the current</title>
+<style>
+/* An ammeter and a pitch trace share one face, with the direct control underneath. */
+:root{color-scheme:light dark;--ink:var(--foreground,light-dark(#322b45,#f7f4ff));--dim:var(--muted-foreground,light-dark(#655e71,#bdb7ce));--iris:light-dark(#6641ad,#c5a9ff);--aqua:light-dark(#047269,#80dfd0);--rule:color-mix(in srgb,var(--ink) 15%,transparent);--panel:color-mix(in srgb,var(--iris) 6%,transparent)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.45 var(--font-sans,system-ui);font-variant-numeric:tabular-nums}
+main{max-width:740px;margin:auto;padding-block:6px}
+figure{margin:0;background:var(--panel);padding:16px;border-radius:var(--radius,18px)}
+svg{width:100%;display:block;max-height:172px;overflow:visible}
+svg text{fill:currentColor;font:500 15px var(--font-sans,system-ui)}
+svg .value{font-size:23px;font-weight:650}
+#needle{transition:transform 100ms ease-out;transform-origin:134px 120px}
+.controls{display:flex;align-items:center;gap:14px;border-top:1px solid var(--rule);padding-top:10px}
+input{flex:1;min-width:50px;width:100%;accent-color:var(--iris);cursor:pointer;height:24px}
+output{min-width:44px;text-align:right;font-weight:600}
+nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{color:inherit;background:transparent;border:1px solid var(--rule);padding:8px 13px;border-radius:12px;font:inherit;cursor:pointer;font-size:14px;font-weight:550}
+button:focus-visible,input:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
+#apply{color:light-dark(white,#241438);background:var(--iris);border-color:transparent}
+button:disabled{opacity:.52;cursor:default}
+#reset{margin-left:auto;border-color:transparent;color:var(--dim)}
+#status{margin:12px 0;min-height:44px}
+@media(max-width:480px){body{font-size:14px}figure{padding:16px 10px}.controls{gap:7px}button{padding:8px 10px;font-size:13px}#status{min-height:62px}nav{gap:4px}svg text{font-size:20px}svg .value{font-size:26px}}
+@media(prefers-reduced-motion:reduce){#needle{transition:none}}
+</style>
+<main>
+<figure>
+<svg viewBox="0 -8 560 176" role="img" aria-label="Ammeter and tone waveform">
+<g fill="none" stroke-linecap="round">
+<path d="M37 120a97 97 0 0 1 194 0" stroke="var(--rule)" stroke-width="9"/>
+<path id="arc" d="M37 120a97 97 0 0 1 194 0" stroke="var(--iris)" stroke-width="9" pathLength="4"/>
+<g id="ticks" stroke="currentColor" opacity=".6"></g>
+<path id="needle" d="M134 120H59" stroke="var(--iris)" stroke-width="3"/>
+<circle cx="134" cy="120" r="7" fill="var(--iris)" stroke="var(--panel)" stroke-width="6"/>
+<path d="M280 23V152M312 80H540" stroke="var(--rule)"/>
+<path id="wave" stroke="var(--aqua)" stroke-width="3" stroke-linejoin="round"/>
+</g>
+<g text-anchor="middle">
+<text x="37" y="146">0</text><text x="231" y="146">4</text>
+<text x="134" y="10">2</text>
+<text id="amps" class="value" x="134" y="155"></text>
+<text id="hz" class="value" x="426" y="155"></text>
+<text id="off" x="426" y="56">Tone pending</text>
+</g>
+</svg>
+<div class="controls"><label for="ohms">Resistance</label><input id="ohms" type="range" min="3" max="24" value="12"><output for="ohms" id="r"></output></div>
+</figure>
+<p id="status" role="status">Preparing the experiment…</p>
+<nav><button id="apply" disabled>Deliver reply</button><button id="listen" hidden>Hear tone</button><button id="reset" disabled>Reset</button></nav>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const slider=$('ohms'), play=$('listen'), apply=$('apply');
+for(let i=0;i<=20;i++){
+  const tick=document.createElementNS('http://www.w3.org/2000/svg','path');
+  tick.setAttribute('d','M48 120h'+(i%5?4:9));
+  tick.setAttribute('transform','rotate('+(i*9)+' 134 120)');
+  $('ticks').appendChild(tick);
+}
+let current,ctx,osc,gain;
+function silence(){
+  if(osc){gain.gain.setTargetAtTime(0,ctx.currentTime,.01);osc.stop(ctx.currentTime+.06);osc=null}
+  play.textContent='Hear tone';
+}
+play.onclick=async()=>{
+  if(osc){silence();return}
+  try{
+    ctx??=new AudioContext();await ctx.resume();
+    if(!current.hz||osc)return;
+    osc=ctx.createOscillator();gain=ctx.createGain();
+    gain.gain.value=0;osc.frequency.value=current.hz;
+    osc.connect(gain).connect(ctx.destination);osc.start();
+    gain.gain.setTargetAtTime(.035,ctx.currentTime,.015);
+    play.textContent='Mute';
+  }catch{silence();play.textContent='Audio unavailable';play.disabled=true}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()});
+function act(action){
+  if(action==='reset'){slider.value=12;silence()}
+  current=JSON.parse(window.dispatchBench(action,+slider.value));
+  const {amps,hz,outcome,dragging}=current;
+  $('amps').textContent=amps.toFixed(2)+' A';
+  $('arc').setAttribute('stroke-dasharray',amps+' 4');
+  $('needle').style.transform='rotate('+(amps*45)+'deg)';
+  $('hz').textContent=hz?Math.round(hz)+' Hz':'';
+  $('off').textContent=outcome==='removed'?'No tone':'Tone pending';
+  $('off').style.display=hz?'none':'';
+  $('wave').setAttribute('d',hz?Array.from({length:301},(_,i)=>(i?'L':'M')+(312+228*i/300)+' '+(80-36*Math.sin(2*Math.PI*hz*.01*i/300))).join(' '):'');
+  $('r').textContent=slider.value+' Ω';
+  slider.setAttribute('aria-valuetext',slider.value+' ohms, '+amps.toFixed(2)+' amperes'+(hz?', '+Math.round(hz)+' hertz':''));
+  if(!hz)silence();
+  if(osc)osc.frequency.setTargetAtTime(hz,ctx.currentTime,.016);
+  play.hidden=!hz;apply.disabled=dragging||outcome==='removed';
+  apply.textContent=outcome==='removed'?'Tone removed':hz?'Remove tone':'Deliver reply';
+  const msg=outcome==='removed'?'The tone is gone. Your resistance setting is still here.':
+    outcome==='stale'?'The tutor skipped “It’s one amp.” The tone follows the current as you move the slider.':
+    outcome==='valid'?'“It’s one amp” was accurate when delivered. Try changing the resistance with the tone on.':
+    'At 1 A the tutor prepared a tone and the words “It’s one amp.” Move the slider, then deliver the reply.';
+  if($('status').textContent!==msg)$('status').textContent=msg;
+}
+function benchReady(){
+  slider.oninput=()=>act('preview');
+  slider.onchange=()=>act('commit');
+  const finish=()=>{if(current.dragging)act('commit')};
+  slider.onpointerup=finish;slider.onblur=finish;
+  slider.onpointercancel=finish;
+  apply.onclick=()=>act(current.hz?'remove':'deliver');
+  $('reset').disabled=false;$('reset').onclick=()=>act('reset');
+  act('reset');
+}
+</script>
+<script src="bench.js"></script>
+</html>

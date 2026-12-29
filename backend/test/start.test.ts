@@ -95,6 +95,24 @@ const said = async (as: Learner, threadId: string) =>
 	).page.map((m: { role: string; text: string }) => [m.role, m.text]);
 
 describe("starting a lesson from the home screen", () => {
+	test("Start opens a new lesson once the one it opened was deleted", async () => {
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		const { visit, proposalId } = await visitProposing(t, ada, "Subnet masks");
+		const start = () =>
+			ada.mutation(api.home.startLesson, { threadId: visit, proposalId });
+		const { threadId } = await start();
+		await settle(t);
+		await ada.mutation(api.lessons.remove, { threadId });
+		const again = await start();
+		expect(again.threadId).not.toBe(threadId);
+		expect(await start()).toEqual(again);
+		await settle(t);
+		expect(await said(ada, again.threadId)).toEqual([
+			["assistant", scriptedReply],
+		]);
+	});
+
 	test("one Start after agreeing on 5 minutes opens a lesson the tutor starts on that step", async () => {
 		const t = await testBackend();
 		const { as: ada } = await signIn(t, "ada@example.test");

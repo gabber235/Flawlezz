@@ -13,15 +13,14 @@ void main() {
   test('reads UTF-8 text and Markdown, including a BOM and emoji', () async {
     const text = '# Història\r\n🌲';
     for (final name in ['notes.txt', 'chapter.MD', 'forests.markdown']) {
-      expect(await readSource(file(name, utf8.encode('\uFEFF$text'))), (
-        name: name,
-        text: text,
-      ));
+      final source = await readSource(file(name, utf8.encode('\uFEFF$text')));
+      expect((source.name, source.text), (name, text));
     }
   });
 
   test('refuses unsupported, binary, malformed and oversized files', () async {
     for (final bad in [
+      file('a.odt', [65]),
       file('a.pdf', [65]),
       file('a.txt', [0, 65]),
       file('a.md', [0xff]),

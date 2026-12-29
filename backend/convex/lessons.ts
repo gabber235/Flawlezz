@@ -1,14 +1,16 @@
 // Lessons: start one, say something in it, read it back with the live reply, and list them.
 
 import { vStreamArgs } from "@convex-dev/agent";
+import type { ModelMessage } from "ai";
 import {
 	paginationOptsValidator,
 	paginationResultValidator,
 } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api.js";
-import type { Doc } from "./_generated/dataModel.js";
+import type { Doc, Id } from "./_generated/dataModel.js";
 import {
+	internalMutation,
 	internalQuery,
 	type MutationCtx,
 	mutation,
@@ -17,9 +19,11 @@ import {
 } from "./_generated/server.js";
 import { signedIn } from "./auth.ts";
 import { checkPayer, payerFor } from "./conversations.ts";
+import { sayOnce } from "./pictures.ts";
+import { materialAdded, ownMaterial, textOf } from "./references.ts";
 import { type Provider, provider } from "./schema.ts";
-import { shownMessages } from "./shown.ts";
-import { answerAgain, tutor } from "./tutor.ts";
+import { notesIn, shownMessages } from "./shown.ts";
+import { answerAgain, endReply, stopReply, tutor } from "./tutor.ts";
 
 const lessonOf = (ctx: QueryCtx, threadId: string) =>
 	ctx.db
@@ -28,7 +32,7 @@ const lessonOf = (ctx: QueryCtx, threadId: string) =>
 		.unique();
 
 /** The learner's own lesson, or an error: nobody reads or writes someone else's lesson. */
-async function ownLesson(ctx: QueryCtx, threadId: string) {
+export async function ownLesson(ctx: QueryCtx, threadId: string) {
 	const userId = await signedIn(ctx);
 	const lesson = await lessonOf(ctx, threadId);
 	if (!lesson || lesson.userId !== userId) {
@@ -42,7 +46,8 @@ async function ownLesson(ctx: QueryCtx, threadId: string) {
  * is about, the tutor speaks first: the note is the first turn's prompt, hidden from the
  * learner, and its reply is scheduled in the same transaction. Such a lesson is listed from the
  * start under `opening.title`, the step the learner agreed to or the material they study;
- * lessons.send keeps that preview. `opening.launch` marks a lesson on a material. Without
+ * lessons.send keeps that preview. `opening.launch` marks a lesson on a material. With
+ * `opening.ask` the learner speaks first: it is saved after the note and gets the reply. Without
  * `opening` the lesson waits for the learner's first message.
  */
 export async function createLesson(
@@ -52,6 +57,7 @@ export async function createLesson(
 	opening?: {
 		note: string;
 		title: string;
+		ask?: string;
 		launch?: NonNullable<Doc<"lessons">["launch"]>;
 	},
 ): Promise<string> {
@@ -71,9 +77,24 @@ export async function createLesson(
 					: { providerOptions: { flawlezz: { turn: crypto.randomUUID() } } }),
 			},
 			skipEmbeddings: true,
-			generate: internal.tutor.reply,
+			...(opening.ask ? {} : { generate: internal.tutor.reply }),
 		});
 		openingMessageId = saved.messageId;
+		if (opening.ask) {
+			await sayOnce(
+				ctx,
+				{ userId, threadId },
+				{ text: opening.ask },
+				(message) =>
+					tutor.saveMessage(ctx, {
+						threadId,
+						userId,
+						message,
+						skipEmbeddings: true,
+						generate: internal.tutor.reply,
+					}),
+			);
+		}
 	}
 	await ctx.db.insert("lessons", {
 		userId,
@@ -106,38 +127,188 @@ export const start = mutation({
 	},
 });
 
-/** Saves what the learner said and schedules the tutor's reply in the same transaction. */
+/**
+ * How many Library texts a lesson holds, the one it was started on included. The whole text goes
+ * to the model on every later turn.
+ */
+const mostTexts = 3;
+
+/**
+ * Saves what the learner said, with the `picture` they showed and the Library text (`material`)
+ * they added, or only one of those, and schedules the tutor's reply in the same transaction.
+ */
 export const send = mutation({
-	args: { threadId: v.string(), text: v.string() },
+	args: {
+		threadId: v.string(),
+		text: v.string(),
+		picture: v.optional(v.id("pictures")),
+		recordings: v.optional(v.array(v.id("recordings"))),
+		material: v.optional(v.id("materials")),
+	},
 	returns: v.string(),
 	handler: async (ctx, args) => {
 		const lesson = await ownLesson(ctx, args.threadId);
-		const text = args.text.trim();
-		if (!text) {
-			throw new ConvexError("Say something first");
-		}
 		await checkPayer(ctx.db, lesson);
-		const { messageId }: { messageId: string } = await tutor.saveMessage(ctx, {
-			threadId: lesson.threadId,
-			userId: lesson.userId,
-			// The tag names this turn, so recall can place its notes after this message in
-			// every later turn (convex/recall.ts). Providers ignore an option they don't know.
-			message: {
-				role: "user",
-				content: text,
-				providerOptions: { flawlezz: { turn: crypto.randomUUID() } },
-			},
-			skipEmbeddings: true,
-			generate: internal.tutor.reply,
-		});
+		const { material } = args;
+		const added = [...(lesson.added ?? [])];
+		const save = (
+			message: ModelMessage,
+			answered = true,
+		): Promise<{ messageId: string }> =>
+			tutor.saveMessage(ctx, {
+				threadId: lesson.threadId,
+				userId: lesson.userId,
+				message,
+				skipEmbeddings: true,
+				...(answered ? { generate: internal.tutor.reply } : {}),
+			});
+		// The text goes in as a note of its own just before the message, without the tag of a
+		// learner's message: recall would search with, embed and judge all of it.
+		const say = async (message?: ModelMessage) => {
+			if (!material && message) return await save(message);
+			if (!material) throw new ConvexError("Say something first");
+			const { title, note } = await addedText(ctx, lesson, material, !!message);
+			const kept = await save({ role: "user", content: note }, !message);
+			const said = message ? await save(message) : kept;
+			added.push({ noteId: kept.messageId, messageId: said.messageId, title });
+			return said;
+		};
+		const alone = material && !args.picture && !args.text.trim();
+		const messageId = alone
+			? (await say()).messageId
+			: await sayOnce(ctx, lesson, args, say);
 		// The preview is the learner's first message: this one in a new lesson, an earlier one
 		// in a lesson from before previews were kept, so read it back from the thread.
 		const preview =
 			lesson.preview ??
-			(await firstWords(ctx, lesson.threadId, lesson.openingMessageId)) ??
-			undefined;
-		await ctx.db.patch(lesson._id, { lastActivityAt: Date.now(), preview });
+			(await firstWords(ctx, { ...lesson, added })) ??
+			added[0]?.title;
+		await ctx.db.patch(lesson._id, {
+			lastActivityAt: Date.now(),
+			preview,
+			finishedAt: undefined,
+			...(added.length ? { added } : {}),
+		});
 		return messageId;
+	},
+});
+
+/** The note that brings a text from the learner's Library into their lesson, and its title. */
+async function addedText(
+	ctx: QueryCtx,
+	lesson: Doc<"lessons">,
+	id: Id<"materials">,
+	asked: boolean,
+) {
+	const held = (lesson.added?.length ?? 0) + (lesson.launch ? 1 : 0);
+	if (held >= mostTexts) {
+		throw new ConvexError("This lesson already has three texts");
+	}
+	const material = await ownMaterial(ctx.db, lesson.userId, id);
+	if (!material) {
+		throw new ConvexError("This material is not in your Library");
+	}
+	const { title } = material;
+	const { text } = await textOf(ctx.db, id);
+	return {
+		title,
+		note: materialAdded({ title, text }, crypto.randomUUID(), asked),
+	};
+}
+
+/**
+ * Marks the lesson as finished because the learner said so. It stays readable, and sending
+ * something in it opens it again. Finishing twice keeps the first time.
+ */
+export const finish = mutation({
+	args: { threadId: v.string() },
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const lesson = await ownLesson(ctx, args.threadId);
+		if (lesson.finishedAt === undefined) {
+			await ctx.db.patch(lesson._id, { finishedAt: Date.now() });
+		}
+		return null;
+	},
+});
+
+/**
+ * Deletes the learner's lesson: at once for them, and then in steps the conversation with what
+ * they drew and showed in it. What the tutor remembers about them stays, as do logged model calls
+ * (convex/logs.ts). Doing it again does nothing, and someone else's lesson looks like one that is
+ * gone.
+ */
+export const remove = mutation({
+	args: { threadId: v.string() },
+	returns: v.null(),
+	handler: async (ctx, { threadId }) => {
+		const userId = await signedIn(ctx);
+		const lesson = await lessonOf(ctx, threadId);
+		if (lesson?.userId !== userId) return null;
+		await endReply(ctx, threadId);
+		await ctx.db.delete("lessons", lesson._id);
+		await ctx.scheduler.runAfter(0, internal.lessons.clear, {
+			lessonId: lesson._id,
+			threadId,
+		});
+		return null;
+	},
+});
+
+/** Convex ends an action after ten minutes. */
+const actionLimit = 11 * 60 * 1000;
+
+/**
+ * Deletes what a removed lesson held, a little at a time: a drawing alone can be 900 KB. A reply
+ * that was under way can still save something it began, so `again` looks once more when no
+ * action from before can be running.
+ */
+export const clear = internalMutation({
+	args: {
+		lessonId: v.id("lessons"),
+		threadId: v.string(),
+		again: v.optional(v.boolean()),
+	},
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const { lessonId, threadId } = args;
+		const drawing = await ctx.db
+			.query("drawings")
+			.withIndex("by_lesson", (q) => q.eq("lessonId", lessonId))
+			.first();
+		if (drawing) await ctx.db.delete("drawings", drawing._id);
+		const scenes = await ctx.db
+			.query("sceneCheckpoints")
+			.withIndex("by_lesson_revision", (q) => q.eq("lessonId", lessonId))
+			.take(4);
+		for (const scene of scenes) {
+			await ctx.db.delete("sceneCheckpoints", scene._id);
+		}
+		const pictures = await ctx.db
+			.query("pictures")
+			.withIndex("by_thread", (q) => q.eq("threadId", threadId))
+			.take(50);
+		for (const picture of pictures) {
+			await ctx.storage.delete(picture.file);
+			await ctx.db.delete("pictures", picture._id);
+		}
+		const recalls = await ctx.db
+			.query("recalls")
+			.withIndex("by_thread_turn", (q) => q.eq("threadId", threadId))
+			.take(50);
+		for (const recall of recalls) await ctx.db.delete("recalls", recall._id);
+		if (drawing || scenes.length || pictures.length || recalls.length) {
+			await ctx.scheduler.runAfter(0, internal.lessons.clear, args);
+		} else {
+			await tutor.deleteThreadAsync(ctx, { threadId });
+			if (!args.again) {
+				await ctx.scheduler.runAfter(actionLimit, internal.lessons.clear, {
+					...args,
+					again: true,
+				});
+			}
+		}
+		return null;
 	},
 });
 
@@ -149,8 +320,25 @@ export const send = mutation({
 export const retry = mutation({
 	args: { threadId: v.string() },
 	returns: v.boolean(),
-	handler: async (ctx, args): Promise<boolean> =>
-		answerAgain(ctx, await ownLesson(ctx, args.threadId)),
+	handler: async (ctx, args): Promise<boolean> => {
+		const lesson = await ownLesson(ctx, args.threadId);
+		const answering = await answerAgain(ctx, lesson);
+		if (answering) await ctx.db.patch(lesson._id, { stoppedOrder: undefined });
+		return answering;
+	},
+});
+
+/** Stops the tutor's reply. What was already written stays. False when it was finished. */
+export const stop = mutation({
+	args: { threadId: v.string(), order: v.optional(v.number()) },
+	returns: v.boolean(),
+	handler: async (ctx, args): Promise<boolean> => {
+		const lesson = await ownLesson(ctx, args.threadId);
+		const stoppedOrder = await stopReply(ctx, lesson, args.order);
+		if (stoppedOrder === null) return false;
+		await ctx.db.patch(lesson._id, { stoppedOrder });
+		return true;
+	},
 });
 
 /**
@@ -173,6 +361,7 @@ export const messages = query({
 });
 
 const PREVIEW_CHARS = 80;
+const NAME_CHARS = 120;
 
 /**
  * One line of what the learner said, at most PREVIEW_CHARS code points with the ellipsis, cut
@@ -201,13 +390,14 @@ const readThread = (
 	});
 
 /**
- * The preview of the learner's first message in the thread, or null if they said nothing. The
- * app's hidden opening note, `opening`, is the thread's first user message but not the learner's.
+ * The preview of the learner's first message in the lesson, or null if they said nothing. The
+ * app's hidden notes are user messages too, but not the learner's.
  */
-async function firstWords(ctx: QueryCtx, threadId: string, opening?: string) {
-	const { page } = await readThread(ctx, threadId, "asc", 10);
+async function firstWords(ctx: QueryCtx, lesson: Doc<"lessons">) {
+	const notes = notesIn(lesson);
+	const { page } = await readThread(ctx, lesson.threadId, "asc", 10);
 	const first = page.find(
-		(m) => m._id !== opening && m.message?.role === "user" && m.text,
+		(m) => !notes.has(m._id) && m.message?.role === "user" && m.text,
 	);
 	return first?.text ? previewOf(first.text) : null;
 }
@@ -217,6 +407,7 @@ const lessonSummary = v.object({
 	provider: v.union(provider, v.literal("trial")),
 	lastActivityAt: v.number(),
 	preview: v.union(v.string(), v.null()),
+	finished: v.boolean(),
 });
 type LessonSummary = typeof lessonSummary.type;
 
@@ -226,19 +417,83 @@ type LessonSummary = typeof lessonSummary.type;
  */
 async function fromThread(
 	ctx: QueryCtx,
-	threadId: string,
-	opening?: string,
+	lesson: Doc<"lessons">,
 ): Promise<{ lastActivityAt: number; preview: string | null } | null> {
-	const latest = (await readThread(ctx, threadId, "desc", 10)).page.filter(
-		(m) => m._id !== opening,
-	);
+	const notes = notesIn(lesson);
+	const latest = (
+		await readThread(ctx, lesson.threadId, "desc", 10)
+	).page.filter((m) => !notes.has(m._id));
 	if (latest.length === 0) return null;
 	const spoke = latest.find((m) => m.message?.role === "user") ?? latest[0];
 	return {
 		lastActivityAt: spoke?._creationTime ?? 0,
-		preview: await firstWords(ctx, threadId, opening),
+		preview: lesson.preview ?? (await firstWords(ctx, lesson)),
 	};
 }
+
+/** The lesson as a list shows it, or null when nobody spoke in it. */
+async function summaryOf(
+	ctx: QueryCtx,
+	lesson: Doc<"lessons">,
+): Promise<LessonSummary | null> {
+	const shown =
+		lesson.lastActivityAt === undefined
+			? await fromThread(ctx, lesson)
+			: {
+					lastActivityAt: lesson.lastActivityAt,
+					preview: lesson.preview ?? null,
+				};
+	return (
+		shown && {
+			threadId: lesson.threadId,
+			provider: lesson.trial ? "trial" : lesson.provider,
+			...shown,
+			finished: lesson.finishedAt !== undefined,
+		}
+	);
+}
+
+/**
+ * The signed-in learner's lessons whose name has the words in `text`, best match first. The last
+ * word may be unfinished, so it can run while they type.
+ */
+export const search = query({
+	args: { text: v.string() },
+	returns: v.array(lessonSummary),
+	handler: async (ctx, { text }) => {
+		const userId = await signedIn(ctx);
+		// Convex takes 16 words at most, and splits them at more than spaces.
+		const words = (
+			text.slice(0, NAME_CHARS).match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
+		)
+			.slice(0, 16)
+			.join(" ");
+		if (!words) return [];
+		const found = await ctx.db
+			.query("lessons")
+			.withSearchIndex("by_preview", (q) =>
+				q.search("preview", words).eq("userId", userId),
+			)
+			.take(30);
+		const shown = await Promise.all(found.map((l) => summaryOf(ctx, l)));
+		return shown.filter((l) => l !== null);
+	},
+});
+
+/** Names a lesson. Its first message named it until then. */
+export const rename = mutation({
+	args: { threadId: v.string(), name: v.string() },
+	returns: v.null(),
+	handler: async (ctx, { threadId, name }) => {
+		const lesson = await ownLesson(ctx, threadId);
+		const preview = name.replace(/\s+/g, " ").trim();
+		if (!preview || Array.from(preview).length > NAME_CHARS) {
+			throw new ConvexError(`A name is 1 to ${NAME_CHARS} characters`);
+		}
+		await ctx.db.patch("lessons", lesson._id, { preview });
+		return null;
+	},
+});
 
 /**
  * The signed-in learner's lessons, most recent learner activity first, to resume one on any
@@ -257,22 +512,7 @@ export const list = query({
 			.order("desc")
 			.paginate(args.paginationOpts);
 		const page = await Promise.all(
-			result.page.map(async (lesson): Promise<LessonSummary | null> => {
-				const shown =
-					lesson.lastActivityAt === undefined
-						? await fromThread(ctx, lesson.threadId, lesson.openingMessageId)
-						: {
-								lastActivityAt: lesson.lastActivityAt,
-								preview: lesson.preview ?? null,
-							};
-				return (
-					shown && {
-						threadId: lesson.threadId,
-						provider: lesson.trial ? "trial" : lesson.provider,
-						...shown,
-					}
-				);
-			}),
+			result.page.map((lesson) => summaryOf(ctx, lesson)),
 		);
 		return {
 			page: page.filter((l) => l !== null),

@@ -10,6 +10,9 @@ export const provider = v.union(
 );
 export type Provider = typeof provider.type;
 
+// Missing on all existing, one-time invites and trials.
+export const renewal = v.optional(v.literal("weekly"));
+
 // People, sessions and sign in methods live in the Better Auth component's own tables. Our
 // tables refer to a person by the Better Auth user id, which is the subject of their Convex
 // identity.
@@ -40,18 +43,58 @@ export default defineSchema({
 		launch: v.optional(
 			v.object({ key: v.string(), materialId: v.id("materials") }),
 		),
+		// The Library texts the learner added to messages. `noteId` is the app's note holding the
+		// text, which they never see (convex/references.ts), and `messageId` the message they added
+		// it to: the note itself when they said nothing with it.
+		added: v.optional(
+			v.array(
+				v.object({
+					noteId: v.string(),
+					messageId: v.string(),
+					title: v.string(),
+				}),
+			),
+		),
 		// When the learner last said something, set by lessons.send, or when they pressed Start on
 		// a home proposal or Study this on a material. A lesson nobody spoke in has none, as does
 		// one from before this field: lessons.list reads its thread instead.
 		lastActivityAt: v.optional(v.number()),
 		// The learner's first message, cut short, or the title of the agreed step or material for a
-		// lesson started from one, so a list can show what the lesson is about.
+		// lesson started from one, so a list can show what the lesson is about. The learner can
+		// give it another name with lessons.rename.
 		preview: v.optional(v.string()),
+		// When the learner finished the lesson. Saying something in it again clears this.
+		finishedAt: v.optional(v.number()),
+		// The turn whose reply the learner last stopped, by the order of its messages.
+		stoppedOrder: v.optional(v.number()),
 	})
 		.index("by_thread", ["threadId"])
 		.index("by_user", ["userId"])
 		.index("by_user_activity", ["userId", "lastActivityAt"])
-		.index("by_user_launch", ["userId", "launch.key"]),
+		.index("by_user_launch", ["userId", "launch.key"])
+		.searchIndex("by_preview", {
+			searchField: "preview",
+			filterFields: ["userId"],
+		}),
+
+	// Saved states of a lesson's editable scene (convex/scenes.ts), newest revision current. A
+	// row never changes; the oldest are deleted past a limit. The app names each save with
+	// `operationId`, so a retry finds its checkpoint instead of adding another.
+	sceneCheckpoints: defineTable({
+		lessonId: v.id("lessons"),
+		revision: v.number(),
+		operationId: v.string(),
+		scene: v.string(),
+	})
+		.index("by_lesson_revision", ["lessonId", "revision"])
+		.index("by_lesson_operation", ["lessonId", "operationId"]),
+
+	// What the learner drew in a lesson (convex/drawings.ts), one row for each lesson.
+	drawings: defineTable({
+		lessonId: v.id("lessons"),
+		revision: v.number(),
+		book: v.string(),
+	}).index("by_lesson", ["lessonId"]),
 
 	// A text the learner saved in their Library to study (convex/materials.ts). `chars` is its
 	// length in code points; neither it nor the text changes after it is saved. The app names the
@@ -71,6 +114,29 @@ export default defineSchema({
 		materialId: v.id("materials"),
 		text: v.string(),
 	}).index("by_material", ["materialId"]),
+
+	// A picture the learner showed the tutor (convex/pictures.ts). `threadId` is the conversation
+	// it was sent in; without one it was uploaded and not sent yet.
+	pictures: defineTable({
+		userId: v.string(),
+		file: v.id("_storage"),
+		type: v.string(),
+		// Both are set when it is sent, which happens once.
+		threadId: v.optional(v.string()),
+		messageId: v.optional(v.string()),
+	})
+		.index("by_user_thread", ["userId", "threadId"])
+		.index("by_thread", ["threadId"]),
+
+	// What a learner said aloud, for the tutor to hear (convex/recordings.ts). `turn` tags the
+	// message it goes with; without one it was not sent yet. Deleted within minutes either way.
+	recordings: defineTable({
+		userId: v.string(),
+		file: v.id("_storage"),
+		type: v.string(),
+		turn: v.optional(v.string()),
+		place: v.optional(v.number()),
+	}).index("by_user_turn", ["userId", "turn"]),
 
 	// One visit to the home chat: a fresh Agent thread each time the learner comes to the home
 	// screen on purpose, where the tutor proposes what to do next and plans with them. A visit
@@ -104,6 +170,8 @@ export default defineSchema({
 		starts: v.optional(
 			v.array(v.object({ proposalId: v.string(), threadId: v.string() })),
 		),
+		// The turn whose reply the learner last stopped, by the order of its messages.
+		stoppedOrder: v.optional(v.number()),
 	})
 		.index("by_user_visit", ["userId", "visitKey"])
 		.index("by_thread", ["threadId"])
@@ -115,6 +183,7 @@ export default defineSchema({
 		codeHash: v.string(),
 		budgetUsd: v.number(),
 		days: v.number(),
+		renewal,
 		note: v.optional(v.string()),
 		createdBy: v.string(),
 		redeemedBy: v.optional(v.string()),
@@ -122,13 +191,15 @@ export default defineSchema({
 		revoked: v.optional(v.boolean()),
 	}).index("by_code", ["codeHash"]),
 
-	// A learner's free trial: lessons on our key until the budget is spent or it ends.
+	// For weekly allowances these are the spend and end of the last recorded
+	// period. The current period is derived on read and persisted with usage.
 	trials: defineTable({
 		userId: v.string(),
 		inviteId: v.id("invites"),
 		budgetUsd: v.number(),
 		spentUsd: v.number(),
 		endsAt: v.number(),
+		renewal,
 		ended: v.optional(v.boolean()),
 	}).index("by_user", ["userId"]),
 
@@ -137,7 +208,13 @@ export default defineSchema({
 	usage: defineTable({
 		userId: v.string(),
 		threadId: v.optional(v.string()),
-		kind: v.union(v.literal("tutor"), v.literal("judge"), v.literal("embed")),
+		kind: v.union(
+			v.literal("tutor"),
+			v.literal("judge"),
+			v.literal("embed"),
+			v.literal("search"),
+			v.literal("speech"),
+		),
 		provider: v.string(),
 		model: v.string(),
 		inputTokens: v.number(),

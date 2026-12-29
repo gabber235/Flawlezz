@@ -29,29 +29,32 @@ class ModelConnections {
           throw AuthFailure.unavailable;
         }
       }
-      return Connections(
-        keys: keys,
-        logging: logging,
-        trial: switch (trial) {
-          null => null,
-          {
-            'active': bool active,
-            'budgetUsd': num budget,
-            'spentUsd': num spent,
-            'endsAt': num end,
-          } =>
-            (
-              active: active,
-              budget: budget,
-              spent: spent,
-              endsAt: DateTime.fromMillisecondsSinceEpoch(end.toInt()),
-            ),
-          _ => throw AuthFailure.unavailable,
-        },
-      );
+      return Connections(keys: keys, logging: logging, trial: _trial(trial));
     }
     throw AuthFailure.unavailable;
   }
+
+  Future<Trial?> balance() async =>
+      _trial(await (await _client()).query('trials:mine'));
+
+  Trial? _trial(Object? trial) => switch (trial) {
+    null => null,
+    {
+      'active': bool active,
+      'budgetUsd': num budget,
+      'spentUsd': num spent,
+      'endsAt': num end,
+    } =>
+      Trial(
+        active: active,
+        weekly: trial['renewal'] == 'weekly',
+        ended: trial['ended'] == true,
+        budget: budget,
+        spent: spent,
+        endsAt: DateTime.fromMillisecondsSinceEpoch(end.toInt()),
+      ),
+    _ => throw AuthFailure.unavailable,
+  };
 
   Future<void> save(Provider provider, String key) async {
     await (await _client()).action('keys:save', {

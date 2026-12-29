@@ -4,11 +4,16 @@ import 'dart:io';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:image/image.dart' as img;
 import 'package:learner/auth.dart';
 import 'package:learner/main.dart';
+import 'package:learner/picture.dart';
+import 'package:learner_ui/composition/network/surface.dart';
 import 'package:learner_ui/conversation.dart';
+import 'package:learner_ui/history.dart';
 import 'package:learner_ui/home.dart';
 import 'package:learner_ui/lesson.dart';
+import 'package:learner_ui/picture.dart';
 import 'package:learner_ui/question.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -97,7 +102,21 @@ void main() {
     var now = DateTime.utc(2026, 1, 1);
     Future<void> restart() async {
       await t.pumpWidget(const SizedBox());
-      await t.pumpWidget(Learner(auth: auth, now: () => now));
+      await t.pumpWidget(
+        Learner(
+          auth: auth,
+          now: () => now,
+          pictures: [
+            (
+              label: 'Choose a picture',
+              icon: Icons.image_outlined,
+              take: () => preparePicture(
+                img.encodePng(img.Image(width: 80, height: 60)),
+              ),
+            ),
+          ],
+        ),
+      );
     }
 
     // Socket I/O needs real time. Only the visit clock skips ahead.
@@ -108,25 +127,66 @@ void main() {
     }
 
     Future<void> until(String label, bool Function() done) async {
-      for (var i = 0; i < 400; i++) {
+      // Long enough for a busy computer. It goes on as soon as it can.
+      for (var i = 0; i < 1200; i++) {
         await tick();
         if (done()) return;
       }
-      fail('Timed out waiting for $label.');
+      final shown = [
+        for (final text in find.byType(Text).evaluate())
+          (text.widget as Text).data ??
+              (text.widget as Text).textSpan?.toPlainText(),
+      ];
+      fail('Timed out waiting for $label. On screen: $shown');
     }
 
     Future<void> see(String label) =>
         until(label, () => find.text(label).evaluate().isNotEmpty);
     Future<void> tap(String label) async {
       await see(label);
-      final button = find.text(label).last;
-      await t.ensureVisible(button);
-      await t.tap(button);
+      // A page that is still arriving, or is covered, takes no taps.
+      final ready = find.text(label).hitTestable();
+      await until('$label within reach', () {
+        if (ready.evaluate().isNotEmpty) {
+          final button = find.ancestor(
+            of: ready.last,
+            matching: find.bySubtype<ButtonStyleButton>(),
+          );
+          return button.evaluate().isEmpty ||
+              t.widget<ButtonStyleButton>(button.first).enabled;
+        }
+        // The words can go for a moment, when what showed them is covered by a
+        // page that is still loading them.
+        final shown = find.text(label).evaluate().lastOrNull;
+        if (shown == null) return false;
+        Scrollable.maybeOf(
+          shown,
+        )?.position.ensureVisible(shown.renderObject!, alignment: .5);
+        return false;
+      });
+      await t.tap(ready.last);
       await tick();
     }
 
+    Future<void> press(String tooltip) async {
+      final key = find.byTooltip(tooltip).hitTestable();
+      await until('$tooltip within reach', () => key.evaluate().isNotEmpty);
+      await t.tap(key);
+      await tick();
+    }
+
+    Future<void> menu(String name, String entry) async {
+      final key = find.byKey(ValueKey(name)).hitTestable();
+      await until('$name menu', () => key.evaluate().isNotEmpty);
+      await t.tap(key);
+      await tap(entry);
+    }
+
     Future<void> type(String text) async {
-      await t.enterText(find.byType(TextField), text);
+      // Two pages overlap for a moment while one gives way to the next.
+      final field = find.byType(TextField);
+      await until('one text field', () => field.evaluate().length == 1);
+      await t.enterText(field, text);
       await tick();
     }
 
@@ -157,7 +217,7 @@ void main() {
       expect(find.text(_reply), findsNWidgets(count));
     }
 
-    Future<void> lesson(int count) async {
+    Future<void> lesson(int count, {String asked = ''}) async {
       await until('lesson with $count complete replies', () {
         final stage = find.byType(LessonStage);
         if (stage.evaluate().isEmpty) return false;
@@ -173,7 +233,7 @@ void main() {
       final exchanges = t
           .widget<LessonStage>(find.byType(LessonStage))
           .exchanges;
-      expect(exchanges.first.request, isEmpty);
+      expect(exchanges.first.request, asked);
       if (count == 2) expect(exchanges.last.request, 'It stays until timeout');
     }
 
@@ -186,12 +246,12 @@ void main() {
       () => local.signInCode.timeout(const Duration(seconds: 30)),
     );
     if (code == null) fail('No local sign-in code arrived.');
+    // The sixth digit signs in.
     await type(code);
-    await tap('Sign in');
     await see('Save key');
     await type('fixture-dummy-1234');
     await tap('Save key');
-    await tap('My Anthropic key');
+    await tap('Meet your tutor');
     await home(1);
     Proposal? plan() => t.widget<HomeStage>(find.byType(HomeStage)).proposal;
     await until('opening proposal', () => plan()?.minutes == 20);
@@ -209,7 +269,7 @@ void main() {
     await tap('Start');
     await lesson(1);
     await type('It stays until timeout');
-    await t.tap(find.byTooltip('Send answer'));
+    await press('Send answer');
     await lesson(2);
     await away(80);
     await lesson(2);
@@ -222,7 +282,7 @@ void main() {
       'lessons:send',
     ]);
 
-    await t.tap(find.byTooltip('Leave lesson'));
+    await press('Leave lesson');
     await home(2);
     expect(find.text('Start'), findsNothing);
     await type('draft');
@@ -249,7 +309,7 @@ void main() {
     // Check that the tutor's settings survive a fresh read without opening
     // another visit or dropping the home draft.
     Future<void> memory() async {
-      await tap('Memory');
+      await menu('Notebook', 'Memory');
       await see('What your tutor remembers');
     }
 
@@ -265,7 +325,7 @@ void main() {
     await memory();
     await see(goal);
     await tap('Home');
-    await tap('History');
+    await menu('Notebook', 'History');
     await tap('Router entries');
     await lesson(2);
     expect(
@@ -276,36 +336,67 @@ void main() {
       traffic.writes.where((path) => path == 'home:startLesson'),
       hasLength(1),
     );
-    await t.tap(find.byTooltip('Leave lesson'));
+    await press('Leave lesson');
     await home(1);
     // Simulate losing a successful response on both writes. A deliberate
     // retry must find the same text and the same lesson, even over HTTP.
     Future<void> library() async {
-      await tap('Library');
-      await see('Add material');
+      await menu('Notebook', 'Library');
+      await see('Add text');
     }
 
     const title = 'Network notes';
     const source = 'Routers forget inactive senders after a timeout.';
     await library();
-    await tap('Add material');
+    await tap('Add text');
+    await until(
+      'the title and the text',
+      () => find.byType(TextField).evaluate().length == 2,
+    );
     await t.enterText(find.byType(TextField).first, title);
     await t.enterText(find.byType(TextField).last, source);
-    await tap('Review');
+    await tap('Check text');
     await tap('Save to library');
     await see(AuthFailure.unavailable.message);
     await tap('Save to library');
-    await see('Study this');
+    await see('Start lesson');
     await tap('Library');
     await tap('Home');
     await home(1);
-    await library();
+    // What was typed to the tutor goes along with the material.
+    const wanted = 'Why do they forget them?';
+    await type(wanted);
+    await t.tap(find.byIcon(Icons.attach_file_rounded).hitTestable());
+    await tap('Text from Library');
     await tap(title);
     await see(source);
-    await tap('Study this');
+    await see(wanted);
+    await tap('Start lesson');
     await see(AuthFailure.unavailable.message);
-    await tap('Study this');
-    await lesson(1);
+    await tap('Start lesson');
+    await lesson(1, asked: wanted);
+    // A lesson takes another text along with an answer.
+    await type('It stays until timeout');
+    await press('Add a picture or text');
+    await tap('Text from Library');
+    await tap(title);
+    await see(source);
+    await tap('Add to message');
+    await press('Remove from message');
+    await press('Add a picture or text');
+    await tap('Text from Library');
+    await tap(title);
+    await see(source);
+    await tap('Add to message');
+    await press('Send answer');
+    await lesson(2, asked: wanted);
+    expect(
+      t
+          .widget<LessonStage>(find.byType(LessonStage))
+          .exchanges
+          .map((e) => e.material),
+      [null, title],
+    );
     await t.runAsync(() async {
       expect(await local.rows('materials'), hasLength(1));
       expect(await local.rows('materialTexts'), hasLength(1));
@@ -319,32 +410,37 @@ void main() {
         return view.phase == LessonPhase.ready &&
             view.exchanges.lastOrNull?.question?.kind == kind;
       });
-      expect(find.byType(QuestionPanel), findsOneWidget);
+      // A number is typed on the answer line, so it needs no panel.
+      expect(
+        kind == 'number'
+            ? find.textContaining(
+                'When does the entry expire?',
+                findRichText: true,
+              )
+            : find.byType(QuestionPanel),
+        findsOneWidget,
+      );
     }
 
     Future<void> ask(String kind) async {
       await type('Give me a $kind question');
-      await t.tap(find.byTooltip('Send answer'));
+      await press('Send answer');
       await question(kind);
     }
 
-    await ask('choice');
+    await ask('number');
     await restart();
-    await question('choice');
-    await tap('A timeout');
-    expect(
-      t.widget<TextField>(find.byType(TextField)).controller!.text,
-      'A timeout',
-    );
-    expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(2));
-    await t.tap(find.byTooltip('Send answer'));
+    await question('number');
+    await type('42');
+    expect(t.widget<TextField>(find.byType(TextField)).controller!.text, '42');
+    expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(3));
+    await press('Send answer');
     await until('answer recorded once', () {
       final view = t.widget<LessonStage>(find.byType(LessonStage));
       return view.phase == LessonPhase.ready &&
           view.exchanges.last.reply == _reply &&
-          view.exchanges.where((e) => e.request == 'A timeout').length == 1;
+          view.exchanges.where((e) => e.request == '42').length == 1;
     });
-    await ask('order');
     await ask('number');
     await restart();
     await question('number');
@@ -353,32 +449,189 @@ void main() {
       isEmpty,
     );
     expect(traffic.writes.where((p) => p == 'lessons:send'), hasLength(5));
-    await t.tap(find.byTooltip('Leave lesson'));
+    await type('Half an answer');
+    await press('Leave lesson');
     await home(1);
     await library();
     await tap(title);
     await see(source);
-    await tap('Delete material');
-    await see('Delete this material?');
-    await tap('Delete material');
-    await see('Add material');
+    await press('Delete text');
+    await see('Delete this text?');
+    await tap('Delete text');
+    await see('Add text');
     await t.runAsync(() async {
       expect(await local.rows('materials'), isEmpty);
       expect(await local.rows('materialTexts'), isEmpty);
     });
     await tap('Home');
     await home(1);
-    await tap('History');
+    await menu('Notebook', 'History');
     await tap(title);
     await question('number');
-    await t.tap(find.byTooltip('Leave lesson'));
+    // An answer that was not sent waits in its lesson, also when the app was
+    // closed in the meantime.
+    await see('Half an answer');
+    await restart();
+    await question('number');
+    await see('Half an answer');
+    await type('');
+    // A drawing comes back on a device that never had it.
+    final desk = find.byType(DeskSurface);
+    // A page that is still arriving takes no strokes.
+    await until(
+      'the canvas within reach',
+      () =>
+          desk.evaluate().length == 1 &&
+          desk.hitTestable().evaluate().isNotEmpty,
+    );
+    int strokes() => t.widget<DeskSurface>(desk).take.ink.length;
+    expect(strokes(), 0);
+    await t.drag(desk, const Offset(140, 60));
+    await until('a stroke', () => strokes() == 1);
+    await until(
+      'the drawing to be sent',
+      () => traffic.writes.contains('drawings:save'),
+    );
+    // The request is on its way, and only moves on between frames.
+    var kept = <Object?>[];
+    for (var i = 0; i < 20 && kept.isEmpty; i++) {
+      await tick();
+      kept = (await t.runAsync(() => local.rows('drawings')))!;
+    }
+    expect(kept, hasLength(1));
+    await t.runAsync(() async {
+      const storage = FlutterSecureStorage();
+      final here = [
+        for (final key in (await storage.readAll()).keys)
+          if (key.contains('.network')) key,
+      ];
+      expect(here, isNotEmpty);
+      for (final key in here) {
+        await storage.delete(key: key);
+      }
+    });
+    await restart();
+    await question('number');
+    await until(
+      'the drawing',
+      () => desk.evaluate().length == 1 && strokes() == 1,
+    );
+
+    // Calling it done ends the planning too, so Home greets once more.
+    final before = traffic.visits.toSet().length;
+    await tap('Notebook');
+    await tap('Wrap up');
+    await tap('Finish lesson');
     await home(1);
-    await tap('Connections');
-    await see('Model connected');
+    expect(traffic.visits.toSet(), hasLength(before + 1));
+    await t.runAsync(() async {
+      final done = (await local.rows(
+        'lessons',
+      )).where((row) => row['finishedAt'] != null);
+      expect(done, hasLength(1));
+    });
+    await menu('Notebook', 'History');
+    await until(
+      'one finished lesson',
+      () => find
+          .textContaining('Finished', findRichText: true)
+          .evaluate()
+          .isNotEmpty,
+    );
+    await tap('Home');
+    await home(1);
+    // A picture without a word: prepared, uploaded, sent and loaded again.
+    final images = HttpClient();
+    debugNetworkImageHttpClientProvider = () => images;
+    await press('Add a picture or text');
+    await tap('Choose a picture');
+    await until(
+      'the picture ready to send',
+      () => find.byTooltip('Remove picture').evaluate().isNotEmpty,
+    );
+    await tap('Send');
+    await home(2);
+    final shown = t
+        .widget<HomeStage>(find.byType(HomeStage))
+        .turns
+        .singleWhere((turn) => turn.picture != null);
+    expect(shown.text, isEmpty);
+    expect(find.byType(LearnerPicture), findsOneWidget);
+    expect(find.byTooltip('Remove picture'), findsNothing);
+    final loaded = await t.runAsync(() => http.get(Uri.parse(shown.picture!)));
+    final picture = img.decodeJpg(loaded!.bodyBytes)!;
+    expect((picture.width, picture.height), (80, 60));
+
+    // A reply can be stopped before its first word and halfway, while more
+    // words are being written.
+    HomeStage stage() => t.widget<HomeStage>(find.byType(HomeStage));
+    for (final halfway in [false, true]) {
+      await type('Take your time');
+      await tap('Send');
+      await until('a reply to stop', () => stage().stop != null);
+      if (halfway) {
+        await until(
+          'the first words',
+          () => stage().turns.last.streaming && stage().turns.last.text != '',
+        );
+      }
+      await press('Stop');
+      await until('the reply to end', () => stage().send != null);
+      final last = stage().turns.last;
+      if (last.speaker == Speaker.learner) {
+        expect(halfway, isFalse, reason: 'What was read stays');
+        expect(find.text('You stopped this reply.'), findsOneWidget);
+      } else {
+        expect(_reply, startsWith(last.text));
+        expect(last.text.length, lessThan(_reply.length));
+      }
+    }
+    await type('Go on');
+    await tap('Send');
+    await until(
+      'a reply after the stop',
+      () => stage().turns.last.text == _reply && stage().send != null,
+    );
+
+    // A deleted lesson takes what was drawn in it along.
+    await menu('Notebook', 'History');
+    await press('More options for $title');
+    await tap('Rename lesson');
+    await see('Lesson name');
+    await t.enterText(
+      find.widgetWithText(TextField, 'Lesson name'),
+      'Quartiles at last',
+    );
+    await tap('Save');
+    final renamed = find.byTooltip('More options for Quartiles at last');
+    await until('the new name', () => renamed.evaluate().isNotEmpty);
+    // Searching looks at the new name, also before a word is finished.
+    final history = t.widget<LessonHistory>(find.byType(LessonHistory));
+    final found = await t.runAsync(() => history.search!('quart'));
+    expect(found!.single.preview, 'Quartiles at last');
+    await press('More options for Quartiles at last');
+    await tap('Delete lesson');
+    await see('Delete this lesson?');
+    await tap('Delete lesson');
+    await see('Lesson deleted.');
+    expect(find.text('Quartiles at last'), findsNothing);
+    await t.runAsync(() async {
+      expect(await local.rows('lessons'), hasLength(1));
+      for (var i = 0; i < 40; i++) {
+        if ((await local.rows('drawings')).isEmpty) return;
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      fail('The drawing of a deleted lesson stayed.');
+    });
+    await tap('Home');
+
+    await menu('Connections', 'Manage connections');
     await tap('Sign out');
     await see('Send code');
     expect((await auth.storage.readAll()).isEmpty, isTrue);
     // Cancel HTTP keep-alive timers before the widget binding checks for leaks.
     traffic.close();
-  }, timeout: const Timeout(Duration(minutes: 3)));
+    images.close(force: true);
+    debugNetworkImageHttpClientProvider = null;
+  }, timeout: const Timeout(Duration(minutes: 9)));
 }

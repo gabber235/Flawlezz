@@ -73,6 +73,10 @@ describe("home chat", () => {
 		expect(await said(ada, threadId)).toEqual([["assistant", scriptedReply]]);
 		const [system, note] = lastPrompt();
 		expect(system?.text).toContain("home screen");
+		expect(system?.text).toContain("one open invitation");
+		expect(system?.text).toContain("Reserve buttons for logistics");
+		expect(system?.text).toContain(":::card[");
+		expect(system?.text).not.toContain("Include an unsure option");
 		expect(note?.role).toBe("user");
 		expect(note?.text).toContain("Note from the app");
 		expect(note?.text).toContain("first visit");
@@ -116,6 +120,11 @@ describe("home chat", () => {
 		expect(note).toContain("Learner: Why do routers drop old entries?");
 		expect(note).toContain(`You: ${scriptedReply}`);
 		expect(note).not.toContain("first visit");
+		expect(note).not.toContain("finished it");
+
+		await ada.mutation(api.lessons.finish, { threadId: lesson });
+		await open(t, ada, "visit-0002");
+		expect(lastPrompt()[1]?.text).toContain("ago, and they finished it:");
 	});
 
 	test("opening the same visit again, as on a reconnect, greets once", async () => {

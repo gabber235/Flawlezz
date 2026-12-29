@@ -1,141 +1,123 @@
-# Product
+# Flawlezz product decisions
 
-## The idea
+Updated 25 December 2026. This is the intended experience for the Flutter app. [Teaching](teaching.md) defines how the tutor works with a learner. [Engineering](rewrite/README.md) covers the platform and experiments. For what actually works, see the [app guide](../app/README.md) and [dated verification results](rewrite/status.md).
 
-Give the tool some learning material and say "go teach me about this". It finds out what you already know with as few questions as possible, then teaches you in short, distinct lessons with interactive visuals, and remembers what you know as time passes.
+One tutor follows the learner across subjects and devices. A learner can bring six lectures and an exam date, a photo they want help interpreting, or just a question. They can stop after one useful encounter. They never have to organize a course before they can learn.
 
-Inspired by [learnharness.ai](https://learnharness.ai/). It keeps the probing, the planning of gaps and the memory of what you know. It avoids what hurt there: a rigid workflow, needing to know everything upfront, one massive chat, too many features.
+Give the tutor a rich [shared collection of building blocks](#a-shared-collection-that-keeps-improving) it can combine across subjects. A flashcard exercise, a spoken roleplay or a simulation can emerge naturally from the conversation. The learner should never need to choose a teaching method before getting started.
 
-## Who it is for
+## Where the learner goes
 
-- **First learner:** the person building it, a teacher and self-directed adult. The first goal is understanding a networking research paper on Starlink.
-- **Later:** other people, who install it themselves and bring their own AI key.
-- **Any subject.** Mostly computer science for the first learner, but it must work for chemists, physicists, mathematicians, historians and anything else someone wants to learn.
-- **Not public yet.** It gets vetted first. Paid licences or a public release may come later.
+**Tutor** is home. Open with a conversation. A returning learner might have an exam coming up and still want to explore something entirely different today. Wait for a direction or a request for a recommendation. Then use the context to decide whether to check in, ask one ungraded question that would change the starting point, or propose a focused lesson. Leave teaching, practice and assessment to the lesson. The learner can correct a memory or change how the tutor teaches here.
 
-## Requirements
+Compose the conversation with emphasis, equations, expandable details, suggestions and short replies where useful. Let one bird follow the current exchange. Keep previous messages still as new ones appear. Reply buttons can adjust a plan. They must never give away an answer.
 
-### The application
+**Lesson** opens when the learner accepts the proposal. Give a clear outcome, scope and approximate duration. Offer up to two alternatives when useful. Let the conversation give way to a shared surface with the same tutor. Carry the agreed starting point across. A revised proposal replaces the previous one. Retrying Start must resume the same lesson without a second charge. See [lesson length, adaptation and closure](teaching.md#one-outcome-at-a-time).
 
-- A **real installed application**, never a website. Nothing has to be hosted.
-- Runs on **Mac** and on a **phone or tablet**, and the phone gets connected.
-- The laptop staying on is fine. Doing parts of the work away from the computer is very useful.
-- Can be **given to other people**. Other platforms (Windows, Linux, Android) should stay possible.
+**Notebook** holds history, materials and editable memories. Library is a way to browse sources. Progress is visible on the knowledge map and in evidence from lessons. Neither needs another top-level destination. The learner asks the tutor to [bring back a past environment](#bringing-back-a-past-environment). Keep interactive environments out of Notebook navigation.
 
-### AI
+### Arriving and returning
 
-- **Bring your own key.** OpenRouter with the Anthropic models comes first. A ChatGPT subscription and a direct Anthropic key must also be possible.
-- Not tied to one provider. The landscape changes often.
-- **One voice system** does dictation, note-taking and the scratch pad at the same time. It can run offline but does not have to. Sessions get very long, so cost matters when it runs online.
+- Keep sign-in, email verification and setup visually connected. Offer an offline sample without requiring an account. Explain logging choices where the learner makes them.
+- Resume an active lesson first. With no usable connection, offer an invite or personal key. With one, go straight to Tutor. With several, honor a saved choice or ask which to use.
+- Put the active connection and hosted balance beside Flawlezz. Open a dropdown to inspect credit or switch. Manage existing connections in focused settings, separate from first-time setup. The way back always returns to the open chat and draft, even after its connection is removed. Notebook sits opposite as a quiet icon. Attach material from the composer.
+- Preserve the current conversation and draft on a quick switch. After an hour away from home, start a fresh conversation with history available. Only time in the background counts. An unfinished lesson survives a long absence and a restart. Finishing a lesson also ends the conversation that planned it, so Home opens fresh. Leaving without finishing keeps both, and Home offers the lesson again.
 
-### Lessons
+### Names the learner sees
 
-- **Distinct lessons**, not one massive chat, so there are easy breakpoints and you can stop at any moment.
-- **Lesson length** of about 30 to 45 minutes felt perfect: large enough to feel good, not a drag.
-- **No rigid loop.** A goal is loose: "here is some material, teach me".
-- **Living plan:** gaps change while you learn and when you add material.
-- **Felt progress:** see where you stand, what is open, what depends on what.
-- **Memory that decays:** it remembers what you know and checks again as time passes.
-- **Never assume timing.** Lessons may come back to back or days apart.
-- **Sources:** local files, uploads, the web. Later, the browser tab you have open, for material that cannot be downloaded (for example a pharmacy course locked in a browser).
+Use one name for each thing: **lesson**, **page** for one exchange in it, **desk** for the shared workspace, **drawing** for work on the desk, **Notebook** for past work, **text** for something saved in the Library, **idea** for something to review, **note** for something in Memory, **connection** for how the tutor is paid for, and **study credit** for credit from an invite. Avoid canvas, turn, session, provider, material as a countable item and allowance in the app.
 
-### Teaching and visuals
+## What carries over
 
-See [teaching.md](teaching.md) and [visuals.md](visuals.md).
+| The tutor keeps track of | What it means for the learner |
+| --- | --- |
+| One connected knowledge map | Subjects are views over shared concepts, skills, prerequisites and evidence. A binary arithmetic skill learned in networking can help in computer architecture. |
+| Separate goals | Each goal has its own scope, desired depth and any deadline or exam format. A homelab question adds no work to Friday's exam. Ending a goal preserves what the learner demonstrated. |
+| Sources | The tutor can point back to the relevant slide, passage, image or web source across multiple files. |
+| Personal memory | The learner can inspect, correct and remove facts and preferences. The tutor revises its ideas about what helps as it observes the learner. |
 
-### Interface, from the trial lessons
+Goals can emerge through conversation. A passing curiosity can stay a single lesson. A request to prepare for an exam can span many lessons.
 
-- Chat with **visuals to the side**. The tutor can show, hide and bring back a visual.
-- **Hide the model's thinking**, because it gives away answers, but always show that it is busy.
-- **Start map:** the units as a graph, where you stand, what this lesson is and why it comes first. It is a confidence boost.
-- **End overview, extremely juicy:** what moved, what is now open, what is not tested yet and why. Maybe sound effects.
-- **Earned skips** ("you've already done this") get juice too. They are a real motivator.
-- **Prediction beside the visual,** so the scratch pad and dictation still work while answering. Dictation could fill it in.
-- **Step captions** on visuals to reduce load.
-- **Scratch pad:** while you talk through your reasoning, an AI listens and does the calculations. The point is knowing what to divide by what, not doing arithmetic. Later it can steer a visual while you talk. It only shows; it never speaks or interrupts.
-- **Self reflection:** every so often the tool reviews all its logs and proposes changes to its own teaching rules. The learner approves them.
+**Initiative stays within the visit.** The tutor may suggest a next step using elapsed time and earlier work when the learner returns. Work requested during the visit, such as reading agreed material, can finish. Autonomous overnight lesson preparation, unsolicited reminders, scheduled outreach and rearranging a study plan while the learner is away are out of scope.
 
-## Not wanted
+## What happens to an upload
 
-- A fixed loop of puzzle, guess, gaps, lesson, explain back.
-- A fixed sequence of screens to walk through.
-- Multiple choice or yes or no questions in lessons (exam practice may use them when the real exam does), and asking how sure you are.
-- Announcing the method ("quick check, about 6 questions").
-- Lots of features.
-- **Practising a skill** such as playing an instrument or speaking a language. Flawlezz teaches understanding, so music theory is in scope and piano practice is not.
+Give the tutor tools to inspect, retrieve and integrate material selectively. Start with the learner's intent and a small look at the content. Saving a source, indexing it deeply, including it in a goal and crediting the learner with understanding are separate decisions.
 
-## Direction so far
+- For “what's going on in this picture?”, inspect the picture for this exchange. Leave the map and study plan alone.
+- For “use this textbook for background”, keep it available for reference. Read relevant sections as needed.
+- For “these six presentations are on Friday's exam”, compare them with one another and the existing map. Integrate the relevant slides, reuse prior work and identify what the exam adds.
 
-From the design discussion. Still being worked out.
+The tutor can revisit a decision or treat chapters differently. Ask a short question when ambiguity would materially change the work. Avoid an import questionnaire and automatic deep processing of every attachment. The same discretion applies to photos from the camera, shared files and folders. Support studying from conversation or web sources without uploading a file.
 
-- **The main screen is a chat, not a set of fixed pages.** The AI starts suggesting things based on what you have done, can draw things, shows the map when useful, and asks things like "which files do you want me to look at?". From there you can start a lesson and switch to it.
-- **The main chat is fresh each time you open the app.** The tutor remembers you and suggests what to do.
-- **A lesson is its own place** you switch to from the main chat. Stopping brings you back to a fresh chat.
-- **The first chat is instructional.** A few lines and maybe buttons that make clear what you can do: say what you want, drop in a file or PDF, ask it to search the web. Enough options to start easily, not too many.
-- **One overall space, not separate goals.** Drop in something new at any time and it becomes part of the whole. Subjects can be unrelated, as separate graphs.
-- **The main chat gives quick help:** short answers and small visuals, then it offers a lesson. Real teaching and checking stay in lessons.
-- **The connect page has the AI model and the voice system up front.** Web search and the phone sit under "more things". Web search: free open sources (such as Wikipedia and arXiv) always; for the whole web, the connected AI's search tool by default (about half a cent per search, shown quietly), or a keyless server, or search running on the Mac. Changeable later in settings.
-- **The fresh chat sometimes shows what else is possible,** like "if you connect web search, I can do this", so features stay discoverable after setup.
-- **On a normal day the fresh chat makes one clear suggestion,** with two small buttons for other things.
-- **When a lesson finishes, the map takes over the whole window** and what you learned lights up. Still to work out: where "not tested yet and why" fits.
-- **Stopping halfway saves what you earned.** Soon after, the tutor continues. If days have passed, it checks first, then continues or replans.
-- **The map is one world of islands,** one per subject, with the current island centered and most visible but everything still in view. At the end of a lesson it starts zoomed in on what you finished, plays the juicy animation, then zooms out to show everything.
-- **The tutor arranges the lesson.** When it is just talking, the chat fills the window. A visual slides in beside it when needed and leaves when done.
-- **While you talk in a lesson:** live words when a model can do them (the last two or three lines, slowly scrolling), plus sums and notes that appear and hide by themselves. This needs more thought: it can be a superpower or useless.
-- **What the voice system is for:** holding the numbers comes first. The tutor gets your raw transcript, never a summary. The visual reacting live to what you say is very useful. Notes on what you understood are a slippery slope.
-- **The scratch pad holds whatever you are juggling:** sums, algebra steps, dates on a little timeline, lists of claims.
-- **Sums are eager.** Say "27 times 3" and the result appears at once. It edits itself when you say more, sits just above your live words, and hides when no longer relevant.
-- **The visual changing while you talk is wanted,** ideally included automatically by how visuals are built.
-- **Predictions fill in as you talk,** in a box beside the visual, and update as you go. You lock it by saying "go" or tapping.
-- **A wrong prediction stops where your reasoning split off,** and the tutor helps you find it. See [teaching.md](teaching.md).
-- **A right prediction depends on the reasoning.** Good reasoning gets clear credit and can move on at once, with a bit more juice. You can always still watch it play.
-- **A visual that leaves keeps a small card in the chat.** Tap it or say so to bring it back.
-- **During a lesson the map is like any other visual.** The tutor slides it in when it means something, and you can ask for it.
-- **A lesson opens with the map:** the whole world, then it zooms in to today and says why. Then teaching starts.
-- **The phone does everything the Mac does.** The tutor knows it is a phone and arranges for it: stacks visuals, uses simpler ones, keeps steps short.
-- **The phone pairs once by QR, even at home,** then reaches the Mac any way it can: home Wi-Fi, a private network the person already has, or a direct connection from anywhere. All should work, and ideally at no charge to whoever makes this.
-- **When the Mac is off or asleep,** the phone says so and still shows your map and past lessons. The tutor waits until the Mac is back.
-- **On the phone, the phone hears and the Mac thinks.** The phone turns speech into words, and only text goes to the Mac for the sums.
-- **Reflection happens in the chat.** With real evidence, a fresh chat brings up one proposed change to the teaching, and you approve, change or refuse it by talking. You can also ask for it.
-- **Only changes to how it teaches need approval.** Facts about you it just remembers, and you can see and undo them.
-- **The look is bright and tactile:** bold colour and chunky buttons. Lexend for reading text, a chunkier rounded font for headings and buttons. Light and dark both, following the system setting.
-- **Juice comes in three sizes:** big at the end of a lesson, medium for earned skips and good predictions, small and springy on every button and sum.
-- **Sound is on, but never while you talk.** Sounds follow the three sizes and wait until you stop talking, or are skipped. One switch turns sound off.
-- **Haptics on the phone scale with the three sizes:** a tiny tick for small moments, bigger for medium and big. If a phone cannot do a small enough tap, it skips it rather than make a small thing feel big.
-- **When a lesson needs real work, the tutor brings the tool,** like a visual: a code editor that runs your test, or a writing pad for formulas and molecules (Pencil on iPad).
-- **New material is read deeply while you talk.** It reads everything in the background while asking about you, then probes where your knowledge is as parts of the map are ready. The first lesson starts from your gap.
-- **Buttons only for what matters.** Less important options are a line in the chat you answer by typing, and the tutor teaches them over time.
-- **Different kinds of sessions for different kinds of learning.** A lesson is for understanding and the why. Remembering gets short refreshers, things woven into lessons, and flashcards for people who like them.
-- **Each island's map has the shape that fits it:** a web of prerequisites, a timeline with linked people and causes, or another shape. The tutor picks.
-- **Exams have a date and a format.** The tutor paces toward the date, says honestly what fits, and exam practice uses the real format.
-- **The tutor composes freely.** A core principle: it gets many capable, easy tools and guidance on when to use which, then composes them for the learner and the moment, adapting through memory. For example, a question with no single right answer uses commit, then compare: you lock a position, then see how experts argued it.
-- **No material still works.** With web search the tutor finds and shows sources. Without it, it teaches from what it knows, marked as not sourced, and offers to find or take material.
-- **Short sessions fit the time.** With ten minutes the tutor picks something that ends cleanly: a refresher, one prediction, or one step of the next lesson.
-- **Languages:** the tutor teaches in your language and quotes the source in its own language with a translation.
-- **Honest about cost and privacy:** spend per lesson is quietly visible, and the connect page says plainly that material goes to the AI provider.
-- **Images and audio** drop in like files. Video comes later.
-- **Juice can be quiet.** A setting for full or quiet; progress always stays visible.
-- **Meaning never lives only in a visual, sound or animation.** Full screen reader support, easier setup for non technical people, and learning together come later.
-- **A few building blocks, composed by the tutor.** Scene (something that moves), Ask (commit, lock, reveal), Workspace (you make something), Source (a quote and where it came from) and Memory. The app owns each frame; the tutor fills it freely and combines blocks, guided by a playbook of recipes. When no block fits, the tutor builds its own card in a sandbox; escapes that keep coming back become new blocks. The playbook ships with the app; the tutor proposes new recipes in the chat for approval, like teaching rules.
-- **No walls of text.** The tutor styles and colours its text (easy markdown), writes maths in LaTeX, and decides what is prominent and what sits in the background.
-- **Probing is gentle.** It can use any lesson tool, including visuals, but never shows a gap as it finds one; gaps are tracked in the background. While reading, it shows what it is doing.
-- **On the phone,** connect means pairing with the Mac, never picking a model. In a lesson the visual docks at the bottom and the chat moves up above it, still scrollable.
-- **The phone link is proven on a real iPhone:** direct on home Wi-Fi and from cellular on most routers. When direct fails it falls back to the free relay and says plainly that the connection is slow, suggesting your own private network.
-- **Voice sums work on a real voice:** in a small test, plain sums appeared about 0.3 s after the last spoken number and sums needing the model about 0.6 s, with no wrong sum left after a correction, for roughly $0.30 to $0.40 per hour of talking. Live timing inside the app is not tested yet.
-- **No fixed journey** of "first do this, then go to this page".
-- **Connecting comes first, in levels.** The AI model is needed. Other systems are optional, for example what the local scratch pad runs on. Optional features use what you set up, and some choices rule out others.
+### Reconcile with what already exists
 
-## Questions design must answer
+Look for the same idea under other names, similar names with different meanings, new applications, missing prerequisites and conflicting sources. Attach references to existing ideas where appropriate. Allow concepts to merge, split or acquire different relationships while preserving their sources and the learner's history. Make mistaken changes reversible.
 
-Nothing below is settled unless "Direction so far" says so. Earlier builds made some of these choices silently; treat those as open. Start from the user journey, then the screens.
+For example, a new deck might separate interpreting a subnet mask from designing an address plan. Keep the learner's earlier mask calculations attached to the ability they demonstrated. Leave design untested until there is evidence. A new source alone can neither establish mastery nor erase it.
 
-1. **First run:** how does someone install it, add an AI key and get to their first lesson?
-2. **Adding a goal and material:** files, web pages, browser tab. What does that feel like?
-3. **Home:** what do you see when you open it? Goals, lessons, progress, what to do next?
-4. **Inside a lesson:** how do chat, visual, map, prediction and scratch pad share the screen on a Mac and on a phone?
-5. **Stopping and coming back:** what happens mid-lesson, and how does the next lesson pick up?
-6. **Start map and end overview:** how they look and animate, and where sound belongs.
-7. **Mac and phone:** what can the phone do, and what still needs the Mac? How does pairing feel?
-8. **Reflection:** how are proposed rule changes shown and approved?
-9. **The look:** direction chosen (bright and tactile), font and details still open.
-10. **Who else:** one or two goals unlike Starlink, to check it generalizes.
+## The shared teaching surface
+
+**The whole lesson shares one canvas.** Tutor writing, questions, learner replies and drawings belong directly on that surface at every screen size. Open Notebook only when the learner asks to look back. The tutor and learner can both place, rearrange and connect things. A learner can move across the surface, draw beside an experiment and try a second version while keeping the first within reach. The [Conversation in Scene prototype](rewrite/design/lesson-conversation.html) illustrates how a learner can point at a moment, ask a question and see the answer unfold in the same experiment.
+
+Use simple, recognizable objects. A laptop needs enough detail to suggest what it does. Leave space for the learner to draw the relationships. Keep controls such as a packet sender or a playback key beside the work they affect. Let the learner move those controls too.
+
+The [shared desk](rewrite/design/shared-desk.html) is the design direction for lessons. Let the tutor put relevant objects within reach and let the learner pick them up, draw freely and explore beyond the initial setup. The shelf layout, gestures and control names remain open. A conversation may need very little on the canvas until someone wants to capture a phrase, point something out or compare two attempts.
+
+Anchor the question to the work. Pan and zoom the tutor’s writing together with the drawing. Keep line breaks stable and let the learner fit everything back into view in one action. Show where objects can connect before the learner starts dragging. Give a clear preview of the intended connection and make an accidental edit easy to undo.
+
+Small changes happen in place. When the tutor proposes a substantially different setup, keep the earlier attempt intact and move together to a working copy beside it. The learner can also start a comparison. At the end, pull back to show the work the learner actually made. Let them return to any attempt.
+
+Give the tutor's words a clear place in the scene, with room for an actual question, an explanation, emphasis and maths. Speech and readable text can accompany the same action. When space is tight, keep the relevant objects visible while the learner reads or listens.
+
+The learner can combine words with a gesture, a sketch or a reference to a particular moment. Keep their contribution recognizable through the reply. Make the tutor's interpretation visible and easy to correct. If the learner points halfway along a path and asks “why here?”, identify that instant in the reply and show it on the path. See [responding in the scene](teaching.md#responding-in-the-scene).
+
+**Who leads can change within a single problem.** Both people can compose and manipulate the surface. During an explanation the tutor can take the lead, choose a representation and reveal details as it speaks. When the learner is reasoning or demonstrating understanding, give them room to construct, change and test their own account.
+
+Decide [how much to supply](teaching.md#productive-struggle) separately from who leads the next action. The tutor might provide only a few objects to build with, or present a fully worked-out situation for the learner to investigate. The learner can take the lead in either case. A request to see a demonstration can shift the lead back to the tutor without losing the learner's work.
+
+The learner and tutor can both start something new on the surface, even midway through an explanation. The learner can sketch, speak, point, write and connect objects to express an idea the tutor did not anticipate. If the learner draws three circles and calls them servers, the tutor can turn them into editable servers. Preserve the connections the learner drew, including a mistaken one. They may be about to test it.
+
+Let a paragraph, an actual slide, a drawing, a simulation, a writing area or an editor occupy the same space as the lesson evolves. Within the current lesson, either participant can refer to an earlier finding, diagram or passage and return to the problem they left. The tutor can hold a scene for a prediction, change an existing object or annotate a source. [Listening and handover](teaching.md#thinking-aloud) govern when it may intervene.
+
+**Keep the experiment responsive.** Sketching, changing viewpoint and replaying a trial should respond immediately, even while the tutor prepares something new. If the learner asks for a change that takes time, keep the current scene usable. A late reply must never overwrite a newer experiment or interrupt a gesture.
+
+While the learner works, the tutor can prepare a demonstration, test or hint in the background. Reconsider the preparation as the learner changes their idea. If they solve the problem, drop the hint. Never give the learner busywork to cover a delay. [Productive struggle](teaching.md#productive-struggle) determines which work belongs to the learner.
+
+Give both participants expressive tools for creating and changing the scene. Flawlezz handles layout, legibility, motion, timing and sound. Keep the surface quietly alive and preserve spatial continuity when it changes. Respect reduced motion and muted audio. Essential information remains available in words.
+
+At a meaningful change of direction, the tutor keeps the current drawing and changes a copy. For example, leave a working route beside the one with a failed cable. Learners can also duplicate an experiment whenever they want. Keep every drawing editable, with its own undo history. Pull back from the actual drawing to compare the work, and move back into the drawing the learner chooses.
+
+At the end, give the learner a [moment of accomplishment](teaching.md#closing-a-lesson) in the work itself. The map and further practice remain available on demand.
+
+### Independent experimentation
+
+The learner can change the setup, run a test, inspect the result and try again on their own initiative, including experiments the tutor never suggested. They can do this while thinking aloud without handing the conversation back. The tutor can invite a prediction and leave the learner in control of when to run the experiment.
+
+Keep the learner's idea available for comparison with the result. For example, let them sketch the path of a ball dropped inside a moving train, release the ball and compare both paths from the platform. Changing the train's speed gives them another experiment without waiting for a tutor reply.
+
+### A shared collection that keeps improving
+
+Everyone benefits from the same collection of carefully illustrated objects, behaviors and layouts. Make them expressive enough that the tutor can compose most activities from existing parts.
+
+**The tutor can improvise during a lesson.** When a learner wants to try something the collection cannot do yet, give the tutor broad freedom to invent a new interaction or behavior on the spot. Keep the learner's work intact and let them change or undo the addition. An idea can be useful for just this one experiment.
+
+Build the collection gradually. Background agents anticipate common teaching needs, create missing parts and periodically review what already exists. Prefer extending a good part, combining overlapping versions and retiring redundant ones. Keep variations that matter for teaching. For example, adding lip rounding to one interactive mouth would let learners compare several vowel sounds across languages.
+
+**Background agents can invent new ways to experiment.** For example, an agent could create a circuit simulator that lets learners wire up components and measure what happens. A tutor could use it to demonstrate a principle, leave a fault for someone to diagnose or give them an empty workbench. The learner can build a circuit the agent never anticipated and connect a meter to a graph. The tutor decides when to offer help.
+
+When an improvisation has wider value, a background agent can later generalize, polish and test it for everyone. The lesson can continue independently of that review. A learner's recording, drawing, materials and lesson history stay separate. Everyone can use the collection regardless of whether they contribute. Improvements must preserve work in progress and the meaning of an experiment someone [brings back](#bringing-back-a-past-environment).
+
+### Bringing back a past environment
+
+From Home, the learner can ask “Can we go back to that network where I unplugged the wrong cable?” The tutor finds the setup from that description and brings it back if available. The learner needs no saved title, date or manual search. If two setups fit, ask briefly what distinguishes them.
+
+Only look up or reuse a previous lesson's environment when the learner asks for it. “Let's practise routing again” names a topic and leaves the tutor free to choose a [fresh situation](teaching.md#practising-transfer). “Let's use that same network again” requests a particular setup. Resuming an unfinished lesson still restores the work in progress.
+
+## Still open
+
+Which environments are worth retaining, and how much state should be kept to restore them faithfully?
+
+How should a longer explanation unfold within Scene? How should the tutor respond when the learner wants to test something outside the current simulation's assumptions? How should a rough sketch become interactive when its meaning is ambiguous? What happens when the learner is dragging a device while the tutor updates that diagram? How do we revisit a previous state without losing today's edits? The exact controls and way to compose a personalized ending are open.
+
+The [original product brief](https://github.com/gabber235/Flawlezz/blob/v0.3.1/docs/product.md) describes the retired Mac and phone app.

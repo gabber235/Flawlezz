@@ -74,7 +74,12 @@ case "$target" in
   macos)
     bundle=app/build/macos/Build/Products/Release/Flawlezz.app
     code=$bundle/Contents/Frameworks/App.framework/Versions/A/App
-    runs_on="macOS 13 or newer; signed ad hoc, not notarized"
+    signing="signed ad hoc"
+    if codesign -dv "$bundle" 2>&1 | grep -qE '^TeamIdentifier=[A-Z0-9]{10}$'; then
+      signing="locally team-signed"
+      codesign --verify --deep --strict "$bundle" || die "macOS development signature is invalid"
+    fi
+    runs_on="macOS 14 or newer; $signing, not notarized"
     ;;
   windows)
     bundle=app/build/windows/$arch/runner/Release

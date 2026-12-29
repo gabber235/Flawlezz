@@ -2,7 +2,10 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'sign_in_reveal.dart';
 import 'study.dart';
+
+part 'observatory_sky.dart';
 
 /// The folded bird also appears on the horizon and on the launcher.
 class FoldedBird extends StatelessWidget {
@@ -15,7 +18,8 @@ class FoldedBird extends StatelessWidget {
 }
 
 class _Bird extends CustomPainter {
-  const _Bird();
+  const _Bird([this.beat = 0, this.yaw = 0]);
+  final double beat, yaw;
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
@@ -27,38 +31,63 @@ class _Bird extends CustomPainter {
       );
     }
 
-    const tip = Offset(89, 29), breast = Offset(65, 72), tail = Offset(2, 61);
-    const joint = Offset(48, 57), back = Offset(61, 43), wing = Offset(18, 8);
-    fold(0xff168075, [back, Offset(53, 12), Offset(42, 33), joint]);
-    fold(0xfff5803b, [tail, joint, breast, Offset(22, 72)]);
-    fold(0xffc44836, [joint, breast, Offset(18, 87)]);
+    // The wings fold on opposite sides of the body. Project their depth
+    // during a turn so the bird opens its wings when viewed head on.
+    final across = math.cos(yaw);
+    final front = math.sin(yaw);
+    Offset point(double x, double y, double depth, double rise) =>
+        Offset(48 + (x - 48) * across + depth * front, y - rise * front);
+    final tip = point(89, 29, 8, -9);
+    final breast = point(65, 72, 1, 1);
+    final joint = point(48, 57, -12, 2);
+    final back = point(61, 43, 10, -3);
+    final crown = point(77, 21, -4, -7);
+    final wing = point(18 - beat * 6, 8 + beat * 32, -48, -8);
+    fold(0xff168075, [
+      back,
+      point(53, 12 + beat * 26, 48, -4),
+      point(42, 33 + beat * 9, 24, -14),
+      breast,
+      joint,
+    ]);
+    fold(0xfff5803b, [
+      point(2, 61, 13, 16),
+      joint,
+      breast,
+      point(22, 72, 14, 12),
+    ]);
+    fold(0xffc44836, [joint, breast, point(18, 87, -6, 9)]);
     fold(0xffffb331, [wing, back, breast, joint]);
     fold(0xffffdc6a, [wing, back, joint]);
-    fold(0xfff68230, [back, Offset(77, 21), tip, breast]);
-    fold(0xffffcb45, [Offset(77, 21), tip, back]);
-    fold(0xffd54a31, [tip, Offset(99, 38), Offset(86, 36)]);
-    canvas.drawCircle(
-      const Offset(79, 30),
-      2.4,
-      Paint()..color = const Color(0xff35213b),
-    );
+    fold(0xfff68230, [back, crown, tip, breast]);
+    fold(0xffffcb45, [crown, tip, point(61, 43, -9, 0)]);
+    fold(0xffd54a31, [tip, point(99, 38, 0, -10), point(86, 36, -6, -2)]);
+    final eye = Paint()..color = const Color(0xff35213b);
+    canvas.drawCircle(point(79, 30, -4, -5), 2.4, eye);
+    if (front > .75) {
+      canvas.drawCircle(point(79, 30, 4, -5), 2.4 * (front - .75) * 4, eye);
+    }
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_Bird oldDelegate) => false;
+  bool shouldRepaint(_Bird oldDelegate) =>
+      oldDelegate.beat != beat || oldDelegate.yaw != yaw;
 }
 
 class Wordmark extends StatelessWidget {
   const Wordmark({super.key});
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      const FoldedBird(),
-      const SizedBox(width: 6),
-      Text('Flawlezz', style: Study.of(context).title(25)),
-    ],
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const FoldedBird(),
+        const SizedBox(width: 6),
+        Text('Flawlezz', style: Study.of(context).title(25)),
+      ],
+    ),
   );
 }
 
@@ -234,52 +263,7 @@ class _Hills extends CustomPainter {
         ..close(),
       pine,
     );
-    // Observatory dome, copper ribs and telescope.
-    c.save();
-    c.translate(300, 122);
-    final wall = shade(0xffffedc5, 0xffcba6c8);
-    const copper = Color(0xffe47542);
-    c.drawRect(const Rect.fromLTWH(-30, -18, 60, 37), fill(wall));
-    c.drawRect(
-      const Rect.fromLTWH(6, -18, 24, 37),
-      fill(shade(0xfff0ac75, 0xff916f9a)),
-    );
-    for (var x = -24.0; x < 30; x += 12) {
-      c.drawRRect(
-        RRect.fromLTRBR(x, -10, x + 5, 3, const Radius.circular(3)),
-        fill(dark ? sun : deep),
-      );
-    }
-    c.drawArc(
-      const Rect.fromLTWH(-31, -49, 62, 62),
-      math.pi,
-      math.pi,
-      true,
-      fill(copper),
-    );
-    shape(
-      Path()
-        ..moveTo(-4, -49)
-        ..quadraticBezierTo(-19, -42, -19, -18)
-        ..lineTo(-31, -18)
-        ..quadraticBezierTo(-30, -46, -4, -49),
-      const Color(0xffffbb58),
-    );
-    shape(
-      Path()
-        ..moveTo(2, -49)
-        ..quadraticBezierTo(18, -44, 17, -18)
-        ..lineTo(31, -18)
-        ..quadraticBezierTo(30, -46, 2, -49),
-      const Color(0xffb84942),
-    );
-    line(-33, -18, 66, 0, 4, deep);
-    c.translate(-15, -37);
-    c.rotate(.52);
-    line(-33, 0, 35, 0, 10, deep);
-    line(-33, -5, 0, 10, 5, wall);
-    line(-22, -3, 19, 0, 2, ridge);
-    c.restore();
+    _dome(c, const Offset(300, 122), 1, dark, deep, sun, ridge);
     shape(
       Path()
         ..moveTo(185, 174)
@@ -350,4 +334,77 @@ class _Hills extends CustomPainter {
 
   @override
   bool shouldRepaint(_Hills oldDelegate) => oldDelegate.dark != dark;
+}
+
+void _dome(
+  Canvas c,
+  Offset center,
+  double scale,
+  bool dark,
+  Color deep,
+  Color sun,
+  Color ridge,
+) {
+  Paint fill(Color color) => Paint()..color = color;
+  void line(
+    double x,
+    double y,
+    double dx,
+    double dy,
+    double width,
+    Color color,
+  ) => c.drawLine(
+    Offset(x, y),
+    Offset(x + dx, y + dy),
+    fill(color)
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round,
+  );
+  // Observatory dome, copper ribs and telescope.
+  c.save();
+  c.translate(center.dx, center.dy);
+  c.scale(scale, scale.abs());
+  final wall = dark ? const Color(0xffcba6c8) : const Color(0xffffedc5);
+  const copper = Color(0xffe47542);
+  c.drawRect(const Rect.fromLTWH(-30, -18, 60, 37), fill(wall));
+  c.drawRect(
+    const Rect.fromLTWH(6, -18, 24, 37),
+    fill(dark ? const Color(0xff916f9a) : const Color(0xfff0ac75)),
+  );
+  for (var x = -24.0; x < 30; x += 12) {
+    c.drawRRect(
+      RRect.fromLTRBR(x, -10, x + 5, 3, const Radius.circular(3)),
+      fill(dark ? sun : deep),
+    );
+  }
+  c.drawArc(
+    const Rect.fromLTWH(-31, -49, 62, 62),
+    math.pi,
+    math.pi,
+    true,
+    fill(copper),
+  );
+  c.drawPath(
+    Path()
+      ..moveTo(-4, -49)
+      ..quadraticBezierTo(-19, -42, -19, -18)
+      ..lineTo(-31, -18)
+      ..quadraticBezierTo(-30, -46, -4, -49),
+    fill(const Color(0xffffbb58)),
+  );
+  c.drawPath(
+    Path()
+      ..moveTo(2, -49)
+      ..quadraticBezierTo(18, -44, 17, -18)
+      ..lineTo(31, -18)
+      ..quadraticBezierTo(30, -46, 2, -49),
+    fill(const Color(0xffb84942)),
+  );
+  line(-33, -18, 66, 0, 4, deep);
+  c.translate(-15, -37);
+  c.rotate(.52);
+  line(-33, 0, 35, 0, 10, deep);
+  line(-33, -5, 0, 10, 5, wall);
+  line(-22, -3, 19, 0, 2, ridge);
+  c.restore();
 }

@@ -64,6 +64,7 @@ class _MemoryPreviewState extends State<MemoryPreview> {
           : null,
       now: () => _today,
       back: widget.back ?? () {},
+      review: (_) => widget.back?.call(),
       retry: () => setState(() => memory = _filled),
       change: (change) async {
         if (widget.frame == MemoryFrame.unsaved) {

@@ -192,7 +192,7 @@ void main() {
       expect(await lessons.start('openai'), 'thread');
       expect(await lessons.start('trial'), 'thread');
       await expectLater(
-        lessons.send('thread', 'hello'),
+        lessons.send('thread', 'hello', material: 'soil'),
         throwsA(isA<http.ClientException>()),
       );
       expect(writes, [
@@ -206,7 +206,7 @@ void main() {
         ],
         [
           'lessons:send',
-          {'threadId': 'thread', 'text': 'hello'},
+          {'threadId': 'thread', 'text': 'hello', 'material': 'soil'},
         ],
       ]);
     },
@@ -234,6 +234,91 @@ void main() {
       expect(writes, ['home:retry', 'lessons:retry']);
     },
   );
+
+  test('scene calls send exact arguments and check every answer', () async {
+    final calls = <Object>[];
+    final answers = <Object?>[
+      null,
+      {'revision': 3.0, 'scene': 'saved'},
+      {'revision': 'three', 'scene': 'saved'},
+      {'revision': 4, 'conflict': false},
+      {'revision': 9, 'conflict': true},
+      'message',
+    ];
+    final client = Lessons(
+      fixture((request) async {
+        if (request.url.path == '/api/auth/convex/token') {
+          return http.Response('{"token":"jwt"}', 200);
+        }
+        expect(request.headers['Authorization'], 'Bearer jwt');
+        final body = jsonDecode(request.body);
+        calls.add([request.url.path, body['path'], body['args']]);
+        return http.Response(
+          jsonEncode({'status': 'success', 'value': answers.removeAt(0)}),
+          200,
+        );
+      }),
+    );
+    Future<SceneReceipt> save() => client.saveScene(
+      'thread',
+      expectedRevision: 3,
+      operationId: 'operation1',
+      scene: 'mine',
+    );
+    expect(await client.loadScene('thread'), isNull);
+    expect(await client.loadScene('thread'), (revision: 3, scene: 'saved'));
+    await expectLater(
+      client.loadScene('thread'),
+      throwsA(AuthFailure.unavailable),
+    );
+    expect(await save(), (revision: 4, conflict: false));
+    expect(await save(), (revision: 9, conflict: true));
+    await expectLater(save(), throwsA(AuthFailure.unavailable));
+    final load = [
+      '/api/query',
+      'scenes:load',
+      {'threadId': 'thread'},
+    ];
+    final write = [
+      '/api/mutation',
+      'scenes:save',
+      {
+        'threadId': 'thread',
+        'expectedRevision': 3,
+        'operationId': 'operation1',
+        'scene': 'mine',
+      },
+    ];
+    expect(calls, [load, load, load, write, write, write]);
+  });
+
+  test('only a deliberate refusal of a scene is final', () async {
+    Future<void> save(Map<String, Object> error) =>
+        Lessons(
+          fixture(
+            (request) async => request.url.path == '/api/auth/convex/token'
+                ? http.Response('{"token":"jwt"}', 200)
+                : http.Response(jsonEncode({'status': 'error', ...error}), 560),
+          ),
+        ).saveScene(
+          'thread',
+          expectedRevision: 0,
+          operationId: 'operation1',
+          scene: 'mine',
+        );
+    await expectLater(
+      save({'errorData': 'A scene is 1 to 262144 bytes'}),
+      throwsA(SceneFailure.refused),
+    );
+    await expectLater(
+      save({'errorData': 'This lesson is not yours'}),
+      throwsA(LessonFailure.inaccessible),
+    );
+    await expectLater(
+      save({'errorMessage': 'Server Error'}),
+      throwsA(AuthFailure.unavailable),
+    );
+  });
 
   test(
     'a refused reply reports once and stays out of a recovered transcript',
@@ -291,6 +376,181 @@ void main() {
       await subscription.cancel();
     },
   );
+
+  test('only the last turn can fail or be stopped, oldest row first', () async {
+    final socket = _Socket();
+    final auth = fixture((_) async => http.Response('{"token":"jwt"}', 200));
+    final rows = <List<Turn>>[];
+    final errors = <Object>[];
+    final subscription = Lessons.withClient(
+      auth,
+      (_) => socket,
+    ).watch('thread').listen(rows.add, onError: errors.add);
+    await flush();
+    Map<String, Object> row(
+      String role,
+      int order,
+      int step,
+      String status, [
+      String text = '',
+    ]) => {
+      'role': role,
+      'order': order,
+      'stepOrder': step,
+      'status': status,
+      'parts': [
+        {'type': 'text', 'text': text},
+      ],
+    };
+    Future<List<Object>> after(
+      List<Map> page, {
+      int? stopped,
+      String? refusal,
+    }) async {
+      errors.clear();
+      socket
+          .queryFor('list')
+          .add(
+            QuerySuccess({
+              'page': page,
+              'stopped': stopped,
+              'refusal': refusal,
+              'streams': {'messages': []},
+            }),
+          );
+      await flush();
+      return [...errors];
+    }
+
+    // As the server sends them.
+    final recovered = [
+      row('assistant', 0, 1, 'failed'),
+      row('assistant', 0, 2, 'success', 'Hello'),
+    ];
+    final asked = [...recovered, row('user', 1, 0, 'success', 'Why?')];
+    expect(await after(recovered), isEmpty);
+    expect(await after([...asked, row('assistant', 1, 1, 'failed')]), [
+      ReplyFailure.refused,
+    ]);
+    for (final (named, failure) in [
+      ('key', ReplyFailure.key),
+      ('outage', ReplyFailure.outage),
+      // Only the reasons it knows, not the app's own.
+      ('stopped', ReplyFailure.refused),
+      ('something newer', ReplyFailure.refused),
+    ]) {
+      expect(
+        await after([
+          ...asked,
+          row('assistant', 1, 1, 'failed'),
+        ], refusal: named),
+        [failure],
+      );
+    }
+    // Stopped before a word, while the server still ends the reply and after.
+    expect(await after(asked, stopped: 1), [ReplyFailure.stopped]);
+    for (final status in ['pending', 'failed']) {
+      expect(
+        await after([
+          ...asked,
+          {
+            ...row('assistant', 1, 1, status),
+            'activity': ['sources'],
+          },
+        ], stopped: 1),
+        [ReplyFailure.stopped],
+      );
+      expect(rows.last.last.text, 'Why?');
+    }
+    // Stopped halfway, the words are a reply like any other.
+    expect(
+      await after([
+        ...asked,
+        row('assistant', 1, 1, 'failed', 'Because'),
+        row('assistant', 1, 2, 'success', 'Because'),
+      ], stopped: 1),
+      isEmpty,
+    );
+    expect(rows.last.map((turn) => turn.text), ['Hello', 'Why?', 'Because']);
+    // The next message is not stopped by it.
+    expect(
+      await after([...asked, row('user', 2, 0, 'success', 'And?')], stopped: 1),
+      isEmpty,
+    );
+    await subscription.cancel();
+  });
+
+  test('the words of a stopped reply stay until they are saved', () async {
+    final socket = _Socket();
+    final auth = fixture((_) async => http.Response('{"token":"jwt"}', 200));
+    final rows = <List<Turn>>[];
+    final errors = <Object>[];
+    final sub = Lessons.withClient(
+      auth,
+      (_) => socket,
+    ).watch('thread').listen(rows.add, onError: errors.add);
+    addTearDown(sub.cancel);
+    await flush();
+    final list = socket.queryFor('list');
+    Future<void> snapshot({
+      bool live = false,
+      int? stopped,
+      String? saved,
+    }) async {
+      Map row(String role, int step, String status, String text) => {
+        'role': role,
+        'order': 0,
+        'stepOrder': step,
+        'status': status,
+        'parts': [
+          {'type': 'text', 'text': text},
+        ],
+      };
+      list.add(
+        QuerySuccess({
+          'page': [
+            row('user', 0, 'success', 'Why?'),
+            row('assistant', 1, saved == null ? 'pending' : 'failed', ''),
+            if (saved != null) row('assistant', 2, 'success', saved),
+          ],
+          'stopped': stopped,
+          'streams': {
+            'messages': [
+              if (live) {'streamId': 's', 'order': 0, 'stepOrder': 1},
+            ],
+          },
+        }),
+      );
+      await flush();
+    }
+
+    await snapshot(live: true);
+    socket
+        .queryFor('deltas')
+        .add(
+          QuerySuccess({
+            'streams': {
+              'deltas': [
+                {
+                  'streamId': 's',
+                  'start': 0,
+                  'end': 1,
+                  'parts': [
+                    {'type': 'text-delta', 'delta': 'Because'},
+                  ],
+                },
+              ],
+            },
+          }),
+        );
+    await flush();
+    await snapshot(stopped: 0);
+    expect(rows.last.map((t) => t.text), ['Why?', 'Because']);
+    expect(rows.last.last.streaming, isFalse);
+    await snapshot(stopped: 0, saved: 'Because it');
+    expect(rows.last.map((t) => t.text), ['Why?', 'Because it']);
+    expect(errors, isEmpty);
+  });
 
   test(
     'replayed snapshots and batches reconcile by order and step, hiding tools',
@@ -445,6 +705,40 @@ void main() {
       expect(turn.streaming, isFalse);
       expect(turn.question?.prompt, 'How many?');
       expect(turn.question?.unit, 'm');
+      final drawing = {
+        'kind': 'diagram',
+        'title': 'Incline',
+        'description': 'A ramp slopes up to the right.',
+        'prompt': 'Where would you draw the normal?',
+        'lines': [
+          {'x1': 40, 'y1': 250, 'x2': 540, 'y2': 80},
+        ],
+        'labels': [
+          {'x': 260, 'y': 115, 'text': 'ramp'},
+        ],
+      };
+      for (var n = 0; n < 2; n++) {
+        snapshot({'status': 'success', 'text': '', 'question': drawing});
+      }
+      await flush();
+      expect(snapshots, hasLength(3));
+      expect(
+        snapshots.last.single.question?.diagram?.labels.values.single,
+        'ramp',
+      );
+      snapshot({
+        'status': 'success',
+        'text': '',
+        'question': {
+          ...drawing,
+          'lines': [
+            {'x1': 0, 'y1': 0, 'x2': 601, 'y2': 2},
+          ],
+        },
+      });
+      await flush();
+      expect(snapshots.last.single.question, isNull);
+      expect(snapshots.last.single.text, 'How many? (m)');
       snapshot({
         'status': 'success',
         'text': '',

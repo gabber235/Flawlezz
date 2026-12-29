@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flawlezz · A conversation in motion</title>
+<style>
+@font-face{font-family:Lead;src:url('../../../app/ui/fonts/BricolageGrotesque.ttf');font-weight:100 900;font-display:swap}
+@font-face{font-family:Read;src:url('../../../app/ui/fonts/AtkinsonHyperlegibleNext.ttf');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+
+:root{--night:#221d43;--deep:#191635;--mist:#ccc5e4;--gold:#ffd27b;--chalk:#97ece4;--violet:#453966}
+body{margin:0;color:var(--foreground,#312644);font:16px/1.36 Read,system-ui,sans-serif}
+main{max-width:980px;container-type:inline-size;margin:auto}
+section{position:relative;overflow:hidden;background:var(--night);color:#faf8ff;border-radius:max(var(--radius,14px),22px);--gut:clamp(16px,3.8cqw,38px)}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border-radius:12px;padding:6px 10px;cursor:pointer;line-height:1.13;transition:background .22s,color .22s,transform .15s}
+button:hover{background:#ad9ade24;color:white}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible,svg:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.i{display:block;width:19px;height:19px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header,.row,.voice,.top,.transport,.switch,.controls,#chips,.footer,#echo,#annotation,.headActions{display:flex;align-items:center}
+header{padding:14px var(--gut) 4px;justify-content:space-between;font-size:14px;color:var(--mist)}
+.row{gap:7px}.headActions{gap:3px}
+#topic{font:620 17px Lead,system-ui;letter-spacing:-.3px;color:#edebff}
+.bird{height:36px;width:40px;margin-right:3px;animation:hovering 4.7s ease-in-out infinite;overflow:visible}
+@keyframes hovering{45%{transform:translateY(-3px) rotate(5deg)}}
+.reading .bird{animation-duration:1s}
+#speak[aria-pressed=true]{color:var(--gold);background:#ffd27b18}
+#speech{font-size:13px;margin:6px var(--gut) 0;color:var(--gold)}
+#echo{gap:7px;min-height:26px;margin:7px var(--gut) 0;color:var(--chalk);font-size:15px}
+#echoText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#echo button{padding:3px 6px;min-height:26px;flex-shrink:0;font-size:13px}
+#echo .i{height:15px;width:15px}
+#undo{margin-left:auto;color:var(--mist)}
+#say{position:relative;z-index:1;margin:0 var(--gut);padding:11px 0 0;min-height:clamp(105px,15cqw,140px)}
+#say p{margin:0;max-width:43em;line-height:1.38;color:#dfdbf2;font-size:clamp(16px,2.52cqw,22px);text-wrap:pretty}
+#say .thought{color:#fff;font:605 clamp(22px,3.8cqw,35px)/1.17 Lead,system-ui;letter-spacing:-.037em;margin:0 0 8px;max-width:32em;text-wrap:pretty}
+#say strong{color:var(--gold);font-weight:630}
+#say em{color:var(--chalk);font-style:normal}
+#point span{font-size:13px}
+#echoText{cursor:pointer}
+#echoText.expanded{white-space:normal;overflow-wrap:anywhere}
+#numbers{display:flex;justify-content:center;position:absolute;inset:0 0 auto;gap:26px;font-size:15px;color:var(--mist);pointer-events:none;background:linear-gradient(#221d43,transparent);font-variant-numeric:tabular-nums}
+#numbers b{margin-left:4px;color:var(--chalk)}#numbers #down{color:var(--gold)}
+#legend #guideLabel:before{border-top-style:dotted}
+#say .current{color:white;text-shadow:0 0 15px #f4e3ff55}
+#say.readingLine p:not(.current){opacity:.65}
+#say p{transition:opacity .25s}
+
+#skyline{position:relative;overflow:hidden}
+#world{display:block;width:100%;margin-top:0;touch-action:none;cursor:crosshair;outline-offset:-3px;user-select:none;-webkit-user-select:none}
+#world.played{touch-action:pan-y;cursor:pointer}
+#world.point{touch-action:none;cursor:crosshair}
+#ambient{animation:drift 18s ease-in-out infinite}
+@keyframes drift{50%{transform:translateX(15px)}}
+#sparkle{animation:glow 4.5s ease-in-out infinite}
+#ballGlow{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.32}}
+#track,#predict,#vectors,#pinMark{filter:drop-shadow(0 1px 2px #1a1631)}
+#legend{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;gap:12px;align-items:center;padding:5px 12px;border-radius:18px;background:#1a1539ec;color:#fff;font-size:13px}
+#legend span{display:inline-flex;align-items:center;gap:6px}
+#legend span:before{content:'';width:14px;border-top:3px dashed var(--chalk)}
+#legend #actual:before{border-top:3px solid var(--gold)}
+#legend button{font-size:13px;color:var(--chalk);padding:2px 6px;min-height:22px}
+#ballGlow,#sparkle,#ambient,.bird{will-change:opacity}
+#lower{background:linear-gradient(#1b193a,#211b41);padding:14px var(--gut) 17px}
+.transport{justify-content:space-between;gap:14px;margin-bottom:15px}
+#play,#send{background:var(--chalk);box-shadow:inset 0 -3px #4ba9ac;color:#1b2440;font-weight:650;border-radius:14px}
+#play:hover,#send:hover{background:#bcfbf6}
+#play{min-height:43px;min-width:120px;font-size:16px}
+#send{width:37px;min-height:37px;border-radius:12px;align-self:flex-end}
+#send .i{stroke-width:2.2}
+.controls{flex:1;min-width:0;gap:10px;font-size:13px;color:var(--mist);font-variant-numeric:tabular-nums}
+#time{min-width:42px}
+#seek{flex:1;min-width:35px;width:100%;margin:0;accent-color:var(--chalk);cursor:pointer;height:24px}
+.switch{border-radius:13px;padding:4px;background:#100e296b;position:relative;isolation:isolate}
+.switch:before{content:'';position:absolute;inset:4px auto 4px 4px;border-radius:10px;background:#514579;width:calc(50% - 4px);transition:transform .32s cubic-bezier(.22,.85,.25,1);z-index:-1}
+.switch.aboard:before{transform:translateX(100%)}
+.switch button{color:var(--mist);width:100px;min-height:33px;padding:6px;font-size:14px}
+.switch button[aria-pressed=true]{color:white}
+.switch .i{width:16px;height:16px}
+form{border-radius:18px;background:#353052;border:1px solid #625783;padding:6px 7px;transition:border-color .22s}
+form:focus-within{border-color:var(--chalk)}
+#compose{display:flex;align-items:flex-end;gap:4px}
+textarea{flex:1;resize:none;min-width:0;background:none;border:0;outline:none!important;line-height:22px;height:38px;max-height:88px;padding:8px 7px;font-size:16px}
+textarea::placeholder{color:#c6bedc}
+#point{color:var(--mist);padding:8px}
+#point.active{color:var(--chalk);background:#83e5ed1a}
+#annotation{gap:8px;color:var(--chalk);font-size:14px;padding:1px 8px 5px}
+#annotation button{min-height:25px;padding:3px}
+#chips{gap:5px;flex-wrap:wrap;margin:9px -5px -5px;color:#cec7e4;font-size:14px}
+#chips button{font-size:inherit;min-height:31px;padding:5px 8px}
+#chips button:first-child{color:#f4dfb6}
+#chips .i{width:16px}
+#status{font-size:13px;color:var(--mist);margin:7px 4px 0}
+.footer{gap:8px;justify-content:space-between;flex-wrap:wrap;margin:8px 0 0;font-size:13px;color:var(--muted-foreground,#74688c)}
+.footer button{color:inherit;min-height:31px;padding:5px}
+.footer button:hover{color:var(--foreground,inherit)}
+#log{margin:auto;max-height:78%;overflow-y:auto;width:min(560px,92%);color:var(--night);border-radius:22px;border:none;padding:22px;background:#f4f0fc}
+#log::backdrop{background:#120e2bc7;backdrop-filter:blur(4px)}
+.top{justify-content:space-between;gap:10px}
+h2{font:660 24px Lead,system-ui;letter-spacing:-.7px;margin:0}
+#log p{margin:6px 0 0;overflow-wrap:anywhere}
+#log article{margin-top:15px;padding-top:13px;border-top:1px solid #d5cde5}
+#log b{color:#604581;font-weight:640}
+#log button:hover{background:#ddd5f1;color:var(--night)}
+#log button{font-size:14px}
+#log strong{font-weight:500}#log em{font-style:normal}
+@container(max-width:570px){
+ .transport{flex-wrap:wrap;gap:7px 10px}
+ .controls{order:3;flex:0 0 100%;width:100%}
+ .switch button{width:83px;font-size:14px}
+ .switch .i{display:none}
+ #play{min-width:109px}
+ #topic{font-size:16px}
+ header{padding-top:10px}
+ .bird{width:32px}
+ header button{padding:5px 7px}
+ .headActions span{display:none}
+ #world{width:128%;margin-left:-14%;margin-top:1%}
+ #lower{padding-top:11px}
+ #say{padding-top:9px;min-height:132px}
+ #chips button{font-size:13px}
+ #echo{font-size:14px}
+ #echo button{font-size:12px}
+ #legend{bottom:0}
+ .footer{gap:2px}
+ #message::placeholder{font-size:14px}
+ #annotation{font-size:13px}
+ #numbers{font-size:12px;gap:12px}
+ #legend{font-size:11px;gap:8px}
+ #point span{display:none}
+}
+@container(max-width:350px){.switch button{width:73px}#play{min-width:99px;font-size:14px}.transport{gap:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section>
+<header>
+<div class="row"><svg class="bird" viewBox="0 0 102 94" aria-hidden="true">
+<path fill="#55cbb6" d="M61 43 53 12 42 33 48 57Z"/><path fill="#f5803b" d="M2 61 48 57 65 72 22 72Z"/><path fill="#e8573c" d="M48 57 65 72 18 87Z"/><path fill="#ffb331" d="M18 8 61 43 65 72 48 57Z"/><path fill="#ffdc6a" d="M18 8 61 43 48 57Z"/><path fill="#f68230" d="M61 43 77 21 89 29 65 72Z"/><path fill="#ffcb45" d="M77 21 89 29 61 43Z"/><path fill="#ff7154" d="M89 29 99 38 86 36Z"/><circle cx="79" cy="30" r="2.4" fill="#35213b"/></svg><span id="topic">Relative motion</span></div>
+<div class="headActions">
+<button id="speak" aria-label="Read aloud" title="Read aloud" aria-pressed="false" data-icon="sound"><span>Read aloud</span></button>
+<button id="history" aria-label="Lesson history" data-icon="history"><span>History</span></button>
+</div>
+</header>
+<div id="speech" hidden role="status"></div>
+<div id="echo" hidden><span id="echoText"></span><button id="edit" aria-label="Edit your last question" data-icon="pencil">Edit</button><button id="undo" data-icon="restart">Undo</button></div>
+<div id="say" aria-live="polite"></div>
+<div id="skyline">
+<svg id="world" viewBox="0 0 900 440" role="application" aria-label="Sketch the ball’s path. Drag from the gold ball, tap an endpoint, or use the arrow keys to draw. Backspace clears the sketch." tabindex="0">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#221d43"/><stop offset=".3" stop-color="#524583"/><stop offset=".57" stop-color="#bc7997"/><stop offset=".78" stop-color="#ffc38b"/></linearGradient>
+ <linearGradient id="far" x2=".2" y2="1"><stop stop-color="#7561a0"/><stop offset="1" stop-color="#393361"/></linearGradient>
+ <linearGradient id="paint" x2="0" y2="1"><stop stop-color="#97ece4"/><stop offset=".09" stop-color="#5abbbd"/><stop offset=".47" stop-color="#358396"/><stop offset=".78" stop-color="#25637b"/><stop offset="1" stop-color="#173f5e"/></linearGradient>
+ <linearGradient id="cabin" x2="0" y2="1"><stop stop-color="#645076"/><stop offset=".5" stop-color="#524461"/><stop offset="1" stop-color="#363557"/></linearGradient>
+ <linearGradient id="lit" x2="0" y2="1"><stop stop-color="#ffebae"/><stop offset=".6" stop-color="#ffc57f"/><stop offset="1" stop-color="#f2885a"/></linearGradient>
+ <linearGradient id="beam"><stop stop-color="#ffedb5" stop-opacity=".53"/><stop offset="1" stop-color="#ffdb9a" stop-opacity="0"/></linearGradient>
+ <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#82d0d5"/><stop offset=".75" stop-color="#3a526e"/><stop offset="1" stop-color="#273552"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#fff5aa" stop-opacity=".58"/><stop offset="1" stop-color="#ffc073" stop-opacity="0"/></radialGradient>
+ <radialGradient id="amber" cx=".28" cy=".18" r=".83"><stop stop-color="#fffab4"/><stop offset=".45" stop-color="#ffcf48"/><stop offset="1" stop-color="#ff8234"/></radialGradient>
+ <path id="pine" d="M0 0l-18 37 9-3-15 26 12-4-20 33h28v12h8V89h28L12 56l12 4L9 34l9 3z"/>
+ <path id="star" d="M0-8Q.7-1 6 0Q.7 1 0 8Q-.8 1-6 0Q-.8-1 0-8"/>
+ <g id="window"><rect width="61" height="75" rx="10" fill="#204660"/><rect x="4" y="4" width="53" height="65" rx="7" fill="url(#lit)"/><path d="M4 20h53M45 4v65" stroke="#bc754c" stroke-width="2"/><path d="M4 54q17-6 21 15H9q-5 0-5-7zM56 45q-9-3-12 24h7q5 0 5-6z" fill="#a45757"/><path d="M7 6h45" stroke="#fffeda" stroke-width="3"/></g>
+ <g id="wheel"><circle r="26" fill="#131b36"/><circle r="19" fill="#43516b" stroke="#79778a" stroke-width="3"/><g stroke="#232945" stroke-width="3" id="spokes"><path d="M-17 0h34M0-17v34M-12-12l24 24m0-24l-24 24"/></g><circle r="8" fill="#1d2640"/><circle r="4" fill="#b49088"/></g>
+ <g id="axle"><path d="M-37-22h137l-12 25H-28Z" fill="#14182f"/><use href="#wheel"/><use href="#wheel" x="65"/><path d="M0 0h65" stroke="#56647e" stroke-width="8" stroke-linecap="round"/><circle r="3" fill="#ecb895"/><circle cx="65" r="3" fill="#ecb895"/></g>
+ <g id="lamp"><rect x="-4" width="8" height="231" rx="3" fill="#292948"/><path d="M0 46Q12 17 51 9" fill="none" stroke="#343054" stroke-width="5"/><circle cx="51" cy="21" r="60" fill="url(#halo)"/><path d="M40 14h23l-5 14H45z" fill="#ffe5a0"/><path d="M36 15l15-11 16 11zM41 27h20l-8 6h-5z" fill="#383057"/><path d="M-9 225v-48h18v48" fill="#242240"/></g>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#917aab"/><stop offset=".46" stop-color="#406b8f"/><stop offset="1" stop-color="#1b193a"/></linearGradient>
+<radialGradient id="redHalo"><stop stop-color="#ff7966"/><stop offset="1" stop-color="#f76379" stop-opacity="0"/></radialGradient>
+</defs>
+<path fill="url(#sky)" d="M0 0h900v440H0z"/>
+<g id="stars" fill="#eee7ff"></g>
+<g id="sparkle" fill="#ffefc3"><use href="#star" x="59" y="97"/><use href="#star" x="228" y="50"/><use href="#star" x="580" y="73"/><use href="#star" x="842" y="50"/></g>
+<circle fill="url(#halo)" cx="740" cy="88" r="97" opacity=".46"/>
+<circle fill="#ffdfa1" cx="740" cy="88" r="39"/>
+<path fill="#f3bd8f" opacity=".7" d="M708 110h64l-7 7h-50zm10 10h44l-9 5h-26z"/>
+<g id="ambient" fill="#bd92b5" opacity=".42"><path d="M38 115q10-6 36-8 23-25 57-3 27-4 38 6l58 6zM482 108q10-6 46-9 19-16 42 1l36 7zM647 115l38-5q13-8 24-2 14-4 26 3l34 4zM784 128q24-6 36-5 28-23 45-5l68 10z"/></g>
+<g id="mountains">
+ <path fill="#81699f" d="M-100 230L100 99l53 28 57-23 56 34 85-48 109 70 40-30 65 9 62-44 76 63 55-17 52-35 161 101 148-63v186H-100Z"/>
+ <path fill="#e1aec1" opacity=".91" d="M52 130l48-31 31 16-32-3-12 10 5-11zm246-10 53-30 41 26-35-9-12 5 5-13zm287 5 42-30 47 39-44-21-19 6 7-11zm199-8 26-11 40 27-40-14-13 9 6-14z"/>
+ <path fill="url(#far)" d="M-60 153 38 132l118 80 74-46 48 10 82-53 93 66 64-35 40 19 77-46 83 65 68-29 54-45 146 83 98-16v134H-60Z"/>
+ <path d="M-40 167Q80 125 213 222T492 234T730 225T1000 185V290H-40Z" fill="#4a4375"/>
+ <path fill="#b286a6" d="M-60 233h1080v125H-60Z"/><g stroke="#ffd19e" stroke-width="2" opacity=".63"><path d="M677 239h129m-91 4h65m-83 5h51m12 0h23m-57 7h43m-128 8h74m10 3h18m48 4h50m-122 5h39"/></g>
+</g>
+<g id="forest"><path d="M-40 230Q75 195 208 246Q460 296 627 278T920 230L1240 262V389H-40Z" fill="#353760"/><g id="trees"></g></g>
+<g id="ground">
+ <path d="M-30 310h1240v67H-30z" fill="#2b294a"/>
+ <path d="M-30 303h1240" stroke="#534665" stroke-width="5"/>
+ <path id="fence" stroke="#272849" stroke-width="7"/>
+ <path d="M-30 319h1240" stroke="#a27988" stroke-width="3"/>
+ <use href="#lamp" x="83" y="128"/><use href="#lamp" x="788" y="128"/>
+ <path d="M-50 355h1240v85H-50z" fill="#181a37"/><path d="M-50 357h1240M-50 363h1240" stroke="#75627e" stroke-width="4"/>
+ <path d="M-40 407h1230" stroke="#c29899" stroke-width="4"/><path d="M-40 416h1230" stroke="#524669" stroke-width="10" stroke-dasharray="28 13"/>
+ <path d="M-50 431h1250" stroke="#37304e" stroke-width="7"/>
+</g>
+<g id="lake" visibility="hidden">
+<path fill="url(#water)" d="M0 278Q90 270 173 280T373 277T600 281T900 274V440H0Z"/>
+<g id="ripples"></g>
+</g>
+<g id="vehicle">
+<g id="car">
+ <path d="M-292 351H678L653 386H-292Z" fill="#191c37"/>
+ <use href="#axle" x="-112" y="380"/><use href="#axle" x="75" y="380"/><use href="#axle" x="508" y="380"/>
+ <path d="M144 156l40-39-70-34h79M153 156l42-39-69-34m-27-3h108" fill="none" stroke="#303153" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M-310 158H558Q594 159 620 205L672 300Q680 315 679 353L664 369H-310Z" fill="url(#paint)" stroke="#1b304d" stroke-width="4"/>
+ <path d="M-295 162H555Q590 161 607 190H-295Z" fill="#d2e7d6"/><path d="M-295 163H548Q577 162 590 173H-295Z" fill="#fcf1d8"/>
+ <path d="M-295 192H612L656 270H-295Z" fill="#255269"/>
+ <path d="M-295 296H671L677 314H-295Z" fill="#f2bc65"/><path d="M-295 315H677V323H-295Z" fill="#ed8055"/>
+ <path d="M-295 353H678L669 364H-295Z" fill="#204761"/>
+ <g id="windows"></g>
+ <path d="M513 198H591Q601 198 607 211L640 272H513Q502 272 502 261V209Q502 198 513 198Z" fill="url(#glass)" stroke="#17334f" stroke-width="6"/>
+ <path d="M513 203h60l-43 62h-21v-56q0-6 4-6zM588 203h9l-42 62h-9z" fill="#bef3ec" opacity=".23"/>
+ <path d="M574 198v71" stroke="#1c405b" stroke-width="6"/>
+ <path d="M492 190V349M479 345V190" stroke="#26576d" stroke-width="2"/>
+ <circle cx="650" cy="309" r="15" fill="#274561"/><circle cx="650" cy="309" r="11" fill="#fffabd"/><path d="M651 300l235-42v95l-235-35z" fill="url(#beam)"/><circle cx="654" cy="308" r="53" fill="url(#halo)"/>
+ <path d="M585 340h48m-48 6h48m-48 6h48" stroke="#183d59" stroke-width="3"/>
+ <path d="M205 173H454Q467 173 467 189V343H192V189Q192 173 205 173Z" fill="#172944" stroke="#bce2cc" stroke-width="3"/>
+ <path d="M213 179H446Q460 179 460 194V335H199V194Q199 179 213 179Z" fill="url(#cabin)"/>
+ <path d="M206 188h247v141H206z" fill="#3c3558"/>
+ <path d="M217 190h224v139H217z" fill="#51456e"/>
+ <path d="M238 190L220 331h221l-19-141" fill="#ffda91" opacity=".08"/>
+ <path d="M239 185h183" stroke="#ffedbc" stroke-width="6" stroke-linecap="round"/>
+ <path d="M218 189h224" stroke="#fdd397" stroke-width="2"/>
+ <path d="M199 335H460" stroke="#ffe0a2" stroke-width="7"/>
+ <path d="M199 342H460" stroke="#c17b67" stroke-width="5"/>
+ <g fill="#292943"><path d="M201 259q29 1 29 30v16h26q9 0 9 10v17h-64zM458 259q-29 1-29 30v16h-21q-9 0-9 10v17h59z"/></g>
+ <path d="M204 261q23 2 23 30v16h26q9 0 9 8m193-54q-23 2-23 30v16h-21q-9 0-9 8" stroke="#cc846f" fill="none" stroke-width="6" stroke-linecap="round"/>
+
+ <path d="M-265 155H539" stroke="#7798a2" stroke-width="6"/>
+ <path d="M37 153v-9h134v9m291 0v-8h66v8" fill="#283553"/>
+ <g stroke="#213e57" stroke-width="4" fill="none"><path d="M-52 167v195m12-195v195"/></g>
+</g>
+<g id="boat" visibility="hidden">
+<path d="M134 192h413v132H134Z" fill="#9dcede" opacity=".14"/>
+<path d="M127 331V182H550V331M134 222H553" stroke="#394061" stroke-width="8" fill="none"/>
+<path d="M131 183v144M553 183v144" stroke="#86d5cd" stroke-width="3"/>
+<path d="M94 181h487l-9-13H115Q101 168 94 181Z" fill="#ffe5ae"/>
+<path d="M133 174h383" stroke="#fff4cc" stroke-width="4"/>
+<path d="M172 166l4-45h44l3 45z" fill="#38365c"/><path d="M175 130h45l2 15h-49" fill="#ea845a"/>
+<path d="M140 183L535 316M550 183L134 320" stroke="#dfd5ec" stroke-width="3" opacity=".21"/>
+<path d="M42 332h532l101-35q-12 57-95 93H82Z" fill="url(#paint)" stroke="#242744" stroke-width="4"/>
+<path d="M42 332h532l101-35" stroke="#ffe0a2" stroke-width="7" stroke-linecap="round"/>
+<path d="M69 375h535l-26 16H79Z" fill="#ec8655"/>
+<g id="ports"></g>
+<path d="M70 381q33 5 54 3t61 2q145 5 305-2t106-9l43 14-137 21H83Z" fill="#3c7693"/>
+<path d="M19 388q35-9 68-3t125 2m326 1q43-19 108-10" fill="none" stroke="#a9e3da" stroke-width="4" stroke-linecap="round"/>
+<circle cx="520" cy="279" r="26" stroke="#ef714f" stroke-width="11" fill="none"/><circle cx="520" cy="279" r="26" stroke="#ffe4c1" stroke-width="11" stroke-dasharray="14 27" fill="none"/>
+<path d="M551 157V80" stroke="#393553" stroke-width="5"/><path d="M550 88l-61-10 15 16-14 14 60 2z" fill="#f9835b"/>
+</g>
+<g id="brakeLights" visibility="hidden"><circle cx="148" cy="307" r="38" fill="url(#redHalo)"/><circle cx="148" cy="307" r="9" fill="#ff7758" stroke="#ffe1a0" stroke-width="3"/></g>
+<g id="velocity"><path id="speedLine" stroke="#ffedc8" stroke-width="3" fill="none" stroke-linecap="round"/><text id="speedValue" font-family="Read, sans-serif" font-size="21" font-weight="600" fill="#fff1d2" text-anchor="middle" stroke="#46365b" stroke-width="5" paint-order="stroke"></text></g>
+</g>
+<g id="vectors" fill="none" stroke-width="3" stroke-linecap="round"></g>
+<path id="predict" d="" fill="none" stroke="#8afff6" stroke-width="5" stroke-dasharray="5 9" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="track" d="" stroke="#ffce56" fill="none" stroke-width="4" stroke-linecap="round"/>
+<g id="timelineMarks" fill="#ffde7a" stroke="#573956" stroke-width="1.5"></g>
+<g id="ball">
+ <circle r="42" fill="url(#halo)"/><circle id="ballGlow" r="19" fill="none" stroke="#ffdf96" stroke-width="2"/>
+ <circle r="12" fill="url(#amber)" stroke="#ffeca1" stroke-width="2"/><circle r="3" cx="-4" cy="-4" fill="#ffffda"/>
+</g>
+<g id="pinMark" visibility="hidden" fill="none" stroke="#96fff2" stroke-width="3"><circle r="23"/><path d="M17-16l26-28h49"/><circle cx="92" cy="-44" r="4" fill="#96fff2"/></g>
+</svg>
+<div id="numbers" hidden><span>Forward <b id="forward"></b></span><span>Down <b id="down"></b></span></div>
+<div id="legend" hidden><span id="guideLabel">Floor mark</span><span id="your">Your path</span><span id="actual">Ball</span><button id="clear" hidden>Clear</button></div>
+</div>
+<div id="lower">
+<div class="transport">
+<button id="play"></button>
+<div class="controls"><input type="range" min="0" max="600" value="0" id="seek" aria-label="Time after release in milliseconds"><span id="time">0.00 s</span><button id="draw" data-icon="pencil" title="Start a fresh prediction" aria-label="Start a fresh prediction"></button></div>
+<div class="switch" role="group" aria-label="Perspective">
+<button id="outside" aria-pressed="true"></button><button id="inside" aria-pressed="false"></button>
+</div>
+</div>
+<form autocomplete="off">
+<div id="annotation" hidden><span id="pinText"></span><button type="button" id="unpin" aria-label="Remove reference" data-icon="close"></button></div>
+<div id="compose">
+<button type="button" aria-label="Point to a moment in the scene" id="point" title="Point to a moment" data-icon="target"><span>Point</span></button>
+<textarea id="message" rows="1" maxlength="400" aria-label="Your question" placeholder="Tell me what you’re thinking…"></textarea>
+<button id="send" type="submit" data-icon="send" aria-label="Send question" disabled></button>
+</div>
+</form>
+<div id="chips"></div>
+<div id="status" role="status" hidden></div>
+</div>
+<dialog id="log" aria-labelledby="historyTitle"><div class="top"><h2 id="historyTitle">This lesson</h2><button id="exit" data-icon="close" aria-label="Close history"></button></div><div id="entries"></div></dialog>
+</section>
+<div class="footer"><button id="demo" data-icon="waves">Try a voice example</button><button id="reset" data-icon="restart">Start over</button></div>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const icons={
+ target:'M5 12H2m20 0h-3M12 2v3m0 14v3 M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ sound:'M3 9h4l5-4v14l-5-4H3z M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12',
+ waves:'M3 10v4m4-8v12m5-15v18m4-14v10m4-7v4',
+ send:'M12 19V5m-6 6 6-6 6 6',
+ boat:'M3 14l9-4 9 4-4 6H7z M6 12V6h12v6M12 6V3',
+ restart:'M4 5v6h6 M4 11a8 8 0 1 1 1.8 6',
+ history:'M3 5v5h5 M3.2 10A9 9 0 1 1 5 18 M12 7v5l3 2',
+ pin:'M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0 M14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+ train:'M6 17a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v9a2 2 0 0 1-2 2z M4 10h16 M12 3v7 M8 14h.1 M16 14h.1 M8 17l-3 4m11-4 3 4',
+ play:'M7 4l12 8-12 8Z',pause:'M8 5v14M16 5v14',ask:'M4 17a9 8 0 1 1 5 2l-6 2 1-4 M8 11h.2M12 11h.2M16 11h.2',
+ close:'M6 6l12 12M6 18 18 6',pencil:'M4 16L16 4q2-2 4 0t0 4L8 20l-5 1z M14 6l4 4',
+ left:'M15 5l-7 7 7 7', right:'M9 5l7 7-7 7',down:'M12 4v15M5 12l7 7 7-7'
+};
+const icon=n=>'<svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="'+icons[n]+'"/></svg>';
+
+const btn=(n,t)=>icon(n)+t;
+$$('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
+const world=$('#world'), field=$('#message'), motion=matchMedia('(prefers-reduced-motion: reduce)');
+let seed=86;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+$('#stars').innerHTML=repeat(85,()=>'<circle cx="'+rand()*900+'" cy="'+rand()*122+'" r="'+(.4+rand()*1.35)+'" opacity="'+(.25+rand()*.65)+'"/>');
+$('#trees').innerHTML=repeat(85,i=>{
+ const x=i*14-35,size=.3+rand()*.97;
+ return '<use href="#pine" fill="'+['#35345b','#292c51','#242942','#42416b'][i%4]+'" transform="translate('+x+' '+(315-size*96+rand()*32)+') scale('+size+')"/>';
+});
+$('#fence').setAttribute('d',repeat(32,i=>'M'+(i*38)+' 301v54'));
+$('#windows').innerHTML=repeat(6,i=>'<use href="#window" x="'+(-290+i*81)+'" y="199"/>');
+
+$('#ports').innerHTML=repeat(8,i=>'<circle cx="'+(100+i*63)+'" cy="354" r="10" stroke="#ffe1ac" stroke-width="3" fill="#234365"/>');
+$('#ripples').innerHTML=repeat(48,i=>'<path d="M'+(rand()*960)+' '+(280+rand()*138)+'h'+(12+rand()*90)+'" stroke="#fff2c2" opacity=".37" stroke-width="2"/>');
+
+// In metres and seconds. Ignoring air resistance, horizontal speed is conserved.
+// The camera follows either the ground or the vehicle, including while braking.
+const duration=.6, g=9.81, scale=104/(.5*g*duration**2), X=330, Y=216;
+const initial=()=>({aboard:false,boat:false,speed:5,brake:false,t:0,ink:{},lesson:'start',question:'',ref:null});
+let s=initial(),trail=[], running=false, raf=0, previous=null, pointing=false, pin=null, drawing=null, demoTimer, voice=null;
+const title=()=>s.boat?'ferry':'train', place=()=>s.boat?'shore':'platform';
+const strokeKey=()=>[s.boat,s.aboard,s.brake,s.speed].join('/');
+const path=()=>s.ink[strokeKey()];
+const accel=()=>s.brake?Math.min(3,s.speed/duration):0;
+const carAt=t=>scale*(s.speed*t-.5*accel()*t*t);
+const ballX=t=>X+scale*s.speed*t-(s.aboard?carAt(t):0);
+const ballY=t=>Y+scale*.5*g*t*t;
+const positionAt=(id,x,y=0)=>$(id).setAttribute('transform','translate('+x+' '+y+')');
+const visible=(id,yes)=>$(id).setAttribute('visibility',yes?'visible':'hidden');
+const time=t=>t.toFixed(2)+' s';
+function paint(){
+ const t=s.t,d=carAt(t),cam=s.aboard?d:0,x=ballX(t),y=ballY(t);
+ positionAt('#ground',-cam);positionAt('#forest',-cam*.66);positionAt('#mountains',-cam*.28);positionAt('#ripples',-cam*.15);
+ positionAt('#vehicle',d-cam);positionAt('#ball',x,y);
+ visible('#boat',s.boat);visible('#lake',s.boat);visible('#car',!s.boat);visible('#ground',!s.boat);
+ visible('#ballGlow',t===0);visible('#brakeLights',s.brake&&t>0);
+ const v=Math.max(0,s.speed-accel()*t), end=305+v*22;
+ $('#speedLine').setAttribute('d','M305 134H'+end+'l-9-8m9 8-9 8');
+ visible('#speedLine',v>.3);
+ $('#speedValue').setAttribute('x',(305+end)/2);
+ $('#speedValue').setAttribute('y',117);
+ $('#speedValue').textContent=(s.brake?'Braking  ':'')+Number(v.toFixed(1))+' m/s';
+
+ $('#predict').setAttribute('d',path()?'M'+path().map(p=>p.join(',')).join('L'):'');
+ $('#track').setAttribute('d','M330 216Q'+(s.aboard?X:(x+X)/2)+' 216 '+x+' '+y);
+ const breakdown=['curve','pin','distance'].includes(s.lesson);
+ $('#timelineMarks').innerHTML=breakdown?repeat(Math.floor(t*10+.0001)+1,i=>'<circle r="4.6" cx="'+ballX(i/10)+'" cy="'+ballY(i/10)+'"/>'):'';
+ const h='M330 216H'+x, vert='M'+x+' 216V'+y;
+ $('#vectors').innerHTML=breakdown?'<path stroke="#a3f4ea" stroke-dasharray="6 6" d="'+h+'"/><path stroke="#e1c6ff" stroke-dasharray="6 6" d="'+vert+'"/>':'';
+ if(s.brake){
+   const foot=X+d-cam;
+   $('#vectors').innerHTML+='<path stroke="#a3f4ea" stroke-dasharray="5 6" d="M'+foot+' 208V333"/><path stroke="#a3f4ea" d="M'+(foot-8)+' 331h16"/>';
+ }
+ const mark=pin??s.ref;
+ visible('#pinMark',mark!=null);
+ if(mark!=null)positionAt('#pinMark',ballX(mark),ballY(mark));
+ $('#seek').value=Math.round(t*1000);$('#time').textContent=time(t);
+ $('#legend').hidden=!path()&&!s.brake;
+ $('#numbers').hidden=!['distance','curve','pin'].includes(s.lesson);
+ $('#forward').textContent=((x-X)/scale).toFixed(2)+' m';
+ $('#down').textContent=((y-Y)/scale).toFixed(2)+' m';
+ $('#your').hidden=!path();$('#actual').hidden=t===0;$('#clear').hidden=!path();
+ $('#guideLabel').hidden=!s.brake;
+ world.classList.toggle('played',t>0);world.classList.toggle('point',pointing);
+}
+function controls(){
+ $('#play').innerHTML=running?btn('pause','Pause'):s.t===duration?btn('restart','Replay'):s.t===0?btn('play','Drop ball'):btn('play','Continue');
+ $('.switch').classList.toggle('aboard',s.aboard);
+ $('#outside').innerHTML=btn('pin',s.boat?'Shore':'Platform');
+ $('#inside').innerHTML=btn(s.boat?'boat':'train',s.boat?'Ferry':'Train');
+ $('#outside').setAttribute('aria-pressed',!s.aboard);
+ $('#inside').setAttribute('aria-pressed',s.aboard);
+}
+function motionCopy(){
+ if(s.brake)return ['The ball keeps going as the <em>'+title()+' slows</em>.','The mint line moves with the floor. How far ahead of it does the <strong>ball</strong> land?'];
+ if(s.aboard)return ['What changed when you moved aboard?','You share the <strong>ball’s forward speed</strong>. Look back from the <em>'+place()+'</em> to compare the same fall.'];
+ return ['Why does the ball travel <strong>forward</strong> as it falls?','Try watching from inside the '+title()+'. You can switch viewpoints at any instant.'];
+}
+function copy(){
+ const name=title(), ground=place();
+ switch(s.lesson){
+  case 'brake':return ['The <em>'+name+'</em> starts braking at release.','The mint line marks the spot directly beneath the ball at release. Where does the <strong>ball</strong> land relative to it?'];
+  case 'steady':return ['I’ve held the '+name+' at <strong>'+s.speed+' m/s</strong> again.','Look at the ball relative to the floor as it falls. What difference did braking make?'];
+  case 'boat':return ['Imagine you’re on a <em>ferry</em> instead.','The deck moves steadily past the shore. If someone drops the <strong>ball</strong>, where would you draw its path from the shore?'];
+  case 'rail':return ['Back on the <em>train</em>.','Watch the window frames as the ball falls. What stays aligned with the ball?'];
+  case 'faster':return ['I’ve set the '+name+' to <strong>'+s.speed+' m/s</strong>.','The release height is the same. What changes about the path you see from the '+ground+'?'];
+  case 'curve':return ['The ball keeps its <em>forward speed</em> as gravity pulls it <strong>down</strong>.','From the '+ground+', each dot marks another tenth of a second. Notice which gaps get bigger.'];
+  case 'distance':return ['In 0.60 seconds the ball travels <em>'+(s.speed*.6).toFixed(2)+' m forward</em>.','From the '+ground+', its speed across stays at '+s.speed+' m/s. Drag the timeline halfway back. How much height has it lost?'];
+  case 'compare':return ['How does <em>your sketch</em> compare with the <strong>ball’s path</strong>?','Drag slowly through the fall. What do you notice about the ball’s position relative to the '+name+'?'];
+  case 'prediction':return ['Let’s try your <em>prediction</em>.','I’ve traced your idea in <em>mint</em>. Drop the ball when you’re ready and compare it with the <strong>gold path</strong>.'];
+  case 'replay':return ['Let’s watch from the same spot.','Keep an eye on the <strong>ball</strong> and the floor beneath it.'];
+  case 'pin':{
+    const t=s.ref,dx=(ballX(t)-X)/scale;
+    return ['You’re pointing to the ball at <em>'+time(t)+'</em>.','From the '+(s.aboard?name:ground)+', it’s moved <em>'+dx.toFixed(2)+' m forward</em> and fallen <strong>'+(.5*g*t*t).toFixed(2)+' m</strong> since release. Try another point.'];
+  }
+  case 'aboard':case 'outside':case 'landed':return motionCopy();
+  case 'help':return ['I’m unsure what you want to change.','In this study I can show the fall from either viewpoint, explain the curve, change speed, brake or try a ferry.'];
+  default:return ['You’re '+(s.aboard?'on the <em>'+name+'</em>':'on the <em>'+ground+'</em>')+'. What path will the <strong>ball</strong> take?', 'A passenger lets go as the '+name+(s.brake?' starts braking.':' moves steadily to the right.')+' Drag from the ball to sketch your prediction.'];
+ }
+}
+function enter(el){
+ if(!motion.matches&&el.animate)el.animate([{opacity:.25,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:270,easing:'ease-out'});
+}
+function clips(){
+ const qs=pin!=null?['What’s happening here?','Why does it curve?']:[
+   s.brake?'Keep the speed steady':s.boat?'What if the ferry slows?':'What if the train brakes?',
+   s.lesson==='curve'?'How far does it travel?':'Why does it curve?',
+   s.boat?'Back to the train':'Try another example'
+ ];
+ $('#chips').replaceChildren(...qs.map(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);return b}));
+}
+function narrate(){
+ const [lead,detail]=copy();
+ $('#say').innerHTML='<p class="thought">'+lead+'</p><p>'+detail+'</p>';
+ $('#echo').hidden=!s.question;
+ $('#echoText').textContent='You  ·  '+s.question;
+ $('#echoText').title=s.question;
+ $('#echoText').onclick=()=>$('#echoText').classList.toggle('expanded');
+ $('#echoText').classList.remove('expanded');
+ $('#undo').hidden=!trail.length;
+ if(s.question||s.lesson!=='start')enter($('#say'));clips();controls();paint();
+}
+function pause(){
+ running=false;cancelAnimationFrame(raf);controls();
+}
+function step(now){
+ if(!running)return;
+ if(previous!=null)s.t=Math.min(duration,s.t+(now-previous)/4400);
+ previous=now;paint();
+ if(s.t>=duration)land();else raf=requestAnimationFrame(step);
+}
+function land(){
+ s.t=duration;pause();
+ if(['start','prediction','boat','rail','faster','steady','replay'].includes(s.lesson)){
+   s.lesson=s.lesson==='prediction'||path()?'compare':'landed';stopSpeech();narrate();
+ }else paint();
+}
+function play(){
+ if(running){pause();return}
+ if(s.t===duration)s.t=0;
+ if(motion.matches){land();return}
+ previous=null;running=true;controls();raf=requestAnimationFrame(step);
+}
+function tell(text=''){
+ $('#status').textContent=text;$('#status').hidden=!text;
+}
+function save(){
+ trail.push({state:structuredClone(s),text:$('#say').innerText});
+}
+function canned(raw){
+ const q=raw.toLowerCase();
+ if(pin!==null&&/here|this|that|there|point|moment|now|happen/.test(q))return 'pin';
+ if(/replay|watch again|show (it|that) again/.test(q))return 'replay';
+ if(/(straight down|falls? behind|vertically|goes behind)/.test(q)&&!(/why|how|\?/.test(q)))return 'prediction';
+ if(/no brake|stop braking|steady|constant speed|don.t brake/.test(q))return 'steady';
+ if(/brak|slows|slow down|decelerat/.test(q))return 'brake';
+ if(/ferry|ship|boat|example|different context/.test(q))return 'boat';
+ if(/back to the train|railway/.test(q))return 'rail';
+ if(/from (the )?(platform|ground|shore)|outside/.test(q))return 'outside';
+ if(/inside|aboard|on the train|passenger|train view|on board/.test(q))return 'aboard';
+ if(/how far|distance|metres|meters/.test(q))return 'distance';
+ if(/faster|slower|m\/s|change.*speed/.test(q))return 'faster';
+ if(/curv|straight|behind|forward|gravity|arc|parabol|horizontal|vertical|momentum|why.*fall|speed/.test(q))return 'curve';
+ return pin!==null?'pin':'help';
+}
+function ask(raw){
+ const q=raw.trim();if(!q)return;
+ const kind=canned(q), marked=pin;
+ pause();stopSpeech();stopDemo();save();clearPin();field.value='';sizeInput();tell();
+ s.question=q;s.ref=null;s.lesson=kind;
+ let run=false;
+ switch(kind){
+  case 'pin':s.t=s.ref=marked;break;
+  case 'prediction':
+   s.t=0;s.ink[strokeKey()]=[[X,Y],[X-(/behind/i.test(q)?72:0),320]];break;
+  case 'replay':s.t=0;run=true;break;
+  case 'boat':case 'rail':
+   s.boat=kind==='boat';s.brake=false;s.aboard=false;s.t=0;
+   enter($('#vehicle'));break;
+  case 'aboard':case 'outside':
+   s.aboard=kind==='aboard';if(!s.t)run=true;break;
+  case 'brake':case 'steady':
+   s.brake=kind==='brake';s.t=0;run=true;break;
+  case 'curve':case 'distance':
+   s.aboard=false;s.t=0;run=true;break;
+  case 'faster':{
+   const n=q.match(/(\d+(?:\.\d+)?)\s*m\/?s/i);
+   s.speed=n?Math.min(8,Math.max(1,+n[1])):/slow/i.test(q)?2:8;
+   if(n&&+n[1]!==s.speed)tell('This study supports speeds from 1 to 8 m/s.');
+   s.brake=false;s.aboard=false;s.t=0;run=true;break;
+  }
+ }
+ narrate();if(run)play();
+}
+
+function sizeInput(){
+ field.style.height='38px';field.style.height=Math.min(88,field.scrollHeight)+'px';
+ $('#send').disabled=!field.value.trim();
+}
+function clearPin(){
+ pin=null;pointing=false;$('#annotation').hidden=true;$('#point').classList.remove('active');$('#point').setAttribute('aria-pressed','false');
+ clips();paint();
+}
+function setPin(t){
+ pause();pin=s.t=t;pointing=false;$('#annotation').hidden=false;
+ $('#pinText').textContent='Ball at '+time(t)+' · '+(s.aboard?title():place())+' view';
+ $('#point').classList.add('active');$('#point').setAttribute('aria-pressed','true');
+ tell();clips();paint();controls();
+}
+function restore(index){
+ const entry=trail[index];if(!entry)return;
+ pause();stopSpeech();stopDemo();clearPin();
+ s=structuredClone(entry.state);trail.length=index;tell();narrate();
+}
+function edit(){
+ if(field.value.trim()){tell('Send or clear your draft before editing the last question.');return}
+ const text=s.question, ref=s.ref;
+ restore(trail.length-1);
+ if(ref!=null)setPin(ref);
+ field.value=text;sizeInput();field.focus();
+}
+$('#edit').onclick=edit;
+$('#undo').onclick=()=>restore(trail.length-1);
+$('#unpin').onclick=()=>{clearPin();tell()};
+$('#point').onclick=()=>{
+ if(pin!=null||pointing){clearPin();tell();return}
+ pause();setPin(s.t);pointing=true;paint();
+ tell('Drag the timeline or touch the path to point at a moment. Then ask in your own words.');
+};
+function changeView(inside){
+ if(s.aboard===inside)return;
+ pause();stopSpeech();clearPin();tell();save();s.aboard=inside;s.ref=null;
+ s.question=inside?'Show me the passenger’s view':'Show me the view from the '+place();
+ s.lesson=s.t===0?'start':inside?'aboard':'outside';
+ narrate();
+}
+$('#inside').onclick=()=>changeView(true);
+$('#outside').onclick=()=>changeView(false);
+$('#play').onclick=play;
+$('#seek').oninput=e=>{
+ pause();s.t=+e.target.value/1000;
+ if(pin!=null)setPin(s.t);
+ if(s.t===duration)land();else{paint();controls()}
+};
+$('#draw').onclick=()=>{
+ pause();stopSpeech();save();clearPin();tell();s.t=0;s.ref=null;
+ delete s.ink[strokeKey()];s.question='Let me draw that again';s.lesson='start';narrate();
+};
+$('#clear').onclick=()=>{delete s.ink[strokeKey()];if(['compare','prediction'].includes(s.lesson)){s.lesson=s.t?'landed':'start';narrate()}else paint()};
+function coords(e){
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(world.getScreenCTM().inverse());
+ return [Math.round(Math.max(0,Math.min(900,p.x))),Math.round(Math.max(0,Math.min(440,p.y)))];
+}
+function nearest([x,y]){
+ let best=Infinity,at=0;
+ for(let i=0;i<=600;i++){
+   const t=i/1000,d=(x-ballX(t))**2+(y-ballY(t))**2;
+   if(d<best){best=d;at=t}
+ }
+ return at;
+}
+world.onpointerdown=e=>{
+ if(drawing!==null||e.button!==0)return;
+ pause();
+ if(pointing||pin!==null||s.t>0){setPin(nearest(coords(e)));return}
+ drawing=e.pointerId;world.setPointerCapture(drawing);
+ s.ink[strokeKey()]=[[X,Y],coords(e)];paint();
+};
+world.onpointermove=e=>{
+ if(drawing!==e.pointerId||!path())return;
+ path().push(coords(e));paint();
+};
+world.onlostpointercapture=()=>{drawing=null};
+world.onkeydown=e=>{
+ if(e.key==='Enter'){setPin(s.t);return}
+ if(s.t>0)return;
+ if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();$('#clear').click();return}
+ const delta={ArrowDown:[0,8],ArrowUp:[0,-8],ArrowLeft:[-8,0],ArrowRight:[8,0]}[e.key];if(!delta)return;
+ e.preventDefault();s.ink[strokeKey()]??=[[X,Y]];
+ path().push(path().at(-1).map((a,i)=>Math.min(i?440:900,Math.max(0,a+delta[i]))));paint();
+};
+$('form').onsubmit=e=>{e.preventDefault();ask(field.value)};
+field.onfocus=()=>{pause();stopSpeech()};
+field.oninput=()=>{stopDemo();sizeInput();tell()};
+field.onkeydown=e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask(field.value)}
+};
+function stopDemo(){
+ clearInterval(demoTimer);demoTimer=null;$('#demo').innerHTML=btn('waves','Try a voice example');
+}
+$('#demo').onclick=()=>{
+ if(demoTimer){stopDemo();tell('Example paused. You can edit or send your words.');return}
+ if(field.value.trim()){field.focus();tell('Your draft is still here. Send or clear it before trying the voice example.');return}
+ pause();stopSpeech();clearPin();field.focus();
+ tell('Simulated speech · No microphone. Edit the words or send when ready.');
+ $('#demo').innerHTML=btn('pause','Pause example');
+ const words=['Wait,','what if','the '+title(),'…','what if the '+title(),'brakes','just as','I let go?'];
+ const say=()=>{
+   if(!words.length){stopDemo();return}
+   const word=words.shift();
+   if(word.startsWith('what if the'))field.value='Wait, ';
+   field.value+=(field.value&&!field.value.endsWith(' ')?' ':'')+word;
+   sizeInput();
+ };
+ say();demoTimer=setInterval(say,340);
+};
+const synth=window.speechSynthesis;
+let readingTimer;
+function highlight(n){
+ $('#say').classList.add('readingLine');
+ $$('#say p').forEach((el,i)=>el.classList.toggle('current',i===n));
+}
+function stopSpeech(){
+ clearTimeout(readingTimer);
+ $('#say').classList.remove('readingLine');
+ $$('#say p').forEach(el=>el.classList.remove('current'));
+ if(voice){voice.onend=voice.onerror=null;voice=null;synth.cancel()}
+ $('section').classList.remove('reading');$('#speak').setAttribute('aria-pressed','false');
+ $('#speak').innerHTML=btn('sound','<span>Read aloud</span>');$('#speak').setAttribute('aria-label','Read aloud');
+ $('#speech').hidden=true;
+}
+function noVoice(){
+ stopSpeech();$('#speech').hidden=false;
+ $('#speech').textContent='No local English voice is available here. The full explanation is on screen.';
+}
+$('#speak').onclick=()=>{
+ if(voice){stopSpeech();return}
+ if(!synth||!window.SpeechSynthesisUtterance){noVoice();return}
+ const local=synth.getVoices().find(v=>v.localService&&v.lang.startsWith('en'));
+ if(!local){noVoice();return}
+ const lines=$$('#say p').map(p=>p.innerText.replaceAll('m/s','metres per second').replace(/([0-9]) m\b/g,'$1 metres').replace(/([0-9]) s\b/g,'$1 seconds'));
+ const text=lines.join(' ');
+ voice=new SpeechSynthesisUtterance(text);voice.voice=local;voice.rate=.98;
+ voice.onstart=()=>{clearTimeout(readingTimer);highlight(0)};
+ voice.onboundary=e=>highlight(e.charIndex>lines[0].length?1:0);
+ voice.onerror=noVoice;voice.onend=stopSpeech;
+ readingTimer=setTimeout(noVoice,3000);
+ $('section').classList.add('reading');$('#speak').setAttribute('aria-pressed','true');
+ $('#speak').innerHTML=btn('pause','<span>Stop</span>');$('#speak').setAttribute('aria-label','Stop reading');
+ $('#speech').hidden=true;
+ try{synth.speak(voice)}catch{noVoice()}
+};
+if(synth)synth.getVoices();
+$('#history').onclick=()=>{
+ pause();stopSpeech();stopDemo();
+ const entries=$('#entries');entries.replaceChildren();
+ const all=[...trail,{state:s,text:$('#say').innerText}];
+ for(const item of all.reverse()){
+   const article=document.createElement('article'),q=document.createElement('b'),a=document.createElement('p');
+   q.textContent=item.state.question||'At the start';a.textContent=item.text;
+   article.append(q,a);entries.append(article);
+ }
+ $('#log').showModal();$('#log').scrollTop=0;
+};
+$('#exit').onclick=()=>$('#log').close();
+$('#reset').onclick=()=>{
+ pause();stopDemo();stopSpeech();s=initial();trail=[];clearPin();field.value='';sizeInput();tell();narrate();
+};
+narrate();
+</script>
+</body>
+</html>

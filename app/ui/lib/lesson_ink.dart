@@ -8,6 +8,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'home_palette.dart';
 import 'study.dart';
 
 /// Strokes the part of [path] between [from] and [to] (0 to 1) with a width
@@ -438,7 +439,7 @@ class _ThreadPainter extends CustomPainter {
           b.dx,
           b.dy,
         ),
-      study.accent,
+      study.lavender,
       2.2,
     );
     if (!first) thread(Offset(x, 0), knot, 0);
@@ -453,7 +454,7 @@ class _ThreadPainter extends CustomPainter {
         knot,
         current ? 9 : 6,
         Paint()
-          ..color = current ? study.ink : study.accent
+          ..color = current ? study.ink : study.lavender
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.2,
       );

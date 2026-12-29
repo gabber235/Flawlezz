@@ -27,6 +27,15 @@
 		33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F22044A3C60003C045 /* Assets.xcassets */; };
 		33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F42044A3C60003C045 /* MainMenu.xib */; };
 		33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC11122044BFA00003C045 /* MainFlutterWindow.swift */; };
+		5F0CA2012EF0000100F1A2B3 /* Dictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0CA2002EF0000100F1A2B3 /* Dictation.swift */; };
+		5F0CAB012EF0000100F1A2B3 /* Recording.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0CAB002EF0000100F1A2B3 /* Recording.swift */; };
+		5F0CA3012EF0000100F1A2B3 /* VoiceChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0CA3002EF0000100F1A2B3 /* VoiceChannel.swift */; };
+		5F0CA5012EF0000100F1A2B3 /* FluidModelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0CA5002EF0000100F1A2B3 /* FluidModelStore.swift */; };
+		5F0CA6012EF0000100F1A2B3 /* FluidModelManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0CA6002EF0000100F1A2B3 /* FluidModelManifest.swift */; };
+		5F0CAA012EF0000100F1A2B3 /* FluidSpeech.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0CAA002EF0000100F1A2B3 /* FluidSpeech.swift */; };
+		5F0CA7012EF0000100F1A2B3 /* ModelInstallerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0CA7002EF0000100F1A2B3 /* ModelInstallerTests.swift */; };
+		5F0CA8012EF0000100F1A2B3 /* Credits.rtf in Resources */ = {isa = PBXBuildFile; fileRef = 5F0CA8002EF0000100F1A2B3 /* Credits.rtf */; };
+		5F0CA9022EF0000100F1A2B3 /* FluidAudio in Frameworks */ = {isa = PBXBuildFile; productRef = 5F0CA9012EF0000100F1A2B3 /* FluidAudio */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 /* End PBXBuildFile section */
 
@@ -71,6 +80,14 @@
 		33CC10F52044A3C60003C045 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/MainMenu.xib; sourceTree = "<group>"; };
 		33CC10F72044A3C60003C045 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = Runner/Info.plist; sourceTree = "<group>"; };
 		33CC11122044BFA00003C045 /* MainFlutterWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainFlutterWindow.swift; sourceTree = "<group>"; };
+		5F0CA2002EF0000100F1A2B3 /* Dictation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dictation.swift; sourceTree = "<group>"; };
+		5F0CAB002EF0000100F1A2B3 /* Recording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recording.swift; sourceTree = "<group>"; };
+		5F0CA3002EF0000100F1A2B3 /* VoiceChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceChannel.swift; sourceTree = "<group>"; };
+		5F0CA5002EF0000100F1A2B3 /* FluidModelStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FluidModelStore.swift; sourceTree = "<group>"; };
+		5F0CA6002EF0000100F1A2B3 /* FluidModelManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FluidModelManifest.swift; sourceTree = "<group>"; };
+		5F0CAA002EF0000100F1A2B3 /* FluidSpeech.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FluidSpeech.swift; sourceTree = "<group>"; };
+		5F0CA7002EF0000100F1A2B3 /* ModelInstallerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelInstallerTests.swift; sourceTree = "<group>"; };
+		5F0CA8002EF0000100F1A2B3 /* Credits.rtf */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; name = Credits.rtf; path = Runner/Credits.rtf; sourceTree = "<group>"; };
 		33CEB47222A05771004F2AC0 /* Flutter-Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Flutter-Debug.xcconfig"; sourceTree = "<group>"; };
 		33CEB47422A05771004F2AC0 /* Flutter-Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Flutter-Release.xcconfig"; sourceTree = "<group>"; };
 		33CEB47722A0578A004F2AC0 /* Flutter-Generated.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "Flutter-Generated.xcconfig"; path = "ephemeral/Flutter-Generated.xcconfig"; sourceTree = "<group>"; };
@@ -95,6 +112,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
+				5F0CA9022EF0000100F1A2B3 /* FluidAudio in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -105,6 +123,7 @@
 			isa = PBXGroup;
 			children = (
 				331C80D7294CF71000263BE5 /* RunnerTests.swift */,
+				5F0CA7002EF0000100F1A2B3 /* ModelInstallerTests.swift */,
 			);
 			path = RunnerTests;
 			sourceTree = "<group>";
@@ -146,6 +165,7 @@
 				33CC10F22044A3C60003C045 /* Assets.xcassets */,
 				33CC10F42044A3C60003C045 /* MainMenu.xib */,
 				33CC10F72044A3C60003C045 /* Info.plist */,
+				5F0CA8002EF0000100F1A2B3 /* Credits.rtf */,
 			);
 			name = Resources;
 			path = ..;
@@ -168,6 +188,12 @@
 			children = (
 				33CC10F02044A3C60003C045 /* AppDelegate.swift */,
 				33CC11122044BFA00003C045 /* MainFlutterWindow.swift */,
+				5F0CA2002EF0000100F1A2B3 /* Dictation.swift */,
+				5F0CAB002EF0000100F1A2B3 /* Recording.swift */,
+				5F0CA3002EF0000100F1A2B3 /* VoiceChannel.swift */,
+				5F0CA5002EF0000100F1A2B3 /* FluidModelStore.swift */,
+				5F0CA6002EF0000100F1A2B3 /* FluidModelManifest.swift */,
+				5F0CAA002EF0000100F1A2B3 /* FluidSpeech.swift */,
 				33E51913231747F40026EE4D /* DebugProfile.entitlements */,
 				33E51914231749380026EE4D /* Release.entitlements */,
 				33CC11242044D66E0003C045 /* Resources */,
@@ -222,6 +248,7 @@
 			name = Runner;
 			packageProductDependencies = (
 				78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */,
+				5F0CA9012EF0000100F1A2B3 /* FluidAudio */,
 			);
 			productName = Runner;
 			productReference = 33CC10ED2044A3C60003C045 /* Flawlezz.app */;
@@ -269,6 +296,7 @@
 			mainGroup = 33CC10E42044A3C60003C045;
 			packageReferences = (
 				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */,
+				5F0CA9002EF0000100F1A2B3 /* XCRemoteSwiftPackageReference "FluidAudio" */,
 			);
 			productRefGroup = 33CC10EE2044A3C60003C045 /* Products */;
 			projectDirPath = "";
@@ -295,6 +323,7 @@
 			files = (
 				33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */,
 				33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */,
+				5F0CA8012EF0000100F1A2B3 /* Credits.rtf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -347,6 +376,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				331C80D8294CF71000263BE5 /* RunnerTests.swift in Sources */,
+				5F0CA7012EF0000100F1A2B3 /* ModelInstallerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -355,6 +385,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */,
+				5F0CA2012EF0000100F1A2B3 /* Dictation.swift in Sources */,
+				5F0CAB012EF0000100F1A2B3 /* Recording.swift in Sources */,
+				5F0CA3012EF0000100F1A2B3 /* VoiceChannel.swift in Sources */,
+				5F0CA5012EF0000100F1A2B3 /* FluidModelStore.swift in Sources */,
+				5F0CA6012EF0000100F1A2B3 /* FluidModelManifest.swift in Sources */,
+				5F0CAA012EF0000100F1A2B3 /* FluidSpeech.swift in Sources */,
 				33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */,
 				335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */,
 			);
@@ -471,7 +507,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -553,7 +589,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
@@ -603,7 +639,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -718,10 +754,26 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		5F0CA9002EF0000100F1A2B3 /* XCRemoteSwiftPackageReference "FluidAudio" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/altic-dev/FluidAudio.git";
+			requirement = {
+				kind = revision;
+				revision = 386f7195670b77f2954c7ee143ec63fcb50b6c3b;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = FlutterGeneratedPluginSwiftPackage;
+		};
+		5F0CA9012EF0000100F1A2B3 /* FluidAudio */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5F0CA9002EF0000100F1A2B3 /* XCRemoteSwiftPackageReference "FluidAudio" */;
+			productName = FluidAudio;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

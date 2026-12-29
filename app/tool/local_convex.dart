@@ -168,7 +168,8 @@ class LocalConvex {
   Future<void> _waitFor(String name) async {
     final client = HttpClient()..findProxy = (_) => 'DIRECT';
     try {
-      for (var i = 0; i < 100; i++) {
+      // A busy computer can take much longer than the usual two seconds.
+      for (var i = 0; i < 600; i++) {
         try {
           final request = await client.getUrl(
             deployment.resolve('/instance_name'),

@@ -42,16 +42,6 @@ export const scriptedRevision = (minutes: number) => ({
 
 /** The questions the scripted tutor asks in a lesson, by kind, as its tool calls give them. */
 export const scriptedQuestions = {
-	choice: {
-		kind: "choice",
-		prompt: "A sender crashes without a word. What removes its entry?",
-		options: ["A timeout", "The sender", "The next packet"],
-	},
-	order: {
-		kind: "order",
-		prompt: "Put the life of a router entry in order.",
-		options: ["A packet arrives", "The entry is made", "The entry expires"],
-	},
 	number: {
 		kind: "number",
 		prompt:
@@ -59,9 +49,6 @@ export const scriptedQuestions = {
 		unit: "s",
 	},
 } as const;
-
-/** What the scripted tutor says before a question; before a number it says nothing. */
-export const scriptedLeadIn = "The entry stays for now.";
 
 /** What the learner just said, or undefined when the turn goes on after a tool's result. */
 function justSaid(prompt: LanguageModelV4Prompt): string | undefined {
@@ -80,13 +67,10 @@ function questionFor(
 	prompt: LanguageModelV4Prompt,
 ): LanguageModelV4Content[] | null {
 	const kind = justSaid(prompt)
-		?.match(/\b(choice|order|number) question\b/i)?.[1]
+		?.match(/\b(number) question\b/i)?.[1]
 		?.toLowerCase() as keyof typeof scriptedQuestions | undefined;
 	if (!kind) return null;
-	const call = toolCall("ask_question", scriptedQuestions[kind]);
-	return kind === "number"
-		? [call]
-		: [{ type: "text", text: scriptedLeadIn }, call];
+	return [toolCall("ask_question", scriptedQuestions[kind])];
 }
 
 const toolCall = (toolName: string, input: object): LanguageModelV4Content => ({
@@ -112,8 +96,12 @@ function proposalFor(prompt: LanguageModelV4Prompt) {
 	return minutes >= 1 && minutes <= 180 ? scriptedRevision(minutes) : null;
 }
 
-const streaming = (contentSteps: LanguageModelV4Content[][]) =>
-	mockModel({ contentSteps, chunkDelayInMs: 20 });
+const streaming = (contentSteps: LanguageModelV4Content[][], pace = 20) =>
+	mockModel({ contentSteps, chunkDelayInMs: pace });
+
+/** Asked to take its time, the scripted tutor writes for seconds, so it can be stopped. */
+const paceFor = (prompt: LanguageModelV4Prompt) =>
+	/\btake your time\b/i.test(justSaid(prompt) ?? "") ? 250 : 20;
 
 /**
  * Stands in for the tutor's model only: a proposal is a propose_next call and a question an
@@ -136,13 +124,16 @@ export const scriptedTutor = (): LanguageModelV4 => {
 		const question = tools.includes("ask_question")
 			? questionFor(options.prompt)
 			: null;
-		return streaming([
-			question ?? [
-				proposal
-					? toolCall("propose_next", proposal)
-					: { type: "text", text: scriptedReply },
+		return streaming(
+			[
+				question ?? [
+					proposal
+						? toolCall("propose_next", proposal)
+						: { type: "text", text: scriptedReply },
+				],
 			],
-		]).doStream(options);
+			paceFor(options.prompt),
+		).doStream(options);
 	};
 	return model;
 };
@@ -158,6 +149,24 @@ export const scriptedJudge = (keep: number[]): LanguageModelV4 => {
 	const answer = model.doGenerate.bind(model);
 	model.doGenerate = (options) => {
 		scriptedJudgePrompts.push(options.prompt);
+		return answer(options);
+	};
+	return model;
+};
+
+/** Every prompt the scripted web search was sent, newest last. */
+export const scriptedWebPrompts: LanguageModelV4Prompt[] = [];
+
+/** What the scripted web search answers with. A test sets it; without it nothing is found. */
+export const scriptedWeb: { content: LanguageModelV4Content[] } = {
+	content: [],
+};
+
+export const scriptedWebSearch = (): LanguageModelV4 => {
+	const model = mockModel({ content: scriptedWeb.content });
+	const answer = model.doGenerate.bind(model);
+	model.doGenerate = (options) => {
+		scriptedWebPrompts.push(options.prompt);
 		return answer(options);
 	};
 	return model;
@@ -192,3 +201,7 @@ export const scriptedEmbed: { id: string; model: EmbeddingModelV4 } = {
 		}),
 	},
 };
+
+/** What the scripted ear hears: how long it was, so a test sees which piece was sent. */
+export const scriptedHeard = (wav: Uint8Array) =>
+	`${((wav.byteLength - 44) / 32_000).toFixed(1)} seconds of speech`;

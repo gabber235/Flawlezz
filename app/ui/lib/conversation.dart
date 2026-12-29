@@ -5,6 +5,12 @@ enum Speaker { learner, tutor }
 typedef Turn = ({
   Speaker speaker,
   String text,
+
+  /// Where the picture the learner showed can be loaded from.
+  String? picture,
+
+  /// The title of the Library text the learner added to their message.
+  String? material,
   bool streaming,
   StudyQuestion? question,
   String? activity,

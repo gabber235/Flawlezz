@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learner_ui/lesson.dart';
+import 'package:learner_ui/lesson_notebook.dart';
+import 'package:learner_ui/lesson_page.dart';
 import 'package:learner_ui/question.dart';
 import 'package:learner_ui/study.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,7 +59,7 @@ void main() {
           child: child!,
         ),
         home: LessonStage(
-          payment: 'Hosted trial',
+          payment: 'Trial',
           exchanges: exchanges,
           phase: phase,
           draft: draft,
@@ -76,8 +78,14 @@ void main() {
     addTearDown(draft.dispose);
   });
 
-  Exchange turn(int order, String reply, {String request = 'Why?'}) =>
-      (order: order, request: request, question: null, reply: reply);
+  Exchange turn(int order, String reply, {String request = 'Why?'}) => (
+    order: order,
+    picture: null,
+    material: null,
+    request: request,
+    question: null,
+    reply: reply,
+  );
 
   ScrollPosition page(WidgetTester t, String text) =>
       Scrollable.of(t.element(find.text(text))).position;
@@ -101,6 +109,8 @@ void main() {
       exchanges: const [
         (
           order: 0,
+          picture: null,
+          material: null,
           request: '',
           reply: '',
           question: StudyQuestion(kind: 'number', prompt: 'When?', unit: 's'),
@@ -121,16 +131,17 @@ void main() {
     expect(sent, 0);
   });
 
-  testWidgets('a closing question stands out once the reply is complete', (
-    t,
-  ) async {
+  testWidgets('a closing question stands out from its first word', (t) async {
     const reply = 'Both move.\n\n$_question';
     await show(t, exchanges: [turn(0, 'Both')], phase: LessonPhase.writing);
     await show(t, exchanges: [turn(0, reply)], phase: LessonPhase.writing);
-    await t.pumpAndSettle();
-    expect(sizeOf(t, reply, 'Which'), sizeOf(t, reply, 'Both'));
+    await t.pump(const Duration(milliseconds: 16));
+    expect(find.textContaining('Which'), findsNothing);
+    expect(find.textContaining('Both move.'), findsOneWidget);
 
     await show(t, exchanges: [turn(0, reply)]);
+    await t.pump(const Duration(milliseconds: 16));
+    expect(sizeOf(t, reply, 'Which'), greaterThan(sizeOf(t, reply, 'Both')));
     await t.pumpAndSettle();
     expect(sizeOf(t, reply, 'Which'), greaterThan(sizeOf(t, reply, 'Both')));
 
@@ -139,6 +150,38 @@ void main() {
     await show(t, exchanges: [turn(0, reply)], phase: LessonPhase.writing);
     await t.pumpAndSettle();
     expect(sizeOf(t, reply, 'Which'), greaterThan(sizeOf(t, reply, 'Both')));
+  });
+
+  test('an unfinished reply shows whole sentences', () {
+    expect(settled('It moves'), '');
+    expect(settled('It moves. And th'), 'It moves.');
+    expect(settled('Why? Because it'), 'Why?');
+    expect(settled('It moves. Why?'), 'It moves.');
+    expect(settled('It is 3.5 m'), '');
+    expect(settled('So:\n\n\$\$\na = b.\nc'), 'So:\n\n');
+  });
+
+  testWidgets('a tutor that pauses leaves nothing unsaid', (t) async {
+    await show(t, exchanges: [turn(0, 'Let me')], phase: LessonPhase.writing);
+    expect(find.text('Let me'), findsNothing);
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('Let me'), findsOneWidget);
+  });
+
+  testWidgets('the next answer can be written while the tutor writes', (
+    t,
+  ) async {
+    await show(t, exchanges: [turn(0, 'Ok')], phase: LessonPhase.sending);
+    expect(t.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
+    await show(t, exchanges: [turn(0, 'Ok')], phase: LessonPhase.writing);
+    await t.enterText(find.byType(TextField), 'Ahead');
+    await t.testTextInput.receiveAction(TextInputAction.send);
+    expect(sent, 0);
+    expect(find.byTooltip('Send answer'), findsNothing);
+    await show(t, exchanges: [turn(0, 'Ok.')]);
+    expect(draft.text, 'Ahead');
+    await t.tap(find.byTooltip('Send answer'));
+    expect(sent, 1);
   });
 
   testWidgets('streamed text may stop anywhere inside a character', (t) async {
@@ -208,6 +251,17 @@ void main() {
     expect(sent, 1);
   });
 
+  testWidgets('Shift Enter leaves an answer on its way alone', (t) async {
+    draft.text = 'One';
+    await show(t, exchanges: [turn(0, _question)], phase: LessonPhase.sending);
+    await t.showKeyboard(find.byType(TextField));
+    draft.selection = const TextSelection.collapsed(offset: 1);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(draft.text, 'One');
+  });
+
   for (final (platform, focused) in [
     (TargetPlatform.linux, true),
     (TargetPlatform.iOS, false),
@@ -236,17 +290,17 @@ void main() {
     );
     await t.tap(find.text('Notebook'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Turn 1'));
+    await t.tap(find.text('First'));
     await t.pumpAndSettle();
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.pumpAndSettle();
     expect(find.text('Notebook'), findsOneWidget);
     expect(find.text('First'), findsOneWidget);
 
-    await t.tap(find.byTooltip('Previous turn'), warnIfMissed: false);
+    await t.tap(find.byTooltip('Previous page'), warnIfMissed: false);
     await t.pumpAndSettle();
     expect(find.text('First'), findsOneWidget);
-    await t.tap(find.byTooltip('Next turn'));
+    await t.tap(find.byTooltip('Next page'));
     await t.pumpAndSettle();
     expect(find.text('Second'), findsOneWidget);
     expect(find.text('First'), findsNothing);
@@ -257,6 +311,35 @@ void main() {
     expect(find.text('Unsent'), findsOneWidget);
   });
 
+  for (final size in [_phone, _desktop]) {
+    testWidgets(
+      'the notebook slides at a fixed width and preserves the draft at $size',
+      (t) async {
+        draft.text = 'My prediction';
+        await show(t, size: size, exchanges: [turn(0, _question)]);
+        await t.tap(find.text('Notebook'));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 210));
+        final row = find.descendant(
+          of: find.byType(LessonNotebook),
+          matching: find.text(_question),
+        );
+        final halfway = t.getRect(row);
+        await t.pumpAndSettle();
+        expect(t.getRect(row).left, lessThan(halfway.left));
+        expect(t.getRect(row).width, halfway.width);
+        expect(
+          find.byType(TextField),
+          size == _phone ? findsNothing : findsOneWidget,
+        );
+        await t.tap(find.text('Close'));
+        await t.pumpAndSettle();
+        expect(find.text('My prediction'), findsOneWidget);
+        expect(row, findsNothing);
+      },
+    );
+  }
+
   testWidgets('a long notebook opens at the turn on stage', (t) async {
     await show(
       t,
@@ -264,7 +347,15 @@ void main() {
     );
     await t.tap(find.text('Notebook'));
     await t.pumpAndSettle();
-    expect(find.text('Turn 40').hitTestable(), findsOneWidget);
+    expect(
+      find
+          .descendant(
+            of: find.byType(LessonNotebook),
+            matching: find.text('Reply 39'),
+          )
+          .hitTestable(),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a long notice leaves the answer line within reach', (t) async {
@@ -290,7 +381,8 @@ void main() {
     draft.text = 'Mine';
     await show(t, exchanges: [turn(0, 'Ok')], phase: LessonPhase.blocked);
     expect(find.text('Mine'), findsOneWidget);
-    expect(find.textContaining('draft'), findsNWidgets(2));
+    expect(find.text('Not sent'), findsOneWidget);
+    expect(find.textContaining('draft'), findsOneWidget);
   });
 
   testWidgets('reduced motion leaves nothing moving', (t) async {
@@ -335,7 +427,7 @@ void main() {
                 size: size,
                 dark: dark,
                 text: text,
-                notice: 'Updates stopped. Reconnect to check the reply.',
+                notice: 'Reconnecting… You can keep writing.',
               );
               await t.pumpAndSettle();
               expect(t.takeException(), isNull);
@@ -347,11 +439,25 @@ void main() {
           if (find.text('Notebook').evaluate().isEmpty) return;
           await t.tap(find.text('Notebook'));
           await t.pumpAndSettle();
-          await t.ensureVisible(find.text('Turn 1'));
+          await t.ensureVisible(
+            find
+                .descendant(
+                  of: find.byType(LessonNotebook),
+                  matching: find.byType(TextButton),
+                )
+                .first,
+          );
           await t.pumpAndSettle();
-          await t.tap(find.text('Turn 1'));
+          await t.tap(
+            find
+                .descendant(
+                  of: find.byType(LessonNotebook),
+                  matching: find.byType(TextButton),
+                )
+                .first,
+          );
           await t.pumpAndSettle();
-          expect(find.text('Back to latest'), findsOneWidget);
+          expect(find.text('Back to current page'), findsOneWidget);
           expect(t.takeException(), isNull);
         });
       }

@@ -172,8 +172,15 @@ describe("a long lesson on a material", () => {
 
 describe("what memory's judge reads", () => {
 	const judged = () => textsOf(scriptedJudgePrompts.at(-1) ?? []).join("\n");
-	const note = (as: Learner, key: string) =>
-		as.mutation(api.notes.save, { key, text: "Mixes up valve pressure" });
+	/** A few alike, because a judge is only asked when there is something to choose. */
+	const note = async (as: Learner, key: string) => {
+		for (let i = 0; i < 8; i++) {
+			await as.mutation(api.notes.save, {
+				key: `${key} ${i}`,
+				text: "Mixes up valve pressure",
+			});
+		}
+	};
 
 	/** The judge saw the tutor's words before the message, and nothing from the app. */
 	function expectOnlyWhatWasSaid(message: string) {

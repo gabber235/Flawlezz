@@ -1,50 +1,151 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:learner_ui/connection.dart' show paymentLabel;
 import 'package:learner_ui/library.dart';
+import 'package:learner_ui/picture.dart' show PictureFailure;
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
+import 'file_drop.dart';
+import 'office_text.dart';
+import 'pdf_text.dart';
+import 'picture.dart' show pictureSide;
 
-const _plainText = XTypeGroup(
-  label: 'Text or Markdown',
-  extensions: ['txt', 'md', 'markdown'],
-  uniformTypeIdentifiers: ['public.plain-text', 'net.daringfireball.markdown'],
-  mimeTypes: ['text/plain', 'text/markdown'],
+const _readable = XTypeGroup(
+  label: 'Documents and presentations',
+  extensions: ['pdf', 'docx', 'pptx', 'txt', 'md', 'markdown'],
+  uniformTypeIdentifiers: [
+    'com.adobe.pdf',
+    'org.openxmlformats.wordprocessingml.document',
+    'org.openxmlformats.presentationml.presentation',
+    'public.plain-text',
+    'net.daringfireball.markdown',
+  ],
+  mimeTypes: [
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'text/plain',
+    'text/markdown',
+  ],
 );
 
+/// Formats that the Library knows, only to say what to do instead.
+const _older = {'doc', 'ppt'};
+
+/// Whether [file] is one for the Library to open, or to explain.
+bool isSource(XFile file) {
+  final extension = _extension(file);
+  return _readable.extensions!.contains(extension) ||
+      _older.contains(extension);
+}
+
+String _extension(XFile file) =>
+    file.name.contains('.') ? file.name.split('.').last.toLowerCase() : '';
+
+/// Reads what was dropped, one file at a time.
+Future<SourceFile> droppedSource(List<XFile> files) => files.length > 1
+    ? throw LibraryFailure(PictureFailure.several.message)
+    : readSource(files.single);
+
 Future<SourceFile?> pickSource() async {
-  final file = await openFile(acceptedTypeGroups: [_plainText]);
+  final file = await openFile(acceptedTypeGroups: [_readable]);
   return file == null ? null : readSource(file);
 }
 
 /// Decode locally. No file path or bytes are uploaded by opening the picker.
 Future<SourceFile> readSource(XFile file) async {
-  if (!_plainText.extensions!.contains(
-        file.name.split('.').last.toLowerCase(),
-      ) ||
-      !file.name.contains('.')) {
-    throw const LibraryFailure('Choose a .txt or Markdown file.');
+  if (!isSource(file)) {
+    throw const LibraryFailure(
+      'Choose a PDF, Word (.docx), PowerPoint (.pptx), text (.txt) or Markdown (.md or .markdown) file.',
+    );
   }
-  const cap = 1024 * 1024;
-  const tooBig = LibraryFailure(
-    'Choose a file up to 1 MB, or paste an excerpt.',
+  switch (_extension(file)) {
+    case 'pdf':
+      return _readPdf(file);
+    case 'docx':
+      return _readOffice(file, wordParts, DocumentUnit.part);
+    case 'pptx':
+      return _readOffice(file, slideTexts, DocumentUnit.slide);
+    case final old when _older.contains(old):
+      throw const LibraryFailure(
+        'This file uses an older format. Save Word files as .docx and PowerPoint files as .pptx. Then choose the new file.',
+      );
+  }
+  final bytes = await _bytes(
+    file,
+    1024 * 1024,
+    'Choose a text file up to 1 MB or paste the part you need.',
   );
-  if (await file.length() > cap) throw tooBig;
-  final bytes = <int>[];
-  await for (final part in file.openRead()) {
-    if (bytes.length + part.length > cap) throw tooBig;
-    bytes.addAll(part);
-  }
   try {
     if (bytes.contains(0)) throw const FormatException();
-    return (name: file.name, text: utf8.decode(bytes));
+    return SourceFile(name: file.name, text: utf8.decode(bytes));
   } on FormatException {
     throw const LibraryFailure(
       'Save the file as UTF-8 text or paste its contents.',
     );
   }
+}
+
+Future<SourceFile> _readPdf(XFile file) async {
+  final bytes = await _bytes(
+    file,
+    100 * 1024 * 1024,
+    'Choose a PDF up to 100 MB.',
+  );
+  final List<String> pages;
+  try {
+    pages = await pdfPages(bytes);
+  } on PdfFailure catch (failure) {
+    throw LibraryFailure(switch (failure) {
+      PdfFailure.locked =>
+        'This PDF needs a password. Save a copy without a password and choose that copy.',
+      PdfFailure.damaged => 'This PDF couldn’t be opened. Try another copy.',
+    });
+  }
+  return SourceFile.paged(
+    name: file.name,
+    pages: pages,
+    picture: (page) => pdfPicture(bytes, page, side: pictureSide),
+  );
+}
+
+Future<SourceFile> _readOffice(
+  XFile file,
+  Future<List<String>> Function(Uint8List) read,
+  DocumentUnit unit,
+) async {
+  final bytes = await _bytes(
+    file,
+    100 * 1024 * 1024,
+    'This file is too large. Choose a file up to 100 MB.',
+  );
+  final List<String> pages;
+  try {
+    pages = await read(bytes);
+  } on OfficeFailure {
+    throw const LibraryFailure(
+      'Can’t open this file. It may be damaged or need a password. Try saving a new copy without a password.',
+    );
+  }
+  if (pages.every((page) => page.isEmpty)) {
+    throw const LibraryFailure(
+      'No text found in this file. The Library can’t read text in pictures.',
+    );
+  }
+  return SourceFile.paged(name: file.name, pages: pages, unit: unit);
+}
+
+Future<Uint8List> _bytes(XFile file, int cap, String tooBig) async {
+  if (await file.length() > cap) throw LibraryFailure(tooBig);
+  final bytes = BytesBuilder(copy: false);
+  await for (final part in file.openRead()) {
+    if (bytes.length + part.length > cap) throw LibraryFailure(tooBig);
+    bytes.add(part);
+  }
+  return bytes.takeBytes();
 }
 
 SavedSource _source(Object? row) => switch (row) {
@@ -74,13 +175,41 @@ class LibraryScreen extends StatefulWidget {
     required this.auth,
     required this.provider,
     required this.back,
-    required this.enter,
+    this.enter,
+    this.add,
     required this.onExpired,
-  });
+    this.attach = false,
+    this.ask,
+    this.dropped,
+    this.showPage,
+    this.launchKeys,
+  }) : assert((enter == null) != (add == null));
   final Auth auth;
   final String provider;
   final VoidCallback back, onExpired;
-  final Future<void> Function(ActiveLesson) enter;
+
+  /// Keys of lessons that were asked for, by source and question.
+  final Map<(String, String), String>? launchKeys;
+
+  /// Opens a lesson that was started here.
+  final Future<void> Function(ActiveLesson)? enter;
+
+  /// Gives the chosen text to the lesson this was opened from instead.
+  final ValueChanged<SavedSource>? add;
+
+  /// Opens as a picker for the tutor's composer, and [back] returns there.
+  /// Choosing a material still starts its own lesson through [enter].
+  final bool attach;
+
+  /// The composer's draft, which goes along as the first message.
+  final TextEditingController? ask;
+
+  /// Adds one page of a document to the unsent message as a picture, and goes
+  /// back there.
+  final ValueChanged<Uint8List>? showPage;
+
+  /// What was dropped on the page this was opened from, to add first.
+  final List<XFile>? dropped;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -91,6 +220,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
   SourceLimits limits = (title: 120, text: 40000, sources: 100, total: 1000000);
   String? error;
   bool expired = false;
+  late var dropped = _reader(widget.dropped);
+
+  static Future<SourceFile> Function()? _reader(List<XFile>? files) =>
+      files == null ? null : () => droppedSource(files);
 
   @override
   void initState() {
@@ -201,27 +334,37 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   });
 
-  Future<void> _study(SavedSource source, String key) => _call((client) async {
-    final result = await client.mutation('materials:study', {
-      'id': source.id,
-      'provider': widget.provider,
-      'launchKey': key,
-    });
-    if (!mounted || expired) return;
-    if (result case {'threadId': String thread} when thread.isNotEmpty) {
-      await widget.enter((
-        threadId: thread,
-        provider: widget.provider,
-        tutorFirst: true,
-      ));
-    } else {
-      throw AuthFailure.unavailable;
-    }
-  });
+  Future<void> _study(SavedSource source, String key, String ask) =>
+      _call((client) async {
+        final result = await client.mutation('materials:study', {
+          'id': source.id,
+          'provider': widget.provider,
+          'launchKey': key,
+          if (ask.isNotEmpty) 'ask': ask,
+        });
+        if (!mounted || expired) return;
+        if (result case {'threadId': String thread} when thread.isNotEmpty) {
+          await widget.enter!((
+            threadId: thread,
+            provider: widget.provider,
+            tutorFirst: true,
+            title: source.title,
+          ));
+        } else {
+          throw AuthFailure.unavailable;
+        }
+      });
 
   @override
-  Widget build(BuildContext context) => LibraryStage(
+  Widget build(BuildContext context) => FileDrop(
+    pictures: false,
+    onDrop: (files) => setState(() => dropped = _reader(files)),
+    child: _stage(),
+  );
+
+  Widget _stage() => LibraryStage(
     payment: paymentLabel(widget.provider),
+    launchKeys: widget.launchKeys,
     sources: sources,
     limits: limits,
     error: error,
@@ -229,8 +372,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
     back: widget.back,
     read: _read,
     pick: pickSource,
+    dropped: dropped,
+    showPage: widget.showPage,
     save: _save,
     delete: _delete,
-    study: _study,
+    study: widget.add == null ? _study : null,
+    add: widget.add,
+    attach: widget.attach || widget.add != null,
+    ask: widget.ask,
   );
 }

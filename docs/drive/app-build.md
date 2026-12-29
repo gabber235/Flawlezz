@@ -1,6 +1,6 @@
 # App build
 
-Building the Flawlezz application from the settled design ([app design record](app-design/record.yaml), [product](../product.md)).
+Historical build record for the first app ([app design record](app-design/record.yaml), [original product brief](https://github.com/gabber235/Flawlezz/blob/v0.3.1/docs/product.md)). See [current product decisions](../product.md) for the Flutter app.
 
 ## Goal
 

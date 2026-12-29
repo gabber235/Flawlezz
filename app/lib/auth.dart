@@ -3,18 +3,22 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:learner_ui/picture.dart' show PictureFailure;
 import 'package:learner_ui/connection.dart' show Provider;
 
 import 'visit.dart';
 
 typedef Account = ({String id, String email});
-typedef ActiveLesson = ({String threadId, String provider, bool tutorFirst});
+typedef ActiveLesson = ({
+  String threadId,
+  String provider,
+  bool tutorFirst,
+  String? title,
+});
 
 enum AuthFailure implements Exception {
-  expired('Your session expired. Sign in again.'),
-  invalidCode(
-    'That code is invalid or expired. Try again or request a new code.',
-  ),
+  expired('Please sign in again.'),
+  invalidCode('That code didn’t work. Check it or request a new one.'),
   invalidEmail('Check your email address and try again.'),
   codeNotSent(
     'We couldn’t send your code. Wait a minute, then tap Send code again.',
@@ -101,6 +105,7 @@ class Auth {
           'threadId': lesson.threadId,
           'provider': lesson.provider,
           'tutorFirst': lesson.tutorFirst,
+          'title': ?lesson.title,
         }),
       );
     } on Exception {
@@ -134,6 +139,10 @@ class Auth {
           threadId: threadId,
           provider: provider,
           tutorFirst: row['tutorFirst'] == true,
+          title: switch (row['title']) {
+            final String title when title.trim().isNotEmpty => title,
+            _ => null,
+          },
         );
       }
     } on FormatException {
@@ -218,6 +227,7 @@ class Auth {
     );
     final token = response.headers['set-auth-token'];
     if (token == null || token.isEmpty) throw AuthFailure.unavailable;
+    _forgetJwt();
     try {
       await storage.write(key: _key, value: token);
     } on Exception {
@@ -239,6 +249,7 @@ class Auth {
   }
 
   Future<void> _clear() async {
+    _forgetJwt();
     await forgetLesson();
     await forgetHome();
     try {
@@ -250,7 +261,65 @@ class Auth {
 
   /// Exchange the stored session for a fresh deployment token, including on
   /// future stream reconnects. Never store this token alongside the session.
-  Future<String> jwt() async {
+  ///
+  /// Calls share one token for a few minutes, in memory only. [fresh] asks for
+  /// a new one, for when the server no longer accepts the last.
+  Future<String> jwt({bool fresh = false}) {
+    if (_shared case final last?
+        when !fresh && DateTime.now().isBefore(last.until)) {
+      return Future.value(last.token);
+    }
+    _shared = null;
+    if (_exchange case final running?) return running;
+    late final Future<String> mine;
+    mine = _newJwt().then((token) {
+      // Signing out in the meantime retires the answer.
+      if (identical(_exchange, mine)) {
+        if (_sharedUntil(token) case final until?) {
+          _shared = (token: token, until: until);
+        }
+      }
+      return token;
+    });
+    _exchange = mine;
+    void done() {
+      if (identical(_exchange, mine)) _exchange = null;
+    }
+
+    mine.then((_) => done(), onError: (_) => done());
+    return mine;
+  }
+
+  ({String token, DateTime until})? _shared;
+  Future<String>? _exchange;
+
+  /// A token without a readable expiry is used once.
+  static DateTime? _sharedUntil(String token) {
+    try {
+      final body = utf8.decode(
+        base64Url.decode(base64Url.normalize(token.split('.')[1])),
+      );
+      if (jsonDecode(body) case {'exp': final int seconds}) {
+        final end = DateTime.fromMillisecondsSinceEpoch(
+          seconds * 1000,
+        ).subtract(const Duration(minutes: 2));
+        final soon = DateTime.now().add(const Duration(minutes: 4));
+        return end.isBefore(soon) ? end : soon;
+      }
+    } on Exception {
+      return null;
+    } on RangeError {
+      return null;
+    }
+    return null;
+  }
+
+  void _forgetJwt() {
+    _shared = null;
+    _exchange = null;
+  }
+
+  Future<String> _newJwt() async {
     final session = await _read();
     if (session == null) {
       await _clear();
@@ -294,6 +363,7 @@ class Auth {
 
   Future<void> signOut() async {
     final session = await _read();
+    _forgetJwt();
     if (session != null) await _revoke(session);
     await _clear();
   }
@@ -306,6 +376,9 @@ enum MaterialFailure implements Exception {
   full('Your Library is full. Remove a text before adding another.'),
   removed(
     'This text is no longer in your Library. Go back and reopen the Library.',
+  ),
+  lessonFull(
+    'This lesson already has three texts. Start a new lesson to use another.',
   );
 
   const MaterialFailure(this.message);
@@ -316,10 +389,16 @@ enum HomeFailure implements Exception { changed }
 
 enum LessonFailure implements Exception { inaccessible }
 
+/// The server read this save and will never accept it. Do not repeat it.
+enum SceneFailure implements Exception { refused }
+
 enum LessonRejection implements Exception {
   missingTrial('You have no active trial.'),
   ended('Your trial has ended.'),
-  exhausted('Your trial budget is used up.'),
+  exhausted('You’ve used all your trial credit.'),
+  weekly(
+    'You’ve used this week’s credit. Check Connections for your next refill.',
+  ),
   missingKey('This key is no longer connected.');
 
   const LessonRejection(this.message);
@@ -330,7 +409,7 @@ enum LessonRejection implements Exception {
 class Convex {
   Convex(this.auth, this._jwt);
   final Auth auth;
-  final String _jwt;
+  String _jwt;
 
   Future<Object?> query(String path, [Map<String, Object> args = const {}]) =>
       _call('query', path, args);
@@ -339,11 +418,25 @@ class Convex {
   Future<Object?> mutation(String path, Map<String, Object> args) =>
       _call('mutation', path, args);
 
-  Future<Object?> _call(
+  /// The server did nothing for a token it does not accept, so the call can
+  /// be repeated once with a new one. Getting that ends a session that is over.
+  Future<Object?> _signIn(
     String kind,
     String path,
     Map<String, Object> args,
+    bool again,
   ) async {
+    if (again) return auth.expire();
+    _jwt = await auth.jwt(fresh: true);
+    return _call(kind, path, args, again: true);
+  }
+
+  Future<Object?> _call(
+    String kind,
+    String path,
+    Map<String, Object> args, {
+    bool again = false,
+  }) async {
     final request = http.Request('POST', auth.deployment.resolve('/api/$kind'))
       ..followRedirects = false
       ..headers['Content-Type'] = 'application/json'
@@ -353,7 +446,7 @@ class Convex {
         .send(request)
         .then(http.Response.fromStream)
         .timeout(const Duration(seconds: 15));
-    if (response.statusCode == 401) return auth.expire();
+    if (response.statusCode == 401) return _signIn(kind, path, args, again);
     if (response.statusCode == 429) throw AuthFailure.limited;
     if (response.statusCode != 200 && response.statusCode != 560) {
       throw AuthFailure.unavailable;
@@ -365,21 +458,27 @@ class Convex {
       case {'status': 'error', 'errorData': final reason}:
         switch (reason) {
           case 'Sign in first':
-            return auth.expire();
+            return _signIn(kind, path, args, again);
           case 'Your Library is full: remove a material first':
             throw MaterialFailure.full;
           case 'This material is not in your Library':
             throw MaterialFailure.removed;
+          case 'This lesson already has three texts':
+            throw MaterialFailure.lessonFull;
           case 'Proposal changed':
             throw HomeFailure.changed;
           case 'This lesson is not yours':
             throw LessonFailure.inaccessible;
+          case 'This picture is gone':
+            throw PictureFailure.gone;
           case 'You have no trial':
             throw LessonRejection.missingTrial;
           case 'Your trial has ended':
             throw LessonRejection.ended;
           case 'Your trial budget is used up':
             throw LessonRejection.exhausted;
+          case 'Your weekly allowance is used up':
+            throw LessonRejection.weekly;
           case 'Connect a model first':
             throw LessonRejection.missingKey;
           case 'That invite code does not work':
@@ -388,6 +487,9 @@ class Convex {
             throw Rejection.trial;
           case 'That does not look like an API key':
             throw Rejection.key;
+          // Only a deliberate refusal carries a message. A crash does not.
+          case String() when path == 'scenes:save':
+            throw SceneFailure.refused;
         }
     }
     throw AuthFailure.unavailable;

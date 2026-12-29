@@ -1,29 +1,47 @@
 import 'package:http/http.dart' as http;
+import 'package:learner_ui/composition/experiments.dart';
 import 'package:learner_ui/connection.dart';
+import 'package:learner_ui/covered.dart';
 import 'package:learner_ui/home.dart';
+import 'package:learner_ui/home_palette.dart';
+import 'package:learner_ui/lesson_ink.dart';
+import 'package:learner_ui/passage.dart';
+import 'package:learner_ui/picture.dart';
 import 'package:learner_ui/sample.dart';
 import 'package:learner_ui/sign_in.dart';
+import 'package:learner_ui/sign_in_reveal.dart';
 import 'package:learner_ui/study.dart';
+import 'package:learner_ui/voice.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visual_kit/visual_kit.dart' show StagePalette, StageTheme;
 
 import 'auth.dart';
 import 'connections.dart';
+import 'credits.dart';
+import 'device_speech.dart';
 import 'home_session.dart';
 import 'lesson_session.dart';
 import 'lessons.dart';
+import 'library.dart';
+import 'network_lesson.dart';
+import 'scene_draft.dart';
+import 'text_size.dart';
 import 'visit.dart';
 
 void main() {
+  addCredits();
   final site = Auth.origin(const String.fromEnvironment('CONVEX_SITE_URL'));
   final deployment = Auth.origin(const String.fromEnvironment('CONVEX_URL'));
-  runApp(
-    Learner(
-      auth: site == null || deployment == null
-          ? null
-          : Auth(http.Client(), site: site, deployment: deployment),
-    ),
-  );
+  final auth = site == null || deployment == null
+      ? null
+      : Auth(http.Client(), site: site, deployment: deployment);
+  final lessons = auth == null ? null : Lessons(auth);
+  if (lessons != null) {
+    if (deviceSpeech(lessons.writeDown) case final speech?) {
+      VoiceDevice.install(speech);
+    }
+  }
+  runApp(Learner(auth: auth, lessons: lessons));
 }
 
 class Learner extends StatelessWidget {
@@ -31,11 +49,15 @@ class Learner extends StatelessWidget {
     required this.auth,
     this.lessons,
     this.now = DateTime.now,
+    this.pictures,
     super.key,
   });
   final Auth? auth;
   final Lessons? lessons;
   final DateTime Function() now;
+
+  /// Where a picture can come from, on this device unless a test says so.
+  final List<PictureSource>? pictures;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -47,11 +69,11 @@ class Learner extends StatelessWidget {
       palette: Theme.of(context).brightness == Brightness.dark
           ? StagePalette.night
           : StagePalette.day,
-      child: child!,
+      child: KeptTextSize(storage: auth?.storage, child: child!),
     ),
     home: auth == null
         ? const _OfflineEntry()
-        : _Gate(auth!, lessons ?? Lessons(auth!), now),
+        : _Gate(auth!, lessons ?? Lessons(auth!), now, pictures),
   );
 }
 
@@ -72,12 +94,82 @@ class _OfflineEntry extends StatelessWidget {
       ),
       const SizedBox(height: 20),
       const SampleButton(),
+      TextButton.icon(
+        icon: const Icon(Icons.hub_outlined),
+        label: const Text('Open network desk'),
+        onPressed: () => _network(context),
+      ),
+      TextButton.icon(
+        icon: const Icon(Icons.science_outlined),
+        label: const Text('Explore experiments'),
+        onPressed: () => _chooseExperiment(context),
+      ),
     ],
   );
 }
 
+Future<void> _network(BuildContext context) => Navigator.push<void>(
+  context,
+  MaterialPageRoute(
+    builder: (context) => NetworkLesson(
+      store: NetworkDraft.offline,
+      leave: () => Navigator.pop(context),
+    ),
+  ),
+);
+
+Future<void> _chooseExperiment(BuildContext context) async {
+  final study = Study.of(context);
+  final selection = await showModalBottomSheet<Experiment>(
+    context: context,
+    backgroundColor: study.sheet,
+    isScrollControlled: true,
+    useSafeArea: true,
+    constraints: const BoxConstraints(maxWidth: 500),
+    builder: (context) => SafeArea(
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text('Try an experiment', style: study.title(26)),
+          const SizedBox(height: 8),
+          Text(
+            'The network desk saves on this device. Other examples reset when you leave.',
+            style: TextStyle(color: study.muted),
+          ),
+          const SizedBox(height: 16),
+          for (final experiment in Experiment.values)
+            ListTile(
+              leading: Icon(experiment.icon, color: study.accent),
+              title: Text(experiment.title, style: study.title(18)),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.pop(context, experiment),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (!context.mounted || selection == null) return;
+  if (selection == Experiment.network) return _network(context);
+  await Navigator.push<void>(
+    context,
+    MaterialPageRoute(
+      builder: (context) => Scaffold(
+        appBar: AppBar(
+          title: Text('Offline experiment', style: study.title(18)),
+          backgroundColor: study.paper,
+          foregroundColor: study.ink,
+          toolbarHeight: 48,
+        ),
+        body: selection.build(),
+      ),
+    ),
+  );
+}
+
 class _Gate extends StatefulWidget {
-  const _Gate(this.auth, this.lessons, this.now);
+  const _Gate(this.auth, this.lessons, this.now, this.pictures);
+  final List<PictureSource>? pictures;
   final DateTime Function() now;
   final Lessons lessons;
   final Auth auth;
@@ -92,15 +184,37 @@ class _GateState extends State<_Gate> {
   final code = TextEditingController();
   _Step step = _Step.restoring;
   bool busy = false;
+  bool resending = false;
+  bool verifying = false;
   String? error;
   Account? account;
-  String? threadId;
+  String? threadId, title;
   late final models = ModelConnections(widget.auth);
   Connections? connections;
   String? provider;
-  String? rejectedDraft;
+  Unsent? rejectedDraft;
   HomeVisit? home;
-  bool animate = false;
+
+  /// The lesson being left was finished. Kept until leaving has succeeded, so
+  /// trying again after a failure does not forget it.
+  bool lessonFinished = false;
+
+  /// The last conversation at Home, in memory, so coming back shows it at once.
+  ({String visit, HomeChat said})? chat;
+
+  /// What the learner had not sent when they left a lesson, by its thread. In
+  /// memory, so coming back to the lesson gives it back.
+  final unsent = <String, Unsent>{};
+  bool choosing = false;
+  bool signingOut = false;
+  bool managing = false;
+  final settingsKey = GlobalKey();
+
+  /// A session ended while something else was under way. It closes after that.
+  bool closeNext = false;
+
+  /// A lesson just closed and Home is not there yet.
+  bool returning = false;
   bool tutorFirst = false;
 
   @override
@@ -137,7 +251,18 @@ class _GateState extends State<_Gate> {
     } on Exception {
       error = AuthFailure.unavailable.message;
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) setState(() => busy = returning = false);
+    }
+    if (!mounted || !closeNext) return;
+    closeNext = false;
+    if (step == _Step.expired || step == _Step.leaving) _close();
+  }
+
+  void _close() {
+    if (busy) {
+      setState(() => closeNext = true);
+    } else {
+      _run(_finishLeave);
     }
   }
 
@@ -149,31 +274,84 @@ class _GateState extends State<_Gate> {
     }
     final lesson = await widget.auth.activeLesson(account!.id);
     if (!mounted) return;
-    step = _Step.signedIn;
     tutorFirst = lesson?.tutorFirst ?? false;
     provider = lesson?.provider;
     threadId = lesson?.threadId;
+    title = lesson?.title;
     if (lesson == null) {
       final saved = await widget.auth.homeVisit(account!.id);
       if (!mounted) return;
       if (saved?.pending != null) {
         home = saved;
+        step = _Step.signedIn;
         return;
       }
-      setState(() {});
       await _load();
-      if (saved != null && connections!.providers.contains(saved.provider)) {
-        home = saved.expired(widget.now())
-            ? HomeVisit.fresh(saved.provider, widget.now())
-            : saved;
-      }
+      _openTutor(saved);
+    }
+    step = _Step.signedIn;
+  }
+
+  // This is the automatic route only. Explicit settings visits and rejected
+  // drafts still need access to the full connection controls.
+  void _openTutor(HomeVisit? saved) {
+    final available = connections!.providers.toList();
+    choosing = false;
+    if (saved != null && available.contains(saved.provider)) {
+      home = saved.expired(widget.now())
+          ? HomeVisit.fresh(saved.provider, widget.now())
+          : saved;
+    } else if (available.length == 1) {
+      home = HomeVisit.fresh(available.single, widget.now());
+    } else {
+      choosing = available.length > 1;
     }
   }
 
+  Future<void> _selectConnection(String selected) async {
+    if (busy) return;
+    final current = home;
+    if (current != null && selected != current.provider) {
+      final name = selected == 'trial'
+          ? connections?.trial?.label ?? paymentLabel(selected)
+          : paymentLabel(selected);
+      final yes = await showDialog<bool>(
+        context: context,
+        builder: (context) => Theme(
+          data: Study.of(context).onSky(Theme.of(context)),
+          child: AlertDialog(
+            title: Text('Start a new chat with $name?'),
+            content: Text(
+              'You’ll lose your draft and won’t be able to reopen this chat. New chats and lessons will use $name. Past lessons stay in History and keep their original connection.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Start new chat'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted || busy || yes != true || current != home) return;
+    }
+    _choose(selected);
+  }
+
   void _choose(String selected) {
+    if (managing && selected == home?.provider) {
+      setState(() => managing = false);
+      return;
+    }
     _run(() async {
       final previous = await widget.auth.homeVisit(account!.id);
+      managing = false;
       if (previous?.pending != null) {
+        choosing = false;
         home = previous;
         return;
       }
@@ -187,15 +365,27 @@ class _GateState extends State<_Gate> {
         await widget.auth.rememberHome(account!.id, chosen);
         provider = selected;
       } else {
+        choosing = false;
         home = chosen;
       }
     });
+  }
+
+  void _manage() {
+    if (busy) return;
+    FocusScope.of(context).unfocus();
+    managing = true;
+    _run(_refresh);
   }
 
   Future<void> _load() async {
     connections = null;
     connections = await models.load();
   }
+
+  // Nothing was written, so the known list stays on screen and stays valid if
+  // the read fails.
+  Future<void> _refresh() async => connections = await models.load();
 
   // After a timeout the write may already have landed. Retry only the read.
   Future<void> _update(Future<void> Function() write) => _run(() async {
@@ -213,10 +403,15 @@ class _GateState extends State<_Gate> {
 
   Future<void> _send() async {
     email.text = email.text.trim();
-    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email.text)) {
+    if (!SignIn.validEmail(email.text)) {
       throw AuthFailure.invalidEmail;
     }
-    await widget.auth.sendCode(email.text);
+    resending = step == _Step.code;
+    try {
+      await widget.auth.sendCode(email.text);
+    } finally {
+      resending = false;
+    }
     if (!mounted) return;
     if (step == _Step.code) {
       ScaffoldMessenger.of(
@@ -234,17 +429,29 @@ class _GateState extends State<_Gate> {
     }
     await widget.auth.verify(email.text, code.text);
     if (!mounted) return;
-    email.clear();
-    code.clear();
-    setState(() => step = _Step.restoring);
-    await _restore();
+    // Keep the landscape in view while the new session loads its destination.
+    verifying = true;
+    step = _Step.restoring;
+    try {
+      await _restore();
+    } finally {
+      verifying = false;
+      if (mounted) {
+        email.clear();
+        code.clear();
+      }
+    }
   }
 
   // Keep the exit pending if the keychain is locked. Retry must finish
   // clearing the reference before we can offer a new lesson.
   Future<void> _finishLeave() async {
     if (step == _Step.expired) await widget.auth.expire();
-    final saved = await widget.auth.homeVisit(account!.id);
+    var saved = await widget.auth.homeVisit(account!.id);
+    // The conversation that planned a finished lesson is over too.
+    if (saved != null && lessonFinished) {
+      saved = HomeVisit.fresh(saved.provider, widget.now());
+    }
     // Returning to the same conversation should neither reopen the lesson nor
     // charge for another greeting. The next proposal gets its own ID.
     if (saved != null) {
@@ -255,38 +462,99 @@ class _GateState extends State<_Gate> {
     }
     await widget.auth.forgetLesson();
     if (!mounted) return;
-    setState(() => step = _Step.signedIn);
-    await _load();
-    if (saved != null &&
-        rejectedDraft == null &&
-        connections!.providers.contains(saved.provider)) {
-      home = saved;
+    try {
+      await _refresh();
+    } on Exception catch (failure) {
+      // Home can wait for the connection by itself, so only stay here when
+      // the learner has to choose who pays.
+      if (failure == AuthFailure.expired ||
+          rejectedDraft != null ||
+          saved == null) {
+        rethrow;
+      }
     }
+    if (!mounted) return;
+    lessonFinished = false;
+    step = _Step.signedIn;
+    if (rejectedDraft != null) return;
+    if (connections != null) return _openTutor(saved);
+    home = saved!.expired(widget.now())
+        ? HomeVisit.fresh(saved.provider, widget.now())
+        : saved;
+  }
+
+  /// Back to Home without sending what the old connection refused.
+  Future<void> _dropDraft() async {
+    final saved = await widget.auth.homeVisit(account!.id);
+    rejectedDraft = null;
+    if (connections == null) await _refresh();
+    _openTutor(saved);
   }
 
   Future<void> _signOut() async {
     await widget.auth.signOut();
+    final leaving = account;
+    if (!mounted) return;
+    if (step == _Step.signedIn && !MediaQuery.disableAnimationsOf(context)) {
+      // Only start the departure once the session has actually closed.
+      setState(() => signingOut = true);
+      await Future<void>.delayed(ConnectionScreen.exitTime);
+      signingOut = false;
+    }
     _reset();
+    // The screens that keep unsent words are closed now.
+    if (leaving != null) {
+      await SceneDrafts(widget.auth, leaving.id).forgetAll();
+    }
   }
 
   void _reset() {
+    managing = false;
     connections = null;
     provider = null;
-    threadId = null;
+    threadId = title = null;
     rejectedDraft = null;
     home = null;
-    animate = false;
+    chat = null;
+    unsent.clear();
+    choosing = false;
     account = null;
     step = _Step.email;
   }
 
+  EntryDestination? get _destination {
+    if (verifying || step != _Step.signedIn) return null;
+    if (provider != null) return EntryDestination.lesson;
+    if (home != null || choosing) return EntryDestination.home;
+    final saved = connections;
+    if (saved != null &&
+        (saved.providers.isNotEmpty || saved.trial?.renews == true)) {
+      return EntryDestination.connections;
+    }
+    return EntryDestination.setup;
+  }
+
   @override
-  Widget build(BuildContext context) {
-    if (step == _Step.email || step == _Step.code) {
+  Widget build(BuildContext context) => Passage(
+    place: _place,
+    child: SignInReveal(destination: _destination, child: _page()),
+  );
+
+  Place get _place {
+    if (returning && busy) return Place.between;
+    if (step == _Step.restoring && !verifying) return Place.launch;
+    if (step != _Step.signedIn) return Place.elsewhere;
+    if (provider != null) return Place.lesson;
+    return home == null ? Place.elsewhere : Place.home;
+  }
+
+  Widget _page() {
+    if (step == _Step.email || step == _Step.code || verifying) {
       return SignIn(
         email: email,
         code: code,
-        sent: step == _Step.code,
+        sent: step == _Step.code || verifying,
+        resending: resending,
         busy: busy,
         error: error,
         submit: () => _run(step == _Step.email ? _send : _verify),
@@ -302,102 +570,191 @@ class _GateState extends State<_Gate> {
       if (provider case final selected?) {
         final session = LessonSession(
           lessons: widget.lessons,
+          pictures: widget.pictures,
           provider: selected,
           threadId: threadId,
-          openingTopic: rejectedDraft,
+          library:
+              ({
+                required add,
+                required back,
+                required onExpired,
+                dropped,
+                required showPage,
+              }) => LibraryScreen(
+                dropped: dropped,
+                showPage: showPage,
+                auth: widget.auth,
+                provider: selected,
+                add: add,
+                back: back,
+                onExpired: onExpired,
+              ),
+          title: title,
+          opening: rejectedDraft ?? unsent[threadId],
+          keep: (id, words) =>
+              words == null ? unsent.remove(id) : unsent[id] = words,
           tutorFirst: tutorFirst,
+          drafts: SceneDrafts(widget.auth, account!.id, widget.lessons),
           onStarted: (id) => widget.auth.rememberLesson(account!.id, (
             threadId: id,
             tutorFirst: false,
             provider: selected,
+            title: null,
           )),
-          onLeave: ({required expired, rejectedDraft}) {
+          manage: _manage,
+          onLeave: ({required expired, required finished, rejectedDraft}) {
+            managing = false;
             step = expired ? _Step.expired : _Step.leaving;
-            tutorFirst = animate = false;
+            tutorFirst = false;
+            returning = !expired;
             provider = null;
-            threadId = null;
+            threadId = title = null;
             this.rejectedDraft = rejectedDraft;
-            _run(_finishLeave);
+            lessonFinished = finished;
+            _close();
           },
         );
-        return animate ? LessonEntrance(child: session) : session;
+        return Covered(under: session, over: managing ? _settings() : null);
       }
-      if (home case final visit?) {
+      if (home case final visit? when !signingOut) {
         final id = account!.id;
-        return HomeSession(
+        final session = HomeSession(
+          key: ValueKey(visit.key),
+          connections: connections,
+          switchTo: _selectConnection,
+          manage: _manage,
           auth: widget.auth,
           lessons: widget.lessons,
+          pictures: widget.pictures,
           visit: visit,
+          remembered: switch (chat) {
+            (:final visit, :final said) when visit == home!.key => said,
+            _ => nothingSaid,
+          },
+          remember: (key, said) => chat = (visit: key, said: said),
           now: widget.now,
           save: (current) => widget.auth.rememberHome(id, current),
+          drafts: SceneDrafts(widget.auth, id),
           onStarted: (lesson) => widget.auth.rememberLesson(id, lesson),
           onLesson: (lesson) => setState(() {
             tutorFirst = lesson?.tutorFirst ?? false;
-            animate = lesson != null;
             threadId = lesson?.threadId;
+            title = lesson?.title;
             provider = lesson?.provider ?? visit.provider;
             home = null;
           }),
-          leave: (expired) {
+          connectionError: managing ? null : error,
+          onExpired: () {
+            managing = false;
             home = null;
-            if (expired) {
-              step = _Step.expired;
-              _run(_finishLeave);
-            } else {
-              _run(_load);
-            }
+            step = _Step.expired;
+            _close();
           },
         );
+        // Keep the stream, draft and expanded explanations mounted underneath
+        // advanced connection settings. Closing it must not reopen a visit.
+        return Covered(under: session, over: managing ? _settings() : null);
       }
-      return ConnectionScreen(
-        chooseProvider: _choose,
-        account: account!.email,
-        connections: connections,
-        error: error,
-        busy: busy,
-        retry: () => _run(_load),
-        signOut: () => _run(_signOut),
-        remove: (provider) => _update(() => models.remove(provider)),
-        save: (provider, key) => _update(() => models.save(provider, key)),
-        redeem: (code) => _update(() => models.redeem(code)),
-        keep: (on) => _update(() => models.keep(on)),
-      );
+      if (choosing && !managing && connections != null) {
+        final data = connections!;
+        return TutorChoice(
+          options: {
+            for (final name in data.providers)
+              name: name == 'trial' ? data.trial!.label : paymentLabel(name),
+          },
+          error: error,
+          choose: busy ? null : _choose,
+          settings: busy ? null : () => setState(() => managing = true),
+        );
+      }
+      return _settings();
     }
+    final restoring = step == _Step.restoring;
     return EntryStage(
-      illustrated: error != null,
+      illustrated: true,
       children: [
-        if (error != null) ...[
+        if (error case final reason?) ...[
           Text(
-            step == _Step.restoring
-                ? 'Can’t open your account'
-                : 'Can’t close your lesson',
+            restoring
+                // A word joiner keeps the hyphen from ending a line.
+                ? 'We couldn’t check your sign-\u2060in.'
+                : 'Your lesson couldn’t close.',
             style: Study.of(context).title(32),
           ),
           const SizedBox(height: 12),
-          Semantics(liveRegion: true, child: Text(error!)),
+          Semantics(liveRegion: true, child: Text(reason)),
         ],
         const SizedBox(height: 16),
         if (busy)
-          const Center(
-            child: CircularProgressIndicator(
-              semanticsLabel: 'Checking your session',
-            ),
+          Row(
+            children: [
+              const WritingPencil(),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    restoring
+                        ? 'Checking your sign-in…'
+                        : 'Closing your lesson…',
+                  ),
+                ),
+              ),
+            ],
           )
         else ...[
           FilledButton(
-            onPressed: () =>
-                _run(step == _Step.restoring ? _restore : _finishLeave),
+            onPressed: () => _run(restoring ? _restore : _finishLeave),
             child: const Text('Try again'),
           ),
           const SizedBox(height: 12),
-          OutlinedButton(
+          const SampleButton(),
+          const SizedBox(height: 12),
+          TextButton(
             onPressed: () => _run(_signOut),
             child: const Text('Sign out'),
           ),
-          const SizedBox(height: 12),
-          const SampleButton(),
         ],
       ],
+    );
+  }
+
+  ConnectionScreen _settings() {
+    return ConnectionScreen(
+      key: settingsKey,
+      purpose: managing
+          ? ConnectionPurpose.manage
+          : rejectedDraft != null
+          ? ConnectionPurpose.choose
+          : ConnectionPurpose.setup,
+      current: provider ?? home?.provider,
+      // An open chat stays readable even after its connection is removed.
+      // Without one, returning needs something left to choose from.
+      back: rejectedDraft != null && !managing
+          ? (busy ? null : () => _run(_dropDraft))
+          : managing &&
+                !busy &&
+                (home != null ||
+                    provider != null ||
+                    connections?.providers.isNotEmpty == true)
+          ? () => setState(() {
+              managing = false;
+              error = null;
+            })
+          : null,
+      // A lesson stays with the connection it started on.
+      chooseProvider: provider == null ? _selectConnection : null,
+      signingOut: signingOut,
+      account: account!.email,
+      connections: connections,
+      error: error,
+      busy: busy,
+      retry: () => _run(_refresh),
+      signOut: () => _run(_signOut),
+      remove: (provider) => _update(() => models.remove(provider)),
+      save: (provider, key) => _update(() => models.save(provider, key)),
+      redeem: (code) => _update(() => models.redeem(code)),
+      keep: (on) => _update(() => models.keep(on)),
     );
   }
 }

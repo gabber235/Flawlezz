@@ -1,6 +1,9 @@
 // The other main screens, in the look and with the ideas of the Blend lesson
 // screen: the map of a subject, the first run, and the settings.
-import 'package:flutter/widgets.dart';
+import 'package:learner_ui/composition/experiments.dart';
+import 'package:learner_ui/sign_in.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:visual_kit/visual_kit.dart' show StagePalette;
 import 'package:widgetbook/widgetbook.dart';
 
 import 'connection.dart';
@@ -39,6 +42,23 @@ final List<AppScreen> screens = [
     ],
   ),
   (
+    name: 'Lesson workbench',
+    frames: [
+      for (final experiment in Experiment.values)
+        (
+          experiment.name,
+          () => Builder(
+            builder: (context) => MaterialApp(
+              key: ValueKey(experiment),
+              debugShowCheckedModeBanner: false,
+              theme: learnerTheme(StagePalette.of(context)),
+              home: experiment.build(),
+            ),
+          ),
+        ),
+    ],
+  ),
+  (
     name: 'Typed lesson',
     frames: [
       for (final frame in LessonFrame.values)
@@ -65,8 +85,7 @@ final List<AppScreen> screens = [
         'd Expired',
         () => const SignInFrame(
           sent: true,
-          error:
-              'That code is invalid or expired. Try again or request a new code.',
+          error: 'That code didn’t work. Check it or request a new one.',
         ),
       ),
     ],

@@ -1,6 +1,6 @@
 # Contributing
 
-How to build Flawlezz, how a change is proven, and where things live. What Flawlezz is and how it teaches is in the [README](README.md).
+How to build Flawlezz, how a change is proven, and where things live. The [README](README.md) introduces the current app.
 
 ## Start
 
@@ -47,17 +47,19 @@ Commit and pull request titles are [Conventional Commits](https://www.convention
 
 ## Where to look
 
+For product work, read the product and teaching guides first. When a decision changes, replace the previous guidance in the relevant guide and check the other entry points for contradictions. Keep unresolved proposals marked as open. Keep test results dated and preserve the conditions under which they were measured.
+
 | Read this                                        | For                                                                 |
 | ------------------------------------------------ | ------------------------------------------------------------------- |
-| [docs/rewrite/README.md](docs/rewrite/README.md) | Product decisions, architecture and phases                          |
-| [docs/rewrite/status.md](docs/rewrite/status.md) | The current milestone, what is verified and what blocks it          |
-| [docs/teaching.md](docs/teaching.md)             | How the tutor must teach, and what the five trial lessons taught us |
-| [docs/product.md](docs/product.md)               | The original product requirements                                   |
+| [docs/product.md](docs/product.md)               | Current product decisions, scope and open design questions          |
+| [docs/teaching.md](docs/teaching.md)             | Lesson behavior, RTTI, voice handover, evidence and closure         |
+| [docs/rewrite/README.md](docs/rewrite/README.md) | Engineering roadmap, implementation gaps and prototype results     |
+| [docs/rewrite/status.md](docs/rewrite/status.md) | Dated verification results and blockers for the milestone           |
 | [docs/research/](docs/research/)                 | Research on visuals, probing and forgetting                         |
 
 ## The first app
 
-The Mac and iPhone app (Tauri, a Bun engine and a React screen) was last released as [v0.3.1](https://github.com/gabber235/Flawlezz/tree/v0.3.1), and its code lives at that tag. `docs/application.md`, `docs/visuals.md`, `docs/voice-contract.md` and `docs/drive/` describe it.
+The Mac and iPhone app (Tauri, a Bun engine and a React screen) was last released as [v0.3.1](https://github.com/gabber235/Flawlezz/tree/v0.3.1). Its code and [original product brief](https://github.com/gabber235/Flawlezz/blob/v0.3.1/docs/product.md) live at that tag. `docs/application.md`, `docs/visuals.md`, `docs/voice-contract.md` and `docs/drive/` describe it. Treat those records as history.
 
 `experiments/` and `spikes/` are reference material. Never copy prototype code from them.
 

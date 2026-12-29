@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'home_palette.dart';
 import 'study.dart';
 
 enum KeyTone {
@@ -27,23 +28,27 @@ class LessonKey extends StatelessWidget {
   final String? label, tooltip;
   final KeyTone tone;
 
-  static const _rise = 4.0;
+  static const _rise = 2.0;
 
   @override
   Widget build(BuildContext context) {
     final study = Study.of(context);
     final (face, mark, edge) = onPressed == null
-        ? (Color.lerp(study.sheet, study.line, .55)!, study.muted, study.line)
+        ? (
+            Color.lerp(study.panel, study.lavender, .12)!,
+            study.secondary.withValues(alpha: .62),
+            study.rim,
+          )
         : switch (tone) {
             KeyTone.accent => (
-              study.accent,
-              study.onAccent,
-              Color.lerp(study.accent, Colors.black, .42)!,
+              study.action,
+              study.onAction,
+              Color.lerp(study.action, Colors.black, .42)!,
             ),
             KeyTone.quiet => (
-              study.sheet,
+              Color.lerp(study.panel, study.lavender, study.dark ? .09 : .025)!,
               study.ink,
-              Color.lerp(study.line, study.ink, study.dark ? .12 : .16)!,
+              Color.lerp(study.panel, study.lavender, study.dark ? .32 : .38)!,
             ),
           };
     final still = MediaQuery.disableAnimationsOf(context);

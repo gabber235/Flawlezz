@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flawlezz · Tutor home study</title>
+<style>
+/* Local design study. The backgrounds are rendered from Flutter's TutorSky.
+   The footer switches scenarios. All sample data and replies stay in this document. */
+@font-face{font-family:Read;src:url('../../../app/ui/fonts/AtkinsonHyperlegibleNext.ttf');font-weight:100 900}
+@font-face{font-family:Lead;src:url('../../../app/ui/fonts/BricolageGrotesque.ttf');font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;font:14px Read,sans-serif}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.25;font-weight:600;border-radius:10px}
+button:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+button:disabled{opacity:.52;cursor:default}
+button:hover:enabled{background-color:#ffffff12}
+[hidden]{display:none!important}
+svg{display:block;flex-shrink:0}
+#scene{--ink:#fff5e9;--soft:#d8cde4;--gold:#ffd379;--mint:#91e4cd;--night:#21192f;--lake:#372c58;
+ color:var(--ink);height:clamp(572px,76vw,810px);isolation:isolate;position:relative;overflow:hidden;border-radius:var(--radius,16px);
+ background:var(--night) url('tutor-sky.webp') left bottom/100% 100% no-repeat;
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:clamp(16px,1.42vw,19px)/1.44 Read,sans-serif;text-align:left}
+#scene:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 4%,#21192fd9 31%,#21192fa1 86%,transparent);pointer-events:none;opacity:0;transition:opacity .55s;z-index:-1}
+#scene.reading:before{opacity:1}
+header,footer,.row{display:flex;align-items:center;gap:8px}
+header{padding:16px clamp(16px,3vw,44px);font-size:14px;font-weight:600}
+header button{min-height:36px;padding:7px 10px}
+.brand{font:780 21px Lead,sans-serif;letter-spacing:-.7px;gap:5px}
+#pay{color:var(--soft);font-size:13px;font-weight:520}
+#book{margin-left:auto}
+#thread{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#91819c66 transparent;display:flex;flex-direction:column;scroll-padding-bottom:16px}
+#flow,.composer{width:min(69%,660px);margin:0 auto}
+#flow{padding:14px 0 20px;margin-block:auto;transform:translateX(3.3%)}
+.turn{position:relative}
+.turn:not(:first-child){animation:arrive .32s ease-out}
+.record{display:none}
+.turn:not(:last-child) .record{margin-top:10px;display:flex;align-items:center;color:var(--soft);gap:8px;font-size:.9em}
+.turn+.turn,.you+.turn{margin-top:20px}
+.turn:not(:last-child) .answers,.turn:not(:last-child) .plan,.turn:not(:last-child) .experiment{display:none}
+.turn:not(:last-child) .friend{animation:none;width:36px;opacity:.74}
+.friend{position:absolute;width:clamp(54px,7vw,72px);right:calc(100% + 17px);top:-5px;animation:hovering 5.4s ease-in-out infinite;transform-origin:50% 70%}
+.friend:before,.friend:after{content:'✦';position:absolute;color:var(--gold);font-size:13px;top:-4px;left:1px;animation:twinkle 3s alternate infinite}
+.friend:after{right:4px;left:auto;top:66%;font-size:9px;animation-delay:-2s}
+.friend svg{width:100%;height:auto}
+.friend .wing{transform-origin:61px 43px;animation:beat 3.2s ease-in-out infinite}
+@keyframes hovering{0%,100%{transform:translateY(-3px) rotate(2deg)}48%{transform:translateY(3px) rotate(-3deg)}}
+@keyframes beat{0%,45%,100%{transform:rotate(0)}12%,33%{transform:rotate(-13deg)}23%{transform:rotate(4deg)}}
+@keyframes twinkle{to{opacity:.24;transform:scale(.6)}}
+@keyframes arrive{from{opacity:0;transform:translateY(6px)}}
+h1,h2,p{margin:0}
+h1,h2{font-family:Lead,sans-serif;font-weight:710;line-height:1.07;letter-spacing:-.025em;text-wrap:balance;color:inherit}
+h1{font-size:clamp(28px,3.15vw,38px);margin-bottom:11px}
+h2{font-size:1.31em}
+p+p{margin-top:10px}
+strong{font-weight:700}
+mark{background:none;color:var(--gold);font-weight:630;position:relative;white-space:nowrap}
+mark:after{position:absolute;content:'';inset:auto 0 -3px;height:5px;border-top:2px solid currentColor;transform:rotate(-2deg);border-radius:50%;opacity:.8}
+.plan,.experiment{position:relative;overflow:hidden;background:linear-gradient(115deg,#43345b,#4d3e6e);border-radius:18px;margin-top:18px;box-shadow:inset 0 0 0 1px #ffefd82b,0 6px 20px #170e221a}
+.plan{padding:19px 35% 18px 20px}
+.plan p{font-size:.92em;line-height:1.33;margin:7px 0 15px;color:#e8dfef}
+.plan .row{gap:14px}
+.plan span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:var(--soft);font-size:14px}
+.go{background:var(--mint);color:#16352f;padding:10px 16px;border-radius:13px;font-weight:720;font-size:15px;white-space:nowrap}
+.go:hover:enabled,#send:hover:enabled{background:#b4fae3}
+.plan .art{overflow:visible;position:absolute;inset:0 0 0 auto;width:37%;height:100%;pointer-events:none}
+.answers{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.answers button{border:1px solid #dcd0ef45;padding:9px 13px;font-size:14px;background:#302744a8;color:#f8edf7;font-weight:520;border-radius:17px}
+.answers button:hover{background:#534464}
+.you{width:fit-content;max-width:90%;margin:18px 0 0 auto;padding:10px 17px;background:#5a4876;border-radius:18px 18px 4px 18px;overflow-wrap:anywhere;white-space:pre-wrap}
+.composer{padding:8px 8px 8px 12px;border-radius:19px;margin-bottom:clamp(20px,4vw,48px);background:#30263f;box-shadow:0 6px 22px #1f113c36;border:1px solid #9887a8;display:flex;gap:9px;align-items:center;transform:translateX(3.3%)}
+.composer:focus-within{border-color:var(--mint)}
+input[type=text]{min-width:0;width:100%;border:0;padding:5px 0;background:none;outline:0;font-size:16px}
+input::placeholder{color:#d6ccdf}
+form button{height:36px;min-width:36px}
+#send{background:var(--mint);border-radius:12px;color:#16352f}
+#send:disabled{background:#756682;color:#eee5ff}
+#veil{position:absolute;inset:0;z-index:3}
+#panel{position:absolute;top:57px;width:min(315px,calc(100% - 24px));padding:16px;background:#322740;border:1px solid #655370;border-radius:17px;box-shadow:0 16px 48px #0e071e99;font-size:15px;animation:arrive .18s ease-out;max-height:calc(100% - 80px);overflow:auto}
+#panel h2{flex:1;font-size:19px}
+#panel .row{margin-bottom:9px}
+#panel button{padding:8px}
+#panel>button{display:flex;width:100%;justify-content:flex-start;text-align:left;gap:12px;min-height:42px}
+#panel p{font-size:14px;color:var(--soft);margin:7px 0}
+#panel .balance{font:700 26px Lead,sans-serif;color:var(--mint)}
+#panel .meter{height:6px;border-radius:8px;background:linear-gradient(90deg,var(--mint) 84%,#665779 84%);margin-top:12px}
+#panel .sub{padding-top:12px;border-top:1px solid #665779;margin-top:16px}
+#lesson{position:absolute;inset:0;z-index:4;overflow:auto;display:flex;flex-direction:column;background:linear-gradient(150deg,#302540,#21192f);padding:22px;animation:arrive .32s ease-out}
+#lesson>button{align-self:flex-start;color:var(--mint);padding:7px}
+#lesson article{width:min(100%,550px);margin:auto;padding:16px 0}
+#lesson article>p{margin-top:12px}
+#lesson .experiment{padding:16px 20px 20px}
+#lesson .experiment svg{height:clamp(170px,31vw,245px)}
+.experiment svg{width:100%;height:145px;overflow:visible}
+.experiment label{display:flex;align-items:center;font-size:14px;gap:14px}
+.experiment input{flex:1;min-width:0;accent-color:var(--mint)}
+footer{margin-top:10px;flex-wrap:wrap;color:var(--foreground,#443456);font:500 13px Read,sans-serif;gap:4px}
+footer button{padding:8px 10px;border:1px solid var(--border,#bbaec9)}
+footer button[aria-pressed=true]{color:var(--primary-foreground,#fff);background:var(--primary,#473659)}
+footer button:last-child{margin-left:auto}
+footer button:hover:enabled{color:var(--accent-foreground,#fff);background:var(--accent,#665079)}
+@media(max-width:620px){
+#scene{height:655px;background-image:url('tutor-portrait.webp')}
+#flow,.composer{transform:none;width:calc(100% - 32px)}
+header{padding:10px 12px;gap:5px}
+header button{padding:6px}
+.brand{font-size:18px}
+#pay{font-size:12px;gap:3px}
+#book span{display:none}
+.friend,.turn:not(:last-child) .friend{position:relative;float:left;top:-5px;right:auto;width:36px;margin:0 12px 1px 3px}
+h1{font-size:24px;padding-top:1px}
+.plan{padding:16px}
+.plan p,.plan h2{max-width:68%}
+.plan .art{width:34%;height:68%;top:6%}
+.plan .row{position:relative}
+.answers button{padding:8px 10px}
+.composer{margin-bottom:36px}
+footer button{font-size:12px;padding:7px 6px}
+}
+@media(max-width:365px){.brand{font-size:0;gap:0}.plan h2,.plan p{max-width:72%}.plan .row{gap:7px}.go{padding-inline:10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="scene" aria-label="Flawlezz tutor home">
+<header>
+<div class="brand row"><span id="logo"></span>Flawlezz</div>
+<button id="pay" data-panel="credit" aria-haspopup="dialog">Weekly allowance <i data-icon="down"></i></button>
+<button id="book" data-panel="book" aria-label="Notebook" aria-haspopup="dialog"><i data-icon="book"></i><span>Notebook</span></button>
+</header>
+<div id="thread" tabindex="0" aria-label="Conversation"><div id="flow" role="log" aria-live="polite"></div></div>
+<form class="composer">
+<button type="button" data-panel="library" aria-label="Use a library source" title="Use a library source"><i data-icon="clip"></i></button>
+<input id="draft" type="text" placeholder="Reply to your tutor…" aria-label="Reply to your tutor" autocomplete="off" maxlength="400">
+<button disabled aria-label="Send" id="send"><i data-icon="up"></i></button>
+</form>
+<section id="lesson" hidden aria-label="Lesson preview">
+<button id="return">← Tutor home</button>
+<article></article>
+</section>
+<div id="veil" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></div></div>
+</section>
+<footer aria-label="Try a different opening">
+<button data-mode="plan" aria-pressed="true">Lesson first</button>
+<button data-mode="ask" aria-pressed="false">Question first</button>
+<button data-mode="new" aria-pressed="false">First visit</button>
+<button id="reset" aria-label="Replay this opening"><i data-icon="reset"></i>Reset</button>
+</footer>
+<script>
+const $=s=>document.querySelector(s)
+const icons={
+ down:'M6 9l6 6 6-6',up:'M12 19V5m-6 6 6-6 6 6',
+ book:'M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15',
+ time:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',
+ clip:'M20 11 11 20a6 6 0 0 1-8-8L13 2a4 4 0 0 1 6 6L9 18a2 2 0 1 1-3-3l9-9',
+ reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',close:'M6 6l12 12M6 18 18 6',
+ check:'M4 13l5 5L20 6',memory:'M12 2Q12 12 2 12q10 0 10 10 0-10 10-10Q12 12 12 2',
+ file:'M5 2h10l4 4v16H5ZM14 2v5h5M9 12h6M9 16h4',
+ right:'M8 5l7 7-7 7'
+}
+function icon(name,size=18){
+ return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`
+}
+document.querySelectorAll('[data-icon]').forEach(i=>i.replaceWith(document.createRange().createContextualFragment(icon(i.dataset.icon))))
+const bird=`<svg aria-hidden="true" width="31" height="31" viewBox="0 0 102 96">
+<path fill="#55cbb6" d="M61 43 53 12 42 33 48 57Z"/>
+<path fill="#f5803b" d="M2 61 48 57 65 72 22 72Z"/>
+<path fill="#e8573c" d="M48 57 65 72 18 87Z"/>
+<g class="wing"><path fill="#ffb331" d="M18 8 61 43 65 72 48 57Z"/>
+<path fill="#ffdc6a" d="M18 8 61 43 48 57Z"/></g>
+<path fill="#f68230" d="M61 43 77 21 89 29 65 72Z"/>
+<path fill="#ffcb45" d="M77 21 89 29 61 43Z"/>
+<path fill="#ff7154" d="M89 29 99 38 86 36Z"/>
+<circle cx="79" cy="30" r="2.4" fill="#35213b"/></svg>`
+$('#logo').innerHTML=bird
+const flow=$('#flow'),draft=$('#draft'),thread=$('#thread'),veil=$('#veil'),panel=$('#panel')
+let mode='plan',prediction='',minutes=12,source='',anchor,serial=0,nextKey=false
+function landscape(explore=false){
+ const id='glow'+serial++
+ return `<svg class="art" aria-hidden="true" viewBox="${explore?'-40 -56 320 206':'-8 -42 215 214'}" preserveAspectRatio="xMidYMid meet">
+ <defs><radialGradient id="${id}"><stop stop-color="#ffb864" stop-opacity=".8"/><stop offset="1" stop-color="#ff7f67" stop-opacity="0"/></radialGradient></defs>
+ <g class="sun" transform="translate(${explore?'56 0':'55 -5'})">
+ <circle r="58" fill="url(#${id})"/><circle r="29" fill="#ffdb7d" opacity=".19"/><circle r="21" fill="#ffe1a0"/><circle r="17" fill="#ffedb9"/></g>
+ <path fill="#c69bc5" d="M14 109 66 66 85 81 140 51 185 103 139 126Z" opacity=".5"/>
+ <path fill="#8062a4" d="M-1 116 40 95 76 101 125 79 196 110 110 135Z"/>
+ <path fill="#574485" d="M-9 122Q47 85 118 105T214 109L169 136 42 131Z"/>
+ <path fill="#352e5c" d="M-9 124Q66 101 170 113L${explore?275:207} 120 153 139 65 141Z"/>
+ <path fill="#766399" d="M-9 122 67 114 163 117 112 131 15 128Z"/>
+ <path class="shadow" fill="#231931" d="M90 120 171 113 190 120 166 124Z"/>
+ <path stroke="#ffe0a6" stroke-dasharray="3 4" stroke-width="1.6" d="M70 10 180 120" class="ray"/>
+ <path fill="#51374d" d="M87 121 90 43 95 120Z"/>
+ <path fill="#27616b" d="M90 30 57 97 91 103 121 97Z"/>
+ <path fill="#4fac99" d="M90 30 57 97 90 89Z"/>
+ <path fill="#308577" d="M90 30 64 79 117 80Z"/>
+ <path fill="#66c9ac" d="M90 30 64 79 90 73Z"/>
+ <path fill="#8fe6c0" d="M90 30 73 60 90 57Z"/>
+ <path fill="#478c84" d="M90 30 109 60 90 57Z"/>
+ <path fill="#ffe1a3" d="m20 121 8-2 10 1-9 2zm19 6 13-2 10 2-17 1zm100 4 6-2 10 1-9 2z"/>
+ <path stroke="#ffe0a6" stroke-width="1.4" fill="none" d="M126 31q4-3 8 1 3-5 8-4m-4-7q3-3 6 0 3-4 6-3"/>
+ </svg>`
+}
+function answers(...options){
+ return '<div class="answers">'+options.map(([id,text])=>`<button data-act="${id}">${text}</button>`).join('')+'</div>'
+}
+const predictions={
+ longer:['Let’s test your prediction, then try measuring the tree again.', 'You predicted a longer shadow. Move the sun toward sunset. How does the shadow compare with your prediction?'],
+ shorter:['Let’s test your prediction with a sketch before we do any calculations.', 'You predicted a shorter shadow. Move the sun toward sunset. Where does the tip of the shadow go?'],
+ unsure:['Let’s start with a picture. You can try it before we use any numbers.', 'Move the sun slowly toward sunset. What do you notice about the shadow?']
+}
+const probe='<p><strong>As the sun gets lower, what happens to the tree’s shadow?</strong></p>'+answers(['longer','It gets longer'],['shorter','It gets shorter'],['unsure','I’m not sure'])
+function offer(){
+ const title=source|| (minutes===5?'A shadow at sunset':'One tree, two shadows')
+ const detail=source?'Pick one example and work it through together.':minutes===5?'Try one sketch and skip the calculation.':prediction?'Compare noon and sunset with an interactive sketch.':'Would the same trick work at sunset? Test it in a sketch.'
+ return `<div class="record">${icon('time',15)}${title} · ${minutes} min</div><div class="plan">${landscape()}<h2>${title}</h2><p>${detail}</p><div class="row"><button class="go" data-act="start">Start lesson</button><span>${icon('time',16)}${minutes} min</span></div></div>`+
+ answers(...(minutes===5?[]:[['short','I have 5 minutes']]),source||prediction?['different','Something else']:['probe','Ask me a question first'])
+}
+function write(html){
+ const turn=document.createElement('div')
+ turn.className='turn'
+ turn.innerHTML='<div class="friend">'+bird+'</div>'+html
+ flow.append(turn)
+ if(turn.previousElementSibling){
+  $('#scene').classList.add('reading')
+  thread.scrollTop=thread.scrollHeight
+ }
+}
+function say(text){
+ const bubble=document.createElement('div')
+ bubble.textContent=text
+ bubble.className='you'
+ flow.append(bubble)
+}
+function openStudy(which){
+ mode=which
+ leaveLesson()
+ closePanel()
+ flow.replaceChildren()
+ $('#scene').classList.remove('reading')
+ draft.value=''
+ source=''
+ minutes=12
+ prediction=''
+ updateSend()
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))
+ if(mode==='new'){
+  write('<h1>What would you like to learn?</h1><p>We can start with a goal, a page of notes, or the exact spot where you got stuck.</p>'+answers(['source','I’ve got notes'],['exam','I have an exam'],['topic','I’m curious about something']))
+ }else{
+  const hello='<h1>Welcome back.</h1><p>Last time, you compared two <mark>shadows</mark> to find the height of a tree. That was at noon.</p>'
+  write(hello+(mode==='ask'?probe:offer()))
+ }
+}
+const lesson=$('#lesson')
+const homeElements=[...document.querySelectorAll('#scene>header,#thread,.composer')]
+function leaveLesson(){
+ if(lesson.hidden)return
+ lesson.hidden=true
+ $('#lesson article').replaceChildren()
+ homeElements.forEach(el=>el.inert=false)
+ $('.turn:last-child [data-act="start"]')?.focus({preventScroll:true})
+}
+$('#return').onclick=leaveLesson
+function startLesson(){
+ homeElements.forEach(el=>el.inert=true)
+ lesson.hidden=false
+ lesson.scrollTop=0
+ $('#return').focus({preventScroll:true})
+ const title=source||(minutes===5?'A shadow at sunset':'One tree, two shadows')
+ const article=$('#lesson article')
+ article.innerHTML='<h1>'+title+'</h1>'
+ if(source){
+   article.insertAdjacentHTML('beforeend','<p>A tree casts an <mark>8 m</mark> shadow. Beside it, a 2 m pole casts a 1 m shadow. How tall is the tree?</p>')
+   return
+ }
+ const prompt=predictions[prediction]?.[1]||'How does the length of the shadow change as the sun drops?'
+ article.insertAdjacentHTML('beforeend','<p>'+prompt+'</p><div class="experiment">'+landscape(true)+'<label>Noon<input type="range" min="0" max="100" value="0" aria-label="Time of day">Sunset</label></div><p id="explanation" aria-live="polite"></p>')
+ const slider=$('#lesson input')
+ slider.oninput=()=>{
+   if(slider.valueAsNumber>=65&&!$('#explanation').textContent){
+     $('#explanation').innerHTML='As the sun gets lower, light from the treetop meets the ground farther away. The tree stays the same height, but its shadow gets <mark>longer</mark>.'
+   }
+   const length=12+slider.valueAsNumber*1.6
+   const k=52/Math.hypot(length,90)
+   const tip=90+length
+   const art=slider.closest('.experiment')
+   art.querySelector('.sun').setAttribute('transform',`translate(${90-length*k} ${30-90*k})`)
+   art.querySelector('.ray').setAttribute('d',`M${90-length*k*.6} ${30-90*k*.6}L${tip} 120`)
+   art.querySelector('.shadow').setAttribute('d',`M90 120 L${tip-10} 115 ${tip} 120 ${tip-10} 125Z`)
+   slider.setAttribute('aria-valuetext',`Shadow ${(length/90).toFixed(1)} times the height of the tree`)
+ }
+ slider.oninput()
+}
+function answer(action,label){
+ if(action==='source')return showPanel('library',$('.turn:last-child [data-act="source"]'))
+ if(action==='start')return startLesson()
+ if(['topic','different','geometry','note','exam'].includes(action))prediction=''
+ say(label)
+ switch(action){
+  case 'short':
+   minutes=5
+   write('<p>Let’s keep it to <strong>one example</strong>.</p>'+offer())
+   break
+  case 'longer':
+  case 'shorter':
+  case 'unsure':
+   source=''
+   prediction=action
+   write('<p>'+predictions[action][0]+'</p>'+offer())
+   break
+  case 'probe':
+   source=''
+   write(prediction?'<p>We can check that together in the lesson.</p>'+offer():probe)
+   break
+  case 'exam':write('<p>Which exam are you getting ready for?</p>'+answers(['geometry','Geometry'],['source','Use my notes']));break
+  case 'geometry':source='Similar triangles';write('<p>Let’s try one geometry problem from a practice exam.</p>'+offer());break
+  case 'topic': case 'different':source='';write('<p>What’s something you’d like to understand better?</p>'+answers(['geometry','Similar triangles'],['source','Find a topic in my notes']));draft.focus();break
+  case 'note':source='Shadows and scale';write('<p>In your <strong>Geometry notes</strong>, there’s a sketch with two triangles. We can use it to figure out the height of the tree.</p>'+offer());break
+  case 'typed':
+   write('<p>This demo can plan a lesson on shadows or use your geometry notes.</p>'+answers(['probe','Plan a lesson on shadows'],['source','Use my notes']))
+ }
+}
+
+function closePanel(){
+ if(veil.hidden)return
+ veil.hidden=true
+ anchor?.setAttribute('aria-expanded','false')
+ if(anchor?.isConnected)anchor.focus({preventScroll:true})
+}
+function showPanel(view,from){
+ if(veil.hidden){
+   anchor=from
+   from.setAttribute('aria-expanded','true')
+ }
+ const item=(iconName,label,attribute)=>`<button ${attribute}>${icon(iconName)}${label}</button>`
+ const views={
+  credit:['Connections','<p>Paying for this chat and its lessons</p>'+item('check','Weekly allowance','data-close')+'<div class="balance">$4.20 left</div><div class="meter"></div><p>Refills to $5 on Monday.</p><div class="sub">'+(nextKey?'<p>Next chat will use your OpenAI key.</p>'+item('reset','Keep using the allowance','data-undo'):item('right','Use my OpenAI key next time','data-panel="switch"'))+'</div>'],
+  switch:['Use my OpenAI key?','<p>This chat and its lessons stay on the weekly allowance. Your next chat will use your OpenAI key, including the first greeting.</p><p>Demo only. No charges.</p>'+item('check','Use key for next chat','data-next')+item('close','Cancel','data-close')],
+  book:['Notebook',item('file','Library','data-panel="library"')+item('time','Lesson history','data-panel="history"')+item('memory','What my tutor remembers','data-panel="memory"')],
+  library:['Library','<p>Bring a source into this conversation.</p>'+item('file','Geometry notes','data-act="note"')],
+  memory:['What my tutor remembers',mode==='new'?'<p>No saved notes yet.</p>':'<p>I learn best when I can try a sketch before seeing the formula.</p>'],
+  history:['Lesson history',mode==='new'?'<p>Your first lesson will appear here.</p>':'<p><strong>Measuring a tree</strong><br>Yesterday, 12 minutes</p><p>You used two shadows and a pole to calculate the height of a tree.</p>']
+ }
+ const [heading,body]=views[view]
+ panel.innerHTML=`<div class="row"><h2 id="heading">${heading}</h2><button aria-label="Close" data-close>${icon('close')}</button></div>${body}`
+ veil.hidden=false
+ const scene=$('#scene').getBoundingClientRect(),at=anchor.getBoundingClientRect()
+ panel.style.left=Math.max(12,Math.min(scene.width-panel.offsetWidth-12,at.left-scene.left))+'px'
+ panel.style.top=(at.top-scene.top>scene.height/2?Math.max(12,at.top-scene.top-panel.offsetHeight-8):at.bottom-scene.top+6)+'px'
+ panel.querySelector('button').focus({preventScroll:true})
+}
+document.addEventListener('keydown',e=>{
+ if(!lesson.hidden){
+   if(e.key==='Escape')leaveLesson()
+   return
+ }
+ if(veil.hidden)return
+ if(e.key==='Escape')closePanel()
+ if(e.key!=='Tab')return
+ const items=panel.querySelectorAll('button')
+ const first=items[0],last=items[items.length-1]
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+})
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(e.target===veil||b?.hasAttribute('data-close'))return closePanel()
+ if(!b)return
+ if(b.dataset.mode)return openStudy(b.dataset.mode)
+ if(b.id==='reset'){nextKey=false;return openStudy(mode)}
+ if(b.hasAttribute('data-next')||b.hasAttribute('data-undo')){
+   nextKey=b.hasAttribute('data-next')
+   return showPanel('credit',anchor)
+ }
+ if(b.dataset.panel)return showPanel(b.dataset.panel,b)
+ if(b.dataset.act){
+   const {act}=b.dataset
+   const words=b.textContent
+   closePanel()
+   answer(act,act==='note'?'Let’s use my geometry notes.':words)
+ }
+})
+function updateSend(){$('#send').disabled=!draft.value.trim()}
+draft.oninput=updateSend
+$('form').onsubmit=e=>{
+ e.preventDefault()
+ const text=draft.value.trim()
+ if(!text)return
+ draft.value=''
+ updateSend()
+ const action=/\b(5|five)\b/i.test(text)?'short':/not sure|don.t know|unsure/i.test(text)?'unsure':/why|sunset/i.test(text)?'probe':/longer/i.test(text)?'longer':/shorter/i.test(text)?'shorter':/shadow|show me/i.test(text)?'probe':/geometry|triangles/i.test(text)?'geometry':/exam/i.test(text)?'exam':'typed'
+ answer(action,text)
+}
+openStudy('ask')
+</script>
+</body></html>

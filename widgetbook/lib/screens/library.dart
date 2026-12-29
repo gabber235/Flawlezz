@@ -88,7 +88,7 @@ Measure the diameter at breast height, 1.3 metres above the ground. On a slope, 
     home: LibraryStage(
       sources: sources,
       error: widget.frame == LibraryFrame.unavailable ? _offline : null,
-      payment: 'Hosted trial',
+      payment: 'Trial',
       open: switch (widget.frame) {
         LibraryFrame.reading || LibraryFrame.unreadable => _filled.first,
         _ => null,
@@ -107,7 +107,7 @@ Measure the diameter at breast height, 1.3 metres above the ground. On a slope, 
         }
         return texts[source.id] ?? _text;
       },
-      pick: () async => (name: 'Measuring a forest.md', text: _text),
+      pick: () async => SourceFile(name: 'Measuring a forest.md', text: _text),
       save: (draft, key) async {
         await _reach();
         final saved = (
@@ -129,7 +129,7 @@ Measure the diameter at breast height, 1.3 metres above the ground. On a slope, 
           ],
         );
       },
-      study: (_, _) async =>
+      study: (_, _, _) async =>
           throw const LibraryFailure('Lessons don’t start in this preview.'),
     ),
   );

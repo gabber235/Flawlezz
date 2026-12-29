@@ -10,16 +10,21 @@ import { getToolName, isToolUIPart } from "ai";
 import type { PaginationOptions } from "convex/server";
 import { components } from "./_generated/api.js";
 import type { QueryCtx } from "./_generated/server.js";
+import { type Refusal, refusalIn } from "./refusals.ts";
 import { activityOf, type Question, questionIn } from "./tools.ts";
 
 /** A question as plain text, for an app that does not draw questions. */
 export const spelledOut = (q: Question) =>
-	q.kind === "number"
-		? `${q.prompt}${q.unit ? ` (${q.unit})` : ""}`
-		: [q.prompt, ...q.options.map((o) => `- ${o}`)].join("\n");
+	q.kind === "diagram"
+		? [q.description, q.prompt].join("\n\n")
+		: q.kind === "network"
+			? q.prompt
+			: q.kind === "number"
+				? `${q.prompt}${q.unit ? ` (${q.unit})` : ""}`
+				: q.prompt;
 
 /**
- * What the learner may see of a turn: its words, the question it put on screen once the turn is
+ * What the learner may see of a turn: its words, the picture they showed, the question it put on screen once the turn is
  * saved, and which kinds of tools it used. Tool inputs, results and ids, the model's reasoning
  * and provider data stay on the server: they hold the tutor's private notes.
  */
@@ -28,6 +33,9 @@ export function shownTurn(m: UIMessage) {
 		p.type === "text" && p.text
 			? [{ type: "text" as const, text: p.text }]
 			: [],
+	);
+	const picture = m.parts.find(
+		(p) => p.type === "file" && p.mediaType.startsWith("image/"),
 	);
 	const tools = m.parts.filter(isToolUIPart);
 	const activity = new Set(
@@ -56,6 +64,9 @@ export function shownTurn(m: UIMessage) {
 		parts: question
 			? [...said, { type: "text" as const, text: spelledOut(question) }]
 			: said,
+		...(m.role === "user" && picture?.type === "file"
+			? { picture: picture.url }
+			: {}),
 		...(question ? { question } : {}),
 		...(activity.size ? { activity: [...activity] } : {}),
 	};
@@ -111,16 +122,36 @@ function shownStreams(streams: Awaited<ReturnType<typeof syncStreams>>) {
 	);
 }
 
+type Added = { noteId: string; messageId: string; title: string };
+
+/** The messages of a conversation that are the app's own notes, by id. */
+export const notesIn = (conversation: {
+	openingMessageId?: string;
+	added?: Added[];
+}): ReadonlySet<string> =>
+	new Set([
+		...(conversation.openingMessageId ? [conversation.openingMessageId] : []),
+		...(conversation.added ?? []).map((a) => a.noteId),
+	]);
+
 /**
  * A page of a conversation plus, through streamArgs, the reply still being written, both cut to
- * what the learner may see. The app's opening note is left out: the learner never said it.
+ * what the learner may see. The app's notes are left out: the learner never said them. A message
+ * they added a Library text to carries its title as `material`.
  */
 export async function shownMessages(
 	ctx: QueryCtx,
-	conversation: { threadId: string; openingMessageId?: string },
+	conversation: {
+		threadId: string;
+		openingMessageId?: string;
+		added?: Added[];
+		stoppedOrder?: number;
+		trial?: boolean;
+	},
 	args: { paginationOpts: PaginationOptions; streamArgs?: StreamArgs },
 ) {
-	const { threadId, openingMessageId } = conversation;
+	const { threadId, stoppedOrder } = conversation;
+	const notes = notesIn(conversation);
 	const page = await listUIMessages(ctx, components.agent, {
 		threadId,
 		paginationOpts: args.paginationOpts,
@@ -131,7 +162,44 @@ export async function shownMessages(
 	});
 	return {
 		...page,
-		page: page.page.filter((m) => m.id !== openingMessageId).map(shownTurn),
+		page: page.page.flatMap((m) => {
+			const material = conversation.added?.find((a) => a.messageId === m.id);
+			if (!material) return notes.has(m.id) ? [] : [shownTurn(m)];
+			const turn = shownTurn(m);
+			return [
+				{
+					...turn,
+					// Added without a word, the message is the note itself.
+					...(notes.has(m.id) ? { text: "", parts: [] } : {}),
+					material: material.title,
+				},
+			];
+		}),
 		streams: shownStreams(streams),
+		// The turn the learner stopped: no reply to it is coming.
+		stopped: stoppedOrder ?? null,
+		// Why the provider would not answer the last turn, or null.
+		refusal:
+			page.page.at(-1)?.status === "failed"
+				? await lastRefusal(ctx, conversation)
+				: null,
 	};
+}
+
+/** On a trial the key is ours, so all the learner can do is wait. */
+async function lastRefusal(
+	ctx: QueryCtx,
+	{ threadId, trial }: { threadId: string; trial?: boolean },
+): Promise<Refusal | null> {
+	const { page } = await ctx.runQuery(
+		components.agent.messages.listMessagesByThreadId,
+		{
+			threadId,
+			order: "desc",
+			statuses: ["failed"],
+			paginationOpts: { numItems: 1, cursor: null },
+		},
+	);
+	const refusal = refusalIn(page[0]?.error);
+	return refusal && trial && refusal !== "busy" ? "outage" : refusal;
 }

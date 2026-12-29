@@ -2,7 +2,10 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'home_palette.dart';
+import 'lesson_key.dart';
 import 'memory.dart';
+import 'memory_paper.dart';
 import 'observatory.dart';
 import 'study.dart';
 
@@ -10,18 +13,26 @@ import 'study.dart';
 /// learner recalls its idea now, and the birds stand in order of their due
 /// date, the next one on the left.
 class IdeaFlock extends StatefulWidget {
-  const IdeaFlock({super.key, required this.ideas, required this.today});
+  const IdeaFlock({
+    super.key,
+    required this.ideas,
+    required this.today,
+    this.review,
+  });
 
   /// In order of their due date.
   final List<Idea> ideas;
   final DateTime today;
+
+  /// Takes a request to review ideas, in the learner's words, to the tutor.
+  final ValueChanged<String>? review;
 
   @override
   State<IdeaFlock> createState() => _IdeaFlockState();
 }
 
 class _IdeaFlockState extends State<IdeaFlock> {
-  static const _birds = 28, _rows = 6;
+  static const _birds = 28, _rows = 6, _together = 5;
   int chosen = 0;
   bool all = false;
 
@@ -31,18 +42,39 @@ class _IdeaFlockState extends State<IdeaFlock> {
     final ideas = widget.ideas;
     final flying = ideas.take(_birds).toList();
     final idea = ideas[chosen];
-    final muted = TextStyle(color: s.muted, fontSize: 16);
+    final muted = TextStyle(color: s.secondary, fontSize: 16);
+    final ready = [
+      for (final idea in ideas)
+        if (daysBetween(widget.today, idea.due.toLocal()) <= 0) idea.name,
+    ];
+    final due = ready.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(switch (due) {
+          0 => 'Nothing to review today.',
+          1 => 'One idea is ready to review.',
+          _ => '$due ideas are ready to review.',
+        }, style: TextStyle(color: s.secondary)),
+        const SizedBox(height: 14),
+        if (widget.review case final review? when due > 1) ...[
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LessonKey(
+              label: due > _together
+                  ? 'Review the first $_together ideas'
+                  : 'Review all due ideas',
+              tone: KeyTone.accent,
+              onPressed: () => review(
+                'Help me review ${_listed(ready.take(_together).toList())}. Ask me one question at a time.',
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+        ],
         Container(
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: s.sheet,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: s.line),
-            boxShadow: [BoxShadow(color: s.line, offset: const Offset(0, 4))],
-          ),
+          decoration: memoryPanel(s),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -55,7 +87,7 @@ class _IdeaFlockState extends State<IdeaFlock> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
                 child: Semantics(
                   liveRegion: true,
                   child: Column(
@@ -71,62 +103,102 @@ class _IdeaFlockState extends State<IdeaFlock> {
                   ),
                 ),
               ),
+              if (widget.review case final review?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: LessonKey(
+                      label: 'Review this idea',
+                      onPressed: () => review(
+                        'Help me review “${idea.name}”. Start by asking me a question.',
+                      ),
+                    ),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Divider(height: 1, color: s.rim),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+                child: Unfolding(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (index, row)
+                          in ideas.take(all ? ideas.length : _rows).indexed)
+                        _row(s, index, row),
+                      if (!all && ideas.length > _rows)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton(
+                            onPressed: () => setState(() => all = true),
+                            child: Text('Show all ${ideas.length} ideas'),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                child: Text(
+                  ideas.length > _birds
+                      ? 'The $_birds ideas due soonest are in the picture. Higher birds and fuller moons are easier to recall.'
+                      : 'Higher birds and fuller moons are easier to recall. Your tutor returns to an idea when it is due.',
+                  style: muted,
+                ),
+              ),
             ],
           ),
         ),
-        const SizedBox(height: 14),
-        Text(
-          ideas.length > _birds
-              ? 'The $_birds ideas due soonest are in the picture. Higher birds are easier to recall.'
-              : 'Higher birds are easier to recall. Your tutor returns to an idea when it is due.',
-          style: muted,
-        ),
-        const SizedBox(height: 8),
-        for (final (index, row)
-            in ideas.take(all ? ideas.length : _rows).indexed)
-          Semantics(
-            selected: index == chosen,
-            child: TextButton(
-              onPressed: () => setState(() => chosen = index),
-              style: TextButton.styleFrom(
-                foregroundColor: s.ink,
-                backgroundColor: index == chosen ? s.blush : null,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  spacing: 16,
-                  children: [
-                    Text(row.name),
-                    Text(
-                      dueLabel(context, row.due, widget.today),
-                      style: muted.copyWith(
-                        color: index == chosen ? s.ink : null,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        if (!all && ideas.length > _rows)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              onPressed: () => setState(() => all = true),
-              child: Text('Show all ${ideas.length} ideas'),
-            ),
-          ),
       ],
+    );
+  }
+
+  Widget _row(Study s, int index, Idea idea) {
+    final selected = index == chosen;
+    final ready = daysBetween(widget.today, idea.due.toLocal()) <= 0;
+    return Semantics(
+      selected: selected,
+      child: TextButton(
+        onPressed: () => setState(() => chosen = index),
+        style: TextButton.styleFrom(
+          foregroundColor: s.ink,
+          overlayColor: s.lavender,
+          backgroundColor: selected ? s.lavender.withValues(alpha: .16) : null,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+        ),
+        child: Row(
+          children: [
+            CustomPaint(
+              size: const Size.square(22),
+              painter: _MoonPainter(s, _lift(idea.strength)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 16,
+                children: [
+                  Text(idea.name),
+                  Text(
+                    dueLabel(context, idea.due, widget.today),
+                    style: TextStyle(
+                      color: ready ? s.lavender : s.secondary,
+                      fontWeight: ready ? FontWeight.w700 : FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -136,6 +208,9 @@ class _IdeaFlockState extends State<IdeaFlock> {
     if (chosen >= widget.ideas.length) chosen = 0;
   }
 }
+
+String _listed(List<String> names) =>
+    '${names.take(names.length - 1).join(', ')} and ${names.last}';
 
 /// When the tutor comes back to an idea, by calendar day.
 String dueLabel(BuildContext context, DateTime due, DateTime today) {
@@ -149,7 +224,117 @@ String dueLabel(BuildContext context, DateTime due, DateTime today) {
   };
 }
 
-class _Lake extends StatelessWidget {
+/// How high a bird flies and how full a moon is, from 0 to 1. Ideas become due
+/// at a strength of 0.9, so the power spreads the range that matters.
+double _lift(double strength) => math.pow(strength, 6).toDouble();
+
+class _MoonPainter extends CustomPainter {
+  const _MoonPainter(this.study, this.full);
+  final Study study;
+  final double full;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final r = size.width / 2 - 1;
+    final disc = Rect.fromCircle(center: center, radius: r);
+    canvas.drawCircle(
+      center,
+      r,
+      Paint()..color = study.lavender.withValues(alpha: .22),
+    );
+    // The lit half, plus or minus the ellipse of the terminator.
+    final half = Path()..addArc(disc, -math.pi / 2, math.pi);
+    final terminator = Path()
+      ..addOval(
+        Rect.fromCenter(
+          center: center,
+          width: 2 * r * (2 * full - 1).abs(),
+          height: 2 * r,
+        ),
+      );
+    canvas.drawPath(
+      Path.combine(
+        full > .5 ? PathOperation.union : PathOperation.difference,
+        half,
+        terminator,
+      ),
+      Paint()
+        ..color = study.dark
+            ? const Color(0xffffe3b0)
+            : const Color(0xffbc712d),
+    );
+    canvas.drawCircle(
+      center,
+      r,
+      Paint()
+        ..color = study.lavender.withValues(alpha: .6)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MoonPainter old) =>
+      old.study.dark != study.dark || old.full != full;
+}
+
+/// The lake before the first idea: one bird waits on the water.
+class QuietLake extends StatelessWidget {
+  const QuietLake({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Study.of(context);
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: memoryPanel(s),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ExcludeSemantics(
+            child: AspectRatio(
+              aspectRatio: 400 / 230,
+              child: FittedBox(
+                child: CustomPaint(
+                  size: const Size(400, 230),
+                  painter: _LakePainter(s.dark, const Offset(150, 160)),
+                  child: const SizedBox(
+                    width: 400,
+                    height: 230,
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          left: 125,
+                          top: 137,
+                          child: FoldedBird(size: 50),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Answer questions in a lesson to see ideas here for review.',
+                  style: TextStyle(color: s.secondary),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Lake extends StatefulWidget {
   const _Lake({
     required this.ideas,
     required this.chosen,
@@ -159,78 +344,123 @@ class _Lake extends StatelessWidget {
   final int chosen;
   final ValueChanged<int> choose;
 
-  /// Where a bird flies on the 400 by 230 artboard. Ideas become due at a
-  /// strength of 0.9, so the power spreads the range that matters.
-  Offset _place(int index) {
-    final lift = math.pow(ideas[index].strength, 6).toDouble();
-    final sway = 7 * math.sin(index * 2.4);
-    return Offset(
-      28 + (index + .5) / ideas.length * 344,
-      (160 - 122 * lift + sway).clamp(28.0, 164.0),
-    );
+  @override
+  State<_Lake> createState() => _LakeState();
+}
+
+class _LakeState extends State<_Lake> {
+  int? near;
+
+  /// Where a bird flies on the 400 by 230 artboard.
+  Offset _place(int index) => Offset(
+    28 + (index + .5) / widget.ideas.length * 344,
+    (160 -
+            122 * _lift(widget.ideas[index].strength) +
+            7 * math.sin(index * 2.4))
+        .clamp(28.0, 164.0),
+  );
+
+  int? _nearest(Offset point) {
+    int? nearest;
+    var reach = 48.0;
+    for (var i = 0; i < widget.ideas.length; i++) {
+      final distance = (_place(i) - point).distance;
+      if (distance < reach) {
+        nearest = i;
+        reach = distance;
+      }
+    }
+    return nearest;
+  }
+
+  void _hover(int? bird) {
+    if (bird != near) setState(() => near = bird);
   }
 
   @override
   Widget build(BuildContext context) {
-    final places = [for (var i = 0; i < ideas.length; i++) _place(i)];
+    final _Lake(:ideas, :chosen, :choose) = widget;
+    final still = MediaQuery.disableAnimationsOf(context);
+    final quick = still ? Duration.zero : const Duration(milliseconds: 260);
     final size = ideas.length > 12 ? 26.0 : 34.0;
+    final dark = Study.of(context).dark;
+    final marked = chosen < ideas.length;
     return AspectRatio(
       aspectRatio: 400 / 230,
       child: FittedBox(
         child: SizedBox(
           width: 400,
           height: 230,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapUp: (details) {
-              final tap = details.localPosition;
-              var nearest = 0;
-              for (var i = 1; i < places.length; i++) {
-                if ((places[i] - tap).distance <
-                    (places[nearest] - tap).distance) {
-                  nearest = i;
+          child: MouseRegion(
+            cursor: near == null ? MouseCursor.defer : SystemMouseCursors.click,
+            onHover: (event) => _hover(_nearest(event.localPosition)),
+            onExit: (_) => _hover(null),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (details) {
+                if (_nearest(details.localPosition) case final bird?) {
+                  choose(bird);
                 }
-              }
-              if ((places[nearest] - tap).distance < 48) choose(nearest);
-            },
-            // The flock rises once, when the screen opens.
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(
-                begin: MediaQuery.disableAnimationsOf(context) ? 1 : 0,
-                end: 1,
-              ),
-              duration: const Duration(milliseconds: 1100),
-              curve: Curves.easeOutCubic,
-              builder: (context, risen, _) {
-                Offset at(int i) =>
-                    Offset(places[i].dx, 168 + (places[i].dy - 168) * risen);
-                return CustomPaint(
-                  painter: _LakePainter(
-                    Study.of(context).dark,
-                    chosen < places.length ? at(chosen) : null,
-                  ),
-                  child: Stack(
-                    children: [
-                      for (var i = 0; i < places.length; i++)
-                        if (i != chosen) _bird(at(i), size),
-                      if (chosen < places.length)
-                        _bird(at(chosen), size * 1.45),
-                    ],
-                  ),
-                );
               },
+              // The flock rises once, when the screen opens.
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: still ? 1 : 0, end: 1),
+                duration: const Duration(milliseconds: 1100),
+                curve: Curves.easeOutCubic,
+                builder: (context, risen, _) {
+                  Offset rise(Offset place) =>
+                      Offset(place.dx, 168 + (place.dy - 168) * risen);
+                  Widget bird(int i) {
+                    final at = rise(_place(i));
+                    return Positioned(
+                      key: ValueKey(i),
+                      left: at.dx - size / 2,
+                      top: at.dy - size / 2,
+                      child: AnimatedScale(
+                        scale: i == chosen
+                            ? 1.45
+                            : i == near
+                            ? 1.2
+                            : 1,
+                        duration: quick,
+                        curve: Curves.easeOutCubic,
+                        child: FoldedBird(size: size),
+                      ),
+                    );
+                  }
+
+                  final flock = Stack(
+                    children: [
+                      for (var i = 0; i < ideas.length; i++)
+                        if (i != chosen) bird(i),
+                      if (marked) bird(chosen),
+                    ],
+                  );
+                  if (!marked) {
+                    return CustomPaint(
+                      painter: _LakePainter(dark, null),
+                      child: flock,
+                    );
+                  }
+                  // The mark on the water glides to the chosen bird.
+                  return TweenAnimationBuilder<Offset>(
+                    tween: Tween(end: _place(chosen)),
+                    duration: quick,
+                    curve: Curves.easeOutCubic,
+                    child: flock,
+                    builder: (_, place, child) => CustomPaint(
+                      painter: _LakePainter(dark, rise(place)),
+                      child: child,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),
       ),
     );
   }
-
-  Widget _bird(Offset at, double size) => Positioned(
-    left: at.dx - size / 2,
-    top: at.dy - size / 2,
-    child: FoldedBird(size: size),
-  );
 }
 
 class _LakePainter extends CustomPainter {
@@ -252,9 +482,9 @@ class _LakePainter extends CustomPainter {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              shade(0xff66b9bd, 0xff232350),
-              shade(0xffb9e0cb, 0xff4a4687),
-              shade(0xffffe7ab, 0xffc77c9b),
+              shade(0xffcbbcf0, 0xff232350),
+              shade(0xffeac6dc, 0xff4a4687),
+              shade(0xffffd2a1, 0xffc77c9b),
             ],
             stops: const [0, .45, .74],
           ).createShader(bounds),
@@ -304,7 +534,7 @@ class _LakePainter extends CustomPainter {
         Offset(400, 132),
       ],
       176,
-      shade(0xff7bb8a4, 0xff6a5a94),
+      shade(0xffa58fce, 0xff6a5a94),
     );
     ridge(
       const [
@@ -316,11 +546,11 @@ class _LakePainter extends CustomPainter {
         Offset(400, 150),
       ],
       178,
-      shade(0xff2d7f77, 0xff3c3c74),
+      shade(0xff765fa9, 0xff3c3c74),
     );
     canvas.drawRect(
       const Rect.fromLTWH(0, 174, 400, 56),
-      Paint()..color = shade(0xff8fd0c4, 0xff5b5b9b),
+      Paint()..color = shade(0xffc3b1e6, 0xff5b5b9b),
     );
     for (var i = 0; i < 30; i++) {
       final y = 180 + random.nextDouble() * 44;
@@ -338,7 +568,7 @@ class _LakePainter extends CustomPainter {
       );
     }
     // The near shore, with reeds at both ends.
-    final shore = Paint()..color = shade(0xff123e44, 0xff181f42);
+    final shore = Paint()..color = shade(0xff46346f, 0xff181f42);
     canvas.drawPath(
       Path()
         ..moveTo(0, 204)
@@ -372,7 +602,7 @@ class _LakePainter extends CustomPainter {
     if (chosen case final bird?) {
       // Its height above the water, and the ring it leaves there.
       final mark = Paint()
-        ..color = shade(0xff123e44, 0xfffff5e9)
+        ..color = shade(0xff46346f, 0xfffff5e9)
         ..strokeWidth = 1.6
         ..strokeCap = StrokeCap.round;
       for (var y = bird.dy + 26; y < 184; y += 7) {

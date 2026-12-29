@@ -13,8 +13,10 @@ import {
 	query,
 } from "./_generated/server.js";
 import { signedIn } from "./auth.ts";
+import { renewal } from "./schema.ts";
 
 const day = 24 * 60 * 60 * 1000;
+const week = 7 * day;
 
 async function sha256(text: string): Promise<string> {
 	const bytes = await crypto.subtle.digest(
@@ -46,14 +48,33 @@ export const trialOf = (db: DatabaseReader, userId: string) =>
 		.order("desc")
 		.first();
 
+/** Skip empty weeks in constant time. Always advance from the previous
+ * boundary, so late use never shifts the schedule or banks unused credit. */
+function nextRefill(anchor: number, now: number) {
+	return anchor + (Math.floor((now - anchor) / week) + 1) * week;
+}
+
+export function trialPeriod(trial: Doc<"trials">, now: number) {
+	const { spentUsd, endsAt } = trial;
+	if (trial.renewal !== "weekly" || trial.ended || now < endsAt) {
+		return { spentUsd, endsAt };
+	}
+	return { spentUsd: 0, endsAt: nextRefill(endsAt, now) };
+}
+
 /** Why a trial can't pay for a turn now, or null when it can. */
 export function trialBlock(
 	trial: Doc<"trials"> | null,
 	now: number,
 ): string | null {
 	if (!trial) return "You have no trial";
-	if (trial.ended || trial.endsAt <= now) return "Your trial has ended";
-	if (trial.spentUsd >= trial.budgetUsd) return "Your trial budget is used up";
+	const period = trialPeriod(trial, now);
+	if (trial.ended || period.endsAt <= now) return "Your trial has ended";
+	if (period.spentUsd >= trial.budgetUsd) {
+		return trial.renewal === "weekly"
+			? "Your weekly allowance is used up"
+			: "Your trial budget is used up";
+	}
 	return null;
 }
 
@@ -61,7 +82,8 @@ export function trialBlock(
 export const createInvite = internalAction({
 	args: {
 		budgetUsd: v.number(),
-		days: v.number(),
+		days: v.optional(v.number()),
+		renewal,
 		note: v.optional(v.string()),
 		createdBy: v.string(),
 	},
@@ -73,7 +95,16 @@ export const createInvite = internalAction({
 		if (!(args.budgetUsd > 0 && args.budgetUsd <= 500)) {
 			throw new ConvexError("A budget is more than 0 and at most 500 dollars");
 		}
-		if (!(Number.isInteger(args.days) && args.days >= 1 && args.days <= 365)) {
+		if (args.renewal && args.days !== undefined) {
+			throw new ConvexError("Omit days for a weekly allowance");
+		}
+		const days = args.renewal ? 7 : args.days;
+		if (
+			days === undefined ||
+			!Number.isInteger(days) ||
+			days < 1 ||
+			days > 365
+		) {
 			throw new ConvexError("A trial lasts 1 to 365 days");
 		}
 		// The code is made in an action: mutations get seeded randomness.
@@ -82,6 +113,7 @@ export const createInvite = internalAction({
 			internal.trials.storeInvite,
 			{
 				...args,
+				days,
 				codeHash: await sha256(normalize(code)),
 			},
 		);
@@ -94,6 +126,7 @@ export const storeInvite = internalMutation({
 		codeHash: v.string(),
 		budgetUsd: v.number(),
 		days: v.number(),
+		renewal,
 		note: v.optional(v.string()),
 		createdBy: v.string(),
 	},
@@ -116,7 +149,12 @@ export const redeem = mutation({
 			throw new ConvexError("That invite code does not work");
 		}
 		const now = Date.now();
-		if (trialBlock(await trialOf(ctx.db, userId), now) === null) {
+		const current = await trialOf(ctx.db, userId);
+		// A spent allowance still owns next week's refill.
+		if (
+			(current?.renewal && !current.ended) ||
+			trialBlock(current, now) === null
+		) {
 			throw new ConvexError("You already have a trial");
 		}
 		await ctx.db.patch(invite._id, { redeemedBy: userId, redeemedAt: now });
@@ -124,6 +162,7 @@ export const redeem = mutation({
 			userId,
 			inviteId: invite._id,
 			budgetUsd: invite.budgetUsd,
+			renewal: invite.renewal,
 			spentUsd: 0,
 			endsAt: now + invite.days * day,
 		});
@@ -132,6 +171,8 @@ export const redeem = mutation({
 });
 
 const trialView = v.object({
+	renewal,
+	ended: v.optional(v.boolean()),
 	budgetUsd: v.number(),
 	spentUsd: v.number(),
 	endsAt: v.number(),
@@ -145,11 +186,13 @@ export const mine = query({
 	handler: async (ctx) => {
 		const trial = await trialOf(ctx.db, await signedIn(ctx));
 		if (!trial) return null;
+		const now = Date.now();
 		return {
+			renewal: trial.renewal,
+			ended: trial.ended,
 			budgetUsd: trial.budgetUsd,
-			spentUsd: trial.spentUsd,
-			endsAt: trial.endsAt,
-			active: trialBlock(trial, Date.now()) === null,
+			...trialPeriod(trial, now),
+			active: trialBlock(trial, now) === null,
 		};
 	},
 });
@@ -171,6 +214,7 @@ export const listInvites = internalQuery({
 			createdAt: v.number(),
 			budgetUsd: v.number(),
 			days: v.number(),
+			renewal,
 			note: v.union(v.string(), v.null()),
 			createdBy: v.string(),
 			state: v.union(
@@ -188,6 +232,7 @@ export const listInvites = internalQuery({
 			createdAt: i._creationTime,
 			budgetUsd: i.budgetUsd,
 			days: i.days,
+			renewal: i.renewal,
 			note: i.note ?? null,
 			createdBy: i.createdBy,
 			state: i.revoked
@@ -214,28 +259,41 @@ export const revokeInvite = internalMutation({
 	},
 });
 
+export const adminTrialFields = {
+	trialId: v.id("trials"),
+	budgetUsd: v.number(),
+	spentUsd: v.number(),
+	endsAt: v.number(),
+	renewal,
+	state: v.string(),
+};
+
+export function adminTrial(trial: Doc<"trials">, now: number) {
+	const { spentUsd, endsAt } = trialPeriod(trial, now);
+	return {
+		trialId: trial._id,
+		budgetUsd: trial.budgetUsd,
+		spentUsd: Math.round(spentUsd * 10_000) / 10_000,
+		endsAt,
+		renewal: trial.renewal,
+		state: trialBlock(trial, now) ?? "active",
+	};
+}
+
 export const listTrials = internalQuery({
 	args: {},
 	returns: v.array(
 		v.object({
-			trialId: v.id("trials"),
+			...adminTrialFields,
 			userId: v.string(),
-			budgetUsd: v.number(),
-			spentUsd: v.number(),
-			endsAt: v.number(),
-			state: v.string(),
 		}),
 	),
 	handler: async (ctx) => {
 		const now = Date.now();
 		const rows = await ctx.db.query("trials").order("desc").take(200);
 		return rows.map((t) => ({
-			trialId: t._id,
+			...adminTrial(t, now),
 			userId: t.userId,
-			budgetUsd: t.budgetUsd,
-			spentUsd: Math.round(t.spentUsd * 10000) / 10000,
-			endsAt: t.endsAt,
-			state: trialBlock(t, now) ?? "active",
 		}));
 	},
 });
@@ -244,6 +302,7 @@ export const changeTrial = internalMutation({
 	args: {
 		trialId: v.id("trials"),
 		budgetUsd: v.optional(v.number()),
+		renewal,
 		extendDays: v.optional(v.number()),
 		end: v.optional(v.boolean()),
 	},
@@ -252,19 +311,74 @@ export const changeTrial = internalMutation({
 		const trial = await ctx.db.get(args.trialId);
 		if (!trial) throw new ConvexError("No such trial");
 		const patch: Partial<Doc<"trials">> = {};
+		if (args.renewal) {
+			if (
+				args.end ||
+				args.extendDays !== undefined ||
+				args.budgetUsd === undefined
+			) {
+				throw new ConvexError(
+					"Specify a weekly budget without an end or extension",
+				);
+			}
+			const now = Date.now();
+			if (
+				trial.ended ||
+				(!trial.renewal && trial.endsAt <= now) ||
+				(await trialOf(ctx.db, trial.userId))?._id !== trial._id
+			) {
+				throw new ConvexError(
+					"Only the current, unexpired trial can become a weekly allowance",
+				);
+			}
+			if (!trial.renewal) {
+				const invite = await ctx.db.get(trial.inviteId);
+				if (
+					invite?.redeemedBy !== trial.userId ||
+					invite.redeemedAt === undefined
+				) {
+					throw new ConvexError("Missing trial redemption");
+				}
+				// Keep the original invite and usage history. The first allowance
+				// includes existing spend until the next weekly refill.
+				patch.renewal = args.renewal;
+				patch.endsAt = nextRefill(invite.redeemedAt, now);
+			}
+		}
 		if (args.budgetUsd !== undefined) {
+			if ((trial.renewal || args.renewal) && args.budgetUsd === 0) {
+				throw new ConvexError(
+					"Set a positive weekly budget or end the allowance",
+				);
+			}
 			if (!(args.budgetUsd >= 0 && args.budgetUsd <= 500)) {
 				throw new ConvexError("A budget is 0 to 500 dollars");
 			}
 			patch.budgetUsd = args.budgetUsd;
 		}
 		if (args.extendDays !== undefined) {
-			if (!(args.extendDays >= 1 && args.extendDays <= 365)) {
+			if (trial.renewal) {
+				throw new ConvexError("Weekly allowances renew automatically");
+			}
+			if (
+				!(
+					Number.isInteger(args.extendDays) &&
+					args.extendDays >= 1 &&
+					args.extendDays <= 365
+				)
+			) {
 				throw new ConvexError("Extend by 1 to 365 days");
 			}
 			patch.endsAt = Math.max(trial.endsAt, Date.now()) + args.extendDays * day;
 		}
-		if (args.end) patch.ended = true;
+		if (args.end && !trial.ended) {
+			patch.ended = true;
+			if (trial.renewal) {
+				const now = Date.now();
+				patch.spentUsd = trialPeriod(trial, now).spentUsd;
+				patch.endsAt = now;
+			}
+		}
 		await ctx.db.patch(trial._id, patch);
 		return "Changed";
 	},

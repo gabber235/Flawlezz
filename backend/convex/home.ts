@@ -17,10 +17,11 @@ import {
 import { signedIn } from "./auth.ts";
 import { checkPayer, payerFor } from "./conversations.ts";
 import { createLesson } from "./lessons.ts";
+import { sayOnce } from "./pictures.ts";
 import { profileSection } from "./profile.ts";
 import { provider } from "./schema.ts";
-import { shownMessages, shownTurn, spelledOut } from "./shown.ts";
-import { answerAgain, tutor } from "./tutor.ts";
+import { notesIn, shownMessages, shownTurn, spelledOut } from "./shown.ts";
+import { answerAgain, stopReply, tutor } from "./tutor.ts";
 
 const visitOf = (ctx: QueryCtx, threadId: string) =>
 	ctx.db
@@ -66,16 +67,20 @@ export function cut(text: string): string {
 const endRows = 40;
 
 /**
- * The end of a thread, oldest first, as "Learner:" and "You:" lines, without `skip`. A question
+ * The end of a thread, oldest first, as "Learner:" and "You:" lines, without the app's notes. A question
  * the tutor put on screen is a line of its own.
  */
-async function endOf(ctx: QueryCtx, threadId: string, skip?: string) {
+async function endOf(
+	ctx: QueryCtx,
+	conversation: { threadId: string } & Parameters<typeof notesIn>[0],
+) {
+	const notes = notesIn(conversation);
 	const { page } = await listUIMessages(ctx, components.agent, {
-		threadId,
+		threadId: conversation.threadId,
 		paginationOpts: { numItems: endRows, cursor: null },
 	});
 	const said = page
-		.filter((m) => m.id !== skip)
+		.filter((m) => !notes.has(m.id))
 		.map(shownTurn)
 		.flatMap(({ role, text, question, _creationTime: at }) => [
 			...(text.trim()
@@ -151,8 +156,9 @@ export async function openingNote(
 	const ended = await Promise.all(
 		lessons.map(async (l) => ({
 			started: l._creationTime,
+			finished: l.finishedAt !== undefined,
 			// A lesson started from home opens on the app's note, which the learner never said.
-			...(await endOf(ctx, l.threadId, l.openingMessageId)),
+			...(await endOf(ctx, l)),
 		})),
 	);
 	const spoken = ended.filter((l) => l.lines.length);
@@ -162,7 +168,7 @@ export async function openingNote(
 				"Recent lessons, newest first, and how each ended:",
 				...spoken.map((l) =>
 					[
-						`- Started ${ago(now - l.started)} ago:`,
+						`- Started ${ago(now - l.started)} ago${l.finished ? ", and they finished it" : ""}:`,
 						...l.lines.map((x) => `  ${x}`),
 					].join("\n"),
 				),
@@ -170,11 +176,7 @@ export async function openingNote(
 		);
 	}
 	if (lastVisit) {
-		const last = await endOf(
-			ctx,
-			lastVisit.threadId,
-			lastVisit.openingMessageId,
-		);
+		const last = await endOf(ctx, lastVisit);
 		if (last.lines.length && last.at) {
 			sections.push(
 				[
@@ -195,7 +197,7 @@ export async function openingNote(
 const visitKeyPattern = /^[A-Za-z0-9_-]{8,64}$/;
 
 /**
- * Opens a home visit and has the tutor greet the learner with a proposed next step. The app
+ * Opens a home visit and has the tutor ask what the learner wants to work on. The app
  * makes a new `visitKey` (a random id) each time the learner comes to the home screen on
  * purpose, and sends the same key again on a reconnect or retry: the same key returns the same
  * visit, with no second greeting. `provider` picks the key that answers, as in lessons.start;
@@ -248,27 +250,25 @@ export const open = mutation({
 
 /** Saves what the learner said in the home chat and schedules the tutor's reply. */
 export const send = mutation({
-	args: { threadId: v.string(), text: v.string() },
+	args: {
+		threadId: v.string(),
+		text: v.string(),
+		picture: v.optional(v.id("pictures")),
+		recordings: v.optional(v.array(v.id("recordings"))),
+	},
 	returns: v.string(),
 	handler: async (ctx, args) => {
 		const visit = await ownVisit(ctx, args.threadId);
-		const text = args.text.trim();
-		if (!text) {
-			throw new ConvexError("Say something first");
-		}
 		await checkPayer(ctx.db, visit);
-		const { messageId }: { messageId: string } = await tutor.saveMessage(ctx, {
-			threadId: visit.threadId,
-			userId: visit.userId,
-			// The same turn tag as lessons.send, so recall places notes after this message.
-			message: {
-				role: "user",
-				content: text,
-				providerOptions: { flawlezz: { turn: crypto.randomUUID() } },
-			},
-			skipEmbeddings: true,
-			generate: internal.tutor.reply,
-		});
+		const messageId = await sayOnce(ctx, visit, args, (message) =>
+			tutor.saveMessage(ctx, {
+				threadId: visit.threadId,
+				userId: visit.userId,
+				message,
+				skipEmbeddings: true,
+				generate: internal.tutor.reply,
+			}),
+		);
 		return messageId;
 	},
 });
@@ -280,8 +280,25 @@ export const send = mutation({
 export const retry = mutation({
 	args: { threadId: v.string() },
 	returns: v.boolean(),
-	handler: async (ctx, args): Promise<boolean> =>
-		answerAgain(ctx, await ownVisit(ctx, args.threadId)),
+	handler: async (ctx, args): Promise<boolean> => {
+		const visit = await ownVisit(ctx, args.threadId);
+		const answering = await answerAgain(ctx, visit);
+		if (answering) await ctx.db.patch(visit._id, { stoppedOrder: undefined });
+		return answering;
+	},
+});
+
+/** Stops the tutor's reply in this visit, as lessons.stop does. */
+export const stop = mutation({
+	args: { threadId: v.string(), order: v.optional(v.number()) },
+	returns: v.boolean(),
+	handler: async (ctx, args): Promise<boolean> => {
+		const visit = await ownVisit(ctx, args.threadId);
+		const stoppedOrder = await stopReply(ctx, visit, args.order);
+		if (stoppedOrder === null) return false;
+		await ctx.db.patch(visit._id, { stoppedOrder });
+		return true;
+	},
 });
 
 /**
@@ -384,7 +401,16 @@ export const startLesson = mutation({
 		const visit = await ownVisit(ctx, args.threadId);
 		// A Start that already went through stands, even if the tutor proposed again since.
 		const started = visit.starts?.find((s) => s.proposalId === args.proposalId);
-		if (started) return { threadId: started.threadId };
+		// Unless the learner deleted that lesson: then they want it anew.
+		if (
+			started &&
+			(await ctx.db
+				.query("lessons")
+				.withIndex("by_thread", (q) => q.eq("threadId", started.threadId))
+				.unique())
+		) {
+			return { threadId: started.threadId };
+		}
 		const { proposal } = visit;
 		if (!proposal || proposal.id !== args.proposalId) {
 			throw new ConvexError("Proposal changed");
@@ -399,7 +425,10 @@ export const startLesson = mutation({
 			title: proposal.pick.title,
 		});
 		await ctx.db.patch(visit._id, {
-			starts: [...(visit.starts ?? []), { proposalId: proposal.id, threadId }],
+			starts: [
+				...(visit.starts ?? []).filter((s) => s !== started),
+				{ proposalId: proposal.id, threadId },
+			],
 		});
 		return { threadId };
 	},

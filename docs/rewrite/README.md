@@ -1,48 +1,89 @@
 # Flawlezz 2
 
-[Current milestone and blockers](status.md)
+[Product decisions](../product.md) · [Teaching decisions](../teaching.md) · [Dated verification results](status.md)
 
-The rewrite: a Flutter app on every device, talking to one hosted backend on Convex. It replaced the first app on `main` on 22 December 2026. The first app was frozen on 12 December and stays available as [v0.3.1](https://github.com/gabber235/Flawlezz/tree/v0.3.1).
-
-The original planning rounds took place on 12 December 2026. The tutor home decision was added on 21 December.
-
-## The core rule
-
-**A few small primitives; the tutor composes everything else.** No bolted-on modes. A flashcard deck, a daily review or a study plan is something the tutor builds from primitives and offers ("would you like me to...?"), then adapts to the person. It must be generally capable from the start: any subject, any kind of learning, understanding and memorization alike.
+The Flutter app and hosted Convex backend replaced the first app on `main` on 22 December 2026. The original Mac and phone app is available at [v0.3.1](https://github.com/gabber235/Flawlezz/tree/v0.3.1).
 
 ## Product
 
-- **Tutor home:** A new visit opens a fresh conversation with the tutor. Earlier conversations remain available in history. The tutor draws on the learner's goals, memory and recent work to suggest one concrete next step, explain why it fits and offer up to two alternatives. A new learner can just say what they want to learn.
-- **Returning to the app:** An active lesson always reopens where the learner left it, even after hours away. When the learner leaves from home, keep that conversation for a quick switch and open a fresh one after an hour away. Count time in the background only. Reading or typing in the foreground never resets a conversation.
-- **Before a lesson:** The learner can ask a quick question, change the plan, correct a memory or adjust how the tutor teaches. Bring decisions that need the learner's approval into this conversation. Keep routine review of old conversations and memory maintenance out of the way. Home exchanges stay separate from lessons and never count as graded answers.
-- **Start:** The learner can negotiate a suggestion before committing. For example, “I only have five minutes” changes the proposal. Pressing Start takes the agreed plan into a separate lesson with an animated transition. A reconnect must preserve the conversation and avoid repeating the greeting or creating a second lesson.
-- **Lessons stay as they are.** Their length and the natural breaks between them are right.
-- **The tutor acts across time.** It schedules things for itself and reaches out with notifications, on a rhythm the learner agreed or by its own judgement when the learner allows it.
-- **The tutor adapts freely,** without asking first, and everything can be undone. It follows what the learner likes and dislikes.
-- **Material:** the tutor triages whatever comes in: it peeks first, then just looks or reads it fully into the map, and asks only when unclear. Sources: files and photos, the phone camera, the share sheet, whole folders. Reading logged-in websites comes later.
-- **Memory:** keyed notes the tutor creates, updates, merges and retires (facts, plans, preferences, teaching rules), plus a separate knowledge model with the strength and decay of each idea, which feeds the map and reviews. The learner sees and fixes memory by asking in chat or in a settings list. Built in phase 1.
-- **Map:** one per subject, designed by the tutor from map components and guidelines, saved, and grown over time. It shows progress, the plan ahead, connections and what is fading. A view across subjects is a one-time visual on request. At the end of a lesson the learner reads the tutor's last words before the map takes over.
-- **Visuals:** no JavaScript. The tutor writes Dart against our own framework and widget library, run at runtime. Visuals may build in the background while the learner reads; past about 30 seconds they are no longer useful. The tutor can drive a visual's inputs live.
-- **Visual harness:** the kit exists so the tutor can make a really good visual for any topic within 30 seconds, from request to first frame, including checks and one repair. It is judged by an eval over many varied topics, never by polishing single scenes. Quality lives in the kit (high level parts, automatic label placement, good defaults) so the tutor writes little code.
-- **Visual library:** slow library, fast compose. Rich illustrated subjects and scene layouts are built offline by a strong model; in a lesson the fast model searches the shared library (`search_library` tool), picks a layout and fills it in. A background curator regularly reviews recent chats, extracts components worth sharing (batch model calls where possible), and merges, expands and prunes the library. Hosted users run on the hosted key, everyone else on their own key; anyone can opt out and still use the shared library. Built properly in phase 3; phase 0 proves it in the harness.
-- **Visual language:** big visuals are illustrated scenes with depth, light and motion (see `docs/rewrite/design/`); small visuals (finding stills, questions) are clean objects in the same style. The stage follows the app: a night stage with glowing objects in dark mode, daylight (soft sky to warm ground, real shadows, bold colour) in light mode. Backgrounds vary by topic: a set of settings (sky and land, space, underwater, inside a cell, lab bench, city, map table, studio) the tutor picks with one word, each in a day and a night version. Scenes are quietly alive between steps, with big motion only when a step plays. You grab the objects themselves; sliders only where no object fits. Steps use one standard bar (previous, pause, next) that waits at the end of each part; phones turn sideways.
-- **Lesson screen: not a chat.** Voice first, typing as backup. The stage fills the screen with one tutor line and the learner's live words on a voice strip; threads run from the words the tutor picked up to what it changed. When something is settled the tutor drops a finding into a notebook (a still, the real number, what the learner said); an open question stays as a "Still open" item. The notebook pulls open (side pane on desktop, sheet on phone) to look back, and choosing a finding puts that moment back on the stage. A lesson opens with the notebook open (last findings, today's question, key terms) while the first scene is drawn. No fixed lesson outline: the tutor adapts freely. The tutor can hold a scene for a prediction, then play on. Look: an apricot page by day and an aubergine one at night around the stage; each region of a subject has its own colour, carried by its land on the map, its findings and its notes; panels and buttons stand on a solid edge like keys; one green always means voice; Bricolage Grotesque for the tutor's line, Atkinson Hyperlegible Next for reading, Shantell Sans for the learner's own words.
-- **Questions** are small visuals with polished answer pieces (order, match, tap, number, speak). Multiple choice is the tutor's call, guided by the teaching guidelines.
-- **Curators, not the tutor,** keep the shared component library small and good: background processes group similar visuals and extend existing components instead of adding near duplicates. Hosted users' visuals feed it by default; own-key users opt in (curation runs on their key) or out (their visuals are not read; they still get the shared library).
-- **Voice:** local first, Fluid Speech Pro (FluidVoice Labs' fine tune of Parakeet, far more accurate than base Parakeet) on every platform: its Core ML build through FluidAudio on Apple, its ONNX build elsewhere. No recognizer choice. Device speech as fallback, cloud speech as backup. Dictation is the default; the tutor switches a lesson into live two-way voice when it fits, with one tap back to text. It speaks aloud only when sound matters. Live sums can be turned off from the chat.
-- **Tutor tone:** the learner is a capable adult. The tutor speaks like a knowledgeable peer: plain, direct, calm, normal adult voice and pace. No praise words, cheerleading, sing-song, diminutives or talking down; a right answer gets a short neutral confirmation, a wrong one a precise note. This holds for text and every spoken voice, and the developer picks the voice by ear (live voice: Finn). The voice is multilingual: no fixed language or locale voice; it speaks whatever the lesson needs.
-- **Look:** bright, tactile and playful, more polished than before: a calm base with playful moments. Juice is saved for wins, skips and lesson ends, at a level chosen at onboarding.
-- **First run:** one screen connects a model (a hosted invite or an own key); the tutor asks the rest by voice and finds the starting point by probing with real questions about the subject, never by asking the learner to rate what they know; the voice model downloads in the background.
-- **Dropped:** the code workspace and its VM, phone pairing, the Tauri shell. The writing pad is parked.
+The [product guide](../product.md) owns the learner experience, scope and navigation. The [teaching guide](../teaching.md) owns lesson behavior, assessment, listening and closure. Those decisions take precedence over earlier plans, experiments and mockups. Update the relevant guide in place when a decision changes. Keep measurements with their original conditions.
+
+## Implementation and gaps
+
+This comparison reflects the code on 25 December 2026. See the [app](../../app/README.md) and [backend](../../backend/README.md) for implementation details. The [deployment checks](status.md) cover an earlier build.
+
+| Area | In the current implementation | Still to build or validate |
+| --- | --- | --- |
+| Tutor and Lesson | [Home](../../backend/convex/home.ts) passes a negotiated proposal into a lesson. The [canvas](../../app/ui/lib/lesson_canvas.dart) keeps sketches and network drawings open through typed exchanges, notebook review and reconnects. | Bring further activities onto that surface and compose a personalized ending. |
+| Materials | [Study this](../../backend/convex/materials.ts) starts from one saved text, which can be [pages of a PDF](../../app/lib/pdf_text.dart) read on the device, and from what the learner wants to know about it. During a lesson a message can [bring another saved text](../../backend/convex/references.ts) along, up to three. A message can carry one [picture](../../app/lib/picture.dart), such as a photo of notes or [what the learner drew](../../app/ui/lib/composition/network/snapshot.dart). On request the tutor [searches](../../backend/convex/sources.ts) the [whole web](../../backend/convex/web.ts), Wikipedia and Crossref, and cites what it found. | Keep a text added during a lesson in context however long it gets, as the opening one is. Selectively read scans, slides and multiple sources together, read whole pages and reconcile evidence with the map. |
+| Knowledge | [Ideas](../../backend/convex/ideas.ts) use a normalized name per learner and an FSRS card. The [profile](../../backend/convex/profile.ts) holds a goal and date. | Keep independent goals and evidence of application, context and assistance across renames, merges and splits. A recall estimate alone cannot establish transfer. |
+| Voice | Fluid Speech Pro transcribes speech locally across languages, on [macOS 15+](../../app/macos/Runner/FluidSpeech.swift), [Windows and Linux](../../app/lib/device_speech_local.dart). [Home and lessons](../../app/ui/lib/voice.dart) support editable dictation and automatic voice selection for read-aloud. Only the edited text is submitted, on explicit handover. | Add original audio for compatible models, pronunciation practice, other platforms and activity-specific handover. Test with actual learners and microphones. |
+
+## Teaching surface
+
+**Implementation plan.** Follow [How a lesson is composed](composition.md) for the recommended architecture, cross-review findings, runnable experiments and rollout. Keep one editable scene with identified parts, named readings and attributed changes. Try the five [Flutter activities](composition.md#try-the-implementation) offline or open the circuit inside a typed lesson with the opt-in build flag. Live tutor edits and shared publication remain gated. The current file format, scripting language and step model are all replaceable.
+
+**Existing experiments.** The [visual kit](../../packages/visual_kit/README.md) provides diagrams, plots, timelines, drawing, light and dark scenes, direct manipulation, motion and layout checks. The [script runner](../../packages/visual_script/README.md) runs restricted Dart that returns scene data. The [board](../../packages/visual_kit/lib/src/board/board.dart) caches scenes by step and inputs. Flutter draws and animates them. The [controller](../../packages/visual_kit/lib/src/steps/controller.dart) drives playback, accepts input changes and reports interactions such as the values before and after a drag.
+
+**What that leaves open.** Changing a declared input can reuse the same program. Adding an unplanned object, preserving a learner's edits through a scene change and returning from an earlier moment require more design. The current [tutor tools](../../backend/convex/tools.ts) do not yet drive this kit in a live lesson. The [Widgetbook lesson](../../widgetbook/lib/lesson_concepts/state_blend.dart) and [visual studies](design/) are prototypes.
+
+**Design target.** [Shared desk](design/shared-desk.html) illustrates the [agreed direction for lessons](../product.md#the-shared-teaching-surface). Keep the tutor readable while the learner moves around one canvas. Allow both people to add objects, try an unexpected connection and compare earlier work at the end. The prototype’s shelf layout, gestures and labels remain exploratory.
+
+**Flutter implementation.** Ordinary lessons and the offline shadows sample open directly on the canvas. The learner can draw, move notes, compare attempts and answer on the same surface. A signed-in lesson keeps drawings on the device and [with the account](../../app/lib/drawing_sync.dart), so they follow the learner to another device. The [diagram and network tools](composition.md#lesson-canvas) are enabled on EU development. They can draw a labeled diagram or offer a packet-routing exercise. The learner can also start a network from the drawing menu. The separate offline packet activity is still available under **Explore experiments**.
+
+**Conversation reference.** [Conversation in Scene](design/lesson-conversation.html) explores how a tutor responds when the learner points at a particular moment. The [three-layout comparison](design/lesson-surfaces.html) records the earlier alternatives.
+
+Try typing “I think it goes straight down”, then drop the ball. Point at a moment and ask “What’s happening here?” Ask about braking, then undo the change. Try another example to take the experiment onto a ferry. Check whether the words, gestures and changes to the scene make the tutor's interpretation clear.
+
+These local prototypes make no model calls. The train study matches a small set of phrases to scripted responses. Voice input is an editable demonstration with no microphone access. Read aloud depends on a local English browser voice. The ball keeps its horizontal speed under constant gravity with no drag. Playback is slowed down. The scrubber shows simulated time. Each viewpoint keeps its own prediction. History lasts only while this page stays open.
+
+### Composition latency · proposed experiment
+
+Compare two approaches with the same Flawlezz tools and the same teaching tasks. In one, the primary tutor composes everything directly. In the hybrid, it can also delegate a new composition to a fast model with a short brief. In both, the tutor decides what to teach, what to preserve and what the learner should discover. Keep ordinary changes available directly to the tutor.
+
+Test how much Flawlezz can handle from a compact description of objects, relationships and allowed actions. For example, the [lever attempt](../../packages/visual_script/eval/runs/lib-5/lever/attempt-1.dart) used a diagram link as a plank. The [layout engine](../../packages/visual_kit/lib/src/board/resolve.dart) routes links around obstacles, so the [result](../../packages/visual_script/eval/runs/lib-5/lever/result.json) passed checks with a curved line missing its pivot. Try a rigid beam with a sliding support. Keep the beam touching the support at every position, let labels move out of the way and derive the illustration and force readout from the same state. Include an unfamiliar task that requires combining parts in a new way.
+
+Measure three kinds of work separately.
+
+1. **Direct manipulation.** Scrub time, sketch a prediction or switch viewpoint locally. Measure input to visible change while another scene is being prepared.
+2. **Change an existing experiment.** If the simulation supports braking, let the tutor set the brake time and mark the original release point with a short command. Check that the learner's drawing and original trial survive.
+3. **Compose something new.** Ask for a situation the scene cannot already simulate. Test whether a helper can start while the tutor continues the exchange and whether the brief costs as much time as composing directly.
+
+For the hybrid, try [DeepSeek V4.1 Flash 1214](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214) first as the composition helper. The hypothesis is that better composition on the first attempt can save more time than faster generation. Treat 700 output tokens per second as a reference point. Recheck routes and prices before testing. Record actual provider, time to first token and generation speed separately.
+
+For tutor requests, time both the first useful response and the first correct, interactive result from the learner's handover. Include the handoff between models, validation and retries. Compare typical and slow turns, total cost, visual quality and teaching accuracy. Change direction mid-request and check that stale work stays off screen. Test the [closing moment](../teaching.md#closing-a-lesson) separately, including a slow or unavailable model.
+
+### Maintaining the shared collection
+
+The [product decision](../product.md#a-shared-collection-that-keeps-improving) calls for ongoing automatic curation. The [offline builder](../../packages/visual_script/eval/build_library.dart) already plans from subject areas, draws candidates and repairs failures. The [checker](../../packages/visual_script/eval/library_check_test.dart) checks an example and judges its final frame in light and dark. On 24 December 2026 the [collection](../../packages/visual_script/library/entries/) held 51 illustrated subjects and three layouts. These tools run on demand. Scheduled review, merging and distribution to live lessons remain to be built.
+
+**Proposed approach.** Give background agents time to try likely teaching tasks against the existing collection before making new parts. Distinguish a missing search term from a missing behavior or a genuinely missing subject. Test improvements in several contexts, including older examples and unfamiliar combinations. Check factual accuracy, interaction across the range of inputs and visual quality. Track how many tasks the tutor can compose well on its first try. A successful review can reduce the number of entries.
+
+For example, the [mouth illustration](../../packages/visual_script/library/entries/mouth-articulation-section.json) exposes tongue height, frontness and velum position. Add lip rounding and test whether a learner can compare /i/ and /y/ while holding the tongue position steady. Check that the existing tongue and nasal airflow demonstrations still work.
+
+**Proposed test for a new capability.** Give a background agent the task of creating a simple DC circuit simulator. Keep the lesson itself out of its brief. Have the tutor use the result for a demonstration and a fault diagnosis. Then let a learner rewire the circuit, attach a meter and plot its readings using an independently built graph. The tutor should be able to refer to the exact change the learner made without taking over or revealing the fault.
+
+Check the readings against known circuits, including an open switch. Verify that an unsupported setup is explained, a mistake can be undone and a saved experiment survives an update. Record where a developer had to change the app to support this capability. Follow the [isolation and publication plan](composition.md#improvisation-and-the-shared-collection).
+
+**Test improvisation in the same scene.** With no existing way to hear a measurement, have the learner ask “Can I hear the current change while I turn this?” Let the tutor map the meter reading to pitch, explain the mapping and keep the meter visible. Verify that the learner can adjust resistance, mute the tone and remove the experiment without losing the circuit. Separately, give a background agent a generic brief to turn changing measurements into sound. Try the result with a different quantity, such as a pendulum's speed, before considering it for the shared collection.
+
+**Compatibility.** Pin the exact definitions used by a saved experiment. The [file format notes](../../packages/visual_script/library/README.md#curating) suggest redirects, but the [reader](../../packages/visual_kit/lib/src/library/entry.dart) requires a complete subject or layout. Test restoration before retiring an identifier. Decide separately which signals from live lessons, if any, can inform curation, how publication is reviewed and how background work is funded. The initial coverage experiments can use synthetic tasks without access to learner records.
+
+### Design references
+
+Use illustrated scenes with depth, light and quiet ambient motion. Give learners direct control of objects when possible. The kit includes a day and night palette, themed settings and a standard player for stepped visuals. The early lesson studies combined a stage, a voice strip and a pull-out notebook with stills and findings. Keep these available for comparison as the surface evolves.
+
+The rewrite retired the Tauri shell, Mac phone pairing and the old code workspace VM. A lesson that needs an editor or writing area can use a tool on the shared surface. The execution environment for such tools remains open.
 
 ## Platform and backend
 
-- **Flutter** for iOS, Android, macOS, Windows and Linux. Web only if it costs little. **Widgetbook** catalogues every widget, and a design round there comes before any screen.
+- **Flutter** for iOS, Android, macOS, Windows, Linux and the browser. **Widgetbook** catalogues every widget, and a design round there comes before any screen.
+- **Hearing the learner:** the tutor model gets the audio itself on handover when it can (GPT 6.3 Astra). Live transcription runs on the device in installed apps and through an online service in the browser. Both are built: on macOS, Windows and Linux, and in the browser. iPhone and Android have no live transcription yet.
 - **Convex** with its Agent component and other components. **dartvex** is the Flutter client; convex_flutter is the fallback.
-- **Keys:** anyone brings their own key; hosted keys are invite only, as a free trial with a budget. No payments yet, no subscription logins.
+- Learners can bring a personal key or redeem an invite for hosted credit. Hosted credit can be a one-time trial or a recurring weekly allowance. No payments or subscription logins.
 - **Operations through a project MCP server** (invites, trials, budgets, usage, logs), not an admin view.
-- **Logs:** everything, in detail, for evals, later fine-tuning and finding bad moments. Said plainly at sign-up; anyone can opt out; raw audio only by opt-in.
-- **Storage:** extracted text is kept; original files are deleted 30 days after last use; a soft cap per person.
+- Explain logging when the learner makes the choice. Keep the opt-out available in settings. Retaining raw audio requires separate opt-in, even when the learner uses native audio for a turn.
+- Planned storage policy for saved materials keeps extracted text and removes original files 30 days after last use, with a soft cap per person. A one-off inspection should not create a saved source.
 - **Self-hosting** is possible in theory, never a priority.
 
 ## Phase 1 decisions
@@ -53,11 +94,13 @@ The original planning rounds took place on 12 December 2026. The tutor home deci
 - **Providers:** Anthropic, OpenAI, Google and OpenRouter. The hosted trial model is chosen by the evals, starting with Claude Sonnet 5.5.
 - **Logs:** recent weeks live in Convex; a nightly job archives older ones to Cloudflare R2. Kept until the account is deleted.
 - **Notes recall:** before each learner message a word search and an exact meaning search (multilingual embedding, bge-m3 or similar) find candidate notes, fused by rank; a cheap judge keeps at most 3, placed after the message and not repeated while still in context. A short profile (goal, exam date) stays in the prompt, and the tutor can call a `recall` tool. Based on earlier research: notes placed after the message beat notes in the prompt (18 of 19 against 15 of 19), approximate vector search missed most true matches, and changing the start of the prompt breaks the cache.
-- **Knowledge strength:** FSRS, fed by the tutor's own grade of each answer (again, hard, good, easy).
-- **Evals:** simulated learners seeded from real logged lessons play full lessons across many subjects; a model judges tone, probing, content, tool calls and notes. A small fast set runs as a local check on every change to prompts, tools or memory; the full set runs before any model switch.
+- FSRS estimates recall from the tutor’s grades (again, hard, good, easy). See [evidence and memory](../teaching.md#evidence-and-memory) for the broader goal.
+- The [tutor evaluation](../../backend/README.md#evals) uses simulated learners and two independent judges. The fast set covers changes to tutor behavior or memory. The full set precedes a model switch. Both make paid calls. See [backend guidance](../../backend/AGENTS.md).
 - **MCP server:** hosted on Convex, signed in with a Flawlezz account (OAuth), tools for admin accounts only, every call logged with who made it. It runs invites, trials, budgets and usage and reads lesson logs; it never sees stored keys and cannot delete accounts.
 
-## Phases
+## Engineering roadmap
+
+The phases describe the original build sequence. Use the guides above for current behavior and scope.
 
 | Phase | What                                                                                                              |
 | ----- | ----------------------------------------------------------------------------------------------------------------- |
@@ -72,7 +115,7 @@ The owner checks in after each phase and sees spike results and designs before a
 
 ## Phase 0 spikes
 
-Each spike lives in `spikes/rewrite-*`, answers one question, and records its answer in its README. Spikes are thrown away once their lessons are here.
+The original experiments asked the following questions. Their branches have been retired.
 
 | Spike           | Question                                                                                     |
 | --------------- | -------------------------------------------------------------------------------------------- |
@@ -82,6 +125,8 @@ Each spike lives in `spikes/rewrite-*`, answers one question, and records its an
 | `live-voice`    | Gemini Live or OpenAI realtime for a short spoken language lesson?                           |
 
 ## Phase 0 results
+
+These are historical measurements and prototype choices. Provider choices, screen layouts and pause detection in these tests do not prescribe the final experience.
 
 Measured on the Linux desktop and on macOS plus the iOS simulator; Android, Windows and real phones are still to come. The spike branches are deleted; their lessons are recorded here.
 
@@ -99,21 +144,22 @@ Measured on the Linux desktop and on macOS plus the iOS simulator; Android, Wind
 - The tutor's code returns scene data (graph, bars, plot, readouts, rules) that our own Flutter code draws and animates. That keeps it safe (a runaway loop stops after 400 ms in a background isolate), fast (about 60 fps, under 2 ms per step) and drivable by the host while it runs.
 - A model's visuals ran at the first attempt in 14 of 15 tries; the 15th was fixed in one repair round.
 - dart_eval does not catch wrong argument types in calls to our framework at compile time; a self check run every step catches them and sends the error back to the tutor.
-- Use dart_eval alone, not flutter_eval (768 KB per program instead of 40 KB, and missing widgets). Compile on the device; no compile service.
-- Decided by the owner: real Flutter widgets written by the tutor (flutter_eval) are the default, with free drawing (a canvas layer drawn and animated by our code) as the fallback; framework scene widgets are building blocks inside them. A follow up spike must bring the program size down, fill the missing widgets, and keep inputs drivable from outside.
+- The first data-only prototype used dart_eval and on-device compilation. The flutter_eval alternative took 768 KB per program instead of 40 KB and lacked widgets.
+- The second experiment let the tutor compose Flutter widgets directly with flutter_eval and fall back to drawing on a canvas. The current script runner uses the data approach described above.
 - Real widgets (round 2): our parts (NodeGraph, BarChart, Plot, Readout) are widgets the tutor places in its own layout; `Sketch`, a free drawing canvas, is the fallback. Source to first painted frame 82 to 120 ms, playback 56 to 60 fps, live input changes 57 to 59 fps (one drag run dropped frames; needs a phone run).
 - The 768 KB per program was 701 KB of flutter_eval function lists; keeping the compiled program in memory avoids shipping it and loads in 4 to 8 ms.
 - The source is rewritten so loops and calls count against the 400 ms limit; runaway code, even inside a build, stops in under a second and the app keeps running.
 - A model wrote 5 widget visuals: 4 passed the self check at the first try but only 2 looked right (a clipped panel, a hidden label). The fifth used valid Dart the interpreter cannot type (`List.generate`). Next: a layout check that catches clipping and hidden labels, bridges for the cheap missing widgets, and a phone benchmark.
 
-### Visual harness: fast and reliable; look waits on the library
+### Visual harness and library
 
 - Kit in `packages/visual_kit`, tutor scripting and eval in `packages/visual_script`, catalogue in `widgetbook/`.
-- 31 requests (20 seen, 11 held out), Claude Haiku 5.5 on low reasoning through OpenRouter: 27 of 31 pass first try, 29 after one repair; median 11 to 12 s, worst 20 s to first frame, lookup and all checks included. About 50 lines of code per visual.
+- In the [generation run](../../packages/visual_script/eval/runs/lib-5/report.md), Claude Haiku 5.5 on low reasoning through OpenRouter passed 27 of 31 requests on the first try and 29 after one repair. Median time to first frame for passing requests was 10.3 s on familiar tasks and 12.0 s on held-out tasks, including lookup and checks. The worst was 20.1 s.
+- The [edit run](../../packages/visual_script/eval/runs/lib-5-edit/report.md) asked the model to adapt a library example and return a complete file. Six of eight requests passed, compared with eight of eight for the same tasks in the generation run. Six took longer to finish. Neither run measured a small change to a live scene or a handoff between models.
 - The kit fixes layout itself (labels move out on leader lines, things are pushed apart or shrunk, links bend around obstacles) instead of failing the visual. That removed every case over 30 s.
 - Search: EmbeddingGemma 300M (local, 197 MB, about 23 ms) finds the right library entry or "nothing fits" 88% of the time; word matching 73%, Gemini embedding 83%. The harness looks up before the model writes.
 - Look (vision judge, eval only): 43 seen, 39 held out, against 61 for the gallery concepts. Library entries score about 60 on their own. The model uses an entry when it is the literal subject (heart, eye, water molecule, up to 75) and draws plain diagrams when the entry is only a stand in.
-- Decided: stop here. Speed is solved; the library grows with literal subjects through the curator in phase 3.
+- This round stopped after meeting its time budget. Visual quality still depended on finding illustrations of the actual subject.
 
 ### Lesson screen: the blend of Tape and Notebook
 
@@ -131,16 +177,16 @@ Measured on the Linux desktop and on macOS plus the iOS simulator; Android, Wind
 - FluidAudio (Core ML) through a small Swift plugin on iOS and macOS; sherpa_onnx (ONNX on the CPU) on Android, Windows and Linux.
 - Biggest risk: memory and speed on mid range Android phones. Test a real phone with real Dutch recordings first.
 - Fluid Speech Pro's ONNX build runs through sherpa_onnx unchanged, live with pause cutting. On a quiet Linux desktop with 4 threads: full precision 0.12 s median (2.7 GB memory, 2.67 GB download); its int8 build 0.86 s (0.9 GB, 801 MB), 0.75 s on 8 threads; base Parakeet 0.23 s for comparison. Synthetic clips can't show Fluid's accuracy edge; real recordings with the old app already did.
-- Plan: Core ML through FluidAudio on Apple; full precision on Windows and Linux desktops (decided: no int8 on desktop); int8 only where a phone needs it; Android is high risk until a real phone proves it. Licence CC BY 4.0, credit required.
+- The prototype plan used Core ML through FluidAudio on Apple, full precision on Windows and Linux desktops (decided: no int8 on desktop); int8 only where a phone needs it; Android is high risk until a real phone proves it. Licence CC BY 4.0, credit required.
 
-### Live voice: partly, Gemini Live with a separate pronunciation judge
+### Live voice experiment with Gemini Live and a pronunciation judge
 
 - Only Gemini was tried, by the owner's choice. `gemini-4-live` is fast and smooth enough for a spoken Korean lesson, but inside a lesson it hears the word it expects, not the pronunciation.
 - 0.75 s median from the learner stopping to the tutor's first audio when the app sends its own end of speech signal (1.5 s with the server's detection alone). Barge in stops the tutor within 110 to 145 ms.
 - About $0.02 to $0.08 a minute; each turn re-counts the whole context, so longer sessions cost more per minute.
 - Pronunciation: caught 1 of 7 errors inside the lesson. A separate strict judge call caught 5 of 6 but took 1.5 to 4.8 s and flagged half the correct clips, so the judge needs work.
 - What broke: extra tutor turns after non blocking tool calls, repetition, made up and skipped tool calls, stage directions read aloud.
-- Plan: the app connects straight to Google with an ephemeral token from Convex and sends end of speech from its own pause detector; tools are blocking and run as Convex mutations; transcripts go into the thread at each turn; pronunciation goes to a judge behind a `check_pronunciation` tool. Next: a real microphone with echo and real learner recordings.
+- The experiment proposed ephemeral tokens, blocking tools and a separate pronunciation check. Its pause detector measured conversational latency. In [explicit handover](../teaching.md#thinking-aloud), silence never submits a turn.
 - Tested with synthetic speech only (no microphone on the test machine).
 
 ### Apple runs: all four work on macOS; iPhone unproven

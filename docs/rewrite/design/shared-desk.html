@@ -1,0 +1,2404 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flawlezz · Shared lesson desk</title>
+  <style>
+    :root {
+      --ink: #272341;
+      --chalk: #fff3d3;
+      --sun: #ffcb73;
+      --mint: #a1e5c8;
+      --lilac: #c4a4fd;
+      --mat: #19494e;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: var(--foreground, #28223b);
+      font:
+        14px ui-rounded,
+        system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1170px;
+      margin: auto;
+    }
+    nav,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    nav,
+    footer {
+      margin: 8px 0;
+      justify-content: space-between;
+    }
+    footer {
+      color: var(--muted-foreground, #666473);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    button,
+    select {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      padding: 7px 10px;
+      border-radius: 9px;
+    }
+    nav button:hover,
+    nav [aria-pressed="true"] {
+      background: var(--secondary, #eeeaf8);
+      color: var(--foreground, #302347);
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid #e78d47;
+      outline-offset: 3px;
+    }
+    #mat {
+      height: clamp(370px, 65vw, 690px);
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius, 18px);
+      background-color: var(--mat);
+      background-image: radial-gradient(#9be5d538 1.15px, transparent 1.35px);
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+      isolation: isolate;
+      color: var(--chalk);
+    }
+    #world {
+      position: absolute;
+      transform-origin: 0 0;
+      left: 0;
+      top: 0;
+      width: 1px;
+      height: 1px;
+    }
+    #art {
+      position: absolute;
+      overflow: visible;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+    }
+    #art .wire {
+      pointer-events: stroke;
+      cursor: pointer;
+      stroke: transparent;
+      stroke-width: 24px;
+      fill: none;
+    }
+    #art .wire:hover {
+      stroke: #fff4d51f;
+    }
+    .piece {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      width: max-content;
+      touch-action: none;
+    }
+    .piece.dragging {
+      z-index: 10;
+      cursor: grabbing;
+      filter: drop-shadow(0 9px 5px #0e233358);
+    }
+    .ask {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      line-height: 1.38;
+      width: 628px;
+    }
+    .ask svg {
+      flex-shrink: 0;
+    }
+    .ask strong {
+      display: block;
+      font-size: 21px;
+      letter-spacing: -0.55px;
+    }
+    .ask span {
+      display: block;
+      color: #c1dfd7;
+      font-size: 15px;
+      margin-top: 3px;
+    }
+    .machine {
+      width: 111px;
+      height: 102px;
+      text-align: center;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 4px;
+    }
+    .machine:hover,
+    .machine.picked {
+      background: #a1e5c810;
+      outline: 2px dashed #96e5c599;
+    }
+    .machine.picked {
+      outline: 2.5px solid var(--sun);
+    }
+    .machine svg {
+      filter: drop-shadow(0 4px 1px #0c3036a1);
+    }
+    .machine b {
+      font-size: 16px;
+      text-shadow: 1px 2px 3px #102e37;
+      background: var(--mat);
+      padding: 0 6px;
+      border-radius: 5px;
+    }
+    .machine.off svg {
+      opacity: 0.48;
+    }
+    .machine.off:before {
+      content: "Offline";
+      position: absolute;
+      top: -18px;
+      color: var(--sun);
+    }
+    .plank {
+      background: #2c2947;
+      box-shadow:
+        0 5px 0 #161e34,
+        0 10px 12px #11223054;
+      border: 1px solid #716683;
+      border-radius: 20px;
+      padding: 10px;
+    }
+    .grip {
+      display: inline-block;
+      width: 15px;
+      height: 23px;
+      background: radial-gradient(circle, #cdc4dc 1.3px, transparent 1.6px) center / 6px 6px;
+      opacity: 0.72;
+      margin: 0 3px;
+      cursor: grab;
+    }
+    .shelf {
+      width: 104px;
+      display: grid;
+      justify-items: stretch;
+      gap: 7px;
+    }
+    .shelf .grip {
+      justify-self: center;
+      transform: rotate(90deg);
+      height: 20px;
+    }
+    .shelf button {
+      display: grid;
+      justify-items: center;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      color: #f1e7de;
+      padding: 5px;
+      cursor: grab;
+      line-height: 1.2;
+    }
+    .shelf button:hover {
+      background: #474164;
+    }
+    .shelf svg {
+      pointer-events: none;
+    }
+    .cap {
+      height: 38px;
+      display: grid;
+      place-items: center;
+      color: var(--sun);
+      font-weight: 700;
+      font-size: 24px;
+    }
+    .key,
+    select {
+      background: var(--sun);
+      color: var(--ink);
+      box-shadow: 0 4px #b87448;
+      padding: 9px 14px;
+      font-weight: 650;
+      font-size: 15px;
+      transition: transform 0.13s;
+    }
+    .key:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+    .key:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+    .key.cool,
+    select {
+      background: #e2d6ff;
+      box-shadow: 0 4px #9282bb;
+    }
+    select {
+      max-width: 118px;
+      padding: 8px 4px;
+      font-size: 14px;
+    }
+    .tools {
+      gap: 10px;
+      padding: 12px 13px 15px 7px;
+      flex-wrap: nowrap;
+    }
+    .info {
+      color: #d2eddf;
+      text-align: center;
+      min-height: 21px;
+      margin-top: 12px;
+      font-size: 15px;
+      max-width: 560px;
+    }
+    .piece:has(#feedback) {
+      height: 68px;
+    }
+    #feedback {
+      position: absolute;
+      width: 100%;
+      margin-top: 11px;
+    }
+    .info:empty {
+      display: none;
+    }
+    #ink path {
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+    #ink path:hover {
+      stroke: #fff8df;
+      stroke-width: 5;
+    }
+    #mat.pan {
+      cursor: grab;
+    }
+    #mat.pan .piece {
+      cursor: grab;
+    }
+    .menu {
+      position: absolute;
+      z-index: 12;
+      display: flex;
+      gap: 6px;
+      transform: translate(-50%, 0);
+      padding: 7px 8px 11px;
+      border-radius: 13px;
+      background: #302942;
+      box-shadow: 0 4px 10px #101f3166;
+      white-space: nowrap;
+      cursor: default;
+      align-items: center;
+    }
+    .menu button {
+      font-size: 14px;
+      padding: 6px 10px;
+    }
+    .sheet {
+      width: 277px;
+      background: #fff0d6;
+      color: var(--ink);
+      border-radius: 4px 6px 10px 3px;
+      box-shadow:
+        0 4px #caa983,
+        0 8px 10px #09283250;
+      padding: 14px 17px 17px;
+      transform: rotate(-1.6deg);
+    }
+    .sheet.reply {
+      background: #bde8d9;
+      box-shadow:
+        0 4px #73b5a6,
+        0 8px 10px #09283250;
+      transform: rotate(1.8deg);
+    }
+    .sheet small {
+      font-weight: 700;
+      font-size: 14px;
+      opacity: 0.74;
+    }
+    .sheet textarea {
+      display: block;
+      background: repeating-linear-gradient(transparent 0 30px, #4a426333 30px 31px);
+      border: none;
+      resize: none;
+      font:
+        21px/31px "Chalkboard SE",
+        "Comic Sans MS",
+        ui-rounded,
+        system-ui,
+        sans-serif;
+      color: inherit;
+      padding: 0;
+      width: 100%;
+      margin-top: 5px;
+      user-select: text;
+      touch-action: auto;
+    }
+    .sheet.note {
+      width: 176px;
+      background: #ffdd91;
+    }
+    .sheet.note textarea {
+      font-size: 17px;
+    }
+    .reveal {
+      width: 270px;
+      text-align: center;
+      font-size: 17px;
+      line-height: 1.55;
+    }
+    .reveal p {
+      margin: 8px 0;
+      color: var(--mint);
+    }
+    .piano {
+      display: flex;
+      align-items: start;
+      padding: 17px 18px 15px 8px;
+      gap: 9px;
+    }
+    .piano .grip {
+      align-self: center;
+    }
+    .keys {
+      display: flex;
+      position: relative;
+      height: 137px;
+    }
+    .keys button {
+      display: flex;
+      justify-content: center;
+      align-items: end;
+      width: 57px;
+      padding-bottom: 12px;
+      border-radius: 4px 4px 9px 9px;
+      height: 132px;
+      background: var(--chalk);
+      color: var(--ink);
+      font-weight: 650;
+      box-shadow: 0 5px #ceac98;
+      border: 1.4px solid #2c2947;
+    }
+    .keys .sharp {
+      width: 34px;
+      height: 77px;
+      position: absolute;
+      top: -1px;
+      background: #403454;
+      color: white;
+      box-shadow: 0 4px #14172e;
+      z-index: 1;
+      font-size: 13px;
+    }
+    .keys .on {
+      background: var(--sun);
+      color: var(--ink);
+      box-shadow: 0 2px #c77b49;
+      transform: translateY(3px);
+    }
+    .keys .sound {
+      background: var(--mint);
+    }
+    .input {
+      width: 190px;
+      padding: 8px 13px;
+    }
+    .input button {
+      padding: 3px 6px;
+    }
+    .input strong {
+      font-size: 16px;
+    }
+    .input .row {
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .input input {
+      display: block;
+      width: 100%;
+      accent-color: var(--sun);
+      cursor: pointer;
+    }
+    .input label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      padding: 2px 3px 4px;
+    }
+    .result {
+      text-align: center;
+      width: 196px;
+      padding: 18px;
+    }
+    .result output {
+      color: var(--sun);
+      display: block;
+      font-size: 30px;
+      font-weight: 700;
+    }
+    .result b {
+      display: block;
+      font-size: 17px;
+      margin: 6px 0;
+    }
+    .result meter {
+      width: 100%;
+      height: 18px;
+      accent-color: var(--mint);
+    }
+    @media (max-width: 540px) {
+      #mat {
+        height: 310px;
+      }
+      nav button {
+        padding: 5px 7px;
+        font-size: 13px;
+      }
+      nav,
+      .row {
+        gap: 4px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+
+    #desk {
+      background: var(--mat);
+      border-radius: 16px;
+      overflow: hidden;
+      color: var(--chalk);
+    }
+    #tutor {
+      padding: 14px 19px;
+      min-height: 91px;
+      width: auto;
+      gap: 12px;
+      background: #163f44;
+      box-shadow: inset 0 -1px #bde8d920;
+    }
+    #tutor strong {
+      font-size: clamp(18px, 2.8vw, 23px);
+      line-height: 1.22;
+    }
+    #tutor span {
+      font-size: 15px;
+      margin-top: 5px;
+    }
+    #mat {
+      height: clamp(350px, 52vw, 605px);
+      border-radius: 0;
+      overflow: clip;
+    }
+    #takes {
+      display: flex;
+      align-items: center;
+      padding: 11px 16px 14px;
+      gap: 10px;
+      background: #163f44;
+      box-shadow: inset 0 1px #bde8d925;
+    }
+    #takes button {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      min-height: 37px;
+    }
+    #versions {
+      display: flex;
+      gap: 5px;
+      flex: 1;
+      overflow: auto;
+    }
+    #versions button {
+      color: #c1dfd7;
+    }
+    #versions [aria-pressed="true"] {
+      background: #316064;
+      color: white;
+    }
+    #branch {
+      border: 1px dashed #93c8bcaa;
+      color: var(--mint);
+    }
+    #finish {
+      background: var(--sun);
+      color: var(--ink);
+      box-shadow: 0 3px #be794c;
+    }
+    #takes button:hover {
+      filter: brightness(1.12);
+      background-color: #306267;
+    }
+    #finish:hover {
+      background: #ffdf92 !important;
+    }
+    .socket {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      top: 39px;
+      width: 36px;
+      height: 40px;
+      cursor: crosshair;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+    }
+    .socket:before {
+      content: "";
+      width: 13px;
+      height: 13px;
+      border: 3px solid #efdfbf;
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 2px #203740,
+        0 3px 4px #0f292b9c;
+      background: #36344c;
+      transition:
+        transform 0.15s,
+        background 0.15s;
+    }
+    .socket:hover:before,
+    .socket.hot:before,
+    .machine.picked .socket:before {
+      background: var(--sun);
+      transform: scale(1.26);
+      border-color: #fff6d8;
+    }
+    .machine.target {
+      background: #a1e5c81a;
+      outline: 2px solid var(--mint);
+    }
+    .machine .socket.full:before {
+      background: var(--lilac);
+    }
+    .machine .socket.hot:before {
+      background: var(--mint);
+    }
+    #preview {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+    #preview svg {
+      overflow: visible;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+    #preview path {
+      stroke: #ffdd97;
+      stroke-linecap: round;
+      stroke-width: 5;
+      fill: none;
+      stroke-dasharray: 8 7;
+    }
+    #art .erase {
+      stroke: #ff957f !important;
+      stroke-width: 7;
+      opacity: 1;
+    }
+    #past {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+    }
+    #past .frozen {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.87;
+    }
+    #past .frozen * {
+      pointer-events: none !important;
+    }
+    #past .drawing {
+      overflow: visible;
+      position: absolute;
+    }
+    #past .frozen .piece {
+      cursor: default;
+    }
+    #past .frozen .wire {
+      visibility: hidden;
+    }
+    #past .plank:has(select) {
+      white-space: nowrap;
+    }
+    #past .frozen textarea {
+      overflow: hidden;
+    }
+    #mat.summary {
+      cursor: default;
+    }
+    #mat.summary #world {
+      visibility: hidden;
+    }
+    #mat.summary #past .frozen {
+      opacity: 1;
+    }
+    #sceneLabels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 16;
+      overflow: hidden;
+    }
+    #sceneLabels button {
+      pointer-events: auto;
+      position: absolute;
+      transform: translateX(-50%);
+      color: var(--chalk);
+      background: #14363c;
+      border: 1px solid #78afab66;
+      box-shadow: 0 3px 0 #102e37;
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    #sceneLabels button:hover {
+      border-color: var(--sun);
+    }
+    #sceneLabels button:after {
+      content: " ↗";
+      color: var(--sun);
+    }
+    #tutor.done svg {
+      animation: hop 0.85s ease-in-out;
+    }
+    @keyframes hop {
+      0%,
+      100% {
+        transform: none;
+      }
+      40% {
+        transform: translate(4px, -8px) rotate(-12deg);
+      }
+    }
+    @media (max-width: 540px) {
+      #tutor {
+        padding: 13px 12px;
+        align-items: flex-start;
+        gap: 7px;
+        min-height: 105px;
+      }
+      #tutor svg {
+        width: 44px;
+        height: 44px;
+      }
+      #tutor span {
+        font-size: 14px;
+      }
+      #mat {
+        height: 364px;
+      }
+      #takes {
+        padding: 8px 8px 11px;
+        gap: 6px;
+      }
+      #takes button {
+        font-size: 13px;
+        padding: 7px 8px;
+      }
+      .socket {
+        width: 49px;
+        height: 52px;
+      }
+      .socket:before {
+        width: 17px;
+        height: 17px;
+      }
+      .machine b {
+        font-size: 19px;
+      }
+      #guide {
+        font-size: 12px;
+      }
+      #sceneLabels button {
+        font-size: 12px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #tutor.done svg {
+        animation: none;
+      }
+    }
+
+    .compact #mat {
+      height: clamp(345px, 106vw, 540px);
+    }
+    .compact .shelf {
+      width: auto;
+      display: flex;
+      align-items: center;
+      padding: 5px 12px;
+      gap: 12px;
+    }
+    .compact .shelf .grip {
+      transform: none;
+    }
+    .compact .shelf button {
+      font-size: 17px;
+      min-width: 80px;
+    }
+    .compact .key,
+    .compact select {
+      font-size: 17px;
+      min-height: 44px;
+    }
+    .compact .tools {
+      gap: 7px;
+    }
+    .compact .tools .key {
+      padding: 9px;
+    }
+    .compact .machine b {
+      font-size: 19px;
+    }
+    .compact .info {
+      font-size: 18px;
+    }
+    .compact #tutor strong {
+      font-size: 18px;
+    }
+    .compact .keys button {
+      font-size: 18px;
+    }
+    .compact .sheet {
+      width: 326px;
+    }
+    .compact .sheet textarea {
+      font-size: 23px;
+    }
+  </style>
+  <main>
+    <nav aria-label="Move the camera">
+      <div class="row" id="places"></div>
+      <div class="row">
+        <button id="pan" aria-pressed="false" title="Drag to pan instead of drawing">Pan</button
+        ><button id="undo">↶ Undo</button><button id="fit">Fit</button
+        ><button id="minus" aria-label="Zoom out">−</button
+        ><button id="plus" aria-label="Zoom in">+</button>
+      </div>
+    </nav>
+    <div id="desk">
+      <div id="tutor" class="ask" aria-live="polite"></div>
+      <section id="mat" aria-label="Lesson desk">
+        <div id="past"></div>
+        <div id="world">
+          <svg id="art" width="1" height="1">
+            <defs>
+              <g id="server">
+                <path d="M-55 -29l11 -10h88l11 10v56l-7 7h-96l-7-7z" fill="#e58d47" />
+                <rect x="-55" y="-30" width="110" height="56" rx="8" fill="#ffce77" />
+                <rect x="-44" y="-21" width="88" height="17" rx="4" fill="#463350" />
+                <rect x="-44" y="3" width="88" height="17" rx="4" fill="#463350" />
+                <path
+                  d="M-33 -12h31M-33 12h31"
+                  stroke="#9683ab"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                />
+                <g fill="#9de4be">
+                  <circle cx="33" cy="-12" r="3.5" />
+                  <circle cx="33" cy="12" r="3.5" />
+                </g>
+              </g>
+              <g id="laptop">
+                <rect x="-51" y="-38" width="102" height="70" rx="9" fill="#96dbc8" />
+                <rect x="-43" y="-30" width="86" height="54" rx="4" fill="#20334a" />
+                <path d="M-65 30h130l-6 10h-118z" fill="#58afaa" />
+                <path d="M-65 30l10-6h110l10 6z" fill="#c6f4d8" />
+                <path
+                  d="M-17 -13l10 10-10 10M0 7h15"
+                  stroke="#92e7cd"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  fill="none"
+                />
+              </g>
+              <g id="db">
+                <path d="M-44-26h88v52a44 14 0 0 1-88 0z" fill="#ab82dc" />
+                <path
+                  d="M-44-10a44 14 0 0 0 88 0M-44 9a44 14 0 0 0 88 0"
+                  fill="none"
+                  stroke="#664685"
+                  stroke-width="4"
+                />
+                <ellipse cy="-26" rx="44" ry="15" fill="#e4caff" />
+                <path d="M-33-10v6m0 12v6m0 11v6" stroke="#eddbff" stroke-width="5" />
+              </g>
+            </defs>
+            <g id="ink"></g>
+            <g id="links"></g>
+            <g id="trip"></g>
+            <path id="line" stroke="#ffe3a3" stroke-width="3" fill="none" stroke-linecap="round" />
+          </svg>
+          <div id="items"></div>
+          <div id="menu"></div>
+          <div id="preview"></div>
+        </div>
+      </section>
+      <div id="takes">
+        <div id="versions" aria-label="Lesson takes"></div>
+        <button id="branch" title="Keep this version and experiment beside it">＋ New take</button>
+        <button id="finish">Wrap up ↗</button>
+      </div>
+    </div>
+    <footer>
+      <span id="guide"
+        >Draw anywhere · Scribble across a cable to erase it · Right-drag to pan · Scroll to zoom</span
+      >
+    </footer>
+  </main>
+  <template id="bird"
+    ><svg xmlns="http://www.w3.org/2000/svg" width="62" height="62" viewBox="0 0 128 128">
+      <title>Flawlezz folded bird</title>
+
+      <g transform="translate(14 16)">
+        <path fill="#55cbb6" d="M61 43 53 12 42 33 48 57Z" />
+        <path fill="#f5803b" d="M2 61 48 57 65 72 22 72Z" />
+        <path fill="#e8573c" d="M48 57 65 72 18 87Z" />
+        <path fill="#ffb331" d="M18 8 61 43 65 72 48 57Z" />
+        <path fill="#ffdc6a" d="M18 8 61 43 48 57Z" />
+        <path fill="#f68230" d="M61 43 77 21 89 29 65 72Z" />
+        <path fill="#ffcb45" d="M77 21 89 29 61 43Z" />
+        <path fill="#ff7154" d="M89 29 99 38 86 36Z" />
+        <circle cx="79" cy="30" r="2.4" fill="#35213b" />
+      </g>
+    </svg>
+  </template>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const mat = $("mat"),
+      world = $("world"),
+      still = matchMedia("(prefers-reduced-motion: reduce)");
+    const places = ["Network", "Spanish", "Music", "AI"];
+    const base = (i) => ({ x: (i % 2) * 900, y: Math.floor(i / 2) * 615 });
+    const kinds = {
+      laptop: "Laptop",
+      server: "Server",
+      db: "Database",
+      note: "Note",
+      reply: "Reply",
+      input: "Input",
+      keys: "Keyboard",
+    };
+    const icons = { note: "✎", reply: "¿?", input: "±", keys: "♫" };
+    const questions = [
+      [
+        "How does a request get there and back?",
+        "Drag from a socket to another machine. Draw a loop to add one.",
+      ],
+      ["What did you do yesterday?", "Write back to Lucía. Try a second reply and compare the two."],
+      [
+        "What changes if you lower one note?",
+        "Play the chord. Tap E to lift it, then try D♯ in its place.",
+      ],
+      [
+        "When will this neuron switch on?",
+        "Change a weight. The neuron fires when the weighted sum reaches 1.",
+      ],
+    ];
+    const shelves = [
+      ["laptop", "server", "db", "note"],
+      ["reply", "note"],
+      ["keys", "note"],
+      ["input", "note"],
+    ];
+    const notes = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B", "C′"];
+    let loop = null,
+      serial = 0,
+      selected = null,
+      page = 0,
+      historyLog = [],
+      gesture = null,
+      space = false;
+    let state = { items: [], links: [], ink: [], from: 0, to: 0 };
+    const items = (type) => state.items.filter((m) => m.kind === type);
+    const machines = () => state.items.filter((m) => ["laptop", "server", "db"].includes(m.kind));
+    const get = (id) => state.items.find((m) => m.id === id);
+    const element = (m) => $("m" + m.id);
+    function create(kind, x, y, options = {}) {
+      const subject =
+        {
+          laptop: 0,
+          server: 0,
+          db: 0,
+          send: 0,
+          spanish: 1,
+          reply: 1,
+          example: 1,
+          keys: 2,
+          input: 3,
+          result: 3,
+        }[kind] ?? page;
+      const m = { kind, subject, id: ++serial, x, y, ...options };
+      if (kind === "keys") m.pressed = [0, 4, 7];
+      if (kind === "input") {
+        m.value ??= 0.5;
+        m.weight ??= 1;
+      }
+      state.items.push(m);
+      return m;
+    }
+    for (let i = 0; i < 4; i++) {
+      const p = base(i);
+
+      create("shelf", p.x + 696, p.y + 247, { i });
+    }
+    state.from = create("laptop", 112, 230).id;
+    create("server", 331, 157);
+    state.to = create("db", 548, 230).id;
+    create("send", 330, 392);
+    create("spanish", 1065, 192, { text: "Ayer fui al mercado. ¿Y tú?", title: "Lucía" });
+    create("reply", 1370, 253, { text: "Ayer ", title: "You" });
+    create("example", 1065, 367);
+    create("keys", 324, 849);
+    create("input", 1064, 790, { value: 0.8, weight: 1 });
+    create("input", 1064, 966, { value: 0.6, weight: -0.5 });
+    create("result", 1390, 877);
+
+    // Versions own independent state and undo stacks. Only the active one accepts
+    // input. Neighbouring copies share the camera so the move has a destination.
+    const takes = [];
+    let take = 0,
+      summary = false,
+      details = [];
+    const stride = 1860;
+    const compact = mat.clientWidth < 535;
+    const labels = document.createElement("div");
+    labels.id = "sceneLabels";
+    mat.append(labels);
+
+    function tutor(title, detail) {
+      const host = $("tutor");
+      host.classList.toggle("done", summary);
+      if (!host.children.length)
+        host.innerHTML = $("bird").innerHTML + "<div><strong></strong><span></span></div>";
+      host.querySelector("strong").textContent = title;
+      host.querySelector("span").textContent = detail;
+    }
+    function orientation() {
+      $("guide").textContent = compact
+        ? "Pinch to zoom · Two fingers to pan · Scribble across a cable to erase it"
+        : "Draw anywhere · Scribble across a cable to erase it · Right-drag to pan · Scroll to zoom";
+      if (!summary) tutor(...questions[page]);
+      $("branch").hidden = summary;
+      $("finish").textContent = summary ? "Back to desk" : "Wrap up ↗";
+      $("undo").disabled = summary || !historyLog.length;
+      $("versions").replaceChildren();
+      takes.forEach((v, i) => {
+        const b = document.createElement("button");
+        b.textContent = "Take " + (i + 1);
+        b.setAttribute("aria-pressed", String(i === take && !summary));
+        b.onclick = () => activate(i, page);
+        $("versions").append(b);
+        if (i === take) $("versions").scrollLeft = b.offsetLeft - $("versions").offsetLeft;
+      });
+    }
+    function freeze() {
+      const el = document.createElement("div");
+      el.className = "frozen";
+      el.inert = true;
+      const art = $("art").cloneNode(true);
+      art.classList.add("drawing");
+      art.querySelector("defs").remove();
+      art.querySelector("#trip").replaceChildren();
+      const parts = $("items").cloneNode(true);
+      // Clone current form properties as well as the original attributes.
+      parts
+        .querySelectorAll("select")
+        .forEach((v, j) => (v.selectedIndex = $("items").querySelectorAll("select")[j].selectedIndex));
+      el.append(art, parts);
+      el.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+      el.querySelectorAll(".picked,.target,.dragging").forEach((n) =>
+        n.classList.remove("picked", "target", "dragging"),
+      );
+      return el;
+    }
+    function capture() {
+      takes[take] = {
+        state,
+        historyLog,
+        view: freeze(),
+        page,
+        seen: new Set(takes[take]?.seen || [page]),
+      };
+    }
+    function markWork() {
+      takes[take]?.seen.add(page);
+    }
+    function addScene(i, x, y) {
+      const view = takes[i].view.cloneNode(true);
+      view
+        .querySelectorAll("select")
+        .forEach(
+          (v, j) => (v.selectedIndex = takes[i].view.querySelectorAll("select")[j].selectedIndex),
+        );
+      view.style.left = x + "px";
+      view.style.top = y + "px";
+      $("past").append(view);
+      return view;
+    }
+    function tag(i, j, x, y) {
+      const b = document.createElement("button");
+      b.textContent = "Take " + (i + 1) + (summary && details.length > 0 ? " · " + places[j] : "");
+      b.onclick = () => activate(i, j);
+      labels.append(b);
+      details.push({ b, x, y });
+    }
+    function clearViews() {
+      $("past").replaceChildren();
+      labels.replaceChildren();
+      details = [];
+    }
+    function showNeighbours() {
+      clearViews();
+      for (let i = 0; i < takes.length; i++)
+        if (i !== take) {
+          const x = (i - take) * stride;
+          addScene(i, x, 0);
+          for (let j = 0; j < 4; j++) {
+            const p = base(j);
+            tag(i, j, x + p.x + deskWidth / 2, p.y + 52);
+          }
+        }
+    }
+    function activate(i, j, instant = false) {
+      if (gesture) return;
+      cancelAnimationFrame(flight);
+      if (!summary) capture();
+      stopTrip();
+      const old = take;
+      const start = details.find((o) => o.b.dataset.idx === i + "-" + j);
+      if (summary && start) {
+        camera = { ...camera, x: camera.x + start.dx * camera.k, y: camera.y + start.dy * camera.k };
+      } else if (!summary) {
+        camera = { ...camera, x: camera.x + (i - old) * stride * camera.k };
+      }
+      summary = false;
+      mat.classList.remove("summary");
+      world.inert = false;
+      take = i;
+      state = takes[i].state;
+      historyLog = takes[i].historyLog;
+      loop = null;
+      selected = null;
+      render();
+      showNeighbours();
+      visit(j, instant);
+    }
+    function branch() {
+      if (gesture || summary || pinch) return;
+      markWork();
+      takes.push({ state: copy(), historyLog: [], seen: new Set([page]), page });
+      activate(takes.length - 1, page);
+    }
+
+    // The final camera frames what was made. Keep connected objects together,
+    // including work dragged beyond its original area.
+    function recapScene(i, j) {
+      const view = addScene(i, 0, 0),
+        saved = takes[i].state;
+      const keep = [];
+      const pieces = [...view.querySelectorAll(".piece")];
+      pieces.forEach((piece, n) => {
+        const m = saved.items[n];
+        if (m.subject !== j || ["shelf", "send"].includes(m.kind)) piece.remove();
+        else keep.push(piece);
+      });
+      for (const path of view.querySelectorAll(".drawing path")) {
+        const k = path.dataset.ink;
+        const subject = k !== undefined ? saved.ink[k].subject : path.hasAttribute("data-ai") ? 3 : 0;
+        if (subject !== j || path.classList.contains("wire")) path.remove();
+        else keep.push(path);
+      }
+      const anchor = view.getBoundingClientRect();
+      if (!keep.length) {
+        const p = base(j);
+        return { i, j, view, width: 1, height: 1, cx: p.x + deskWidth / 2, cy: p.y + deskHeight / 2 };
+      }
+      const bounds = keep.map((el) => el.getBoundingClientRect());
+      const left = Math.min(...bounds.map((r) => r.left)),
+        top = Math.min(...bounds.map((r) => r.top));
+      const width = (Math.max(...bounds.map((r) => r.right)) - left) / camera.k;
+      const height = (Math.max(...bounds.map((r) => r.bottom)) - top) / camera.k;
+      return {
+        i,
+        j,
+        view,
+        width,
+        height,
+        cx: (left - anchor.left) / camera.k + width / 2,
+        cy: (top - anchor.top) / camera.k + height / 2,
+      };
+    }
+    function closingLine(scenes) {
+      const subject = scenes.at(-1).j;
+      if (scenes.some((s) => s.j !== subject))
+        return "Your work across " + new Set(scenes.map((s) => s.j)).size + " subjects";
+      if (subject === 0) {
+        const snapshots = scenes.map((s) => takes[s.i].state);
+        const initial = snapshots[0],
+          final = snapshots.at(-1);
+        if (initial.from === final.from && initial.to === final.to) {
+          const before = path(initial),
+            after = path(final);
+          if (before.length && after.length && before.length !== after.length) {
+            return (
+              "The round trip went from " +
+              2 * (before.length - 1) +
+              " hops to " +
+              2 * (after.length - 1) +
+              "."
+            );
+          }
+          if (!before.length && after.length) return "You opened a route between the two machines.";
+        }
+        const counts = scenes.map((o) => takes[o.i].state.links.filter((l) => !l.off).length);
+        const first = counts[0],
+          last = counts.at(-1);
+        if (first !== last)
+          return "From " + first + " active " + (first === 1 ? "cable" : "cables") + " to " + last + ".";
+        if (scenes.length > 1) return "Your network in " + scenes.length + " takes";
+        return last
+          ? "Your network · " + last + (last === 1 ? " cable" : " cables")
+          : "Your network sketch";
+      }
+      if (subject === 1) return "Your Spanish conversation";
+      if (subject === 2)
+        return (
+          "Your notes · " +
+          (items("keys")[0]
+            ?.pressed.map((k) => notes[k])
+            .join("  ") || "keyboard")
+        );
+      return "Your neuron · " + items("input").length + " inputs";
+    }
+    function overview() {
+      if (gesture || pinch) return;
+      if (summary) return activate(take, page);
+      capture();
+      stopTrip();
+      clearViews();
+      summary = true;
+      mat.classList.add("summary");
+      world.inert = true;
+      const scenes = takes.flatMap((v, i) => [...v.seen].map((j) => recapScene(i, j)));
+      if (!scenes.length) scenes.push(recapScene(take, page));
+      const columns = compact
+        ? Math.max(1, Math.round(Math.sqrt(scenes.length * 0.52)))
+        : Math.ceil(Math.sqrt(scenes.length));
+      const rows = Math.ceil(scenes.length / columns);
+      const current =
+        scenes[
+          Math.max(
+            0,
+            scenes.findIndex((s) => s.i === take && s.j === page),
+          )
+        ];
+      const width = Math.max(500, ...scenes.map((s) => s.width)),
+        height = Math.max(220, ...scenes.map((s) => s.height));
+      const w = width + 95,
+        h = height + 156;
+      const idx = scenes.indexOf(current);
+      const left = current.cx - (idx % columns) * w,
+        top = current.cy - Math.floor(idx / columns) * h;
+      scenes.forEach(({ i, j, view, cx, cy }, n) => {
+        const x = left + (n % columns) * w,
+          y = top + Math.floor(n / columns) * h;
+        view.style.left = x - cx + "px";
+        view.style.top = y - cy + "px";
+        tag(i, j, x, y - height / 2 - 47);
+        const label = details.at(-1);
+        label.b.textContent = "Take " + (i + 1) + " · " + places[j];
+        label.b.dataset.idx = i + "-" + j;
+        label.dx = x - cx;
+        label.dy = y - cy;
+      });
+      orientation();
+      tutor(closingLine(scenes), "Open a take to keep exploring, or leave it here for today.");
+      $("guide").textContent =
+        "Select a label to return to that point. Changes stay here until you reload.";
+      const k = Math.min(
+        mat.clientWidth / (columns * w),
+        mat.clientHeight / (rows * h + 84),
+        (mat.clientWidth / deskWidth) * 0.9,
+      );
+      focusOn(left + ((columns - 1) * w) / 2, top + ((rows - 1) * h) / 2 - 22, k);
+    }
+    $("branch").onclick = branch;
+    $("finish").onclick = overview;
+
+    const deskWidth = compact ? 526 : 772,
+      deskHeight = compact ? 548 : 393;
+    function placeMobile() {
+      if (!compact) return;
+      document.querySelector("main").classList.add("compact");
+      const place = (kind, i, x, y) => Object.assign(items(kind)[i], { x, y });
+      items("shelf").forEach((m, i) => Object.assign(m, { x: base(i).x + 263, y: base(i).y + 534 }));
+      place("laptop", 0, 91, 251);
+      place("server", 0, 261, 135);
+      place("db", 0, 429, 251);
+      place("send", 0, 263, 390);
+      place("spanish", 0, 1106, 158);
+      place("reply", 0, 1210, 333);
+      place("example", 0, 1020, 440);
+      place("keys", 0, 263, 885);
+      place("input", 0, 1025, 787);
+      place("input", 1, 1025, 970);
+      place("result", 0, 1282, 872);
+    }
+
+    const sides = [-1, 1];
+    const radius = (m) => (m.kind === "laptop" ? 52 : m.kind === "db" ? 36 : 44);
+    function socket(m, side) {
+      return { x: m.x + side * radius(m), y: m.y - 12 };
+    }
+    function sockets(m) {
+      return sides
+        .map(
+          (side) =>
+            '<span class="socket" data-side="' +
+            side +
+            '" title="Drag to connect" style="left:calc(50% + ' +
+            side * radius(m) +
+            'px)"></span>',
+        )
+        .join("");
+    }
+    function cable(a, b, from, to) {
+      from ??= a.x <= b.x ? 1 : -1;
+      to ??= -from;
+      const p = socket(a, from),
+        q = socket(b, to);
+      const bend = Math.max(35, Math.min(118, Math.hypot(q.x - p.x, q.y - p.y) * 0.45));
+      return (
+        "M" +
+        p.x +
+        " " +
+        p.y +
+        " C" +
+        (p.x + from * bend) +
+        " " +
+        p.y +
+        " " +
+        (q.x + to * bend) +
+        " " +
+        q.y +
+        " " +
+        q.x +
+        " " +
+        q.y
+      );
+    }
+    function clearCable() {
+      $("preview").replaceChildren();
+      mat
+        .querySelectorAll("#items .hot,#items .target,#art .erase")
+        .forEach((el) => el.classList.remove("hot", "target", "erase"));
+    }
+    function pull(g, q) {
+      clearCable();
+      const b = near(q);
+      g.target = b && b !== g.m ? b : null;
+      const p = socket(g.m, g.side);
+      const port = (m) =>
+        element(m).querySelector('[data-side="' + (m === g.m ? g.side : g.endSide) + '"]');
+      let d = "M" + p.x + " " + p.y + " Q" + (p.x + g.side * 58) + " " + p.y + " " + q.x + " " + q.y;
+      port(g.m).classList.add("hot");
+      if (g.target) {
+        g.endSide = Math.abs(q.x - b.x) > 20 ? Math.sign(q.x - b.x) : b.x > p.x ? -1 : 1;
+        element(b).querySelector(".machine").classList.add("target");
+        port(b).classList.add("hot");
+        d = cable(g.m, b, g.side, g.endSide);
+      }
+      $("preview").innerHTML = '<svg width="1" height="1"><path d="' + d + '"/></svg>';
+    }
+    // Require repeated crossings of one stroke. A loop or a single line across
+    // an existing wire is a drawing, even when it ends close to the wire.
+    function scratched(g, end) {
+      // Sample each candidate only once per gesture and test new segments only.
+      const points = g.points;
+      if (end) points.push(end);
+      if (points.length < 5) return;
+      g.targets ??= [...document.querySelectorAll('#links path[id^="cable"],#ink path')].map((path) => ({
+        path,
+        bounds: path.getBBox(),
+        count: 0,
+        last: 0,
+      }));
+      const hit = (a, b, c, d) => {
+        const x = b.x - a.x,
+          y = b.y - a.y,
+          u = d.x - c.x,
+          v = d.y - c.y,
+          det = x * v - y * u;
+        if (!det) return false;
+        const t = ((c.x - a.x) * v - (c.y - a.y) * u) / det,
+          r = ((c.x - a.x) * y - (c.y - a.y) * x) / det;
+        return t > 0 && t <= 1 && r >= 0 && r <= 1;
+      };
+      const first = g.checked ?? 1;
+      g.checked = points.length;
+      for (const target of g.targets) {
+        const { path, bounds } = target;
+        for (let i = first; i < points.length; i++) {
+          const a = points[i - 1],
+            b = points[i];
+          if (
+            Math.min(a.x, b.x) > bounds.x + bounds.width ||
+            Math.max(a.x, b.x) < bounds.x ||
+            Math.min(a.y, b.y) > bounds.y + bounds.height ||
+            Math.max(a.y, b.y) < bounds.y
+          )
+            continue;
+          if (!target.samples) {
+            const length = path.getTotalLength(),
+              steps = Math.min(320, Math.ceil(length / 4));
+            if (!steps) break;
+            target.samples = Array.from({ length: steps + 1 }, (_, n) =>
+              path.getPointAtLength((length * n) / steps),
+            );
+          }
+          let c = target.samples[0];
+          for (let index = 1; index < target.samples.length; index++) {
+            const d = target.samples[index];
+            const { last, lastPoint } = target;
+            if (hit(a, b, c, d)) {
+              const direction = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x);
+              if (
+                !last ||
+                (last * direction < 0 && Math.hypot(b.x - lastPoint.x, b.y - lastPoint.y) * camera.k > 8)
+              ) {
+                target.last = direction;
+                target.lastPoint = b;
+                if (++target.count >= 4) return path;
+              }
+              break;
+            }
+            c = d;
+          }
+        }
+      }
+    }
+    const contacts = new Map();
+    let pinch = null;
+    function fingers() {
+      const [a, b] = [...contacts.values()];
+      return {
+        x: (a.x + b.x) / 2,
+        y: (a.y + b.y) / 2,
+        d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+      };
+    }
+    function touchStart(e) {
+      if (e.pointerType !== "touch") return;
+      contacts.set(e.pointerId, point(e));
+      if (contacts.size === 2) {
+        cancelGesture();
+        cancelAnimationFrame(flight);
+        const mid = fingers();
+        pinch = { anchor: local(mid), d: mid.d, k: camera.k };
+        for (const id of contacts.keys()) mat.setPointerCapture(id);
+      }
+    }
+    function touchMove(e) {
+      if (!contacts.has(e.pointerId)) return;
+      contacts.set(e.pointerId, point(e));
+      if (!pinch || contacts.size !== 2) return;
+      const mid = fingers(),
+        k = Math.min(3, Math.max(0.16, (pinch.k * mid.d) / pinch.d));
+      camera = { x: mid.x - pinch.anchor.x * k, y: mid.y - pinch.anchor.y * k, k };
+      paint();
+    }
+    function touchEnd(e) {
+      contacts.delete(e.pointerId);
+      if (!contacts.size) pinch = null;
+    }
+    mat.addEventListener("pointerdown", touchStart, true);
+    mat.addEventListener("pointermove", touchMove, true);
+    window.addEventListener("pointerup", touchEnd, true);
+    window.addEventListener("pointercancel", touchEnd, true);
+    const copy = () => structuredClone(state);
+    function remember(before = copy()) {
+      markWork();
+      historyLog.push(before);
+      if (historyLog.length > 70) historyLog.shift();
+      $("undo").disabled = false;
+    }
+    function change(fn) {
+      remember();
+      stopTrip();
+      fn();
+      selected = null;
+      loop = null;
+      render();
+    }
+    function undo() {
+      if (summary || !historyLog.length || gesture) return;
+      stopTrip();
+      state = historyLog.pop();
+      selected = null;
+      loop = null;
+      render();
+    }
+    function machineName(m) {
+      const list = items(m.kind);
+      return kinds[m.kind] + (list.length > 1 ? " " + (list.indexOf(m) + 1) : "");
+    }
+    function icon(kind, width = 108) {
+      if (icons[kind]) return '<span class="cap">' + icons[kind] + "</span>";
+      return (
+        '<svg viewBox="-66 -46 132 92" width="' +
+        width +
+        '" height="' +
+        width * 0.697 +
+        '" aria-hidden="true"><use href="#' +
+        kind +
+        '"/></svg>'
+      );
+    }
+    const grip = '<span class="grip" aria-hidden="true"></span>';
+    const key = (label, action, cool = false) =>
+      '<button data-op="' + action + '" class="key' + (cool ? " cool" : "") + '">' + label + "</button>";
+    function toolRow(buttons) {
+      return '<div class="row plank tools">' + grip + buttons + "</div>";
+    }
+    function content(m) {
+      switch (m.kind) {
+        case "shelf":
+          return (
+            '<div class="plank shelf">' +
+            grip +
+            shelves[m.i]
+              .map(
+                (k) =>
+                  '<button data-add="' +
+                  k +
+                  '" title="Drag onto the desk or click to add">' +
+                  icon(k, 53) +
+                  kinds[k] +
+                  "</button>",
+              )
+              .join("") +
+            "</div>"
+          );
+        case "send": {
+          function picker(k) {
+            return (
+              '<select aria-label="' +
+              (k === "from" ? "Start" : "Destination") +
+              '" data-end="' +
+              k +
+              '">' +
+              machines()
+                .map(
+                  (a) =>
+                    '<option value="' +
+                    a.id +
+                    '" ' +
+                    (a.id === state[k] ? "selected" : "") +
+                    ">" +
+                    machineName(a) +
+                    "</option>",
+                )
+                .join("") +
+              "</select>"
+            );
+          }
+          return (
+            toolRow(
+              picker("from") +
+                " → " +
+                picker("to") +
+                key("Send ↗", "send") +
+                key("Show me", "model", true),
+            ) + '<div role="status" id="feedback" class="info"></div>'
+          );
+        }
+        case "spanish":
+        case "reply":
+        case "note":
+          return (
+            '<div class="sheet ' +
+            m.kind +
+            '"><small>' +
+            (m.title || (m.kind === "reply" ? "Another take" : "My notes")) +
+            '</small><textarea rows="3" aria-label="' +
+            (m.title || kinds[m.kind]) +
+            '" placeholder="Write here…"></textarea></div>'
+          );
+        case "example":
+          return (
+            '<div class="reveal">' +
+            key(m.open ? "Put away" : "Another way to ask", "example", true) +
+            (m.open ? "<p>¿Qué hiciste ayer?<br>What did you do yesterday?</p>" : "") +
+            "</div>"
+          );
+        case "keys": {
+          let white = 0;
+          const keyboard = notes
+            .map((n, k) => {
+              const sharp = n.includes("♯");
+              if (!sharp) white++;
+              const on = m.pressed.includes(k);
+              return (
+                '<button data-tone="' +
+                k +
+                '" style="left:' +
+                (white * 57 - 17) +
+                'px" aria-pressed="' +
+                on +
+                '" class="' +
+                (sharp ? "sharp " : "") +
+                (on ? "on" : "") +
+                '">' +
+                n +
+                "</button>"
+              );
+            })
+            .join("");
+          return (
+            '<div class="plank piano">' +
+            grip +
+            '<div class="keys">' +
+            keyboard +
+            '</div></div><div style="justify-content:center;margin-top:18px;gap:12px" class="row">' +
+            key("▶ Together", "together") +
+            key("One by one", "arpeggio", true) +
+            key("Clear", "clear", true) +
+            '</div><div role="status" class="info"></div>'
+          );
+        }
+        case "input":
+          return (
+            '<div class="plank input"><div class="row">' +
+            grip +
+            "<strong>Input " +
+            (items("input").indexOf(m) + 1) +
+            '</strong><button data-op="remove" aria-label="Remove input">×</button></div>' +
+            ["value", "weight"]
+              .map(
+                (k) =>
+                  "<label>" +
+                  (k === "weight" ? "Weight" : "Signal") +
+                  '<output></output></label><input aria-label="' +
+                  k +
+                  '" data-param="' +
+                  k +
+                  '" type="range" min="' +
+                  (k === "weight" ? -2 : 0) +
+                  '" max="' +
+                  (k === "weight" ? 2 : 1) +
+                  '" step=".1" value="' +
+                  m[k] +
+                  '">',
+              )
+              .join("") +
+            "</div>"
+          );
+        case "result":
+          return '<div class="plank result">Weighted sum<output></output><meter min="0" max="1"></meter><b></b><small></small></div>';
+        default:
+          return (
+            '<div role="button" tabindex="0" aria-label="' +
+            machineName(m) +
+            '" class="machine ' +
+            (m.off ? "off" : "") +
+            '">' +
+            sockets(m) +
+            icon(m.kind) +
+            "<b>" +
+            machineName(m) +
+            "</b></div>"
+          );
+      }
+    }
+    function position(m) {
+      let e = element(m);
+      e.style.left = m.x + "px";
+      e.style.top = m.y + "px";
+    }
+    function populate(el, m) {
+      el.innerHTML = content(m);
+      const ta = el.querySelector("textarea");
+      if (ta) {
+        ta.value = m.text || "";
+        ta.onfocus = () => {
+          ta.before = copy();
+        };
+        ta.oninput = () => {
+          if (ta.before) {
+            remember(ta.before);
+            ta.before = null;
+          }
+          m.text = ta.value;
+        };
+      }
+      el.querySelectorAll("input").forEach((slider) => {
+        slider.oninput = () => {
+          if (!slider.writing) {
+            remember();
+            slider.writing = true;
+          }
+          m[slider.dataset.param] = +slider.value;
+          neuron();
+        };
+        slider.onchange = () => (slider.writing = false);
+      });
+      el.querySelectorAll("select").forEach((select) => {
+        select.onchange = () =>
+          change(() => {
+            let k = select.dataset.end,
+              other = k === "from" ? "to" : "from",
+              id = +select.value;
+            if (state[other] === id) state[other] = state[k];
+            state[k] = id;
+          });
+      });
+    }
+    function render() {
+      $("items").replaceChildren();
+      for (let m of state.items) {
+        const el = document.createElement("div");
+        el.className = "piece";
+        el.id = "m" + m.id;
+        el.dataset.id = m.id;
+        $("items").append(el);
+        populate(el, m);
+        position(m);
+      }
+      $("ink").innerHTML = state.ink
+        .map(
+          ({ d }, i) =>
+            '<path data-ink="' +
+            i +
+            '" stroke="#ffe3a3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" d="' +
+            d +
+            '"/>',
+        )
+        .join("");
+      $("undo").disabled = !historyLog.length;
+      drawLinks();
+      neuron();
+      menu();
+    }
+    function neuron() {
+      let sum = 0;
+      let terms = items("input").map((m) => {
+        const values = element(m).querySelectorAll("output");
+        values[0].textContent = m.value.toFixed(1);
+        values[1].textContent = m.weight.toFixed(1);
+        sum += m.value * m.weight;
+        return (m.value * m.weight).toFixed(2);
+      });
+      sum = Math.round(sum * 100) / 100;
+      const panel = element(items("result")[0]);
+      panel.querySelector("output").textContent = sum.toFixed(2);
+      panel.querySelector("meter").value = Math.max(0, Math.min(1, sum));
+      panel.querySelector("b").textContent = sum >= 1 ? "On · output 1" : "Off · output 0";
+      panel.querySelector("small").textContent =
+        terms.join(" + ").replaceAll("+ -", "− ") || "No inputs";
+    }
+    // The same link is addressable in both directions. The visual model treats
+    // every machine as a possible relay and minimises the number of hops.
+    function link(a, b) {
+      return state.links.find((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
+    }
+    function wire(a, b, fromSide, toSide) {
+      let l = link(a, b);
+      if (l && fromSide) {
+        l.off = false;
+        Object.assign(l, l.a === a ? { fromSide, toSide } : { fromSide: toSide, toSide: fromSide });
+      } else if (l) l.off = !l.off;
+      else state.links.push({ a, b, fromSide, toSide });
+    }
+    function path(model = state) {
+      let q = [[model.from]],
+        seen = new Set([model.from]);
+      while (q.length) {
+        let route = q.shift(),
+          a = route.at(-1);
+        if (model.items.find((m) => m.id === a).off) continue;
+        if (a === model.to) return route;
+        for (let l of model.links) {
+          if (l.off) continue;
+          let next = l.a === a ? l.b : l.b === a ? l.a : null;
+          if (next && !seen.has(next)) {
+            seen.add(next);
+            q.push(route.concat(next));
+          }
+        }
+      }
+      return [];
+    }
+    let route = [],
+      animation;
+    function drawLinks() {
+      document.querySelectorAll("#items .full").forEach((el) => el.classList.remove("full"));
+      for (const l of state.links)
+        if (!l.off) {
+          const a = get(l.a),
+            b = get(l.b),
+            side = l.fromSide ?? (a.x <= b.x ? 1 : -1);
+          for (const [m, s] of [
+            [a, side],
+            [b, l.toSide ?? -side],
+          ])
+            element(m)
+              .querySelector('[data-side="' + s + '"]')
+              .classList.add("full");
+        }
+      const target = items("result")[0];
+      const active = new Set(route.slice(1).map((b, i) => link(route[i], b)));
+      $("links").innerHTML =
+        items("input")
+          .map(
+            (m) =>
+              '<path data-ai d="M' +
+              m.x +
+              " " +
+              m.y +
+              " L" +
+              target.x +
+              " " +
+              target.y +
+              '" stroke="#bca7e5" stroke-width="4"/>',
+          )
+          .join("") +
+        state.links
+          .map((l, i) => {
+            let a = get(l.a),
+              b = get(l.b),
+              d = cable(a, b, l.fromSide, l.toSide);
+            return (
+              '<path id="cable' +
+              i +
+              '" d="' +
+              d +
+              '" stroke="' +
+              (active.has(l) ? "#ffcd78" : "#c6afea") +
+              '" fill="none" stroke-width="5" stroke-linecap="round" ' +
+              (l.off ? 'stroke-dasharray="4 10"' : "") +
+              ' opacity="' +
+              (a.off || b.off || l.off ? 0.42 : 1) +
+              '"/><path class="wire" data-wire="' +
+              i +
+              '" d="' +
+              d +
+              '"/>'
+            );
+          })
+          .join("");
+    }
+    function stopTrip() {
+      cancelAnimationFrame(animation);
+      route = [];
+      $("trip").innerHTML = "";
+      if ($("feedback")) $("feedback").textContent = "";
+    }
+    function send() {
+      markWork();
+      stopTrip();
+      loop = null;
+      route = path();
+      drawLinks();
+      selected = null;
+      menu();
+      const status = $("feedback");
+      if (!route.length) {
+        status.textContent = "No route between these machines yet.";
+        return;
+      }
+      let names = route.map((id) => machineName(get(id)));
+      let hops = route.length - 1;
+      let finish = () => {
+        $("trip").innerHTML = "";
+        status.textContent = "Reply received · " + 2 * hops + " hops there and back";
+      };
+      if (still.matches) {
+        finish();
+        status.textContent += " · " + names.join(" → ");
+        return;
+      }
+      let trip = route.concat(route.slice(0, -1).reverse());
+      $("trip").innerHTML =
+        '<g><rect x="-15" y="-10" width="30" height="20" rx="4" fill="#ffce70" stroke="#332339" stroke-width="2.5"/><path d="M-13-7L0 2 13-7" stroke="#42334a" stroke-width="2" fill="none"/></g>';
+      const packet = $("trip").firstChild;
+      const start = performance.now();
+      function frame(t) {
+        const progress = Math.max(0, t - start) / 1000,
+          i = Math.floor(progress);
+        if (i >= 2 * hops) return finish();
+        let l = link(trip[i], trip[i + 1]),
+          seg = $("cable" + state.links.indexOf(l)),
+          u = progress - i;
+        const p = seg.getPointAtLength((l.a === trip[i] ? u : 1 - u) * seg.getTotalLength());
+        packet.setAttribute("transform", "translate(" + p.x + " " + p.y + ")");
+        let back = i >= hops;
+        packet.firstChild.setAttribute("fill", back ? "#9aeacb" : "#ffce70");
+        let words =
+          (back ? "Reply · " : "Request · ") +
+          machineName(get(trip[i])) +
+          " → " +
+          machineName(get(trip[i + 1]));
+        if (status.textContent !== words) status.textContent = words;
+        animation = requestAnimationFrame(frame);
+      }
+      animation = requestAnimationFrame(frame);
+    }
+    function demonstrate() {
+      const middle = machines().find(
+        (m) => m.kind === "server" && m.id !== state.from && m.id !== state.to && !m.off,
+      );
+      const a = state.from,
+        b = state.to;
+      if (!middle || get(a).off || get(b).off) {
+        $("feedback").textContent = "Use two online endpoints and a separate online server.";
+        return;
+      }
+      change(() => {
+        for (const [x, y] of [
+          [a, middle.id],
+          [middle.id, b],
+        ]) {
+          const l = link(x, y);
+          if (l) l.off = false;
+          else wire(x, y);
+        }
+      });
+      // Keep the learner's shortcuts. A real send may prefer one of them.
+      send();
+    }
+    let audio;
+    function sound(context, chord, spread, highlight) {
+      const t = context.currentTime + 0.015;
+      chord.forEach((k, i) => {
+        const start = t + i * spread,
+          osc = context.createOscillator(),
+          gain = context.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = 261.625565 * 2 ** (k / 12);
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(0.14 / Math.sqrt(chord.length), start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.45);
+        osc.connect(gain);
+        gain.connect(context.destination);
+        osc.start(start);
+        osc.stop(start + 1.5);
+        highlight(k, i * spread * 1000);
+      });
+    }
+    async function play(m, chord, spread = 0) {
+      markWork();
+      const el = element(m),
+        status = el.querySelector(".info");
+      if (!chord.length) {
+        status.textContent = "Tap a key to add a note.";
+        return;
+      }
+      status.textContent = chord.map((k) => notes[k]).join("   ·   ");
+      try {
+        audio ??= new AudioContext();
+        if (audio.state === "suspended") await audio.resume();
+        sound(audio, chord, spread, (k, delay) => {
+          const note = el.querySelector('[data-tone="' + k + '"]');
+          if (!still.matches)
+            setTimeout(() => {
+              note.classList.add("sound");
+              setTimeout(() => note.classList.remove("sound"), 330);
+            }, delay);
+        });
+      } catch {
+        status.textContent += " · Audio unavailable in this viewer";
+      }
+    }
+    function menu() {
+      $("menu").replaceChildren();
+      document
+        .querySelectorAll("#items .machine")
+        .forEach((el) => el.classList.toggle("picked", +el.parentNode.dataset.id === selected));
+      if (loop) {
+        const box = document.createElement("div");
+        box.className = "menu";
+        const center = local({ x: mat.clientWidth / 2, y: mat.clientHeight / 2 });
+        const edge = Math.max(0, mat.clientWidth / (2 * camera.k) - 181);
+        box.style.left = Math.max(center.x - edge, Math.min(center.x + edge, loop.x)) + "px";
+        box.style.top = Math.min(loop.y + 35, center.y + mat.clientHeight / (2 * camera.k) - 64) + "px";
+        for (const kind of ["laptop", "server", "db"]) {
+          const b = document.createElement("button");
+          b.textContent = kinds[kind];
+          b.className = "key cool";
+          b.onclick = () =>
+            change(() => {
+              state.ink.pop();
+              create(kind, loop.x, loop.y);
+            });
+          box.append(b);
+        }
+        const keep = document.createElement("button");
+        keep.textContent = "Keep ink";
+        keep.onclick = () => {
+          loop = null;
+          menu();
+        };
+        box.append(keep);
+        $("menu").append(box);
+        return;
+      }
+      const m = get(selected);
+      if (!m) return;
+      const el = document.createElement("div");
+      el.className = "menu";
+      el.style.left = m.x + "px";
+      el.style.top = m.y + 55 + "px";
+      if (machines().includes(m)) {
+        el.innerHTML =
+          key(m.off ? "Turn on" : "Turn off", "power") +
+          (m.id !== state.from && m.id !== state.to ? key("Remove", "remove", true) : "") +
+          '<button data-op="close" aria-label="Close">×</button>';
+      } else el.innerHTML = key("Remove", "remove", true) + '<button data-op="close">Done</button>';
+      $("menu").append(el);
+    }
+    function choose(m) {
+      loop = null;
+      if (
+        selected &&
+        m.id !== selected &&
+        machines().includes(get(selected)) &&
+        machines().includes(m)
+      ) {
+        change(() => wire(selected, m.id));
+        return;
+      }
+      selected = selected === m.id ? null : m.id;
+      menu();
+    }
+    function perform(op, m) {
+      switch (op) {
+        case "power":
+          change(() => (m.off = !m.off));
+          break;
+        case "remove":
+          change(() => {
+            state.items = state.items.filter((n) => n !== m);
+            state.links = state.links.filter((l) => l.a !== m.id && l.b !== m.id);
+          });
+          break;
+        case "close":
+          selected = null;
+          menu();
+          break;
+        case "send":
+          send();
+          break;
+        case "model":
+          demonstrate();
+          break;
+        case "example":
+          change(() => (m.open = !m.open));
+          break;
+        case "clear":
+          change(() => (m.pressed = []));
+          break;
+        case "arpeggio":
+        case "together":
+          play(m, m.pressed, op === "arpeggio" ? 0.39 : 0);
+          break;
+      }
+    }
+    function add(kind, p) {
+      change(() => create(kind, p.x, p.y));
+    }
+    function clicked(button) {
+      const m = get(+(button.closest(".piece")?.dataset.id || selected));
+      if (!button.dataset.add && !button.dataset.op && button.dataset.tone == null) return;
+      if (button.dataset.add) {
+        let x = m.x - 180,
+          y = m.y + 87;
+        const type = button.dataset.add;
+        if (type === "keys") {
+          x = m.x - 370;
+          y = m.y + 245;
+        }
+        if (type === "reply") {
+          x = m.x - 224;
+          y = m.y + 177;
+        }
+        if (type === "input") {
+          x = m.x - 520;
+          y = m.y + 255;
+        }
+        while (state.items.some((n) => Math.hypot(n.x - x, n.y - y) < 100)) y += 120;
+        add(type, { x, y });
+        focusOn(x, y);
+        return;
+      }
+      if (button.dataset.tone != null) {
+        const k = +button.dataset.tone;
+        remember();
+        let i = m.pressed.indexOf(k);
+        if (i >= 0) m.pressed.splice(i, 1);
+        else {
+          m.pressed.push(k);
+          m.pressed.sort((a, b) => a - b);
+        }
+        button.setAttribute("aria-pressed", String(i < 0));
+        button.classList.toggle("on", i < 0);
+        if (i < 0) play(m, [k]);
+        else element(m).querySelector(".info").textContent = "";
+        return;
+      }
+      perform(button.dataset.op, m);
+    }
+    let camera = { x: 0, y: 0, k: 1 },
+      flight;
+    function paint() {
+      const { x, y, k } = camera;
+      world.style.transform = "translate(" + x + "px," + y + "px) scale(" + k + ")";
+      $("past").style.transform = world.style.transform;
+      for (const { b, x: px, y: py } of details) {
+        b.style.left = x + px * k + "px";
+        b.style.top = y + py * k - 24 + "px";
+      }
+      const grid = 22 * k * Math.max(1, Math.ceil(0.5 / k));
+      mat.style.backgroundSize = grid + "px " + grid + "px";
+      mat.style.backgroundPosition = x + "px " + y + "px";
+    }
+    function point(e) {
+      const r = mat.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+    function local(p) {
+      return { x: (p.x - camera.x) / camera.k, y: (p.y - camera.y) / camera.k };
+    }
+    function focusOn(x, y, k = camera.k, instant = false) {
+      cancelAnimationFrame(flight);
+      const old = camera,
+        goal = { x: mat.clientWidth / 2 - x * k, y: mat.clientHeight / 2 - y * k, k };
+      if (still.matches || instant) {
+        camera = goal;
+        paint();
+        return;
+      }
+      const start = performance.now();
+      function frame(t) {
+        const f = Math.min(1, Math.max(0, (t - start) / (summary ? 1040 : 700))),
+          u = f * f * (3 - 2 * f);
+        const scale = old.k + (goal.k - old.k) * u;
+        camera = { x: old.x + (goal.x - old.x) * u, y: old.y + (goal.y - old.y) * u, k: scale };
+        paint();
+        if (f < 1) flight = requestAnimationFrame(frame);
+      }
+      flight = requestAnimationFrame(frame);
+    }
+    function visit(i, instant = false) {
+      if (gesture || pinch) return;
+      if (summary) return activate(take, i, instant);
+      page = i;
+      [...$("places").children].forEach((el, j) => el.setAttribute("aria-pressed", String(j === i)));
+      loop = null;
+      selected = null;
+      menu();
+      const p = base(i);
+      orientation();
+      focusOn(
+        p.x + deskWidth / 2,
+        p.y + deskHeight / 2 + 68,
+        Math.min(mat.clientWidth / deskWidth, mat.clientHeight / deskHeight),
+        instant,
+      );
+    }
+    function zoom(factor, p = { x: mat.clientWidth / 2, y: mat.clientHeight / 2 }) {
+      cancelAnimationFrame(flight);
+      const before = local(p),
+        k = Math.max(0.16, Math.min(3, camera.k * factor));
+      camera = { x: p.x - before.x * k, y: p.y - before.y * k, k };
+      paint();
+    }
+    function fit() {
+      if (summary) return activate(take, page);
+      let rects = state.items.map((m) => element(m).getBoundingClientRect());
+      if (state.ink.length) rects.push($("ink").getBoundingClientRect());
+      let x = Math.min(...rects.map((r) => r.left)),
+        y = Math.min(...rects.map((r) => r.top));
+      let w = Math.max(...rects.map((r) => r.right)) - x,
+        h = Math.max(...rects.map((r) => r.bottom)) - y;
+      let c = local({
+        x: x + w / 2 - mat.getBoundingClientRect().left,
+        y: y + h / 2 - mat.getBoundingClientRect().top,
+      });
+      focusOn(c.x, c.y, Math.min((mat.clientWidth - 30) / w, (mat.clientHeight - 30) / h) * camera.k);
+    }
+    function near(p) {
+      return machines()
+        .filter((m) => Math.hypot(m.x - p.x, m.y - p.y) < 82)
+        .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+    }
+    function pencil(points) {
+      return "M" + points.map((p) => Math.round(p.x) + " " + Math.round(p.y)).join("L");
+    }
+    function cancelGesture() {
+      clearCable();
+      if (!gesture) return;
+      if (gesture.m && gesture.drag && !gesture.side) {
+        Object.assign(gesture.m, gesture.old);
+        position(gesture.m);
+        drawLinks();
+      }
+      $("line").removeAttribute("d");
+      gesture.ghost?.remove();
+      if (gesture.m) element(gesture.m).classList.remove("dragging");
+      gesture = null;
+      mat.style.cursor = "";
+    }
+    mat.oncontextmenu = (e) => {
+      if (!e.target.matches("textarea")) e.preventDefault();
+    };
+    mat.onpointerdown = (e) => {
+      if (gesture || pinch) return;
+      const pan = summary || e.button === 2 || e.button === 1 || space || mat.classList.contains("pan");
+      if (e.target.closest("#menu button")) return;
+      if (!pan && e.target.closest("input,select,textarea,button:not([data-add])")) return;
+      cancelAnimationFrame(flight);
+      e.preventDefault();
+      const p = point(e),
+        q = local(p),
+        piece = e.target.closest(".piece"),
+        addButton = e.target.closest("[data-add]");
+      const m = pan ? null : get(+piece?.dataset.id);
+      gesture = {
+        id: e.pointerId,
+        p,
+        q,
+        points: [q],
+        m,
+        old: m ? { x: m.x, y: m.y } : null,
+        pan,
+        cam: camera,
+        addButton: pan ? null : addButton,
+        side: pan ? 0 : Number(e.target.dataset.side),
+        wire: e.target.dataset.wire,
+        ink: e.target.dataset.ink,
+      };
+      mat.setPointerCapture(e.pointerId);
+      if (pan) mat.style.cursor = "grabbing";
+    };
+    mat.onpointermove = (e) => {
+      const g = gesture;
+      if (!g || e.pointerId !== g.id) return;
+      const p = point(e),
+        q = local(p),
+        dx = p.x - g.p.x,
+        dy = p.y - g.p.y;
+      if (!g.drag && Math.hypot(dx, dy) < 4) return;
+      if (!g.drag) {
+        g.drag = true;
+        loop = null;
+        selected = null;
+        menu();
+        if (g.addButton) {
+          g.ghost = document.createElement("div");
+          g.ghost.className = "piece plank dragging";
+          g.ghost.innerHTML = icon(g.addButton.dataset.add);
+          world.append(g.ghost);
+        } else if (g.m && !g.side) {
+          g.before = copy();
+          element(g.m).classList.add("dragging");
+        }
+      }
+      if (g.pan) {
+        camera = { ...g.cam, x: g.cam.x + dx, y: g.cam.y + dy };
+        paint();
+      } else if (g.side) {
+        pull(g, q);
+      } else if (g.ghost) {
+        g.ghost.style.left = q.x + "px";
+        g.ghost.style.top = q.y + "px";
+      } else if (g.m) {
+        g.m.x = g.old.x + dx / camera.k;
+        g.m.y = g.old.y + dy / camera.k;
+        position(g.m);
+        drawLinks();
+      } else {
+        g.points.push(q);
+        if (!g.erase && g.points.length % 2 === 0) {
+          g.erase = scratched(g);
+          g.erase?.classList.add("erase");
+        }
+        $("line").setAttribute("d", pencil(g.points));
+      }
+    };
+    mat.onpointerup = (e) => {
+      const g = gesture;
+      if (!g || e.pointerId !== g.id) return;
+      gesture = null;
+      clearCable();
+      mat.style.cursor = "";
+      g.ghost?.remove();
+      $("line").removeAttribute("d");
+      if (g.m) element(g.m).classList.remove("dragging");
+      if (g.pan) return;
+      const q = local(point(e));
+      if (g.side && g.drag) {
+        const dest = near(q);
+        if (dest && dest !== g.m) {
+          const side = dest === g.target ? g.endSide : g.m.x < dest.x ? -1 : 1;
+          change(() => wire(g.m.id, dest.id, g.side, side));
+        }
+        return;
+      }
+      if (g.addButton) {
+        if (g.drag) add(g.addButton.dataset.add, q);
+        else clicked(g.addButton);
+        return;
+      }
+      if (g.m) {
+        if (g.drag) remember(g.before);
+        else if (machines().includes(g.m) || ["reply", "note", "keys"].includes(g.m.kind)) choose(g.m);
+        return;
+      }
+      if (g.drag) {
+        const erased = g.erase || scratched(g, q);
+        if (erased) {
+          change(() =>
+            erased.dataset.ink != null
+              ? state.ink.splice(+erased.dataset.ink, 1)
+              : state.links.splice(+erased.id.slice(5), 1),
+          );
+          return;
+        }
+        const a = near(g.q),
+          b = near(q);
+        if (a && b && a !== b) {
+          change(() => wire(a.id, b.id));
+          return;
+        }
+        remember();
+        state.ink.push({ d: pencil(g.points), subject: page });
+        if (page === 0 && g.points.length > 4) {
+          const xs = g.points.map((p) => p.x),
+            ys = g.points.map((p) => p.y);
+          const left = Math.min(...xs),
+            top = Math.min(...ys),
+            width = Math.max(...xs) - left,
+            height = Math.max(...ys) - top;
+          if (
+            Math.min(width, height) > 24 &&
+            Math.hypot(g.q.x - q.x, g.q.y - q.y) < Math.max(20, 0.44 * Math.min(width, height))
+          )
+            loop = { x: left + width / 2, y: top + height / 2 };
+        }
+        render();
+        return;
+      }
+      if (g.ink != null) {
+        change(() => state.ink.splice(+g.ink, 1));
+        return;
+      }
+      if (g.wire != null) {
+        change(() => (state.links[g.wire].off = !state.links[g.wire].off));
+        return;
+      }
+      loop = null;
+      selected = null;
+      menu();
+    };
+    mat.onpointercancel = cancelGesture;
+    mat.onlostpointercapture = (e) => {
+      if (gesture?.id === e.pointerId) cancelGesture();
+    };
+    mat.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (b && (!b.dataset.add || e.detail === 0)) clicked(b);
+    };
+    mat.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        if (!gesture) zoom(Math.exp(-e.deltaY * 0.0018), point(e));
+      },
+      { passive: false },
+    );
+    document.addEventListener("keydown", (e) => {
+      if (e.target.closest("input,select,textarea")) return;
+      if (e.key === "Escape") {
+        cancelGesture();
+        loop = null;
+        selected = null;
+        menu();
+      }
+      if (e.code === "Space" && !e.target.closest("button,[role=button]")) {
+        space = true;
+        e.preventDefault();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        undo();
+      }
+      if (e.target.closest(".machine") && ["Enter", " "].includes(e.key)) {
+        e.preventDefault();
+        choose(get(+e.target.closest(".piece").dataset.id));
+      }
+    });
+    document.addEventListener("keyup", (e) => {
+      if (e.code === "Space") space = false;
+    });
+    window.addEventListener("blur", () => {
+      contacts.clear();
+      pinch = null;
+      space = false;
+      cancelGesture();
+    });
+    places.forEach((name, i) => {
+      const b = document.createElement("button");
+      b.textContent = name;
+      b.onclick = () => visit(i);
+      $("places").append(b);
+    });
+    $("pan").onclick = () => {
+      $("pan").setAttribute("aria-pressed", String(mat.classList.toggle("pan")));
+    };
+    $("undo").onclick = undo;
+    $("fit").onclick = fit;
+    $("plus").onclick = () => zoom(1.3);
+    $("minus").onclick = () => zoom(1 / 1.3);
+    window.addEventListener("resize", () => {
+      if (!summary) visit(page, true);
+    });
+    placeMobile();
+    takes.push({ seen: new Set() });
+    render();
+    visit(0, true);
+  </script>
+</html>

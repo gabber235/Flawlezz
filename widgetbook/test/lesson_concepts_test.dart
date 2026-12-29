@@ -120,10 +120,49 @@ void main() {
           }
 
           await capture(frame);
+          if (concept == 'Lesson workbench' && frame == 'network') {
+            // Fixed times keep the idle bird and packet reproducible.
+            Future<void> tap(String button) async {
+              await tester.tap(find.text(button));
+              await tester.pump();
+            }
+
+            await tap('Show me');
+            await tester.pump(const Duration(milliseconds: 520));
+            await capture('sending');
+            await tester.pump(const Duration(seconds: 4));
+            if (find.text('Actions').evaluate().isNotEmpty) {
+              await tester.tap(find.text('Actions'));
+              await tester.pump();
+              await tester.pump(const Duration(milliseconds: 450));
+            }
+            await tester.tap(find.text('Duplicate'));
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 750));
+            await tester.pump();
+            final start = tester.getCenter(
+              find.byKey(const Key('socket Laptop 1')),
+            );
+            final end = tester.getCenter(
+              find.byKey(const Key('socket Database -1')),
+            );
+            await tester.dragFrom(start, end - start);
+            await tester.pump();
+            await tap('Send');
+            await tester.pump(const Duration(seconds: 2));
+            await tap('Wrap up');
+            await tester.pump(const Duration(milliseconds: 850));
+            await tester.pump();
+            expect(
+              find.text('The round trip went from 4 hops to 2.'),
+              findsOneWidget,
+            );
+            await capture('comparison');
+          }
           if (concept == 'Typed lesson' && frame == 'ready') {
             await tester.tap(find.text('Notebook'));
             await tester.pumpAndSettle();
-            expect(find.text('Turn 1'), findsOneWidget);
+            expect(find.text('In this lesson'), findsOneWidget);
             await capture('notebook');
           }
         });

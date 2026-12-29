@@ -41,21 +41,36 @@ class _HomePreviewState extends State<HomePreview> {
     (
       threadId: 'plots',
       preview: 'Dot plots',
+      finished: false,
       provider: 'openai',
       lastActivityAt: DateTime(2026, 3, 10),
     ),
     (
       threadId: 'means',
       preview: 'How do I compare the average heights of two groups of trees?',
+      finished: false,
       provider: 'trial',
       lastActivityAt: DateTime(2026, 3, 8),
     ),
     (
       threadId: 'other',
       preview: null,
+      finished: false,
       provider: 'trial',
       lastActivityAt: DateTime(2026, 2, 28),
     ),
+    for (final (index, name) in [
+      'Box plots and quartiles',
+      'Why the median ignores one giant tree',
+      'Random samples',
+    ].indexed)
+      (
+        threadId: 'older $index',
+        preview: name,
+        finished: index.isEven,
+        provider: 'openai',
+        lastActivityAt: DateTime(2026, 2, 20 - 3 * index),
+      ),
   ];
   static const averages = (
     title: 'Sample averages',
@@ -71,10 +86,12 @@ class _HomePreviewState extends State<HomePreview> {
       (
         speaker: Speaker.tutor,
         text: topic == null
-            ? 'What are you studying?'
-            : 'Shall we compare the two samples you collected?',
+            ? '# Welcome back.\nWhat would you like to work on today?\n:::aside\nLast time we compared :hand[two samples].\n:::'
+            : '# Let’s compare your samples.\n:::more[Why this lesson?]\nYou collected the heights of two groups of trees. We can check how the group sizes affect the average.\n:::',
         activity: null,
         question: null,
+        picture: null,
+        material: null,
         streaming: false,
         order: 0,
         step: 1,
@@ -102,17 +119,21 @@ class _HomePreviewState extends State<HomePreview> {
         step: 0,
         activity: null,
         question: null,
+        picture: null,
+        material: null,
         streaming: false,
       ));
       turns.add((
         speaker: Speaker.tutor,
         text: short
-            ? 'Let’s use one pair of trees and skip the second sample.'
-            : 'Let’s use the heights of two groups of trees.',
+            ? 'Let’s use :mint[one pair of trees] and skip the second sample.'
+            : 'Let’s use the :sky[heights] of two groups of trees.',
         order: order,
         step: 1,
         activity: null,
         question: null,
+        picture: null,
+        material: null,
         streaming: false,
       ));
     });
@@ -146,6 +167,16 @@ class _HomePreviewState extends State<HomePreview> {
             error: failed ? 'Recent lessons are unavailable.' : null,
             more: failed ? () => setState(() => failed = false) : null,
             back: () => setState(() => history = false),
+            delete: (_) async => false,
+            rename: (_, _) async => false,
+            search: (words) async => [
+              for (final lesson in recent)
+                if (lesson.preview?.toLowerCase().contains(
+                      words.toLowerCase(),
+                    ) ??
+                    false)
+                  lesson,
+            ],
             resume: (row) => setState(() {
               selected = row;
               history = false;
@@ -153,39 +184,37 @@ class _HomePreviewState extends State<HomePreview> {
             }),
           )
         : lesson
-        ? LessonEntrance(
-            child: LessonStage(
-              payment: selected?.provider == 'openai'
-                  ? 'My OpenAI key'
-                  : 'Hosted trial',
-              exchanges: offline && selected == null
-                  ? []
-                  : [
-                      (
-                        order: 0,
-                        request: '',
-                        question: null,
-                        reply:
-                            (selected == null
-                                ? topic == plots
-                                : selected!.threadId == 'plots')
-                            ? 'How would you plot three trees of the same height?'
-                            : 'Two trees are four and six metres tall. What is their average height?',
-                      ),
-                    ],
-              phase: LessonPhase.ready,
-              draft: lessonDraft,
-              send: () {},
-              reconnect: () {},
-              leave: () => setState(() {
-                lessonDraft.clear();
-                lesson = false;
-                selected = null;
-              }),
-            ),
+        ? LessonStage(
+            payment: selected?.provider == 'openai' ? 'My OpenAI key' : 'Trial',
+            exchanges: offline && selected == null
+                ? []
+                : [
+                    (
+                      order: 0,
+                      picture: null,
+                      material: null,
+                      request: '',
+                      question: null,
+                      reply:
+                          (selected == null
+                              ? topic == plots
+                              : selected!.threadId == 'plots')
+                          ? 'How would you plot three trees of the same height?'
+                          : 'Two trees are four and six metres tall. What is their average height?',
+                    ),
+                  ],
+            phase: LessonPhase.ready,
+            draft: lessonDraft,
+            send: () {},
+            reconnect: () {},
+            leave: () => setState(() {
+              lessonDraft.clear();
+              lesson = false;
+              selected = null;
+            }),
           )
         : HomeStage(
-            payment: 'Hosted trial',
+            payment: 'Trial',
             turns: List.of(turns),
             draft: draft,
             proposal: topic == null
@@ -206,7 +235,7 @@ class _HomePreviewState extends State<HomePreview> {
             memory: () => setState(() => memory = true),
             connections: () => setState(() => settings = true),
             notice: offline
-                ? 'Home is unavailable. Reconnect or enter a lesson directly.'
+                ? 'Your tutor can’t be reached. Trying again…'
                 : null,
             manual: offline ? () => setState(() => lesson = true) : null,
             retry: offline
@@ -217,6 +246,8 @@ class _HomePreviewState extends State<HomePreview> {
                       text: 'What are you studying?',
                       activity: null,
                       question: null,
+                      picture: null,
+                      material: null,
                       streaming: false,
                       order: 0,
                       step: 1,

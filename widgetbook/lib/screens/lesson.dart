@@ -1,3 +1,5 @@
+import 'package:learner_ui/composition/network/book.dart';
+import 'package:learner_ui/composition/network/desk.dart';
 import 'package:learner_ui/lesson.dart';
 import 'package:learner_ui/question.dart';
 import 'package:learner_ui/sample.dart';
@@ -12,9 +14,8 @@ enum LessonFrame {
   interrupted,
   ready,
   equation,
-  choice,
-  order,
   number,
+  material,
   recovered,
   exhausted,
 }
@@ -28,11 +29,14 @@ class LessonPreview extends StatefulWidget {
 }
 
 class _LessonPreviewState extends State<LessonPreview> {
+  final drawing = NetworkBook.sketch();
   late final draft = TextEditingController(
     text:
         widget.frame == LessonFrame.recovered ||
             widget.frame == LessonFrame.exhausted
         ? 'The shadow would be shorter.'
+        : widget.frame == LessonFrame.material
+        ? 'Is this the same idea?'
         : '',
   );
 
@@ -56,55 +60,44 @@ class _LessonPreviewState extends State<LessonPreview> {
       home: widget.frame == LessonFrame.sample
           ? const SampleLesson()
           : LessonStage(
-              payment: 'Hosted trial',
+              payment: 'Trial',
+              canvas: (_) =>
+                  NetworkDesk(book: drawing, inLesson: true, leave: () {}),
               phase: phase,
               draft: draft,
+              material: widget.frame == LessonFrame.material
+                  ? 'My notes on scale'
+                  : null,
+              dropMaterial: () {},
               exchanges: [
                 if (widget.frame != LessonFrame.request) ...[
                   (
                     order: 0,
                     question: null,
+                    picture: null,
+                    material: null,
                     request: 'How can I measure a tree without climbing it?',
                     reply:
                         'You have a metre stick and a sunny afternoon. What could you compare?',
                   ),
                   (
                     order: 1,
+                    picture: null,
+                    material: widget.frame == LessonFrame.material
+                        ? 'Similar triangles, chapter 4'
+                        : null,
                     request: 'The lengths of their shadows.',
                     question: switch (widget.frame) {
-                      LessonFrame.choice => const StudyQuestion(
-                        kind: 'choice',
-                        prompt:
-                            'What stays the same for the tree and the stick?',
-                        options: [
-                          'The length of the shadow',
-                          'The ratio of height to shadow',
-                          'The height above the ground',
-                        ],
-                      ),
                       LessonFrame.number => const StudyQuestion(
                         kind: 'number',
                         prompt: 'How tall is the tree?',
                         unit: 'm',
                       ),
-                      LessonFrame.order => const StudyQuestion(
-                        kind: 'order',
-                        prompt: 'How would you measure the tree?',
-                        options: [
-                          'Scale up to the tree',
-                          'Measure both shadows',
-                          'Find the stick’s height-to-shadow ratio',
-                        ],
-                      ),
                       _ => null,
                     },
                     reply: switch (widget.frame) {
-                      LessonFrame.choice =>
-                        'The sun hits both objects at the same angle.',
                       LessonFrame.number =>
                         'A metre stick casts a half-metre shadow. The tree’s shadow is six metres long.',
-                      LessonFrame.order =>
-                        'You have a metre stick and a tape measure.',
                       _ =>
                         widget.frame == LessonFrame.equation
                             ? 'The stick is 1 metre tall and casts a half-metre shadow. The tree’s shadow is 6 metres long. The ratios match.\n\n'
@@ -117,10 +110,10 @@ class _LessonPreviewState extends State<LessonPreview> {
               ],
               notice: switch (widget.frame) {
                 LessonFrame.interrupted =>
-                  'Updates stopped. Reconnect to check the reply without sending again.',
-                LessonFrame.exhausted => 'Your trial budget is used up.',
+                  'Reconnecting… You can keep writing.',
+                LessonFrame.exhausted => 'You’ve used all your trial credit.',
                 LessonFrame.recovered =>
-                  'Your message hasn’t appeared. Check the lesson before sending again.',
+                  'Your message may still arrive. Check for it before sending again.',
                 _ => null,
               },
               send: () {},

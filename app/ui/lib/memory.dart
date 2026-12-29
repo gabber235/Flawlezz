@@ -2,12 +2,18 @@
 /// change.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
+import 'home_palette.dart';
 import 'lesson_ink.dart';
 import 'lesson_key.dart';
+import 'memory_art.dart';
 import 'memory_ideas.dart';
 import 'memory_paper.dart';
+import 'notebook_chrome.dart';
+import 'observatory.dart';
 import 'study.dart';
 
 typedef Note = ({String key, String text});
@@ -112,6 +118,7 @@ class MemoryStage extends StatefulWidget {
     required this.change,
     this.error,
     this.now = DateTime.now,
+    this.review,
   });
 
   /// Null while it loads, or when loading failed with [error].
@@ -123,6 +130,10 @@ class MemoryStage extends StatefulWidget {
   /// success [memory] already holds the change.
   final Future<String?> Function(MemoryChange change) change;
   final DateTime Function() now;
+
+  /// Leaves for the tutor with a request to review ideas. The learner can still
+  /// change it there.
+  final ValueChanged<String>? review;
 
   @override
   State<MemoryStage> createState() => _MemoryStageState();
@@ -250,7 +261,12 @@ class _MemoryStageState extends State<MemoryStage> {
     if (failure == null) {
       messenger.currentState
         ?..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(done)));
+        ..showSnackBar(
+          SnackBar(
+            width: math.min(420, MediaQuery.sizeOf(context).width - 36),
+            content: Text(done),
+          ),
+        );
     }
   }
 
@@ -262,30 +278,67 @@ class _MemoryStageState extends State<MemoryStage> {
       onPopInvokedWithResult: (popped, _) {
         if (!popped) _back();
       },
-      child: ScaffoldMessenger(
-        key: messenger,
-        child: Scaffold(
-          backgroundColor: s.paper,
-          body: DefaultTextStyle.merge(
-            style: TextStyle(color: s.ink, fontSize: 17, height: 1.42),
-            child: SafeArea(
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-                  final wide = box.maxWidth >= 900 * scale;
-                  final inset = box.maxWidth >= 600 ? 40.0 : 18.0;
-                  return SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(inset, 10, inset, 48),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: wide ? 1090 : 640,
+      child: Theme(
+        data: s.onSky(Theme.of(context)),
+        child: ScaffoldMessenger(
+          key: messenger,
+          child: Scaffold(
+            backgroundColor: s.paper,
+            // The sky holds still here: this is a page to read and edit.
+            body: TutorSky(
+              reading: true,
+              child: DefaultTextStyle.merge(
+                style: TextStyle(color: s.ink, fontSize: 17, height: 1.42),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final scale =
+                        MediaQuery.textScalerOf(context).scale(16) / 16;
+                    final wide = box.maxWidth >= 900 * scale;
+                    final inset = box.maxWidth >= 600 ? 40.0 : 18.0;
+                    return Column(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: inset - 10,
+                            vertical: 6,
+                          ),
+                          child: NotebookBar(
+                            back: saving ? null : _back,
+                            section: 'Memory',
+                          ),
                         ),
-                        child: _page(s, wide, scale),
-                      ),
-                    ),
-                  );
-                },
+                        Expanded(
+                          // Content fades out under the bar.
+                          child: ShaderMask(
+                            blendMode: BlendMode.dstIn,
+                            shaderCallback: (bounds) => LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: const [Colors.transparent, Colors.black],
+                              stops: [0, (16 / bounds.height).clamp(0, 1)],
+                            ).createShader(bounds),
+                            child: SingleChildScrollView(
+                              padding: EdgeInsets.fromLTRB(
+                                inset,
+                                18,
+                                inset,
+                                72,
+                              ),
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: wide ? 1090 : 640,
+                                  ),
+                                  child: _page(s, wide, box.maxWidth),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -294,48 +347,72 @@ class _MemoryStageState extends State<MemoryStage> {
     );
   }
 
-  Widget _page(Study s, bool wide, double scale) {
+  Widget _page(Study s, bool wide, double width) {
     final memory = widget.memory;
-    final column = Column(
+    final heading = Semantics(
+      header: true,
+      child: Text('What your tutor remembers', style: s.title(wide ? 48 : 34)),
+    );
+    final about = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 520),
+      child: Text(
+        'Your tutor uses these notes to plan lessons. You can edit or delete them anytime.',
+        style: TextStyle(color: s.secondary, fontSize: 18),
+      ),
+    );
+    final art = MemoryConstellation(
+      notes: memory?.notes.length ?? 0,
+      width: wide ? 280 : 116,
+    );
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            style: TextButton.styleFrom(
-              foregroundColor: s.ink,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-            ),
-            onPressed: saving ? null : _back,
-            icon: const Icon(Icons.arrow_back_rounded),
-            label: const Text('Home'),
-          ),
-        ),
-        SizedBox(height: wide ? 22 : 12),
-        Semantics(
-          header: true,
-          child: Text(
-            'What your tutor remembers',
-            style: s.title(wide ? 44 : 33),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          'Your tutor uses this to plan and teach. Correct anything that is wrong, or delete it.',
-          style: TextStyle(color: s.muted),
-        ),
-        SizedBox(height: wide ? 30 : 22),
-        if (memory == null)
-          ..._waiting(s)
+        if (wide)
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [heading, const SizedBox(height: 12), about],
+                ),
+              ),
+              const SizedBox(width: 32),
+              art,
+              const SizedBox(width: 24),
+            ],
+          )
         else ...[
-          _goal(s, memory, scale),
-          SizedBox(height: wide ? 40 : 32),
+          LayoutBuilder(
+            builder: (context, row) {
+              // The longest word needs about six times its letter size. The
+              // art gives way before that word would break in two.
+              final word = MediaQuery.textScalerOf(context).scale(34) * 6;
+              if (row.maxWidth - 128 < word) return heading;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(child: heading),
+                  const SizedBox(width: 12),
+                  art,
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 14),
+          about,
+        ],
+        SizedBox(height: wide ? 28 : 24),
+        if (memory == null)
+          _waiting(s)
+        else ...[
+          _goal(s, memory),
+          SizedBox(height: wide ? 44 : 36),
           if (wide)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(flex: 11, child: _notes(s, memory)),
-                const SizedBox(width: 48),
+                const SizedBox(width: 40),
                 Expanded(
                   flex: 10,
                   child: Column(
@@ -351,7 +428,7 @@ class _MemoryStageState extends State<MemoryStage> {
             )
           else ...[
             _notes(s, memory),
-            const SizedBox(height: 32),
+            const SizedBox(height: 36),
             _ideas(s, memory),
             const SizedBox(height: 32),
             _helpers(s, memory),
@@ -359,31 +436,43 @@ class _MemoryStageState extends State<MemoryStage> {
         ],
       ],
     );
-    return column;
   }
 
-  List<Widget> _waiting(Study s) => [
-    if (widget.error case final error?) ...[
-      _notice(s, error),
-      const SizedBox(height: 16),
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: LessonKey(
-          label: 'Try again',
-          tone: KeyTone.accent,
-          onPressed: widget.retry,
-        ),
-      ),
-    ] else
-      Semantics(
-        liveRegion: true,
-        label: 'Loading what your tutor remembers',
-        child: const Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: WritingPencil(width: 120),
-        ),
-      ),
-  ];
+  Widget _waiting(Study s) => Container(
+    padding: const EdgeInsets.all(24),
+    decoration: memoryPanel(s),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.error case final error?) ...[
+          _notice(s, error),
+          const SizedBox(height: 16),
+          LessonKey(
+            tone: KeyTone.accent,
+            label: 'Try again',
+            icon: Icons.refresh_rounded,
+            onPressed: widget.retry,
+          ),
+        ] else
+          Semantics(
+            liveRegion: true,
+            label: 'Loading what your tutor remembers',
+            excludeSemantics: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const WritingPencil(width: 120),
+                const SizedBox(height: 12),
+                Text(
+                  'Opening the notebook…',
+                  style: TextStyle(color: s.secondary),
+                ),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
 
   Widget _notice(Study s, String text) => Semantics(
     liveRegion: true,
@@ -435,7 +524,7 @@ class _MemoryStageState extends State<MemoryStage> {
       borderRadius: BorderRadius.circular(14),
       borderSide: BorderSide(color: color, width: width),
     );
-    final edge = border(s.muted.withValues(alpha: .5), 1.5);
+    final edge = border(s.secondary.withValues(alpha: .5), 1.5);
     return Column(
       key: open,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -451,22 +540,22 @@ class _MemoryStageState extends State<MemoryStage> {
           style: TextStyle(color: s.ink, fontSize: 18, height: 1.42),
           decoration: InputDecoration(
             labelText: label,
-            labelStyle: TextStyle(color: s.muted),
-            floatingLabelStyle: TextStyle(color: s.accent),
+            labelStyle: TextStyle(color: s.secondary),
+            floatingLabelStyle: TextStyle(color: s.lavender),
             helperText: help,
             helperMaxLines: 3,
-            helperStyle: TextStyle(color: s.muted, fontSize: 15),
+            helperStyle: TextStyle(color: s.secondary, fontSize: 15),
             filled: true,
-            fillColor: s.paper,
+            fillColor: s.dark ? s.paper : s.sheet,
             enabledBorder: edge,
             disabledBorder: edge,
-            focusedBorder: border(s.accent, 2),
+            focusedBorder: border(s.lavender, 2),
           ),
         ),
         ..._actions(s, [
           LessonKey(
-            label: saving ? 'Saving…' : save,
             tone: KeyTone.accent,
+            label: saving ? 'Saving…' : save,
             onPressed: saving ? null : onSave,
           ),
           ValueListenableBuilder(
@@ -478,9 +567,11 @@ class _MemoryStageState extends State<MemoryStage> {
     );
   }
 
-  Widget _goal(Study s, LearnerMemory memory, double scale) {
+  Widget _goal(Study s, LearnerMemory memory) {
+    final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
     final goal = memory.goal;
     final Widget words;
+    Widget? change;
     if (panel?.part == _Part.goal) {
       words = _editor(
         s,
@@ -498,23 +589,20 @@ class _MemoryStageState extends State<MemoryStage> {
         },
       );
     } else {
+      change = LessonKey(
+        icon: Icons.edit_outlined,
+        label: goal == null ? 'Add a goal' : 'Change goal',
+        onPressed: saving ? null : () => _open(_Part.goal, text: goal ?? ''),
+      );
       words = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Your goal',
-            style: TextStyle(color: s.accent, fontWeight: FontWeight.w700),
+            style: TextStyle(color: s.lavender, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Text(goal ?? 'No goal yet', style: s.title(28)),
-          const SizedBox(height: 14),
-          LessonKey(
-            icon: Icons.edit_outlined,
-            label: goal == null ? 'Add a goal' : 'Change goal',
-            onPressed: saving
-                ? null
-                : () => _open(_Part.goal, text: goal ?? ''),
-          ),
         ],
       );
     }
@@ -526,41 +614,56 @@ class _MemoryStageState extends State<MemoryStage> {
           : () => _open(_Part.date, text: memory.examDate ?? ''),
     );
     return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: s.sheet,
-        border: Border.all(color: s.line),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: s.line, offset: const Offset(0, 4))],
-      ),
+      padding: const EdgeInsets.all(24),
+      decoration: memoryPanel(s),
       child: LayoutBuilder(
         builder: (context, box) {
           final beside = box.maxWidth >= 420 * scale;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (beside)
-                Row(
-                  children: [
-                    Expanded(child: words),
-                    const SizedBox(width: 28),
-                    leaf,
-                  ],
-                )
-              else ...[
-                words,
-                const SizedBox(height: 22),
-                Align(alignment: AlignmentDirectional.centerStart, child: leaf),
+          return Unfolding(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (beside)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            words,
+                            if (change != null) ...[
+                              const SizedBox(height: 14),
+                              change,
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 28),
+                      leaf,
+                    ],
+                  )
+                else ...[
+                  words,
+                  const SizedBox(height: 18),
+                  // Side by side while both fit, with larger text below.
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 18,
+                    children: [?change, leaf],
+                  ),
+                ],
+                // The calendar opens under the leaf.
+                if (panel?.part == _Part.date)
+                  Align(
+                    alignment: beside
+                        ? AlignmentDirectional.centerEnd
+                        : AlignmentDirectional.centerStart,
+                    child: _dates(s, memory),
+                  ),
               ],
-              // The calendar opens under the leaf.
-              if (panel?.part == _Part.date)
-                Align(
-                  alignment: beside
-                      ? AlignmentDirectional.centerEnd
-                      : AlignmentDirectional.centerStart,
-                  child: _dates(s, memory),
-                ),
-            ],
+            ),
           );
         },
       ),
@@ -600,8 +703,8 @@ class _MemoryStageState extends State<MemoryStage> {
           ),
           ..._actions(s, [
             LessonKey(
-              label: saving ? 'Saving…' : 'Save exam date',
               tone: KeyTone.accent,
+              label: saving ? 'Saving…' : 'Save exam date',
               onPressed: saving || !dirty
                   ? null
                   : () => _send(
@@ -632,8 +735,20 @@ class _MemoryStageState extends State<MemoryStage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _heading(s, 'Notes about you'),
-          const Text(
-            'No notes yet. Your tutor adds them while you talk, such as what you study or how you want to be taught.',
+          FoldedNote(
+            back: s.lavender,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 14, 12, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'No notes yet. Your tutor can remember what you study and how you like to learn.',
+                    style: TextStyle(color: s.secondary),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       );
@@ -644,7 +759,7 @@ class _MemoryStageState extends State<MemoryStage> {
     final sections = <Widget>[];
     for (final (heading, group, back) in [
       ('Notes about you', about, s.gold),
-      ('How you want to be taught', teaching, s.accent),
+      ('How you want to be taught', teaching, s.lavender),
     ]) {
       final shown = group.take(left).toList();
       left -= shown.length;
@@ -654,7 +769,10 @@ class _MemoryStageState extends State<MemoryStage> {
       for (final note in shown) {
         final card = Padding(
           padding: const EdgeInsets.only(bottom: 14),
-          child: FoldedNote(back: back, child: _note(s, note)),
+          child: FoldedNote(
+            back: back,
+            child: Unfolding(child: _note(s, note)),
+          ),
         );
         sections.add(
           KeyedSubtree(
@@ -745,7 +863,7 @@ class _MemoryStageState extends State<MemoryStage> {
             if (part == null) ...[
               IconButton(
                 tooltip: 'Edit $title',
-                color: s.accent,
+                color: s.lavender,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 onPressed: saving
                     ? null
@@ -754,7 +872,7 @@ class _MemoryStageState extends State<MemoryStage> {
               ),
               IconButton(
                 tooltip: 'Delete $title',
-                color: s.muted,
+                color: s.secondary,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 onPressed: saving
                     ? null
@@ -784,7 +902,7 @@ class _MemoryStageState extends State<MemoryStage> {
                       const SizedBox(height: 4),
                       Text(
                         'You can’t undo this. Conversations you already had may still mention it.',
-                        style: TextStyle(color: s.muted, fontSize: 16),
+                        style: TextStyle(color: s.secondary, fontSize: 16),
                       ),
                     ],
                   ),
@@ -809,49 +927,66 @@ class _MemoryStageState extends State<MemoryStage> {
   Widget _ideas(Study s, LearnerMemory memory) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _heading(s, 'Ideas you have practised'),
+      _heading(s, 'Ideas you’ve practiced'),
       if (memory.ideas.isEmpty)
-        const Text(
-          'No ideas yet. They appear here after you answer questions in a lesson.',
-        )
+        const QuietLake()
       else
-        IdeaFlock(ideas: memory.ideas, today: widget.now()),
+        IdeaFlock(
+          ideas: memory.ideas,
+          today: widget.now(),
+          review: switch (widget.review) {
+            null => null,
+            final review => (request) {
+              if (_settled()) review(request);
+            },
+          },
+        ),
     ],
   );
 
   Widget _helpers(Study s, LearnerMemory memory) {
     final here = panel?.part == _Part.helpers;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        MergeSemantics(
-          child: SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            activeThumbColor: s.onAccent,
-            activeTrackColor: s.accent,
-            title: Text('Find notes that fit', style: s.title(21)),
-            value: here && saving ? !memory.helpers : memory.helpers,
-            onChanged: saving
-                ? null
-                : (on) {
-                    if (!_settled()) return;
-                    _open(_Part.helpers);
-                    _send(
-                      SetHelpers(on),
-                      on ? 'Finding notes is on.' : 'Finding notes is off.',
-                    );
-                  },
-          ),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+      decoration: memoryPanel(s),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MergeSemantics(
+              child: SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                activeThumbColor: s.onAction,
+                activeTrackColor: s.action,
+                title: Text(
+                  'Find relevant notes automatically',
+                  style: s.title(21),
+                ),
+                value: here && saving ? !memory.helpers : memory.helpers,
+                onChanged: saving
+                    ? null
+                    : (on) {
+                        if (!_settled()) return;
+                        _open(_Part.helpers);
+                        _send(
+                          SetHelpers(on),
+                          on ? 'Finding notes is on.' : 'Finding notes is off.',
+                        );
+                      },
+              ),
+            ),
+            Text(
+              'Your tutor can look for relevant notes each time you send a message. This costs extra when you use your own key. Turn it off to allow only searches by word. With study credit, automatic searches are always on and use credit.',
+              style: TextStyle(color: s.secondary, fontSize: 16),
+            ),
+            if (here && problem != null) ...[
+              const SizedBox(height: 12),
+              _notice(s, problem!),
+            ],
+          ],
         ),
-        Text(
-          'When you send a message, small extra model calls look for notes that help with it. Your provider bills these to your key. Without them, your tutor can still search your notes by word. On the hosted trial this is always on and uses your trial budget.',
-          style: TextStyle(color: s.muted, fontSize: 16),
-        ),
-        if (here && problem != null) ...[
-          const SizedBox(height: 12),
-          _notice(s, problem!),
-        ],
-      ],
+      ),
     );
   }
 }

@@ -1,6 +1,6 @@
 // Notes recall. Before the tutor answers a learner message, a word search and an exact meaning
 // search find candidate notes, fused by rank; a cheap judge keeps at most three, and they are
-// placed after the message. Every later turn places the same text after that message again,
+// placed after the message. With few notes there is nothing to search or choose. Every later turn places the same text after that message again,
 // so the context stays the same from turn to turn and a note still in context is not recalled
 // twice. Based on earlier research: notes after the message beat notes in the instructions,
 // approximate vector search missed most true matches, and changing the start of the prompt
@@ -25,6 +25,7 @@ import type { Conversation } from "./conversations.ts";
 import { required } from "./env.ts";
 import { openKey } from "./keys.ts";
 import { embedModel, judgeModel } from "./models.ts";
+import { turnOf, withVoice } from "./recordings.ts";
 import type { Provider } from "./schema.ts";
 import { scriptedEmbed, scriptedJudge } from "./scripted.ts";
 import { reportedCost } from "./usage.ts";
@@ -258,13 +259,6 @@ const notesBlock = (notes: Found[]) =>
 		"</recalled_notes>",
 	].join("\n");
 
-/** The tag lessons.send and home.send put on a learner message, naming its turn. */
-const turnOf = (m: ModelMessage | undefined): string | undefined => {
-	const turn = (m?.providerOptions?.flawlezz as { turn?: unknown } | undefined)
-		?.turn;
-	return m?.role === "user" && typeof turn === "string" ? turn : undefined;
-};
-
 const textOf = (m: ModelMessage): string =>
 	typeof m.content === "string"
 		? m.content
@@ -394,26 +388,38 @@ async function recallTurn(
 	const helpers = await helpersFor(ctx, lesson);
 	if (!helpers) return undefined;
 	const text = textOf(message);
-	const candidates = await searchNotes(
-		ctx,
-		lesson.userId,
-		text,
-		helpers,
-		maxCandidates,
-		shown,
-	);
-	const kept = candidates.length
-		? await judge(
-				helpers,
-				text,
-				before
-					.slice(-4)
-					.map((m) => `${m.role}: ${textOf(m)}`)
-					.join("\n")
-					.slice(-1500),
-				candidates,
-			)
-		: [];
+	// The learner waits for every call made here. A search among notes that are all candidates
+	// adds nothing, and neither does a choice among notes that all fit.
+	const all: Stored[] = await ctx.runQuery(internal.notes.forMeaning, {
+		userId: lesson.userId,
+	});
+	const left = all
+		.filter((note) => !shown.has(note._id))
+		.map(({ _id, key, text }) => ({ _id, key, text }));
+	const candidates =
+		left.length <= maxCandidates
+			? left
+			: await searchNotes(
+					ctx,
+					lesson.userId,
+					text,
+					helpers,
+					maxCandidates,
+					shown,
+				);
+	const kept =
+		candidates.length <= maxKept
+			? candidates
+			: await judge(
+					helpers,
+					text,
+					before
+						.slice(-4)
+						.map((m) => `${m.role}: ${textOf(m)}`)
+						.join("\n")
+						.slice(-1500),
+					candidates,
+				);
 	return ctx.runMutation(internal.recall.keep, {
 		threadId,
 		turn,
@@ -421,6 +427,24 @@ async function recallTurn(
 		kept: kept.map((k) => k._id),
 		text: kept.length ? notesBlock(kept) : "",
 	});
+}
+
+/** The learner's new message as they said it. Without the recording their words still count. */
+async function heardIn(
+	ctx: Pick<ActionCtx, "runQuery" | "storage">,
+	threadId: string,
+	message: ModelMessage,
+): Promise<ModelMessage> {
+	try {
+		const conversation: Conversation | null = await ctx.runQuery(
+			internal.conversations.byThread,
+			{ threadId },
+		);
+		return conversation ? await withVoice(ctx, conversation, message) : message;
+	} catch (error) {
+		console.error("Could not play the recording to the tutor", error);
+		return message;
+	}
 }
 
 /**
@@ -464,9 +488,11 @@ export const tutorContext: ContextHandler = async (ctx, args) => {
 			console.error("Could not recall notes", error);
 		}
 	}
+	const spoken = prompt && (await heardIn(ctx, threadId, prompt));
 	const placed = allMessages.map((m) => {
 		const text = records.get(turnOf(m) ?? "")?.text;
-		return text ? withNotes(m, text) : m;
+		const said = spoken && m === prompt ? spoken : m;
+		return text ? withNotes(said, text) : said;
 	});
 	return opening?.material && !allMessages.some(isOpening)
 		? [reopened(opening.text), ...placed]
