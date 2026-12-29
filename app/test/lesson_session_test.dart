@@ -36,7 +36,11 @@ class _Lessons extends Fake implements Lessons {
   final stops = <String>[];
   Exception? stopError;
   @override
-  Future<void> stopReply(String threadId, {required bool home}) async {
+  Future<void> stopReply(
+    String threadId, {
+    required bool home,
+    required int order,
+  }) async {
     expect(home, isFalse);
     stops.add(threadId);
     if (stopError case final error?) throw error;
@@ -797,15 +801,19 @@ void main() {
     expect(bird.hitTestable(), findsNothing);
     final camera = t.widget<DeskSurface>(surface).camera;
     final view = (camera.pan, camera.zoom);
-    lessons.controller.add([
-      ...second,
-      request(2, 'The sun moves'),
-      reply(2, 'How far?'),
-    ]);
+    // Also when the learner looks elsewhere while the tutor is still thinking.
+    final third = [...second, request(2, 'The sun moves')];
+    lessons.controller.add(third);
+    await t.pumpAndSettle();
+    expect(t.getTopLeft(bird), home);
+    expect((camera.pan, camera.zoom), view, reason: 'the drawing stays');
+    await pan(const Offset(0, -900));
+    final away = (camera.pan, camera.zoom);
+    lessons.controller.add([...third, reply(2, 'How far?')]);
     await t.pumpAndSettle();
     expect(find.text('How far?').hitTestable(), findsOneWidget);
     expect(t.getTopLeft(bird), home);
-    expect((camera.pan, camera.zoom), view, reason: 'the drawing stays');
+    expect((camera.pan, camera.zoom), away, reason: 'the drawing stays');
   });
 
   testWidgets('a reply can be stopped, with or without words', (t) async {
@@ -817,6 +825,7 @@ void main() {
     // A stop that did not arrive can be pressed again.
     lessons.stopError = AuthFailure.unavailable;
     await tap(t, find.byTooltip('Stop'));
+    expect(find.text(stillWriting), findsOneWidget);
     lessons.stopError = null;
     await tap(t, find.byTooltip('Stop'));
     expect(lessons.stops, ['thread', 'thread']);

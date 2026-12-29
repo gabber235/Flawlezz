@@ -151,6 +151,17 @@ describe("stopping a reply", () => {
 		});
 	});
 
+	test("a stop that arrives late leaves the next reply alone", async () => {
+		const { as, threadId, settle } = await lesson();
+		await as.mutation(api.lessons.send, { threadId, text: "Hi" });
+		await settle();
+		await as.mutation(api.lessons.send, { threadId, text: "And then?" });
+		const stop = (order: number) =>
+			as.mutation(api.lessons.stop, { threadId, order });
+		expect(await stop(0)).toBe(false);
+		expect(await stop(1)).toBe(true);
+	});
+
 	test("a finished reply is left alone", async () => {
 		const { as, threadId, settle } = await lesson();
 		await as.mutation(api.lessons.send, { threadId, text: "Hi" });

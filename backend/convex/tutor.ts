@@ -188,13 +188,16 @@ export async function answerAgain(
  * Stops the reply being written, also one that has not begun. What the learner could already
  * read stays as the tutor's reply, so both still have it in the next turn. It is read only once
  * the writing has stopped: reading along with it conflicts with every piece still being added,
- * and then nothing would stop. Returns the order of
- * the turn it stopped, or null when there was no reply to stop: one that just finished is left
- * as it is.
+ * and then nothing would stop.
+ *
+ * `at` is the order of the turn the learner saw. A request that arrives after they went on must
+ * not stop the next reply. Returns the order of the turn it stopped, or null when there was no
+ * reply to stop: one that just finished is left as it is.
  */
 export async function stopReply(
 	ctx: MutationCtx,
 	{ threadId, userId }: Omit<Conversation, "place">,
+	at?: number,
 ): Promise<number | null> {
 	const { page } = await ctx.runQuery(
 		components.agent.messages.listMessagesByThreadId,
@@ -208,6 +211,7 @@ export async function stopReply(
 	const prompt = page.find((m) => m.message?.role === "user");
 	if (!prompt) return null;
 	const { order } = prompt;
+	if (at !== undefined && at !== order) return null;
 	const live = await ctx.runQuery(components.agent.streams.list, {
 		threadId,
 		startOrder: order,

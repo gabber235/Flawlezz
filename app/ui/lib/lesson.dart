@@ -330,6 +330,7 @@ class _LessonStageState extends State<LessonStage> {
           keepGoing: wrapping ? _keepGoing : null,
           type: _writable && !reviewing && !open && !wrapping ? _type : null,
           order: turn.order,
+          answered: turn.reply.isNotEmpty || turn.question != null,
           notebook: current == null ? null : _toggle,
           dismiss: open
               ? _toggle

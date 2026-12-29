@@ -62,6 +62,9 @@ enum ReplyFailure implements Exception {
   }
 }
 
+/// The learner pressed Stop and the tutor did not hear it.
+const stillWriting = 'The reply is still going. Try Stop again.';
+
 class Lessons {
   Lessons(Auth auth) : this.withClient(auth, ConvexClient.new);
 
@@ -152,10 +155,16 @@ class Lessons {
   }
 
   /// What was already written stays. A reply that just finished is left alone.
-  Future<void> stopReply(String threadId, {required bool home}) async {
+  /// Stops the reply to the turn at [order], and no later one.
+  Future<void> stopReply(
+    String threadId, {
+    required bool home,
+    required int order,
+  }) async {
     final client = Convex(_auth, await _auth.jwt());
     await client.mutation(home ? 'home:stop' : 'lessons:stop', {
       'threadId': threadId,
+      'order': order,
     });
   }
 

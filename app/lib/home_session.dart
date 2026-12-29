@@ -256,6 +256,7 @@ class _HomeSessionState extends State<HomeSession> {
         picture.clear();
         turns = [];
         sent = null;
+        stopping = null;
         thread = null;
       }
       // Another device may have finished it or started a newer one.
@@ -328,12 +329,18 @@ class _HomeSessionState extends State<HomeSession> {
 
   Future<void> _stopReply() async {
     if (!active || stopping == turns.last.order) return;
-    setState(() => stopping = turns.last.order);
+    final order = turns.last.order;
+    setState(() => stopping = order);
     try {
-      await widget.lessons.stopReply(thread!, home: true);
+      await widget.lessons.stopReply(thread!, home: true, order: order);
     } on Exception catch (error) {
       if (error == AuthFailure.expired) _run(() => _exit(widget.onExpired));
-      if (active) setState(() => stopping = null);
+      if (active && stopping == order) {
+        setState(() {
+          stopping = null;
+          if (waiting && !interrupted) notice = stillWriting;
+        });
+      }
     }
   }
 
@@ -402,7 +409,11 @@ class _HomeSessionState extends State<HomeSession> {
     if (!active) return;
     backoff.done();
     setState(() {
-      if (interrupted && !received && !retryReply) {
+      // Updates that come late, after this gave up on them, are as good as
+      // those of a new connection. A refusal is for the learner to solve.
+      if (interrupted &&
+          !retryReply &&
+          (!received || !refused && visit.pending == null)) {
         interrupted = false;
         notice = null;
       }
@@ -434,6 +445,7 @@ class _HomeSessionState extends State<HomeSession> {
       }
       received = true;
       timeout?.cancel();
+      if (!waiting && notice == stillWriting) notice = null;
       if (waiting) {
         _arm();
       } else if (retryReply) {
@@ -662,7 +674,8 @@ class _HomeSessionState extends State<HomeSession> {
               interrupted ||
               !received ||
               sent != null ||
-              turns.isEmpty ||
+              // The first words of the tutor are what the rest answers to.
+              turns.every((t) => t.text.isEmpty && t.picture == null) ||
               turns.last.order == stopping ||
               !waiting
           ? null

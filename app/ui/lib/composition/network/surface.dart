@@ -37,14 +37,15 @@ class DeskCamera {
       pan +
       (home + writingOffset - area.center - _fitPan) * writingScale;
 
-  int? _turn;
+  (int, bool)? _words;
 
   /// New words come to where the learner is looking when they would be out of
   /// sight or too small to read there. The drawing does not move for them.
-  void follow(int turn, Rect area) {
-    if (_turn == turn) return;
-    final first = _turn == null;
-    _turn = turn;
+  void follow(LessonCanvas lesson, Rect area) {
+    final words = (lesson.order, lesson.answered);
+    if (_words == words) return;
+    final first = _words == null;
+    _words = words;
     if (first) return;
     final top = writingAt(area, CanvasWriting.home(area));
     final width = CanvasWriting.widthIn(area) * writingScale;
@@ -59,7 +60,7 @@ class DeskCamera {
   }
 
   DeskCamera copy() => DeskCamera()
-    .._turn = _turn
+    .._words = _words
     ..zoom = zoom
     ..pan = pan
     .._fitZoom = _fitZoom
@@ -402,7 +403,7 @@ class _DeskSurfaceState extends State<DeskSurface> implements DeskEditHost {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (LessonCanvas.of(context) case final lesson?) {
-      camera.follow(lesson.order, widget.area);
+      camera.follow(lesson, widget.area);
     }
   }
 

@@ -179,11 +179,11 @@ export const retry = mutation({
 
 /** Stops the tutor's reply. What was already written stays. False when it was finished. */
 export const stop = mutation({
-	args: { threadId: v.string() },
+	args: { threadId: v.string(), order: v.optional(v.number()) },
 	returns: v.boolean(),
 	handler: async (ctx, args): Promise<boolean> => {
 		const lesson = await ownLesson(ctx, args.threadId);
-		const stoppedOrder = await stopReply(ctx, lesson);
+		const stoppedOrder = await stopReply(ctx, lesson, args.order);
 		if (stoppedOrder === null) return false;
 		await ctx.db.patch(lesson._id, { stoppedOrder });
 		return true;

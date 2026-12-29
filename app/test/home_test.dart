@@ -53,7 +53,11 @@ class Tutor extends LessonFixture {
 
   int stops = 0;
   @override
-  Future<void> stopReply(String threadId, {required bool home}) async {
+  Future<void> stopReply(
+    String threadId, {
+    required bool home,
+    required int order,
+  }) async {
     expect(home, isTrue);
     stops++;
   }
@@ -971,6 +975,30 @@ void main() {
     expect(find.text('You stopped this reply.'), findsOneWidget);
     expect(find.byTooltip('Stop'), findsNothing);
     tutor.sending = null;
+    await t.enterText(find.byType(TextField), 'Three');
+    await t.pump();
+    await tap(t, 'Send');
+    expect(tutor.sends, ['Two', 'Three']);
+  });
+
+  testWidgets('an update that comes after Home gave up on it still counts', (
+    t,
+  ) async {
+    await openTutor(t);
+    tutor.home.add([greeting]);
+    await t.pump();
+    await t.pump();
+    await t.enterText(find.byType(TextField), 'Two');
+    await t.pump();
+    final arriving = tutor.sending = Completer();
+    await t.tap(find.text('Send'));
+    await t.pump(const Duration(seconds: 61));
+    expect(find.textContaining('Reconnecting'), findsOneWidget);
+    tutor.sending = null;
+    arriving.complete();
+    await t.pump();
+    await t.pump();
+    expect(find.textContaining('Reconnecting'), findsNothing);
     await t.enterText(find.byType(TextField), 'Three');
     await t.pump();
     await tap(t, 'Send');

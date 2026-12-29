@@ -27,6 +27,7 @@ class LessonCanvas extends InheritedWidget {
     required this.notebook,
     required this.dismiss,
     required this.order,
+    this.answered = false,
     this.wrapUp,
     this.keepGoing,
     required super.child,
@@ -51,6 +52,9 @@ class LessonCanvas extends InheritedWidget {
   final VoidCallback? keepGoing;
   final VoidCallback? dismiss;
   final int order;
+
+  /// The tutor has begun to answer the turn at [order].
+  final bool answered;
 
   static LessonCanvas? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LessonCanvas>();

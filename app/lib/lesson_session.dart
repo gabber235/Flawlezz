@@ -527,14 +527,20 @@ class _LessonSessionState extends State<LessonSession> {
         phase != LessonPhase.writing) {
       return;
     }
-    setState(() => stopping = exchanges.last.order);
+    final order = exchanges.last.order;
+    setState(() => stopping = order);
     try {
-      await widget.lessons.stopReply(thread!, home: false);
+      await widget.lessons.stopReply(thread!, home: false, order: order);
     } on Exception catch (error) {
       if (error == AuthFailure.expired) {
         unawaited(_leave(sessionExpired: true));
       }
-      if (active) setState(() => stopping = null);
+      if (active && stopping == order) {
+        setState(() {
+          stopping = null;
+          if (phase == LessonPhase.writing) notice = stillWriting;
+        });
+      }
     }
   }
 
@@ -671,7 +677,13 @@ class _LessonSessionState extends State<LessonSession> {
       picture: picture,
       drawing: drawn && board.currentState?.blank == false ? _drawing : null,
       send: _send,
-      stop: exchanges.isEmpty || exchanges.last.order == stopping
+      // The first words of the tutor are what the rest answers to.
+      stop:
+          exchanges.every(
+                (e) =>
+                    e.request.isEmpty && e.reply.isEmpty && e.picture == null,
+              ) ||
+              exchanges.last.order == stopping
           ? null
           : _stop,
       reconnect: _reconnect,
