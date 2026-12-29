@@ -184,12 +184,25 @@ export async function answerAgain(
 	const prompt = page.find((m) => m.message?.role === "user");
 	const last = page[0];
 	// Every tool result is a message of its own, after the one that holds the words and calls.
-	const said = page.find((m) => m.message?.role !== "tool")?.message;
+	const at = page.findIndex((m) => m.message?.role !== "tool");
+	const said = page[at]?.message;
+	const filed = page
+		.slice(0, Math.max(at, 0))
+		.every(
+			(m) =>
+				m.message?.role === "tool" &&
+				m.message.content.every(
+					(part) =>
+						part.type === "tool-result" &&
+						!part.output?.type.startsWith("error"),
+				),
+		);
 	const answered =
 		(last?.message?.role === "assistant" && !last.tool) ||
 		(last?.message?.role === "tool" &&
 			(last.message.content.some(asks) ||
-				(said?.role === "assistant" &&
+				(filed &&
+					said?.role === "assistant" &&
 					typeof said.content !== "string" &&
 					saidAndFiled(said.content))));
 	if (!prompt || answered) return false;

@@ -122,8 +122,9 @@ async function meter(
  * words it held are in the log as text.
  */
 export function withoutSound(name: string, value: unknown): unknown {
-	const part = value as { mediaType?: unknown } | null;
+	const part = value as { mediaType?: unknown; type?: unknown } | null;
 	return name === "input_audio" ||
+		part?.type === "input_audio" ||
 		(typeof part?.mediaType === "string" && part.mediaType.startsWith("audio/"))
 		? "(a recording, not kept)"
 		: value;

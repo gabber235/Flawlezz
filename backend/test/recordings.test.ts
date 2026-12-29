@@ -71,6 +71,37 @@ describe("recordings", () => {
 		expect(page[0]?.text).toBe("The friction points up the ramp");
 	});
 
+	test("the tutor hears the parts of an answer in the order they were said", async () => {
+		const t = await testBackend();
+		const { as: ada } = await signIn(t, "ada@example.test");
+		const sent = async (seconds: number) =>
+			(await (await post(ada, "/recordings", wav(seconds))).json()).recording;
+		// The short second part was uploaded before the long first one.
+		const second = await sent(1);
+		const first = await sent(2);
+		const threadId = await ada.mutation(api.lessons.start, {
+			provider: "openrouter",
+		});
+		await ada.mutation(api.lessons.send, {
+			threadId,
+			text: "Up the ramp, because it slides",
+			recordings: [first, second],
+		});
+		await settle(t);
+		const { turn, userId } =
+			(await t.run((ctx) => ctx.db.query("recordings").first())) ?? {};
+		const heard = await t.query(internal.recordings.ofTurn, {
+			userId: userId ?? "",
+			turn: turn ?? "",
+		});
+		const sizes = await t.run((ctx) =>
+			Promise.all(
+				heard.map(async ({ file }) => (await ctx.storage.get(file))?.size),
+			),
+		);
+		expect(sizes).toEqual([wav(2).length, wav(1).length]);
+	});
+
 	test("a model that cannot hear gets the words", async () => {
 		const t = await testBackend();
 		const { as: ada } = await signIn(t, "ada@example.test");
@@ -168,6 +199,10 @@ describe("recordings", () => {
 					{ type: "input_audio", input_audio: { data: "c291bmQ=" } },
 				],
 			},
+			// As OpenAI's own API takes it.
+			input: [
+				{ type: "input_audio", audio_url: "data:audio/mp4;base64,c291bmQ=" },
+			],
 			messages: [{ type: "file", mediaType: "audio/mp4", data: "c291bmQ=" }],
 		};
 		const log = JSON.stringify(call, withoutSound);

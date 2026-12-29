@@ -135,6 +135,7 @@ export default defineSchema({
 		file: v.id("_storage"),
 		type: v.string(),
 		turn: v.optional(v.string()),
+		place: v.optional(v.number()),
 	}).index("by_user_turn", ["userId", "turn"]),
 
 	// One visit to the home chat: a fresh Agent thread each time the learner comes to the home

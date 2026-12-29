@@ -17,6 +17,9 @@ import { scriptedHeard } from "./scripted.ts";
 
 /** Over half a minute of sound. The app sends the unfinished part of a turn, again and again. */
 const mostBytes = 1536 * 1024;
+// 16 bit mono at 16 kHz, and what a minute of it cost when this was written.
+const bytesPerMinute = 60 * 16_000 * 2;
+const usdPerMinute = 0.001;
 const patience = 15_000;
 
 const payer = v.union(provider, v.literal("trial"));
@@ -104,11 +107,14 @@ export async function hearing(
 		: await openKey(ctx, userId, paid.provider);
 	if (!(transcribe && key)) return refuse(409, "This model cannot write along");
 	try {
-		const { text, model, costUsd } = await transcribe(
-			key,
-			wav,
-			AbortSignal.timeout(patience),
-		);
+		const written = await transcribe(key, wav, AbortSignal.timeout(patience));
+		const { text, model } = written;
+		// Hosted credit pays for every piece, also one without a reported cost.
+		const costUsd =
+			written.costUsd ??
+			(paid.trial
+				? (wav.byteLength / bytesPerMinute) * usdPerMinute
+				: undefined);
 		await ctx.runMutation(internal.usage.record, {
 			userId,
 			kind: "speech",

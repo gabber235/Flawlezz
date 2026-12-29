@@ -63,10 +63,18 @@ export async function upload(
 	const type = recordingType(bytes);
 	if (!type) return refuse(415, "This is not a recording");
 	const file = await ctx.storage.store(new Blob([bytes], { type }));
-	const recording: Id<"recordings"> | null = await ctx.runMutation(
-		internal.recordings.add,
-		{ userId, file, type },
-	);
+	let recording: Id<"recordings"> | null;
+	try {
+		recording = await ctx.runMutation(internal.recordings.add, {
+			userId,
+			file,
+			type,
+		});
+	} catch (error) {
+		// Nothing else would ever delete it.
+		await ctx.storage.delete(file);
+		throw error;
+	}
 	return recording
 		? Response.json({ recording })
 		: refuse(429, "Too many recordings were uploaded");
@@ -123,10 +131,10 @@ export async function hearIn(
 ) {
 	const turn = turnOf(message);
 	if (!turn) return;
-	for (const id of ids.slice(0, recordingLimits.unsent)) {
+	for (const [place, id] of ids.slice(0, recordingLimits.unsent).entries()) {
 		const recording = await ctx.db.get(id);
 		if (recording?.userId !== userId || recording.turn) continue;
-		await ctx.db.patch(id, { turn });
+		await ctx.db.patch(id, { turn, place });
 	}
 }
 
@@ -138,7 +146,10 @@ export const ofTurn = internalQuery({
 			.query("recordings")
 			.withIndex("by_user_turn", (q) => q.eq("userId", userId).eq("turn", turn))
 			.take(recordingLimits.unsent);
-		return rows.map(({ file, type }) => ({ file, type }));
+		// As they were said, not as they came in.
+		return rows
+			.sort((a, b) => (a.place ?? 0) - (b.place ?? 0))
+			.map(({ file, type }) => ({ file, type }));
 	},
 });
 
