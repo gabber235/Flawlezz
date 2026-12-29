@@ -2,11 +2,15 @@
 
 Choose **Try a sample lesson** on the sign-in screen to measure a tree from its shadow. The three questions, hints and notebook work without an account or provider. Closing the lesson discards the answers. The sample is also available when the server origins are missing or secure storage is unavailable.
 
-## Speak and listen on macOS
+## Speak and listen
+
+Speaking works on macOS and in the browser. On macOS the words you see are written down on your device. In the browser a transcription service of your provider writes them down while you speak, which needs an OpenAI or OpenRouter key or hosted credit; with an Anthropic or Google key you type.
 
 Choose **Talk to the tutor** on Home or **Think aloud** in a lesson. On macOS 15 or later, Fluid Speech Pro listens across supported languages automatically. The first use may need a [model download](#speech-model-on-macos), which shows how far it is, and time to prepare. If preparation takes a while, the microphone stays off until you tap again. Allow microphone access when macOS asks.
 
-Take your time: silence never sends anything. **Over to you**, or Enter, stops the microphone and sends everything you said, including the last words. **Pause** keeps the words so that you can edit them, keep talking or choose **Send**. Turning to another app or page also stops the microphone and keeps the last words you said. The words of an answer you have not sent wait in its lesson on this device, also after you close Flawlezz. In an English reply, formulas are read aloud in words. **Discard** restores the text from before dictation. The reply to a spoken answer is read aloud by itself, also the opening of a lesson you planned by voice. **Stop** turns that off until you leave the screen or choose **Read replies aloud**. The app chooses a system voice based on the tutor’s text. The tutor receives the text you send. The app does not save microphone recordings or send them to the model, so pronunciation assessment is unavailable.
+Take your time: silence never sends anything. **Over to you**, or Enter, stops the microphone and sends everything you said, including the last words. **Pause** keeps the words so that you can edit them, keep talking or choose **Send**. Turning to another app or page also stops the microphone and keeps the last words you said. The words of an answer you have not sent wait in its lesson on this device, also after you close Flawlezz. In an English reply, formulas are read aloud in words. **Discard** restores the text from before dictation. The reply to a spoken answer is read aloud by itself, also the opening of a lesson you planned by voice. **Stop** turns that off until you leave the screen or choose **Read replies aloud**. The app chooses a system voice based on the tutor’s text. 
+
+When the tutor model can hear, such as GPT 6.3 Astra, your recording goes along with your answer, so the tutor can go by what you said where the text is wrong. A line under **Listening** says where the audio goes. Words you delete before sending take their recording with them. The recording is removed from the server 15 minutes after it was uploaded and is not kept in logs. Other models get the text only.
 
 ## Look up sources
 
@@ -127,6 +131,18 @@ Keep the Xcode signature when copying the app. An item created under the old ad 
 From the repository root run `app/tool/preview.sh` inside the development shell, or `devenv shell -- app/tool/preview.sh` from outside it on Linux. It builds for the current desktop OS using the two public EU development origins. It does not deploy the backend or publish a release. The manual [preview workflow](../.github/workflows/preview.yml) builds Linux, macOS and Windows artifacts for 14 days.
 
 The archive, build details and SHA-256 checksums go in `app/build/preview/`. Check the details for the commit, tree status and platform requirements. A Linux archive marked `-nix` uses the build machine’s Nix store. Extract it and run `learner` inside the extracted folder. The universal macOS preview requires macOS 14 or later, the oldest version FluidAudio supports. The macOS and Windows archives are for testing and have no distribution signature. The version and build number come from [pubspec.yaml](pubspec.yaml).
+
+## Run in a browser
+
+The browser version is not hosted yet. To try it against a backend, name the address you serve it from in that backend's `WEB_ORIGINS` and run from `app`:
+
+```sh
+flutter build web --no-web-resources-cdn \
+  --dart-define=CONVEX_URL=https://<deployment>.convex.cloud \
+  --dart-define=CONVEX_SITE_URL=https://<deployment>.convex.site
+```
+
+Serve `build/web`. A microphone needs https or localhost, and only a debug build accepts a backend on localhost. PDFs are read by the copy of [PDF.js](https://mozilla.github.io/pdf.js/) in `web/pdfjs`. Tried in Chromium only.
 
 ## Speech model on macOS
 

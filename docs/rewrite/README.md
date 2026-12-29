@@ -78,7 +78,7 @@ The rewrite retired the Tauri shell, Mac phone pairing and the old code workspac
 ## Platform and backend
 
 - **Flutter** for iOS, Android, macOS, Windows, Linux and the browser. **Widgetbook** catalogues every widget, and a design round there comes before any screen.
-- **Hearing the learner:** the tutor model gets the audio itself on handover when it can (GPT 6.3 Astra). Live transcription runs on the device in installed apps and through an online service in the browser. Not built yet: today only the edited text is sent.
+- **Hearing the learner:** the tutor model gets the audio itself on handover when it can (GPT 6.3 Astra). Live transcription runs on the device in installed apps and through an online service in the browser. Both are built, on macOS and in the browser. Windows, Linux and iPhone have no live transcription yet.
 - **Convex** with its Agent component and other components. **dartvex** is the Flutter client; convex_flutter is the fallback.
 - Learners can bring a personal key or redeem an invite for hosted credit. Hosted credit can be a one-time trial or a recurring weekly allowance. No payments or subscription logins.
 - **Operations through a project MCP server** (invites, trials, budgets, usage, logs), not an admin view.
