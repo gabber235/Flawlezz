@@ -180,6 +180,7 @@ class _LessonStageState extends State<LessonStage> {
   void initState() {
     super.initState();
     lifecycle;
+    if (widget.tutorFirst && widget.exchanges.isEmpty) voice.opening();
     HardwareKeyboard.instance.addHandler(_escape);
   }
 
@@ -314,10 +315,10 @@ class _LessonStageState extends State<LessonStage> {
     widget.leave();
   }
 
-  /// Sending waits until dictation has stopped and can be checked.
+  /// While the learner speaks, this hands over like its key does.
   void _send() {
     if (widget.phase != LessonPhase.ready) return;
-    if (voice.dictating) return voice.stop();
+    if (voice.dictating) return voice.handOver(_handOver);
     voice
       ..silence()
       ..dismiss()

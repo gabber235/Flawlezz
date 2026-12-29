@@ -92,7 +92,9 @@ void main() {
     bool canvas = false,
     bool finished = false,
     List<Exchange>? exchanges,
+    bool tutorFirst = false,
   }) => LessonStage(
+    tutorFirst: tutorFirst,
     payment: 'Trial',
     exchanges:
         exchanges ??
@@ -131,7 +133,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   for (final MapEntry(key: name, value: stage) in stages.entries) {
-    testWidgets('$name sends dictated words only on Send', (t) async {
+    testWidgets('$name hands over on Enter, never on silence', (t) async {
       await show(t, stage());
       await t.tap(_microphone);
       await t.pump();
@@ -139,21 +141,17 @@ void main() {
       await speech.hear('it keeps moving');
       await t.pump(const Duration(minutes: 2));
       expect(draft.text, 'it keeps moving');
+      expect(sent, isEmpty);
 
-      // Enter finishes listening first, so the last words can be checked.
       await t.showKeyboard(find.byType(TextField));
       await t.testTextInput.receiveAction(TextInputAction.send);
       await t.pump();
       expect(speech.methods, ['start', 'stop']);
+      expect(sent, isEmpty);
       await speech.hear('it keeps moving forward');
       await speech.emit('ended');
       await t.pump();
-      expect(sent, isEmpty);
-
-      await t.enterText(find.byType(TextField), 'It keeps moving forward.');
-      await t.pump();
-      await t.tap(find.byIcon(Icons.arrow_upward_rounded));
-      expect(sent, ['It keeps moving forward.']);
+      expect(sent, ['it keeps moving forward']);
     }, variant: _mac);
 
     testWidgets('$name reads the tutor aloud and stops', (t) async {
@@ -641,6 +639,48 @@ void main() {
       expect(sent, isEmpty);
       expect(draft.text, 'gravity pulls');
     }, variant: _mac);
+
+    for (final spoken in [true, false]) {
+      testWidgets('a ${spoken ? 'spoken' : 'typed'} plan opens the lesson '
+          '${spoken ? 'aloud' : 'in silence'}', (t) async {
+        await show(t, home());
+        if (spoken) {
+          await t.tap(_microphone);
+          await t.pump();
+          await speech.hear('gravity');
+          await t.pump();
+          await t.tap(_overToYou);
+          await speech.emit('ended');
+        } else {
+          await t.enterText(find.byType(TextField), 'gravity');
+          await t.pump();
+          await t.tap(find.text('Send'));
+        }
+        await t.pump();
+        expect(sent, ['gravity']);
+        draft.clear();
+        await show(t, const SizedBox());
+        speech.calls.clear();
+        await show(
+          t,
+          lesson(
+            canvas: true,
+            tutorFirst: true,
+            phase: LessonPhase.writing,
+            exchanges: const [],
+          ),
+        );
+        await show(
+          t,
+          lesson(
+            canvas: true,
+            tutorFirst: true,
+            exchanges: [turn(0, 'What do you see?')],
+          ),
+        );
+        expect(speech.methods, spoken ? ['speak'] : isEmpty);
+      }, variant: _mac);
+    }
 
     testWidgets('a typed answer stays silent', (t) async {
       await answer(t, aloud: false);

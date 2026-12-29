@@ -34,6 +34,10 @@ class VoiceDevice {
   static final shared = VoiceDevice();
   static const _channel = MethodChannel('flawlezz/voice');
 
+  /// Whether the learner is talking with the tutor, so that a lesson started
+  /// from a spoken conversation opens with a spoken question.
+  bool talking = false;
+
   int _last = 0;
   ({int id, VoiceListener listener})? _session;
 
@@ -312,6 +316,7 @@ class VoiceController extends ChangeNotifier {
   /// The draft was sent while [turn] was the latest one.
   void sent(Object? turn) {
     _conversing = _spoken;
+    _device.talking = _spoken && _repliesAloud;
     _awaited = _spoken ? (after: turn) : null;
   }
 
@@ -322,6 +327,14 @@ class VoiceController extends ChangeNotifier {
     if (awaited == null || awaited.after == turn) return;
     _awaited = null;
     if (_repliesAloud && here) unawaited(read(text));
+  }
+
+  /// The tutor speaks first here. It does so aloud when the learner was
+  /// talking on the screen before.
+  void opening() {
+    if (!available || !_device.talking) return;
+    _conversing = true;
+    _awaited = (after: null);
   }
 
   /// The learner stopped the reply, so it is not read either.
@@ -335,7 +348,7 @@ class VoiceController extends ChangeNotifier {
 
   /// Ends reading. In a spoken conversation later replies stay silent too.
   void stopReading() {
-    if (_conversing) _repliesAloud = false;
+    if (_conversing) _repliesAloud = _device.talking = false;
     silence();
   }
 

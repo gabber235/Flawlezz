@@ -258,6 +258,9 @@ class _HomeStageState extends State<HomeStage>
     };
   }
 
+  /// Whether the tutor can take spoken words now.
+  bool get _talkable => widget.send != null && widget.picture?.reading != true;
+
   /// Everything the next message is made of.
   Listenable get _answer => Listenable.merge([widget.draft, widget.picture]);
 
@@ -1124,7 +1127,11 @@ class _HomeStageState extends State<HomeStage>
                 ? 2
                 : 3,
             textInputAction: TextInputAction.send,
-            onSubmitted: _voice.dictating ? (_) => _voice.stop() : send,
+            onSubmitted: !_voice.dictating
+                ? send
+                : (_) {
+                    if (_talkable) _voice.handOver(_handOver);
+                  },
             style: TextStyle(color: s.ink, fontSize: 17),
             decoration: InputDecoration.collapsed(
               hintText: AnswerKeys.hint(_voice, 'Write a message…'),
@@ -1203,7 +1210,7 @@ class _HomeStageState extends State<HomeStage>
       mark: s.onAction,
       empty: !_unsent,
       enabled: !widget.sending,
-      ready: widget.send != null && widget.picture?.reading != true,
+      ready: _talkable,
       focus: _writing,
       handOver: _handOver,
       busy: _voice.available ? stop : null,
