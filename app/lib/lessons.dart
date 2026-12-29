@@ -291,6 +291,9 @@ class _Feed {
   final _live = <String, _Reply>{};
   final _pending = <(int, int), String>{};
   final _saved = <(int, int), Turn>{};
+
+  /// The words of a stopped reply, until the server has saved them.
+  Turn? _read;
   bool _closed = false;
   bool _connected = false;
 
@@ -435,22 +438,34 @@ class _Feed {
       _follow(id, reply);
     }
     for (final id in _live.keys.toSet().difference(active)) {
-      _live.remove(id)!.listener.cancel();
+      final reply = _live.remove(id)!..listener.cancel();
+      if (reply.position.$1 == stopped && reply.text.isNotEmpty) {
+        _read = reply.turn(streaming: false);
+      }
+    }
+    if (_read case final read?) {
+      if (read.order == stopped && !_answered(read.order)) {
+        _saved[(read.order, read.step)] = read;
+      } else {
+        _read = null;
+      }
     }
     _emit();
     // A failed attempt can stay in history after a later successful reply. Only
     // the current failure needs attention.
     if (latest == null || active.isNotEmpty) return;
     if (_saved.isNotEmpty && latest['order'] == stopped) {
-      if (!_saved.values.any(
-        (turn) => turn.speaker == Speaker.tutor && turn.order == stopped,
-      )) {
+      if (!_answered(stopped)) {
         _output.addError(ReplyFailure.stopped);
       }
     } else if (latest case {'role': 'assistant', 'status': 'failed'}) {
       _output.addError(ReplyFailure.of(value['refusal']));
     }
   }
+
+  bool _answered(int? order) => _saved.values.any(
+    (turn) => turn.speaker == Speaker.tutor && turn.order == order,
+  );
 
   static bool _isAfter((int, int) a, (int, int) b) =>
       a.$1 == b.$1 ? a.$2 > b.$2 : a.$1 > b.$1;
@@ -498,17 +513,7 @@ class _Feed {
     final turns = {..._saved};
     for (final reply in _live.values) {
       if (reply.text.isEmpty && reply.activity == null) continue;
-      final (order, step) = reply.position;
-      turns[reply.position] = (
-        speaker: Speaker.tutor,
-        text: reply.text.toString(),
-        picture: null,
-        streaming: true,
-        question: null,
-        activity: reply.activity,
-        order: order,
-        step: step,
-      );
+      turns[reply.position] = reply.turn(streaming: true);
     }
     for (final entry in _pending.entries) {
       final (order, step) = entry.key;
@@ -584,6 +589,17 @@ class _Reply {
   late _Query listener;
   int cursor = 0;
   final text = StringBuffer();
+
+  Turn turn({required bool streaming}) => (
+    speaker: Speaker.tutor,
+    text: text.toString(),
+    picture: null,
+    streaming: streaming,
+    question: null,
+    activity: streaming ? activity : null,
+    order: position.$1,
+    step: position.$2,
+  );
 }
 
 class _Query {

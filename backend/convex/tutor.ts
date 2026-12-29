@@ -3,10 +3,14 @@
 import type { LanguageModelV4 } from "@ai-sdk/provider";
 import { Agent, mockModel } from "@convex-dev/agent";
 import { stepCountIs, type ToolSet } from "ai";
-import { ConvexError } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api.js";
 import type { DataModel } from "./_generated/dataModel.js";
-import type { ActionCtx, MutationCtx } from "./_generated/server.js";
+import {
+	type ActionCtx,
+	internalMutation,
+	type MutationCtx,
+} from "./_generated/server.js";
 import { type Conversation, checkPayer } from "./conversations.ts";
 import { required } from "./env.ts";
 import { openKey } from "./keys.ts";
@@ -182,7 +186,9 @@ export async function answerAgain(
 
 /**
  * Stops the reply being written, also one that has not begun. What the learner could already
- * read stays as the tutor's reply, so both still have it in the next turn. Returns the order of
+ * read stays as the tutor's reply, so both still have it in the next turn. It is read only once
+ * the writing has stopped: reading along with it conflicts with every piece still being added,
+ * and then nothing would stop. Returns the order of
  * the turn it stopped, or null when there was no reply to stop: one that just finished is left
  * as it is.
  */
@@ -202,34 +208,56 @@ export async function stopReply(
 	const prompt = page.find((m) => m.message?.role === "user");
 	if (!prompt) return null;
 	const { order } = prompt;
-	const written = await textSoFar(ctx, threadId, order);
+	const live = await ctx.runQuery(components.agent.streams.list, {
+		threadId,
+		startOrder: order,
+		statuses: ["streaming"],
+	});
 	const stopped = await ctx.runMutation(components.agent.streams.abortByOrder, {
 		threadId,
 		order,
 		reason: "Stopped by the learner",
 	});
 	if (!stopped) return null;
-	if (written) {
-		await tutor.saveMessage(ctx, {
+	if (live.length) {
+		await ctx.scheduler.runAfter(0, internal.tutor.keepStopped, {
 			threadId,
 			userId,
 			promptMessageId: prompt._id,
-			message: { role: "assistant", content: written },
-			skipEmbeddings: true,
+			streamIds: live.map((s) => s.streamId),
 		});
 	}
 	return order;
 }
 
-/** The words of the reply being written at `order`, those before and after a tool apart. */
-async function textSoFar(ctx: MutationCtx, threadId: string, order: number) {
-	const live = await ctx.runQuery(components.agent.streams.list, {
-		threadId,
-		startOrder: order,
-		statuses: ["streaming"],
-	});
+/** Saves what a stopped reply had said. */
+export const keepStopped = internalMutation({
+	args: {
+		threadId: v.string(),
+		userId: v.string(),
+		promptMessageId: v.string(),
+		streamIds: v.array(v.string()),
+	},
+	returns: v.null(),
+	handler: async (ctx, { threadId, userId, promptMessageId, streamIds }) => {
+		const content = await textOf(ctx, threadId, streamIds);
+		if (content) {
+			await tutor.saveMessage(ctx, {
+				threadId,
+				userId,
+				promptMessageId,
+				message: { role: "assistant", content },
+				skipEmbeddings: true,
+			});
+		}
+		return null;
+	},
+});
+
+/** The words of a reply's streams, those before and after a tool apart. */
+async function textOf(ctx: MutationCtx, threadId: string, streamIds: string[]) {
 	let text = "";
-	for (const { streamId } of live) {
+	for (const streamId of streamIds) {
 		let cursor = 0;
 		// Each read holds a limited number of bytes.
 		for (;;) {

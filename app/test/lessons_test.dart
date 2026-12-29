@@ -480,6 +480,78 @@ void main() {
     await subscription.cancel();
   });
 
+  test('the words of a stopped reply stay until they are saved', () async {
+    final socket = _Socket();
+    final auth = fixture((_) async => http.Response('{"token":"jwt"}', 200));
+    final rows = <List<Turn>>[];
+    final errors = <Object>[];
+    final sub = Lessons.withClient(
+      auth,
+      (_) => socket,
+    ).watch('thread').listen(rows.add, onError: errors.add);
+    addTearDown(sub.cancel);
+    await flush();
+    final list = socket.queryFor('list');
+    Future<void> snapshot({
+      bool live = false,
+      int? stopped,
+      String? saved,
+    }) async {
+      Map row(String role, int step, String status, String text) => {
+        'role': role,
+        'order': 0,
+        'stepOrder': step,
+        'status': status,
+        'parts': [
+          {'type': 'text', 'text': text},
+        ],
+      };
+      list.add(
+        QuerySuccess({
+          'page': [
+            row('user', 0, 'success', 'Why?'),
+            row('assistant', 1, saved == null ? 'pending' : 'failed', ''),
+            if (saved != null) row('assistant', 2, 'success', saved),
+          ],
+          'stopped': stopped,
+          'streams': {
+            'messages': [
+              if (live) {'streamId': 's', 'order': 0, 'stepOrder': 1},
+            ],
+          },
+        }),
+      );
+      await flush();
+    }
+
+    await snapshot(live: true);
+    socket
+        .queryFor('deltas')
+        .add(
+          QuerySuccess({
+            'streams': {
+              'deltas': [
+                {
+                  'streamId': 's',
+                  'start': 0,
+                  'end': 1,
+                  'parts': [
+                    {'type': 'text-delta', 'delta': 'Because'},
+                  ],
+                },
+              ],
+            },
+          }),
+        );
+    await flush();
+    await snapshot(stopped: 0);
+    expect(rows.last.map((t) => t.text), ['Why?', 'Because']);
+    expect(rows.last.last.streaming, isFalse);
+    await snapshot(stopped: 0, saved: 'Because it');
+    expect(rows.last.map((t) => t.text), ['Why?', 'Because it']);
+    expect(errors, isEmpty);
+  });
+
   test(
     'replayed snapshots and batches reconcile by order and step, hiding tools',
     () async {
