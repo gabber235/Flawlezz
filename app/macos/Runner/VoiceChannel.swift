@@ -14,6 +14,8 @@ import NaturalLanguage
 /// Starting to listen stops playback, so the microphone does not pick up the tutor.
 final class VoiceChannel {
   private static let activationTimeout: TimeInterval = 2
+  /// How long speakers and headphones go on with what they already received.
+  private static let playbackTail: TimeInterval = 0.2
 
   /// A `start` call that is waiting for the model, permission, or the app to return to the front.
   private final class PendingStart {
@@ -52,6 +54,9 @@ final class VoiceChannel {
   /// `ended` callbacks that Dart has not handled yet.
   private var unhandledEnds = 0
   private var terminationObserver: NSObjectProtocol?
+  private var progressObserver: NSObjectProtocol?
+  /// When the reading voice was last interrupted.
+  private var playbackStopped: DispatchTime?
 
   init(messenger: FlutterBinaryMessenger, speech: FluidSpeech = .shared) {
     self.speech = speech
@@ -65,10 +70,16 @@ final class VoiceChannel {
     terminationObserver = NotificationCenter.default.addObserver(
       forName: NSApplication.willTerminateNotification, object: nil, queue: .main
     ) { [weak self] _ in self?.cancel() }
+    progressObserver = NotificationCenter.default.addObserver(
+      forName: FluidModelStore.downloadProgressed, object: nil, queue: .main
+    ) { [weak self] note in
+      if let fraction = note.object as? Double { self?.send("progress", ["fraction": fraction]) }
+    }
   }
 
   deinit {
     if let terminationObserver { NotificationCenter.default.removeObserver(terminationObserver) }
+    if let progressObserver { NotificationCenter.default.removeObserver(progressObserver) }
     active?.dictation.cancel()
     synthesizer.stopSpeaking(at: .immediate)
   }
@@ -144,7 +155,7 @@ final class VoiceChannel {
             pending,
             "Allow Flawlezz in System Settings > Privacy & Security > Microphone, then try again.")
         }
-        self.whenActive(pending) { self.beginDictation(pending) }
+        self.whenActive(pending) { self.whenQuiet(pending) { self.beginDictation(pending) } }
       }
     }
   }
@@ -166,6 +177,19 @@ final class VoiceChannel {
       proceed()
     }
     DispatchQueue.main.asyncAfter(deadline: .now() + Self.activationTimeout, execute: timeout)
+  }
+
+  /// Keeps the end of an interrupted reply out of the learner's answer.
+  private func whenQuiet(_ pending: PendingStart, then proceed: @escaping () -> Void) {
+    guard let playbackStopped, playbackStopped + Self.playbackTail > .now() else {
+      return proceed()
+    }
+    let quiet = playbackStopped + Self.playbackTail
+    DispatchQueue.main.asyncAfter(deadline: quiet) { [weak self, weak pending] in
+      guard let self, let pending, self.pendingStart === pending else { return }
+      // The learner can have turned to another app in the meantime.
+      self.whenActive(pending, then: proceed)
+    }
   }
 
   private func beginDictation(_ pending: PendingStart) {
@@ -198,7 +222,7 @@ final class VoiceChannel {
     cancelPendingStart()
     guard active != nil else { return result(nil) }
     active?.stopResults.append(result)
-    active?.dictation.stop()
+    active?.dictation.stop(asked: true)
   }
 
   /// Ends listening or reading aloud. Only when neither is going on does this give up on
@@ -265,8 +289,9 @@ final class VoiceChannel {
 
   private func stopPlayback() {
     guard let utterance = playback?.utterance else { return }
-    playbackEnded(utterance)
     synthesizer.stopSpeaking(at: .immediate)
+    playbackStopped = .now()
+    playbackEnded(utterance)
   }
 
   private func playbackEnded(_ utterance: AVSpeechUtterance) {

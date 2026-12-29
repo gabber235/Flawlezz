@@ -302,6 +302,11 @@ class VoiceStatus extends StatelessWidget {
         voice.phase == VoicePhase.listening && !large && size.height >= 560;
     final text = switch (voice.phase) {
       VoicePhase.idle => voice.message!,
+      VoicePhase.preparing when voice.downloaded != null =>
+        roomy
+            ? 'Downloading speech recognition: ${voice.downloaded}%. '
+                  'This happens once. Keep typing.'
+            : 'Downloading once: ${voice.downloaded}%. Type on.',
       VoicePhase.preparing when voice.warming =>
         roomy
             ? 'Getting ready to listen. You can keep typing.'

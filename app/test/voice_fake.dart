@@ -52,6 +52,10 @@ class FakeSpeech {
     (_) {},
   );
 
+  /// Speech recognition is arriving, from 0 to 1.
+  Future<void> download(double fraction) =>
+      emit('progress', id: 0, data: {'fraction': fraction});
+
   Future<void> hear(String text, {int? id}) =>
       emit('transcript', data: {'text': text}, id: id);
 }

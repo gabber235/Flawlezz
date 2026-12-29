@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import os
 import Testing
 
 @testable import Flawlezz
@@ -33,6 +34,7 @@ final class ModelInstallerTests {
   private let weights = Data((0..<1000).map { UInt8($0 % 251) })
   private let words = Data("words".utf8)
   private let server: Server
+  private let manifest: ModelManifest
   private let installer: ModelInstaller
 
   init() {
@@ -42,10 +44,11 @@ final class ModelInstallerTests {
       let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
       return .init(path: path, size: data.count, sha256: hash)
     }
+    manifest = ModelManifest(
+      source: URL(string: "https://example.com/model")!,
+      files: [file("Encoder.mlmodelc/weights.bin", weights), file("words.json", words)])
     installer = ModelInstaller(
-      manifest: ModelManifest(
-        source: URL(string: "https://example.com/model")!,
-        files: [file("Encoder.mlmodelc/weights.bin", weights), file("words.json", words)]),
+      manifest: manifest,
       destination: root.appending(path: "model"),
       fetch: { try await server.bytes($0, $1) })
   }
@@ -62,6 +65,20 @@ final class ModelInstallerTests {
     #expect(try Data(contentsOf: destination.appending(path: "Encoder.mlmodelc/weights.bin")) == weights)
     #expect(try Data(contentsOf: destination.appending(path: "words.json")) == words)
     #expect(!FileManager.default.fileExists(atPath: partial.path))
+  }
+
+  @Test func aDownloadTellsHowFarItIs() async throws {
+    let heard = OSAllocatedUnfairLock(initialState: [Double]())
+    let server = server
+    let telling = ModelInstaller(
+      manifest: manifest, destination: destination,
+      fetch: { try await server.bytes($0, $1) },
+      progress: { fraction in heard.withLock { $0.append(fraction) } })
+    _ = try await telling.install()
+    let fractions = heard.withLock { $0 }
+    #expect(fractions.count == 2)
+    #expect(fractions == fractions.sorted())
+    #expect(fractions.allSatisfy { (0...1).contains($0) })
   }
 
   @Test func aFreshInstallDownloadsEveryFileOnceForConcurrentCallers() async throws {

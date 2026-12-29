@@ -51,6 +51,26 @@ void main() {
     expect(speech.methods, ['start', 'stop']);
   });
 
+  test('an answer cut short is kept, never sent', () async {
+    for (final cut in <Future<void> Function(VoiceController)>[
+      // Another screen takes the microphone before the last words are in.
+      (_) async => (await open()).dictate(TextEditingController()),
+      (_) =>
+          speech.emit('error', data: {'message': 'Microphone disconnected.'}),
+    ]) {
+      final voice = await open();
+      draft.clear();
+      var sent = 0;
+      await voice.dictate(draft);
+      await speech.hear('it falls because');
+      voice.handOver(() => sent++);
+      await cut(voice);
+      expect(voice.phase, VoicePhase.idle);
+      expect(draft.text, 'it falls because');
+      expect(sent, 0);
+    }
+  });
+
   test('discard restores the draft and ignores late words', () async {
     final voice = await open();
     draft.text = 'Typed';

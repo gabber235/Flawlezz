@@ -10,6 +10,9 @@ import os
 final class Dictation {
   private static let log = Logger(subsystem: "com.flawlezz.learner", category: "voice")
   private static let flushTimeout: TimeInterval = 15
+  /// People press the button on their last syllable, and the microphone hands over sound a
+  /// moment after it was made.
+  private static let lastSyllable: TimeInterval = 0.25
 
   private enum State { case idle, listening, flushing, ended }
 
@@ -24,6 +27,8 @@ final class Dictation {
   private var interruptionObservers: [(center: NotificationCenter, token: NSObjectProtocol)] = []
   private var transcription: Task<Void, Never>?
   private var flushDeadline: DispatchWorkItem?
+  /// Why the microphone stopped by itself, told once the words before that are recognized.
+  private var failure: VoiceError?
 
   /// `onTranscript` receives the complete text so far. `onEnd` runs once, after the last
   /// transcript, unless the dictation is cancelled or `start()` throws.
@@ -56,7 +61,7 @@ final class Dictation {
           self.onTranscript(text)
         }
         guard !Task.isCancelled else { return }
-        self?.end()
+        self?.end(self?.failure)
       } catch {
         guard !Task.isCancelled else { return }
         self?.end(error as? VoiceError ?? VoiceError("Speech recognition stopped. Try again."))
@@ -64,17 +69,29 @@ final class Dictation {
     }
   }
 
-  /// Turns the microphone off, then ends once the remaining words are recognized.
-  func stop() {
+  /// Turns the microphone off, then ends once the remaining words are recognized. Someone who
+  /// `asked` for it is heard out first.
+  func stop(asked: Bool = false) {
     guard state == .listening else { return }
     state = .flushing
-    stopEngine()
-    input.close()
+    if asked {
+      DispatchQueue.main.asyncAfter(deadline: .now() + Self.lastSyllable) { [weak self] in
+        self?.closeMicrophone()
+      }
+    } else {
+      closeMicrophone()
+    }
     let deadline = DispatchWorkItem { [weak self] in
       self?.end(VoiceError("The last words took too long to recognize. Check the text."))
     }
     flushDeadline = deadline
     DispatchQueue.main.asyncAfter(deadline: .now() + Self.flushTimeout, execute: deadline)
+  }
+
+  private func closeMicrophone() {
+    guard state == .flushing else { return }
+    stopEngine()
+    input.close()
   }
 
   /// Ends now with the words recognized so far.
@@ -151,7 +168,9 @@ final class Dictation {
       try startEngine()
     } catch {
       Self.log.error("Sound input was lost while listening")
-      // The words before the change still count.
+      // The words before the change still count, but nobody meant to end here.
+      failure = VoiceError(
+        "Microphone disconnected. Your words are still in the answer field. Nothing was sent.")
       stop()
     }
   }

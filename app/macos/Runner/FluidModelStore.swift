@@ -40,7 +40,14 @@ enum FluidModelStore {
   private static let installer = ModelInstaller(
     manifest: .fluidSpeechPro,
     destination: destination,
-    fetch: ModelDownload.bytes)
+    fetch: ModelDownload.bytes,
+    progress: { fraction in
+      NotificationCenter.default.post(name: downloadProgressed, object: fraction)
+    })
+
+  /// Posted from any thread while files download. The object is the part of the model that is
+  /// here, as a `Double` from 0 to 1.
+  static let downloadProgressed = Notification.Name("FluidModelStore.downloadProgressed")
 }
 
 enum FluidModelError: LocalizedError {
@@ -49,6 +56,7 @@ enum FluidModelError: LocalizedError {
   case downloadFailed(file: String, underlying: Error)
   case unexpectedResponse(status: Int)
   case damagedDownload(file: String)
+  case notEnoughSpace(bytes: Int)
 
   var errorDescription: String? {
     switch self {
@@ -63,6 +71,8 @@ enum FluidModelError: LocalizedError {
       "The download server answered with status \(status)."
     case .damagedDownload(let file):
       "A speech model file arrived damaged (\(file)). Try again to download it."
+    case .notEnoughSpace(let bytes):
+      "Free up \(Int64(bytes).formatted(.byteCount(style: .file))) on your Mac, then try again."
     }
   }
 }
@@ -80,14 +90,20 @@ actor ModelInstaller {
   private let destination: URL
   private let staging: URL
   private let fetch: Fetch
+  private let progress: @Sendable (Double) -> Void
   /// The latest operation. Each waits for the one before it, so only one touches the files.
   private var latest: Task<Void, Error>?
 
-  init(manifest: ModelManifest, destination: URL, fetch: @escaping Fetch) {
+  /// `progress` hears which part of the model is here, from 0 to 1, while files download.
+  init(
+    manifest: ModelManifest, destination: URL, fetch: @escaping Fetch,
+    progress: @escaping @Sendable (Double) -> Void = { _ in }
+  ) {
     self.manifest = manifest
     self.destination = destination
     staging = destination.appendingPathExtension("partial")
     self.fetch = fetch
+    self.progress = progress
   }
 
   func install() async throws -> URL {
@@ -128,7 +144,11 @@ actor ModelInstaller {
 
     let disk = FileManager.default
     try disk.createDirectory(at: staging, withIntermediateDirectories: true)
-    for file in manifest.files where try !Self.isIntact(file, in: staging) {
+    let total = manifest.files.reduce(0) { $0 + $1.size }
+    var ready = 0
+    for file in manifest.files {
+      defer { ready += file.size }
+      if try Self.isIntact(file, in: staging) { continue }
       let staged = staging.appending(path: file.path)
       try disk.createDirectory(
         at: staged.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -136,7 +156,11 @@ actor ModelInstaller {
         if disk.fileExists(atPath: staged.path) { try disk.removeItem(at: staged) }
         try disk.copyItem(at: destination.appending(path: file.path), to: staged)
       } else {
-        try await download(file, to: staged)
+        let before = ready
+        try checkSpace(for: total - before - (Self.size(of: staged) ?? 0))
+        try await download(file, to: staged) { [progress] received in
+          progress(Double(before + received) / Double(total))
+        }
       }
     }
 
@@ -154,8 +178,19 @@ actor ModelInstaller {
     }
   }
 
+  private nonisolated func checkSpace(for bytes: Int) throws {
+    let key = URLResourceKey.volumeAvailableCapacityForImportantUsageKey
+    // Some volumes do not know. Then writing fails when they are full.
+    guard let free = try staging.resourceValues(forKeys: [key])
+      .volumeAvailableCapacityForImportantUsage, free > 0
+    else { return }
+    if free < Int64(bytes) { throw FluidModelError.notEnoughSpace(bytes: bytes) }
+  }
+
   /// Continues after the bytes an earlier attempt left in `staged`.
-  private nonisolated func download(_ file: ModelManifest.File, to staged: URL) async throws {
+  private nonisolated func download(
+    _ file: ModelManifest.File, to staged: URL, report: (Int) -> Void
+  ) async throws {
     let disk = FileManager.default
     var received = try Self.size(of: staged) ?? 0
     if received == 0 || received >= file.size {
@@ -168,6 +203,7 @@ actor ModelInstaller {
 
     let url = manifest.source.appending(path: file.path)
     while received < file.size {
+      report(received)
       try Task.checkCancellation()
       let range = received..<min(received + Self.segment, file.size)
       let bytes: Data

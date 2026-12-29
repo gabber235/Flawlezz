@@ -15,7 +15,10 @@ class VoiceTranscript extends VoiceEvent {
 }
 
 class VoiceEnded extends VoiceEvent {
-  const VoiceEnded();
+  const VoiceEnded({this.complete = true});
+
+  /// Whether every word was recognized. Another session can end this one first.
+  final bool complete;
 }
 
 class VoiceFailed extends VoiceEvent {
@@ -48,7 +51,14 @@ class VoiceDevice {
   /// Gets speech recognition ready, which can take a while the first time.
   /// It never opens the microphone or asks for permission. Completes with why
   /// it failed, or null once it is ready.
-  Future<String?> prepare() => _attempt('prepare');
+  Future<String?> prepare() {
+    _channel.setMethodCallHandler(_receive);
+    return _attempt('prepare').whenComplete(() => download.value = null);
+  }
+
+  /// Which part of speech recognition is on this computer, from 0 to 1, while
+  /// [prepare] downloads it. Null when nothing is coming in.
+  final download = ValueNotifier<double?>(null);
 
   /// Gives up on [prepare]. Nothing is listening yet, so nothing can go wrong
   /// that the learner should know about.
@@ -73,7 +83,7 @@ class VoiceDevice {
     _session = (id: id, listener: listener);
     if (before != null) {
       unawaited(_invoke('cancel', before));
-      before.listener(const VoiceEnded());
+      before.listener(const VoiceEnded(complete: false));
     }
     final failure = await _attempt(method, {...arguments, 'id': id});
     if (_session?.id != id) return false;
@@ -128,6 +138,13 @@ class VoiceDevice {
   Future<void> _receive(MethodCall call) async {
     final session = _session;
     final data = call.arguments;
+    if (call.method == 'progress' && data is Map) {
+      if (data['fraction'] case final double part) {
+        // All of it is here, and what follows is getting it ready.
+        download.value = part < 1 ? part : null;
+      }
+      return;
+    }
     if (session == null || data is! Map || data['id'] != session.id) return;
     switch (call.method) {
       case 'transcript':
@@ -157,7 +174,20 @@ enum VoicePhase { idle, preparing, starting, listening, finishing, reading }
 /// Listeners hear about [phase] and [message], not about each word.
 class VoiceController extends ChangeNotifier {
   VoiceController([VoiceDevice? device])
-    : _device = device ?? VoiceDevice.shared;
+    : _device = device ?? VoiceDevice.shared {
+    _device.download.addListener(_downloaded);
+  }
+
+  /// How much of speech recognition has arrived, in whole percents, while this
+  /// waits for it.
+  int? get downloaded => switch (_device.download.value) {
+    final part? when _phase == VoicePhase.preparing => (part * 100).floor(),
+    _ => null,
+  };
+
+  void _downloaded() {
+    if (_phase == VoicePhase.preparing) notifyListeners();
+  }
 
   /// How long after a tap the microphone may still turn on by itself. Beyond
   /// it the learner has moved on, and is asked to tap again.
@@ -394,7 +424,7 @@ class VoiceController extends ChangeNotifier {
   };
 
   /// How long someone who goes away waits for their last words.
-  static const parting = Duration(milliseconds: 1500);
+  static const parting = Duration(seconds: 4);
 
   /// Ends speech like [settle], and completes once the last words are in the
   /// draft or after [parting].
@@ -462,9 +492,9 @@ class VoiceController extends ChangeNotifier {
         if (!dictating) return;
         _write(text.trim());
         if (_phase == VoicePhase.starting) _become(VoicePhase.listening);
-      case VoiceEnded():
+      case VoiceEnded(:final complete):
         final heard = dictating && _written != _original.text;
-        final send = heard ? _handOver : null;
+        final send = heard && complete ? _handOver : null;
         _become(VoicePhase.idle, switch (_phase) {
           VoicePhase.idle || VoicePhase.preparing || VoicePhase.reading => null,
           _ when _farewell != null => _farewell,
@@ -506,6 +536,7 @@ class VoiceController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _part();
+    _device.download.removeListener(_downloaded);
     _endPatience();
     _release();
     _source?.removeListener(_emptied);

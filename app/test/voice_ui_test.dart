@@ -279,6 +279,26 @@ void main() {
     }, variant: _mac);
   }
 
+  testWidgets('the first download tells how far it is', (t) async {
+    final ready = speech.hold['prepare'] = Completer();
+    await show(t, home());
+    await t.tap(_microphone);
+    await t.pump();
+    await speech.download(.425);
+    await t.pump();
+    expect(find.textContaining('recognition: 42%.'), findsOneWidget);
+    await t.pump(const Duration(seconds: 2));
+    await speech.download(.9);
+    await t.pump();
+    expect(find.textContaining('recognition: 90%.'), findsOneWidget);
+    await speech.download(1);
+    await t.pump();
+    expect(find.textContaining('Getting ready to listen'), findsOneWidget);
+    ready.complete();
+    await t.pump();
+    expect(find.text('Microphone ready. Tap to speak.'), findsOneWidget);
+  }, variant: _mac);
+
   testWidgets('a warm-up can be cancelled', (t) async {
     speech.hold['prepare'] = Completer();
     await show(t, home());
