@@ -556,7 +556,7 @@ class _NetworkDeskState extends State<NetworkDesk>
               final phone = narrow && !short;
               final single = lesson != null && take.sketch && takes.length == 1;
               final head = lesson != null
-                  ? (phone ? 88.0 : 52.0)
+                  ? (phone ? 92.0 : 52.0)
                   : short
                   ? 66.0
                   : phone
@@ -1149,7 +1149,10 @@ class _NetworkDeskState extends State<NetworkDesk>
         child: telling
             ? Text(
                 overview ? closingLine(takes) : message,
-                maxLines: 2,
+                // The bar keeps its height, so large letters get one line.
+                maxLines: MediaQuery.textScalerOf(context).scale(14) > 18
+                    ? 1
+                    : 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: message.isEmpty ? cream : mint,
@@ -1199,7 +1202,12 @@ class _NetworkDeskState extends State<NetworkDesk>
           mainAxisSize: MainAxisSize.min,
           children: [
             tools,
-            if (takes.length == 1 && take.sketch) _actions(compact: true),
+            if (takes.length == 1 && take.sketch)
+              _actions(
+                compact: true,
+                helps: phone,
+                wrapsUp: box.maxWidth < 890,
+              ),
           ],
         ),
       );
@@ -1322,7 +1330,12 @@ class _NetworkDeskState extends State<NetworkDesk>
     switchTake(book.index);
   }
 
-  Widget _actions({bool compact = false}) => PopupMenuButton<String>(
+  /// The menu also holds what a narrow bar has no room for.
+  Widget _actions({
+    bool compact = false,
+    bool helps = false,
+    bool wrapsUp = false,
+  }) => PopupMenuButton<String>(
     tooltip: 'Drawing actions',
     color: plum,
     onSelected: (action) {
@@ -1339,6 +1352,10 @@ class _NetworkDeskState extends State<NetworkDesk>
           addResult();
         case 'Remove drawing':
           removeDrawing();
+        case 'Drawing help' || 'Network help':
+          help();
+        case 'Wrap up':
+          LessonCanvas.of(context)?.wrapUp?.call();
       }
     },
     itemBuilder: (_) => [
@@ -1350,6 +1367,8 @@ class _NetworkDeskState extends State<NetworkDesk>
           'New network',
         if (!take.sketch && widget.useResult != null) 'Add to reply',
         if (index > 0) 'Remove drawing',
+        if (helps) take.sketch ? 'Drawing help' : 'Network help',
+        if (wrapsUp && LessonCanvas.of(context)?.wrapUp != null) 'Wrap up',
       ])
         PopupMenuItem(
           value: label,
@@ -1358,7 +1377,7 @@ class _NetworkDeskState extends State<NetworkDesk>
     ],
     child: compact
         ? const SizedBox.square(
-            dimension: 42,
+            dimension: 48,
             child: Icon(Icons.more_horiz_rounded, color: cream),
           )
         : const SizedBox(
@@ -1409,7 +1428,7 @@ class _NetworkDeskState extends State<NetworkDesk>
                 const SizedBox(width: 10),
                 SizedBox(
                   width: 140,
-                  height: 43,
+                  height: 44,
                   child: DeskKey(
                     'Add to reply',
                     () {
@@ -1461,7 +1480,7 @@ class _NetworkDeskState extends State<NetworkDesk>
             ),
           ),
           if (narrow)
-            _actions()
+            _actions(helps: LessonCanvas.of(context) != null)
           else ...[
             if (take.canChallenge)
               TextButton.icon(
@@ -1497,7 +1516,7 @@ class _NetworkDeskState extends State<NetworkDesk>
           ],
           SizedBox(
             width: narrow ? 98 : 126,
-            height: 43,
+            height: 44,
             child: DeskKey(
               'Wrap up',
               LessonCanvas.of(context)?.wrapUp ??

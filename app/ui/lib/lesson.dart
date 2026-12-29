@@ -56,6 +56,7 @@ class LessonStage extends StatefulWidget {
     required this.reconnect,
     required this.leave,
     this.stop,
+    this.stopping = false,
     this.title,
     this.notice,
     this.retryReply = false,
@@ -92,6 +93,9 @@ class LessonStage extends StatefulWidget {
 
   /// Stops the reply being written. Without it the learner can only wait.
   final VoidCallback? stop;
+
+  /// The learner pressed Stop and the tutor has not stopped yet.
+  final bool stopping;
 
   /// The connection is fine, but no reply came.
   final bool retryReply;
@@ -957,7 +961,7 @@ class _LessonStageState extends State<LessonStage> {
                               onPressed: go,
                               style: TextButton.styleFrom(
                                 foregroundColor: study.ink,
-                                minimumSize: const Size(48, 40),
+                                minimumSize: const Size(48, 44),
                                 textStyle: const TextStyle(
                                   fontFamily: Study.reading,
                                   fontSize: 16,
@@ -1011,6 +1015,7 @@ class _LessonStageState extends State<LessonStage> {
   String get _status => switch (widget.phase) {
     LessonPhase.sending => 'Sending…',
     LessonPhase.connecting => 'Opening your lesson…',
+    _ when widget.stopping => 'Stopping…',
     _ => widget.activity ?? 'Tutor is writing…',
   };
 
@@ -1122,6 +1127,7 @@ class _LessonStageState extends State<LessonStage> {
         ),
         ShiftEnter(
           draft: widget.draft,
+          enabled: _writable,
           child: PastePicture(
             draft: picture,
             enabled: _writable,
@@ -1165,8 +1171,17 @@ class _LessonStageState extends State<LessonStage> {
                       : first
                       ? 'Your message'
                       : 'Your answer',
-                  suffixText: unit,
-                  suffixStyle: TextStyle(color: study.accent),
+                  // Always there: a suffix text waits for the focus.
+                  suffixIcon: unit == null
+                      ? null
+                      : Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Text(
+                            unit,
+                            style: TextStyle(color: study.accent, fontSize: 17),
+                          ),
+                        ),
+                  suffixIconConstraints: const BoxConstraints(),
                   hintStyle: TextStyle(
                     color: widget.canvas == null
                         ? study.muted
@@ -1211,7 +1226,7 @@ class _LessonStageState extends State<LessonStage> {
           others: [
             if (widget.addMaterial case final add?)
               (
-                label: 'Study material',
+                label: 'Text from Library',
                 icon: Icons.menu_book_outlined,
                 go: () {
                   voice.silence();
@@ -1230,8 +1245,13 @@ class _LessonStageState extends State<LessonStage> {
         ),
       ),
       if (voice.available) const SizedBox(width: 6),
-      if (widget.stop case final stop? when widget.phase == LessonPhase.writing)
-        StopKey(stop: stop, color: _voiceAccent(study), status: _status)
+      if (widget.phase == LessonPhase.writing &&
+          (widget.stop != null || widget.stopping))
+        StopKey(
+          stop: widget.stopping ? null : widget.stop,
+          color: _voiceAccent(study),
+          status: _status,
+        )
       else if (_working)
         _WorkingKey(
           _status,

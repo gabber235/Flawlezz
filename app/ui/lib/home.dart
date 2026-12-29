@@ -141,6 +141,7 @@ class HomeStage extends StatefulWidget {
     this.manual,
     this.choose,
     this.stop,
+    this.stopping = false,
     this.sending = false,
     this.writing = false,
     this.starting = false,
@@ -174,6 +175,9 @@ class HomeStage extends StatefulWidget {
 
   /// Stops the reply being written. It takes the place of Send.
   final VoidCallback? stop;
+
+  /// The learner pressed Stop and the tutor has not stopped yet.
+  final bool stopping;
 
   /// The message is on its way, so the draft stays as it was sent.
   final bool sending;
@@ -416,10 +420,16 @@ class _HomeStageState extends State<HomeStage>
                       child: LayoutBuilder(
                         builder: (context, space) {
                           final top = opening
-                              ? ((space.maxHeight - 240) * .42).clamp(
-                                  20.0,
-                                  260.0,
-                                )
+                              // What the tutor proposes needs more room than
+                              // a greeting, or it starts under the composer.
+                              ? ((space.maxHeight -
+                                            (widget.proposal == null
+                                                ? 240
+                                                : wide
+                                                ? 440
+                                                : 520)) *
+                                        .42)
+                                    .clamp(20.0, 260.0)
                               : ((space.maxHeight - 630) * .28).clamp(
                                   20.0,
                                   100.0,
@@ -883,11 +893,21 @@ class _HomeStageState extends State<HomeStage>
                                     ],
                                   ),
                                 if (plan.id != null && (plan.minutes ?? 0) > 5)
-                                  TextButton(
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: s.secondary,
+                                  OutlinedButton(
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: s.action,
+                                      side: BorderSide(color: s.rim),
+                                      minimumSize: const Size(48, 44),
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 4,
+                                        horizontal: 14,
+                                      ),
+                                      textStyle: const TextStyle(
+                                        fontFamily: Study.reading,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
                                       ),
                                     ),
                                     onPressed: canSuggest
@@ -1035,16 +1055,16 @@ class _HomeStageState extends State<HomeStage>
         draft: picture,
         others: [
           (
-            label: 'Study material',
+            label: 'Text from Library',
             icon: Icons.menu_book_rounded,
             go: material,
           ),
         ],
-        builder: (context, open) =>
-            clip(open, 'Add a picture or study material'),
+        builder: (context, open) => clip(open, 'Add a picture or text'),
       ),
     };
     final field = ShiftEnter(
+      enabled: !widget.sending,
       draft: widget.draft,
       child: PastePicture(
         draft: widget.picture,
@@ -1082,8 +1102,12 @@ class _HomeStageState extends State<HomeStage>
     final keys = [
       MicrophoneKey(voice: _voice, draft: widget.draft, accent: s.lavender),
       if (_voice.available) const SizedBox(width: 6),
-      if (widget.stop case final stop?)
-        StopKey(stop: stop, color: s.action, status: 'Tutor is writing…')
+      if (widget.stop != null || widget.stopping)
+        StopKey(
+          stop: widget.stopping ? null : widget.stop,
+          color: s.action,
+          status: widget.stopping ? 'Stopping…' : 'Tutor is writing…',
+        )
       else
         Builder(
           builder: (context) => FilledButton(

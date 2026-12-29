@@ -801,6 +801,7 @@ class _LessonSessionState extends State<LessonSession> {
                   exchanges.last.order == stopping
               ? null
               : _stop,
+          stopping: exchanges.lastOrNull?.order == stopping && stopping != null,
           reconnect: _reconnect,
           leave: _goHome,
           finish: thread == null ? null : _finish,

@@ -280,8 +280,8 @@ void main() {
     );
     final waiting = find.byTooltip('Remove from message');
     Future<void> choose(WidgetTester t) async {
-      await tap(t, find.byTooltip('Add a picture or study material'));
-      await tap(t, find.text('Study material'));
+      await tap(t, find.byTooltip('Add a picture or text'));
+      await tap(t, find.text('Text from Library'));
     }
 
     Future<void> answered(WidgetTester t) async {
@@ -358,10 +358,10 @@ void main() {
       await t.sendKeyEvent(LogicalKeyboardKey.escape);
       await t.pumpAndSettle();
       expect(find.text('Add to message'), findsNothing);
-      expect(find.text('Choose study material'), findsOneWidget);
+      expect(find.text('Choose a text'), findsOneWidget);
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
-      expect(find.text('Choose study material'), findsNothing);
+      expect(find.text('Choose a text'), findsNothing);
       expect(left, isNull);
       expect(find.text('Why clay?'), findsOneWidget);
     });
@@ -1085,8 +1085,10 @@ void main() {
     lessons.stopError = null;
     await tap(t, find.byTooltip('Stop'));
     expect(lessons.stops, ['thread', 'thread']);
-    // Told, but not confirmed yet: there is nothing more to press.
-    expect(find.byTooltip('Stop'), findsNothing);
+    // Told, but not confirmed yet: it says so, with nothing more to press.
+    expect(find.text('Stopping…'), findsOneWidget);
+    await tap(t, find.byTooltip('Stop'));
+    expect(lessons.stops, hasLength(2));
     lessons.controller
       ..add([asked])
       ..addError(ReplyFailure.stopped);
@@ -1317,6 +1319,18 @@ void main() {
         if (!wide) await tap(t, find.text('Notebook'));
         expect(find.text('Wrap up'), findsNothing);
       });
+
+      if (!wide) {
+        testWidgets('is offered in the menu of the drawing too', (t) async {
+          await open(t, resume: true, wide: wide);
+          lessons.controller.add(worked);
+          await t.pumpAndSettle();
+          await tap(t, find.byTooltip('Drawing actions'));
+          expect(find.text('Drawing help'), findsOneWidget);
+          await tap(t, find.text('Wrap up'));
+          expect(find.text('Your work'), findsOneWidget);
+        });
+      }
 
       testWidgets('shows the work and goes home when finished', (t) async {
         await wrapUp(t);

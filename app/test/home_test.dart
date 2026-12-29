@@ -231,7 +231,7 @@ void main() {
     expect(find.text('Keep this draft'), findsOneWidget);
     expect(tutor.watches, 1);
     expect(tutor.opens, hasLength(1));
-    expect(find.byTooltip('Add a picture or study material'), findsOneWidget);
+    expect(find.byTooltip('Add a picture or text'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('Notebook')));
     await t.pumpThroughConnection();
     for (final section in ['History', 'Library', 'Memory']) {
@@ -1201,6 +1201,9 @@ void main() {
     await t.pump();
     await t.tap(find.byTooltip('Stop'));
     await t.pump();
+    expect(tutor.stops, 1);
+    expect(find.bySemanticsLabel('Stopping…'), findsOneWidget);
+    await t.tap(find.byTooltip('Stop'), warnIfMissed: false);
     expect(tutor.stops, 1);
     tutor.home
       ..add(asked)

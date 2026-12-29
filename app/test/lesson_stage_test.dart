@@ -251,6 +251,17 @@ void main() {
     expect(sent, 1);
   });
 
+  testWidgets('Shift Enter leaves an answer on its way alone', (t) async {
+    draft.text = 'One';
+    await show(t, exchanges: [turn(0, _question)], phase: LessonPhase.sending);
+    await t.showKeyboard(find.byType(TextField));
+    draft.selection = const TextSelection.collapsed(offset: 1);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(draft.text, 'One');
+  });
+
   for (final (platform, focused) in [
     (TargetPlatform.linux, true),
     (TargetPlatform.iOS, false),

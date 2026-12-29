@@ -14,8 +14,16 @@ bool get hasKeys => switch (defaultTargetPlatform) {
 
 /// Lets Shift and Enter add a line to [draft] where Enter alone sends it.
 class ShiftEnter extends StatelessWidget {
-  const ShiftEnter({super.key, required this.draft, required this.child});
+  const ShiftEnter({
+    super.key,
+    required this.draft,
+    required this.enabled,
+    required this.child,
+  });
   final TextEditingController draft;
+
+  /// Off while the draft is on its way and must stay as it was sent.
+  final bool enabled;
   final Widget child;
 
   @override
@@ -23,7 +31,7 @@ class ShiftEnter extends StatelessWidget {
     bindings: {
       const SingleActivator(LogicalKeyboardKey.enter, shift: true): () {
         final value = draft.value;
-        if (!value.selection.isValid) return;
+        if (!enabled || !value.selection.isValid) return;
         draft.value = value
             .replaced(value.selection, '\n')
             .copyWith(composing: TextRange.empty);

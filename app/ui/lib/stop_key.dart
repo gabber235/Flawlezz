@@ -8,7 +8,9 @@ class StopKey extends StatelessWidget {
     required this.color,
     required this.status,
   });
-  final VoidCallback stop;
+
+  /// Null once pressed, until the tutor has really stopped.
+  final VoidCallback? stop;
   final Color color;
 
   /// What the tutor is doing, read aloud as it changes.
@@ -25,6 +27,7 @@ class StopKey extends StatelessWidget {
       style: IconButton.styleFrom(
         minimumSize: const Size.square(46),
         foregroundColor: color,
+        disabledForegroundColor: color.withValues(alpha: .5),
         side: BorderSide(color: color.withValues(alpha: .45), width: 1.5),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),

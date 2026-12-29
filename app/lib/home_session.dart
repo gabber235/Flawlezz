@@ -802,6 +802,11 @@ class _HomeSessionState extends State<HomeSession> {
               !waiting
           ? null
           : _stopReply,
+      stopping:
+          waiting &&
+          !interrupted &&
+          stopping != null &&
+          turns.last.order == stopping,
       start: ready && shown != null
           ? () {
               if (busy || proposal?.id != shown || waiting || interrupted) {
