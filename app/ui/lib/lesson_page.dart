@@ -539,6 +539,10 @@ class _TutorTextState extends State<_InkText>
 
   @override
   Widget build(BuildContext context) {
+    // Nothing to read yet, so the tutor is still seen writing.
+    if (shown.trim().isEmpty && !widget.complete) {
+      return WritingPencil(width: widget.size < 18 ? 84 : 120);
+    }
     final study = Study.of(context);
     final text = shown;
     final question = _question;

@@ -136,14 +136,28 @@ class _CanvasWritingState extends State<CanvasWriting> {
   final scroll = ScrollController();
   bool more = false, tall = false;
 
+  /// A new reply stays at its first line, because text comes in faster than
+  /// anyone reads. It follows once the learner goes to the end.
+  bool following = false;
+
+  /// The page moves by itself, which says nothing about the reader.
+  bool moving = false;
+
+  void _jump(double to) {
+    moving = true;
+    scroll.jumpTo(to);
+    moving = false;
+  }
+
   @override
   void didUpdateWidget(CanvasWriting old) {
     super.didUpdateWidget(old);
+    if (widget.lesson.order != old.lesson.order) following = false;
     if (widget.lesson.order != old.lesson.order &&
         scroll.hasClients &&
         scroll.offset != 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && scroll.hasClients) scroll.jumpTo(0);
+        if (mounted && scroll.hasClients) _jump(0);
       });
     } else if (widget.height < old.height &&
         scroll.hasClients &&
@@ -152,7 +166,7 @@ class _CanvasWritingState extends State<CanvasWriting> {
       // What to answer comes last, so that stays in view.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && scroll.hasClients) {
-          scroll.jumpTo(scroll.position.maxScrollExtent);
+          _jump(scroll.position.maxScrollExtent);
         }
       });
     }
@@ -214,38 +228,53 @@ class _CanvasWritingState extends State<CanvasWriting> {
                 tall = words > widget.clear + 1;
               });
             }
+            if (following && event.metrics.extentAfter > 0) {
+              _jump(scroll.position.maxScrollExtent);
+            }
           }
           return false;
         },
-        child: Scrollbar(
-          controller: scroll,
-          thumbVisibility: more,
-          child: SingleChildScrollView(
+        child: NotificationListener<ScrollUpdateNotification>(
+          onNotification: (event) {
+            if (!moving && event.depth == 0 && event.scrollDelta != 0) {
+              following =
+                  event.metrics.extentBefore > 0 &&
+                  event.metrics.extentAfter < 24;
+            }
+            return false;
+          },
+          child: Scrollbar(
             controller: scroll,
-            padding: const EdgeInsets.only(right: CanvasWriting._end),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: widget.drawn && tall ? mat.withValues(alpha: .94) : null,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              // A narrow screen gives the tutor's words its full width. Only
-              // what the learner sent stands beside the bird.
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (phone)
-                    Row(
-                      children: [
-                        handle,
-                        SizedBox(width: gap),
-                        Expanded(child: _arrive(sent)),
-                      ],
-                    )
-                  else
-                    _arrive(sent),
-                  if (phone) const SizedBox(height: 6),
-                  _arrive(words),
-                ],
+            thumbVisibility: more,
+            child: SingleChildScrollView(
+              controller: scroll,
+              padding: const EdgeInsets.only(right: CanvasWriting._end),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: widget.drawn && tall
+                      ? mat.withValues(alpha: .94)
+                      : null,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                // A narrow screen gives the tutor's words its full width. Only
+                // what the learner sent stands beside the bird.
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (phone)
+                      Row(
+                        children: [
+                          handle,
+                          SizedBox(width: gap),
+                          Expanded(child: _arrive(sent)),
+                        ],
+                      )
+                    else
+                      _arrive(sent),
+                    if (phone) const SizedBox(height: 6),
+                    _arrive(words),
+                  ],
+                ),
               ),
             ),
           ),

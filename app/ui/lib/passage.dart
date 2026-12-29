@@ -36,8 +36,8 @@ class Passage extends StatefulWidget {
 }
 
 class _PassageState extends State<Passage> with SingleTickerProviderStateMixin {
-  static const _out = Duration(milliseconds: 620);
-  static const _back = Duration(milliseconds: 460);
+  static const _out = Duration(milliseconds: 400);
+  static const _back = Duration(milliseconds: 300);
 
   late final travel = AnimationController(vsync: this, value: 1)
     ..addStatusListener((status) {
@@ -163,7 +163,8 @@ class _PassageState extends State<Passage> with SingleTickerProviderStateMixin {
                 animation: travel,
                 child: widget.child,
                 builder: (context, child) => IgnorePointer(
-                  ignoring: travel.isAnimating && travel.value < .6,
+                  // Until the page that arrives can be seen.
+                  ignoring: travel.isAnimating && travel.value < .3,
                   child: _arrive(entering, child!),
                 ),
               ),

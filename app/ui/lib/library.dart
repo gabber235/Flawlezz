@@ -336,6 +336,8 @@ class _LibraryStageState extends State<LibraryStage> {
   ({SourceFile file, String text})? origin;
   ({SourceDraft draft, String key})? attempt;
 
+  final places = PageStorageBucket();
+
   /// What the learner was asking about each source, and about which one now.
   final questions = <String, String>{};
   String? asking;
@@ -848,9 +850,12 @@ class _LibraryStageState extends State<LibraryStage> {
     );
     final page = ObjectKey(view);
     final inset = box.maxWidth >= 600 ? 30.0 : 8.0;
-    final content = PageArrival(
-      key: page,
-      child: _columns(box, wide, side, paper),
+    final content = PageStorage(
+      bucket: places,
+      child: PageArrival(
+        key: page,
+        child: _columns(box, wide, side, paper, shelf: view is _Shelf),
+      ),
     );
     if (!root) {
       return EscapeBack(back: work == null ? _back : null, child: content);
@@ -869,10 +874,19 @@ class _LibraryStageState extends State<LibraryStage> {
     );
   }
 
-  Widget _columns(BoxConstraints box, bool wide, Widget side, Widget paper) {
+  Widget _columns(
+    BoxConstraints box,
+    bool wide,
+    Widget side,
+    Widget paper, {
+    required bool shelf,
+  }) {
+    // The shelf opens again where the learner left it.
+    Key? place(String part) => shelf ? PageStorageKey(part) : null;
     if (!wide) {
       final inset = box.maxWidth >= 600 ? 40.0 : 18.0;
       return SingleChildScrollView(
+        key: place('shelf'),
         padding: EdgeInsets.fromLTRB(inset, 10, inset, 40),
         child: Center(
           child: ConstrainedBox(
@@ -895,6 +909,7 @@ class _LibraryStageState extends State<LibraryStage> {
             Expanded(
               flex: 4,
               child: SingleChildScrollView(
+                key: place('side'),
                 primary: false,
                 padding: const EdgeInsets.fromLTRB(40, 10, 28, 40),
                 child: side,
@@ -903,6 +918,7 @@ class _LibraryStageState extends State<LibraryStage> {
             Expanded(
               flex: 7,
               child: SingleChildScrollView(
+                key: place('texts'),
                 primary: true,
                 padding: const EdgeInsets.fromLTRB(20, 40, 40, 48),
                 child: paper,

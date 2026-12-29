@@ -14,6 +14,7 @@ import 'package:learner/scene_draft.dart';
 import 'package:learner/scene_session.dart';
 import 'package:learner_ui/library.dart';
 import 'package:learner_ui/lesson_canvas.dart';
+import 'package:learner_ui/lesson_ink.dart';
 import 'package:learner_ui/lesson_notebook.dart';
 import 'package:learner_ui/composition/audible_workbench.dart';
 import 'package:learner_ui/composition/bench/circuit.dart';
@@ -727,6 +728,7 @@ void main() {
         );
         lessons.controller.addError(AuthFailure.unavailable);
         await advance();
+        await advance();
         await t.tap(find.text('Reconnect'));
         await advance();
         lessons.controller.add(nextTurns);
@@ -1175,12 +1177,91 @@ void main() {
     expect(find.text(LessonRejection.exhausted.message), findsOneWidget);
   });
 
+  testWidgets('beside the drawing a reply is followed from its end', (t) async {
+    await open(t, resume: true, wide: true);
+    String text(int n) => [
+      for (var i = 0; i < n; i++) 'Paragraph $i says one more thing.',
+    ].join('\n\n');
+    Future<ScrollPosition> write(int n) async {
+      lessons.controller.add([
+        request(0, 'Shadows'),
+        reply(0, text(n), live: true),
+      ]);
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(seconds: 1));
+      return Scrollable.of(
+        t.element(find.textContaining('Paragraph 0')),
+      ).position;
+    }
+
+    await write(30);
+    var place = await write(40);
+    expect(place.pixels, 0);
+    expect(place.maxScrollExtent, greaterThan(200));
+    final words =
+        t.getTopLeft(find.textContaining('Paragraph 0')) + const Offset(60, 60);
+    await t.dragFrom(words, const Offset(0, -9000));
+    await t.pump(const Duration(seconds: 1));
+    place = await write(60);
+    expect(place.extentAfter, 0);
+    await t.dragFrom(words, const Offset(0, 300));
+    await t.pump(const Duration(seconds: 1));
+    final held = place.pixels;
+    place = await write(80);
+    expect(place.pixels, held);
+  });
+
+  testWidgets('the tutor writes until there is something to read', (t) async {
+    await open(t, resume: true, wide: true);
+    for (final part in ['The', 'The shadow', 'The shadow of a tree']) {
+      lessons.controller.add([
+        request(0, 'Shadows'),
+        reply(0, part, live: true),
+      ]);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 200));
+      expect(find.textContaining('The shadow'), findsNothing);
+      expect(find.byType(WritingPencil).hitTestable(), findsWidgets);
+      expect(
+        t
+            .widgetList<WritingPencil>(find.byType(WritingPencil))
+            .where((pencil) => pencil.width > 44),
+        isNotEmpty,
+      );
+    }
+    lessons.controller.add([
+      request(0, 'Shadows'),
+      reply(0, 'The shadow of a tree moves.'),
+    ]);
+    await t.pumpAndSettle();
+    expect(find.text('The shadow of a tree moves.'), findsOneWidget);
+    expect(find.byType(WritingPencil), findsNothing);
+  });
+
+  testWidgets('after the Notebook a keyboard goes on with the answer', (
+    t,
+  ) async {
+    await open(t, resume: true, wide: true);
+    lessons.controller.add([request(0, 'Shadows'), reply(0, 'Why?')]);
+    await t.pumpAndSettle();
+    final field = t.widget<TextField>(find.byType(TextField)).focusNode!;
+    await t.enterText(find.byType(TextField), 'Half');
+    await tap(t, find.text('Notebook'));
+    expect(field.hasFocus, isFalse);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    expect(field.hasFocus, isTrue);
+    expect(find.text('Half'), findsOneWidget);
+  }, variant: TargetPlatformVariant.desktop());
+
   testWidgets('a stalled reply can reconnect without sending again', (t) async {
     await open(t);
     await tap(t, find.byTooltip('Send message'));
     lessons.controller.add([request(0, 'Shadows')]);
     await t.pump();
     await t.pump(const Duration(seconds: 61));
+    await t.pump(const Duration(milliseconds: 300));
     expect(lessons.retries, isEmpty);
     await tap(t, find.text('Try again'));
     expect(lessons.retries, ['thread']);

@@ -20,7 +20,10 @@ void main() {
             ),
           ),
         );
-        await t.pumpAndSettle();
+        // Unfinished, the pencil goes on writing.
+        complete
+            ? await t.pumpAndSettle()
+            : await t.pump(const Duration(milliseconds: 100));
       }
 
       const expression = r'Compare $x^2$ and $y^2$.';

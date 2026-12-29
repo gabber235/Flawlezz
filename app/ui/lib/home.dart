@@ -1107,14 +1107,15 @@ class _HomeStageState extends State<HomeStage>
         enabled: !widget.sending,
       ),
       if (_voice.available) const SizedBox(width: 6),
-      if (widget.stop != null || widget.stopping)
-        StopKey(
-          stop: widget.stopping ? null : widget.stop,
-          color: s.action,
-          status: widget.stopping ? 'Stopping…' : 'Tutor is writing…',
-        )
-      else
-        Builder(
+      _SteadyKey(
+        stop: widget.stop != null || widget.stopping
+            ? StopKey(
+                stop: widget.stopping ? null : widget.stop,
+                color: s.action,
+                status: widget.stopping ? 'Stopping…' : 'Tutor is writing…',
+              )
+            : null,
+        send: Builder(
           builder: (context) => FilledButton(
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 15),
@@ -1140,18 +1141,25 @@ class _HomeStageState extends State<HomeStage>
                         : Icons.arrow_upward_rounded,
                     semanticLabel: widget.sending ? 'Sending…' : 'Send',
                   )
-                : widget.sending
-                ? const Text('Sending…')
-                : const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('Send'),
-                      SizedBox(width: 6),
-                      Icon(Icons.arrow_upward_rounded, size: 18),
+                // As wide as the longest, so the line never moves.
+                : IndexedStack(
+                    alignment: Alignment.center,
+                    index: widget.sending ? 1 : 0,
+                    children: const [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('Send'),
+                          SizedBox(width: 6),
+                          Icon(Icons.arrow_upward_rounded, size: 18),
+                        ],
+                      ),
+                      Text('Sending…'),
                     ],
                   ),
           ),
         ),
+      ),
     ];
     if (crowded) {
       return Column(
@@ -1175,6 +1183,29 @@ class _HomeStageState extends State<HomeStage>
       ],
     );
   }
+}
+
+/// Send, or Stop in its place. Both take the room of Send, so what the learner
+/// is writing stays where it is.
+class _SteadyKey extends StatelessWidget {
+  const _SteadyKey({required this.send, required this.stop});
+  final Widget send;
+  final Widget? stop;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.center,
+    children: [
+      Visibility(
+        visible: stop == null,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: send,
+      ),
+      ?stop,
+    ],
+  );
 }
 
 /// Track height changes during layout, including each frame of an
@@ -1284,10 +1315,8 @@ class _Arrival extends StatelessWidget {
     if (MediaQuery.disableAnimationsOf(context)) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: plan ? 740 : 330),
-      curve: plan
-          ? const Interval(.32, 1, curve: Curves.easeOutCubic)
-          : Curves.easeOutCubic,
+      duration: Duration(milliseconds: plan ? 420 : 330),
+      curve: Curves.easeOutCubic,
       child: child,
       builder: (context, t, content) => Opacity(
         opacity: t,

@@ -240,6 +240,17 @@ class _LessonStageState extends State<LessonStage> {
     voice.silence();
     FocusScope.of(context).unfocus();
     setState(() => open = !open);
+    if (!open) _backToAnswer();
+  }
+
+  /// Back at the answer line, a keyboard can go on where it was.
+  void _backToAnswer() {
+    if (!hasKeys) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _writable && !open && !reviewing && !wrapping) {
+        answering.requestFocus();
+      }
+    });
   }
 
   void _show(Exchange turn) {
@@ -283,7 +294,10 @@ class _LessonStageState extends State<LessonStage> {
     if (hasKeys) answering.requestFocus();
   }
 
-  void _toLatest() => setState(() => past = null);
+  void _toLatest() {
+    setState(() => past = null);
+    _backToAnswer();
+  }
 
   void _leave() {
     voice.silence();
@@ -908,82 +922,86 @@ class _LessonStageState extends State<LessonStage> {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      if (widget.notice case final notice?)
-        Padding(
-          padding: widget.canvas == null
-              ? const EdgeInsets.only(bottom: 10)
-              : const EdgeInsets.only(top: 8, right: _keyInset, bottom: 10),
-          child: Semantics(
-            liveRegion: true,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: study.gold.withValues(alpha: .1),
-                border: Border.all(color: study.gold.withValues(alpha: .34)),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
+      _Unfold(
+        child: switch (widget.notice) {
+          null => null,
+          final notice => Padding(
+            padding: widget.canvas == null
+                ? const EdgeInsets.only(bottom: 10)
+                : const EdgeInsets.only(top: 8, right: _keyInset, bottom: 10),
+            child: Semantics(
+              liveRegion: true,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: study.gold.withValues(alpha: .1),
+                  border: Border.all(color: study.gold.withValues(alpha: .34)),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 12,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.info_outline_rounded,
-                          size: 20,
-                          color: study.gold,
-                        ),
-                        const SizedBox(width: 10),
-                        Flexible(
-                          child: Text(
-                            notice,
-                            style: TextStyle(
-                              color: study.ink,
-                              fontSize: 16,
-                              height: 1.35,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            size: 20,
+                            color: study.gold,
+                          ),
+                          const SizedBox(width: 10),
+                          Flexible(
+                            child: Text(
+                              notice,
+                              style: TextStyle(
+                                color: study.ink,
+                                fontSize: 16,
+                                height: 1.35,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    if (widget.phase == LessonPhase.interrupted)
-                      Wrap(
-                        children: [
-                          for (final (label, go) in [
-                            (
-                              widget.retryReply ? 'Try again' : 'Reconnect',
-                              widget.reconnect,
-                            ),
-                            if (widget.manage case final manage?)
-                              ('Manage connections', manage),
-                          ])
-                            TextButton(
-                              onPressed: go,
-                              style: TextButton.styleFrom(
-                                foregroundColor: study.ink,
-                                minimumSize: const Size(48, 44),
-                                textStyle: const TextStyle(
-                                  fontFamily: Study.reading,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              child: Text(label),
-                            ),
                         ],
                       ),
-                  ],
+                      if (widget.phase == LessonPhase.interrupted)
+                        Wrap(
+                          children: [
+                            for (final (label, go) in [
+                              (
+                                widget.retryReply ? 'Try again' : 'Reconnect',
+                                widget.reconnect,
+                              ),
+                              if (widget.manage case final manage?)
+                                ('Manage connections', manage),
+                            ])
+                              TextButton(
+                                onPressed: go,
+                                style: TextButton.styleFrom(
+                                  foregroundColor: study.ink,
+                                  minimumSize: const Size(48, 44),
+                                  textStyle: const TextStyle(
+                                    fontFamily: Study.reading,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                child: Text(label),
+                              ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+        },
+      ),
       switch (widget.phase) {
         LessonPhase.blocked => Padding(
           padding: widget.canvas == null
@@ -1373,7 +1391,7 @@ class _Waiting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final slip = switch (title) {
-      null => const SizedBox(width: double.infinity),
+      null => null,
       final title => Padding(
         padding: const EdgeInsets.only(top: 4, bottom: 8),
         child: Align(
@@ -1383,13 +1401,25 @@ class _Waiting extends StatelessWidget {
         ),
       ),
     };
+    return _Unfold(child: slip);
+  }
+}
+
+/// Makes room above the answer line for something that comes or goes.
+class _Unfold extends StatelessWidget {
+  const _Unfold({required this.child});
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = child ?? const SizedBox(width: double.infinity);
     return MediaQuery.disableAnimationsOf(context)
-        ? slip
+        ? part
         : AnimatedSize(
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
             alignment: Alignment.bottomCenter,
-            child: slip,
+            child: part,
           );
   }
 }

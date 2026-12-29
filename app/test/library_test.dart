@@ -205,6 +205,26 @@ void main() {
       expect(height('Long'), greaterThan(height('Short')));
     });
 
+    for (final size in [const Size(1280, 900), const Size(390, 800)]) {
+      testWidgets('opens where it was left (${size.width.round()})', (t) async {
+        await show(
+          t,
+          size: size,
+          sources: (_) => [
+            for (var i = 0; i < 40; i++) source('$i', 'Text $i'),
+          ],
+        );
+        final text = find.text('Text 30');
+        await t.ensureVisible(text);
+        await t.pumpAndSettle();
+        final place = t.getTopLeft(text);
+        await tap(t, text);
+        expect(text.evaluate().length, lessThan(3));
+        await systemBack(t);
+        expect(t.getTopLeft(text), place);
+      });
+    }
+
     testWidgets('an empty one invites the first material', (t) async {
       await show(t, sources: (_) => []);
       expect(find.textContaining('Add a file or paste text'), findsOneWidget);

@@ -1177,8 +1177,10 @@ void main() {
     final arriving = tutor.sending = Completer();
     await t.enterText(find.byType(TextField), 'Two');
     await t.pump();
+    final line = t.getRect(find.byType(TextField));
     await t.tap(find.text('Send'));
     await t.pump();
+    expect(t.getRect(find.byType(TextField)).width, line.width);
     expect(find.text('Sending…'), findsOneWidget);
     expect(find.byTooltip('Stop'), findsNothing);
     expect(t.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
@@ -1201,6 +1203,7 @@ void main() {
     await t.pump();
     arriving.completeError(AuthFailure.unavailable);
     await t.pump();
+    expect(t.getRect(find.byType(TextField)).width, line.width);
     await t.tap(find.byTooltip('Stop'));
     await t.pump();
     expect(tutor.stops, 1);

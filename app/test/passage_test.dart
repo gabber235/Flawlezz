@@ -22,7 +22,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 50));
       await t.tapAt(const Offset(400, 300));
       expect(taps, 0, reason: 'too early for ${place.name}');
-      await t.pump(const Duration(milliseconds: 380));
+      await t.pump(const Duration(milliseconds: 150));
       expect(t.hasRunningAnimations, isTrue);
       await t.tapAt(const Offset(400, 300));
       expect(taps, 1, reason: place.name);
